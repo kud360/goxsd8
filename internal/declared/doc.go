@@ -8,8 +8,8 @@
 //
 //	func Clause(name xsd.QName, decls []xsd.ElementDeclaration) string
 //
-// Clause is the parenthesis such a message carries after the name, naming
-// the declarations a reader who wrote name could have meant. decls is the
+// Clause is the parenthesis such a message carries, naming the declarations
+// a reader who wrote name could have meant. decls is the
 // schema's top-level element declarations in [xsd.Schema.Elements] order,
 // abstract ones included, and none of them has name. Every one whose local
 // name is name's comes first, in that order among themselves, then the
