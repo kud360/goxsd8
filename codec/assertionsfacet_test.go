@@ -147,11 +147,20 @@ func TestAppendAssertionsFacet(t *testing.T) {
 }
 
 // TestAppendAssertionsFacetUndecided pins item 9 of Append's doc for a
-// {test} the XPath subset declines: d's value, and du's variant of the
-// declining member, are refused with an *UndecidedError and dst unextended,
-// never written. du's row fails where encoder.activeMember reads a declined
-// member's {test} as a rejection, which makes xs:date the next member to
-// try and none active, an item 7 decline.
+// {test} the XPath subset declines: d's value; du's variant of the declining
+// member; and xs:int's variant of declinedInt, whose declining member comes
+// first, as di, as ldi's item, as adi's attribute and under ndi through the
+// member union nd, are refused with an *UndecidedError and dst unextended,
+// never written; and fd's value, its fixed {value constraint}'s comparison
+// undecided, is item 7's decline. The union member row alone fails where
+// encoder.activeMember reads a declined member's {test} as a rejection and
+// tries the next member, xs:date, leaving none active, an item 7 decline.
+// The declining member first, list item, attribute, member union and fixed
+// value rows fail where recordedAssertions answers a declined {test} as
+// holding, identification failing open: declined becomes the active member,
+// not xs:int, an item 7 decline, and fd's comparison matches, leaving the
+// assessment's item 9. The atomic and union member rows pass there, since
+// item 9 of the assessment catches both whatever the write decides.
 func TestAppendAssertionsFacetUndecided(t *testing.T) {
 	schema := schemaOf(t, facetSchema)
 	for _, row := range []struct {
