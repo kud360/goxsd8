@@ -181,7 +181,7 @@ type construct uint8
 // constructNillable first and constructAbstractElement last, then by its type's as the
 // document element's type does, from constructAbstractType on, a complex type's content
 // and attribute uses examined at the particle. The ones of a simple type,
-// constructEncodePrimitive to constructAssertions, sit after the {assertions}'s, though
+// constructEncodePrimitive and constructEntityType, sit after the {assertions}'s, though
 // the document element's, a particle's and an attribute use's simple type declines by
 // them where that declaration or use is examined, and a complex type's simple content, by
 // its {simple type definition}, where its type's content is, ahead of its attribute uses.
@@ -201,7 +201,6 @@ const (
 	constructInScopeAssertion
 	constructEncodePrimitive
 	constructEntityType
-	constructAssertions
 	constructNoCanonical
 	constructQNameSpelling
 	constructValueConstraint
@@ -231,7 +230,6 @@ var constructNames = [...]string{
 	constructInScopeAssertion:        "a complex type with {assertions}, its own or inherited, one of whose {test}s names fn:in-scope-prefixes, fn:namespace-uri-for-prefix or fn:resolve-QName, or the namespace axis",
 	constructEncodePrimitive:         "an atomic simple type whose primitive is other than " + displayList(encodedPrimitives),
 	constructEntityType:              "a simple type derived from xs:ENTITY",
-	constructAssertions:              "a simple type with an assertions facet",
 	constructNoCanonical:             "a value with no canonical representation",
 	constructQNameSpelling:           "an xs:QName or xs:NOTATION value with no spelling Append writes where it is written",
 	constructValueConstraint:         "a value whose agreement with its value constraint value.ConstraintMatches does not decide, or an empty element's value its default replaces",
