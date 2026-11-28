@@ -17,7 +17,8 @@ import (
 // that early's {test} decides which member is ·active· (dt-active-member)
 // for a date; n, a union whose member union, nested, carries the facet; and
 // d, an xs:int whose {test} the XPath subset declines, a for expression, and
-// du, the union of d and xs:date.
+// du, the union of d and xs:date; f, an element of sm, an xs:int below 10,
+// fixed 5, and fa, whose attribute use g of sm is fixed 5.
 const facetSchema = `
   <xs:element name="a"><xs:simpleType><xs:restriction base="xs:int"><xs:assertion test="$value lt 10"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="l"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="xs:int"/></xs:simpleType>
@@ -31,7 +32,10 @@ const facetSchema = `
   <xs:element name="n"><xs:simpleType><xs:union memberTypes="s:nested xs:date"/></xs:simpleType></xs:element>
   <xs:simpleType name="declined"><xs:restriction base="xs:int"><xs:assertion test="(for $x in $value return $x) lt 10"/></xs:restriction></xs:simpleType>
   <xs:element name="d" type="s:declined"/>
-  <xs:element name="du"><xs:simpleType><xs:union memberTypes="s:declined xs:date"/></xs:simpleType></xs:element>`
+  <xs:element name="du"><xs:simpleType><xs:union memberTypes="s:declined xs:date"/></xs:simpleType></xs:element>
+  <xs:simpleType name="sm"><xs:restriction base="xs:int"><xs:assertion test="$value lt 10"/></xs:restriction></xs:simpleType>
+  <xs:element name="f" type="s:sm" fixed="5"/>
+  <xs:element name="fa"><xs:complexType><xs:attribute name="g" type="s:sm" fixed="5"/></xs:complexType></xs:element>`
 
 // facetMember is codegen's sealed interface for facetSchema's m, and
 // facetMemberInt, facetMemberEarly and facetMemberDate its variants.
@@ -59,7 +63,8 @@ var facetMemberVariants = WithBranches[facetMember](facetMemberInt(0), facetMemb
 // ·active basic member· (dt-active-member): 2010-10-10 as xs:date's variant
 // encodes, early's {test} false for it, and 2000-01-01 as xs:date's variant
 // is item 7, early being active, as is 15 under n, which nested's facet
-// rejects, leaving no member active.
+// rejects, leaving no member active; and f's and fa's fixed {value
+// constraint}, of sm, held by its value (heldTo) and written.
 func TestAppendAssertionsFacet(t *testing.T) {
 	schema := schemaOf(t, facetSchema)
 	roundTrip(t, schema, sname("a"), int32(5), `<a xmlns="urn:s">5</a>`, deepEqual[int32])
@@ -68,6 +73,8 @@ func TestAppendAssertionsFacet(t *testing.T) {
 	roundTrip(t, schema, sname("n"), unionU(unionUInt(5)), `<n xmlns="urn:s">5</n>`, deepEqual[unionU], unionVariants...)
 	roundTrip(t, schema, sname("m"), facetMember(facetMemberDate(unionDateOf(2010, 10, 10))), `<m xmlns="urn:s">2010-10-10</m>`, deepEqual[facetMember], facetMemberVariants)
 	roundTrip(t, schema, sname("m"), facetMember(facetMemberEarly(unionDateOf(2000, 1, 1))), `<m xmlns="urn:s">2000-01-01</m>`, deepEqual[facetMember], facetMemberVariants)
+	roundTrip(t, schema, sname("f"), int32(5), `<f xmlns="urn:s">5</f>`, deepEqual[int32])
+	roundTrip(t, schema, sname("fa"), vcGlobal{G: 5}, `<fa xmlns="urn:s" g="5"/>`, deepEqual[vcGlobal])
 	for _, row := range []struct {
 		name string
 		err  func() ([]byte, error)
@@ -149,7 +156,7 @@ func TestAppendAssertionsFacetUndecided(t *testing.T) {
 // n's fails under an assessUnionAssertions that reads st's own facets alone.
 func TestFacetAssertionsAssess(t *testing.T) {
 	schema := schemaOf(t, facetSchema)
-	for _, name := range []string{"a", "l", "o", "m", "n", "d", "du"} {
+	for _, name := range []string{"a", "l", "o", "m", "n", "d", "du", "f", "fa"} {
 		decl, ok := schema.Element(sname(name))
 		if !ok {
 			t.Fatalf("no declaration %s", name)

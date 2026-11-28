@@ -247,23 +247,24 @@ var ErrInvalidValue = errors.New("codec: Append: a value no valid document holds
 //     reaching a strict or lax wildcard particle, a strict or lax {open content} or an xs:anyType element holds, or in an attribute a strict or lax
 //     {attribute wildcard}'s field holds, which the assessment of item 8 finds no ·declared entity name· (Structures §3.16.4 cvc-simple-type clause 3), the
 //     document Append writes having no DTD to declare one, its detail that violation's text, ahead of item 8; or a value item 6 holds to a fixed {value
-//     constraint} whose comparison value.ConstraintMatches leaves undecided, such as a NOTATION {lexical form} naming no declared notation, and the empty
-//     text of an element of simple type or of simple content whose default's {value} it is not, or whose comparison is undecided, since Append writes it as
-//     an empty element that takes on the default (cvc-elt clause 5.1), though another lexical, such as a single space for an xs:token, may hold the value; or
-//     a value written as an element whose declaration has a {type table}, a branch of the sealed interface over its governing types (codegen's package doc,
-//     "# Element declarations") or its one governing type, whose table, over the attributes Append writes on that element and its [inherited attributes],
-//     composed as Decode composes them (validate.Validator.HandedDown), selects a type other than the one the value is written as, xs:error among them, or
-//     leaves the selection undecided, a {test} package xpath does not evaluate (Structures §3.3.4.1 key-cta-select, §3.12.4 key-cta-ta-select), whatever else
-//     rejects it, since a {test} reads the attributes as written, so that a document holding the value under another spelling, an attribute Decode supplies
-//     from a default that Append writes among them, may select the type its branch holds. The values with a lexical other than the one Append writes, the
-//     ones whose rejection by a pattern facet is this item, a union's own pattern facet among them, read once the variant's member is its text's ·active
-//     basic member·, are: a union's value whose member value is one; every xs:boolean, xs:decimal-primitive, xs:dateTime, xs:dateTimeStamp, xs:time and
-//     xs:duration-primitive value; every xs:float, xs:double and xs:precisionDecimal value other than NaN and -INF; an xs:date, xs:gYearMonth or xs:gYear
-//     value whose timezoneOffset is 0, spelled Z, +00:00 or -00:00 (§D.2.2's note), or whose year is 0, spelled 0000 or -0000; an xs:gMonthDay, xs:gDay or
-//     xs:gMonth value whose timezoneOffset is 0; an xs:hexBinary value one of whose octets holds a hex digit A to F (§3.3.15.2); every xs:base64Binary value
-//     but the empty one (§3.3.16.2); an xs:QName or xs:NOTATION value whose namespace name is not absent; and no xs:string- or xs:anyURI-primitive value,
-//     each being its own whiteSpace-normalized form. NaN and -INF, of xs:float, xs:double and xs:precisionDecimal alike, are written NaN and -INF, their only
-//     lexicals (§3.3.4.2, §3.3.5.2, precisionDecimal §3.2), so a pattern facet of their own simple type that rejects one of them is item 6, not this item.
+//     constraint} whose comparison value.ConstraintMatches leaves undecided, such as a NOTATION {lexical form} naming no declared notation or a {test} of an
+//     assertions facet the assessment's evaluator declines, and the empty text of an element of simple type or of simple content whose default's {value} it
+//     is not, or whose comparison is undecided, since Append writes it as an empty element that takes on the default (cvc-elt clause 5.1), though another
+//     lexical, such as a single space for an xs:token, may hold the value; or a value written as an element whose declaration has a {type table}, a branch of
+//     the sealed interface over its governing types (codegen's package doc, "# Element declarations") or its one governing type, whose table, over the
+//     attributes Append writes on that element and its [inherited attributes], composed as Decode composes them (validate.Validator.HandedDown), selects a
+//     type other than the one the value is written as, xs:error among them, or leaves the selection undecided, a {test} package xpath does not evaluate
+//     (Structures §3.3.4.1 key-cta-select, §3.12.4 key-cta-ta-select), whatever else rejects it, since a {test} reads the attributes as written, so that a
+//     document holding the value under another spelling, an attribute Decode supplies from a default that Append writes among them, may select the type its
+//     branch holds. The values with a lexical other than the one Append writes, the ones whose rejection by a pattern facet is this item, a union's own
+//     pattern facet among them, read once the variant's member is its text's ·active basic member·, are: a union's value whose member value is one; every
+//     xs:boolean, xs:decimal-primitive, xs:dateTime, xs:dateTimeStamp, xs:time and xs:duration-primitive value; every xs:float, xs:double and
+//     xs:precisionDecimal value other than NaN and -INF; an xs:date, xs:gYearMonth or xs:gYear value whose timezoneOffset is 0, spelled Z, +00:00 or -00:00
+//     (§D.2.2's note), or whose year is 0, spelled 0000 or -0000; an xs:gMonthDay, xs:gDay or xs:gMonth value whose timezoneOffset is 0; an xs:hexBinary
+//     value one of whose octets holds a hex digit A to F (§3.3.15.2); every xs:base64Binary value but the empty one (§3.3.16.2); an xs:QName or xs:NOTATION
+//     value whose namespace name is not absent; and no xs:string- or xs:anyURI-primitive value, each being its own whiteSpace-normalized form. NaN and -INF,
+//     of xs:float, xs:double and xs:precisionDecimal alike, are written NaN and -INF, their only lexicals (§3.3.4.2, §3.3.5.2, precisionDecimal §3.2), so a
+//     pattern facet of their own simple type that rejects one of them is item 6, not this item.
 //  8. An assessed document validate charges: the error item 3 of [Decode]'s
 //     doc states for it, which errors.Is also reports as [ErrInvalidValue],
 //     each violation charged to the written document, a
@@ -2580,13 +2581,13 @@ func (e *encoder) simpleElement(at writeAt, s scalar, v reflect.Value) error {
 // elementConstraint holds w, what Append writes as the character content of
 // decl's element for the value at path, of st, the element's simple type or
 // its type's {content type}.{simple type definition}, subject naming st, to
-// decl's {value constraint} (heldTo), where w recorded no item 6 or 7 error
-// of [Append]'s doc: a non-empty text under a fixed constraint, as
-// Structures §3.3.4.3 cvc-elt clause 5.2.2.2.2 compares it, and the empty
-// text under either variety, which Append writes as an empty-element tag, to
-// which clause 5.1 and §3.3.5.4 sic-eltType supply the constraint's {lexical
-// form}. A non-empty text under a default is written whatever it holds:
-// clause 5.2 compares nothing to a default.
+// decl's {value constraint} (heldTo), where w is ok (written): a non-empty
+// text under a fixed constraint, as Structures §3.3.4.3 cvc-elt clause
+// 5.2.2.2.2 compares it, and the empty text under either variety, which
+// Append writes as an empty-element tag, to which clause 5.1 and §3.3.5.4
+// sic-eltType supply the constraint's {lexical form}. A non-empty text under
+// a default is written whatever it holds: clause 5.2 compares nothing to a
+// default.
 func (e *encoder) elementConstraint(decl xsd.ElementDeclaration, st *xsd.SimpleType, w written, path, subject string) {
 	vc, has := decl.ValueConstraint()
 	if !has || !w.ok {
@@ -2602,14 +2603,14 @@ func (e *encoder) elementConstraint(decl xsd.ElementDeclaration, st *xsd.SimpleT
 }
 
 // attributeFixed holds w, what Append writes as a's attribute for the value
-// at path, to a's fixed {value constraint} (heldTo), where w recorded no
-// item 6 or 7 error of [Append]'s doc: the use's own, which Structures
-// §3.5.4 cvc-au reads, then its declaration's, which §3.2.4.1 cvc-attribute
-// clause 4 reads, each separately and never the ·effective value constraint·
-// alone (xsd.Schema.EffectiveValueConstraint), since a use's default would
-// hide its declaration's fixed one. A default is read by neither rule, and
-// Append writes every attribute a value holds, so that no attribute it
-// writes is ·defaulted· (§3.4.4.2 key-dflt-att).
+// at path, to a's fixed {value constraint} (heldTo), where w is ok (written):
+// the use's own, which Structures §3.5.4 cvc-au reads, then its
+// declaration's, which §3.2.4.1 cvc-attribute clause 4 reads, each separately
+// and never the ·effective value constraint· alone
+// (xsd.Schema.EffectiveValueConstraint), since a use's default would hide its
+// declaration's fixed one. A default is read by neither rule, and Append
+// writes every attribute a value holds, so that no attribute it writes is
+// ·defaulted· (§3.4.4.2 key-dflt-att).
 func (e *encoder) attributeFixed(a attribute, w written, path string) {
 	if !w.ok {
 		return
@@ -2705,11 +2706,12 @@ func (e *encoder) declineValue(c construct, subject, path, shown, cause string) 
 
 // written is what Append's write of one simple value found: text, the text it
 // writes; ok, that it recorded no item 6 or 7 error of [Append]'s doc for the
-// value; other, that the value has a lexical other than text, which a pattern
-// facet may match where it rejects text (Datatypes §2.1's note); and
-// spelling, that text spells an xs:QName or xs:NOTATION value, which has no
-// canonical representation, or holds a list item or a union's member value
-// that does.
+// value and left no union's ·active basic member· undecided, a member's {test}
+// e.assertions declines (encoder.activeMember), which e.undecided holds;
+// other, that the value has a lexical other than text, which a pattern facet
+// may match where it rejects text (Datatypes §2.1's note); and spelling, that
+// text spells an xs:QName or xs:NOTATION value, which has no canonical
+// representation, or holds a list item or a union's member value that does.
 type written struct {
 	text            string
 	ok              bool
