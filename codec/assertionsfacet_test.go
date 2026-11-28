@@ -17,9 +17,11 @@ import (
 // that early's {test} decides which member is ·active· (dt-active-member)
 // for a date; n, a union whose member union, nested, carries the facet; and
 // d, an xs:int whose {test} the XPath subset declines, a for expression, and
-// du, the union of d and xs:date, and di, the union of d and xs:int; f, an
-// element of sm, an xs:int below 10, fixed 5, and fa, whose attribute use g
-// of sm is fixed 5.
+// du, the union of d and xs:date; declinedInt, the union of declined and
+// xs:int, the type of the element di, of the list ldi's items and of adi's
+// attribute g, and ndi, the union of nd, a union of declined alone, and
+// xs:int; fd, an element of declined fixed 5; f, an element of sm, an xs:int
+// below 10, fixed 5, and fa, whose attribute use g of sm is fixed 5.
 const facetSchema = `
   <xs:element name="a"><xs:simpleType><xs:restriction base="xs:int"><xs:assertion test="$value lt 10"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="l"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="xs:int"/></xs:simpleType>
@@ -34,7 +36,13 @@ const facetSchema = `
   <xs:simpleType name="declined"><xs:restriction base="xs:int"><xs:assertion test="(for $x in $value return $x) lt 10"/></xs:restriction></xs:simpleType>
   <xs:element name="d" type="s:declined"/>
   <xs:element name="du"><xs:simpleType><xs:union memberTypes="s:declined xs:date"/></xs:simpleType></xs:element>
-  <xs:element name="di"><xs:simpleType><xs:union memberTypes="s:declined xs:int"/></xs:simpleType></xs:element>
+  <xs:simpleType name="declinedInt"><xs:union memberTypes="s:declined xs:int"/></xs:simpleType>
+  <xs:element name="di" type="s:declinedInt"/>
+  <xs:element name="ldi"><xs:simpleType><xs:list itemType="s:declinedInt"/></xs:simpleType></xs:element>
+  <xs:element name="adi"><xs:complexType><xs:attribute name="g" type="s:declinedInt"/></xs:complexType></xs:element>
+  <xs:simpleType name="nd"><xs:union memberTypes="s:declined"/></xs:simpleType>
+  <xs:element name="ndi"><xs:simpleType><xs:union memberTypes="s:nd xs:int"/></xs:simpleType></xs:element>
+  <xs:element name="fd" type="s:declined" fixed="5"/>
   <xs:simpleType name="sm"><xs:restriction base="xs:int"><xs:assertion test="$value lt 10"/></xs:restriction></xs:simpleType>
   <xs:element name="f" type="s:sm" fixed="5"/>
   <xs:element name="fa"><xs:complexType><xs:attribute name="g" type="s:sm" fixed="5"/></xs:complexType></xs:element>`
@@ -55,13 +63,16 @@ func (facetMemberDate) isFacetMember()  {}
 // facetMemberVariants is the WithBranches set of facetMember.
 var facetMemberVariants = WithBranches[facetMember](facetMemberInt(0), facetMemberEarly{}, facetMemberDate{})
 
-// facetDeclinedInt is codegen's sealed interface for facetSchema's di, and
+// facetDeclinedInt has the shape of codegen's sealed interface for
+// facetSchema's declinedInt and for ndi, whose basic members are the same, and
 // facetDeclinedIntDeclined and facetDeclinedIntInt its variants, matched to
-// di's members declined and xs:int in that order.
+// the members declined and xs:int in that order; facetDeclinedIntAttr is adi's
+// struct.
 type (
 	facetDeclinedInt         interface{ isFacetDeclinedInt() }
 	facetDeclinedIntDeclined int32
 	facetDeclinedIntInt      int32
+	facetDeclinedIntAttr     struct{ G facetDeclinedInt }
 )
 
 func (facetDeclinedIntDeclined) isFacetDeclinedInt() {}
@@ -156,6 +167,15 @@ func TestAppendAssertionsFacetUndecided(t *testing.T) {
 		{"declining member first", func() ([]byte, error) {
 			return appendChecked(t, []byte("pre"), schema, strict.New(), sname("di"), facetDeclinedInt(facetDeclinedIntInt(5)), facetDeclinedIntVariants)
 		}},
+		{"list item", func() ([]byte, error) {
+			return appendChecked(t, []byte("pre"), schema, strict.New(), sname("ldi"), []facetDeclinedInt{facetDeclinedIntInt(5)}, facetDeclinedIntVariants)
+		}},
+		{"attribute", func() ([]byte, error) {
+			return appendChecked(t, []byte("pre"), schema, strict.New(), sname("adi"), facetDeclinedIntAttr{G: facetDeclinedIntInt(5)}, facetDeclinedIntVariants)
+		}},
+		{"member union", func() ([]byte, error) {
+			return appendChecked(t, []byte("pre"), schema, strict.New(), sname("ndi"), facetDeclinedInt(facetDeclinedIntInt(5)), facetDeclinedIntVariants)
+		}},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			got, err := row.err()
@@ -168,6 +188,10 @@ func TestAppendAssertionsFacetUndecided(t *testing.T) {
 			}
 		})
 	}
+	t.Run("fixed value", func(t *testing.T) {
+		_, err := appendChecked(t, nil, schema, strict.New(), sname("fd"), int32(5))
+		_ = asDecline(t, err, "codec does not encode a value whose agreement with its value constraint value.ConstraintMatches does not decide")
+	})
 }
 
 // TestFacetAssertionsAssess pins elementEncodes' bool for a simple type with
@@ -176,7 +200,7 @@ func TestAppendAssertionsFacetUndecided(t *testing.T) {
 // n's fails under an assessUnionAssertions that reads st's own facets alone.
 func TestFacetAssertionsAssess(t *testing.T) {
 	schema := schemaOf(t, facetSchema)
-	for _, name := range []string{"a", "l", "o", "m", "n", "d", "du", "di", "f", "fa"} {
+	for _, name := range []string{"a", "l", "o", "m", "n", "d", "du", "di", "ldi", "adi", "ndi", "fd", "f", "fa"} {
 		decl, ok := schema.Element(sname(name))
 		if !ok {
 			t.Fatalf("no declaration %s", name)
