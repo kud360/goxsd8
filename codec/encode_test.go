@@ -1346,24 +1346,13 @@ func TestAppendDeclines(t *testing.T) {
 		{"list of a minted primitive", encodePrimitiveName, simpleOf(`<xs:list itemType="s:money"/>`)},
 		{"list of union of an ENTITY member", entityTypeName, simpleOf(`<xs:list><xs:simpleType><xs:union memberTypes="xs:int xs:ENTITY"/></xs:simpleType></xs:list>`)},
 		{"ENTITIES", entityTypeName, `<xs:element name="%[1]s" type="xs:ENTITIES"/>`},
-		{"list assertions", "a simple type with an assertions facet", simpleOf(`<xs:restriction base="xs:NMTOKENS"><xs:assertion test="true()"/></xs:restriction>`)},
-		{"inherited list assertions", "a simple type with an assertions facet", `<xs:simpleType name="assertedList%[1]s"><xs:restriction base="xs:NMTOKENS"><xs:assertion test="true()"/></xs:restriction></xs:simpleType>` + simpleOf(`<xs:restriction base="s:assertedList%[1]s"><xs:maxLength value="3"/></xs:restriction>`)},
-		{"list item assertions", "a simple type with an assertions facet", `<xs:simpleType name="assertedItem%[1]s"><xs:restriction base="xs:string"><xs:assertion test="true()"/></xs:restriction></xs:simpleType>` + simpleOf(`<xs:list itemType="s:assertedItem%[1]s"/>`)},
 		{"union of an ENTITY member", entityTypeName, simpleOf(`<xs:union memberTypes="xs:int xs:ENTITY"/>`)},
 		{"union of a minted member", encodePrimitiveName, simpleOf(`<xs:union memberTypes="xs:int s:money"/>`)},
-		{"union assertions", "a simple type with an assertions facet", simpleOf(`<xs:restriction><xs:simpleType><xs:union memberTypes="xs:int xs:date"/></xs:simpleType><xs:assertion test="true()"/></xs:restriction>`)},
-		{"member union assertions", "a simple type with an assertions facet", `<xs:simpleType name="assertedUnion%[1]s"><xs:restriction><xs:simpleType><xs:union memberTypes="xs:int"/></xs:simpleType><xs:assertion test="true()"/></xs:restriction></xs:simpleType>` +
-			simpleOf(`<xs:union memberTypes="s:assertedUnion%[1]s xs:date"/>`)},
 		{"minted primitive", encodePrimitiveName, `<xs:element name="%[1]s" type="s:money"/>`},
 		{"minted primitive attribute", encodePrimitiveName, complexOf(`<xs:attribute name="a" type="s:money"/>`)},
 		{"ENTITY", entityTypeName, `<xs:element name="%[1]s" type="xs:ENTITY"/>`},
 		{"ENTITY particle", entityTypeName, sequence(`<xs:element name="a" type="xs:ENTITY"/>`)},
 		{"ENTITY restriction", entityTypeName, simpleOf(`<xs:restriction base="xs:ENTITY"/>`)},
-		{"assertions", "a simple type with an assertions facet", simpleOf(`<xs:restriction base="xs:string"><xs:assertion test="true()"/></xs:restriction>`)},
-		{"decimal assertions", "a simple type with an assertions facet", simpleOf(`<xs:restriction base="xs:decimal"><xs:assertion test="true()"/></xs:restriction>`)},
-		{"boolean assertions", "a simple type with an assertions facet", simpleOf(`<xs:restriction base="xs:boolean"><xs:assertion test="true()"/></xs:restriction>`)},
-		{"date assertions", "a simple type with an assertions facet", simpleOf(`<xs:restriction base="xs:date"><xs:assertion test="true()"/></xs:restriction>`)},
-		{"inherited assertions", "a simple type with an assertions facet", `<xs:simpleType name="asserted%[1]s"><xs:restriction base="xs:string"><xs:assertion test="true()"/></xs:restriction></xs:simpleType>` + simpleOf(`<xs:restriction base="s:asserted%[1]s"><xs:maxLength value="3"/></xs:restriction>`)},
 		{"particle type table abstract default slot", abstractTypeName, `<xs:complexType name="ab%[1]s" abstract="true"/>` + sequence(`<xs:element name="a"><xs:alternative test="@b" type="xs:anyType"/><xs:alternative type="s:ab%[1]s"/></xs:element>`)},
 		{"particle identity constraint", identityName, sequence(`<xs:element name="a" type="xs:string"><xs:unique name="u%[1]s"><xs:selector xpath="."/><xs:field xpath="..[1]"/></xs:unique></xs:element>`)},
 	}
@@ -3642,18 +3631,12 @@ func TestAppendUnionNoCanonical(t *testing.T) {
 
 // TestAppendUnionDeclineSubject pins the detail of a union's item 4 decline:
 // a basic member's construct names the member after the union, as Decode's
-// does, and a member union's assertions facet names that union, which
-// goshape.BasicMembers flattens away.
+// does.
 func TestAppendUnionDeclineSubject(t *testing.T) {
-	schema := schemaOf(t, `<xs:element name="id"><xs:simpleType><xs:union memberTypes="xs:int xs:ENTITY"/></xs:simpleType></xs:element>
-<xs:simpleType name="asserted"><xs:restriction><xs:simpleType><xs:union memberTypes="xs:int"/></xs:simpleType><xs:assertion test="true()"/></xs:restriction></xs:simpleType>
-<xs:element name="mu"><xs:simpleType><xs:union memberTypes="s:asserted xs:date"/></xs:simpleType></xs:element>`)
+	schema := schemaOf(t, `<xs:element name="id"><xs:simpleType><xs:union memberTypes="xs:int xs:ENTITY"/></xs:simpleType></xs:element>`)
 	err := CheckAppend[unionU](schema, sname("id"))
 	_ = asDecline(t, err, "codec does not encode a simple type derived from xs:ENTITY: simple type the anonymous simple type of element {urn:s}id declared at s.xsd:")
 	holds(t, err, ", through the union's basic member xs:ENTITY;")
-	err = CheckAppend[unionU](schema, sname("mu"))
-	_ = asDecline(t, err, "codec does not encode a simple type with an assertions facet: simple type the anonymous simple type of element {urn:s}mu declared at s.xsd:")
-	holds(t, err, ", through the union's member union {urn:s}asserted, a type defined at s.xsd:")
 }
 
 // TestCheckAppendUnionMismatch pins item 5 of Append's doc for a union's
@@ -4862,23 +4845,23 @@ func TestAppendSimpleContentInvalid(t *testing.T) {
 // content's {simple type definition}, named after the complex type it is the
 // {content type} of, as TestDeclineErrorTextSimpleContent pins CheckDecode's:
 // for a named one, xs:ENTITY an extension's base, and for the anonymous one a
-// restriction carrying an assertions facet gives.
+// restriction of a base whose {simple type definition} is xs:ENTITY gives.
 func TestAppendSimpleContentDeclineText(t *testing.T) {
 	named := schemaOf(t, root(`<xs:simpleContent><xs:extension base="xs:ENTITY"><xs:attribute name="k" type="xs:string"/></xs:extension></xs:simpleContent>`))
 	const wantNamed = "codec does not encode a simple type derived from xs:ENTITY: the {type definition} of element {urn:s}r declared at s.xsd:1:181, a type defined at s.xsd:1:202, through its {content type}'s {simple type definition} xs:ENTITY; an encoder refusal, not a schema or value fault"
 	if err := CheckAppend[struct{}](named, rootName); err == nil || err.Error() != wantNamed {
 		t.Errorf("CheckAppend = %v, want %q", err, wantNamed)
 	}
-	anon := schemaOf(t, `<xs:complexType name="b"><xs:simpleContent><xs:extension base="xs:string"/></xs:simpleContent></xs:complexType>`+
-		root(`<xs:simpleContent><xs:restriction base="s:b"><xs:assertion test="true()"/></xs:restriction></xs:simpleContent>`))
-	const wantAnon = "codec does not encode a simple type with an assertions facet: the {type definition} of element {urn:s}r declared at s.xsd:1:292, a type defined at s.xsd:1:313, through its {content type}'s anonymous {simple type definition}, a type defined at s.xsd:1:347; an encoder refusal, not a schema or value fault"
+	anon := schemaOf(t, `<xs:complexType name="b"><xs:simpleContent><xs:extension base="xs:ENTITY"/></xs:simpleContent></xs:complexType>`+
+		root(`<xs:simpleContent><xs:restriction base="s:b"><xs:maxLength value="3"/></xs:restriction></xs:simpleContent>`))
+	const wantAnon = "codec does not encode a simple type derived from xs:ENTITY: the {type definition} of element {urn:s}r declared at s.xsd:1:292, a type defined at s.xsd:1:313, through its {content type}'s anonymous {simple type definition}, a type defined at s.xsd:1:347; an encoder refusal, not a schema or value fault"
 	err := CheckAppend[struct{}](anon, rootName)
 	if err == nil || err.Error() != wantAnon {
 		t.Errorf("CheckAppend = %v, want %q", err, wantAnon)
 	}
 	var de *DeclineError
-	if !errors.As(err, &de) || de.Construct() != (Construct{constructAssertions}) {
-		t.Errorf("Construct = %v, want %s", err, constructAssertions.name())
+	if !errors.As(err, &de) || de.Construct() != (Construct{constructEntityType}) {
+		t.Errorf("Construct = %v, want %s", err, constructEntityType.name())
 	}
 }
 

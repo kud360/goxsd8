@@ -36,9 +36,9 @@
 //
 // Declines today, with a [*DeclineError], among others: untracked content
 // models; indistinguishable branches; some nillable declarations; xsi:type,
-// item 7 of [Decode]'s doc; and, on encode, types derived from xs:ENTITY,
-// simple types with an assertions facet and the values item 7 of [Append]'s
-// doc names. "# What decodes" and "# What encodes" each list the rest.
+// item 7 of [Decode]'s doc; and, on encode, types derived from xs:ENTITY
+// and the values item 7 of [Append]'s doc names. "# What decodes" and "#
+// What encodes" each list the rest.
 //
 // [Decode] assesses the instance itself, so no separate validate call
 // precedes it; its doc states how. [Append]'s doc states when it assesses the
@@ -569,19 +569,17 @@
 //   - xs:anySimpleType or xs:anyAtomicType itself (Datatypes §2.4.2
 //     dt-special), into string.
 //   - An atomic simple type whose {primitive type definition} is one the list
-//     of primitives below names, into the Go type that list gives it. It has
-//     no assertions facet, its own or inherited. It is not derived from
-//     xs:ENTITY, though xs:ENTITY's primitive is xs:string; one derived from
-//     xs:ID or xs:IDREF encodes, and [Append]'s doc states when Append
-//     assesses what it writes.
-//   - A list simple type whose {item type definition} encodes and which has
-//     no assertions facet, its own or inherited, into []V, V its item's Go
-//     type.
+//     of primitives below names, into the Go type that list gives it. It is
+//     not derived from xs:ENTITY, though xs:ENTITY's primitive is xs:string;
+//     one derived from xs:ID or xs:IDREF encodes, and so does one with an
+//     assertions facet, its own or inherited, and [Append]'s doc states when
+//     Append assesses what it writes and under what evaluator it decides each
+//     {test}.
+//   - A list simple type whose {item type definition} encodes, into []V, V
+//     its item's Go type.
 //   - A union simple type (Datatypes §2.4.1.3) each of whose basic members, in
 //     codegen's basic-member order (codegen's package doc, "# Simple types"),
-//     is an atomic or list simple type that encodes, and neither it
-//     nor any union among its {member type definitions}, at any depth, has an
-//     assertions facet, its own or inherited, into codegen's sealed
+//     is an atomic or list simple type that encodes, into codegen's sealed
 //     interface, whose variants [WithBranches] supplies, as "# What decodes"
 //     states.
 //

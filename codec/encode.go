@@ -52,19 +52,19 @@ var ErrInvalidValue = errors.New("codec: Append: a value no valid document holds
 //   - outside the items: a plain error, as the paragraphs after the list state.
 //
 // In the document it appends to dst, Append writes each simple value in its
-// canonical representation (Datatypes §2.3.1 dt-canonical-representation),
-// the form the Canonical of its governing mapping on backend
+// canonical representation (Datatypes §2.3.1 dt-canonical-representation), the
+// form the Canonical of its governing mapping on backend
 // (value.GoverningMapping) renders, which for an xs:precisionDecimal zero,
 // whose canonical representation precisionDecimal §6 f-precDecCanmap does not
-// decide, is that form alone, but for an xs:QName or xs:NOTATION value,
-// which has none (§3.3.18, §3.3.19), and a value of xs:anySimpleType or
+// decide, is that form alone, but for an xs:QName or xs:NOTATION value, which
+// has none (§3.3.18, §3.3.19), and a value of xs:anySimpleType or
 // xs:anyAtomicType itself, which has none either, canonical mappings being
 // defined for primitive datatypes and inherited by those derived from them
-// (§2.1's note), and never for a special one (§2.4.2 dt-special),
-// each written as the package doc's "# What encodes" states. It assesses the
-// document it writes, the bytes past len(dst) alone, through package validate,
-// on backend and under no URI, exactly when an element declaration item 4
-// examines, the document element's or one a particle reaches at any depth, has
+// (§2.1's note), and never for a special one (§2.4.2 dt-special), each written
+// as the package doc's "# What encodes" states. It assesses the document it
+// writes, the bytes past len(dst) alone, through package validate, on backend
+// and under no URI, exactly when an element declaration item 4 examines, the
+// document element's or one a particle reaches at any depth, has
 // {identity-constraint definitions} (Structures §3.3.4.3 cvc-elt clause 6,
 // §3.11.4 cvc-identity-constraint), or when a simple type item 4 examines, an
 // element's, a complex type's simple content's, an attribute's, a list's item
@@ -72,26 +72,36 @@ var ErrInvalidValue = errors.New("codec: Append: a value no valid document holds
 // either (§3.3.4.5 cvc-id, cvc-elt clause 7), whatever variant a union's value
 // holds, or when a complex type item 4 examines has {assertions}, its own or
 // inherited (§3.4.4.2 cvc-complex-type clause 6, §3.13.4.1 cvc-assertion), or
-// when item 4's walk reaches a wildcard particle with {process
-// contents} strict or lax, or an element declaration whose {type definition} is
-// xs:anyType itself, whose content Append writes raw and in which a top-level
-// declaration or an xsi:type may govern an item (§3.3.4.6 key-governing-ed
-// clause 3, key-governing-type-elem clause 8, §3.4.7), or when a complex type
-// item 4 examines has an {open content}, its own or inherited, whose {wildcard}
-// has {process contents} strict or lax, whose children Append writes raw, as
-// the package doc's "# What encodes" places them, and in which a top-level
-// declaration or an xsi:type may govern an item (key-governing-ed clause 4),
-// or when a complex type item 4 examines has an {attribute wildcard}, the
-// effective one, with {process contents} strict or lax, whose field's
-// attributes Append writes raw and in which a top-level attribute declaration
-// governs an attribute its expanded name resolves to (§3.2.4.2
+// when a simple type item 4 examines, as the cvc-id condition lists them, or a
+// union among a union's {member type definitions} at any depth, has an
+// assertions facet, its own or inherited (Datatypes §4.3.13.3
+// cvc-assertions-valid), or when item 4's walk reaches a wildcard particle with
+// {process contents} strict or lax, or an element declaration whose {type
+// definition} is xs:anyType itself, whose content Append writes raw and in
+// which a top-level declaration or an xsi:type may govern an item (§3.3.4.6
+// key-governing-ed clause 3, key-governing-type-elem clause 8, §3.4.7), or when
+// a complex type item 4 examines has an {open content}, its own or inherited,
+// whose {wildcard} has {process contents} strict or lax, whose children Append
+// writes raw, as the package doc's "# What encodes" places them, and in which a
+// top-level declaration or an xsi:type may govern an item (key-governing-ed
+// clause 4), or when a complex type item 4 examines has an {attribute
+// wildcard}, the effective one, with {process contents} strict or lax, whose
+// field's attributes Append writes raw and in which a top-level attribute
+// declaration governs an attribute its expanded name resolves to (§3.2.4.2
 // key-governing-ad clause 3, §3.10.4.1 cvc-wildcard), each of which holds for
 // every value of T or for none, and runs no assessment otherwise: a caller
 // wanting a verdict on such a document assesses it through package validate, as
-// any document. The package doc's "# What encodes" section states the slice
-// Append encodes and the document it writes. On error Append returns dst
-// unextended, its bytes beyond len(dst) possibly overwritten, and the first of
-// these that applies:
+// any document. Where its write reaches a {test} of a simple type's assertions
+// facet, Append decides each {test} under the evaluator that assessment hands
+// every {test} it reads (validate.Result.FacetAssertions), at the one current
+// dateTime validate's package doc, "Assessment semantics designed in from the
+// start", says it reads, by writing the document again once it is assessed:
+// items 6 and 7 below, a union value's ·active basic member· among them, which
+// a member's facet decides (Datatypes dt-active-member), are that second
+// write's, of the same bytes. The package doc's "# What encodes" section states
+// the slice Append encodes and the document it writes. On error Append returns
+// dst unextended, its bytes beyond len(dst) possibly overwritten, and the first
+// of these that applies:
 //
 //  1. A nil schema or a nil backend: a plain error.
 //  2. No top-level element declaration of schema has the expanded name name:
@@ -192,9 +202,10 @@ var ErrInvalidValue = errors.New("codec: Append: a value no valid document holds
 //     than "" and the constraint's {lexical form}, matched as a string (clause 5.2.2.2.1); a MixedChild whose
 //     Element is a nil sealed interface, which Decode never returns and which holds no child (codegen's package
 //     doc, "# Complex types"); or a value whose simple type rejects it, a value.ValidateLexical error
-//     value.IsDatatypeVerdict reports as a verdict, a facet's rejection or a backend Parse's among them, that
-//     error wrapped, but for item 7's pattern and union-variant cases, a list's own facets read once every item
-//     has passed its own checks.
+//     value.IsDatatypeVerdict reports as a verdict, a facet's rejection or a backend Parse's among them, an
+//     assertions facet's under the evaluator the paragraph after the errors summary names, that error wrapped,
+//     but for item 7's pattern and union-variant cases, a list's own facets read once every item has passed its
+//     own checks, and a union's variant's member's before the union's own.
 //  7. A value with no canonical representation or no spelling Append writes, or one Append declines at its {value constraint}, the first in document
 //     order as item 6 counts: its *DeclineError. That is a governing mapping with no Canonical, a Canonical that fails for the value, such as
 //     strict's for the zero xs:yearMonthDuration (Datatypes §3.4.26.1's note), or a value with a lexical other than the one Append writes, or a list
@@ -261,7 +272,7 @@ var ErrInvalidValue = errors.New("codec: Append: a value no valid document holds
 //     cvc-id one naming the ID and the clause it breaks, 1, an ID no element
 //     is bound to or an IDREF no ID matches, or 2, an ID bound to more than
 //     one element (§3.17.5.2 sic-id). Where Append assesses by no condition
-//     but the first three above, a violation of any other rule is a fault of
+//     but the first four above, a violation of any other rule is a fault of
 //     Append's, reported so all the same; otherwise every violation is the
 //     value's. Under either, a cvc-assertion violation whose {test} reads the
 //     string value of an element or attribute, which Append spells as the
@@ -272,14 +283,22 @@ var ErrInvalidValue = errors.New("codec: Append: a value no valid document holds
 //     namespace binding Append declares, a fresh pN among them, rather than
 //     from the value.
 //  9. An assessed document validate leaves undecided: the error item 4 of
-//     [Decode]'s doc states for it.
+//     [Decode]'s doc states for it, a {test} of a simple type's assertions
+//     facet that package xpath does not evaluate among its causes, which
+//     Append's write reads as undecided, a union's ·active basic member· it
+//     would decide among them, so that no later member is made active.
 //
 // A plain error is no *DeclineError and wraps none of [ErrTypeMismatch],
 // [ErrInvalidValue], [ErrUndeclaredElement], [ErrAbstractElement] and
 // errors.ErrUnsupported; whether it wraps an *xsderr.Error does not tell its
 // item. A source fault validate/xmlsrc.Validate reports in the document an
 // assessment reads, in either channel it carries one in, is a plain error in
-// place of items 8 and 9.
+// place of items 8 and 9; where it is that function's own error, so that no
+// Result stands and no evaluator exists to decide a {test} under, a document
+// whose write reaches one returns the first item 6, then item 7, error the
+// write found deciding no {test}, ahead of the fault. A {test} Append's
+// write leaves undecided, where the assessment charges nothing and decides
+// the document all the same, is a plain error naming the {test}.
 //
 // A fault of backend found at a value, in place of that value's item 6 or 7, is
 // a plain error too, returned at once and naming the value's Go path and simple
@@ -302,7 +321,8 @@ var ErrInvalidValue = errors.New("codec: Append: a value no valid document holds
 // f-hexBinaryCanonical and §3.3.16.2's Canonical-base64Binary), or an error
 // of value.ValidateLexical or, identifying a union value's ·active basic
 // member·, of value.ValidatingType that value.IsDatatypeVerdict does not
-// report as a verdict.
+// report as a verdict, but for a decline value.IsAssertionDeclined reports,
+// which item 9 states.
 //
 // Of opts Append reads only the sets [WithBranches] and
 // [WithPrecisionDecimalArms] supply. Items 2 to 5 read no value;
@@ -332,9 +352,16 @@ func encodeValue(dst []byte, schema *xsd.Schema, backend value.Backend, name xsd
 	if err != nil {
 		return dst, err
 	}
-	e := &encoder{schema: schema, backend: backend, validator: val, decimals: cfg.decimals, branches: cfg.branches, out: dst}
-	if err := encoded[writer](f).write(e, v, writeAt{el: decl, path: typePath(t)}); err != nil {
+	write := func(out []byte, assertions value.AssertionEvaluator) (*encoder, error) {
+		e := &encoder{schema: schema, backend: backend, validator: val, assertions: assertions, decimals: cfg.decimals, branches: cfg.branches, out: out}
+		return e, encoded[writer](f).write(e, v, writeAt{el: decl, path: typePath(t)})
+	}
+	e, err := write(dst, noAssertions{})
+	if err != nil {
 		return dst, err
+	}
+	if e.undecided != nil {
+		return redecide(dst, schema, backend, e, write)
 	}
 	if e.invalid != nil {
 		return dst, e.invalid
@@ -345,8 +372,57 @@ func encodeValue(dst []byte, schema *xsd.Schema, backend value.Backend, name xsd
 	if !assess {
 		return e.out, nil
 	}
-	if err := assessWritten(schema, backend, e.out[len(dst):]); err != nil {
+	if _, err := assessWritten(schema, backend, e.out[len(dst):]); err != nil {
 		return dst, err
+	}
+	return e.out, nil
+}
+
+// redecide returns Append's answer for first, the write under noAssertions
+// into dst that reached a {test} of an assertions facet (encoder.undecided),
+// whose items 6 and 7, decided under no {test}, [Append]'s doc does not
+// return: it assesses the document first wrote (assessWritten) and writes
+// it again into dst through write, under the evaluator that assessment's
+// Result hands every {test} (validate.Result.FacetAssertions, Datatypes
+// §4.3.13.3 cvc-assertions-valid), whose items 6 and 7, a union's ·active
+// basic member· among them (dt-active-member), are Append's; then that
+// assessment's items 8 and 9, the second write's bytes being first's; and
+// last a plain error naming the first {test} the second write met and its
+// evaluator declined, where the assessment decides the document all the
+// same. Where the assessment holds no Result, a source fault outside what
+// validate/xmlsrc.Validate's walk read, which only a value item 6 rejects
+// writes, no evaluator exists to decide a {test} under, and first's item 6
+// error is returned, then its item 7, then that fault.
+func redecide(dst []byte, schema *xsd.Schema, backend value.Backend, first *encoder, write func([]byte, value.AssertionEvaluator) (*encoder, error)) ([]byte, error) {
+	doc := bytes.Clone(first.out[len(dst):])
+	res, judged := assessWritten(schema, backend, doc)
+	if res == nil {
+		if first.invalid != nil {
+			return dst, first.invalid
+		}
+		if first.declined != nil {
+			return dst, first.declined
+		}
+		return dst, judged
+	}
+	e, err := write(dst, res.FacetAssertions())
+	if err != nil {
+		return dst, err
+	}
+	if e.invalid != nil {
+		return dst, e.invalid
+	}
+	if e.declined != nil {
+		return dst, e.declined
+	}
+	if !bytes.Equal(e.out[len(dst):], doc) {
+		panic("codec: Append's write under the assessment's evaluator wrote other bytes than the document assessed: a written text read a {test}'s answer")
+	}
+	if judged != nil {
+		return dst, judged
+	}
+	if e.undecided != nil {
+		return dst, fmt.Errorf("codec: Append: the assessment of the document it writes decides it, though Append's write met an assertion it does not evaluate: %w", e.undecided)
 	}
 	return e.out, nil
 }
@@ -356,23 +432,25 @@ func encodeValue(dst []byte, schema *xsd.Schema, backend value.Backend, name xsd
 // backend under no URI, or a plain error: validate.New's, or a source fault
 // in either channel validate/xmlsrc.Validate carries one in; or, ahead of
 // item 8, item 7's constructEntityType decline for the first violation whose
-// chain holds a cvc-simple-type verdict (undeclaredEntity).
-func assessWritten(schema *xsd.Schema, backend value.Backend, doc []byte) error {
+// chain holds a cvc-simple-type verdict (undeclaredEntity). Beside it, it
+// returns the assessment's Result, nil where validate.New or
+// validate/xmlsrc.Validate returns an error, so that no Result stands.
+func assessWritten(schema *xsd.Schema, backend value.Backend, doc []byte) (*validate.Result, error) {
 	v, err := validate.New(schema, backend)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	res, err := xmlsrc.Validate(v, bytes.NewReader(doc))
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if res.Err() == nil && res.Standing() == validate.Charged {
 		if i := slices.IndexFunc(res.Violations(), undeclaredEntity); i >= 0 {
-			return encodeDecline(constructEntityType, fmt.Sprintf("an ·ENTITY value· held raw, which the document Append writes, having no DTD, declares no unparsed entity for: %v", res.Violations()[i]))
+			return res, encodeDecline(constructEntityType, fmt.Sprintf("an ·ENTITY value· held raw, which the document Append writes, having no DTD, declares no unparsed entity for: %v", res.Violations()[i]))
 		}
-		return &invalidValueError{&chargedError{violations: res.Violations()}}
+		return res, &invalidValueError{&chargedError{violations: res.Violations()}}
 	}
-	return verdict(res)
+	return res, verdict(res)
 }
 
 // ruleSimpleType is String Valid (Structures §3.16.4 cvc-simple-type), whose
@@ -2191,12 +2269,12 @@ var (
 // declaration owner names, encodes as the package doc's "# What encodes"
 // states, and otherwise the decline of the first construct it finds: for a
 // list, the first construct of its {item type definition} (atomicEncodes),
-// the detail naming the item after st (itemSubject), and an assertions facet
-// among st's own effective facets, its own or inherited; for a special st,
-// xs:anySimpleType or xs:anyAtomicType itself (Datatypes §2.4.2 dt-special),
-// nil; for any other atomic or union st, atomicEncodes's. An error reading
-// st is returned as is, and a list with no {item type definition} is a plain
-// error.
+// the detail naming the item after st (itemSubject), setting w.assess where
+// an assertions facet is among st's own effective facets, its own or
+// inherited (assessAssertions); for a special st, xs:anySimpleType or
+// xs:anyAtomicType itself (Datatypes §2.4.2 dt-special), nil; for any other
+// atomic or union st, atomicEncodes's. An error reading st is returned as
+// is, and a list with no {item type definition} is a plain error.
 func (w *encodeWalk) simpleEncodes(st *xsd.SimpleType, owner string) error {
 	return w.typeEncodes(st, simpleSubject(st, owner))
 }
@@ -2227,20 +2305,20 @@ func (w *encodeWalk) typeEncodes(st *xsd.SimpleType, subject string) error {
 	if err := w.atomicEncodes(item, itemSubject(subject, item)); err != nil {
 		return err
 	}
-	return assertionsDecline(w.schema, st, subject)
+	return w.assessAssertions(st)
 }
 
 // atomicEncodes returns nil where st, an atomic or union simple type subject
 // names, a list's {item type definition} among them, which cos-st-restricts
 // clause 2.1 holds to one of those two, encodes, and otherwise the decline
 // of the first construct it finds: for a union, encodeWalk.unionEncodes's,
-// and for an atomic type a primitive not in encodedPrimitives, a type on
-// whose {base type definition} chain xs:ENTITY lies, then an assertions facet
-// among its effective facets, its own or inherited. A type on whose chain
+// and for an atomic type a primitive not in encodedPrimitives, then a type
+// on whose {base type definition} chain xs:ENTITY lies. A type on whose chain
 // xs:ID or xs:IDREF lies sets w.assess, the cvc-id condition of [Append]'s
-// doc: a list over one, xs:IDREFS among them, reaches here as its item, and
-// a union as each of its basic members. An error reading st is returned as
-// is.
+// doc, and so does an atomic type with an assertions facet among its
+// effective facets, its own or inherited (assessAssertions): a list over
+// one, xs:IDREFS among them, reaches here as its item, and a union as each
+// of its basic members. An error reading st is returned as is.
 func (w *encodeWalk) atomicEncodes(st *xsd.SimpleType, subject string) error {
 	variety, err := st.Variety(w.schema)
 	if err != nil {
@@ -2268,15 +2346,16 @@ func (w *encodeWalk) atomicEncodes(st *xsd.SimpleType, subject string) error {
 			return err
 		}
 	}
-	return assertionsDecline(w.schema, st, subject)
+	return w.assessAssertions(st)
 }
 
 // unionEncodes returns atomicEncodes's answer for st, a union simple type
 // subject names: the first construct of its basic members, in basic-member
 // order (goshape.BasicMembers), each examined by typeEncodes, the detail
 // naming the member after subject (memberSubject), as Decode's unionDecline
-// examines them; then unionAssertionsDecline's for st. An error reading st is
-// returned as is.
+// examines them; and it sets w.assess where st or a union among its {member
+// type definitions} at any depth has an assertions facet
+// (assessUnionAssertions). An error reading st is returned as is.
 func (w *encodeWalk) unionEncodes(st *xsd.SimpleType, subject string) error {
 	basic, err := goshape.BasicMembers(w.schema, st)
 	if err != nil {
@@ -2287,28 +2366,25 @@ func (w *encodeWalk) unionEncodes(st *xsd.SimpleType, subject string) error {
 			return err
 		}
 	}
-	return unionAssertionsDecline(w.schema, st, subject)
+	return w.assessUnionAssertions(st)
 }
 
-// unionAssertionsDecline returns constructAssertions's decline for the first
-// union with an assertions facet among its effective facets, its own or
-// inherited, of st, a union simple type subject names, and every union its
-// {member type definitions} reach at any depth, st first and then each member
-// union in order, depth first, named after subject by nestedUnionSubject.
-// goshape.BasicMembers flattens a member union away, and value.ValidatingType
-// reads its facets on every literal Append's identification hands it
-// (encoder.activeMember), so its assertions facet would reach noAssertions.
-// An error reading a type is returned as is.
-func unionAssertionsDecline(r xsd.TypeResolver, st *xsd.SimpleType, subject string) error {
-	if err := assertionsDecline(r, st, subject); err != nil {
+// assessUnionAssertions is assessAssertions for st, a union simple type, and
+// for every union its {member type definitions} reach at any depth, st first
+// and then each member union in order, depth first. goshape.BasicMembers
+// flattens a member union away, and value.ValidatingType reads its facets on
+// every literal Append's identification hands it (encoder.activeMember). An
+// error reading a type is returned as is.
+func (w *encodeWalk) assessUnionAssertions(st *xsd.SimpleType) error {
+	if err := w.assessAssertions(st); err != nil {
 		return err
 	}
-	members, err := st.Members(r)
+	members, err := st.Members(w.schema)
 	if err != nil {
 		return err
 	}
 	for _, m := range members {
-		variety, err := m.Variety(r)
+		variety, err := m.Variety(w.schema)
 		if err != nil {
 			return err
 		}
@@ -2317,24 +2393,25 @@ func unionAssertionsDecline(r xsd.TypeResolver, st *xsd.SimpleType, subject stri
 		if _, isUnion := variety.(xsd.Union); !isUnion {
 			continue
 		}
-		if err := unionAssertionsDecline(r, m, nestedUnionSubject(subject, m)); err != nil {
+		if err := w.assessUnionAssertions(m); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// assertionsDecline returns constructAssertions's decline, subject naming
-// st, where an assertions facet is among st's effective facets, its own or
-// inherited, an error reading them as is, and otherwise nil.
-func assertionsDecline(r xsd.TypeResolver, st *xsd.SimpleType, subject string) error {
-	facets, err := st.EffectiveFacets(r)
+// assessAssertions sets w.assess, the assertions-facet condition of
+// [Append]'s doc, where an assertions facet is among st's effective facets,
+// its own or inherited (Datatypes §4.3.13.3 cvc-assertions-valid), and
+// returns an error reading them as is.
+func (w *encodeWalk) assessAssertions(st *xsd.SimpleType) error {
+	facets, err := st.EffectiveFacets(w.schema)
 	if err != nil {
 		return err
 	}
 	for _, f := range facets {
 		if f.Facet().Kind() == xsd.FacetAssertions {
-			return encodeDecline(constructAssertions, subject)
+			w.assess = true
 		}
 	}
 	return nil
@@ -2349,12 +2426,16 @@ func simpleSubject(st *xsd.SimpleType, owner string) string {
 // encoder is one Append's write of a document: validator, the one on schema
 // and backend whose {type table} selections Append holds what it writes to
 // (encoder.selects) and whose [inherited attributes] it composes, never nil;
-// decimals, the arm sets [WithPrecisionDecimalArms] supplied, and branches,
-// the sets [WithBranches] supplied, each from the config item 5's check read
+// assertions, the value.AssertionEvaluator the write decides each {test} of
+// an assertions facet under, through heldAssertions and recordedAssertions,
+// noAssertions for Append's first write and the assessment's
+// (validate.Result.FacetAssertions) for its second (redecide); decimals, the
+// arm sets [WithPrecisionDecimalArms] supplied, and branches, the sets
+// [WithBranches] supplied, each from the config item 5's check read
 // (encodeStatic), by which a PrecisionDecimal's Value is read (decimalOf) and
-// a union's variant placed at its basic member (encoder.union); inherited,
-// the [inherited attributes] of each child of the element whose content is
-// being written, nil for the document element, which *boundBinding's and
+// a union's variant placed at its basic member (encoder.union); inherited, the
+// [inherited attributes] of each child of the element whose content is being
+// written, nil for the document element, which *boundBinding's and
 // *boundChoiceRoot's write set for their element's content as
 // validate.Validator.HandedDown composes them, as Decode's pipeline.handDown
 // does, and restore after it; tag, the [attributes] of the start tag startTag
@@ -2366,14 +2447,16 @@ func simpleSubject(st *xsd.SimpleType, owner string) string {
 // one (writtenBindings); open, the values whose element's write is open,
 // outermost first (enter); fixedChild, the element of mixed content and its
 // value's Go path whose content is being written and holds no child element
-// yet, nil otherwise (boundBinding.write, firstChild); and the first item 6
-// and item 7 errors of [Append]'s doc it has found, in document order. Every
+// yet, nil otherwise (boundBinding.write, firstChild); the first item 6 and
+// item 7 errors of [Append]'s doc it has found, in document order; and
+// undecided, the first {test} assertions declined (encoder.undecide). Every
 // value is written whatever was found before it, so that the walk finds an
 // item 6 error after an item 7 one.
 type encoder struct {
 	schema     *xsd.Schema
 	backend    value.Backend
 	validator  *validate.Validator
+	assertions value.AssertionEvaluator
 	decimals   decimalArmSets
 	branches   branchSets
 	inherited  []validate.Attribute
@@ -2385,6 +2468,7 @@ type encoder struct {
 	fixedChild *writeAt
 	invalid    *invalidValueError
 	declined   error
+	undecided  error
 }
 
 // openValue is a value of complex type whose element's write is open: ptr,
@@ -2551,7 +2635,8 @@ func (e *encoder) attributeFixed(a attribute, w written, path string) {
 // only for the empty text, since another lexical of the value may be valid
 // there, as a single space is for an empty xs:token under default "abc"; and
 // a comparison ConstraintMatches leaves undecided, such as a NOTATION
-// {lexical form} naming no declared notation, is item 7 by the same
+// {lexical form} naming no declared notation or a {test} of an assertions
+// facet e.assertions declines (recordedAssertions), is item 7 by the same
 // construct. A comparison found the same has validated vc's {lexical form}
 // under st, so that cvc-elt clause 5.1.2 holds for the empty text written.
 func (e *encoder) heldTo(vc xsd.ValueConstraint, on, rule string, st *xsd.SimpleType, text, path, subject string) {
@@ -2560,7 +2645,7 @@ func (e *encoder) heldTo(vc xsd.ValueConstraint, on, rule string, st *xsd.Simple
 		variety = "fixed"
 	}
 	shown := fmt.Sprintf("the value written %q", text)
-	same, decided := value.ConstraintMatches(e.backend, e.schema, st, text, writtenBindings{e}, vc, noAssertions{})
+	same, decided := value.ConstraintMatches(e.backend, e.schema, st, text, writtenBindings{e}, vc, recordedAssertions{e})
 	switch {
 	case !decided:
 		e.declineValue(constructValueConstraint, subject, path, shown, fmt.Sprintf("value.ConstraintMatches does not decide whether its value is equal or identical to %q, the {value} of the %s {value constraint} of %s (Datatypes §2.2.1, §2.2.2; Structures %s)", vc.LexicalForm(), variety, on, rule))
@@ -2675,8 +2760,9 @@ func (e *encoder) value(elem scalarElem, st *xsd.SimpleType, v reflect.Value, pa
 // member· of that text (activeMember), item 7 where it is not the variant's
 // member or no member accepts the text, by constructNoCanonical, or by
 // constructQNameSpelling for a spelling, since another lexical of the value
-// may activate its member where the one Append writes does not; then st's own
-// facets, through value.ValidateLexical, a pattern rejection item 7 where the
+// may activate its member where the one Append writes does not, and no error
+// where a member's {test} leaves it undecided, which e.undecided holds; then
+// st's own facets, through value.ValidateLexical, a pattern rejection item 7 where the
 // member value has another lexical (written.other), any other rejection item
 // 6. other and spelling are the member value's.
 func (e *encoder) union(u *unionScalar, st *xsd.SimpleType, v reflect.Value, path, subject string) (written, error) {
@@ -2701,9 +2787,13 @@ func (e *encoder) union(u *unionScalar, st *xsd.SimpleType, v reflect.Value, pat
 	if w.spelling {
 		form, c = "spelling", constructQNameSpelling
 	}
-	active, err := e.activeMember(st, w.text, path, subject)
+	active, decided, err := e.activeMember(st, w.text, path, subject)
 	if err != nil {
 		return written{}, err
+	}
+	if !decided {
+		w.ok = false
+		return w, nil
 	}
 	if active == nil {
 		e.declineValue(c, subject, path, shown, fmt.Sprintf("no member of the union accepts its %s %q (Datatypes §4.1.4 cvc-datatype-valid clause 2.3)", form, w.text))
@@ -2716,7 +2806,7 @@ func (e *encoder) union(u *unionScalar, st *xsd.SimpleType, v reflect.Value, pat
 		w.ok = false
 		return w, nil
 	}
-	if _, err := value.ValidateLexical(e.backend, e.schema, st, w.text, writtenBindings{e}, noAssertions{}); err != nil {
+	if _, err := value.ValidateLexical(e.backend, e.schema, st, w.text, writtenBindings{e}, heldAssertions{e}); err != nil {
 		if !value.IsDatatypeVerdict(err) {
 			return written{}, fmt.Errorf("codec: Append: %s holds %s, of %s, which the backend cannot assess: %w", path, shown, subject, err)
 		}
@@ -2745,27 +2835,37 @@ func memberName(m *xsd.SimpleType) string {
 // that value.ValidatingType accepts text under, whose answer for a member
 // that is itself a union is that member's own ·active basic member·
 // (Datatypes dt-active-member, dt-active-basic-member, §4.1.4
-// cvc-datatype-valid clause 2.3), or nil where none accepts it. Each member is
-// handed text itself, as value.ValidatingType hands its members the raw
-// literal, never a normalized form. A ValidatingType error
+// cvc-datatype-valid clause 2.3), or nil where none accepts it, a member's
+// assertions facet deciding whether it accepts text (§4.3.13.3
+// cvc-assertions-valid, dt-active-member) under e.assertions
+// (recordedAssertions). Each member is handed text itself, as
+// value.ValidatingType hands its members the raw literal, never a normalized
+// form. It reports whether it decided the member, false, with a nil member,
+// where e.assertions declines a {test} of a member's, an error
+// value.IsAssertionDeclined reports: whether that member accepts text is
+// undecided, so no later member is the active one, as validate's
+// identification stops there too. Another ValidatingType error
 // value.IsDatatypeVerdict does not report as a verdict, or an error reading
 // st's members, is a backend fault naming the value at path, subject naming
 // st.
-func (e *encoder) activeMember(st *xsd.SimpleType, text, path, subject string) (*xsd.SimpleType, error) {
+func (e *encoder) activeMember(st *xsd.SimpleType, text, path, subject string) (*xsd.SimpleType, bool, error) {
 	members, err := st.Members(e.schema)
 	if err != nil {
-		return nil, fmt.Errorf("codec: Append: %s, of %s: %w", path, subject, err)
+		return nil, false, fmt.Errorf("codec: Append: %s, of %s: %w", path, subject, err)
 	}
 	for _, mt := range members {
-		active, _, err := value.ValidatingType(e.backend, e.schema, mt, text, writtenBindings{e}, noAssertions{})
+		active, _, err := value.ValidatingType(e.backend, e.schema, mt, text, writtenBindings{e}, recordedAssertions{e})
 		if err == nil {
-			return active, nil
+			return active, true, nil
+		}
+		if value.IsAssertionDeclined(err) {
+			return nil, false, nil
 		}
 		if !value.IsDatatypeVerdict(err) {
-			return nil, fmt.Errorf("codec: Append: %s, written %q, of %s, which the backend cannot assess: %w", path, text, subject, err)
+			return nil, false, fmt.Errorf("codec: Append: %s, written %q, of %s, which the backend cannot assess: %w", path, text, subject, err)
 		}
 	}
-	return nil, nil
+	return nil, true, nil
 }
 
 // patternDecline records the item 7 decline of [Append]'s doc for the value
@@ -2856,7 +2956,7 @@ func (e *encoder) list(s scalar, v reflect.Value, path, subject string) (written
 		// representation, or a union member's text.
 		shown = "[" + out.text + "]"
 	}
-	if _, err := value.ValidateLexical(e.backend, e.schema, s.st, out.text, writtenBindings{e}, noAssertions{}); err != nil {
+	if _, err := value.ValidateLexical(e.backend, e.schema, s.st, out.text, writtenBindings{e}, heldAssertions{e}); err != nil {
 		if !value.IsDatatypeVerdict(err) {
 			return written{}, fmt.Errorf("codec: Append: %s holds %s, of %s, which the backend cannot assess: %w", path, shown, subject, err)
 		}
@@ -2895,7 +2995,7 @@ func (e *encoder) str(st *xsd.SimpleType, s, path, subject string) (text string,
 	if st.IsSpecial() {
 		return s, true, nil
 	}
-	v, err := value.ValidateLexical(e.backend, e.schema, st, s, writtenBindings{e}, noAssertions{})
+	v, err := value.ValidateLexical(e.backend, e.schema, st, s, writtenBindings{e}, heldAssertions{e})
 	if err != nil {
 		if !value.IsDatatypeVerdict(err) {
 			return "", false, fmt.Errorf("codec: Append: %s holds %s, of %s, which the backend cannot assess: %w", path, shown, subject, err)
@@ -2965,7 +3065,7 @@ func (e *encoder) double(st *xsd.SimpleType, f float64, bits int, path, subject 
 	if _, err := m.Parse(normalized, nil); err != nil {
 		return "", false, fmt.Errorf("codec: Append: %s holds %s, of %s, whose canonical representation %q the backend's Parse rejects: %w", path, shown, subject, c, err)
 	}
-	if _, err := value.ValidateLexical(e.backend, e.schema, st, c, writtenBindings{e}, noAssertions{}); err != nil {
+	if _, err := value.ValidateLexical(e.backend, e.schema, st, c, writtenBindings{e}, heldAssertions{e}); err != nil {
 		if !value.IsDatatypeVerdict(err) {
 			return "", false, fmt.Errorf("codec: Append: %s holds %s, of %s, which the backend cannot assess: %w", path, shown, subject, err)
 		}
@@ -3077,7 +3177,7 @@ func (e *encoder) precisionDecimal(st *xsd.SimpleType, d decimalValue, path, sub
 	if _, err := m.Parse(normalized, nil); err != nil {
 		return "", false, fmt.Errorf("codec: Append: %s holds %s, of %s, whose canonical representation %q the backend's Parse rejects: %w", path, shown, subject, c, err)
 	}
-	if _, err := value.ValidateLexical(e.backend, e.schema, st, c, writtenBindings{e}, noAssertions{}); err != nil {
+	if _, err := value.ValidateLexical(e.backend, e.schema, st, c, writtenBindings{e}, heldAssertions{e}); err != nil {
 		if !value.IsDatatypeVerdict(err) {
 			return "", false, fmt.Errorf("codec: Append: %s holds %s, of %s, which the backend cannot assess: %w", path, shown, subject, err)
 		}
@@ -3123,7 +3223,7 @@ func (e *encoder) spelled(st *xsd.SimpleType, a atomic, v reflect.Value, path, s
 	if _, err := pm.Parse(lexical, nil); err != nil {
 		return "", false, fmt.Errorf("codec: Append: %s holds %s, of %s, whose canonical spelling the backend's Parse of %s rejects: %w", path, lexical, subject, primitive.Display(), err)
 	}
-	val, err := value.ValidateLexical(e.backend, e.schema, st, lexical, writtenBindings{e}, noAssertions{})
+	val, err := value.ValidateLexical(e.backend, e.schema, st, lexical, writtenBindings{e}, heldAssertions{e})
 	if err != nil {
 		if !value.IsDatatypeVerdict(err) {
 			return "", false, fmt.Errorf("codec: Append: %s holds %s, of %s, which the backend cannot assess: %w", path, lexical, subject, err)
@@ -3213,7 +3313,7 @@ func (e *encoder) qname(st *xsd.SimpleType, v reflect.Value, path, subject strin
 		e.invalidate(fmt.Errorf("codec: Append: %s holds %s, of %s, written %q, which does not resolve back to it: %w", path, shown, subject, text, err))
 		return text, false, nil
 	}
-	if _, err := value.ValidateLexical(e.backend, e.schema, st, text, scope, noAssertions{}); err != nil {
+	if _, err := value.ValidateLexical(e.backend, e.schema, st, text, scope, heldAssertions{e}); err != nil {
 		if !value.IsDatatypeVerdict(err) {
 			return "", false, fmt.Errorf("codec: Append: %s holds %s, of %s, which the backend cannot assess: %w", path, shown, subject, err)
 		}
@@ -4317,15 +4417,64 @@ func appendEscaped(dst []byte, s string, attr bool) []byte {
 	return dst
 }
 
-// noAssertions is the value.AssertionEvaluator Append passes
-// value.ValidateLexical and value.ValidatingType, which require one: it
-// decides no {test}. No call reaches it, since a simple type with an
-// assertions facet, a union's basic member or member union at any depth
-// among them, declines before any value is read (constructAssertions,
-// encodeWalk.unionEncodes).
+// noAssertions is the encoder.assertions of Append's first write, which no
+// assessment precedes: it decides no {test} (Datatypes §4.3.13.3
+// cvc-assertions-valid), so that a write reaching one records it
+// (encoder.undecide) and none of its items 6 and 7 is returned, the second
+// write deciding them (redecide).
 type noAssertions struct{}
 
 // Evaluate declines every {test}.
 func (noAssertions) Evaluate(value.Backend, xsd.TypeResolver, *xsd.SimpleType, xsd.XPathExpression, value.Value) value.AssertionAnswer {
-	return value.AssertionDeclinedBecause("codec's encoder evaluates no assertion")
+	return value.AssertionDeclinedBecause("Append's first write decides no assertion")
+}
+
+// heldAssertions is the value.AssertionEvaluator e's write hands
+// value.ValidateLexical for the value it writes, as writtenBindings is its
+// bindings: e.assertions' answer for each {test}, but for a decline, which it
+// records (encoder.undecide) and answers as holding. That answer is
+// fail-open by construction, and its consumers are the value.ValidateLexical
+// calls of encoder.str, spelled, double, precisionDecimal, qname, list and
+// union, for st's own facets: the assertions stage being the facet
+// pipeline's last, a holding answer lets the checks after that call run,
+// none of which reads a {test}, and a {test} that fails still rejects the
+// value; no nil Append returns reads it, since a write that records a decline
+// returns no nil (redecide).
+type heldAssertions struct{ e *encoder }
+
+// Evaluate returns h.e.assertions' answer, a decline recorded and answered
+// as holding.
+func (h heldAssertions) Evaluate(b value.Backend, r xsd.TypeResolver, st *xsd.SimpleType, test xsd.XPathExpression, v value.Value) value.AssertionAnswer {
+	a := h.e.assertions.Evaluate(b, r, st, test, v)
+	if a.Outcome() != value.AssertionDeclined {
+		return a
+	}
+	h.e.undecide(st, test)
+	return value.AssertionDecided(true)
+}
+
+// recordedAssertions is the value.AssertionEvaluator e's write hands
+// value.ValidatingType, identifying a union's ·active basic member·
+// (encoder.activeMember), and value.ConstraintMatches (encoder.heldTo): each
+// {test} answered as e.assertions answers it, a decline recorded
+// (encoder.undecide) and returned as a decline, which leaves the
+// identification or the comparison undecided.
+type recordedAssertions struct{ e *encoder }
+
+// Evaluate returns r.e.assertions' answer, a decline recorded.
+func (r recordedAssertions) Evaluate(b value.Backend, tr xsd.TypeResolver, st *xsd.SimpleType, test xsd.XPathExpression, v value.Value) value.AssertionAnswer {
+	a := r.e.assertions.Evaluate(b, tr, st, test, v)
+	if a.Outcome() == value.AssertionDeclined {
+		r.e.undecide(st, test)
+	}
+	return a
+}
+
+// undecide records test, a {test} of the assertions facet effective on st
+// that e.assertions declined, $value read under st (dt-xdmrep), as e's
+// undecided, unless an earlier one is recorded.
+func (e *encoder) undecide(st *xsd.SimpleType, test xsd.XPathExpression) {
+	if e.undecided == nil {
+		e.undecided = fmt.Errorf("the {test} %q of an assertions facet, $value of %s, is not evaluated (Datatypes §4.3.13.3 cvc-assertions-valid)", test.Expression(), memberName(st))
+	}
 }

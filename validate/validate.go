@@ -321,10 +321,12 @@ func (r *Result) Err() error { return r.err }
 // [value.ConstraintMatches] call it made: [xpath.FacetAssertions], on whose
 // terms each {test} is evaluated, at the one current dateTime the package
 // doc's "Assessment semantics designed in from the start" section says
-// [Validator.Assess] reads for the episode. Its consumer is codec.Decode,
+// [Validator.Assess] reads for the episode. Its consumers are codec.Decode,
 // whose second read of the document identifies a union's ·active basic
 // member· under it ([value.ValidatingType]), so the member it decodes into
-// is the one this assessment's identification selected. Call it when your
+// is the one this assessment's identification selected, and codec.Append,
+// whose second write of the document it assessed decides each {test} under
+// it, as this assessment decided them. Call it when your
 // code re-reads a validated value through [value.ValidatingType],
 // [value.ValidateLexical] or [value.ConstraintMatches] and must decide each
 // {test} as this assessment did.
