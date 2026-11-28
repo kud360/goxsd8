@@ -203,10 +203,11 @@ func assertProbeDecline(t *testing.T, probe, decoded error) {
 
 // TestCheckDecodePlainErrors pins items 1 to 3 of CheckDecode's doc: a nil
 // schema, a plain error; a name no top-level declaration has, the zero QName
-// included, an error errors.Is reports as ErrUndeclaredElement; and an
-// abstract declaration, a nillable one too, one it reports as
-// ErrAbstractElement (declarationRefusal). T is codegen's struct for each
-// declaration, so only the condition the row names answers.
+// included, an error errors.Is reports as ErrUndeclaredElement, whose text
+// ends in internal/declared's Clause over a schema declaring one, four and no
+// top-level elements; and an abstract declaration, a nillable one too, one it
+// reports as ErrAbstractElement (declarationRefusal). T is codegen's struct
+// for each declaration, so only the condition the row names answers.
 func TestCheckDecodePlainErrors(t *testing.T) {
 	const body = `<xs:complexType><xs:sequence><xs:element name="a" type="xs:string"/></xs:sequence></xs:complexType>`
 	inSlice := schemaOf(t, `<xs:element name="r">`+body+`</xs:element>`)
@@ -219,8 +220,16 @@ func TestCheckDecodePlainErrors(t *testing.T) {
 	}{
 		{"nil schema", nil, rootName, nil, "codec: CheckDecode: nil *xsd.Schema"},
 		{"an undeclared name", inSlice, xsd.QName{Space: "urn:s", Local: "x"}, ErrUndeclaredElement,
-			`codec: no top-level element declaration has the expanded name "{urn:s}x"`},
-		{"the zero QName", inSlice, xsd.QName{}, ErrUndeclaredElement, `codec: no top-level element declaration has the expanded name ""`},
+			`codec: no top-level element declaration has the expanded name "{urn:s}x" (the schema declares {urn:s}r)`},
+		{"the zero QName", inSlice, xsd.QName{}, ErrUndeclaredElement,
+			`codec: no top-level element declaration has the expanded name "" (the schema declares {urn:s}r)`},
+		// {urn:s}d, sharing the name's local name, is declared fourth and
+		// named first.
+		{"four declarations", schemaOf(t, `<xs:element name="a" type="xs:string"/><xs:element name="b" type="xs:string"/>`+
+			`<xs:element name="c" type="xs:string"/><xs:element name="d" type="xs:string"/>`), xsd.QName{Space: "urn:t", Local: "d"}, ErrUndeclaredElement,
+			`codec: no top-level element declaration has the expanded name "{urn:t}d" (the schema declares {urn:s}d, {urn:s}a, {urn:s}b and 1 more)`},
+		{"no declaration", schemaOf(t, ""), xsd.QName{Space: "urn:s", Local: "x"}, ErrUndeclaredElement,
+			`codec: no top-level element declaration has the expanded name "{urn:s}x" (and the schema declares none)`},
 		{"an abstract declaration", schemaOf(t, `<xs:element name="r" abstract="true">`+body+`</xs:element>`), rootName, ErrAbstractElement,
 			"codec: element {urn:s}r declared at s.xsd:1:181 has {abstract} true, so no document element validates against it (cvc-elt clause 2)"},
 		{"an abstract nillable declaration", schemaOf(t, `<xs:element name="r" abstract="true" nillable="true">`+body+`</xs:element>`), rootName, ErrAbstractElement,
