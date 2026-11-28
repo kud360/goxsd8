@@ -325,11 +325,10 @@ func (r *Result) Err() error { return r.err }
 // whose second read of the document identifies a union's ·active basic
 // member· under it ([value.ValidatingType]), so the member it decodes into
 // is the one this assessment's identification selected, and codec.Append,
-// whose second write of the document it assessed decides each {test} under
-// it, as this assessment decided them. Call it when your
-// code re-reads a validated value through [value.ValidatingType],
-// [value.ValidateLexical] or [value.ConstraintMatches] and must decide each
-// {test} as this assessment did.
+// whose doc states how it reads it. Call it when your code re-reads a
+// validated value through [value.ValidatingType], [value.ValidateLexical]
+// or [value.ConstraintMatches] and must decide each {test} as this
+// assessment did.
 //
 // It returns a non-nil evaluator for a Result Assess returned, whatever its
 // [Result.Standing]. A Result that no Assess call returned, such as the zero
