@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/kud360/goxsd8/internal/declared"
 	"github.com/kud360/goxsd8/internal/goname"
 	"github.com/kud360/goxsd8/internal/goshape"
 	"github.com/kud360/goxsd8/parser/xmltree"
@@ -748,7 +749,7 @@ func CheckDecode[T any](schema *xsd.Schema, name xsd.QName, opts ...Option) erro
 	}
 	decl, ok := schema.Element(name)
 	if !ok {
-		return undeclaredElement(name)
+		return undeclaredElement(name, schema.Elements())
 	}
 	if decl.Abstract() {
 		return abstractElement(decl)
@@ -6133,10 +6134,10 @@ type declarationError struct {
 	abstract bool
 }
 
-// undeclaredElement returns item 2's error for name, which no top-level
-// element declaration has.
-func undeclaredElement(name xsd.QName) error {
-	return &declarationError{text: fmt.Sprintf("codec: no top-level element declaration has the expanded name %q", name.Display())}
+// undeclaredElement returns item 2's error for name, which none of decls, the
+// schema's top-level element declarations, has.
+func undeclaredElement(name xsd.QName, decls []xsd.ElementDeclaration) error {
+	return &declarationError{text: fmt.Sprintf("codec: no top-level element declaration has the expanded name %q %s", name.Display(), declared.Clause(name, decls))}
 }
 
 // abstractElement returns item 3's error for decl, a top-level element

@@ -18,8 +18,9 @@ Value implementations, parsing, validation, and generation live above them.
                                   two module edges, to internal/xmlname and
                                   internal/xmlchar, are the only
                                   internal-on-internal edges, and
-                                  internal/goshape, the one internal package
-                                  above xsd, with its own row below:
+                                  internal/goshape and internal/declared, the
+                                  two internal packages above xsd, each with its
+                                  own row below:
                                   - internal/schemaloc, the schemaLocation resolver. Its
                                     doc.go still justifies it by the conformance closure
                                     walk #272 deleted (#1286). Its consumers are parser's
@@ -83,6 +84,9 @@ Value implementations, parsing, validation, and generation live above them.
                                     well-formedness messages render through.)
                  internal/goshape (the component → Go shape decisions codegen
                                   emits and codec binds against; imports xsd and xsderr)
+                 internal/declared (the clause naming a schema's top-level element
+                                  declarations that validate's undeclared-root charge and
+                                  codec's undeclared-name refusal carry; imports xsd)
                  value           (value-space contracts, facet pipeline; imports xsd, xsderr, regex)
                  value/backendtest (conformance kit for any backend)
                  builtin         (the generated TypeSpec table and Seed; imports value, xsd, xsderr)
@@ -129,7 +133,7 @@ present-tense sentence in their sections below as "will", not "does".
 `codec` has left this note: it exports `Decode`/`CheckDecode`/`DocumentElementName`/`Option`/`WithURI`/`WithBranches`/`WithPrecisionDecimalArms`/`WithLogger`,
 `Append`, `CheckAppend`, `ErrInvalidValue`, `DeclineError` and its `Construct`, `UndecidedError`, `ViolationsOf` and `ErrTypeMismatch`, and
 imports `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd`,
-`xsderr`, `internal/goname`, `internal/goshape`, `internal/xmlchar`, `internal/xmlname` and `internal/xmlqname` (its section says what ships).
+`xsderr`, `internal/declared`, `internal/goname`, `internal/goshape`, `internal/xmlchar`, `internal/xmlname` and `internal/xmlqname` (its section says what ships).
 `codegen` has left this note: it exports `Generate`, `CheckTargets` and
 `Target`, with the error types they return, and imports `xsd`, `xsderr`,
 `internal/goname` and `internal/goshape` (its section says what ships).
@@ -145,7 +149,7 @@ key-cta-select scan its walk makes, `Validator.ConditionallySelectedIndex`,
 that scan answered by position, `Validator.Governing`, the governance
 decision its walk makes, and `Validator.HandedDown`, the [inherited
 attributes] composition its walk makes, and imports `xsd`, `xsderr`, `value`, `xpath`,
-`icpath` and `internal/xmlqname` — no longer `regex` directly, whose NCName class left with the
+`icpath`, `internal/declared` and `internal/xmlqname` — no longer `regex` directly, whose NCName class left with the
 identity-constraint path lexer for `icpath`, though it stays in the closure
 behind `value` for the pattern facets validate compiles — but never a
 backend: `New` takes the `value.Backend` as a required parameter, so
@@ -166,7 +170,7 @@ them;
 
 Only `xsderr`, `xsd`, `internal/schemaloc`, `internal/xmldecl`,
 `internal/xmlenc`, `internal/xmlname`, `internal/xmlchar`,
-`internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/goshape`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `loader`,
+`internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/goshape`, `internal/declared`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `loader`,
 `parser`, `parser/xmltree`, `xpath`, `icpath`, `validate`,
 `validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codec`, `conformance` and `cmd/goxsd8` carry
 code today.

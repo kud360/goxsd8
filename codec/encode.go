@@ -430,7 +430,7 @@ func typePath(t reflect.Type) string {
 func encodeStatic(schema *xsd.Schema, name xsd.QName, t reflect.Type, cfg config) (xsd.ElementDeclaration, filler, bool, error) {
 	decl, ok := schema.Element(name)
 	if !ok {
-		return xsd.ElementDeclaration{}, nil, false, undeclaredElement(name)
+		return xsd.ElementDeclaration{}, nil, false, undeclaredElement(name, schema.Elements())
 	}
 	if decl.Abstract() {
 		return xsd.ElementDeclaration{}, nil, false, abstractElement(decl)

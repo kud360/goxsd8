@@ -839,7 +839,7 @@ func TestAppendPlainErrors(t *testing.T) {
 	_, err = Append[shapes](nil, schema, nil, rootName, shapes{})
 	plainError(t, err, "nil value.Backend")
 	_, err = appendChecked[shapes](t, nil, schema, strict.New(), sname("none"), shapes{})
-	declarationRefusal(t, err, ErrUndeclaredElement, `codec: no top-level element declaration has the expanded name "{urn:s}none"`)
+	declarationRefusal(t, err, ErrUndeclaredElement, `codec: no top-level element declaration has the expanded name "{urn:s}none" (the schema declares {urn:s}r and {urn:s}abs)`)
 	_, err = appendChecked(t, nil, schema, strict.New(), sname("abs"), strRoot("x"))
 	declarationRefusal(t, err, ErrAbstractElement, "codec: element {urn:s}abs declared at s.xsd:13:16 has {abstract} true, so no document element validates against it (cvc-elt clause 2)")
 	_, err = appendChecked(t, nil, schema, strict.New(), rootName, &shapes{})
@@ -887,7 +887,7 @@ func TestCheckAppend(t *testing.T) {
 		t.Errorf("CheckAppend[float32] = %v, want nil", err)
 	}
 
-	declarationRefusal(t, CheckAppend[string](schema, sname("none")), ErrUndeclaredElement, `codec: no top-level element declaration has the expanded name "{urn:s}none"`)
+	declarationRefusal(t, CheckAppend[string](schema, sname("none")), ErrUndeclaredElement, `codec: no top-level element declaration has the expanded name "{urn:s}none" (the schema declares {urn:s}i, {urn:s}abs, {urn:s}absb and 2 more)`)
 	_, _ = appendChecked(t, nil, schema, strict.New(), sname("none"), "x")
 	declarationRefusal(t, CheckAppend[string](schema, sname("abs")), ErrAbstractElement, "codec: element {urn:s}abs declared at s.xsd:1:220 has {abstract} true, so no document element validates against it (cvc-elt clause 2)")
 	_, _ = appendChecked(t, nil, schema, strict.New(), sname("abs"), "x")
