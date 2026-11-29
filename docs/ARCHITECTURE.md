@@ -672,15 +672,16 @@ It owns §3.11.6.2 and §3.11.6.3 — the ·selector subset· and the ·field
 subset·, a path grammar over the child and attribute axes — and imports `xsd`,
 `xsderr` and `regex` (the NCName class its lexer scans with).
 
-Two consumers in two phases, the shape `xpath` has for §3.12.6's `ta-Test`:
-`parser` calls the two `Violation` entry points at schema construction,
-charging `c-selector-xpath` / `c-fields-xpaths` at the offending
+`parser` and `validate` consume it in two phases, the shape `xpath` has for
+§3.12.6's `ta-Test`: `parser` calls the two `Violation` entry points at schema
+construction, charging `c-selector-xpath` / `c-fields-xpaths` at the offending
 `<selector>`/`<field>`, and `validate` compiles the same `{expression}` with
 `CompileSelector`/`CompileField` and advances the opaque
 `Expr`/`Live`/`Selection` at ·assessment· time for `cvc-identity-constraint`.
-A third consumer, `codec`, calls `CompileSelector`/`CompileField` only to
-decline in `Append` an identity constraint whose paths they do not compile.
-It is NOT part of `xpath`: this grammar is not a stage of XPath 2.0 — its
+`codec` consumes it in neither phase: the schema walk `Append` and
+`CheckAppend` make calls `CompileSelector`/`CompileField` only to decline an
+identity constraint whose paths they do not compile. `icpath` is NOT part of
+`xpath`: this grammar is not a stage of XPath 2.0 — its
 lexer borrows XPath 2.0's closed axis vocabulary and `node()` only to classify
 a step head, and its matcher evaluates the child and attribute axes alone — and
 `validate/doc.go` states these paths are evaluated "directly and never through
