@@ -877,6 +877,7 @@ func TestRootlessInputIsError(t *testing.T) {
 		{"<r>", "t.xml:1:1: [xml-wf] unexpected end of document: element r left unclosed", ""},
 		{"<p:r>", `t.xml:1:1: [xml-wf] unbound namespace prefix "p" on element <p:r>`, ""},
 		{"<r xmlns:p=''>", "t.xml:1:4: [xml-wf] namespace declaration xmlns:p has an empty value: only an XML 1.1 document may undeclare a prefix (nsc-NoPrefixUndecl)", ""},
+		{"<!DOCTYPE r [<!ENTITY e '<'>]><r a='&e;'>", "t.xml:1:34: [xml-wf] the replacement text of entity e, referenced in an attribute value, holds '<' (XML 1.0 WFC No < in Attribute Values)", ""},
 	} {
 		r := xmltree.NewReader("t.xml", strings.NewReader(row.doc))
 		var err error
