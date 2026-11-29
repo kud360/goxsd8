@@ -15,10 +15,10 @@ import (
 	"github.com/kud360/goxsd8/xsd"
 )
 
-// anyElement, anyType, anyAttribute and anyChild are of the shapes of
-// codegen's AnyElement, AnyType, AnyAttribute and AnyChild, which
-// TestWildcardTypesAreCodegens pins; their names differ from codegen's,
-// which item 6 never compares.
+// anyElement, anyType, anyAttribute, anyChild and anyNamespace are of the
+// shapes of codegen's AnyElement, AnyType, AnyAttribute, AnyChild and
+// AnyNamespace, which TestWildcardTypesAreCodegens pins; their names differ
+// from codegen's, which item 6 never compares.
 type (
 	anyElement struct {
 		Space, Local string
@@ -26,17 +26,178 @@ type (
 	}
 	anyType struct {
 		Attributes []anyAttribute
+		Namespaces []anyNamespace
 		Text       string
 		Children   []anyChild
 	}
 	anyAttribute struct {
 		Space, Local, Value string
 	}
+	anyNamespace struct {
+		Prefix, Space string
+	}
 	anyChild struct {
 		Element anyElement
 		Tail    string
 	}
 )
+
+// unscoped returns a copy of v, a value Decode returns or Append is given,
+// with the Namespaces of every struct of anyType's shape in it, at any depth,
+// set to nil, so that a row comparing it pins every other field. A Decode row
+// compares Decode's answer so where TestDecodeNamespaces pins the field
+// instead; a round-trip row compares both sides so, and their Namespaces by
+// keptBindings.
+func unscoped(v any) any {
+	if v == nil {
+		return nil
+	}
+	c := reflect.New(reflect.TypeOf(v)).Elem()
+	c.Set(reflect.ValueOf(v))
+	unscope(c)
+	return c.Interface()
+}
+
+// unscope sets, in place, the Namespaces of every struct of anyType's shape
+// v reaches through exported fields, slice and array items, pointers and
+// interfaces, an interface's dynamic value replaced by an unscoped copy.
+func unscope(v reflect.Value) {
+	switch v.Kind() {
+	case reflect.Pointer:
+		if !v.IsNil() {
+			unscope(v.Elem())
+		}
+	case reflect.Interface:
+		if v.IsNil() {
+			return
+		}
+		c := reflect.New(v.Elem().Type()).Elem()
+		c.Set(v.Elem())
+		unscope(c)
+		v.Set(c)
+	case reflect.Struct:
+		if fieldsNamed(v.Type(), contentFields...) {
+			v.Field(xNamespaces).SetZero()
+		}
+		for i := range v.NumField() {
+			if v.Type().Field(i).IsExported() {
+				unscope(v.Field(i))
+			}
+		}
+	case reflect.Slice, reflect.Array:
+		for i := range v.Len() {
+			unscope(v.Index(i))
+		}
+	default:
+		// The rows' types reach anyType through no other kind: codegen emits
+		// no map, and no test type mirrors one.
+	}
+}
+
+// keptBindings reports whether back, the value Decode returns for the
+// document Append wrote for given, a value of back's type equal to it but for
+// Namespaces, holds, at every struct of anyType's shape given reaches as
+// unscope walks it, a Namespaces that keeps given's there, as the package
+// doc's "# What encodes" states a re-decode holds it (namespacesKept). A
+// shape the two values do not share answers false.
+func keptBindings(given, back reflect.Value) bool {
+	switch given.Kind() {
+	case reflect.Pointer, reflect.Interface:
+		if given.IsNil() || back.IsNil() {
+			return given.IsNil() == back.IsNil()
+		}
+		return keptBindings(given.Elem(), back.Elem())
+	case reflect.Struct:
+		held := fieldsNamed(given.Type(), contentFields...)
+		if held && !namespacesKept(given.Field(xNamespaces), back.Field(xNamespaces)) {
+			return false
+		}
+		for i := range given.NumField() {
+			if held && i == xNamespaces {
+				continue
+			}
+			if given.Type().Field(i).IsExported() && !keptBindings(given.Field(i), back.Field(i)) {
+				return false
+			}
+		}
+		return true
+	case reflect.Slice, reflect.Array:
+		if given.Len() != back.Len() {
+			return false
+		}
+		for i := range given.Len() {
+			if !keptBindings(given.Index(i), back.Index(i)) {
+				return false
+			}
+		}
+		return true
+	default:
+		return true
+	}
+}
+
+// namespacesKept reports whether back, a re-decode's Namespaces, holds
+// given, the one Append was given, as the package doc's "# What encodes"
+// states a re-decode holds it.
+func namespacesKept(given, back reflect.Value) bool {
+	for i := range given.Len() {
+		if space, ok := heldBindingOf(back, given.Index(i).Field(0).String()); !ok || space != given.Index(i).Field(1).String() {
+			return false
+		}
+	}
+	_, def := heldBindingOf(given, "")
+	_, kept := heldBindingOf(back, "")
+	return def == kept
+}
+
+// heldBindingOf returns the Space of the entry of ns, a Namespaces slice,
+// whose Prefix is prefix, and true, or false where none is.
+func heldBindingOf(ns reflect.Value, prefix string) (string, bool) {
+	for i := range ns.Len() {
+		if ns.Index(i).Field(0).String() == prefix {
+			return ns.Index(i).Field(1).String(), true
+		}
+	}
+	return "", false
+}
+
+// sameHeld reports whether back, the value Decode returns for the document
+// Append wrote for given, is given: equal to it but for Namespaces
+// (unscoped), and keeping its Namespaces (keptBindings).
+func sameHeld(given, back any) bool {
+	return reflect.DeepEqual(unscoped(back), unscoped(given)) && keptBindings(reflect.ValueOf(given), reflect.ValueOf(back))
+}
+
+// TestKeptBindings pins keptBindings over held Namespaces, the value given
+// first: a prefixed entry kept beside one more, and a default kept, hold; a
+// prefixed entry or a default lost, bound elsewhere, or a default added, at
+// the top or at depth, do not. With namespacesKept's "" test removed, the rows
+// of a default only the re-decode holds, at the top and at depth, fail.
+func TestKeptBindings(t *testing.T) {
+	p := []anyNamespace{{"p", "urn:p"}}
+	d := []anyNamespace{{"", "urn:d"}}
+	for _, row := range []struct {
+		name        string
+		given, back anyType
+		want        bool
+	}{
+		{"both nil", anyType{}, anyType{}, true},
+		{"a prefix kept beside a fresh one", anyType{Namespaces: p}, anyType{Namespaces: []anyNamespace{{"p", "urn:p"}, {"p1", "urn:x"}}}, true},
+		{"a prefix bound elsewhere", anyType{Namespaces: p}, anyType{Namespaces: []anyNamespace{{"p", "urn:q"}}}, false},
+		{"a prefix lost", anyType{Namespaces: p}, anyType{}, false},
+		{"a default kept", anyType{Namespaces: d}, anyType{Namespaces: d}, true},
+		{"a default added", anyType{}, anyType{Namespaces: d}, false},
+		{"a default lost", anyType{Namespaces: d}, anyType{}, false},
+		{"a default bound elsewhere", anyType{Namespaces: d}, anyType{Namespaces: []anyNamespace{{"", "urn:e"}}}, false},
+		{"a default added at depth", anyType{Children: []anyChild{{}}}, anyType{Children: []anyChild{{Element: anyElement{Content: anyType{Namespaces: d}}}}}, false},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			if got := keptBindings(reflect.ValueOf(row.given), reflect.ValueOf(row.back)); got != row.want {
+				t.Errorf("keptBindings = %v, want %v", got, row.want)
+			}
+		})
+	}
+}
 
 // The wildcard schemas, each declaring s:r. seqStrictSchema's wildcard is
 // strict over the target namespace, whose s:w it declares; seqLaxSchema's
@@ -154,6 +315,7 @@ type (
 	}
 	anyType2 struct {
 		Attributes []anyAttribute
+		Namespaces []anyNamespace
 		Text       string
 		Children   []anyChild2
 	}
@@ -179,10 +341,11 @@ var (
 func TestWildcardTypesAreCodegens(t *testing.T) {
 	raw := func(element string) []string {
 		return []string{
-			"type AnyType struct {\n\tAttributes []AnyAttribute\n\tText       string\n\tChildren   []AnyChild\n}\n",
+			"type AnyType struct {\n\tAttributes []AnyAttribute\n\tNamespaces []AnyNamespace\n\tText       string\n\tChildren   []AnyChild\n}\n",
 			"type AnyAttribute struct {\n\tSpace, Local, Value string\n}\n",
 			"type AnyChild struct {\n\tElement " + element + "\n\tTail    string\n}\n",
 			"type " + element + " struct {\n\tSpace, Local string\n\tContent      AnyType\n}\n",
+			"type AnyNamespace struct {\n\tPrefix, Space string\n}\n",
 		}
 	}
 	rows := []struct {
@@ -220,6 +383,33 @@ func TestWildcardTypesAreCodegens(t *testing.T) {
 		{shapeWildSchema, []string{
 			"type RAny struct {\n\tAny AnyElement\n}\n\nfunc (RAny) isR() {}\n",
 			"type RAny2 struct {\n\tAny []AnyElement\n}\n\nfunc (RAny2) isR() {}\n",
+		}},
+		{skipManySchema, []string{"type R struct {\n\tA   string\n\tAny []AnyElement\n}\n"}},
+		{skipOptionalSchema, []string{"type R struct {\n\tA   string\n\tB   *string\n\tAny *AnyElement\n}\n"}},
+		{skipLeadingSchema, []string{"type R struct {\n\tAny *AnyElement\n\tA   string\n}\n"}},
+		{skipTargetSchema, []string{"type R struct {\n\tA   string\n\tAny AnyElement\n}\n"}},
+		{skipNotSchema, []string{"type R struct {\n\tA   string\n\tAny AnyElement\n}\n"}},
+		{skipPickSchema, []string{
+			"type R interface {\n\tisR()\n}\n",
+			"type RA struct {\n\tA string\n}\n\nfunc (RA) isR() {}\n",
+			"type RAny struct {\n\tAny AnyElement\n}\n\nfunc (RAny) isR() {}\n",
+		}},
+		{skipEmptySchema, []string{
+			"type R struct {\n\tChoice RChoice\n}\n",
+			"type RChoiceA struct {\n\tA string\n}\n\nfunc (RChoiceA) isRChoice() {}\n",
+			"type RChoiceAny struct {\n\tAny AnyElement\n}\n\nfunc (RChoiceAny) isRChoice() {}\n",
+		}},
+		{skipAttrSchema, []string{
+			"type R struct {\n\tChoice RChoice\n\tX      *string\n}\n",
+			"type RChoiceA struct {\n\tA string\n}\n\nfunc (RChoiceA) isRChoice() {}\n",
+			"type RChoiceAny struct {\n\tAny AnyElement\n}\n\nfunc (RChoiceAny) isRChoice() {}\n",
+		}},
+		{laxGovernedSchema, []string{"type R struct {\n\tA   string\n\tAny AnyElement\n}\n"}},
+		{laxTargetSchema, []string{"type R struct {\n\tA   string\n\tAny AnyElement\n}\n"}},
+		{laxPickBaseSchema, []string{
+			"type R interface {\n\tisR()\n}\n",
+			"type RA struct {\n\tA string\n}\n\nfunc (RA) isR() {}\n",
+			"type RAny struct {\n\tAny AnyElement\n}\n\nfunc (RAny) isR() {}\n",
 		}},
 	}
 	for _, row := range rows {
@@ -323,7 +513,7 @@ func TestDecodeWildcard(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !reflect.DeepEqual(got, row.want) {
+			if !reflect.DeepEqual(unscoped(got), row.want) {
 				t.Errorf("Decode = %#v, want %#v", got, row.want)
 			}
 			if err := row.into.check(schema); err != nil {
@@ -347,6 +537,7 @@ func TestDecodeWildcardTypeMismatch(t *testing.T) {
 		}
 		noTailType struct {
 			Attributes []anyAttribute
+			Namespaces []anyNamespace
 			Text       string
 			Children   []noTail
 		}
@@ -360,7 +551,7 @@ func TestDecodeWildcardTypeMismatch(t *testing.T) {
 			Content anyType
 		}
 	)
-	const want = " where codegen emits Any E for a struct E of codegen's AnyElement shape"
+	const want = " where codegen emits Any E for a struct E of codegen's AnyElement shape; the document element's declaration is element {urn:s}r declared at s.xsd:1:181"
 	rows := []struct {
 		name string
 		into target
@@ -378,6 +569,14 @@ func TestDecodeWildcardTypeMismatch(t *testing.T) {
 			A   string
 			Any otherBack
 		}](), "Any codec.otherBack"},
+		{"an AnyType with no Namespaces", into[struct {
+			A   string
+			Any noNamespacesElement
+		}](), "Any codec.noNamespacesElement"},
+		{"a Namespaces whose Prefix is an int", into[struct {
+			A   string
+			Any intPrefixElement
+		}](), "Any codec.intPrefixElement"},
 	}
 	pick := schemaOf(t, pickWildSchema)
 	_, err := Decode[pickWild](pick, strict.New(), instanceOf("", `<s:a>x</s:a>`), WithBranches[pickWild](pickWildA{}, pickWildOther{}))
@@ -416,6 +615,43 @@ type (
 )
 
 func (pickWildOther) isPickWild() {}
+
+// noNamespacesElement is of anyElement's shape over an AnyType with no
+// Namespaces, the shape codegen emitted before AnyNamespace, and
+// intPrefixElement over one whose Namespaces' Prefix is an int; each is
+// TestDecodeWildcardTypeMismatch's mismatch.
+type (
+	noNamespacesElement struct {
+		Space, Local string
+		Content      noNamespacesType
+	}
+	noNamespacesType struct {
+		Attributes []anyAttribute
+		Text       string
+		Children   []noNamespacesChild
+	}
+	noNamespacesChild struct {
+		Element noNamespacesElement
+		Tail    string
+	}
+	intPrefixElement struct {
+		Space, Local string
+		Content      intPrefixType
+	}
+	intPrefixType struct {
+		Attributes []anyAttribute
+		Namespaces []struct {
+			Prefix int
+			Space  string
+		}
+		Text     string
+		Children []intPrefixChild
+	}
+	intPrefixChild struct {
+		Element intPrefixElement
+		Tail    string
+	}
+)
 
 // The wildcard-tie schemas, each declaring s:r of a choice of a wildcard
 // alternative and another alternative whose branch word is any too and
@@ -573,7 +809,7 @@ func TestDecodeWildcardTie(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !reflect.DeepEqual(got, row.want) {
+			if !reflect.DeepEqual(unscoped(got), row.want) {
 				t.Errorf("Decode = %#v, want %#v", got, row.want)
 			}
 			if err := row.into.check(schema); err != nil {
@@ -603,7 +839,7 @@ func TestDecodeWildcardTieMismatch(t *testing.T) {
 				return got != nil, err
 			},
 			func(s *xsd.Schema) error { return CheckDecode[wtNs](s, rootName, WithBranches[wtNs](wtNsP{}, wtNsQ{})) },
-			prefix + "branch codec.wtNsP of codec.wtNs is named neither WtNsAny nor WtNsAny followed by a decimal from 2, as codegen names the branch structs of its 2 tied alternatives, whose branch words render one identifier"},
+			prefix + "branch codec.wtNsP of codec.wtNs is named neither WtNsAny nor WtNsAny followed by a decimal from 2, as codegen names the branch structs of its 2 tied alternatives, whose branch words render one identifier; the document element's declaration is element {urn:s}r declared at s.xsd:1:181"},
 		{"an element's and a wildcard's branch names over each other's shapes", wtStructSchema, `<o:w xmlns:o="urn:o"/>`,
 			func(s *xsd.Schema, data []byte) (bool, error) {
 				got, err := Decode[wtSwap](s, strict.New(), data, WithBranches[wtSwap](WtSwapAny3{}, WtSwapAny{}))
@@ -612,7 +848,7 @@ func TestDecodeWildcardTieMismatch(t *testing.T) {
 			func(s *xsd.Schema) error {
 				return CheckDecode[wtSwap](s, rootName, WithBranches[wtSwap](WtSwapAny3{}, WtSwapAny{}))
 			},
-			prefix + "branch codec.WtSwapAny3 of codec.wtSwap, by its name the branch of tied alternative 2 of 2, whose branch structs codegen names from WtSwapAny, has the shape of no branch struct codegen emits for it"},
+			prefix + "branch codec.WtSwapAny3 of codec.wtSwap, by its name the branch of tied alternative 2 of 2, whose branch structs codegen names from WtSwapAny, has the shape of no branch struct codegen emits for it; the document element's declaration is element {urn:s}r declared at s.xsd:1:181"},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
@@ -695,12 +931,80 @@ func TestDecodeMemberUnderMatcher(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !reflect.DeepEqual(got, row.want) {
+			if !reflect.DeepEqual(unscoped(got), row.want) {
 				t.Errorf("Decode = %#v, want %#v", got, row.want)
 			}
 		})
 	}
 	if err := target.check(schema); err != nil {
 		t.Errorf("CheckDecode = %v, want nil", err)
+	}
+}
+
+// namespaces returns the bindings pairs names, prefix then namespace name,
+// as anyNamespace values in that order, nil for none.
+func namespaces(pairs ...string) []anyNamespace {
+	var out []anyNamespace
+	for i := 0; i+1 < len(pairs); i += 2 {
+		out = append(out, anyNamespace{Prefix: pairs[i], Space: pairs[i+1]})
+	}
+	return out
+}
+
+// TestDecodeNamespaces pins AnyType's Namespaces under a wildcard's match,
+// an AnyChild of mixed content and an {open content} field: each held
+// element holds every binding in scope at it (codegen/doc.go "# xs:anyType";
+// Datatypes §3.3.18), its own declarations and its ancestors' outside the
+// match alike, sorted by prefix, the default "" first, shadowed ones by their
+// innermost namespace name, and never xml. A declaration on a sibling, or on
+// an element inside the match, is not in scope at the match; two siblings
+// binding one prefix each hold their own; an undeclared default or prefix is
+// absent, so a match with no binding in scope holds nil.
+func TestDecodeNamespaces(t *testing.T) {
+	const s = `<s:r xmlns:s="urn:s"`
+	match := func(local string, ns []anyNamespace, text string, children ...anyChild) anyElement {
+		return anyElement{Local: local, Content: anyType{Namespaces: ns, Text: text, Children: children}}
+	}
+	rows := []struct {
+		name  string
+		decls string
+		doc   string
+		into  target
+		want  any
+	}{
+		{"the match's own declaration", seqSkipSchema, s + `><s:a>x</s:a><w xmlns:p="urn:p">p:x</w></s:r>`, into[seqWild](),
+			seqWild{A: "x", Any: match("w", namespaces("p", "urn:p", "s", "urn:s"), "p:x")}},
+		{"an ancestor's outside the match, the document element's", seqSkipSchema, s + ` xmlns:p="urn:p"><s:a>x</s:a><w>p:x</w></s:r>`, into[seqWild](),
+			seqWild{A: "x", Any: match("w", namespaces("p", "urn:p", "s", "urn:s"), "p:x")}},
+		{"a sibling's and a descendant's declarations out of scope at the match", seqSkipSchema, s + `><s:a xmlns:q="urn:q">x</s:a><w><c xmlns:d="urn:d"/></w></s:r>`, into[seqWild](),
+			seqWild{A: "x", Any: match("w", namespaces("s", "urn:s"), "", anyChild{Element: match("c", namespaces("d", "urn:d", "s", "urn:s"), "")})}},
+		{"sorted by prefix, a shadowed one by its innermost namespace name", seqSkipSchema, s + ` xmlns:z="urn:z0"><s:a>x</s:a><w xmlns:z="urn:z" xmlns:b="urn:b"/></s:r>`, into[seqWild](),
+			seqWild{A: "x", Any: match("w", namespaces("b", "urn:b", "s", "urn:s", "z", "urn:z"), "")}},
+		{"the default namespace first", seqRepeatedSchema, `<r xmlns="urn:s" xmlns:b="urn:b"><a>x</a><a>y</a></r>`, into[seqRepeated](),
+			seqRepeated{A: "x", Any: []anyElement{{Space: "urn:s", Local: "a", Content: anyType{Namespaces: namespaces("", "urn:s", "b", "urn:b"), Text: "y"}}}}},
+		{"a default undeclared, nil at the match and inside it", seqSkipSchema, `<r xmlns="urn:s"><a>x</a><w xmlns=""><c/></w></r>`, into[seqWild](),
+			seqWild{A: "x", Any: match("w", nil, "", anyChild{Element: match("c", nil, "")})}},
+		{"two siblings binding one prefix, each its own", seqRepeatedSchema, s + `><s:a>x</s:a><w xmlns:p="urn:1"/><w xmlns:p="urn:2"/></s:r>`, into[seqRepeated](),
+			seqRepeated{A: "x", Any: []anyElement{match("w", namespaces("p", "urn:1", "s", "urn:s"), ""), match("w", namespaces("p", "urn:2", "s", "urn:s"), "")}}},
+		{"a prefix undeclared in XML 1.1", seqSkipSchema, `<?xml version="1.1"?>` + s + ` xmlns:p="urn:p"><s:a>x</s:a><w xmlns:p=""/></s:r>`, into[seqWild](),
+			seqWild{A: "x", Any: match("w", namespaces("s", "urn:s"), "")}},
+		{"mixed content's AnyChild", mxWildSchema, s + `>t<w xmlns:p="urn:p"/></s:r>`, into[mxWild](),
+			mxWild{Text: "t", Any: anyChild{Element: match("w", namespaces("p", "urn:p", "s", "urn:s"), "")}}},
+		{"an {open content} field", ocSuffixAnySchema, s + `><s:a>1</s:a><o:x xmlns:o="urn:o"/></s:r>`, into[ocSuffixAny](),
+			ocSuffixAny{A: "1", OpenContent: []anyElement{{Space: "urn:o", Local: "x", Content: anyType{Namespaces: namespaces("o", "urn:o", "s", "urn:s")}}}}},
+	}
+	for _, row := range rows {
+		t.Run(row.name, func(t *testing.T) {
+			schema := schemaOf(t, row.decls)
+			data := []byte(row.doc)
+			mustAccept(t, schema, data)
+			got, err := row.into.decode(schema, data)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(got, row.want) {
+				t.Errorf("Decode = %#v, want %#v", got, row.want)
+			}
+		})
 	}
 }

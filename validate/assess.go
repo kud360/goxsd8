@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/kud360/goxsd8/internal/declared"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
@@ -167,51 +168,13 @@ func (v *Validator) assess(root Element, now time.Time) *Result {
 	if _, unresolved := decided.(unresolvedGovernance); unresolved {
 		w.res.violations = append(w.res.violations, xsderr.New(ruleCvcAssessElt, root.Loc(),
 			"element %s, the ·validation root·, has no top-level element declaration %s and no xsi:type ·resolving· to a type definition, so it determines neither a ·governing element declaration· nor a ·governing type definition· and cannot be ·strictly assessed·, which strict wildcard validation, entering at cvc-assess-elt, expects of the validation root",
-			root.Name().Display(), declaredClause(root.Name(), w.schema.Elements())))
+			root.Name().Display(), declared.Clause(root.Name(), w.schema.Elements())))
 		return &w.res
 	}
 	g, _ := w.charged(root, decided, slot)
 	w.element(root, g, mark, nil, assertionAncestry{}, nil)
 	w.ids.charge(&w, root)
 	return &w.res
-}
-
-// declaredClause is the parenthesis [Validator.Assess]'s cvc-assess-elt charge
-// carries after "has no top-level element declaration", naming the
-// declarations a reader of an undeclared root named root could have meant.
-// decls is the schema's top-level element declarations in
-// [xsd.Schema.Elements] order, abstract ones included. Every one whose local
-// name is root's comes first, in that order among themselves, then the rest
-// in that order; each such one is in another namespace, since one in root's
-// own would have ·resolved·. At most three are named, by [xsd.QName.Display],
-// then how many more there are. An empty decls reads "and the schema declares
-// none".
-func declaredClause(root xsd.QName, decls []xsd.ElementDeclaration) string {
-	if len(decls) == 0 {
-		return "(and the schema declares none)"
-	}
-	names := make([]string, 0, len(decls))
-	for _, d := range decls {
-		if d.Name().Local == root.Local {
-			names = append(names, d.Name().Display())
-		}
-	}
-	for _, d := range decls {
-		if d.Name().Local != root.Local {
-			names = append(names, d.Name().Display())
-		}
-	}
-	const shown = 3
-	if len(names) > shown {
-		return fmt.Sprintf("(the schema declares %s, %s, %s and %d more)", names[0], names[1], names[2], len(names)-shown)
-	}
-	switch len(names) {
-	case 1:
-		return "(the schema declares " + names[0] + ")"
-	case 2:
-		return "(the schema declares " + names[0] + " and " + names[1] + ")"
-	}
-	return "(the schema declares " + names[0] + ", " + names[1] + " and " + names[2] + ")"
 }
 
 // governance is what cvc-assess-elt (§3.3.4.6) settles about one element
@@ -282,8 +245,10 @@ func (g governance) laxlyAssessed() bool {
 // element's ·governing type definition·: the declined shape (hasDecl with a nil
 // typ) or the undecided one. It is false for every outcome cvc-assess-elt
 // itself gives, a ·laxly assessed· element included, whose absent type is the
-// spec's and not this package's. Its readers are [walk.attributeType] and
-// [contentCheck.element], the second for a ·nilled· element's children.
+// spec's and not this package's. Its readers are [walk.attributeTyping],
+// [icCheck.fill], [contentCheck.element] for a ·nilled· element's children,
+// and, in cvcassertion.go, [assertionAncestry.collectElement], [descendantRun],
+// [walk.attributeNodes] and [walk.childAttributes].
 func (g governance) typeUndetermined() bool {
 	return g.undecided || g.hasDecl && g.typ == nil
 }
@@ -802,7 +767,7 @@ func sameType(a, b xsd.TypeDefinition) bool {
 // both. Its other consumers are the ones the marker on [walk.child]'s undecided
 // branch names, this element being that marker's producer (c), and that marker
 // states each one's direction: [idTable.charge]'s clause 2 among them is
-// fail-open, [walk.attributeType] declining every attribute of an undecided
+// fail-open, [walk.attributeTyping] declining every attribute of an undecided
 // element rather than reading it by ·expanded name·.
 func (w *walk) localGovernance(e Element, instance, ldt xsd.TypeDefinition, err error) governance {
 	w.decline("assessing element", e.Name(), e.Loc(), ruleCvcAssessElt, "",
@@ -1517,11 +1482,11 @@ func (w *walk) child(c Child, content *contentCheck, id *icCheck, up assertionAn
 			// Its consumers, and the direction each charges in: [idTable.charge]
 			// withholds its clause 1 arm (w.ids.declined below), fail-open, since a
 			// declaration beneath the child may be one cvc-id never read. It keeps
-			// charging clause 2 over what remains, fail-open too: [walk.attributeType]
+			// charging clause 2 over what remains, fail-open too: [walk.attributeTyping]
 			// declines every attribute of the child rather than reading it by ·expanded
 			// name· (key-governing-ad clause 2 before clause 3), so [walk.idAttributes]
 			// adds no member for it and [icCheck.fieldAttributes] declines a field over
-			// it; walk.attributeType's own marker carries that decline.
+			// it; walk.attributeTyping's own marker carries that decline.
 			// [walk.instanceTypeResolves] and [walk.instanceNilLexical] charge it
 			// nothing, so cvc-attribute clauses 3 and 5 against its xsi attributes are
 			// lost, fail-open. [governance.laxlyAssessed] is false for it, so its own

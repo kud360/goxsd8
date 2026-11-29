@@ -456,27 +456,27 @@ func readmeDecode(schema *xsd.Schema, backend value.Backend) {
 		rule, _ := xsderr.RuleOf(err)
 		switch vs := codec.ViolationsOf(err); {
 		case vs != nil:
-			// Item 3: every violation of a rejected instance.
+			// A charged instance: every violation, ViolationsOf's.
 			for _, v := range vs {
 				fmt.Println(v.Loc, v.Rule)
 			}
 		case rule == xsderr.RuleXMLWellFormed:
-			// Item 2: the instance's source fault.
+			// The instance's source fault, an *xsderr.Error.
 			fmt.Println(err)
 		case errors.As(err, &ue):
-			// Item 4: the check the validator left undecided.
+			// An *UndecidedError: the check the validator left undecided.
 			fmt.Println(ue.Unevaluated().Loc(), ue.Unevaluated().Rule())
 		case errors.As(err, &de):
-			// Items 5 and 7: the construct codec declined, charged to an
+			// A *DeclineError: the construct codec declined, charged to an
 			// instance Loc.
 			loc, _ := de.Loc()
 			fmt.Println(loc, de.Construct())
 		case errors.Is(err, codec.ErrTypeMismatch):
-			// Item 6: T does not match the declaration.
+			// ErrTypeMismatch: T does not match the declaration.
 			fmt.Println(err)
 		default:
-			// Item 1's and item 5's plain errors, and item 8's fault of the
-			// backend.
+			// A plain error: a fault of the arguments, of the schema or of
+			// the backend.
 			fmt.Println(err)
 		}
 		log.Fatal(err)
@@ -496,18 +496,22 @@ func readmeAppend(schema *xsd.Schema, backend value.Backend, o *order.Order) {
 		var de *codec.DeclineError
 		switch {
 		case errors.Is(err, codec.ErrInvalidValue):
-			// Item 6: a value no valid document holds, named by its Go path.
+			// ErrInvalidValue: a value no valid document holds, or a
+			// violation of the document Append wrote.
 			fmt.Println(err)
 		case errors.As(err, &de):
-			// Items 4 and 7: a construct, or a value with no canonical
-			// representation, that codec declines.
+			// A *DeclineError: a construct, or a value, that codec declines.
 			fmt.Println(de.Construct())
 		case errors.Is(err, codec.ErrTypeMismatch):
-			// Item 5: T does not match the declaration.
+			// ErrTypeMismatch: T does not match the declaration.
+			fmt.Println(err)
+		case errors.Is(err, codec.ErrUndeclaredElement), errors.Is(err, codec.ErrAbstractElement):
+			// ErrUndeclaredElement or ErrAbstractElement: the schema declares
+			// no top-level element of that name, or declares it abstract.
 			fmt.Println(err)
 		default:
-			// Items 1 to 3's plain errors, a fault of the arguments, and a
-			// fault of the backend.
+			// Any other error: a plain error, a fault of the arguments or of
+			// the backend, or the *UndecidedError of an undecided document.
 			fmt.Println(err)
 		}
 		log.Fatal(err)

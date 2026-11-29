@@ -169,16 +169,13 @@ const (
 	// value in (Datatypes §2.3.1 dt-canonical-mapping).
 	readCanonical reading = iota + 1
 	// readLexical is the normalized lexical Parse accepted, never Canonical:
-	// yearMonthDuration's, whose zero value has no canonical representation
-	// (§3.4.26.1, §2.3.1 dt-canonical-mapping's "where possible"), and
-	// precisionDecimal's, whose canonical mapping keeps neither the ·scale·
-	// of zero nor its ·sign· (precisionDecimal §6 f-precDecCanmap), read by
-	// the lexical mapping (f-precDecLexmap).
+	// yearMonthDuration's (§3.4.26.1) and precisionDecimal's (precisionDecimal
+	// §6 f-precDecLexmap), for the reasons their bullets in the package doc's
+	// "# What decodes" give.
 	readLexical
-	// readExpanded is the expanded name the normalized lexical resolves to
-	// against the bindings Parse was given, never Canonical: QName's, which
-	// NOTATION shares, neither having a canonical representation (§3.3.18,
-	// §3.3.19).
+	// readExpanded is the expanded name the normalized lexical resolves to,
+	// never Canonical: QName's, which NOTATION shares (§3.3.18, §3.3.19), read
+	// as its bullet in the package doc's "# What decodes" states.
 	readExpanded
 )
 
@@ -217,15 +214,16 @@ func (a atomic) spell() string {
 	return fmt.Sprintf("D for the datatype struct D of xs:%s (%s)", datatype.Local, strings.Join(fields, ", "))
 }
 
-// convert returns the value of a's bare type that form denotes, read as
-// Decode's doc states, or the error for a form a's Go type does not read:
-// form is a canonical lexical form the governing mapping's Canonical
-// rendered, or where a's reading is readLexical the normalized lexical Parse
-// accepted. A boolean is never read by strconv.ParseBool, which accepts more
-// than f-booleanCanmap's two forms. PrecisionDecimal's is convertDecimal's,
-// and every atomic convert does not name is convertTemporal's, which converts
-// the date, time and duration ones and panics for the rest, atomicString and
-// atomicQName, read by expandedName, having no conversion.
+// convert returns the value of a's bare type that form denotes, read as the
+// package doc's "# What decodes" states, or the error for a form a's Go type
+// does not read: form is a canonical lexical form the governing mapping's
+// Canonical rendered, or where a's reading is readLexical the normalized
+// lexical Parse accepted. A boolean is never read by strconv.ParseBool, which
+// accepts more than f-booleanCanmap's two forms. PrecisionDecimal's is
+// convertDecimal's, and every atomic convert does not name is
+// convertTemporal's, which converts the date, time and duration ones and
+// panics for the rest, atomicString and atomicQName, read by expandedName,
+// having no conversion.
 func (a atomic) convert(form string) (reflect.Value, error) {
 	switch a {
 	case atomicPrecisionDecimal:
@@ -288,21 +286,32 @@ func (a atomic) convert(form string) (reflect.Value, error) {
 	}
 }
 
+// formed reports whether form spells a's values, so that spelled writes them:
+// every atomic but atomicString, which str writes, atomicFloat32 and
+// atomicFloat64, which double writes, atomicQName, which qname writes, and
+// atomicPrecisionDecimal, which precisionDecimal writes. atom, list and
+// TestFormArms read it.
+func (a atomic) formed() bool {
+	return a != atomicString && a != atomicFloat32 && a != atomicFloat64 && a != atomicQName && a != atomicPrecisionDecimal
+}
+
 // form returns, as convert's inverse, the canonical representation of v, a
 // value of a Go type that converts to a's bare type, codegen's named type over
 // it among them, a being the atomic Go type of a type whose primitive is one
-// of encodedPrimitives other than xs:string and xs:double, and a nil error: a
-// bool as true or false (f-booleanCanmap); an integer in base 10 with no
-// decimal point, no '+' and no leading zero (f-decimalCanmap through
-// f-noDecCanMap); any other big.Rat as the shortest decimal expansion that is
-// exact, a digit at least on each side of the point (f-decCanFragMap); and a
-// date, time or duration datatype struct value as temporalForm states. A
-// non-nil error is the cause v lies outside a's value space, as item 6 of
-// [Append]'s doc states it, which no lexical spells: a big.Rat whose
-// denominator in lowest terms is no 2^m·5^n, or a datatype struct value
-// temporalForm refuses; it names the property, its value and the bound, and
-// carries no *xsderr.Error, since no rule charges it. Any other a is an
-// internal bug, which panics.
+// of encodedPrimitives and an atomic formed holds for, and a nil error: a bool
+// as true or false (f-booleanCanmap); an integer in base 10 with no decimal
+// point, no '+' and no leading zero (f-decimalCanmap through f-noDecCanMap);
+// any other big.Rat as the shortest decimal expansion that is exact, a digit
+// at least on each side of the point (f-decCanFragMap); a []byte of
+// xs:hexBinary as two upper-case hex digits per octet (Datatypes §E.4.1
+// f-hexBinaryCanonical) and of xs:base64Binary as padded Base64 with no white
+// space (§3.3.16.2 Canonical-base64Binary); and a date, time or duration
+// datatype struct value as temporalForm states. A non-nil error is the cause
+// v lies outside a's value space, as item 6 of [Append]'s doc states it,
+// which no lexical spells: a big.Rat whose denominator in lowest terms is no
+// 2^m·5^n, or a datatype struct value temporalForm refuses; it names the
+// property, its value and the bound, and carries no *xsderr.Error, since no
+// rule charges it. Any other a is an internal bug, which panics.
 func (a atomic) form(v reflect.Value) (string, error) {
 	v = v.Convert(a.bare())
 	switch a {
@@ -318,6 +327,10 @@ func (a atomic) form(v reflect.Value) (string, error) {
 		return strconv.FormatInt(v.Int(), 10), nil
 	case atomicUint8, atomicUint16, atomicUint32, atomicUint64:
 		return strconv.FormatUint(v.Uint(), 10), nil
+	case atomicHexBinary:
+		return strings.ToUpper(hex.EncodeToString(v.Bytes())), nil
+	case atomicBase64Binary:
+		return base64.StdEncoding.EncodeToString(v.Bytes()), nil
 	default:
 		return temporalForm(a, v)
 	}
@@ -360,18 +373,28 @@ func shownField(v reflect.Value) string {
 // pattern facet may match where it rejects the canonical one (Datatypes
 // §2.1's note), so that the rejection is item 7 of [Append]'s doc and not item
 // 6, for each primitive as item 7 states it. The other lexical is, for a
-// float64, any doubleRep spelling but for NaN and -INF (soleLexical); for an
-// xs:boolean value 1 or 0 (§3.3.2.2); for an xs:decimal-primitive or
-// duration-primitive one a leading zero; for a dateTime, dateTimeStamp or
-// time one a trailing zero of its seconds; and for a date or g* value, one
-// item 7 spells. An a of a primitive atomicEncodes declines is an
-// internal bug, which panics.
+// float32 or float64, any floatRep or doubleRep spelling but for NaN and -INF
+// (soleLexical); for an xs:boolean value 1 or 0 (§3.3.2.2); for an xs:decimal-primitive
+// or duration-primitive one a leading zero; for a dateTime, dateTimeStamp or time one a
+// trailing zero of its seconds; for a date or g* value, one item 7 spells; for an
+// xs:hexBinary value a lower-case hex digit (§3.3.15.2's hexDigit production); and for
+// an xs:base64Binary value a single space between two of its characters (§3.3.16.2's
+// B64 production and its note); for an xs:QName or xs:NOTATION value, which has no
+// canonical representation, its Local under a prefix other than spellQName's bound to
+// its Space; and for an xs:precisionDecimal value, v being of atomicPrecisionDecimal's
+// bare type, the decimalValue encoder.held translates the caller's into, any
+// pDecimalRep spelling but for NaN and -INF (decimalValue.otherLexical). An a of a
+// primitive encodeWalk.atomicEncodes declines is an internal bug, which panics.
 func (a atomic) otherLexicalOf(v reflect.Value) bool {
 	switch a {
 	case atomicString:
 		return false
-	case atomicFloat64:
+	case atomicFloat32, atomicFloat64:
 		return !soleLexical(v.Float())
+	case atomicHexBinary:
+		return hexLetter(v.Bytes())
+	case atomicBase64Binary:
+		return v.Len() > 0
 	case atomicBool, atomicBigRat, atomicBigInt, atomicInt8, atomicInt16, atomicInt32, atomicInt64, atomicUint8, atomicUint16, atomicUint32, atomicUint64,
 		atomicDateTime, atomicDateTimeStamp, atomicTime, atomicDuration, atomicDayTimeDuration, atomicYearMonthDuration:
 		return true
@@ -381,9 +404,24 @@ func (a atomic) otherLexicalOf(v reflect.Value) bool {
 		return zeroOffset(v) || year.Sign() == 0
 	case atomicGMonthDay, atomicGDay, atomicGMonth:
 		return zeroOffset(v.Convert(a.bare()))
+	case atomicQName:
+		return v.Convert(a.bare()).FieldByName("Space").String() != ""
+	case atomicPrecisionDecimal:
+		return v.Interface().(decimalValue).otherLexical()
 	default:
 		panic(fmt.Sprintf("codec: no other-lexical answer for atomic %d", a))
 	}
+}
+
+// hexLetter reports whether one of b's octets has a nibble of 0xA or above,
+// which f-hexDigitCanonical spells by a letter (Datatypes §E.4.1).
+func hexLetter(b []byte) bool {
+	for _, o := range b {
+		if o>>4 >= 0xA || o&0xF >= 0xA {
+			return true
+		}
+	}
+	return false
 }
 
 // zeroOffset reports whether v, a datatype struct value of a's bare type with

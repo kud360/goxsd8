@@ -2,8 +2,8 @@
 
 An **XSD 1.1 processor for Go**: schema parser, instance validator
 (XML, JSON, and BER sources), XPath 2.0 engine, `precisionDecimal`
-support, and a code generator that emits allocation-frugal, type-safe
-marshalling code.
+support, and a code generator that emits type-safe Go types for your
+schemas.
 
 > **Status: early.** XML and JSON instances validate today; BER is
 > planned (M11). The code generator ships Go type declarations for a slice
@@ -34,9 +34,12 @@ marshalling code.
   library, conformance-tracked.
 - **Generate Go code**: `xs:choice` becomes a sealed interface (one
   concrete type per branch — no "five pointers, one non-nil" structs),
-  values typed by your chosen backend, decode paths specialized for
-  minimal allocation. Multiple schemas map to multiple output
-  directories.
+  values typed by your chosen backend. Multiple schemas map to multiple
+  output directories. Package `codec` decodes an instance into the
+  generated types and encodes a value of them back, each for the slice its
+  package doc states ("# What decodes", "# What encodes"); decode paths
+  specialized for minimal allocation are planned (its "# Planned decode
+  paths").
 - **Bring your own value backend.** One ships today — `builtin/strict`
   (spec-exact: arbitrary precision, `precisionDecimal`, seven-property
   temporal model); a second, `builtin/native` (Go-friendly: `int64`,
@@ -243,11 +246,12 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// parser.Parse assembles the <xs:include> / <xs:import> / <xs:override>
-	// closure of the root document — including chameleon coercion of a
-	// no-targetNamespace included (or overridden) document into the including
-	// namespace — and returns it finalized. Every option has a default, so
-	// parser.Parse("order.xsd") alone is valid too.
+	// parser.Parse assembles the <xs:include> / <xs:override> /
+	// <xs:redefine> / <xs:import> closure of the root document — including
+	// chameleon coercion of a no-targetNamespace included (or overridden, or
+	// redefined) document into the including namespace — and returns it
+	// finalized. Every option has a default, so parser.Parse("order.xsd")
+	// alone is valid too.
 	schema, err := parser.Parse("order.xsd",
 		parser.WithBackend(backend),          // default: builtin/strict
 		parser.WithResolver(loader.Dir(".")), // default: loader.Dir("."), the working directory
@@ -290,7 +294,7 @@ same three values. `parser.RootAt(location)` names a document the caller
 vouches for, so failing to read it is an error, and its location is resolved
 by the `WithResolver` resolver — under the default `loader.Dir(".")` even an
 absolute path is joined beneath the working directory (`go doc
-github.com/kud360/goxsd8/parser RootAt`); `parser.HintAt(namespace,
+github.com/kud360/goxsd8/parser ParseReport`); `parser.HintAt(namespace,
 location)` names a schema location hint whose document may legally be
 absent, and is then skipped and listed by
 `AssemblyReport.UnfollowedRoots()`. `Parse` and `ParseReport` are
@@ -305,12 +309,15 @@ contract.
 The component model is also constructible directly, without a schema
 document: `xsd.NewSchemaBuilder()` → `Add*` → `Finalize()` returns an
 immutable `*xsd.Schema` you query by `xsd.QName` (`Type`, `Element`,
-`Attribute`). A caller who can supply the lexical→value mapping calls
-`FinalizeWith` instead; plain `Finalize` leaves the value-space-dependent
-constraints unenforced. That builder is PRODUCER surface, not application surface:
-every `Add*` takes an already-validated component value, and building one
-correctly means honoring every §3 tableau and cross-property invariant its
-constructors cannot check — which is `parser.Produce`'s job. An application
+`Attribute`). Plain `Finalize` is the fail-open configuration: it installs
+neither finalize-time capability, so the value-constraint comparisons and the
+facet-value half of `cos-st-restricts` go unenforced; a caller who can supply
+both an `xsd.ValueSpace` and an `xsd.SimpleTypeRestrictionChecker` calls
+`FinalizeWith` with the two instead, as `parser.Parse` does. That builder is
+PRODUCER surface, not application surface: every `Add*` takes an
+already-validated component value, and building one correctly means
+honoring every §3 tableau and cross-property invariant its constructors
+cannot check — which is `parser.Produce`'s job. An application
 that has a schema DOCUMENT calls `parser.Parse` and receives the finalized
 `*xsd.Schema`. See `go doc github.com/kud360/goxsd8/xsd SchemaBuilder`, and
 `Example_buildFinalizeQuery` in `xsd/example_test.go` for the construct →
@@ -466,17 +473,26 @@ the generated type, here `order.Order`; `go doc
 github.com/kud360/goxsd8/codec Decode` states every error it returns.
 `go doc github.com/kud360/goxsd8/codec` states when to run
 `codec.CheckDecode`, which reports whether `Decode` returns, for a
-declaration and a generated type, its item 5 error, a construct outside the
-decoded slice, or its item 6 error, a type that is not the one codegen emits
-for the declaration. `go doc github.com/kud360/goxsd8/codec CheckDecode`
+declaration and a generated type, the `*codec.DeclineError` of a construct
+outside the decoded slice or the `codec.ErrTypeMismatch` error of a type that
+is not the one codegen emits for the declaration. `go doc github.com/kud360/goxsd8/codec CheckDecode`
 states what it returns, and `ExampleCheckDecode` in `codec/example_test.go`
 runs it.
-Once `Generate` has written `gen/order`, a program in the same module with
-`schema` and `backend` as above decodes `order.xml` into it, importing
-`github.com/kud360/goxsd8/codec`, `github.com/kud360/goxsd8/xsderr` and the
-generated package, whose import path is the one `Target.Dir`'s doc derives
-for the `Dir` that `Generate` was given, so
-`github.com/kud360/goxsd8/testdata/readme/gen/order` for the program run in
+`codec.Decode` and `codec.Append` take the compiled `*xsd.Schema`, so a
+deployed program parses its schema at start-up, where `go doc
+github.com/kud360/goxsd8/codec` places the Check calls; `loader.FS` over an
+`embed.FS`, passed through `parser.WithResolver`, is one way to ship the
+`.xsd` documents in the binary (`go doc github.com/kud360/goxsd8/loader`
+lists it as "any fs.FS (embed, testing)").
+A program importing `gen/order` does not compile until `Generate`, `goxsd8 gen`
+or `go generate` has written the package, so the program that decodes is not
+the one that runs `Generate`: it is a second program, or a build made after
+the package is written. Once `Generate` has written `gen/order`, a program in
+the same module with `schema` and `backend` as above decodes `order.xml` into
+it, importing `github.com/kud360/goxsd8/codec`,
+`github.com/kud360/goxsd8/xsderr` and the generated package, whose import path
+is the one `Target.Dir`'s doc derives for the `Dir` that `Generate` was given,
+so `github.com/kud360/goxsd8/testdata/readme/gen/order` for the program run in
 `testdata/readme/`:
 
 ```go
@@ -492,33 +508,38 @@ if err != nil {
 	rule, _ := xsderr.RuleOf(err)
 	switch vs := codec.ViolationsOf(err); {
 	case vs != nil:
-		// Item 3: every violation of a rejected instance.
+		// A charged instance: every violation, ViolationsOf's.
 		for _, v := range vs {
 			fmt.Println(v.Loc, v.Rule)
 		}
 	case rule == xsderr.RuleXMLWellFormed:
-		// Item 2: the instance's source fault.
+		// The instance's source fault, an *xsderr.Error.
 		fmt.Println(err)
 	case errors.As(err, &ue):
-		// Item 4: the check the validator left undecided.
+		// An *UndecidedError: the check the validator left undecided.
 		fmt.Println(ue.Unevaluated().Loc(), ue.Unevaluated().Rule())
 	case errors.As(err, &de):
-		// Items 5 and 7: the construct codec declined, charged to an
+		// A *DeclineError: the construct codec declined, charged to an
 		// instance Loc.
 		loc, _ := de.Loc()
 		fmt.Println(loc, de.Construct())
 	case errors.Is(err, codec.ErrTypeMismatch):
-		// Item 6: T does not match the declaration.
+		// ErrTypeMismatch: T does not match the declaration.
 		fmt.Println(err)
 	default:
-		// Item 1's and item 5's plain errors, and item 8's fault of the
-		// backend.
+		// A plain error: a fault of the arguments, of the schema or of
+		// the backend.
 		fmt.Println(err)
 	}
 	log.Fatal(err)
 }
 fmt.Println(o.Item, *o.Kind) // [a b] x
 ```
+
+A program whose documents have different document elements reads each one's
+name with `codec.DocumentElementName` and chooses `T` itself; `go doc
+github.com/kud360/goxsd8/codec DocumentElementName` states why and names the
+example that does it.
 
 `codec.Append` encodes a value of the generated type back into a document. It
 takes the value, not `Decode`'s pointer to it, so pass `*o`, and names the
@@ -533,18 +554,22 @@ if err != nil {
 	var de *codec.DeclineError
 	switch {
 	case errors.Is(err, codec.ErrInvalidValue):
-		// Item 6: a value no valid document holds, named by its Go path.
+		// ErrInvalidValue: a value no valid document holds, or a
+		// violation of the document Append wrote.
 		fmt.Println(err)
 	case errors.As(err, &de):
-		// Items 4 and 7: a construct, or a value with no canonical
-		// representation, that codec declines.
+		// A *DeclineError: a construct, or a value, that codec declines.
 		fmt.Println(de.Construct())
 	case errors.Is(err, codec.ErrTypeMismatch):
-		// Item 5: T does not match the declaration.
+		// ErrTypeMismatch: T does not match the declaration.
+		fmt.Println(err)
+	case errors.Is(err, codec.ErrUndeclaredElement), errors.Is(err, codec.ErrAbstractElement):
+		// ErrUndeclaredElement or ErrAbstractElement: the schema declares
+		// no top-level element of that name, or declares it abstract.
 		fmt.Println(err)
 	default:
-		// Items 1 to 3's plain errors, a fault of the arguments, and a
-		// fault of the backend.
+		// Any other error: a plain error, a fault of the arguments or of
+		// the backend, or the *UndecidedError of an undecided document.
 		fmt.Println(err)
 	}
 	log.Fatal(err)

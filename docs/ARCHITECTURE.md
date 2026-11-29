@@ -18,8 +18,9 @@ Value implementations, parsing, validation, and generation live above them.
                                   two module edges, to internal/xmlname and
                                   internal/xmlchar, are the only
                                   internal-on-internal edges, and
-                                  internal/goshape, the one internal package
-                                  above xsd, with its own row below:
+                                  internal/goshape and internal/declared, the
+                                  two internal packages above xsd, each with its
+                                  own row below:
                                   - internal/schemaloc, the schemaLocation resolver. Its
                                     doc.go still justifies it by the conformance closure
                                     walk #272 deleted (#1286). Its consumers are parser's
@@ -41,7 +42,8 @@ Value implementations, parsing, validation, and generation live above them.
                                     internal/xmltok's name checks read, and
                                     Namespaces in XML [4] NCName over them,
                                     which validate/jsonsrc's "$xmlns" check
-                                    reads.
+                                    and codec's check of the names a
+                                    wildcard's match holds read.
                                   - internal/xmlchar, XML 1.0 [2] Char, which
                                     parser/xmltree's character-reference and
                                     markup checks, internal/xmltok's text
@@ -82,6 +84,9 @@ Value implementations, parsing, validation, and generation live above them.
                                     well-formedness messages render through.)
                  internal/goshape (the component → Go shape decisions codegen
                                   emits and codec binds against; imports xsd and xsderr)
+                 internal/declared (the clause naming a schema's top-level element
+                                  declarations that validate's undeclared-root charge and
+                                  codec's undeclared-name refusal carry; imports xsd)
                  value           (value-space contracts, facet pipeline; imports xsd, xsderr, regex)
                  value/backendtest (conformance kit for any backend)
                  builtin         (the generated TypeSpec table and Seed; imports value, xsd, xsderr)
@@ -106,8 +111,9 @@ Value implementations, parsing, validation, and generation live above them.
                  icpath          (the §3.11.6.2/§3.11.6.3 identity-constraint path
                                   subset whole: the grammar, the two SCCs over it
                                   and the streaming matcher; imports xsd, xsderr,
-                                  regex. Two consumers in two layers — parser
-                                  charges, validate matches)
+                                  regex. Three consumers in three layers —
+                                  parser charges, validate matches, codec
+                                  declines a path icpath does not compile)
                  parser          (schema docs -> xsd components; imports xmltree, loader,
                                   xsd, value, builtin, regex, xpath, icpath — and
                                   builtin/strict, as the DEFAULT backend Parse seeds when
@@ -125,10 +131,10 @@ Value implementations, parsing, validation, and generation live above them.
 identifier for either of them and they import nothing from this module, so the
 edges drawn above do not exist yet in `go list -deps`. Read every
 present-tense sentence in their sections below as "will", not "does".
-`codec` has left this note: it exports `Decode`/`CheckDecode`/`Option`/`WithURI`/`WithBranches`/`WithPrecisionDecimalArms`/`WithLogger`,
-`Append`, `CheckAppend`, `DeclineError` and its `Construct`, `UndecidedError`, `ViolationsOf` and `ErrTypeMismatch`, and
-imports `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd`,
-`xsderr`, `internal/goname`, `internal/goshape`, `internal/xmlchar` and `internal/xmlqname` (its section says what ships).
+`codec` has left this note: it exports `Decode`/`CheckDecode`/`DocumentElementName`/`Option`/`WithURI`/`WithBranches`/`WithPrecisionDecimalArms`/`WithLogger`,
+`Append`, `CheckAppend`, `ErrInvalidValue`, `DeclineError` and its `Construct`, `UndecidedError`, `ViolationsOf` and `ErrTypeMismatch`, and
+imports `icpath`, `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd`,
+`xsderr`, `internal/declared`, `internal/goname`, `internal/goshape`, `internal/xmlchar`, `internal/xmlname` and `internal/xmlqname` (its section says what ships).
 `codegen` has left this note: it exports `Generate`, `CheckTargets` and
 `Target`, with the error types they return, and imports `xsd`, `xsderr`,
 `internal/goname` and `internal/goshape` (its section says what ships).
@@ -144,7 +150,7 @@ key-cta-select scan its walk makes, `Validator.ConditionallySelectedIndex`,
 that scan answered by position, `Validator.Governing`, the governance
 decision its walk makes, and `Validator.HandedDown`, the [inherited
 attributes] composition its walk makes, and imports `xsd`, `xsderr`, `value`, `xpath`,
-`icpath` and `internal/xmlqname` — no longer `regex` directly, whose NCName class left with the
+`icpath`, `internal/declared` and `internal/xmlqname` — no longer `regex` directly, whose NCName class left with the
 identity-constraint path lexer for `icpath`, though it stays in the closure
 behind `value` for the pattern facets validate compiles — but never a
 backend: `New` takes the `value.Backend` as a required parameter, so
@@ -165,7 +171,7 @@ them;
 
 Only `xsderr`, `xsd`, `internal/schemaloc`, `internal/xmldecl`,
 `internal/xmlenc`, `internal/xmlname`, `internal/xmlchar`,
-`internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/goshape`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `loader`,
+`internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/goshape`, `internal/declared`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `loader`,
 `parser`, `parser/xmltree`, `xpath`, `icpath`, `validate`,
 `validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codec`, `conformance` and `cmd/goxsd8` carry
 code today.
@@ -530,9 +536,10 @@ Two access styles over the compiled model, one shared core:
 - `parser`: the schema-document compiler — the M4 spine, and the only
   writer of `xsd` components. `Parse(location, opts…)` reads the root
   document through one `loader.Resolver`, walks the
-  `<xs:include>`/`<xs:import>`/`<xs:override>` closure (§4.2.3, §4.2.6.2,
-  §4.2.5) depth-first in document order with a load-once index keyed by
-  resolved location, the namespace the document was reached under and the
+  `<xs:include>`/`<xs:override>`/`<xs:redefine>`/`<xs:import>` closure
+  (§4.2.3, §4.2.5, §4.2.4, §4.2.6.2) depth-first in document order with a
+  load-once index keyed by resolved location, the namespace the document
+  was reached under and the
   override applied to it (document identity, *not* a cycle guard — include
   cycles are spec-legal); the redefinition is deliberately outside that key,
   so a document reached both plainly and as an `<xs:redefine>` target is
@@ -665,13 +672,16 @@ It owns §3.11.6.2 and §3.11.6.3 — the ·selector subset· and the ·field
 subset·, a path grammar over the child and attribute axes — and imports `xsd`,
 `xsderr` and `regex` (the NCName class its lexer scans with).
 
-Two consumers in two phases, the shape `xpath` has for §3.12.6's `ta-Test`:
-`parser` calls the two `Violation` entry points at schema construction,
-charging `c-selector-xpath` / `c-fields-xpaths` at the offending
+`parser` and `validate` consume it in two phases, the shape `xpath` has for
+§3.12.6's `ta-Test`: `parser` calls the two `Violation` entry points at schema
+construction, charging `c-selector-xpath` / `c-fields-xpaths` at the offending
 `<selector>`/`<field>`, and `validate` compiles the same `{expression}` with
 `CompileSelector`/`CompileField` and advances the opaque
 `Expr`/`Live`/`Selection` at ·assessment· time for `cvc-identity-constraint`.
-It is NOT part of `xpath`: this grammar is not a stage of XPath 2.0 — its
+`codec` consumes it in neither phase: the schema walk `Append` and
+`CheckAppend` make calls `CompileSelector`/`CompileField` only to decline an
+identity constraint whose paths they do not compile. `icpath` is NOT part of
+`xpath`: this grammar is not a stage of XPath 2.0 — its
 lexer borrows XPath 2.0's closed axis vocabulary and `node()` only to classify
 a step head, and its matcher evaluates the child and attribute axes alone — and
 `validate/doc.go` states these paths are evaluated "directly and never through
@@ -759,10 +769,11 @@ does not. `codec` (M10) exports `Decode`, which decodes a valid XML
 instance into the type `codegen` emits for its document element, for the
 slice `codec/doc.go`'s "What decodes" states, declining every other
 construct, `CheckDecode`, which returns `Decode`'s schema-level declines and T mismatches
-for a declaration before an instance arrives, `Append`, which encodes a value of that type
+for a declaration before an instance arrives, `DocumentElementName`, which reads the expanded
+name of an instance's document element for a caller choosing T, `Append`, which encodes a value of that type
 back out in canonical form for the slice `codec/doc.go`'s "What encodes" states, declining
 every other construct, `CheckAppend`, which returns `Append`'s schema-level declines and T
-mismatches for a declaration before any value exists, `Option`/`WithURI`/`WithBranches`/`WithPrecisionDecimalArms`/`WithLogger`, `DeclineError` and its `Construct`, `UndecidedError`, `ViolationsOf`, and `ErrTypeMismatch`. Its
+mismatches for a declaration before any value exists, `Option`/`WithURI`/`WithBranches`/`WithPrecisionDecimalArms`/`WithLogger`, `ErrInvalidValue`, `DeclineError` and its `Construct`, `UndecidedError`, `ViolationsOf`, and `ErrTypeMismatch`. `Decode`'s
 runtime path today runs, for a union, the identification of its ·active
 basic member· (`value.ValidatingType`), then the whiteSpace stage
 (`value.ApplyWhiteSpace`) and, for a non-string atomic type, the governing
@@ -770,7 +781,7 @@ basic member· (`value.ValidatingType`), then the whiteSpace stage
 (`value.GoverningMapping`), whose `codec.WithLogger` doc says which types
 convert from Canonical's form and which from the lexical Parse accepted;
 every other pipeline stage is
-`validate`'s, run first on the same backend. `Decode` reads the instance twice (#3795): `validate` assesses it and drops its walk state, and only then does `codec` tokenize the same bytes again with `parser/xmltree` and fill T, re-asking each decision the assessment made through the primitive the walk calls — attribution (`xsd.Matcher.NextParticle`), the {type table} selection (`validate.Validator.ConditionallySelectedIndex`), the [inherited attributes] (`validate.Validator.HandedDown`), a union's ·active basic member· (`value.ValidatingType`, under the assessment's own `validate.Result.FacetAssertions`) and an admitted xsi:type's resolution. One pass would hold a per-element record of the assessment until the verdict (STYLE P4), and the infoset `validate` walks carries neither the raw content nor the byte offsets `codec` fills and reports from, so `validate` exports no observer of its walk. `value.Emitter` does
+`validate`'s, run first on the same backend. `Append` holds each value it writes to its simple type through `value.ValidateLexical` itself; its doc states when it also assesses what it writes through `validate`. `Decode` reads the instance twice (#3795): `validate` assesses it and drops its walk state, and only then does `codec` tokenize the same bytes again with `parser/xmltree` and fill T, re-asking each decision the assessment made through the primitive the walk calls — attribution (`xsd.Matcher.NextParticle`), the {type table} selection (`validate.Validator.ConditionallySelectedIndex`), the [inherited attributes] (`validate.Validator.HandedDown`), a union's ·active basic member· (`value.ValidatingType`, under the assessment's own `validate.Result.FacetAssertions`) and an admitted xsi:type's resolution. `Append` asks the {type table} selection through the same `validate.Validator.ConditionallySelectedIndex`, over the [inherited attributes] it composes through `validate.Validator.HandedDown`; its doc's item 7 states what it does with the answer. One pass would hold a per-element record of the assessment until the verdict (STYLE P4), and the infoset `validate` walks carries neither the raw content nor the byte offsets `codec` fills and reports from, so `validate` exports no observer of its walk. `value.Emitter` does
 not exist (its API freezes in M10; not declared). A bullet `codegen/doc.go`
 or `codec/doc.go` does not state as shipped is the destination, stated in
 present tense because it is a design contract; read it as "will", not
@@ -889,11 +900,10 @@ compiles, is documented, and has **zero** callers module-wide.
   canonicalization and the `<xs:notation>` content check), so the annotation
   deletion left it a type with a job, and whether it stays EXPORTED is
   #1051's question alone.
-- **`xsd.Occurs.Permits`, `xsd.Namespace.IsAbsent`** — no non-test caller
-  anywhere. `Permits` answers a closed `min <= n <= max` question no caller
-  asks, every occurrence site reading `Min`/`Max` for a one-sided bound
-  instead; `IsAbsent` is `URI`'s second result spelled a second way (D3).
-  Filed at the 2026-09-06 audit as #1287.
+- **`xsd.Namespace.IsAbsent`** — no non-test caller anywhere: it is `URI`'s
+  second result spelled a second way (D3). Filed at the 2026-09-06 audit as
+  #1287. `xsd.Occurs.Permits` left this list when `codec`'s `Append` began
+  holding a repeated particle's item count to its occurrence with it (#3796).
   `xsd.NamespaceConstraint.AllowsNamespace` left this list when `validate`'s
   content charges began reading it to say whether a wildcard arm declined a
   child by namespace or by {disallowed names} (#1898): that explains a
@@ -915,10 +925,11 @@ compiles, is documented, and has **zero** callers module-wide.
   the `*DeclineError`. **Justified and not to be filed**: it is the slice
   index #3048 exported for an external caller of a multi-target `Generate`,
   on the same footing as `loader`'s helpers. Re-check, do not re-file.
-- **`codec.CheckDecode`, `codec.CheckAppend`, `codec.ViolationsOf`** — no
-  caller outside `codec`'s own examples and tests. **Justified and not to be
+- **`codec.CheckDecode`, `codec.CheckAppend`, `codec.ViolationsOf`,
+  `codec.ErrInvalidValue`** — no caller outside `codec`'s own examples and
+  tests and the root package's README test. **Justified and not to be
   filed**: each answers a library-user story for an external caller of
-  `Decode` or `Append` (#3368, #3367, #3863), on the same footing as
+  `Decode` or `Append` (#3368, #3367, #3863, #3898), on the same footing as
   `loader`'s helpers. Re-check, do not re-file.
 - **`xsderr.IsValidRule`** — **resolved (#273); re-check, do not re-file.**
   It still has zero non-test consumers, but the module-wide test

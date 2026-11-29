@@ -35,6 +35,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/kud360/goxsd8/tools/internal/commentpara"
@@ -241,16 +242,24 @@ func flaws(para []commentpara.Line) (int, []flaw) {
 			out = append(out, flaw{line: i, over: true, off: columns(line) - width})
 			continue
 		}
-		if i == len(para)-1 || width-columns(line) < shortSlack {
+		if i == len(para)-1 {
 			continue
 		}
 		word := firstWord(para[i+1].Body)
-		if word == 0 || columns(line)+1+word > width {
+		if word == 0 || !ragged(columns(line), word, width) {
 			continue
 		}
 		out = append(out, flaw{line: i, off: width - columns(line)})
 	}
 	return width, out
+}
+
+// ragged reports whether a line of n columns, broken before a word of word
+// columns, is the short shape: at least shortSlack short of width, with room
+// for the word at a one-space join. flaws asks it of every line but a
+// paragraph's last, and reflow of every break it would place on a run.
+func ragged(n, word, width int) bool {
+	return width-n >= shortSlack && n+1+word <= width
 }
 
 // wrapWidth is the width the paragraph was filled to: its longest line, except
@@ -299,6 +308,14 @@ func report(path string, para []commentpara.Line, width int, flaws []flaw) []fin
 // the paragraph's own wrap width. Everything above that line is left byte-identical:
 // the break the edit disturbed is the first one that has to move, and a reflow
 // that reaches further would rewrite lines no edit touched.
+//
+// Only where lines break changes: each word keeps the whitespace run written
+// before it inside its source line, so an interior run such as the two spaces
+// of `"  a  b"` survives byte for byte, its columns counted toward the fit
+// (#3903). A word that opens a source line joins the word before it by one
+// space, and a break drops the run it lands on whole, except where the line that
+// break would end is ragged before the word: the run then collapses to one
+// space, so no break placed on a run is one flaws reports at width (#4032).
 func reflow(para []commentpara.Line, width, from int) []string {
 	first := lead(para[from])
 	cont := first
@@ -306,27 +323,60 @@ func reflow(para []commentpara.Line, width, from int) []string {
 		cont = lead(para[from+1])
 	}
 
-	var words []string
+	var words []word
 	for _, line := range para[from:] {
-		words = append(words, strings.Fields(line.Body)...)
+		words = append(words, splitWords(line.Body)...)
 	}
 
 	var out []string
 	cur := first
 	empty := true
 	for _, w := range words {
-		if !empty && utf8.RuneCountInString(cur)+1+utf8.RuneCountInString(w) > width {
+		n, t := utf8.RuneCountInString(cur), utf8.RuneCountInString(w.text)
+		if !empty && n+utf8.RuneCountInString(w.sep)+t > width && ragged(n, t, width) {
+			w.sep = " "
+		}
+		if !empty && n+utf8.RuneCountInString(w.sep)+t > width {
 			out = append(out, cur)
 			cur, empty = cont, true
 		}
 		if !empty {
-			cur += " "
+			cur += w.sep
 		}
-		cur += w
+		cur += w.text
 		empty = false
 	}
 	if !empty {
 		out = append(out, cur)
+	}
+	return out
+}
+
+// word is one whitespace-delimited word of a comment body and sep, the run that
+// joins it to the word before it when both stay on one reflowed line.
+type word struct {
+	sep  string
+	text string
+}
+
+// splitWords splits a comment body into the words strings.Fields would, each
+// carrying the whitespace run written before it in body. The body's lead is no
+// interior run, so the first word carries a single space, and a trailing run
+// joins nothing and is dropped.
+func splitWords(body string) []word {
+	var out []word
+	sep := " "
+	rest := strings.TrimLeftFunc(body, unicode.IsSpace)
+	for rest != "" {
+		end := strings.IndexFunc(rest, unicode.IsSpace)
+		if end < 0 {
+			end = len(rest)
+		}
+		out = append(out, word{sep: sep, text: rest[:end]})
+		rest = rest[end:]
+		trimmed := strings.TrimLeftFunc(rest, unicode.IsSpace)
+		sep = rest[:len(rest)-len(trimmed)]
+		rest = trimmed
 	}
 	return out
 }

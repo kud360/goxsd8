@@ -142,8 +142,8 @@ func ExampleCheckDecode() {
 
 // ExampleCheckAppend runs CheckAppend once at start-up, before any value
 // exists, on README's order.xsd, whose {urn:o}order encodes from
-// order.Order, and on an inline schema's xs:string element s:i with a
-// default, which CheckDecode accepts for string but Append does not encode.
+// order.Order, and on an inline schema's xs:ENTITY element s:i, which
+// CheckDecode accepts for string but Append does not encode.
 func ExampleCheckAppend() {
 	readme := filepath.Join("..", "testdata", "readme")
 	schema, err := parser.Parse("order.xsd", parser.WithResolver(loader.Dir(readme)))
@@ -153,7 +153,7 @@ func ExampleCheckAppend() {
 	fmt.Println(codec.CheckAppend[order.Order](schema, xsd.QName{Space: "urn:o", Local: "order"}))
 
 	const doc = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:s">
-  <xs:element name="i" type="xs:string" default="x"/>
+  <xs:element name="i" type="xs:ENTITY"/>
 </xs:schema>`
 	resolve := loader.ResolverFunc(func(_, location string) (io.ReadCloser, string, error) {
 		if location != "s.xsd" {
@@ -178,7 +178,58 @@ func ExampleCheckAppend() {
 	// Output:
 	// <nil>
 	// <nil>
-	// a value constraint, default or fixed
+	// a simple type derived from xs:ENTITY
+}
+
+// ExampleDecode_severalRoots decodes documents of an inline schema's two
+// top-level element declarations, s:r into r and s:n into int32, choosing T
+// by the expanded name codec.DocumentElementName reads off each document
+// element.
+func ExampleDecode_severalRoots() {
+	const doc = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:s" elementFormDefault="qualified">
+  <xs:element name="r"><xs:complexType><xs:sequence><xs:element name="a" type="xs:string"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="n" type="xs:int"/>
+</xs:schema>`
+	resolve := loader.ResolverFunc(func(_, location string) (io.ReadCloser, string, error) {
+		if location != "s.xsd" {
+			return nil, "", fmt.Errorf("no document %q", location)
+		}
+		return io.NopCloser(strings.NewReader(doc)), location, nil
+	})
+	schema, err := parser.Parse("s.xsd", parser.WithResolver(resolve))
+	if err != nil {
+		log.Fatal(err)
+	}
+	type r struct{ A string }
+	documents := []string{
+		`<!-- r --> <r xmlns="urn:s"><a>x</a></r>`,
+		`<p:n xmlns:p="urn:s">42</p:n>`,
+	}
+	for _, data := range documents {
+		name, err := codec.DocumentElementName([]byte(data))
+		if err != nil {
+			log.Fatal(err)
+		}
+		switch name {
+		case xsd.QName{Space: "urn:s", Local: "r"}:
+			v, err := codec.Decode[r](schema, strict.New(), []byte(data))
+			if err != nil {
+				log.Fatal(err)
+			}
+			fmt.Println(name, v.A)
+		case xsd.QName{Space: "urn:s", Local: "n"}:
+			v, err := codec.Decode[int32](schema, strict.New(), []byte(data))
+			if err != nil {
+				log.Fatal(err)
+			}
+			fmt.Println(name, *v)
+		default:
+			log.Fatalf("%v: no T for this document element", name)
+		}
+	}
+	// Output:
+	// {urn:s}r x
+	// {urn:s}n 42
 }
 
 // ExampleUndecidedError parses an inline schema whose document element's

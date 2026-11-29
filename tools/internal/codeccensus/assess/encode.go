@@ -1,14 +1,12 @@
 package assess
 
 import (
-	"bytes"
 	"errors"
 	"io"
 	"math"
 	"reflect"
 
 	"github.com/kud360/goxsd8/codec"
-	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 )
@@ -107,7 +105,7 @@ type encodeOutcome struct {
 // does not accept, an error of decoding it under the same options as the
 // first decode, a value that is not the same as v, and otherwise encoded.
 func roundTrip(schema *xsd.Schema, backend value.Backend, data []byte, uri string, k Codec, v any) encodeOutcome {
-	out, err := k.encode(schema, backend, DocumentElement(bytes.NewReader(data), uri), v)
+	out, err := k.encode(schema, backend, DocumentElement(data, uri), v)
 	if err != nil {
 		var de *codec.DeclineError
 		if errors.As(err, &de) {
@@ -147,14 +145,17 @@ func tallyRoundTrip(sum *EncodeSummary, index map[codec.Construct]int, id string
 	}
 }
 
-// same reports whether a and b hold the same value, the round trip's
-// equality: of one type, each float by its bits with every NaN one, which
-// is xs:double's identity (Datatypes §3.3.5.1: 0 and −0 are not identical,
-// and NaN is identical to itself) and neither Go's == nor
-// reflect.DeepEqual; each pointer and interface nil in both or holding the
-// same value; each struct field by field; each slice and array by its
-// length and items, so that a nil slice and an empty one are the same; and
-// every other kind by ==, a kind == does not compare being no same value.
+// same reports whether b, the value a re-decode of what codec.Append wrote
+// for a returns, holds the same value as a, the round trip's equality: of one
+// type, each float by its bits with every NaN one, which is xs:double's
+// identity (Datatypes §3.3.5.1: 0 and −0 are not identical, and NaN is
+// identical to itself) and neither Go's == nor reflect.DeepEqual; each
+// pointer and interface nil in both or holding the same value; each struct
+// field by field, but for the Namespaces field of a struct of codegen's
+// AnyType shape (namespacesField), compared by bindingsKept; each slice and
+// array by its length and items, so that a nil slice and an empty one are the
+// same; and every other kind by ==, a kind == does not compare being no same
+// value.
 func same(a, b reflect.Value) bool {
 	if !a.IsValid() || !b.IsValid() {
 		return a.IsValid() == b.IsValid()
@@ -173,6 +174,12 @@ func same(a, b reflect.Value) bool {
 		return same(a.Elem(), b.Elem())
 	case reflect.Struct:
 		for i := range a.NumField() {
+			if namespacesField(a.Type(), i) {
+				if !bindingsKept(a.Field(i), b.Field(i)) {
+					return false
+				}
+				continue
+			}
 			if !same(a.Field(i), b.Field(i)) {
 				return false
 			}
@@ -193,19 +200,62 @@ func same(a, b reflect.Value) bool {
 	}
 }
 
-// DocumentElement returns the expanded name of the document element of the
-// instance r reads, named uri, or the zero QName when the document is not
-// well-formed before it. The census reads it to resolve a case's type, and
-// [DriveEncode] to name the declaration it encodes as.
-func DocumentElement(r io.Reader, uri string) xsd.QName {
-	x := xmltree.NewReader(uri, r)
-	for {
-		tok, err := x.Token()
-		if err != nil {
-			return xsd.QName{}
-		}
-		if start, ok := tok.(*xmltree.StartElement); ok {
-			return xsd.QName{Space: start.Name().Space(), Local: start.Name().Local()}
+// bindingsKept reports whether b, the Namespaces of a held AnyType a re-decode
+// returns, holds a, the Namespaces codec.Append was given there, as codec's
+// package doc "# What encodes" states a re-decode holds it.
+func bindingsKept(a, b reflect.Value) bool {
+	for i := range a.Len() {
+		if space, ok := bindingOf(b, a.Index(i).Field(0).String()); !ok || space != a.Index(i).Field(1).String() {
+			return false
 		}
 	}
+	_, def := bindingOf(a, "")
+	_, kept := bindingOf(b, "")
+	return def == kept
+}
+
+// bindingOf returns the Space of the entry of ns, a Namespaces slice, whose
+// Prefix is prefix, and true, or false where none is.
+func bindingOf(ns reflect.Value, prefix string) (string, bool) {
+	for i := range ns.Len() {
+		if ns.Index(i).Field(0).String() == prefix {
+			return ns.Index(i).Field(1).String(), true
+		}
+	}
+	return "", false
+}
+
+// namespacesField reports whether field i of the struct type t is the
+// Namespaces field, a slice of a struct of exactly Prefix and Space, each a
+// string, of a struct whose fields are exactly codegen's AnyType's, in order
+// (codegen/doc.go "# xs:anyType"), which [same] compares by bindingsKept.
+func namespacesField(t reflect.Type, i int) bool {
+	names := []string{"Attributes", "Namespaces", "Text", "Children"}
+	if t.NumField() != len(names) || t.Field(i).Name != "Namespaces" {
+		return false
+	}
+	for j, name := range names {
+		if t.Field(j).Name != name {
+			return false
+		}
+	}
+	ns := t.Field(i).Type
+	if ns.Kind() != reflect.Slice || ns.Elem().Kind() != reflect.Struct || ns.Elem().NumField() != 2 {
+		return false
+	}
+	e := ns.Elem()
+	return e.Field(0).Name == "Prefix" && e.Field(1).Name == "Space" &&
+		e.Field(0).Type.Kind() == reflect.String && e.Field(1).Type.Kind() == reflect.String
+}
+
+// DocumentElement returns [codec.DocumentElementName] of the instance data,
+// named uri, or the zero QName where that returns an error. The census reads
+// it to resolve a case's type, and [DriveEncode] to name the declaration it
+// encodes as.
+func DocumentElement(data []byte, uri string) xsd.QName {
+	name, err := codec.DocumentElementName(data, codec.WithURI(uri))
+	if err != nil {
+		return xsd.QName{}
+	}
+	return name
 }

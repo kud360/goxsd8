@@ -29,9 +29,10 @@ For issue operations use whichever GitHub channel works — docs/ROUTINES.md
 ranks them and states the fall-through rule. **A subagent's sandbox
 carries its own channel, and it is regularly not the orchestrator's**: an
 agent that cannot post returns the text it would have posted, and the
-orchestrator posts it saying whose it is. A verdict, grounding,
-implementation account or RESUME note that reaches no thread is lost,
-whoever's fault the channel was.
+orchestrator posts it saying whose it is. Any return a later step acts on
+— a grounding, a ruling or pre-flight, an implementation account, a
+verdict, a RESUME note — that reaches no thread is lost, whoever's fault
+the channel was, so it is posted before the session acts on it (#3858).
 
 ## Claims that outlive the session
 
@@ -204,7 +205,8 @@ git push origin wip/issue-<N>
 
 Add a `RESUME:` comment on the issue whenever the next action is not
 obvious from the branch alone — last completed step, the exact next
-action, and where the grounding is. On a branch with **no commits of its
+action, and where the grounding is. It cites each ruling it relies on by
+comment ID, never by paraphrase (#3858). On a branch with **no commits of its
 own**, post one at every checkpoint whether or not the next action is
 obvious: it is the only thing that dates such a branch's lease, and
 without it the claim reads as undated for as long as it lives. The branch
@@ -212,8 +214,14 @@ carries the CONTENT; the comment carries the INTENT. Discovery never
 depends on the comment.
 
 Never destroy uncommitted work: `git clean`, `git restore .`,
-`git checkout -- <file>` and stashing of any kind are forbidden. A dirty
-local tree is pushed to `parked/untriaged-<ts>` and logged.
+`git checkout -- <file>` and stashing of any kind are forbidden. **A dirty
+local tree is parked, never reset**, however it got dirty — stale staged
+content a fast-forward left behind included: `git checkout -b
+parked/untriaged-<YYYYMMDD-HHMMSS>`, `git add -A`, commit, push that
+branch, `git checkout` the working branch again, and log the park. The
+park commits onto its own new branch, never onto the working branch, so a
+tree whose diff reverts the working branch's commits reverts nothing there
+(#3802).
 
 Ending early at a checkpoint — time budget, second reject, a wall — is a
 first-class outcome, not a failure.
@@ -269,10 +277,12 @@ chooses (#350).
   reset --hard` (#2223).
 
 **The orchestrator holds the pen only for words already written on the
-thread.** Its edit transcribes a verdict's or a ruling's text, or is
+thread.** Its edit transcribes an issue-body re-statement a grounding
+writes, or a fix whose replacement text a review or verdict states, or is
 mechanical — a reflow, a renumbering, a SHA — and its commit body links the
-comment it transcribes. Composing new text is design content, in a `.md`
-file as much as a `.go` one, and is a mason round (#1442).
+comment it transcribes. Every other implementation diff is a mason round,
+one whose whole text a `RULING:` dictates included (#3996): composing new
+text is design content, in a `.md` file as much as a `.go` one (#1442).
 
 **Every orchestrator edit is a new commit.** Amend and force-push of a
 pushed `wip/*` or `parked/*` ref are forbidden without exception —
@@ -391,9 +401,10 @@ is anyone else's to volunteer:
    `--allow-empty` lease heartbeats fall out of it and owe nothing, and the
    `(top)` magic is what holds that answer steady from a subdirectory.
    Every commit it does yield is covered by some `MASON:` comment on the
-   thread, or the orchestrator states here which thread comment its pen
-   transcribed (**One writer per checkout**). A commit that is neither is a
-   mason round that was skipped, and the branch does not land (#1227). A
+   thread, or the orchestrator states here which review or verdict comment
+   its pen transcribed, or that the commit is mechanical (**One writer per
+   checkout**). A commit covered by none of these is a mason round that
+   was skipped, and the branch does not land (#1227). A
    `MASON:` comment covers a commit only if it carries the account itself —
    a body that is a local path carries nothing (**What survives a
    session**, #992) — and every SHA it names resolves in this checkout

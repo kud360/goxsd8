@@ -6,11 +6,12 @@ import (
 	"slices"
 )
 
-// Option configures [Decode] and [CheckDecode]. The zero set of options is a complete,
-// usable configuration: options only replace defaults.
+// Option configures [Decode], [CheckDecode], [DocumentElementName], [Append] and
+// [CheckAppend]. The zero set of options is a complete, usable configuration:
+// options only replace defaults.
 type Option func(*config)
 
-// config is the resolved [Decode] configuration.
+// config is the resolved configuration of [Decode] and [Append].
 type config struct {
 	uri      string
 	branches branchSets
@@ -18,10 +19,9 @@ type config struct {
 	log      *slog.Logger
 }
 
-// newConfig applies opts over the defaults: the instance is unnamed, so
-// every instance Loc Decode's errors carry renders "?" for its URI, no
-// interface has a branch set or an arm set, and nothing is logged
-// ([slog.DiscardHandler]).
+// newConfig applies opts over the defaults: the instance is unnamed
+// ([WithURI]), no interface has a branch set or an arm set, and nothing is
+// logged ([slog.DiscardHandler]).
 func newConfig(opts []Option) config {
 	cfg := config{log: slog.New(slog.DiscardHandler)}
 	for _, opt := range opts {
@@ -54,9 +54,9 @@ func newConfig(opts []Option) config {
 //   - "conversion": rule "dt-canonical-mapping" (§2.3.1), input the canonical
 //     form the governing mapping's Canonical rendered, logged once it has;
 //     for yearMonthDuration's datatype struct, QName's and PrecisionDecimal's,
-//     which Decode's doc states are converted from the string Parse accepted,
-//     rule "dt-lexical-mapping" (§2.3), input that string, logged once Parse
-//     has accepted it.
+//     which the package doc's "# What decodes" states are converted from the
+//     string Parse accepted, rule "dt-lexical-mapping" (§2.3), input that
+//     string, logged once Parse has accepted it.
 //
 // Every record also carries type, the type as item 8 of Decode's doc names it,
 // and loc, the instance Loc of the value's source item 8 names, the whole
@@ -69,14 +69,17 @@ func WithLogger(l *slog.Logger) Option {
 }
 
 // WithURI names the instance document data holds, so every instance
-// [xsderr.Loc] an error of [Decode] carries identifies the file a reader has
-// to open. [Decode] takes a []byte, which carries no name of its own.
+// [xsderr.Loc] an error of [Decode] or of [DocumentElementName] carries
+// identifies the file a reader has to open. Each takes a []byte, which carries
+// no name of its own. WithURI configures Decode and DocumentElementName alone;
+// [Append], [CheckAppend] and [CheckDecode] ignore it. Without WithURI, or with
+// an empty uri, that URI is empty, which [xsderr.Loc.String] renders "?".
 func WithURI(uri string) Option {
 	return func(c *config) { c.uri = uri }
 }
 
 // WithBranches supplies the branch types of I, a sealed interface codegen
-// emitted, which [Decode] cannot find from T: a Go interface names none of its
+// emitted, which package codec cannot find from T: a Go interface names none of its
 // implementers. Pass one value of each branch or variant, in any order but
 // that a union's variants over one Go type go in their basic members' order,
 // codegen's emission order, which Decode cannot check (Decode's doc, item 6),
@@ -93,7 +96,9 @@ func WithURI(uri string) Option {
 // one option list may serve every document element of a package; a set for a
 // type that is no interface is never used. Codegen emits no such option list:
 // the caller writes one WithBranches for each such interface T holds, and
-// [CheckDecode] reports a set that does not match before any instance arrives.
+// [CheckDecode] and [CheckAppend] report a set that does not match before any
+// instance or value arrives. [Append] matches and places the set as Decode
+// does, and writes each branch as the alternative it places that branch at.
 // A set for I serves every interface type of I's method set, such as the named
 // type codegen emits over I for a top-level element of I's union type, and a
 // later WithBranches for an interface of I's method set replaces an earlier
@@ -169,13 +174,16 @@ func sameMethods(a, b reflect.Type) bool {
 // m.PrecisionDecimalValueNegativeInfinity{},
 // m.PrecisionDecimalValueNotANumber{}); only each value's dynamic type is
 // read. A later WithPrecisionDecimalArms for the same I replaces an earlier
-// one's arms. Decode reads them only where T holds a PrecisionDecimal whose
-// Value is of type I, at any depth, and ignores them elsewhere, a choice's or
-// a substitution group's interface included; Decode's doc, item 6, states
-// when they are [ErrTypeMismatch]. Decode matches each arm by its shape
-// alone, so it cannot tell the three field-less arms apart: passed in one
-// another's roles, they decode the special values into the wrong arm, a
-// misuse Decode cannot report. ExampleWithPrecisionDecimalArms decodes
+// one's arms. Decode and [Append] read them only where T holds a
+// PrecisionDecimal whose Value is of type I, at any depth, and ignore them
+// elsewhere, a choice's or a substitution group's interface included;
+// Decode's doc, item 6, states when they are [ErrTypeMismatch]. Decode
+// matches each arm by its shape alone, so it cannot tell the three
+// field-less arms apart: passed in one another's roles, they decode the
+// special values into the wrong arm, and Append, which writes each arm as
+// the special value of the role the set gives its type, writes the wrong
+// one, which decodes back into the same arm under the same set: a misuse
+// neither Decode nor Append can report. ExampleWithPrecisionDecimalArms decodes
 // 3E2, -0 and INF through hand-written copies of codegen's four arms.
 func WithPrecisionDecimalArms[I any](numerical, positiveInfinity, negativeInfinity, notANumber I) Option {
 	set := decimalArms{

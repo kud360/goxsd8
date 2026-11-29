@@ -38,7 +38,7 @@
 // It is its own package rather than validate's private file because the two
 // Schema Component Constraints over this grammar are charged at schema ASSEMBLY
 // (parser) while the paths themselves are evaluated at instance time
-// (validate). One grammar with two consumers in different layers is the shape
+// (validate). One grammar with consumers in different layers is the shape
 // xpath already has for §3.12.6's ta-Test grammar (STYLE T4).
 //
 // # The matcher

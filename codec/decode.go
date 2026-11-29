@@ -5,10 +5,12 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"io"
 	"reflect"
 	"slices"
 	"strconv"
 
+	"github.com/kud360/goxsd8/internal/declared"
 	"github.com/kud360/goxsd8/internal/goname"
 	"github.com/kud360/goxsd8/internal/goshape"
 	"github.com/kud360/goxsd8/parser/xmltree"
@@ -25,145 +27,57 @@ import (
 // where codegen wraps the declaration.
 var ErrTypeMismatch = errors.New("codec: T is not the type codegen emits for the document element")
 
+// ErrUndeclaredElement marks the error of item 2 of [CheckDecode]'s doc and of
+// [Append]'s, and so of [CheckAppend]'s: errors.Is(err, ErrUndeclaredElement)
+// is true for it. That error's text names the expanded name and does not
+// contain this sentinel's. [Decode] never returns that error: a Decode caller
+// passes the document element's name, read by [DocumentElementName], to
+// CheckDecode.
+var ErrUndeclaredElement = errors.New("codec: the schema declares no top-level element of the expanded name")
+
+// ErrAbstractElement marks the error of item 3 of [CheckDecode]'s doc and of
+// [Append]'s, and so of [CheckAppend]'s: errors.Is(err, ErrAbstractElement) is
+// true for it. That error's text names the declaration and does not contain
+// this sentinel's. [Decode] never returns that error: a Decode caller passes
+// the document element's name, read by [DocumentElementName], to CheckDecode.
+var ErrAbstractElement = errors.New("codec: the top-level element declaration has {abstract} true")
+
 // Decode decodes the XML instance data into a new value of T, the type
 // package codegen emits for the declaration of data's document element, or
 // Nillable over that type where codegen wraps the declaration (codegen's
 // package doc, "# Element declarations"; item 6), and returns it. A value is
 // returned exactly when the error is nil.
 //
-// T is the caller's choice: nothing dispatches a document element to its
-// generated type, and item 6 below states which T match. A caller decoding
-// documents of several roots therefore reads the document element's name
-// itself, through parser/xmltree or encoding/xml, before choosing T.
+// The class of each error, by its item in the numbered list below:
+//
+//   - item 1: a plain error.
+//   - item 2: a source fault, an [*xsderr.Error].
+//   - item 3: the violations of a charged instance, [ViolationsOf].
+//   - item 4: an [*UndecidedError].
+//   - item 5: a [*DeclineError], or a plain error.
+//   - item 6: [ErrTypeMismatch].
+//   - item 7: a [*DeclineError].
+//   - item 8: a plain error, a fault of the backend.
+//
+// T is the caller's choice; item 6 below states which T match, and
+// [DocumentElementName]'s doc how to pick one per document.
 //
 // The slice Decode covers is the package doc's "# What decodes". Decode first
 // assesses data against schema with package validate and decodes only an
 // instance whose Result has no source fault and stands
 // validate.NotProvenInvalid; it then reads data a second time with
-// parser/xmltree. Each decoded value, a field's or, for a document element of
-// simple type, T's own, is read from the item's ·normalized value·
-// (Structures §3.1.4 key-nv) under its declaration's simple type, for the
-// value field of a complex type with simple content the {content type}'s
-// {simple type definition} (§3.4.4.2 cvc-complex-type clause 1.2): the string
-// [value.ApplyWhiteSpace] returns for the item's characters, an attribute's
-// as XML 1.0 §3.3.3 normalized them, an element's the concatenation of its
-// character children. Where the post-schema-validation infoset supplies a
-// value it is read from that value, the {lexical form} of a value constraint
-// under the same normalization: for an absent attribute whose use's effective
-// value constraint supplies one (codegen's package doc, "# Attributes";
-// §3.4.4.2 key-dflt-att clause 4, §3.4.5.1 sic-attrDefault), and for an
-// element with neither element nor character children, not ·nilled·, whose
-// declaration has a {value constraint} (§3.3.4.3 cvc-elt clause 5.1, §3.3.5.4
-// sic-eltType), of simple type or with simple content, whose value field
-// holds it. For a special type, whose Go type is string (codegen's package
-// doc, "# Simple types"), and for a simple type whose atomic Go type is
-// string, the value is that string. For every other it is the value backend's
-// governing mapping of the type ([value.GoverningMapping]) maps that string
-// to, through Parse with the item's namespace bindings in scope (Datatypes
-// §4.1.4 cvc-datatype-valid clause 2.1): an element's own for its content,
-// its owner element's for an attribute, and for a supplied value those in
-// scope at the schema document element that wrote the value constraint
-// ([value.ConstraintContext]), never the instance's; read back through that
-// mapping's Canonical and converted to the Go type. backend's governing
-// mapping of each such type but one whose datatype struct is
-// yearMonthDuration's, QName's or PrecisionDecimal's must therefore have a
-// non-nil Canonical, as builtin/strict's do; item 8 states the error where
-// one fails. The value converts so:
-//
-//   - A boolean's: its canonical form exactly "true" or "false" (§E.4
-//     f-booleanCanmap).
-//   - A float's and a double's: by strconv.ParseFloat at the Go type's width.
-//     A literal beyond the type's range is the INF or -INF its mapping rounds
-//     it to (·floatingPointRound·, Datatypes §E.1), so it decodes as ±Inf
-//     where the backend's Canonical renders that, as builtin/strict's does,
-//     and is no item 8 error.
-//   - A decimal's: into big.Rat, big.Int or one of the bounded Go integers
-//     int64, int32, int16, int8, uint64, uint32, uint16 and uint8 at its
-//     width.
-//   - A hexBinary's: into []byte by encoding/hex, either letter case read
-//     (§E.4.1 f-hexBinaryMap).
-//   - A base64Binary's: into []byte by encoding/base64's StdEncoding
-//     (§3.3.16.2).
-//   - A date, time or duration type's: into its datatype struct, by that
-//     datatype's lexical grammar (§3.3.6.2, §3.3.7.2–§3.3.14.2, §D.2.2), each
-//     property the local value the form shows, never converted to UTC
-//     (§D.2.1), the timezoneOffset in minutes, and a duration's Months and
-//     Seconds both of the form's one sign (§3.3.6.1, §E.2).
-//   - A type whose datatype struct is yearMonthDuration's alone: converted
-//     from the string Parse accepted, so that zero, which has no canonical
-//     representation (§3.4.26.1), decodes as Months 0; its Canonical is never
-//     consulted.
-//   - A type whose datatype struct is QName's, an xs:QName or xs:NOTATION
-//     type, neither of which has a canonical representation (§3.3.18,
-//     §3.3.19): the expanded name the string Parse accepted resolves to
-//     against the same bindings Parse was given, Space its namespace name, ""
-//     for none, and Local its local part, no prefix kept; its Canonical is
-//     never consulted either.
-//   - A type whose datatype struct is PrecisionDecimal's, an
-//     xs:precisionDecimal type: converted from the string Parse accepted by
-//     ·precisionDecimalLexicalMap· (precisionDecimal §6 f-precDecLexmap),
-//     since its canonical mapping keeps neither the ·scale· of zero nor its
-//     ·sign· (f-precDecCanmap); its Canonical is never consulted. Its Value
-//     holds the arm [WithPrecisionDecimalArms] supplies for the value's
-//     ·numericalValue· (§3.1 vp-pd-numVal): INF and +INF the positive
-//     infinity's, -INF the negative infinity's and NaN the not-a-number's,
-//     each a struct of no field; and a numeral the numerical arm, its
-//     Coefficient the numeral's digits read as one decimal integer and its
-//     Scale the numeral's ·scale· (vp-pd-precision), its digits after the '.'
-//     less its exponent, which give the value codegen's package doc states in
-//     "# Simple types", and its Negative true exactly when the
-//     numeral opens with '-' (vp-pd-sign). So 3 and 3.00 decode to Scale 0
-//     and 2, 0 and -0 to Negative false and true, and 3E2 to Coefficient 3
-//     and Scale -2.
-//   - A list type's, whose whiteSpace is collapse (Datatypes §4.3.6,
-//     §2.4.1.2): the normalized string is split at each U+0020 into its list
-//     items before any is mapped, an empty one into none (§4.1.1 dt-list), and
-//     each item is read as above under the list's {item type definition}, a
-//     restriction of a list taking its base's (Structures §3.16.2.3); the
-//     value is the []A of the items in order.
-//   - A union type's, which has no whiteSpace of its own, so that its
-//     normalized string is the characters themselves (Datatypes §4.3.6): the
-//     variant of its ·active basic member· (dt-active-member,
-//     dt-active-basic-member), the member [value.ValidatingType] identifies on
-//     that string, under the same bindings as Parse and the evaluator
-//     [validate.Result.FacetAssertions] returns for validate's assessment of
-//     the instance, the first member in order that accepts it, its assertions
-//     facets included, descended through a member that is itself a union, a
-//     {lexical form} included for a supplied value. The variant is the type of
-//     [WithBranches]' set for the union's interface that item 6 matches to
-//     that member, and it holds the member's value read as above, from
-//     the string normalized by the member's own whiteSpace (cvc-datatype-valid
-//     clause 2.3, the note on its pre-lexical facets), under the member as a
-//     list or an atomic type. A list of a union is []I, I the item's
-//     interface, each list item's member identified on the item.
-//
-// Since a value is read from the item's own characters, and supplied only
-// where the item has none, it is the instance's own even where a fixed value
-// constraint holds it to an equal one that is not identical (§3.5.4 cvc-au,
-// cvc-elt clause 5.2.2.2.2): -0 against fixed 0 on xs:double decodes to
-// negative zero. The field of an optional attribute use whose effective value
-// constraint supplies a value is the Go type codegen gives its simple type
-// itself, as codegen emits it, holding the supplied value when the attribute
-// is absent; a whitespace-only element has a character child and holds its
-// own value; and an element absent from the instance supplies nothing, its
-// field nil or not appended to. An element of type xs:anyType holds no such
-// value: its field, or T for the document element, holds its content raw
-// (item 6), and its {value constraint} supplies none, since its {content
-// type} is mixed and it has no [schema normalized value] (§3.3.5.4
-// sic-eltType), so an empty one's Text is "" whatever its default or fixed
-// value. Mixed content holds none either, on the same ground (item 6): its
-// {value constraint} supplies no Text, so an empty element's is "".
+// parser/xmltree. The package doc's "# What decodes" states how each value
+// Decode decodes is read and converted.
 //
 // Every instance Loc an error of Decode carries — a source fault's, a
 // violation's, an undecided check's, a decline's and item 8's — names the
-// document [WithURI] gives; without it, or with an empty uri, the URI
-// renders "?".
+// document [WithURI] gives, as WithURI's doc states.
 //
 // The first of these that applies is returned:
 //
-//  1. A nil schema: validate.New's plain error. A nil backend panics, on
-//     validate.New's grounds. backend must be the one schema was compiled
-//     with, as validate.New states.
+//  1. A nil backend: a plain error. Otherwise, a nil schema: validate.New's
+//     plain error. backend must be the one schema was compiled with, as
+//     validate.New states.
 //  2. A source fault, in either channel validate/xmlsrc.Validate carries one
 //     in, whatever the Result's Standing: that error as it is, an
 //     *xsderr.Error with rule xml-wf that xsderr.RuleOf reaches.
@@ -188,7 +102,8 @@ var ErrTypeMismatch = errors.New("codec: T is not the type codegen emits for the
 //     derives it from the schema by the comparisons the list "Item 6
 //     compares" below states: an error errors.Is reports as
 //     [ErrTypeMismatch], no *DeclineError, so that a T that does not match
-//     the schema is never filled.
+//     the schema is never filled. Its text ends by naming the declaration, its
+//     expanded name as [xsd.QName.Display] renders it and its schema Loc.
 //  7. An element carrying xsi:type, the document element, any descendant
 //     outside a wildcard's match, and any element outside an element of type
 //     xs:anyType's content, the element of type xs:anyType itself among
@@ -533,21 +448,25 @@ var ErrTypeMismatch = errors.New("codec: T is not the type codegen emits for the
 //     caller's package, so E is matched by shape, every struct's name never
 //     compared, whatever codegen numbers it, such as AnyElement2 or AnyType2: E's
 //     fields exactly Space and Local, each a string, and Content, X, in that
-//     order; X's, AnyType's, exactly Attributes, a slice of A, Text, a string,
-//     and Children, a slice of C; A's, AnyAttribute's, exactly Space, Local and
-//     Value, each a string; and C's, AnyChild's, exactly Element and Tail, a
-//     string, where Element is of E itself, not another struct of E's shape.
-//     Fields are matched in name, order and Go type, none embedded, struct tags
-//     aside, and a slice named or not. Each child attributed to the wildcard (the
-//     paragraph after item 8) is one E, holding its expanded name and its content
-//     raw: Attributes its attributes in start-tag order, xsi: ones included and
-//     namespace declarations not, each value as the XML reader normalized it, any
-//     prefix in it unresolved; Text the character data before its first child
-//     element; and Children each child element, read the same way, as Element,
-//     and as Tail the character data after it, before the next child or the end,
-//     each run of character data concatenated across the comments and processing
-//     instructions that break it. In mixed content the wildcard's field holds C,
-//     *C or []C in place of E, as the mixed-content bullet below states.
+//     order; X's, AnyType's, exactly Attributes, a slice of A, Namespaces, a
+//     slice of B, Text, a string, and Children, a slice of C; A's,
+//     AnyAttribute's, exactly Space, Local and Value, each a string; B's,
+//     AnyNamespace's, exactly Prefix and Space, each a string; and C's,
+//     AnyChild's, exactly Element and Tail, a string, where Element is of E
+//     itself, not another struct of E's shape. Fields are matched in name,
+//     order and Go type, none embedded, struct tags aside, and a slice named or
+//     not. Each child attributed to the wildcard (the paragraph after item 8)
+//     is one E, holding its expanded name and its content raw: Attributes its
+//     attributes in start-tag order, xsi: ones included and namespace
+//     declarations not, each value as the XML reader normalized it, nothing in
+//     it resolved; Namespaces the namespace bindings in scope at it, inherited
+//     ones included, as codegen's package doc, "# xs:anyType", states them;
+//     Text the character data before its first child element; and Children
+//     each child element, read the same way, as Element, and as Tail the
+//     character data after it, before the next child or the end, each run of
+//     character data concatenated across the comments and processing instructions
+//     that break it. In mixed content the wildcard's field holds C, *C or []C in
+//     place of E, as the mixed-content bullet below states.
 //   - The field of a particle whose element declaration has {type definition}
 //     xs:anyType itself (Structures §3.4.7 any-type-itself), and a choice's
 //     such alternative's branch field, a type derived from xs:anyType being
@@ -763,6 +682,9 @@ func Decode[T any](schema *xsd.Schema, backend value.Backend, data []byte, opts 
 // filled only once items 1 to 6 hold, and an item 7 or 8 error leaves it
 // partly filled, which Decode then discards.
 func decodeValue(schema *xsd.Schema, backend value.Backend, data []byte, out reflect.Value, opts []Option) error {
+	if backend == nil {
+		return errors.New("codec: Decode: nil value.Backend")
+	}
 	cfg := newConfig(opts)
 	v, err := validate.New(schema, backend, validate.WithLogger(cfg.log))
 	if err != nil {
@@ -775,8 +697,7 @@ func decodeValue(schema *xsd.Schema, backend value.Backend, data []byte, out ref
 	if err := verdict(res); err != nil {
 		return err
 	}
-	r := xmltree.NewReader(cfg.uri, bytes.NewReader(data))
-	root, err := documentElement(r)
+	r, root, err := documentElement(cfg.uri, data)
 	if err != nil {
 		return err
 	}
@@ -787,7 +708,7 @@ func decodeValue(schema *xsd.Schema, backend value.Backend, data []byte, out ref
 	}
 	f, err := b.check(out.Type(), newCheckContext(cfg))
 	if err != nil {
-		return err
+		return namedMismatch(decl, err)
 	}
 	if err := checkDeclaredXsiType(schema, decl, root); err != nil {
 		return err
@@ -804,17 +725,21 @@ func decodeValue(schema *xsd.Schema, backend value.Backend, data []byte, out ref
 //
 //  1. A nil schema: a plain error.
 //  2. No top-level element declaration of schema has the expanded name name:
-//     a plain error naming name.
-//  3. The declaration has {abstract} true: a plain error, since no document
-//     element validates against it (Structures §3.3.4.3 cvc-elt clause 2).
+//     an error naming name, which errors.Is reports as
+//     [ErrUndeclaredElement].
+//  3. The declaration has {abstract} true: an error naming it, which
+//     errors.Is reports as [ErrAbstractElement], since no document element
+//     validates against it (Structures §3.3.4.3 cvc-elt clause 2).
 //  4. A construct outside the decoded slice, item 5 of Decode's doc: its
 //     *DeclineError, charged to no instance Loc ([DeclineError.Loc]), or the
 //     plain error it states in a decline's place.
 //  5. A T that is not the type codegen emits for the declaration, item 6 of
 //     Decode's doc: its error, which errors.Is reports as [ErrTypeMismatch].
 //
-// A plain error is no *DeclineError, wraps neither [ErrTypeMismatch] nor
-// errors.ErrUnsupported, and carries no xsderr rule. nil means Decode returns
+// A plain error is no *DeclineError, wraps none of [ErrTypeMismatch],
+// [ErrUndeclaredElement], [ErrAbstractElement] and errors.ErrUnsupported, and
+// carries no xsderr rule; the errors of items 2 and 3 are no *DeclineError
+// either and carry no xsderr rule. nil means Decode returns
 // neither its item 5 nor its item 6 for a document element of name; Decode's
 // items 2 to 4, 7 and 8 depend on the instance. nil does not tell whether
 // [Append] refuses name and T whatever the value; [CheckAppend] does.
@@ -824,23 +749,22 @@ func CheckDecode[T any](schema *xsd.Schema, name xsd.QName, opts ...Option) erro
 	}
 	decl, ok := schema.Element(name)
 	if !ok {
-		return fmt.Errorf("codec: no top-level element declaration has the expanded name %q", name.Display())
+		return undeclaredElement(name, schema.Elements())
 	}
-	// An answer about the schema, no violation of an instance, so it carries
-	// no xsderr rule (STYLE E2).
 	if decl.Abstract() {
-		return fmt.Errorf("codec: %s has {abstract} true, so no document element validates against it (cvc-elt clause 2)", declSubject(decl))
+		return abstractElement(decl)
 	}
 	b, err := bindDecl(&pipeline{schema: schema}, decl)
 	if err != nil {
 		return err
 	}
 	_, err = b.check(reflect.TypeFor[T](), newCheckContext(newConfig(opts)))
-	return err
+	return namedMismatch(decl, err)
 }
 
 // verdict returns nil for a Result Decode decodes, and otherwise the error
-// Decode's doc states for it, items 2 to 4.
+// Decode's doc states for it, items 2 to 4; assessWritten returns it for a
+// Result [Append] assesses but for a charged one.
 func verdict(res *validate.Result) error {
 	if err := res.Err(); err != nil {
 		return err
@@ -857,8 +781,9 @@ func verdict(res *validate.Result) error {
 }
 
 // ViolationsOf returns every violation of the charged error [Decode]
-// returns for a validate.Charged Result (Decode's doc, item 3), in the
-// order Result.Violations lists them, however many layers wrap that error.
+// returns for a validate.Charged Result (Decode's doc, item 3), or [Append]
+// for the document it assesses (Append's doc, item 8), in the order
+// Result.Violations lists them, however many layers wrap that error.
 // It returns nil for every other error, a nil err included. The slice is
 // fresh on each call: mutating it does not affect err.
 func ViolationsOf(err error) []*xsderr.Error {
@@ -869,8 +794,9 @@ func ViolationsOf(err error) []*xsderr.Error {
 	return slices.Clone(ce.violations)
 }
 
-// chargedError is the error Decode's doc states in item 3; violations is the
-// Result's, never empty.
+// chargedError is the error Decode's doc states in item 3, and the cause of
+// Append's item 8 error (assessWritten); violations is the Result's, never
+// empty.
 type chargedError struct{ violations []*xsderr.Error }
 
 // Error opens with codec's statement of the charge and then gives each
@@ -890,11 +816,12 @@ func (e *chargedError) Unwrap() []error {
 }
 
 // An UndecidedError is the error [Decode] returns for a validate.Undecided
-// Result (Decode's doc, item 4): the validator reached a check it did not
-// perform, so the instance is not proven valid. It wraps
-// errors.ErrUnsupported, as a [*DeclineError] does; errors.As to each type
-// tells the two apart. It carries only the first, in document order, of the
-// Result's validate.Unevaluated checks; the full list is
+// Result (Decode's doc, item 4), and [Append] for the document it assesses
+// (Append's doc, item 9): the validator reached a check it did not perform,
+// so the instance is not proven valid. It wraps errors.ErrUnsupported, as a
+// [*DeclineError] does; errors.As to each type tells the two apart. It
+// carries only the first, in document order, of the Result's
+// validate.Unevaluated checks; the full list is
 // validate.Result.Unevaluated, which a caller reaches by validating with
 // package validate directly (validate.New, then validate/xmlsrc.Validate).
 type UndecidedError struct{ u validate.Unevaluated }
@@ -911,15 +838,49 @@ func (e *UndecidedError) Error() string {
 // Unwrap returns errors.ErrUnsupported.
 func (e *UndecidedError) Unwrap() error { return errors.ErrUnsupported }
 
-// documentElement returns the start tag of r's document element.
-func documentElement(r *xmltree.Reader) (*xmltree.StartElement, error) {
+// DocumentElementName returns the expanded name of data's document element,
+// which a caller decoding documents of several roots reads to choose T before
+// calling [Decode]: codec provides no registry from a document element's name
+// to the type codegen emits for its declaration, so the caller maps each name
+// to its T, as ExampleDecode_severalRoots does.
+//
+// The name is the Name of the first start tag package parser/xmltree's Reader
+// returns over data, past the comments, processing instructions, DOCTYPE and
+// white space before it. Its Space and Local are those of the name whose
+// top-level element declaration items 5 and 6 of [Decode]'s doc examine, the
+// name [CheckDecode] takes. No schema need declare it; CheckDecode answers an
+// undeclared one with its item 2, and Decode's item 7 says what becomes of a
+// document element of one. Of opts it reads only the uri [WithURI] supplies.
+//
+// It reads no further than that start tag, so a document ill-formed after it
+// still returns its name. An error is returned exactly when the name is the
+// zero QName: the Reader's own error, unchanged, for a document the Reader
+// finds ill-formed before that start tag ends, and for one with no element at
+// all an [*xsderr.Error] under [xsderr.RuleXMLWellFormed] (XML 1.0 [1]
+// document) whose Loc carries only the uri, never io.EOF.
+func DocumentElementName(data []byte, opts ...Option) (xsd.QName, error) {
+	_, start, err := documentElement(newConfig(opts).uri, data)
+	if err != nil {
+		return xsd.QName{}, err
+	}
+	return xsd.QName{Space: start.Name().Space(), Local: start.Name().Local()}, nil
+}
+
+// documentElement returns a Reader over data, named uri, that has just
+// returned the start tag of data's document element, and that start tag, or
+// the error [DocumentElementName]'s doc states.
+func documentElement(uri string, data []byte) (*xmltree.Reader, *xmltree.StartElement, error) {
+	r := xmltree.NewReader(uri, bytes.NewReader(data))
 	for {
 		tok, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return nil, nil, xsderr.New(xsderr.RuleXMLWellFormed, xsderr.Loc{URI: uri}, "document has no document element")
+		}
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		if start, ok := tok.(*xmltree.StartElement); ok {
-			return start, nil
+			return r, start, nil
 		}
 	}
 }
@@ -1217,12 +1178,13 @@ func (ifaceArm) describe() string { return "I for a sealed interface I" }
 // groupArm is a field's V where the field is an <element ref> particle's to a
 // head whose substitution group codegen gives a sealed interface (groupField):
 // I, held to sealed's branches as a choice's interface is, its name never
-// compared. Its field's shape is never shapeOptional. children maps each
-// member's expanded name to its alternative's index in sealed.alts; it is a
-// lookup index only and never iterated (STYLE D2).
+// compared. Its field's shape is never shapeOptional. members are the
+// declarations sealed.alts' fields are given for, in that order, so that the
+// alternative of a member's element is the index of its expanded name in
+// members.
 type groupArm struct {
-	sealed   *sealed[field]
-	children map[xsd.QName]int
+	sealed  *sealed[field]
+	members []xsd.ElementDeclaration
 }
 
 // bind holds v to a's interface, and returns the reader that reads one
@@ -1235,7 +1197,7 @@ func (a groupArm) bind(v reflect.Type, at fieldAt, cx *checkContext) (elementRea
 	if err != nil {
 		return nil, err
 	}
-	return groupReader{t: v, bound: bc, children: a.children}, nil
+	return groupReader{t: v, bound: bc, members: a.members}, nil
 }
 
 // admits reports whether v is an interface, the kind of every I.
@@ -1246,19 +1208,20 @@ func (groupArm) describe() string { return "I for a substitution group's sealed 
 
 // groupReader reads a member's element into a new value of t, the interface
 // a groupArm bound, through bound, so a repeated field holds one interface
-// value per child; children is the groupArm's.
+// value per child; members is the groupArm's.
 type groupReader struct {
-	t        reflect.Type
-	bound    *boundChoice
-	children map[xsd.QName]int
+	t       reflect.Type
+	bound   *boundChoice
+	members []xsd.ElementDeclaration
 }
 
 // read returns a new value of g.t holding the branch of start's member, the
 // one whose expanded name is start's, its sink given a fillState of this
 // read's own, start being the one child of that fill.
 func (g groupReader) read(_ *pipeline, r *xmltree.Reader, start *xmltree.StartElement, _ *fillState) (reflect.Value, error) {
-	i, ok := g.children[expanded(start.Name())]
-	if !ok {
+	name := expanded(start.Name())
+	i := slices.IndexFunc(g.members, func(m xsd.ElementDeclaration) bool { return m.Name() == name })
+	if i < 0 {
 		return reflect.Value{}, unparticled(start)
 	}
 	v := reflect.New(g.t).Elem()
@@ -1485,14 +1448,15 @@ func (a anyTypeArm) describe() string {
 
 // contentShapeOf returns the rawShape reached from x through its Children's
 // element type C and C's Element, E, as rawShapeOf matches E, when x is a
-// struct of exactly the fields Attributes, Text and Children, Children a
-// slice, and C a struct of exactly Element and Tail. Its caller holds x to
-// the shape's content; these guards only keep the walk from panicking.
+// struct of exactly the fields Attributes, Namespaces, Text and Children,
+// Children a slice, and C a struct of exactly Element and Tail. Its caller
+// holds x to the shape's content; these guards only keep the walk from
+// panicking.
 func contentShapeOf(x reflect.Type) (rawShape, bool) {
-	if !fieldsNamed(x, "Attributes", "Text", "Children") || x.Field(2).Type.Kind() != reflect.Slice {
+	if !fieldsNamed(x, contentFields...) || x.Field(xChildren).Type.Kind() != reflect.Slice {
 		return rawShape{}, false
 	}
-	c := x.Field(2).Type.Elem()
+	c := x.Field(xChildren).Type.Elem()
 	if !fieldsNamed(c, "Element", "Tail") {
 		return rawShape{}, false
 	}
@@ -1555,20 +1519,32 @@ func anyTypeShape(t reflect.Type) (rawShape, bool) {
 	return s, true
 }
 
-// rawShape is three of the four raw-content structs codegen emits
-// (codegen/doc.go "# Element declarations"), as a T holds them: element, E,
-// AnyElement's; content, X, AnyType's; and child, C, AnyChild's. The fourth,
-// A, AnyAttribute's, is the element of X's Attributes. rawShapeOf states
-// their fields.
+// rawShape is three of the five raw-content structs codegen emits
+// (codegen/doc.go "# xs:anyType"), as a T holds them: element, E,
+// AnyElement's; content, X, AnyType's; and child, C, AnyChild's. The other
+// two, A, AnyAttribute's, and B, AnyNamespace's, are the elements of X's
+// Attributes and Namespaces. rawShapeOf states their fields.
 type rawShape struct {
 	element, content, child reflect.Type
 }
 
+// contentFields is the fields of X, AnyType's shape, in order; xAttributes,
+// xNamespaces, xText and xChildren are their indices.
+var contentFields = []string{"Attributes", "Namespaces", "Text", "Children"}
+
+const (
+	xAttributes = iota
+	xNamespaces
+	xText
+	xChildren
+)
+
 // rawShapeOf returns the rawShape whose element is e, when e is a struct of
 // AnyElement's shape: e's fields exactly Space and Local, each a string, and
-// Content, X, in that order; X's exactly Attributes, a slice of A, Text, a
-// string, and Children, a slice of C; A of AnyAttribute's shape
-// (rawAttributeShaped); and C's exactly Element, of e itself, and Tail, a string.
+// Content, X, in that order; X's exactly Attributes, a slice of A,
+// Namespaces, a slice of B, Text, a string, and Children, a slice of C; A of
+// AnyAttribute's shape (rawAttributeShaped); B's exactly Prefix and Space,
+// each a string; and C's exactly Element, of e itself, and Tail, a string.
 // Each field is matched by name, order and Go type, none embedded, struct
 // tags aside, and no struct by its name, so codegen's AnyElement2 and
 // AnyType2 match; a slice may be named or not. C's Element is the one field
@@ -1579,12 +1555,15 @@ func rawShapeOf(e reflect.Type) (rawShape, bool) {
 		return rawShape{}, false
 	}
 	x := e.Field(2).Type
-	if !fieldsNamed(x, "Attributes", "Text", "Children") || x.Field(1).Type != str ||
-		x.Field(0).Type.Kind() != reflect.Slice || x.Field(2).Type.Kind() != reflect.Slice {
+	if !fieldsNamed(x, contentFields...) || x.Field(xText).Type != str || x.Field(xAttributes).Type.Kind() != reflect.Slice ||
+		x.Field(xNamespaces).Type.Kind() != reflect.Slice || x.Field(xChildren).Type.Kind() != reflect.Slice {
 		return rawShape{}, false
 	}
-	c := x.Field(2).Type.Elem()
-	if !rawAttributeShaped(x.Field(0).Type.Elem()) {
+	c := x.Field(xChildren).Type.Elem()
+	if !rawAttributeShaped(x.Field(xAttributes).Type.Elem()) {
+		return rawShape{}, false
+	}
+	if b := x.Field(xNamespaces).Type.Elem(); !fieldsNamed(b, "Prefix", "Space") || b.Field(0).Type != str || b.Field(1).Type != str {
 		return rawShape{}, false
 	}
 	if !fieldsNamed(c, "Element", "Tail") || c.Field(0).Type != e || c.Field(1).Type != str {
@@ -1612,6 +1591,30 @@ func appendRawAttribute(attrs reflect.Value, a xmltree.Attribute) {
 	v.Field(1).SetString(a.Name().Local())
 	v.Field(2).SetString(a.Value())
 	attrs.Set(reflect.Append(attrs, v))
+}
+
+// rawNamespaces sets ns, a slice of B as rawShapeOf matches it, to the
+// bindings in scope at start, against which a QName-valued item in it
+// resolves (Datatypes §3.3.18), as codegen/doc.go "# xs:anyType" states
+// Namespaces: the default namespace from xmltree.StartElement.LookupPrefix,
+// then the prefixed bindings from xmltree.StartElement.InScopePrefixes, whose
+// order is Namespaces', but xml.
+func rawNamespaces(ns reflect.Value, start *xmltree.StartElement) {
+	add := func(prefix, space string) {
+		b := reflect.New(ns.Type().Elem()).Elem()
+		b.Field(0).SetString(prefix)
+		b.Field(1).SetString(space)
+		ns.Set(reflect.Append(ns, b))
+	}
+	if space, _ := start.LookupPrefix(""); space != "" {
+		add("", space)
+	}
+	for _, n := range start.InScopePrefixes() {
+		if n.Prefix() == "xml" {
+			continue
+		}
+		add(n.Prefix(), n.URI())
+	}
 }
 
 // fieldsNamed reports whether t is a struct whose fields are exactly names,
@@ -1650,7 +1653,8 @@ func (s rawShape) read(_ *pipeline, r *xmltree.Reader, start *xmltree.StartEleme
 // start in start-tag order, xsi: ones included and namespace declarations
 // not (xmltree.StartElement.Attributes), each its expanded name and its
 // value as the reader normalized it, a prefix inside it unresolved, nil for
-// none; Text, the character data before the first child element, every
+// none; Namespaces, start's in-scope bindings as rawNamespaces reads them;
+// Text, the character data before the first child element, every
 // adjacent run concatenated, "" for none; and Children, one C per child
 // element in document order, its Element the child as read reads it and its
 // Tail the character data after it, up to the next child element or start's
@@ -1658,15 +1662,16 @@ func (s rawShape) read(_ *pipeline, r *xmltree.Reader, start *xmltree.StartEleme
 // tokens of r, so they hold no place.
 func (s rawShape) readContent(r *xmltree.Reader, start *xmltree.StartElement) (reflect.Value, error) {
 	x := reflect.New(s.content).Elem()
-	attrs := x.Field(0)
+	attrs := x.Field(xAttributes)
 	for _, a := range start.Attributes() {
 		appendRawAttribute(attrs, a)
 	}
-	children := x.Field(2)
+	rawNamespaces(x.Field(xNamespaces), start)
+	children := x.Field(xChildren)
 	// text gathers the character data due at tail: X's Text, then the last
 	// child's Tail.
 	var text bytes.Buffer
-	tail := x.Field(1)
+	tail := x.Field(xText)
 	for {
 		tok, err := r.Token()
 		if err != nil {
@@ -1799,7 +1804,7 @@ func (f field) admits(got reflect.StructField, _ branchSets) bool {
 //     structArm, true, which is conservative, since a structArm admits any
 //     struct and X and N are structs; and beside a rawArm, a scalarArm, an
 //     ifaceArm, a groupArm or a nillableArm, false, since contentShapeOf admits only a
-//     struct of the three exported fields Attributes, Text and Children,
+//     struct of the four exported fields Attributes, Namespaces, Text and Children,
 //     which no rawArm's E is, no scalar's V is but a datatype struct's, which
 //     the bullet above answers, and no interface is.
 //   - Either arm a rawArm: for two rawArms, true exactly when they have one
@@ -1917,11 +1922,18 @@ func (f field) describe() string {
 }
 
 // attribute is the field an attribute use gives a complex type's struct: its
-// Go name, its shape, and the scalar its value decodes as; its V is the Go
-// type codegen gives the attribute's simple type itself.
+// Go name, its shape, decl, the use's attribute declaration, whose name and
+// subject Append writes and names (boundBinding.write), use, the attribute
+// use itself, whose {required} and supplied value tell Append a nil union
+// interface absent from one a valid document never holds (codegen's package
+// doc, "# Attributes") and whose {value constraint} Append holds the value
+// it writes to (encoder.attributeFixed), and the scalar its value decodes
+// as; its V is the Go type codegen gives the attribute's simple type itself.
 type attribute struct {
 	name  string
 	shape shape
+	decl  xsd.AttributeDeclaration
+	use   xsd.AttributeUse
 	scalar
 }
 
@@ -2084,11 +2096,12 @@ func (b *binding) sealedInterface() bool { return false }
 
 // elementContent is the content of the struct a *binding binds, the fields
 // that precede its attribute fields, a closed sum: a *sequence, the fields of
-// a sequence's particles, the one field holding a choice's sealed interface,
-// or no field for empty content, a *flattened, the one field holding a
-// flattened content model's slice, or an *occurrence, the occurrence field,
-// each of the three then holding the open-content field, if any; or a
-// *simpleValue, simple content's value field.
+// a sequence's particles, or no field for empty content, a *contentChoice,
+// the one field holding a content choice's sealed interface, a *flattened,
+// the one field holding a flattened content model's slice, or an
+// *occurrence, the occurrence field, each of the four then holding the
+// open-content field, if any; or a *simpleValue, simple content's value
+// field.
 type elementContent interface {
 	// width is how many of the struct's fields the content's are.
 	width() int
@@ -2141,9 +2154,9 @@ func bindDecl(p *pipeline, decl xsd.ElementDeclaration) (binder, error) {
 	if err != nil {
 		return nil, err
 	}
-	run := &bindRun{p: p, elements: unitIndex[xsd.QName]{}, types: unitIndex[xsd.QName]{}, groups: unitIndex[groupPath]{}}
+	run := &bindRun{p: p, units: unitIndex{}}
 	if len(types) != 1 {
-		return bindTable(run, decl, types, run.elements, decl.Name())
+		return bindTable(run, decl, types, run.units, elementKey(decl.Name()))
 	}
 	td := types[0].Type()
 	if goshape.AnyTypeItself(td) {
@@ -2174,17 +2187,23 @@ func bindTyped(run *bindRun, decl xsd.ElementDeclaration, td xsd.TypeDefinition)
 		return bindSimpleRoot(run.p, decl, st, typeSubject(decl, td))
 	}
 	ct, _ := td.(xsd.ComplexType)
-	return bindComplex(run, decl, ct, run.elements, decl.Name())
+	return bindComplex(run, decl, ct, run.units, elementKey(decl.Name()))
 }
 
 // typeSubject names td, the {type definition} of decl, as a decline of one
-// of td's constructs labels it: by decl and its schema Loc, then td's, or
-// td's QName where located(td) does not hold.
+// of td's constructs labels it (slotSubject at goshape.DeclaredSlot).
 func typeSubject(decl xsd.ElementDeclaration, td xsd.TypeDefinition) string {
+	return slotSubject(decl, goshape.DeclaredSlot{}, td)
+}
+
+// slotSubject names td, the type decl's slot holds, as a decline labels it:
+// by the slot's Name, decl and its schema Loc, then td's, or td's QName where
+// located(td) does not hold.
+func slotSubject(decl xsd.ElementDeclaration, slot goshape.Slot, td xsd.TypeDefinition) string {
 	if !located(td) {
-		return fmt.Sprintf("the {type definition} of %s, the type %s", declSubject(decl), td.Name().Display())
+		return fmt.Sprintf("the %s of %s, the type %s", slot.Name(), declSubject(decl), td.Name().Display())
 	}
-	return fmt.Sprintf("the {type definition} of %s%s", declSubject(decl), definedAt(", a type ", td))
+	return fmt.Sprintf("the %s of %s%s", slot.Name(), declSubject(decl), definedAt(", a type ", td))
 }
 
 // bindRun is one item-5 bind of a document element declaration: p, and the
@@ -2198,21 +2217,35 @@ func typeSubject(decl xsd.ElementDeclaration, td xsd.TypeDefinition) string {
 // the model groups a flattened one reaches, the content particle's or a
 // nested one's (bindReach); a local declaration's type is either inline, a
 // tree it owns, or named. So every recursion through types passes one of
-// the three keys of codegen's emitted types: a top-level element
-// declaration, the document element's or one an <element ref> reaches,
-// keyed by its expanded name in elements; the named {type definition} of a
-// local element declaration, keyed by its QName in types; and the anonymous
-// type of a local element declaration whose {scope}'s {parent} is a model
-// group definition, which only a <group ref> reaches, keyed by its
-// groupPath in groups. Every other inline anonymous type is bound in place,
-// under no key, inside the unit of the type or group that declares it,
-// which is bound once.
+// the three keys of codegen's emitted types, the unitKeys units holds: a
+// top-level element declaration, the document element's or one an <element
+// ref> reaches, keyed by its expanded name; the named {type definition} of a
+// local element declaration, keyed by its QName; and the anonymous type of a
+// local element declaration whose {scope}'s {parent} is a model group
+// definition, which only a <group ref> reaches, keyed by its groupPath. Every
+// other inline anonymous type is bound in place, under no key, inside the
+// unit of the type or group that declares it, which is bound once.
 type bindRun struct {
-	p        *pipeline
-	elements unitIndex[xsd.QName]
-	types    unitIndex[xsd.QName]
-	groups   unitIndex[groupPath]
+	p     *pipeline
+	units unitIndex
 }
+
+// unitKey is one of the three keys bindRun's doc states, a sealed sum of
+// elementKey, typeKey and groupPath; a key of one never equals a key of
+// another, whatever names they hold. nestedKey derives it for an element
+// declaration of complex type, for Decode's bind and Append's walk
+// (encodeWalk) alike.
+type unitKey interface{ isUnitKey() }
+
+// elementKey keys a top-level element declaration by its expanded name.
+type elementKey xsd.QName
+
+// typeKey keys a named complex type by its QName.
+type typeKey xsd.QName
+
+func (elementKey) isUnitKey() {}
+func (typeKey) isUnitKey()    {}
+func (groupPath) isUnitKey()  {}
 
 // groupPath keys the anonymous complex type of element, a local element
 // declaration whose {scope}'s {parent} is the model group definition group
@@ -2233,7 +2266,7 @@ type groupPath struct {
 // set. It lives for one bindRun only and is a lookup index never iterated
 // (STYLE D2). No entry is removed when a bind fails: any item-5 error ends
 // the whole bind.
-type unitIndex[K comparable] map[K]complexUnit
+type unitIndex map[unitKey]complexUnit
 
 // bindComplex returns the complex unit of ct, the {type definition} of decl,
 // labelled by typeSubject, the one index already holds for key where it holds
@@ -2254,7 +2287,7 @@ type unitIndex[K comparable] map[K]complexUnit
 // nothing inside it reaches it again, and its value field holds decl's own {value
 // constraint} (cvc-elt clause 5.1), which another declaration of a named ct does not
 // share.
-func bindComplex[K comparable](run *bindRun, decl xsd.ElementDeclaration, ct xsd.ComplexType, index unitIndex[K], key K) (complexUnit, error) {
+func bindComplex(run *bindRun, decl xsd.ElementDeclaration, ct xsd.ComplexType, index unitIndex, key unitKey) (complexUnit, error) {
 	if u, ok := index[key]; ok {
 		return u, nil
 	}
@@ -2329,7 +2362,7 @@ func bindComplex[K comparable](run *bindRun, decl xsd.ElementDeclaration, ct xsd
 
 // store stores u as key's unit, unless index is nil, that of an anonymous
 // type bound under no key.
-func (index unitIndex[K]) store(key K, u complexUnit) {
+func (index unitIndex) store(key unitKey, u complexUnit) {
 	if index != nil {
 		index[key] = u
 	}
@@ -2338,23 +2371,33 @@ func (index unitIndex[K]) store(key K, u complexUnit) {
 // nested returns the complex unit of ct, the one governing type of el, a
 // particle's element declaration, other than xs:anyType, which declField
 // binds in its place, or the first decline Decode's doc states for it, item
-// 5: the constructs of ct in the order bindComplex states, keyed by el's
-// expanded name for a top-level el, by ct's QName for a local el whose
-// governing type is named, by its groupPath for an anonymous one of a local
-// el declared in a model group definition, and under no key for any other
-// anonymous one, a ct of simple content stored under none of these
-// (bindComplex).
+// 5: the constructs of ct in the order bindComplex states, under nestedKey's
+// key, or under no key where it answers nil, a ct of simple content stored
+// under none (bindComplex).
 func (run *bindRun) nested(el xsd.ElementDeclaration, ct xsd.ComplexType) (complexUnit, error) {
+	key := nestedKey(el, ct)
+	if key == nil {
+		return bindComplex(run, el, ct, nil, nil)
+	}
+	return bindComplex(run, el, ct, run.units, key)
+}
+
+// nestedKey returns the key bindRun.nested binds ct, the one governing type
+// of el, under: el's expanded name for a top-level el, ct's QName for a named
+// ct of a local el, its groupPath for an anonymous ct of a local el declared
+// in a model group definition, and nil for every other anonymous ct, bound
+// under no key.
+func nestedKey(el xsd.ElementDeclaration, ct xsd.ComplexType) unitKey {
 	if el.ScopeVariety() == xsd.ScopeGlobal {
-		return bindComplex(run, el, ct, run.elements, el.Name())
+		return elementKey(el.Name())
 	}
 	if ct.Name() != (xsd.QName{}) {
-		return bindComplex(run, el, ct, run.types, ct.Name())
+		return typeKey(ct.Name())
 	}
 	if group, inGroup := groupScope(el); inGroup {
-		return bindComplex(run, el, ct, run.groups, groupPath{group: group, element: el.Name()})
+		return groupPath{group: group, element: el.Name()}
 	}
-	return bindComplex(run, el, ct, unitIndex[xsd.QName](nil), xsd.QName{})
+	return nil
 }
 
 // groupScope returns the name of the model group definition that is the
@@ -2376,10 +2419,10 @@ func groupScope(el xsd.ElementDeclaration) (xsd.QName, bool) {
 // particles, item 5, typeSubject naming the type. Flattened is
 // bindFlattened's and Occurrence bindOccurrence's, over the particle's
 // occurs; Spliced is the sequence of group's particles (bindSequence); and
-// OnceChoice the sequence whose members are its *choice and the field ct's
-// {open content} gives, if any (sequence.openContent), and then, for a choice
-// that took an open-content field, the plain error matcherSlot.attributor
-// states.
+// OnceChoice the contentChoice of its *choice and of the sequence of the
+// field ct's {open content} gives, if any (sequence.openContent), and then,
+// for a choice that took an open-content field, the plain error
+// matcherSlot.attributor states.
 func bindContent(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, occurs xsd.Occurs, hold goshape.Hold, names *goname.Namer, typeSubject string) (elementContent, error) {
 	switch hold {
 	case goshape.Flattened:
@@ -2387,20 +2430,20 @@ func bindContent(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, occurs 
 	case goshape.Occurrence:
 		return bindOccurrence(run, ct, group, occurs, names, typeSubject)
 	case goshape.Spliced:
-		return bindSequence(run, ct, group.Particles(), names, typeSubject)
+		return bindSequence(run, ct, group, names, typeSubject)
 	case goshape.OnceChoice:
 		c, x, err := bindContentChoice(run, ct, group.Particles(), names, typeSubject)
 		if err != nil {
 			return nil, err
 		}
-		s := &sequence{p: run.p, members: []contentMember{c}, index: x}
-		if !s.openContent(ct, names) {
-			return s, nil
+		cc := &contentChoice{choice: c, rest: &sequence{p: run.p, index: x, base: c.targets()}}
+		if !cc.rest.openContent(ct, names) {
+			return cc, nil
 		}
-		if _, err := s.index.matcher.attributor(run.p.schema); err != nil {
+		if _, err := cc.rest.index.matcher.attributor(run.p.schema); err != nil {
 			return nil, err
 		}
-		return s, nil
+		return cc, nil
 	}
 	// The zero Hold is an internal bug, never input.
 	panic(fmt.Sprintf("codec: invalid goshape.Hold %d", hold))
@@ -2476,20 +2519,20 @@ func (b boundValue) fill(r *xmltree.Reader, root *xmltree.StartElement, out refl
 }
 
 // sequence is a content model's particles as the struct codegen emits holds
-// them, one member per struct field, in particle order: a content
-// sequence's or spliced all group's, an element or wildcard particle giving a
-// field, a nested sequence or all group particle goshape.ParticleHold answers
-// Spliced for giving in its place the members its own particles give, a nested
-// choice bound in place its *choice, a nested particle goshape.ParticleHold
-// answers Flattened for its flatSlice and any other nested model group particle
-// its *nestedOccurrence (codegen/doc.go "# Particles"), or a content choice's,
-// its one *choice, either then holding the open-content field, if any, as its
-// last member (sequence.openContent). Its members' attribution targets are
-// numbered in bind order from base, a field taking one, a *choice those of
-// each alternative's branch members in turn (branchTargets), a flatSlice one
-// per alternative and a *nestedOccurrence those of its item, and check
-// returns one sink per target in that order, so the target index holds for a
-// child is the index of the sink that sets it.
+// them, one member per struct field, in particle order: a content sequence's or spliced
+// all group's, an element particle giving an elementMember and a wildcard particle a
+// wildcardMember, a nested sequence or all group particle goshape.ParticleHold answers Spliced
+// for giving in its place the members its own particles give, a nested choice bound in
+// place its *choice, a nested particle goshape.ParticleHold answers Flattened for its
+// flatSlice and any other nested model group particle its *nestedOccurrence
+// (codegen/doc.go "# Particles"), then holding the open-content field, if any, as its
+// last member (sequence.openContent); or a *contentChoice's rest, holding that field
+// alone, if any. Its members' attribution targets are numbered in bind order from base,
+// a field or an elementMember taking one, a *choice those of each alternative's branch
+// members in turn (branchTargets), a flatSlice one per alternative and a *nestedOccurrence
+// those of its item, and check returns each member bound, whose sinks in turn
+// (targetSinks) are one per target in that order, so the target index holds for a child is
+// the index of the sink that sets it.
 type sequence struct {
 	p       *pipeline
 	members []contentMember
@@ -2497,10 +2540,19 @@ type sequence struct {
 	// base is the attribution target of s's first member: 0 but for the
 	// sequence a choice's model-group alternative is bound through, whose
 	// targets follow every earlier alternative's in the choice's childIndex
-	// (groupAlternative), and a nested occurrence field's sequence item, whose
+	// (groupAlternative), a nested occurrence field's sequence item, whose
 	// targets follow every earlier member's in its content model's
-	// (bindItem).
+	// (bindItem), and a contentChoice's rest, whose targets follow its
+	// choice's.
 	base int
+	// all is whether s holds the {particles} of an all group, the content's
+	// spliced one or an occurrence field's item, set from its {compositor} at
+	// bind (bindSequence, bindItem), which selects the order Append writes
+	// s's members in (sequence.writeBound). It is false for
+	// every other sequence, a choice's alternative and a contentChoice's rest
+	// among them, none of which an all group can be (§3.8.6.2
+	// cos-all-limited).
+	all bool
 }
 
 // childIndex attributes one content model's children to the attribution
@@ -2606,20 +2658,22 @@ func (s *sequence) targets() int {
 	return n
 }
 
-// A contentMember is one field of the struct a sequence binds, a closed sum: a
-// field, an element or wildcard particle's or the open-content field, a
-// *choice, a choice's sealed interface, a *flatSlice, a nested flattened
-// particle's slice of a sealed interface, or a *nestedOccurrence, a nested
+// A contentMember is one field of the struct a sequence binds, a closed sum: an
+// elementMember, an element particle's field; a wildcardMember, a wildcard
+// particle's; an openField, the open-content field; a field, the one field of a
+// substitution group member's or a governing type's branch struct (branchArm); a
+// *choice, a choice's sealed interface; a *flatSlice, a nested flattened
+// particle's slice of a sealed interface; or a *nestedOccurrence, a nested
 // particle's occurrence field.
 type contentMember interface {
-	// targets is how many attribution targets the member takes: a field one,
-	// a *choice those of each alternative's branch members in turn
-	// (branchTargets), a *flatSlice one per alternative, and a
-	// *nestedOccurrence those of its item.
+	// targets is how many attribution targets the member takes: an openField, a field and an
+	// elementMember one, a *choice those of each alternative's branch members in turn
+	// (branchTargets), a *flatSlice one per alternative, and a *nestedOccurrence
+	// those of its item.
 	targets() int
-	// sinks holds field index of t to the member, item 6 of Decode's doc, and
-	// returns one sink per target, in target order.
-	sinks(t reflect.Type, index int, cx *checkContext) ([]sink, error)
+	// bindMember holds field index of t to the member, item 6 of Decode's doc,
+	// and returns the member bound.
+	bindMember(t reflect.Type, index int, cx *checkContext) (boundMember, error)
 	// admits reports whether got, a branch struct's field, could be the
 	// member, a nested interface's branch types as sets supplies them: every
 	// got sinks holds to the member it admits. It reads sets, never a
@@ -2627,6 +2681,29 @@ type contentMember interface {
 	admits(got reflect.StructField, sets branchSets) bool
 	// goName is the member's field's Go name.
 	goName() string
+}
+
+// A boundMember is a contentMember whose check held, the member's own bound
+// state, a closed sum: a boundOpen, an openField's (openField.bindMember); a fieldSink,
+// a field's (field.bindMember); a boundParticle, an elementMember's or a wildcardMember's; a
+// boundNestedChoice, a *choice's; a boundFlatSlice, a *flatSlice's; or a
+// boundNestedOccurrence, a *nestedOccurrence's. A sequence, a branch struct
+// and an occurrence's struct item keep one per member, in member order, and
+// derive their per-target sinks from them (targetSinks) where they read them.
+type boundMember interface {
+	// sinks returns one sink per target of the member, in target order.
+	sinks() []sink
+}
+
+// targetSinks returns the sinks of each of members in turn
+// (boundMember.sinks), one per attribution target, in target order: the sink
+// of target k sets that target's field.
+func targetSinks(members []boundMember) []sink {
+	var sinks []sink
+	for _, m := range members {
+		sinks = append(sinks, m.sinks()...)
+	}
+	return sinks
 }
 
 // A sink sets the struct field of out its member's check held from the child
@@ -2694,21 +2771,103 @@ func (st *fillState) partition(schema *xsd.Schema, group xsd.ModelGroup, first i
 	return part
 }
 
+// elementMember is the member an element particle gives a sequence, or a
+// choice's alternative or a flattened particle's basic particle its branch
+// struct's one field, as Decode binds it: its field, decl, the element
+// declaration that is the particle's {term}, followed through an <element
+// ref> (particleTerm), own, the particle's {min occurs} and {max occurs}, and
+// held, the occurrence the field's shape was computed at (particleShape): own
+// for a sequence's particle and goshape.BranchOccurs' for a choice's
+// alternative; for a basic particle of a flattened particle's reach both are
+// exactly once, the occurrence bindReach gives its field (flatArm). Append
+// writes the particle's elements from it (elementMember.writeElements).
+type elementMember struct {
+	field
+	decl      xsd.ElementDeclaration
+	own, held xsd.Occurs
+}
+
+// branchMembers is m alone: an element alternative's branch struct holds one
+// field.
+func (m elementMember) branchMembers() []contentMember { return []contentMember{m} }
+
+// wildcardMember is the member a wildcard particle gives a sequence, or a
+// choice's alternative or a flattened particle's basic particle its branch
+// struct's one field, as Decode binds it: its field, subject, the particle's
+// as item 5 of Decode's doc names it (wildcardSubject), own and held, as
+// elementMember's are, and process, the wildcard's {process contents}. Append
+// writes the particle's elements from it (wildcardMember.writeElements).
+type wildcardMember struct {
+	field
+	subject   string
+	own, held xsd.Occurs
+	process   xsd.ProcessContents
+}
+
+// branchMembers is m alone: a wildcard alternative's branch struct holds one
+// field.
+func (m wildcardMember) branchMembers() []contentMember { return []contentMember{m} }
+
 // targets is 1: a field takes its particle's children.
 func (field) targets() int { return 1 }
 
 // goName is f's Go name.
 func (f field) goName() string { return f.name }
 
-// sinks holds field index of t to f (field.check) and returns its one
-// fieldSink.
-func (f field) sinks(t reflect.Type, index int, cx *checkContext) ([]sink, error) {
-	read, err := f.check(t, index, cx)
+// bindMember holds field index of t to f, the one field of a substitution
+// group member's or a governing type's branch struct (branchArm), and returns
+// its fieldSink (field.bindSink). elementMember, wildcardMember and openField
+// shadow it.
+func (f field) bindMember(t reflect.Type, index int, cx *checkContext) (boundMember, error) {
+	s, err := f.bindSink(t, index, cx)
 	if err != nil {
 		return nil, err
 	}
-	return []sink{fieldSink{index: index, shape: f.shape, read: read}}, nil
+	return s, nil
 }
+
+// bindSink holds field index of t to f (field.check) and returns its
+// fieldSink.
+func (f field) bindSink(t reflect.Type, index int, cx *checkContext) (fieldSink, error) {
+	read, err := f.check(t, index, cx)
+	if err != nil {
+		return fieldSink{}, err
+	}
+	return fieldSink{index: index, shape: f.shape, read: read}, nil
+}
+
+// bindMember holds field index of t to m's field (field.bindSink) and returns
+// the boundParticle of m held there.
+func (m elementMember) bindMember(t reflect.Type, index int, cx *checkContext) (boundMember, error) {
+	return bindParticle(m, m.field, t, index, cx)
+}
+
+// bindMember holds field index of t to m's field (field.bindSink) and returns
+// the boundParticle of m held there.
+func (m wildcardMember) bindMember(t reflect.Type, index int, cx *checkContext) (boundMember, error) {
+	return bindParticle(m, m.field, t, index, cx)
+}
+
+// bindParticle holds field index of t to f, the field of the element or
+// wildcard particle whose member is w (field.bindSink), and returns the
+// boundParticle of w held there.
+func bindParticle(w particleWriter, f field, t reflect.Type, index int, cx *checkContext) (boundMember, error) {
+	s, err := f.bindSink(t, index, cx)
+	if err != nil {
+		return nil, err
+	}
+	return boundParticle{writer: w, sink: s}, nil
+}
+
+// boundParticle is an element or wildcard particle's member whose check
+// held: writer, the member itself, its field's sink, sink.
+type boundParticle struct {
+	writer particleWriter
+	sink   fieldSink
+}
+
+// sinks is b.sink alone: a particle's field takes one attribution target.
+func (b boundParticle) sinks() []sink { return []sink{b.sink} }
 
 // fieldSink is a field whose check held: field index of the struct, of
 // shape, read reading its element.
@@ -2717,6 +2876,9 @@ type fieldSink struct {
 	shape shape
 	read  elementReader
 }
+
+// sinks is s alone: a field takes one attribution target.
+func (s fieldSink) sinks() []sink { return []sink{s} }
 
 // put stores in field s.index of out the value s.read reads from start.
 func (s fieldSink) put(p *pipeline, r *xmltree.Reader, start *xmltree.StartElement, out reflect.Value, st *fillState) error {
@@ -2728,16 +2890,16 @@ func (s fieldSink) put(p *pipeline, r *xmltree.Reader, start *xmltree.StartEleme
 	return nil
 }
 
-// bindSequence returns the sequence of particles, the {particles} of the
+// bindSequence returns the sequence of the {particles} of group, the
 // content sequence or spliced all group of ct, its members bound by bind and
 // then the field ct's {open content} gives, if any (sequence.openContent),
 // each filled from the children attributed to it (eachChild), whatever their
 // instance order (§3.8.4.1.3 all-mg), or the first decline Decode's doc states
 // for them, item 5, typeSubject naming the type, or, once every member is
 // bound, the plain error matcherSlot.attributor states.
-func bindSequence(run *bindRun, ct xsd.ComplexType, particles []xsd.Particle, names *goname.Namer, typeSubject string) (*sequence, error) {
-	s := &sequence{p: run.p, index: newChildIndex()}
-	if err := s.bind(run, ct, particles, nil, false, names, typeSubject); err != nil {
+func bindSequence(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, names *goname.Namer, typeSubject string) (*sequence, error) {
+	s := &sequence{p: run.p, index: newChildIndex(), all: group.Compositor() == xsd.CompositorAll}
+	if err := s.bind(run, ct, group.Particles(), nil, false, names, typeSubject); err != nil {
 		return nil, err
 	}
 	s.openContent(ct, names)
@@ -2768,14 +2930,14 @@ func (s *sequence) bind(run *bindRun, ct xsd.ComplexType, particles []xsd.Partic
 		// exception; particleTerm returns no nil Term.
 		switch term := term.(type) {
 		case xsd.Wildcard:
-			f, _, err := s.index.wildcard(ct, p.Occurs(), append(slices.Clone(at), i), s.targets(), typeSubject)
+			f, subject, err := s.index.wildcard(ct, p.Occurs(), append(slices.Clone(at), i), s.targets(), typeSubject)
 			if err != nil {
 				return err
 			}
 			f.name = names.Claim("any")
-			s.members = append(s.members, f)
+			s.members = append(s.members, wildcardMember{field: f, subject: subject, own: p.Occurs(), held: p.Occurs(), process: term.ProcessContents()})
 		case xsd.ModelGroup:
-			if err := s.nested(run, ct, term, p.Occurs(), append(slices.Clone(at), i), item, names, typeSubject); err != nil {
+			if err := s.nested(run, ct, term, p.Occurs(), p.Occurs(), append(slices.Clone(at), i), item, names, typeSubject); err != nil {
 				return err
 			}
 		case xsd.ElementDeclaration:
@@ -2788,35 +2950,36 @@ func (s *sequence) bind(run *bindRun, ct xsd.ComplexType, particles []xsd.Partic
 				s.index.take(n, s.targets(), term)
 			}
 			s.index.elements = append(s.index.elements, place{position: append(slices.Clone(at), i), index: s.targets()})
-			s.members = append(s.members, f)
+			s.members = append(s.members, elementMember{field: f, decl: term, own: p.Occurs(), held: p.Occurs()})
 		}
 	}
 	return nil
 }
 
 // nested appends to s the members of a model group particle of group
-// occurring as occurs, at Matcher position at, inline or a <group ref>,
-// group then the {model group} of the definition it names and occurs the
-// referring particle's own (§3.7.2 declare-namedModelGroup), by its
-// goshape.ParticleHold answer, or returns the first decline Decode's doc
-// states for it, item 5, typeSubject naming the type. Spliced gives the
-// members its own particles give, bound by the same walk into the same names
-// and s.index, as codegen claims the fields of every particle its spliced
-// returns from one Namer. Flattened gives one flatSlice member
-// (sequence.flatten), but in an occurrence field's item, item true, where it
-// declines as a nested model group: the item's partition (partition.next)
-// reads no repetition of a model group inside the item. OnceChoice gives one
-// *choice member, bound by bindChoice into s.index, its alternatives below
-// at, taking the targets after every earlier member's, its field named from
-// names, item passed through. Occurrence gives one *nestedOccurrence member
-// (sequence.occurrence), but in an occurrence field's item, where it declines
-// as a nested model group, whatever its occurrence: one with {max occurs}
-// above 1 for the same reason, and a 0..1 one because the item's fill
-// (boundOccurrence.fill) keeps one fillState across its items, so a nested
-// field's partition would continue into the next item. ParticleHold's errors
-// are plain, prefixed by typeSubject.
-func (s *sequence) nested(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, occurs xsd.Occurs, at []int, item bool, names *goname.Namer, typeSubject string) error {
-	hold, err := goshape.ParticleHold(run.p.schema, group, occurs)
+// occurring as own, read at held, at Matcher position at, inline or a <group
+// ref>, group then the {model group} of the definition it names and own the
+// referring particle's (§3.7.2 declare-namedModelGroup), held own itself for
+// a sequence's particle and goshape.BranchOccurs' for a choice's alternative
+// (groupAlternative), by its goshape.ParticleHold answer at held, or returns
+// the first decline Decode's doc states for it, item 5, typeSubject naming
+// the type. Spliced gives the members its own particles give, bound by the
+// same walk into the same names and s.index, as codegen claims the fields of
+// every particle its spliced returns from one Namer. Flattened gives one
+// flatSlice member (sequence.flatten), but in an occurrence field's item,
+// item true, where it declines as a nested model group: the item's partition
+// (partition.next) reads no repetition of a model group inside the item.
+// OnceChoice gives one *choice member, bound by bindChoice into s.index, its
+// alternatives below at, taking the targets after every earlier member's, its
+// field named from names, item passed through. Occurrence gives one
+// *nestedOccurrence member (sequence.occurrence), but in an occurrence
+// field's item, where it declines as a nested model group, whatever its
+// occurrence: one with {max occurs} above 1 for the same reason, and a 0..1
+// one because the item's fill (boundOccurrence.fill) keeps one fillState
+// across its items, so a nested field's partition would continue into the
+// next item. ParticleHold's errors are plain, prefixed by typeSubject.
+func (s *sequence) nested(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, own, held xsd.Occurs, at []int, item bool, names *goname.Namer, typeSubject string) error {
+	hold, err := goshape.ParticleHold(run.p.schema, group, held)
 	if err != nil {
 		return fmt.Errorf("codec: %s: %w", typeSubject, err)
 	}
@@ -2839,16 +3002,17 @@ func (s *sequence) nested(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup
 		if item {
 			return decline(constructNestedGroup, "a particle of "+typeSubject)
 		}
-		return s.occurrence(run, ct, group, occurs, at, names, typeSubject)
+		return s.occurrence(run, ct, group, own, held, at, names, typeSubject)
 	}
 	// The zero Hold is an internal bug, never input.
 	panic(fmt.Sprintf("codec: invalid goshape.Hold %d", hold))
 }
 
 // occurrence appends to s the nestedOccurrence member of a model group
-// particle of group occurring as occurs, at Matcher position at, inline or a
-// <group ref>, that codegen neither splices nor flattens and that is no
-// choice occurring exactly once, its field named from names as codegen/doc.go
+// particle of group occurring as own, read at held (sequence.nested), at
+// Matcher position at, inline or a <group ref>, that codegen neither splices
+// nor flattens and that is no choice occurring exactly once, its field's
+// shape computed at held, its field named from names as codegen/doc.go
 // "# Naming" states, before its item is read, or returns the first decline
 // Decode's doc states for it, item 5, typeSubject naming the type, or the
 // plain error that item states in a decline's place: a {max occurs} 0 is
@@ -2861,9 +3025,9 @@ func (s *sequence) nested(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup
 // not track declines (trackedMatcher), whether or not a wildcard needs the
 // Matcher, since validation leaves every instance of such a model undecided
 // (item 4).
-func (s *sequence) occurrence(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, occurs xsd.Occurs, at []int, names *goname.Namer, typeSubject string) error {
-	o := &nestedOccurrence{name: names.Claim(group.Compositor().String()), group: group, first: s.targets()}
-	shape, err := occursShape(occurs, group.Compositor() == xsd.CompositorChoice, fmt.Sprintf("a %s model group particle of %s", group.Compositor(), typeSubject))
+func (s *sequence) occurrence(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, own, held xsd.Occurs, at []int, names *goname.Namer, typeSubject string) error {
+	o := &nestedOccurrence{name: names.Claim(group.Compositor().String()), group: group, own: own, held: held, first: s.targets()}
+	shape, err := occursShape(held, group.Compositor() == xsd.CompositorChoice, fmt.Sprintf("a %s model group particle of %s", group.Compositor(), typeSubject))
 	if err != nil {
 		return err
 	}
@@ -2893,13 +3057,53 @@ func (s *sequence) occurrence(run *bindRun, ct xsd.ComplexType, group xsd.ModelG
 // particle fields' as codegen/doc.go "# Naming" states, and its Go type a
 // slice, never a pointer, of the arm rawChild gives ct: E, of AnyElement's
 // shape, or C, of AnyChild's in mixed content.
-func openContentField(ct xsd.ComplexType, names *goname.Namer) (field, bool) {
-	content, isElement := ct.ContentType().(xsd.ElementContent)
-	if !isElement || content.OpenContent == nil {
-		return field{}, false
+func openContentField(ct xsd.ComplexType, names *goname.Namer) (openField, bool) {
+	if openContentOf(ct) == nil {
+		return openField{}, false
 	}
-	return field{name: names.Claim("openContent"), shape: shapeRepeated, arm: rawChild(ct)}, true
+	return openField{field{name: names.Claim("openContent"), shape: shapeRepeated, arm: rawChild(ct)}}, true
 }
+
+// openContentOf returns the {open content} of ct's own {content type}, nil
+// for none, as an empty or simple {content type} has none: the record the
+// finalized component carries, as codegen/doc.go "# Open content" reads it,
+// and the pointer xsd.Matcher.NextParticle answers with.
+func openContentOf(ct xsd.ComplexType) *xsd.OpenContent {
+	content, isElement := ct.ContentType().(xsd.ElementContent)
+	if !isElement {
+		return nil
+	}
+	return content.OpenContent
+}
+
+// openField is the member the {open content} of a complex type gives the
+// struct codegen emits for it (openContentField), its field: the last member
+// of a spliced content sequence or of a content choice's rest
+// (sequence.openContent), and the field after a flattened or occurrence
+// content's one (flattened.open, occurrence.open). Append writes the children
+// it holds from its bound state (boundOpen.writeMember).
+type openField struct{ field }
+
+// bindMember holds field index of t to f (openField.bindOpen) and returns its
+// boundOpen.
+func (f openField) bindMember(t reflect.Type, index int, cx *checkContext) (boundMember, error) {
+	return f.bindOpen(t, index, cx)
+}
+
+// bindOpen holds field index of t to f's field (field.bindSink) and returns
+// the boundOpen of f held there.
+func (f openField) bindOpen(t reflect.Type, index int, cx *checkContext) (boundOpen, error) {
+	s, err := f.bindSink(t, index, cx)
+	if err != nil {
+		return boundOpen{}, err
+	}
+	return boundOpen{s}, nil
+}
+
+// boundOpen is an openField whose check held, the one bound state of the
+// open-content field in every hold of its content: its fieldSink, whose
+// sinks and put Decode reads as a field's.
+type boundOpen struct{ fieldSink }
 
 // openContent appends to s, after every particle's member, the field ct's
 // {open content} gives (openContentField), its name claimed from names, and
@@ -3044,43 +3248,104 @@ func (s *sequence) width() int { return len(s.members) }
 // check holds t's fields from field first on to s's members, in name, order
 // and Go type, and returns the boundSequence that sets them.
 func (s *sequence) check(t reflect.Type, first int, cx *checkContext) (contentFiller, error) {
-	var sinks []sink
-	for i, m := range s.members {
-		got, err := m.sinks(t, first+i, cx)
+	members, err := bindEach(s.members, t, first, cx)
+	if err != nil {
+		return nil, err
+	}
+	return &boundSequence{sequence: s, members: members}, nil
+}
+
+// bindEach holds field first+i of t to members[i], each in turn
+// (contentMember.bindMember), and returns each member bound, in member order.
+func bindEach(members []contentMember, t reflect.Type, first int, cx *checkContext) ([]boundMember, error) {
+	bound := make([]boundMember, 0, len(members))
+	for i, m := range members {
+		b, err := m.bindMember(t, first+i, cx)
 		if err != nil {
 			return nil, err
 		}
-		sinks = append(sinks, got...)
+		bound = append(bound, b)
 	}
-	return &boundSequence{sequence: s, sinks: sinks}, nil
+	return bound, nil
 }
 
-// boundSequence is a sequence whose members check held: sinks[i] sets the
-// field of attribution target i.
-type boundSequence struct {
-	sequence *sequence
-	sinks    []sink
+// contentChoice is a content choice occurring once as Decode reads it
+// (bindContent): choice, the struct's first content field, and rest, the
+// sequence of the field ct's {open content} gives, if any, whose targets
+// follow choice's and whose childIndex attributes the content model's
+// children.
+type contentChoice struct {
+	choice *choice
+	rest   *sequence
+}
+
+// width is the choice's one field and rest's.
+func (c *contentChoice) width() int { return 1 + c.rest.width() }
+
+// check holds field first of t to c.choice (choice.bind) and the fields after
+// it to c.rest's members, and returns the boundContentChoice that sets them.
+func (c *contentChoice) check(t reflect.Type, first int, cx *checkContext) (contentFiller, error) {
+	bc, err := c.choice.bind(t, first, cx)
+	if err != nil {
+		return nil, err
+	}
+	rest, err := bindEach(c.rest.members, t, first+1, cx)
+	if err != nil {
+		return nil, err
+	}
+	return &boundContentChoice{content: c, index: first, choice: bc, rest: rest}, nil
+}
+
+// boundContentChoice is content whose check held: choice, the sealed
+// interface held in field index, bound, and rest, each member of the rest
+// bound, whose targets follow the choice's.
+type boundContentChoice struct {
+	content *contentChoice
+	index   int
+	choice  *boundChoice
+	rest    []boundMember
 }
 
 // fill sets, from each child element, through the sink of the target
-// eachChild attributes it to, the field of that target's member, every sink
+// eachChild attributes it to, the field of that target, the choice's
+// interface's (choice.sinksOf) or a rest member's (targetSinks), every sink
 // sharing st.
+func (b *boundContentChoice) fill(r *xmltree.Reader, _ *xmltree.StartElement, out reflect.Value, st *fillState) error {
+	s := b.content.rest
+	sinks := append(b.content.choice.sinksOf(b.index, b.choice), targetSinks(b.rest)...)
+	return eachChild(r, s.p.schema, s.index, st, func(start *xmltree.StartElement, i int) error {
+		return sinks[i].put(s.p, r, start, out, st)
+	})
+}
+
+// boundSequence is a sequence whose members check held: members[i] is its
+// member i bound, in its field of the struct.
+type boundSequence struct {
+	sequence *sequence
+	members  []boundMember
+}
+
+// fill sets, from each child element, through the sink of the target
+// eachChild attributes it to (targetSinks), the field of that target's
+// member, every sink sharing st.
 func (b *boundSequence) fill(r *xmltree.Reader, _ *xmltree.StartElement, out reflect.Value, st *fillState) error {
 	s := b.sequence
+	sinks := targetSinks(b.members)
 	return eachChild(r, s.p.schema, s.index, st, func(start *xmltree.StartElement, i int) error {
-		return b.sinks[i].put(s.p, r, start, out, st)
+		return sinks[i].put(s.p, r, start, out, st)
 	})
 }
 
 // sealed is a sealed interface as codegen emits it, whose one method is
 // unexported, and one branch struct per alternative, in order, each holding
 // the fields alts holds for it, as Decode reads them: A is field for a
-// substitution group's, a declaration's governing types' and a flattened
-// particle's, whose every branch holds one field, and branchArm for a
-// choice's, whose model-group alternative's branch may hold several. A child
+// substitution group's and a declaration's governing types', whose every
+// branch holds one field, flatArm for a flattened particle's, whose every
+// branch holds its basic particle's one field, and branchArm for a choice's,
+// whose model-group alternative's branch may hold several. A child
 // is put to an alternative by the bind holding the sealed: for a choice and a
 // nested flattened particle, through its content model's childIndex; for a
-// substitution group, by expanded name, through its own children index; for
+// substitution group, by expanded name, among its members (groupReader); for
 // governing types, by the validator's selection (tableRoot.selected); and by
 // Matcher position for a flattened content model.
 type sealed[A branchArm] struct {
@@ -3196,10 +3461,12 @@ func tied(groups []tieGroup, i, j int) bool {
 }
 
 // A branchArm is one alternative of a sealed interface as Decode reads it, a
-// closed sum: a field, the branch struct's one field, an element or wildcard
-// alternative's, a substitution group member's, a governing type's or a
-// flattened particle's basic particle's; or a groupBranch, a choice's
-// model-group alternative's.
+// closed sum: an elementMember, a choice's element alternative's or a
+// flattened particle's element basic particle's branch struct's one field; a
+// wildcardMember, a choice's wildcard alternative's or a flattened
+// particle's wildcard basic particle's; a field, the branch struct's one
+// field, a substitution group member's or a governing type's; or a
+// groupBranch, a choice's model-group alternative's.
 type branchArm interface {
 	// branchMembers returns the members the branch struct's fields hold, one
 	// per field, in field order.
@@ -3210,8 +3477,22 @@ type branchArm interface {
 	namesBranch(bt reflect.Type) bool
 }
 
-// branchMembers is f alone: an element, wildcard, member or basic particle's
-// branch struct holds one field.
+// A flatArm is one alternative of a flattened particle's sealed interface, the
+// content {particle}'s or a nested one's (bindReach), a closed sum of exactly
+// particleWriter's implementers: an elementMember, an element basic
+// particle's, or a wildcardMember, a wildcard one's, each its branch struct's
+// one field, occurring exactly once, so its own and held both
+// goshape.ExactlyOnce(). Decode reads it as the branchArm it is, and Append
+// writes each item of the slice through the boundParticle it binds its
+// branch struct's field to (writeFlatItems), so that it carries the
+// declaration that write reads.
+type flatArm interface {
+	branchArm
+	particleWriter
+}
+
+// branchMembers is f alone: a substitution group member's or a governing
+// type's branch struct holds one field.
 func (f field) branchMembers() []contentMember { return []contentMember{f} }
 
 // namesBranch reports whether bt is a struct of one field named as f and f's
@@ -3233,8 +3514,11 @@ func (f field) namesBranch(bt reflect.Type) bool {
 // own particles for a sequence codegen splices, nested splices included, and
 // otherwise the one member codegen gives the group, a nested choice's
 // *choice, a flattened particle's *flatSlice or any other's
-// *nestedOccurrence (codegen/doc.go "# Complex types").
+// *nestedOccurrence (codegen/doc.go "# Complex types"); and own, the
+// alternative particle's own {min occurs} and {max occurs}, which Append reads
+// its emptiability from (groupBranch.emptiable).
 type groupBranch struct {
+	own     xsd.Occurs
 	members []contentMember
 }
 
@@ -3304,16 +3588,17 @@ func branchesShare(a, b branchArm) bool {
 
 // membersShare reports whether two members at one position of two branch
 // structs may admit a common struct field under some branch sets:
-// field.sharesBranch's answer for two fields; choicesShare's for two
+// field.sharesBranch's answer for two fields, an elementMember's or a
+// wildcardMember's its field's (memberField); choicesShare's for two
 // *choices; and otherwise, where either is a *choice, a *flatSlice or a
-// *nestedOccurrence, whether they have one name, which is conservative,
-// since their Go types, an interface, a slice of one, or an occurrence's
-// shape over its item beside whatever the other admits, are not compared.
-// It reads the members, bound from the schema, never T. contentMember is a
-// closed sum, so the assertions are STYLE T2's sealed-sum exception.
+// *nestedOccurrence, whether they have one name, which is conservative, since
+// their Go types, an interface, a slice of one, or an occurrence's shape over
+// its item beside whatever the other admits, are not compared. It reads the
+// members, bound from the schema, never T. contentMember is a closed sum, so
+// the assertions are STYLE T2's sealed-sum exception.
 func membersShare(a, b contentMember) bool {
-	fa, aField := a.(field)
-	fb, bField := b.(field)
+	fa, aField := memberField(a)
+	fb, bField := memberField(b)
 	if aField && bField {
 		return fa.sharesBranch(fb)
 	}
@@ -3323,6 +3608,21 @@ func membersShare(a, b contentMember) bool {
 		return choicesShare(ca, cb)
 	}
 	return a.goName() == b.goName()
+}
+
+// memberField returns the field m is, or an elementMember's or a
+// wildcardMember's field, and false for any other member. contentMember is a
+// closed sum, so the switch is STYLE T2's sealed-sum exception.
+func memberField(m contentMember) (field, bool) {
+	switch m := m.(type) {
+	case field:
+		return m, true
+	case elementMember:
+		return m.field, true
+	case wildcardMember:
+		return m.field, true
+	}
+	return field{}, false
 }
 
 // choicesShare reports whether a and b, two nested choices' fields, may admit
@@ -3350,26 +3650,19 @@ func coversAlts(a, b *choice) bool {
 }
 
 // bindBranch holds bt to a's branch struct, each field to its member
-// (contentMember.sinks), and returns one sink per target of a, in target
-// order, each setting a value of bt.
-func bindBranch(a branchArm, bt reflect.Type, cx *checkContext) ([]sink, error) {
-	var sinks []sink
-	for i, m := range a.branchMembers() {
-		got, err := m.sinks(bt, i, cx)
-		if err != nil {
-			return nil, err
-		}
-		sinks = append(sinks, got...)
-	}
-	return sinks, nil
+// (contentMember.bindMember), and returns each member bound, in member order,
+// each setting a value of bt.
+func bindBranch(a branchArm, bt reflect.Type, cx *checkContext) ([]boundMember, error) {
+	return bindEach(a.branchMembers(), bt, 0, cx)
 }
 
 // choice is a choice occurring once as codegen emits it: a sealed interface
 // with one branch struct per alternative, in particle order, each holding the
 // fields its alternative's particle gives, its {min occurs} 0 read as 1 and
 // its {max occurs} kept (codegen/doc.go "# Complex types"). The interface is
-// the type itself (*choiceRoot) or, as a member of a *sequence, a field of
-// the type's struct, named name.
+// the type itself (*choiceRoot); a field of the type's struct, named name, a
+// content choice's as a *contentChoice's choice or a nested choice's as a
+// member of a *sequence; or an occurrence field's item (choiceItem).
 type choice struct {
 	name   string
 	sealed *sealed[branchArm]
@@ -3438,9 +3731,9 @@ func bindChoice(run *bindRun, ct xsd.ComplexType, particles []xsd.Particle, x *c
 				return nil, err
 			}
 			f.name = goname.NewNamer().Claim("any")
-			alt = f
+			alt = wildcardMember{field: f, subject: subject, own: p.Occurs(), held: occurs, process: term.ProcessContents()}
 		case xsd.ModelGroup:
-			alt, subject, err = groupAlternative(run, ct, term, occurs, x, position, target, item, typeSubject)
+			alt, subject, err = groupAlternative(run, ct, term, p.Occurs(), occurs, x, position, target, item, typeSubject)
 			if err != nil {
 				return nil, err
 			}
@@ -3452,7 +3745,7 @@ func bindChoice(run *bindRun, ct xsd.ComplexType, particles []xsd.Particle, x *c
 			}
 			f.name = goname.NewNamer().Claim(term.Name().Local)
 			subject = declSubject(term)
-			alt = f
+			alt = elementMember{field: f, decl: term, own: p.Occurs(), held: occurs}
 			declared = term
 			x.elements = append(x.elements, place{position: position, index: target})
 		}
@@ -3506,18 +3799,19 @@ func choiceWords(schema *xsd.Schema, particles []xsd.Particle, typeSubject strin
 }
 
 // groupAlternative returns the groupBranch of a choice's model-group
-// alternative of group, inline or a <group ref>, occurring as occurs, at
-// Matcher position at, and its subject, or the first decline Decode's doc
-// states for it, item 5, typeSubject naming the type: a {max occurs} 0 is
-// occursShape's plain error, since codegen emits no branch for it; otherwise
-// its members are those sequence.nested gives the particle, named from a
-// fresh Namer, bound into x, the choice's childIndex, their attribution
-// targets from target on, item passed through, so that the particle
-// declines, where it does, as a sequence's nested particle declines.
-func groupAlternative(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, occurs xsd.Occurs, x *childIndex, at []int, target int, item bool, typeSubject string) (groupBranch, string, error) {
+// alternative of group, inline or a <group ref>, occurring as own, read at
+// held, goshape.BranchOccurs' occurrence, at Matcher position at, and its
+// subject, or the first decline Decode's doc states for it, item 5,
+// typeSubject naming the type: a {max occurs} 0 is occursShape's plain
+// error, since codegen emits no branch for it; otherwise its members are
+// those sequence.nested gives the particle, named from a fresh Namer, bound
+// into x, the choice's childIndex, their attribution targets from target on,
+// item passed through, so that the particle declines, where it does, as a
+// sequence's nested particle declines. The groupBranch keeps own.
+func groupAlternative(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, own, held xsd.Occurs, x *childIndex, at []int, target int, item bool, typeSubject string) (groupBranch, string, error) {
 	subject := fmt.Sprintf("a %s model group particle of %s", group.Compositor(), typeSubject)
-	if upper, bounded := occurs.Max(); bounded && upper == 0 {
-		_, err := occursShape(occurs, false, subject)
+	if upper, bounded := held.Max(); bounded && upper == 0 {
+		_, err := occursShape(held, false, subject)
 		return groupBranch{}, "", err
 	}
 	// seq binds into a copy of *x, whose children map is x's own; the
@@ -3525,11 +3819,11 @@ func groupAlternative(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, oc
 	// flattened particle's or a shared expanded name's (particleShape), is
 	// copied back.
 	seq := &sequence{p: run.p, index: *x, base: target}
-	if err := seq.nested(run, ct, group, occurs, at, item, goname.NewNamer(), typeSubject); err != nil {
+	if err := seq.nested(run, ct, group, own, held, at, item, goname.NewNamer(), typeSubject); err != nil {
 		return groupBranch{}, "", err
 	}
 	*x = seq.index
-	return groupBranch{members: seq.members}, subject, nil
+	return groupBranch{own: own, members: seq.members}, subject, nil
 }
 
 // targets is one per target of each alternative, in alternative order
@@ -3559,23 +3853,46 @@ func sealedShaped(it reflect.Type) bool {
 	return it.Kind() == reflect.Interface && it.NumMethod() == 1 && !it.Method(0).IsExported()
 }
 
-// sinks holds field index of t to the one holding c's interface, c's name,
-// not embedded, of c's sealed interface (sealed.checkSite), and returns one
-// branchSink per target of each alternative, in target order.
-func (c *choice) sinks(t reflect.Type, index int, cx *checkContext) ([]sink, error) {
+// bindMember holds field index of t to c (choice.bind), and returns the
+// boundNestedChoice of c held there.
+func (c *choice) bindMember(t reflect.Type, index int, cx *checkContext) (boundMember, error) {
+	bc, err := c.bind(t, index, cx)
+	if err != nil {
+		return nil, err
+	}
+	return boundNestedChoice{choice: c, index: index, bound: bc}, nil
+}
+
+// boundNestedChoice is a nested choice whose check held: choice, held in
+// field index of the struct, its sealed interface bound.
+type boundNestedChoice struct {
+	choice *choice
+	index  int
+	bound  *boundChoice
+}
+
+// sinks is the choice's (choice.sinksOf).
+func (b boundNestedChoice) sinks() []sink { return b.choice.sinksOf(b.index, b.bound) }
+
+// bind holds field index of t to the one holding c's interface, c's name, not
+// embedded, of c's sealed interface (sealed.checkSite), and returns that
+// interface bound.
+func (c *choice) bind(t reflect.Type, index int, cx *checkContext) (*boundChoice, error) {
 	got := t.Field(index)
 	if got.Name != c.name || got.Anonymous {
 		return nil, fmt.Errorf("%w: field %d of %s is %s %s where codegen emits %s, a sealed interface", ErrTypeMismatch, index, t, got.Name, got.Type, c.name)
 	}
-	bc, err := c.sealed.checkSite(got.Type, fieldAt{owner: t, index: index}.site(), cx)
-	if err != nil {
-		return nil, err
-	}
+	return c.sealed.checkSite(got.Type, fieldAt{owner: t, index: index}.site(), cx)
+}
+
+// sinksOf returns one branchSink per target of each of c's alternatives, in
+// target order, setting the interface bc, c bound, held in field index.
+func (c *choice) sinksOf(index int, bc *boundChoice) []sink {
 	var sinks []sink
 	for _, s := range branchSinks(c.sealed.alts, bc) {
 		sinks = append(sinks, branchSink{index: index, item: s})
 	}
-	return sinks, nil
+	return sinks
 }
 
 // branchSink is a target of a choice whose check held, item setting it in
@@ -3614,7 +3931,7 @@ func branchSinks(alts []branchArm, bc *boundChoice) []itemBranchSink {
 // each child attributed to one appends an item of that alternative's branch.
 type flatSlice struct {
 	name   string
-	sealed *sealed[field]
+	sealed *sealed[flatArm]
 }
 
 // flattened is a content sequence or choice codegen flattens, as Decode
@@ -3628,7 +3945,7 @@ type flattened struct {
 	slice  *flatSlice
 	places []place
 	ct     xsd.ComplexType
-	open   *field
+	open   *openField
 }
 
 // bindFlattened returns the flattened content of group, the model group of
@@ -3643,7 +3960,7 @@ type flattened struct {
 // names (openContentField). Last, a content model xsd.Schema.ContentMatcher
 // does not track declines (trackedMatcher).
 func bindFlattened(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, names *goname.Namer, typeSubject string) (*flattened, error) {
-	f := &flattened{slice: &flatSlice{name: names.Claim(group.Compositor().String()), sealed: &sealed[field]{p: run.p}}, ct: ct}
+	f := &flattened{slice: &flatSlice{name: names.Claim(group.Compositor().String()), sealed: &sealed[flatArm]{p: run.p}}, ct: ct}
 	if err := bindReach(run, ct, group, f.slice.sealed, &contentReach{flattened: f}, typeSubject); err != nil {
 		return nil, err
 	}
@@ -3674,7 +3991,7 @@ func bindFlattened(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, names
 // xsd.Schema.ContentMatcher does not track declines (trackedMatcher), since
 // validation leaves every instance of such a model undecided (item 4).
 func (s *sequence) flatten(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, at []int, names *goname.Namer, typeSubject string) error {
-	f := &flatSlice{name: names.Claim(group.Compositor().String()), sealed: &sealed[field]{p: run.p}}
+	f := &flatSlice{name: names.Claim(group.Compositor().String()), sealed: &sealed[flatArm]{p: run.p}}
 	s.index.slot(ct)
 	site := &nestedReach{s: s, ct: ct, at: at}
 	if err := bindReach(run, ct, group, f.sealed, site, typeSubject); err != nil {
@@ -3704,19 +4021,20 @@ type reachSite interface {
 }
 
 // bindReach appends to alts one alternative per basic particle goshape.Reach
-// visits in group, a model group of ct's content model, in its order, each branch
-// field named as a choice's is from a fresh Namer, bound where site states, or
-// returns the first decline Decode's doc states for them, item 5, typeSubject
-// naming the type, or the plain error that item states in a decline's place: each
-// alternative's own constructs as a sequence's particle's, occurring exactly once,
-// an element particle's by elementField over ct with a nil childIndex, then a
-// branch struct of an earlier alternative's shape (field.sharesBranch), which
-// declines as a choice's alternatives in no tie do, unless the two are in one
-// name group (nameGroups), which puts them in one of alts' ties (tiesOf),
-// which placeBranches tells apart by name. A particle with {max occurs} 0 is item
-// 5's plain error, an element particle's after its declaration's own constructs,
-// as a sequence's is. goshape.Reach's own error is plain, prefixed by typeSubject.
-func bindReach(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, alts *sealed[field], site reachSite, typeSubject string) error {
+// visits in group, a model group of ct's content model, in its order, an
+// elementMember or a wildcardMember (flatArm), each branch field named as a
+// choice's is from a fresh Namer, bound where site states, or returns the first
+// decline Decode's doc states for them, item 5, typeSubject naming the type, or
+// the plain error that item states in a decline's place: each alternative's own
+// constructs as a sequence's particle's, occurring exactly once, an element
+// particle's by elementField over ct with a nil childIndex, then a branch struct
+// of an earlier alternative's shape (branchesShare), which declines as a choice's
+// alternatives in no tie do, unless the two are in one name group (nameGroups),
+// which puts them in one of alts' ties (tiesOf), which placeBranches tells apart
+// by name. A particle with {max occurs} 0 is item 5's plain error, an element
+// particle's after its declaration's own constructs, as a sequence's is.
+// goshape.Reach's own error is plain, prefixed by typeSubject.
+func bindReach(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, alts *sealed[flatArm], site reachSite, typeSubject string) error {
 	// names holds each alternative's expanded name, nameGroups' input, the
 	// zero QName for a wildcard's.
 	var names []xsd.QName
@@ -3729,36 +4047,38 @@ func bindReach(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, alts *sea
 		if upper, bounded := p.Occurs().Max(); bounded && upper == 0 {
 			occurs = p.Occurs()
 		}
-		var alt field
+		var alt flatArm
 		var subject string
 		var name xsd.QName
 		// Term is a closed sum, so the switch is STYLE T2's sealed-sum
 		// exception; particleTerm returns no nil Term.
 		switch term := term.(type) {
 		case xsd.Wildcard:
-			alt, subject, err = site.wildcard(occurs, position, len(alts.alts), typeSubject)
+			f, s, err := site.wildcard(occurs, position, len(alts.alts), typeSubject)
 			if err != nil {
 				return err
 			}
-			alt.name = goname.NewNamer().Claim("any")
+			f.name = goname.NewNamer().Claim("any")
+			alt, subject = wildcardMember{field: f, subject: s, own: occurs, held: occurs, process: term.ProcessContents()}, s
 		case xsd.ModelGroup:
 			// goshape.Reach visits a model group particle only with {max
 			// occurs} 0.
 			_, err := occursShape(p.Occurs(), false, fmt.Sprintf("a %s model group particle of %s", term.Compositor(), typeSubject))
 			return err
 		case xsd.ElementDeclaration:
-			alt, _, err = elementField(run, ct, nil, term, occurs)
+			f, _, err := elementField(run, ct, nil, term, occurs)
 			if err != nil {
 				return err
 			}
-			alt.name = goname.NewNamer().Claim(term.Name().Local)
+			f.name = goname.NewNamer().Claim(term.Name().Local)
+			alt = elementMember{field: f, decl: term, own: occurs, held: occurs}
 			subject = declSubject(term)
 			name = term.Name()
 		}
 		names = append(names, name)
 		groups := nameGroups(names)
 		for j, earlier := range alts.alts {
-			if earlier.sharesBranch(alt) && !tied(groups, j, len(alts.alts)) {
+			if branchesShare(earlier, alt) && !tied(groups, j, len(alts.alts)) {
 				return decline(constructSharedBranch, subject)
 			}
 		}
@@ -3782,7 +4102,7 @@ func bindReach(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, alts *sea
 	if err != nil {
 		return fmt.Errorf("codec: %s: %w", typeSubject, err)
 	}
-	alts.ties = tiesOf(nameGroups(names), func(j, i int) bool { return alts.alts[j].sharesBranch(alts.alts[i]) })
+	alts.ties = tiesOf(nameGroups(names), func(j, i int) bool { return branchesShare(alts.alts[j], alts.alts[i]) })
 	return nil
 }
 
@@ -3859,18 +4179,31 @@ func (f *flatSlice) checkField(t reflect.Type, index int, cx *checkContext) (*bo
 	return f.sealed.checkSite(got.Type.Elem(), fieldAt{owner: t, index: index}.site(), cx)
 }
 
-// sinks holds field index of t to f (flatSlice.checkField) and returns one
-// flatSink per alternative, in order.
-func (f *flatSlice) sinks(t reflect.Type, index int, cx *checkContext) ([]sink, error) {
+// bindMember holds field index of t to f (flatSlice.checkField) and returns
+// the boundFlatSlice of f held there.
+func (f *flatSlice) bindMember(t reflect.Type, index int, cx *checkContext) (boundMember, error) {
 	bc, err := f.checkField(t, index, cx)
 	if err != nil {
 		return nil, err
 	}
-	sinks := make([]sink, len(f.sealed.alts))
+	return boundFlatSlice{slice: f, index: index, bound: bc}, nil
+}
+
+// boundFlatSlice is a nested flatSlice whose check held: slice, held in field
+// index of the struct, its sealed interface bound.
+type boundFlatSlice struct {
+	slice *flatSlice
+	index int
+	bound *boundChoice
+}
+
+// sinks returns one flatSink per alternative, in order.
+func (b boundFlatSlice) sinks() []sink {
+	sinks := make([]sink, len(b.slice.sealed.alts))
 	for j := range sinks {
-		sinks[j] = flatSink{index: index, alt: j, bound: bc}
+		sinks[j] = flatSink{index: b.index, alt: j, bound: b.bound}
 	}
-	return sinks, nil
+	return sinks
 }
 
 // flatSink is alternative alt of a nested flatSlice whose check held, bound,
@@ -3893,7 +4226,7 @@ func (s flatSink) put(_ *pipeline, r *xmltree.Reader, start *xmltree.StartElemen
 // item, its sink given st, the state of the fill putting start.
 func (bc *boundChoice) appendItem(r *xmltree.Reader, start *xmltree.StartElement, i int, slice reflect.Value, st *fillState) error {
 	branch := reflect.New(bc.branches[i].t).Elem()
-	if err := bc.branches[i].sinks[0].put(bc.p, r, start, branch, st); err != nil {
+	if err := targetSinks(bc.branches[i].members)[0].put(bc.p, r, start, branch, st); err != nil {
 		return err
 	}
 	item := reflect.New(slice.Type().Elem()).Elem()
@@ -3908,7 +4241,7 @@ func (f *flattened) width() int { return 1 + openWidth(f.open) }
 
 // openWidth is the number of fields open gives a struct: 1, or 0 for a nil
 // open, a type with no {open content}.
-func openWidth(open *field) int {
+func openWidth(open *openField) int {
 	if open == nil {
 		return 0
 	}
@@ -3917,16 +4250,17 @@ func openWidth(open *field) int {
 
 // checkOpen holds field index of t, the struct's field after its one content
 // field, to open, the open-content field of a flattened or occurrence
-// content, and returns its sink, nil for a nil open.
-func checkOpen(open *field, t reflect.Type, index int, cx *checkContext) (sink, error) {
+// content (openField.bindOpen), and returns its boundOpen, nil for a nil
+// open.
+func checkOpen(open *openField, t reflect.Type, index int, cx *checkContext) (*boundOpen, error) {
 	if open == nil {
 		return nil, nil
 	}
-	sinks, err := open.sinks(t, index, cx)
+	b, err := open.bindOpen(t, index, cx)
 	if err != nil {
 		return nil, err
 	}
-	return sinks[0], nil
+	return &b, nil
 }
 
 // check holds field first of t to f's slice (flatSlice.checkField), and the
@@ -3946,12 +4280,12 @@ func (f *flattened) check(t reflect.Type, first int, cx *checkContext) (contentF
 
 // boundFlattened is a flattened content model whose check held, field index
 // of the struct its slice, bound its interface's branches, and open the
-// open-content field's sink, nil for none.
+// open-content field's bound state, nil for none.
 type boundFlattened struct {
 	flattened *flattened
 	index     int
 	bound     *boundChoice
-	open      sink
+	open      *boundOpen
 }
 
 // fill appends to the slice field of out, the struct, one new item per child
@@ -4048,9 +4382,9 @@ func complexSubject(ct xsd.ComplexType) string {
 // once and that codegen neither splices nor flattens, or a content all group
 // codegen does not splice, as Decode reads it (codegen/doc.go "# Particles"):
 // the one field, named name, holding the type for one occurrence of group,
-// its item, in shape, goshape.ParticleShape's for the particle's occurrence
-// over a struct for a sequence or all group and a sealed interface for a
-// choice. ct is the complex type whose {content type} it is,
+// its item, in shape, goshape.ParticleShape's for own, the particle's
+// occurrence, over a struct for a sequence or all group and a sealed interface
+// for a choice. ct is the complex type whose {content type} it is,
 // whose Matcher attributes every child (§3.8.4.2 key-vpath), and index the
 // item's childIndex, which attributes a child to its target in the item.
 // open is the field ct's {open content} gives (openContentField), the
@@ -4059,12 +4393,13 @@ func complexSubject(ct xsd.ComplexType) string {
 type occurrence struct {
 	name  string
 	shape shape
+	own   xsd.Occurs
 	group xsd.ModelGroup
 	item  occurrenceItem
 	index childIndex
 	ct    xsd.ComplexType
 	p     *pipeline
-	open  *field
+	open  *openField
 }
 
 // An occurrenceItem is the type for one occurrence of an occurrence field's
@@ -4075,10 +4410,27 @@ type occurrence struct {
 type occurrenceItem interface {
 	// itemTargets is how many attribution targets the item's members take.
 	itemTargets() int
-	// itemSinks holds it, the item's Go type at the site site names, to the
-	// item, item 6 of Decode's doc, and returns one sink per target, in target
-	// order, each setting a value of it.
-	itemSinks(it reflect.Type, site string, cx *checkContext) ([]sink, error)
+	// holdItem holds it, the item's Go type at the site site names, to the
+	// item, item 6 of Decode's doc, and returns the item bound.
+	holdItem(it reflect.Type, site string, cx *checkContext) (boundItem, error)
+}
+
+// A boundItem is an occurrenceItem whose hold held, a closed sum: a
+// boundSequenceItem, a sequence's or all group's, or a boundChoiceItem, a
+// choice's.
+type boundItem interface {
+	// sinks returns one sink per target of the item, in target order, each
+	// setting a value of the item's Go type.
+	sinks() []sink
+	// writeItem writes the elements of v, one occurrence of the item's model
+	// group, which group names, a value of its Go type, at at, its first
+	// attribution target slot.target, each taken by slot.check, the
+	// attributionCheck of the content the occurrence field is written into, nil
+	// for none, and returns a backend fault.
+	writeItem(e *encoder, v reflect.Value, at writeAt, group string, slot attributionSlot) error
+	// floor returns the lower bound writeOccurring holds the slice of an
+	// occurrence field of the item to (lengthFloor).
+	floor() lengthFloor
 }
 
 // bindOccurrence returns the occurrence of group, the model group of ct's
@@ -4093,7 +4445,7 @@ type occurrenceItem interface {
 // its name from names (openContentField). Last, a content model
 // xsd.Schema.ContentMatcher does not track declines (trackedMatcher).
 func bindOccurrence(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, occurs xsd.Occurs, names *goname.Namer, typeSubject string) (*occurrence, error) {
-	o := &occurrence{name: names.Claim(group.Compositor().String()), group: group, ct: ct, p: run.p}
+	o := &occurrence{name: names.Claim(group.Compositor().String()), own: occurs, group: group, ct: ct, p: run.p}
 	choice := group.Compositor() == xsd.CompositorChoice
 	s, err := occursShape(occurs, choice, fmt.Sprintf("the %s content particle of %s", group.Compositor(), typeSubject))
 	if err != nil {
@@ -4136,7 +4488,7 @@ func bindItem(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, x *childIn
 	// seq binds into a copy of *x, whose children map is x's own; the
 	// matcherSlot any of the item's particles forces, a wildcard's or a
 	// shared expanded name's (particleShape), is copied back.
-	seq := &sequence{p: run.p, index: *x, base: target}
+	seq := &sequence{p: run.p, index: *x, base: target, all: group.Compositor() == xsd.CompositorAll}
 	if err := seq.bind(run, ct, group.Particles(), at, true, goname.NewNamer(), typeSubject); err != nil {
 		return nil, err
 	}
@@ -4144,26 +4496,34 @@ func bindItem(run *bindRun, ct xsd.ComplexType, group xsd.ModelGroup, x *childIn
 	return seq, nil
 }
 
-// itemSinks holds it to the struct s's members give, as a binding holds its
+// holdItem holds it to the struct s's members give, as a binding holds its
 // content fields, with no attribute field: a struct of exactly s's width
-// fields, each held to its member (sequence.check).
-func (s *sequence) itemSinks(it reflect.Type, site string, cx *checkContext) ([]sink, error) {
+// fields, each held to its member (sequence.check), each member bound.
+func (s *sequence) holdItem(it reflect.Type, site string, cx *checkContext) (boundItem, error) {
 	if it.Kind() != reflect.Struct {
 		return nil, fmt.Errorf("%w: %s is %s, no struct, where codegen emits the struct for one occurrence of a sequence or all group", ErrTypeMismatch, site, it)
 	}
 	if it.NumField() != s.width() {
 		return nil, fmt.Errorf("%w: %s, the struct for one occurrence of a sequence or all group, has %d fields where codegen emits %d", ErrTypeMismatch, it, it.NumField(), s.width())
 	}
-	var sinks []sink
-	for i, m := range s.members {
-		got, err := m.sinks(it, i, cx)
-		if err != nil {
-			return nil, err
-		}
-		sinks = append(sinks, got...)
+	members, err := bindEach(s.members, it, 0, cx)
+	if err != nil {
+		return nil, err
 	}
-	return sinks, nil
+	return boundSequenceItem{sequence: s, members: members}, nil
 }
+
+// boundSequenceItem is the item of a sequence or all group occurrence whose
+// hold held: members[i] is the item's member i bound, in field i of the item
+// struct.
+type boundSequenceItem struct {
+	sequence *sequence
+	members  []boundMember
+}
+
+// sinks is each member's in turn (targetSinks): sinks()[k] sets the item
+// struct's target sequence.base+k.
+func (b boundSequenceItem) sinks() []sink { return targetSinks(b.members) }
 
 // itemTargets is the targets s's members take after s.base.
 func (s *sequence) itemTargets() int { return s.targets() - s.base }
@@ -4182,16 +4542,21 @@ func (c choiceItem) itemTargets() int { return c.choice.targets() }
 // neither splices nor flattens and that is no choice occurring exactly once,
 // as Decode reads it (codegen/doc.go "# Particles"): its occurrence field, at
 // its particle's place, named name, holding item, the type for one
-// occurrence of group, in shape, goshape.ParticleShape's for the particle's
-// occurrence over a struct for a sequence and a sealed interface for a
-// choice. Its item's targets are first on in its content model's childIndex,
-// and positions[k] is the Matcher position of the particle of the item's
-// target k below the nested particle's own, a position of a basic particle
-// of group as continues reads one: an element particle's, whose child the
-// index attributes as eachChild states, or a wildcard particle's.
+// occurrence of group, in shape, goshape.ParticleShape's for held over a
+// struct for a sequence and a sealed interface for a choice, own being the
+// particle's {min occurs} and {max occurs} and held the occurrence the shape
+// was computed at, as elementMember's are: own for a sequence's particle and
+// goshape.BranchOccurs' for a choice's alternative, which Append's length
+// check reads (boundNestedOccurrence.writeMember). Its item's targets are first on
+// in its content model's childIndex, and positions[k] is the Matcher position
+// of the particle of the item's target k below the nested particle's own, a
+// position of a basic particle of group as continues reads one: an element
+// particle's, whose child the index attributes as eachChild states, or a
+// wildcard particle's.
 type nestedOccurrence struct {
 	name      string
 	shape     shape
+	own, held xsd.Occurs
 	group     xsd.ModelGroup
 	item      occurrenceItem
 	first     int
@@ -4219,25 +4584,39 @@ func (o *nestedOccurrence) admits(got reflect.StructField, _ branchSets) bool {
 	return it.Kind() == reflect.Struct
 }
 
-// sinks holds field index of t to o's field: o's name, not embedded, of o's
-// shape over the item's Go type, which the item holds
-// (occurrenceItem.itemSinks), and returns one occurrenceSink per target of
-// the item, in target order.
-func (o *nestedOccurrence) sinks(t reflect.Type, index int, cx *checkContext) ([]sink, error) {
+// bindMember holds field index of t to o's field: o's name, not embedded, of
+// o's shape over the item's Go type, which the item holds
+// (occurrenceItem.holdItem), and returns the boundNestedOccurrence of o held
+// there.
+func (o *nestedOccurrence) bindMember(t reflect.Type, index int, cx *checkContext) (boundMember, error) {
 	got := t.Field(index)
 	it, ok := o.shape.elem(got.Type)
 	if got.Name != o.name || got.Anonymous || !ok {
 		return nil, fmt.Errorf("%w: field %d of %s is %s %s where codegen emits %s, %sI for the type I of one occurrence of the %s", ErrTypeMismatch, index, t, got.Name, got.Type, o.name, o.shape.prefix(), o.group.Compositor())
 	}
-	items, err := o.item.itemSinks(it, fieldAt{owner: t, index: index}.site(), cx)
+	bound, err := o.item.holdItem(it, fieldAt{owner: t, index: index}.site(), cx)
 	if err != nil {
 		return nil, err
 	}
+	return boundNestedOccurrence{occurrence: o, index: index, item: bound}, nil
+}
+
+// boundNestedOccurrence is a nestedOccurrence whose check held: occurrence,
+// its field field index of the struct, and item, the item held.
+type boundNestedOccurrence struct {
+	occurrence *nestedOccurrence
+	index      int
+	item       boundItem
+}
+
+// sinks returns one occurrenceSink per target of the item, in target order.
+func (b boundNestedOccurrence) sinks() []sink {
+	items := b.item.sinks()
 	sinks := make([]sink, len(items))
 	for k, item := range items {
-		sinks[k] = occurrenceSink{index: index, target: k, occurrence: o, item: item}
+		sinks[k] = occurrenceSink{index: b.index, target: k, occurrence: b.occurrence, item: item}
 	}
-	return sinks, nil
+	return sinks
 }
 
 // occurrenceSink is target target of the item of a nestedOccurrence whose
@@ -4301,18 +4680,31 @@ func (o *nestedOccurrence) itemOf(field reflect.Value, opens bool, start *xmltre
 	return field.Elem(), nil
 }
 
-// itemSinks holds it to c's sealed interface (sealed.checkSite) and returns
-// one itemBranchSink per target of each alternative, in target order.
-func (c choiceItem) itemSinks(it reflect.Type, site string, cx *checkContext) ([]sink, error) {
+// holdItem holds it to c's sealed interface (sealed.checkSite) and returns
+// the interface bound.
+func (c choiceItem) holdItem(it reflect.Type, site string, cx *checkContext) (boundItem, error) {
 	bc, err := c.choice.sealed.checkSite(it, site, cx)
 	if err != nil {
 		return nil, err
 	}
+	return boundChoiceItem{choice: c.choice, bound: bc}, nil
+}
+
+// boundChoiceItem is the item of a choice occurrence whose hold held: bound,
+// the choice's sealed interface bound.
+type boundChoiceItem struct {
+	choice *choice
+	bound  *boundChoice
+}
+
+// sinks returns one itemBranchSink per target of each alternative, in target
+// order (branchSinks).
+func (c boundChoiceItem) sinks() []sink {
 	var sinks []sink
-	for _, s := range branchSinks(c.choice.sealed.alts, bc) {
+	for _, s := range branchSinks(c.choice.sealed.alts, c.bound) {
 		sinks = append(sinks, s)
 	}
-	return sinks, nil
+	return sinks
 }
 
 // itemBranchSink is target target of alternative alt of a choice's
@@ -4336,7 +4728,7 @@ func (o *occurrence) width() int { return 1 + openWidth(o.open) }
 
 // check holds field first of t to the occurrence field: o's name, not
 // embedded, of o's shape over the item's Go type, which the item holds
-// (occurrenceItem.itemSinks), and the next to the open-content field, if any
+// (occurrenceItem.holdItem), and the next to the open-content field, if any
 // (checkOpen). It returns the boundOccurrence that sets them.
 func (o *occurrence) check(t reflect.Type, first int, cx *checkContext) (contentFiller, error) {
 	got := t.Field(first)
@@ -4344,7 +4736,7 @@ func (o *occurrence) check(t reflect.Type, first int, cx *checkContext) (content
 	if got.Name != o.name || got.Anonymous || !ok {
 		return nil, fmt.Errorf("%w: field %d of %s is %s %s where codegen emits %s, %sI for the type I of one occurrence of the %s", ErrTypeMismatch, first, t, got.Name, got.Type, o.name, o.shape.prefix(), o.group.Compositor())
 	}
-	sinks, err := o.item.itemSinks(it, fieldAt{owner: t, index: first}.site(), cx)
+	bound, err := o.item.holdItem(it, fieldAt{owner: t, index: first}.site(), cx)
 	if err != nil {
 		return nil, err
 	}
@@ -4352,19 +4744,19 @@ func (o *occurrence) check(t reflect.Type, first int, cx *checkContext) (content
 	if err != nil {
 		return nil, err
 	}
-	return boundOccurrence{occurrence: o, index: first, item: it, sinks: sinks, open: open}, nil
+	return boundOccurrence{occurrence: o, index: first, item: it, bound: bound, open: open}, nil
 }
 
 // boundOccurrence is an occurrence whose check held: field index of the
-// struct its occurrence field, item, the Go type of one occurrence, sinks[i],
-// setting the item's target i, and open, the open-content field's sink, nil
-// for none.
+// struct its occurrence field, item, the Go type of one occurrence, bound,
+// that item bound, and open, the open-content field's bound state, nil for
+// none.
 type boundOccurrence struct {
 	occurrence *occurrence
 	index      int
 	item       reflect.Type
-	sinks      []sink
-	open       sink
+	bound      boundItem
+	open       *boundOpen
 }
 
 // fill sets the occurrence field of out, the struct, from the children of
@@ -4401,6 +4793,7 @@ func (b boundOccurrence) fill(r *xmltree.Reader, _ *xmltree.StartElement, out re
 	}
 	field := out.Field(b.index)
 	part := partition{schema: o.p.schema, group: o.group}
+	sinks := b.bound.sinks()
 	var item reflect.Value
 	for {
 		tok, err := st.token(r)
@@ -4418,14 +4811,15 @@ func (b boundOccurrence) fill(r *xmltree.Reader, _ *xmltree.StartElement, out re
 			}
 			return nil
 		case *xmltree.StartElement:
-			t, pos, ok := m.NextParticle(expanded(tok.Name()))
+			name := expanded(tok.Name())
+			t, pos, ok := m.NextParticle(name)
 			if _, open := t.(*xsd.OpenContent); open && b.open != nil {
 				if err := b.open.put(o.p, r, tok, out, st); err != nil {
 					return err
 				}
 				continue
 			}
-			at, attributed, err := attributeAt(t, pos, places, x.elements, tok)
+			at, attributed, err := attributeAt(t, pos, places, x.elements, name, tok.Loc().String())
 			if err != nil {
 				return err
 			}
@@ -4450,7 +4844,7 @@ func (b boundOccurrence) fill(r *xmltree.Reader, _ *xmltree.StartElement, out re
 			if opens {
 				item = reflect.New(b.item).Elem()
 			}
-			if err := b.sinks[at.index].put(o.p, r, tok, item, st); err != nil {
+			if err := sinks[at.index].put(o.p, r, tok, item, st); err != nil {
 				return err
 			}
 		}
@@ -4563,14 +4957,14 @@ func (c *sealed[A]) checkSite(it reflect.Type, site string, cx *checkContext) (*
 	// matched, leave no entry of matched without its branch type.
 	matched := make([]boundBranch, len(c.alts))
 	for i, bt := range branches {
-		j, sinks, err := c.alternative(bt, placed[i], cx)
+		j, members, err := c.alternative(bt, placed[i], cx)
 		if err != nil {
 			return nil, err
 		}
 		if j < 0 || matched[j].t != nil {
 			return nil, fmt.Errorf("%w: branch %s of %s has the shape of no branch struct codegen emits that an earlier branch did not match", ErrTypeMismatch, bt, it)
 		}
-		matched[j] = boundBranch{t: bt, sinks: sinks}
+		matched[j] = boundBranch{t: bt, members: members}
 	}
 	return &boundChoice{p: c.p, branches: matched}, nil
 }
@@ -4659,15 +5053,15 @@ func (c *sealed[A]) placeTie(it reflect.Type, g tieGroup, branches []reflect.Typ
 // alternative that names bt (branchArm.namesBranch), whose check then fails.
 // The one alternative selected is the only one checked, its check's error
 // the check's. So no check is tried and discarded.
-func (c *sealed[A]) alternative(bt reflect.Type, j int, cx *checkContext) (int, []sink, error) {
+func (c *sealed[A]) alternative(bt reflect.Type, j int, cx *checkContext) (int, []boundMember, error) {
 	if j < 0 {
 		j = slices.IndexFunc(c.alts, func(a A) bool { return a.namesBranch(bt) })
 	}
 	if j < 0 {
 		return -1, nil, nil
 	}
-	sinks, err := bindBranch(c.alts[j], bt, cx)
-	return j, sinks, err
+	members, err := bindBranch(c.alts[j], bt, cx)
+	return j, members, err
 }
 
 // admitting returns the index in c.alts of the first alternative that admits
@@ -4716,11 +5110,12 @@ type boundChoice struct {
 	branches []boundBranch
 }
 
-// boundBranch is one branch struct t of a sealed interface, sinks[k] setting
-// its alternative's target k in a value of t (bindBranch).
+// boundBranch is one branch struct t of a sealed interface, members[i] its
+// alternative's member i bound in field i of t (bindBranch), whose sinks in
+// turn (targetSinks) set its alternative's targets in a value of t.
 type boundBranch struct {
-	t     reflect.Type
-	sinks []sink
+	t       reflect.Type
+	members []boundMember
 }
 
 // set sets dst, a value of the sealed interface, from the child element
@@ -4740,7 +5135,7 @@ func (bc *boundChoice) set(r *xmltree.Reader, start *xmltree.StartElement, i, k 
 		}
 		branch.Set(dst.Elem())
 	}
-	if err := bb.sinks[k].put(bc.p, r, start, branch, st); err != nil {
+	if err := targetSinks(bb.members)[k].put(bc.p, r, start, branch, st); err != nil {
 		return err
 	}
 	dst.Set(branch)
@@ -4787,21 +5182,21 @@ func (c *choiceRoot) checkAt(t reflect.Type, site string, cx *checkContext) (fil
 	if err != nil {
 		return nil, err
 	}
-	bc.sinks = branchSinks(c.sealed.alts, choice)
+	bc.choice = choice
 	return bc, nil
 }
 
-// boundChoiceRoot is root whose check held, sinks[i] setting its interface's
-// target i (branchSinks).
+// boundChoiceRoot is root whose check held, choice its sealed interface
+// bound.
 type boundChoiceRoot struct {
-	root  *choiceRoot
-	sinks []itemBranchSink
+	root   *choiceRoot
+	choice *boundChoice
 }
 
 // fill sets out, a value of the interface, as a filler does, from each child
-// element, through the sink of the target eachChild attributes it to, in the
-// branch of that target's alternative, every sink sharing one fillState of
-// this fill's own. An empty match leaves out nil.
+// element, through the sink of the target eachChild attributes it to
+// (branchSinks), in the branch of that target's alternative, every sink
+// sharing one fillState of this fill's own. An empty match leaves out nil.
 func (c *boundChoiceRoot) fill(r *xmltree.Reader, root *xmltree.StartElement, out reflect.Value) error {
 	if err := noAttributes(root); err != nil {
 		return err
@@ -4809,8 +5204,9 @@ func (c *boundChoiceRoot) fill(r *xmltree.Reader, root *xmltree.StartElement, ou
 	p := c.root.sealed.p
 	st := &fillState{}
 	outer := p.handDown(c.root.typ, root)
+	sinks := branchSinks(c.root.sealed.alts, c.choice)
 	err := eachChild(r, p.schema, c.root.index, st, func(start *xmltree.StartElement, i int) error {
-		return c.sinks[i].put(p, r, start, out, st)
+		return sinks[i].put(p, r, start, out, st)
 	})
 	p.inherited = outer
 	return err
@@ -4833,23 +5229,30 @@ func bindSimpleRoot(p *pipeline, decl xsd.ElementDeclaration, st *xsd.SimpleType
 // decl, or T for a document element, holds codegen's Nillable over decl's one governing
 // type: decl is nillable (goshape.Nillable) and that type is not xs:anyType itself, whose
 // AnyType holds xsi:nil among its raw attributes. Or it returns the first decline item 5
-// of Decode's doc states for decl's own properties, naming decl: a nillable decl, unless
-// exactly one governing type remains, no slot holds xs:error, which a ·nilled· instance
-// is valid against (cvc-type clause 3.1.3 "If E is not nilled") and which codegen's sum
-// wraps branch by branch, and, where wraps is false, a site that holds no Nillable, a
-// substitution group's branch field, that type is xs:anyType itself,
-// goshape.GoverningTypes' error declining so too. Of a declaration that is not nillable,
-// that error is a plain error.
+// of Decode's doc states for decl's own properties, naming decl: constructNillable where
+// nillableDeclines answers true. Of a declaration that is not nillable,
+// goshape.GoverningTypes' error is a plain error.
 func governingTypes(schema *xsd.Schema, decl xsd.ElementDeclaration, wraps bool) (types []goshape.GoverningType, wrapped bool, err error) {
 	types, errorSlot, err := goshape.GoverningTypes(schema, decl)
-	nillable := goshape.Nillable(decl)
-	if nillable && (err != nil || len(types) != 1 || errorSlot || !wraps && !goshape.AnyTypeItself(types[0].Type())) {
+	if nillableDeclines(decl, wraps, types, errorSlot, err) {
 		return nil, false, decline(constructNillable, declSubject(decl))
 	}
+	nillable := goshape.Nillable(decl)
 	if err != nil {
 		return nil, false, fmt.Errorf("codec: %w", err)
 	}
 	return types, nillable && !goshape.AnyTypeItself(types[0].Type()), nil
+}
+
+// nillableDeclines reports whether Decode declines decl under constructNillable,
+// as item 5 of Decode's doc states the domain, types, errorSlot and err being
+// goshape.GoverningTypes' answers for decl and wraps governingTypes', false at a
+// site that holds no Nillable, a substitution group's branch field. It is the one
+// test of that domain: Append's item 4 pass declines by it too
+// (encodeWalk.declEncodes), so that Append writes no nillable declaration Decode
+// does not read.
+func nillableDeclines(decl xsd.ElementDeclaration, wraps bool, types []goshape.GoverningType, errorSlot bool, err error) bool {
+	return goshape.Nillable(decl) && (err != nil || len(types) != 1 || errorSlot || !wraps && !goshape.AnyTypeItself(types[0].Type()))
 }
 
 // contentGroup returns the model group of content, a complex type's
@@ -4859,7 +5262,9 @@ func governingTypes(schema *xsd.Schema, decl xsd.ElementDeclaration, wraps bool)
 // declare-namedModelGroup), and hold, goshape.ParticleHold's answer for the
 // {particle}, or the construct Decode declines in their place, in its doc's
 // item 5 order. Nothing recomputes hold: bindContent reads it to bind the
-// field. A <group ref> naming no definition, the {particle}'s or one
+// field, and Append's item 4 pass (contentEncodes), which answers before
+// bindDecl is called, reads its own call's to decline, building nothing from
+// it. A <group ref> naming no definition, the {particle}'s or one
 // goshape.ParticleHold follows inside it, is goshape.ModelGroupTerm's plain
 // error, and goshape.ParticleHold's other errors plain ones too, each prefixed
 // by typeSubject, which names the complex type holding the particle.
@@ -4981,7 +5386,6 @@ func elementV(run *bindRun, ct xsd.ComplexType, x *childIndex, el xsd.ElementDec
 // occursShape's over a sealed interface, over a struct where bare is false.
 func groupField(run *bindRun, ct xsd.ComplexType, x *childIndex, head xsd.ElementDeclaration, members []xsd.ElementDeclaration, occurs xsd.Occurs, bare bool) (field, []xsd.QName, error) {
 	group := &sealed[field]{p: run.p}
-	byName := map[xsd.QName]int{}
 	names := make([]xsd.QName, 0, len(members))
 	words := make([]string, 0, len(members))
 	for _, m := range members {
@@ -4990,7 +5394,6 @@ func groupField(run *bindRun, ct xsd.ComplexType, x *childIndex, head xsd.Elemen
 			return field{}, nil, err
 		}
 		f.name = goname.NewNamer().Claim(m.Name().Local)
-		byName[m.Name()] = len(group.alts)
 		group.alts = append(group.alts, f)
 		names = append(names, m.Name())
 		words = append(words, m.Name().Local)
@@ -5004,7 +5407,7 @@ func groupField(run *bindRun, ct xsd.ComplexType, x *childIndex, head xsd.Elemen
 	if err != nil {
 		return field{}, nil, err
 	}
-	return field{shape: s, arm: groupArm{sealed: group, children: byName}}, names, nil
+	return field{shape: s, arm: groupArm{sealed: group, members: members}}, names, nil
 }
 
 // declField returns the field, but for its name, of the element declaration
@@ -5141,7 +5544,7 @@ func attributeUse(schema *xsd.Schema, u xsd.AttributeUse) (attribute, error) {
 	if !ok {
 		return attribute{}, fmt.Errorf("codec: the {attribute declaration} of attribute use %s does not resolve", u.DeclarationName().Display())
 	}
-	subject := fmt.Sprintf("attribute %s declared at %s", decl.Name().Display(), decl.Loc())
+	subject := attributeSubject(decl)
 	st, ok := schema.ResolvedSimpleType(decl.TypeDefinition())
 	if !ok {
 		return attribute{}, fmt.Errorf("codec: the {type definition} of %s does not resolve", subject)
@@ -5151,7 +5554,7 @@ func attributeUse(schema *xsd.Schema, u xsd.AttributeUse) (attribute, error) {
 		return attribute{}, err
 	}
 	vc, has := goshape.SuppliedValueConstraint(schema, u)
-	return attribute{shape: shape(goshape.AttributeShape(schema, u, g.sealed())), scalar: newScalar(g, st, subject, vc, has)}, nil
+	return attribute{shape: shape(goshape.AttributeShape(schema, u, g.sealed())), decl: decl, use: u, scalar: newScalar(g, st, subject, vc, has)}, nil
 }
 
 // simpleDecline returns the Go type codegen gives the simple type st of the
@@ -5360,7 +5763,7 @@ func (bd *binding) fillAttributes(root *xmltree.StartElement, out reflect.Value,
 	for _, a := range root.Attributes() {
 		i, ok := bd.attributes[expanded(a.Name())]
 		if !ok {
-			if bd.anyAttribute != nil && !instanceAttribute(a.Name()) {
+			if bd.anyAttribute != nil && !instanceAttribute(expanded(a.Name())) {
 				appendRawAttribute(out.Field(first+len(bd.attrs)), a)
 				continue
 			}
@@ -5482,49 +5885,49 @@ func attributeChild(a *matchAttributor, x childIndex, start *xmltree.StartElemen
 		}
 		return attribution{index: taken.target, to: taken.term}, true, nil
 	}
-	t, pos, _ := a.m.NextParticle(expanded(start.Name()))
-	return attributeAt(t, pos, a.places, x.elements, start)
+	name := expanded(start.Name())
+	t, pos, _ := a.m.NextParticle(name)
+	return attributeAt(t, pos, a.places, x.elements, name, start.Loc().String())
 }
 
-// attributeAt returns where the child element start is attributed, given t
-// and pos, a Matcher's answer for it (xsd.Matcher.NextParticle), and false
-// where t is none of a wildcard particle, an element declaration and an
-// {open content}, a rejected name's. A wildcard particle's index is the one
-// places holds for its position, its target; a position places holds none
-// for is a defect of the premise the binds rest on, one sequence or choice, or
-// one all group, spliced or held in its occurrence field, of element and
-// wildcard particles, nested sequences and all groups spliced, nested choices
-// bound in place, a choice's model-group alternatives bound as nested
-// particles are, and nested particles flattened or held in an occurrence field
-// (matcherSlot.attributor), and a plain error. An {open content}'s is the one
-// places holds for its empty position, the open-content field's
-// (sequence.openContent), and with none a plain error, a defect of Decode's
-// too. An element declaration's is the target elements holds for its position,
-// the element particle's, never its expanded name's: the declaration is a
-// substitution group's head where start is a member, at the head's particle's
-// position (cvc-accept clause 2.3.2), and a position elements holds none for
-// is a defect of Decode's, a plain error, as a wildcard particle's is.
-// Attribution is a closed sum, so the switch is STYLE T2's sealed-sum
-// exception.
-func attributeAt(t xsd.Attribution, pos []int, places, elements []place, start *xmltree.StartElement) (attribution, bool, error) {
-	name := expanded(start.Name())
+// attributeAt returns where the child element named name, at where, its
+// instance Loc or, for Append (attributionCheck.take), its Go path, is
+// attributed, given t and pos, a Matcher's answer for it
+// (xsd.Matcher.NextParticle), and false where t is none of a wildcard particle,
+// an element declaration and an {open content}, a rejected name's. A wildcard
+// particle's index is the one places holds for its position, its target; a
+// position places holds none for is a defect of the premise the binds rest on,
+// one sequence or choice, or one all group, spliced or held in its occurrence
+// field, of element and wildcard particles, nested sequences and all groups
+// spliced, nested choices bound in place, a choice's model-group alternatives
+// bound as nested particles are, and nested particles flattened or held in an
+// occurrence field (matcherSlot.attributor), and a plain error. An {open
+// content}'s is the one places holds for its empty position, the open-content
+// field's (sequence.openContent), and with none a plain error, a defect of
+// Decode's too. An element declaration's is the target elements holds for its
+// position, the element particle's, never its expanded name's: the declaration is
+// a substitution group's head where the child is a member, at the head's
+// particle's position (cvc-accept clause 2.3.2), and a position elements holds
+// none for is a defect of Decode's, a plain error, as a wildcard particle's is.
+// Attribution is a closed sum, so the switch is STYLE T2's sealed-sum exception.
+func attributeAt(t xsd.Attribution, pos []int, places, elements []place, name xsd.QName, where string) (attribution, bool, error) {
 	switch t := t.(type) {
 	case xsd.Wildcard:
 		i, placed := placeAt(places, pos)
 		if !placed {
-			return attribution{}, false, fmt.Errorf("codec: %s: element %s is attributed to the wildcard particle at position %v, for which Decode bound no field or alternative", start.Loc(), name.Display(), pos)
+			return attribution{}, false, fmt.Errorf("codec: %s: element %s is attributed to the wildcard particle at position %v, for which Decode bound no field or alternative", where, name.Display(), pos)
 		}
 		return attribution{index: i, to: t}, true, nil
 	case *xsd.OpenContent:
 		i, placed := placeAt(places, pos)
 		if !placed {
-			return attribution{}, false, fmt.Errorf("codec: %s: element %s is attributed to the {open content}, for which Decode bound no field", start.Loc(), name.Display())
+			return attribution{}, false, fmt.Errorf("codec: %s: element %s is attributed to the {open content}, for which Decode bound no field", where, name.Display())
 		}
 		return attribution{index: i, to: t}, true, nil
 	case xsd.ElementDeclaration:
 		i, placed := placeAt(elements, pos)
 		if !placed {
-			return attribution{}, false, fmt.Errorf("codec: %s: element %s is attributed to the element particle at position %v, for which Decode bound no field or alternative", start.Loc(), name.Display(), pos)
+			return attribution{}, false, fmt.Errorf("codec: %s: element %s is attributed to the element particle at position %v, for which Decode bound no field or alternative", where, name.Display(), pos)
 		}
 		return attribution{index: i, to: t}, true, nil
 	}
@@ -5625,15 +6028,29 @@ func unattributed(a xmltree.Attribute) error {
 // xsi:nil, xsi:schemaLocation or xsi:noNamespaceSchemaLocation, the four
 // attributes cvc-complex-type clause 2 attributes to no attribute use and no
 // wildcard; any other name in the xsi namespace is not excepted.
-func instanceAttribute(n xmltree.Name) bool {
-	if n.Space() != xsd.XMLSchemaInstanceNS {
+func instanceAttribute(n xsd.QName) bool {
+	if n.Space != xsd.XMLSchemaInstanceNS {
 		return false
 	}
-	switch n.Local() {
+	switch n.Local {
 	case "type", "nil", "schemaLocation", "noNamespaceSchemaLocation":
 		return true
 	}
 	return false
+}
+
+// locationHint reports whether n is the expanded name of xsi:schemaLocation
+// or xsi:noNamespaceSchemaLocation, the two schema location hints (Structures
+// §2.7.3), whose built-in declarations admit every value of XML 1.0 Chars:
+// their types are a list of xs:anyURI, {facets} absent, and xs:anyURI, whose
+// lexical space is every Char sequence (§3.2.7.3, §3.2.7.4; Datatypes
+// §3.3.17.2), and neither has a {value constraint} (cvc-attribute clauses 3
+// and 4).
+func locationHint(n xsd.QName) bool {
+	if n.Space != xsd.XMLSchemaInstanceNS {
+		return false
+	}
+	return n.Local == "schemaLocation" || n.Local == "noNamespaceSchemaLocation"
 }
 
 // checkDeclaredXsiType returns checkXsiType's decline for the element start,
@@ -5708,9 +6125,59 @@ func xsiType(start *xmltree.StartElement) (xmltree.Attribute, bool) {
 	return xmltree.Attribute{}, false
 }
 
+// declarationError is the error of item 2 or 3 of [CheckDecode]'s and
+// [Append]'s doc: text, marked ErrAbstractElement where abstract and
+// ErrUndeclaredElement otherwise. An answer about the schema, no violation of
+// an instance, it carries no xsderr rule (STYLE E2).
+type declarationError struct {
+	text     string
+	abstract bool
+}
+
+// undeclaredElement returns item 2's error for name, which none of decls, the
+// schema's top-level element declarations, has.
+func undeclaredElement(name xsd.QName, decls []xsd.ElementDeclaration) error {
+	return &declarationError{text: fmt.Sprintf("codec: no top-level element declaration has the expanded name %q %s", name.Display(), declared.Clause(name, decls))}
+}
+
+// abstractElement returns item 3's error for decl, a top-level element
+// declaration with {abstract} true.
+func abstractElement(decl xsd.ElementDeclaration) error {
+	return &declarationError{text: fmt.Sprintf("codec: %s has {abstract} true, so no document element validates against it (cvc-elt clause 2)", declSubject(decl)), abstract: true}
+}
+
+// Error returns the text unchanged.
+func (e *declarationError) Error() string { return e.text }
+
+// Unwrap returns the sentinel that marks e, for errors.Is.
+func (e *declarationError) Unwrap() error {
+	if e.abstract {
+		return ErrAbstractElement
+	}
+	return ErrUndeclaredElement
+}
+
 // declSubject names the element declaration decl and its schema Loc.
 func declSubject(decl xsd.ElementDeclaration) string {
 	return fmt.Sprintf("element %s declared at %s", decl.Name().Display(), decl.Loc())
+}
+
+// attributeSubject names the attribute declaration decl and its schema Loc.
+func attributeSubject(decl xsd.AttributeDeclaration) string {
+	return fmt.Sprintf("attribute %s declared at %s", decl.Name().Display(), decl.Loc())
+}
+
+// namedMismatch returns err, the error of the item-6 check of T against the
+// document element's declaration decl, naming decl by declSubject where
+// errors.Is reports err as ErrTypeMismatch (STYLE E1), and err as it is
+// otherwise, nil included. The check sites never receive decl, so
+// each entry point that checks T names it here: decodeValue, CheckDecode and
+// encodeStatic.
+func namedMismatch(decl xsd.ElementDeclaration, err error) error {
+	if !errors.Is(err, ErrTypeMismatch) {
+		return err
+	}
+	return fmt.Errorf("%w; the document element's declaration is %s", err, declSubject(decl))
 }
 
 // expanded returns the expanded name of an instance name.

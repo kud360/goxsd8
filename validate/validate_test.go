@@ -285,7 +285,7 @@ func TestAssessTypesAnUndeclaredRootFromAResolvedXSIType(t *testing.T) {
 }
 
 // The undeclared-root charge names, inside its fact, the top-level element
-// declarations the schema does have (declaredClause): at most three in
+// declarations the schema does have (internal/declared's Clause): at most three in
 // Elements() order, those sharing the root's local name first, then how many
 // more. Each case pins the whole message.
 func TestAssessNamesTheDeclarationsAnUndeclaredRootMissed(t *testing.T) {

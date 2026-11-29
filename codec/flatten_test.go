@@ -182,8 +182,9 @@ var (
 )
 
 // TestFlattenTypesAreCodegens pins the types above to those codegen emits for
-// each flatten schema, in shape, so that the rows decoding into them decode
-// into codegen's types, the tied branches' names included. Each row's
+// each flatten schema, in shape, and so encode_test.go's for each encode
+// flatten schema, so that the rows decoding into them, and Append's writing
+// from them, read codegen's types, the tied branches' names included. Each row's
 // declarations are in codegen's order, which for a flattened interface's
 // branches is reach order, so that a tie's suffixes are pinned to its
 // alternatives even where its branch structs are of one shape.
@@ -201,6 +202,7 @@ func TestFlattenTypesAreCodegens(t *testing.T) {
 		{flatChoiceSchema, []string{"type R struct {\n\tChoice   []RChoice\n\tSequence *string\n\tChoice2  *string\n}\n", branch("RChoice", "RChoiceA", "A string"), branch("RChoice", "RChoiceB", "B int32")}},
 		{flatOptSchema, []string{"type R struct {\n\tChoice []RChoice\n}\n", branch("RChoice", "RChoiceA", "A string"), branch("RChoice", "RChoiceB", "B string")}},
 		{flatWildSchema, []string{"type R struct {\n\tSequence []RSequence\n}\n", branch("RSequence", "RSequenceA", "A string"), branch("RSequence", "RSequenceAny", "Any AnyElement")}},
+		{laxFlatBaseSchema, []string{"type R struct {\n\tChoice []RChoice\n}\n", branch("RChoice", "RChoiceA", "A string"), branch("RChoice", "RChoiceAny", "Any AnyElement")}},
 		{flatPickSchema, []string{"type R struct {\n\tChoice []RChoice\n}\n", branch("RChoice", "RChoiceA", "A string"), branch("RChoice", "RChoiceAny", "Any AnyElement")}},
 		{flatHeadSchema, []string{"type R struct {\n\tSequence []RSequence\n}\n", branch("RSequence", "RSequenceH", "H HSubstitutionGroup"),
 			branch("HSubstitutionGroup", "HSubstitutionGroupH", "H H"), branch("HSubstitutionGroup", "HSubstitutionGroupM", "M M"), branch("RSequence", "RSequenceB", "B string")}},
@@ -211,6 +213,11 @@ func TestFlattenTypesAreCodegens(t *testing.T) {
 		{flatTriSchema, []string{"type R struct {\n\tSequence []RSequence\n}\n", branch("RSequence", "RSequenceR1", "R1 string"), branch("RSequence", "RSequenceR2", "R2 string"),
 			branch("RSequence", "RSequenceR22", "R2 string"), branch("RSequence", "RSequenceR3", "R3 string"),
 			branch("RSequence", "RSequenceR4", "R4 string"), branch("RSequence", "RSequenceR23", "R2 string")}},
+		{efPairSchema, []string{"type R struct {\n\tSequence []RSequence\n}\n", branch("RSequence", "RSequenceA", "A string"), branch("RSequence", "RSequenceB", "B string")}},
+		{efOnceSchema, []string{"type R struct {\n\tChoice []RChoice\n}\n", branch("RChoice", "RChoiceA", "A string"), branch("RChoice", "RChoiceB", "B string")}},
+		{efSkipSchema, []string{"type R struct {\n\tSequence []RSequence\n}\n", branch("RSequence", "RSequenceA", "A string"), branch("RSequence", "RSequenceAny", "Any AnyElement")}},
+		{efRefSchema, []string{"type X string\n", "type R struct {\n\tSequence []RSequence\n}\n", branch("RSequence", "RSequenceX", "X X"), branch("RSequence", "RSequenceB", "B string")}},
+		{efKeySchema, []string{"type R struct {\n\tSequence []RSequence\n}\n", branch("RSequence", "RSequenceG", "G RG"), "type RG struct {\n\tK []string\n}\n", branch("RSequence", "RSequenceB", "B string")}},
 	}
 	for _, row := range rows {
 		gen := generated(t, schemaOf(t, row.decls))
@@ -271,7 +278,7 @@ func TestDecodeFlattened(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !reflect.DeepEqual(got, row.want) {
+			if !reflect.DeepEqual(unscoped(got), row.want) {
 				t.Errorf("Decode = %#v, want %#v", got, row.want)
 			}
 			if err := row.into.check(schema); err != nil {
@@ -305,7 +312,7 @@ func TestDecodeFlattenedXsiType(t *testing.T) {
 	}
 	want := flatWild{Sequence: []flatWildItem{flatWildA{A: "1"}, flatWildAny{Any: anyElement{Space: "urn:o", Local: "w",
 		Content: anyType{Attributes: []anyAttribute{{Space: "http://www.w3.org/2001/XMLSchema-instance", Local: "type", Value: "xs:string"}}}}}}}
-	if !reflect.DeepEqual(*got, want) {
+	if !reflect.DeepEqual(unscoped(*got), want) {
 		t.Errorf("Decode = %#v, want %#v", *got, want)
 	}
 }
@@ -349,7 +356,7 @@ func TestDecodeFlattenTie(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !reflect.DeepEqual(got, row.want) {
+			if !reflect.DeepEqual(unscoped(got), row.want) {
 				t.Errorf("Decode = %#v, want %#v", got, row.want)
 			}
 			if err := row.into.check(schema); err != nil {
@@ -366,7 +373,7 @@ func TestDecodeFlattenTie(t *testing.T) {
 // either branch, though each branch's shape is one the tie's alternatives
 // admit.
 func TestDecodeFlattenTieMismatch(t *testing.T) {
-	const want = "codec: T is not the type codegen emits for the document element: branch codec.flatTieMisnamed of codec.flatTieItem is named neither FlatTieItemR2 nor FlatTieItemR2 followed by a decimal from 2, as codegen names the branch structs of its 2 tied alternatives, whose branch words render one identifier"
+	const want = "codec: T is not the type codegen emits for the document element: branch codec.flatTieMisnamed of codec.flatTieItem is named neither FlatTieItemR2 nor FlatTieItemR2 followed by a decimal from 2, as codegen names the branch structs of its 2 tied alternatives, whose branch words render one identifier; the document element's declaration is element {urn:s}r declared at s.xsd:1:457"
 	branch := WithBranches[flatTieItem](flatTieR3{}, flatTieMisnamed{}, flatTieR1{}, FlatTieItemR22{})
 	schema := schemaOf(t, flatTieSchema)
 	data := instanceOf("", "<s:r2>a</s:r2><s:r3>b</s:r3>")

@@ -1,23 +1,57 @@
 // Package codec is the dataset codec: schema-directed decode of instance data
 // into Go values, and encode of Go values back out in canonical form for the
 // slice "# What encodes" states; the allocation-frugal decode paths
-// "# Planned decode paths" names are not yet built. [Decode] assesses the
-// instance itself, so no separate validate call precedes it; its doc states
-// how. [Append] makes no validate call on the document it writes; its doc
-// states how a caller gets a verdict on it. Given a value from Decode that it
-// encodes without error, Append writes that value, not the input's bytes:
-// [Append]'s doc and "# What encodes" state the written form.
+// "# Planned decode paths" names are not yet built. [CheckDecode] and
+// [CheckAppend] answer, at start-up, whether a top-level element declaration
+// decodes into a Go type T and encodes from one, each within the bounds its
+// doc states. A program parses its schema with
+// [github.com/kud360/goxsd8/parser.Parse] on a backend such as
+// [github.com/kud360/goxsd8/builtin/strict.New]'s, calls CheckDecode once at
+// start-up for each declaration and T it decodes a document element into, and
+// CheckAppend for each it encodes one from, each passed the options [Decode]
+// or [Append] is passed, then calls Decode for each instance, first reading
+// its name with [DocumentElementName] where that function's doc says, and
+// Append for each value:
 //
-// Call [CheckDecode] once at start-up for each top-level element declaration
-// and T a program decodes a document element into, and [CheckAppend] for each
-// it encodes one from. Pass CheckDecode the options [Decode] is passed, of
-// which its doc names the ones it reads; then call Decode for each instance and
-// [Append] for each value. Each Check's doc states what it reports.
+//	backend := strict.New()
+//	schema, err := parser.Parse("order.xsd", parser.WithBackend(backend))
+//	name := xsd.QName{Space: "urn:o", Local: "order"}
+//	err = codec.CheckDecode[order.Order](schema, name, opts...)
+//	err = codec.CheckAppend[order.Order](schema, name, opts...)
+//	o, err := codec.Decode[order.Order](schema, backend, data, opts...)
+//	out, err := codec.Append(nil, schema, backend, name, *o, opts...)
+//
+// Decodes today, under the conditions "# What decodes" states: atomic, list
+// and union simple types; top-level element declarations as document
+// elements; complex types of each content type; sequences, choices and all
+// groups; element and wildcard particles; substitution groups; xs:anyType;
+// nillable declarations; attribute uses, attribute wildcards and open
+// content; and value constraints.
+//
+// Encodes today, under the conditions "# What encodes" states: top-level
+// element declarations as document elements; complex types; element and
+// wildcard particles; open content; xs:anyType; nillable declarations;
+// attribute uses and attribute wildcards; the special types; and atomic, list
+// and union simple types.
+//
+// Declines today, with a [*DeclineError], among others: untracked content
+// models; indistinguishable branches; some nillable declarations; xsi:type,
+// item 7 of [Decode]'s doc; and, on encode, types derived from xs:ENTITY
+// and the values item 7 of [Append]'s doc names. "# What decodes" and "#
+// What encodes" each list the rest.
+//
+// [Decode] assesses the instance itself, so no separate validate call
+// precedes it; its doc states how. [Append]'s doc states when it assesses the
+// document it writes and how a caller gets a verdict on it otherwise. Given a
+// value from Decode that it encodes without error, Append writes that value,
+// not the input's bytes: [Append]'s doc and "# What encodes" state the written
+// form.
 //
 // # Decode
 //
 //	func Decode[T any](schema *xsd.Schema, backend value.Backend, data []byte, opts ...Option) (*T, error)
 //	func CheckDecode[T any](schema *xsd.Schema, name xsd.QName, opts ...Option) error
+//	func DocumentElementName(data []byte, opts ...Option) (xsd.QName, error)
 //	type Option func(*config)
 //	func WithURI(uri string) Option
 //	func WithBranches[I any](branches ...I) Option
@@ -31,6 +65,8 @@
 //	type Construct struct{ ... }
 //	func (c Construct) String() string
 //	var ErrTypeMismatch error
+//	var ErrUndeclaredElement error
+//	var ErrAbstractElement error
 //	func ViolationsOf(err error) []*xsderr.Error
 //	type UndecidedError struct{ ... }
 //	func (e *UndecidedError) Unevaluated() validate.Unevaluated
@@ -113,23 +149,23 @@
 // them decode. Each decodes into the atomic Go type codegen gives it, by the
 // rules of codegen's package doc, "# Simple types", a date, time or duration
 // type into its datatype struct, an xs:QName or xs:NOTATION type into
-// QName's, the expanded name its lexical resolves to as [Decode]'s doc
-// states, and an xs:precisionDecimal type into PrecisionDecimal's, its Value
-// the arm [WithPrecisionDecimalArms] supplies for its lexical's value, with
-// that lexical's ·scale· and ·sign·, as [Decode]'s doc states. A special
-// type, xs:anySimpleType or xs:anyAtomicType, decodes into the string
-// codegen gives it (codegen's package doc, "# Simple types"), its value as
-// [Decode]'s doc states. A list type decodes when its {item type definition}
-// is such an atomic type or a union that decodes, a restriction of a list
-// taking its base's (Structures §3.16.2.3), xs:NMTOKENS among them, into
-// []A, A its item's atomic Go type, or []I, I its item's sealed interface,
-// one element per list item; the empty list is a slice of length 0.
+// QName's, the expanded name its lexical resolves to as stated below, and an
+// xs:precisionDecimal type into PrecisionDecimal's, its Value the arm
+// [WithPrecisionDecimalArms] supplies for its lexical's value, with that
+// lexical's ·scale· and ·sign·, as stated below. A special type,
+// xs:anySimpleType or xs:anyAtomicType, decodes into the string codegen
+// gives it (codegen's package doc, "# Simple types"), its value as stated
+// below. A list type decodes when its {item type definition} is such an
+// atomic type or a union that decodes, a restriction of a list taking its
+// base's (Structures §3.16.2.3), xs:NMTOKENS among them, into []A, A its
+// item's atomic Go type, or []I, I its item's sealed interface, one element
+// per list item; the empty list is a slice of length 0.
 //
 // A union type (Datatypes §2.4.1.3) decodes when each of its basic members,
 // in codegen's basic-member order (codegen's package doc, "# Simple types"),
 // is such an atomic or list type, item 5 of [Decode]'s doc stating each. It
 // decodes into codegen's sealed interface, the variant of the value's
-// ·active basic member·, as [Decode]'s doc states.
+// ·active basic member·, as stated below.
 //
 // A document element decodes when its declaration, a top-level one, has governing types that
 // decode (codegen's package doc, "An element declaration's governing types"; item 5 of
@@ -285,86 +321,376 @@
 // [Decode]'s doc states, and codec never evaluates a {test} itself.
 //
 // A value constraint of an element declaration or attribute use, default or
-// fixed, decodes; [Decode]'s doc states the value it supplies, and that it
-// supplies none to an element of type xs:anyType.
+// fixed, decodes; the paragraphs below state the value it supplies, and that
+// it supplies none to an element of type xs:anyType.
 //
-// Every error about the instance carries its instance Loc, under the URI
-// [WithURI] names: a violation's, an undecided check's, and a decline's,
-// which also names its construct and, for a construct of the schema, the
-// declining component, as [DeclineError.Error] states; and
+// Every error about the instance carries its instance Loc, as [Decode]'s doc
+// states; a decline's also names its construct and, for a construct of the
+// schema, the declining component, as [DeclineError.Error] states; and
 // [DeclineError.Construct] returns its construct.
+//
+// Each decoded value, a field's or, for a document element of
+// simple type, T's own, is read from the item's ·normalized value·
+// (Structures §3.1.4 key-nv) under its declaration's simple type, for the
+// value field of a complex type with simple content the {content type}'s
+// {simple type definition} (§3.4.4.2 cvc-complex-type clause 1.2): the string
+// [value.ApplyWhiteSpace] returns for the item's characters, an attribute's
+// as XML 1.0 §3.3.3 normalized them, an element's the concatenation of its
+// character children. Where the post-schema-validation infoset supplies a
+// value it is read from that value, the {lexical form} of a value constraint
+// under the same normalization: for an absent attribute whose use's effective
+// value constraint supplies one (codegen's package doc, "# Attributes";
+// §3.4.4.2 key-dflt-att clause 4, §3.4.5.1 sic-attrDefault), and for an
+// element with neither element nor character children, not ·nilled·, whose
+// declaration has a {value constraint} (§3.3.4.3 cvc-elt clause 5.1, §3.3.5.4
+// sic-eltType), of simple type or with simple content, whose value field
+// holds it. For a special type, whose Go type is string (codegen's package
+// doc, "# Simple types"), and for a simple type whose atomic Go type is
+// string, the value is that string. For every other it is the value backend's
+// governing mapping of the type ([value.GoverningMapping]) maps that string
+// to, through Parse with the item's namespace bindings in scope (Datatypes
+// §4.1.4 cvc-datatype-valid clause 2.1): an element's own for its content,
+// its owner element's for an attribute, and for a supplied value those in
+// scope at the schema document element that wrote the value constraint
+// ([value.ConstraintContext]), never the instance's; read back through that
+// mapping's Canonical and converted to the Go type. backend's governing
+// mapping of each such type but one whose datatype struct is
+// yearMonthDuration's, QName's or PrecisionDecimal's must therefore have a
+// non-nil Canonical, as builtin/strict's do; item 8 of [Decode]'s doc
+// states the error where one fails. The value converts so:
+//
+//   - A boolean's: its canonical form exactly "true" or "false" (§E.4
+//     f-booleanCanmap).
+//   - A float's and a double's: by strconv.ParseFloat at the Go type's width.
+//     A literal beyond the type's range is the INF or -INF its mapping rounds
+//     it to (·floatingPointRound·, Datatypes §E.1), so it decodes as ±Inf
+//     where the backend's Canonical renders that, as builtin/strict's does,
+//     and is no item 8 error of [Decode]'s doc.
+//   - A decimal's: into big.Rat, big.Int or one of the bounded Go integers
+//     int64, int32, int16, int8, uint64, uint32, uint16 and uint8 at its
+//     width.
+//   - A hexBinary's: into []byte by encoding/hex, either letter case read
+//     (§E.4.1 f-hexBinaryMap).
+//   - A base64Binary's: into []byte by encoding/base64's StdEncoding
+//     (§3.3.16.2).
+//   - A date, time or duration type's: into its datatype struct, by that
+//     datatype's lexical grammar (§3.3.6.2, §3.3.7.2–§3.3.14.2, §D.2.2), each
+//     property the local value the form shows, never converted to UTC
+//     (§D.2.1), the timezoneOffset in minutes, and a duration's Months and
+//     Seconds both of the form's one sign (§3.3.6.1, §E.2).
+//   - A type whose datatype struct is yearMonthDuration's alone: converted
+//     from the string Parse accepted, so that zero, which has no canonical
+//     representation (§3.4.26.1), decodes as Months 0; its Canonical is never
+//     consulted.
+//   - A type whose datatype struct is QName's, an xs:QName or xs:NOTATION
+//     type, neither of which has a canonical representation (§3.3.18,
+//     §3.3.19): the expanded name the string Parse accepted resolves to
+//     against the same bindings Parse was given, Space its namespace name, ""
+//     for none, and Local its local part, no prefix kept; its Canonical is
+//     never consulted either.
+//   - A type whose datatype struct is PrecisionDecimal's, an
+//     xs:precisionDecimal type: converted from the string Parse accepted by
+//     ·precisionDecimalLexicalMap· (precisionDecimal §6 f-precDecLexmap),
+//     since its canonical mapping decides no rendering of a zero
+//     (f-precDecCanmap), so a Canonical cannot be relied on to keep a zero's
+//     ·scale· or ·sign·; its Canonical is never consulted. Its Value
+//     holds the arm [WithPrecisionDecimalArms] supplies for the value's
+//     ·numericalValue· (§3.1 vp-pd-numVal): INF and +INF the positive
+//     infinity's, -INF the negative infinity's and NaN the not-a-number's,
+//     each a struct of no field; and a numeral the numerical arm, its
+//     Coefficient the numeral's digits read as one decimal integer and its
+//     Scale the numeral's ·scale· (vp-pd-precision), its digits after the '.'
+//     less its exponent, which give the value codegen's package doc states in
+//     "# Simple types", and its Negative true exactly when the
+//     numeral opens with '-' (vp-pd-sign). So 3 and 3.00 decode to Scale 0
+//     and 2, 0 and -0 to Negative false and true, and 3E2 to Coefficient 3
+//     and Scale -2.
+//   - A list type's, whose whiteSpace is collapse (Datatypes §4.3.6,
+//     §2.4.1.2): the normalized string is split at each U+0020 into its list
+//     items before any is mapped, an empty one into none (§4.1.1 dt-list), and
+//     each item is read as above under the list's {item type definition}, a
+//     restriction of a list taking its base's (Structures §3.16.2.3); the
+//     value is the []A of the items in order.
+//   - A union type's, which has no whiteSpace of its own, so that its
+//     normalized string is the characters themselves (Datatypes §4.3.6): the
+//     variant of its ·active basic member· (dt-active-member,
+//     dt-active-basic-member), the member [value.ValidatingType] identifies on
+//     that string, under the same bindings as Parse and the evaluator
+//     [validate.Result.FacetAssertions] returns for validate's assessment of
+//     the instance, the first member in order that accepts it, its assertions
+//     facets included, descended through a member that is itself a union, a
+//     {lexical form} included for a supplied value. The variant is the type of
+//     [WithBranches]' set for the union's interface that item 6 of [Decode]'s
+//     doc matches to that member, and it holds the member's value read as
+//     above, from the string normalized by the member's own whiteSpace
+//     (cvc-datatype-valid clause 2.3, the note on its pre-lexical facets),
+//     under the member as a list or an atomic type. A list of a union is []I,
+//     I the item's interface, each list item's member identified on the item.
+//
+// Since a value is read from the item's own characters, and supplied only
+// where the item has none, it is the instance's own even where a fixed value
+// constraint holds it to an equal one that is not identical (§3.5.4 cvc-au,
+// cvc-elt clause 5.2.2.2.2): -0 against fixed 0 on xs:double decodes to
+// negative zero. The field of an optional attribute use whose effective value
+// constraint supplies a value is the Go type codegen gives its simple type
+// itself, as codegen emits it, holding the supplied value when the attribute
+// is absent; a whitespace-only element has a character child and holds its
+// own value; and an element absent from the instance supplies nothing, its
+// field nil or not appended to. An element of type xs:anyType holds no such
+// value: its field, or T for the document element, holds its content raw
+// (item 6 of [Decode]'s doc), and its {value constraint} supplies none, since
+// its {content type} is mixed and it has no [schema normalized value]
+// (§3.3.5.4 sic-eltType), so an empty one's Text is "" whatever its default
+// or fixed value. Mixed content holds none either, on the same ground (item 6
+// of [Decode]'s doc): its {value constraint} supplies no Text, so an empty
+// element's is "".
 //
 // # Encode
 //
-//	func Append[T any](dst []byte, schema *xsd.Schema, backend value.Backend, name xsd.QName, v T) ([]byte, error)
-//	func CheckAppend[T any](schema *xsd.Schema, name xsd.QName) error
+//	func Append[T any](dst []byte, schema *xsd.Schema, backend value.Backend, name xsd.QName, v T, opts ...Option) ([]byte, error)
+//	func CheckAppend[T any](schema *xsd.Schema, name xsd.QName, opts ...Option) error
 //	var ErrInvalidValue error
 //
 // [Append]'s doc states what it writes and what it returns;
 // [CheckAppend]'s states what it returns for a declaration and T. Append
 // reads the schema, not T, as [Decode] does, and holds T to the declaration
-// by Decode's comparisons.
+// by Decode's comparisons, under the [WithBranches] sets and the
+// [WithPrecisionDecimalArms] arms it is passed.
 //
 // # What encodes
 //
 // Append encodes each construct the list names under the conditions its
 // bullet states, into the Go type the bullet names where it names one:
 //
-//   - A top-level element declaration, as the document element's, neither
-//     abstract nor nillable, with no {type table}, value constraint or
-//     identity-constraint definitions, whose {type definition} is either a
-//     simple type that encodes or a complex type that encodes.
-//   - A complex type with {abstract} false, no {assertions}, no {attribute
-//     wildcard} and no {open content}, of empty content or of element-only
-//     content whose {particle} is a sequence that codegen splices, inline or
-//     through <group ref>, each of whose particles is a local element
-//     declaration.
-//   - An element particle of that sequence with {max occurs} at least 1, of
-//     a simple type that encodes and with the same restrictions as the
-//     document element's declaration, into V, *V or []V by its occurrence.
-//   - An attribute use other than xsi:nil's, unqualified, with no value
-//     constraint and of a simple type that encodes, into V or *V.
-//   - An atomic simple type with no assertions facet whose {primitive type
-//     definition} is xs:string, other than a type derived from xs:ID,
-//     xs:IDREF or xs:ENTITY, into string; xs:double, into float64;
-//     xs:decimal, a type derived from xs:integer included, into the Go type
-//     codegen's package doc "# Simple types" gives it; xs:boolean, into
-//     bool; or one of xs:duration, xs:dateTime, xs:time, xs:date,
-//     xs:gYearMonth, xs:gYear, xs:gMonthDay, xs:gDay and xs:gMonth, into the
-//     datatype struct codegen's "# Simple types" gives it.
-//   - A list simple type whose {item type definition} encodes and which has
-//     no assertions facet, its own or inherited, into []V, V its item's Go
-//     type.
+//   - A top-level element declaration, as the document element's, not
+//     abstract, nillable or not, a nillable one where "# What decodes" admits
+//     it and its one governing type has no attribute use of xsi:nil whose
+//     {required} is true, with or without a value constraint, default or
+//     fixed, its value written as it is held, which items 6 and 7 of Append's
+//     doc hold to that constraint, each of whose {substitution group
+//     affiliations} names a top-level element declaration of the schema, each
+//     of whose {identity-constraint definitions} has a {selector} and {fields}
+//     icpath compiles, and for a keyref a {referenced key} whose own it
+//     compiles, none of whose slots, its {type definition} or, with a {type
+//     table}, each {type table} slot, holds a complex type with {abstract}
+//     true, and each of whose governing types (codegen's package doc, "#
+//     Element declarations") is a simple type that encodes, a complex type
+//     that encodes, or xs:anyType itself. With a {type table} of two or more
+//     governing types, or none, it encodes into codegen's sealed interface over
+//     them, whose branches [WithBranches] supplies, the branch a value holds
+//     written as an element of that branch's governing type, which item 7 of
+//     Append's doc holds to the type the table selects over the attributes it
+//     writes; with one, into that type's Go type, held so too, or, where
+//     codegen wraps a nillable declaration (codegen's package doc, "# Element
+//     declarations"), into codegen's Nillable over it, whose arms
+//     [WithBranches] supplies, the arm a value holds told apart by its Go
+//     type: the Content arm written as that type's value is, and the Nilled
+//     arm as an element carrying its Attributes as that type's attribute
+//     fields are written, then xsi:nil="true", and no character or element
+//     child, its {type table}'s selection read over those attributes, xsi:nil
+//     among them.
+//   - A complex type with {abstract} false, no member of its {assertions},
+//     its own or inherited, whose {test} names fn:in-scope-prefixes,
+//     fn:namespace-uri-for-prefix or fn:resolve-QName, or the namespace axis
+//     spelled as its name followed by "::" after optional whitespace, wherever in its text,
+//     of empty content, of simple content whose {simple type definition} (Structures
+//     §3.4.2.2 dcl.ctd.ctsc) is a simple type that encodes, its value field (codegen's
+//     package doc, "# Complex types") written as the element's character content after its
+//     attributes, or of element-only or mixed content whose {particle} is a sequence or all
+//     group that codegen splices, a choice occurring exactly once that codegen does not
+//     flatten, or a sequence, choice or all group codegen holds in an occurrence field,
+//     inline or through <group ref>, each of whose particles is an element particle, a
+//     wildcard particle of any {process contents}, a nested sequence or choice particle,
+//     inline or through <group ref>, or an all group's nested all group particle, through
+//     <group ref> (Structures §3.8.6.2 cos-all-limited), held as codegen's package doc "#
+//     Particles" holds it: one codegen splices, as its own particles in its place; a choice
+//     occurring exactly once that codegen does not flatten, into its sealed interface
+//     field, as its alternatives; one codegen flattens, into its slice field, each basic
+//     particle of its reach such an element or wildcard particle; and any other, into its
+//     occurrence field, as its own particles. A choice's alternative, the content choice's
+//     or a nested one's, is such a particle too, its model group held at the occurrence its
+//     branch reads, {min occurs} 0 read as 1, into its branch's fields. Inside a content
+//     particle codegen holds in an occurrence field, a nested particle codegen flattens or
+//     holds in an occurrence field of its own is a [*DeclineError], whatever its
+//     occurrence, as it is for Decode ("# What decodes"). A content model holding a
+//     wildcard particle, a nested flattened particle or a nested occurrence field, at any
+//     depth, or of a type with an {open content}, is one xsd.Schema.ContentMatcher tracks.
+//     The content {particle} may also be a sequence or choice codegen flattens, each basic
+//     particle of whose reach (codegen's package doc, "# Particles") is such an element or
+//     wildcard particle, and whose content model xsd.Schema.ContentMatcher tracks, with or
+//     without a wildcard particle. The choice occurring exactly once encodes into its
+//     sealed interface, T itself or the first field of T's struct, the sequence, choice or
+//     all group held in an occurrence field into that field, and the flattened one into its
+//     slice field, as "# What decodes" states.
+//   - An element particle of that sequence, choice or all group or of a model group
+//     nested in it, at any depth, or one a flattened sequence or choice
+//     reaches, with {max occurs} at least 1, its {term} a local element
+//     declaration or, for an <element ref>, the top-level declaration it
+//     names or, where codegen's package doc "# Substitution groups" gives its
+//     field a sealed interface, each declaration that interface has a branch
+//     for, each such declaration having the same restrictions as the document
+//     element's, but that a nillable one that interface has a branch for
+//     encodes only of type xs:anyType itself, as "# What decodes" states, and
+//     a simple type or a complex type that encodes, or xs:anyType itself, into the
+//     field item 6 of [Decode]'s doc holds to it, the branch a value of that
+//     interface holds written as an element of its own declaration's expanded name;
+//     or, for a choice's alternative, into its branch's field, and for a basic
+//     particle a flattened sequence or choice reaches, into the one field of its
+//     branch, each item of the slice one element, as "# What decodes" states.
+//   - A wildcard particle of that sequence, choice or all group or of a model group
+//     nested in it, at any depth, or one a flattened sequence or choice
+//     reaches, of any {process contents}, with {max occurs} at least 1, into
+//     the field "# What decodes" states for it, each element it holds written
+//     raw, as below, and, but for skip, assessed with the document, as
+//     Append's doc states.
+//   - An {open content} of such a complex type of element-only or mixed content, the one
+//     codegen's package doc "# Open content" reads, of either {mode} and any
+//     {process contents}, into the field "# What decodes" states for it, each
+//     element it holds written raw, as below, after every child element of the
+//     {particle}, in held order, and, but for skip, assessed with the document, as
+//     Append's doc states. Under {mode} suffix that placement is the one
+//     cvc-complex-content clause 2 admits (Structures §3.4.4.3); under interleave
+//     it is one clause 3 admits wherever its clause 3.3 holds for each child, and
+//     Append writes no other.
+//   - xs:anyType itself (Structures §3.4.7), where the bullets above admit
+//     it, into the Go type "# What decodes" states for its declaration, its
+//     content written raw, as below.
+//   - An attribute use other than xsi:nil's, whose declaration's {target
+//     namespace} is neither the one the prefix xmlns is bound to nor, but for
+//     xsi:schemaLocation's and xsi:noNamespaceSchemaLocation's, the XSI
+//     namespace, of a simple type that encodes, with or without a value
+//     constraint, into V or *V, its value written as it is held, never
+//     omitted where it equals a default, which items 6 and 7 of Append's doc
+//     hold to a fixed one.
+//   - An {attribute wildcard} (Structures §3.4.2.5 dcl.ctd.anyatt), the
+//     type's effective one, of any {process contents}, into the field "# What
+//     decodes" states for it, each attribute it holds written raw, as below,
+//     and, but for skip, assessed with the document, as Append's doc states.
+//   - xs:anySimpleType or xs:anyAtomicType itself (Datatypes §2.4.2
+//     dt-special), into string.
+//   - An atomic simple type whose {primitive type definition} is one the list
+//     of primitives below names, into the Go type that list gives it. It is
+//     not derived from xs:ENTITY, though xs:ENTITY's primitive is xs:string;
+//     one derived from xs:ID or xs:IDREF encodes, and so does one with an
+//     assertions facet, its own or inherited, and [Append]'s doc states when
+//     Append assesses what it writes and under what evaluator it decides each
+//     {test}.
+//   - A list simple type whose {item type definition} encodes, into []V, V
+//     its item's Go type.
+//   - A union simple type (Datatypes §2.4.1.3) each of whose basic members, in
+//     codegen's basic-member order (codegen's package doc, "# Simple types"),
+//     is an atomic or list simple type that encodes, into codegen's sealed
+//     interface, whose variants [WithBranches] supplies, as "# What decodes"
+//     states.
+//
+// The primitives an atomic simple type that encodes has are these, each into
+// the Go type its item gives, a primitive's datatype struct being the one
+// codegen's package doc "# Simple types" gives it:
+//
+//   - xs:string, into string.
+//   - xs:boolean, into bool.
+//   - xs:decimal, a type derived from xs:integer included, into the Go type
+//     codegen's "# Simple types" gives it.
+//   - xs:float, into float32.
+//   - xs:double, into float64.
+//   - xs:duration, into its datatype struct.
+//   - xs:dateTime, into its datatype struct.
+//   - xs:time, into its datatype struct.
+//   - xs:date, into its datatype struct.
+//   - xs:gYearMonth, into its datatype struct.
+//   - xs:gYear, into its datatype struct.
+//   - xs:gMonthDay, into its datatype struct.
+//   - xs:gDay, into its datatype struct.
+//   - xs:gMonth, into its datatype struct.
+//   - xs:hexBinary, into []byte.
+//   - xs:base64Binary, into []byte.
+//   - xs:anyURI, into string.
+//   - xs:QName, into QName's datatype struct.
+//   - xs:NOTATION, into QName's datatype struct.
+//   - xs:precisionDecimal, into PrecisionDecimal's datatype struct, whose arms
+//     [WithPrecisionDecimalArms] supplies.
 //
 // Every other construct is a [*DeclineError], item 4 of Append's doc, a
-// list's item declining by the item's construct, and so is a value with no
-// canonical representation, item 7.
+// list's item declining by the item's construct, a union's basic member
+// by that member's construct and a complex type's simple content by its
+// {simple type definition}'s construct, and so is what item 7 of Append's doc
+// states. The one exception is the declaration name names, as the document
+// element's, with {abstract} true: it is item 3 of Append's doc. A declaration
+// with {abstract} true that a particle reaches is no exception.
 //
-// The document Append writes has no XML declaration, so it is XML 1.0 in
-// UTF-8, and no white space between tags. It binds namespaces by default
-// declarations alone, with no prefix, no xmlns:p and no xsi declaration: the
-// document element carries xmlns="ns" for its non-absent namespace ns, and
-// nothing where it is absent, and every other element carries xmlns="ns", or
-// xmlns="" for an absent namespace, exactly where its namespace differs from
-// its parent's. Attributes are written unprefixed, in the order of codegen's
-// fields (codegen's package doc, "# Attributes"), each value delimited by
-// '"'. A nil *V field writes nothing, a particle with {max occurs} above 1
-// writes one element per item of its slice, and an element with no content
-// is written as an empty-element tag, <x/>. A string value is written as
-// itself, its canonical representation, since xs:string's canonical mapping
-// is the identity (Datatypes §E.4 f-stringCanmap) and item 6 of Append's doc
-// holds the string to its own whiteSpace-normalized form. A list value is
-// written as its items' canonical representations, in order, separated by
-// single U+0020 characters (Datatypes §2.4.1.2), and the empty list, nil or
-// empty, as no content: <x/> for an element, a="" for an attribute. It
-// escapes '<', '&' and '>' as &lt;, &amp; and &gt; everywhere, so that "]]>" is
-// never written, and CR as &#xD; everywhere, which XML 1.0 end-of-line handling
-// (§2.11) would otherwise rewrite to LF or remove; in an attribute value it
-// escapes '"' as &quot;, TAB as &#x9; and LF as &#xA;, which attribute-value
-// normalization (§3.3.3) would otherwise turn into spaces; and every other
-// character, TAB and LF in content and the apostrophe everywhere, is written as
-// itself. So the Order codegen emits for README's order.xsd, of Item {"a"} and
-// Kind "k", is written <order xmlns="urn:o" kind="k"><item>a</item></order>.
+// The document Append writes has no XML declaration, so it is XML 1.0 in UTF-8, and no white
+// space between tags but what a Text or a Tail holds. It binds the name of every element but
+// one whose content it writes from an AnyType, as below, by default declarations alone, never
+// prefixing one, and writes an attribute in the XSI namespace only where item 7 of Append's
+// doc or the attribute-use bullet above admits one, or xsi:nil="true" on a nilled element, as
+// the document-element bullet states: the document element carries xmlns="ns"
+// for its non-absent namespace ns, and nothing where it is absent, and every other element
+// carries xmlns="ns", or xmlns="" for an absent namespace, exactly where its namespace differs
+// from its parent's. An xs:QName or xs:NOTATION value, written in an attribute or as content
+// of an element, is spelled Local unprefixed where its namespace name is that element's
+// namespace, the absent one included; xml:Local for the XML namespace, which is never
+// declared; and otherwise pN:Local, where pN is the prefix an open start tag, that element's
+// or an ancestor's, declares for its namespace name, or else p1, p2 and so on, the first not
+// in scope, declared as xmlns:pN="ns" on that element's start tag ahead of the attribute or
+// content that writes it. An attribute use's attribute is written in the order of codegen's
+// fields (codegen's package doc, "# Attributes"), each value delimited by '"', and after them
+// each attribute an {attribute wildcard}'s field holds, in held order, nothing in the field's
+// resolved, but for the ones item 7 of Append's doc declines, each of both of absent namespace
+// unprefixed, in the XML namespace xml:Local, and otherwise pN:Local, pN chosen and declared
+// as for an xs:QName value, though its namespace be that element's own; a nilled element's
+// xsi:nil follows them all, spelled so too. An element whose content Append writes from an
+// AnyType, one a wildcard's or an {open content}'s field holds, of any {process contents}, a
+// child such an element holds at any depth, and an element of type xs:anyType itself, the
+// document element among them, is written raw, nothing in it resolved by Append, but for the
+// items items 6 and 7 of Append's doc refuse and decline in it, and what a strict or lax
+// match, a strict or lax {open content}'s child or an xs:anyType element holds assessed with
+// the document, as Append's doc states, under the bindings its AnyType's Namespaces holds: the
+// default namespace in scope there is exactly the Space of its "" entry, none where it holds
+// none, declared xmlns="S", or xmlns="" for none, where it differs from its parent's as
+// written; each prefixed entry is in scope bound to its Space, declared xmlns:p="S", in
+// Namespaces order, wherever p is not bound to S at its parent as written; and item 6 of
+// Append's doc refuses a Namespaces Decode never returns. Its name is spelled unprefixed where
+// its namespace is that default, xml:Local in the XML namespace, and otherwise p:Local under
+// the first prefix in Namespaces order bound to its namespace, or else the one an open start
+// tag binds to it, or else the first of p1, p2 and so on that neither an open start tag nor
+// its Namespaces binds, declared on its start tag after them. Then come its attributes in held
+// order, each of absent namespace unprefixed, in the XML namespace xml:Local, and otherwise
+// under a prefix chosen as its name's is, past its unprefixed arm; then its Text, then each of
+// its Children, written so, followed by its Tail. So Decode of the document holds, at each
+// such element, a Namespaces holding every prefixed entry of the one Append was given, bound
+// to the same Space, and its "" entry exactly, perhaps beside more prefixed ones. A nil
+// pointer field writes nothing, and so does a nil interface field where nil means absent
+// (codegen's package doc, "# Particles", "# Attributes"), a particle with {max occurs} above 1
+// writes one element per item of its slice, a flattened sequence or choice one per item of its
+// slice, in order, its branch's basic particle's, whatever the particle's occurrence, an
+// occurrence field writes each item it holds, in order, as its model group's particles in
+// order, an all group's, spliced or an occurrence field's item, written as its element
+// particles in order and then its wildcard particles in order, which keeps the attribution
+// codegen's package doc "# Particles" states for an all group's wildcard field, a choice's
+// branch writes its alternative's elements, the empty match, the nil interface of a present
+// element, writes no child element, and an element with no content is written as an
+// empty-element tag, <x/>. Mixed content is written as its Text, after the attributes and
+// before the first child element, then each child element followed by the Tail of the
+// MixedChild or AnyChild holding it, each as given, never a {value constraint}'s {lexical
+// form} in its place. A string value, of xs:string or xs:anyURI primitive, is written as
+// itself, its canonical representation, since xs:string's canonical mapping is the identity
+// (Datatypes §E.4 f-stringCanmap) and so is xs:anyURI's lexical mapping, so that an xs:anyURI
+// value is neither normalized nor percent-escaped (§3.3.17.2), and item 6 of Append's doc
+// holds the string to its own whiteSpace-normalized form. A value of xs:anySimpleType or
+// xs:anyAtomicType itself is written as the string it holds, the ·literal· Decode returns,
+// whose lexical mapping is no function (Datatypes §3.2.1.2, §3.2.2.2), and item 6 of Append's
+// doc holds it to the Char production alone. A list value is written as its items are written,
+// in order, separated by single U+0020 characters (Datatypes §2.4.1.2), and the empty list,
+// nil or empty, as no content: <x/> for an element, a="" for an attribute. A union value is
+// written as its variant's member value is, under that member, item 7 of Append's doc stating
+// when the text it writes would decode into another variant. It escapes '<', '&' and '>' as
+// &lt;, &amp; and &gt; everywhere, so that "]]>" is never written, and CR as &#xD; everywhere,
+// which XML 1.0 end-of-line handling (§2.11) would otherwise rewrite to LF or remove; in an
+// attribute value it escapes '"' as &quot;, TAB as &#x9; and LF as &#xA;, which
+// attribute-value normalization (§3.3.3) would otherwise turn into spaces; and every other
+// character, TAB and LF in content and the apostrophe everywhere, is written as itself. So the
+// Order codegen emits for README's order.xsd, of Item {"a"} and Kind "k", is written <order
+// xmlns="urn:o" kind="k"><item>a</item></order>.
 //
 // # Debuggability
 //

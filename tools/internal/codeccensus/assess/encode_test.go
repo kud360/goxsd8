@@ -50,8 +50,9 @@ func encoding(out []byte, err error) Codec {
 // the encode or the second decode no correct codec returns. Each of the six
 // rows fails with its bucket's arm of tallyRoundTrip removed; the row over
 // empty.xml, which the placeholder decodes (TestDriveCountsEachBucket),
-// fails with DriveEncode's placeholder test removed, and the differential's
-// row with its differential test removed.
+// fails with DriveEncode's placeholder test removed, the differential's row
+// with its differential test removed, and the row encoded under bound
+// branches with CodecFor's encode passing codec.Append no bound option.
 func TestDriveEncodeCountsEachRow(t *testing.T) {
 	own := []Codec{CodecFor[a]()}
 	cases := []struct {
@@ -61,8 +62,9 @@ func TestDriveEncodeCountsEachRow(t *testing.T) {
 		want   EncodeSummary
 	}{
 		{"encoded", own, Case{"S/g/instance/e", "valid.xml", 0}, EncodeSummary{Encoded: 1}},
-		{"declined", []Codec{CodecFor[p](codec.WithBranches[p](pq{}, pr{}))}, Case{"S/g/instance/c", "choice.xml", 0},
-			EncodeSummary{Declines: []Tally{{Construct: "a construct codegen holds in a sealed interface: a choice, a flattened particle or a substitution group", Cases: []string{"S/g/instance/c"}}}}},
+		{"encoded under bound branches", []Codec{CodecFor[p](codec.WithBranches[p](pq{}, pr{}))}, Case{"S/g/instance/b", "choice.xml", 0}, EncodeSummary{Encoded: 1}},
+		{"declined", []Codec{CodecFor[l](codec.WithBranches[lItem](lm{}))}, Case{"S/g/instance/c", "flat.xml", 0},
+			EncodeSummary{Declines: []Tally{{Construct: "a value with no canonical representation", Cases: []string{"S/g/instance/c"}}}}},
 		{"append failed", []Codec{encoding(nil, errors.New("a fault"))}, Case{"S/g/instance/f", "valid.xml", 0},
 			EncodeSummary{AppendFailed: []string{"S/g/instance/f"}}},
 		{"re-validate rejected", []Codec{encoding([]byte(`<a/>`), nil)}, Case{"S/g/instance/r", "valid.xml", 0},
@@ -80,6 +82,56 @@ func TestDriveEncodeCountsEachRow(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := driveEncode(t, tc.codecs, tc.c); !reflect.DeepEqual(got, tc.want) {
 				t.Errorf("EncodeSummary = %+v, want %+v", got, tc.want)
+			}
+		})
+	}
+}
+
+// TestSameKeepsHeldNamespaces pins same's comparison of the Namespaces of a
+// struct of exactly AnyType's fields, at any depth, by bindingsKept, its first
+// argument the value given, and of every other field of it, and of the
+// Namespaces of a struct of any other fields, as it compares any field. With
+// bindingsKept's "" test removed, the row of a default only the re-decode
+// holds fails; with its loop's Space test removed, the rows of a prefix or
+// default bound elsewhere do.
+func TestSameKeepsHeldNamespaces(t *testing.T) {
+	type (
+		namespace struct{ Prefix, Space string }
+		anyType   struct {
+			Attributes []struct{ Space, Local, Value string }
+			Namespaces []namespace
+			Text       string
+			Children   []anyType
+		}
+		fourNames struct{ Attributes, Namespaces, Text, Children string }
+		other     struct {
+			Namespaces []namespace
+			Text       string
+		}
+	)
+	p := []namespace{{Prefix: "p", Space: "urn:p"}}
+	cases := []struct {
+		name string
+		a, b any
+		want bool
+	}{
+		{"both nil", anyType{}, anyType{}, true},
+		{"a prefix kept beside a fresh one", anyType{Namespaces: p}, anyType{Namespaces: []namespace{{"p", "urn:p"}, {"p1", "urn:x"}}}, true},
+		{"a prefix bound elsewhere", anyType{Namespaces: p}, anyType{Namespaces: []namespace{{"p", "urn:q"}}}, false},
+		{"a prefix lost", anyType{Namespaces: p}, anyType{}, false},
+		{"a default kept", anyType{Namespaces: []namespace{{"", "urn:d"}}}, anyType{Namespaces: []namespace{{"", "urn:d"}}}, true},
+		{"a default added", anyType{}, anyType{Namespaces: []namespace{{"", "urn:d"}}}, false},
+		{"a default lost", anyType{Namespaces: []namespace{{"", "urn:d"}}}, anyType{}, false},
+		{"a default bound elsewhere", anyType{Namespaces: []namespace{{"", "urn:d"}}}, anyType{Namespaces: []namespace{{"", "urn:e"}}}, false},
+		{"a prefix lost at depth", anyType{Children: []anyType{{Namespaces: p}}}, anyType{Children: []anyType{{}}}, false},
+		{"AnyType's Text", anyType{Namespaces: p, Text: "x"}, anyType{Namespaces: p, Text: "y"}, false},
+		{"another struct's Namespaces", other{Namespaces: p}, other{}, false},
+		{"a struct of AnyType's field names whose Namespaces is a string", fourNames{Namespaces: "p"}, fourNames{}, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := same(reflect.ValueOf(tc.a), reflect.ValueOf(tc.b)); got != tc.want {
+				t.Errorf("same(%#v, %#v) = %v, want %v", tc.a, tc.b, got, tc.want)
 			}
 		})
 	}

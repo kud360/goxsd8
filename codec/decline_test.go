@@ -202,11 +202,12 @@ func assertProbeDecline(t *testing.T, probe, decoded error) {
 }
 
 // TestCheckDecodePlainErrors pins items 1 to 3 of CheckDecode's doc: a nil
-// schema, a name no top-level declaration has, the zero QName included, and
-// an abstract declaration, a nillable one too, each a plain error, which is
-// no decline, no ErrTypeMismatch, no errors.ErrUnsupported and no rule. T is
-// codegen's struct for each declaration, so only the condition the row names
-// answers.
+// schema, a plain error; a name no top-level declaration has, the zero QName
+// included, an error errors.Is reports as ErrUndeclaredElement, whose text
+// ends in internal/declared's Clause over a schema declaring one, four and no
+// top-level elements; and an abstract declaration, a nillable one too, one it
+// reports as ErrAbstractElement (declarationRefusal). T is codegen's struct
+// for each declaration, so only the condition the row names answers.
 func TestCheckDecodePlainErrors(t *testing.T) {
 	const body = `<xs:complexType><xs:sequence><xs:element name="a" type="xs:string"/></xs:sequence></xs:complexType>`
 	inSlice := schemaOf(t, `<xs:element name="r">`+body+`</xs:element>`)
@@ -214,25 +215,39 @@ func TestCheckDecodePlainErrors(t *testing.T) {
 		name   string
 		schema *xsd.Schema
 		qname  xsd.QName
+		is     error // the sentinel errors.Is reports, or nil for a plain error
 		want   string
 	}{
-		{"nil schema", nil, rootName, "codec: CheckDecode: nil *xsd.Schema"},
-		{"an undeclared name", inSlice, xsd.QName{Space: "urn:s", Local: "x"},
-			`codec: no top-level element declaration has the expanded name "{urn:s}x"`},
-		{"the zero QName", inSlice, xsd.QName{}, `codec: no top-level element declaration has the expanded name ""`},
-		{"an abstract declaration", schemaOf(t, `<xs:element name="r" abstract="true">`+body+`</xs:element>`), rootName,
+		{"nil schema", nil, rootName, nil, "codec: CheckDecode: nil *xsd.Schema"},
+		{"an undeclared name", inSlice, xsd.QName{Space: "urn:s", Local: "x"}, ErrUndeclaredElement,
+			`codec: no top-level element declaration has the expanded name "{urn:s}x" (the schema declares {urn:s}r)`},
+		{"the zero QName", inSlice, xsd.QName{}, ErrUndeclaredElement,
+			`codec: no top-level element declaration has the expanded name "" (the schema declares {urn:s}r)`},
+		// {urn:s}d, sharing the name's local name, is declared fourth and
+		// named first.
+		{"four declarations", schemaOf(t, `<xs:element name="a" type="xs:string"/><xs:element name="b" type="xs:string"/>`+
+			`<xs:element name="c" type="xs:string"/><xs:element name="d" type="xs:string"/>`), xsd.QName{Space: "urn:t", Local: "d"}, ErrUndeclaredElement,
+			`codec: no top-level element declaration has the expanded name "{urn:t}d" (the schema declares {urn:s}d, {urn:s}a, {urn:s}b and 1 more)`},
+		{"no declaration", schemaOf(t, ""), xsd.QName{Space: "urn:s", Local: "x"}, ErrUndeclaredElement,
+			`codec: no top-level element declaration has the expanded name "{urn:s}x" (and the schema declares none)`},
+		{"an abstract declaration", schemaOf(t, `<xs:element name="r" abstract="true">`+body+`</xs:element>`), rootName, ErrAbstractElement,
 			"codec: element {urn:s}r declared at s.xsd:1:181 has {abstract} true, so no document element validates against it (cvc-elt clause 2)"},
-		{"an abstract nillable declaration", schemaOf(t, `<xs:element name="r" abstract="true" nillable="true">`+body+`</xs:element>`), rootName,
+		{"an abstract nillable declaration", schemaOf(t, `<xs:element name="r" abstract="true" nillable="true">`+body+`</xs:element>`), rootName, ErrAbstractElement,
 			"codec: element {urn:s}r declared at s.xsd:1:181 has {abstract} true, so no document element validates against it (cvc-elt clause 2)"},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
 			err := CheckDecode[struct{ A string }](row.schema, row.qname)
+			if row.is != nil {
+				declarationRefusal(t, err, row.is, row.want)
+				return
+			}
 			if err == nil || err.Error() != row.want {
 				t.Fatalf("CheckDecode = %v, want %q", err, row.want)
 			}
 			var de *DeclineError
-			if _, isRule := xsderr.RuleOf(err); isRule || errors.As(err, &de) || errors.Is(err, ErrTypeMismatch) || errors.Is(err, errors.ErrUnsupported) {
+			if _, isRule := xsderr.RuleOf(err); isRule || errors.As(err, &de) || errors.Is(err, ErrTypeMismatch) || errors.Is(err, errors.ErrUnsupported) ||
+				errors.Is(err, ErrUndeclaredElement) || errors.Is(err, ErrAbstractElement) {
 				t.Errorf("CheckDecode = %v, want a plain error", err)
 			}
 		})
@@ -245,11 +260,11 @@ func TestCheckDecodePlainErrors(t *testing.T) {
 // TestCheckDecodeMaxOccursZero pins item 5's plain error for a particle with
 // {max occurs} 0, an element particle's and a wildcard particle's: CheckDecode
 // returns the text Decode returns for a valid instance, and neither is a
-// decline, ErrTypeMismatch, errors.ErrUnsupported or a rule. No schema
-// document yields such a particle (§3.3.2 and §3.10.2: an <element> or <any>
-// with minOccurs=maxOccurs=0 maps to no component), so the schema is built
-// from a parsed one with type v's one inner particle rebuilt through
-// xsd.NewParticle with the vacuous Occurs{0,0}.
+// decline, ErrTypeMismatch, ErrUndeclaredElement, ErrAbstractElement,
+// errors.ErrUnsupported or a rule. No schema document yields such a particle
+// (§3.3.2 and §3.10.2: an <element> or <any> with minOccurs=maxOccurs=0 maps
+// to no component), so the schema is built from a parsed one with type v's one
+// inner particle rebuilt through xsd.NewParticle with the vacuous Occurs{0,0}.
 func TestCheckDecodeMaxOccursZero(t *testing.T) {
 	rows := []struct{ name, particle, want string }{
 		{"element", `<xs:element name="a" type="xs:string"/>`,
@@ -309,7 +324,8 @@ func checkMaxOccursZero(t *testing.T, written, want string) {
 			t.Fatalf("%s = %v, want %q", got.name, got.err, want)
 		}
 		var de *DeclineError
-		if _, isRule := xsderr.RuleOf(got.err); isRule || errors.As(got.err, &de) || errors.Is(got.err, ErrTypeMismatch) || errors.Is(got.err, errors.ErrUnsupported) {
+		if _, isRule := xsderr.RuleOf(got.err); isRule || errors.As(got.err, &de) || errors.Is(got.err, ErrTypeMismatch) || errors.Is(got.err, errors.ErrUnsupported) ||
+			errors.Is(got.err, ErrUndeclaredElement) || errors.Is(got.err, ErrAbstractElement) {
 			t.Errorf("%s = %v, want a plain error", got.name, got.err)
 		}
 	}
@@ -534,21 +550,21 @@ func TestDeclineErrorTextSimpleRoot(t *testing.T) {
 
 // TestDeclineErrorTextUnlocated pins [DeclineError.Error]'s location rule
 // through Append: a simple type named in the XML Schema namespace with the
-// zero Loc, xs:hexBinary as the document element's type and a particle's, and xs:anyURI
-// as an attribute's, is named with no Loc, and a user restriction of xs:hexBinary
-// keeps its schema Loc.
+// zero Loc, xs:ENTITY as the document element's type, a particle's and an
+// attribute's, is named with no Loc, and a user restriction of xs:ENTITY keeps
+// its schema Loc.
 func TestDeclineErrorTextUnlocated(t *testing.T) {
-	schema := schemaOf(t, `<xs:element name="r" type="xs:hexBinary"/>`+
-		`<xs:element name="p"><xs:complexType><xs:sequence><xs:element name="a" type="xs:hexBinary"/></xs:sequence></xs:complexType></xs:element>`+
-		`<xs:element name="at"><xs:complexType><xs:attribute name="a" type="xs:anyURI"/></xs:complexType></xs:element>`+
-		`<xs:simpleType name="st"><xs:restriction base="xs:hexBinary"/></xs:simpleType><xs:element name="u" type="s:st"/>`)
-	const prefix = "codec does not encode an atomic simple type whose primitive is other than xs:string, xs:boolean, xs:decimal, xs:double, xs:duration, xs:dateTime, xs:time, xs:date, xs:gYearMonth, xs:gYear, xs:gMonthDay, xs:gDay or xs:gMonth: "
+	schema := schemaOf(t, `<xs:element name="r" type="xs:ENTITY"/>`+
+		`<xs:element name="p"><xs:complexType><xs:sequence><xs:element name="a" type="xs:ENTITY"/></xs:sequence></xs:complexType></xs:element>`+
+		`<xs:element name="at"><xs:complexType><xs:attribute name="a" type="xs:ENTITY"/></xs:complexType></xs:element>`+
+		`<xs:simpleType name="st"><xs:restriction base="xs:ENTITY"/></xs:simpleType><xs:element name="u" type="s:st"/>`)
+	const prefix = "codec does not encode a simple type derived from xs:ENTITY: "
 	const tail = "; an encoder refusal, not a schema or value fault"
 	for _, row := range []struct{ elem, want string }{
-		{"r", "simple type xs:hexBinary"},
-		{"p", "simple type xs:hexBinary"},
-		{"at", "simple type xs:anyURI"},
-		{"u", "simple type {urn:s}st defined at s.xsd:1:468"},
+		{"r", "simple type xs:ENTITY"},
+		{"p", "simple type xs:ENTITY"},
+		{"at", "simple type xs:ENTITY"},
+		{"u", "simple type {urn:s}st defined at s.xsd:1:462"},
 	} {
 		_, err := appendChecked(t, nil, schema, strict.New(), sname(row.elem), struct{}{})
 		if want := prefix + row.want + tail; err == nil || err.Error() != want {

@@ -3,10 +3,12 @@ package loader
 import (
 	"errors"
 	"io"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"testing/fstest"
 )
@@ -79,6 +81,55 @@ func TestFSResolve(t *testing.T) {
 	}
 }
 
+// TestFSRejectsInvalidPath pins the refusal FS's doc describes. The os.DirFS
+// row is the one that needs the check before fsys.Open: os.DirFS answers
+// these paths with fs.ErrInvalid, not fs.ErrNotExist.
+func TestFSRejectsInvalidPath(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "m.xsd"), []byte("<m/>"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	mapFS := fstest.MapFS{"m.xsd": {Data: []byte("<m/>")}}
+	for _, tc := range []struct {
+		name string
+		fsys fs.FS
+		loc  string
+	}{
+		{"MapFS", mapFS, "./m.xsd"},
+		{"MapFS", mapFS, "/m.xsd"},
+		{"DirFS", os.DirFS(dir), "./m.xsd"},
+	} {
+		_, _, err := FS(tc.fsys).Resolve("", tc.loc)
+		if !errors.Is(err, ErrNotFound) {
+			t.Errorf("%s Resolve(%q) err = %v, want ErrNotFound", tc.name, tc.loc, err)
+		}
+		want := `loader: "` + tc.loc + `" is not a valid fs.FS path (fs.ValidPath)`
+		if err == nil || err.Error() != want {
+			t.Errorf("%s Resolve(%q) err = %v, want %s", tc.name, tc.loc, err, want)
+		}
+		if err != nil && strings.Contains(err.Error(), "not found") {
+			t.Errorf("%s Resolve(%q) err = %q, names \"not found\"", tc.name, tc.loc, err)
+		}
+	}
+
+	// Guards: a valid, absent path keeps the not-found text; a valid present
+	// one resolves.
+	_, _, err := FS(mapFS).Resolve("", "missing.xsd")
+	want := `loader: "missing.xsd" not found in fs: loader: schema document not found`
+	if err == nil || err.Error() != want {
+		t.Errorf("Resolve(missing.xsd) err = %v, want %s", err, want)
+	}
+	for _, fsys := range []fs.FS{mapFS, os.DirFS(dir)} {
+		rc, _, err := FS(fsys).Resolve("", "m.xsd")
+		if err != nil {
+			t.Fatalf("Resolve(m.xsd): %v", err)
+		}
+		if got := readAll(t, rc); got != "<m/>" {
+			t.Errorf("Resolve(m.xsd) body = %q, want <m/>", got)
+		}
+	}
+}
+
 func TestDirResolve(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "a.xsd"), []byte("<a/>"), 0o600); err != nil {
@@ -117,6 +168,34 @@ func TestDirResolve(t *testing.T) {
 	_, _, err = r.Resolve("", "missing.xsd")
 	if !errors.Is(err, ErrNotFound) {
 		t.Errorf("missing err = %v, want ErrNotFound", err)
+	}
+	// A relative miss names the location and the root, nothing else (#4077).
+	if got, want := err.Error(), `loader: "missing.xsd" not found under "`+root+`": loader: schema document not found`; got != want {
+		t.Errorf("missing err = %q, want %q", got, want)
+	}
+}
+
+// TestDirResolveAbsoluteMiss pins that an absolute location's not-found error
+// names the path Dir opened beneath the root beside the location as given, and
+// names it once where the two coincide, under Dir("/") (#4077).
+func TestDirResolveAbsoluteMiss(t *testing.T) {
+	root := t.TempDir()
+	absent := filepath.Join(t.TempDir(), "absent.xsd")
+	joined := filepath.Join(root, absent)
+
+	_, _, err := Dir(root).Resolve("", absent)
+	if !errors.Is(err, ErrNotFound) {
+		t.Fatalf("err = %v, want ErrNotFound", err)
+	}
+	want := `loader: "` + absent + `" not found under "` + root +
+		`" (an absolute location is joined beneath the root: opened "` + joined + `"): loader: schema document not found`
+	if got := err.Error(); got != want {
+		t.Errorf("err = %q, want %q", got, want)
+	}
+
+	_, _, err = Dir("/").Resolve("", absent)
+	if got, want := err.Error(), `loader: "`+absent+`" not found under "/": loader: schema document not found`; got != want {
+		t.Errorf("Dir(\"/\") err = %q, want %q", got, want)
 	}
 }
 

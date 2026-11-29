@@ -45,10 +45,10 @@ func deref(s any) string {
 	return out + "}"
 }
 
-// TestDecodeElementValueConstraint pins Decode's doc on a child element whose
-// declaration has a {value constraint}, default or fixed (cvc-elt clause
-// 5.1): one row per occurrence shape and per kind of children, a comment, a
-// whitespace run and none.
+// TestDecodeElementValueConstraint pins the package doc's "# What decodes"
+// on a child element whose declaration has a {value constraint}, default or
+// fixed (cvc-elt clause 5.1): one row per occurrence shape and per kind of
+// children, a comment, a whitespace run and none.
 func TestDecodeElementValueConstraint(t *testing.T) {
 	str := func(s string) *string { return &s }
 	type one struct{ A string }
@@ -93,10 +93,11 @@ func TestDecodeElementValueConstraint(t *testing.T) {
 	}
 }
 
-// TestDecodeRootValueConstraint pins Decode's doc on a document element of
-// simple type whose declaration has a {value constraint}, default or fixed:
-// empty in the instance, it holds the supplied value, normalized under its
-// type (cvc-elt clause 5.1, 5.2.2.2.2); with characters, its own.
+// TestDecodeRootValueConstraint pins the package doc's "# What decodes" on
+// a document element of simple type whose declaration has a {value
+// constraint}, default or fixed: empty in the instance, it holds the
+// supplied value, normalized under its type (cvc-elt clause 5.1,
+// 5.2.2.2.2); with characters, its own.
 func TestDecodeRootValueConstraint(t *testing.T) {
 	rows := []struct {
 		name, decl, content, want string
@@ -123,11 +124,11 @@ func TestDecodeRootValueConstraint(t *testing.T) {
 	}
 }
 
-// TestDecodeAttributeValueConstraint pins Decode's doc on an attribute use
-// with an effective value constraint, default or fixed (key-dflt-att), whose
-// field is a string: the attribute present, present and empty, and absent,
-// the constraint the use's own or its declaration's (§3.5.4 key-evc), and a
-// *string field ErrTypeMismatch (item 6).
+// TestDecodeAttributeValueConstraint pins the package doc's "# What decodes"
+// on an attribute use with an effective value constraint, default or fixed
+// (key-dflt-att), whose field is a string: the attribute present, present
+// and empty, and absent, the constraint the use's own or its declaration's
+// (§3.5.4 key-evc), and a *string field ErrTypeMismatch (item 6 of Decode's doc).
 func TestDecodeAttributeValueConstraint(t *testing.T) {
 	const a = `<s:a>x</s:a>`
 	type val struct{ A, B string }
@@ -173,7 +174,7 @@ func TestDecodeAttributeValueConstraint(t *testing.T) {
 			}
 			schema := schemaOf(t, uses(`<xs:attribute name="b" type="xs:string" default="d"/>`))
 			got, err := Decode[opt](schema, strict.New(), instanceOf("", a))
-			const want = "codec: T is not the type codegen emits for the document element: field 1 of codec.opt is B *string where codegen emits B string"
+			const want = "codec: T is not the type codegen emits for the document element: field 1 of codec.opt is B *string where codegen emits B string; the document element's declaration is element {urn:s}r declared at s.xsd:1:181"
 			if got != nil || !errors.Is(err, ErrTypeMismatch) || err.Error() != want {
 				t.Errorf("Decode = (%v, %v), want no value and %q", got, err, want)
 			}
