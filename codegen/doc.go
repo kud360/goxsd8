@@ -275,6 +275,16 @@
 //     names it: a big.Int or big.Rat, a datatype struct, all but
 //     GMonthDay, GDay, GMonth, QName and PrecisionDecimal holding one, or
 //     PrecisionDecimalValueNumerical.
+//   - A big.Int or big.Rat is held by value wherever a declaration names it
+//     without a pointer, and [math/big] supports no shallow copy of either: a
+//     shallow copy of one, or of a struct holding one, shares its backing
+//     words, so an in-place call on one, such as Add, can change the other.
+//     Copy one with [math/big.Int.Set] or [math/big.Rat.Set] instead. A pointer
+//     to one, which an optional field holds, is shared by a copy of the
+//     struct holding it; Set copies its pointee. A named type over big.Int or
+//     big.Rat, an element's over its simple type or a union's variant, has none
+//     of math/big's methods, nor does a pointer to it: convert it to *big.Int
+//     or *big.Rat, as in (*big.Int)(&c), to print or compute with it.
 //   - A list type (Datatypes §2.4.1.2) gives a slice of the Go type its {item
 //     type definition} (§3.16.1) gets, an atomic Go type or a union's sealed
 //     interface, a restriction of a list taking its base's item (§3.16.2.3);
