@@ -3791,8 +3791,8 @@ func (rawContent) writeElement(e *encoder, v reflect.Value, at writeAt, slot att
 
 // anyTypeFixed records item 6 of [Append]'s doc that mixedFixed returns for
 // decl, of type xs:anyType itself, whose {content type} is mixed (Structures
-// §3.4.7), and x, the AnyType content of its element at path: x's Children,
-// where it holds any, then its Text.
+// §3.4.7), and x, the AnyType content of its element at path: x's Text, then
+// its Children, where it holds any, the first in document order.
 func (e *encoder) anyTypeFixed(decl xsd.ElementDeclaration, x reflect.Value, path string) {
 	child := ""
 	if n := x.Field(xChildren).Len(); n > 0 {
@@ -3806,26 +3806,27 @@ func (e *encoder) anyTypeFixed(decl xsd.ElementDeclaration, x reflect.Value, pat
 // mixedFixed returns the item 6 error of [Append]'s doc that decl's fixed
 // {value constraint} raises for the content of decl's element, of mixed
 // content, as Append writes it, and nil where decl has none or the content
-// is one a valid element holds: where child, which names the content's
-// element child, is not "", the child, which cvc-elt clause 5.2.2.1 admits
-// none of; and else text, the content's characters before its first child,
-// at textPath, where it is other than "" and the constraint's {lexical
-// form}, which clause 5.2.2.2.1 matches the ·initial value· to as a string,
-// never through value.ConstraintMatches (Structures §3.3.4.3). With no child
-// and an empty text the element is written empty, valid by clause 5.1. A
-// default constrains nothing Append writes there, and Decode supplies no
-// Text from one, so that the content decodes as itself; the element's
-// attributes are read by no clause of cvc-elt 5.
+// is one a valid element holds. The error is the first in document order:
+// text, the content's characters before its first child, at textPath, where
+// it is other than "" and the constraint's {lexical form}, which cvc-elt
+// clause 5.2.2.2.1 matches the ·initial value· to as a string, never through
+// value.ConstraintMatches; and else, where child, which names the content's
+// element child, is not "", the child, which clause 5.2.2.1 admits none of
+// (Structures §3.3.4.3). With no child and an empty text the element is
+// written empty, valid by clause 5.1. A default constrains nothing Append
+// writes there, and Decode supplies no Text from one, so that the content
+// decodes as itself; the element's attributes are read by no clause of
+// cvc-elt 5.
 func mixedFixed(decl xsd.ElementDeclaration, child, text, textPath string) error {
 	vc, has := decl.ValueConstraint()
 	if !has || vc.Kind() != xsd.ValueFixed {
 		return nil
 	}
-	if child != "" {
-		return fmt.Errorf("codec: Append: %s, though the fixed {value constraint} %q of %s admits no element child (Structures §3.3.4.3 cvc-elt clause 5.2.2.1)", child, vc.LexicalForm(), declSubject(decl))
-	}
 	if text != "" && text != vc.LexicalForm() {
 		return fmt.Errorf("codec: Append: %s holds %q, which does not match %q, the {lexical form} of the fixed {value constraint} of %s (Structures §3.3.4.3 cvc-elt clause 5.2.2.2.1)", textPath, text, vc.LexicalForm(), declSubject(decl))
+	}
+	if child != "" {
+		return fmt.Errorf("codec: Append: %s, though the fixed {value constraint} %q of %s admits no element child (Structures §3.3.4.3 cvc-elt clause 5.2.2.1)", child, vc.LexicalForm(), declSubject(decl))
 	}
 	return nil
 }
