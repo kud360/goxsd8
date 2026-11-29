@@ -13,9 +13,9 @@ import (
 // TestDocumentElementName pins DocumentElementName's doc, one row per shape:
 // the namespace of a default-namespace and of a prefixed document element,
 // the comment, processing instruction and white space before it, a document
-// ill-formed only after its start tag, the Reader's own error returned
-// unchanged for an unbound prefix, and the xml-wf error, never io.EOF, for a
-// document with no element.
+// ill-formed only after its start tag, and the Reader's own error returned
+// unchanged, never io.EOF, for an unbound prefix and for a document with no
+// element.
 func TestDocumentElementName(t *testing.T) {
 	const uri = "i.xml"
 	for _, row := range []struct {
@@ -32,14 +32,14 @@ func TestDocumentElementName(t *testing.T) {
 			t.Errorf("DocumentElementName(%q) = %v, %v; want %v, nil", row.data, got, err, row.want)
 		}
 	}
-	const rootless = "i.xml: [xml-wf] document has no document element"
+	const rootless = "[xml-wf] input ends before any start tag, but XML 1.0 [1] document requires a document element"
 	for _, row := range []struct {
 		data, prefix string
 		at           xsderr.Loc
 	}{
 		{`<q:r xmlns:p="urn:s"/>`, "i.xml:1:1: [xml-wf] ", xsderr.Loc{URI: uri, Line: 1, Col: 1}},
-		{"", rootless, xsderr.Loc{URI: uri}},
-		{"<!-- only -->", rootless, xsderr.Loc{URI: uri}},
+		{"", "i.xml:1:1: " + rootless, xsderr.Loc{URI: uri, Line: 1, Col: 1}},
+		{"<!-- only -->", "i.xml:1:14: " + rootless, xsderr.Loc{URI: uri, Line: 1, Col: 14}},
 	} {
 		got, err := DocumentElementName([]byte(row.data), WithURI(uri))
 		var xe *xsderr.Error

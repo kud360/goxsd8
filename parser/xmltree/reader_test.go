@@ -846,6 +846,62 @@ func TestEOFIsIdempotent(t *testing.T) {
 	}
 }
 
+// TestRootlessInputIsError pins Token's doc on input that ends before any
+// start tag is read (XML 1.0 [1] document requires an element): the first
+// error is the located xml-wf charge, never io.EOF, at the end of input, and
+// the call after it returns the same error again. The rows with a start tag
+// are the guards: a document element read reaches io.EOF, and a start tag
+// read and refused, or left open, keeps its own fault and then answers
+// io.EOF, never the rootless charge.
+func TestRootlessInputIsError(t *testing.T) {
+	const rootless = "[xml-wf] input ends before any start tag, but XML 1.0 [1] document requires a document element"
+	for _, row := range []struct {
+		doc string
+		// first is the first error Token returns, as rendered; second is
+		// the error the call after it returns, or "" for io.EOF.
+		first, second string
+	}{
+		{"", "t.xml:1:1: " + rootless, "t.xml:1:1: " + rootless},
+		{"<!-- only -->", "t.xml:1:14: " + rootless, "t.xml:1:14: " + rootless},
+		{"<?pi x?>", "t.xml:1:9: " + rootless, "t.xml:1:9: " + rootless},
+		{" \n ", "t.xml:2:2: " + rootless, "t.xml:2:2: " + rootless},
+		{"<!DOCTYPE r>", "t.xml:1:13: " + rootless, "t.xml:1:13: " + rootless},
+		{"<?xml version='1.0'?>\n", "t.xml:2:1: " + rootless, "t.xml:2:1: " + rootless},
+		{"<!-- only -->\n\n", "t.xml:3:1: " + rootless, "t.xml:3:1: " + rootless},
+		// A fault before the end of input stands first; the rootless charge
+		// follows it, the input holding no element.
+		{"<?xml version='1.0'?><?xml x?>", `t.xml:1:22: [xml-wf] processing instruction target "xml" after the document's first character, which XML 1.0 [17] PITarget excludes everywhere but in the [23] XMLDecl that opens [22] prolog`, "t.xml:1:31: " + rootless},
+		{"<r/>", "", ""},
+		{"<r/><!-- after -->", "", ""},
+		{"<r/>\n", "", ""},
+		{"<r>", "t.xml:1:1: [xml-wf] unexpected end of document: element r left unclosed", ""},
+		{"<p:r>", `t.xml:1:1: [xml-wf] unbound namespace prefix "p" on element <p:r>`, ""},
+		{"<r xmlns:p=''>", "t.xml:1:4: [xml-wf] namespace declaration xmlns:p has an empty value: only an XML 1.1 document may undeclare a prefix (nsc-NoPrefixUndecl)", ""},
+	} {
+		r := xmltree.NewReader("t.xml", strings.NewReader(row.doc))
+		var err error
+		for err == nil {
+			_, err = r.Token()
+		}
+		for i, want := range []string{row.first, row.second} {
+			if i == 1 {
+				_, err = r.Token()
+			}
+			if want == "" {
+				if !errors.Is(err, io.EOF) {
+					t.Errorf("%q: Token call %d after the nodes = %v, want io.EOF", row.doc, i+1, err)
+				}
+				continue
+			}
+			if errors.Is(err, io.EOF) || err.Error() != want {
+				t.Errorf("%q: Token call %d after the nodes = %v, want %q", row.doc, i+1, err, want)
+				continue
+			}
+			wantWellFormednessError(t, err)
+		}
+	}
+}
+
 // TestPrefixUndeclarationIs11Only pins nsc-NoPrefixUndecl: in a document that
 // is XML 1.0 — no declaration, or any label but 1.1 — a prefixed namespace
 // declaration with an empty value is a located well-formedness fault at that
