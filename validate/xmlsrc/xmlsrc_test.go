@@ -390,11 +390,13 @@ func TestValidateRejectsNilArguments(t *testing.T) {
 
 // TestValidateRejectsDocumentsWithNoRoot covers the second arm of the split:
 // the walk never began, so the fault is the returned error and there is no
-// Result to carry it.
+// Result to carry it. A row with a want pins the reader's own rootless
+// charge, which the walk passes on unchanged.
 func TestValidateRejectsDocumentsWithNoRoot(t *testing.T) {
-	for _, tc := range []struct{ name, doc string }{
-		{name: "empty", doc: ""},
-		{name: "whitespace only", doc: "  \n  "},
+	const rootless = "[xml-wf] input ends before any start tag, but XML 1.0 [1] document requires a document element"
+	for _, tc := range []struct{ name, doc, want string }{
+		{name: "empty", doc: "", want: fixtureURI + ":1:1: " + rootless},
+		{name: "whitespace only", doc: "  \n  ", want: fixtureURI + ":2:3: " + rootless},
 		{name: "malformed before the root", doc: "</oops>"},
 		{name: "text before the root", doc: "junk<r/>"},
 		{name: "unbound prefix on the root", doc: `<p:r/>`},
@@ -413,6 +415,9 @@ func TestValidateRejectsDocumentsWithNoRoot(t *testing.T) {
 			}
 			if _, ok := xsderr.LocOf(err); !ok {
 				t.Errorf("error %v carries no xsderr.Loc", err)
+			}
+			if tc.want != "" && err.Error() != tc.want {
+				t.Errorf("error = %q, want %q", err, tc.want)
 			}
 		})
 	}

@@ -133,7 +133,7 @@ func Decode(r io.Reader) (io.Reader, Mark) {
 // (readErr: `err := b.err; b.err = nil`), so Decode's peek is the last place
 // that error is visible; without this wrapper the failure is dropped and the
 // source is re-read instead, which is how a broken disk becomes a bare io.EOF
-// and then "document has no root element". Collapsing this back into a plain
+// and then "input ends before any start tag". Collapsing this back into a plain
 // *bufio.Reader reintroduces exactly that bug.
 type latchedErrReader struct {
 	br  *bufio.Reader

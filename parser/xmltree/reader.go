@@ -37,14 +37,15 @@ type Reader struct {
 	// stack holds one frame per currently-open element, so end tags match
 	// their starts and nested elements resolve against the right scope.
 	stack []frame
-	// ended records that the document element's end tag has been read, after
-	// which only Misc may appear: no start tag (see classify), no character
-	// data but S (see outsideRootFault), and no DOCTYPE (see declareEntities).
-	ended bool
+	// phase is how far the read has got through XML 1.0 [1] document:
+	// whether a document-level start tag has been read (see endOfInput) and
+	// whether the document element's end tag has.
+	phase phase
 	// doctype records that the DOCTYPE has been read, after which no other may
 	// appear (see declareEntities).
 	doctype bool
-	// eof latches io.EOF so repeated Token calls keep returning it.
+	// eof latches the end of input, so repeated Token calls keep returning
+	// what endOfInput answers there.
 	eof bool
 
 	// entities maps each general entity name the DOCTYPE's internal subset
@@ -82,6 +83,21 @@ type Reader struct {
 	// targeting "xml" anywhere else is a fault (see xmlDeclFault).
 	standalone bool
 }
+
+// phase is how far a Reader has read through XML 1.0 [1] document ::= prolog
+// element Misc*.
+type phase uint8
+
+const (
+	// prolog: no start tag has been read.
+	prolog phase = iota
+	// started: a document-level start tag has been read, accepted or not.
+	started
+	// ended: the document element's end tag has been read, after which only
+	// Misc may appear: no start tag (see classify), no character data but S
+	// (see outsideRootFault), and no DOCTYPE (see declareEntities).
+	ended
+)
 
 // boundEntity is what the reader knows of one general entity name. binding is
 // the name's FIRST declaration, which binds (XML 1.0 §4.2): a later NDATA
@@ -144,18 +160,21 @@ func NewReader(uri string, r io.Reader) *Reader {
 }
 
 // Token advances to the next element or character-data node and returns it.
-// It returns io.EOF at the end of a well-formed document. Comments, processing
-// instructions, and the DOCTYPE directive are skipped, once checked for
-// ill-formed UTF-8 and for characters outside [2] Char (checkChars) and then
-// for their place: a processing instruction targeting "xml" in any case
-// anywhere but as the XML declaration at the document's first character (see
-// xmlDeclFault), a directive inside the document element, and a DOCTYPE after
-// it or after another are errors. The DOCTYPE's entity declarations are read on
-// the way past (see HasUnparsedEntity), and a reference to an internal entity
-// one declares is replaced by the nodes its replacement text parses to (see
-// included). Malformed input, unbound namespace prefixes, and mismatched or
-// unclosed tags are returned as errors carrying an xsderr.Loc — never as a panic
-// (see the fuzz target).
+// It returns io.EOF at the end of a well-formed document. Input that ends
+// before any start tag is read has no document element (XML 1.0 [1]
+// document): Token returns an *xsderr.Error under xsderr.RuleXMLWellFormed,
+// located at the end of input, never io.EOF, and returns it again on every
+// later call. Comments, processing instructions, and the DOCTYPE directive are
+// skipped, once checked for ill-formed UTF-8 and for characters outside [2] Char
+// (checkChars) and then for their place: a processing instruction targeting
+// "xml" in any case anywhere but as the XML declaration at the document's first
+// character (see xmlDeclFault), a directive inside the document element, and a
+// DOCTYPE after it or after another are errors. The DOCTYPE's entity
+// declarations are read on the way past (see HasUnparsedEntity), and a reference
+// to an internal entity one declares is replaced by the nodes its replacement
+// text parses to (see included). Malformed input, unbound namespace prefixes,
+// and mismatched or unclosed tags are returned as errors carrying an xsderr.Loc
+// — never as a panic (see the fuzz target).
 func (r *Reader) Token() (Node, error) {
 	if len(r.pending) > 0 {
 		node := r.pending[0]
@@ -163,7 +182,7 @@ func (r *Reader) Token() (Node, error) {
 		return node, nil
 	}
 	if r.eof {
-		return nil, io.EOF
+		return nil, r.endOfInput()
 	}
 	for {
 		// InputOffset before RawToken is the offset of the token's first
@@ -185,9 +204,9 @@ func (r *Reader) Token() (Node, error) {
 }
 
 // handleReadErr maps a RawToken error to the reader's contract: io.EOF ends a
-// well-formed document (unclosed elements are an error instead); any other
-// error is a malformed-XML failure wrapped with the current location, quoted
-// as decoderFault quotes it.
+// well-formed document (unclosed elements are an error instead, and input with
+// no start tag is endOfInput's); any other error is a malformed-XML failure
+// wrapped with the current location, quoted as decoderFault quotes it.
 func (r *Reader) handleReadErr(err error) (Node, error) {
 	if errors.Is(err, io.EOF) {
 		r.eof = true
@@ -195,9 +214,22 @@ func (r *Reader) handleReadErr(err error) (Node, error) {
 			open := r.stack[len(r.stack)-1]
 			return nil, xsderr.New(xsderr.RuleXMLWellFormed, open.loc, "unexpected end of document: element %s left unclosed", qname(open.name))
 		}
-		return nil, io.EOF
+		return nil, r.endOfInput()
 	}
 	return nil, decoderFault(r.locAt(r.dec.InputOffset()), "", err)
+}
+
+// endOfInput is Token's answer, as Token's doc states it, once the input has
+// ended with no element open: io.EOF, unless no start tag was read (r.phase ==
+// prolog), for then the input matches no [1] document and is not well-formed
+// (dt-wellformed). A start tag that was read and then refused leaves the phase
+// started, so the fault it was charged with stands alone and the next call
+// answers io.EOF.
+func (r *Reader) endOfInput() error {
+	if r.phase != prolog {
+		return io.EOF
+	}
+	return xsderr.New(xsderr.RuleXMLWellFormed, r.locAt(r.dec.InputOffset()), "input ends before any start tag, but XML 1.0 [1] document requires a document element")
 }
 
 // decoderFault charges err, an error a decoder's RawToken returned, as a
@@ -223,9 +255,10 @@ func (r *Reader) classify(tok xml.Token, off int64) (Node, bool, error) {
 	loc := r.locAt(off)
 	switch t := tok.(type) {
 	case xml.StartElement:
-		if r.ended {
+		if r.phase == ended {
 			return nil, false, xsderr.New(xsderr.RuleXMLWellFormed, loc, "element <%s> after the document element: only comments, processing instructions and white space may follow it (XML 1.0 [1] document, [27] Misc)", rawName(t.Name))
 		}
+		r.phase = started
 		attrs, err := r.expandAttrs(t, r.source(off), true, func(i int) int64 { return off + int64(i) }, loc, nil)
 		if err != nil {
 			return nil, false, err
@@ -359,7 +392,7 @@ func (r *Reader) declareEntities(raw string, loc xsderr.Loc) error {
 	if err != nil {
 		return err
 	}
-	if r.ended {
+	if r.phase == ended {
 		return xsderr.New(xsderr.RuleXMLWellFormed, loc, "DOCTYPE after the document element, where XML 1.0 [27] Misc admits none")
 	}
 	if r.doctype {
@@ -515,7 +548,9 @@ func (r *Reader) endElement(t xml.EndElement, loc xsderr.Loc) (*EndElement, erro
 		return nil, xsderr.New(xsderr.RuleXMLWellFormed, loc, "end tag </%s> does not match open element %s", rawName(t.Name), qname(top.name))
 	}
 	r.stack = r.stack[:len(r.stack)-1]
-	r.ended = len(r.stack) == 0
+	if len(r.stack) == 0 {
+		r.phase = ended
+	}
 	return &EndElement{name: got, loc: loc}, nil
 }
 
@@ -528,12 +563,12 @@ func (r *Reader) endElement(t xml.EndElement, loc xsderr.Loc) (*EndElement, erro
 // reference and a CDATA section are content [43] and match no Misc, whatever
 // they decode to, and a U+FEFF past the encoding signature (§4.3.3) is no S.
 // The fault is located at loc, the token's own start, before the document
-// element or after its end tag (r.ended), each with its own message.
+// element or after its end tag (phase ended), each with its own message.
 func (r *Reader) outsideRootFault(raw string, loc xsderr.Loc) error {
 	if strings.Trim(raw, declSpace) == "" {
 		return nil
 	}
-	if r.ended {
+	if r.phase == ended {
 		return xsderr.New(xsderr.RuleXMLWellFormed, loc, "character data after the document element: only comments, processing instructions and white space may follow it (XML 1.0 [1] document, [27] Misc)")
 	}
 	return xsderr.New(xsderr.RuleXMLWellFormed, loc, "character data before the document element: only an XML declaration, a DOCTYPE, comments, processing instructions and white space may precede it (XML 1.0 [1] document, [22] prolog, [27] Misc)")

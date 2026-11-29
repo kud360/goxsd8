@@ -7,7 +7,6 @@ import (
 
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/validate"
-	"github.com/kud360/goxsd8/xsderr"
 )
 
 // Option configures [Validate]. The zero set of options is a complete,
@@ -151,9 +150,6 @@ func (w *walker) root() (*element, error) {
 	for {
 		node, at, err := w.next()
 		if err != nil {
-			if errors.Is(err, io.EOF) {
-				return nil, xsderr.New(xsderr.RuleXMLWellFormed, xsderr.Loc{URI: w.uri}, "document has no document element")
-			}
 			return nil, err
 		}
 		start, ok := node.(*xmltree.StartElement)

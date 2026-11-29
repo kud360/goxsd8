@@ -166,12 +166,14 @@ func TestReadDocumentMalformed(t *testing.T) {
 // TestReadDocumentRefusesAllButMiscOutsideTheRoot pins that ReadDocument
 // surfaces the reader's XML 1.0 [1] document fault rather than reading past
 // it: a second top-level element is an error, not a replacement of the root
-// it follows, and character data before the root that is not S is an error,
-// not text the tree drops.
+// it follows, character data before the root that is not S is an error, not
+// text the tree drops, and input holding only Misc is the reader's rootless
+// charge, not a Document with no root.
 func TestReadDocumentRefusesAllButMiscOutsideTheRoot(t *testing.T) {
 	for _, tc := range []struct{ name, doc, want string }{
 		{"second top-level element", "<a/>\n<b/>", docURI + ":2:1: [xml-wf] element <b> after the document element"},
 		{"text before the root", "<!-- c -->junk<a/>", docURI + ":1:11: [xml-wf] character data before the document element"},
+		{"no element", "<!-- c -->\n", docURI + ":2:1: [xml-wf] input ends before any start tag, but XML 1.0 [1] document requires a document element"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			d, err := parser.ReadDocument(docURI, strings.NewReader(tc.doc))
@@ -203,7 +205,7 @@ func (f *failFirstReader) Read([]byte) (int, error) {
 
 // TestReadDocumentSourceFailureSurfacesItsCause is the end-to-end half of
 // xmltree's TestSourceFailureSurfacesItsCause: an I/O failure must reach the
-// caller as itself, not as the "document has no root element" diagnosis a
+// caller as itself, not as the "input ends before any start tag" diagnosis a
 // swallowed error produces.
 func TestReadDocumentSourceFailureSurfacesItsCause(t *testing.T) {
 	cause := errors.New("boom: original cause")
@@ -217,7 +219,7 @@ func TestReadDocumentSourceFailureSurfacesItsCause(t *testing.T) {
 	if !errors.Is(err, cause) {
 		t.Errorf("error %q does not unwrap to the original cause", err)
 	}
-	if strings.Contains(err.Error(), "no root element") {
+	if strings.Contains(err.Error(), "input ends before any start tag") {
 		t.Errorf("error = %q, want the I/O cause, not a well-formedness diagnosis of it", err)
 	}
 	var xe *xsderr.Error

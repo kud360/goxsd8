@@ -893,8 +893,8 @@ func fabricatedRejection(report *parser.AssemblyReport, perr error) bool {
 // definite fault whatever the document's DTD declares. A chain whose first
 // xml-wf charge wraps a cause, or that holds none, is no fault here.
 // parser.ReadDocument keeps that shape: it passes the reader's errors on as they
-// are, wraps a cause around an xml:base it cannot compose, and charges a
-// document with no root element with none.
+// are, a document with no root element's among them, and wraps a cause around
+// an xml:base it cannot compose.
 //
 // GAP(parser): a composed or hinted schema document whose prefix is genuinely
 // unbound — no DTD could have bound it — is declined here rather than decided
