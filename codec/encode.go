@@ -206,65 +206,63 @@ var ErrInvalidValue = errors.New("codec: Append: a value no valid document holds
 //     assertions facet's under the evaluator the paragraph after the errors summary names, that error wrapped,
 //     but for item 7's pattern and union-variant cases, a list's own facets read once every item has passed its
 //     own checks, and a union's variant's member's before the union's own.
-//  7. A value with no canonical representation or no spelling Append writes, or one Append declines at its {value constraint}, the first in document
-//     order as item 6 counts: its *DeclineError. That is a governing mapping with no Canonical, a Canonical that fails for the value, such as
-//     strict's for the zero xs:yearMonthDuration (Datatypes §3.4.26.1's note), or a value with a lexical other than the one Append writes, or a list
-//     holding at least one such item, whose canonical representation, or for an xs:QName or xs:NOTATION value its spelling, a pattern facet of its
-//     type rejects (§2.1's note), such as 3/2 under an xs:decimal pattern \d+\.\d\d, which admits 1.50 but not 1.5, whatever other facet rejects it;
-//     a canonical representation that does not map back to the value; a union's variant whose member value Append writes as text whose ·active basic
-//     member· (Datatypes §2.4.1.3 dt-active-basic-member, §4.1.4 cvc-datatype-valid clause 2.3) is not that variant's member, or that no member of
-//     the union accepts, so that Decode returns another variant or none, by the construct of the clause before, or for an xs:QName or xs:NOTATION
-//     member's spelling by its spelling's construct: xs:decimal 1 under a union of xs:int and xs:decimal is written 1, which Decode returns as the
-//     xs:int variant, though 1.0 decodes into the xs:decimal variant holding 1, so that a valid document holds the value and item 6 does not apply,
-//     whatever else rejects it; or an xs:QName or xs:NOTATION value whose namespace name is absent, written on an element whose namespace is not,
-//     which no unprefixed spelling resolves to there and no prefix can be bound to (Namespaces in XML §5 nsc-NoPrefixUndecl), whatever else rejects
-//     it; or xsi:type, xsi:nil, xsi:schemaLocation or xsi:noNamespaceSchemaLocation in an {attribute wildcard}'s field, whatever its value, since
-//     Decode never returns one of the four there, which cvc-complex-type clause 2 attributes to no wildcard; or xsi:nil on an element a wildcard
-//     particle's field or the open-content field holds, or in the content of an element of type xs:anyType itself, its own attributes among it, at
-//     any depth, whatever its value, since validate reads it there, under cvc-elt clause 3 or the built-in nil declaration's cvc-attribute clause 3,
-//     as validate's package doc, "# Contract", states, but on an element a skip wildcard particle's field or a skip {open content}'s field holds or
-//     at any depth below one, which is not assessed (§3.10.4.1 key-skipped, §3.3.4.6 cvc-assess-elt clause 2); or xsi:type among the attributes of
-//     an element of type xs:anyType itself, whatever its value, since Decode declines an element carrying it there; or in a strict or lax {attribute
-//     wildcard}'s field an attribute whose governing top-level attribute declaration of schema, the one its expanded name resolves to (§3.2.4.2
-//     key-governing-ad clause 3), has a {type definition} that is an atomic type whose primitive is xs:QName or xs:NOTATION, a list whose {item type
-//     definition} is one or a union with one among its basic members, whatever its value, since such a value means what the namespace bindings in scope where
-//     it is written make it mean (Datatypes §3.3.18, §3.3.19) and the field holds none beside it. GAP(codec): an xs:QName- or xs:NOTATION-dependent attribute
-//     in an {attribute wildcard} field, RULED permanent by #4161. Or an element a strict or lax wildcard particle's field holds whose expanded name no
-//     top-level element declaration of schema names and that has a ·locally declared type· in the complex type whose content it is written into, an element
-//     declaration of its expanded name that type's content model, or that of a type on its {base type definition} chain, contains, whatever its content and
-//     whether or not it holds xsi:type, since that type governs it (§3.3.4.6 key-governing-type-elem clauses 6 and 7, §3.4.6.4 key-ldt-elem); or an element
-//     the open-content field of a type whose {open content} has a strict or lax {wildcard} holds that has such a ·locally declared type· in that type,
-//     whether or not a top-level element declaration of schema names it, since that type governs it ahead of a declaration (key-governing-ed clause 4.3); or
-//     an element the open-content field of a type whose {open content} has {mode} interleave holds that a particle of its content model takes where Append
-//     writes it, after every child of the {particle}, whatever else rejects it, since §3.4.4.3 cvc-complex-content clause 3.3 decides each child by the
-//     {particle}'s children before it and Append writes no placement but that one; or a token, split at XML white space, of a Text, a Tail or an attribute's
-//     Value held in an AnyType, spelled NCName:NCName, whose prefix, other than xml, no entry of that AnyType's Namespaces binds but a binding Append
-//     declares, a fresh pN or one an ancestor's, puts in scope where it is written, so that the token would resolve where the value says nothing does, in a
-//     region holding every place it may be typed, and more: the Text, Tails and attribute Values of an element a top-level element declaration or an xsi:type
-//     it holds governs, in a strict or lax wildcard particle's match, a child of a strict or lax {open content} or an xs:anyType element's content, or at any
-//     depth below one, every element of a strict wildcard particle's match among them, the Value of an attribute there a top-level attribute declaration
-//     governs, and every xsi:type's in any such hold, a skip one's among them (Datatypes §3.3.18); or an ·ENTITY value· in content a document element's walk
-//     reaching a strict or lax wildcard particle, a strict or lax {open content} or an xs:anyType element holds, or in an attribute a strict or lax
-//     {attribute wildcard}'s field holds, which the assessment of item 8 finds no ·declared entity name· (Structures §3.16.4 cvc-simple-type clause 3), the
-//     document Append writes having no DTD to declare one, its detail that violation's text, ahead of item 8; or a value item 6 holds to a fixed {value
-//     constraint} whose comparison value.ConstraintMatches leaves undecided, such as a NOTATION {lexical form} naming no declared notation or a {test} of an
-//     assertions facet the assessment's evaluator declines, and the empty text of an element of simple type or of simple content whose default's {value} it
-//     is not, or whose comparison is undecided, since Append writes it as an empty element that takes on the default (cvc-elt clause 5.1), though another
-//     lexical, such as a single space for an xs:token, may hold the value; or a value written as an element whose declaration has a {type table}, a branch of
-//     the sealed interface over its governing types (codegen's package doc, "# Element declarations") or its one governing type, whose table, over the
-//     attributes Append writes on that element and its [inherited attributes], composed as Decode composes them (validate.Validator.HandedDown), selects a
-//     type other than the one the value is written as, xs:error among them, or leaves the selection undecided, a {test} package xpath does not evaluate
-//     (Structures §3.3.4.1 key-cta-select, §3.12.4 key-cta-ta-select), whatever else rejects it, since a {test} reads the attributes as written, so that a
-//     document holding the value under another spelling, an attribute Decode supplies from a default that Append writes among them, may select the type its
-//     branch holds. The values with a lexical other than the one Append writes, the ones whose rejection by a pattern facet is this item, a union's own
-//     pattern facet among them, read once the variant's member is its text's ·active basic member·, are: a union's value whose member value is one; every
-//     xs:boolean, xs:decimal-primitive, xs:dateTime, xs:dateTimeStamp, xs:time and xs:duration-primitive value; every xs:float, xs:double and
-//     xs:precisionDecimal value other than NaN and -INF; an xs:date, xs:gYearMonth or xs:gYear value whose timezoneOffset is 0, spelled Z, +00:00 or -00:00
-//     (§D.2.2's note), or whose year is 0, spelled 0000 or -0000; an xs:gMonthDay, xs:gDay or xs:gMonth value whose timezoneOffset is 0; an xs:hexBinary
-//     value one of whose octets holds a hex digit A to F (§3.3.15.2); every xs:base64Binary value but the empty one (§3.3.16.2); an xs:QName or xs:NOTATION
-//     value whose namespace name is not absent; and no xs:string- or xs:anyURI-primitive value, each being its own whiteSpace-normalized form. NaN and -INF,
-//     of xs:float, xs:double and xs:precisionDecimal alike, are written NaN and -INF, their only lexicals (§3.3.4.2, §3.3.5.2, precisionDecimal §3.2), so a
-//     pattern facet of their own simple type that rejects one of them is item 6, not this item.
+//  7. A value this item names, the first in document order as item 6 counts: its *DeclineError. That is a governing mapping with no Canonical, a Canonical
+//     that fails for the value, such as strict's for the zero xs:yearMonthDuration (Datatypes §3.4.26.1's note), or a value with a lexical other than the one
+//     Append writes, or a list holding at least one such item, whose canonical representation, or for an xs:QName or xs:NOTATION value its spelling, a
+//     pattern facet of its type rejects (§2.1's note), such as 3/2 under an xs:decimal pattern \d+\.\d\d, which admits 1.50 but not 1.5, whatever other facet
+//     rejects it; a canonical representation that does not map back to the value; a union's variant whose member value Append writes as text whose ·active
+//     basic member· (Datatypes §2.4.1.3 dt-active-basic-member, §4.1.4 cvc-datatype-valid clause 2.3) is not that variant's member, or that no member of the
+//     union accepts, so that Decode returns another variant or none, by the construct of the clause before, or for an xs:QName or xs:NOTATION member's
+//     spelling by its spelling's construct: xs:decimal 1 under a union of xs:int and xs:decimal is written 1, which Decode returns as the xs:int variant,
+//     though 1.0 decodes into the xs:decimal variant holding 1, so that a valid document holds the value and item 6 does not apply, whatever else rejects it;
+//     or an xs:QName or xs:NOTATION value whose namespace name is absent, written on an element whose namespace is not, which no unprefixed spelling resolves
+//     to there and no prefix can be bound to (Namespaces in XML §5 nsc-NoPrefixUndecl), whatever else rejects it; or xsi:type, xsi:nil, xsi:schemaLocation or
+//     xsi:noNamespaceSchemaLocation in an {attribute wildcard}'s field, whatever its value, since Decode never returns one of the four there, which
+//     cvc-complex-type clause 2 attributes to no wildcard; or xsi:nil on an element a wildcard particle's field or the open-content field holds, or in the
+//     content of an element of type xs:anyType itself, its own attributes among it, at any depth, whatever its value, since validate reads it there, under
+//     cvc-elt clause 3 or the built-in nil declaration's cvc-attribute clause 3, as validate's package doc, "# Contract", states, but on an element a skip
+//     wildcard particle's field or a skip {open content}'s field holds or at any depth below one, which is not assessed (§3.10.4.1 key-skipped, §3.3.4.6
+//     cvc-assess-elt clause 2); or xsi:type among the attributes of an element of type xs:anyType itself, whatever its value, since Decode declines an
+//     element carrying it there; or in a strict or lax {attribute wildcard}'s field an attribute whose governing top-level attribute declaration of schema,
+//     the one its expanded name resolves to (§3.2.4.2 key-governing-ad clause 3), has a {type definition} that is an atomic type whose primitive is xs:QName
+//     or xs:NOTATION, a list whose {item type definition} is one or a union with one among its basic members, whatever its value, since such a value means
+//     what the namespace bindings in scope where it is written make it mean (Datatypes §3.3.18, §3.3.19) and the field holds none beside it. GAP(codec): an
+//     xs:QName- or xs:NOTATION-dependent attribute in an {attribute wildcard} field, RULED permanent by #4161. Or an element a strict or lax wildcard
+//     particle's field holds whose expanded name no top-level element declaration of schema names and that has a ·locally declared type· in the complex type
+//     whose content it is written into, an element declaration of its expanded name that type's content model, or that of a type on its {base type
+//     definition} chain, contains, whatever its content and whether or not it holds xsi:type, since that type governs it (§3.3.4.6 key-governing-type-elem
+//     clauses 6 and 7, §3.4.6.4 key-ldt-elem); or an element the open-content field of a type whose {open content} has a strict or lax {wildcard} holds that
+//     has such a ·locally declared type· in that type, whether or not a top-level element declaration of schema names it, since that type governs it ahead of
+//     a declaration (key-governing-ed clause 4.3); or an element the open-content field of a type whose {open content} has {mode} interleave holds that a
+//     particle of its content model takes where Append writes it, after every child of the {particle}, whatever else rejects it, since §3.4.4.3
+//     cvc-complex-content clause 3.3 decides each child by the {particle}'s children before it and Append writes no placement but that one; or a token, split
+//     at XML white space, of a Text, a Tail or an attribute's Value held in an AnyType, spelled NCName:NCName, whose prefix, other than xml, no entry of that
+//     AnyType's Namespaces binds but a binding Append declares, a fresh pN or one an ancestor's, puts in scope where it is written, so that the token would
+//     resolve where the value says nothing does, in a region holding every place it may be typed, and more: the Text, Tails and attribute Values of an
+//     element a top-level element declaration or an xsi:type it holds governs, in a strict or lax wildcard particle's match, a child of a strict or lax {open
+//     content} or an xs:anyType element's content, or at any depth below one, every element of a strict wildcard particle's match among them, the Value of an
+//     attribute there a top-level attribute declaration governs, and every xsi:type's in any such hold, a skip one's among them (Datatypes §3.3.18); or an
+//     ·ENTITY value· in content a document element's walk reaching a strict or lax wildcard particle, a strict or lax {open content} or an xs:anyType element
+//     holds, or in an attribute a strict or lax {attribute wildcard}'s field holds, which the assessment of item 8 finds no ·declared entity name·
+//     (Structures §3.16.4 cvc-simple-type clause 3), the document Append writes having no DTD to declare one, its detail that violation's text, ahead of item
+//     8; or a value item 6 holds to a fixed {value constraint} whose comparison value.ConstraintMatches leaves undecided, such as a NOTATION {lexical form}
+//     naming no declared notation or a {test} of an assertions facet the assessment's evaluator declines, and the empty text of an element of simple type or
+//     of simple content whose default's {value} it is not, or whose comparison is undecided, since Append writes it as an empty element that takes on the
+//     default (cvc-elt clause 5.1), though another lexical, such as a single space for an xs:token, may hold the value; or a value written as an element
+//     whose declaration has a {type table}, a branch of the sealed interface over its governing types (codegen's package doc, "# Element declarations") or
+//     its one governing type, whose table, over the attributes Append writes on that element and its [inherited attributes], composed as Decode composes them
+//     (validate.Validator.HandedDown), selects a type other than the one the value is written as, xs:error among them, or leaves the selection undecided, a
+//     {test} package xpath does not evaluate (Structures §3.3.4.1 key-cta-select, §3.12.4 key-cta-ta-select), whatever else rejects it, since a {test} reads
+//     the attributes as written, so that a document holding the value under another spelling, an attribute Decode supplies from a default that Append writes
+//     among them, may select the type its branch holds. The values with a lexical other than the one Append writes, the ones whose rejection by a pattern
+//     facet is this item, a union's own pattern facet among them, read once the variant's member is its text's ·active basic member·, are: a union's value
+//     whose member value is one; every xs:boolean, xs:decimal-primitive, xs:dateTime, xs:dateTimeStamp, xs:time and xs:duration-primitive value; every
+//     xs:float, xs:double and xs:precisionDecimal value other than NaN and -INF; an xs:date, xs:gYearMonth or xs:gYear value whose timezoneOffset is 0,
+//     spelled Z, +00:00 or -00:00 (§D.2.2's note), or whose year is 0, spelled 0000 or -0000; an xs:gMonthDay, xs:gDay or xs:gMonth value whose
+//     timezoneOffset is 0; an xs:hexBinary value one of whose octets holds a hex digit A to F (§3.3.15.2); every xs:base64Binary value but the empty one
+//     (§3.3.16.2); an xs:QName or xs:NOTATION value whose namespace name is not absent; and no xs:string- or xs:anyURI-primitive value, each being its own
+//     whiteSpace-normalized form. NaN and -INF, of xs:float, xs:double and xs:precisionDecimal alike, are written NaN and -INF, their only lexicals
+//     (§3.3.4.2, §3.3.5.2, precisionDecimal §3.2), so a pattern facet of their own simple type that rejects one of them is item 6, not this item.
 //  8. An assessed document validate charges: the error item 3 of [Decode]'s
 //     doc states for it, which errors.Is also reports as [ErrInvalidValue],
 //     each violation charged to the written document, a

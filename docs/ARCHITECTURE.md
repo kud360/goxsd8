@@ -111,8 +111,9 @@ Value implementations, parsing, validation, and generation live above them.
                  icpath          (the §3.11.6.2/§3.11.6.3 identity-constraint path
                                   subset whole: the grammar, the two SCCs over it
                                   and the streaming matcher; imports xsd, xsderr,
-                                  regex. Two consumers in two layers — parser
-                                  charges, validate matches)
+                                  regex. Three consumers in three layers —
+                                  parser charges, validate matches, codec
+                                  declines a path icpath does not compile)
                  parser          (schema docs -> xsd components; imports xmltree, loader,
                                   xsd, value, builtin, regex, xpath, icpath — and
                                   builtin/strict, as the DEFAULT backend Parse seeds when
@@ -132,7 +133,7 @@ edges drawn above do not exist yet in `go list -deps`. Read every
 present-tense sentence in their sections below as "will", not "does".
 `codec` has left this note: it exports `Decode`/`CheckDecode`/`DocumentElementName`/`Option`/`WithURI`/`WithBranches`/`WithPrecisionDecimalArms`/`WithLogger`,
 `Append`, `CheckAppend`, `ErrInvalidValue`, `DeclineError` and its `Construct`, `UndecidedError`, `ViolationsOf` and `ErrTypeMismatch`, and
-imports `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd`,
+imports `icpath`, `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd`,
 `xsderr`, `internal/declared`, `internal/goname`, `internal/goshape`, `internal/xmlchar`, `internal/xmlname` and `internal/xmlqname` (its section says what ships).
 `codegen` has left this note: it exports `Generate`, `CheckTargets` and
 `Target`, with the error types they return, and imports `xsd`, `xsderr`,
@@ -671,13 +672,16 @@ It owns §3.11.6.2 and §3.11.6.3 — the ·selector subset· and the ·field
 subset·, a path grammar over the child and attribute axes — and imports `xsd`,
 `xsderr` and `regex` (the NCName class its lexer scans with).
 
-Two consumers in two phases, the shape `xpath` has for §3.12.6's `ta-Test`:
-`parser` calls the two `Violation` entry points at schema construction,
-charging `c-selector-xpath` / `c-fields-xpaths` at the offending
+`parser` and `validate` consume it in two phases, the shape `xpath` has for
+§3.12.6's `ta-Test`: `parser` calls the two `Violation` entry points at schema
+construction, charging `c-selector-xpath` / `c-fields-xpaths` at the offending
 `<selector>`/`<field>`, and `validate` compiles the same `{expression}` with
 `CompileSelector`/`CompileField` and advances the opaque
 `Expr`/`Live`/`Selection` at ·assessment· time for `cvc-identity-constraint`.
-It is NOT part of `xpath`: this grammar is not a stage of XPath 2.0 — its
+`codec` consumes it in neither phase: the schema walk `Append` and
+`CheckAppend` make calls `CompileSelector`/`CompileField` only to decline an
+identity constraint whose paths they do not compile. `icpath` is NOT part of
+`xpath`: this grammar is not a stage of XPath 2.0 — its
 lexer borrows XPath 2.0's closed axis vocabulary and `node()` only to classify
 a step head, and its matcher evaluates the child and attribute axes alone — and
 `validate/doc.go` states these paths are evaluated "directly and never through
@@ -777,7 +781,7 @@ basic member· (`value.ValidatingType`), then the whiteSpace stage
 (`value.GoverningMapping`), whose `codec.WithLogger` doc says which types
 convert from Canonical's form and which from the lexical Parse accepted;
 every other pipeline stage is
-`validate`'s, run first on the same backend. `Append` holds each value it writes to its simple type through `value.ValidateLexical` itself; its doc states when it also assesses what it writes through `validate`. `Decode` reads the instance twice (#3795): `validate` assesses it and drops its walk state, and only then does `codec` tokenize the same bytes again with `parser/xmltree` and fill T, re-asking each decision the assessment made through the primitive the walk calls — attribution (`xsd.Matcher.NextParticle`), the {type table} selection (`validate.Validator.ConditionallySelectedIndex`), the [inherited attributes] (`validate.Validator.HandedDown`), a union's ·active basic member· (`value.ValidatingType`, under the assessment's own `validate.Result.FacetAssertions`) and an admitted xsi:type's resolution. One pass would hold a per-element record of the assessment until the verdict (STYLE P4), and the infoset `validate` walks carries neither the raw content nor the byte offsets `codec` fills and reports from, so `validate` exports no observer of its walk. `value.Emitter` does
+`validate`'s, run first on the same backend. `Append` holds each value it writes to its simple type through `value.ValidateLexical` itself; its doc states when it also assesses what it writes through `validate`. `Decode` reads the instance twice (#3795): `validate` assesses it and drops its walk state, and only then does `codec` tokenize the same bytes again with `parser/xmltree` and fill T, re-asking each decision the assessment made through the primitive the walk calls — attribution (`xsd.Matcher.NextParticle`), the {type table} selection (`validate.Validator.ConditionallySelectedIndex`), the [inherited attributes] (`validate.Validator.HandedDown`), a union's ·active basic member· (`value.ValidatingType`, under the assessment's own `validate.Result.FacetAssertions`) and an admitted xsi:type's resolution. `Append` asks the {type table} selection through the same `validate.Validator.ConditionallySelectedIndex`, over the [inherited attributes] it composes through `validate.Validator.HandedDown`; its doc's item 7 states what it does with the answer. One pass would hold a per-element record of the assessment until the verdict (STYLE P4), and the infoset `validate` walks carries neither the raw content nor the byte offsets `codec` fills and reports from, so `validate` exports no observer of its walk. `value.Emitter` does
 not exist (its API freezes in M10; not declared). A bullet `codegen/doc.go`
 or `codec/doc.go` does not state as shipped is the destination, stated in
 present tense because it is a design contract; read it as "will", not
