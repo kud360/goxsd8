@@ -14,6 +14,12 @@
 // Error's doc says how a caller tells an *Error that is a validity verdict
 // from one that is a fault.
 //
+// One assessment can charge many violations, each an *Error, and errors.As
+// yields one *Error per call. Read the whole list from
+// [github.com/kud360/goxsd8/validate.Result.Violations] when holding the
+// assessment, and from [github.com/kud360/goxsd8/codec.ViolationsOf] when
+// holding an error codec.Decode or codec.Append returned.
+//
 // An *Error locates the offending item by its Loc — URI, Line and Col — alone,
 // and carries no instance path before 1.0: Loc is its only positional field.
 // By the same convention as above, Msg names the item in prose, by its
