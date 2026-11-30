@@ -552,11 +552,11 @@ type texter interface {
 // reads beside its value: el, the element declaration of the element the value
 // is written as, for a root arm and an elementWriter, or of the element whose
 // content holds it, for every other writer, a texter and a particleWriter;
-// branch, for a root arm and an elementWriter where el has a {type table}, the
-// index in el's governing types (goshape.GoverningTypes) of the one the
-// element is written as, which *boundTable's write sets for its branch and
-// which is 0 for a declaration with one, and which encoder.selects holds the
-// table's selection to; typ, for a content arm, a texter or a
+// branch, for a root arm and an elementWriter, the index in el's governing
+// types (goshape.GoverningTypes) of the one the element is written as, which
+// *boundTable's write sets for its branch and which is 0 for a declaration
+// with one, and which encoder.selects holds a {type table}'s selection to and
+// encoder.writeXsiType names; typ, for a content arm, a texter or a
 // particleWriter, the complex type whose content it writes, el's, which a
 // choice's item 6 errors and a texter's value name (typeSubject) and a lax
 // wildcard's match and an {open content}'s child read their locally declared
@@ -613,10 +613,11 @@ func (s *simpleRoot) write(e *encoder, v reflect.Value, at writeAt) error {
 }
 
 // write writes the element at.el holding v, a value of b's struct: its start
-// tag, then the attributes of its attribute fields, the fields after the
-// content's (binding.lead, elementContent.width), as encoder.attributeFields
-// writes them, then, where at.el has a {type table}, the table's selection over
-// the attributes written held to the type at.branch (encoder.selects), then the
+// tag, then its xsi:type, where encoder.writeXsiType writes one, then the
+// attributes of its attribute fields, the fields after the content's
+// (binding.lead, elementContent.width), as encoder.attributeFields writes them,
+// then, where at.el has a {type table}, the table's selection over the
+// attributes written held to the type at.branch (encoder.selects), then the
 // content, under the [inherited attributes] validate.Validator.HandedDown
 // composes for its children from those attributes (encoder.inherited): for
 // simple content the value field's text (texter), computed before the start
@@ -636,6 +637,9 @@ func (b *boundBinding) write(e *encoder, v reflect.Value, at writeAt) error {
 	bd := b.binding
 	name := at.el.Name()
 	outer, mark := e.startTag(name)
+	if err := e.writeXsiType(at); err != nil {
+		return err
+	}
 	if err := e.attributeFields(bd, v, bd.lead()+bd.content.width(), at); err != nil {
 		return err
 	}
@@ -745,11 +749,13 @@ func (b boundValue) text(e *encoder, v reflect.Value, at writeAt) (string, error
 }
 
 // write writes the element at.el holding v, a value of the choice's sealed
-// interface: its start tag, which holds no attribute, so that a {type table}
-// of at.el selects over none (encoder.selects), then the branch v holds
-// (writeChoice), under the [inherited attributes] its children inherit
-// (encoder.inherited), an empty match written as an empty-element tag; or
-// nothing, where v holds itself (encoder.enter).
+// interface: its start tag, which holds no attribute but the xsi:type
+// encoder.writeXsiType writes on an element of a declaration with no {type
+// table}, so that a {type table} of at.el selects over none
+// (encoder.selects), then the branch v holds (writeChoice), under the
+// [inherited attributes] its children inherit (encoder.inherited), an
+// empty match written as an empty-element tag; or nothing, where v holds
+// itself (encoder.enter).
 func (c *boundChoiceRoot) write(e *encoder, v reflect.Value, at writeAt) error {
 	if !e.enter(v, at.path) {
 		return nil
@@ -757,6 +763,9 @@ func (c *boundChoiceRoot) write(e *encoder, v reflect.Value, at writeAt) error {
 	defer e.leave()
 	name := at.el.Name()
 	outer, mark := e.startTag(name)
+	if err := e.writeXsiType(at); err != nil {
+		return err
+	}
 	if err := e.selects(at, nil); err != nil {
 		return err
 	}
@@ -1673,10 +1682,8 @@ type encodeWalk struct {
 // declaration or a particle's element declaration, examined at every reach:
 // decl's own properties (encodeWalk.declEncodes), wraps false where decl is
 // reached as a branch of a substitution group's interface, as Decode's
-// groupField binds it, and true elsewhere, then each of its slots, its
-// {type definition} or, with a {type table}, each {type table} slot in slot
-// order (goshape.TableSlot), declining by a complex type with {abstract} true
-// there, then each of its governing types (goshape.GoverningTypes) in order,
+// groupField binds it, and true elsewhere, then its slots (slotsEncode),
+// then each of its governing types (goshape.GoverningTypes) in order,
 // as governingEncodes examines it, each keyed as Decode's bind keys its unit:
 // one governing type under nestedKey's key, as bindRun.nested binds it, and
 // two or more, or none, under the key bindRun.table stores decl's tableRoot
@@ -1713,15 +1720,20 @@ func (w *encodeWalk) element(decl xsd.ElementDeclaration, wraps bool) error {
 	return nil
 }
 
-// slotsEncode returns the constructAbstractType decline of the first slot of
-// decl holding a complex type with {abstract} true: its {type definition},
-// with no {type table}, or else each {type table} slot in slot order
-// (goshape.TableSlot), the slots goshape.GoverningTypes expands such a type
-// at. Append writes no xsi:type, which an instance of that type needs
-// (Structures §3.3.4.3 cvc-elt clause 4), and Decode declines one on every
-// element whose declaration has a {type table} (admitsXsiType). A slot that
+// slotsEncode returns, for decl with a {type table}, the
+// constructAbstractTableSlot decline of the first {type table} slot in slot
+// order (goshape.TableSlot) holding a complex type with {abstract} true, the
+// slots goshape.GoverningTypes expands such a type at, since Decode declines
+// xsi:type on every element whose declaration has a {type table}
+// (admitsXsiType), and an instance of that type needs one (Structures §3.3.4.4
+// cvc-type clause 2, §3.3.4.3 cvc-elt clause 4); and, for decl with none whose
+// {type definition} is such a type, on whose element Append writes xsi:type
+// (admitsXsiType, encoder.writeXsiType), xsiTypeEncodes' answer. A slot that
 // does not resolve is a plain error.
 func (w *encodeWalk) slotsEncode(decl xsd.ElementDeclaration) error {
+	if admitsXsiType(w.schema, decl) {
+		return w.xsiTypeEncodes(decl)
+	}
 	table, hasTable := decl.TypeTable()
 	for i := 0; ; i++ {
 		var slot goshape.Slot = goshape.DeclaredSlot{}
@@ -1736,19 +1748,43 @@ func (w *encodeWalk) slotsEncode(decl xsd.ElementDeclaration) error {
 		if !ok {
 			return fmt.Errorf("codec: the %s of %s does not resolve", slot.Name(), declSubject(decl))
 		}
-		if ct, isComplex := td.(xsd.ComplexType); isComplex && ct.Abstract() {
-			return encodeDecline(constructAbstractType, slotSubject(decl, slot, ct))
-		}
 		if !hasTable {
 			return nil
 		}
+		if ct, isComplex := td.(xsd.ComplexType); isComplex && ct.Abstract() {
+			return encodeDecline(constructAbstractTableSlot, slotSubject(decl, slot, ct))
+		}
 	}
+}
+
+// xsiTypeEncodes returns the constructUnspellableXsiType decline of decl, a
+// declaration on whose element Append writes xsi:type (admitsXsiType), where
+// decl is in a namespace and one of its governing types
+// (goshape.GoverningTypes) is in none: the element binds its own namespace as
+// the default one (the package doc's "# What encodes"), so that no unprefixed
+// spelling resolves to the type, and no prefix can be bound to no namespace
+// (Namespaces in XML §5 nsc-NoPrefixUndecl, Datatypes §3.3.18). It decides by
+// declaration, not by value, so that CheckAppend answers as Append does.
+func (w *encodeWalk) xsiTypeEncodes(decl xsd.ElementDeclaration) error {
+	if decl.Name().Space == "" {
+		return nil
+	}
+	types, _, err := goshape.GoverningTypes(w.schema, decl)
+	if err != nil {
+		return fmt.Errorf("codec: %w", err)
+	}
+	for _, g := range types {
+		if td := g.Type(); td.Name().Space == "" {
+			return encodeDecline(constructUnspellableXsiType, fmt.Sprintf("%s, which has the governing type %s%s, in no namespace", declSubject(decl), td.Name().Display(), definedAt(", ", td)))
+		}
+	}
+	return nil
 }
 
 // governingEncodes returns elementEncodes' error for td, a governing type of
 // decl: xs:anyType itself, its content written raw (rawContent's write), sets
 // w.assess; a simple type is examined as encodeWalk.simpleEncodes examines it;
-// and a complex type, never abstract (slotsEncode, goshape.GoverningTypes), by
+// and a complex type, never abstract (goshape.GoverningTypes), by
 // complexEncodes, unless walked already holds key's answer for it, nil for
 // none.
 func (w *encodeWalk) governingEncodes(decl xsd.ElementDeclaration, td xsd.TypeDefinition, key func(xsd.ComplexType) unitKey) error {
@@ -4064,6 +4100,33 @@ func (e *encoder) rawChildren(x reflect.Value, held []nsBinding, path string, ho
 		}
 		e.rawText(c.Field(1).String(), held, cpath+".Tail", typed)
 	}
+}
+
+// writeXsiType appends to the start tag of the element of at.el, which
+// startTag has just opened, the xsi:type the package doc's "# What encodes"
+// states and places, naming at.el's governing type at.branch
+// (goshape.GoverningTypes), where at.el admits one (admitsXsiType), as
+// key-governing-type-elem reads it (Structures §3.3.4.6). It reads at.el,
+// never the bound unit, which declarations share (nestedKey, branchKey). The
+// value is spelled by spellQName before writeRawAttribute writes the
+// attribute, since a prefix spellQName declares is appended to the start tag;
+// where spellQName finds no spelling it records its error, and no xsi:type is
+// written. The error is GoverningTypes', plain.
+func (e *encoder) writeXsiType(at writeAt) error {
+	if !admitsXsiType(e.schema, at.el) {
+		return nil
+	}
+	types, _, err := goshape.GoverningTypes(e.schema, at.el)
+	if err != nil {
+		return fmt.Errorf("codec: Append: %w", err)
+	}
+	name := types[at.branch].Type().Name()
+	value, ok := e.spellQName(name.Space, name.Local, at.path, name.Display(), "the xsi:type of "+declSubject(at.el))
+	if !ok {
+		return nil
+	}
+	e.writeRawAttribute(xsiTypeName, value, nil)
+	return nil
 }
 
 // writeRawAttribute appends to the start tag that is open the attribute name

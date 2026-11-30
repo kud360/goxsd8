@@ -352,12 +352,13 @@ func (b boundNillable) write(e *encoder, v reflect.Value, at writeAt, slot attri
 }
 
 // writeNilled writes the ·nilled· element at.el (§3.3.1 key-nilled) whose
-// Attributes, a value of A, is a: its start tag, then A's attribute fields'
-// attributes as encoder.attributeFields writes T's, from field 0, none for a nil
-// b.sum.attrs, since cvc-complex-type clauses 2 to 4 hold for a nilled element,
-// then xsi:nil true, the literal true of xs:boolean, the {type definition} of the
-// built-in xsi:nil declaration (§3.2.7.2), then, where at.el has a {type table},
-// the table's selection over those attributes, xsi:nil among them (§3.12.4
+// Attributes, a value of A, is a: its start tag, then its xsi:type, where
+// encoder.writeXsiType writes one, then A's attribute fields' attributes as
+// encoder.attributeFields writes T's, from field 0, none for a nil b.sum.attrs,
+// since cvc-complex-type clauses 2 to 4 hold for a nilled element, then xsi:nil
+// true, the literal true of xs:boolean, the {type definition} of the built-in
+// xsi:nil declaration (§3.2.7.2), then, where at.el has a {type table}, the
+// table's selection over those attributes, xsi:nil among them (§3.12.4
 // key-cta-ta-select), held to the type at.branch (encoder.selects), then no
 // character or element child (cvc-elt clause 3.2.3.1), an empty-element tag. It
 // holds nothing to at.el's {value constraint}, which supplies no value to a nilled
@@ -366,6 +367,9 @@ func (b boundNillable) write(e *encoder, v reflect.Value, at writeAt, slot attri
 func (b boundNillable) writeNilled(e *encoder, a reflect.Value, at writeAt) error {
 	name := at.el.Name()
 	outer, mark := e.startTag(name)
+	if err := e.writeXsiType(at); err != nil {
+		return err
+	}
 	if b.sum.attrs != nil {
 		if err := e.attributeFields(b.sum.attrs, a, 0, at); err != nil {
 			return err

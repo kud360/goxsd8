@@ -89,9 +89,12 @@ func (e *DeclineError) Loc() (xsderr.Loc, bool) {
 // labelled, and, for text or an attribute value held raw with a token whose prefix
 // only a binding Append declares binds, the Go path of that text or Value from T, the
 // token, its prefix and the namespace name that binding gives it, and, for an ·ENTITY
-// value· held raw, the violation the written document's assessment charges it with. A
-// type definition named in the XML Schema namespace whose schema Loc is the zero Loc
-// is named by its QName alone, in place of the schema Loc the sentences above give it.
+// value· held raw, the violation the written document's assessment charges it with, and,
+// for an element declaration on whose element no xsi:type Append writes names one of its
+// governing types, that declaration and that governing type, in no namespace, by its
+// QName with its schema Loc. A type definition named in the XML Schema namespace whose
+// schema Loc is the zero Loc is named by its QName alone, in place of the schema Loc the
+// sentences above give it.
 func (e *DeclineError) Error() string {
 	text := "codec does not decode " + e.construct.name() + ": " + e.detail +
 		"; a decoder refusal, not a schema or instance fault"
@@ -155,9 +158,10 @@ type construct uint8
 // basic particle a nested flattened particle reaches and every particle of a nested
 // occurrence field's item, ahead of the particles after it. The constructs after
 // constructXsiType are Append's alone, in the order Append finds them: the document
-// element's declaration, after constructNillable, then each of its slots, its {type
-// definition} or each {type table} slot in slot order, by its type's {abstract}, then
-// each of its governing types in slot order, each by its content, its content
+// element's declaration, after constructNillable, then, with a {type table}, each {type
+// table} slot in slot order, by its type's {abstract}, or, with none, an abstract complex
+// {type definition}'s governing types, by the namespace each is in beside the element's,
+// then each of its governing types in slot order, each by its content, its content
 // {particle}, each particle in order, its attribute uses in order and its {assertions}
 // by constructInScopeAssertion, and each value, the {attribute wildcard} field's
 // attributes by constructXsiAttribute and constructQNameGovernedAttribute among the
@@ -179,7 +183,7 @@ type construct uint8
 // interface (goshape.SubstitutionSum), each declaration that interface has a branch for,
 // in group order, declines by the document element's declaration's constructs,
 // constructNillable first and constructAbstractElement last, then by its type's as the
-// document element's type does, from constructAbstractType on, a complex type's content
+// document element's type does, from constructAbstractTableSlot on, a complex type's content
 // and attribute uses examined at the particle. The ones of a simple type,
 // constructEncodePrimitive and constructEntityType, sit after the {assertions}'s, though
 // the document element's, a particle's and an attribute use's simple type declines by
@@ -195,7 +199,8 @@ const (
 	constructIdentityConstraint
 	constructAbsentAffiliation
 	constructAbstractElement
-	constructAbstractType
+	constructAbstractTableSlot
+	constructUnspellableXsiType
 	constructVacuousParticle
 	constructReservedAttributeUse
 	constructInScopeAssertion
@@ -224,7 +229,8 @@ var constructNames = [...]string{
 	constructIdentityConstraint:      "an identity constraint whose {selector} or {fields}, or whose {referenced key}'s, lie outside the path subset icpath compiles (Structures §3.11.6.2 ·selector subset·, §3.11.6.3 ·field subset·)",
 	constructAbsentAffiliation:       "an element declaration with an ·absent· member of its {substitution group affiliations}",
 	constructAbstractElement:         "an element declaration with {abstract} true",
-	constructAbstractType:            "an element declaration whose {type definition}, or a {type table} slot's, is a complex type with {abstract} true",
+	constructAbstractTableSlot:       "an element declaration with a {type table} one of whose slots holds a complex type with {abstract} true",
+	constructUnspellableXsiType:      "an element declaration in a namespace, with no {type table}, whose {type definition} is a complex type with {abstract} true and has a governing type in no namespace, which no xsi:type Append writes on its element spells",
 	constructVacuousParticle:         "a particle with {max occurs} 0",
 	constructReservedAttributeUse:    "an attribute use whose declaration's {target namespace} is the XSI namespace, other than xsi:schemaLocation's and xsi:noNamespaceSchemaLocation's, or the one the prefix xmlns is bound to",
 	constructInScopeAssertion:        "a complex type with {assertions}, its own or inherited, one of whose {test}s names fn:in-scope-prefixes, fn:namespace-uri-for-prefix or fn:resolve-QName, or the namespace axis",
