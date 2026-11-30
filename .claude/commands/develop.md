@@ -228,8 +228,8 @@ counts.
    as the spec reads, a premise as the probe showed it, a list of tests or
    sites re-derived by the command that lists them at the base, searching
    as WORKFLOW's "A set taken from the tree or the corpus states how it
-   was taken" says (#4236), and quoting
-   that command and its printed output, never a list edited by hand: to
+   was taken" says (#4236), and quoting that command and its printed
+   output, never a list edited by hand: to
    narrow the list, narrow the command (#3265, #3276). The **cartographer** re-states only a
    change to what the issue delivers — a Goal the probe overturns, a scope
    that splits (#1380). A re-statement carries

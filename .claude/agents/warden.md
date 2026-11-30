@@ -79,9 +79,8 @@ each:
   of a narrower set marks the text inferred (#3644, #3827). A census of
   copies or sites searches what docs/WORKFLOW.md's "A set taken from the
   tree or the corpus states how it was taken" says it searches (#4236).
-  Doc wording
-  names the one doc that owns its fact and is placed nowhere else; the
-  other docs get a pointer (#3345). Dictated doc wording — a summary or
+  Doc wording names the one doc that owns its fact and is placed nowhere
+  else; the other docs get a pointer (#3345). Dictated doc wording — a summary or
   pointer sentence, or a contract the mason is to write into a doc
   comment, rendered as that sentence — is probed with `go tool
   restatements -base origin/main` on a tree carrying it, the output quoted

@@ -70,11 +70,10 @@ about the tree, the queue or a measurement enters one:
   clears, searches for what every member has to call or name, the API
   each copy drives or the name each must carry, because a grep for one
   member's spelling finds a narrower set and its count is a hypothesis
-  (#4236). A body
-  that scopes work over such a set decides done by the command that
-  re-derives it, never by the count (#912, #1485). A claim that the suite
-  does or does not reach a construct carries its census, or is written as
-  unchecked (#510, #679).
+  (#4236). A body that scopes work over such a set decides done by the
+  command that re-derives it, never by the count (#912, #1485). A claim
+  that the suite does or does not reach a construct carries its census,
+  or is written as unchecked (#510, #679).
 - **A lane's score is the census of
   `conformance/testdata/expectations/<lane>.txt` — its `pass` and `fail`
   line counts, which `go tool lanestatus` prints. A `docs/LOG` entry and a
