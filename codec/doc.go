@@ -10,8 +10,8 @@
 // start-up for each declaration and T it decodes a document element into, and
 // CheckAppend for each it encodes one from, each passed the options [Decode]
 // or [Append] is passed, then calls Decode for each instance, first reading
-// its name with [DocumentElementName] where that function's doc says, and
-// Append for each value:
+// its name with [DocumentElementName] where it decodes documents of several
+// roots, and Append for each value:
 //
 //	backend := strict.New()
 //	schema, err := parser.Parse("order.xsd", parser.WithBackend(backend))
@@ -46,6 +46,31 @@
 // value from Decode that it encodes without error, Append writes that value,
 // not the input's bytes: [Append]'s doc and "# What encodes" state the written
 // form.
+//
+// # Errors at a glance
+//
+// Classify an error [Decode] or [Append] returns by the first test below that
+// holds; the items each names, of Decode's doc or Append's, state when that
+// class is returned:
+//
+//  1. Charged: [ViolationsOf] returns the violations. Item 3 of Decode's doc,
+//     item 8 of Append's.
+//  2. Undecided: errors.As to an [*UndecidedError]. Item 4 of Decode's doc,
+//     item 9 of Append's.
+//  3. Declined: errors.As to a [*DeclineError]. Items 5 and 7 of Decode's doc,
+//     items 4 and 7 of Append's.
+//  4. A sentinel: errors.Is to [ErrTypeMismatch], item 6 of Decode's doc and
+//     item 5 of Append's; and from Append alone, to [ErrUndeclaredElement],
+//     item 2, to [ErrAbstractElement], item 3, and to [ErrInvalidValue], item
+//     6, which item 8's error, charged above, also matches.
+//  5. A source fault, from Decode alone: xsderr.RuleOf reports
+//     xsderr.RuleXMLWellFormed. Item 2 of Decode's doc; Append's doc makes the
+//     same fault a plain error.
+//  6. Anything else: a plain error, as each doc's list "The class of each
+//     error" calls one.
+//
+// Test [*UndecidedError] and [*DeclineError] with errors.As before any
+// errors.Is(err, errors.ErrUnsupported); item 4 of Decode's doc says why.
 //
 // # Decode
 //
