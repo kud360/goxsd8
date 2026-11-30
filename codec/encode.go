@@ -1775,7 +1775,7 @@ func (w *encodeWalk) xsiTypeEncodes(decl xsd.ElementDeclaration) error {
 	}
 	for _, g := range types {
 		if td := g.Type(); td.Name().Space == "" {
-			return encodeDecline(constructUnspellableXsiType, fmt.Sprintf("%s, whose governing type %s%s is in no namespace", declSubject(decl), td.Name().Display(), definedAt(", ", td)))
+			return encodeDecline(constructUnspellableXsiType, fmt.Sprintf("%s, which has the governing type %s%s, in no namespace", declSubject(decl), td.Name().Display(), definedAt(", ", td)))
 		}
 	}
 	return nil

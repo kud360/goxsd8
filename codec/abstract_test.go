@@ -522,10 +522,10 @@ func TestAppendAbstractTypeNamespaces(t *testing.T) {
 	}{
 		{"the document element", func(t *testing.T) ([]byte, error) {
 			return appendChecked(t, []byte("pre"), schema, strict.New(), aname("n"), abK{})
-		}, "element {urn:a}n declared at a.xsd:"},
+		}, "element {urn:a}n declared at a.xsd:5:5, which has the governing type ncc, defined at n.xsd:1:100, in no namespace"},
 		{"a qualified local particle", func(t *testing.T) ([]byte, error) {
 			return appendChecked(t, []byte("pre"), schema, strict.New(), aname("p"), struct{ X abK }{})
-		}, "element {urn:a}x declared at a.xsd:"},
+		}, "element {urn:a}x declared at a.xsd:6:55, which has the governing type ncc, defined at n.xsd:1:100, in no namespace"},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			got, err := row.append(t)
