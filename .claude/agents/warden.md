@@ -86,7 +86,10 @@ each:
   `tools/restatements`' package doc owns which comments it compares. Each
   pair it prints is settled in the pre-flight: the dictated text becomes a
   pointer to the owner, or the pair is ruled not a restatement, with the
-  reason (#3910).
+  reason (#3910). Dictated code, and dictated doc text for an exported
+  identifier, is run through `go tool lint` on a tree carrying it, its
+  exit (zero or non-zero) and each finding quoted with the commit, or
+  marked inferred (#4227).
 - **A constraint that keeps code as it is** — "stays byte-identical",
   "untouched" — names what is kept as the results its named callers
   observe, never as source text, so a STYLE T4 or D3 unification stays
