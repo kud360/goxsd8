@@ -606,7 +606,13 @@ applied before filing and again before grounding something already filed:
   set taken from the tree (above): the identifier, its user-visible text
   and its test rows, searched at a stated commit. It names a census row
   by the construct the row counts, never only by its label, since the
-  change may rename the label (#3410).
+  change may rename the label (#3410). A body naming the cases or
+  documents a census row counts quotes the count the row prints and the
+  command that prints them — the census tool with `-paths`, the commit,
+  and the filter keeping the row's block, from its heading to the next
+  unindented line, never a line grep — and carries no list of cases or
+  test sets assembled by hand: the one list it may carry is pasted
+  verbatim from that command's output (#4231).
 - **An `## Acceptance` bar or `## Cost of delay` figure that counts a
   phrase in prose searches across line breaks**, a wrapped comment's
   prefix included: join the phrase's words with `\s+(?://\s*)?` under
