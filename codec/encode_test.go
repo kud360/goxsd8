@@ -1249,8 +1249,8 @@ const absentAffiliationName = "an element declaration with an ·absent· member 
 // entityTypeName is constructEntityType's name.
 const entityTypeName = "a simple type derived from xs:ENTITY"
 
-// abstractTypeName is constructAbstractType's name.
-const abstractTypeName = "an element declaration whose {type definition}, or a {type table} slot's, is a complex type with {abstract} true"
+// abstractTableSlotName is constructAbstractTableSlot's name.
+const abstractTableSlotName = "an element declaration with a {type table} one of whose slots holds a complex type with {abstract} true"
 
 // TestAppendDeclines pins item 4 of Append's doc for each construct of the
 // closed set it declines: each row's two declarations, r and q, decline with
@@ -1274,13 +1274,6 @@ func TestAppendDeclines(t *testing.T) {
 		return `<xs:element name="%[1]s"><xs:simpleType>` + body + `</xs:simpleType></xs:element>`
 	}
 	const a = `<xs:element name="a" type="xs:string"/>`
-	// abstractMember is codegen's struct for the one member, d, of r's
-	// abstract {type definition}, b.
-	type abstractMember struct{ A, C, X string }
-	const abstractType = `<xs:complexType name="b%[1]s" abstract="true"><xs:sequence>` + a + `</xs:sequence></xs:complexType>` +
-		`<xs:complexType name="d%[1]s"><xs:complexContent><xs:extension base="s:b%[1]s"><xs:sequence><xs:element name="c" type="xs:string"/></xs:sequence>` +
-		`<xs:attribute name="x" type="xs:string" use="required"/></xs:extension></xs:complexContent></xs:complexType>` +
-		`<xs:element name="%[1]s" type="s:b%[1]s"/>`
 	const asserted = `<xs:sequence>` + a + `</xs:sequence><xs:assert test="in-scope-prefixes(.) = 'a'"/>`
 	const inScopeAssertion = "a complex type with {assertions}, its own or inherited, one of whose {test}s names fn:in-scope-prefixes, fn:namespace-uri-for-prefix or fn:resolve-QName, or the namespace axis"
 	rows := []struct {
@@ -1292,7 +1285,7 @@ func TestAppendDeclines(t *testing.T) {
 		{"nillable two governing types", "an element declaration with {nillable} true", `<xs:element name="%[1]s" nillable="true"><xs:alternative test="@k" type="xs:int"/></xs:element>`},
 		{"nillable member", "an element declaration with {nillable} true", `<xs:element name="x%[1]s" type="xs:string"/><xs:element name="m%[1]s" type="xs:string" nillable="true" substitutionGroup="s:x%[1]s"/>` +
 			sequence(`<xs:element ref="s:x%[1]s"/>`)},
-		{"type table abstract slot", abstractTypeName, `<xs:complexType name="ab%[1]s" abstract="true"/><xs:element name="%[1]s"><xs:alternative test="@a" type="s:ab%[1]s"/></xs:element>`},
+		{"type table abstract slot", abstractTableSlotName, `<xs:complexType name="ab%[1]s" abstract="true"/><xs:element name="%[1]s"><xs:alternative test="@a" type="s:ab%[1]s"/></xs:element>`},
 		{"identity constraint", identityName, `<xs:element name="%[1]s"><xs:complexType><xs:sequence>` + a + `</xs:sequence></xs:complexType><xs:key name="k%[1]s"><xs:selector xpath="s:a[1]"/><xs:field xpath="."/></xs:key></xs:element>`},
 		{"identity constraint field", identityName, `<xs:element name="%[1]s"><xs:complexType><xs:sequence>` + a + `</xs:sequence></xs:complexType><xs:unique name="k%[1]s"><xs:selector xpath="s:a"/><xs:field xpath="."/><xs:field xpath="s:a[1]"/></xs:unique></xs:element>`},
 		{"keyref referenced key", identityName, `<xs:element name="h%[1]s"><xs:complexType><xs:sequence>` + a + `</xs:sequence></xs:complexType><xs:key name="hk%[1]s"><xs:selector xpath="s:a[1]"/><xs:field xpath="."/></xs:key></xs:element>` +
@@ -1300,18 +1293,18 @@ func TestAppendDeclines(t *testing.T) {
 		{"absent affiliation", absentAffiliationName, `<xs:element name="%[1]s" type="xs:string" substitutionGroup="s:nope%[1]s"/>`},
 		{"ref absent affiliation", absentAffiliationName, `<xs:element name="x%[1]s" type="xs:string" substitutionGroup="s:nope%[1]s"/>` +
 			sequence(`<xs:element ref="s:x%[1]s"/>`)},
-		{"member type table abstract slot", abstractTypeName, `<xs:complexType name="ab%[1]s" abstract="true"/><xs:element name="x%[1]s"/><xs:element name="m%[1]s" substitutionGroup="s:x%[1]s"><xs:alternative test="@a" type="s:ab%[1]s"/></xs:element>` +
+		{"member type table abstract slot", abstractTableSlotName, `<xs:complexType name="ab%[1]s" abstract="true"/><xs:element name="x%[1]s"/><xs:element name="m%[1]s" substitutionGroup="s:x%[1]s"><xs:alternative test="@a" type="s:ab%[1]s"/></xs:element>` +
 			sequence(`<xs:element ref="s:x%[1]s"/>`)},
 		{"member absent affiliation", absentAffiliationName, `<xs:element name="x%[1]s" type="xs:string"/><xs:element name="m%[1]s" type="xs:string" substitutionGroup="s:x%[1]s s:nope%[1]s"/>` +
 			sequence(`<xs:element ref="s:x%[1]s"/>`)},
 		// {nillable} declines ahead of the {type table}'s slots, as Decode's
 		// governingTypes declines it: this row's abstract slot would decline
-		// by constructAbstractType were the slots examined first.
+		// by constructAbstractTableSlot were the slots examined first.
 		{"nillable type table", "an element declaration with {nillable} true", `<xs:complexType name="ab%[1]s" abstract="true"/><xs:element name="%[1]s" nillable="true"><xs:alternative test="@a" type="s:ab%[1]s"/><xs:alternative test="@b" type="xs:int"/></xs:element>`},
 		// Its abstract slot gives no member, so xs:anyType, the {default type
 		// definition}'s, is its one governing type, which Decode reads: the
 		// slot declines it.
-		{"nillable type table abstract slot", abstractTypeName, `<xs:complexType name="ab%[1]s" abstract="true"/><xs:element name="%[1]s" nillable="true"><xs:alternative test="@a" type="s:ab%[1]s"/></xs:element>`},
+		{"nillable type table abstract slot", abstractTableSlotName, `<xs:complexType name="ab%[1]s" abstract="true"/><xs:element name="%[1]s" nillable="true"><xs:alternative test="@a" type="s:ab%[1]s"/></xs:element>`},
 		// Each named branch type is examined under its own key (branchKey):
 		// keyed as one governing type is (nestedKey), elementKey for both, the
 		// second branch, whose e is an xs:ENTITY, would go unexamined.
@@ -1319,8 +1312,6 @@ func TestAppendDeclines(t *testing.T) {
 			`<xs:complexType name="t2%[1]s"><xs:complexContent><xs:extension base="s:t1%[1]s"><xs:sequence><xs:element name="e" type="xs:ENTITY"/></xs:sequence></xs:extension></xs:complexContent></xs:complexType>` +
 			`<xs:element name="%[1]s" type="s:t1%[1]s"><xs:alternative test="@k" type="s:t2%[1]s"/></xs:element>`},
 		{"anyType particle identity constraint", identityName, sequence(`<xs:element name="a"><xs:unique name="u%[1]s"><xs:selector xpath="."/><xs:field xpath="..[1]"/></xs:unique></xs:element>`)},
-		{"abstract type", abstractTypeName, abstractType},
-		{"abstract particle type", abstractTypeName, `<xs:complexType name="ab%[1]s" abstract="true"/>` + sequence(`<xs:element name="a" type="s:ab%[1]s"/>`)},
 		{"simple content", entityTypeName, complexOf(`<xs:simpleContent><xs:extension base="xs:ENTITY"/></xs:simpleContent>`)},
 		{"simple content before attribute uses", entityTypeName, complexOf(`<xs:simpleContent><xs:extension base="xs:ENTITY"><xs:attribute name="a" type="xs:string" form="qualified"/></xs:extension></xs:simpleContent>`)},
 		{"open content untracked", "a content model the content matcher does not track", complexOf(`<xs:openContent><xs:any namespace="##other" processContents="lax"/></xs:openContent><xs:sequence maxOccurs="21845"><xs:element name="a" type="xs:string" maxOccurs="2"/></xs:sequence>`)},
@@ -1336,7 +1327,7 @@ func TestAppendDeclines(t *testing.T) {
 		{"nested flattened particle in a nested occurrence field's item", "a nested model group particle", sequence(a + `<xs:sequence maxOccurs="2"><xs:element name="b" type="xs:string"/>` +
 			`<xs:sequence minOccurs="0" maxOccurs="unbounded"><xs:element name="c" type="xs:string" minOccurs="0"/></xs:sequence></xs:sequence>`)},
 		{"nested flattened untracked", "a content model the content matcher does not track", sequence(a + `<xs:sequence maxOccurs="21845"><xs:element name="c" type="xs:string" maxOccurs="2"/></xs:sequence>`)},
-		{"ref type table abstract slot", abstractTypeName, `<xs:complexType name="ab%[1]s" abstract="true"/><xs:element name="x%[1]s"><xs:alternative test="@a" type="s:ab%[1]s"/></xs:element>` + sequence(`<xs:element ref="s:x%[1]s"/>`)},
+		{"ref type table abstract slot", abstractTableSlotName, `<xs:complexType name="ab%[1]s" abstract="true"/><xs:element name="x%[1]s"><xs:alternative test="@a" type="s:ab%[1]s"/></xs:element>` + sequence(`<xs:element ref="s:x%[1]s"/>`)},
 		{"ref simple content", entityTypeName, `<xs:element name="x%[1]s"><xs:complexType><xs:simpleContent><xs:extension base="xs:ENTITY"/></xs:simpleContent></xs:complexType></xs:element>` +
 			sequence(`<xs:element ref="s:x%[1]s"/>`)},
 		{"xsi:type attribute use", "an attribute use whose declaration's {target namespace} is the XSI namespace, other than xsi:schemaLocation's and xsi:noNamespaceSchemaLocation's, or the one the prefix xmlns is bound to", complexOf(`<xs:attribute ref="xsi:type"/>`)},
@@ -1353,13 +1344,10 @@ func TestAppendDeclines(t *testing.T) {
 		{"ENTITY", entityTypeName, `<xs:element name="%[1]s" type="xs:ENTITY"/>`},
 		{"ENTITY particle", entityTypeName, sequence(`<xs:element name="a" type="xs:ENTITY"/>`)},
 		{"ENTITY restriction", entityTypeName, simpleOf(`<xs:restriction base="xs:ENTITY"/>`)},
-		{"particle type table abstract default slot", abstractTypeName, `<xs:complexType name="ab%[1]s" abstract="true"/>` + sequence(`<xs:element name="a"><xs:alternative test="@b" type="xs:anyType"/><xs:alternative type="s:ab%[1]s"/></xs:element>`)},
+		{"particle type table abstract default slot", abstractTableSlotName, `<xs:complexType name="ab%[1]s" abstract="true"/>` + sequence(`<xs:element name="a"><xs:alternative test="@b" type="xs:anyType"/><xs:alternative type="s:ab%[1]s"/></xs:element>`)},
 		{"particle identity constraint", identityName, sequence(`<xs:element name="a" type="xs:string"><xs:unique name="u%[1]s"><xs:selector xpath="."/><xs:field xpath="..[1]"/></xs:unique></xs:element>`)},
 	}
 	appendOf := map[string]func(t *testing.T, dst []byte, schema *xsd.Schema, name xsd.QName) ([]byte, error){
-		"abstract type": func(t *testing.T, dst []byte, schema *xsd.Schema, name xsd.QName) ([]byte, error) {
-			return appendChecked(t, dst, schema, strict.New(), name, abstractMember{A: "a", C: "c", X: "x"})
-		},
 		"in-scope assertion": func(t *testing.T, dst []byte, schema *xsd.Schema, name xsd.QName) ([]byte, error) {
 			return appendChecked(t, dst, schema, strict.New(), name, struct{ A string }{A: "a"})
 		},
@@ -1379,7 +1367,6 @@ func TestAppendDeclines(t *testing.T) {
 		"member type table abstract slot":                               "the {type table} alternative 1 of element {urn:s}m",
 		"ref type table abstract slot":                                  "the {type table} alternative 1 of element {urn:s}x",
 		"particle type table abstract default slot":                     "the {default type definition} of element {urn:s}a declared at ",
-		"abstract type": "the {type definition} of element {urn:s}",
 	}
 	seen := map[string]Construct{}
 	for _, row := range rows {

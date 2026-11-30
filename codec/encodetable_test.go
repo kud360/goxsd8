@@ -243,8 +243,9 @@ func ttRefused[T any](v T, want string, opts ...Option) func(*testing.T, *xsd.Sc
 // goshape.Nillable reads as not nillable; xs:error, by the arm's own
 // attribute, of one governing type and of two, and by the absence of an
 // inherited one (cta0010's shape); a branch that needs xsi:type, which Append
-// never writes; and a selection the CTA evaluator leaves undecided, whatever
-// the value. The detail names the slot written and the slot selected.
+// writes on no element whose declaration has a {type table}; and a selection
+// the CTA evaluator leaves undecided, whatever the value. The detail names
+// the slot written and the slot selected.
 func TestAppendTypeTableRefuses(t *testing.T) {
 	str := func(s string) *string { return &s }
 	one := int32(1)

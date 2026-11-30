@@ -3,9 +3,18 @@ package codec
 import (
 	"bytes"
 	"errors"
+	"fmt"
+	"io"
 	"reflect"
+	"slices"
 	"testing"
 
+	"github.com/kud360/goxsd8/builtin/strict"
+	"github.com/kud360/goxsd8/internal/xmlqname"
+	"github.com/kud360/goxsd8/loader"
+	"github.com/kud360/goxsd8/parser"
+	"github.com/kud360/goxsd8/parser/xmltree"
+	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
 )
 
@@ -150,6 +159,9 @@ func TestAbstractTypeShapesAreCodegens(t *testing.T) {
 			"type RB0 struct {\n\tB0 B0\n}\n", "type B0 struct {\n\tA string\n\tK *string\n}\n"}},
 		{abstractTableSchema, []string{"type R interface {\n\tisR()\n}\n", "type RCc struct {\n\tCc Cc\n}\n", "type RDd struct {\n\tDd Dd\n}\n",
 			"type Cc struct {\n\tK *string\n}\n", "type Dd struct {\n\tM *string\n}\n"}},
+		{abstractRefSchema, []string{"type R struct {\n\tE E\n}\n", "type E struct {\n\tK *string\n}\n"}},
+		{abstractUnqualifiedSchema, []string{"type R struct {\n\tA Cc\n}\n", "type Cc struct {\n\tK *string\n}\n"}},
+		{abstractExtensionSchema, []string{"type R struct {\n\tA string\n\tC string\n\tX string\n}\n"}},
 	}
 	for _, row := range rows {
 		gen := generated(t, schemaOf(t, row.decls))
@@ -331,5 +343,199 @@ func TestInstanceSelectorUnmatched(t *testing.T) {
 		if err == nil || err.Error() != row.want {
 			t.Errorf("selected(%q) = %d, %v; want the error %q", row.attrs, i, err, row.want)
 		}
+	}
+}
+
+// xsiTypesOf returns, in document order, the expanded name the xsi:type of
+// each element of data that carries one names, its value resolved against
+// the namespace bindings in scope on that element (Datatypes §3.3.18), a
+// QName with no prefix against the default namespace. A prefix bound nowhere
+// fails t.
+func xsiTypesOf(t *testing.T, data []byte) []xsd.QName {
+	t.Helper()
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	var names []xsd.QName
+	for {
+		tok, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return names
+		}
+		if err != nil {
+			t.Fatalf("reading %s: %v", data, err)
+		}
+		start, ok := tok.(*xmltree.StartElement)
+		if !ok {
+			continue
+		}
+		a, carries := xsiType(start)
+		if !carries {
+			continue
+		}
+		space, local, ok := xmlqname.Resolve(a.Value(), start.LookupPrefix)
+		if !ok {
+			t.Fatalf("%s: the xsi:type %q of element %s does not resolve", data, a.Value(), start.Name().Local())
+		}
+		names = append(names, xsd.QName{Space: space, Local: local})
+	}
+}
+
+// abRound returns a row that round-trips v, the value of the document
+// element name, through Append and Decode under opts (roundTrip), the bytes
+// want where want is not empty, and requires the xsi:types the written
+// document carries to name types, in document order (xsiTypesOf). It is
+// ttRound's, but for the name and that check.
+func abRound[T any](name xsd.QName, v T, want string, types []xsd.QName, opts ...Option) func(*testing.T, *xsd.Schema) {
+	return func(t *testing.T, schema *xsd.Schema) {
+		t.Helper()
+		data := roundTrip(t, schema, name, v, want, deepEqual[T], opts...)
+		if got := xsiTypesOf(t, data); !slices.Equal(got, types) {
+			t.Errorf("%s carries xsi:types naming %v, want %v", data, got, types)
+		}
+	}
+}
+
+// abstractRefSchema's r is a sequence of an <element ref> to e, of
+// abstractKSchema's ab; abstractUnqualifiedSchema's r a sequence of a, of ab,
+// declared form="unqualified", so in no namespace, though ab and cc are in
+// urn:s; abstractExtensionSchema's r is of b, a sequence of a, whose one
+// member d extends it adding c and a required attribute x.
+const (
+	abstractRefSchema         = abstractKSchema + `<xs:element name="e" type="s:ab"/><xs:element name="r"><xs:complexType><xs:sequence><xs:element ref="s:e"/></xs:sequence></xs:complexType></xs:element>`
+	abstractUnqualifiedSchema = abstractKSchema + `<xs:element name="r"><xs:complexType><xs:sequence><xs:element name="a" type="s:ab" form="unqualified"/></xs:sequence></xs:complexType></xs:element>`
+	abstractExtensionSchema   = `<xs:complexType name="b" abstract="true"><xs:sequence><xs:element name="a" type="xs:string"/></xs:sequence></xs:complexType>
+		<xs:complexType name="d"><xs:complexContent><xs:extension base="s:b"><xs:sequence><xs:element name="c" type="xs:string"/></xs:sequence>
+		<xs:attribute name="x" type="xs:string" use="required"/></xs:extension></xs:complexContent></xs:complexType><xs:element name="r" type="s:b"/>`
+)
+
+// TestAppendAbstractType pins Append's write of an element whose declaration
+// has no {type table} and whose {type definition} is a complex type with
+// {abstract} true: it carries xsi:type naming the governing type it is
+// written as (encoder.writeXsiType), first among its attributes, so that
+// validate accepts it (Structures §3.4.4.4 cvc-type clause 2, §3.3.4.3 cvc-elt
+// clause 4) and Decode returns the value: as the document element, of one
+// member and of two, of empty, element-only and choice content, nillable in
+// either arm, its xsi:nil last; as a local particle beside one of the member's
+// own type, which carries none, attributed by name and by a Matcher, in an
+// occurrence field and a flattened particle; as an <element ref>'s and a
+// substitution group's member; and as an unqualified local element, in no
+// namespace, whose type is in urn:s, spelled under a prefix Append declares on
+// that element. A declaration with no member gives the interface alone: an
+// optional particle of it writes nothing, and a required one is item 6 of
+// Append's doc.
+func TestAppendAbstractType(t *testing.T) {
+	str := func(s string) *string { return &s }
+	cc := []xsd.QName{sname("cc")}
+	rows := []struct {
+		name  string
+		decls string
+		run   func(*testing.T, *xsd.Schema)
+	}{
+		{"document element, one member", abstractTypeOneSchema,
+			abRound(rootName, abOneR{A: "x", K: str("v")}, `<r xmlns="urn:s" xmlns:p1="http://www.w3.org/2001/XMLSchema-instance" p1:type="c1" k="v"><a>x</a></r>`, []xsd.QName{sname("c1")})},
+		{"document element, two members, the second", abstractTypeTwoSchema,
+			abRound(rootName, abR(abRC2{C2: abC2{A: "x", M: str("w")}}), "", []xsd.QName{sname("c2")}, WithBranches[abR](abRC1{}, abRC2{}))},
+		{"document element, one member of empty content adding nothing", abstractRootSchema, abRound(rootName, struct{}{}, "", cc)},
+		{"document element, one member extending it by a particle and a required attribute", abstractExtensionSchema,
+			abRound(rootName, struct{ A, C, X string }{A: "a", C: "c", X: "x"}, "", []xsd.QName{sname("d")})},
+		{"document element, one member whose content is a choice", abstractChoiceSchema,
+			abRound(rootName, abChR(abChRB{B: 3}), "", cc, WithBranches[abChR](abChRA{}, abChRB{}))},
+		{"a nillable declaration, its Content arm", abstractKSchema + `<xs:element name="r" type="s:ab" nillable="true"/>`,
+			abRound(rootName, nillable[abK, abK](content[abK, abK]{Content: abK{K: str("v")}}), "", cc, nilArms[abK, abK]())},
+		{"a nillable declaration, its Nilled arm", abstractKSchema + `<xs:element name="r" type="s:ab" nillable="true"/>`,
+			abRound(rootName, nillable[abK, abK](nilled[abK, abK]{Attributes: abK{K: str("v")}}),
+				`<r xmlns="urn:s" xmlns:p1="http://www.w3.org/2001/XMLSchema-instance" p1:type="cc" k="v" p1:nil="true"/>`, cc, nilArms[abK, abK]())},
+		{"a local particle beside one of the member's own type", abstractSeqSchema, abRound(rootName, abSeqR{A: abK{K: str("v")}, B: &abK{}}, "", cc)},
+		{"a local particle attributed by a Matcher", abstractMatcherSchema, abRound(rootName, abMatchR{B: "x", A2: &abK{K: str("v")}}, "", []xsd.QName{sname("cc"), sname("cc")})},
+		{"an occurrence field's item", abstractOccursSchema,
+			abRound(rootName, abOccR{Sequence: []abOccSeq{{A: abK{K: str("v")}, B: "x"}, {B: "y"}}}, "", []xsd.QName{sname("cc"), sname("cc")})},
+		{"a flattened particle", abstractFlatSchema,
+			abRound(rootName, abFlatR{Choice: []abFlatChoice{abFlatB{B: "x"}, abFlatA{A: abK{K: str("v")}}}}, "", cc, WithBranches[abFlatChoice](abFlatA{}, abFlatB{}))},
+		{"an <element ref>", abstractRefSchema, abRound(rootName, struct{ E abK }{E: abK{K: str("v")}}, "", cc)},
+		{"a substitution group's member", abstractSubstSchema, abRound(rootName, abSubR{H: abSubM{M: abK{K: str("v")}}}, "", cc, WithBranches[abSubGroup](abSubH{}, abSubM{}))},
+		{"an optional local element, present", abstractLocalSchema, abRound(rootName, abLocalR{A: &abLocalCc{X: "v"}}, "", cc)},
+		{"an unqualified local element, its type in urn:s", abstractUnqualifiedSchema,
+			abRound(rootName, struct{ A abK }{A: abK{K: str("v")}},
+				`<r xmlns="urn:s"><a xmlns="" xmlns:p1="urn:s" xmlns:p2="http://www.w3.org/2001/XMLSchema-instance" p2:type="p1:cc" k="v"/></r>`, cc)},
+		{"an optional local element of no member, absent", abstractParticleSchema, abRound(rootName, abNoneR{}, `<r xmlns="urn:s"/>`, nil, WithBranches[abNone]())},
+	}
+	for _, row := range rows {
+		t.Run(row.name, func(t *testing.T) {
+			row.run(t, schemaOf(t, row.decls))
+		})
+	}
+	t.Run("a required local element of no member", func(t *testing.T) {
+		schema := schemaOf(t, `<xs:complexType name="ab" abstract="true"/><xs:element name="r"><xs:complexType><xs:sequence><xs:element name="a" type="s:ab"/></xs:sequence></xs:complexType></xs:element>`)
+		_, err := appendChecked(t, nil, schema, strict.New(), rootName, abNoneR{}, WithBranches[abNone]())
+		invalidValue(t, err, "codec: Append: abNoneR.A is nil, the sealed interface over the governing types of element {urn:s}a declared at s.xsd:1:274, which holds no element where one is written")
+	})
+}
+
+// TestAppendAbstractTypeNamespaces pins the spelling of the xsi:type Append
+// writes across namespaces, read from a.xsd, in urn:a, which imports o.xsd,
+// in urn:o, and n.xsd, in no namespace, each declaring an abstract type with
+// one member adding k: an element in urn:a of o:ab is written with xsi:type
+// pN:cc, and a local unqualified element of nab, in no namespace, inside one
+// in urn:a, with ncc unprefixed under xmlns="". An element in urn:a of nab,
+// the document element's and a qualified local particle's, has no spelling,
+// since its own namespace is the default one where it is written and no
+// prefix can be bound to no namespace: Append and CheckAppend decline it by
+// constructUnspellableXsiType, its declaration's construct.
+func TestAppendAbstractTypeNamespaces(t *testing.T) {
+	const member = `<xs:complexType name="%[1]sab" abstract="true"/><xs:complexType name="%[1]scc"><xs:complexContent><xs:extension base="%[2]sab"><xs:attribute name="k" type="xs:string"/></xs:extension></xs:complexContent></xs:complexType>`
+	schema, err := parser.Parse("a.xsd", parser.WithResolver(loader.Map(map[string]string{
+		"a.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:o="urn:o" targetNamespace="urn:a">
+		  <xs:import namespace="urn:o" schemaLocation="o.xsd"/><xs:import schemaLocation="n.xsd"/>
+		  <xs:element name="r" type="o:ab"/>
+		  <xs:element name="u"><xs:complexType><xs:sequence><xs:element name="y" type="nab"/></xs:sequence></xs:complexType></xs:element>
+		  <xs:element name="n" type="nab"/>
+		  <xs:element name="p"><xs:complexType><xs:sequence><xs:element name="x" type="nab" form="qualified"/></xs:sequence></xs:complexType></xs:element>
+		</xs:schema>`,
+		"o.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:o="urn:o" targetNamespace="urn:o">` + fmt.Sprintf(member, "", "o:") + `</xs:schema>`,
+		"n.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">` + fmt.Sprintf(member, "n", "n") + `</xs:schema>`,
+	})))
+	if err != nil {
+		t.Fatal(err)
+	}
+	aname := func(local string) xsd.QName { return xsd.QName{Space: "urn:a", Local: local} }
+	str := func(s string) *string { return &s }
+	t.Run("a document element and its type in no namespace, its one member a restriction", func(t *testing.T) {
+		schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+		  <xs:complexType name="foo" abstract="true"><xs:attribute name="a" type="xs:string"/></xs:complexType>
+		  <xs:complexType name="fixedType"><xs:complexContent><xs:restriction base="foo"><xs:attribute name="a" type="xs:string" use="required"/></xs:restriction></xs:complexContent></xs:complexType>
+		  <xs:element name="root" type="foo"/>
+		</xs:schema>`)
+		abRound(xsd.QName{Local: "root"}, struct{ A string }{A: "v"}, `<root xmlns:p1="http://www.w3.org/2001/XMLSchema-instance" p1:type="fixedType" a="v"/>`,
+			[]xsd.QName{{Local: "fixedType"}})(t, schema)
+	})
+	t.Run("a type in another namespace", func(t *testing.T) {
+		abRound(aname("r"), abK{K: str("v")}, `<r xmlns="urn:a" xmlns:p1="urn:o" xmlns:p2="http://www.w3.org/2001/XMLSchema-instance" p2:type="p1:cc" k="v"/>`,
+			[]xsd.QName{{Space: "urn:o", Local: "cc"}})(t, schema)
+	})
+	t.Run("an element and its type in no namespace, inside one in a namespace", func(t *testing.T) {
+		abRound(aname("u"), struct{ Y abK }{Y: abK{K: str("v")}}, `<u xmlns="urn:a"><y xmlns="" xmlns:p1="http://www.w3.org/2001/XMLSchema-instance" p1:type="ncc" k="v"/></u>`,
+			[]xsd.QName{{Local: "ncc"}})(t, schema)
+	})
+	for _, row := range []struct {
+		name   string
+		append func(t *testing.T) ([]byte, error)
+		want   string
+	}{
+		{"the document element", func(t *testing.T) ([]byte, error) {
+			return appendChecked(t, []byte("pre"), schema, strict.New(), aname("n"), abK{})
+		}, "element {urn:a}n declared at a.xsd:"},
+		{"a qualified local particle", func(t *testing.T) ([]byte, error) {
+			return appendChecked(t, []byte("pre"), schema, strict.New(), aname("p"), struct{ X abK }{})
+		}, "element {urn:a}x declared at a.xsd:"},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			got, err := row.append(t)
+			d := asDecline(t, err, "codec does not encode "+constructUnspellableXsiType.name()+": "+row.want)
+			if d.Construct() != (Construct{constructUnspellableXsiType}) {
+				t.Errorf("Construct %v, want constructUnspellableXsiType's", d.Construct())
+			}
+			if string(got) != "pre" {
+				t.Errorf("Append wrote %q", got)
+			}
+		})
 	}
 }

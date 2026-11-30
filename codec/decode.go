@@ -6088,7 +6088,8 @@ func checkChildXsiType(schema *xsd.Schema, to xsd.Attribution, start *xmltree.St
 // admitsXsiType reports whether item 7 of Decode's doc admits an xsi:type on
 // an element whose governing element declaration is decl, its {type
 // definition} resolved through schema. Every other element's xsi:type
-// declines (checkXsiType).
+// declines (checkXsiType). Append writes xsi:type on exactly such an element
+// (encoder.writeXsiType, encodeWalk.slotsEncode).
 func admitsXsiType(schema *xsd.Schema, decl xsd.ElementDeclaration) bool {
 	if _, hasTable := decl.TypeTable(); hasTable {
 		return false

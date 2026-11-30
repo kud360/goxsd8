@@ -29,10 +29,10 @@
 // content; and value constraints.
 //
 // Encodes today, under the conditions "# What encodes" states: top-level
-// element declarations as document elements; complex types; element and
-// wildcard particles; open content; xs:anyType; nillable declarations;
-// attribute uses and attribute wildcards; the special types; and atomic, list
-// and union simple types.
+// element declarations as document elements; complex types, an abstract
+// {type definition} through xsi:type; element and wildcard particles; open
+// content; xs:anyType; nillable declarations; attribute uses and attribute
+// wildcards; the special types; and atomic, list and union simple types.
 //
 // Declines today, with a [*DeclineError], among others: untracked content
 // models; indistinguishable branches; some nillable declarations; xsi:type,
@@ -471,24 +471,28 @@
 //     affiliations} names a top-level element declaration of the schema, each
 //     of whose {identity-constraint definitions} has a {selector} and {fields}
 //     icpath compiles, and for a keyref a {referenced key} whose own it
-//     compiles, none of whose slots, its {type definition} or, with a {type
-//     table}, each {type table} slot, holds a complex type with {abstract}
-//     true, and each of whose governing types (codegen's package doc, "#
+//     compiles, with a {type table} none of whose slots holds a complex type
+//     with {abstract} true, or with none, its {type definition} such a type
+//     where the declaration is in no namespace or none of its governing types
+//     is, and each of whose governing types (codegen's package doc, "#
 //     Element declarations") is a simple type that encodes, a complex type
-//     that encodes, or xs:anyType itself. With a {type table} of two or more
-//     governing types, or none, it encodes into codegen's sealed interface over
-//     them, whose branches [WithBranches] supplies, the branch a value holds
-//     written as an element of that branch's governing type, which item 7 of
-//     Append's doc holds to the type the table selects over the attributes it
-//     writes; with one, into that type's Go type, held so too, or, where
-//     codegen wraps a nillable declaration (codegen's package doc, "# Element
-//     declarations"), into codegen's Nillable over it, whose arms
-//     [WithBranches] supplies, the arm a value holds told apart by its Go
-//     type: the Content arm written as that type's value is, and the Nilled
-//     arm as an element carrying its Attributes as that type's attribute
-//     fields are written, then xsi:nil="true", and no character or element
-//     child, its {type table}'s selection read over those attributes, xsi:nil
-//     among them.
+//     that encodes, or xs:anyType itself. With no {type table} and such a
+//     {type definition}, its governing types are that type's members, and its
+//     element carries xsi:type naming the one it is written as, as below, so
+//     that it validates (Structures §3.4.4.4 cvc-type clause 2, §3.3.4.3
+//     cvc-elt clause 4) and decodes into the value's branch. With a {type
+//     table} of two or more governing types, or none, it encodes into codegen's
+//     sealed interface over them, whose branches [WithBranches] supplies, the
+//     branch a value holds written as an element of that branch's governing
+//     type, which item 7 of Append's doc holds to the type the table selects
+//     over the attributes it writes; with one, into that type's Go type, held
+//     so too, or, where codegen wraps a nillable declaration (codegen's package
+//     doc, "# Element declarations"), into codegen's Nillable over it, whose
+//     arms [WithBranches] supplies, the arm a value holds told apart by its Go
+//     type: the Content arm written as that type's value is, and the Nilled arm
+//     as an element carrying its Attributes as that type's attribute fields are
+//     written, then xsi:nil="true", and no character or element child, its
+//     {type table}'s selection read over those attributes, xsi:nil among them.
 //   - A complex type with {abstract} false, no member of its {assertions},
 //     its own or inherited, whose {test} names fn:in-scope-prefixes,
 //     fn:namespace-uri-for-prefix or fn:resolve-QName, or the namespace axis
@@ -622,38 +626,42 @@
 // space between tags but what a Text or a Tail holds. It binds the name of every element but
 // one whose content it writes from an AnyType, as below, by default declarations alone, never
 // prefixing one, and writes an attribute in the XSI namespace only where item 7 of Append's
-// doc or the attribute-use bullet above admits one, or xsi:nil="true" on a nilled element, as
-// the document-element bullet states: the document element carries xmlns="ns"
-// for its non-absent namespace ns, and nothing where it is absent, and every other element
-// carries xmlns="ns", or xmlns="" for an absent namespace, exactly where its namespace differs
-// from its parent's. An xs:QName or xs:NOTATION value, written in an attribute or as content
-// of an element, is spelled Local unprefixed where its namespace name is that element's
-// namespace, the absent one included; xml:Local for the XML namespace, which is never
-// declared; and otherwise pN:Local, where pN is the prefix an open start tag, that element's
-// or an ancestor's, declares for its namespace name, or else p1, p2 and so on, the first not
-// in scope, declared as xmlns:pN="ns" on that element's start tag ahead of the attribute or
-// content that writes it. An attribute use's attribute is written in the order of codegen's
-// fields (codegen's package doc, "# Attributes"), each value delimited by '"', and after them
-// each attribute an {attribute wildcard}'s field holds, in held order, nothing in the field's
-// resolved, but for the ones item 7 of Append's doc declines, each of both of absent namespace
-// unprefixed, in the XML namespace xml:Local, and otherwise pN:Local, pN chosen and declared
-// as for an xs:QName value, though its namespace be that element's own; a nilled element's
-// xsi:nil follows them all, spelled so too. An element whose content Append writes from an
-// AnyType, one a wildcard's or an {open content}'s field holds, of any {process contents}, a
-// child such an element holds at any depth, and an element of type xs:anyType itself, the
-// document element among them, is written raw, nothing in it resolved by Append, but for the
-// items items 6 and 7 of Append's doc refuse and decline in it, and what a strict or lax
-// match, a strict or lax {open content}'s child or an xs:anyType element holds assessed with
-// the document, as Append's doc states, under the bindings its AnyType's Namespaces holds: the
-// default namespace in scope there is exactly the Space of its "" entry, none where it holds
-// none, declared xmlns="S", or xmlns="" for none, where it differs from its parent's as
-// written; each prefixed entry is in scope bound to its Space, declared xmlns:p="S", in
-// Namespaces order, wherever p is not bound to S at its parent as written; and item 6 of
-// Append's doc refuses a Namespaces Decode never returns. Its name is spelled unprefixed where
-// its namespace is that default, xml:Local in the XML namespace, and otherwise p:Local under
-// the first prefix in Namespaces order bound to its namespace, or else the one an open start
-// tag binds to it, or else the first of p1, p2 and so on that neither an open start tag nor
-// its Namespaces binds, declared on its start tag after them. Then come its attributes in held
+// doc or the attribute-use bullet above admits one, xsi:nil="true" on a nilled element, as
+// the document-element bullet states, or the xsi:type that bullet states, which Append writes
+// from the schema, never from a value: an attribute use of xsi:type declines, and an xsi:type
+// an {attribute wildcard}'s field holds is item 7's, so that no element carries two. The
+// document element carries xmlns="ns" for its non-absent namespace ns, and nothing where it is
+// absent, and every other element carries xmlns="ns", or xmlns="" for an absent namespace,
+// exactly where its namespace differs from its parent's. An xs:QName or xs:NOTATION value,
+// written in an attribute or as content of an element, is spelled Local unprefixed where its
+// namespace name is that element's namespace, the absent one included; xml:Local for the XML
+// namespace, which is never declared; and otherwise pN:Local, where pN is the prefix an open
+// start tag, that element's or an ancestor's, declares for its namespace name, or else p1, p2
+// and so on, the first not in scope, declared as xmlns:pN="ns" on that element's start tag
+// ahead of the attribute or content that writes it. An element's xsi:type is its first
+// attribute, spelled as an xs:QName value is, its pN declared ahead of it. An attribute use's
+// attribute is written in the order of codegen's fields (codegen's package doc, "#
+// Attributes"), each value delimited by '"', and after them each attribute an {attribute
+// wildcard}'s field holds, in held order, nothing in the field's resolved, but for the ones
+// item 7 of Append's doc declines, each of both of absent namespace unprefixed, in the XML
+// namespace xml:Local, and otherwise pN:Local, pN chosen and declared as for an xs:QName
+// value, though its namespace be that element's own; a nilled element's xsi:nil follows them
+// all, spelled so too. An element whose content Append writes from an AnyType, one a
+// wildcard's or an {open content}'s field holds, of any {process contents}, a child such an
+// element holds at any depth, and an element of type xs:anyType itself, the document element
+// among them, is written raw, nothing in it resolved by Append, but for the items items 6 and
+// 7 of Append's doc refuse and decline in it, and what a strict or lax match, a strict or lax
+// {open content}'s child or an xs:anyType element holds assessed with the document, as
+// Append's doc states, under the bindings its AnyType's Namespaces holds: the default
+// namespace in scope there is exactly the Space of its "" entry, none where it holds none,
+// declared xmlns="S", or xmlns="" for none, where it differs from its parent's as written;
+// each prefixed entry is in scope bound to its Space, declared xmlns:p="S", in Namespaces
+// order, wherever p is not bound to S at its parent as written; and item 6 of Append's doc
+// refuses a Namespaces Decode never returns. Its name is spelled unprefixed where its
+// namespace is that default, xml:Local in the XML namespace, and otherwise p:Local under the
+// first prefix in Namespaces order bound to its namespace, or else the one an open start tag
+// binds to it, or else the first of p1, p2 and so on that neither an open start tag nor its
+// Namespaces binds, declared on its start tag after them. Then come its attributes in held
 // order, each of absent namespace unprefixed, in the XML namespace xml:Local, and otherwise
 // under a prefix chosen as its name's is, past its unprefixed arm; then its Text, then each of
 // its Children, written so, followed by its Tail. So Decode of the document holds, at each
