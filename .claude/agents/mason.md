@@ -212,7 +212,12 @@ break the line, watch the test, and put it back:
 
 Post your handoff summary to the issue thread as a comment prefixed
 `MASON:` before you report — one artifact, not two: what the arbiter reads
-and what the thread keeps are the same text (#565).
+and what the thread keeps are the same text (#565). **Paste output a
+tool printed whole, from its own redirect file, from the run at the
+commit the account names** — never retyped, summarised or reordered. A
+trimmed block says what it cut, and your rulings on the output go
+beneath the block, never into it (#4077). Where a figure comes from is
+docs/WORKFLOW.md's "Take a figure from the instrument that produces it".
 
 Name your own worktree branch and every commit SHA on it — the history
 you can observe — plus the destination `wip/issue-<N>` branch by name and
