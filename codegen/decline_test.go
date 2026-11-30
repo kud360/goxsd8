@@ -1045,24 +1045,10 @@ func TestConstructString(t *testing.T) {
 // constructs (STYLE D3): its items are the names Construct.String returns for
 // constructs[1:], one item each, in index order.
 func TestCoverageDeclinedList(t *testing.T) {
-	file, err := parser.ParseFile(token.NewFileSet(), "doc.go", nil, parser.ParseComments|parser.PackageClauseOnly)
-	if err != nil {
-		t.Fatalf("parse doc.go: %v", err)
-	}
-	if file.Doc == nil {
-		t.Fatal("doc.go has no package comment")
-	}
-	blocks := new(comment.Parser).Parse(file.Doc.Text()).Content
-	label := slices.IndexFunc(blocks, func(b comment.Block) bool {
-		p, ok := b.(*comment.Paragraph)
-		return ok && strings.HasPrefix(plainText(p.Text), "Declined today")
-	})
-	if label < 0 || label+1 == len(blocks) {
-		t.Fatal(`package doc has no "Declined today" paragraph followed by a block`)
-	}
-	list, ok := blocks[label+1].(*comment.List)
+	block := packageDocBlockAfter(t, "Declined today")
+	list, ok := block.(*comment.List)
 	if !ok {
-		t.Fatalf(`the block after "Declined today" is a %T, want a *comment.List`, blocks[label+1])
+		t.Fatalf(`the block after "Declined today" is a %T, want a *comment.List`, block)
 	}
 	var got []string
 	for i, item := range list.Items {
@@ -1082,6 +1068,29 @@ func TestCoverageDeclinedList(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Errorf("Declined today list = %q, want the constructs names in index order %q", got, want)
 	}
+}
+
+// packageDocBlockAfter returns the block that follows the package doc's
+// paragraph whose plain text begins label, failing t when doc.go has no such
+// paragraph or nothing follows it.
+func packageDocBlockAfter(t *testing.T, label string) comment.Block {
+	t.Helper()
+	file, err := parser.ParseFile(token.NewFileSet(), "doc.go", nil, parser.ParseComments|parser.PackageClauseOnly)
+	if err != nil {
+		t.Fatalf("parse doc.go: %v", err)
+	}
+	if file.Doc == nil {
+		t.Fatal("doc.go has no package comment")
+	}
+	blocks := new(comment.Parser).Parse(file.Doc.Text()).Content
+	i := slices.IndexFunc(blocks, func(b comment.Block) bool {
+		p, ok := b.(*comment.Paragraph)
+		return ok && strings.HasPrefix(plainText(p.Text), label)
+	})
+	if i < 0 || i+1 == len(blocks) {
+		t.Fatalf("package doc has no %q paragraph followed by a block", label)
+	}
+	return blocks[i+1]
 }
 
 // plainText is the text of texts' leading plain runs, followed, at the first
