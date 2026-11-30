@@ -76,7 +76,10 @@ each:
   ruled on a census of the set the quantifier ranges over, which can be
   wider than the sites the change edits: the ruling names that set in
   words beside the census command and its output, and a census or probe
-  of a narrower set marks the text inferred (#3644, #3827). Doc wording
+  of a narrower set marks the text inferred (#3644, #3827). A census of
+  copies or sites searches what docs/WORKFLOW.md's "A set taken from the
+  tree or the corpus states how it was taken" says it searches (#4236).
+  Doc wording
   names the one doc that owns its fact and is placed nowhere else; the
   other docs get a pointer (#3345). Dictated doc wording — a summary or
   pointer sentence, or a contract the mason is to write into a doc

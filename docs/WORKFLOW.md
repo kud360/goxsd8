@@ -64,7 +64,13 @@ about the tree, the queue or a measurement enters one:
   point can be rejected at another (#1629).
 - **A set taken from the tree or the corpus states how it was taken** — the
   command, the paths or globs it ran over, whether tests were in, and the
-  commit — and is read as a lower bound any later round may widen. A body
+  commit — and is read as a lower bound any later round may widen. A
+  census of the copies or sites a change must reach, such as the copies a
+  STYLE T4 unification absorbs or the sites a "no other sites" claim
+  clears, searches for what every member has to call or name, the API
+  each copy drives or the name each must carry, because a grep for one
+  member's spelling finds a narrower set and its count is a hypothesis
+  (#4236). A body
   that scopes work over such a set decides done by the command that
   re-derives it, never by the count (#912, #1485). A claim that the suite
   does or does not reach a construct carries its census, or is written as

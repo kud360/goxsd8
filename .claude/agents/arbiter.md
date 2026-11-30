@@ -124,7 +124,9 @@ that way, one by one; a count of its lines or a "mostly …" summary rules
 none of them (#3828). Clearing a universal claim the diff makes over code
 sites — an order of charges, "every", "never" — names the census command
 run over the claim's whole population and its site list, not the sites a
-finding happened to touch (#3644).
+finding happened to touch (#3644), that population searched as
+docs/WORKFLOW.md's "A set taken from the tree or the corpus states how it
+was taken" says (#4236).
 
 A verdict missing `RATCHET-STATE` is incomplete, not merely short a
 paragraph. Say each thing once: a count, summary or inventory in a verdict
