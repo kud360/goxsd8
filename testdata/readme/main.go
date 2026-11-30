@@ -74,7 +74,8 @@ func main() {
 	// which means not proven invalid rather than valid.
 	fmt.Println(res.Standing())
 	for _, e := range res.Violations() { // []*xsderr.Error, in the order Result.Violations states
-		fmt.Println(e)
+		rule, line, col := e.Rule, e.Loc.Line, e.Loc.Col // key a dispatcher on rule
+		fmt.Printf("line %d, column %d: [%s] %s\n", line, col, rule, e.Msg)
 	}
 	if err := res.Err(); err != nil { // the assessment is INCOMPLETE, not invalid
 		fmt.Println(err)
