@@ -16,15 +16,58 @@
 // rules, and the file it writes; [CheckTargets] states which targets it
 // refuses whatever their Schemas hold.
 //
+// For a schema document with target namespace urn:example declaring
+//
+//	<xs:element name="order">
+//	  <xs:complexType>
+//	    <xs:sequence>
+//	      <xs:element name="item" type="xs:string" maxOccurs="unbounded"/>
+//	      <xs:element name="note" type="xs:string" minOccurs="0"/>
+//	      <xs:element name="payment">
+//	        <xs:complexType>
+//	          <xs:choice>
+//	            <xs:element name="card" type="xs:token"/>
+//	          </xs:choice>
+//	        </xs:complexType>
+//	      </xs:element>
+//	    </xs:sequence>
+//	    <xs:attribute name="id" type="xs:string" use="required"/>
+//	  </xs:complexType>
+//	</xs:element>
+//
+// the calls
+//
 //	s, err := parser.Parse("testdata/example.xsd")
 //	// ...
 //	errs := codegen.Generate([]codegen.Target{{Schema: s, Dir: "gen/order", Package: "order"}})
 //
-// ExampleGenerate, in codegen/example_test.go, runs those calls, into a
-// temporary directory, and prints the whole file Generate writes for that
-// schema, which is inside the slice "Coverage" states. Plain go doc does not
-// print Example functions: read it in that file, or on pkg.go.dev beside this
-// documentation.
+// on it write gen/order/xsd_gen.go, whose declarations, after its header and
+// package clause, read
+//
+//	// Order is generated from element {urn:example}order declared at testdata/example.xsd:4:3.
+//	type Order struct {
+//		Item    []string
+//		Note    *string
+//		Payment Payment
+//		Id      string
+//	}
+//
+//	// Payment is generated from element payment declared at testdata/example.xsd:9:9.
+//	type Payment interface {
+//		isPayment()
+//	}
+//
+//	// PaymentCard is generated from element card declared at testdata/example.xsd:12:15.
+//	type PaymentCard struct {
+//		Card string
+//	}
+//
+//	func (PaymentCard) isPayment() {}
+//
+// ExampleGenerate runs those calls, into a temporary directory, and prints the
+// whole file Generate writes for that schema, which is inside the slice
+// "Coverage" states. Plain go doc does not print Example functions: read it on
+// pkg.go.dev beside this documentation.
 //
 // # What you get
 //
@@ -53,7 +96,7 @@
 //     interface; {max occurs} above 1 → a slice ("{max occurs} above 1")
 //   - decimal → big.Rat, xs:integer and the unbounded integer types → big.Int,
 //     the bounded ones → the Go integer of their range ("For an atomic type",
-//     "Failing that")
+//     "Failing that", "A big.Int or big.Rat is held by value")
 //   - union → a sealed interface, one variant per basic member ("A union type")
 //   - facet, an enumeration included → no change of Go type: a user restriction
 //     of an atomic or list type gets the Go type its base gets, a restriction
