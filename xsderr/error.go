@@ -85,7 +85,8 @@ func (l Loc) String() string {
 
 // Error is the module's structured error currency: an error carrying the spec
 // Rule it concerns and the source Loc of the offending construct. Not every
-// *Error is a validity verdict.
+// *Error is a validity verdict. The package doc's "Using xsderr" says where to
+// read the whole list of an assessment's violations.
 //
 // An *Error whose Rule is RuleXMLWellFormed is an XML well-formedness fault,
 // and one whose Rule is RuleComponentInvariant is a representation-invariant
