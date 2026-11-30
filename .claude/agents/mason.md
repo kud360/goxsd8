@@ -33,7 +33,8 @@ counts — a fixture file, a README example, an emitted kind, a sum's arm,
 an export — sweep the same way for every sentence that lists or counts
 that set, grepping the names of the set's other members, since an
 inventory the diff never touched names none of the diff's own words
-(#3990).
+(#3990); your account states that grep's census ("The implementation
+account").
 When your diff writes the one statement that owns a fact (STYLE D3, "One
 fact, one encoding — no derivable state."), mechanism change or none, find
 every other place that states that fact, then delete each copy or point it
@@ -86,11 +87,9 @@ touch before claiming its status section current), P3 (an untracked
 fail-open, disclosing prose with no `GAP(` in its block, or a marker the
 diff adds or restates citing anything but an OPEN owner or P3b's `RULED
 permanent by #N` — never a closed issue, the one this landing closes
-included), P3a (a marker or comment the diff adds or rewrites that states
-a direction — "fail-open", "the direction is the withhold", "can only cost
-a win" — names the consumers by identifier and the direction each charges
-in, points at the marker that does, or claims none and says the direction
-is unestablished). Check the diff against these before handoff.
+included), P3a (your account states the census its reader list was
+written from, "The implementation account"). Check the diff against these
+before handoff.
 
 Spec-derived data tables — builtin properties, hfn definitions, regex and
 facet tables, rule catalogs — are NEVER hand-typed: write or extend a
@@ -218,6 +217,16 @@ commit the account names** — never retyped, summarised or reordered. A
 trimmed block says what it cut, and your rulings on the output go
 beneath the block, never into it (#4077). Where a figure comes from is
 docs/WORKFLOW.md's "Take a figure from the instrument that produces it".
+
+Write a STYLE P3a reader list, in a marker or comment the diff adds or
+rewrites, and the #3990 set sweep's rulings only from a census your
+account states. State it as docs/WORKFLOW.md's "A set taken from the
+tree or the corpus states how it was taken" says, adding the entry point
+it searched (every call of `Schema.ContentMatcher` outside `xsd`,
+repeated on any wrapper the direction passes through) and its hit count. Paste its output whole, as
+above, and beneath it rule each hit: a P3a hit is a reader the list
+names, or the marker or the account says why it is not one; a sweep hit is
+sound or edited (#4199).
 
 Name your own worktree branch and every commit SHA on it — the history
 you can observe — plus the destination `wip/issue-<N>` branch by name and
