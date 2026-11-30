@@ -329,18 +329,23 @@ counts.
 5. **Judge.** Where step 4 owed a warden diff review, delegate the
    arbiter only once that verdict is posted and, on revise, each finding
    is fixed on `wip/issue-<N>`: by your transcription where the revise
-   states the replacement text (WORKFLOW's pen), otherwise by a mason
-   repair round briefed from the revise, which no reject cap counts. The
-   warden does not re-review the fix; the arbiter judges it with the rest
-   of the diff (#2978). Then `git fetch origin main` and merge it forward
-   if it moved — before the arbiter, per WORKFLOW's **After the verdict**,
-   where it costs no round instead of one. After every merge forward that
-   precedes an arbiter round — this one, and the re-judge step 6's
-   Landing precondition 2 calls for — run `go vet ./...` on the committed
-   merged tree before you delegate; it type-checks the test files
-   `go build` skips, and must exit 0, else make the follow-up fixes the
-   merge implies per WORKFLOW's **Merge-conflict resolution**, as a
-   follow-up commit and never an amend (#2026). Then delegate to
+   states the replacement text (WORKFLOW's pen, its commit body linking
+   the transcribed comment by its `issuecomment-` URL), otherwise by a
+   mason repair round briefed from the revise, which no reject cap
+   counts. The warden does not re-review the fix; the arbiter judges it
+   with the rest of the diff (#2978). Then `git fetch origin main` and
+   merge it forward if it moved — before the arbiter, per WORKFLOW's
+   **After the verdict**, where it costs no round instead of one. After
+   every transcription commit or merge forward that precedes an arbiter
+   round — this one, and the re-judge step 6's Landing precondition 2
+   calls for — run CLAUDE.md's gate, whole, on the committed tree you
+   delegate, once after your last commit and again after any commit that
+   repairs it (#4102). Repair a failure — other than part 4's on the
+   candidate superseded passes a mason report names, below — by the
+   follow-up fixes a merge implies per WORKFLOW's **Merge-conflict
+   resolution**, as a follow-up commit and never an amend (#2026), or by
+   your transcription where WORKFLOW's pen calls the fix mechanical,
+   otherwise by a mason repair round. Then delegate to
    **arbiter**, its brief's parts as files the REST read wrote (the brief
    rule above), with worktree isolation like any subagent that writes: on
    accept it runs and banks the ratchet as its agent file requires, and its
