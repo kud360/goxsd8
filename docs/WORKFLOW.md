@@ -633,7 +633,11 @@ applied before filing and again before grounding something already filed:
   a rejected tree, a mason's probe — as its base on `origin/main` plus the
   change verbatim: the quoted sentence or hunk, or the thread comment that
   quotes it. Its branch SHA may follow as provenance, marked unreachable
-  after the squash (#2960).
+  after the squash (#2960). A planning session's own claim and status
+  commits never reach `main` under their SHA either, because its PR is
+  squash-merged: a probe run in that session cites the `origin/main`
+  commit the session branched from, plus any change of its own verbatim
+  (#4246).
 - **A marker arm never asks this issue's landing to cite this issue.**
   It says to remove the marker where the landing closes the gap, and
   names a separate open tracker for any part left open; `Tracked by
