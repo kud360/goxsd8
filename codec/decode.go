@@ -229,7 +229,7 @@ var ErrAbstractElement = errors.New("codec: the top-level element declaration ha
 //     declaration (codegen's package doc, "# Element declarations"), its
 //     {nillable}, which declines when other than exactly one governing type
 //     remains, or a {type table} slot holds xs:error, which a nilled instance is
-//     valid against (§3.3.4.3 cvc-type clause 3.1.3), a slot that does not
+//     valid against (§3.3.4.4 cvc-type clause 3.1.3), a slot that does not
 //     resolve declining so too, codegen wrapping the governing types' interface
 //     branch by branch; and, where the declaration is examined as a branch of a
 //     substitution group's sealed interface (the fourth bullet), whose branch

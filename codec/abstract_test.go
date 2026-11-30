@@ -411,7 +411,7 @@ const (
 // has no {type table} and whose {type definition} is a complex type with
 // {abstract} true: it carries xsi:type naming the governing type it is
 // written as (encoder.writeXsiType), first among its attributes, so that
-// validate accepts it (Structures §3.4.4.4 cvc-type clause 2, §3.3.4.3 cvc-elt
+// validate accepts it (Structures §3.3.4.4 cvc-type clause 2, §3.3.4.3 cvc-elt
 // clause 4) and Decode returns the value: as the document element, of one
 // member and of two, of empty, element-only and choice content, nillable in
 // either arm, its xsi:nil last; as a local particle beside one of the member's

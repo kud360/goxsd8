@@ -462,37 +462,34 @@
 // Append encodes each construct the list names under the conditions its
 // bullet states, into the Go type the bullet names where it names one:
 //
-//   - A top-level element declaration, as the document element's, not
-//     abstract, nillable or not, a nillable one where "# What decodes" admits
-//     it and its one governing type has no attribute use of xsi:nil whose
-//     {required} is true, with or without a value constraint, default or
-//     fixed, its value written as it is held, which items 6 and 7 of Append's
-//     doc hold to that constraint, each of whose {substitution group
-//     affiliations} names a top-level element declaration of the schema, each
-//     of whose {identity-constraint definitions} has a {selector} and {fields}
-//     icpath compiles, and for a keyref a {referenced key} whose own it
-//     compiles, with a {type table} none of whose slots holds a complex type
-//     with {abstract} true, or with none, its {type definition} such a type
-//     where the declaration is in no namespace or none of its governing types
-//     is, and each of whose governing types (codegen's package doc, "#
-//     Element declarations") is a simple type that encodes, a complex type
-//     that encodes, or xs:anyType itself. With no {type table} and such a
-//     {type definition}, its governing types are that type's members, and its
-//     element carries xsi:type naming the one it is written as, as below, so
-//     that it validates (Structures §3.4.4.4 cvc-type clause 2, §3.3.4.3
-//     cvc-elt clause 4) and decodes into the value's branch. With a {type
-//     table} of two or more governing types, or none, it encodes into codegen's
-//     sealed interface over them, whose branches [WithBranches] supplies, the
-//     branch a value holds written as an element of that branch's governing
-//     type, which item 7 of Append's doc holds to the type the table selects
-//     over the attributes it writes; with one, into that type's Go type, held
-//     so too, or, where codegen wraps a nillable declaration (codegen's package
-//     doc, "# Element declarations"), into codegen's Nillable over it, whose
-//     arms [WithBranches] supplies, the arm a value holds told apart by its Go
-//     type: the Content arm written as that type's value is, and the Nilled arm
-//     as an element carrying its Attributes as that type's attribute fields are
-//     written, then xsi:nil="true", and no character or element child, its
-//     {type table}'s selection read over those attributes, xsi:nil among them.
+//   - A top-level element declaration, as the document element's, not abstract, nillable or
+//     not, a nillable one where "# What decodes" admits it and its one governing type has
+//     no attribute use of xsi:nil whose {required} is true, with or without a value
+//     constraint, default or fixed, its value written as it is held, which items 6 and 7 of
+//     Append's doc hold to that constraint, each of whose {substitution group affiliations}
+//     names a top-level element declaration of the schema, each of whose
+//     {identity-constraint definitions} has a {selector} and {fields} icpath compiles, and
+//     for a keyref a {referenced key} whose own it compiles, whose {type table}, where it
+//     has one, has no slot holding a complex type with {abstract} true, and whose {type
+//     definition}, where it has no {type table} and is such a type, has no governing type
+//     in no namespace unless the declaration is in no namespace too, and each of whose
+//     governing types (codegen's package doc, "# Element declarations") is a simple type
+//     that encodes, a complex type that encodes, or xs:anyType itself. With no {type table}
+//     and such a {type definition}, its governing types are that type's members, and its
+//     element carries xsi:type naming the one it is written as, as below, so that it
+//     validates (Structures §3.3.4.4 cvc-type clause 2, §3.3.4.3 cvc-elt clause 4) and
+//     decodes into the value's branch. With two or more governing types, or none, it
+//     encodes into codegen's sealed interface over them, whose branches [WithBranches]
+//     supplies, the branch a value holds written as an element of that branch's governing
+//     type, which, with a {type table}, item 7 of Append's doc holds to the type the table
+//     selects over the attributes it writes; with one, into that type's Go type, held so
+//     too, or, where codegen wraps a nillable declaration (codegen's package doc, "#
+//     Element declarations"), into codegen's Nillable over it, whose arms [WithBranches]
+//     supplies, the arm a value holds told apart by its Go type: the Content arm written as
+//     that type's value is, and the Nilled arm as an element carrying its Attributes as
+//     that type's attribute fields are written, then xsi:nil="true", and no character or
+//     element child, its {type table}'s selection read over those attributes, xsi:nil among
+//     them.
 //   - A complex type with {abstract} false, no member of its {assertions},
 //     its own or inherited, whose {test} names fn:in-scope-prefixes,
 //     fn:namespace-uri-for-prefix or fn:resolve-QName, or the namespace axis
