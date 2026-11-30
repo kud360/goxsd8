@@ -471,24 +471,30 @@ func TestAppendAbstractType(t *testing.T) {
 }
 
 // TestAppendAbstractTypeNamespaces pins the spelling of the xsi:type Append
-// writes across namespaces, read from a.xsd, in urn:a, which imports o.xsd,
+// writes across namespaces. A document element in no namespace of foo, whose
+// one member fixedType is a restriction (ctA002's shape), is written with
+// fixedType unprefixed. The other rows read a.xsd, in urn:a, which imports o.xsd,
 // in urn:o, and n.xsd, in no namespace, each declaring an abstract type with
 // one member adding k: an element in urn:a of o:ab is written with xsi:type
 // pN:cc, and a local unqualified element of nab, in no namespace, inside one
 // in urn:a, with ncc unprefixed under xmlns="". An element in urn:a of nab,
-// the document element's and a qualified local particle's, has no spelling,
+// the document element's, a qualified local particle's, an <element ref>'s
+// and a substitution group's member's, h's member m, has no spelling,
 // since its own namespace is the default one where it is written and no
 // prefix can be bound to no namespace: Append and CheckAppend decline it by
 // constructUnspellableXsiType, its declaration's construct.
 func TestAppendAbstractTypeNamespaces(t *testing.T) {
 	const member = `<xs:complexType name="%[1]sab" abstract="true"/><xs:complexType name="%[1]scc"><xs:complexContent><xs:extension base="%[2]sab"><xs:attribute name="k" type="xs:string"/></xs:extension></xs:complexContent></xs:complexType>`
 	schema, err := parser.Parse("a.xsd", parser.WithResolver(loader.Map(map[string]string{
-		"a.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:o="urn:o" targetNamespace="urn:a">
+		"a.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:o="urn:o" xmlns:a="urn:a" targetNamespace="urn:a">
 		  <xs:import namespace="urn:o" schemaLocation="o.xsd"/><xs:import schemaLocation="n.xsd"/>
 		  <xs:element name="r" type="o:ab"/>
 		  <xs:element name="u"><xs:complexType><xs:sequence><xs:element name="y" type="nab"/></xs:sequence></xs:complexType></xs:element>
 		  <xs:element name="n" type="nab"/>
 		  <xs:element name="p"><xs:complexType><xs:sequence><xs:element name="x" type="nab" form="qualified"/></xs:sequence></xs:complexType></xs:element>
+		  <xs:element name="g"><xs:complexType><xs:sequence><xs:element ref="a:n"/></xs:sequence></xs:complexType></xs:element>
+		  <xs:element name="h"/><xs:element name="m" type="nab" substitutionGroup="a:h"/>
+		  <xs:element name="q"><xs:complexType><xs:sequence><xs:element ref="a:h"/></xs:sequence></xs:complexType></xs:element>
 		</xs:schema>`,
 		"o.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:o="urn:o" targetNamespace="urn:o">` + fmt.Sprintf(member, "", "o:") + `</xs:schema>`,
 		"n.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">` + fmt.Sprintf(member, "n", "n") + `</xs:schema>`,
@@ -526,6 +532,12 @@ func TestAppendAbstractTypeNamespaces(t *testing.T) {
 		{"a qualified local particle", func(t *testing.T) ([]byte, error) {
 			return appendChecked(t, []byte("pre"), schema, strict.New(), aname("p"), struct{ X abK }{})
 		}, "element {urn:a}x declared at a.xsd:6:55, which has the governing type ncc, defined at n.xsd:1:100, in no namespace"},
+		{"an <element ref>", func(t *testing.T) ([]byte, error) {
+			return appendChecked(t, []byte("pre"), schema, strict.New(), aname("g"), struct{}{})
+		}, "element {urn:a}n declared at a.xsd:5:5, which has the governing type ncc, defined at n.xsd:1:100, in no namespace"},
+		{"a substitution group's member", func(t *testing.T) ([]byte, error) {
+			return appendChecked(t, []byte("pre"), schema, strict.New(), aname("q"), struct{}{})
+		}, "element {urn:a}m declared at a.xsd:8:27, which has the governing type ncc, defined at n.xsd:1:100, in no namespace"},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			got, err := row.append(t)
