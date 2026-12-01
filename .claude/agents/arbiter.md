@@ -72,7 +72,9 @@ run's output. A PREDICTION of `unchanged` derived from `go list -deps
 what another document says — a spec, a package `doc.go`, STYLE,
 ARCHITECTURE: its sentence verbatim, located by file and heading or
 identifier, as WORKFLOW's "Claims that outlive the session" requires
-(#2323). A bar on a cited rule's structure, such as an E4 citation bar
+(#2323). A bar citing `go tool restatements` is worded as
+`tools/restatements`' package doc's summary paragraph states (#4256).
+A bar on a cited rule's structure, such as an E4 citation bar
 naming its clauses, quotes that rule's clause list from
 `docs/specs/md/`, whether or not the issue has a `## Spec` (#2371).
 

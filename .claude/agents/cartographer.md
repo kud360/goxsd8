@@ -185,7 +185,8 @@ Fill every section; write "n/a" or "none" rather than dropping one.
  against over-charging or pin existing behaviour, each guard row failing
  under the misreading it guards against (#1913), and what its input does
  at the stated base, probed or read there and saying which, or written as
- a hypothesis (#3550)>
+ a hypothesis (#3550); a bar citing `go tool restatements` is worded as
+ `tools/restatements`' package doc's summary paragraph states (#4256)>
 
 ## Surface
 <exported-identifier additions or changes — or "none">
