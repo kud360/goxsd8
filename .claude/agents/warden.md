@@ -100,10 +100,10 @@ each:
 - **What a writer admits** — an encoder, or any path that emits an
   instance it does not assess. For each component kind it admits, the
   statement lists every property `validate` reads on that component in the
-  rules the output is assessed by and in `xmlschema11-1.md` §5.3 Missing
-  Sub-components, taken from `docs/specs/md/` and named by rule ID or by
-  that heading, and marks each one declined (naming its construct) or
-  checked (naming its site). A property it does not name is not admitted
+  rules the output is assessed by and in
+  `docs/specs/md/xmlschema11-1.md` §5.3 Missing Sub-components, taken
+  from `docs/specs/md/` and named by rule ID or by that heading, and marks
+  each one declined (naming its construct) or checked (naming its site). A property it does not name is not admitted
   (#3838). A property it rules `validate` does not read is marked probed —
   a `validate` run on an instance governed by a component carrying that
   property in the shape that would charge — or inferred, a hypothesis the
