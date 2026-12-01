@@ -208,7 +208,14 @@ counts.
    - a target case's decline: a `GOXSD_DECLINES=1` token names the exit
      that declined, not the construct, so a case counts as held by the
      issue's construct alone only once its whole `{test}` or document is
-     read for a second declining construct (#2582).
+     read for a second declining construct (#2582);
+   - a test row the grounding writes or restates — a bar row, a guard
+     row, or the replacement for a falsified one — by its outcome under
+     the misreading or mutation it names, run or read off a probe already
+     in the grounding: the mutation reaching code the row exercises does
+     not show the row fails, and a probe showing it reaches none rules the
+     row non-discriminating, dropped or kept as a regression row named so
+     (#4207).
 
    **ACCEPTANCE** — rule every bullet as the filer wrote it, against the
    current tree. Two questions, and a bullet fails on either: **can this
