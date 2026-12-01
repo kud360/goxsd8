@@ -124,6 +124,23 @@ type (
 	}
 )
 
+// abNsGroup, abNsH and abNsM are the HSubstitutionGroup interface and its
+// branches codegen emits for TestAppendAbstractTypeNamespaces' q, and abNsW,
+// abNsWAcc and abNsWMcc the W interface and its branches for its w.
+type (
+	abNsGroup interface{ isAbNsGroup() }
+	abNsH     struct{ H member }
+	abNsM     struct{ M abK }
+	abNsW     interface{ isAbNsW() }
+	abNsWAcc  struct{ Acc struct{ J *string } }
+	abNsWMcc  struct{ Mcc abK }
+)
+
+func (abNsH) isAbNsGroup() {}
+func (abNsM) isAbNsGroup() {}
+func (abNsWAcc) isAbNsW()  {}
+func (abNsWMcc) isAbNsW()  {}
+
 func (abFlatA) isAbFlatChoice() {}
 func (abFlatB) isAbFlatChoice() {}
 func (abSubH) isAbSubGroup()    {}
@@ -479,10 +496,12 @@ func TestAppendAbstractType(t *testing.T) {
 // pN:cc, and a local unqualified element of nab, in no namespace, inside one
 // in urn:a, with ncc unprefixed under xmlns="". An element in urn:a of nab,
 // the document element's, a qualified local particle's, an <element ref>'s
-// and a substitution group's member's, h's member m, has no spelling,
-// since its own namespace is the default one where it is written and no
-// prefix can be bound to no namespace: Append and CheckAppend decline it by
-// constructUnspellableXsiType, its declaration's construct.
+// and a substitution group's member's, h's member m, is written under no
+// default namespace, its name pN:Local, with ncc unprefixed (encoder.startTag).
+// w, in urn:a, is of n.xsd's mab, whose members are acc, in urn:a, adding j,
+// and n.xsd's mcc: each branch is written with an xsi:type naming it, acc's
+// element binding urn:a as its default, mcc's none, and CheckAppend accepts
+// the declaration.
 func TestAppendAbstractTypeNamespaces(t *testing.T) {
 	const member = `<xs:complexType name="%[1]sab" abstract="true"/><xs:complexType name="%[1]scc"><xs:complexContent><xs:extension base="%[2]sab"><xs:attribute name="k" type="xs:string"/></xs:extension></xs:complexContent></xs:complexType>`
 	schema, err := parser.Parse("a.xsd", parser.WithResolver(loader.Map(map[string]string{
@@ -495,9 +514,11 @@ func TestAppendAbstractTypeNamespaces(t *testing.T) {
 		  <xs:element name="g"><xs:complexType><xs:sequence><xs:element ref="a:n"/></xs:sequence></xs:complexType></xs:element>
 		  <xs:element name="h"/><xs:element name="m" type="nab" substitutionGroup="a:h"/>
 		  <xs:element name="q"><xs:complexType><xs:sequence><xs:element ref="a:h"/></xs:sequence></xs:complexType></xs:element>
+		  <xs:complexType name="acc"><xs:complexContent><xs:extension base="mab"><xs:attribute name="j" type="xs:string"/></xs:extension></xs:complexContent></xs:complexType>
+		  <xs:element name="w" type="mab"/>
 		</xs:schema>`,
 		"o.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:o="urn:o" targetNamespace="urn:o">` + fmt.Sprintf(member, "", "o:") + `</xs:schema>`,
-		"n.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">` + fmt.Sprintf(member, "n", "n") + `</xs:schema>`,
+		"n.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">` + fmt.Sprintf(member, "n", "n") + fmt.Sprintf(member, "m", "m") + `</xs:schema>`,
 	})))
 	if err != nil {
 		t.Fatal(err)
@@ -521,33 +542,27 @@ func TestAppendAbstractTypeNamespaces(t *testing.T) {
 		abRound(aname("u"), struct{ Y abK }{Y: abK{K: str("v")}}, `<u xmlns="urn:a"><y xmlns="" xmlns:p1="http://www.w3.org/2001/XMLSchema-instance" p1:type="ncc" k="v"/></u>`,
 			[]xsd.QName{{Local: "ncc"}})(t, schema)
 	})
+	ncc := []xsd.QName{{Local: "ncc"}}
+	xsi := `xmlns:p2="http://www.w3.org/2001/XMLSchema-instance" p2:type="ncc" k="v"`
 	for _, row := range []struct {
-		name   string
-		append func(t *testing.T) ([]byte, error)
-		want   string
+		name string
+		run  func(*testing.T, *xsd.Schema)
 	}{
-		{"the document element", func(t *testing.T) ([]byte, error) {
-			return appendChecked(t, []byte("pre"), schema, strict.New(), aname("n"), abK{})
-		}, "element {urn:a}n declared at a.xsd:5:5, which has the governing type ncc, defined at n.xsd:1:100, in no namespace"},
-		{"a qualified local particle", func(t *testing.T) ([]byte, error) {
-			return appendChecked(t, []byte("pre"), schema, strict.New(), aname("p"), struct{ X abK }{})
-		}, "element {urn:a}x declared at a.xsd:6:55, which has the governing type ncc, defined at n.xsd:1:100, in no namespace"},
-		{"an <element ref>", func(t *testing.T) ([]byte, error) {
-			return appendChecked(t, []byte("pre"), schema, strict.New(), aname("g"), struct{}{})
-		}, "element {urn:a}n declared at a.xsd:5:5, which has the governing type ncc, defined at n.xsd:1:100, in no namespace"},
-		{"a substitution group's member", func(t *testing.T) ([]byte, error) {
-			return appendChecked(t, []byte("pre"), schema, strict.New(), aname("q"), struct{}{})
-		}, "element {urn:a}m declared at a.xsd:8:27, which has the governing type ncc, defined at n.xsd:1:100, in no namespace"},
+		{"the document element", abRound(aname("n"), abK{K: str("v")}, `<p1:n xmlns:p1="urn:a" `+xsi+`/>`, ncc)},
+		{"a qualified local particle", abRound(aname("p"), struct{ X abK }{X: abK{K: str("v")}}, `<p xmlns="urn:a"><p1:x xmlns="" xmlns:p1="urn:a" `+xsi+`/></p>`, ncc)},
+		{"an <element ref>", abRound(aname("g"), struct{ N abK }{N: abK{K: str("v")}}, `<g xmlns="urn:a"><p1:n xmlns="" xmlns:p1="urn:a" `+xsi+`/></g>`, ncc)},
+		{"a substitution group's member", abRound(aname("q"), struct{ H abNsGroup }{H: abNsM{M: abK{K: str("v")}}},
+			`<q xmlns="urn:a"><p1:m xmlns="" xmlns:p1="urn:a" `+xsi+`/></q>`, ncc, WithBranches[abNsGroup](abNsH{}, abNsM{}))},
+		{"two members, the one in the element's namespace", abRound(aname("w"), abNsW(abNsWAcc{Acc: struct{ J *string }{J: str("v")}}),
+			`<w xmlns="urn:a" xmlns:p1="http://www.w3.org/2001/XMLSchema-instance" p1:type="acc" j="v"/>`, []xsd.QName{aname("acc")}, WithBranches[abNsW](abNsWAcc{}, abNsWMcc{}))},
+		{"two members, the one in no namespace", abRound(aname("w"), abNsW(abNsWMcc{Mcc: abK{K: str("v")}}),
+			`<p1:w xmlns:p1="urn:a" xmlns:p2="http://www.w3.org/2001/XMLSchema-instance" p2:type="mcc" k="v"/>`, []xsd.QName{{Local: "mcc"}}, WithBranches[abNsW](abNsWAcc{}, abNsWMcc{}))},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			got, err := row.append(t)
-			d := asDecline(t, err, "codec does not encode "+constructUnspellableXsiType.name()+": "+row.want)
-			if d.Construct() != (Construct{constructUnspellableXsiType}) {
-				t.Errorf("Construct %v, want constructUnspellableXsiType's", d.Construct())
-			}
-			if string(got) != "pre" {
-				t.Errorf("Append wrote %q", got)
-			}
+			row.run(t, schema)
 		})
+	}
+	if err := CheckAppend[abNsW](schema, aname("w"), WithBranches[abNsW](abNsWAcc{}, abNsWMcc{})); err != nil {
+		t.Errorf("CheckAppend of w, its members in urn:a and in no namespace = %v, want nil", err)
 	}
 }
