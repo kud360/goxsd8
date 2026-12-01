@@ -202,6 +202,27 @@ goxsd8: validate: instances=1 clean=0 undecided=1 invalid=0 faulted=0
 `goxsd8 -help` states the JSON shape in brief, and
 `go doc github.com/kud360/goxsd8/validate/jsonsrc` renders the full mapping.
 
+In your own module, run `gen` through `go generate`: put the directive in a
+Go file of the package whose directory the paths start from, such as
+`gen.go` in the module root,
+
+```go
+package consumer
+
+//go:generate goxsd8 gen -schema schemas/order.xsd -out ./internal/order
+```
+
+and run `go generate ./...` with `goxsd8` on your PATH. The `-schema` and
+`-out` paths resolve against that package's directory, where `go generate`
+runs the command (`go help generate`). The package written there takes its
+import path from your module, `example.com/consumer/internal/order` in a
+module `example.com/consumer`, by the rule the `gen` paragraph of
+`goxsd8 -help` states. It needs no `require` in your go.mod: it imports
+only the standard library and your own module's packages (`go doc
+github.com/kud360/goxsd8/codegen`, "Simple types", and `go doc
+github.com/kud360/goxsd8/codegen Generate`). A program that imports the
+library itself takes the `go get` line below.
+
 ### Library
 
 Seeding the builtin datatypes and compiling a schema set both work TODAY.
@@ -211,6 +232,18 @@ that module's root, and needs no `replace` directive:
 ```sh
 go get github.com/kud360/goxsd8@main            # in YOUR module, not this checkout
 ```
+
+Find your task's package and entry point here:
+
+| Task | Package | Entry point |
+|---|---|---|
+| Compile a schema | `parser` | `parser.Parse` |
+| Validate an XML instance | `validate/xmlsrc` | `validate.New`, then `xmlsrc.Validate` |
+| Validate a JSON instance | `validate/jsonsrc` | `validate.New`, then `jsonsrc.Validate` |
+| Generate Go types | `codegen` | `codegen.Generate` |
+| Decode and encode an instance | `codec` | `codec.Decode`, `codec.Append` |
+| Resolve schema documents | `loader` | `loader.Dir`, `loader.FS` |
+| Classify an error | `xsderr` | `xsderr.RuleOf` |
 
 The program below and its continuations open the CLI section's files, so run
 it with `testdata/readme/` as the working directory. That directory sits
