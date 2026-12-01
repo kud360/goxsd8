@@ -15,7 +15,8 @@ same commit, so `git blame` on an expectations file always explains the
 flip.
 
 `readme/` holds every file the top-level README's CLI and Library examples
-name. The examples after the first run from it; the first writes its files
+name, but for those of its `go generate` recipe, which lie in the reader's own
+module. The examples after the first run from it; the first writes its files
 with heredocs into a fresh directory, and the copies here are the ones
 `TestReadmeTranscripts` in `cmd/goxsd8/readme_test.go` runs its transcripts
 against. `TestReadmeFixtures` in the root `readme_test.go` holds each file

@@ -131,7 +131,8 @@ zero.xml:1:1: [cvc-type] element qty's value "0" is not a valid xs:positiveInteg
 goxsd8: validate: instances=1 clean=0 undecided=0 invalid=1 faulted=0
 ```
 
-Every file these examples and the Library ones name is committed in
+Every file these examples and the Library ones name, but for the `go
+generate` recipe's files in your own module, is committed in
 `testdata/readme/`, the first example's three included, and README shows
 only some of them, so the examples after the first run from a clone, not
 from the `go install …@main` binary alone: clone as the Quickstart does,
