@@ -864,9 +864,10 @@ and element-side governed content, assessed (`b2689e62`), #4185 a complex
 type with {assertions} (`773ffe5b`) and #4186 an {open content}
 (`6c559801`). #4232 landed a nillable declaration's `Nillable[T, A]`
 (`df5db1ae`) and #4251 a simple type with an assertions facet
-(`05ae5379`). The open slices are the Status section's Tier A, each filed
-from the table's row of that name; #4290 is the last row that is not by
-design, and #4293 rules the fast path's first slice once it lands.
+(`05ae5379`), and #4290 an element of an abstract complex type
+(`012eebcc`). The open slices are the Status section's Tier A, each filed
+from the table's row of that name; #4296 holds the last row that is not
+by design, and #4293 rules the fast path's first slice.
 #3863 added `codec.CheckAppend`, Append's start-up check, and #3898
 `codec.ErrInvalidValue`, Append's item 6 class; #4119 added
 `codec.ErrUndeclaredElement` and `codec.ErrAbstractElement`, which mark
