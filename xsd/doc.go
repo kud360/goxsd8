@@ -150,8 +150,9 @@
 // answers the expanded-name half of the second one without resolving
 // anything, so a consumer comparing names alone cannot fail.
 //
-// This section is shipped surface — see the package Examples for the
-// construct → Finalize → query sequence.
+// This section is shipped surface: Example_buildFinalizeQuery runs the
+// construct → Finalize → query sequence. Plain go doc does not print Example
+// functions: read them on pkg.go.dev beside this documentation.
 //
 // # Mapping rules
 //
@@ -279,8 +280,12 @@
 //
 // A consumer that wants the whole model rather than one sequence still
 // traverses it by hand, switching Particle.Term over the TermOrRef sealed
-// sum and then, for the ResolvedTerm branch, over the Term sealed sum; the
-// package Examples walk one end to end.
+// sum and then, for the ResolvedTerm branch, over the Term sealed sum.
+// Example_contentModelTraversal walks one model end to end,
+// Example_termOrRefDiscrimination isolates the two-level switch, and
+// Example_contentModelRefs follows the ElementDeclarationRef and ModelGroupRef
+// branches through a parsed schema; read them where the Query API section
+// says.
 //
 // # Planned contract (M9 — not yet implemented)
 //
