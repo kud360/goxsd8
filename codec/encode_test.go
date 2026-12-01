@@ -18,6 +18,7 @@ import (
 	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/codec/testdata/readme/order"
 	"github.com/kud360/goxsd8/internal/goshape"
+	"github.com/kud360/goxsd8/internal/xmlqname"
 	"github.com/kud360/goxsd8/loader"
 	"github.com/kud360/goxsd8/parser"
 	"github.com/kud360/goxsd8/parser/xmltree"
@@ -2966,8 +2967,13 @@ func TestAppendComplexParticleInvalid(t *testing.T) {
 // whose attribute a is of xs:QName (at); an element of that attribute and of
 // repeated xs:QName children c (pc); and an element of two unqualified
 // children in no namespace, c of xs:QName and p of prefixed, a pattern
-// admitting only a prefixed lexical (nons); and an element of a child w of
-// xs:anyType, then a child q of xs:QName (rq).
+// admitting only a prefixed lexical (nons); an element of a child w of
+// xs:anyType, then a child q of xs:QName (rq); an element of an attribute a
+// and children c, in urn:s, and d, unqualified, each of xs:QName (pn); an
+// element of an <element ref> to pn (opn); an element of simple content
+// extending xs:QName by an attribute b (sc); an element of a union of xs:int
+// and xs:QName (un); and a nillable element of a child c and an attribute a,
+// each of xs:QName (na).
 const encodeQNameSchema = `<xs:notation name="png" public="image/png"/><xs:notation name="gif" public="image/gif"/>
   <xs:simpleType name="nt"><xs:restriction base="xs:NOTATION"><xs:enumeration value="s:png"/></xs:restriction></xs:simpleType>
   <xs:simpleType name="qe"><xs:restriction base="xs:QName"><xs:enumeration value="s:x"/></xs:restriction></xs:simpleType>
@@ -2987,11 +2993,20 @@ const encodeQNameSchema = `<xs:notation name="png" public="image/png"/><xs:notat
   <xs:element name="nons"><xs:complexType><xs:sequence><xs:element name="c" type="xs:QName" form="unqualified"/>
     <xs:element name="p" type="s:prefixed" form="unqualified"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="rq"><xs:complexType><xs:sequence><xs:element name="w" type="xs:anyType"/>
-    <xs:element name="q" type="xs:QName"/></xs:sequence></xs:complexType></xs:element>`
+    <xs:element name="q" type="xs:QName"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="pn"><xs:complexType><xs:sequence><xs:element name="c" type="xs:QName"/>
+    <xs:element name="d" type="xs:QName" form="unqualified"/></xs:sequence><xs:attribute name="a" type="xs:QName"/></xs:complexType></xs:element>
+  <xs:element name="opn"><xs:complexType><xs:sequence><xs:element ref="s:pn"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="sc"><xs:complexType><xs:simpleContent><xs:extension base="xs:QName"><xs:attribute name="b" type="xs:string"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>
+  <xs:element name="un"><xs:simpleType><xs:union memberTypes="xs:int xs:QName"/></xs:simpleType></xs:element>
+  <xs:element name="na" nillable="true"><xs:complexType><xs:sequence><xs:element name="c" type="xs:QName"/></xs:sequence>
+    <xs:attribute name="a" type="xs:QName"/></xs:complexType></xs:element>`
 
-// qnameList, qnameAt, qnameParent, qnameNoNS and qnameAfterRaw are the
-// types codegen emits for encodeQNameSchema's l, at, pc, nons and rq, which
-// item 5 of Append's doc holds them to.
+// qnameList, qnameAt, qnameParent, qnameNoNS, qnameAfterRaw, qnamePN,
+// qnameOPN, qnameSC and qnameUn are the types codegen emits for
+// encodeQNameSchema's l, at, pc, nons, rq, pn, opn, sc and un, qnameUnInt and
+// qnameUnQName un's variants, and qnameNa and qnameNaAttrs the T and A of
+// na's Nillable, which item 5 of Append's doc holds them to.
 type (
 	qnameList   []tQName
 	qnameAt     struct{ A *tQName }
@@ -3004,18 +3019,39 @@ type (
 		W anyType
 		Q tQName
 	}
+	qnamePN struct {
+		C, D tQName
+		A    *tQName
+	}
+	qnameOPN struct{ Pn qnamePN }
+	qnameSC  struct {
+		Value tQName
+		B     *string
+	}
+	qnameUn      interface{ isQnameUn() }
+	qnameUnInt   int32
+	qnameUnQName tQName
+	qnameNa      struct {
+		C tQName
+		A *tQName
+	}
+	qnameNaAttrs struct{ A *tQName }
 )
+
+func (qnameUnInt) isQnameUn()   {}
+func (qnameUnQName) isQnameUn() {}
 
 // TestAppendQNames pins how Append spells an xs:QName or xs:NOTATION value,
 // as the package doc's "# What encodes" states, each document accepted by
 // validate and decoded back equal: unprefixed in its element's own namespace,
-// the absent one included; xml:Local for the XML namespace, undeclared; and
-// otherwise under a prefix p1, p2, … declared on the start tag of the element
-// it is written on, its namespace name escaped, reused where an ancestor's or
-// an earlier value's start tag declares it in scope, and declared again by a
-// sibling, whose scope the earlier sibling's declaration has left, a raw-held
-// sibling's Namespaces included; in an attribute, an element, a list holding
-// a prefixed and an unprefixed item, and an xs:NOTATION enumeration.
+// and in the absent one where its element is in none; xml:Local for the XML
+// namespace, undeclared; and otherwise under a prefix p1, p2, … declared on
+// the start tag of the element it is written on, its namespace name escaped,
+// reused where an ancestor's or an earlier value's start tag declares it in
+// scope, and declared again by a sibling, whose scope the earlier sibling's
+// declaration has left, a raw-held sibling's Namespaces included; in an
+// attribute, an element, a list holding a prefixed and an unprefixed item,
+// and an xs:NOTATION enumeration.
 func TestAppendQNames(t *testing.T) {
 	schema := schemaOf(t, encodeQNameSchema)
 	for _, row := range []struct {
@@ -3063,16 +3099,137 @@ func TestAppendQNames(t *testing.T) {
 	})
 }
 
+// TestAppendQNameAbsent pins Append's write of an element in a namespace whose
+// start tag spells an xs:QName value of absent namespace name, in its content
+// or an attribute, as the package doc's "# What encodes" states
+// (encoder.startTag): it has no default namespace in scope, xmlns="" where its
+// parent's is urn:s, and its name is p1:Local under xmlns:p1="urn:s", so that
+// the unprefixed value resolves to no namespace. Each document round-trips
+// with its bytes pinned, and each value written resolves, by xmlqname.Resolve
+// under the bindings in scope where it is written (resolvedAt), to the value
+// held: q and at as the document element and c inside pc, in urn:s; and pn
+// as the document element and inside opn, in urn:s, its children c, in urn:s,
+// holding a value in urn:s, under xmlns="urn:s", and d, in no namespace,
+// holding one in none, under no declaration; and, as the document element, a
+// list item (l), simple content (sc), a union's xs:QName variant (un) and a
+// nilled element's attribute (na), one row per value startTag's absent is
+// read from (scalar.spellsAbsent, attributesSpellAbsent, texter). An element
+// whose start tag spells no such value keeps urn:s as its default
+// (TestAppendQNames).
+func TestAppendQNameAbsent(t *testing.T) {
+	schema := schemaOf(t, encodeQNameSchema)
+	absent := func(local string) xsd.QName { return xsd.QName{Local: local} }
+	for _, row := range []struct {
+		name string
+		run  func(t *testing.T) []byte
+		at   []resolvedLexical
+	}{
+		{"the document element's content", func(t *testing.T) []byte {
+			return roundTrip(t, schema, sname("q"), tQName{Local: "x"}, `<p1:q xmlns:p1="urn:s">x</p1:q>`, deepEqual[tQName])
+		}, []resolvedLexical{{"q", "", absent("x")}}},
+		{"a child's content, under a default", func(t *testing.T) []byte {
+			return roundTrip(t, schema, sname("pc"), qnameParent{C: []tQName{{Local: "x"}}}, `<pc xmlns="urn:s"><p1:c xmlns="" xmlns:p1="urn:s">x</p1:c></pc>`, deepEqual[qnameParent])
+		}, []resolvedLexical{{"c", "", absent("x")}}},
+		{"the document element's attribute", func(t *testing.T) []byte {
+			return roundTrip(t, schema, sname("at"), qnameAt{A: &tQName{Local: "x"}}, `<p1:at xmlns:p1="urn:s" a="x"/>`, deepEqual[qnameAt])
+		}, []resolvedLexical{{"at", "a", absent("x")}}},
+		{"the document element's attribute, its children in urn:s and in none", func(t *testing.T) []byte {
+			v := qnamePN{A: &tQName{Local: "x"}, C: tQName{Space: "urn:s", Local: "y"}, D: tQName{Local: "z"}}
+			return roundTrip(t, schema, sname("pn"), v, `<p1:pn xmlns:p1="urn:s" a="x"><c xmlns="urn:s">y</c><d>z</d></p1:pn>`, deepEqual[qnamePN])
+		}, []resolvedLexical{{"pn", "a", absent("x")}, {"c", "", sname("y")}, {"d", "", absent("z")}}},
+		{"a child's attribute, under a default, its children in urn:s and in none", func(t *testing.T) []byte {
+			v := qnameOPN{Pn: qnamePN{A: &tQName{Local: "x"}, C: tQName{Space: "urn:s", Local: "y"}, D: tQName{Local: "z"}}}
+			return roundTrip(t, schema, sname("opn"), v, `<opn xmlns="urn:s"><p1:pn xmlns="" xmlns:p1="urn:s" a="x"><c xmlns="urn:s">y</c><d>z</d></p1:pn></opn>`, deepEqual[qnameOPN])
+		}, []resolvedLexical{{"pn", "a", absent("x")}, {"c", "", sname("y")}, {"d", "", absent("z")}}},
+		{"a list item", func(t *testing.T) []byte {
+			return roundTrip(t, schema, sname("l"), qnameList{{Space: "urn:s", Local: "y"}, {Local: "x"}}, `<p1:l xmlns:p1="urn:s">p1:y x</p1:l>`, deepEqual[qnameList])
+		}, nil},
+		{"simple content", func(t *testing.T) []byte {
+			return roundTrip(t, schema, sname("sc"), qnameSC{Value: tQName{Local: "x"}}, `<p1:sc xmlns:p1="urn:s">x</p1:sc>`, deepEqual[qnameSC])
+		}, []resolvedLexical{{"sc", "", absent("x")}}},
+		{"a union's xs:QName variant", func(t *testing.T) []byte {
+			return roundTrip(t, schema, sname("un"), qnameUn(qnameUnQName{Local: "x"}), `<p1:un xmlns:p1="urn:s">x</p1:un>`, deepEqual[qnameUn],
+				WithBranches[qnameUn](qnameUnInt(0), qnameUnQName{}))
+		}, []resolvedLexical{{"un", "", absent("x")}}},
+		{"a nilled element's attribute", func(t *testing.T) []byte {
+			v := nillable[qnameNa, qnameNaAttrs](nilled[qnameNa, qnameNaAttrs]{Attributes: qnameNaAttrs{A: &tQName{Local: "x"}}})
+			return roundTrip(t, schema, sname("na"), v, `<p1:na xmlns:p1="urn:s" a="x" xmlns:p2="http://www.w3.org/2001/XMLSchema-instance" p2:nil="true"/>`,
+				deepEqual[nillable[qnameNa, qnameNaAttrs]], nilArms[qnameNa, qnameNaAttrs]())
+		}, []resolvedLexical{{"na", "a", absent("x")}}},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			data := row.run(t)
+			for _, at := range row.at {
+				if got := resolvedAt(t, data, at.element, at.attr); got != at.want {
+					t.Errorf("%s: the value written on %s, attribute %q, resolves to %v, want %v", data, at.element, at.attr, got, at.want)
+				}
+			}
+		})
+	}
+}
+
+// resolvedLexical is a value resolvedAt reads: the content of the first
+// element named element, or its attribute attr where attr is not empty, and
+// the expanded name it is to resolve to.
+type resolvedLexical struct {
+	element, attr string
+	want          xsd.QName
+}
+
+// resolvedAt returns the expanded name the first element of data whose local
+// name is element holds as its character content, or as the value of its
+// unqualified attribute attr where attr is not empty, resolved by
+// xmlqname.Resolve against the bindings in scope on that element (Datatypes
+// §3.3.18). An element it does not find, or a lexical that does not resolve,
+// fails t.
+func resolvedAt(t *testing.T, data []byte, element, attr string) xsd.QName {
+	t.Helper()
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	var start *xmltree.StartElement
+	for {
+		tok, err := r.Token()
+		if err != nil {
+			t.Fatalf("reading %s for %s: %v", data, element, err)
+		}
+		if s, ok := tok.(*xmltree.StartElement); ok && s.Name().Local() == element {
+			start = s
+			break
+		}
+	}
+	lexical := ""
+	if attr != "" {
+		i := slices.IndexFunc(start.Attributes(), func(a xmltree.Attribute) bool { return a.Name().Space() == "" && a.Name().Local() == attr })
+		if i < 0 {
+			t.Fatalf("%s: element %s carries no attribute %s", data, element, attr)
+		}
+		lexical = start.Attributes()[i].Value()
+	}
+	if attr == "" {
+		tok, err := r.Token()
+		if err != nil {
+			t.Fatalf("reading %s for the content of %s: %v", data, element, err)
+		}
+		text, ok := tok.(*xmltree.CharData)
+		if !ok {
+			t.Fatalf("%s: element %s holds no character content", data, element)
+		}
+		lexical = text.Data()
+	}
+	space, local, ok := xmlqname.Resolve(lexical, start.LookupPrefix)
+	if !ok {
+		t.Fatalf("%s: %q, on element %s, does not resolve", data, lexical, element)
+	}
+	return xsd.QName{Space: space, Local: local}
+}
+
 // TestAppendQNameInvalid pins items 6 and 7 of Append's doc and a backend
 // fault for an xs:QName or xs:NOTATION value: a namespace name holding no XML
 // 1.0 Char or the xmlns namespace, a Local the mapping's Parse rejects, a
 // list item spelled as another expanded name, a value outside an enumeration
 // of xs:QName or of xs:NOTATION, and a pattern's rejection of the spelling of
 // a value of no namespace, item 6; a pattern's rejection of the spelling of a
-// value of a namespace, an atom or a list, and a value of no namespace
-// written where the default namespace is not absent, item 7 by
-// constructQNameSpelling; and a backend with no xs:QName mapping, a plain
-// error.
+// value of a namespace, an atom or a list, item 7 by constructQNameSpelling;
+// and a backend with no xs:QName mapping, a plain error.
 func TestAppendQNameInvalid(t *testing.T) {
 	schema := schemaOf(t, encodeQNameSchema)
 	for _, row := range []struct {
@@ -3109,10 +3266,6 @@ func TestAppendQNameInvalid(t *testing.T) {
 		})
 	}
 	const spelling = "codec does not encode an xs:QName or xs:NOTATION value with no spelling Append writes where it is written: "
-	t.Run("no namespace under a default", func(t *testing.T) {
-		_, err := appendChecked(t, nil, schema, strict.New(), sname("q"), tQName{Local: "x"})
-		_ = asDecline(t, err, spelling+"simple type xs:QName, at tQName holding {Space , Local x}: its namespace name is absent where the default namespace in scope, its element's own, is urn:s")
-	})
 	t.Run("a pattern, prefixed", func(t *testing.T) {
 		_, err := appendChecked(t, nil, schema, strict.New(), sname("up"), tQName{Space: "urn:o", Local: "a"})
 		_ = asDecline(t, err, spelling+"simple type {urn:s}unprefixed defined at s.xsd:")

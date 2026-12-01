@@ -86,6 +86,9 @@ type scalarElem interface {
 	underlies(v reflect.Type, list bool) bool
 	// holdSets answers scalar.holdSets for a scalar of this element.
 	holdSets(v reflect.Type, list bool, site string, cx *checkContext) error
+	// spellsAbsent answers scalar.spellsAbsent for v, one value of this
+	// element, a list item for a list.
+	spellsAbsent(e *encoder, v reflect.Value) bool
 }
 
 // listItem is the {item type definition} of a list type (Datatypes §2.4.1.2):

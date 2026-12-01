@@ -352,8 +352,11 @@ func (b boundNillable) write(e *encoder, v reflect.Value, at writeAt, slot attri
 }
 
 // writeNilled writes the ·nilled· element at.el (§3.3.1 key-nilled) whose
-// Attributes, a value of A, is a: its start tag, then its xsi:type, where
-// encoder.writeXsiType writes one, then A's attribute fields' attributes as
+// Attributes, a value of A, is a: its start tag, under no default namespace
+// where its xsi:type names a type in no namespace or an attribute it writes
+// spells a value of absent namespace name (encoder.startTag,
+// encoder.attributesSpellAbsent), then its xsi:type, where encoder.xsiType
+// names one (encoder.writeXsiType), then A's attribute fields' attributes as
 // encoder.attributeFields writes T's, from field 0, none for a nil b.sum.attrs,
 // since cvc-complex-type clauses 2 to 4 hold for a nilled element, then xsi:nil
 // true, the literal true of xs:boolean, the {type definition} of the built-in
@@ -365,10 +368,14 @@ func (b boundNillable) write(e *encoder, v reflect.Value, at writeAt, slot attri
 // element (cvc-elt clause 5.1), and no fixed one reaches it (goshape.Nillable,
 // clause 3.2.3.2). Its error is a backend fault or selects'.
 func (b boundNillable) writeNilled(e *encoder, a reflect.Value, at writeAt) error {
-	name := at.el.Name()
-	outer, mark := e.startTag(name)
-	if err := e.writeXsiType(at); err != nil {
+	xsiType, typed, err := e.xsiType(at)
+	if err != nil {
 		return err
+	}
+	absent := typed && xsiType.Space == "" || b.sum.attrs != nil && e.attributesSpellAbsent(b.sum.attrs, a, 0)
+	tag, outer, mark := e.startTag(at.el.Name(), absent)
+	if typed {
+		e.writeXsiType(at, xsiType)
 	}
 	if b.sum.attrs != nil {
 		if err := e.attributeFields(b.sum.attrs, a, 0, at); err != nil {
@@ -379,7 +386,7 @@ func (b boundNillable) writeNilled(e *encoder, a reflect.Value, at writeAt) erro
 	if err := e.selects(at, e.tag); err != nil {
 		return err
 	}
-	e.textTag(name.Local, "", outer, mark)
+	e.textTag(tag, "", outer, mark)
 	return nil
 }
 

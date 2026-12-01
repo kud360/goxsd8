@@ -215,54 +215,52 @@ var ErrInvalidValue = errors.New("codec: Append: a value no valid document holds
 //     union accepts, so that Decode returns another variant or none, by the construct of the clause before, or for an xs:QName or xs:NOTATION member's
 //     spelling by its spelling's construct: xs:decimal 1 under a union of xs:int and xs:decimal is written 1, which Decode returns as the xs:int variant,
 //     though 1.0 decodes into the xs:decimal variant holding 1, so that a valid document holds the value and item 6 does not apply, whatever else rejects it;
-//     or an xs:QName or xs:NOTATION value whose namespace name is absent, written on an element whose namespace is not, which no unprefixed spelling resolves
-//     to there and no prefix can be bound to (Namespaces in XML §5 nsc-NoPrefixUndecl), whatever else rejects it; or xsi:type, xsi:nil, xsi:schemaLocation or
-//     xsi:noNamespaceSchemaLocation in an {attribute wildcard}'s field, whatever its value, since Decode never returns one of the four there, which
-//     cvc-complex-type clause 2 attributes to no wildcard; or xsi:nil on an element a wildcard particle's field or the open-content field holds, or in the
-//     content of an element of type xs:anyType itself, its own attributes among it, at any depth, whatever its value, since validate reads it there, under
-//     cvc-elt clause 3 or the built-in nil declaration's cvc-attribute clause 3, as validate's package doc, "# Contract", states, but on an element a skip
-//     wildcard particle's field or a skip {open content}'s field holds or at any depth below one, which is not assessed (§3.10.4.1 key-skipped, §3.3.4.6
-//     cvc-assess-elt clause 2); or xsi:type among the attributes of an element of type xs:anyType itself, whatever its value, since Decode declines an
-//     element carrying it there; or in a strict or lax {attribute wildcard}'s field an attribute whose governing top-level attribute declaration of schema,
-//     the one its expanded name resolves to (§3.2.4.2 key-governing-ad clause 3), has a {type definition} that is an atomic type whose primitive is xs:QName
-//     or xs:NOTATION, a list whose {item type definition} is one or a union with one among its basic members, whatever its value, since such a value means
-//     what the namespace bindings in scope where it is written make it mean (Datatypes §3.3.18, §3.3.19) and the field holds none beside it. GAP(codec): an
-//     xs:QName- or xs:NOTATION-dependent attribute in an {attribute wildcard} field, RULED permanent by #4161. Or an element a strict or lax wildcard
-//     particle's field holds whose expanded name no top-level element declaration of schema names and that has a ·locally declared type· in the complex type
-//     whose content it is written into, an element declaration of its expanded name that type's content model, or that of a type on its {base type
-//     definition} chain, contains, whatever its content and whether or not it holds xsi:type, since that type governs it (§3.3.4.6 key-governing-type-elem
-//     clauses 6 and 7, §3.4.6.4 key-ldt-elem); or an element the open-content field of a type whose {open content} has a strict or lax {wildcard} holds that
-//     has such a ·locally declared type· in that type, whether or not a top-level element declaration of schema names it, since that type governs it ahead of
-//     a declaration (key-governing-ed clause 4.3); or an element the open-content field of a type whose {open content} has {mode} interleave holds that a
-//     particle of its content model takes where Append writes it, after every child of the {particle}, whatever else rejects it, since §3.4.4.3
-//     cvc-complex-content clause 3.3 decides each child by the {particle}'s children before it and Append writes no placement but that one; or a token, split
-//     at XML white space, of a Text, a Tail or an attribute's Value held in an AnyType, spelled NCName:NCName, whose prefix, other than xml, no entry of that
-//     AnyType's Namespaces binds but a binding Append declares, a fresh pN or one an ancestor's, puts in scope where it is written, so that the token would
-//     resolve where the value says nothing does, in a region holding every place it may be typed, and more: the Text, Tails and attribute Values of an
-//     element a top-level element declaration or an xsi:type it holds governs, in a strict or lax wildcard particle's match, a child of a strict or lax {open
-//     content} or an xs:anyType element's content, or at any depth below one, every element of a strict wildcard particle's match among them, the Value of an
-//     attribute there a top-level attribute declaration governs, and every xsi:type's in any such hold, a skip one's among them (Datatypes §3.3.18); or an
-//     ·ENTITY value· in content a document element's walk reaching a strict or lax wildcard particle, a strict or lax {open content} or an xs:anyType element
-//     holds, or in an attribute a strict or lax {attribute wildcard}'s field holds, which the assessment of item 8 finds no ·declared entity name·
-//     (Structures §3.16.4 cvc-simple-type clause 3), the document Append writes having no DTD to declare one, its detail that violation's text, ahead of item
-//     8; or a value item 6 holds to a fixed {value constraint} whose comparison value.ConstraintMatches leaves undecided, such as a NOTATION {lexical form}
-//     naming no declared notation or a {test} of an assertions facet the assessment's evaluator declines, and the empty text of an element of simple type or
-//     of simple content whose default's {value} it is not, or whose comparison is undecided, since Append writes it as an empty element that takes on the
-//     default (cvc-elt clause 5.1), though another lexical, such as a single space for an xs:token, may hold the value; or a value written as an element
-//     whose declaration has a {type table}, a branch of the sealed interface over its governing types (codegen's package doc, "# Element declarations") or
-//     its one governing type, whose table, over the attributes Append writes on that element and its [inherited attributes], composed as Decode composes them
-//     (validate.Validator.HandedDown), selects a type other than the one the value is written as, xs:error among them, or leaves the selection undecided, a
-//     {test} package xpath does not evaluate (Structures §3.3.4.1 key-cta-select, §3.12.4 key-cta-ta-select), whatever else rejects it, since a {test} reads
-//     the attributes as written, so that a document holding the value under another spelling, an attribute Decode supplies from a default that Append writes
-//     among them, may select the type its branch holds. The values with a lexical other than the one Append writes, the ones whose rejection by a pattern
-//     facet is this item, a union's own pattern facet among them, read once the variant's member is its text's ·active basic member·, are: a union's value
-//     whose member value is one; every xs:boolean, xs:decimal-primitive, xs:dateTime, xs:dateTimeStamp, xs:time and xs:duration-primitive value; every
-//     xs:float, xs:double and xs:precisionDecimal value other than NaN and -INF; an xs:date, xs:gYearMonth or xs:gYear value whose timezoneOffset is 0,
-//     spelled Z, +00:00 or -00:00 (§D.2.2's note), or whose year is 0, spelled 0000 or -0000; an xs:gMonthDay, xs:gDay or xs:gMonth value whose
-//     timezoneOffset is 0; an xs:hexBinary value one of whose octets holds a hex digit A to F (§3.3.15.2); every xs:base64Binary value but the empty one
-//     (§3.3.16.2); an xs:QName or xs:NOTATION value whose namespace name is not absent; and no xs:string- or xs:anyURI-primitive value, each being its own
-//     whiteSpace-normalized form. NaN and -INF, of xs:float, xs:double and xs:precisionDecimal alike, are written NaN and -INF, their only lexicals
-//     (§3.3.4.2, §3.3.5.2, precisionDecimal §3.2), so a pattern facet of their own simple type that rejects one of them is item 6, not this item.
+//     or xsi:type, xsi:nil, xsi:schemaLocation or xsi:noNamespaceSchemaLocation in an {attribute wildcard}'s field, whatever its value, since Decode never
+//     returns one of the four there, which cvc-complex-type clause 2 attributes to no wildcard; or xsi:nil on an element a wildcard particle's field or the
+//     open-content field holds, or in the content of an element of type xs:anyType itself, its own attributes among it, at any depth, whatever its value,
+//     since validate reads it there, under cvc-elt clause 3 or the built-in nil declaration's cvc-attribute clause 3, as validate's package doc, "#
+//     Contract", states, but on an element a skip wildcard particle's field or a skip {open content}'s field holds or at any depth below one, which is not
+//     assessed (§3.10.4.1 key-skipped, §3.3.4.6 cvc-assess-elt clause 2); or xsi:type among the attributes of an element of type xs:anyType itself, whatever
+//     its value, since Decode declines an element carrying it there; or in a strict or lax {attribute wildcard}'s field an attribute whose governing
+//     top-level attribute declaration of schema, the one its expanded name resolves to (§3.2.4.2 key-governing-ad clause 3), has a {type definition} that is
+//     an atomic type whose primitive is xs:QName or xs:NOTATION, a list whose {item type definition} is one or a union with one among its basic members,
+//     whatever its value, since such a value means what the namespace bindings in scope where it is written make it mean (Datatypes §3.3.18, §3.3.19) and the
+//     field holds none beside it. GAP(codec): an xs:QName- or xs:NOTATION-dependent attribute in an {attribute wildcard} field, RULED permanent by #4161. Or
+//     an element a strict or lax wildcard particle's field holds whose expanded name no top-level element declaration of schema names and that has a ·locally
+//     declared type· in the complex type whose content it is written into, an element declaration of its expanded name that type's content model, or that of
+//     a type on its {base type definition} chain, contains, whatever its content and whether or not it holds xsi:type, since that type governs it (§3.3.4.6
+//     key-governing-type-elem clauses 6 and 7, §3.4.6.4 key-ldt-elem); or an element the open-content field of a type whose {open content} has a strict or
+//     lax {wildcard} holds that has such a ·locally declared type· in that type, whether or not a top-level element declaration of schema names it, since
+//     that type governs it ahead of a declaration (key-governing-ed clause 4.3); or an element the open-content field of a type whose {open content} has
+//     {mode} interleave holds that a particle of its content model takes where Append writes it, after every child of the {particle}, whatever else rejects
+//     it, since §3.4.4.3 cvc-complex-content clause 3.3 decides each child by the {particle}'s children before it and Append writes no placement but that
+//     one; or a token, split at XML white space, of a Text, a Tail or an attribute's Value held in an AnyType, spelled NCName:NCName, whose prefix, other
+//     than xml, no entry of that AnyType's Namespaces binds but a binding Append declares, a fresh pN or one an ancestor's, puts in scope where it is
+//     written, so that the token would resolve where the value says nothing does, in a region holding every place it may be typed, and more: the Text, Tails
+//     and attribute Values of an element a top-level element declaration or an xsi:type it holds governs, in a strict or lax wildcard particle's match, a
+//     child of a strict or lax {open content} or an xs:anyType element's content, or at any depth below one, every element of a strict wildcard particle's
+//     match among them, the Value of an attribute there a top-level attribute declaration governs, and every xsi:type's in any such hold, a skip one's among
+//     them (Datatypes §3.3.18); or an ·ENTITY value· in content a document element's walk reaching a strict or lax wildcard particle, a strict or lax {open
+//     content} or an xs:anyType element holds, or in an attribute a strict or lax {attribute wildcard}'s field holds, which the assessment of item 8 finds no
+//     ·declared entity name· (Structures §3.16.4 cvc-simple-type clause 3), the document Append writes having no DTD to declare one, its detail that
+//     violation's text, ahead of item 8; or a value item 6 holds to a fixed {value constraint} whose comparison value.ConstraintMatches leaves undecided,
+//     such as a NOTATION {lexical form} naming no declared notation or a {test} of an assertions facet the assessment's evaluator declines, and the empty
+//     text of an element of simple type or of simple content whose default's {value} it is not, or whose comparison is undecided, since Append writes it as
+//     an empty element that takes on the default (cvc-elt clause 5.1), though another lexical, such as a single space for an xs:token, may hold the value; or
+//     a value written as an element whose declaration has a {type table}, a branch of the sealed interface over its governing types (codegen's package doc,
+//     "# Element declarations") or its one governing type, whose table, over the attributes Append writes on that element and its [inherited attributes],
+//     composed as Decode composes them (validate.Validator.HandedDown), selects a type other than the one the value is written as, xs:error among them, or
+//     leaves the selection undecided, a {test} package xpath does not evaluate (Structures §3.3.4.1 key-cta-select, §3.12.4 key-cta-ta-select), whatever else
+//     rejects it, since a {test} reads the attributes as written, so that a document holding the value under another spelling, an attribute Decode supplies
+//     from a default that Append writes among them, may select the type its branch holds. The values with a lexical other than the one Append writes, the
+//     ones whose rejection by a pattern facet is this item, a union's own pattern facet among them, read once the variant's member is its text's ·active
+//     basic member·, are: a union's value whose member value is one; every xs:boolean, xs:decimal-primitive, xs:dateTime, xs:dateTimeStamp, xs:time and
+//     xs:duration-primitive value; every xs:float, xs:double and xs:precisionDecimal value other than NaN and -INF; an xs:date, xs:gYearMonth or xs:gYear
+//     value whose timezoneOffset is 0, spelled Z, +00:00 or -00:00 (§D.2.2's note), or whose year is 0, spelled 0000 or -0000; an xs:gMonthDay, xs:gDay or
+//     xs:gMonth value whose timezoneOffset is 0; an xs:hexBinary value one of whose octets holds a hex digit A to F (§3.3.15.2); every xs:base64Binary value
+//     but the empty one (§3.3.16.2); an xs:QName or xs:NOTATION value whose namespace name is not absent; and no xs:string- or xs:anyURI-primitive value,
+//     each being its own whiteSpace-normalized form. NaN and -INF, of xs:float, xs:double and xs:precisionDecimal alike, are written NaN and -INF, their only
+//     lexicals (§3.3.4.2, §3.3.5.2, precisionDecimal §3.2), so a pattern facet of their own simple type that rejects one of them is item 6, not this item.
 //  8. An assessed document validate charges: the error item 3 of [Decode]'s
 //     doc states for it, which errors.Is also reports as [ErrInvalidValue],
 //     each violation charged to the written document, a
@@ -543,9 +541,12 @@ type writer interface {
 // Append writes for v, the struct at.el's element holds, at at, and a backend
 // fault. *boundBinding's write reads it before the start tag's '>', so that a
 // prefix an xs:QName or xs:NOTATION value's spelling declares lands on that
-// start tag. Its one implementer is boundValue.
+// start tag, and spellsAbsent reports, before that start tag is written,
+// whether that text spells a value of absent namespace name
+// (scalar.spellsAbsent). Its one implementer is boundValue.
 type texter interface {
 	text(e *encoder, v reflect.Value, at writeAt) (string, error)
+	spellsAbsent(e *encoder, v reflect.Value) bool
 }
 
 // writeAt is what a writer, an elementWriter, a texter or a particleWriter
@@ -613,7 +614,9 @@ func (s *simpleRoot) write(e *encoder, v reflect.Value, at writeAt) error {
 }
 
 // write writes the element at.el holding v, a value of b's struct: its start
-// tag, then its xsi:type, where encoder.writeXsiType writes one, then the
+// tag, under no default namespace where its xsi:type names a type in no
+// namespace or b.spellsAbsent holds (encoder.startTag), then its xsi:type,
+// where encoder.xsiType names one (encoder.writeXsiType), then the
 // attributes of its attribute fields, the fields after the content's
 // (binding.lead, elementContent.width), as encoder.attributeFields writes them,
 // then, where at.el has a {type table}, the table's selection over the
@@ -635,10 +638,13 @@ func (b *boundBinding) write(e *encoder, v reflect.Value, at writeAt) error {
 	}
 	defer e.leave()
 	bd := b.binding
-	name := at.el.Name()
-	outer, mark := e.startTag(name)
-	if err := e.writeXsiType(at); err != nil {
+	xsiType, typed, err := e.xsiType(at)
+	if err != nil {
 		return err
+	}
+	tag, outer, mark := e.startTag(at.el.Name(), typed && xsiType.Space == "" || b.spellsAbsent(e, v))
+	if typed {
+		e.writeXsiType(at, xsiType)
 	}
 	if err := e.attributeFields(bd, v, bd.lead()+bd.content.width(), at); err != nil {
 		return err
@@ -658,7 +664,7 @@ func (b *boundBinding) write(e *encoder, v reflect.Value, at writeAt) error {
 		if err != nil {
 			return err
 		}
-		e.textTag(name.Local, text, outer, mark)
+		e.textTag(tag, text, outer, mark)
 		return nil
 	}
 	start := len(e.out)
@@ -667,7 +673,7 @@ func (b *boundBinding) write(e *encoder, v reflect.Value, at writeAt) error {
 		if err := encoded[writer](b.content).write(e, v, content); err != nil {
 			return err
 		}
-		e.endTag(name.Local, start, outer, mark)
+		e.endTag(tag, start, outer, mark)
 		return nil
 	}
 	text, tpath := v.Field(0).String(), at.path+"."+v.Type().Field(0).Name
@@ -676,13 +682,30 @@ func (b *boundBinding) write(e *encoder, v reflect.Value, at writeAt) error {
 		e.invalidate(err)
 	}
 	e.fixedChild = &at
-	err := encoded[writer](b.content).write(e, v, content)
+	err = encoded[writer](b.content).write(e, v, content)
 	e.fixedChild = nil
 	if err != nil {
 		return err
 	}
-	e.endTag(name.Local, start, outer, mark)
+	e.endTag(tag, start, outer, mark)
 	return nil
+}
+
+// spellsAbsent reports whether the start tag of the element holding v, a value
+// of b's struct, spells a value of absent namespace name (scalar.spellsAbsent)
+// in an attribute of its attribute fields or, for simple content, in its value
+// field (texter), as boundBinding.write writes them.
+func (b *boundBinding) spellsAbsent(e *encoder, v reflect.Value) bool {
+	bd := b.binding
+	if e.attributesSpellAbsent(bd, v, bd.lead()+bd.content.width()) {
+		return true
+	}
+	// {content type} is a closed sum, so the assertion is STYLE T2's sealed-sum
+	// exception.
+	if _, simple := bd.typ.ContentType().(xsd.SimpleContent); simple {
+		return encoded[texter](b.content).spellsAbsent(e, v)
+	}
+	return false
 }
 
 // attributeFields writes to the start tag that is open the attributes of bd's
@@ -697,21 +720,11 @@ func (b *boundBinding) write(e *encoder, v reflect.Value, at writeAt) error {
 // is a backend fault.
 func (e *encoder) attributeFields(bd *binding, v reflect.Value, first int, at writeAt) error {
 	for i, a := range bd.attrs {
-		f, fpath := v.Field(first+i), at.path+"."+v.Type().Field(first+i).Name
-		if a.shape == shapeOptional {
-			if f.IsNil() {
-				continue
-			}
-			f = f.Elem()
-		}
-		// An optional union use's field is its bare sealed interface, nil
-		// meaning absent (codegen's package doc, "# Attributes"), but where a
-		// value constraint supplies the attribute's value, which Decode then
-		// holds there (Structures §3.4.5.1 sic-attrDefault), so that a nil one
-		// reaches union, item 6 of Append's doc.
-		if f.Kind() == reflect.Interface && f.IsNil() && !a.use.Required() && a.supplied == nil {
+		f, written := attributeValue(a, v.Field(first+i))
+		if !written {
 			continue
 		}
+		fpath := at.path + "." + v.Type().Field(first+i).Name
 		w, err := e.scalarText(a.scalar, f, fpath, simpleSubject(a.st, attributeSubject(a.decl)))
 		if err != nil {
 			return err
@@ -724,6 +737,40 @@ func (e *encoder) attributeFields(bd *binding, v reflect.Value, first int, at wr
 	}
 	i := first + len(bd.attrs)
 	return e.wildcardAttributes(bd, v.Field(i), at.path+"."+v.Type().Field(i).Name, at.el)
+}
+
+// attributeValue returns the value of a's attribute that f, a's field, holds,
+// and whether attributeFields writes one: none for a nil *V, nor for a nil
+// union interface of a use whose {required} is false and to which no value
+// constraint supplies a value. An optional union use's field is its bare
+// sealed interface, nil meaning absent (codegen's package doc, "#
+// Attributes"), but where a value constraint supplies the attribute's value,
+// which Decode then holds there (Structures §3.4.5.1 sic-attrDefault), so that
+// a nil one reaches union, item 6 of Append's doc.
+func attributeValue(a attribute, f reflect.Value) (reflect.Value, bool) {
+	if a.shape == shapeOptional {
+		if f.IsNil() {
+			return reflect.Value{}, false
+		}
+		f = f.Elem()
+	}
+	if f.Kind() == reflect.Interface && f.IsNil() && !a.use.Required() && a.supplied == nil {
+		return reflect.Value{}, false
+	}
+	return f, true
+}
+
+// attributesSpellAbsent reports whether an attribute attributeFields writes
+// for bd's attribute fields, held in v from its field first on, spells a value
+// of absent namespace name (scalar.spellsAbsent). The attributes of an
+// {attribute wildcard}'s field are written raw and spell none.
+func (e *encoder) attributesSpellAbsent(bd *binding, v reflect.Value, first int) bool {
+	for i, a := range bd.attrs {
+		if f, written := attributeValue(a, v.Field(first+i)); written && a.spellsAbsent(e, f) {
+			return true
+		}
+	}
+	return false
 }
 
 // text returns the text Append writes for v's value field, field b.index of
@@ -748,10 +795,17 @@ func (b boundValue) text(e *encoder, v reflect.Value, at writeAt) (string, error
 	return w.text, nil
 }
 
+// spellsAbsent reports whether text, writing v's value field, field b.index of
+// its struct, spells a value of absent namespace name (scalar.spellsAbsent).
+func (b boundValue) spellsAbsent(e *encoder, v reflect.Value) bool {
+	return encoded[scalarArm](b.value.value.arm).spellsAbsent(e, v.Field(b.index))
+}
+
 // write writes the element at.el holding v, a value of the choice's sealed
-// interface: its start tag, which holds no attribute but the xsi:type
-// encoder.writeXsiType writes on an element of a declaration with no {type
-// table}, so that a {type table} of at.el selects over none
+// interface: its start tag, under no default namespace where that xsi:type
+// names a type in no namespace (encoder.startTag), which holds no attribute
+// but the xsi:type encoder.writeXsiType writes on an element of a declaration
+// with no {type table}, so that a {type table} of at.el selects over none
 // (encoder.selects), then the branch v holds (writeChoice), under the
 // [inherited attributes] its children inherit (encoder.inherited), an
 // empty match written as an empty-element tag; or nothing, where v holds
@@ -761,10 +815,13 @@ func (c *boundChoiceRoot) write(e *encoder, v reflect.Value, at writeAt) error {
 		return nil
 	}
 	defer e.leave()
-	name := at.el.Name()
-	outer, mark := e.startTag(name)
-	if err := e.writeXsiType(at); err != nil {
+	xsiType, typed, err := e.xsiType(at)
+	if err != nil {
 		return err
+	}
+	tag, outer, mark := e.startTag(at.el.Name(), typed && xsiType.Space == "")
+	if typed {
+		e.writeXsiType(at, xsiType)
 	}
 	if err := e.selects(at, nil); err != nil {
 		return err
@@ -780,7 +837,7 @@ func (c *boundChoiceRoot) write(e *encoder, v reflect.Value, at writeAt) error {
 		return err
 	}
 	check.end(e, at.path)
-	e.endTag(name.Local, start, outer, mark)
+	e.endTag(tag, start, outer, mark)
 	return nil
 }
 
@@ -1726,13 +1783,14 @@ func (w *encodeWalk) element(decl xsd.ElementDeclaration, wraps bool) error {
 // slots goshape.GoverningTypes expands such a type at, since Decode declines
 // xsi:type on every element whose declaration has a {type table}
 // (admitsXsiType), and an instance of that type needs one (Structures §3.3.4.4
-// cvc-type clause 2, §3.3.4.3 cvc-elt clause 4); and, for decl with none whose
-// {type definition} is such a type, on whose element Append writes xsi:type
-// (admitsXsiType, encoder.writeXsiType), xsiTypeEncodes' answer. A slot that
+// cvc-type clause 2, §3.3.4.3 cvc-elt clause 4); and nil for decl with none
+// whose {type definition} is such a type, on whose element Append writes
+// xsi:type (admitsXsiType, encoder.writeXsiType), spelling a governing type
+// in no namespace unprefixed under no default (encoder.startTag). A slot that
 // does not resolve is a plain error.
 func (w *encodeWalk) slotsEncode(decl xsd.ElementDeclaration) error {
 	if admitsXsiType(w.schema, decl) {
-		return w.xsiTypeEncodes(decl)
+		return nil
 	}
 	table, hasTable := decl.TypeTable()
 	for i := 0; ; i++ {
@@ -1755,30 +1813,6 @@ func (w *encodeWalk) slotsEncode(decl xsd.ElementDeclaration) error {
 			return encodeDecline(constructAbstractTableSlot, slotSubject(decl, slot, ct))
 		}
 	}
-}
-
-// xsiTypeEncodes returns the constructUnspellableXsiType decline of decl, a
-// declaration on whose element Append writes xsi:type (admitsXsiType), where
-// decl is in a namespace and one of its governing types
-// (goshape.GoverningTypes) is in none: the element binds its own namespace as
-// the default one (the package doc's "# What encodes"), so that no unprefixed
-// spelling resolves to the type, and no prefix can be bound to no namespace
-// (Namespaces in XML §5 nsc-NoPrefixUndecl, Datatypes §3.3.18). It decides by
-// declaration, not by value, so that CheckAppend answers as Append does.
-func (w *encodeWalk) xsiTypeEncodes(decl xsd.ElementDeclaration) error {
-	if decl.Name().Space == "" {
-		return nil
-	}
-	types, _, err := goshape.GoverningTypes(w.schema, decl)
-	if err != nil {
-		return fmt.Errorf("codec: %w", err)
-	}
-	for _, g := range types {
-		if td := g.Type(); td.Name().Space == "" {
-			return encodeDecline(constructUnspellableXsiType, fmt.Sprintf("%s, which has the governing type %s%s, in no namespace", declSubject(decl), td.Name().Display(), definedAt(", ", td)))
-		}
-	}
-	return nil
 }
 
 // governingEncodes returns elementEncodes' error for td, a governing type of
@@ -2475,18 +2509,18 @@ func simpleSubject(st *xsd.SimpleType, owner string) string {
 // validate.Validator.HandedDown composes them, as Decode's pipeline.handDown
 // does, and restore after it; tag, the [attributes] of the start tag startTag
 // or rawStartTag opened last, each as writeRawAttribute writes it, in written
-// order; out, the document so far; ns, the in-scope default namespace, that of
-// the element whose start tag is open or whose content is being written, ""
-// outside the document element; bound, the prefixed bindings the open start
-// tags declare, outermost first, an inner one of a prefix shadowing an outer
-// one (writtenBindings); open, the values whose element's write is open,
-// outermost first (enter); fixedChild, the element of mixed content and its
-// value's Go path whose content is being written and holds no child element
-// yet, nil otherwise (boundBinding.write, firstChild); the first item 6 and
-// item 7 errors of [Append]'s doc it has found, in document order; and
-// undecided, the first {test} assertions declined (encoder.undecide). Every
-// value is written whatever was found before it, so that the walk finds an
-// item 6 error after an item 7 one.
+// order; out, the document so far; ns, the default namespace in scope at the
+// element whose start tag is open or whose content is being written, which
+// openTag declares, "" for none and outside the document element; bound, the
+// prefixed bindings the open start tags declare, outermost first, an inner one
+// of a prefix shadowing an outer one (writtenBindings); open, the values whose
+// element's write is open, outermost first (enter); fixedChild, the element of
+// mixed content and its value's Go path whose content is being written and
+// holds no child element yet, nil otherwise (boundBinding.write, firstChild);
+// the first item 6 and item 7 errors of [Append]'s doc it has found, in
+// document order; and undecided, the first {test} assertions declined
+// (encoder.undecide). Every value is written whatever was found before it, so
+// that the walk finds an item 6 error after an item 7 one.
 type encoder struct {
 	schema     *xsd.Schema
 	backend    value.Backend
@@ -2542,30 +2576,60 @@ func (e *encoder) enter(v reflect.Value, path string) bool {
 // leave closes the innermost value enter opened.
 func (e *encoder) leave() { e.open = e.open[:len(e.open)-1] }
 
-// startTag appends the start tag of the element name, but for its '>', with a
-// default namespace declaration where name's namespace differs from e.ns, the
-// document element's from no namespace, and makes name's namespace e.ns for
-// its attributes and content, returning the one it replaced and mark, the
-// length of e.bound, both of which endTag restores, so that a prefix qname
-// declares in this start tag is in scope until endTag. It empties e.tag, so
-// that it holds this start tag's attributes.
-func (e *encoder) startTag(name xsd.QName) (outer string, mark int) {
+// startTag appends the start tag of the element name, but for its attributes
+// and its '>', by openTag under the default namespace the package doc's "#
+// What encodes" states: name's namespace, or none where absent reports that
+// the start tag spells a value of absent namespace name
+// (scalar.spellsAbsent). It returns openTag's answers, which endTag reads, so
+// that a prefix qname declares in this start tag is in scope until endTag.
+func (e *encoder) startTag(name xsd.QName, absent bool) (tag, outer string, mark int) {
+	def := name.Space
+	if absent {
+		def = ""
+	}
+	return e.openTag(name, def, nil)
+}
+
+// openTag appends the start tag of the element name, but for its attributes
+// and its '>', under def, its default namespace, "" for none, and held, the
+// prefixed bindings its AnyType's Namespaces gives it, nil for an element
+// written from no AnyType: held's entries not bound so at its parent pushed
+// onto e.bound, its name spelled (namePrefix), then xmlns="def" where def
+// differs from e.ns, the default at its parent, then a declaration of each
+// binding pushed, the fresh prefix namePrefix pushes last. It makes def e.ns
+// for its attributes and content, empties e.tag, so that it holds this start
+// tag's attributes, and returns the tag's name and the e.ns and length of
+// e.bound it replaced, which endTag restores.
+func (e *encoder) openTag(name xsd.QName, def string, held []nsBinding) (tag, outer string, mark int) {
 	e.tag = e.tag[:0]
+	outer, mark = e.ns, len(e.bound)
+	for _, b := range held {
+		if space, ok := e.boundSpace(b.prefix); !ok || space != b.space {
+			e.bound = append(e.bound, b)
+		}
+	}
+	tag = name.Local
+	if prefix := e.namePrefix(name.Space, def, held); prefix != "" {
+		tag = prefix + ":" + name.Local
+	}
 	e.out = append(e.out, '<')
-	e.out = append(e.out, name.Local...)
-	if name.Space != e.ns {
+	e.out = append(e.out, tag...)
+	if def != outer {
 		e.out = append(e.out, ` xmlns="`...)
-		e.out = appendEscaped(e.out, name.Space, true)
+		e.out = appendEscaped(e.out, def, true)
 		e.out = append(e.out, '"')
 	}
-	outer, e.ns = e.ns, name.Space
-	return outer, len(e.bound)
+	for _, b := range e.bound[mark:] {
+		e.out = b.declare(e.out)
+	}
+	e.ns = def
+	return tag, outer, mark
 }
 
 // endTag ends the element whose start tag, which names it tag, has its '>'
 // at e.out's byte start: with its end tag, or, where nothing follows that
 // '>', by turning the start tag into an empty-element tag; and restores outer
-// and mark, startTag's answers, as e.ns and the length of e.bound.
+// and mark, openTag's answers, as e.ns and the length of e.bound.
 func (e *encoder) endTag(tag string, start int, outer string, mark int) {
 	e.ns = outer
 	e.bound = e.bound[:mark]
@@ -2590,15 +2654,15 @@ func (e *encoder) textTag(tag, text, outer string, mark int) {
 
 // simpleElement writes the element of decl, at.el, holding v, a value of s's
 // simple type, whose Go path from T is path, at.path: its start tag
-// (startTag), which holds no attribute, so that a {type table} of decl
+// (startTag), under no default namespace where s.spellsAbsent holds for v,
+// which holds no attribute, so that a {type table} of decl
 // selects over none (encoder.selects), then its value's text (scalarText),
 // which may first declare a prefix on that start tag (qname), held to decl's
 // {value constraint} (elementConstraint), an empty text written as an
 // empty-element tag (textTag). The error is a backend fault or selects'.
 func (e *encoder) simpleElement(at writeAt, s scalar, v reflect.Value) error {
 	decl, path := at.el, at.path
-	name := decl.Name()
-	outer, mark := e.startTag(name)
+	tag, outer, mark := e.startTag(decl.Name(), s.spellsAbsent(e, v))
 	if err := e.selects(at, nil); err != nil {
 		return err
 	}
@@ -2608,7 +2672,7 @@ func (e *encoder) simpleElement(at writeAt, s scalar, v reflect.Value) error {
 		return err
 	}
 	e.elementConstraint(decl, s.st, w, path, subject)
-	e.textTag(name.Local, w.text, outer, mark)
+	e.textTag(tag, w.text, outer, mark)
 	return nil
 }
 
@@ -2762,6 +2826,43 @@ func (e *encoder) scalarText(s scalar, v reflect.Value, path, subject string) (w
 		return e.list(s, v, path, subject)
 	}
 	return e.value(s.elem, s.st, v, path, subject)
+}
+
+// spellsAbsent reports whether scalarText, writing v, a value of s's simple
+// type, spells an xs:QName or xs:NOTATION value whose namespace name is absent
+// (encoder.qname): for a list, whether one of its items does, each by s's
+// element as list writes it. startTag reads it before the start tag is
+// written, and spellQName panics on a value of absent namespace name it
+// misses.
+func (s scalar) spellsAbsent(e *encoder, v reflect.Value) bool {
+	if s.item == nil {
+		return s.elem.spellsAbsent(e, v)
+	}
+	for i := range v.Len() {
+		if s.elem.spellsAbsent(e, v.Index(i)) {
+			return true
+		}
+	}
+	return false
+}
+
+// spellsAbsent reports whether a is atomicQName, which atom spells by qname,
+// and v's Space is "".
+func (a atomic) spellsAbsent(_ *encoder, v reflect.Value) bool {
+	return a == atomicQName && v.Convert(atomicQName.bare()).FieldByName("Space").String() == ""
+}
+
+// spellsAbsent reports whether the variant v, a value of u's sealed interface,
+// holds, written by its basic member's scalar as union writes it, spells a
+// value of absent namespace name; false for a nil v or a dynamic type the
+// [WithBranches] set e.branches places at no basic member, which union
+// refuses before writing a member value.
+func (u *unionScalar) spellsAbsent(e *encoder, v reflect.Value) bool {
+	if v.IsNil() {
+		return false
+	}
+	j := slices.Index(u.boundIn(e.branches, v.Type()), v.Elem().Type())
+	return j >= 0 && u.members[j].spellsAbsent(e, v.Elem())
 }
 
 // value returns what Append writes for v, a value of st, an atomic or union
@@ -3368,13 +3469,15 @@ func (e *encoder) qname(st *xsd.SimpleType, v reflect.Value, path, subject strin
 // type subject names, on the element whose start tag is open: for a space
 // other than the XML namespace and e.ns that no open start tag declares a
 // prefix for, it declares one on that start tag (declaredPrefix). Where none
-// spells it — a space "" under a non-absent e.ns, then a space holding a byte
-// that starts no XML 1.0 Char, then xmlnsNamespace — it records that value's
-// item 7 or item 6 error of [Append]'s doc, in that order, and ok is false.
+// spells it — a space holding a byte that starts no XML 1.0 Char, then
+// xmlnsNamespace — it records that value's item 6 error of [Append]'s doc,
+// and ok is false. A space "" is spelled unprefixed: startTag has made e.ns ""
+// on every start tag that spells one (scalar.spellsAbsent), and a space ""
+// under a non-absent e.ns, which no spelling resolves to (Namespaces in XML §5
+// nsc-NoPrefixUndecl), is an internal bug, which panics.
 func (e *encoder) spellQName(space, local, path, shown, subject string) (text string, ok bool) {
 	if space == "" && e.ns != "" {
-		e.declineValue(constructQNameSpelling, subject, path, shown, fmt.Sprintf("its namespace name is absent where the default namespace in scope, its element's own, is %s, so that no unprefixed spelling resolves to it, and no prefix can be bound to no namespace (Namespaces in XML §5 nsc-NoPrefixUndecl)", e.ns))
-		return "", false
+		panic(fmt.Sprintf("codec: spellQName reached %s, at %s, of %s, of absent namespace name under the default namespace %s: startTag's absent missed it", shown, path, subject, e.ns))
 	}
 	if i := xmlchar.IndexNonChar(space); i >= 0 {
 		e.invalidate(fmt.Errorf("codec: Append: %s holds %s, of %s, whose namespace name's byte offset %d starts no XML 1.0 Char, so that no namespace declaration binds it (Datatypes §3.3.17.1)", path, shown, subject, i))
@@ -3882,51 +3985,28 @@ func (e *encoder) rawElement(name xsd.QName, x reflect.Value, path string, hold 
 }
 
 // rawStartTag appends the start tag of the element name, whose content is x,
-// a struct of AnyType's shape at path, but for its attributes and its '>', its
-// name spelled (namePrefix) and its bindings declared under x's Namespaces
-// (heldNamespaces), as the package doc's "# What encodes" states, the
-// default's declaration first, then the prefixed ones, the fresh prefix's
-// last. It makes that default e.ns and pushes those bindings onto e.bound, for
-// its attributes and content, and returns the tag's name, Namespaces'
-// prefixed entries, and the e.ns and length of e.bound it replaced, which
-// endTag restores. It empties e.tag, as startTag does.
+// a struct of AnyType's shape at path, but for its attributes and its '>', by
+// openTag under the default and the prefixed bindings x's Namespaces gives it
+// (heldNamespaces), as the package doc's "# What encodes" states, and returns
+// openTag's answers and Namespaces' prefixed entries.
 func (e *encoder) rawStartTag(name xsd.QName, x reflect.Value, path string) (tag string, held []nsBinding, outer string, mark int) {
-	e.tag = e.tag[:0]
 	def, held := e.heldNamespaces(name, x.Field(xNamespaces), path)
-	outer, mark = e.ns, len(e.bound)
-	for _, b := range held {
-		if space, ok := e.boundSpace(b.prefix); !ok || space != b.space {
-			e.bound = append(e.bound, b)
-		}
-	}
-	tag = name.Local
-	if prefix := e.namePrefix(name.Space, def, held); prefix != "" {
-		tag = prefix + ":" + name.Local
-	}
-	e.out = append(e.out, '<')
-	e.out = append(e.out, tag...)
-	if def != outer {
-		e.out = append(e.out, ` xmlns="`...)
-		e.out = appendEscaped(e.out, def, true)
-		e.out = append(e.out, '"')
-	}
-	for _, b := range e.bound[mark:] {
-		e.out = b.declare(e.out)
-	}
-	e.ns = def
+	tag, outer, mark = e.openTag(name, def, held)
 	return tag, held, outer, mark
 }
 
-// namePrefix returns the prefix rawStartTag spells an element of namespace
-// space with, "" for none, where def is the default namespace and held the
-// prefixed bindings its Namespaces gives it, pushing a fresh one onto e.bound,
-// undeclared yet, where it needs one.
+// namePrefix returns the prefix openTag spells an element of namespace space
+// with, "" for none, where def is the default namespace and held the prefixed
+// bindings its Namespaces gives it, pushing a fresh one onto e.bound,
+// undeclared yet, where it needs one. An element in the namespace def names is
+// unprefixed, the XML namespace's included where startTag makes it def; an
+// element held raw never has it as def (heldNamespaces).
 func (e *encoder) namePrefix(space, def string, held []nsBinding) string {
 	switch space {
-	case xmltree.XMLNamespaceURI:
-		return "xml"
 	case def:
 		return ""
+	case xmltree.XMLNamespaceURI:
+		return "xml"
 	}
 	if i := slices.IndexFunc(held, func(b nsBinding) bool { return b.space == space }); i >= 0 {
 		return held[i].prefix
@@ -4102,31 +4182,38 @@ func (e *encoder) rawChildren(x reflect.Value, held []nsBinding, path string, ho
 	}
 }
 
-// writeXsiType appends to the start tag of the element of at.el, which
-// startTag has just opened, the xsi:type the package doc's "# What encodes"
-// states and places, naming at.el's governing type at.branch
-// (goshape.GoverningTypes), where at.el admits one (admitsXsiType), as
-// key-governing-type-elem reads it (Structures §3.3.4.6). It reads at.el,
+// xsiType returns the name of the type the xsi:type the package doc's "# What
+// encodes" states and places on the element of at.el names, at.el's governing
+// type at.branch (goshape.GoverningTypes), and true, where at.el admits one
+// (admitsXsiType), as key-governing-type-elem reads it (Structures §3.3.4.6),
+// and false where it admits none. Its caller reads the name before startTag,
+// which spells the element's name by whether that type is in no namespace
+// (scalar.spellsAbsent), and hands it to writeXsiType after. It reads at.el,
 // never the bound unit, which declarations share (nestedKey, branchKey). The
-// value is spelled by spellQName before writeRawAttribute writes the
-// attribute, since a prefix spellQName declares is appended to the start tag;
-// where spellQName finds no spelling it records its error, and no xsi:type is
-// written. The error is GoverningTypes', plain.
-func (e *encoder) writeXsiType(at writeAt) error {
+// error is GoverningTypes', plain.
+func (e *encoder) xsiType(at writeAt) (xsd.QName, bool, error) {
 	if !admitsXsiType(e.schema, at.el) {
-		return nil
+		return xsd.QName{}, false, nil
 	}
 	types, _, err := goshape.GoverningTypes(e.schema, at.el)
 	if err != nil {
-		return fmt.Errorf("codec: Append: %w", err)
+		return xsd.QName{}, false, fmt.Errorf("codec: Append: %w", err)
 	}
-	name := types[at.branch].Type().Name()
+	return types[at.branch].Type().Name(), true, nil
+}
+
+// writeXsiType appends to the start tag of the element of at.el, which
+// startTag has just opened, its xsi:type naming name, xsiType's answer. The
+// value is spelled by spellQName before writeRawAttribute writes the
+// attribute, since a prefix spellQName declares is appended to the start tag;
+// where spellQName finds no spelling it records its error, and no xsi:type is
+// written.
+func (e *encoder) writeXsiType(at writeAt, name xsd.QName) {
 	value, ok := e.spellQName(name.Space, name.Local, at.path, name.Display(), "the xsi:type of "+declSubject(at.el))
 	if !ok {
-		return nil
+		return
 	}
 	e.writeRawAttribute(xsiTypeName, value, nil)
-	return nil
 }
 
 // writeRawAttribute appends to the start tag that is open the attribute name

@@ -495,9 +495,7 @@
 //     names a top-level element declaration of the schema, each of whose
 //     {identity-constraint definitions} has a {selector} and {fields} icpath compiles, and
 //     for a keyref a {referenced key} whose own it compiles, whose {type table}, where it
-//     has one, has no slot holding a complex type with {abstract} true, and whose {type
-//     definition}, where it has no {type table} and is such a type, has no governing type
-//     in no namespace unless the declaration is in no namespace too, and each of whose
+//     has one, has no slot holding a complex type with {abstract} true, and each of whose
 //     governing types (codegen's package doc, "# Element declarations") is a simple type
 //     that encodes, a complex type that encodes, or xs:anyType itself. With no {type table}
 //     and such a {type definition}, its governing types are that type's members, and its
@@ -645,18 +643,24 @@
 // with {abstract} true that a particle reaches is no exception.
 //
 // The document Append writes has no XML declaration, so it is XML 1.0 in UTF-8, and no white
-// space between tags but what a Text or a Tail holds. It binds the name of every element but
-// one whose content it writes from an AnyType, as below, by default declarations alone, never
-// prefixing one, and writes an attribute in the XSI namespace only where item 7 of Append's
-// doc or the attribute-use bullet above admits one, xsi:nil="true" on a nilled element, as
-// the document-element bullet states, or the xsi:type that bullet states, which Append writes
-// from the schema, never from a value: an attribute use of xsi:type declines, and an xsi:type
-// an {attribute wildcard}'s field holds is item 7's, so that no element carries two. The
-// document element carries xmlns="ns" for its non-absent namespace ns, and nothing where it is
-// absent, and every other element carries xmlns="ns", or xmlns="" for an absent namespace,
-// exactly where its namespace differs from its parent's. An xs:QName or xs:NOTATION value,
-// written in an attribute or as content of an element, is spelled Local unprefixed where its
-// namespace name is that element's namespace, the absent one included; xml:Local for the XML
+// space between tags but what a Text or a Tail holds. It writes an attribute in the XSI
+// namespace only where item 7 of Append's doc or the attribute-use bullet above admits one,
+// xsi:nil="true" on a nilled element, as the document-element bullet states, or the xsi:type
+// that bullet states, which Append writes from the schema, never from a value: an attribute
+// use of xsi:type declines, and an xsi:type an {attribute wildcard}'s field holds is item 7's,
+// so that no element carries two. Every element but one whose content it writes from an
+// AnyType, as below, has its own namespace as its default namespace, its name unprefixed, but
+// for an element in a namespace whose start tag writes an xs:QName or xs:NOTATION value whose
+// namespace name is absent, in an attribute, its xsi:type or its content: it has no default
+// namespace, so that the value's unprefixed spelling resolves to it (Datatypes §3.3.18,
+// Namespaces in XML §6.2), and its name is spelled pN:Local, pN chosen as for an xs:QName
+// value below, declared after its default namespace declaration, since no prefix can be bound
+// to no namespace (Namespaces in XML §5 nsc-NoPrefixUndecl). The document element carries
+// xmlns="ns" for a non-absent default namespace ns, and nothing for none, and every other
+// element carries xmlns="ns", or xmlns="" for none, exactly where its default namespace
+// differs from its parent's. An xs:QName or xs:NOTATION value, written in an attribute or as
+// content of an element, is spelled Local unprefixed where its namespace name is that
+// element's default namespace, the absent one included; xml:Local for the XML
 // namespace, which is never declared; and otherwise pN:Local, where pN is the prefix an open
 // start tag, that element's or an ancestor's, declares for its namespace name, or else p1, p2
 // and so on, the first not in scope, declared as xmlns:pN="ns" on that element's start tag
