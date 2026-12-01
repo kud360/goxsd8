@@ -501,7 +501,10 @@ func TestAppendAbstractType(t *testing.T) {
 // w, in urn:a, is of n.xsd's mab, whose members are acc, in urn:a, adding j,
 // and n.xsd's mcc: each branch is written with an xsi:type naming it, acc's
 // element binding urn:a as its default, mcc's none, and CheckAppend accepts
-// the declaration.
+// the declaration. ch, in urn:a, of n.xsd's chab, whose content is a choice
+// of a and b and whose one member is chcc, and nl, in urn:a, of nab and
+// nillable, in its Nilled arm, are written so too, an xsi:type in no namespace
+// read by each startTag caller that writes one (encoder.xsiType).
 func TestAppendAbstractTypeNamespaces(t *testing.T) {
 	const member = `<xs:complexType name="%[1]sab" abstract="true"/><xs:complexType name="%[1]scc"><xs:complexContent><xs:extension base="%[2]sab"><xs:attribute name="k" type="xs:string"/></xs:extension></xs:complexContent></xs:complexType>`
 	schema, err := parser.Parse("a.xsd", parser.WithResolver(loader.Map(map[string]string{
@@ -516,9 +519,12 @@ func TestAppendAbstractTypeNamespaces(t *testing.T) {
 		  <xs:element name="q"><xs:complexType><xs:sequence><xs:element ref="a:h"/></xs:sequence></xs:complexType></xs:element>
 		  <xs:complexType name="acc"><xs:complexContent><xs:extension base="mab"><xs:attribute name="j" type="xs:string"/></xs:extension></xs:complexContent></xs:complexType>
 		  <xs:element name="w" type="mab"/>
+		  <xs:element name="ch" type="chab"/><xs:element name="nl" type="nab" nillable="true"/>
 		</xs:schema>`,
 		"o.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:o="urn:o" targetNamespace="urn:o">` + fmt.Sprintf(member, "", "o:") + `</xs:schema>`,
-		"n.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">` + fmt.Sprintf(member, "n", "n") + fmt.Sprintf(member, "m", "m") + `</xs:schema>`,
+		"n.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">` + fmt.Sprintf(member, "n", "n") + fmt.Sprintf(member, "m", "m") +
+			`<xs:complexType name="chab" abstract="true"><xs:choice><xs:element name="a" type="xs:string"/><xs:element name="b" type="xs:int"/></xs:choice></xs:complexType>
+			<xs:complexType name="chcc"><xs:complexContent><xs:extension base="chab"/></xs:complexContent></xs:complexType></xs:schema>`,
 	})))
 	if err != nil {
 		t.Fatal(err)
@@ -557,6 +563,10 @@ func TestAppendAbstractTypeNamespaces(t *testing.T) {
 			`<w xmlns="urn:a" xmlns:p1="http://www.w3.org/2001/XMLSchema-instance" p1:type="acc" j="v"/>`, []xsd.QName{aname("acc")}, WithBranches[abNsW](abNsWAcc{}, abNsWMcc{}))},
 		{"two members, the one in no namespace", abRound(aname("w"), abNsW(abNsWMcc{Mcc: abK{K: str("v")}}),
 			`<p1:w xmlns:p1="urn:a" xmlns:p2="http://www.w3.org/2001/XMLSchema-instance" p2:type="mcc" k="v"/>`, []xsd.QName{{Local: "mcc"}}, WithBranches[abNsW](abNsWAcc{}, abNsWMcc{}))},
+		{"a member whose content is a choice", abRound(aname("ch"), abChR(abChRB{B: 3}),
+			`<p1:ch xmlns:p1="urn:a" xmlns:p2="http://www.w3.org/2001/XMLSchema-instance" p2:type="chcc"><b>3</b></p1:ch>`, []xsd.QName{{Local: "chcc"}}, WithBranches[abChR](abChRA{}, abChRB{}))},
+		{"a nillable declaration, its Nilled arm", abRound(aname("nl"), nillable[abK, abK](nilled[abK, abK]{Attributes: abK{K: str("v")}}),
+			`<p1:nl xmlns:p1="urn:a" `+xsi+` p2:nil="true"/>`, ncc, nilArms[abK, abK]())},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			row.run(t, schema)
