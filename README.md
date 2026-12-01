@@ -658,7 +658,8 @@ directly: `validate/jsonsrc/example_test.go` (`ExampleValidate`),
 `loader/example_test.go` (`Example_chain`), `xsd/example_test.go`
 (`Example_termOrRefDiscrimination`, `Example_buildFinalizeQuery`,
 `Example_schemaEnumeration`, `Example_contentModelTraversal`,
-`Example_modelGroupScopeParent`), and `xsd/namespaceconstraint_test.go`
+`Example_modelGroupScopeParent`), `xsd/example_parsed_test.go`
+(`Example_contentModelRefs`), and `xsd/namespaceconstraint_test.go`
 (`ExampleNamespaceConstraint_AllowsNamespace`).
 
 ## Documentation map
