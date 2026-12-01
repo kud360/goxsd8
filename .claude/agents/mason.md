@@ -42,6 +42,7 @@ at the owner (#2739). `go tool restatements -base origin/main` is that
 search through package docs, exported identifiers' docs and `cmd/goxsd8`'s
 usage, as its package doc states; grep unexported doc comments and test
 comments by the fact's words and by its identifiers. A pair it flags is
+settled as its package doc's summary paragraph states, a restatement
 resolved to one owner even when a pre-flight dictated both copies, and
 your account names the departure from the dictation (#3345). Every other
 token a ruling dictates — a heading pointer such as `doc.go "# Particles"`,

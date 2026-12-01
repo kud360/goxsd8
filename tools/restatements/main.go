@@ -54,7 +54,11 @@
 //
 // A summary line closes every run, saying how many added sentences overlap
 // an owner or name an identifier, how many of those name one, and that the
-// matching is heuristic. Exit codes: 0 whatever it prints, 2 on an
+// matching is heuristic. The count is not a pass/fail figure, since a
+// "(names <selector>)" pair prints whatever the sentence's wording: a bar
+// citing this command reads "every printed pair settled — a pointer to the
+// owner, or ruled not a restatement with the reason", never a count such as
+// "0 of N" (#4256). Exit codes: 0 whatever it prints, 2 on an
 // operational error (a missing -base, an unresolvable ref, an unreadable or
 // unparseable file, a working tree whose go.mod has no module directive).
 package main
