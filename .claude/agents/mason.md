@@ -181,7 +181,13 @@ break the line, watch the test, and put it back:
   mutation, and your account names it and its result (#642). A comment
   that says which rows a mutation fails is written from that run's output
   and names those rows and no others; one written before the run names no
-  outcome (#2463). Kill every mutation your rows survive with a committed
+  outcome (#2463). Run each guard row whose bar or `## Acceptance` names
+  the misreading or mutation it fails under against a mutation that
+  implements exactly that misreading, and name that mutation and the
+  row's result in your account; the row's result under a neighbouring
+  mutation, failing or passing, is not this check, which
+  `.claude/agents/arbiter.md` "Tests that cannot fail" applies at the
+  verdict (#4260). Kill every mutation your rows survive with a committed
   row before hand-off, or show it equivalent: no input distinguishes it,
   across the probe set **Negative and universal claims** has you name. An
   explanation of why it survives is not a disposition, and writing that
