@@ -150,7 +150,16 @@ counts.
    normative for the issue binds as the body does (#654). Search the open
    queue for this issue's primary
    file path and identifier and record what any hit was (duplicate or
-   adjacent).
+   adjacent), as docs/WORKFLOW.md "Search the open queue" says. **The
+   record is one `Open-queue search:` line in the `GROUNDING:` comment,
+   written by the agent that ran the search**: the channel it used, and
+   each hit as duplicate or adjacent, or "no hit". A line deferring the
+   search to another agent or a later step is not a record (#4271). When a
+   channel errors — a GraphQL or a REST 403 included — fall through as
+   docs/ROUTINES.md "## Environment requirements", "A GitHub channel for
+   issue operations", says; its #893 paragraph sends an enumeration to `go
+   tool issuefeed`, run as "## Survey input" says, and a local grep of its
+   `gapissues.json` needs no search endpoint.
 
    Before delegating the oracle, run `git submodule update --init
    testdata/xsdtests` in the checkout it reads (#1989).

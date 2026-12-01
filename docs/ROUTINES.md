@@ -44,28 +44,17 @@ translate the local times above and mind DST drift. Keep develop slots
      plus a `GH_TOKEN`.
 
   **Repository-scoped REST — `gh api repos/{owner}/{repo}/...` — serves
-  reads and writes in this environment, so `gh` is not a standing 403.**
-  What 403s is narrower, and each message names its own fix:
-
-  - the **GraphQL** path, which is what `gh issue list` and `gh issue view`
-    use: *"This GraphQL query is not enabled for this session — only the
-    pinned set of PR-review operations is served. Use REST via `gh api
-    repos/{owner}/{repo}/...` instead."*
-  - **non-repository-scoped REST**, such as `search/issues`: *"This GitHub
-    API path is not available: sessions are bound to their configured
-    repositories. Use repository-scoped endpoints
-    (repos/{owner}/{repo}/...)."*
-  - **`gh api --paginate` past page 1**, because GitHub's `Link` header
-    addresses the next page as `repositories/<id>/...`, which the binding
-    refuses as non-repository-scoped. Fetch each page on the
-    `{owner}/{repo}` path with `&page=N`, or let `go tool issuefeed` walk
-    them.
-
-  Recognize each and re-spell the call against the repository, or
-  fall through — never conclude the thread is unreadable or file it again
-  (#527). `gh auth status` reporting an invalid token is not evidence
-  against any of this: it checks account-level auth, which repository-scoped
-  calls do not use. This paragraph is an observation of one environment and
+  reads and writes in this environment**, and so did `search/issues`
+  (scoped and not), `gh api user` and `gh api --paginate` past page 1 when
+  probed on 2026-12-01, so `gh` is not a standing 403. What 403s is the
+  **GraphQL** path, which is what `gh issue list` and `gh issue view` use,
+  with a message that opens *"HTTP 403: GitHub GraphQL is not available
+  from Claude Code sessions; use the REST API (gh api
+  repos/{owner}/{repo}/...)."* Recognize it and re-spell the call against
+  the repository, or fall through — never conclude the thread is
+  unreadable or file it again (#527). `gh auth status` reporting an
+  invalid token is not evidence against any of this: it checks
+  account-level auth, which repository-scoped calls do not use. This paragraph is an observation of one environment and
   is only as good as its last probe — re-probe when it matters, and correct
   it here when it drifts.
 

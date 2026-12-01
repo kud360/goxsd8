@@ -11,10 +11,10 @@
 // Every listing — the issue listing, and the survey's per-issue events and
 // comments — is walked under the rules this paragraph and the next state.
 // The walk requests every page by an explicit `page=N` and never through `gh
-// api --paginate`, whose Link header carries numeric-ID repository paths the
-// session proxy answers with a 403 after writing the pages it did fetch. A
-// failed fetch — `gh` exiting non-zero, or stdout that is not a JSON array,
-// as the proxy's error body is not — aborts the run and is never retried.
+// api --paginate`, so that the re-request and the checks below act on one
+// page at a time. A failed fetch — `gh` exiting non-zero, or stdout that is
+// not a JSON array, as the proxy's error body is not — aborts the run and is
+// never retried.
 //
 // A page shorter than per_page is either the end of the list or a transient
 // truncation of a full page, so every such page, empty included, is
