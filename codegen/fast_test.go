@@ -1,0 +1,141 @@
+package codegen
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+
+	"github.com/kud360/goxsd8/builtin/strict"
+	"github.com/kud360/goxsd8/loader"
+	xsdparser "github.com/kud360/goxsd8/parser"
+	"github.com/kud360/goxsd8/value"
+	"github.com/kud360/goxsd8/xsd"
+)
+
+// fastGolden is the committed golden package of the fast emission, whose
+// differential_test.go holds its functions to codec.Decode.
+var fastGolden = filepath.Join("internal", "fastpath", "boolean")
+
+// TestFastGolden byte-compares what Generate and emitFast write for the golden
+// package's boolean.xsd, on strict's backend, with the xsd_gen.go and
+// xsd_fast_gen.go committed there (the codec.TestDecodeReadmeOrder pattern),
+// and with -update rewrites them first.
+func TestFastGolden(t *testing.T) {
+	schema, err := xsdparser.Parse("boolean.xsd", xsdparser.WithResolver(loader.Dir(fastGolden)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(moduleTempDir(t), "boolean")
+	fast, err := emitFast(schema, strict.New(), "boolean", dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range []struct {
+		name string
+		got  []byte
+	}{
+		{fileName, generateOne(t, Target{Schema: schema, Dir: dir, Package: "boolean"})},
+		{fastFileName, fast},
+	} {
+		golden := filepath.Join(fastGolden, file.name)
+		if *update {
+			if err := os.WriteFile(golden, file.got, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		want, err := os.ReadFile(golden)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(file.got, want) {
+			t.Errorf("codegen writes for boolean.xsd, which %s must hold byte for byte:\n%s", golden, file.got)
+		}
+	}
+}
+
+// emitterBackend is a value.Backend mapping the builtin local alone, with
+// strict's Parse and Canonical for it and emitter as its Emitter.
+type emitterBackend struct {
+	local   string
+	emitter value.Emitter
+}
+
+func (b emitterBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
+	if typ != (xsd.QName{Space: xsd.XMLSchemaNS, Local: b.local}) {
+		return value.Mapping{}, false
+	}
+	m, _ := strict.New().Mapping(typ)
+	m.Emitter = b.emitter
+	return m, true
+}
+
+// fixedEmitter answers every target with fn and imports, ok exactly when fn is
+// not empty.
+type fixedEmitter struct {
+	fn      string
+	imports []string
+}
+
+func (e fixedEmitter) Emit(reflect.Type) (string, []string, bool) {
+	return e.fn, e.imports, e.fn != ""
+}
+
+// boolFunction is the function strict's xs:boolean Emitter emits for bool.
+func boolFunction(t *testing.T) string {
+	t.Helper()
+	m, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
+	fn, _, ok := m.Emitter.Emit(reflect.TypeFor[bool]())
+	if !ok {
+		t.Fatal("strict's xs:boolean Emitter emits nothing for bool")
+	}
+	return fn
+}
+
+// TestEmitFastNone pins the declarations fastFunction emits no function for,
+// a gate of its doc per row: emitFast returns nil source for a schema holding
+// only such declarations.
+func TestEmitFastNone(t *testing.T) {
+	const b = `<xs:element name="b" type="xs:boolean"/>`
+	fn := boolFunction(t)
+	for _, tc := range []struct {
+		name, body string
+		backend    value.Backend
+	}{
+		{"abstract", `<xs:element name="b" type="xs:boolean" abstract="true"/>`, strict.New()},
+		{"governing types", `<xs:element name="t" type="xs:boolean"><xs:alternative test="@x" type="bt"/></xs:element><xs:simpleType name="bt"><xs:restriction base="xs:boolean"/></xs:simpleType>`, strict.New()},
+		{"complex", `<xs:element name="c"><xs:complexType><xs:simpleContent><xs:extension base="xs:boolean"><xs:attribute name="x"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>`, strict.New()},
+		{"list", `<xs:element name="l"><xs:simpleType><xs:list itemType="xs:boolean"/></xs:simpleType></xs:element>`, strict.New()},
+		{"union", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean"/></xs:simpleType></xs:element>`, strict.New()},
+		{"nil Emitter", b, emitterBackend{local: "boolean"}},
+		{"string", `<xs:element name="s" type="xs:string"/>`, strict.New()},
+		{"pattern", `<xs:element name="p"><xs:simpleType><xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction></xs:simpleType></xs:element>`, strict.New()},
+		{"assertion", `<xs:element name="a"><xs:simpleType><xs:restriction base="xs:boolean"><xs:assertion test="$value"/></xs:restriction></xs:simpleType></xs:element>`, strict.New()},
+		{"target", `<xs:element name="k" type="xs:token"/>`, value.Override(strict.New(), emitterBackend{"string", fixedEmitter{fn, nil}})},
+		{"Emit declines", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{}})},
+		{"foreign import", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, []string{"example.com/x"}}})},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			src, err := emitFast(schema, tc.backend, "p", t.TempDir())
+			if err != nil || src != nil {
+				t.Errorf("emitFast = (%q, %v), want (nil, nil)", src, err)
+			}
+		})
+	}
+}
+
+// TestEmitFastImports pins the import gate's other side: a function importing
+// the standard library and xsderr is emitted, each path once and sorted.
+func TestEmitFastImports(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"/><xs:element name="c" type="xs:boolean"/></xs:schema>`)
+	emitter := fixedEmitter{boolFunction(t), []string{"unicode/utf8", "github.com/kud360/goxsd8/xsderr"}}
+	src, err := emitFast(schema, value.Override(strict.New(), emitterBackend{"boolean", emitter}), "p", t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []byte("import (\n\t\"github.com/kud360/goxsd8/xsderr\"\n\t\"unicode/utf8\"\n)\n"); !bytes.Contains(src, want) {
+		t.Errorf("emitFast source holds no import block\n%s\nin:\n%s", want, src)
+	}
+}

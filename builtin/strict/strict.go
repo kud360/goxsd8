@@ -49,7 +49,8 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     error can report. The maxScale/minScale facets are enforced by
 //     value/facets.go's scaleFacet through [value.Scaled].
 //   - xs:boolean — [value.Eq], [value.Identical] and [value.Canonical]. It is
-//     deliberately NOT [value.Ordered] (ordered=false, §3.3.2.3).
+//     deliberately NOT [value.Ordered] (ordered=false, §3.3.2.3). Its
+//     Mapping is the one that carries a [value.Emitter].
 //   - xs:string — [value.Eq], [value.Lengthed] (character count) and
 //     [value.Canonical]. It is deliberately NOT [value.Ordered]
 //     (ordered=false, §3.3.1.3). Its lexical space is Char* (§3.3.1.2), and
@@ -138,7 +139,7 @@ func (backend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	case "precisionDecimal":
 		return value.Mapping{Parse: parsePrecisionDecimal, Canonical: canonicalPrecisionDecimal}, true
 	case "boolean":
-		return value.Mapping{Parse: parseBoolean, Canonical: canonicalBoolean}, true
+		return value.Mapping{Parse: parseBoolean, Canonical: canonicalBoolean, Emitter: boolEmitter{}}, true
 	case "string":
 		return value.Mapping{Parse: parseString, Canonical: canonicalString}, true
 	case "anyURI":

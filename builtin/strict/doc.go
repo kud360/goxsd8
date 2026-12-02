@@ -53,11 +53,10 @@
 // ·months· is always 0); yearMonthDuration cannot, and its zero value
 // (·months·=0) has no canonical representation at all (§3.4.26.1 Note), surfaced
 // as a plain, non-verdict error rather than a fabricated lexical. The remaining
-// representations above (the rest of the string family) and the value.Emitter
-// fast path remain future milestones. The cohort is certified by
-// value/backendtest.Run: each type's value carries exactly the capability
-// interfaces its applicable facets require (cos-applicable-facets), documented
-// per type on [New].
+// representations above (the rest of the string family) remain future
+// milestones. The cohort is certified by value/backendtest.Run: each type's
+// value carries exactly the capability interfaces its applicable facets require
+// (cos-applicable-facets), documented per type on [New].
 //
 // # Facet pipeline
 //

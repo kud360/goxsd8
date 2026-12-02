@@ -403,6 +403,26 @@ func (s scope) groupKey(site groupSite) nestedKey {
 // collects none does resolve name every claim and a second walk build the
 // declarations with those names (replayNamer).
 func emit(schema *xsd.Schema) (decls []declaration, declines []*DeclineError, err error) {
+	e, declines, err := named(schema)
+	if err != nil || len(declines) > 0 {
+		return nil, declines, err
+	}
+	for _, n := range e.nilled {
+		of, ok := e.attributes[n.of]
+		if !ok {
+			return nil, nil, fmt.Errorf("the attributes struct %s: no struct %s with attribute fields was emitted", n.name, n.of)
+		}
+		e.tailDecls[n.slot] = declare(n.name, of.from,
+			fmt.Sprintf("// It holds the attribute fields of %s, which a nilled element keeps.\n", n.of),
+			renderStruct(n.name, of.fields))
+	}
+	return slices.Concat(e.decls, e.tailDecls), nil, nil
+}
+
+// named runs emit's two walks of schema and returns the second walk's
+// emitter, whose every type is named, or the first walk's declines or
+// failure. emit and emitFast read their declarations' names from it.
+func named(schema *xsd.Schema) (*emitter, []*DeclineError, error) {
 	survey := newSurveyNamer()
 	if _, declines, err := walk(schema, survey); err != nil || len(declines) > 0 {
 		return nil, declines, err
@@ -421,16 +441,7 @@ func emit(schema *xsd.Schema) (decls []declaration, declines []*DeclineError, er
 	if len(declines) > 0 || replay.next != len(replay.claims) {
 		return nil, nil, fmt.Errorf("the second walk made %d type claims and %d declines, the first %d and none", replay.next, len(declines), len(replay.claims))
 	}
-	for _, n := range e.nilled {
-		of, ok := e.attributes[n.of]
-		if !ok {
-			return nil, nil, fmt.Errorf("the attributes struct %s: no struct %s with attribute fields was emitted", n.name, n.of)
-		}
-		e.tailDecls[n.slot] = declare(n.name, of.from,
-			fmt.Sprintf("// It holds the attribute fields of %s, which a nilled element keeps.\n", n.of),
-			renderStruct(n.name, of.fields))
-	}
-	return slices.Concat(e.decls, e.tailDecls), nil, nil
+	return e, nil, nil
 }
 
 // walk runs one turn per top-level element declaration of schema, claiming
