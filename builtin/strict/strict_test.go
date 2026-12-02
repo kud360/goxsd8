@@ -3,6 +3,8 @@ package strict_test
 import (
 	"errors"
 	"fmt"
+	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin"
@@ -135,6 +137,38 @@ func TestBooleanReject(t *testing.T) {
 		}
 		if rule, ok := xsderr.RuleOf(err); !ok || rule != "cvc-datatype-valid" {
 			t.Errorf("Parse(%q): rule = %q (ok=%v), want cvc-datatype-valid", lex, rule, ok)
+		}
+	}
+}
+
+// TestEmitterOnlyBoolean pins New's doc: of every builtin type strict maps,
+// xs:boolean's Mapping alone carries a value.Emitter.
+func TestEmitterOnlyBoolean(t *testing.T) {
+	backend := strict.New()
+	for _, spec := range builtin.Types {
+		m, ok := backend.Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: spec.Name})
+		if !ok {
+			continue
+		}
+		if got, want := m.Emitter != nil, spec.Name == "boolean"; got != want {
+			t.Errorf("Mapping(xs:%s).Emitter != nil = %v, want %v", spec.Name, got, want)
+		}
+	}
+}
+
+// TestBooleanEmitTargets pins boolEmitter's doc: Emit answers ok only for
+// target bool, with the one import its source uses, and answers false,
+// without panicking, for a defined bool type, other types and nil.
+func TestBooleanEmitTargets(t *testing.T) {
+	type definedBool bool
+	e := mappingFor(t, "boolean").Emitter
+	fn, imports, ok := e.Emit(reflect.TypeFor[bool]())
+	if !ok || fn == "" || !slices.Equal(imports, []string{"github.com/kud360/goxsd8/xsderr"}) {
+		t.Errorf("Emit(bool) = (%q, %q, %v), want a function, [github.com/kud360/goxsd8/xsderr], true", fn, imports, ok)
+	}
+	for _, target := range []reflect.Type{reflect.TypeFor[definedBool](), reflect.TypeFor[string](), reflect.TypeFor[int](), nil} {
+		if fn, imports, ok := e.Emit(target); ok || fn != "" || imports != nil {
+			t.Errorf("Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", target, fn, imports, ok)
 		}
 	}
 }

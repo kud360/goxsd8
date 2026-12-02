@@ -1,6 +1,7 @@
 // Package codegen emits Go type declarations from a compiled schema set. It
-// emits no decode or encode code: decoding into the declarations is package
-// codec's, whose package doc states which of them it decodes today.
+// emits no encode code, and decode code only as "# The Emitter seam" states:
+// decoding into the declarations is package codec's, whose package doc states
+// which of them it decodes today.
 //
 // # Entry point
 //
@@ -856,12 +857,12 @@
 //     value constraint supplies a value only for an empty element and changes
 //     neither its content nor the type its value is drawn from (§3.3.1). An
 //     identity constraint restricts the values an instance holds and adds no
-//     content or attribute (§3.11.1). So the element emits exactly as it would
-//     without either, but for the fixed {value constraint} of a declaration
-//     with {nillable} true, stated above, and a field over it holds the
-//     post-schema-validation infoset's value, the constraint's for an empty
-//     element that is not nilled (cvc-elt clause 5.1); enforcing a fixed value
-//     or an identity constraint is the validator's.
+//     content or attribute (§3.11.1). So xsd_gen.go emits the element exactly
+//     as it would without either, but for the fixed {value constraint} of a
+//     declaration with {nillable} true, stated above, and a field over it
+//     holds the post-schema-validation infoset's value, the constraint's for
+//     an empty element that is not nilled (cvc-elt clause 5.1); enforcing a
+//     fixed value or an identity constraint is the validator's.
 //
 // # Determinism
 //
@@ -1129,13 +1130,19 @@
 //
 // Generated readers/views expose the narrowest interface a consumer needs.
 //
-// # The Emitter seam (value.Emitter; M10 — not yet implemented)
+// # The Emitter seam (value.Emitter)
 //
-// Backends contribute specialized decode/encode source for their value
-// representations — parsing straight from the reader's byte window into
-// the target field, facet checks inlined, no intermediate string, no
-// boxed value. A backend without an Emitter falls back to emitting calls
-// into codec's runtime path. Emitted fast paths carry the same pipeline
-// stage and rule-ID metadata as the runtime path; codec's differential
-// tests hold the two to identical behavior.
+// A backend's value.Mapping may carry a value.Emitter, whose doc states the
+// function it writes. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds
+// a fast function only for a top-level element declaration that is not abstract,
+// has no {value constraint} and no {identity-constraint definitions} and has
+// one governing type, a simple type whose only facet is a whiteSpace collapse
+// and whose Go type is over bool, and only when that type's governing mapping
+// carries an Emitter that emits one for bool importing nothing beyond the
+// standard library and xsderr; each chains that whiteSpace stage and the
+// Emitter's function. Generate does not reach this seam yet: only this package's
+// tests call the fast emission, writing the golden package under
+// codegen/internal/fastpath (#4319). The golden package's differential test
+// holds each fast function to the runtime path, as codec/doc.go "# Planned
+// decode paths" states.
 package codegen

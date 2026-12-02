@@ -1,6 +1,10 @@
 package value
 
-import "github.com/kud360/goxsd8/xsd"
+import (
+	"reflect"
+
+	"github.com/kud360/goxsd8/xsd"
+)
 
 // Context supplies the dynamic information a lexical mapping needs beyond the
 // literal itself. QName and NOTATION mapping is context-dependent: it resolves
@@ -72,6 +76,29 @@ type Mapping struct {
 	// or whose canonical form is beyond the backend's capacity (§5.4). Such an
 	// error is not a validity verdict — see the [Mapping] doc.
 	Canonical func(v Value) (string, error)
+	// Emitter, when non-nil, is the source of a generated fast function
+	// equivalent to Parse (see [Emitter]); nil means codegen emits no fast
+	// function for this mapping. It is bound to this Parse: a Mapping built
+	// by copying another and replacing Parse must drop or replace Emitter.
+	Emitter Emitter
+}
+
+// Emitter writes, at code-generation time, the Go source of a function that
+// maps a whiteSpace-normalized lexical straight to a Go value, in place of a
+// [Mapping]'s Parse. Package codegen owns where that source is emitted, and
+// whether codegen.Generate reaches it.
+type Emitter interface {
+	// Emit returns the source of a Go function literal of type
+	// func(lexical []byte) (T, error), T being target, and the import paths
+	// that source uses; ok is false where it emits none for target. target
+	// is never a type the generated package declares: codegen passes the
+	// type its declared type converts from, bool for xs:boolean. On a
+	// lexical Parse rejects, the function returns an *xsderr.Error of the
+	// same Rule; on any other it returns the value package codec's
+	// conversion of Parse's value to target gives, and a conversion fault is
+	// a plain error. The function receives no [Context], so the Mapping of a
+	// context-dependent type (QName, NOTATION) carries no Emitter.
+	Emit(target reflect.Type) (fn string, imports []string, ok bool)
 }
 
 // Backend supplies the lexical↔value mappings for builtin types. A backend
