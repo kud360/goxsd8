@@ -747,16 +747,17 @@
 // # Planned decode paths
 //
 // Decode today is the slice above, validate's facet pipeline followed by the
-// stages the Debuggability section names; no value.Emitter exists. Append
-// follows the appender convention named below. Two paths are planned, neither
-// implemented: a runtime path, always available, of the facet pipeline and
-// value.Mapping driven by the compiled schema, general, reflective and
-// allocation-tolerant, whose hot-path APIs follow the appender convention
-// (AppendCanonical(dst []byte, v) []byte; ParseBytes([]byte)) so that it too
-// is allocation-frugal; and a generated fast path, code emitted at codegen
-// time via value.Emitter, with no intermediate strings, no boxed values,
-// facet checks inlined and zero-allocation scalar decode on the native
-// backend. Both implement the SAME pipeline stages with the SAME spec rule
+// stages the Debuggability section names. Append follows the appender
+// convention named below. Two paths are planned. The runtime path is Decode
+// and Append, always available, of the facet pipeline and value.Mapping
+// driven by the compiled schema, general, reflective and allocation-tolerant;
+// its planned hot-path APIs, not yet implemented, follow the appender
+// convention (AppendCanonical(dst []byte, v) []byte; ParseBytes([]byte)) so
+// that it too is allocation-frugal. The generated fast path is code emitted at
+// codegen time via value.Emitter, as codegen/doc.go "# The Emitter seam"
+// states, which codec never calls, planned to have no intermediate strings,
+// no boxed values, facet checks inlined and zero-allocation scalar decode on
+// the native backend. Both implement the SAME pipeline stages with the SAME spec rule
 // IDs: differential tests feed identical input to both and require identical
 // values and identical error rule IDs, testing.AllocsPerRun benchmarks pin
 // the fast path's budget, and a fast path that disagrees with the runtime

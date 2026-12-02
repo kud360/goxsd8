@@ -249,8 +249,6 @@
 //
 // # Codegen seam
 //
-// A [Mapping] MAY carry an [Emitter], which writes at code-generation time the
-// source of a fast function equivalent to its Parse, with no boxed Value.
-// Package codegen emits that source; codegen/doc.go "# The Emitter seam" states
-// where.
+// [Mapping.Emitter] is the seam package codegen emits fast functions through;
+// codegen/doc.go "# The Emitter seam" states where it emits them.
 package value
