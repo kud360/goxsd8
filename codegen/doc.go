@@ -857,12 +857,12 @@
 //     value constraint supplies a value only for an empty element and changes
 //     neither its content nor the type its value is drawn from (§3.3.1). An
 //     identity constraint restricts the values an instance holds and adds no
-//     content or attribute (§3.11.1). So the element emits exactly as it would
-//     without either, but for the fixed {value constraint} of a declaration
-//     with {nillable} true, stated above, and a field over it holds the
-//     post-schema-validation infoset's value, the constraint's for an empty
-//     element that is not nilled (cvc-elt clause 5.1); enforcing a fixed value
-//     or an identity constraint is the validator's.
+//     content or attribute (§3.11.1). So xsd_gen.go emits the element exactly
+//     as it would without either, but for the fixed {value constraint} of a
+//     declaration with {nillable} true, stated above, and a field over it
+//     holds the post-schema-validation infoset's value, the constraint's for
+//     an empty element that is not nilled (cvc-elt clause 5.1); enforcing a
+//     fixed value or an identity constraint is the validator's.
 //
 // # Determinism
 //
