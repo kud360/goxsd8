@@ -1132,16 +1132,13 @@
 //
 // # The Emitter seam (value.Emitter)
 //
-// A backend's value.Mapping may carry a value.Emitter, which contributes the
-// source of a decode function for that mapping's values: from a lexical's
-// bytes straight to the Go type, with no intermediate string and no boxed
-// value. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds one such
-// function for each top-level element declaration whose simple type's only
-// facet is a whiteSpace collapse and whose Go type is over bool, chaining
-// that whiteSpace stage and the Emitter's function. Generate does not reach
-// this seam yet: only this package's tests call the fast emission, writing
-// the golden package under codegen/internal/fastpath (#4319). A fast function
-// rejects a lexical under the rule the runtime path's cvc-type violation wraps
-// for it, and the golden package's differential test holds the two to
-// identical values and rule IDs.
+// A backend's value.Mapping may carry a value.Emitter, whose doc states the
+// function it writes. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds
+// one fast function for each top-level element declaration whose simple
+// type's only facet is a whiteSpace collapse and whose Go type is over bool,
+// chaining that whiteSpace stage and the Emitter's function. Generate does not
+// reach this seam yet: only this package's tests call the fast emission,
+// writing the golden package under codegen/internal/fastpath (#4319). The
+// golden package's differential test holds each fast function to the runtime
+// path, as codec/doc.go "# Planned decode paths" states.
 package codegen
