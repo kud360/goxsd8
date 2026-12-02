@@ -2,6 +2,81 @@
 // model. It is deterministic, multi-phase, and cycle-check-free by
 // construction.
 //
+// # Entry points
+//
+//	func Parse(location string, opts ...Option) (*xsd.Schema, error)
+//	func ParseReport(location string, opts ...Option) (*xsd.Schema,
+//	    *AssemblyReport, error)
+//	func ParseSet(roots []Root, opts ...Option) (*xsd.Schema,
+//	    *AssemblyReport, error)
+//	    Roots: RootAt(location), HintAt(namespace, location).
+//	    Options: WithResolver(loader.Resolver) (default loader.Dir(".")),
+//	    WithBackend(value.Backend) (default builtin/strict),
+//	    WithLogger(*slog.Logger) (default silent).
+//
+// Parse compiles the schema rooted at one location. ParseSet assembles
+// several root locations into ONE schema, each a schema document named
+// outright (RootAt) or a schema location hint followed as an <xs:import> of
+// its namespace (HintAt), and reports per root which hints named no document
+// ([AssemblyReport.UnfollowedRoots]). ParseReport is ParseSet over one
+// RootAt, and Parse the wrapper that drops its report. The
+// [AssemblyReport] answers what the assembled [xsd.Schema] cannot — which
+// schema documents went into it, in discovery order, which
+// ·inter-schema-document references· could not be followed to one, and
+// what each discovery holds that no dispatch of this producer maps to a
+// component ([UnmappedConstruct]; several regions of the vocabulary so
+// far, not all of it, so its silence is not yet coverage) — so a consumer
+// reasoning about the DOCUMENT SET (§4.2.1's schema(D)) does not have to
+// re-walk §4.2's composition edges, or re-derive what this package reads,
+// itself. It is populated even when an error is returned.
+//
+// A caller compiling a schema needs nothing else from this package.
+// [ReadDocument] and [Produce] are the single-document pair — read one schema
+// document, then map it with no resolver (see Composition) — and [Document],
+// [Element], [Node] and [Text] are the tree ReadDocument returns, which an
+// [AssemblyReport] reader also reaches through [AssembledDocument.Doc];
+// [Element]'s own doc says which of its names are exported, and for whom.
+//
+// # Errors
+//
+// Schema-validity violations are *xsderr.Error values carrying src-*/
+// cos-*/derivation-ok-* rules — src-cip among them, for a vc: attribute
+// whose value is not valid against the type §4.2.2 declares for it — plus
+// cvc-datatype-valid where a schema document attribute is simply not
+// valid against the type the schema for schema documents declares for it
+// (a declaration name that is not an xs:NCName, a QName-valued attribute
+// with an empty local part, an empty prefix, or more than one colon, an
+// unrecognized ## token in notQName, §3.10.2, a minOccurs/maxOccurs
+// outside xs:nonNegativeInteger/xs:allNNI, a length, minLength, maxLength
+// or fractionDigits value outside xs:nonNegativeInteger or a totalDigits
+// value outside xs:positiveInteger, a whiteSpace value outside
+// preserve/replace/collapse or an explicitTimezone value outside
+// optional/required/prohibited, a processContents outside the
+// enumeration skip/lax/strict, an id outside xs:ID, a block, final,
+// blockDefault or finalDefault value outside the derivation-set type its
+// element declares it with), which no Schema Representation Constraint
+// covers — and cvc-id clause 2 where two elements of ONE schema document
+// carry the same id, the document's <schema> being its validation root; the
+// same id in two documents of an assembly is valid. An overridden
+// document's ids are judged as fetched, not as Dold′ (rejectInvalidID's
+// GAP(parser) marker, #875). A document that is simply not VALID against
+// the schema for schema documents — a prohibited attribute on a top-level
+// form or on a nested <complexType> or <simpleType>, a final or abstract on
+// an inline local <element>, an unprefixed attribute the element's grammar
+// declares nowhere, a child written where that element's content model
+// admits none, a child repeated past its maxOccurs, a child whose name the
+// model admits nowhere — is §5.1's first bullet and carries NO rule ID at
+// all: it is a plain wrapped error naming the offending item and the grammar
+// it violates (parser's rejectProhibitedAttrs, rejectLocalComplexTypeAttrs,
+// rejectLocalSimpleTypeAttrs, rejectLocalElementProhibitedAttrs,
+// rejectUndeclaredAttrs, checkS4SChildOrder, rejectLateAnnotation,
+// rejectUnmappedTopLevel, rejectOutOfModelFacetChildren and simpleTypeBody's
+// own two alternative-count branches). An attribute in ANOTHER namespace is
+// admitted wherever it stands, which is the whole of what xs:openAttrs'
+// ##other wildcard admits. PLANNED (not yet implemented): collecting them in
+// document order rather than stopping at the first — [Parse] and [Produce]
+// both return only the first error today.
+//
 // # Three phases (STYLE D4)
 //
 //	phase 1  parse    — each schema document → raw form via parser/xmltree;
@@ -100,34 +175,6 @@
 // component, which is already multi-namespace-capable, since every
 // component carries its own namespace in its expanded name. There is no
 // separate "schema set" type.
-//
-// # Current coverage
-//
-//	func Parse(location string, opts ...Option) (*xsd.Schema, error)
-//	func ParseReport(location string, opts ...Option) (*xsd.Schema,
-//	    *AssemblyReport, error)
-//	func ParseSet(roots []Root, opts ...Option) (*xsd.Schema,
-//	    *AssemblyReport, error)
-//	    Roots: RootAt(location), HintAt(namespace, location).
-//	    Options: WithResolver(loader.Resolver) (default loader.Dir(".")),
-//	    WithBackend(value.Backend) (default builtin/strict),
-//	    WithLogger(*slog.Logger) (default silent).
-//
-// ParseSet is the entry point: it assembles several root locations into
-// ONE schema, each a schema document named outright (RootAt) or a schema
-// location hint followed as an <xs:import> of its namespace (HintAt), and
-// reports per root which hints named no document
-// ([AssemblyReport.UnfollowedRoots]). ParseReport is ParseSet over one
-// RootAt, and Parse the wrapper that drops its report. The
-// [AssemblyReport] answers what the assembled [xsd.Schema] cannot — which
-// schema documents went into it, in discovery order, which
-// ·inter-schema-document references· could not be followed to one, and
-// what each discovery holds that no dispatch of this producer maps to a
-// component ([UnmappedConstruct]; several regions of the vocabulary so
-// far, not all of it, so its silence is not yet coverage) — so a consumer
-// reasoning about the DOCUMENT SET (§4.2.1's schema(D)) does not have to
-// re-walk §4.2's composition edges, or re-derive what this package reads,
-// itself. It is populated even when an error is returned.
 //
 // ParseSet assembles the <xs:include>, <xs:override>, <xs:redefine> and
 // <xs:import> closure of every root document (§4.2.3, §4.2.5, §4.2.4,
@@ -310,47 +357,9 @@
 //
 // # Planned instance-hint reader (not yet implemented)
 //
-//	func SchemaLocationHints(instance io.Reader) ([]Hint, error)
-//	    The xsi:schemaLocation reader shared by the CLI, the validator,
-//	    and the conformance harness — one implementation, resolved
-//	    relative to the instance location, routed through the same
-//	    Resolver as root schemas.
-//
-// Schema-validity violations are *xsderr.Error values carrying src-*/
-// cos-*/derivation-ok-* rules — src-cip among them, for a vc: attribute
-// whose value is not valid against the type §4.2.2 declares for it — plus
-// cvc-datatype-valid where a schema document attribute is simply not
-// valid against the type the schema for schema documents declares for it
-// (a declaration name that is not an xs:NCName, a QName-valued attribute
-// with an empty local part, an empty prefix, or more than one colon, an
-// unrecognized ## token in notQName, §3.10.2, a minOccurs/maxOccurs
-// outside xs:nonNegativeInteger/xs:allNNI, a length, minLength, maxLength
-// or fractionDigits value outside xs:nonNegativeInteger or a totalDigits
-// value outside xs:positiveInteger, a whiteSpace value outside
-// preserve/replace/collapse or an explicitTimezone value outside
-// optional/required/prohibited, a processContents outside the
-// enumeration skip/lax/strict, an id outside xs:ID, a block, final,
-// blockDefault or finalDefault value outside the derivation-set type its
-// element declares it with), which no Schema Representation Constraint
-// covers — and cvc-id clause 2 where two elements of ONE schema document
-// carry the same id, the document's <schema> being its validation root; the
-// same id in two documents of an assembly is valid. An overridden
-// document's ids are judged as fetched, not as Dold′ (rejectInvalidID's
-// GAP(parser) marker, #875). A document that is simply not VALID against
-// the schema for schema documents — a prohibited attribute on a top-level
-// form or on a nested <complexType> or <simpleType>, a final or abstract on
-// an inline local <element>, an unprefixed attribute the element's grammar
-// declares nowhere, a child written where that element's content model
-// admits none, a child repeated past its maxOccurs, a child whose name the
-// model admits nowhere — is §5.1's first bullet and carries NO rule ID at
-// all: it is a plain wrapped error naming the offending item and the grammar
-// it violates (parser's rejectProhibitedAttrs, rejectLocalComplexTypeAttrs,
-// rejectLocalSimpleTypeAttrs, rejectLocalElementProhibitedAttrs,
-// rejectUndeclaredAttrs, checkS4SChildOrder, rejectLateAnnotation,
-// rejectUnmappedTopLevel, rejectOutOfModelFacetChildren and simpleTypeBody's
-// own two alternative-count branches). An attribute in ANOTHER namespace is
-// admitted wherever it stands, which is the whole of what xs:openAttrs'
-// ##other wildcard admits. PLANNED (not yet implemented): collecting them in
-// document order rather than stopping at the first — [Parse] and [Produce]
-// both return only the first error today.
+// This package does not export it yet. It is planned as
+// SchemaLocationHints(instance io.Reader) ([]Hint, error): the
+// xsi:schemaLocation reader shared by the CLI, the validator, and the
+// conformance harness — one implementation, resolved relative to the
+// instance location, routed through the same Resolver as root schemas.
 package parser
