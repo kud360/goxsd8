@@ -17,7 +17,12 @@ schemas.
 > grammar and function library are planned (M7 onward). Implementations
 > land milestone by milestone (see [docs/PLAN.md](docs/PLAN.md)). Every
 > package's `doc.go` states its committed contract — `go doc` is the source
-> of truth for what each package will do.
+> of truth for what each package will do. Every `go doc
+> github.com/kud360/goxsd8/…` command this README names works only inside a
+> clone of this repository or a module whose go.mod requires goxsd8; outside
+> any module, and in a module with no such `require`, such as the `go
+> generate` recipe's module below, it fails with "no required module
+> provides package" or "no such package".
 
 ## What it does (the contract)
 
