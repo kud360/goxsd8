@@ -41,13 +41,15 @@ func (boolEmitter) Emit(target reflect.Type) (fn string, imports []string, ok bo
 		return "", nil, false
 	}
 	return fmt.Sprintf(`func(lexical []byte) (bool, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = %q
 	switch string(lexical) {
 	case "true", "1":
 		return true, nil
 	case "false", "0":
 		return false, nil
 	}
-	return false, xsderr.New(%q, xsderr.Loc{}, %q, lexical)
+	return false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %q, lexical)
 }`, ruleDatatypeValid, booleanRejection), []string{"github.com/kud360/goxsd8/xsderr"}, true
 }
 

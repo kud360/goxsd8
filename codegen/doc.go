@@ -1,6 +1,7 @@
 // Package codegen emits Go type declarations from a compiled schema set. It
-// emits no decode or encode code: decoding into the declarations is package
-// codec's, whose package doc states which of them it decodes today.
+// emits no encode code, and decode code only as "# The Emitter seam" states:
+// decoding into the declarations is package codec's, whose package doc states
+// which of them it decodes today.
 //
 // # Entry point
 //
@@ -1129,13 +1130,18 @@
 //
 // Generated readers/views expose the narrowest interface a consumer needs.
 //
-// # The Emitter seam (value.Emitter; M10 — not yet implemented)
+// # The Emitter seam (value.Emitter)
 //
-// Backends contribute specialized decode/encode source for their value
-// representations — parsing straight from the reader's byte window into
-// the target field, facet checks inlined, no intermediate string, no
-// boxed value. A backend without an Emitter falls back to emitting calls
-// into codec's runtime path. Emitted fast paths carry the same pipeline
-// stage and rule-ID metadata as the runtime path; codec's differential
-// tests hold the two to identical behavior.
+// A backend's value.Mapping may carry a value.Emitter, which contributes the
+// source of a decode function for that mapping's values: from a lexical's
+// bytes straight to the Go type, with no intermediate string and no boxed
+// value. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds one such
+// function for each top-level element declaration whose simple type's only
+// facet is a whiteSpace collapse and whose Go type is over bool, chaining
+// that whiteSpace stage and the Emitter's function. Generate does not reach
+// this seam yet: only this package's tests call the fast emission, writing
+// the golden package under codegen/internal/fastpath (#4319). A fast function
+// rejects a lexical under the rule the runtime path's cvc-type violation wraps
+// for it, and the golden package's differential test holds the two to
+// identical values and rule IDs.
 package codegen

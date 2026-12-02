@@ -183,16 +183,17 @@ type ruleConst struct {
 }
 
 // ruleConstants returns every constant in the file declared with type
-// xsderr.Rule and a string-literal value, in declaration order. A constant whose
-// value is not a literal (an expression over other constants) is skipped: there
-// is no value to check without type-checking the package, and no such constant
-// exists in the module.
+// xsderr.Rule and a string-literal value, in declaration order, a constant
+// declared inside a function, as a codegen fast function's is, included. A
+// constant whose value is not a literal (an expression over other constants) is
+// skipped: there is no value to check without type-checking the package, and no
+// such constant exists in the module.
 func (s *fileScope) ruleConstants() []ruleConst {
 	var out []ruleConst
-	for _, decl := range s.file.Decls {
-		gd, ok := decl.(*ast.GenDecl)
+	ast.Inspect(s.file, func(n ast.Node) bool {
+		gd, ok := n.(*ast.GenDecl)
 		if !ok || gd.Tok != token.CONST {
-			continue
+			return true
 		}
 		for _, spec := range gd.Specs {
 			vs, ok := spec.(*ast.ValueSpec)
@@ -210,7 +211,8 @@ func (s *fileScope) ruleConstants() []ruleConst {
 				out = append(out, ruleConst{name: name.Name, value: v, pos: name.Pos()})
 			}
 		}
-	}
+		return false
+	})
 	return out
 }
 
