@@ -30,12 +30,12 @@
 // re-walk §4.2's composition edges, or re-derive what this package reads,
 // itself. It is populated even when an error is returned.
 //
-// Compiling a schema calls nothing else in this package. [ReadDocument] and
-// [Produce] are the single-document pair — read one schema document, then map
-// it with no resolver (see Composition) — and [Document], [Element], [Node]
-// and [Text] are the tree ReadDocument returns, which an [AssemblyReport]
-// reader also reaches through [AssembledDocument.Doc]; [Element]'s own doc
-// says which of its names are exported, and for whom.
+// A caller compiling a schema needs nothing else from this package.
+// [ReadDocument] and [Produce] are the single-document pair — read one schema
+// document, then map it with no resolver (see Composition) — and [Document],
+// [Element], [Node] and [Text] are the tree ReadDocument returns, which an
+// [AssemblyReport] reader also reaches through [AssembledDocument.Doc];
+// [Element]'s own doc says which of its names are exported, and for whom.
 //
 // # Errors
 //
