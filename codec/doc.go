@@ -656,77 +656,77 @@
 // unprefixed spelling resolves to it (Datatypes §3.3.18, Namespaces in XML §6.2), and its name
 // is spelled pN:Local, pN chosen as for an xs:QName value below, declared after its default
 // namespace declaration, since no prefix can be bound to no namespace (Namespaces in XML §5
-// nsc-NoPrefixUndecl). An element in the XML namespace is spelled xml:Local and never declared;
-// its default namespace is its parent's, none for the document element, or none where its start
-// tag writes such a value of absent namespace name (Namespaces in XML §3,
-// docs/specs/md/xml-names.md:190). The document element carries xmlns="ns" for a non-absent
-// default namespace ns, and nothing for none, and every other element carries xmlns="ns", or
-// xmlns="" for none, exactly where its default namespace differs from its parent's. An xs:QName
-// or xs:NOTATION value, written in an attribute or as content of an element, is spelled Local
-// unprefixed where its namespace name is that element's default namespace, the absent one
-// included; xml:Local for the XML namespace, which is never declared; and otherwise pN:Local,
-// where pN is the prefix an open start tag, that element's or an ancestor's, declares for its
-// namespace name, or else p1, p2 and so on, the first not in scope, declared as xmlns:pN="ns"
-// on that element's start tag ahead of the attribute or content that writes it. An element's
-// xsi:type is its first attribute, spelled as an xs:QName value is, its pN declared ahead of
-// it. An attribute use's attribute is written in the order of codegen's fields (codegen's
-// package doc, "# Attributes"), each value delimited by '"', and after them each attribute an
-// {attribute wildcard}'s field holds, in held order, nothing in the field's resolved, but for
-// the ones item 7 of Append's doc declines, each of both of absent namespace unprefixed, in the
-// XML namespace xml:Local, and otherwise pN:Local, pN chosen and declared as for an xs:QName
-// value, though its namespace be that element's own; a nilled element's xsi:nil follows them
-// all, spelled so too. An element whose content Append writes from an AnyType, one a wildcard's
-// or an {open content}'s field holds, of any {process contents}, a child such an element holds
-// at any depth, and an element of type xs:anyType itself, the document element among them, is
-// written raw, nothing in it resolved by Append, but for the items items 6 and 7 of Append's
-// doc refuse and decline in it, and what a strict or lax match, a strict or lax {open
-// content}'s child or an xs:anyType element holds assessed with the document, as Append's doc
-// states, under the bindings its AnyType's Namespaces holds: the default namespace in scope
-// there is exactly the Space of its "" entry, none where it holds none, declared xmlns="S", or
-// xmlns="" for none, where it differs from its parent's as written; each prefixed entry is in
-// scope bound to its Space, declared xmlns:p="S", in Namespaces order, wherever p is not bound
-// to S at its parent as written; and item 6 of Append's doc refuses a Namespaces Decode never
-// returns. Its name is spelled unprefixed where its namespace is that default, xml:Local in the
-// XML namespace, and otherwise p:Local under the first prefix in Namespaces order bound to its
-// namespace, or else the one an open start tag binds to it, or else the first of p1, p2 and so
-// on that neither an open start tag nor its Namespaces binds, declared on its start tag after
-// them. Then come its attributes in held order, each of absent namespace unprefixed, in the XML
-// namespace xml:Local, and otherwise under a prefix chosen as its name's is, past its
-// unprefixed arm; then its Text, then each of its Children, written so, followed by its Tail.
-// So Decode of the document holds, at each such element, a Namespaces holding every prefixed
-// entry of the one Append was given, bound to the same Space, and its "" entry exactly, perhaps
-// beside more prefixed ones. A nil pointer field writes nothing, and so does a nil interface
-// field where nil means absent (codegen's package doc, "# Particles", "# Attributes"), a
-// particle with {max occurs} above 1 writes one element per item of its slice, a flattened
-// sequence or choice one per item of its slice, in order, its branch's basic particle's,
-// whatever the particle's occurrence, an occurrence field writes each item it holds, in order,
-// as its model group's particles in order, an all group's, spliced or an occurrence field's
-// item, written as its element particles in order and then its wildcard particles in order,
-// which keeps the attribution codegen's package doc "# Particles" states for an all group's
-// wildcard field, a choice's branch writes its alternative's elements, the empty match, the nil
-// interface of a present element, writes no child element, and an element with no content is
-// written as an empty-element tag, <x/>. Mixed content is written as its Text, after the
-// attributes and before the first child element, then each child element followed by the Tail
-// of the MixedChild or AnyChild holding it, each as given, never a {value constraint}'s
-// {lexical form} in its place. A string value, of xs:string or xs:anyURI primitive, is written
-// as itself, its canonical representation, since xs:string's canonical mapping is the identity
-// (Datatypes §E.4 f-stringCanmap) and so is xs:anyURI's lexical mapping, so that an xs:anyURI
-// value is neither normalized nor percent-escaped (§3.3.17.2), and item 6 of Append's doc holds
-// the string to its own whiteSpace-normalized form. A value of xs:anySimpleType or
-// xs:anyAtomicType itself is written as the string it holds, the ·literal· Decode returns,
-// whose lexical mapping is no function (Datatypes §3.2.1.2, §3.2.2.2), and item 6 of Append's
-// doc holds it to the Char production alone. A list value is written as its items are written,
-// in order, separated by single U+0020 characters (Datatypes §2.4.1.2), and the empty list, nil
-// or empty, as no content: <x/> for an element, a="" for an attribute. A union value is written
-// as its variant's member value is, under that member, item 7 of Append's doc stating when the
-// text it writes would decode into another variant. It escapes '<', '&' and '>' as &lt;, &amp;
-// and &gt; everywhere, so that "]]>" is never written, and CR as &#xD; everywhere, which XML
-// 1.0 end-of-line handling (§2.11) would otherwise rewrite to LF or remove; in an attribute
-// value it escapes '"' as &quot;, TAB as &#x9; and LF as &#xA;, which attribute-value
-// normalization (§3.3.3) would otherwise turn into spaces; and every other character, TAB and
-// LF in content and the apostrophe everywhere, is written as itself. So the Order codegen emits
-// for README's order.xsd, of Item {"a"} and Kind "k", is written <order xmlns="urn:o"
-// kind="k"><item>a</item></order>.
+// nsc-NoPrefixUndecl). An element in the XML namespace whose content it does not write from an
+// AnyType is spelled xml:Local and never declared; its default namespace is its parent's, none
+// for the document element, or none where its start tag writes such a value of absent namespace
+// name (Namespaces in XML §3 xmlReserved). The document element carries xmlns="ns" for a
+// non-absent default namespace ns, and nothing for none, and every other element carries
+// xmlns="ns", or xmlns="" for none, exactly where its default namespace differs from its
+// parent's. An xs:QName or xs:NOTATION value, written in an attribute or as content of an
+// element, is spelled Local unprefixed where its namespace name is that element's default
+// namespace, the absent one included; xml:Local for the XML namespace, which is never declared;
+// and otherwise pN:Local, where pN is the prefix an open start tag, that element's or an
+// ancestor's, declares for its namespace name, or else p1, p2 and so on, the first not in
+// scope, declared as xmlns:pN="ns" on that element's start tag ahead of the attribute or
+// content that writes it. An element's xsi:type is its first attribute, spelled as an xs:QName
+// value is, its pN declared ahead of it. An attribute use's attribute is written in the order
+// of codegen's fields (codegen's package doc, "# Attributes"), each value delimited by '"', and
+// after them each attribute an {attribute wildcard}'s field holds, in held order, nothing in
+// the field's resolved, but for the ones item 7 of Append's doc declines, each of both of
+// absent namespace unprefixed, in the XML namespace xml:Local, and otherwise pN:Local, pN
+// chosen and declared as for an xs:QName value, though its namespace be that element's own; a
+// nilled element's xsi:nil follows them all, spelled so too. An element whose content Append
+// writes from an AnyType, one a wildcard's or an {open content}'s field holds, of any {process
+// contents}, a child such an element holds at any depth, and an element of type xs:anyType
+// itself, the document element among them, is written raw, nothing in it resolved by Append,
+// but for the items items 6 and 7 of Append's doc refuse and decline in it, and what a strict
+// or lax match, a strict or lax {open content}'s child or an xs:anyType element holds assessed
+// with the document, as Append's doc states, under the bindings its AnyType's Namespaces holds:
+// the default namespace in scope there is exactly the Space of its "" entry, none where it
+// holds none, declared xmlns="S", or xmlns="" for none, where it differs from its parent's as
+// written; each prefixed entry is in scope bound to its Space, declared xmlns:p="S", in
+// Namespaces order, wherever p is not bound to S at its parent as written; and item 6 of
+// Append's doc refuses a Namespaces Decode never returns. Its name is spelled unprefixed where
+// its namespace is that default, xml:Local in the XML namespace, and otherwise p:Local under
+// the first prefix in Namespaces order bound to its namespace, or else the one an open start
+// tag binds to it, or else the first of p1, p2 and so on that neither an open start tag nor its
+// Namespaces binds, declared on its start tag after them. Then come its attributes in held
+// order, each of absent namespace unprefixed, in the XML namespace xml:Local, and otherwise
+// under a prefix chosen as its name's is, past its unprefixed arm; then its Text, then each of
+// its Children, written so, followed by its Tail. So Decode of the document holds, at each such
+// element, a Namespaces holding every prefixed entry of the one Append was given, bound to the
+// same Space, and its "" entry exactly, perhaps beside more prefixed ones. A nil pointer field
+// writes nothing, and so does a nil interface field where nil means absent (codegen's package
+// doc, "# Particles", "# Attributes"), a particle with {max occurs} above 1 writes one element
+// per item of its slice, a flattened sequence or choice one per item of its slice, in order,
+// its branch's basic particle's, whatever the particle's occurrence, an occurrence field writes
+// each item it holds, in order, as its model group's particles in order, an all group's,
+// spliced or an occurrence field's item, written as its element particles in order and then its
+// wildcard particles in order, which keeps the attribution codegen's package doc "# Particles"
+// states for an all group's wildcard field, a choice's branch writes its alternative's
+// elements, the empty match, the nil interface of a present element, writes no child element,
+// and an element with no content is written as an empty-element tag, <x/>. Mixed content is
+// written as its Text, after the attributes and before the first child element, then each child
+// element followed by the Tail of the MixedChild or AnyChild holding it, each as given, never a
+// {value constraint}'s {lexical form} in its place. A string value, of xs:string or xs:anyURI
+// primitive, is written as itself, its canonical representation, since xs:string's canonical
+// mapping is the identity (Datatypes §E.4 f-stringCanmap) and so is xs:anyURI's lexical
+// mapping, so that an xs:anyURI value is neither normalized nor percent-escaped (§3.3.17.2),
+// and item 6 of Append's doc holds the string to its own whiteSpace-normalized form. A value of
+// xs:anySimpleType or xs:anyAtomicType itself is written as the string it holds, the ·literal·
+// Decode returns, whose lexical mapping is no function (Datatypes §3.2.1.2, §3.2.2.2), and item
+// 6 of Append's doc holds it to the Char production alone. A list value is written as its items
+// are written, in order, separated by single U+0020 characters (Datatypes §2.4.1.2), and the
+// empty list, nil or empty, as no content: <x/> for an element, a="" for an attribute. A union
+// value is written as its variant's member value is, under that member, item 7 of Append's doc
+// stating when the text it writes would decode into another variant. It escapes '<', '&' and
+// '>' as &lt;, &amp; and &gt; everywhere, so that "]]>" is never written, and CR as &#xD;
+// everywhere, which XML 1.0 end-of-line handling (§2.11) would otherwise rewrite to LF or
+// remove; in an attribute value it escapes '"' as &quot;, TAB as &#x9; and LF as &#xA;, which
+// attribute-value normalization (§3.3.3) would otherwise turn into spaces; and every other
+// character, TAB and LF in content and the apostrophe everywhere, is written as itself. So the
+// Order codegen emits for README's order.xsd, of Item {"a"} and Kind "k", is written <order
+// xmlns="urn:o" kind="k"><item>a</item></order>.
 //
 // # Debuggability
 //
