@@ -174,10 +174,10 @@ in your account, and in every doc comment, `doc.go` line, marker, test
 comment and message the diff adds. The worktree is isolated so you can
 break the line, watch the test, and put it back:
 
-- **Mutations.** Commit before you mutate and put the line back with an
-  edit, never `git checkout <file>` or `git restore`, which revert your
-  uncommitted work with it (#2512). A mutation you describe and did not
-  execute is the one the arbiter runs (#472). A test comment claiming a
+- **Mutations.** Commit before you mutate, and put the line back as
+  docs/WORKFLOW.md's "Never destroy uncommitted work" paragraph says
+  (#2512). A mutation you describe and did not execute is the one the
+  arbiter runs (#472). A test comment claiming a
   case discriminates a path — "this fails without X" — is such a
   mutation, and your account names it and its result (#642). A comment
   that says which rows a mutation fails is written from that run's output
