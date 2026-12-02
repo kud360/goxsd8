@@ -135,7 +135,9 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 	// An identity constraint brings in cvc-elt clause 6, a stage the fast file
 	// does not emit: a keyref whose referenced key is declared on another
 	// element rejects every value (cvc-identity-constraint 4.3), and a key
-	// charges a rejected lexical a second violation (4.2.1).
+	// charges a rejected lexical a second violation (4.2.1). A unique, which
+	// a scratch differential found no disagreement under, is declined with
+	// them.
 	if len(decl.IdentityConstraints()) > 0 {
 		return "", nil, false, nil
 	}
