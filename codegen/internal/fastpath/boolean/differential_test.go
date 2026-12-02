@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/xml"
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin/strict"
@@ -17,12 +18,14 @@ import (
 
 // seeds are the lexicals the differential compares decodeB and codec.Decode
 // on: strict's xs:boolean vectors (builtin/strict's TestBooleanParseAndCanonical
-// and TestBooleanReject), whiteSpace and case variants, and the warden's probe
-// P1 lexicals ("true", " 1 ", "yes", "TRUE", "").
+// and TestBooleanReject), whiteSpace and case variants, U+00A0, which
+// whiteSpace does not normalise, among them, and the warden's probe P1
+// lexicals ("true", " 1 ", "yes", "TRUE", ""). TestDifferential holds them
+// distinct.
 var seeds = []string{
 	"true", "false", "1", "0",
 	"True", "FALSE", "TRUE", "yes", "no", " true", "true ", "2", "", "01",
-	" 1 ", "\t0\n", "\r\ntrue\t", "  false  ", " ", "1 0", "1  0", "tr\tue", "\t1\r\n0", "+1", " true",
+	" 1 ", "\t0\n", "\r\ntrue\t", "  false  ", " ", "1 0", "1  0", "tr\tue", "\t1\r\n0", "+1", "\u00a0true",
 }
 
 // seedCount is len(seeds), the figure TestDifferential quotes.
@@ -148,6 +151,9 @@ func TestDifferential(t *testing.T) {
 	if len(seeds) != seedCount {
 		t.Fatalf("%d seeds, want %d", len(seeds), seedCount)
 	}
+	if distinct := len(slices.Compact(slices.Sorted(slices.Values(seeds)))); distinct != seedCount {
+		t.Fatalf("%d distinct seeds, want %d", distinct, seedCount)
+	}
 	schema := parseSchema(t)
 	var values, rules int
 	for _, lexical := range seeds {
@@ -197,4 +203,5 @@ func TestFastAllocs(t *testing.T) {
 	if measured == 0 {
 		t.Fatal("no seed decodes")
 	}
+	t.Logf("%d seeds decode: each %d allocs/run", measured, fastAllocs)
 }
