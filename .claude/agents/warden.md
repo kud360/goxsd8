@@ -126,6 +126,15 @@ each:
   answer; a changed answer names the Acceptance bar asking for it, and
   with none the rule is narrowed until base's answer holds. A rule that
   names no shapes is not a ruling (#3240, #3492, #3765, #3915).
+- **A lift** — a ruling that widens what a gate admits. It names the
+  functions the newly admitted value reaches down its path from the gate,
+  not the gate's callers, listed from a census searched as
+  docs/WORKFLOW.md's "A set taken from the tree or the corpus states how
+  it was taken" says, named by its command with its output. For each
+  whose doc states a precondition on its input — a variety, a type kind,
+  "only X arrives here" — it says whether the doc still holds for the new
+  value, and where it does not gives the replacement wording, a text it
+  dictates (#4133).
 - **A surface prediction** counts every line `go tool surface` prints for
   the shape, a `method` line for each exported method of a new type
   included, whether the type is exported or not — an unexported error
