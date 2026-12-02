@@ -186,6 +186,18 @@ counts.
    a design the body proposes reaches mason as the hypothesis WORKFLOW's
    filing discipline makes it, never as decided (#3681).
 
+   **A ruled divergence names the marker it owes.** Where any block, the
+   oracle's included, rules that the deliverable asserts or ships
+   behaviour the spec does not give, the arbiter's block names the `GAP(`
+   marker STYLE P3 makes the landing owe — "a test asserting the
+   incomplete behaviour" is one — and that marker's owner, cited by
+   number: an issue already filed, or a tracker the **cartographer** files
+   before step 4 delegates the mason. A divergence left to the verdict is
+   not ruled (#4150). Where the divergence is a fixture for a gap-accepted
+   schema, the owner named is the issue whose gate a probe at the base
+   shows finalizing that fixture; an owner asserted from reading the
+   fixture is no owner.
+
    **A grounding statement holds only over what the grounding checked.** A
    licence, a precedent named for reuse, a marker's disposition or a
    proposed discriminator is checked against everything it speaks for, and
