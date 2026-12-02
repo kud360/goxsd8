@@ -249,11 +249,8 @@
 //
 // # Codegen seam
 //
-// A backend MAY, in a later milestone, implement an Emitter (API frozen in M9;
-// not yet declared here) to contribute specialized decode/encode Go source at
-// codegen time — parsing straight from the reader's byte window into the target
-// field, facet checks inlined, no boxed Value. A backend without an Emitter
-// falls back to the runtime Mapping path for its types. Both paths must produce
-// identical values and identical error rule IDs; codec's differential tests
-// enforce that.
+// A [Mapping] MAY carry an [Emitter], which writes at code-generation time the
+// source of a fast function equivalent to its Parse, with no boxed Value.
+// Package codegen emits that source; codegen/doc.go "# The Emitter seam" states
+// where.
 package value
