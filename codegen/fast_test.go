@@ -106,6 +106,8 @@ func TestEmitFastNone(t *testing.T) {
 		{"abstract", `<xs:element name="b" type="xs:boolean" abstract="true"/>`, strict.New()},
 		{"fixed", `<xs:element name="b" type="xs:boolean" fixed="true"/>`, strict.New()},
 		{"default", `<xs:element name="b" type="xs:boolean" default="true"/>`, strict.New()},
+		{"key", `<xs:element name="b" type="xs:boolean"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:key></xs:element>`, strict.New()},
+		{"keyref",`<xs:element name="b" type="xs:boolean"><xs:keyref name="r" refer="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:keyref></xs:element><xs:element name="c" type="xs:token"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:key></xs:element>`, strict.New()},
 		{"governing types", `<xs:element name="t" type="xs:boolean"><xs:alternative test="@x" type="bt"/></xs:element><xs:simpleType name="bt"><xs:restriction base="xs:boolean"/></xs:simpleType>`, strict.New()},
 		{"complex", `<xs:element name="c"><xs:complexType><xs:simpleContent><xs:extension base="xs:boolean"><xs:attribute name="x"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>`, strict.New()},
 		{"list", `<xs:element name="l"><xs:simpleType><xs:list itemType="xs:boolean"/></xs:simpleType></xs:element>`, strict.New()},

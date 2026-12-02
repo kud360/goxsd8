@@ -1135,13 +1135,14 @@
 // A backend's value.Mapping may carry a value.Emitter, whose doc states the
 // function it writes. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds
 // a fast function only for a top-level element declaration that is not abstract,
-// has no {value constraint} and has one governing type, a simple type whose only
-// facet is a whiteSpace collapse and whose Go type is over bool, and only when
-// that type's governing mapping carries an Emitter that emits one for bool
-// importing nothing beyond the standard library and xsderr; each chains that
-// whiteSpace stage and the Emitter's function. Generate does not reach this seam
-// yet: only this package's tests call the fast emission, writing the golden
-// package under codegen/internal/fastpath (#4319). The golden package's
-// differential test holds each fast function to the runtime path, as
-// codec/doc.go "# Planned decode paths" states.
+// has no {value constraint} and no {identity-constraint definitions} and has
+// one governing type, a simple type whose only facet is a whiteSpace collapse
+// and whose Go type is over bool, and only when that type's governing mapping
+// carries an Emitter that emits one for bool importing nothing beyond the
+// standard library and xsderr; each chains that whiteSpace stage and the
+// Emitter's function. Generate does not reach this seam yet: only this package's
+// tests call the fast emission, writing the golden package under
+// codegen/internal/fastpath (#4319). The golden package's differential test
+// holds each fast function to the runtime path, as codec/doc.go "# Planned
+// decode paths" states.
 package codegen

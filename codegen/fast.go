@@ -132,6 +132,13 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 	if _, constrained := decl.ValueConstraint(); constrained {
 		return "", nil, false, nil
 	}
+	// An identity constraint brings in cvc-elt clause 6, a stage the fast file
+	// does not emit: a keyref whose referenced key is declared on another
+	// element rejects every value (cvc-identity-constraint 4.3), and a key
+	// charges a rejected lexical a second violation (4.2.1).
+	if len(decl.IdentityConstraints()) > 0 {
+		return "", nil, false, nil
+	}
 	branches, sum, err := e.governingTypes(decl)
 	if err != nil || sum {
 		return "", nil, false, err
