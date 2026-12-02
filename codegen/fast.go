@@ -116,12 +116,10 @@ func emitFast(schema *xsd.Schema, b value.Backend, pkg, base string) ([]byte, er
 
 // fastFunction returns the source of decodeN, the fast function of the
 // top-level element declaration decl, whose type N the walk named, with the
-// import paths it uses; ok is false where it emits none. It emits one for a
-// declaration that is not abstract, whose one governing type is an atomic
-// simple type whose governing mapping under b carries a value.Emitter, for
-// which collapseAlone answers true, and whose Go type is one fastTarget gives
-// a target for, when the Emitter emits for that target a function importing
-// only the standard library and xsderr. decodeN converts that function's
+// import paths it uses; ok is false where it emits none. It emits one where
+// the package doc's "# The Emitter seam" says the fast file holds one, the
+// governing mapping taken under b, the facet test being collapseAlone and the
+// Go type test fastTarget. decodeN converts that function's
 // value to N. Its header names decl and its Loc, rendered against base, and
 // the simple type.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, base string) (fn string, imports []string, ok bool, err error) {
