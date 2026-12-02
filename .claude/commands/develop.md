@@ -172,8 +172,12 @@ counts.
      rules each `## Acceptance` bullet whose truth turns on spec text, and
      rules each locator the body's `## Spec` carries — section number,
      anchor, line — `states it | elsewhere: <locator> | absent`, because
-     the mason copies those into code comments (#3248). An issue whose
-     `## Spec` is n/a has no oracle block, and says so.
+     the mason copies those into code comments (#3248). `states it` means
+     the locator states the claim the body ties it to: a locator that
+     decides a different claim, or only some of the clauses that claim
+     needs, rules `elsewhere: <the deciding locator>` and is re-stated as
+     below (#4183). An issue whose `## Spec` is n/a has no oracle block,
+     and says so.
    - the **arbiter** rules every other `## Acceptance` bullet, rules
      `## Surface`, rules each claim the `## Goal` or an `## Acceptance`
      bullet makes about what the code does today by probing it at the
