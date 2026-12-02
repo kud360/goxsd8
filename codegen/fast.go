@@ -126,6 +126,12 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 	if decl.Abstract() {
 		return "", nil, false, nil
 	}
+	// A {value constraint} brings in cvc-elt clause 5, a stage the lexical
+	// decides (5.1 on an empty one, 5.2.2.2.2 on any other) and the fast file
+	// does not emit.
+	if _, constrained := decl.ValueConstraint(); constrained {
+		return "", nil, false, nil
+	}
 	branches, sum, err := e.governingTypes(decl)
 	if err != nil || sum {
 		return "", nil, false, err
