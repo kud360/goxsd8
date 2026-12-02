@@ -3168,6 +3168,81 @@ func TestAppendQNameAbsent(t *testing.T) {
 	}
 }
 
+// The types codegen emits for xmlNamespaceSchema's declarations: xmlE, xmlM,
+// xmlK and xmlQ its XML-namespace e, m, k and q, sC its urn:s c, and xmlR,
+// xmlR2, xmlRK and xmlRQ its urn:s r, r2, rk and rq.
+type (
+	xmlE  string
+	sC    string
+	xmlM  struct{ C sC }
+	xmlK  tQName
+	xmlQ  tQName
+	xmlR  struct{ E xmlE }
+	xmlR2 struct{ M xmlM }
+	xmlRK struct{ K xmlK }
+	xmlRQ struct{ Q xmlQ }
+)
+
+// xmlNamespaceSchema returns the schema of s.xsd, in urn:s, and x.xsd, in the
+// XML namespace, each importing the other: x.xsd declares e (xs:string), m
+// (holding s:c), k and q (xs:QName); s.xsd declares c (xs:string) and r, r2,
+// rk and rq, each holding one of e, m, k and q by <element ref>.
+func xmlNamespaceSchema(t *testing.T) *xsd.Schema {
+	t.Helper()
+	schema, err := parser.Parse("s.xsd", parser.WithResolver(loader.Map(map[string]string{
+		"s.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:s" targetNamespace="urn:s" elementFormDefault="qualified">
+		  <xs:import namespace="http://www.w3.org/XML/1998/namespace" schemaLocation="x.xsd"/>
+		  <xs:element name="c" type="xs:string"/>
+		  <xs:element name="r"><xs:complexType><xs:sequence><xs:element ref="xml:e"/></xs:sequence></xs:complexType></xs:element>
+		  <xs:element name="r2"><xs:complexType><xs:sequence><xs:element ref="xml:m"/></xs:sequence></xs:complexType></xs:element>
+		  <xs:element name="rk"><xs:complexType><xs:sequence><xs:element ref="xml:k"/></xs:sequence></xs:complexType></xs:element>
+		  <xs:element name="rq"><xs:complexType><xs:sequence><xs:element ref="xml:q"/></xs:sequence></xs:complexType></xs:element>
+		</xs:schema>`,
+		"x.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:s" targetNamespace="http://www.w3.org/XML/1998/namespace">
+		  <xs:import namespace="urn:s" schemaLocation="s.xsd"/>
+		  <xs:element name="e" type="xs:string"/>
+		  <xs:element name="m"><xs:complexType><xs:sequence><xs:element ref="s:c"/></xs:sequence></xs:complexType></xs:element>
+		  <xs:element name="k" type="xs:QName"/>
+		  <xs:element name="q" type="xs:QName"/>
+		</xs:schema>`,
+	})))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return schema
+}
+
+// TestAppendXMLNamespaceElement pins Append's write of an element declared in
+// the XML namespace, as the package doc's "# What encodes" states
+// (encoder.startTag): as the document element and under a default, holding a
+// child in its parent's namespace, an xs:QName in its parent's namespace, and
+// an absent xs:QName, as the document element and under a default. Each
+// document round-trips with its bytes pinned: validate accepts the
+// xmlns="http://www.w3.org/XML/1998/namespace" bytes too, so only the golden
+// catches that write.
+func TestAppendXMLNamespaceElement(t *testing.T) {
+	schema := xmlNamespaceSchema(t)
+	xname := func(local string) xsd.QName { return xsd.QName{Space: xmltree.XMLNamespaceURI, Local: local} }
+	t.Run("the document element", func(t *testing.T) {
+		roundTrip(t, schema, xname("e"), xmlE("v"), `<xml:e>v</xml:e>`, deepEqual[xmlE])
+	})
+	t.Run("under a default", func(t *testing.T) {
+		roundTrip(t, schema, sname("r"), xmlR{E: "v"}, `<r xmlns="urn:s"><xml:e>v</xml:e></r>`, deepEqual[xmlR])
+	})
+	t.Run("its child in its parent's namespace", func(t *testing.T) {
+		roundTrip(t, schema, sname("r2"), xmlR2{M: xmlM{C: "z"}}, `<r2 xmlns="urn:s"><xml:m><c>z</c></xml:m></r2>`, deepEqual[xmlR2])
+	})
+	t.Run("an xs:QName in its parent's namespace", func(t *testing.T) {
+		roundTrip(t, schema, sname("rk"), xmlRK{K: xmlK{Space: "urn:s", Local: "y"}}, `<rk xmlns="urn:s"><xml:k>y</xml:k></rk>`, deepEqual[xmlRK])
+	})
+	t.Run("an absent xs:QName, the document element", func(t *testing.T) {
+		roundTrip(t, schema, xname("q"), xmlQ{Local: "x"}, `<xml:q>x</xml:q>`, deepEqual[xmlQ])
+	})
+	t.Run("an absent xs:QName, under a default", func(t *testing.T) {
+		roundTrip(t, schema, sname("rq"), xmlRQ{Q: xmlQ{Local: "x"}}, `<rq xmlns="urn:s"><xml:q xmlns="">x</xml:q></rq>`, deepEqual[xmlRQ])
+	})
+}
+
 // resolvedLexical is a value resolvedAt reads: the content of the first
 // element named element, or its attribute attr where attr is not empty, and
 // the expanded name it is to resolve to.

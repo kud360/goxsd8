@@ -2578,14 +2578,17 @@ func (e *encoder) leave() { e.open = e.open[:len(e.open)-1] }
 
 // startTag appends the start tag of the element name, but for its attributes
 // and its '>', by openTag under the default namespace the package doc's "#
-// What encodes" states: name's namespace, or none where absent reports that
-// the start tag spells a value of absent namespace name
-// (scalar.spellsAbsent). It returns openTag's answers, which endTag reads, so
-// that a prefix qname declares in this start tag is in scope until endTag.
+// What encodes" states, absent reporting that the start tag spells a value of
+// absent namespace name (scalar.spellsAbsent). It returns openTag's answers,
+// which endTag reads, so that a prefix qname declares in this start tag is in
+// scope until endTag.
 func (e *encoder) startTag(name xsd.QName, absent bool) (tag, outer string, mark int) {
 	def := name.Space
-	if absent {
+	switch {
+	case absent:
 		def = ""
+	case name.Space == xmltree.XMLNamespaceURI:
+		def = e.ns
 	}
 	return e.openTag(name, def, nil)
 }
@@ -3998,15 +4001,14 @@ func (e *encoder) rawStartTag(name xsd.QName, x reflect.Value, path string) (tag
 // namePrefix returns the prefix openTag spells an element of namespace space
 // with, "" for none, where def is the default namespace and held the prefixed
 // bindings its Namespaces gives it, pushing a fresh one onto e.bound,
-// undeclared yet, where it needs one. An element in the namespace def names is
-// unprefixed, the XML namespace's included where startTag makes it def; an
-// element held raw never has it as def (heldNamespaces).
+// undeclared yet, where it needs one, as the package doc's "# What encodes"
+// spells an element's name.
 func (e *encoder) namePrefix(space, def string, held []nsBinding) string {
 	switch space {
-	case def:
-		return ""
 	case xmltree.XMLNamespaceURI:
 		return "xml"
+	case def:
+		return ""
 	}
 	if i := slices.IndexFunc(held, func(b nsBinding) bool { return b.space == space }); i >= 0 {
 		return held[i].prefix
