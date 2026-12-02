@@ -3223,6 +3223,10 @@ func xmlNamespaceSchema(t *testing.T) *xsd.Schema {
 func TestAppendXMLNamespaceElement(t *testing.T) {
 	schema := xmlNamespaceSchema(t)
 	xname := func(local string) xsd.QName { return xsd.QName{Space: xmltree.XMLNamespaceURI, Local: local} }
+	// With startTag's XML-namespace arm removed, def the XML namespace, the
+	// first four rows fail; with def "" for it, the second to fourth fail; with
+	// that arm ahead of absent's, the last fails, spellQName panicking. The
+	// absent document element's row fails under none of the three.
 	t.Run("the document element", func(t *testing.T) {
 		roundTrip(t, schema, xname("e"), xmlE("v"), `<xml:e>v</xml:e>`, deepEqual[xmlE])
 	})
