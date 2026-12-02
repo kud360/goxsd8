@@ -231,14 +231,20 @@ beneath the block, never into it (#4077). Where a figure comes from is
 docs/WORKFLOW.md's "Take a figure from the instrument that produces it".
 
 Write a STYLE P3a reader list, in a marker or comment the diff adds or
-rewrites, and the #3990 set sweep's rulings only from a census your
+rewrites, the #3990 set sweep's rulings, and any sentence the diff adds
+that quantifies over a set — a claim **Negative and universal claims**
+binds, or a scope written as a lexical pattern — only from a census your
 account states. State it as docs/WORKFLOW.md's "A set taken from the
 tree or the corpus states how it was taken" says, adding the entry point
 it searched (every call of `Schema.ContentMatcher` outside `xsd`,
 repeated on any wrapper the direction passes through) and its hit count. Paste its output whole, as
 above, and beneath it rule each hit: a P3a hit is a reader the list
 names, or the marker or the account says why it is not one; a sweep hit is
-sound or edited (#4199).
+sound or edited (#4199); a quantified sentence's hit is true or false of
+that sentence's literal words, never of what it was written to mean, and
+the account names the hit nearest the boundary — the shortest, the root,
+the one the pattern's own characters exclude — and how it was tested
+(#4334).
 
 Name your own worktree branch and every commit SHA on it — the history
 you can observe — plus the destination `wip/issue-<N>` branch by name and
