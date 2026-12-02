@@ -56,6 +56,10 @@ checks most often skipped:
   existing behaviour or guards against over-charging — fails under the
   misreading or mutation it guards against. Either row passing where it
   should fail is a finding; a guard row passing on revert is not (#3350).
+  Before putting the reverted or mutated line back with
+  `git checkout -- <file>`, read docs/WORKFLOW.md's
+  "Never destroy uncommitted work" paragraph, which forbids that command
+  and names the move (#2512).
 
 **Ruling at grounding** (`/develop` step 3) is this judgment moved to
 before the diff exists. You rule every `## Acceptance` bullet the oracle

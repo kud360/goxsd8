@@ -219,14 +219,17 @@ carries the CONTENT; the comment carries the INTENT. Discovery never
 depends on the comment.
 
 Never destroy uncommitted work: `git clean`, `git restore .`,
-`git checkout -- <file>` and stashing of any kind are forbidden. **A dirty
-local tree is parked, never reset**, however it got dirty — stale staged
-content a fast-forward left behind included: `git checkout -b
-parked/untriaged-<YYYYMMDD-HHMMSS>`, `git add -A`, commit, push that
-branch, `git checkout` the working branch again, and log the park. The
-park commits onto its own new branch, never onto the working branch, so a
-tree whose diff reverts the working branch's commits reverts nothing there
-(#3802).
+`git checkout -- <file>` and stashing of any kind are forbidden. Put a
+change of your own back with an edit — the Edit tool, or a re-applied
+hunk — never with `git restore <file>` or `git checkout <file>`, which
+revert every other uncommitted change to that file with it (#2512).
+**A dirty local tree is parked, never reset**, however it got dirty —
+stale staged content a fast-forward left behind included:
+`git checkout -b parked/untriaged-<YYYYMMDD-HHMMSS>`, `git add -A`,
+commit, push that branch, `git checkout` the working branch again, and
+log the park. The park commits onto its own new branch, never onto the
+working branch, so a tree whose diff reverts the working branch's commits
+reverts nothing there (#3802).
 
 Ending early at a checkpoint — time budget, second reject, a wall — is a
 first-class outcome, not a failure.
