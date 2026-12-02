@@ -627,6 +627,12 @@ applied before filing and again before grounding something already filed:
   `rg -U`, as `rg -U -n -i 'origin\s+(?://\s*)?of\s+(?://\s*)?every'`
   does. A line-bound `grep` misses the wrapped phrase, and an absence bar
   then passes vacuously (#2919).
+- **A restatement of an open body that adds members to a set it names, or
+  repoints its locators, re-takes every figure the body's `## Acceptance`
+  states** at the restatement's commit — a site count as a set taken from
+  the tree (**Claims that outlive the session**), a census or banked
+  figure with the instrument that produces it — or replaces each figure it
+  does not re-take with "stale at `<sha>`, re-taken at grounding" (#4333).
 - **Cite a commit SHA only if `git merge-base --is-ancestor <sha>
   origin/main` exits 0** in a non-shallow checkout (docs/ROUTINES.md's
   shallow-checkout bullet: `git fetch --unshallow origin`). Only exit 0
