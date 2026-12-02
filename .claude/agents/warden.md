@@ -71,7 +71,10 @@ each:
   thing it says code does — "reads", "examines", "stops at" — is a claim
   marked like any other (#4017). It is rendered on each shape its site
   admits — named and anonymous types, local and top-level declarations,
-  present and absent values — or marked inferred (#3416). A quantifier in
+  present and absent values — or marked inferred (#3416). Where the
+  pre-flight rules a shape's outcome open — "which text comes back is
+  open" — a text that renders that shape is listed on `INFERRED`, or says
+  nothing about that shape (#4212). A quantifier in
   it — an order of charges, "every", "never", "at one location" — is
   ruled on a census of the set the quantifier ranges over, which can be
   wider than the sites the change edits: the ruling names that set in
