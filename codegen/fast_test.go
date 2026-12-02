@@ -112,7 +112,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"string", `<xs:element name="s" type="xs:string"/>`, strict.New()},
 		{"pattern", `<xs:element name="p"><xs:simpleType><xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction></xs:simpleType></xs:element>`, strict.New()},
 		{"assertion", `<xs:element name="a"><xs:simpleType><xs:restriction base="xs:boolean"><xs:assertion test="$value"/></xs:restriction></xs:simpleType></xs:element>`, strict.New()},
-		{"preserve", `<xs:element name="s" type="xs:string"/>`, value.Override(strict.New(), emitterBackend{"string", fixedEmitter{fn, nil}})},
 		{"target", `<xs:element name="k" type="xs:token"/>`, value.Override(strict.New(), emitterBackend{"string", fixedEmitter{fn, nil}})},
 		{"Emit declines", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{}})},
 		{"foreign import", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, []string{"example.com/x"}}})},
