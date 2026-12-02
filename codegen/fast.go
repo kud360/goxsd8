@@ -137,8 +137,9 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 	if !isSimple {
 		return "", nil, false, nil
 	}
-	m, governed, err := value.GoverningMapping(b, e.schema, st)
-	if err != nil || !governed || m.Emitter == nil {
+	// An ungoverned st answers the zero Mapping, whose Emitter is nil.
+	m, _, err := value.GoverningMapping(b, e.schema, st)
+	if err != nil || m.Emitter == nil {
 		return "", nil, false, err
 	}
 	collapsed, err := collapseAlone(e.schema, st)
