@@ -1,9 +1,17 @@
 package strict
 
 import (
+	"fmt"
+	"reflect"
+
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsderr"
 )
+
+// booleanRejection is the message parseBoolean and boolEmitter's function
+// give a lexical outside xs:boolean's lexical space, formatted with that
+// lexical.
+const booleanRejection = "%q is not in the lexical space of xs:boolean, which cvc-datatype-valid clause 2.1 requires it to be in"
 
 // boolVal is a boolean value (§3.3.2). It is NOT ordered (ordered=false,
 // §3.3.2.3): it defines no Cmp, so it structurally lacks value.Ordered.
@@ -20,8 +28,27 @@ func parseBoolean(lexical string, _ value.Context) (value.Value, error) {
 	case "false", "0":
 		return boolVal(false), nil
 	}
-	return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-		"%q is not in the lexical space of xs:boolean, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, booleanRejection, lexical)
+}
+
+// boolEmitter is the [value.Emitter] of xs:boolean's Mapping: the function it
+// emits is parseBoolean over a []byte, returning the bool its value holds.
+type boolEmitter struct{}
+
+// Emit answers ok only for target bool.
+func (boolEmitter) Emit(target reflect.Type) (fn string, imports []string, ok bool) {
+	if target != reflect.TypeFor[bool]() {
+		return "", nil, false
+	}
+	return fmt.Sprintf(`func(lexical []byte) (bool, error) {
+	switch string(lexical) {
+	case "true", "1":
+		return true, nil
+	case "false", "0":
+		return false, nil
+	}
+	return false, xsderr.New(%q, xsderr.Loc{}, %q, lexical)
+}`, ruleDatatypeValid, booleanRejection), []string{"github.com/kud360/goxsd8/xsderr"}, true
 }
 
 // canonicalBoolean is the Mapping.Canonical wrapper: it rejects a foreign value
