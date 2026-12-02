@@ -10,6 +10,7 @@ import (
 	"github.com/kud360/goxsd8/codec"
 	"github.com/kud360/goxsd8/loader"
 	"github.com/kud360/goxsd8/parser"
+	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
 )
@@ -111,8 +112,38 @@ func disagreements(t testing.TB, schema *xsd.Schema, lexical string) (values, ru
 	return 0, 0
 }
 
+// checkCollapse fails unless collapseWhiteSpace gives for lexical what
+// value.ApplyWhiteSpace gives for xs:boolean, leaving its argument unwritten.
+// It holds the interior runs the differential cannot see: no xs:boolean
+// lexical holds one, so decodeB rejects a lexical holding one however it
+// collapses it.
+func checkCollapse(t testing.TB, schema *xsd.Schema, lexical string) {
+	t.Helper()
+	td, ok := schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
+	st, isSimple := td.(*xsd.SimpleType)
+	if !ok || !isSimple {
+		t.Fatal("the schema holds no simple type xs:boolean")
+	}
+	want, err := value.ApplyWhiteSpace(schema, st, lexical)
+	if err != nil {
+		t.Fatal(err)
+	}
+	arg := []byte(lexical)
+	if got := string(collapseWhiteSpace(arg)); got != want || string(arg) != lexical {
+		t.Errorf("collapseWhiteSpace(%q) = %q, leaving %q; value.ApplyWhiteSpace gives %q", lexical, got, arg, want)
+	}
+}
+
+// TestCollapseWhiteSpace runs checkCollapse over the seeds.
+func TestCollapseWhiteSpace(t *testing.T) {
+	schema := parseSchema(t)
+	for _, lexical := range seeds {
+		checkCollapse(t, schema, lexical)
+	}
+}
+
 // TestDifferential holds decodeB to codec.Decode[B] on strict's backend over
-// the 25 seeds: 0 value disagreements and 0 rule disagreements.
+// the seedCount seeds: 0 value disagreements and 0 rule disagreements.
 func TestDifferential(t *testing.T) {
 	if len(seeds) != seedCount {
 		t.Fatalf("%d seeds, want %d", len(seeds), seedCount)
@@ -127,15 +158,16 @@ func TestDifferential(t *testing.T) {
 	t.Logf("%d seeds: %d value disagreements, %d rule disagreements", len(seeds), values, rules)
 }
 
-// FuzzDifferential runs TestDifferential's comparison on fuzzed lexicals from
-// the same seeds, skipping one whose document codec.Decode does not assess
-// (no XML character, or not UTF-8).
+// FuzzDifferential runs checkCollapse and TestDifferential's comparison on
+// fuzzed lexicals from the same seeds, skipping the comparison for one whose
+// document codec.Decode does not assess (no XML character, or not UTF-8).
 func FuzzDifferential(f *testing.F) {
 	for _, lexical := range seeds {
 		f.Add(lexical)
 	}
 	schema := parseSchema(f)
 	f.Fuzz(func(t *testing.T, lexical string) {
+		checkCollapse(t, schema, lexical)
 		if _, err := codec.Decode[B](schema, strict.New(), document(t, lexical)); err != nil && codec.ViolationsOf(err) == nil {
 			t.Skip("codec.Decode does not assess the document")
 		}
