@@ -138,11 +138,14 @@ func TestRunHelp(t *testing.T) {
 	}
 }
 
-// TestSubcommandHelp pins #4350: <sub> -help prints sub's synopsis line, its
-// paragraph's heading, the exit-code table's rows and the common flags'
-// paragraph, and no other subcommand's synopsis line or paragraph heading. The
-// synopsis lines are the literals parseUsageLine, validateUsageLine and
-// genUsageLine, so a cut that loses one fails here rather than following it.
+// TestSubcommandHelp pins #4350: <sub> -help opens with the Usage: heading and
+// sub's synopsis line, each followed by a blank line; prints sub's paragraph
+// and the common flags' paragraph, each after a blank line, the exit-code
+// table's rows, and the flag-index rows of exactly the flags sub's synopsis
+// spells; ends with one newline; and prints no other subcommand's synopsis
+// line or paragraph heading. The synopsis lines are the literals
+// parseUsageLine, validateUsageLine and genUsageLine, so a cut that loses one
+// fails here rather than following it.
 func TestSubcommandHelp(t *testing.T) {
 	synopses := map[string]string{"parse": parseUsageLine, "validate": validateUsageLine, "gen": genUsageLine}
 	for _, sub := range subcommands {
@@ -159,11 +162,36 @@ func TestSubcommandHelp(t *testing.T) {
 				t.Errorf("run(%q) prints %s's synopsis line %t and its heading %t, want both %t:\n%s", args, other, strings.Contains(got, line), strings.Contains(got, heading), want, got)
 			}
 		}
+		opening := "Usage:\n\n" + synopsisIndent + strings.TrimPrefix(synopses[sub], "usage: ") + "\n\n"
+		if !strings.HasPrefix(got, opening) {
+			t.Errorf("run(%q) does not open with %q:\n%s", args, opening, got)
+		}
+		for _, para := range []string{"\n\n" + synopsisIndent + sub + ":\n", "\n\n" + commonFlagsOpener} {
+			if !strings.Contains(got, para) {
+				t.Errorf("run(%q) does not print %q after a blank line", args, strings.TrimLeft(para, "\n"))
+			}
+		}
+		if strings.Contains(got, "\n\n\n") || !strings.HasSuffix(got, "\n") || strings.HasSuffix(got, "\n\n") {
+			t.Errorf("run(%q) prints a run of blank lines or does not end with one newline:\n%s", args, got)
+		}
 		if n := len(usageRankRow.FindAllString(got, -1)); n != len(exitSeverity) {
 			t.Errorf("run(%q) prints %d rows of the exit-code table, want %d", args, n, len(exitSeverity))
 		}
-		if !strings.Contains(got, "\n"+commonFlagsOpener) {
-			t.Errorf("run(%q) does not print the paragraph opening %q", args, commonFlagsOpener)
+		var spelled, indexed []string
+		for _, m := range usageSynopsisFlag.FindAllStringSubmatch(synopses[sub], -1) {
+			if !slices.Contains(spelled, m[1]) {
+				spelled = append(spelled, m[1])
+			}
+		}
+		for line := range strings.Lines(got) {
+			if m := flagIndexRow.FindStringSubmatch(strings.TrimSuffix(line, "\n")); m != nil {
+				indexed = append(indexed, m[1])
+			}
+		}
+		slices.Sort(spelled)
+		slices.Sort(indexed)
+		if !slices.Equal(indexed, spelled) {
+			t.Errorf("run(%q) prints the flag-index rows of %q, and its synopsis spells %q", args, indexed, spelled)
 		}
 	}
 }
