@@ -687,6 +687,7 @@ the runnable `Example*` funcs; pkg.go.dev
 package's documentation. For working, tested end-to-end code (seed builtins →
 parse a lexical → assert capabilities) in a checkout, read the example tests
 directly: `validate/jsonsrc/example_test.go` (`ExampleValidate`),
+`validate/xmlsrc/example_test.go` (`ExampleValidate_sourceFault`),
 `validate/example_test.go` (`ExampleValidator_ConditionallySelected`,
 `ExampleResult`),
 `value/example_test.go` (`ExampleOverride`, `ExampleValidateLexical`,
@@ -695,8 +696,8 @@ directly: `validate/jsonsrc/example_test.go` (`ExampleValidate`),
 `builtin/strict/example_test.go` (`ExampleNew`),
 `codegen/example_test.go` (`ExampleGenerate`),
 `codec/example_test.go` (`ExampleDecode`, `ExampleAppend`, `ExampleCheckDecode`,
-`ExampleCheckAppend`, `ExampleUndecidedError`, `ExampleWithBranches`,
-`ExampleWithPrecisionDecimalArms`),
+`ExampleCheckAppend`, `ExampleDecode_severalRoots`, `ExampleUndecidedError`,
+`ExampleWithBranches`, `ExampleWithPrecisionDecimalArms`),
 `loader/example_test.go` (`Example_chain`), `xsd/example_test.go`
 (`Example_termOrRefDiscrimination`, `Example_buildFinalizeQuery`,
 `Example_schemaEnumeration`, `Example_contentModelTraversal`,
