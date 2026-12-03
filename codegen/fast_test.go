@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin/strict"
@@ -158,6 +159,76 @@ func TestEmitFastIntegerRestatements(t *testing.T) {
 		src, err := emitFast(schema, strict.New(), "p", t.TempDir())
 		if err != nil || !bytes.Contains(src, []byte("func decodeI(")) {
 			t.Errorf("%s: emitFast = (%q, %v), want a source holding decodeI", facets, src, err)
+		}
+	}
+}
+
+// TestEmitFastFoldsBounds pins foldBound's folding: a bound's {value} reaches
+// the fast file as its canonical integer, its whiteSpace collapsed and parsed
+// by xs:decimal's Mapping.
+func TestEmitFastFoldsBounds(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrictInt(`<xs:minInclusive value="-0"/><xs:maxInclusive value=" +0100 "/>`)+`</xs:schema>`)
+	src, err := emitFast(schema, strict.New(), "p", t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`compareInteger(normalized, "0") < 0`, `compareInteger(normalized, "100") > 0`} {
+		if !bytes.Contains(src, []byte(want)) {
+			t.Errorf("emitFast source holds no %s:\n%s", want, src)
+		}
+	}
+}
+
+// plusBackend is a value.Backend mapping name alone, with strict's xs:decimal
+// Mapping but for a Canonical writing a + before strict's canonical form,
+// which canonicalInteger does not match, or, where nilCanonical, a nil
+// Canonical.
+type plusBackend struct {
+	name         xsd.QName
+	nilCanonical bool
+}
+
+func (b plusBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
+	if typ != b.name {
+		return value.Mapping{}, false
+	}
+	m, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
+	if b.nilCanonical {
+		m.Canonical = nil
+		return m, true
+	}
+	canonical := m.Canonical
+	m.Canonical = func(v value.Value) (string, error) {
+		s, err := canonical(v)
+		return "+" + s, err
+	}
+	return m, true
+}
+
+// TestFoldBoundDeclaringMapping pins foldBound's widest-space rule: a bound t
+// inherits from xs:short is folded by xs:short's governing mapping,
+// xs:decimal's, never by t's own, which plusBackend maps; t's own bound,
+// which t's mapping folds to no canonical integer, answers ok false.
+func TestFoldBoundDeclaringMapping(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:simpleType name="t"><xs:restriction base="xs:short"><xs:maxInclusive value="100"/></xs:restriction></xs:simpleType></xs:schema>`)
+	td, _ := schema.Type(xsd.QName{Local: "t"})
+	st, isSimple := td.(*xsd.SimpleType)
+	if !isSimple {
+		t.Fatal("the schema holds no simple type t")
+	}
+	eff, err := st.EffectiveFacets(schema)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := value.Override(strict.New(), plusBackend{name: xsd.QName{Local: "t"}})
+	i := slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetMinInclusive })
+	if canonical, ok, err := foldBound(schema, b, st, eff[i]); canonical != "-32768" || !ok || err != nil {
+		t.Errorf("foldBound(xs:short's minInclusive) = (%q, %v, %v), want (\"-32768\", true, nil)", canonical, ok, err)
+	}
+	i = slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetMaxInclusive })
+	for _, b := range []value.Backend{b, value.Override(strict.New(), plusBackend{xsd.QName{Local: "t"}, true})} {
+		if canonical, ok, err := foldBound(schema, b, st, eff[i]); ok || err != nil {
+			t.Errorf("foldBound(t's maxInclusive) = (%q, %v, %v), want ok false and no error", canonical, ok, err)
 		}
 	}
 }
