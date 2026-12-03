@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -37,10 +38,10 @@ Usage:
     -q         parse validate gen  informational output  Flags common to all subcommands
     -v         parse validate gen  logging               Flags common to all subcommands
     -strict    parse validate gen  schemaLocation skips  Flags common to all subcommands
-    -format    validate            source format         validate below
-    -no-hints  validate            instance hints        validate below
-    -schema    validate gen        schema documents      validate and gen below
-    -out       gen                 output directory      gen below
+    -format    validate            source format         validate
+    -no-hints  validate            instance hints        validate
+    -schema    validate gen        schema documents      validate and gen
+    -out       gen                 output directory      gen
 
   Streams: stdout carries this help text, parse's summary and each
   instance's report lines — its violations, its undecided checks, the
@@ -73,10 +74,10 @@ Usage:
               missing argument, a bad flag value, an instance whose
               name gives no format) is followed by usage: and that
               subcommand's synopsis line above, then by the line
-              pointing to this help. Every other line a subcommand
+              pointing to goxsd8 -help. Every other line a subcommand
               charges 2 (an I/O fault, gen's refusal of an -out, an
               instance in the ber format) is followed by no usage: line
-              and no line pointing to this help.
+              and no line pointing to goxsd8 -help.
   3     none  validate only: the -schema set does not compile, an I/O
               fault reading a document it references included. Unranked:
               it answers before any instance is opened, so no instance's
@@ -85,7 +86,7 @@ Usage:
               name gives no format, a -schema that is - or cannot be
               read) answers instead of it.
   4     2     validate: an instance left undecided, by a check the
-              assessment declined (validate below names its kinds)
+              assessment declined (validate's paragraph names its kinds)
               or by a jsonsrc decline. Nothing was
               proven invalid and something was not decided: not a pass,
               so a gate that must fail closed treats 4 as a failure.
@@ -192,7 +193,7 @@ Usage:
       own root document and its own run, in argument order — several
       arguments are several compilations, not one set.
       A rejected schema prints its first error on stderr, in the
-      rejection's template under Stderr lines above (assembly stops
+      rejection's template under Stderr lines (assembly stops
       there, so a rejected schema is one error line). An argument
       that cannot be read stops no run but its own: the arguments
       after it are still compiled.
@@ -254,15 +255,15 @@ Usage:
       one compilation, not one each — and - names standard input as an
       instance, never as a schema.
       A -schema document's own unresolved directive is named on
-      stderr the same way, once for the set, before any instance is
-      assessed — and when the set does not compile, for whichever
-      documents the assembly reached, so one document's rejection
-      does not silence another's shortfall. A bare <xs:import> of a
-      set that does not compile is named as parse names it, its line
-      saying to pass the document it imports as another -schema or
-      to add a schemaLocation to it. Under -strict an
-      unresolved-directive line charges the run 4 and every instance
-      is still assessed,
+      stderr as parse names a skipped directive, once for the set,
+      before any instance is assessed — and when the set does not
+      compile, for whichever documents the assembly reached, so one
+      document's rejection does not silence another's shortfall. A
+      bare <xs:import> of a set that does not compile is named as
+      parse names it, its line saying to pass the document it imports
+      as another -schema or to add a schemaLocation to it. Under
+      -strict an unresolved-directive line charges the run 4 and
+      every instance is still assessed,
       and an XML instance's xsi:schemaLocation hint (below)
       yielding no document, named on stderr against that instance,
       charges that instance 4 likewise.
@@ -431,7 +432,7 @@ Usage:
       first, then the line of the fault that stopped its walk if one
       did, then its undecided checks.
       After the last instance, the run prints one counts line, the
-      last line on stderr, in the template Stderr lines above gives.
+      last line on stderr, in the template Stderr lines gives.
       Every key always appears, in that order, each count in decimal.
       instances counts the instance arguments, each once, and is the
       sum of the other four, which count each instance by its own
@@ -445,8 +446,8 @@ Usage:
       line: a 3, and a 2 raised before any instance is opened. So a
       clean run is not silent: it prints this line. -q silences the
       line and nothing else: under -q a clean run's stderr carries
-      only the notes and -v logging stated above, and both streams
-      are empty without them.
+      only the unresolved-directive and hint notes and -v logging,
+      and both streams are empty without them.
 
   gen:
       For example: goxsd8 gen -schema order.xsd -out ./gen/order
@@ -527,27 +528,32 @@ subcommand's flags, these and its own, precede its positional
 arguments — goxsd8 validate -schema s.xsd i.xml, not goxsd8 validate
 i.xml -schema s.xsd. -q suppresses a subcommand's informational
 output, which is parse's summary and validate's counts line, and never
-a diagnosis: neither the error lines above nor validate's violations
+a diagnosis: neither the error lines nor validate's violations
 and undecided checks are silenced by it.
 
 Implemented today: the help path, parse, validate and gen. With -h, -help or
---help in any argument position, goxsd8 prints this usage to stdout and
-exits 0, the whole of it even after a subcommand name, because a
-per-subcommand copy could drift from this one. goxsd8 parse compiles its
-arguments and goxsd8 validate assesses XML and JSON instances as above, and
-both honour -q, -v and -strict; goxsd8 gen generates as above and honours -v
-and -strict, -q silencing nothing there because gen writes no informational
-output. GOXSD_DEBUG scopes -v for none of them. Every other invocation exits
-2, reporting on stderr that no argument was given, that the name is not one
-of the three, that a help flag is spelled with a value, as -help=<value>,
-that a flag the subcommand after it defines stands before that subcommand,
-or that the first argument is a flag and no subcommand was given. A leading
-flag the subcommand after it does not define draws the answer that
-subcommand gives the undefined flag, as goxsd8 <subcommand> <flag> prints
-it: goxsd8 -version parse a.xsd reports goxsd8: parse: flag provided but not
-defined: -version. There is no version entry point and none is planned
-before 1.0: run go version -m $(which goxsd8) for the module version of a
-tagged build.
+--help in any argument position, goxsd8 prints help to stdout and exits 0.
+When the first argument is parse, validate or gen, as in goxsd8 validate
+-help, that help is the subcommand's part of this usage: the Usage: heading
+and its synopsis line, the flag index's heading and the rows naming it, the
+exit codes and their precedence, its paragraph and the flags common to all
+subcommands, each cut from this usage as it runs rather than kept as a copy
+that could drift from it. Every other help request, as goxsd8 -help or
+goxsd8 -q validate -help, prints the whole of this usage. goxsd8 parse
+compiles its arguments and goxsd8 validate assesses XML and JSON instances
+as above, and both honour -q, -v and -strict; goxsd8 gen generates as above
+and honours -v and -strict, -q silencing nothing there because gen writes no
+informational output. GOXSD_DEBUG scopes -v for none of them. Every other
+invocation exits 2, reporting on stderr that no argument was given, that the
+name is not one of the three, that a help flag is spelled with a value, as
+-help=<value>, that a flag the subcommand after it defines stands before
+that subcommand, or that the first argument is a flag and no subcommand was
+given. A leading flag the subcommand after it does not define draws the
+answer that subcommand gives the undefined flag, as goxsd8 <subcommand>
+<flag> prints it: goxsd8 -version parse a.xsd reports goxsd8: parse: flag
+provided but not defined: -version. There is no version entry point and none
+is planned before 1.0: run go version -m $(which goxsd8) for the module
+version of a tagged build.
 
 This usage is not the whole CLI contract: the argument vocabulary, a
 worked diagnostic line with its wrapped cause, and the CLI's
@@ -567,14 +573,19 @@ const synopsisIndent = "  "
 // its indent stripped. TestUsageCoversContract pins exactly one per name in
 // subcommands.
 func synopsisLines(name string) []string {
-	prefix := synopsisIndent + "goxsd8 " + name + " "
 	var lines []string
 	for line := range strings.Lines(usage) {
-		if strings.HasPrefix(line, prefix) {
+		if isSynopsisOf(name, line) {
 			lines = append(lines, strings.TrimSuffix(strings.TrimPrefix(line, synopsisIndent), "\n"))
 		}
 	}
 	return lines
+}
+
+// isSynopsisOf reports whether line, a line of usage, is spelled as name's
+// synopsis line.
+func isSynopsisOf(name, line string) bool {
+	return strings.HasPrefix(line, synopsisIndent+"goxsd8 "+name+" ")
 }
 
 // synopsis returns name's synopsis line as usage spells it, read from usage
@@ -587,6 +598,112 @@ func synopsis(name string) string {
 		panic(fmt.Sprintf("goxsd8: usage spells %d synopsis lines for %s, want 1", len(lines), name))
 	}
 	return lines[0]
+}
+
+// The openings of the usage paragraphs subcommandHelp keeps whole, the
+// subcommand's own heading aside: exitCodesFirst and exitCodesLast bound a
+// span of them.
+const (
+	usageHeading      = "Usage:"
+	exitCodesFirst    = "  Exit codes."
+	exitCodesLast     = "  Precedence, by that rank:"
+	commonFlagsOpener = "Flags common to all subcommands:"
+)
+
+// flagIndexRow matches a row of usage's flag index, captured as its four
+// columns: the flag, the subcommands taking it, its topic and the paragraph
+// stating it, each two or more spaces from the next.
+var flagIndexRow = regexp.MustCompile(`^    (-[a-z][a-z-]*) {2,}(\S+(?: \S+)*) {2,}(\S+(?: \S+)*) {2,}(\S+(?: \S+)*)$`)
+
+// help returns what a help request with args, which wantsHelp accepted,
+// prints, as usage's "Implemented today" paragraph states it. Only args[0] is
+// read, the name run dispatches on.
+func help(args []string) string {
+	if slices.Contains(subcommands, args[0]) {
+		return strings.Join(subcommandHelp(args[0]), "")
+	}
+	return usage
+}
+
+// subcommandHelp returns name's part of usage, which usage's "Implemented
+// today" paragraph names, as the runs of consecutive usage lines it keeps,
+// each run a substring of usage, so the part is cut from the one encoding and
+// has none of its own (STYLE D3). Every boundary is read from usage's text,
+// paragraph by paragraph, a paragraph running to the next blank line:
+//
+//   - the paragraph whose first line is usageHeading, the one whose first line
+//     is name's heading ("  <name>:"), the one opening commonFlagsOpener, and
+//     every one from the paragraph opening exitCodesFirst through the one
+//     opening exitCodesLast, whole;
+//   - of the synopsis paragraph, name's synopsis line alone;
+//   - of the flag index, its lines that are not flagIndexRow rows, and the rows
+//     whose second column names name.
+//
+// A kept paragraph is followed by the blank line after it, but the last.
+func subcommandHelp(name string) []string {
+	lines := slices.Collect(strings.Lines(usage))
+	keep := make([]bool, len(lines))
+	lastBlank := -1
+	inExitCodes := false
+	for start := 0; start < len(lines); {
+		end := start
+		for end < len(lines) && lines[end] != "\n" {
+			end++
+		}
+		first := strings.TrimSuffix(lines[start], "\n")
+		whole := first == usageHeading || first == synopsisIndent+name+":" || strings.HasPrefix(first, commonFlagsOpener)
+		if strings.HasPrefix(first, exitCodesFirst) {
+			inExitCodes = true
+		}
+		whole = whole || inExitCodes
+		if strings.HasPrefix(first, exitCodesLast) {
+			inExitCodes = false
+		}
+		kept := false
+		for i := start; i < end; i++ {
+			keep[i] = whole || keptLine(name, lines[start:end], strings.TrimSuffix(lines[i], "\n"))
+			kept = kept || keep[i]
+		}
+		if kept && end < len(lines) {
+			keep[end] = true
+			lastBlank = end
+		}
+		start = end + 1
+	}
+	if lastBlank >= 0 {
+		keep[lastBlank] = false
+	}
+	var runs []string
+	var cur strings.Builder
+	for i, line := range lines {
+		if keep[i] {
+			cur.WriteString(line)
+			continue
+		}
+		if cur.Len() > 0 {
+			runs = append(runs, cur.String())
+			cur.Reset()
+		}
+	}
+	if cur.Len() > 0 {
+		runs = append(runs, cur.String())
+	}
+	return runs
+}
+
+// keptLine reports whether name's help keeps line, a line of the usage
+// paragraph para that subcommandHelp keeps only in part: a synopsis line is
+// kept when it is name's, a flag-index row when its second column names name,
+// and any other line of a paragraph holding a flag-index row, the index's
+// heading, is kept. Every other line is not.
+func keptLine(name string, para []string, line string) bool {
+	if slices.ContainsFunc(subcommands, func(s string) bool { return isSynopsisOf(s, line) }) {
+		return isSynopsisOf(name, line)
+	}
+	if m := flagIndexRow.FindStringSubmatch(line); m != nil {
+		return slices.Contains(strings.Fields(m[2]), name)
+	}
+	return slices.ContainsFunc(para, func(l string) bool { return flagIndexRow.MatchString(strings.TrimSuffix(l, "\n")) })
 }
 
 // The exit codes the CLI answers with: a clean run, a rejected document, an
@@ -701,7 +818,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if wantsHelp(args) {
 		// A truncated write means the user never got the help they asked for,
 		// which is an IO fault and not a success.
-		if _, err := fmt.Fprint(stdout, usage); err != nil {
+		if _, err := fmt.Fprint(stdout, help(args)); err != nil {
 			return exitUsage
 		}
 		return exitOK
@@ -820,7 +937,8 @@ var helpSpellings = []string{"-h", "-help", "--help"}
 
 // wantsHelp accepts a help flag in any argument position, and only in the
 // three bare spellings: the scan is deliberately positional-blind, gives --
-// no end-of-options meaning, and does not parse -help=true (doc.go).
+// no end-of-options meaning, and does not parse -help=true (doc.go). Which
+// help it earns is help's to answer.
 func wantsHelp(args []string) bool {
 	for _, a := range args {
 		if slices.Contains(helpSpellings, a) {
