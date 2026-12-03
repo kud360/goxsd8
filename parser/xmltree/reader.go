@@ -515,17 +515,14 @@ func (r *Reader) startElement(tag xml.Name, attrs []rawAttr, loc xsderr.Loc) (*S
 	return &StartElement{name: name, attrs: resolved, scope: child, loc: loc}, nil
 }
 
-// checkReserved enforces Namespaces in XML §3's constraint "Reserved Prefixes
-// and Namespace Names" (xmlReserved) over an element's namespace declarations,
-// attrs, in document order, returning the first fault: the prefix xmlns "MUST
-// NOT be declared", whatever the value; the prefix xml "MAY, but need not, be
-// declared, and MUST NOT be bound to any other namespace name" than
-// XMLNamespaceURI; and no other prefix may be bound to, nor the default
-// namespace declared as, XMLNamespaceURI or xmlnsNamespaceURI. The default
-// declaration xmlns="" binds neither and is accepted. The constraint holds in
-// either XML version, so unlike checkUndeclarations it reads no version label,
-// and startElement calls it first: xmlns:xml="" is charged here in both. The
-// fault is located at the declaration's own name (rawAttr).
+// checkReserved enforces Namespaces in XML §3 xmlReserved, the constraint
+// "Reserved Prefixes and Namespace Names", over an element's namespace
+// declarations, attrs, as the package doc's "Namespace-scoped" contract
+// states its rejection, returning the first fault in document order at the
+// declaration's own name (rawAttr). Unlike checkUndeclarations it reads no
+// version label, and startElement calls it first, so xmlns:xml="" is charged
+// here in either XML version. A declaration of the prefix xmlns is charged
+// whatever its value, before the value is read.
 func checkReserved(attrs []rawAttr) error {
 	for _, ra := range attrs {
 		a := ra.attr

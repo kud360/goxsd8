@@ -939,11 +939,9 @@ func TestPrefixUndeclarationIs11Only(t *testing.T) {
 	}
 }
 
-// TestReservedDeclarations pins Namespaces in XML §3 xmlReserved: a namespace
-// declaration of the prefix xmlns, of the prefix xml to any namespace name but
-// XMLNamespaceURI, or of another prefix or the default namespace to either
-// reserved namespace name is a well-formedness fault at the declaration's own
-// name, in an XML 1.0 and an XML 1.1 document alike, and xmlns:xml="" is
+// TestReservedDeclarations pins the package doc's xmlReserved rejection
+// (Namespaces in XML §3): each row with an error is charged at the
+// declaration's own name, an XML 1.1 document's rows too, and xmlns:xml="" is
 // charged by xmlReserved, not nsc-NoPrefixUndecl. The rows with no error are
 // the guards: xml bound to its own name MAY be declared, xmlns="" binds
 // neither reserved name, and a prefix merely beginning with xml is not one of
