@@ -1,9 +1,9 @@
 # goxsd8
 
 An **XSD 1.1 processor for Go**: schema parser, instance validator
-(XML, JSON, and BER sources), XPath 2.0 engine, `precisionDecimal`
-support, and a code generator that emits type-safe Go types for your
-schemas.
+(XML and JSON sources; BER not yet implemented), XPath 2.0 engine,
+`precisionDecimal` support, and a code generator that emits type-safe Go
+types for your schemas.
 
 > **Status: early.** XML and JSON instances validate today; BER is
 > planned (M11). The code generator ships Go type declarations for a slice
@@ -95,7 +95,10 @@ that usage block plus the rest its closing paragraph names. The invocations
 below are worked examples of it.
 
 The first example needs the binary alone: it writes a schema and two
-instances into a fresh directory and runs there.
+instances into a fresh directory and runs there. That directory lies in no
+Go module, and `gen` needs its `-out` inside one, as the `gen` paragraph of
+`goxsd8 -help` states, so `gen` exits 2 there: run it through the `go
+generate` recipe below.
 
 ```sh
 cd "$(mktemp -d)"                               # a fresh, empty directory
