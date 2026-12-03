@@ -1153,7 +1153,7 @@
 // bound stages precede that function, so a value outside the Go type's range
 // is charged to the bound facet, as codec's runtime path charges it.
 // Generate does not reach this seam yet: only this package's tests call the fast
-// emission, writing the golden packages under codegen/internal/fastpath (#4319).
+// emission, writing the golden packages under codegen/internal/fastpath (#4389).
 // Each golden package's differential test holds each fast function to the runtime
 // path, as codec/doc.go "# Planned decode paths" states.
 package codegen
