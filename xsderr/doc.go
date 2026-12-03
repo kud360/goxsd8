@@ -32,10 +32,10 @@
 //
 // A fault resolving or reading a schema document, as opposed to a verdict
 // about it, is not every time an *Error either: a caller testing whether the
-// root location it gave the parser named no document tests errors.Is with
-// [github.com/kud360/goxsd8/loader.ErrNotFound], as
-// [github.com/kud360/goxsd8/parser.ParseReport] states beside the other
-// shapes its error takes.
+// location it gave [github.com/kud360/goxsd8/parser.Parse] or
+// [github.com/kud360/goxsd8/parser.ParseReport] named no document tests
+// errors.Is with [github.com/kud360/goxsd8/loader.ErrNotFound], as
+// ParseReport's doc states beside the other shapes its error takes.
 //
 // # Design
 //
