@@ -29,7 +29,7 @@ const usage = `goxsd8 — XSD 1.1 schema compilation, instance validation, and c
 Usage:
 
   goxsd8 parse [-q] [-v] [-strict] <schema.xsd>...
-  goxsd8 validate [-q] [-v] [-strict] [-format xml|json|ber] [-no-hints] -schema <schema.xsd> [-schema <s2>]... <instance>...
+  goxsd8 validate [-q] [-v] [-strict] [-format xml|json|ber (not yet implemented)] [-no-hints] -schema <schema.xsd> [-schema <s2>]... <instance>...
   goxsd8 gen [-q] [-v] [-strict] -schema <schema.xsd> -out <dir> [-schema <s2> -out <d2>]...
 
   Flags, each with the subcommands taking it, its topic and the paragraph
@@ -41,6 +41,15 @@ Usage:
     -no-hints  validate            instance hints        validate below
     -schema    validate gen        schema documents      validate and gen below
     -out       gen                 output directory      gen below
+
+  Streams: stdout carries this help text, parse's summary and each
+  instance's report lines — its violations, its undecided checks, the
+  line of the fault that stopped its walk, and the line of an instance
+  not well-formed or unreadable once open — and stderr carries every
+  other line: schema rejections (parse and gen 1, validate 3), usage
+  errors and the I/O faults charged 2, gen's refusals and its exit-4
+  declines, unresolved-directive and hint notes, -v logging, and
+  validate's counts line (validate below).
 
   Exit codes. A run over several arguments exits with its highest-ranked
   outcome: rank, not number, orders the codes.
@@ -119,15 +128,6 @@ Usage:
       goxsd8: validate: <readme>/skip.xsd:3:3: this <include>'s schemaLocation "missing.xsd" resolved to no document and was skipped; the compiled schema is short of whatever that document declares; -strict charges this note 4
       $ echo $?
       4
-
-  Streams: stdout carries this help text, parse's summary and each
-  instance's report lines — its violations, its undecided checks, the
-  line of the fault that stopped its walk, and the line of an instance
-  not well-formed or unreadable once open — and stderr carries every
-  other line: schema rejections (parse and gen 1, validate 3), usage
-  errors and the I/O faults charged 2, gen's refusals and its exit-4
-  declines, unresolved-directive and hint notes, -v logging, and
-  validate's counts line (validate below).
 
   Stderr lines: each line on stderr is named by the first template
   below, in this order, that matches it whole, the lines indented
