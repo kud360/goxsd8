@@ -28,15 +28,23 @@ func rosterNames() []string {
 // contributes id, EXCEPT <appinfo> and <documentation>, whose types are bare
 // mixed complex types on no named base at all (:5720, :5733). A roster that lost
 // id would reject id on the element it lost it from; one that gained id on
-// <appinfo> would admit a name that production declares nowhere.
+// <appinfo> would admit a name that production declares nowhere. The same two,
+// and no other, take their ##other wildcard from their own production rather than
+// from xs:openAttrs (:5730, :5744), so a roster naming the wrong one fails here
+// whether or not a message row covers its element.
 func TestS4SAttrRostersCarryID(t *testing.T) {
 	for _, local := range rosterNames() {
 		t.Run(local, func(t *testing.T) {
-			got := slices.Contains(s4sAttrRosters[local].declares, "id")
+			r := s4sAttrRosters[local]
+			got := slices.Contains(r.declares, "id")
 			want := local != "appinfo" && local != "documentation"
 			if got != want {
 				t.Errorf("<%s> roster contains id = %v, want %v (%s, %s)",
-					local, got, want, s4sAttrRosters[local].grammar, s4sAttrRosters[local].section)
+					local, got, want, r.grammar, r.section)
+			}
+			if gotOpen := r.wildcard == s4sOpenAttrs; gotOpen != want {
+				t.Errorf("<%s> roster's wildcard is %s, want it xs:openAttrs = %v (%s, %s)",
+					local, r.wildcard, want, r.grammar, r.section)
 			}
 		})
 	}
