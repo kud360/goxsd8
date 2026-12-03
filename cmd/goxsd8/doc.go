@@ -505,25 +505,24 @@
 // a diagnosis: neither the error lines above nor validate's violations
 // and undecided checks are silenced by it.
 //
-// Implemented today: the help path, parse, validate and gen. With no
-// arguments, or with -h, -help or --help in any argument position, goxsd8
-// prints this usage to stdout and exits 0, the whole of it even after a
-// subcommand name, because a per-subcommand copy could drift from this one.
-// goxsd8 parse compiles its arguments and goxsd8 validate assesses XML
-// and JSON instances as above, and both honour -q, -v and -strict;
-// goxsd8 gen generates as above and honours -v and -strict, -q silencing
-// nothing there because gen writes no informational output. GOXSD_DEBUG scopes
-// -v for none of them. Every other invocation exits 2, reporting on
-// stderr that the name is not one of the three, that a help flag is
-// spelled with a value, as -help=<value>, that a flag the subcommand
-// after it defines stands before that subcommand, or that the first
-// argument is a flag and no subcommand was given. A leading flag the
-// subcommand after it does not define draws the answer that subcommand
-// gives the undefined flag, as goxsd8 <subcommand> <flag> prints it:
-// goxsd8 -version parse a.xsd reports goxsd8: parse: flag provided but
-// not defined: -version. There is no version entry point and none is
-// planned before 1.0: run go version -m $(which goxsd8) for the module
-// version of a tagged build.
+// Implemented today: the help path, parse, validate and gen. With -h, -help or
+// --help in any argument position, goxsd8 prints this usage to stdout and
+// exits 0, the whole of it even after a subcommand name, because a
+// per-subcommand copy could drift from this one. goxsd8 parse compiles its
+// arguments and goxsd8 validate assesses XML and JSON instances as above, and
+// both honour -q, -v and -strict; goxsd8 gen generates as above and honours -v
+// and -strict, -q silencing nothing there because gen writes no informational
+// output. GOXSD_DEBUG scopes -v for none of them. Every other invocation exits
+// 2, reporting on stderr that no argument was given, that the name is not one
+// of the three, that a help flag is spelled with a value, as -help=<value>,
+// that a flag the subcommand after it defines stands before that subcommand,
+// or that the first argument is a flag and no subcommand was given. A leading
+// flag the subcommand after it does not define draws the answer that
+// subcommand gives the undefined flag, as goxsd8 <subcommand> <flag> prints
+// it: goxsd8 -version parse a.xsd reports goxsd8: parse: flag provided but not
+// defined: -version. There is no version entry point and none is planned
+// before 1.0: run go version -m $(which goxsd8) for the module version of a
+// tagged build.
 //
 // This usage is not the whole CLI contract: the argument vocabulary, a
 // worked diagnostic line with its wrapped cause, and the CLI's

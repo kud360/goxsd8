@@ -530,25 +530,24 @@ output, which is parse's summary and validate's counts line, and never
 a diagnosis: neither the error lines above nor validate's violations
 and undecided checks are silenced by it.
 
-Implemented today: the help path, parse, validate and gen. With no
-arguments, or with -h, -help or --help in any argument position, goxsd8
-prints this usage to stdout and exits 0, the whole of it even after a
-subcommand name, because a per-subcommand copy could drift from this one.
-goxsd8 parse compiles its arguments and goxsd8 validate assesses XML
-and JSON instances as above, and both honour -q, -v and -strict;
-goxsd8 gen generates as above and honours -v and -strict, -q silencing
-nothing there because gen writes no informational output. GOXSD_DEBUG scopes
--v for none of them. Every other invocation exits 2, reporting on
-stderr that the name is not one of the three, that a help flag is
-spelled with a value, as -help=<value>, that a flag the subcommand
-after it defines stands before that subcommand, or that the first
-argument is a flag and no subcommand was given. A leading flag the
-subcommand after it does not define draws the answer that subcommand
-gives the undefined flag, as goxsd8 <subcommand> <flag> prints it:
-goxsd8 -version parse a.xsd reports goxsd8: parse: flag provided but
-not defined: -version. There is no version entry point and none is
-planned before 1.0: run go version -m $(which goxsd8) for the module
-version of a tagged build.
+Implemented today: the help path, parse, validate and gen. With -h, -help or
+--help in any argument position, goxsd8 prints this usage to stdout and
+exits 0, the whole of it even after a subcommand name, because a
+per-subcommand copy could drift from this one. goxsd8 parse compiles its
+arguments and goxsd8 validate assesses XML and JSON instances as above, and
+both honour -q, -v and -strict; goxsd8 gen generates as above and honours -v
+and -strict, -q silencing nothing there because gen writes no informational
+output. GOXSD_DEBUG scopes -v for none of them. Every other invocation exits
+2, reporting on stderr that no argument was given, that the name is not one
+of the three, that a help flag is spelled with a value, as -help=<value>,
+that a flag the subcommand after it defines stands before that subcommand,
+or that the first argument is a flag and no subcommand was given. A leading
+flag the subcommand after it does not define draws the answer that
+subcommand gives the undefined flag, as goxsd8 <subcommand> <flag> prints
+it: goxsd8 -version parse a.xsd reports goxsd8: parse: flag provided but not
+defined: -version. There is no version entry point and none is planned
+before 1.0: run go version -m $(which goxsd8) for the module version of a
+tagged build.
 
 This usage is not the whole CLI contract: the argument vocabulary, a
 worked diagnostic line with its wrapped cause, and the CLI's
@@ -656,6 +655,10 @@ const (
 	// an installed binary (#870).
 	helpPointer = "run `goxsd8 -help` for the usage contract, or see https://github.com/kud360/goxsd8"
 
+	// noArguments answers the bare invocation, which names no subcommand and
+	// asks for no help (#4080).
+	noArguments = "goxsd8: no arguments given: a subcommand is required"
+
 	// unknownSubcommandFmt answers a name outside the vocabulary.
 	unknownSubcommandFmt = "goxsd8: unknown subcommand %q"
 
@@ -690,6 +693,11 @@ func main() {
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
+	// The bare invocation is a usage error, not a help request: a script whose
+	// arguments expand to nothing must not pass as a run that succeeded (#4080).
+	if len(args) == 0 {
+		return usageError(stderr, noArguments)
+	}
 	if wantsHelp(args) {
 		// A truncated write means the user never got the help they asked for,
 		// which is an IO fault and not a success.
@@ -698,8 +706,6 @@ func run(args []string, stdout, stderr io.Writer) int {
 		}
 		return exitOK
 	}
-	// args is non-empty here: wantsHelp reports the bare invocation as a help
-	// request.
 	if args[0] == "parse" {
 		return runParse(args[1:], stdout, stderr)
 	}
@@ -722,7 +728,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 // a subcommand belongs is a different fault depending on whether a subcommand
 // follows it, and reporting `goxsd8 -q parse a.xsd` as no subcommand at all
 // contradicts the argument list (#472). leadingFlag answers the case where one
-// follows. args is non-empty.
+// follows. args is non-empty: run answers the bare invocation itself.
 //
 // A valued help spelling is answered ahead of that split and without reading
 // past it: no argument position accepts one, so there is no position to send
@@ -816,9 +822,6 @@ var helpSpellings = []string{"-h", "-help", "--help"}
 // three bare spellings: the scan is deliberately positional-blind, gives --
 // no end-of-options meaning, and does not parse -help=true (doc.go).
 func wantsHelp(args []string) bool {
-	if len(args) == 0 {
-		return true
-	}
 	for _, a := range args {
 		if slices.Contains(helpSpellings, a) {
 			return true
