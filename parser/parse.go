@@ -81,8 +81,9 @@ func WithLogger(l *slog.Logger) Option {
 }
 
 // Parse assembles the schema rooted at location and returns it finalized. It is
-// [ParseReport] without the report, for the callers that only want the schema,
-// and takes location exactly as ParseReport does, an absolute path included.
+// [ParseReport] without the report, for the callers that only want the schema:
+// it takes location exactly as ParseReport does, an absolute path included, and
+// returns an error in one of the shapes ParseReport's doc lists.
 func Parse(location string, opts ...Option) (*xsd.Schema, error) {
 	schema, _, err := ParseReport(location, opts...)
 	return schema, err
