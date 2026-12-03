@@ -656,9 +656,8 @@ func (p *producer) chameleon() bool {
 //
 // <appinfo> and <documentation> are subject to rejectUndeclaredAttrs alone, and
 // the split is the lax-content rule above: their CONTENT is governed by no guard
-// here, their own start tag is still their own production's — xs:appinfo declares
-// source (:5720-:5731) and xs:documentation source and xml:lang (:5733-:5745),
-// neither of them through xs:annotated, and neither declares id.
+// here, their own start tag is still their own production's (:5720-:5731,
+// :5733-:5745), whose attributes and wildcard s4sAttrRosters transcribes.
 //
 // ids is the document's ID table so far, threaded through the walk for
 // rejectInvalidID: the root call passes an empty one, and every element the walk

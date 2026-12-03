@@ -173,6 +173,16 @@ func TestS4SGrammarFaultsCiteTheSpecSection(t *testing.T) {
 			want: `parser: <simpleType> at mem://produce.xsd:2:1 carries a typo attribute, which the schema for schema documents declares nowhere on <simpleType>: xs:simpleType, as XSD 1.1 Datatypes, Appendix A (Schema for Schema Documents) gives it, declares final, name, id, and beyond those the ##other wildcard of xs:openAttrs admits attributes from other namespaces alone`,
 		},
 		{
+			name: "undeclared attribute, <appinfo>'s own wildcard",
+			body: `<xs:annotation><xs:appinfo typo="x"/></xs:annotation>`,
+			want: `parser: <appinfo> at mem://produce.xsd:2:16 carries a typo attribute, which the schema for schema documents declares nowhere on <appinfo>: xs:appinfo, as XSD 1.1 Structures, Appendix A (Schema for Schema Documents) gives it, declares source, and beyond those the ##other wildcard of xs:appinfo admits attributes from other namespaces alone`,
+		},
+		{
+			name: "undeclared attribute, <documentation>'s own wildcard",
+			body: `<xs:annotation><xs:documentation typo="x"/></xs:annotation>`,
+			want: `parser: <documentation> at mem://produce.xsd:2:16 carries a typo attribute, which the schema for schema documents declares nowhere on <documentation>: xs:documentation, as XSD 1.1 Structures, Appendix A (Schema for Schema Documents) gives it, declares source, xml:lang, and beyond those the ##other wildcard of xs:documentation admits attributes from other namespaces alone`,
+		},
+		{
 			name: "child in another namespace fills no position",
 			body: `<xs:element name="e"><f:x xmlns:f="urn:f"/></xs:element>`,
 			want: `parser: <{urn:f}x> at mem://produce.xsd:2:22 fills no position of the content model the schema for schema documents gives the <element> at mem://produce.xsd:2:1: xs:element's content model, as XSD 1.1 Structures, section 3.3.2 (XML Representation of Element Declaration Schema Components) gives it, is (annotation?, ((simpleType | complexType)?, alternative*, (unique | key | keyref)*)), which admits no element in namespace "urn:f" in any position`,
