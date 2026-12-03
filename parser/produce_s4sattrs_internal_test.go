@@ -31,7 +31,9 @@ func rosterNames() []string {
 // <appinfo> would admit a name that production declares nowhere. The same two,
 // and no other, take their ##other wildcard from their own production rather than
 // from xs:openAttrs (:5730, :5744), so a roster naming the wrong one fails here
-// whether or not a message row covers its element.
+// whether or not a message row covers its element. xml:lang is in exactly the
+// rosters of <schema> and <documentation>, the two that declare it (:4581,
+// :5743).
 func TestS4SAttrRostersCarryID(t *testing.T) {
 	for _, local := range rosterNames() {
 		t.Run(local, func(t *testing.T) {
@@ -45,6 +47,11 @@ func TestS4SAttrRostersCarryID(t *testing.T) {
 			if gotOpen := r.wildcard == s4sOpenAttrs; gotOpen != want {
 				t.Errorf("<%s> roster's wildcard is %s, want it xs:openAttrs = %v (%s, %s)",
 					local, r.wildcard, want, r.grammar, r.section)
+			}
+			gotLang := slices.Contains(r.declares, "xml:lang")
+			if wantLang := local == "schema" || local == "documentation"; gotLang != wantLang {
+				t.Errorf("<%s> roster contains xml:lang = %v, want %v (%s, %s)",
+					local, gotLang, wantLang, r.grammar, r.section)
 			}
 		})
 	}

@@ -180,7 +180,7 @@ func TestS4SGrammarFaultsCiteTheSpecSection(t *testing.T) {
 		{
 			name: "undeclared attribute, <documentation>'s own wildcard",
 			body: `<xs:annotation><xs:documentation typo="x"/></xs:annotation>`,
-			want: `parser: <documentation> at mem://produce.xsd:2:16 carries a typo attribute, which the schema for schema documents declares nowhere on <documentation>: xs:documentation, as XSD 1.1 Structures, Appendix A (Schema for Schema Documents) gives it, declares source, and beyond those the ##other wildcard of xs:documentation admits attributes from other namespaces alone`,
+			want: `parser: <documentation> at mem://produce.xsd:2:16 carries a typo attribute, which the schema for schema documents declares nowhere on <documentation>: xs:documentation, as XSD 1.1 Structures, Appendix A (Schema for Schema Documents) gives it, declares source, xml:lang, and beyond those the ##other wildcard of xs:documentation admits attributes from other namespaces alone`,
 		},
 		{
 			name: "child in another namespace fills no position",

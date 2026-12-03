@@ -70,11 +70,12 @@ func (e *Element) Name() xmltree.Name { return e.src.Name() }
 //
 // The no-namespace restriction is the whole point: every attribute the schema
 // for schema documents declares on an XSD element (name, ref, type,
-// schemaLocation, …) is unqualified, so a prefixed attribute of the same local
-// name is foreign markup and must not answer here. That rule is subtle enough
-// that a consumer matching a schema document's raw attribute list by local name
-// alone would otherwise re-derive it — as this module's own conformance harness
-// did, until the two implementations were collapsed into this one (issue #272).
+// schemaLocation, …) is unqualified but xml:lang, so a prefixed attribute is
+// foreign markup or xml:lang, and must not answer here. That rule is subtle
+// enough that a consumer matching a schema document's raw attribute list by
+// local name alone would otherwise re-derive it — as this module's own
+// conformance harness did, until the two implementations were collapsed into
+// this one (issue #272).
 func (e *Element) Attr(local string) (string, bool) {
 	a, ok := e.attr(local)
 	return a.Value(), ok

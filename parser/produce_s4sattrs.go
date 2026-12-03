@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// s4sAttrRoster is every NO-NAMESPACE attribute name the schema for schema documents
+// s4sAttrRoster is every attribute name the schema for schema documents
 // declares on one s4s element name, together with the Appendix A production the
 // names are transcribed from, the Appendix A that production sits in,
 // Structures' or Datatypes', and the type whose <xs:anyAttribute
@@ -18,6 +18,13 @@ import (
 // wildcard is s4sOpenAttrs for every production that reaches xs:openAttrs
 // (:4412), directly or through xs:annotated (:4426), and the production itself
 // for the two that reach no named base and write the wildcard inline.
+//
+// declares holds xml:lang, the one PREFIXED name Appendix A declares on an s4s
+// element, as that QName, on the two elements that declare it, <schema> and
+// <documentation> (:4581, :5743). rejectUndeclaredAttrs matches only NO-NAMESPACE
+// attributes against declares, and an attribute written xml:lang is always in the
+// XML namespace, so that entry is never matched: it is there for the diagnostic
+// to print.
 //
 // declares is the UNION over every production the element name is written
 // through, which is what makes it the right roster for the one question
@@ -96,14 +103,13 @@ var s4sAttrRosters = map[string]s4sAttrRoster{
 	// xs:schema extends xs:openAttrs DIRECTLY rather than through xs:annotated —
 	// the carve-out xs:annotated's own documentation states, "extended by all types
 	// which allow annotation other than <schema> itself" (:4429) — so its id is its
-	// own declaration, not an inherited one. xml:lang is declared here too
-	// (:4581) and is a PREFIXED name this check never reaches.
+	// own declaration, not an inherited one, and xml:lang (:4581) follows it.
 	//
 	// Transcribed from xmlschema11-1.md:4546.
 	"schema": {"xs:schema", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"targetNamespace", "version", "finalDefault", "blockDefault",
 		"attributeFormDefault", "elementFormDefault", "defaultAttributes",
-		"xpathDefaultNamespace", "id",
+		"xpathDefaultNamespace", "id", "xml:lang",
 	}},
 
 	// xs:element pulls in xs:defRef (:4636, name and ref) and xs:occurs (:4627,
@@ -281,12 +287,12 @@ var s4sAttrRosters = map[string]s4sAttrRoster{
 	// content — so neither carries an id and neither inherits xs:openAttrs' own
 	// wildcard; each declares its own <xs:anyAttribute namespace="##other"> instead
 	// (:5730, :5744), and is its own wildcard. <documentation> also declares
-	// xml:lang (:5743), a PREFIXED name this check never reaches.
+	// xml:lang (:5743).
 	//
 	// Transcribed from xmlschema11-1.md:5720.
 	"appinfo": {"xs:appinfo", s4sStructuresAppendixA, "xs:appinfo", []string{"source"}},
 	// Transcribed from xmlschema11-1.md:5733.
-	"documentation": {"xs:documentation", s4sStructuresAppendixA, "xs:documentation", []string{"source"}},
+	"documentation": {"xs:documentation", s4sStructuresAppendixA, "xs:documentation", []string{"source", "xml:lang"}},
 
 	// Transcribed from xmlschema11-2.md:3957.
 	"list": {"xs:list", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"itemType", "id"}},
