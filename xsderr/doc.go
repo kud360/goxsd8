@@ -30,6 +30,13 @@
 // which the spec catalogs nowhere, is a plain error that errors.As does not
 // reach and RuleOf reports false for.
 //
+// A fault resolving or reading a schema document, as opposed to a verdict
+// about it, is not every time an *Error either: a caller testing whether the
+// location it gave [github.com/kud360/goxsd8/parser.Parse] or
+// [github.com/kud360/goxsd8/parser.ParseReport] named no document tests
+// errors.Is with [github.com/kud360/goxsd8/loader.ErrNotFound], as
+// ParseReport's doc states beside the other shapes its error takes.
+//
 // # Design
 //
 // It is a pure leaf — stdlib imports only. Every schema- or
