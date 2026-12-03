@@ -229,15 +229,15 @@
 //	    one compilation, not one each — and - names standard input as an
 //	    instance, never as a schema.
 //	    A -schema document's own unresolved directive is named on
-//	    stderr the same way, once for the set, before any instance is
-//	    assessed — and when the set does not compile, for whichever
-//	    documents the assembly reached, so one document's rejection
-//	    does not silence another's shortfall. A bare <xs:import> of a
-//	    set that does not compile is named as parse names it, its line
-//	    saying to pass the document it imports as another -schema or
-//	    to add a schemaLocation to it. Under -strict an
-//	    unresolved-directive line charges the run 4 and every instance
-//	    is still assessed,
+//	    stderr as parse names a skipped directive, once for the set,
+//	    before any instance is assessed — and when the set does not
+//	    compile, for whichever documents the assembly reached, so one
+//	    document's rejection does not silence another's shortfall. A
+//	    bare <xs:import> of a set that does not compile is named as
+//	    parse names it, its line saying to pass the document it imports
+//	    as another -schema or to add a schemaLocation to it. Under
+//	    -strict an unresolved-directive line charges the run 4 and
+//	    every instance is still assessed,
 //	    and an XML instance's xsi:schemaLocation hint (below)
 //	    yielding no document, named on stderr against that instance,
 //	    charges that instance 4 likewise.
