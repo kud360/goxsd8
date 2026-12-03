@@ -1997,7 +1997,7 @@ func (p *producer) buildDefinitionModelGroup(el *Element, scopeParent xsd.Elemen
 		return xsd.ModelGroup{}, rejectNamedGroupBody(el)
 	}
 	if dup := repeatedCompositorChild(el); dup != nil {
-		return xsd.ModelGroup{}, fmt.Errorf("parser: <%s> at %s is a second <all>, <choice> or <sequence> in the body of the named <group> at %s, which already carries the <%s> at %s: xs:namedGroup's content model (xmlschema11-1.md:5187) is (annotation?, (all | choice | sequence)), whose inner choice is minOccurs=\"1\" maxOccurs=\"1\" and so admits exactly one", dup.Name().Local(), dup.Loc(), el.Loc(), group.Name().Local(), group.Loc())
+		return xsd.ModelGroup{}, fmt.Errorf("parser: <%s> at %s is a second <all>, <choice> or <sequence> in the body of the named <group> at %s, which already carries the <%s> at %s: xs:namedGroup's content model, as %s gives it, is (annotation?, (all | choice | sequence)), whose inner choice is minOccurs=\"1\" maxOccurs=\"1\" and so admits exactly one", dup.Name().Local(), dup.Loc(), el.Loc(), group.Name().Local(), group.Loc(), s4sStructuresAppendixA)
 	}
 	if err := checkS4SChildOrder(el, s4sNamedGroup); err != nil {
 		return xsd.ModelGroup{}, err
@@ -2047,9 +2047,9 @@ func rejectNamedGroupBody(el *Element) error {
 		if !ok || c.Name().Space() != xsd.XMLSchemaNS || c.Name().Local() == "annotation" {
 			continue
 		}
-		return fmt.Errorf("parser: <%s> at %s is not admitted in the body of the named <group> at %s: xs:namedGroup's content model (xmlschema11-1.md:5187) is (annotation?, (all | choice | sequence)), which admits exactly one <all>, <choice> or <sequence> and no other element", c.Name().Local(), c.Loc(), el.Loc())
+		return fmt.Errorf("parser: <%s> at %s is not admitted in the body of the named <group> at %s: xs:namedGroup's content model, as %s gives it, is (annotation?, (all | choice | sequence)), which admits exactly one <all>, <choice> or <sequence> and no other element", c.Name().Local(), c.Loc(), el.Loc(), s4sStructuresAppendixA)
 	}
-	return fmt.Errorf("parser: the named <group> at %s has no <all>, <choice> or <sequence> child: xs:namedGroup's content model (xmlschema11-1.md:5187) is (annotation?, (all | choice | sequence)), whose inner choice is minOccurs=\"1\" maxOccurs=\"1\" and so requires exactly one", el.Loc())
+	return fmt.Errorf("parser: the named <group> at %s has no <all>, <choice> or <sequence> child: xs:namedGroup's content model, as %s gives it, is (annotation?, (all | choice | sequence)), whose inner choice is minOccurs=\"1\" maxOccurs=\"1\" and so requires exactly one", el.Loc(), s4sStructuresAppendixA)
 }
 
 // rejectNamedGroupBodyOccurs rejects the <all>/<choice>/<sequence> body of a
@@ -2085,15 +2085,16 @@ func rejectNamedGroupBodyOccurs(group, decl *Element) error {
 	// compositorChild guarantees one of the three, the same guarantee
 	// buildDefinitionModelGroup's compositorOf read relies on, so the <choice> and
 	// <sequence> arms' shared type is what anything but <all> is charged against.
-	grammar := "xs:simpleExplicitGroup (xmlschema11-1.md:5246)"
+	// The two productions are xmlschema11-1.md:5246 and :5193.
+	grammar := "xs:simpleExplicitGroup"
 	if local == "all" {
-		grammar = "xs:namedGroup's own <all> arm (xmlschema11-1.md:5193)"
+		grammar = "xs:namedGroup's own <all> arm"
 	}
 	for _, attr := range []string{"minOccurs", "maxOccurs"} {
 		if _, ok := group.Attr(attr); !ok {
 			continue
 		}
-		return fmt.Errorf("parser: <%s> at %s carries a %s attribute, which the schema for schema documents prohibits on the body of the named <group> at %s: %s restricts %s to use=\"prohibited\", and it is legal on a local compositor alone", local, group.Loc(), attr, decl.Loc(), grammar, attr)
+		return fmt.Errorf("parser: <%s> at %s carries a %s attribute, which the schema for schema documents prohibits on the body of the named <group> at %s: %s, as %s gives it, restricts %s to use=\"prohibited\", and it is legal on a local compositor alone", local, group.Loc(), attr, decl.Loc(), grammar, s4sStructuresAppendixA, attr)
 	}
 	return nil
 }
@@ -2222,12 +2223,12 @@ func (p *producer) groupParticles(group *Element, scopeParent xsd.ElementScopePa
 // error is plain (STYLE E2).
 func unexpectedModelGroupChild(group, child *Element) error {
 	owner := group.Name().Local()
-	grammar := "xs:nestedParticle (xmlschema11-1.md:4657), which admits <element>, <group>, <choice>, <sequence> and <any>"
+	grammar, admits := "xs:nestedParticle", "<element>, <group>, <choice>, <sequence> and <any>"
 	if owner == "all" {
-		grammar = "xs:allModel (xmlschema11-1.md:5259), which admits <element>, <any> and <group>"
+		grammar, admits = "xs:allModel", "<element>, <any> and <group>"
 	}
-	return fmt.Errorf("parser: unexpected model group child <%s> at %s under the <%s> at %s: its content after the optional <annotation> is %s",
-		child.Name().Local(), child.Loc(), owner, group.Loc(), grammar)
+	return fmt.Errorf("parser: unexpected model group child <%s> at %s under the <%s> at %s: its content after the optional <annotation> is %s, which, as %s gives it, admits %s",
+		child.Name().Local(), child.Loc(), owner, group.Loc(), grammar, s4sStructuresAppendixA, admits)
 }
 
 // produceElementParticle maps a local <element> to a Particle (§3.3.2.3). A

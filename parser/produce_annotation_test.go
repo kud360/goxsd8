@@ -307,7 +307,7 @@ func TestProduceLateAnnotationRejected(t *testing.T) {
 			if want := fmt.Sprintf("children of the <%s> at %s:2:", tc.owner, produceURI); !strings.Contains(msg, want) {
 				t.Fatalf("error = %v, want it to contain %q", err, want)
 			}
-			if want := "xs:annotated's content model (xmlschema11-1.md:4426) is (annotation?)"; !strings.Contains(msg, want) {
+			if want := "xs:annotated's content model, as XSD 1.1 Structures, Appendix A (Schema for Schema Documents) gives it, is (annotation?)"; !strings.Contains(msg, want) {
 				t.Fatalf("error = %v, want it to name the production %q", err, want)
 			}
 		})

@@ -110,8 +110,8 @@ func TestUndeclaredAttributeRejected(t *testing.T) {
 			if !strings.Contains(err.Error(), "declares nowhere on <"+tc.wantSubject+">") {
 				t.Fatalf("error = %v, want it to state that the grammar declares the name nowhere on the element", err)
 			}
-			if !strings.Contains(err.Error(), tc.wantGrammar+" (xmlschema11-") {
-				t.Fatalf("error = %v, want it to name the Appendix A production %s and the line it is quoted from", err, tc.wantGrammar)
+			if !strings.Contains(err.Error(), tc.wantGrammar+", as XSD 1.1 ") {
+				t.Fatalf("error = %v, want it to name the Appendix A production %s and the spec section it is transcribed from", err, tc.wantGrammar)
 			}
 		})
 	}

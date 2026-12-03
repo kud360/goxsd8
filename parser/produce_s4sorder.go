@@ -41,14 +41,37 @@ func (s s4sSlot) holds(space, local string) bool {
 // s4sModel is one element's schema-for-schema-documents content model, as the
 // ordered positions its children fill. grammar names the Appendix A type or group
 // the model belongs to, since the element name alone does not identify it —
-// <restriction> carries three different models — spec is the line model is quoted
-// from, and all three reach the diagnostic.
+// <restriction> carries three different models — section names the spec section
+// model is quoted from, and all three reach the diagnostic. The spec line each
+// model is quoted from is the comment at its section field, for maintainers; the
+// diagnostic never prints it.
 type s4sModel struct {
 	grammar string
-	spec    string
+	section string
 	model   string
 	slots   []s4sSlot
 }
+
+// The spec sections an s4s-grammar diagnostic names as the source of the
+// production or content model it prints (xsderr/doc.go, "The s4s-grammar
+// class"): each section's own number and heading title, never a `§` and never
+// a line of docs/specs/md (STYLE E5). Appendix A is the section for a
+// production read off the schema for schema documents itself; a model quoted
+// from an XML Representation Summary names the section that summary sits in.
+const (
+	s4sStructuresAppendixA       = "XSD 1.1 Structures, Appendix A (Schema for Schema Documents)"
+	s4sDatatypesAppendixA        = "XSD 1.1 Datatypes, Appendix A (Schema for Schema Documents)"
+	s4sAttributeSection          = "XSD 1.1 Structures, section 3.2.2 (XML Representation of Attribute Declaration Schema Components)"
+	s4sElementSection            = "XSD 1.1 Structures, section 3.3.2 (XML Representation of Element Declaration Schema Components)"
+	s4sComplexTypeSection        = "XSD 1.1 Structures, section 3.4.2 (XML Representation of Complex Type Definition Schema Components)"
+	s4sSimpleContentSection      = "XSD 1.1 Structures, section 3.4.2.2 (Mapping Rules for Complex Types with Simple Content)"
+	s4sComplexContentSection     = "XSD 1.1 Structures, section 3.4.2.3 (Mapping Rules for Complex Types with Complex Content)"
+	s4sAttributeGroupSection     = "XSD 1.1 Structures, section 3.6.2.1 (XML Mapping Rule for Named Attribute Groups)"
+	s4sIdentityConstraintSection = "XSD 1.1 Structures, section 3.11.2 (XML Representation of Identity-constraint Definition Schema Components)"
+	s4sTypeAlternativeSection    = "XSD 1.1 Structures, section 3.12.2 (XML Representation of Type Alternative Schema Components)"
+	s4sSchemaSection             = "XSD 1.1 Structures, section 3.17.2 (XML Representations of Schemas)"
+	s4sSimpleTypeSection         = "XSD 1.1 Datatypes, section 4.1.2 (XML Representation of Simple Type Definition Schema Components)"
+)
 
 // s4sNames returns a slot predicate admitting exactly the listed local names. The
 // list is scanned linearly, never mapped: no position holds more than four names
@@ -168,7 +191,7 @@ var (
 	// <complexContent> child holds nothing else but a leading <annotation>.
 	s4sComplexTypeWrapped = s4sModel{
 		grammar: "xs:complexTypeModel",
-		spec:    "xmlschema11-1.md:1649",
+		section: s4sComplexTypeSection, // xmlschema11-1.md:1649
 		model:   "(annotation?, (simpleContent | complexContent | (openContent?, (group | all | choice | sequence)?, ((attribute | attributeGroup)*, anyAttribute?), assert*)))",
 		slots: slices.Concat(s4sAnnotationFirst, []s4sSlot{
 			{admits: s4sNames("simpleContent", "complexContent")},
@@ -183,7 +206,7 @@ var (
 	// <complexContent>, inlined.
 	s4sComplexTypeImplicit = s4sModel{
 		grammar: "xs:complexTypeModel",
-		spec:    "xmlschema11-1.md:1649",
+		section: s4sComplexTypeSection, // xmlschema11-1.md:1649
 		model:   "(annotation?, (simpleContent | complexContent | (openContent?, (group | all | choice | sequence)?, ((attribute | attributeGroup)*, anyAttribute?), assert*)))",
 		slots:   slices.Concat(s4sAnnotationFirst, s4sStructuralTail),
 	}
@@ -191,7 +214,7 @@ var (
 	// s4sSimpleContentWrapper is the xs:simpleContent element's own model (:4995).
 	s4sSimpleContentWrapper = s4sModel{
 		grammar: "xs:simpleContent",
-		spec:    "xmlschema11-1.md:1687",
+		section: s4sSimpleContentSection, // xmlschema11-1.md:1687
 		model:   "(annotation?, (restriction | extension))",
 		slots: slices.Concat(s4sAnnotationFirst, []s4sSlot{
 			{admits: s4sNames("restriction", "extension")},
@@ -204,7 +227,7 @@ var (
 	// divergence must show up as an edit here.
 	s4sComplexContentWrapper = s4sModel{
 		grammar: "xs:complexContent",
-		spec:    "xmlschema11-1.md:1713",
+		section: s4sComplexContentSection, // xmlschema11-1.md:1713
 		model:   "(annotation?, (restriction | extension))",
 		slots: slices.Concat(s4sAnnotationFirst, []s4sSlot{
 			{admits: s4sNames("restriction", "extension")},
@@ -225,7 +248,7 @@ var (
 	// string, is what the check consults.
 	s4sSimpleRestriction = s4sModel{
 		grammar: "xs:simpleRestrictionType",
-		spec:    "xmlschema11-1.md:1692",
+		section: s4sSimpleContentSection, // xmlschema11-1.md:1692
 		model:   "(annotation?, (simpleType?, (minExclusive | minInclusive | maxExclusive | maxInclusive | totalDigits | fractionDigits | length | minLength | maxLength | enumeration | whiteSpace | pattern | assertion | {any with namespace: ##other})*)?, ((attribute | attributeGroup)*, anyAttribute?), assert*)",
 		slots:   slices.Concat(s4sAnnotationFirst, s4sSimpleRestrictionGroup, s4sAttributeTail),
 	}
@@ -234,7 +257,7 @@ var (
 	// no structural position at all: no <openContent>, no model group, no facets.
 	s4sSimpleExtension = s4sModel{
 		grammar: "xs:simpleExtensionType",
-		spec:    "xmlschema11-1.md:1697",
+		section: s4sSimpleContentSection, // xmlschema11-1.md:1697
 		model:   "(annotation?, ((attribute | attributeGroup)*, anyAttribute?), assert*)",
 		slots:   slices.Concat(s4sAnnotationFirst, s4sAttributeTail),
 	}
@@ -245,7 +268,7 @@ var (
 	// model carries neither the facet position nor its ##other wildcard.
 	s4sComplexRestriction = s4sModel{
 		grammar: "xs:complexRestrictionType",
-		spec:    "xmlschema11-1.md:1718",
+		section: s4sComplexContentSection, // xmlschema11-1.md:1718
 		model:   "(annotation?, openContent?, (group | all | choice | sequence)?, ((attribute | attributeGroup)*, anyAttribute?), assert*)",
 		slots:   slices.Concat(s4sAnnotationFirst, s4sStructuralTail),
 	}
@@ -256,7 +279,7 @@ var (
 	// consecutive.
 	s4sComplexExtension = s4sModel{
 		grammar: "xs:extensionType",
-		spec:    "xmlschema11-1.md:1723",
+		section: s4sComplexContentSection, // xmlschema11-1.md:1723
 		model:   "(annotation?, openContent?, ((group | all | choice | sequence)?, ((attribute | attributeGroup)*, anyAttribute?), assert*))",
 		slots:   slices.Concat(s4sAnnotationFirst, s4sStructuralTail),
 	}
@@ -278,7 +301,7 @@ var (
 	// <unique>/<key>/<keyref> is out of order though both positions repeat.
 	s4sElement = s4sModel{
 		grammar: "xs:element",
-		spec:    "xmlschema11-1.md:1120",
+		section: s4sElementSection, // xmlschema11-1.md:1120
 		model:   "(annotation?, ((simpleType | complexType)?, alternative*, (unique | key | keyref)*))",
 		slots: slices.Concat(s4sAnnotationFirst, []s4sSlot{
 			{admits: s4sNames("simpleType", "complexType")},
@@ -297,7 +320,7 @@ var (
 	// declaredType (produce_complex.go) to silently drop.
 	s4sAttribute = s4sModel{
 		grammar: "xs:attribute",
-		spec:    "xmlschema11-1.md:828",
+		section: s4sAttributeSection, // xmlschema11-1.md:828
 		model:   "(annotation?, simpleType?)",
 		slots: slices.Concat(s4sAnnotationFirst, []s4sSlot{
 			{admits: s4sNames("simpleType")},
@@ -315,7 +338,7 @@ var (
 	// note there records why its rejection no longer reaches a schema document.
 	s4sSimpleType = s4sModel{
 		grammar: "xs:simpleType",
-		spec:    "xmlschema11-2.md:2743",
+		section: s4sSimpleTypeSection, // xmlschema11-2.md:2743
 		model:   "(annotation?, (restriction | list | union))",
 		slots: slices.Concat(s4sAnnotationFirst, []s4sSlot{
 			{admits: s4sNames("restriction", "list", "union")},
@@ -337,7 +360,7 @@ var (
 	// order recorded below.
 	s4sAlternative = s4sModel{
 		grammar: "xs:altType",
-		spec:    "xmlschema11-1.md:3210",
+		section: s4sTypeAlternativeSection, // xmlschema11-1.md:3210
 		model:   "(annotation?, (simpleType | complexType)?)",
 		slots: slices.Concat(s4sAnnotationFirst, []s4sSlot{
 			{admits: s4sNames("simpleType", "complexType")},
@@ -359,7 +382,7 @@ var (
 	// the ref= form is clause 4's (checkIdentityConstraintRefBare).
 	s4sKeybase = s4sModel{
 		grammar: "xs:keybase",
-		spec:    "xmlschema11-1.md:2991",
+		section: s4sIdentityConstraintSection, // xmlschema11-1.md:2991
 		model:   "(annotation?, (selector, field+)?)",
 		slots: slices.Concat(s4sAnnotationFirst, []s4sSlot{
 			{admits: s4sNames("selector")},
@@ -372,7 +395,7 @@ var (
 	// position, leaving the "annotation?" it inherits.
 	s4sSelector = s4sModel{
 		grammar: "xs:selector",
-		spec:    "xmlschema11-1.md:3010",
+		section: s4sIdentityConstraintSection, // xmlschema11-1.md:3010
 		model:   "(annotation?)",
 		slots:   s4sAnnotationFirst,
 	}
@@ -382,7 +405,7 @@ var (
 	// s4sComplexContentWrapper's reasoning.
 	s4sField = s4sModel{
 		grammar: "xs:field",
-		spec:    "xmlschema11-1.md:3016",
+		section: s4sIdentityConstraintSection, // xmlschema11-1.md:3016
 		model:   "(annotation?)",
 		slots:   s4sAnnotationFirst,
 	}
@@ -395,7 +418,7 @@ var (
 	// rejectNamedGroupBody's to charge.
 	s4sNamedGroup = s4sModel{
 		grammar: "xs:namedGroup",
-		spec:    "xmlschema11-1.md:5187",
+		section: s4sStructuresAppendixA, // xmlschema11-1.md:5187
 		model:   "(annotation?, (all | choice | sequence))",
 		slots: slices.Concat(s4sAnnotationFirst, []s4sSlot{
 			{admits: s4sNames("all", "choice", "sequence")},
@@ -408,7 +431,7 @@ var (
 	// position for s4sAttributeTail's reason.
 	s4sNamedAttributeGroup = s4sModel{
 		grammar: "xs:namedAttributeGroup",
-		spec:    "xmlschema11-1.md:2183",
+		section: s4sAttributeGroupSection, // xmlschema11-1.md:2183
 		model:   "(annotation?, ((attribute | attributeGroup)*, anyAttribute?))",
 		slots: slices.Concat(s4sAnnotationFirst, []s4sSlot{
 			{admits: s4sNames("attribute", "attributeGroup"), repeated: true},
@@ -422,7 +445,7 @@ var (
 	// model leaves alone: it admits both, and neither.
 	s4sList = s4sModel{
 		grammar: "xs:list",
-		spec:    "xmlschema11-2.md:2753",
+		section: s4sSimpleTypeSection, // xmlschema11-2.md:2753
 		model:   "(annotation?, simpleType?)",
 		slots: slices.Concat(s4sAnnotationFirst, []s4sSlot{
 			{admits: s4sNames("simpleType")},
@@ -436,7 +459,7 @@ var (
 	// (resolveBase), which the model leaves alone as s4sList leaves clause 3.
 	s4sSimpleTypeRestriction = s4sModel{
 		grammar: "xs:restriction",
-		spec:    "xmlschema11-2.md:2748",
+		section: s4sSimpleTypeSection, // xmlschema11-2.md:2748
 		model:   "(annotation?, (simpleType?, (minExclusive | minInclusive | maxExclusive | maxInclusive | totalDigits | fractionDigits | length | minLength | maxLength | enumeration | whiteSpace | pattern | assertion | explicitTimezone | {any with namespace: ##other})*))",
 		slots:   slices.Concat(s4sAnnotationFirst, s4sSimpleRestrictionGroup),
 	}
@@ -446,7 +469,7 @@ var (
 	// and 4 (checkOpenContentAny) and no part of the model.
 	s4sOpenContent = s4sModel{
 		grammar: "xs:openContent",
-		spec:    "xmlschema11-1.md:1728",
+		section: s4sComplexContentSection, // xmlschema11-1.md:1728
 		model:   "(annotation?, any?)",
 		slots: slices.Concat(s4sAnnotationFirst, []s4sSlot{
 			{admits: s4sNames("any")},
@@ -458,7 +481,7 @@ var (
 	// checkDefaultOpenContent's to charge; this model orders the children present.
 	s4sDefaultOpenContent = s4sModel{
 		grammar: "xs:defaultOpenContent",
-		spec:    "xmlschema11-1.md:3787",
+		section: s4sSchemaSection, // xmlschema11-1.md:3787
 		model:   "(annotation?, any)",
 		slots: slices.Concat(s4sAnnotationFirst, []s4sSlot{
 			{admits: s4sNames("any")},
@@ -627,20 +650,20 @@ func checkS4SChildOrder(owner *Element, m s4sModel) error {
 		// the first position admitting it is the only one.
 		filled := s4sSlotAt(m.slots, 0, space, local)
 		if filled < 0 && space != xsd.XMLSchemaNS {
-			return fmt.Errorf("parser: <%s> at %s fills no position of the content model the schema for schema documents gives the <%s> at %s: %s's content model (%s) is %s, which admits no element %s in any position",
-				s4sChildName(el), el.Loc(), owner.Name().Local(), owner.Loc(), m.grammar, m.spec, m.model, s4sNamespacePhrase(space))
+			return fmt.Errorf("parser: <%s> at %s fills no position of the content model the schema for schema documents gives the <%s> at %s: %s's content model, as %s gives it, is %s, which admits no element %s in any position",
+				s4sChildName(el), el.Loc(), owner.Name().Local(), owner.Loc(), m.grammar, m.section, m.model, s4sNamespacePhrase(space))
 		}
 		if filled < 0 {
-			return fmt.Errorf("parser: <%s> at %s fills no position of the content model the schema for schema documents gives the <%s> at %s: %s's content model (%s) is %s, which admits no <%s> in any position",
-				local, el.Loc(), owner.Name().Local(), owner.Loc(), m.grammar, m.spec, m.model, local)
+			return fmt.Errorf("parser: <%s> at %s fills no position of the content model the schema for schema documents gives the <%s> at %s: %s's content model, as %s gives it, is %s, which admits no <%s> in any position",
+				local, el.Loc(), owner.Name().Local(), owner.Loc(), m.grammar, m.section, m.model, local)
 		}
 		name := s4sChildName(el)
 		if filled == last {
-			return fmt.Errorf("parser: <%s> at %s repeats a position the schema for schema documents admits at most once among the children of the <%s> at %s: %s's content model (%s) is %s",
-				name, el.Loc(), owner.Name().Local(), owner.Loc(), m.grammar, m.spec, m.model)
+			return fmt.Errorf("parser: <%s> at %s repeats a position the schema for schema documents admits at most once among the children of the <%s> at %s: %s's content model, as %s gives it, is %s",
+				name, el.Loc(), owner.Name().Local(), owner.Loc(), m.grammar, m.section, m.model)
 		}
-		return fmt.Errorf("parser: <%s> at %s is out of the child order the schema for schema documents requires of the <%s> at %s: %s's content model (%s) is %s, and %s <%s> may not follow the children written before it here",
-			name, el.Loc(), owner.Name().Local(), owner.Loc(), m.grammar, m.spec, m.model, s4sArticle(name), name)
+		return fmt.Errorf("parser: <%s> at %s is out of the child order the schema for schema documents requires of the <%s> at %s: %s's content model, as %s gives it, is %s, and %s <%s> may not follow the children written before it here",
+			name, el.Loc(), owner.Name().Local(), owner.Loc(), m.grammar, m.section, m.model, s4sArticle(name), name)
 	}
 	return nil
 }
@@ -712,8 +735,8 @@ func rejectLateAnnotation(el *Element) error {
 		if !isXSD(c, "annotation") {
 			continue
 		}
-		return fmt.Errorf("parser: <annotation> at %s follows the <%s> at %s among the children of the <%s> at %s: xs:annotated's content model (xmlschema11-1.md:4426) is (annotation?), which every content model the schema for schema documents gives <%s> opens with and admits an <annotation> nowhere after",
-			c.Loc(), s4sChildName(first), first.Loc(), el.Name().Local(), el.Loc(), el.Name().Local())
+		return fmt.Errorf("parser: <annotation> at %s follows the <%s> at %s among the children of the <%s> at %s: xs:annotated's content model, as %s gives it, is (annotation?), which every content model the schema for schema documents gives <%s> opens with and admits an <annotation> nowhere after",
+			c.Loc(), s4sChildName(first), first.Loc(), el.Name().Local(), el.Loc(), s4sStructuresAppendixA, el.Name().Local())
 	}
 	return nil
 }

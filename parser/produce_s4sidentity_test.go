@@ -33,7 +33,7 @@ func assertS4SIdentityFault(t *testing.T, err error, wantPrefix, wantOwner, want
 }
 
 // keybaseModel is the quotation every <unique>/<key>/<keyref> fault carries.
-const keybaseModel = "xs:keybase's content model (xmlschema11-1.md:2991) is (annotation?, (selector, field+)?)"
+const keybaseModel = "xs:keybase's content model, as XSD 1.1 Structures, section 3.11.2 (XML Representation of Identity-constraint Definition Schema Components) gives it, is (annotation?, (selector, field+)?)"
 
 // TestProduceS4SIdentityConstraintChildOrderRejected pins xs:keybase
 // (§3.11.2, xmlschema11-1.md:2991) on <unique>, <key> and <keyref>: the order
@@ -201,8 +201,8 @@ func TestProduceS4SSelectorFieldChildRejected(t *testing.T) {
 	for _, host := range []struct {
 		local, model string
 	}{
-		{"selector", "xs:selector's content model (xmlschema11-1.md:3010) is (annotation?)"},
-		{"field", "xs:field's content model (xmlschema11-1.md:3016) is (annotation?)"},
+		{"selector", "xs:selector's content model, as XSD 1.1 Structures, section 3.11.2 (XML Representation of Identity-constraint Definition Schema Components) gives it, is (annotation?)"},
+		{"field", "xs:field's content model, as XSD 1.1 Structures, section 3.11.2 (XML Representation of Identity-constraint Definition Schema Components) gives it, is (annotation?)"},
 	} {
 		for _, child := range foreign {
 			t.Run(host.local+"/"+child, func(t *testing.T) {
@@ -286,28 +286,28 @@ func TestProduceIdentityConstraintMisplacedRejected(t *testing.T) {
 			open:  []string{`<xs:attribute name="a"/>`, `<xs:attributeGroup name="g">`},
 			close: []string{`</xs:attributeGroup>`},
 			fault: "parser: <%[1]s> at %[2]s:4:1 fills no position of the content model the schema for schema documents gives the <attributeGroup> at %[2]s:3:1",
-			model: "xs:namedAttributeGroup's content model (xmlschema11-1.md:2183)",
+			model: "xs:namedAttributeGroup's content model, as XSD 1.1 Structures, section 3.6.2.1 (XML Mapping Rule for Named Attribute Groups) gives it,",
 		},
 		{
 			name:  "local sequence",
 			open:  []string{`<xs:complexType name="t">`, `<xs:sequence>`},
 			close: []string{`</xs:sequence>`, `</xs:complexType>`},
 			fault: "parser: unexpected model group child <%[1]s> at %[2]s:4:1 under the <sequence> at %[2]s:3:1",
-			model: "xs:nestedParticle (xmlschema11-1.md:4657)",
+			model: "xs:nestedParticle, which, as XSD 1.1 Structures, Appendix A (Schema for Schema Documents) gives it,",
 		},
 		{
 			name:  "choice body of a named group",
 			open:  []string{`<xs:group name="g">`, `<xs:choice>`},
 			close: []string{`</xs:choice>`, `</xs:group>`},
 			fault: "parser: unexpected model group child <%[1]s> at %[2]s:4:1 under the <choice> at %[2]s:3:1",
-			model: "xs:nestedParticle (xmlschema11-1.md:4657)",
+			model: "xs:nestedParticle, which, as XSD 1.1 Structures, Appendix A (Schema for Schema Documents) gives it,",
 		},
 		{
 			name:  "all body of a named group",
 			open:  []string{`<xs:group name="g">`, `<xs:all>`},
 			close: []string{`</xs:all>`, `</xs:group>`},
 			fault: "parser: unexpected model group child <%[1]s> at %[2]s:4:1 under the <all> at %[2]s:3:1",
-			model: "xs:allModel (xmlschema11-1.md:5259)",
+			model: "xs:allModel, which, as XSD 1.1 Structures, Appendix A (Schema for Schema Documents) gives it,",
 		},
 	} {
 		for _, c := range constraints {
