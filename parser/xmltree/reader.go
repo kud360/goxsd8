@@ -532,7 +532,7 @@ func checkReserved(attrs []rawAttr) error {
 		case a.Name.Space == xmlnsPrefix && a.Name.Local == xmlnsPrefix:
 			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q declares the prefix xmlns, which Namespaces in XML xmlReserved forbids", name, a.Value)
 		case a.Name.Space == xmlnsPrefix && a.Name.Local == xmlPrefix && a.Value != XMLNamespaceURI:
-			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q binds the prefix xml to a namespace name other than %s, which Namespaces in XML xmlReserved forbids", name, a.Value, XMLNamespaceURI)
+			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q declares the prefix xml with a value other than %s, which Namespaces in XML xmlReserved forbids", name, a.Value, XMLNamespaceURI)
 		case a.Name.Space == xmlnsPrefix && a.Name.Local != xmlPrefix && owner != "":
 			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q binds the prefix %s to %s, the namespace name of the prefix %s, which Namespaces in XML xmlReserved forbids", name, a.Value, a.Name.Local, a.Value, owner)
 		case a.Name.Space == "" && a.Name.Local == xmlnsPrefix && owner != "":
