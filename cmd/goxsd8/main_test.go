@@ -19,33 +19,50 @@ import (
 	"testing"
 )
 
-// helpCases reach the help path: usage on stdout, nothing on stderr, exit 0.
-// Everything after the three lone spellings pins a decision usage or doc.go's
-// argument vocabulary states rather than an accident — a help flag before its
-// subcommand, a help flag alongside an unrecognized one, -- given no
-// end-of-options meaning by the help scan, even where it ends a subcommand's
-// options, a help flag after a name outside the vocabulary altogether,
-// and `parse -h`, `validate -h`, `gen -h` and `parse --help`: those
+// helpCases reach the help path: nothing on stderr, exit 0, and on stdout the
+// help usage's "Implemented today" paragraph gives the row's shape: sub's part
+// of usage (subcommandHelp) when the first argument names sub, and the whole
+// of usage, sub empty, otherwise. The three lone spellings are the guard that
+// -help stays byte-identical to usage. Everything after them pins a decision
+// usage or doc.go's argument vocabulary states rather than an accident — a
+// help flag before its subcommand, a help flag alongside an unrecognized one,
+// -- given no end-of-options meaning by the help scan, even where it ends a
+// subcommand's options, a help flag after a name outside the vocabulary
+// altogether, a flag or a second name between the first argument and the help
+// flag, and `parse -h`, `validate -h`, `gen -h` and `parse --help`: those
 // subcommands own the flag.FlagSets in the binary, so they are the rows where
 // a subcommand's own flag parsing could take a help spelling away from the
 // help path. The bare invocation is not here: it is a usage error
 // (dispatchCases).
-var helpCases = [][]string{
-	{"-h"},
-	{"-help"},
-	{"--help"},
-	{"validate", "-help"},
-	{"-help", "validate"},
-	{"-xyz", "-help"},
-	{"--", "-help"},
-	{"validate", "-schema", "s.xsd", "--", "-help"},
-	{"frobnicate", "-h"},
-	{"parse", "-h"},
-	{"parse", "--help"},
-	{"validate", "-h"},
-	{"validate", "-schema", "testdata/order.xsd", "-h"},
-	{"gen", "-h"},
-	{"gen", "-schema", "testdata/order.xsd", "-out", "d", "-h"},
+var helpCases = []struct {
+	args []string
+	sub  string
+}{
+	{[]string{"-h"}, ""},
+	{[]string{"-help"}, ""},
+	{[]string{"--help"}, ""},
+	{[]string{"validate", "-help"}, "validate"},
+	{[]string{"-help", "validate"}, ""},
+	{[]string{"-q", "validate", "-help"}, ""},
+	{[]string{"validate", "gen", "-help"}, "validate"},
+	{[]string{"-xyz", "-help"}, ""},
+	{[]string{"--", "-help"}, ""},
+	{[]string{"validate", "-schema", "s.xsd", "--", "-help"}, "validate"},
+	{[]string{"frobnicate", "-h"}, ""},
+	{[]string{"parse", "-h"}, "parse"},
+	{[]string{"parse", "--help"}, "parse"},
+	{[]string{"validate", "-h"}, "validate"},
+	{[]string{"validate", "-schema", "testdata/order.xsd", "-h"}, "validate"},
+	{[]string{"gen", "-h"}, "gen"},
+	{[]string{"gen", "-schema", "testdata/order.xsd", "-out", "d", "-h"}, "gen"},
+}
+
+// helpWant is the stdout a helpCases row with sub expects.
+func helpWant(sub string) string {
+	if sub == "" {
+		return usage
+	}
+	return strings.Join(subcommandHelp(sub), "")
 }
 
 // dispatchCases is the diagnosis every non-help invocation that reaches no
@@ -104,19 +121,70 @@ var dispatchCases = []struct {
 }
 
 // TestRunHelp pins issue #251: a help request never reaches a usage error.
-// Usage goes to stdout, stderr stays empty, exit code 0.
+// The help helpCases names goes to stdout, stderr stays empty, exit code 0.
 func TestRunHelp(t *testing.T) {
-	for _, args := range helpCases {
+	for _, c := range helpCases {
 		var stdout, stderr bytes.Buffer
-		code := run(args, &stdout, &stderr)
+		code := run(c.args, &stdout, &stderr)
 		if code != 0 {
-			t.Errorf("run(%q) = %d, want 0", args, code)
+			t.Errorf("run(%q) = %d, want 0", c.args, code)
 		}
-		if stdout.String() != usage {
-			t.Errorf("run(%q) stdout = %q, want the usage contract", args, stdout.String())
+		if stdout.String() != helpWant(c.sub) {
+			t.Errorf("run(%q) stdout = %q, want the help of %q (empty: the whole usage)", c.args, stdout.String(), c.sub)
 		}
 		if stderr.Len() != 0 {
-			t.Errorf("run(%q) stderr = %q, want empty", args, stderr.String())
+			t.Errorf("run(%q) stderr = %q, want empty", c.args, stderr.String())
+		}
+	}
+}
+
+// TestSubcommandHelp pins #4350: <sub> -help prints sub's synopsis line, its
+// paragraph's heading, the exit-code table's rows and the common flags'
+// paragraph, and no other subcommand's synopsis line or paragraph heading. The
+// synopsis lines are the literals parseUsageLine, validateUsageLine and
+// genUsageLine, so a cut that loses one fails here rather than following it.
+func TestSubcommandHelp(t *testing.T) {
+	synopses := map[string]string{"parse": parseUsageLine, "validate": validateUsageLine, "gen": genUsageLine}
+	for _, sub := range subcommands {
+		args := []string{sub, "-help"}
+		var stdout, stderr bytes.Buffer
+		if code := run(args, &stdout, &stderr); code != exitOK || stderr.Len() != 0 {
+			t.Errorf("run(%q) = %d with stderr %q, want %d and none", args, code, stderr.String(), exitOK)
+		}
+		got := stdout.String()
+		for _, other := range subcommands {
+			line := synopsisIndent + strings.TrimPrefix(synopses[other], "usage: ") + "\n"
+			heading := "\n" + synopsisIndent + other + ":\n"
+			if want := other == sub; strings.Contains(got, line) != want || strings.Contains(got, heading) != want {
+				t.Errorf("run(%q) prints %s's synopsis line %t and its heading %t, want both %t:\n%s", args, other, strings.Contains(got, line), strings.Contains(got, heading), want, got)
+			}
+		}
+		if n := len(usageRankRow.FindAllString(got, -1)); n != len(exitSeverity) {
+			t.Errorf("run(%q) prints %d rows of the exit-code table, want %d", args, n, len(exitSeverity))
+		}
+		if !strings.Contains(got, "\n"+commonFlagsOpener) {
+			t.Errorf("run(%q) does not print the paragraph opening %q", args, commonFlagsOpener)
+		}
+	}
+}
+
+// TestSubcommandHelpIsCutFromUsage is #4350's guard: every section
+// subcommandHelp returns, which run prints whole and in order, is a substring
+// of usage, so a section kept beside usage fails here once it differs from it
+// by a byte. That no such section exists is ruled by reading (STYLE D3/T4).
+func TestSubcommandHelpIsCutFromUsage(t *testing.T) {
+	for _, sub := range subcommands {
+		sections := subcommandHelp(sub)
+		for i, s := range sections {
+			if !strings.Contains(usage, s) {
+				t.Errorf("subcommandHelp(%q) section %d of %d is not a substring of usage:\n%s", sub, i+1, len(sections), s)
+			}
+		}
+		args := []string{sub, "-help"}
+		var stdout, stderr bytes.Buffer
+		run(args, &stdout, &stderr)
+		if got, want := stdout.String(), strings.Join(sections, ""); got != want {
+			t.Errorf("run(%q) prints %q, and subcommandHelp's sections join to %q", args, got, want)
 		}
 	}
 }
@@ -350,11 +418,13 @@ type errWriter struct{}
 func (errWriter) Write([]byte) (int, error) { return 0, errors.New("closed pipe") }
 
 // TestRunHelpWriteFailure covers the usage/IO exit code: help the user never
-// received is not a success.
+// received is not a success, the whole usage or a subcommand's part of it.
 func TestRunHelpWriteFailure(t *testing.T) {
-	var stderr bytes.Buffer
-	if code := run([]string{"-help"}, errWriter{}, &stderr); code != 2 {
-		t.Errorf("run with a failing stdout = %d, want 2", code)
+	for _, args := range [][]string{{"-help"}, {"parse", "-help"}, {"validate", "-help"}, {"gen", "-help"}} {
+		var stderr bytes.Buffer
+		if code := run(args, errWriter{}, &stderr); code != 2 {
+			t.Errorf("run(%q) with a failing stdout = %d, want 2", args, code)
+		}
 	}
 }
 
@@ -864,7 +934,7 @@ func TestUsageCoversContract(t *testing.T) {
 	// The exit table's 2 row names the lines a diagnosis charged 2 that is not
 	// about the command line's shape does not get, rather than calling it
 	// alone (#4002).
-	notAlone := "is followed by no usage: line and no line pointing to this help."
+	notAlone := "is followed by no usage: line and no line pointing to goxsd8 -help."
 	if !strings.Contains(folded, notAlone) {
 		t.Errorf("usage does not state that an exit-2 line not about the command line's shape gets no usage: or pointer line (%q)", notAlone)
 	}
@@ -927,11 +997,6 @@ var registeredFlags = []string{"-q", "-v", "-strict", "-format", "-no-hints", "-
 // usageSynopsisFlag matches a flag a synopsis line spells, bracketed or bare.
 var usageSynopsisFlag = regexp.MustCompile(`(?:^| |\[)(-[a-z][a-z-]*)`)
 
-// usageIndexLine matches a line of usage's flag index by its shape: indented
-// four spaces, the flag, the subcommands taking it, its topic and the paragraph
-// stating it, each column two or more spaces from the next.
-var usageIndexLine = regexp.MustCompile(`^    (-[a-z][a-z-]*) {2,}(` + alternation(subcommands) + `(?: ` + alternation(subcommands) + `)*) {2,}(\S+(?: \S+)*) {2,}(\S+(?: \S+)*)$`)
-
 // TestUsageFirstScreen holds the opening of usage, which -help prints, to what
 // a reader types (#3866): every synopsis line within its first
 // usageFirstScreen lines, and exactly one flag-index line per registered flag,
@@ -958,7 +1023,7 @@ func TestUsageFirstScreen(t *testing.T) {
 	}
 	indexed := map[string]int{}
 	for i, line := range lines {
-		m := usageIndexLine.FindStringSubmatch(line)
+		m := flagIndexRow.FindStringSubmatch(line)
 		if m == nil {
 			continue
 		}
@@ -1180,16 +1245,16 @@ func TestBuiltBinaryMatrix(t *testing.T) {
 		t.Fatalf("go build -o %s .: %v: %s", bin, err, out)
 	}
 
-	for _, args := range helpCases {
-		stdout, stderr, code := runBinary(t, bin, args)
+	for _, c := range helpCases {
+		stdout, stderr, code := runBinary(t, bin, c.args)
 		if code != 0 {
-			t.Errorf("%s %q = %d, want 0 (stderr %q)", bin, args, code, stderr)
+			t.Errorf("%s %q = %d, want 0 (stderr %q)", bin, c.args, code, stderr)
 		}
-		if stdout != usage {
-			t.Errorf("%s %q stdout = %q, want the usage contract", bin, args, stdout)
+		if stdout != helpWant(c.sub) {
+			t.Errorf("%s %q stdout = %q, want the help of %q (empty: the whole usage)", bin, c.args, stdout, c.sub)
 		}
 		if stderr != "" {
-			t.Errorf("%s %q stderr = %q, want empty", bin, args, stderr)
+			t.Errorf("%s %q stderr = %q, want empty", bin, c.args, stderr)
 		}
 	}
 

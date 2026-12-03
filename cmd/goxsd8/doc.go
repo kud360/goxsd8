@@ -12,10 +12,10 @@
 //	  -q         parse validate gen  informational output  Flags common to all subcommands
 //	  -v         parse validate gen  logging               Flags common to all subcommands
 //	  -strict    parse validate gen  schemaLocation skips  Flags common to all subcommands
-//	  -format    validate            source format         validate below
-//	  -no-hints  validate            instance hints        validate below
-//	  -schema    validate gen        schema documents      validate and gen below
-//	  -out       gen                 output directory      gen below
+//	  -format    validate            source format         validate
+//	  -no-hints  validate            instance hints        validate
+//	  -schema    validate gen        schema documents      validate and gen
+//	  -out       gen                 output directory      gen
 //
 //	Streams: stdout carries this help text, parse's summary and each
 //	instance's report lines — its violations, its undecided checks, the
@@ -48,10 +48,10 @@
 //	            missing argument, a bad flag value, an instance whose
 //	            name gives no format) is followed by usage: and that
 //	            subcommand's synopsis line above, then by the line
-//	            pointing to this help. Every other line a subcommand
+//	            pointing to goxsd8 -help. Every other line a subcommand
 //	            charges 2 (an I/O fault, gen's refusal of an -out, an
 //	            instance in the ber format) is followed by no usage: line
-//	            and no line pointing to this help.
+//	            and no line pointing to goxsd8 -help.
 //	3     none  validate only: the -schema set does not compile, an I/O
 //	            fault reading a document it references included. Unranked:
 //	            it answers before any instance is opened, so no instance's
@@ -60,7 +60,7 @@
 //	            name gives no format, a -schema that is - or cannot be
 //	            read) answers instead of it.
 //	4     2     validate: an instance left undecided, by a check the
-//	            assessment declined (validate below names its kinds)
+//	            assessment declined (validate's paragraph names its kinds)
 //	            or by a jsonsrc decline. Nothing was
 //	            proven invalid and something was not decided: not a pass,
 //	            so a gate that must fail closed treats 4 as a failure.
@@ -167,7 +167,7 @@
 //	    own root document and its own run, in argument order — several
 //	    arguments are several compilations, not one set.
 //	    A rejected schema prints its first error on stderr, in the
-//	    rejection's template under Stderr lines above (assembly stops
+//	    rejection's template under Stderr lines (assembly stops
 //	    there, so a rejected schema is one error line). An argument
 //	    that cannot be read stops no run but its own: the arguments
 //	    after it are still compiled.
@@ -406,7 +406,7 @@
 //	    first, then the line of the fault that stopped its walk if one
 //	    did, then its undecided checks.
 //	    After the last instance, the run prints one counts line, the
-//	    last line on stderr, in the template Stderr lines above gives.
+//	    last line on stderr, in the template Stderr lines gives.
 //	    Every key always appears, in that order, each count in decimal.
 //	    instances counts the instance arguments, each once, and is the
 //	    sum of the other four, which count each instance by its own
@@ -420,8 +420,8 @@
 //	    line: a 3, and a 2 raised before any instance is opened. So a
 //	    clean run is not silent: it prints this line. -q silences the
 //	    line and nothing else: under -q a clean run's stderr carries
-//	    only the notes and -v logging stated above, and both streams
-//	    are empty without them.
+//	    only the unresolved-directive and hint notes and -v logging,
+//	    and both streams are empty without them.
 //
 //	gen:
 //	    For example: goxsd8 gen -schema order.xsd -out ./gen/order
@@ -502,27 +502,31 @@
 // arguments — goxsd8 validate -schema s.xsd i.xml, not goxsd8 validate
 // i.xml -schema s.xsd. -q suppresses a subcommand's informational
 // output, which is parse's summary and validate's counts line, and never
-// a diagnosis: neither the error lines above nor validate's violations
+// a diagnosis: neither the error lines nor validate's violations
 // and undecided checks are silenced by it.
 //
 // Implemented today: the help path, parse, validate and gen. With -h, -help or
-// --help in any argument position, goxsd8 prints this usage to stdout and
-// exits 0, the whole of it even after a subcommand name, because a
-// per-subcommand copy could drift from this one. goxsd8 parse compiles its
-// arguments and goxsd8 validate assesses XML and JSON instances as above, and
-// both honour -q, -v and -strict; goxsd8 gen generates as above and honours -v
-// and -strict, -q silencing nothing there because gen writes no informational
-// output. GOXSD_DEBUG scopes -v for none of them. Every other invocation exits
-// 2, reporting on stderr that no argument was given, that the name is not one
-// of the three, that a help flag is spelled with a value, as -help=<value>,
-// that a flag the subcommand after it defines stands before that subcommand,
-// or that the first argument is a flag and no subcommand was given. A leading
-// flag the subcommand after it does not define draws the answer that
-// subcommand gives the undefined flag, as goxsd8 <subcommand> <flag> prints
-// it: goxsd8 -version parse a.xsd reports goxsd8: parse: flag provided but not
-// defined: -version. There is no version entry point and none is planned
-// before 1.0: run go version -m $(which goxsd8) for the module version of a
-// tagged build.
+// --help in any argument position, goxsd8 prints help to stdout and exits 0.
+// When the first argument is parse, validate or gen, as in goxsd8 validate
+// -help, that help is the subcommand's part of this usage: its synopsis line,
+// the flag-index rows naming it, the exit codes, its paragraph and the flags
+// common to all subcommands, each cut from this usage as it runs rather than
+// kept as a copy that could drift from it. Every other help request, as goxsd8
+// -help or goxsd8 -q validate -help, prints the whole of this usage. goxsd8
+// parse compiles its arguments and goxsd8 validate assesses XML and JSON
+// instances as above, and both honour -q, -v and -strict; goxsd8 gen generates
+// as above and honours -v and -strict, -q silencing nothing there because gen
+// writes no informational output. GOXSD_DEBUG scopes -v for none of them.
+// Every other invocation exits 2, reporting on stderr that no argument was
+// given, that the name is not one of the three, that a help flag is spelled
+// with a value, as -help=<value>, that a flag the subcommand after it defines
+// stands before that subcommand, or that the first argument is a flag and no
+// subcommand was given. A leading flag the subcommand after it does not define
+// draws the answer that subcommand gives the undefined flag, as goxsd8
+// <subcommand> <flag> prints it: goxsd8 -version parse a.xsd reports goxsd8:
+// parse: flag provided but not defined: -version. There is no version entry
+// point and none is planned before 1.0: run go version -m $(which goxsd8) for
+// the module version of a tagged build.
 //
 // This usage is not the whole CLI contract: the argument vocabulary, a
 // worked diagnostic line with its wrapped cause, and the CLI's
@@ -553,11 +557,12 @@
 // positional like any other there: a path to parse and validate, and to gen
 // the positional it takes none of.
 //
-// The usage above owns where a help flag is read and why help is unscoped.
-// No argument beside a help flag is examined, so goxsd8 -xyz -help prints
-// the usage and exits 0 as well. That scan is positional-blind and gives --
-// no end-of-options meaning: goxsd8 -- -help and goxsd8 validate -schema s.xsd
-// -- -help are help requests, exit 0, so an argument spelled -h, -help or
+// The usage above owns where a help flag is read and which help it prints.
+// No argument beside a help flag is examined but the first, so goxsd8 -xyz
+// -help prints the whole usage and exits 0 as well. That scan is
+// positional-blind and gives -- no end-of-options meaning: goxsd8 -- -help
+// prints the whole usage and goxsd8 validate -schema s.xsd -- -help prints
+// validate's part of it, each exiting 0, so an argument spelled -h, -help or
 // --help is reached as ./-help even after --.
 //
 // Everything else is positional. The usage above owns that the subcommand
