@@ -1404,22 +1404,21 @@ func TestAppendDeclines(t *testing.T) {
 	}
 	// An attribute use whose declaration is in the namespace the prefix xmlns
 	// is bound to, which no parser rule charges, declines by
-	// constructReservedAttributeUse, as the xsi:type row does.
+	// constructReservedAttributeUse, as the xsi:type row does. No schema
+	// document may bind a prefix to that namespace (Namespaces in XML §3
+	// xmlReserved), so the declaration is a qualified local one of a schema
+	// whose {target namespace} it is.
 	t.Run("xmlns namespace attribute use", func(t *testing.T) {
 		const reserved = "an attribute use whose declaration's {target namespace} is the XSI namespace, other than xsi:schemaLocation's and xsi:noNamespaceSchemaLocation's, or the one the prefix xmlns is bound to"
-		schema, err := parser.Parse("a.xsd", parser.WithResolver(loader.Map(map[string]string{
-			"a.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:n="http://www.w3.org/2000/xmlns/" targetNamespace="urn:a">
-			  <xs:import namespace="http://www.w3.org/2000/xmlns/" schemaLocation="n.xsd"/>
-			  <xs:element name="r"><xs:complexType><xs:attribute ref="n:a"/></xs:complexType></xs:element>
-			</xs:schema>`,
+		schema, err := parser.Parse("n.xsd", parser.WithResolver(loader.Map(map[string]string{
 			"n.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.w3.org/2000/xmlns/">
-			  <xs:attribute name="a" type="xs:string"/>
+			  <xs:element name="r"><xs:complexType><xs:attribute name="a" form="qualified" type="xs:string"/></xs:complexType></xs:element>
 			</xs:schema>`,
 		})))
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, err = appendChecked(t, nil, schema, strict.New(), xsd.QName{Space: "urn:a", Local: "r"}, struct{}{})
+		_, err = appendChecked(t, nil, schema, strict.New(), xsd.QName{Space: xmlnsNamespace, Local: "r"}, struct{}{})
 		d := asDecline(t, err, "codec does not encode "+reserved+": ")
 		if want := (Construct{constructReservedAttributeUse}); d.Construct() != want {
 			t.Errorf("Construct %v, want %v", d.Construct(), want)
@@ -3217,9 +3216,9 @@ func xmlNamespaceSchema(t *testing.T) *xsd.Schema {
 // (encoder.startTag): as the document element and under a default, holding a
 // child in its parent's namespace, an xs:QName in its parent's namespace, and
 // an absent xs:QName, as the document element and under a default. Each
-// document round-trips with its bytes pinned: validate accepts the
-// xmlns="http://www.w3.org/XML/1998/namespace" bytes too, so only the golden
-// catches that write.
+// document round-trips with its bytes pinned, and validate rejects the
+// xmlns="http://www.w3.org/XML/1998/namespace" bytes too (Namespaces in XML §3
+// xmlReserved), so the golden and validate each catch that write.
 func TestAppendXMLNamespaceElement(t *testing.T) {
 	schema := xmlNamespaceSchema(t)
 	xname := func(local string) xsd.QName { return xsd.QName{Space: xmltree.XMLNamespaceURI, Local: local} }

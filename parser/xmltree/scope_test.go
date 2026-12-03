@@ -87,9 +87,10 @@ func TestInScopePrefixesDropsUndeclaredPrefix(t *testing.T) {
 func TestInScopePrefixesReservedPrefixes(t *testing.T) {
 	// An explicit xmlns:xml declaration is recorded as a real binding while
 	// lookup short-circuits "xml": the result must still carry exactly one xml
-	// entry. An xmlns:xmlns declaration must never surface at all.
+	// entry. An xmlns:xmlns declaration never reaches a scope: the reader
+	// rejects it (xmlReserved, TestReservedDeclarations).
 	starts := startElements(t,
-		`<a xmlns:xml="`+xmltree.XMLNamespaceURI+`" xmlns:xmlns="urn:bogus" xmlns:p="urn:p"/>`)
+		`<a xmlns:xml="`+xmltree.XMLNamespaceURI+`" xmlns:p="urn:p"/>`)
 	if got, want := formatPrefixes(starts[0].InScopePrefixes()),
 		"p=urn:p xml="+xmltree.XMLNamespaceURI; got != want {
 		t.Errorf("prefixes = %q, want %q", got, want)

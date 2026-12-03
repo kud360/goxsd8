@@ -12,11 +12,16 @@ const XMLNamespaceURI = "http://www.w3.org/XML/1998/namespace"
 
 // xmlnsPrefix and xmlPrefix are the two reserved prefixes. "xmlns" may only
 // introduce namespace declarations, never qualify an element or attribute
-// name; "xml" is implicitly bound to XMLNamespaceURI.
+// name; "xml" is implicitly bound to XMLNamespaceURI. checkReserved refuses
+// the declarations of them Namespaces in XML §3 xmlReserved forbids.
 const (
 	xmlnsPrefix = "xmlns"
 	xmlPrefix   = "xml"
 )
+
+// xmlnsNamespaceURI is the namespace name the prefix xmlns is bound to by
+// definition (Namespaces in XML §3 xmlReserved), which no declaration may bind.
+const xmlnsNamespaceURI = "http://www.w3.org/2000/xmlns/"
 
 // Name is a namespace-resolved element or attribute name: the (namespace
 // name, local name) pair that Datatypes §3.3.18 QName defines as the value

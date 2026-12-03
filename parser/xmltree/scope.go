@@ -64,8 +64,8 @@ func (s *scope) lookup(prefix string) (uri string, ok bool) {
 	return "", false
 }
 
-// prefixes returns the distinct CANDIDATE prefixes of scope s: every non-empty,
-// non-"xmlns" prefix declared anywhere in the chain, plus the reserved "xml",
+// prefixes returns the distinct CANDIDATE prefixes of scope s: every non-empty
+// prefix declared anywhere in the chain, plus the reserved "xml",
 // which is bound whether or not it is declared. Candidacy is not bindingness —
 // a candidate may be shadowed or explicitly undeclared (xmlns:p="", XML 1.1
 // only) further down — so a caller must resolve each one through lookup and
@@ -73,16 +73,13 @@ func (s *scope) lookup(prefix string) (uri string, ok bool) {
 // sorts.
 //
 // The empty prefix is excluded: the default namespace is a separate fact,
-// answered by lookup(""), and never one of these candidates. The reserved
-// "xmlns" is excluded because an (ill-formed) xmlns:xmlns="…" declaration is
-// recorded as a binding by bindingsOf and must never surface as a usable
-// prefix.
+// answered by lookup(""), and never one of these candidates.
 func (s *scope) prefixes() []string {
 	candidates := []string{xmlPrefix}
 	seen := map[string]struct{}{xmlPrefix: {}}
 	for cur := s; cur != nil; cur = cur.parent {
 		for _, b := range cur.bindings {
-			if b.prefix == "" || b.prefix == xmlnsPrefix {
+			if b.prefix == "" {
 				continue
 			}
 			if _, dup := seen[b.prefix]; dup {

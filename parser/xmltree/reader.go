@@ -489,6 +489,9 @@ func (r *Reader) checkDeclaration(pi xml.ProcInst, loc xsderr.Loc) error {
 // the scope its declarations establish, pushes an open-element frame, and
 // returns the node.
 func (r *Reader) startElement(tag xml.Name, attrs []rawAttr, loc xsderr.Loc) (*StartElement, error) {
+	if err := checkReserved(attrs); err != nil {
+		return nil, err
+	}
 	if err := r.checkUndeclarations(attrs); err != nil {
 		return nil, err
 	}
@@ -510,6 +513,48 @@ func (r *Reader) startElement(tag xml.Name, attrs []rawAttr, loc xsderr.Loc) (*S
 
 	r.stack = append(r.stack, frame{name: name, scope: child, loc: loc})
 	return &StartElement{name: name, attrs: resolved, scope: child, loc: loc}, nil
+}
+
+// checkReserved enforces Namespaces in XML §3's constraint "Reserved Prefixes
+// and Namespace Names" (xmlReserved) over an element's namespace declarations,
+// attrs, in document order, returning the first fault: the prefix xmlns "MUST
+// NOT be declared", whatever the value; the prefix xml "MAY, but need not, be
+// declared, and MUST NOT be bound to any other namespace name" than
+// XMLNamespaceURI; and no other prefix may be bound to, nor the default
+// namespace declared as, XMLNamespaceURI or xmlnsNamespaceURI. The default
+// declaration xmlns="" binds neither and is accepted. The constraint holds in
+// either XML version, so unlike checkUndeclarations it reads no version label,
+// and startElement calls it first: xmlns:xml="" is charged here in both. The
+// fault is located at the declaration's own name (rawAttr).
+func checkReserved(attrs []rawAttr) error {
+	for _, ra := range attrs {
+		a := ra.attr
+		name := rawName(a.Name)
+		owner := reservedOwner(a.Value)
+		switch {
+		case a.Name.Space == xmlnsPrefix && a.Name.Local == xmlnsPrefix:
+			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q: the prefix xmlns MUST NOT be declared (xmlReserved)", name, a.Value)
+		case a.Name.Space == xmlnsPrefix && a.Name.Local == xmlPrefix && a.Value != XMLNamespaceURI:
+			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q: the prefix xml MUST NOT be bound to any namespace name but %s (xmlReserved)", name, a.Value, XMLNamespaceURI)
+		case a.Name.Space == xmlnsPrefix && a.Name.Local != xmlPrefix && owner != "":
+			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q: %s is bound to the prefix %s, and no other prefix may be bound to it (xmlReserved)", name, a.Value, a.Value, owner)
+		case a.Name.Space == "" && a.Name.Local == xmlnsPrefix && owner != "":
+			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q: %s is bound to the prefix %s, and MUST NOT be declared as the default namespace (xmlReserved)", name, a.Value, a.Value, owner)
+		}
+	}
+	return nil
+}
+
+// reservedOwner returns the reserved prefix uri is bound to by definition
+// (Namespaces in XML §3 xmlReserved), or "" for any other uri.
+func reservedOwner(uri string) string {
+	switch uri {
+	case XMLNamespaceURI:
+		return xmlPrefix
+	case xmlnsNamespaceURI:
+		return xmlnsPrefix
+	}
+	return ""
 }
 
 // checkUndeclarations enforces Namespaces in XML 1.0's nsc-NoPrefixUndecl: "In
