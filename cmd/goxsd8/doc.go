@@ -508,25 +508,26 @@
 // Implemented today: the help path, parse, validate and gen. With -h, -help or
 // --help in any argument position, goxsd8 prints help to stdout and exits 0.
 // When the first argument is parse, validate or gen, as in goxsd8 validate
-// -help, that help is the subcommand's part of this usage: its synopsis line,
-// the flag-index rows naming it, the exit codes, its paragraph and the flags
-// common to all subcommands, each cut from this usage as it runs rather than
-// kept as a copy that could drift from it. Every other help request, as goxsd8
-// -help or goxsd8 -q validate -help, prints the whole of this usage. goxsd8
-// parse compiles its arguments and goxsd8 validate assesses XML and JSON
-// instances as above, and both honour -q, -v and -strict; goxsd8 gen generates
-// as above and honours -v and -strict, -q silencing nothing there because gen
-// writes no informational output. GOXSD_DEBUG scopes -v for none of them.
-// Every other invocation exits 2, reporting on stderr that no argument was
-// given, that the name is not one of the three, that a help flag is spelled
-// with a value, as -help=<value>, that a flag the subcommand after it defines
-// stands before that subcommand, or that the first argument is a flag and no
-// subcommand was given. A leading flag the subcommand after it does not define
-// draws the answer that subcommand gives the undefined flag, as goxsd8
-// <subcommand> <flag> prints it: goxsd8 -version parse a.xsd reports goxsd8:
-// parse: flag provided but not defined: -version. There is no version entry
-// point and none is planned before 1.0: run go version -m $(which goxsd8) for
-// the module version of a tagged build.
+// -help, that help is the subcommand's part of this usage: the Usage: heading
+// and its synopsis line, the flag index's heading and the rows naming it, the
+// exit codes and their precedence, its paragraph and the flags common to all
+// subcommands, each cut from this usage as it runs rather than kept as a copy
+// that could drift from it. Every other help request, as goxsd8 -help or
+// goxsd8 -q validate -help, prints the whole of this usage. goxsd8 parse
+// compiles its arguments and goxsd8 validate assesses XML and JSON instances
+// as above, and both honour -q, -v and -strict; goxsd8 gen generates as above
+// and honours -v and -strict, -q silencing nothing there because gen writes no
+// informational output. GOXSD_DEBUG scopes -v for none of them. Every other
+// invocation exits 2, reporting on stderr that no argument was given, that the
+// name is not one of the three, that a help flag is spelled with a value, as
+// -help=<value>, that a flag the subcommand after it defines stands before
+// that subcommand, or that the first argument is a flag and no subcommand was
+// given. A leading flag the subcommand after it does not define draws the
+// answer that subcommand gives the undefined flag, as goxsd8 <subcommand>
+// <flag> prints it: goxsd8 -version parse a.xsd reports goxsd8: parse: flag
+// provided but not defined: -version. There is no version entry point and none
+// is planned before 1.0: run go version -m $(which goxsd8) for the module
+// version of a tagged build.
 //
 // This usage is not the whole CLI contract: the argument vocabulary, a
 // worked diagnostic line with its wrapped cause, and the CLI's
@@ -558,12 +559,11 @@
 // the positional it takes none of.
 //
 // The usage above owns where a help flag is read and which help it prints.
-// No argument beside a help flag is examined but the first, so goxsd8 -xyz
-// -help prints the whole usage and exits 0 as well. That scan is
-// positional-blind and gives -- no end-of-options meaning: goxsd8 -- -help
-// prints the whole usage and goxsd8 validate -schema s.xsd -- -help prints
-// validate's part of it, each exiting 0, so an argument spelled -h, -help or
-// --help is reached as ./-help even after --.
+// No argument beside a help flag is examined but the one that usage names, so
+// goxsd8 -xyz -help is a help request and exits 0 as well. That scan is
+// positional-blind and gives -- no end-of-options meaning: goxsd8 -- -help and
+// goxsd8 validate -schema s.xsd -- -help are help requests, exit 0, so an
+// argument spelled -h, -help or --help is reached as ./-help even after --.
 //
 // Everything else is positional. The usage above owns that the subcommand
 // name comes first and its flags follow it, that a subcommand's flags in turn

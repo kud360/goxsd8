@@ -534,25 +534,26 @@ and undecided checks are silenced by it.
 Implemented today: the help path, parse, validate and gen. With -h, -help or
 --help in any argument position, goxsd8 prints help to stdout and exits 0.
 When the first argument is parse, validate or gen, as in goxsd8 validate
--help, that help is the subcommand's part of this usage: its synopsis line,
-the flag-index rows naming it, the exit codes, its paragraph and the flags
-common to all subcommands, each cut from this usage as it runs rather than
-kept as a copy that could drift from it. Every other help request, as goxsd8
--help or goxsd8 -q validate -help, prints the whole of this usage. goxsd8
-parse compiles its arguments and goxsd8 validate assesses XML and JSON
-instances as above, and both honour -q, -v and -strict; goxsd8 gen generates
-as above and honours -v and -strict, -q silencing nothing there because gen
-writes no informational output. GOXSD_DEBUG scopes -v for none of them.
-Every other invocation exits 2, reporting on stderr that no argument was
-given, that the name is not one of the three, that a help flag is spelled
-with a value, as -help=<value>, that a flag the subcommand after it defines
-stands before that subcommand, or that the first argument is a flag and no
-subcommand was given. A leading flag the subcommand after it does not define
-draws the answer that subcommand gives the undefined flag, as goxsd8
-<subcommand> <flag> prints it: goxsd8 -version parse a.xsd reports goxsd8:
-parse: flag provided but not defined: -version. There is no version entry
-point and none is planned before 1.0: run go version -m $(which goxsd8) for
-the module version of a tagged build.
+-help, that help is the subcommand's part of this usage: the Usage: heading
+and its synopsis line, the flag index's heading and the rows naming it, the
+exit codes and their precedence, its paragraph and the flags common to all
+subcommands, each cut from this usage as it runs rather than kept as a copy
+that could drift from it. Every other help request, as goxsd8 -help or
+goxsd8 -q validate -help, prints the whole of this usage. goxsd8 parse
+compiles its arguments and goxsd8 validate assesses XML and JSON instances
+as above, and both honour -q, -v and -strict; goxsd8 gen generates as above
+and honours -v and -strict, -q silencing nothing there because gen writes no
+informational output. GOXSD_DEBUG scopes -v for none of them. Every other
+invocation exits 2, reporting on stderr that no argument was given, that the
+name is not one of the three, that a help flag is spelled with a value, as
+-help=<value>, that a flag the subcommand after it defines stands before
+that subcommand, or that the first argument is a flag and no subcommand was
+given. A leading flag the subcommand after it does not define draws the
+answer that subcommand gives the undefined flag, as goxsd8 <subcommand>
+<flag> prints it: goxsd8 -version parse a.xsd reports goxsd8: parse: flag
+provided but not defined: -version. There is no version entry point and none
+is planned before 1.0: run go version -m $(which goxsd8) for the module
+version of a tagged build.
 
 This usage is not the whole CLI contract: the argument vocabulary, a
 worked diagnostic line with its wrapped cause, and the CLI's
@@ -599,10 +600,9 @@ func synopsis(name string) string {
 	return lines[0]
 }
 
-// The openings of the usage paragraphs a subcommand's help prints whole
-// besides that subcommand's own, which opens with its name and a colon: the
-// Usage: heading, the exit-code paragraphs from the first through the last,
-// and the common flags (subcommandHelp).
+// The openings of the usage paragraphs subcommandHelp keeps whole, the
+// subcommand's own heading aside: exitCodesFirst and exitCodesLast bound a
+// span of them.
 const (
 	usageHeading      = "Usage:"
 	exitCodesFirst    = "  Exit codes."
@@ -615,10 +615,9 @@ const (
 // stating it, each two or more spaces from the next.
 var flagIndexRow = regexp.MustCompile(`^    (-[a-z][a-z-]*) {2,}(\S+(?: \S+)*) {2,}(\S+(?: \S+)*) {2,}(\S+(?: \S+)*)$`)
 
-// help returns what a help request prints: when args, which wantsHelp
-// accepted, opens with a name in subcommands, that subcommand's part of usage
-// (subcommandHelp), and otherwise the whole of usage. Only args[0] is read,
-// the name run dispatches on.
+// help returns what a help request with args, which wantsHelp accepted,
+// prints, as usage's "Implemented today" paragraph states it. Only args[0] is
+// read, the name run dispatches on.
 func help(args []string) string {
 	if slices.Contains(subcommands, args[0]) {
 		return strings.Join(subcommandHelp(args[0]), "")
@@ -626,11 +625,11 @@ func help(args []string) string {
 	return usage
 }
 
-// subcommandHelp returns name's part of usage as the runs of consecutive usage
-// lines it keeps, each run a substring of usage, so the part is cut from the
-// one encoding and has none of its own (STYLE D3). Every boundary is read from
-// usage's text, paragraph by paragraph, a paragraph running to the next blank
-// line:
+// subcommandHelp returns name's part of usage, which usage's "Implemented
+// today" paragraph names, as the runs of consecutive usage lines it keeps,
+// each run a substring of usage, so the part is cut from the one encoding and
+// has none of its own (STYLE D3). Every boundary is read from usage's text,
+// paragraph by paragraph, a paragraph running to the next blank line:
 //
 //   - the paragraph whose first line is usageHeading, the one whose first line
 //     is name's heading ("  <name>:"), the one opening commonFlagsOpener, and
