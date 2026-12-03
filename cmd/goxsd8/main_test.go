@@ -193,7 +193,29 @@ func TestSubcommandHelp(t *testing.T) {
 		if !slices.Equal(indexed, spelled) {
 			t.Errorf("run(%q) prints the flag-index rows of %q, and its synopsis spells %q", args, indexed, spelled)
 		}
+		if head := flagIndexHead(t); !strings.Contains(got, "\n\n"+head) {
+			t.Errorf("run(%q) does not print the flag index's heading %q after a blank line", args, head)
+		}
 	}
+}
+
+// flagIndexHead returns the lines of usage's flag-index paragraph before its
+// first flagIndexRow row, read from usage.
+func flagIndexHead(t *testing.T) string {
+	t.Helper()
+	lines := strings.SplitAfter(usage, "\n")
+	first := slices.IndexFunc(lines, func(l string) bool { return flagIndexRow.MatchString(strings.TrimSuffix(l, "\n")) })
+	if first < 0 {
+		t.Fatalf("usage has no flag-index row")
+	}
+	start := first
+	for start > 0 && lines[start-1] != "\n" {
+		start--
+	}
+	if start == first {
+		t.Fatalf("usage's flag index has no heading before its first row")
+	}
+	return strings.Join(lines[start:first], "")
 }
 
 // TestSubcommandHelpIsCutFromUsage is #4350's guard: every section
