@@ -38,6 +38,9 @@ var ErrInvalidValue = errors.New("codec: Append: a value no valid document holds
 // type codegen emits for that declaration, the header the "# Naming" section
 // of codegen's package doc describes.
 //
+// Test an error in the order the package doc's "# Errors at a glance"
+// gives; that order names the class, and the list below the item.
+//
 // The class of each error, by its item in the numbered list below:
 //
 //   - item 1: a plain error.
