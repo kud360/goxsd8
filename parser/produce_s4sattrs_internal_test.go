@@ -44,7 +44,8 @@ func TestS4SAttrRostersCarryID(t *testing.T) {
 
 // TestS4SAttrRostersAreWellFormed pins that no roster repeats a name and none is
 // empty: a repeat would print twice in the diagnostic's declares list, and an
-// empty roster would reject every unprefixed attribute on that element.
+// empty roster would reject every unprefixed attribute on that element. It pins
+// too that each roster's wildcard is xs:openAttrs or its own production.
 func TestS4SAttrRostersAreWellFormed(t *testing.T) {
 	for _, local := range rosterNames() {
 		r := s4sAttrRosters[local]
@@ -63,6 +64,9 @@ func TestS4SAttrRostersAreWellFormed(t *testing.T) {
 		}
 		if r.section != s4sStructuresAppendixA && r.section != s4sDatatypesAppendixA {
 			t.Errorf("<%s> names section %q, want Structures' or Datatypes' Appendix A, the only sections a roster is transcribed from", local, r.section)
+		}
+		if r.wildcard != s4sOpenAttrs && r.wildcard != r.grammar {
+			t.Errorf("<%s> names wildcard %q, want %s or the production %s itself, the only two an s4s production takes its ##other wildcard from", local, r.wildcard, s4sOpenAttrs, r.grammar)
 		}
 	}
 }

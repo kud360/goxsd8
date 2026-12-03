@@ -6,13 +6,18 @@ import (
 	"strings"
 )
 
-// s4sAttrRoster is every NO-NAMESPACE attribute name the schema for schema
-// documents declares on one s4s element name, together with the Appendix A
-// production the names are transcribed from and the Appendix A that production
-// sits in, Structures' or Datatypes'. All three reach the diagnostic, exactly as
-// s4sModel's grammar, section and model do (produce_s4sorder.go); the line the
-// production begins at is the comment above its row, and the diagnostic never
-// prints it.
+// s4sAttrRoster is every NO-NAMESPACE attribute name the schema for schema documents
+// declares on one s4s element name, together with the Appendix A production the
+// names are transcribed from, the Appendix A that production sits in,
+// Structures' or Datatypes', and the type whose <xs:anyAttribute
+// namespace="##other"> admits the element's attributes from other namespaces.
+// All four reach the diagnostic, exactly as s4sModel's grammar, section and
+// model do (produce_s4sorder.go); the line the production begins at is the
+// comment above its row, and the diagnostic never prints it.
+//
+// wildcard is s4sOpenAttrs for every production that reaches xs:openAttrs
+// (:4412), directly or through xs:annotated (:4426), and the production itself
+// for the two that reach no named base and write the wildcard inline.
 //
 // declares is the UNION over every production the element name is written
 // through, which is what makes it the right roster for the one question
@@ -51,8 +56,13 @@ import (
 type s4sAttrRoster struct {
 	grammar  string
 	section  string
+	wildcard string
 	declares []string
 }
+
+// s4sOpenAttrs is the wildcard of every s4sAttrRoster whose production reaches
+// xs:openAttrs.
+const s4sOpenAttrs = "xs:openAttrs"
 
 // s4sAttrRosters is the roster for every element name Appendix A declares a
 // production for, keyed by local name. The map is READ by key alone and never
@@ -90,7 +100,7 @@ var s4sAttrRosters = map[string]s4sAttrRoster{
 	// (:4581) and is a PREFIXED name this check never reaches.
 	//
 	// Transcribed from xmlschema11-1.md:4546.
-	"schema": {"xs:schema", s4sStructuresAppendixA, []string{
+	"schema": {"xs:schema", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"targetNamespace", "version", "finalDefault", "blockDefault",
 		"attributeFormDefault", "elementFormDefault", "defaultAttributes",
 		"xpathDefaultNamespace", "id",
@@ -101,7 +111,7 @@ var s4sAttrRosters = map[string]s4sAttrRoster{
 	// is among them.
 	//
 	// Transcribed from xmlschema11-1.md:5044.
-	"element": {"xs:element", s4sStructuresAppendixA, []string{
+	"element": {"xs:element", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"name", "ref", "type", "substitutionGroup", "minOccurs", "maxOccurs",
 		"default", "fixed", "nillable", "abstract", "final", "block", "form",
 		"targetNamespace", "id",
@@ -111,19 +121,19 @@ var s4sAttrRosters = map[string]s4sAttrRoster{
 	// any level, the asymmetry rejectProhibitedAttrs' doc records.
 	//
 	// Transcribed from xmlschema11-1.md:4677.
-	"attribute": {"xs:attribute", s4sStructuresAppendixA, []string{
+	"attribute": {"xs:attribute", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"name", "ref", "type", "use", "default", "fixed", "form",
 		"targetNamespace", "inheritable", "id",
 	}},
 
 	// Transcribed from xmlschema11-1.md:4778.
-	"complexType": {"xs:complexType", s4sStructuresAppendixA, []string{
+	"complexType": {"xs:complexType", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"name", "mixed", "abstract", "final", "block", "defaultAttributesApply",
 		"id",
 	}},
 
 	// Transcribed from xmlschema11-2.md:3861.
-	"simpleType": {"xs:simpleType", s4sDatatypesAppendixA, []string{
+	"simpleType": {"xs:simpleType", s4sDatatypesAppendixA, s4sOpenAttrs, []string{
 		"final", "name", "id",
 	}},
 
@@ -134,7 +144,7 @@ var s4sAttrRosters = map[string]s4sAttrRoster{
 	// element (xmlschema11-2.md:3940, base optional).
 	//
 	// Transcribed from xmlschema11-1.md:4831.
-	"restriction": {"xs:restrictionType", s4sStructuresAppendixA, []string{
+	"restriction": {"xs:restrictionType", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"base", "id",
 	}},
 
@@ -142,27 +152,27 @@ var s4sAttrRosters = map[string]s4sAttrRoster{
 	// attribute of its own.
 	//
 	// Transcribed from xmlschema11-1.md:4873.
-	"extension": {"xs:extensionType", s4sStructuresAppendixA, []string{
+	"extension": {"xs:extensionType", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"base", "id",
 	}},
 
 	// Transcribed from xmlschema11-1.md:4887.
-	"complexContent": {"xs:complexContent", s4sStructuresAppendixA, []string{
+	"complexContent": {"xs:complexContent", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"mixed", "id",
 	}},
 
 	// Transcribed from xmlschema11-1.md:4995.
-	"simpleContent": {"xs:simpleContent", s4sStructuresAppendixA, []string{
+	"simpleContent": {"xs:simpleContent", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"id",
 	}},
 
 	// Transcribed from xmlschema11-1.md:4909.
-	"openContent": {"xs:openContent", s4sStructuresAppendixA, []string{
+	"openContent": {"xs:openContent", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"mode", "id",
 	}},
 
 	// Transcribed from xmlschema11-1.md:4934.
-	"defaultOpenContent": {"xs:defaultOpenContent", s4sStructuresAppendixA, []string{
+	"defaultOpenContent": {"xs:defaultOpenContent", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"appliesToEmpty", "mode", "id",
 	}},
 
@@ -171,7 +181,7 @@ var s4sAttrRosters = map[string]s4sAttrRoster{
 	// is what xs:namedGroup prohibits and xs:groupRef keeps.
 	//
 	// Transcribed from xmlschema11-1.md:5155.
-	"group": {"xs:group", s4sStructuresAppendixA, []string{
+	"group": {"xs:group", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"name", "ref", "minOccurs", "maxOccurs", "id",
 	}},
 
@@ -179,19 +189,19 @@ var s4sAttrRosters = map[string]s4sAttrRoster{
 	// (:5246) goes on to prohibit the occurrence pair, so the union is xs:occurs alone.
 	//
 	// Transcribed from xmlschema11-1.md:5229.
-	"choice": {"xs:explicitGroup", s4sStructuresAppendixA, []string{"minOccurs", "maxOccurs", "id"}},
+	"choice": {"xs:explicitGroup", s4sStructuresAppendixA, s4sOpenAttrs, []string{"minOccurs", "maxOccurs", "id"}},
 	// Transcribed from xmlschema11-1.md:5229.
-	"sequence": {"xs:explicitGroup", s4sStructuresAppendixA, []string{"minOccurs", "maxOccurs", "id"}},
+	"sequence": {"xs:explicitGroup", s4sStructuresAppendixA, s4sOpenAttrs, []string{"minOccurs", "maxOccurs", "id"}},
 
 	// xs:all restricts xs:explicitGroup and re-declares the occurrence pair over
 	// the 0|1 enumerations; the inline declaration xs:namedGroup writes at :5192
 	// prohibits both.
 	//
 	// Transcribed from xmlschema11-1.md:5286.
-	"all": {"xs:all", s4sStructuresAppendixA, []string{"minOccurs", "maxOccurs", "id"}},
+	"all": {"xs:all", s4sStructuresAppendixA, s4sOpenAttrs, []string{"minOccurs", "maxOccurs", "id"}},
 
 	// Transcribed from xmlschema11-1.md:5492.
-	"attributeGroup": {"xs:attributeGroup", s4sStructuresAppendixA, []string{
+	"attributeGroup": {"xs:attributeGroup", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"name", "ref", "id",
 	}},
 
@@ -201,7 +211,7 @@ var s4sAttrRosters = map[string]s4sAttrRoster{
 	// (:5356) is xs:annotated plus xs:anyAttrGroup (:5336).
 	//
 	// Transcribed from xmlschema11-1.md:5364.
-	"any": {"xs:any", s4sStructuresAppendixA, []string{
+	"any": {"xs:any", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"namespace", "notNamespace", "processContents", "notQName",
 		"minOccurs", "maxOccurs", "id",
 	}},
@@ -210,12 +220,12 @@ var s4sAttrRosters = map[string]s4sAttrRoster{
 	// attribute wildcard is not a particle.
 	//
 	// Transcribed from xmlschema11-1.md:4729.
-	"anyAttribute": {"xs:anyAttribute", s4sStructuresAppendixA, []string{
+	"anyAttribute": {"xs:anyAttribute", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"namespace", "notNamespace", "processContents", "notQName", "id",
 	}},
 
 	// Transcribed from xmlschema11-1.md:4749.
-	"assert": {"xs:assertion", s4sStructuresAppendixA, []string{
+	"assert": {"xs:assertion", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"test", "xpathDefaultNamespace", "id",
 	}},
 
@@ -224,64 +234,64 @@ var s4sAttrRosters = map[string]s4sAttrRoster{
 	// declarations.
 	//
 	// Transcribed from xmlschema11-2.md:4182.
-	"assertion": {"xs:assertion", s4sDatatypesAppendixA, []string{
+	"assertion": {"xs:assertion", s4sDatatypesAppendixA, s4sOpenAttrs, []string{
 		"test", "xpathDefaultNamespace", "id",
 	}},
 
 	// Transcribed from xmlschema11-1.md:5137.
-	"alternative": {"xs:altType", s4sStructuresAppendixA, []string{
+	"alternative": {"xs:altType", s4sStructuresAppendixA, s4sOpenAttrs, []string{
 		"test", "type", "xpathDefaultNamespace", "id",
 	}},
 
 	// Transcribed from xmlschema11-1.md:5535.
-	"include": {"xs:include", s4sStructuresAppendixA, []string{"schemaLocation", "id"}},
+	"include": {"xs:include", s4sStructuresAppendixA, s4sOpenAttrs, []string{"schemaLocation", "id"}},
 	// Transcribed from xmlschema11-1.md:5585.
-	"import": {"xs:import", s4sStructuresAppendixA, []string{"namespace", "schemaLocation", "id"}},
+	"import": {"xs:import", s4sStructuresAppendixA, s4sOpenAttrs, []string{"namespace", "schemaLocation", "id"}},
 	// Transcribed from xmlschema11-1.md:5548.
-	"redefine": {"xs:redefine", s4sStructuresAppendixA, []string{"schemaLocation", "id"}},
+	"redefine": {"xs:redefine", s4sStructuresAppendixA, s4sOpenAttrs, []string{"schemaLocation", "id"}},
 	// Transcribed from xmlschema11-1.md:5567.
-	"override": {"xs:override", s4sStructuresAppendixA, []string{"schemaLocation", "id"}},
+	"override": {"xs:override", s4sStructuresAppendixA, s4sOpenAttrs, []string{"schemaLocation", "id"}},
 
 	// Transcribed from xmlschema11-1.md:5599.
-	"selector": {"xs:selector", s4sStructuresAppendixA, []string{"xpath", "xpathDefaultNamespace", "id"}},
+	"selector": {"xs:selector", s4sStructuresAppendixA, s4sOpenAttrs, []string{"xpath", "xpathDefaultNamespace", "id"}},
 	// Transcribed from xmlschema11-1.md:5624.
-	"field": {"xs:field", s4sStructuresAppendixA, []string{"xpath", "xpathDefaultNamespace", "id"}},
+	"field": {"xs:field", s4sStructuresAppendixA, s4sOpenAttrs, []string{"xpath", "xpathDefaultNamespace", "id"}},
 
 	// <unique> and <key> have type xs:keybase outright (:5672, :5678); <keyref>
 	// extends it with refer.
 	//
 	// Transcribed from xmlschema11-1.md:5648.
-	"unique": {"xs:keybase", s4sStructuresAppendixA, []string{"name", "ref", "id"}},
+	"unique": {"xs:keybase", s4sStructuresAppendixA, s4sOpenAttrs, []string{"name", "ref", "id"}},
 	// Transcribed from xmlschema11-1.md:5648.
-	"key": {"xs:keybase", s4sStructuresAppendixA, []string{"name", "ref", "id"}},
+	"key": {"xs:keybase", s4sStructuresAppendixA, s4sOpenAttrs, []string{"name", "ref", "id"}},
 	// Transcribed from xmlschema11-1.md:5683.
-	"keyref": {"xs:keyref", s4sStructuresAppendixA, []string{"name", "ref", "refer", "id"}},
+	"keyref": {"xs:keyref", s4sStructuresAppendixA, s4sOpenAttrs, []string{"name", "ref", "refer", "id"}},
 
 	// Transcribed from xmlschema11-1.md:5696.
-	"notation": {"xs:notation", s4sStructuresAppendixA, []string{"name", "public", "system", "id"}},
+	"notation": {"xs:notation", s4sStructuresAppendixA, s4sOpenAttrs, []string{"name", "public", "system", "id"}},
 
 	// <annotation> extends xs:openAttrs and declares its own id (:5760), the same
 	// carve-out <schema> takes.
 	//
 	// Transcribed from xmlschema11-1.md:5747.
-	"annotation": {"xs:annotation", s4sStructuresAppendixA, []string{"id"}},
+	"annotation": {"xs:annotation", s4sStructuresAppendixA, s4sOpenAttrs, []string{"id"}},
 
 	// <appinfo> and <documentation> are the TWO productions built on no named base
 	// at all — a bare mixed complex type over <xs:any processContents="lax">
 	// content — so neither carries an id and neither inherits xs:openAttrs' own
 	// wildcard; each declares its own <xs:anyAttribute namespace="##other"> instead
-	// (:5729, :5743). <documentation> also declares xml:lang (:5742), a PREFIXED
-	// name this check never reaches.
+	// (:5730, :5744), and is its own wildcard. <documentation> also declares
+	// xml:lang (:5743), a PREFIXED name this check never reaches.
 	//
 	// Transcribed from xmlschema11-1.md:5720.
-	"appinfo": {"xs:appinfo", s4sStructuresAppendixA, []string{"source"}},
+	"appinfo": {"xs:appinfo", s4sStructuresAppendixA, "xs:appinfo", []string{"source"}},
 	// Transcribed from xmlschema11-1.md:5733.
-	"documentation": {"xs:documentation", s4sStructuresAppendixA, []string{"source"}},
+	"documentation": {"xs:documentation", s4sStructuresAppendixA, "xs:documentation", []string{"source"}},
 
 	// Transcribed from xmlschema11-2.md:3957.
-	"list": {"xs:list", s4sDatatypesAppendixA, []string{"itemType", "id"}},
+	"list": {"xs:list", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"itemType", "id"}},
 	// Transcribed from xmlschema11-2.md:3977.
-	"union": {"xs:union", s4sDatatypesAppendixA, []string{"memberTypes", "id"}},
+	"union": {"xs:union", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"memberTypes", "id"}},
 
 	// The facet elements. xs:facet (xmlschema11-2.md:4001) is xs:annotated plus a
 	// required value and an optional fixed, and every facet below is that type or a
@@ -291,36 +301,36 @@ var s4sAttrRosters = map[string]s4sAttrRoster{
 	// declared, so fixed stays in their rosters.
 	//
 	// Transcribed from xmlschema11-2.md:4001.
-	"minExclusive": {"xs:facet", s4sDatatypesAppendixA, []string{"value", "fixed", "id"}},
+	"minExclusive": {"xs:facet", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"value", "fixed", "id"}},
 	// Transcribed from xmlschema11-2.md:4001.
-	"minInclusive": {"xs:facet", s4sDatatypesAppendixA, []string{"value", "fixed", "id"}},
+	"minInclusive": {"xs:facet", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"value", "fixed", "id"}},
 	// Transcribed from xmlschema11-2.md:4001.
-	"maxExclusive": {"xs:facet", s4sDatatypesAppendixA, []string{"value", "fixed", "id"}},
+	"maxExclusive": {"xs:facet", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"value", "fixed", "id"}},
 	// Transcribed from xmlschema11-2.md:4001.
-	"maxInclusive": {"xs:facet", s4sDatatypesAppendixA, []string{"value", "fixed", "id"}},
+	"maxInclusive": {"xs:facet", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"value", "fixed", "id"}},
 	// Transcribed from xmlschema11-2.md:4078.
-	"totalDigits": {"xs:totalDigits", s4sDatatypesAppendixA, []string{"value", "fixed", "id"}},
+	"totalDigits": {"xs:totalDigits", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"value", "fixed", "id"}},
 	// Transcribed from xmlschema11-2.md:4053.
-	"fractionDigits": {"xs:numFacet", s4sDatatypesAppendixA, []string{"value", "fixed", "id"}},
+	"fractionDigits": {"xs:numFacet", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"value", "fixed", "id"}},
 	// Transcribed from xmlschema11-2.md:4053.
-	"length": {"xs:numFacet", s4sDatatypesAppendixA, []string{"value", "fixed", "id"}},
+	"length": {"xs:numFacet", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"value", "fixed", "id"}},
 	// Transcribed from xmlschema11-2.md:4053.
-	"minLength": {"xs:numFacet", s4sDatatypesAppendixA, []string{"value", "fixed", "id"}},
+	"minLength": {"xs:numFacet", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"value", "fixed", "id"}},
 	// Transcribed from xmlschema11-2.md:4053.
-	"maxLength": {"xs:numFacet", s4sDatatypesAppendixA, []string{"value", "fixed", "id"}},
+	"maxLength": {"xs:numFacet", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"value", "fixed", "id"}},
 	// Transcribed from xmlschema11-2.md:4136.
-	"whiteSpace": {"xs:whiteSpace", s4sDatatypesAppendixA, []string{"value", "fixed", "id"}},
+	"whiteSpace": {"xs:whiteSpace", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"value", "fixed", "id"}},
 	// Transcribed from xmlschema11-2.md:4189.
-	"explicitTimezone": {"xs:explicitTimezone", s4sDatatypesAppendixA, []string{"value", "fixed", "id"}},
+	"explicitTimezone": {"xs:explicitTimezone", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"value", "fixed", "id"}},
 
 	// <enumeration> has type xs:noFixedFacet and <pattern> restricts it further
 	// (xmlschema11-2.md:4162), so fixed is prohibited on both and value is the
 	// whole roster.
 	//
 	// Transcribed from xmlschema11-2.md:4010.
-	"enumeration": {"xs:noFixedFacet", s4sDatatypesAppendixA, []string{"value", "id"}},
+	"enumeration": {"xs:noFixedFacet", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"value", "id"}},
 	// Transcribed from xmlschema11-2.md:4162.
-	"pattern": {"xs:pattern", s4sDatatypesAppendixA, []string{"value", "id"}},
+	"pattern": {"xs:pattern", s4sDatatypesAppendixA, s4sOpenAttrs, []string{"value", "id"}},
 }
 
 // rejectUndeclaredAttrs rejects el for carrying a NO-NAMESPACE attribute that no
@@ -332,11 +342,11 @@ var s4sAttrRosters = map[string]s4sAttrRoster{
 // namespace="##other" processContents="lax"/>, so an element admits the attributes
 // its own type declares plus attributes from OTHER namespaces, and nothing else.
 // Every s4s production either reaches that type or writes the same ##other
-// wildcard inline, which is what <appinfo> and <documentation> do (:5729, :5743)
-// since they extend nothing. An unprefixed name the type does not declare is
-// admitted by neither half, and the document is not ·valid· with respect to the
-// schema for schema documents: §2.4 clause 1 (sd-valid, :615), restated as an
-// error condition at §5.1 (:4289, :4296).
+// wildcard inline, and the roster's wildcard names which, for the diagnostic to
+// print. An unprefixed name the type does not declare is admitted by neither half,
+// and the document is not ·valid· with respect to the schema for schema documents:
+// §2.4 clause 1 (sd-valid, :615), restated as an error condition at §5.1 (:4289,
+// :4296).
 //
 // processContents="lax" on that wildcard governs how DEEPLY an admitted
 // other-namespace attribute is then validated. It is not an admission rule and
@@ -382,8 +392,8 @@ func rejectUndeclaredAttrs(el *Element) error {
 		if slices.Contains(roster.declares, name) {
 			continue
 		}
-		return fmt.Errorf("parser: <%s> at %s carries a %s attribute, which the schema for schema documents declares nowhere on <%s>: %s, as %s gives it, declares %s, and beyond those the ##other wildcard of xs:openAttrs admits attributes from other namespaces alone",
-			local, el.Loc(), name, local, roster.grammar, roster.section, strings.Join(roster.declares, ", "))
+		return fmt.Errorf("parser: <%s> at %s carries a %s attribute, which the schema for schema documents declares nowhere on <%s>: %s, as %s gives it, declares %s, and beyond those the ##other wildcard of %s admits attributes from other namespaces alone",
+			local, el.Loc(), name, local, roster.grammar, roster.section, strings.Join(roster.declares, ", "), roster.wildcard)
 	}
 	return nil
 }

@@ -72,10 +72,11 @@
 // rejectUndeclaredAttrs, checkS4SChildOrder, rejectLateAnnotation,
 // rejectUnmappedTopLevel, rejectOutOfModelFacetChildren and simpleTypeBody's
 // own two alternative-count branches). An attribute in ANOTHER namespace is
-// admitted wherever it stands, which is the whole of what xs:openAttrs'
-// ##other wildcard admits. PLANNED (not yet implemented): collecting them in
-// document order rather than stopping at the first — [Parse] and [Produce]
-// both return only the first error today.
+// admitted wherever it stands, which is the whole of what the ##other
+// wildcard of xs:openAttrs, or of <appinfo> or <documentation>, admits.
+// PLANNED (not yet implemented): collecting them in document order rather
+// than stopping at the first — [Parse] and [Produce] both return only the
+// first error today.
 //
 // # Three phases (STYLE D4)
 //
