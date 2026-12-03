@@ -19,7 +19,7 @@ import (
 	xsdparser "github.com/kud360/goxsd8/parser"
 )
 
-var update = flag.Bool("update", false, "rewrite codegen/testdata/*.golden and the golden package under codegen/internal/fastpath from Generate's and emitFast's output")
+var update = flag.Bool("update", false, "rewrite codegen/testdata/*.golden and the golden packages under codegen/internal/fastpath from Generate's and emitFast's output")
 
 // TestGenerateGolden pins Generate's output for each fixture. The fixtures are
 // parsed by a relative location, so the Loc in every header is portable.

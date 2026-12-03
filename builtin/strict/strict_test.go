@@ -3,8 +3,10 @@ package strict_test
 import (
 	"errors"
 	"fmt"
+	"math/big"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin"
@@ -141,16 +143,16 @@ func TestBooleanReject(t *testing.T) {
 	}
 }
 
-// TestEmitterOnlyBoolean pins New's doc: of every builtin type strict maps,
-// xs:boolean's Mapping alone carries a value.Emitter.
-func TestEmitterOnlyBoolean(t *testing.T) {
+// TestEmitterCarriers pins New's doc: of every builtin type strict maps,
+// xs:boolean's and xs:decimal's Mappings alone carry a value.Emitter.
+func TestEmitterCarriers(t *testing.T) {
 	backend := strict.New()
 	for _, spec := range builtin.Types {
 		m, ok := backend.Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: spec.Name})
 		if !ok {
 			continue
 		}
-		if got, want := m.Emitter != nil, spec.Name == "boolean"; got != want {
+		if got, want := m.Emitter != nil, spec.Name == "boolean" || spec.Name == "decimal"; got != want {
 			t.Errorf("Mapping(xs:%s).Emitter != nil = %v, want %v", spec.Name, got, want)
 		}
 	}
@@ -167,6 +169,29 @@ func TestBooleanEmitTargets(t *testing.T) {
 		t.Errorf("Emit(bool) = (%q, %q, %v), want a function, [github.com/kud360/goxsd8/xsderr], true", fn, imports, ok)
 	}
 	for _, target := range []reflect.Type{reflect.TypeFor[definedBool](), reflect.TypeFor[string](), reflect.TypeFor[int](), nil} {
+		if fn, imports, ok := e.Emit(target); ok || fn != "" || imports != nil {
+			t.Errorf("Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", target, fn, imports, ok)
+		}
+	}
+}
+
+// TestDecimalEmitTargets pins decimalEmitter's doc: Emit answers ok for each
+// sized Go integer, with the imports its source uses, and false, without
+// panicking, for a defined integer type, unsized integers, big.Int, bool and
+// nil.
+func TestDecimalEmitTargets(t *testing.T) {
+	type definedInt32 int32
+	e := mappingFor(t, "decimal").Emitter
+	for _, target := range []reflect.Type{
+		reflect.TypeFor[int8](), reflect.TypeFor[int16](), reflect.TypeFor[int32](), reflect.TypeFor[int64](),
+		reflect.TypeFor[uint8](), reflect.TypeFor[uint16](), reflect.TypeFor[uint32](), reflect.TypeFor[uint64](),
+	} {
+		fn, imports, ok := e.Emit(target)
+		if !ok || !strings.HasPrefix(fn, "func(lexical []byte) ("+target.String()+", error) {") || !slices.Equal(imports, []string{"fmt", "github.com/kud360/goxsd8/xsderr"}) {
+			t.Errorf("Emit(%v) = (%q, %q, %v), want a function to %v, [fmt github.com/kud360/goxsd8/xsderr], true", target, fn, imports, ok, target)
+		}
+	}
+	for _, target := range []reflect.Type{reflect.TypeFor[definedInt32](), reflect.TypeFor[int](), reflect.TypeFor[uint](), reflect.TypeFor[big.Int](), reflect.TypeFor[bool](), nil} {
 		if fn, imports, ok := e.Emit(target); ok || fn != "" || imports != nil {
 			t.Errorf("Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", target, fn, imports, ok)
 		}

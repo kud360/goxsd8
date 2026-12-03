@@ -34,7 +34,9 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //   - xs:decimal — [value.Ordered] (total order, §3.3.3.2), [value.Eq],
 //     [value.DigitCounted] (totalDigits/fractionDigits) and [value.Canonical].
 //     It is deliberately NOT [value.Scaled]: decimal collapses precision, so
-//     1.0 and 1.00 are the same value.
+//     1.0 and 1.00 are the same value. Its Mapping carries a [value.Emitter]
+//     for the eight sized Go integers, int8 to uint64, which the bounded
+//     integer builtins it governs decode to.
 //   - xs:precisionDecimal — the (·numericalValue·, ·scale·, ·sign·) triple
 //     (xsd-precisionDecimal §3.1). [value.Ordered] (PARTIAL order, §3.1: −INF <
 //     numeric < +INF, NaN incomparable with everything including itself),
@@ -50,7 +52,8 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     value/facets.go's scaleFacet through [value.Scaled].
 //   - xs:boolean — [value.Eq], [value.Identical] and [value.Canonical]. It is
 //     deliberately NOT [value.Ordered] (ordered=false, §3.3.2.3). Its
-//     Mapping is the one that carries a [value.Emitter].
+//     Mapping carries a [value.Emitter] for bool, and xs:decimal's is the
+//     only other Mapping here that carries one.
 //   - xs:string — [value.Eq], [value.Lengthed] (character count) and
 //     [value.Canonical]. It is deliberately NOT [value.Ordered]
 //     (ordered=false, §3.3.1.3). Its lexical space is Char* (§3.3.1.2), and
@@ -135,7 +138,7 @@ func (backend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	}
 	switch typ.Local {
 	case "decimal":
-		return value.Mapping{Parse: parseDecimal, Canonical: canonicalDecimal}, true
+		return value.Mapping{Parse: parseDecimal, Canonical: canonicalDecimal, Emitter: decimalEmitter{}}, true
 	case "precisionDecimal":
 		return value.Mapping{Parse: parsePrecisionDecimal, Canonical: canonicalPrecisionDecimal}, true
 	case "boolean":
