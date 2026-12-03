@@ -47,6 +47,9 @@ var ErrAbstractElement = errors.New("codec: the top-level element declaration ha
 // package doc, "# Element declarations"; item 6), and returns it. A value is
 // returned exactly when the error is nil.
 //
+// Test an error in the order the package doc's "# Errors at a glance"
+// gives; that order names the class, and the list below the item.
+//
 // The class of each error, by its item in the numbered list below:
 //
 //   - item 1: a plain error.
