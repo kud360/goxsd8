@@ -1,8 +1,12 @@
 package strict
 
 import (
+	"fmt"
+	"math"
 	"math/big"
+	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/kud360/goxsd8/value"
@@ -35,8 +39,7 @@ var bigTen = big.NewInt(10)
 // form and digit counts all read off one stored fact (STYLE D3).
 func parseDecimal(lexical string, _ value.Context) (value.Value, error) {
 	if !decimalLexical.MatchString(lexical) {
-		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, decimalRejection, lexical)
 	}
 
 	neg := false
@@ -79,6 +82,89 @@ func parseDecimal(lexical string, _ value.Context) (value.Value, error) {
 	}
 
 	return decimalVal{unscaled: unscaled, scale: scale}, nil
+}
+
+// decimalRejection is the message parseDecimal and decimalEmitter's function
+// give a lexical outside xs:decimal's lexical space, formatted with that
+// lexical.
+const decimalRejection = "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in"
+
+// decimalTargets are the Go types decimalEmitter emits a function for: the
+// eight sized integers codec converts a value of a bounded integer builtin to.
+var decimalTargets = []reflect.Type{
+	reflect.TypeFor[int8](), reflect.TypeFor[int16](), reflect.TypeFor[int32](), reflect.TypeFor[int64](),
+	reflect.TypeFor[uint8](), reflect.TypeFor[uint16](), reflect.TypeFor[uint32](), reflect.TypeFor[uint64](),
+}
+
+// decimalEmitter is the [value.Emitter] of xs:decimal's Mapping: the function
+// it emits is parseDecimal over a []byte, returning the integer codec's
+// conversion of its value's canonical form gives.
+type decimalEmitter struct{}
+
+// Emit answers ok only for a target in decimalTargets. The function it emits
+// reads the lexical as parseDecimal's decimalLexical does, rejecting any other
+// with parseDecimal's Rule, and answers a plain error where the value has a
+// nonzero fractional digit or lies outside target's range, as strconv's
+// ParseInt and ParseUint do on the canonical form; "-0" is zero, which an
+// unsigned target holds.
+func (decimalEmitter) Emit(target reflect.Type) (fn string, imports []string, ok bool) {
+	if !slices.Contains(decimalTargets, target) {
+		return "", nil, false
+	}
+	bits := target.Bits()
+	// above and below are the magnitudes of target's greatest and least
+	// values: below is 0 for an unsigned target.
+	above, below := uint64(math.MaxUint64)>>(64-bits), uint64(0)
+	result := fmt.Sprintf("return %s(magnitude), nil", target)
+	if target.Kind() >= reflect.Int8 && target.Kind() <= reflect.Int64 {
+		above, below = above>>1, above>>1+1
+		result = fmt.Sprintf("if negative {\n\t\treturn %[1]s(-int64(magnitude)), nil\n\t}\n\t%[2]s", target, result)
+	}
+	return fmt.Sprintf(`func(lexical []byte) (%[1]s, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = %[2]q
+	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
+	// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
+	i, negative := 0, false
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		negative = lexical[i] == '-'
+		i++
+	}
+	start := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	digits, fraction := lexical[start:i], lexical[i:i]
+	if i < len(lexical) && lexical[i] == '.' {
+		i++
+		point := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		fraction = lexical[point:i]
+	}
+	if i != len(lexical) || len(digits)+len(fraction) == 0 {
+		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %[3]q, lexical)
+	}
+	for _, c := range fraction {
+		if c != '0' {
+			return 0, fmt.Errorf("%%q has a nonzero fractional digit, so no %[1]s holds its value", lexical)
+		}
+	}
+	limit := uint64(%[4]d)
+	if negative {
+		limit = %[5]d
+	}
+	var magnitude uint64
+	for _, c := range digits {
+		d := uint64(c - '0')
+		if d > limit || magnitude > (limit-d)/10 {
+			return 0, fmt.Errorf("%%q is outside the range of %[1]s", lexical)
+		}
+		magnitude = magnitude*10 + d
+	}
+	%[6]s
+}`, target, ruleDatatypeValid, decimalRejection, above, below, result), []string{"fmt", "github.com/kud360/goxsd8/xsderr"}, true
 }
 
 // canonicalDecimal is the Mapping.Canonical wrapper: it rejects a foreign value
