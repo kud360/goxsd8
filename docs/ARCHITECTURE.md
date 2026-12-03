@@ -125,6 +125,11 @@ Value implementations, parsing, validation, and generation live above them.
                                   whose test also imports codec, parser,
                                   loader, value, xsd and builtin/strict;
                                   nothing imports it)
+                 codegen/internal/fastpath/integers (codegen's golden fast-path
+                                  package: generated code importing the standard
+                                  library and xsderr only, whose test also
+                                  imports codec, parser, loader, xsd and
+                                  builtin/strict; nothing imports it)
                  conformance     (harness + ratchet; repo infrastructure)
                  cmd/goxsd8      (the CLI; help, parse, validate and gen ship —
                                   validate over XML and JSON instances)
@@ -142,7 +147,7 @@ imports `icpath`, `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd
 `xsderr`, `internal/declared`, `internal/goname`, `internal/goshape`, `internal/xmlchar`, `internal/xmlname` and `internal/xmlqname` (its section says what ships).
 `codegen` has left this note: it exports `Generate`, `CheckTargets` and
 `Target`, with the error types they return, and imports `xsd`, `xsderr`,
-`value`, `internal/goname` and `internal/goshape` (its section says what ships).
+`value`, `regex`, `internal/goname` and `internal/goshape` (its section says what ships).
 `xpath` has left this note: it exports the CTA compile, evaluate and
 statically-check entry points, and the assertion compile and evaluate ones,
 and imports `xsd`, `value`, `regex` and
@@ -178,7 +183,7 @@ Only `xsderr`, `xsd`, `internal/schemaloc`, `internal/xmldecl`,
 `internal/xmlenc`, `internal/xmlname`, `internal/xmlchar`,
 `internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/goshape`, `internal/declared`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `loader`,
 `parser`, `parser/xmltree`, `xpath`, `icpath`, `validate`,
-`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codec`, `conformance` and `cmd/goxsd8` carry
+`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codec`, `conformance` and `cmd/goxsd8` carry
 code today.
 
 **The module has two tiers, and the dependency rules govern the first.**
@@ -827,7 +832,8 @@ present tense because it is a design contract; read it as "will", not
   allocation-tolerant.
 - **Generated fast path** (begun): a backend's `value.Mapping` carries a
   **code emitter**, `value.Emitter` (implemented by `builtin/strict` for
-  `xs:boolean`; to be implemented by `builtin/native`, and by user
+  `xs:boolean` and, for the sized Go integers, `xs:decimal`; to be
+  implemented by `builtin/native`, and by user
   backends that want it). At codegen time the emitter
   contributes specialized decode/encode code for its types — parsing
   directly from the reader's byte window into the target field, no
@@ -846,8 +852,8 @@ for every type, property tests feed identical input to both paths and
 require identical values and identical error rule IDs, and
 `testing.AllocsPerRun` benchmarks pin the fast path's allocation budget. A
 fast path that disagrees with the runtime path is wrong by definition.
-`codegen/internal/fastpath/boolean`'s differential and allocation tests are
-the first such tests.
+The differential and allocation tests of the golden packages under
+`codegen/internal/fastpath` are the first such tests.
 
 ### Debuggability of parsing
 

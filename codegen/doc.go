@@ -1136,13 +1136,24 @@
 // function it writes. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds
 // a fast function only for a top-level element declaration that is not abstract,
 // has no {value constraint} and no {identity-constraint definitions} and has
-// one governing type, a simple type whose only facet is a whiteSpace collapse
-// and whose Go type is over bool, and only when that type's governing mapping
-// carries an Emitter that emits one for bool importing nothing beyond the
-// standard library and xsderr; each chains that whiteSpace stage and the
-// Emitter's function. Generate does not reach this seam yet: only this package's
-// tests call the fast emission, writing the golden package under
-// codegen/internal/fastpath (#4319). The golden package's differential test
-// holds each fast function to the runtime path, as codec/doc.go "# Planned
-// decode paths" states.
+// one governing type, a simple type whose Go type is over bool or one of the
+// eight sized integers int8 to uint64, and only when that type's governing
+// mapping carries an Emitter that emits a function literal for that Go type
+// importing nothing beyond the standard library and xsderr. A type over bool
+// must have no facet but a whiteSpace collapse; a type over an integer no
+// facet but a whiteSpace collapse, xs:integer's pattern, fractionDigits 0, and
+// at least one minInclusive and one maxInclusive, so an enumeration,
+// totalDigits, an exclusive bound, an assertion or a pattern of any other
+// {value} gets no fast function. Each fast function chains the whiteSpace
+// stage, for an integer the pattern stage, compiled at generation time from
+// regex.Translate's output into a standard-library regexp, and a stage per
+// bound facet, comparing sign and digits with the bound's {value} folded to a
+// canonical integer, and then the Emitter's function, which the fast file
+// holds once as its own function however many fast functions call it. The
+// bound stages precede that function, so a value outside the Go type's range
+// is charged to the bound facet, as codec's runtime path charges it.
+// Generate does not reach this seam yet: only this package's tests call the fast
+// emission, writing the golden packages under codegen/internal/fastpath (#4319).
+// Each golden package's differential test holds each fast function to the runtime
+// path, as codec/doc.go "# Planned decode paths" states.
 package codegen

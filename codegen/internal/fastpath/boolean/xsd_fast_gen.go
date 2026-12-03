@@ -9,18 +9,22 @@ import (
 // decodeB is generated from element {urn:boolean}b declared at boolean.xsd:3:3.
 // It collapses the whiteSpace of a lexical of xs:boolean, then maps it to a B.
 func decodeB(lexical []byte) (B, error) {
-	v, err := (func(lexical []byte) (bool, error) {
-		// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
-		const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
-		switch string(lexical) {
-		case "true", "1":
-			return true, nil
-		case "false", "0":
-			return false, nil
-		}
-		return false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:boolean, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
-	})(collapseWhiteSpace(lexical))
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseB(normalized)
 	return B(v), err
+}
+
+// parseB is the function an Emitter writes for bool.
+func parseB(lexical []byte) (bool, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	switch string(lexical) {
+	case "true", "1":
+		return true, nil
+	case "false", "0":
+		return false, nil
+	}
+	return false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:boolean, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
 }
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,

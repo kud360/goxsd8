@@ -14,43 +14,48 @@ import (
 	"github.com/kud360/goxsd8/xsd"
 )
 
-// fastGolden is the committed golden package of the fast emission, whose
+// fastGoldens are the committed golden packages of the fast emission, each
+// under internal/fastpath, holding the schema document <package>.xsd, whose
 // differential_test.go holds its functions to codec.Decode.
-var fastGolden = filepath.Join("internal", "fastpath", "boolean")
+var fastGoldens = []string{"boolean", "integers"}
 
-// TestFastGolden byte-compares what Generate and emitFast write for the golden
-// package's boolean.xsd, on strict's backend, with the xsd_gen.go and
-// xsd_fast_gen.go committed there (the codec.TestDecodeReadmeOrder pattern),
-// and with -update rewrites them first.
+// TestFastGolden byte-compares what Generate and emitFast write for each
+// golden package's schema document, on strict's backend, with the xsd_gen.go
+// and xsd_fast_gen.go committed there (the codec.TestDecodeReadmeOrder
+// pattern), and with -update rewrites them first.
 func TestFastGolden(t *testing.T) {
-	schema, err := xsdparser.Parse("boolean.xsd", xsdparser.WithResolver(loader.Dir(fastGolden)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	dir := filepath.Join(moduleTempDir(t), "boolean")
-	fast, err := emitFast(schema, strict.New(), "boolean", dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, file := range []struct {
-		name string
-		got  []byte
-	}{
-		{fileName, generateOne(t, Target{Schema: schema, Dir: dir, Package: "boolean"})},
-		{fastFileName, fast},
-	} {
-		golden := filepath.Join(fastGolden, file.name)
-		if *update {
-			if err := os.WriteFile(golden, file.got, 0o644); err != nil {
-				t.Fatal(err)
-			}
-		}
-		want, err := os.ReadFile(golden)
+	for _, pkg := range fastGoldens {
+		golden := filepath.Join("internal", "fastpath", pkg)
+		document := pkg + ".xsd"
+		schema, err := xsdparser.Parse(document, xsdparser.WithResolver(loader.Dir(golden)))
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !bytes.Equal(file.got, want) {
-			t.Errorf("codegen writes for boolean.xsd, which %s must hold byte for byte:\n%s", golden, file.got)
+		dir := filepath.Join(moduleTempDir(t), pkg)
+		fast, err := emitFast(schema, strict.New(), pkg, dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, file := range []struct {
+			name string
+			got  []byte
+		}{
+			{fileName, generateOne(t, Target{Schema: schema, Dir: dir, Package: pkg})},
+			{fastFileName, fast},
+		} {
+			path := filepath.Join(golden, file.name)
+			if *update {
+				if err := os.WriteFile(path, file.got, 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			want, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(file.got, want) {
+				t.Errorf("codegen writes for %s, which %s must hold byte for byte:\n%s", document, path, file.got)
+			}
 		}
 	}
 }
@@ -120,6 +125,13 @@ func TestEmitFastNone(t *testing.T) {
 		{"target", `<xs:element name="k" type="xs:token"/>`, value.Override(strict.New(), emitterBackend{"string", fixedEmitter{fn, nil}})},
 		{"Emit declines", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{}})},
 		{"foreign import", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, []string{"example.com/x"}}})},
+		{"no function literal", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{"parseB", nil}})},
+		{"int enumeration", restrictInt(`<xs:enumeration value="1"/>`), strict.New()},
+		{"int totalDigits", restrictInt(`<xs:totalDigits value="3"/>`), strict.New()},
+		{"int minExclusive", restrictInt(`<xs:minExclusive value="0"/>`), strict.New()},
+		{"int maxExclusive", restrictInt(`<xs:maxExclusive value="9"/>`), strict.New()},
+		{"int assertion", restrictInt(`<xs:assertion test="$value gt 0"/>`), strict.New()},
+		{"int pattern", restrictInt(`<xs:pattern value="[0-9]+"/>`), strict.New()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
@@ -128,6 +140,25 @@ func TestEmitFastNone(t *testing.T) {
 				t.Errorf("emitFast = (%q, %v), want (nil, nil)", src, err)
 			}
 		})
+	}
+}
+
+// restrictInt is an element i whose anonymous simple type restricts xs:int by
+// facets.
+func restrictInt(facets string) string {
+	return `<xs:element name="i"><xs:simpleType><xs:restriction base="xs:int">` + facets + `</xs:restriction></xs:simpleType></xs:element>`
+}
+
+// TestEmitFastIntegerRestatements pins integerStagesOf's admissions beyond
+// the builtins: a restriction of xs:int restating xs:integer's pattern or
+// fractionDigits 0 still gets a fast function.
+func TestEmitFastIntegerRestatements(t *testing.T) {
+	for _, facets := range []string{`<xs:pattern value="[\-+]?[0-9]+"/>`, `<xs:fractionDigits value="0"/>`} {
+		schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrictInt(facets)+`</xs:schema>`)
+		src, err := emitFast(schema, strict.New(), "p", t.TempDir())
+		if err != nil || !bytes.Contains(src, []byte("func decodeI(")) {
+			t.Errorf("%s: emitFast = (%q, %v), want a source holding decodeI", facets, src, err)
+		}
 	}
 }
 
