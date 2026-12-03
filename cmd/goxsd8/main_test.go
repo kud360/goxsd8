@@ -20,16 +20,17 @@ import (
 )
 
 // helpCases reach the help path: usage on stdout, nothing on stderr, exit 0.
-// Everything after the four bare spellings pins a decision usage or doc.go's
+// Everything after the three lone spellings pins a decision usage or doc.go's
 // argument vocabulary states rather than an accident — a help flag before its
 // subcommand, a help flag alongside an unrecognized one, -- given no
 // end-of-options meaning by the help scan, even where it ends a subcommand's
-// options, a help flag after a name outside the vocabulary
-// altogether, and `parse -h`, `validate -h` and `gen -h`: those three own the
-// flag.FlagSets in the binary, so they are the rows where a subcommand's own
-// flag parsing could take -h away from the help path.
+// options, a help flag after a name outside the vocabulary altogether,
+// and `parse -h`, `validate -h`, `gen -h` and `parse --help`: those
+// subcommands own the flag.FlagSets in the binary, so they are the rows where
+// a subcommand's own flag parsing could take a help spelling away from the
+// help path. The bare invocation is not here: it is a usage error
+// (dispatchCases).
 var helpCases = [][]string{
-	nil,
 	{"-h"},
 	{"-help"},
 	{"--help"},
@@ -40,6 +41,7 @@ var helpCases = [][]string{
 	{"validate", "-schema", "s.xsd", "--", "-help"},
 	{"frobnicate", "-h"},
 	{"parse", "-h"},
+	{"parse", "--help"},
 	{"validate", "-h"},
 	{"validate", "-schema", "testdata/order.xsd", "-h"},
 	{"gen", "-h"},
@@ -47,10 +49,10 @@ var helpCases = [][]string{
 }
 
 // dispatchCases is the diagnosis every non-help invocation that reaches no
-// subcommand earns: a name outside the vocabulary, a help request carrying a
-// value, a flag before the subcommand that defines it, or no subcommand at all.
-// Each is followed on stderr by helpPointer. One encoding of the matrix, driven
-// twice — through run below and through the built binary in
+// subcommand earns: no argument at all, a name outside the vocabulary, a help
+// request carrying a value, a flag before the subcommand that defines it, or no
+// subcommand at all. Each is followed on stderr by helpPointer. One encoding of
+// the matrix, driven twice — through run below and through the built binary in
 // TestBuiltBinaryMatrix.
 //
 // parse, validate and gen have no row here: all three are built, and
@@ -59,6 +61,9 @@ var dispatchCases = []struct {
 	args []string
 	want string
 }{
+	// The bare invocation is a usage error, not a help request: an unquoted
+	// expansion to no arguments must not exit 0 (#4080).
+	{nil, noArguments},
 	{[]string{"frobnicate"}, `goxsd8: unknown subcommand "frobnicate"`},
 	{[]string{"parsee", "a.xsd"}, `goxsd8: unknown subcommand "parsee"`},
 	// Case-sensitive matching: a contract name in the wrong case is unknown,
@@ -98,9 +103,8 @@ var dispatchCases = []struct {
 	{[]string{"-", "parse", "a.xsd"}, `goxsd8: unknown subcommand "-"`},
 }
 
-// TestRunHelp pins issue #251: a help request — including the bare
-// invocation — never reaches a usage error. Usage goes to stdout, stderr
-// stays empty, exit code 0.
+// TestRunHelp pins issue #251: a help request never reaches a usage error.
+// Usage goes to stdout, stderr stays empty, exit code 0.
 func TestRunHelp(t *testing.T) {
 	for _, args := range helpCases {
 		var stdout, stderr bytes.Buffer
@@ -117,17 +121,16 @@ func TestRunHelp(t *testing.T) {
 	}
 }
 
-// TestRunDispatch pins #472 and #1189: the four diagnoses are distinct, and
+// TestRunDispatch pins #472, #1189 and #4080: the five diagnoses are distinct, and
 // each is the true one for its input. It supersedes TestDiagnosesAreDistinct
 // (removed, #999): that test asserted the same distinctness by comparing
 // diagnose's rendered strings, which cannot fail on a collapse between two
-// branches whose diagnosis interpolates the input argument —
-// unknownSubcommandFmt, leadingFlagFmt and noSubcommandFmt all do (#1626), so
-// two inputs those branches misclassify as the same kind still render
-// different strings. Each dispatchCases row names its whole expected line
-// instead, so a collapse of either branch into the other fails the rows of
-// the branch that lost — the pre-#472 diagnose, which answers -q parse a.xsd
-// as no subcommand, among them.
+// branches whose diagnosis interpolates the input argument — unknownSubcommandFmt,
+// leadingFlagFmt and noSubcommandFmt all do (#1626), so two inputs those branches
+// misclassify as the same kind still render different strings. Each dispatchCases
+// row names its whole expected line instead, so a collapse of either branch into
+// the other fails the rows of the branch that lost — the pre-#472 diagnose, which
+// answers -q parse a.xsd as no subcommand, among them.
 func TestRunDispatch(t *testing.T) {
 	for _, c := range dispatchCases {
 		var stdout, stderr bytes.Buffer
@@ -1138,6 +1141,7 @@ func TestStderrLineShapes(t *testing.T) {
 		{"gen refusal", []string{"gen", "-schema", orderSchema, "-out", filepath.Join(dir, "my-pkg")}, exitUsage, []int{shapeSubcommand}},
 		{"subcommand usage diagnosis", []string{"parse"}, exitUsage, []int{shapeSubcommand, shapeUsageLine, shapeHelpPointer}},
 		{"pre-subcommand diagnosis", []string{"frobnicate"}, exitUsage, []int{shapePreSubcommand, shapeHelpPointer}},
+		{"no arguments", nil, exitUsage, []int{shapePreSubcommand, shapeHelpPointer}},
 		{"misplaced flag", []string{"-q", "parse", orderSchema}, exitUsage, []int{shapePreSubcommand, shapeHelpPointer}},
 	} {
 		for _, shape := range c.want {
