@@ -229,7 +229,7 @@ func TestParseReservedDeclaration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := abs + `:2:3: [xml-wf] namespace declaration xmlns:p="http://www.w3.org/XML/1998/namespace": http://www.w3.org/XML/1998/namespace is bound to the prefix xml, and no other prefix may be bound to it (xmlReserved)` + "\n"
+	want := abs + `:2:3: [xml-wf] namespace declaration xmlns:p="http://www.w3.org/XML/1998/namespace" binds the prefix p to http://www.w3.org/XML/1998/namespace, the namespace name of the prefix xml, which Namespaces in XML xmlReserved forbids` + "\n"
 	if stderr.String() != want {
 		t.Errorf("stderr = %q, want %q", stderr.String(), want)
 	}

@@ -530,13 +530,13 @@ func checkReserved(attrs []rawAttr) error {
 		owner := reservedOwner(a.Value)
 		switch {
 		case a.Name.Space == xmlnsPrefix && a.Name.Local == xmlnsPrefix:
-			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q: the prefix xmlns MUST NOT be declared (xmlReserved)", name, a.Value)
+			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q declares the prefix xmlns, which Namespaces in XML xmlReserved forbids", name, a.Value)
 		case a.Name.Space == xmlnsPrefix && a.Name.Local == xmlPrefix && a.Value != XMLNamespaceURI:
-			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q: the prefix xml MUST NOT be bound to any namespace name but %s (xmlReserved)", name, a.Value, XMLNamespaceURI)
+			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q binds the prefix xml to a namespace name other than %s, which Namespaces in XML xmlReserved forbids", name, a.Value, XMLNamespaceURI)
 		case a.Name.Space == xmlnsPrefix && a.Name.Local != xmlPrefix && owner != "":
-			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q: %s is bound to the prefix %s, and no other prefix may be bound to it (xmlReserved)", name, a.Value, a.Value, owner)
+			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q binds the prefix %s to %s, the namespace name of the prefix %s, which Namespaces in XML xmlReserved forbids", name, a.Value, a.Name.Local, a.Value, owner)
 		case a.Name.Space == "" && a.Name.Local == xmlnsPrefix && owner != "":
-			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q: %s is bound to the prefix %s, and MUST NOT be declared as the default namespace (xmlReserved)", name, a.Value, a.Value, owner)
+			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q declares %s, the namespace name of the prefix %s, as the default namespace, which Namespaces in XML xmlReserved forbids", name, a.Value, a.Value, owner)
 		}
 	}
 	return nil
