@@ -1364,8 +1364,8 @@ func rejectUnmappedTopLevel(schemaElem, decl *Element) error {
 	if topLevelMapped(decl.Name().Local()) {
 		return nil
 	}
-	return fmt.Errorf("parser: <%s> at %s fills no position of the content model the schema for schema documents gives the <schema> at %s: that model (xmlschema11-1.md:4554) is (xs:composition*, (defaultOpenContent, annotation*)?, (xs:schemaTop, annotation*)*), where xs:composition is include|import|redefine|override|annotation and xs:schemaTop is simpleType|complexType|group|attributeGroup|element|attribute|notation, so it admits no <%s> in any position",
-		decl.Name().Local(), decl.Loc(), schemaElem.Loc(), decl.Name().Local())
+	return fmt.Errorf("parser: <%s> at %s fills no position of the content model the schema for schema documents gives the <schema> at %s: the content model of the anonymous type of xs:schema, as %s gives it, is (xs:composition*, (defaultOpenContent, annotation*)?, (xs:schemaTop, annotation*)*), where xs:composition is include|import|redefine|override|annotation and xs:schemaTop is simpleType|complexType|group|attributeGroup|element|attribute|notation, so it admits no <%s> in any position",
+		decl.Name().Local(), decl.Loc(), schemaElem.Loc(), s4sStructuresAppendixA, decl.Name().Local())
 }
 
 // run produces each in-scope top-level declaration of the document into the
@@ -2887,8 +2887,8 @@ func rejectOutOfModelFacetChildren(restriction *Element) error {
 		if local == "annotation" || local == "simpleType" || mappedFacetElement(local) {
 			continue
 		}
-		return fmt.Errorf("parser: <%s> at %s is a child the schema for schema documents does not admit under the <restriction> at %s: a <simpleType>'s <restriction> extends xs:annotated with the group xs:simpleRestrictionModel (xmlschema11-2.md:3929, §4.1.2), giving the content model (annotation?, (simpleType?, (minExclusive | minInclusive | maxExclusive | maxInclusive | totalDigits | fractionDigits | length | minLength | maxLength | enumeration | whiteSpace | pattern | assertion | explicitTimezone | {any with namespace: ##other})*)), whose wildcard position excludes the XSD namespace",
-			local, el.Loc(), restriction.Loc())
+		return fmt.Errorf("parser: <%s> at %s is a child the schema for schema documents does not admit under the <restriction> at %s: a <simpleType>'s <restriction> extends xs:annotated with the group xs:simpleRestrictionModel, and its content model, as %s gives it, is %s, whose wildcard position excludes the XSD namespace",
+			local, el.Loc(), restriction.Loc(), s4sSimpleTypeRestriction.section, s4sSimpleTypeRestriction.model)
 	}
 	return nil
 }

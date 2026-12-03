@@ -36,7 +36,7 @@ func TestS4SAttrRostersCarryID(t *testing.T) {
 			want := local != "appinfo" && local != "documentation"
 			if got != want {
 				t.Errorf("<%s> roster contains id = %v, want %v (%s, %s)",
-					local, got, want, s4sAttrRosters[local].grammar, s4sAttrRosters[local].spec)
+					local, got, want, s4sAttrRosters[local].grammar, s4sAttrRosters[local].section)
 			}
 		})
 	}
@@ -58,8 +58,11 @@ func TestS4SAttrRostersAreWellFormed(t *testing.T) {
 			}
 			seen[a] = true
 		}
-		if r.grammar == "" || r.spec == "" {
-			t.Errorf("<%s> names production %q at line %q, want both", local, r.grammar, r.spec)
+		if r.grammar == "" {
+			t.Errorf("<%s> names no production", local)
+		}
+		if r.section != s4sStructuresAppendixA && r.section != s4sDatatypesAppendixA {
+			t.Errorf("<%s> names section %q, want Structures' or Datatypes' Appendix A, the only sections a roster is transcribed from", local, r.section)
 		}
 	}
 }

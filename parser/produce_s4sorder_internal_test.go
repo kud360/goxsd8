@@ -54,6 +54,41 @@ var s4sProbe = []string{
 	"maxScale", "minScale", "selector", "field", "any",
 }
 
+// TestS4SModelSectionsNameTheQuotedSource pins the section each model's
+// diagnostic names to the text the model is quoted from: s4sNamedGroup's is read
+// off Appendix A, and every other model is quoted from an XML Representation
+// Summary, whose own section it names, so no summary-sourced model is labelled
+// Appendix A. Every section, a roster's included, is a title with no `§`, no `[`
+// and no repository file (STYLE E5, #4348).
+func TestS4SModelSectionsNameTheQuotedSource(t *testing.T) {
+	appendixA := []string{s4sStructuresAppendixA, s4sDatatypesAppendixA}
+	for _, m := range s4sModels {
+		t.Run(m.name, func(t *testing.T) {
+			if m.name == "namedGroup" {
+				if m.model.section != s4sStructuresAppendixA {
+					t.Errorf("%s names section %q, want %q", m.name, m.model.section, s4sStructuresAppendixA)
+				}
+				return
+			}
+			if m.model.section == "" || slices.Contains(appendixA, m.model.section) {
+				t.Errorf("%s names section %q, want the section of the XML Representation Summary it is quoted from", m.name, m.model.section)
+			}
+		})
+	}
+	sections := []string{}
+	for _, m := range s4sModels {
+		sections = append(sections, m.model.section)
+	}
+	for _, local := range rosterNames() {
+		sections = append(sections, s4sAttrRosters[local].section)
+	}
+	for _, s := range sections {
+		if strings.ContainsAny(s, "§[") || strings.Contains(s, ".md") {
+			t.Errorf("section %q carries a `§`, a `[` or a repository file, want the spec section by title", s)
+		}
+	}
+}
+
 // TestS4SModelPositionsAreDisjoint pins the invariant checkS4SChildOrder's fault
 // classification rests on: within one model, no element name is admitted by two
 // positions, so the FIRST position admitting a name is the only one and a name
