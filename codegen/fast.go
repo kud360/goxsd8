@@ -158,7 +158,8 @@ type integerStages struct {
 // bound is one minInclusive or maxInclusive facet, its {value} folded to a
 // canonical integer.
 type bound struct {
-	kind      xsd.FacetKind
+	// upper is true for a maxInclusive facet and false for a minInclusive one.
+	upper     bool
 	canonical string
 }
 
@@ -244,11 +245,11 @@ func (f fastFunc) source(parse string) string {
 	}
 `)
 		for _, bd := range f.stages.bounds {
-			rule, id, relation, order := "ruleMinInclusiveValid", "cvc-minInclusive-valid", "greater than or equal to", "< 0"
-			if bd.kind == xsd.FacetMaxInclusive {
-				rule, id, relation, order = "ruleMaxInclusiveValid", "cvc-maxInclusive-valid", "less than or equal to", "> 0"
+			kind, rule, id, relation, order := xsd.FacetMinInclusive, "ruleMinInclusiveValid", "cvc-minInclusive-valid", "greater than or equal to", "< 0"
+			if bd.upper {
+				kind, rule, id, relation, order = xsd.FacetMaxInclusive, "ruleMaxInclusiveValid", "cvc-maxInclusive-valid", "less than or equal to", "> 0"
 			}
-			message := fmt.Sprintf("%%q violates the %s facet, whose {value} is %s, but %s requires a value %s it", bd.kind, bd.canonical, id, relation)
+			message := fmt.Sprintf("%%q violates the %s facet, whose {value} is %s, but %s requires a value %s it", kind, bd.canonical, id, relation)
 			fmt.Fprintf(&b, "\tif compareInteger(normalized, %q) %s {\n\t\treturn 0, xsderr.New(%s, xsderr.Loc{}, %q, normalized)\n\t}\n", bd.canonical, order, rule, message)
 		}
 	}
@@ -387,7 +388,7 @@ func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) (*
 			if err != nil || !ok {
 				return nil, false, err
 			}
-			bounds = append(bounds, bound{kind: kind, canonical: canonical})
+			bounds = append(bounds, bound{upper: kind == xsd.FacetMaxInclusive, canonical: canonical})
 			if kind == xsd.FacetMinInclusive {
 				mins++
 				continue
