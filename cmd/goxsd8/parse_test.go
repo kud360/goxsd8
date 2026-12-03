@@ -206,6 +206,35 @@ func TestParseWrappedSchemaError(t *testing.T) {
 	}
 }
 
+// TestParseReservedDeclaration pins that a schema document is read by the
+// reader that charges Namespaces in XML §3 xmlReserved: a schema binding a
+// prefix to the XML namespace is rejected, exit 1, with the xml-wf charge at
+// the declaration's own name as its one stderr line.
+func TestParseReservedDeclaration(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "reserved.xsd")
+	body := `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"` + "\n" +
+		`  xmlns:p="http://www.w3.org/XML/1998/namespace">` + "\n" +
+		`<xs:element name="e" type="xs:string"/></xs:schema>`
+	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"parse", path}, &stdout, &stderr); code != 1 {
+		t.Errorf("parse of a schema declaring xmlns:p to the XML namespace = %d, want 1", code)
+	}
+	if stdout.Len() != 0 {
+		t.Errorf("stdout = %q, want empty — a rejected schema has no summary", stdout.String())
+	}
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := abs + `:2:3: [xml-wf] namespace declaration xmlns:p="http://www.w3.org/XML/1998/namespace" binds the prefix p to http://www.w3.org/XML/1998/namespace, the namespace name of the prefix xml, which Namespaces in XML xmlReserved forbids` + "\n"
+	if stderr.String() != want {
+		t.Errorf("stderr = %q, want %q", stderr.String(), want)
+	}
+}
+
 // TestParseS4SGrammarRejectionCarriesNoRule pins the exception the contract
 // states beside the "<loc>: [<rule>] <message>" shape (#1313): a document not
 // valid against the schema for schema documents is rejected with no rule to

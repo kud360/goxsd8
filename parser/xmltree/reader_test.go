@@ -939,6 +939,49 @@ func TestPrefixUndeclarationIs11Only(t *testing.T) {
 	}
 }
 
+// TestReservedDeclarations pins the package doc's xmlReserved rejection
+// (Namespaces in XML §3): each row with an error is charged at the
+// declaration's own name, an XML 1.1 document's rows too, and xmlns:xml="" is
+// charged by xmlReserved, not nsc-NoPrefixUndecl. The rows with no error are
+// the guards: xml bound to its own name MAY be declared, xmlns="" binds
+// neither reserved name, and a prefix merely beginning with xml is not one of
+// the two the constraint names.
+func TestReservedDeclarations(t *testing.T) {
+	const (
+		xmlNS   = "http://www.w3.org/XML/1998/namespace"
+		xmlnsNS = "http://www.w3.org/2000/xmlns/"
+	)
+	for _, row := range []struct{ doc, want string }{
+		{`<e xmlns="` + xmlNS + `">v</e>`, `t.xml:1:4: [xml-wf] namespace declaration xmlns="` + xmlNS + `" declares ` + xmlNS + `, the namespace name of the prefix xml, as the default namespace, which Namespaces in XML xmlReserved forbids`},
+		{`<e xmlns:p="` + xmlNS + `">v</e>`, `t.xml:1:4: [xml-wf] namespace declaration xmlns:p="` + xmlNS + `" binds the prefix p to ` + xmlNS + `, the namespace name of the prefix xml, which Namespaces in XML xmlReserved forbids`},
+		{`<e xmlns:xml="urn:x">v</e>`, `t.xml:1:4: [xml-wf] namespace declaration xmlns:xml="urn:x" declares the prefix xml with a value other than ` + xmlNS + `, which Namespaces in XML xmlReserved forbids`},
+		{`<e xmlns:xmlns="urn:x">v</e>`, `t.xml:1:4: [xml-wf] namespace declaration xmlns:xmlns="urn:x" declares the prefix xmlns, which Namespaces in XML xmlReserved forbids`},
+		{`<e xmlns:p="` + xmlnsNS + `">v</e>`, `t.xml:1:4: [xml-wf] namespace declaration xmlns:p="` + xmlnsNS + `" binds the prefix p to ` + xmlnsNS + `, the namespace name of the prefix xmlns, which Namespaces in XML xmlReserved forbids`},
+		{`<e xmlns="` + xmlnsNS + `">v</e>`, `t.xml:1:4: [xml-wf] namespace declaration xmlns="` + xmlnsNS + `" declares ` + xmlnsNS + `, the namespace name of the prefix xmlns, as the default namespace, which Namespaces in XML xmlReserved forbids`},
+		{`<e xmlns:xmlns="` + xmlnsNS + `">v</e>`, `t.xml:1:4: [xml-wf] namespace declaration xmlns:xmlns="` + xmlnsNS + `" declares the prefix xmlns, which Namespaces in XML xmlReserved forbids`},
+		{`<e xmlns:xml="` + xmlnsNS + `">v</e>`, `t.xml:1:4: [xml-wf] namespace declaration xmlns:xml="` + xmlnsNS + `" declares the prefix xml with a value other than ` + xmlNS + `, which Namespaces in XML xmlReserved forbids`},
+		{`<e xmlns:xml="">v</e>`, `t.xml:1:4: [xml-wf] namespace declaration xmlns:xml="" declares the prefix xml with a value other than ` + xmlNS + `, which Namespaces in XML xmlReserved forbids`},
+		{`<?xml version="1.1"?><e xmlns:xml="">v</e>`, `t.xml:1:25: [xml-wf] namespace declaration xmlns:xml="" declares the prefix xml with a value other than ` + xmlNS + `, which Namespaces in XML xmlReserved forbids`},
+		{"<?xml version=\"1.1\"?>\n<e>\n  <f a='1' xmlns:p=\"" + xmlNS + "\"/>\n</e>", `t.xml:3:12: [xml-wf] namespace declaration xmlns:p="` + xmlNS + `" binds the prefix p to ` + xmlNS + `, the namespace name of the prefix xml, which Namespaces in XML xmlReserved forbids`},
+		{`<e xmlns:xml="` + xmlNS + `">v</e>`, ""},
+		{`<e xmlns="">v</e>`, ""},
+		{`<e xmlns:xmlx="urn:x" xmlns:XML="urn:y">v</e>`, ""},
+	} {
+		_, err := collect(t, "t.xml", row.doc)
+		if row.want == "" {
+			if err != nil {
+				t.Errorf("%s: collect = %v, want the document accepted", row.doc, err)
+			}
+			continue
+		}
+		if err == nil || err.Error() != row.want {
+			t.Errorf("%s: collect = %v, want %q", row.doc, err, row.want)
+			continue
+		}
+		wantWellFormednessError(t, err)
+	}
+}
+
 // TestVersion1xIsReadAs10 pins XML 1.0 §2.8's Note: a document whose
 // declaration specifies a 1.x version number other than 1.0 is read as the 1.0
 // document it would be under a 1.0 label, nodes and locations alike, in either

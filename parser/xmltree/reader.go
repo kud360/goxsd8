@@ -489,6 +489,9 @@ func (r *Reader) checkDeclaration(pi xml.ProcInst, loc xsderr.Loc) error {
 // the scope its declarations establish, pushes an open-element frame, and
 // returns the node.
 func (r *Reader) startElement(tag xml.Name, attrs []rawAttr, loc xsderr.Loc) (*StartElement, error) {
+	if err := checkReserved(attrs); err != nil {
+		return nil, err
+	}
 	if err := r.checkUndeclarations(attrs); err != nil {
 		return nil, err
 	}
@@ -510,6 +513,45 @@ func (r *Reader) startElement(tag xml.Name, attrs []rawAttr, loc xsderr.Loc) (*S
 
 	r.stack = append(r.stack, frame{name: name, scope: child, loc: loc})
 	return &StartElement{name: name, attrs: resolved, scope: child, loc: loc}, nil
+}
+
+// checkReserved enforces Namespaces in XML §3 xmlReserved, the constraint
+// "Reserved Prefixes and Namespace Names", over an element's namespace
+// declarations, attrs, as the package doc's "Namespace-scoped" contract
+// states its rejection, returning the first fault in document order at the
+// declaration's own name (rawAttr). Unlike checkUndeclarations it reads no
+// version label, and startElement calls it first, so xmlns:xml="" is charged
+// here in either XML version. A declaration of the prefix xmlns is charged
+// whatever its value, before the value is read.
+func checkReserved(attrs []rawAttr) error {
+	for _, ra := range attrs {
+		a := ra.attr
+		name := rawName(a.Name)
+		owner := reservedOwner(a.Value)
+		switch {
+		case a.Name.Space == xmlnsPrefix && a.Name.Local == xmlnsPrefix:
+			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q declares the prefix xmlns, which Namespaces in XML xmlReserved forbids", name, a.Value)
+		case a.Name.Space == xmlnsPrefix && a.Name.Local == xmlPrefix && a.Value != XMLNamespaceURI:
+			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q declares the prefix xml with a value other than %s, which Namespaces in XML xmlReserved forbids", name, a.Value, XMLNamespaceURI)
+		case a.Name.Space == xmlnsPrefix && a.Name.Local != xmlPrefix && owner != "":
+			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q binds the prefix %s to %s, the namespace name of the prefix %s, which Namespaces in XML xmlReserved forbids", name, a.Value, a.Name.Local, a.Value, owner)
+		case a.Name.Space == "" && a.Name.Local == xmlnsPrefix && owner != "":
+			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q declares %s, the namespace name of the prefix %s, as the default namespace, which Namespaces in XML xmlReserved forbids", name, a.Value, a.Value, owner)
+		}
+	}
+	return nil
+}
+
+// reservedOwner returns the reserved prefix uri is bound to by definition
+// (Namespaces in XML §3 xmlReserved), or "" for any other uri.
+func reservedOwner(uri string) string {
+	switch uri {
+	case XMLNamespaceURI:
+		return xmlPrefix
+	case xmlnsNamespaceURI:
+		return xmlnsPrefix
+	}
+	return ""
 }
 
 // checkUndeclarations enforces Namespaces in XML 1.0's nsc-NoPrefixUndecl: "In

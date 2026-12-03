@@ -19,6 +19,11 @@
 //     deterministic order (StartElement.InScopePrefixes), for consumers
 //     that must carry a namespace context forward rather than resolve one
 //     name; the default namespace stays a separate LookupPrefix("") fact.
+//     A declaration Namespaces in XML §3 xmlReserved forbids — xmlns:xmlns,
+//     xml bound to any name but XMLNamespaceURI, or either reserved
+//     namespace name bound to another prefix or declared as the default —
+//     is rejected as RuleXMLWellFormed at the declaration, in either XML
+//     version.
 //   - Every node (element, attribute, character data) answers Loc()
 //     (URI, line, column) and, for character content, the byte offset —
 //     decode errors downstream cite it.

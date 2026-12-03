@@ -18,6 +18,10 @@ const (
 	xmlPrefix   = "xml"
 )
 
+// xmlnsNamespaceURI is the namespace name the prefix xmlns is bound to by
+// definition (Namespaces in XML §3 xmlReserved).
+const xmlnsNamespaceURI = "http://www.w3.org/2000/xmlns/"
+
 // Name is a namespace-resolved element or attribute name: the (namespace
 // name, local name) pair that Datatypes §3.3.18 QName defines as the value
 // of a qualified name. Space is the namespace URI the prefix resolved to in
