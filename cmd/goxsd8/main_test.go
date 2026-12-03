@@ -61,8 +61,8 @@ var dispatchCases = []struct {
 	args []string
 	want string
 }{
-	// The bare invocation is a usage error, not a help request: an unquoted
-	// expansion to no arguments must not exit 0 (#4080).
+	// No arguments at all, as usage's "Implemented today" paragraph states
+	// (#4080).
 	{nil, noArguments},
 	{[]string{"frobnicate"}, `goxsd8: unknown subcommand "frobnicate"`},
 	{[]string{"parsee", "a.xsd"}, `goxsd8: unknown subcommand "parsee"`},
