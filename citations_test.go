@@ -255,6 +255,9 @@ func principlesCitations(t *testing.T, root string) []citationSite {
 			"reaching the module", len(files), root, minGoFilesScanned)
 	}
 	for _, rel := range files {
+		if rel == citationsGuardFile {
+			continue
+		}
 		b, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
 		if err != nil {
 			t.Fatalf("reading %s: %v", rel, err)
@@ -278,7 +281,8 @@ func principlesCitations(t *testing.T, root string) []citationSite {
 
 // goSourceFiles returns every .go file under root as a slash-separated relative
 // path, skipping dot directories and testdata trees, in lexical walk order.
-// This file is skipped: it spells the pattern it searches for.
+// It skips no file: a caller whose own source spells the pattern it searches
+// for skips itself.
 func goSourceFiles(t *testing.T, root string) []string {
 	t.Helper()
 	var out []string
@@ -300,11 +304,7 @@ func goSourceFiles(t *testing.T, root string) []string {
 		if err != nil {
 			return err
 		}
-		slashed := filepath.ToSlash(rel)
-		if slashed == citationsGuardFile {
-			return nil
-		}
-		out = append(out, slashed)
+		out = append(out, filepath.ToSlash(rel))
 		return nil
 	})
 	if err != nil {
