@@ -44,7 +44,18 @@ spawn them, and it has already read the source, so a persona it
 role-played itself would launder an insider's opinion as an outsider's
 (#416).
 
-Then delegate a log entry to **chronicler**, commit as
-`meta: backlog <date>`, and land it by opening a PR and squash-merging it
-in this same session — never leave the commit on an unmerged branch. No
-code changes in this trigger.
+Then delegate a log entry to **chronicler** and commit as
+`meta: backlog <date>`. Before opening the PR, check that the pass cites
+none of its own SHAs (docs/WORKFLOW.md's "Cite a commit SHA" bullet):
+
+```sh
+git log --abbrev=7 --format=%h origin/main..HEAD > <file>
+git diff origin/main...HEAD | grep -F -f <file>
+gh api repos/{owner}/{repo}/issues/<N> --jq .body | grep -F -f <file>
+```
+
+Run the last line for each issue body the pass filed or edited. Re-point
+any hit — a `grep` that exits 0 — to the `origin/main` commit the pass
+branched from before landing. Then land it by opening a PR and
+squash-merging it in this same session — never leave the commit on an
+unmerged branch. No code changes in this trigger.

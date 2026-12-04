@@ -134,9 +134,10 @@ already done, and the commit body says so.
    repeats exactly across runs on one commit and the command that
    reproduces it — a `git grep -c` copy count, a `go tool surface` line, or
    a named `allocs/op` figure, never `ns/op`, `B/op` or another timing
-   (#1589). Re-run each measured refactor's command on the stamp's commit
-   and write the new figure in the recorded one's place; one whose figure
-   grew enters the band. The last `/retro` logged the share of develop
+   (#1589). Re-run each measured refactor's command on the `origin/main`
+   commit the pass branched from (docs/WORKFLOW.md's "Cite a commit SHA"
+   bullet) and write the new figure in the recorded one's place; one whose
+   figure grew enters the band. The last `/retro` logged the share of develop
    sessions spent on product and the cases banked per session: when those
    fell, the band tilts toward product; when a process cost is eating
    rounds, toward that. No quota decides it — the stamp says which way it
