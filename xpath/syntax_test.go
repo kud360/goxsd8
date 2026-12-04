@@ -130,7 +130,7 @@ func TestXPathSyntaxRejects(t *testing.T) {
 		{"p:", 1, "a QName's ':' needs an NCName after it"},
 		{"*:*", 1, "no Wildcard '*' ':' '*'"},
 		{"a ! b", 2, "'!' only opens '!='"},
-		{"@a = 1", 2, "white space is XML S only, never U+00A0"},
+		{"@a\u00a0= 1", 2, "white space is XML S only, never U+00A0"},
 		{"element(*:a)", 8, "an ElementTest takes '*' or a QName, never '*:n'"},
 		{"element(p:*)", 8, "an ElementTest takes '*' or a QName, never 'p:*'"},
 		{"p:*(1)", 3, "a Wildcard is no FunctionCall name"},
