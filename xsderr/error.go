@@ -112,7 +112,8 @@ type Error struct {
 	Err error
 }
 
-// Error renders the error as "loc: [rule] msg".
+// Error renders the error as "loc: [rule] msg". Msg may quote another error as
+// [CauseText] renders it.
 func (e *Error) Error() string {
 	return e.Loc.String() + ": " + e.ruleMsg()
 }
