@@ -289,6 +289,12 @@ the two apart (#1619).
 `io.ReadAll`, no whole-document buffering. Position tracking uses an
 offset index over the stream, not retained content.
 
+**P5. Spell invisible characters as escapes.** No Go string, rune or
+comment token holds a raw character of Unicode category Zs other than
+U+0020, Zl, Zp or Cf, or U+0085: a literal writes its escape (`\u00a0`),
+a comment its name (`U+00A0`), because the raw character reads as a plain
+space or as nothing (#4353).
+
 ## Enforcement
 
 The machine-checkable subset runs via `.golangci.yml` (`go tool lint`):
@@ -300,6 +306,11 @@ unused/ineffassign/bodyclose and gofmt. Everything needing judgment — T4
 duplicates, D2 map-iteration-into-output, D3 derivable state, D5, E2 rule
 mapping, T5 justification, T5a citations — is the arbiter's and warden's
 job; keep the linter set lean rather than approximating those.
+
+`invisiblerunes_test.go`, in gate part 1, enforces P5 over every `.go`
+file outside dot directories and `testdata`. Staticcheck's ST1018 also
+flags the Cf characters among P5's in string literals; nothing in `go
+tool lint` flags U+00A0 or U+2028.
 
 ## Logging
 
