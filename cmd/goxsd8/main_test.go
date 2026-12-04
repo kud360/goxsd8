@@ -239,6 +239,99 @@ func TestSubcommandHelpIsCutFromUsage(t *testing.T) {
 	}
 }
 
+// TestSubcommandHelpCitationsResolve pins #4374: a <sub> -help cut that cites
+// a usage paragraph it drops says where that paragraph is printed. Two kinds
+// of citation are read, each from the cut with its whitespace collapsed:
+//
+//   - a dropped paragraph's heading, mid-sentence: the paragraph's first line
+//     up to its first colon, comma or full stop, read from usage, for every
+//     paragraph whose first line the cut does not print and whose heading is
+//     no subcommand's name; a heading opening a sentence is the cut's own
+//     text, not a citation of it;
+//   - a sibling subcommand's paragraph: "<sib>'s paragraph", "as <sib> " and
+//     "as <sib>'s ".
+//
+// Each must be followed, before the next full stop, by goxsd8 -help, or for
+// a sibling by goxsd8 <sib> -help as well. A flag-index row the cut prints
+// whose last column names a sibling is the third kind: the index's heading
+// must say a subcommand's paragraph is in goxsd8 <subcommand> -help. Other
+// spellings of a by-name reference ("where parse's names the argument") are
+// not read here and are ruled by reading the cuts.
+func TestSubcommandHelpCitationsResolve(t *testing.T) {
+	const whole = "goxsd8 -help"
+	space := regexp.MustCompile(`\s+`)
+	checked := 0
+	for _, sub := range subcommands {
+		cut := help([]string{sub, "-help"})
+		printed := strings.Split(cut, "\n")
+		flat := space.ReplaceAllString(cut, " ")
+		pointed := func(at int, pointers ...string) bool {
+			rest := flat[at:]
+			if i := strings.Index(rest, "."); i >= 0 {
+				rest = rest[:i]
+			}
+			return slices.ContainsFunc(pointers, func(p string) bool { return strings.Contains(rest, p) })
+		}
+		for para := range strings.SplitSeq(usage, "\n\n") {
+			first, _, _ := strings.Cut(para, "\n")
+			if slices.Contains(printed, first) {
+				continue
+			}
+			heading := strings.TrimLeft(first, " ")
+			if i := strings.IndexAny(heading, ":,."); i >= 0 {
+				heading = heading[:i]
+			}
+			if heading == "" || slices.Contains(subcommands, heading) {
+				continue
+			}
+			for at := 0; ; {
+				i := strings.Index(flat[at:], heading)
+				if i < 0 {
+					break
+				}
+				at += i + len(heading)
+				lead := strings.TrimRight(flat[:at-len(heading)], " ")
+				if lead == "" || strings.HasSuffix(lead, ".") || strings.HasSuffix(lead, ":") {
+					continue
+				}
+				checked++
+				t.Logf("%s -help cites %q: %q", sub, heading, flat[max(0, at-len(heading)-40):min(len(flat), at+40)])
+				if !pointed(at, whole) {
+					t.Errorf("%s -help cites %q, a paragraph it does not print, with no %s before the next full stop: %q", sub, heading, whole, flat[max(0, at-len(heading)-40):min(len(flat), at+40)])
+				}
+			}
+		}
+		for _, sib := range subcommands {
+			if sib == sub {
+				continue
+			}
+			form := regexp.MustCompile(`\b(?:` + sib + `'s paragraph|as ` + sib + `(?:'s)? )`)
+			for _, loc := range form.FindAllStringIndex(flat, -1) {
+				checked++
+				t.Logf("%s -help cites %s: %q", sub, sib, flat[max(0, loc[0]-40):min(len(flat), loc[1]+40)])
+				if !pointed(loc[1], whole, "goxsd8 "+sib+" -help") {
+					t.Errorf("%s -help cites %s's paragraph, which it does not print, with neither %s nor goxsd8 %s -help before the next full stop: %q", sub, sib, whole, sib, flat[max(0, loc[0]-40):min(len(flat), loc[1]+40)])
+				}
+			}
+		}
+		head := space.ReplaceAllString(flagIndexHead(t), " ")
+		for _, line := range printed {
+			m := flagIndexRow.FindStringSubmatch(line)
+			if m == nil || !slices.ContainsFunc(strings.Fields(m[4]), func(f string) bool { return f != sub && slices.Contains(subcommands, f) }) {
+				continue
+			}
+			checked++
+			t.Logf("%s -help's flag index cites a sibling: %q", sub, line)
+			if !strings.Contains(head, "goxsd8 <subcommand> -help") {
+				t.Errorf("%s -help's flag-index row %q names another subcommand's paragraph, and the index's heading %q does not say it is in goxsd8 <subcommand> -help", sub, line, head)
+			}
+		}
+	}
+	if checked == 0 {
+		t.Errorf("no cut cites a paragraph it drops: the census reads nothing")
+	}
+}
+
 // TestRunDispatch pins #472, #1189 and #4080: the five diagnoses are
 // distinct, and each is the true one for its input. It supersedes
 // TestDiagnosesAreDistinct (removed, #999): that test asserted the same
