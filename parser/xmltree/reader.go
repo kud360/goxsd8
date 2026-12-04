@@ -488,8 +488,8 @@ func (r *Reader) checkDeclaration(pi xml.ProcInst, loc xsderr.Loc) error {
 
 // startElement resolves an element's name, tag, and attributes, attrs, against
 // the scope its declarations establish, pushes an open-element frame, and
-// returns the node. A tag with an empty prefix or local part (emptyQNamePart)
-// is rejected as RuleXMLWellFormed at loc, the start tag's "<".
+// returns the node. It charges a tag with an empty prefix or local part
+// (emptyQNamePart) as the package doc's "Namespace-scoped" contract states.
 func (r *Reader) startElement(tag xml.Name, attrs []rawAttr, loc xsderr.Loc) (*StartElement, error) {
 	if err := checkReserved(attrs); err != nil {
 		return nil, err
@@ -651,10 +651,11 @@ func bindingsOf(attrs []rawAttr) []binding {
 // resolveAttrs resolves the non-declaration attributes of an element against
 // scope s, in document order (STYLE D2: order is preserved, no map). An
 // unprefixed attribute is in no namespace; a prefixed one whose prefix is
-// unbound is an error, located at that attribute's own name, and so is one
-// whose name has an empty prefix or local part (emptyQNamePart), xmlns: and
-// :xmlns among them, which isDeclaration takes for no declaration. Each
-// Attribute keeps the position of its own name (rawAttr).
+// unbound is an error, located at that attribute's own name. It charges a name
+// with an empty prefix or local part (emptyQNamePart) as the package doc's
+// "Namespace-scoped" contract states, xmlns: and :xmlns among them, which
+// isDeclaration takes for no declaration. Each Attribute keeps the position of
+// its own name (rawAttr).
 func resolveAttrs(attrs []rawAttr, s *scope) ([]Attribute, error) {
 	var out []Attribute
 	for _, ra := range attrs {
