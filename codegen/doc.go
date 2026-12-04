@@ -5,7 +5,7 @@
 //
 // # Entry point
 //
-//	type Target struct { Schema *xsd.Schema; Dir, Package, Name string }
+//	type Target struct { Schema *xsd.Schema; Dir, Package, Name string; Backend value.Backend }
 //	func Generate(targets []Target) []*TargetError
 //	func CheckTargets(targets []Target) []*TargetError
 //
@@ -14,7 +14,7 @@
 // §3.17.1 Schema component is already multi-namespace-capable, so there
 // is no separate schema-set type. Each target emits one package into its
 // own directory. [Generate] states the phases, the decline and destination
-// rules, and the file it writes; [CheckTargets] states which targets it
+// rules, and the files it writes; [CheckTargets] states which targets it
 // refuses whatever their Schemas hold.
 //
 // For a schema document with target namespace urn:example declaring
@@ -1135,25 +1135,44 @@
 // A backend's value.Mapping may carry a value.Emitter, whose doc states the
 // function it writes. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds
 // a fast function only for a top-level element declaration that is not abstract,
-// has no {value constraint} and no {identity-constraint definitions} and has
-// one governing type, a simple type whose Go type is over bool or one of the
-// eight sized integers int8 to uint64, and only when that type's governing
-// mapping carries an Emitter that emits a function literal for that Go type
-// importing nothing beyond the standard library and xsderr. A type over bool
-// must have no facet but a whiteSpace collapse; a type over an integer no
-// facet but a whiteSpace collapse, xs:integer's pattern, fractionDigits 0, and
-// at least one minInclusive and one maxInclusive, so an enumeration,
+// is not nillable, has no {value constraint} and no {identity-constraint
+// definitions} and has one governing type, a simple type whose Go type is over
+// bool or one of the eight sized integers int8 to uint64, and only when that
+// type's governing mapping carries an Emitter that emits a function literal for
+// that Go type importing nothing beyond the standard library and xsderr. A type
+// over bool must have no facet but a whiteSpace collapse; a type over an integer
+// no facet but a whiteSpace collapse, xs:integer's pattern, fractionDigits 0,
+// and at least one minInclusive and one maxInclusive, so an enumeration,
 // totalDigits, an exclusive bound, an assertion or a pattern of any other
-// {value} gets no fast function. Each fast function chains the whiteSpace
-// stage, for an integer the pattern stage, compiled at generation time from
-// regex.Translate's output into a standard-library regexp, and a stage per
-// bound facet, comparing sign and digits with the bound's {value} folded to a
-// canonical integer, and then the Emitter's function, which the fast file
-// holds once as its own function however many fast functions call it. The
-// bound stages precede that function, so a value outside the Go type's range
-// is charged to the bound facet, as codec's runtime path charges it.
-// Generate does not reach this seam yet: only this package's tests call the fast
-// emission, writing the golden packages under codegen/internal/fastpath (#4389).
-// Each golden package's differential test holds each fast function to the runtime
-// path, as codec/doc.go "# Planned decode paths" states.
+// {value} gets no fast function. Each fast function chains the whiteSpace stage,
+// for an integer the pattern stage, compiled at generation time from
+// regex.Translate's output into a standard-library regexp, and a stage per bound
+// facet, comparing sign and digits with the bound's {value} folded to a
+// canonical integer, and then the Emitter's function, which the fast file holds
+// once as its own function however many fast functions call it. The bound stages
+// precede that function, so a value outside the Go type's range is charged to
+// the bound facet, as codec's runtime path charges it. The agreement each fast
+// function keeps with that path is the one package codec's doc states in
+// "# Planned decode paths".
+//
+// For each declaration given a fast function, whose type is N, the fast file
+// also declares the entry
+//
+//	func DecodeN(data []byte) (N, error)
+//
+// unless the package already declares the name DecodeN. A nil error means
+// codec.Decode[N], called with the target's Schema and Backend and no option,
+// returns a pointer to a value equal to the one DecodeN returns. Any other
+// error wraps errors.ErrUnsupported and nothing else, comes with the zero N
+// and is no verdict on data: DecodeN returns it for every document it does not
+// decide, valid, invalid, ill-formed or one codec declines alike, and
+// codec.Decode gives the verdict. DecodeN reads data through the Reader of
+// package github.com/kud360/goxsd8/parser/xmltree and decides a document only
+// when it is well-formed, its document element has the declaration's expanded
+// name (cvc-elt clause 1), carries no attribute but xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation, so neither xsi:nil nor xsi:type (cvc-elt
+// clauses 3 and 4), and holds no element (cvc-type clause 3.1.2), and the fast
+// function accepts its character content. The error carries no violation and
+// no rule ID. The fast file imports the standard library, xsderr and that
+// Reader's package alone.
 package codegen

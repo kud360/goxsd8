@@ -761,14 +761,15 @@
 // its planned hot-path APIs, not yet implemented, follow the appender
 // convention (AppendCanonical(dst []byte, v) []byte; ParseBytes([]byte)) so
 // that it too is allocation-frugal. The generated fast path, which codec never
-// calls, is code emitted at codegen time via value.Emitter, as codegen/doc.go
-// "# The Emitter seam" states, with the facet checks it emits inlined, and
-// planned to reach zero-allocation scalar decode on the native backend. Both
-// implement the SAME pipeline stages with the SAME spec rule IDs: differential
-// tests feed identical input to both and require identical values and
-// identical error rule IDs, testing.AllocsPerRun benchmarks pin the fast
-// path's budget, and a fast path that disagrees with the runtime path is wrong
-// by definition. Generated fast paths preserve what the Debuggability section
-// states and map back to their emitting backend and schema construct via
-// header comments.
+// calls, is code emitted at codegen time via value.Emitter, with the facet
+// checks it emits inlined, and planned to reach zero-allocation scalar decode
+// on the native backend; package codegen's doc, "# The Emitter seam", states
+// what it emits and the contract of its document entry. Its fast functions
+// implement the SAME pipeline stages as the runtime path with the SAME spec
+// rule IDs: differential tests feed identical input to both and require
+// identical values and identical error rule IDs, testing.AllocsPerRun
+// benchmarks pin the fast path's budget, and a fast path that disagrees with
+// the runtime path is wrong by definition. Generated fast paths preserve what
+// the Debuggability section states and map back to their emitting backend and
+// schema construct via header comments.
 package codec

@@ -19,13 +19,15 @@ import (
 // absolute, the directory of the nearest go.mod at or above that Dir
 // (importPath), its import path (Target.Dir), its declarations in emission order
 // with what each one's code names (refs, parallel to decls), the documents it
-// imports from earlier targets (Generate's doc), and its source.
+// imports from earlier targets (Generate's doc), its fast functions, and the
+// source of its xsd_gen.go and of its fast file, nil when it holds none.
 type unit struct {
 	pkg, base, mod, path string
 	decls                []declaration
 	refs                 []analysis
 	imports              []imported
-	src                  []byte
+	fast                 []fastFunc
+	src, fastSrc         []byte
 }
 
 // analysis is what one declaration's code names: refs, the indices, ascending,
@@ -46,16 +48,16 @@ type imported struct {
 }
 
 // newUnit returns the unit of the package pkg whose Dir made absolute is base,
-// whose nearest go.mod lies in mod, whose import path is path and whose
-// declarations are decls, its source the file Generate writes for it when it
-// imports nothing.
-func newUnit(pkg, base, mod, path string, decls []declaration) (*unit, error) {
+// whose nearest go.mod lies in mod, whose import path is path, whose
+// declarations are decls and whose fast functions are fast, its sources the
+// files Generate writes for it when it imports nothing.
+func newUnit(pkg, base, mod, path string, decls []declaration, fast []fastFunc) (*unit, error) {
 	refs, err := analyze(decls)
 	if err != nil {
 		return nil, err
 	}
-	u := &unit{pkg: pkg, base: base, mod: mod, path: path, decls: decls, refs: refs}
-	u.src, err = u.render(nil)
+	u := &unit{pkg: pkg, base: base, mod: mod, path: path, decls: decls, refs: refs, fast: fast}
+	u.src, u.fastSrc, err = u.render(nil)
 	if err != nil {
 		return nil, err
 	}
@@ -285,11 +287,11 @@ func link(units []*unit, i int) error {
 		return nil
 	}
 	u.imports = imports
-	src, err := u.render(units)
+	src, fastSrc, err := u.render(units)
 	if err != nil {
 		return err
 	}
-	u.src = src
+	u.src, u.fastSrc = src, fastSrc
 	return nil
 }
 
@@ -335,10 +337,12 @@ func (u *unit) closureHolds(units []*unit, self int, imports []imported, im impo
 	return true
 }
 
-// render returns u's gofmt-formatted source, units being every target's unit:
-// every declaration as emitted when u imports nothing, and otherwise the file
-// Generate's import rule states.
-func (u *unit) render(units []*unit) ([]byte, error) {
+// render returns u's gofmt-formatted sources, units being every target's
+// unit: xsd_gen.go, every declaration as emitted when u imports nothing and
+// otherwise the file Generate's import rule states, and the fast file
+// renderFast gives u's fast functions beside the declarations xsd_gen.go
+// writes.
+func (u *unit) render(units []*unit) (src, fastSrc []byte, err error) {
 	aliased := make([]bool, len(u.decls))
 	for i, d := range u.decls {
 		if d.loc != nil {
@@ -365,7 +369,21 @@ func (u *unit) render(units []*unit) ([]byte, error) {
 			}
 		}
 	}
-	names := u.importNames(units, kept)
+	var declared []string
+	for i, d := range u.decls {
+		if kept[i] {
+			declared = append(declared, d.name)
+		}
+	}
+	fastSrc, err = renderFast(u.pkg, u.fast, declared)
+	if err != nil {
+		return nil, nil, err
+	}
+	fastNames, err := packageNames(fastSrc)
+	if err != nil {
+		return nil, nil, err
+	}
+	names := u.importNames(units, slices.Concat(declared, fastNames))
 	usesBig := false
 	for i := range u.decls {
 		usesBig = usesBig || kept[i] && !aliased[i] && u.refs[i].usesBig
@@ -400,11 +418,45 @@ func (u *unit) render(units []*unit) ([]byte, error) {
 		}
 		b.WriteString(d.text(renderLoc))
 	}
-	src, err := format.Source(b.Bytes())
+	src, err = format.Source(b.Bytes())
 	if err != nil {
-		return nil, fmt.Errorf("formatting the emitted source: %w", err)
+		return nil, nil, fmt.Errorf("formatting the emitted source: %w", err)
 	}
-	return src, nil
+	return src, fastSrc, nil
+}
+
+// packageNames returns the names src, a Go source file or nil, declares in
+// its package block, in source order: each function without a receiver, and
+// each constant, variable and type.
+func packageNames(src []byte) ([]string, error) {
+	if src == nil {
+		return nil, nil
+	}
+	file, err := parser.ParseFile(token.NewFileSet(), fastFileName, src, parser.SkipObjectResolution)
+	if err != nil {
+		return nil, fmt.Errorf("parsing the emitted %s: %w", fastFileName, err)
+	}
+	var names []string
+	for _, decl := range file.Decls {
+		switch decl := decl.(type) {
+		case *ast.FuncDecl:
+			if decl.Recv == nil {
+				names = append(names, decl.Name.Name)
+			}
+		case *ast.GenDecl:
+			for _, spec := range decl.Specs {
+				switch spec := spec.(type) {
+				case *ast.ValueSpec:
+					for _, n := range spec.Names {
+						names = append(names, n.Name)
+					}
+				case *ast.TypeSpec:
+					names = append(names, spec.Name.Name)
+				}
+			}
+		}
+	}
+	return names, nil
 }
 
 // owners returns the slice indices of the targets u imports from, each once,
@@ -421,9 +473,10 @@ func (u *unit) owners() []int {
 }
 
 // importNames returns the name u's file imports each of its owners under, in
-// owners' order, by the rule Generate's doc states, kept marking the
-// declarations u's file writes, its own top-level types.
-func (u *unit) importNames(units []*unit, kept []bool) []string {
+// owners' order, by the rule Generate's doc states, declared being the names
+// u's package declares: the types u's file writes and the names its fast file
+// declares.
+func (u *unit) importNames(units []*unit, declared []string) []string {
 	owners := u.owners()
 	if len(owners) == 0 {
 		return nil
@@ -433,10 +486,8 @@ func (u *unit) importNames(units []*unit, kept []bool) []string {
 	for _, name := range types.Universe.Names() {
 		taken[name] = true
 	}
-	for i, d := range u.decls {
-		if kept[i] {
-			taken[d.name] = true
-		}
+	for _, name := range declared {
+		taken[name] = true
 	}
 	names := make([]string, len(owners))
 	for k, o := range owners {

@@ -14,9 +14,14 @@ import (
 	"github.com/kud360/goxsd8/xsd"
 )
 
-// fastFileName is the file of fast functions emitFast writes the source of,
-// beside xsd_gen.go in the target's package.
+// fastFileName is the file of fast functions Generate writes beside xsd_gen.go
+// in the target's package, as its doc states.
 const fastFileName = "xsd_fast_gen.go"
+
+// xmltreePath is the package each Decode function's source reads its document
+// through: the Reader codec decodes through, so a document it decides is one
+// codec reads alike. No Emitter's function may import it (foreignImport).
+const xmltreePath = "github.com/kud360/goxsd8/parser/xmltree"
 
 // xsderrPath is the one module package a fast function's source may import.
 const xsderrPath = "github.com/kud360/goxsd8/xsderr"
@@ -128,14 +133,80 @@ func compareInteger(lexical []byte, bound string) int {
 }
 `
 
+// entrySource is the fast file's document stage, which each Decode function
+// runs ahead of its decodeN, formatted with the XML Schema Instance namespace
+// name. Each test it makes is a gate of the package doc's "# The Emitter
+// seam": a document failing one is undecided, never charged.
+const entrySource = `
+// errUndecided is the error of each Decode function on a document it does
+// not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
+// document: codec.Decode gives that.
+var errUndecided = fmt.Errorf("the generated fast path does not decide this document, codec.Decode does: %%w", errors.ErrUnsupported)
+
+// xsiNamespace is the XML Schema Instance namespace name.
+const xsiNamespace = %q
+
+// rootContent returns the character content of data's document element, ok
+// true, when data is a well-formed document whose document element has the
+// expanded name {space}local (cvc-elt clause 1), carries no attribute but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil nor
+// xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
+// element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string) (content []byte, ok bool) {
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	inRoot := false
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return content, true
+		}
+		if err != nil {
+			return nil, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if inRoot || !admitted(n, space, local) {
+				return nil, false
+			}
+			inRoot = true
+		case *xmltree.CharData:
+			if inRoot {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			inRoot = false
+		}
+	}
+}
+
+// admitted reports whether the start tag e has the expanded name {space}local
+// and carries no attribute but xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation.
+func admitted(e *xmltree.StartElement, space, local string) bool {
+	if e.Name().Space() != space || e.Name().Local() != local {
+		return false
+	}
+	for _, a := range e.Attributes() {
+		name := a.Name()
+		if name.Space() != xsiNamespace || name.Local() != "schemaLocation" && name.Local() != "noNamespaceSchemaLocation" {
+			return false
+		}
+	}
+	return true
+}
+`
+
 // fastFunc is the fast function fastFunction gives one declaration: the
-// pieces emitFast renders decodeN from once it has named the Emitter's
-// function.
+// pieces renderFast renders decodeN and DecodeN from once it has named the
+// Emitter's function.
 type fastFunc struct {
 	// name is N, the type the walk named for the declaration.
 	name string
-	// header is decodeN's doc comment.
-	header string
+	// element is the declaration's expanded name, which DecodeN's document
+	// element must have.
+	element xsd.QName
+	// header is decodeN's doc comment, and entryHeader DecodeN's.
+	header, entryHeader string
 	// literal is the source of the Emitter's function literal, and imports
 	// the paths it uses.
 	literal string
@@ -163,15 +234,11 @@ type bound struct {
 	canonical string
 }
 
-// emitFast returns the source of the fast file for the package Generate emits
-// from schema into the directory base, or nil when it holds no function: one
-// unexported function decodeN for each top-level element declaration, in
-// document order, whose type N is declared over an atomic Go type and to
-// which fastFunction gives a function, the backend b supplying the governing
-// mappings, and each distinct function an Emitter writes, once, as its own
-// function parseN, N the type of the first decodeN that calls it. Its error
-// is named's first decline or failure, or a Go source fault.
-func emitFast(schema *xsd.Schema, b value.Backend, pkg, base string) ([]byte, error) {
+// fastFunctions returns the fast function fastFunction gives each top-level
+// element declaration of schema, in document order, the backend b supplying
+// the governing mappings and base the directory each header renders its Loc
+// against. Its error is named's first decline or failure.
+func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc, error) {
 	e, declines, err := named(schema)
 	if err != nil {
 		return nil, err
@@ -189,10 +256,20 @@ func emitFast(schema *xsd.Schema, b value.Backend, pkg, base string) ([]byte, er
 			funcs = append(funcs, f)
 		}
 	}
+	return funcs, nil
+}
+
+// renderFast returns the source of the fast file of the package pkg holding
+// funcs, or nil when funcs is empty: for each, in order, the exported entry
+// DecodeN, unless declared, the names of the package's declarations in
+// xsd_gen.go, holds DecodeN, then the unexported decodeN; and each distinct
+// function an Emitter writes, once, as its own function parseN, N the type of
+// the first decodeN that calls it. Its error is a Go source fault.
+func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error) {
 	if len(funcs) == 0 {
 		return nil, nil
 	}
-	var decodes, parses, helpers strings.Builder
+	var decodes, parses, helpers, entries strings.Builder
 	var imports []string
 	// parsed holds each distinct function an Emitter wrote, in the order
 	// decodeN functions first call it.
@@ -205,6 +282,13 @@ func emitFast(schema *xsd.Schema, b value.Backend, pkg, base string) ([]byte, er
 			body, _ := strings.CutPrefix(f.literal, "func")
 			fmt.Fprintf(&parses, "\n// parse%s is the function an Emitter writes for %s.\nfunc parse%[1]s%[3]s\n", f.name, f.target, body)
 			imports = append(imports, f.imports...)
+		}
+		if !slices.Contains(declared, "Decode"+f.name) {
+			decodes.WriteString(f.entry())
+			if entries.Len() == 0 {
+				imports = append(imports, "bytes", "errors", "fmt", "io", xmltreePath)
+				fmt.Fprintf(&entries, entrySource, xsd.XMLSchemaInstanceNS)
+			}
 		}
 		decodes.WriteString(f.source("parse" + parsed[i].name))
 		if f.stages == nil || helpers.Len() > 0 {
@@ -225,6 +309,7 @@ func emitFast(schema *xsd.Schema, b value.Backend, pkg, base string) ([]byte, er
 	src.WriteString(")\n")
 	src.WriteString(decodes.String())
 	src.WriteString(parses.String())
+	src.WriteString(entries.String())
 	src.WriteString(helpers.String())
 	src.WriteString(collapseSource)
 	out, err := format.Source([]byte(src.String()))
@@ -232,6 +317,25 @@ func emitFast(schema *xsd.Schema, b value.Backend, pkg, base string) ([]byte, er
 		return nil, fmt.Errorf("formatting %s: %w", fastFileName, err)
 	}
 	return out, nil
+}
+
+// entry renders DecodeN: rootContent's document stage, then decodeN,
+// either failing being errUndecided with N's zero value.
+func (f fastFunc) entry() string {
+	return fmt.Sprintf(`
+%sfunc Decode%[2]s(data []byte) (%[2]s, error) {
+	var zero %[2]s
+	lexical, ok := rootContent(data, %[3]q, %[4]q)
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decode%[2]s(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+`, f.entryHeader, f.name, f.element.Space, f.element.Local)
 }
 
 // source renders decodeN, calling parse, the function the Emitter wrote:
@@ -263,9 +367,14 @@ func (f fastFunc) source(parse string) string {
 // holds one, the governing mapping taken under b, the Go type test
 // fastTarget and the facet test collapseAlone for bool and integerStagesOf
 // for an integer. Its header names decl and its Loc, rendered against base,
-// and the simple type.
+// and the simple type, and its entryHeader decl and its Loc.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, base string) (f fastFunc, ok bool, err error) {
 	if decl.Abstract() {
+		return fastFunc{}, false, nil
+	}
+	// A nillable declaration brings in cvc-elt clause 3.2, under which
+	// xsi:nil="true" nills an element whose value no lexical gives.
+	if decl.Nillable() {
 		return fastFunc{}, false, nil
 	}
 	// A {value constraint} brings in cvc-elt clause 5, a stage the lexical
@@ -318,7 +427,8 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 		steps = "collapses the whiteSpace of a lexical of %[3]s, matches it against\n// xs:integer's pattern, compares it with the bounds of its {facets}, then maps\n// it to a %[4]s"
 	}
 	header := fmt.Sprintf("// decode%[4]s is generated from element %[1]s declared at %[2]s.\n// It "+steps+".\n", decl.Name().String(), headerLoc(base, decl.Loc()), typeName(st), name)
-	return fastFunc{name: name, header: header, literal: literal, imports: imports, target: target, stages: stages}, true, nil
+	entryHeader := fmt.Sprintf("// Decode%[3]s is generated from element %[1]s declared at %[2]s.\n// It decodes a document whose document element that declaration governs,\n// as package github.com/kud360/goxsd8/codegen's doc states under \"The\n// Emitter seam\".\n", decl.Name().String(), headerLoc(base, decl.Loc()), name)
+	return fastFunc{name: name, element: decl.Name(), header: header, entryHeader: entryHeader, literal: literal, imports: imports, target: target, stages: stages}, true, nil
 }
 
 // facetStages dispatches the facet test on a, the atomic st is declared over:
@@ -475,7 +585,7 @@ func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.E
 	return "", false, nil
 }
 
-// fastTarget returns the target emitFast asks an Emitter for when a type is
+// fastTarget returns the target fastFunction asks an Emitter for when a type is
 // declared over a: the bare Go type codec decodes a's values into, as codec's
 // atomicTypes holds it, for the atomics the package doc's "# The Emitter
 // seam" says the fast file covers.

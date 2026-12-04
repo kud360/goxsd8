@@ -439,6 +439,8 @@
 //	    xsd_gen.go in the -out directory, which is created with its
 //	    parents when absent, declaring a package named by the
 //	    directory's last path element (./gen/order/ is package order).
+//	    An xsd_fast_gen.go generated there earlier is written over with
+//	    its header and package clause alone.
 //	    Every -out lies in a Go module, which gives its package an
 //	    import path: the module path of the nearest go.mod at or above
 //	    the -out, then the -out's path below that go.mod's directory.
@@ -475,8 +477,9 @@
 //	    path element that is not a Go package name, as with -out
 //	    my-pkg or -out ., an -out repeating an earlier pair's, an -out
 //	    that exists and is not a directory or whose path runs through
-//	    a non-directory, an existing xsd_gen.go whose first line does not mark
-//	    it generated, which gen never overwrites, an -out with no
+//	    a non-directory, an existing xsd_gen.go or xsd_fast_gen.go whose
+//	    first line does not mark it generated, which gen never
+//	    overwrites, an -out with no
 //	    go.mod in it or any directory above it, one whose nearest
 //	    go.mod cannot be read or declares no module, and an -out whose
 //	    import path repeats an earlier pair's. A refusal stops no

@@ -13,10 +13,12 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 )
 
-// fileName is the one file Generate writes into each Target's Dir.
+// fileName is the file of type declarations Generate writes into each
+// Target's Dir, beside the fast file, fastFileName, as its doc states.
 const fileName = "xsd_gen.go"
 
 // generatedHeader is the first line of every file Generate writes, in the
@@ -48,6 +50,10 @@ type Target struct {
 	Package string
 	// Name names the target in Generate's errors; it may be empty.
 	Name string
+	// Backend supplies the governing mappings whose Emitters write the target's
+	// fast functions, as the package doc's "# The Emitter seam" states; a nil
+	// Backend writes none. CheckTargets does not read it.
+	Backend value.Backend
 }
 
 // targetName is the name Generate's doc gives the target at slice index i
@@ -91,7 +97,9 @@ func (t Target) failed(i int, err error) *TargetError {
 
 // Generate emits, for each target, one Go package of type declarations: the
 // file xsd_gen.go in the target's Dir, declaring the types the package doc's
-// "Coverage" states, in the order it states and named as "Naming" states. A
+// "Coverage" states, in the order it states and named as "Naming" states, and
+// beside it the file xsd_fast_gen.go of the fast functions the package doc's
+// "The Emitter seam" states, where the target's Backend gives any. A
 // target's Schema is its whole composed set, so its {element declarations}
 // (§3.17.1), and with them its file's top-level types, include those of every
 // imported or included document, the overriding declaration standing in for
@@ -127,8 +135,8 @@ func (t Target) failed(i int, err error) *TargetError {
 // The import name imp is O's Package unless that name is taken, and otherwise
 // that name followed by the smallest numeric suffix from 2 that is not. A name
 // is taken when it is a Go predeclared identifier, big, the name of one of T's
-// own top-level types, aliases included, or the import name of an earlier owner
-// in slice order.
+// own top-level types, aliases included, a name T's xsd_fast_gen.go declares,
+// or the import name of an earlier owner in slice order.
 //
 // A document that agrees with no earlier target defining it under the same
 // nearest go.mod, or breaks the closure condition, the target defines itself
@@ -139,7 +147,7 @@ func (t Target) failed(i int, err error) *TargetError {
 // writes a declaration belonging to no document only when one of its own
 // definitions reaches it, reaching read as agreement reads it above.
 //
-// The file is gofmt-formatted. Generate writes no go.mod and adds no
+// Each file is gofmt-formatted. Generate writes no go.mod and adds no
 // //go:generate line: the module the caller puts Dir in owns both.
 //
 // Generate runs in two phases. Phase 1 checks every target and builds its
@@ -194,11 +202,14 @@ func (t Target) failed(i int, err error) *TargetError {
 // name, stated above, precedes that text and is no part of it. The package
 // doc's "Coverage" section states what the generator accepts.
 //
-// Phase 2 creates Dir and its parents when absent. An existing xsd_gen.go is
-// overwritten only when its first line matches `^// Code generated .* DO NOT
-// EDIT\.$`; otherwise phase 1 fails. Generate never deletes a file and never
-// touches another file in Dir. An I/O failure during phase 2 is the only
-// failure that can leave some targets written and others not.
+// Phase 2 creates Dir and its parents when absent. An existing xsd_gen.go or
+// xsd_fast_gen.go is overwritten only when its first line matches `^// Code
+// generated .* DO NOT EDIT\.$`; otherwise phase 1 fails, whatever the
+// target's Backend. A target given no fast function writes no xsd_fast_gen.go
+// where none exists, and writes its header and package clause alone over an
+// existing one. Generate never deletes a file and never touches another file
+// in Dir. An I/O failure during phase 2 is the only failure that can leave
+// some targets written and others not.
 func Generate(targets []Target) []*TargetError {
 	var errs []*TargetError
 	units := make([]*unit, len(targets))
@@ -228,6 +239,31 @@ func Generate(targets []Target) []*TargetError {
 		if err := os.WriteFile(path, units[i].src, 0o644); err != nil {
 			return []*TargetError{t.failed(i, fmt.Errorf("writing %s: %w", path, err))}
 		}
+		if err := writeFast(t.Dir, t.Package, units[i].fastSrc); err != nil {
+			return []*TargetError{t.failed(i, err)}
+		}
+	}
+	return nil
+}
+
+// writeFast writes src, the fast file's source, into dir, the output
+// directory of the package pkg, or, where src is nil, what Generate's doc
+// states a target given no fast function writes, an existing fast file being
+// one checkDestination let phase 1 pass as generated.
+func writeFast(dir, pkg string, src []byte) error {
+	path := filepath.Join(dir, fastFileName)
+	if src == nil {
+		_, err := os.Lstat(path)
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("checking %s: %w", path, err)
+		}
+		src = fmt.Appendf(nil, "%s\n\npackage %s\n", generatedHeader, pkg)
+	}
+	if err := os.WriteFile(path, src, 0o644); err != nil {
+		return fmt.Errorf("writing %s: %w", path, err)
 	}
 	return nil
 }
@@ -248,7 +284,14 @@ func prepare(t Target, earlier []Target) (u *unit, declines []*DeclineError, err
 	if err != nil || len(declines) > 0 {
 		return nil, declines, err
 	}
-	u, err = newUnit(t.Package, base, mod, path, decls)
+	var fast []fastFunc
+	if t.Backend != nil {
+		fast, err = fastFunctions(t.Schema, t.Backend, base)
+		if err != nil {
+			return nil, nil, err
+		}
+	}
+	u, err = newUnit(t.Package, base, mod, path, decls, fast)
 	return u, nil, err
 }
 
@@ -261,13 +304,14 @@ func prepare(t Target, earlier []Target) (u *unit, declines []*DeclineError, err
 // non-empty Dir after filepath.Clean, the earlier target refused or not; when
 // filepath.Abs cannot make its Dir absolute; and when its Dir exists and is not a
 // directory, or runs through a path that exists and is not one, or holds an
-// xsd_gen.go that is not a regular file or that Generate's overwrite rule does
-// not let it replace, or either cannot be checked or read; when no go.mod lies in
-// its Dir or any directory above it; when the nearest one cannot be checked or
-// read, or holds no module directive; and when the import path Dir's doc derives
-// for it equals the one derived for an earlier target, the earlier target refused
-// or not. Generate states how the duplicate-Dir and duplicate-import-path
-// refusals name the earlier target, and the overwrite rule.
+// xsd_gen.go or xsd_fast_gen.go that is not a regular file or that Generate's
+// overwrite rule does not let it replace, or any of these cannot be checked or
+// read; when no go.mod lies in its Dir or any directory above it; when the
+// nearest one cannot be checked or read, or holds no module directive; and when
+// the import path Dir's doc derives for it equals the one derived for an earlier
+// target, the earlier target refused or not. Generate states how the
+// duplicate-Dir and duplicate-import-path refusals name the earlier target, and
+// the overwrite rule.
 func CheckTargets(targets []Target) []*TargetError {
 	var errs []*TargetError
 	for i, t := range targets {
@@ -412,11 +456,11 @@ func moduleDirective(data string) (string, bool) {
 	return "", false
 }
 
-// checkDestination fails unless phase 2 may write xsd_gen.go into dir: dir is
-// absent or a directory, and the file is absent or a regular file whose first
-// line marks it generated. A dir whose path runs through an existing path that
-// is not a directory fails naming that path, the one nonDirectoryAncestor
-// finds.
+// checkDestination fails unless phase 2 may write xsd_gen.go and the fast file
+// into dir: dir is absent or a directory, and each file, xsd_gen.go first, is
+// absent or a regular file whose first line marks it generated. A dir whose
+// path runs through an existing path that is not a directory fails naming
+// that path, the one nonDirectoryAncestor finds.
 func checkDestination(dir string) error {
 	info, err := os.Stat(dir)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -431,8 +475,18 @@ func checkDestination(dir string) error {
 	if !info.IsDir() {
 		return fmt.Errorf("the output directory %s exists and is not a directory", dir)
 	}
-	path := filepath.Join(dir, fileName)
-	info, err = os.Lstat(path)
+	for _, name := range []string{fileName, fastFileName} {
+		if err := checkOverwrite(filepath.Join(dir, name)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// checkOverwrite fails unless phase 2 may write the file at path: it is
+// absent, or a regular file whose first line marks it generated.
+func checkOverwrite(path string) error {
+	info, err := os.Lstat(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
