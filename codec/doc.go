@@ -21,6 +21,12 @@
 //	o, err := codec.Decode[order.Order](schema, backend, data, opts...)
 //	out, err := codec.Append(nil, schema, backend, name, *o, opts...)
 //
+// There order.Order is the type the goxsd8 gen command, or
+// [github.com/kud360/goxsd8/codegen.Generate], emits for order.xsd's order
+// declaration; codegen's "# Simple types" gives the Go type each builtin
+// simple type becomes (xs:positiveInteger a big.Int), and ExampleDecode runs
+// the whole path.
+//
 // Decodes today, under the conditions "# What decodes" states: atomic, list
 // and union simple types; top-level element declarations as document
 // elements; complex types of each content type; sequences, choices and all
