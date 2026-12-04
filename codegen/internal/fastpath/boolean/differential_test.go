@@ -238,6 +238,8 @@ var structuralRows = []documentRow{
 	{`<c xmlns="urn:boolean">true</c>`, "cvc-assess-elt"},
 	{`<b>true</b>`, "cvc-assess-elt"},
 	{`<b xmlns="urn:boolean"><c/>true</b>`, "cvc-type"},
+	{`<b xmlns="urn:boolean">true<c/></b>`, "cvc-type"},
+	{`<b xmlns="urn:boolean" schemaLocation="boolean.xsd">true</b>`, "cvc-type"},
 	{`<b xmlns="urn:boolean" foo="1">true</b>`, "cvc-type"},
 	{`<b xmlns="urn:boolean" xml:lang="en">true</b>`, "cvc-type"},
 	{xsi + ` xsi:foo="1">true</b>`, "cvc-type"},
@@ -269,7 +271,7 @@ func documentRows(t testing.TB) []documentRow {
 
 // validRows and invalidRows are the counts of documentRows codec.Decode[B]
 // decodes and does not, the figures TestDecodeB quotes.
-const validRows, invalidRows = 22, 30
+const validRows, invalidRows = 22, 32
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
