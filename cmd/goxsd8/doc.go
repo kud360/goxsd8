@@ -13,7 +13,7 @@
 //	    goxsd8 gen -schema order.xsd -out ./gen/order            # exit 0
 //
 //	Flags, each with the subcommands taking it, its topic and the paragraph
-//	stating it:
+//	stating it, a subcommand's paragraph being in goxsd8 <subcommand> -help:
 //	  -q         parse validate gen  informational output  Flags common to all subcommands
 //	  -v         parse validate gen  logging               Flags common to all subcommands
 //	  -strict    parse validate gen  schemaLocation skips  Flags common to all subcommands
@@ -65,10 +65,11 @@
 //	            name gives no format, a -schema that is - or cannot be
 //	            read) answers instead of it.
 //	4     2     validate: an instance left undecided, by a check the
-//	            assessment declined (validate's paragraph names its kinds)
-//	            or by a jsonsrc decline. Nothing was
-//	            proven invalid and something was not decided: not a pass,
-//	            so a gate that must fail closed treats 4 as a failure.
+//	            assessment declined (validate's paragraph, in goxsd8
+//	            validate -help, names its kinds) or by a jsonsrc decline.
+//	            Nothing was proven invalid and something was not decided:
+//	            not a pass, so a gate that must fail closed treats 4 as a
+//	            failure.
 //	            gen: a construct the generator declines, a generator
 //	            refusal and not a schema fault, so nothing is written.
 //	            Nothing was proven wrong and something was not done: not
@@ -172,10 +173,10 @@
 //	    own root document and its own run, in argument order — several
 //	    arguments are several compilations, not one set.
 //	    A rejected schema prints its first error on stderr, in the
-//	    rejection's template under Stderr lines (assembly stops
-//	    there, so a rejected schema is one error line). An argument
-//	    that cannot be read stops no run but its own: the arguments
-//	    after it are still compiled.
+//	    rejection's template under Stderr lines in goxsd8 -help
+//	    (assembly stops there, so a rejected schema is one error
+//	    line). An argument that cannot be read stops no run but its
+//	    own: the arguments after it are still compiled.
 //	    Some errors have no rule to cite and print the producing
 //	    component's own message instead, carrying what location they
 //	    have inside the sentence rather than as the <loc>: prefix.
@@ -234,15 +235,16 @@
 //	    one compilation, not one each — and - names standard input as an
 //	    instance, never as a schema.
 //	    A -schema document's own unresolved directive is named on
-//	    stderr as parse names a skipped directive, once for the set,
-//	    before any instance is assessed — and when the set does not
-//	    compile, for whichever documents the assembly reached, so one
+//	    stderr as parse names a skipped directive (goxsd8 parse -help),
+//	    once for the set, before any instance is assessed — and when
+//	    the set does not compile, for whichever documents the assembly
+//	    reached, so one
 //	    document's rejection does not silence another's shortfall. A
 //	    bare <xs:import> of a set that does not compile is named as
-//	    parse names it, its line saying to pass the document it imports
-//	    as another -schema or to add a schemaLocation to it. Under
-//	    -strict an unresolved-directive line charges the run 4 and
-//	    every instance is still assessed,
+//	    parse names it (goxsd8 parse -help), its line saying to pass
+//	    the document it imports as another -schema or to add a
+//	    schemaLocation to it. Under -strict an unresolved-directive
+//	    line charges the run 4 and every instance is still assessed,
 //	    and an XML instance's xsi:schemaLocation hint (below)
 //	    yielding no document, named on stderr against that instance,
 //	    charges that instance 4 likewise.
@@ -413,7 +415,8 @@
 //	    first, then the line of the fault that stopped its walk if one
 //	    did, then its undecided checks.
 //	    After the last instance, the run prints one counts line, the
-//	    last line on stderr, in the template Stderr lines gives.
+//	    last line on stderr, in the template given under Stderr lines
+//	    in goxsd8 -help.
 //	    Every key always appears, in that order, each count in decimal.
 //	    instances counts the instance arguments, each once, and is the
 //	    sum of the other four, which count each instance by its own
@@ -449,12 +452,12 @@
 //	    The comments of the generated file name each document by its
 //	    path relative to the -out directory, climbing with ../ out of
 //	    it. A rejected -schema prints its first error on stderr as
-//	    parse's does, the no-rule-to-cite lines, the
-//	    unresolved-directive lines and the bare <xs:import> lines
-//	    included, the last naming the -schema where parse's names the
-//	    argument. Under -strict an
-//	    unresolved-directive line of a compiled -schema is a failure
-//	    to compile charged 4, so nothing is written.
+//	    parse's does (goxsd8 parse -help), the no-rule-to-cite
+//	    lines, the unresolved-directive lines and the bare <xs:import>
+//	    lines included, the last naming the -schema where parse's names
+//	    the argument. Under -strict an unresolved-directive line of a
+//	    compiled -schema is a failure to compile charged 4, so nothing
+//	    is written.
 //	    Pairs whose -out lies under the same nearest go.mod share a
 //	    document whose generated types agree, the declarations each
 //	    would emit for it being the same text: the earliest such
