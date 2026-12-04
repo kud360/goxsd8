@@ -219,7 +219,7 @@ func TestValidateLexicalListSplitsOnXMLSpaceOnly(t *testing.T) {
 		{" aa  bb ", 2},
 		{"", 0},
 		{"ABC\u0085DEF", 1},
-		{"ABC DEF", 1},
+		{"ABC\u2028DEF", 1},
 		{"ABC\fDEF", 1},
 	}
 	for _, tc := range cases {

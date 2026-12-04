@@ -2329,7 +2329,7 @@ func TestProduceFacetFixedActualValue(t *testing.T) {
 // default — so it is a positioned rejection, not a silent {fixed} = false. Case
 // matters ("TRUE" is not a booleanRep), and collapse never rescues an empty
 // value. The &#xA0; case pins §4.3.6's whitespace class: NBSP is a legal XML Char
-// that collapse PRESERVES, so " true" stays outside booleanRep even though
+// that collapse PRESERVES, so `"\u00a0true"` stays outside booleanRep even though
 // Go's unicode.IsSpace (and hence strings.TrimSpace) would cut it.
 func TestProduceFacetFixedOutOfLexicalSpaceRejected(t *testing.T) {
 	for _, lexical := range []string{"yes", "TRUE", "True", "", "  ", "2", "true false", "&#xA0;true"} {

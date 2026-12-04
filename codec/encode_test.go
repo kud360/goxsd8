@@ -1538,7 +1538,7 @@ func TestAppendLists(t *testing.T) {
 	t.Run("string items holding white space S is not", func(t *testing.T) {
 		// U+00A0 and U+0085 are unicode.IsSpace's and no list separator,
 		// which is XML's S (Datatypes §2.4.1.2, cvc-datatype-valid 2.2).
-		roundTrip(t, schema, sname("sl"), strList{"a b", "\u0085"}, "<sl xmlns=\"urn:s\">a b \u0085</sl>", sameLists[strList])
+		roundTrip(t, schema, sname("sl"), strList{"a\u00a0b", "\u0085"}, "<sl xmlns=\"urn:s\">a\u00a0b \u0085</sl>", sameLists[strList])
 	})
 	t.Run("double element", func(t *testing.T) {
 		roundTrip(t, schema, sname("dl"), dblList{1, -0.5, math.Inf(1)}, `<dl xmlns="urn:s">1.0E0 -5.0E-1 INF</dl>`, sameLists[dblList])

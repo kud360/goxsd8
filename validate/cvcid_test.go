@@ -673,14 +673,14 @@ func TestIDREFSItemsSplitOnXMLSpaceAlone(t *testing.T) {
 	schema := idSchema(t)
 
 	icWantCharges(t, icAssess(t, schema,
-		icRoot(idItem(2, "xid", "a b"), idItem(3, "refs", "a b"))))
+		icRoot(idItem(2, "xid", "a\u1680b"), idItem(3, "refs", "a\u1680b"))))
 }
 
 // valueTokens splits on XML white space alone. A U+00A0 or U+2028 inside an
 // item cannot reach it end to end — xs:NCName's String Valid check rejects
 // the item first — so these rows sit here.
 func TestValueTokensSplitOnXMLSpaceAlone(t *testing.T) {
-	for _, lexical := range []string{"a b", "a b", "a b"} {
+	for _, lexical := range []string{"a\u00a0b", "a\u2028b", "a\u1680b"} {
 		if got := valueTokens(lexical, true); len(got) != 1 || got[0] != lexical {
 			t.Errorf("valueTokens(%q, true) = %q, want the one token %q", lexical, got, lexical)
 		}

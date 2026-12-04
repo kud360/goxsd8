@@ -58,7 +58,7 @@ func TestProduceUnionMemberTypesSplitOnXMLSpace(t *testing.T) {
 			t.Fatalf("Produce: %v", err)
 		}
 		u := mustSimpleType(t, s, xsd.QName{Space: "urn:x", Local: "U"})
-		want := []xsd.QName{{Space: "urn:x", Local: "a b"}}
+		want := []xsd.QName{{Space: "urn:x", Local: "a\u1680b"}}
 		if got := memberNames(mustMembers(t, s, u)); !slices.Equal(got, want) {
 			t.Errorf("U {member type definitions} = %v, want %v", got, want)
 		}
@@ -85,7 +85,7 @@ func TestProduceSubstitutionGroupSplitOnXMLSpace(t *testing.T) {
 		if !ok {
 			t.Fatalf("element m not found")
 		}
-		want := []xsd.QName{{Space: "urn:x", Local: "h k"}}
+		want := []xsd.QName{{Space: "urn:x", Local: "h\u1680k"}}
 		if got := m.SubstitutionGroupAffiliationNames(); !slices.Equal(got, want) {
 			t.Errorf("m {substitution group affiliations} = %v, want %v", got, want)
 		}
@@ -127,10 +127,10 @@ func TestProduceWildcardNamespaceSplitOnXMLSpace(t *testing.T) {
 		attr, sp, want string
 		variety        xsd.NamespaceConstraintVariety
 	}{
-		{"namespace", "&#xA0;", "urn:a urn:b", xsd.NamespaceConstraintEnumeration},
-		{"namespace", "&#x2028;", "urn:a urn:b", xsd.NamespaceConstraintEnumeration},
-		{"notNamespace", "&#xA0;", "urn:a urn:b", xsd.NamespaceConstraintNot},
-		{"notNamespace", "&#x2028;", "urn:a urn:b", xsd.NamespaceConstraintNot},
+		{"namespace", "&#xA0;", "urn:a\u00a0urn:b", xsd.NamespaceConstraintEnumeration},
+		{"namespace", "&#x2028;", "urn:a\u2028urn:b", xsd.NamespaceConstraintEnumeration},
+		{"notNamespace", "&#xA0;", "urn:a\u00a0urn:b", xsd.NamespaceConstraintNot},
+		{"notNamespace", "&#x2028;", "urn:a\u2028urn:b", xsd.NamespaceConstraintNot},
 	} {
 		t.Run(tc.attr+" joined by "+tc.sp, func(t *testing.T) {
 			body := `<xs:complexType name="CT"><xs:sequence>` +
@@ -168,7 +168,7 @@ func TestProduceNotQNameSplitOnXMLSpace(t *testing.T) {
 			t.Fatalf("Produce: %v", err)
 		}
 		nc := wildcardOfCT(t, s, "urn:x").NamespaceConstraint()
-		if nc.AllowsName(xsd.QName{Space: "urn:x", Local: "a b"}) {
+		if nc.AllowsName(xsd.QName{Space: "urn:x", Local: "a\u1680b"}) {
 			t.Errorf("AllowsName admitted {urn:x}a\\u1680b, the one notQName member")
 		}
 		if !nc.AllowsName(xsd.QName{Space: "urn:x", Local: "a"}) {

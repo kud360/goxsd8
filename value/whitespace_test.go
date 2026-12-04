@@ -29,7 +29,7 @@ func TestNormalizeWhiteSpaceModes(t *testing.T) {
 // TestCollapseKeepsNonAsciiSpace confirms collapse touches only #x20:
 // a non-breaking space (U+00A0) is not collapsed or trimmed.
 func TestCollapseKeepsNonAsciiSpace(t *testing.T) {
-	const nbsp = " "
+	const nbsp = "\u00a0"
 	got := normalizeWhiteSpace(nbsp+"a"+nbsp, collapseWS)
 	if got != nbsp+"a"+nbsp {
 		t.Errorf("collapse altered non-#x20 whitespace: got %q", got)
@@ -43,7 +43,7 @@ func TestCollapseKeepsNonAsciiSpace(t *testing.T) {
 // under a scan that also rewrites a byte ≥ 0x80.
 func TestNormalizeWhiteSpaceKeepsBytes(t *testing.T) {
 	const (
-		nbsp  = " "
+		nbsp  = "\u00a0"
 		plane = "\U0001F600" // supplementary plane, four bytes
 		fffd  = "�"
 	)

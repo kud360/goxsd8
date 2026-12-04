@@ -478,10 +478,10 @@ func TestReflowDropsATrailingRun(t *testing.T) {
 // single-space join turned into U+0020, changing the value the comment quotes.
 func TestReflowKeepsANonASCIISpace(t *testing.T) {
 	para := []commentpara.Line{
-		{Num: 1, Raw: "// so \" true\" stays", Body: " so \" true\" stays"},
+		{Num: 1, Raw: "// so \"\u00a0true\" stays", Body: " so \"\u00a0true\" stays"},
 		{Num: 2, Raw: "// out", Body: " out"},
 	}
-	want := "// so \" true\" stays out"
+	want := "// so \"\u00a0true\" stays out"
 	if got := reflow(para, 80, 0); len(got) != 1 || got[0] != want {
 		t.Fatalf("reflow = %q, want [%q]", got, want)
 	}

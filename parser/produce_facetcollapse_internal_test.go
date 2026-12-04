@@ -17,8 +17,8 @@ func TestFacetValueLexicalCollapse(t *testing.T) {
 		want    string
 	}{
 		{xsd.FacetWhiteSpace, "\t col \n\r lapse ", "col lapse"},
-		{xsd.FacetLength, " 5  ", " 5  "},
-		{xsd.FacetMinScale, " 1  2 ", "1  2"},
+		{xsd.FacetLength, "\u00a05 \u00a0", "\u00a05 \u00a0"},
+		{xsd.FacetMinScale, " 1\u00a0 2 ", "1\u00a0 2"},
 		{xsd.FacetPattern, "\t a  b ", "\t a  b "},
 	}
 	for _, tc := range cases {

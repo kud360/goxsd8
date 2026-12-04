@@ -93,7 +93,7 @@ func TestAssertionStringFunctions(t *testing.T) {
 		{"normalize-space($value) = '100'", " \t100\n ", true},
 		{"normalize-space($value) = '1 00'", "1 \r\n 00", true},
 		{"normalize-space($value) = '100'", " 1 00 ", false},
-		{"normalize-space($value) = '100'", " 100", false},
+		{"normalize-space($value) = '100'", "\u00a0100", false},
 	} {
 		if got := afEvalValue(t, tc.expr, str, tc.lexical); got != tc.want {
 			t.Errorf("Evaluate(%q) over $value %q = %v, want %v", tc.expr, tc.lexical, got, tc.want)
