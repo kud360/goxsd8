@@ -33,6 +33,11 @@ Usage:
   goxsd8 validate [-q] [-v] [-strict] [-format xml|json|ber (not yet implemented)] [-no-hints] -schema <schema.xsd> [-schema <s2>]... <instance>...
   goxsd8 gen [-q] [-v] [-strict] -schema <schema.xsd> -out <dir> [-schema <s2> -out <d2>]...
 
+  For example, run from testdata/readme in the module source:
+      goxsd8 parse order.xsd items.xsd                         # exit 0
+      goxsd8 validate -schema order.xsd order.xml order.json   # exit 0
+      goxsd8 gen -schema order.xsd -out ./gen/order            # exit 0
+
   Flags, each with the subcommands taking it, its topic and the paragraph
   stating it:
     -q         parse validate gen  informational output  Flags common to all subcommands
@@ -286,7 +291,9 @@ Usage:
       a directory, and stops no instance but its own.
       xsi:schemaLocation hints on the document element of an XML
       instance augment the schema set for that instance (resolved
-      relative to the instance; disable with -no-hints). A hint the
+      relative to the instance; disable with -no-hints) and replace
+      no -schema: -schema is required whatever hints an instance
+      carries. A hint the
       set will not compose with is the instance's own fault, not
       the schema set's: it is reported on stderr naming that
       instance, whose hints are then dropped, and it is assessed
