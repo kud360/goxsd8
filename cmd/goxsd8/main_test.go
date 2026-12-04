@@ -754,6 +754,72 @@ func TestUsagePipelineExample(t *testing.T) {
 	}
 }
 
+// usageExamplesLead opens usage's paragraph of one command line per
+// subcommand, which runs to the first blank line after it.
+const usageExamplesLead = "\n  For example, run from testdata/readme in the module source:\n"
+
+// usageExampleLine matches a line of that paragraph: the command line, then
+// the exit code it is shown to answer with.
+var usageExampleLine = regexp.MustCompile(`^      goxsd8 (.*?) +# exit ([0-9]+)$`)
+
+// TestUsageExamplesFirst holds usage's paragraph of example command lines to
+// what the Goal of #4383 asks of it: it stands before the flag index, so
+// before every subcommand's own paragraph, it shows exactly one line per
+// subcommand in subcommands' order, and each line, run from testdata/readme as
+// the paragraph says, exits with the code it shows. A line naming a file that
+// directory lacks, or misspelling a flag, fails it. The gen line writes
+// ./gen/order there, which the checkout ignores.
+func TestUsageExamplesFirst(t *testing.T) {
+	at := strings.Index(usage, usageExamplesLead)
+	if at < 0 {
+		t.Fatalf("usage has no %q line", strings.TrimSpace(usageExamplesLead))
+	}
+	leadLine := strings.Count(usage[:at], "\n") + 1
+	firstRow := slices.IndexFunc(strings.Split(usage, "\n"), flagIndexRow.MatchString)
+	if firstRow < leadLine {
+		t.Errorf("usage's example paragraph opens at line %d, after its flag index's first row at line %d", leadLine+1, firstRow+1)
+	}
+	para, _, _ := strings.Cut(usage[at+len(usageExamplesLead):], "\n\n")
+
+	t.Chdir(filepath.Join("..", "..", "testdata", "readme"))
+	var names []string
+	for _, line := range strings.Split(para, "\n") {
+		m := usageExampleLine.FindStringSubmatch(line)
+		if m == nil {
+			t.Errorf("usage's example line %q is not spelled \"      goxsd8 <args>  # exit N\"", line)
+			continue
+		}
+		args := strings.Fields(m[1])
+		names = append(names, args[0])
+		wantCode, err := strconv.Atoi(m[2])
+		if err != nil {
+			t.Fatalf("usage's example line %q: exit code: %v", line, err)
+		}
+		var stdout, stderr bytes.Buffer
+		if code := run(args, &stdout, &stderr); code != wantCode {
+			t.Errorf("usage's example goxsd8 %s exits %d, and usage shows %d (stderr %q)", m[1], code, wantCode, stderr.String())
+		}
+	}
+	if !slices.Equal(names, subcommands) {
+		t.Errorf("usage's example lines run %q, and usage shows one line for each of %q, in that order", names, subcommands)
+	}
+}
+
+// usageHintsNeedSchema is the validate paragraph's clause saying hints never
+// stand in for -schema: validate refuses an invocation with no -schema before
+// it opens any instance, so before any hint is read (#4383).
+const usageHintsNeedSchema = "-schema is required whatever hints an instance carries."
+
+// TestUsageHintsNeedSchema holds usage's validate paragraph to
+// usageHintsNeedSchema, compared with runs of whitespace read as one space.
+func TestUsageHintsNeedSchema(t *testing.T) {
+	_, validate, _ := strings.Cut(usage, "\n  validate:\n")
+	validate, _, _ = strings.Cut(validate, "\n\n")
+	if !strings.Contains(strings.Join(strings.Fields(validate), " "), usageHintsNeedSchema) {
+		t.Errorf("usage's validate paragraph does not say %q, so a reader of its hints sentence takes hints to replace -schema", usageHintsNeedSchema)
+	}
+}
+
 // usageKindsLead opens usage's list of the kinds of declined check, whose
 // items follow it one per "- <kind>:" line.
 const usageKindsLead = "A declined check is one of these kinds:\n"

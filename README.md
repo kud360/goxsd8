@@ -211,6 +211,10 @@ goxsd8: validate: instances=1 clean=0 undecided=1 invalid=0 faulted=0
 `goxsd8 -help` states the JSON shape in brief, and
 `go doc github.com/kud360/goxsd8/validate/jsonsrc` renders the full mapping.
 
+In a pipeline, pass `-strict`: without it a skipped `<xs:include>` or
+`<xs:import>` is only a stderr note, and the "In a pipeline" paragraph of
+`goxsd8 -help` states what `-strict` charges instead.
+
 In your own module, run `gen` through `go generate`: put the directive in a
 Go file of the package whose directory the paths start from, such as
 `gen.go` in the module root,
