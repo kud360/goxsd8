@@ -286,6 +286,32 @@ func TestEmitFastImportNames(t *testing.T) {
 	}
 }
 
+// TestEmitFastAliasedEntry pins the fast file of a target importing a
+// document: c imports shared.xsd from a, aliasing B = a.B, and its fast file
+// still declares DecodeB and decodeB over the alias, beside DecodeY of its own
+// y; a's and c's files type-check together.
+func TestEmitFastAliasedEntry(t *testing.T) {
+	docs := []schemaDoc{
+		{location: "shared.xsd", targetNamespace: "urn:s", body: `<xs:element name="b" type="xs:boolean"/>`},
+		{location: "a.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="x" type="xs:string"/>`},
+		{location: "c.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="y" type="xs:int"/>`},
+	}
+	root := moduleTempDir(t)
+	targets := []Target{
+		{Schema: parseDocs(t, "a.xsd", docs), Dir: filepath.Join(root, "a"), Package: "a", Backend: strict.New()},
+		{Schema: parseDocs(t, "c.xsd", docs), Dir: filepath.Join(root, "c"), Package: "c", Backend: strict.New()},
+	}
+	srcs := generateAll(t, targets)
+	fast := []string{read(t, filepath.Join(targets[0].Dir, fastFileName)), read(t, filepath.Join(targets[1].Dir, fastFileName))}
+	assertLines(t, "c's file", srcs[1], []string{"type B = a.B"}, nil)
+	assertLines(t, "c's fast file", fast[1], []string{
+		"func DecodeB(data []byte) (B, error) {",
+		"func decodeB(lexical []byte) (B, error) {",
+		"func DecodeY(data []byte) (Y, error) {",
+	}, nil)
+	checkPackages(t, []string{"example.com/m/a", "example.com/m/c"}, [][]string{{srcs[0], fast[0]}, {srcs[1], fast[1]}})
+}
+
 // TestEmitFastImports pins the import gate's other side: a function importing
 // the standard library and xsderr is emitted, each path once and sorted.
 func TestEmitFastImports(t *testing.T) {
