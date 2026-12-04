@@ -703,7 +703,7 @@
 // The CLI is a thin shell over the library for the capabilities it runs
 // today: schema compilation and XML instance assessment are reachable through
 // parser, xsd, validate and validate/xmlsrc, which reads a DOCTYPE the way
-// validate does, and the README shows both routes for them; JSON instance
+// validate does, and validate's ExampleResult runs that route; JSON instance
 // assessment is validate/jsonsrc's Validate, which -format json calls. That
 // mapping is not whole: the inputs it still declines (its doc's Every decline)
 // reach the exit-4 decline line above rather than a verdict. Code generation is
