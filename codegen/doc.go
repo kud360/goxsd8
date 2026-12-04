@@ -1160,7 +1160,7 @@
 //
 //	func DecodeN(data []byte) (N, error)
 //
-// unless the package already declares the name DecodeN. A nil error means
+// unless xsd_gen.go declares a type named DecodeN. A nil error means
 // codec.Decode[N], called with the target's Schema and Backend and no option,
 // returns a pointer to a value equal to the one DecodeN returns. Any other
 // error wraps errors.ErrUnsupported and nothing else, comes with the zero N
