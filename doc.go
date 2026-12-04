@@ -2,9 +2,8 @@
 // instance validator, an XPath 2.0 engine, and a code generator emitting Go
 // type declarations.
 //
-// The module is organized as a strict dependency DAG (see
-// docs/ARCHITECTURE.md). Start here; each package's own doc states what
-// it implements today:
+// The module is organized as a strict dependency DAG. Start here; each
+// package's own doc states what it implements today:
 //
 //   - xsderr — structured errors that carry a spec rule ID and a source
 //     location
@@ -23,10 +22,10 @@
 //   - cmd/goxsd8 — the command-line interface
 //
 // The parser's default value backend is builtin/strict (strict.New), the
-// one README's "### Library" section passes in its runnable walk-through.
-// The list is not every importable package; of those it leaves out, the
-// packages under tools/ are development tooling — the commands run with go
-// tool and the packages they import — and conformance is test-only.
+// one validate's ExampleResult passes to parser.Parse. The list is not
+// every importable package; of those it leaves out, the packages under
+// tools/ are development tooling — the commands run with go tool and the
+// packages they import — and conformance is test-only.
 //
 // This root package holds no code; it exists to document the module and
 // to host repo-wide go:generate directives.

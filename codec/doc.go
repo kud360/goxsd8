@@ -730,8 +730,8 @@
 // remove; in an attribute value it escapes '"' as &quot;, TAB as &#x9; and LF as &#xA;, which
 // attribute-value normalization (§3.3.3) would otherwise turn into spaces; and every other
 // character, TAB and LF in content and the apostrophe everywhere, is written as itself. So the
-// Order codegen emits for README's order.xsd, of Item {"a"} and Kind "k", is written <order
-// xmlns="urn:o" kind="k"><item>a</item></order>.
+// overview's order.Order, of Item {"a"} and Kind "k", is written <order xmlns="urn:o"
+// kind="k"><item>a</item></order>.
 //
 // # Debuggability
 //
