@@ -173,7 +173,8 @@ func NewReader(uri string, r io.Reader) *Reader {
 // declarations are read on the way past (see HasUnparsedEntity), and a reference
 // to an internal entity one declares is replaced by the nodes its replacement
 // text parses to (see included). Malformed input, unbound namespace prefixes,
-// and mismatched or unclosed tags are returned as errors carrying an xsderr.Loc
+// names that are no QName (the package doc's "Namespace-scoped" contract), and
+// mismatched or unclosed tags are returned as errors carrying an xsderr.Loc
 // — never as a panic (see the fuzz target).
 func (r *Reader) Token() (Node, error) {
 	if len(r.pending) > 0 {
@@ -487,7 +488,8 @@ func (r *Reader) checkDeclaration(pi xml.ProcInst, loc xsderr.Loc) error {
 
 // startElement resolves an element's name, tag, and attributes, attrs, against
 // the scope its declarations establish, pushes an open-element frame, and
-// returns the node.
+// returns the node. It charges a tag with an empty prefix or local part
+// (emptyQNamePart) as the package doc's "Namespace-scoped" contract states.
 func (r *Reader) startElement(tag xml.Name, attrs []rawAttr, loc xsderr.Loc) (*StartElement, error) {
 	if err := checkReserved(attrs); err != nil {
 		return nil, err
@@ -499,6 +501,9 @@ func (r *Reader) startElement(tag xml.Name, attrs []rawAttr, loc xsderr.Loc) (*S
 
 	if tag.Space == xmlnsPrefix {
 		return nil, xsderr.New(xsderr.RuleXMLWellFormed, loc, "%q is a reserved prefix and cannot name an element", xmlnsPrefix)
+	}
+	if emptyQNamePart(tag) {
+		return nil, xsderr.New(xsderr.RuleXMLWellFormed, loc, "element name %q has an empty prefix or local part, but Namespaces in XML [7] QName requires each to be a non-empty [4] NCName", rawName(tag))
 	}
 	space, ok := child.lookup(tag.Space)
 	if !ok {
@@ -646,14 +651,20 @@ func bindingsOf(attrs []rawAttr) []binding {
 // resolveAttrs resolves the non-declaration attributes of an element against
 // scope s, in document order (STYLE D2: order is preserved, no map). An
 // unprefixed attribute is in no namespace; a prefixed one whose prefix is
-// unbound is an error, located at that attribute's own name. Each Attribute
-// keeps the position of its own name (rawAttr).
+// unbound is an error, located at that attribute's own name. It charges a name
+// with an empty prefix or local part (emptyQNamePart) as the package doc's
+// "Namespace-scoped" contract states, xmlns: and :xmlns among them, which
+// isDeclaration takes for no declaration. Each Attribute keeps the position of
+// its own name (rawAttr).
 func resolveAttrs(attrs []rawAttr, s *scope) ([]Attribute, error) {
 	var out []Attribute
 	for _, ra := range attrs {
 		a := ra.attr
 		if isDeclaration(a) {
 			continue
+		}
+		if emptyQNamePart(a.Name) {
+			return nil, xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "attribute name %q has an empty prefix or local part, but Namespaces in XML [7] QName requires each to be a non-empty [4] NCName", rawName(a.Name))
 		}
 		space := ""
 		if a.Name.Space != "" {
@@ -675,6 +686,15 @@ func isDeclaration(a xml.Attr) bool {
 		return true
 	}
 	return a.Name.Space == "" && a.Name.Local == xmlnsPrefix
+}
+
+// emptyQNamePart reports whether n, an element or attribute name as
+// internal/xmltok's nsname splits it, fails Namespaces in XML [7] QName by an
+// empty prefix or local part: nsname returns such a name whole as Local, so it
+// is a Local holding a colon under an empty Space, a lone ":" included. A
+// second colon never reaches here, since nsname fails it itself.
+func emptyQNamePart(n xml.Name) bool {
+	return n.Space == "" && strings.Contains(n.Local, ":")
 }
 
 // rawName renders a RawToken name (Space holds the raw prefix) as it appeared

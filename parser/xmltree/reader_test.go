@@ -1117,3 +1117,68 @@ func TestDecoderRefusalKeepsItsOwnText(t *testing.T) {
 		t.Errorf("error %v: want the refusal wrapped and quoted whole", err)
 	}
 }
+
+// TestEmptyQNamePartIsRejected pins that an element or attribute name whose
+// prefix or local part is empty, in the document or in an internal entity's
+// replacement text, is a located RuleXMLWellFormed fault (Namespaces in XML
+// [7] QName, [4] NCName): an element's at its start tag's '<', an attribute's
+// at its own name, and in replacement text at the entity reference, never a
+// name whose local part carries the colon. The accepted rows are guards
+// against a charge on every colon-bearing name, and the two-colon rows
+// against loosening the decoder's own refusal of a second colon, which it
+// locates after the name.
+func TestEmptyQNamePartIsRejected(t *testing.T) {
+	const fault = " has an empty prefix or local part, but Namespaces in XML [7] QName requires each to be a non-empty [4] NCName"
+	entity := func(text string) string { return `<!DOCTYPE d [<!ENTITY e "` + text + `">]><d>&e;</d>` }
+	for _, tc := range []struct {
+		doc, want string
+	}{
+		{`<d :lang="en"/>`, `t.xml:1:4: [xml-wf] attribute name ":lang"` + fault},
+		{`<d p:="en" xmlns:p="urn:p"/>`, `t.xml:1:4: [xml-wf] attribute name "p:"` + fault},
+		{`<:d/>`, `t.xml:1:1: [xml-wf] element name ":d"` + fault},
+		{`<p:/>`, `t.xml:1:1: [xml-wf] element name "p:"` + fault},
+		{`<:/>`, `t.xml:1:1: [xml-wf] element name ":"` + fault},
+		{`<d :="1"/>`, `t.xml:1:4: [xml-wf] attribute name ":"` + fault},
+		{`<d xmlns:="urn:x"/>`, `t.xml:1:4: [xml-wf] attribute name "xmlns:"` + fault},
+		{`<d :xmlns="urn:x"/>`, `t.xml:1:4: [xml-wf] attribute name ":xmlns"` + fault},
+		{`<d a="1" :b="2"/>`, `t.xml:1:10: [xml-wf] attribute name ":b"` + fault},
+		{`<:d xmlns="urn:x"/>`, `t.xml:1:1: [xml-wf] element name ":d"` + fault},
+		{`<r xmlns="urn:x"><:d/></r>`, `t.xml:1:18: [xml-wf] element name ":d"` + fault},
+		{entity(`<:x/>`), `t.xml:1:38: [xml-wf] element name ":x"` + fault},
+		{entity(`<x :a='1'/>`), `t.xml:1:44: [xml-wf] attribute name ":a"` + fault},
+		{`<d a:b:c="1" xmlns:a="urn:a"/>`, `t.xml:1:9: [xml-wf] expected attribute name in element`},
+		{`<a:b:c xmlns:a="urn:a"/>`, `t.xml:1:7: [xml-wf] expected element name after <`},
+	} {
+		t.Run(tc.doc, func(t *testing.T) {
+			_, err := collect(t, "t.xml", tc.doc)
+			wantWellFormednessError(t, err)
+			if !strings.HasPrefix(fmt.Sprint(err), tc.want) {
+				t.Errorf("error = %q, want it to open %q", err, tc.want)
+			}
+		})
+	}
+	for _, tc := range []struct {
+		doc string
+		// names is the document element's name and then each attribute's,
+		// each rendered {space}local.
+		names []string
+	}{
+		{`<d xml:lang="en"/>`, []string{"{}d", "{" + xmltree.XMLNamespaceURI + "}lang"}},
+		{`<p:d xmlns:p="urn:p" p:a="1" b="2"/>`, []string{"{urn:p}d", "{urn:p}a", "{}b"}},
+	} {
+		t.Run(tc.doc, func(t *testing.T) {
+			nodes, err := collect(t, "t.xml", tc.doc)
+			if err != nil {
+				t.Fatalf("collect: %v, want the document accepted", err)
+			}
+			start := nodes[0].(*xmltree.StartElement)
+			got := []string{"{" + start.Name().Space() + "}" + start.Name().Local()}
+			for _, a := range start.Attributes() {
+				got = append(got, "{"+a.Name().Space()+"}"+a.Name().Local())
+			}
+			if fmt.Sprint(got) != fmt.Sprint(tc.names) {
+				t.Errorf("names = %v, want %v", got, tc.names)
+			}
+		})
+	}
+}

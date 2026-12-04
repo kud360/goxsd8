@@ -23,7 +23,13 @@
 //     xml bound to any name but XMLNamespaceURI, or either reserved
 //     namespace name bound to another prefix or declared as the default —
 //     is rejected as RuleXMLWellFormed at the declaration, in either XML
-//     version.
+//     version. An element or attribute name, in the document or in an
+//     entity's replacement text, that does not match Namespaces in XML [7]
+//     QName is rejected as RuleXMLWellFormed: one with an empty prefix or
+//     local part (":lang", "p:", ":") by the reader at the name — an
+//     element's start tag, an attribute's own name — and one with a second
+//     colon by the decoder (internal/xmltok), after the name; in
+//     replacement text either is located at the entity reference.
 //   - Every node (element, attribute, character data) answers Loc()
 //     (URI, line, column) and, for character content, the byte offset —
 //     decode errors downstream cite it.
