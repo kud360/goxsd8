@@ -571,9 +571,9 @@ https://github.com/kud360/goxsd8/tree/main/cmd/goxsd8.
 `
 
 // synopsisIndent is the indent of a subcommand's synopsis line in usage. The
-// prose lines that open with goxsd8 and a name sit in column 0 (goxsd8 parse
-// compiles ...), so anchoring on these exact two spaces is what keeps
-// synopsisLines off them.
+// other lines that open with goxsd8 and a name sit in column 0 (goxsd8 parse
+// compiles ...) or six spaces in (the example lines under the synopses), so
+// anchoring on these exact two spaces is what keeps synopsisLines off them.
 const synopsisIndent = "  "
 
 // synopsisLines returns every line of usage spelled as name's synopsis line,
