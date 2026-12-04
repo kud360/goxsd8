@@ -119,13 +119,30 @@ type element struct {
 	runtime func(t testing.TB, schema *xsd.Schema, lexical string) outcome
 	// allocs is testing.AllocsPerRun of decodeN on lexical.
 	allocs func(lexical string) float64
+	// xsiType is a QName an xsi:type attribute names the element's own type
+	// by, under xsiTag's bindings, empty for an anonymous type.
+	xsiType string
+	// check is checkEntry of DecodeN on doc.
+	check func(t testing.TB, schema *xsd.Schema, doc []byte) bool
+	// outcome is codecOutcome of codec.Decode[N]'s error on doc.
+	outcome func(schema *xsd.Schema, doc []byte) string
 }
 
-// elementOf is the element local, whose type is N and fast function decode.
-func elementOf[N any](local string, decode func([]byte) (N, error)) element {
+// elementOf is the element local, whose type is N, named xsiType, and whose
+// fast function and entry are decode and entry.
+func elementOf[N comparable](local, xsiType string, decode, entry func([]byte) (N, error)) element {
 	return element{
-		local: local,
-		fast:  func(lexical string) outcome { return outcomeOf(decode([]byte(lexical))) },
+		local:   local,
+		xsiType: xsiType,
+		check: func(t testing.TB, schema *xsd.Schema, doc []byte) bool {
+			t.Helper()
+			return checkEntry(t, schema, local, entry, doc)
+		},
+		outcome: func(schema *xsd.Schema, doc []byte) string {
+			_, err := codec.Decode[N](schema, strict.New(), doc)
+			return codecOutcome(err)
+		},
+		fast: func(lexical string) outcome { return outcomeOf(decode([]byte(lexical))) },
 		runtime: func(t testing.TB, schema *xsd.Schema, lexical string) outcome {
 			v, err := codec.Decode[N](schema, strict.New(), document(t, local, lexical))
 			if err == nil {
@@ -147,16 +164,16 @@ func elementOf[N any](local string, decode func([]byte) (N, error)) element {
 
 // elements are integers.xsd's top-level elements, in document order.
 var elements = []element{
-	elementOf("long", decodeLong),
-	elementOf("int", decodeInt),
-	elementOf("short", decodeShort),
-	elementOf("byte", decodeByte),
-	elementOf("unsignedLong", decodeUnsignedLong),
-	elementOf("unsignedInt", decodeUnsignedInt),
-	elementOf("unsignedShort", decodeUnsignedShort),
-	elementOf("unsignedByte", decodeUnsignedByte),
-	elementOf("percent", decodePercent),
-	elementOf("tenth", decodeTenth),
+	elementOf("long", "xs:long", decodeLong, DecodeLong),
+	elementOf("int", "xs:int", decodeInt, DecodeInt),
+	elementOf("short", "xs:short", decodeShort, DecodeShort),
+	elementOf("byte", "xs:byte", decodeByte, DecodeByte),
+	elementOf("unsignedLong", "xs:unsignedLong", decodeUnsignedLong, DecodeUnsignedLong),
+	elementOf("unsignedInt", "xs:unsignedInt", decodeUnsignedInt, DecodeUnsignedInt),
+	elementOf("unsignedShort", "xs:unsignedShort", decodeUnsignedShort, DecodeUnsignedShort),
+	elementOf("unsignedByte", "xs:unsignedByte", decodeUnsignedByte, DecodeUnsignedByte),
+	elementOf("percent", "i:percent", decodePercent, DecodePercent),
+	elementOf("tenth", "", decodeTenth, DecodeTenth),
 }
 
 // disagreements counts, for lexical on el, a value disagreement where one
@@ -320,4 +337,209 @@ func TestFastAllocs(t *testing.T) {
 		t.Fatal("no seed decodes")
 	}
 	t.Logf("%d (element, seed) pairs decode: each %d allocs/run", measured, fastAllocs)
+}
+
+// xsiTag opens a start tag of the element local binding the prefix xsi to the
+// XML Schema Instance namespace, xs to the XML Schema namespace and i to
+// urn:integers.
+func xsiTag(local string) string {
+	return `<` + local + ` xmlns="urn:integers" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:i="urn:integers"`
+}
+
+// documentRow is one document TestDecode compares an element's DecodeN and
+// codec.Decode on, and codec.Decode[N]'s outcome on it, as codecOutcome
+// names it.
+type documentRow struct {
+	doc, codec string
+}
+
+// structuralRows are TestDecode's documents of el beyond each seed's: the
+// valid ones (codec "") vary the document around the content "10", in range
+// for every element, and the invalid ones reach each structural outcome
+// codec.Decode gives el: a wrong root, an element child, an undeclared
+// attribute, xsi:nil, xsi:type, an ill-formed document and, where an xsi:type
+// can name el's own type, the decline.
+func structuralRows(el element) []documentRow {
+	open, end := `<`+el.local+` xmlns="urn:integers">`, `</`+el.local+`>`
+	x := xsiTag(el.local)
+	rows := []documentRow{
+		{x + ` xsi:schemaLocation="urn:integers integers.xsd">10` + end, ""},
+		{x + ` xsi:schemaLocation="a">10` + end, ""},
+		{x + ` xsi:noNamespaceSchemaLocation="integers.xsd">10` + end, ""},
+		{open + `1<!-- x -->0` + end, ""},
+		{open + `<![CDATA[10]]>` + end, ""},
+		{open + `<?pi?>10` + end, ""},
+		{`<?xml version="1.0"?><!-- c --><?pi x?> <p:` + el.local + ` xmlns:p="urn:integers">&#x31;0</p:` + el.local + `><!-- t --> `, ""},
+		{`<?xml version="1.1"?>` + open + `10` + end, ""},
+		{"\xef\xbb\xbf" + open + `10` + end, ""},
+		{`<!DOCTYPE ` + el.local + ` [<!ENTITY t "10">]>` + open + `&t;` + end, ""},
+		{`<!DOCTYPE ` + el.local + ` SYSTEM "x.dtd">` + open + `10` + end, ""},
+		{`<!DOCTYPE ` + el.local + ` [<!ATTLIST ` + el.local + ` foo CDATA "x">]>` + open + `10` + end, ""},
+		{`<other xmlns="urn:integers">10</other>`, "cvc-assess-elt"},
+		{`<` + el.local + `>10` + end, "cvc-assess-elt"},
+		{open + `<int/>10` + end, "cvc-type"},
+		{open + `10<int/>` + end, "cvc-type"},
+		{`<` + el.local + ` xmlns="urn:integers" schemaLocation="integers.xsd">10` + end, "cvc-type"},
+		{`<` + el.local + ` xmlns="urn:integers" foo="1">10` + end, "cvc-type"},
+		{`<` + el.local + ` xmlns="urn:integers" xml:lang="en">10` + end, "cvc-type"},
+		{x + ` xsi:foo="1">10` + end, "cvc-type"},
+		{x + ` xsi:nil="true"/>`, "cvc-elt"},
+		{x + ` xsi:nil="false">10` + end, "cvc-elt"},
+		{x + ` xsi:type="xs:string">10` + end, "cvc-elt"},
+		{`<` + el.local + ` xmlns="urn:integers"/>`, "cvc-type"},
+		{open + `10`, "xml-wf"},
+		{open + `10` + end + `<c/>`, "xml-wf"},
+		{open + `&undefined;` + end, "xml-wf"},
+	}
+	if el.xsiType != "" {
+		rows = append(rows, documentRow{x + ` xsi:type="` + el.xsiType + `">10` + end, "decline"})
+	}
+	return rows
+}
+
+// documentRows are one row per seed for el, its document, valid where el's
+// decodeN accepts the seed and otherwise charged cvc-type, the rule
+// codec.Decode charges a rejected lexical to, then structuralRows. The empty
+// document, charged xml-wf, is the one row all elements share, and is el's
+// only where last is true.
+func documentRows(t testing.TB, el element, last bool) []documentRow {
+	rows := make([]documentRow, 0, len(seeds)+30)
+	for _, lexical := range seeds {
+		row := documentRow{doc: string(document(t, el.local, lexical))}
+		if !el.fast(lexical).accepted {
+			row.codec = string(typeRule)
+		}
+		rows = append(rows, row)
+	}
+	rows = append(rows, structuralRows(el)...)
+	if last {
+		rows = append(rows, documentRow{"", "xml-wf"})
+	}
+	return rows
+}
+
+// validRows and invalidRows are the counts of the documentRows of every
+// element its codec.Decode decodes and does not, the figures TestDecode
+// quotes.
+const validRows, invalidRows = 437, 603
+
+// codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
+// *codec.DeclineError, the Rule of its first violation for a charged
+// instance, the Rule of an *xsderr.Error for a source fault, and the text of
+// any other error.
+func codecOutcome(err error) string {
+	var decline *codec.DeclineError
+	var source *xsderr.Error
+	switch violations := codec.ViolationsOf(err); {
+	case err == nil:
+		return ""
+	case errors.As(err, &decline):
+		return "decline"
+	case len(violations) > 0:
+		return string(violations[0].Rule)
+	case errors.As(err, &source):
+		return string(source.Rule)
+	}
+	return err.Error()
+}
+
+// checkEntry fails unless entry, the DecodeN of the element local, keeps on
+// doc both arms of the entry contract package codegen's doc states under "The
+// Emitter seam", and reports whether entry decided doc.
+func checkEntry[N comparable](t testing.TB, schema *xsd.Schema, local string, entry func([]byte) (N, error), doc []byte) bool {
+	t.Helper()
+	got, err := entry(doc)
+	if err != nil {
+		if !errors.Is(err, errors.ErrUnsupported) || got != *new(N) {
+			t.Errorf("%s %q: Decode = (%v, %v), want the zero value and an error wrapping errors.ErrUnsupported", local, doc, got, err)
+		}
+		return false
+	}
+	want, cerr := codec.Decode[N](schema, strict.New(), doc)
+	if cerr != nil || !reflect.DeepEqual(got, *want) {
+		t.Errorf("%s %q: Decode decides %v, codec.Decode gives (%v, %v)", local, doc, got, want, cerr)
+	}
+	return true
+}
+
+// TestDecode holds each element's DecodeN to codec.Decode[N] on strict's
+// backend over its documentRows, distinct documents: each valid row is
+// decided, validRows of them in all, and each invalid one undecided,
+// invalidRows of them in all, codec.Decode[N]'s outcome on each being the
+// row's.
+func TestDecode(t *testing.T) {
+	schema := parseSchema(t)
+	var valid, invalid, decided, undecided int
+	for i, el := range elements {
+		rows := documentRows(t, el, i == len(elements)-1)
+		docs := make([]string, len(rows))
+		for i, row := range rows {
+			docs[i] = row.doc
+		}
+		if distinct := len(slices.Compact(slices.Sorted(slices.Values(docs)))); distinct != len(rows) {
+			t.Fatalf("%s: %d distinct documents among %d rows", el.local, distinct, len(rows))
+		}
+		for _, row := range rows {
+			if got := el.outcome(schema, []byte(row.doc)); got != row.codec {
+				t.Errorf("%s %q: codec.Decode's outcome is %q, the row says %q", el.local, row.doc, got, row.codec)
+			}
+			isDecided := el.check(t, schema, []byte(row.doc))
+			switch {
+			case row.codec == "" && isDecided:
+				valid++
+				decided++
+			case row.codec == "":
+				valid++
+				t.Errorf("%s %q: Decode does not decide a document codec.Decode decodes", el.local, row.doc)
+			case !isDecided:
+				invalid++
+				undecided++
+			default:
+				invalid++
+			}
+		}
+	}
+	if valid != validRows || invalid != invalidRows {
+		t.Errorf("%d valid and %d invalid rows, want %d and %d", valid, invalid, validRows, invalidRows)
+	}
+	t.Logf("%d elements: %d valid rows, %d decided; %d invalid rows, %d undecided", len(elements), valid, decided, invalid, undecided)
+}
+
+// FuzzDecode runs each element's checkEntry on fuzzed documents from its
+// documentRows'.
+func FuzzDecode(f *testing.F) {
+	for i, el := range elements {
+		for _, row := range documentRows(f, el, i == len(elements)-1) {
+			f.Add([]byte(row.doc))
+		}
+	}
+	schema := parseSchema(f)
+	f.Fuzz(func(t *testing.T, doc []byte) {
+		for _, el := range elements {
+			el.check(t, schema, doc)
+		}
+	})
+}
+
+// entryAllocs is the testing.AllocsPerRun figure of DecodeInt on
+// allocsDocument.
+const entryAllocs = 36
+
+// allocsDocument is the document TestDecodeAllocs measures DecodeInt and
+// codec.Decode[Int] on.
+const allocsDocument = `<int xmlns="urn:integers">42</int>`
+
+// TestDecodeAllocs pins DecodeInt's allocations on allocsDocument at
+// entryAllocs, below codec.Decode[Int]'s on the same document, the schema and
+// backend built outside the measurement.
+func TestDecodeAllocs(t *testing.T) {
+	schema := parseSchema(t)
+	backend := strict.New()
+	data := []byte(allocsDocument)
+	fast := testing.AllocsPerRun(1000, func() { _, _ = DecodeInt(data) })
+	runtime := testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[Int](schema, backend, data) })
+	if fast != entryAllocs || fast >= runtime {
+		t.Errorf("DecodeInt: %v allocs/run, want %d, below codec.Decode[Int]'s %v", fast, entryAllocs, runtime)
+	}
+	t.Logf("%s: DecodeInt %v allocs/run, codec.Decode[Int] %v", allocsDocument, fast, runtime)
 }

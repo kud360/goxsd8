@@ -421,7 +421,7 @@ func emit(schema *xsd.Schema) (decls []declaration, declines []*DeclineError, er
 
 // named runs emit's two walks of schema and returns the second walk's
 // emitter, whose every type is named, or the first walk's declines or
-// failure. emit and emitFast read their declarations' names from it.
+// failure. emit and fastFunctions read their declarations' names from it.
 func named(schema *xsd.Schema) (*emitter, []*DeclineError, error) {
 	survey := newSurveyNamer()
 	if _, declines, err := walk(schema, survey); err != nil || len(declines) > 0 {

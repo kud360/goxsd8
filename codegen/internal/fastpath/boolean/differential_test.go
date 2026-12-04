@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/xml"
 	"errors"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -204,4 +205,183 @@ func TestFastAllocs(t *testing.T) {
 		t.Fatal("no seed decodes")
 	}
 	t.Logf("%d seeds decode: each %d allocs/run", measured, fastAllocs)
+}
+
+// xsi opens a start tag of b binding the prefix xsi to the XML Schema
+// Instance namespace and xs to the XML Schema namespace.
+const xsi = `<b xmlns="urn:boolean" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xs="http://www.w3.org/2001/XMLSchema"`
+
+// documentRow is one document TestDecodeB compares DecodeB and codec.Decode
+// on, and codec.Decode[B]'s outcome on it, as codecOutcome names it.
+type documentRow struct {
+	doc, codec string
+}
+
+// structuralRows are TestDecodeB's documents beyond each seed's: the valid
+// ones (codec "") vary the document around the content "true", and the
+// invalid ones reach each structural outcome codec.Decode[B] gives b: a wrong
+// root, an element child, an undeclared attribute, xsi:nil, xsi:type, an
+// ill-formed document and the decline.
+var structuralRows = []documentRow{
+	{xsi + ` xsi:schemaLocation="urn:boolean boolean.xsd">true</b>`, ""},
+	{xsi + ` xsi:schemaLocation="a">true</b>`, ""},
+	{xsi + ` xsi:noNamespaceSchemaLocation="boolean.xsd">true</b>`, ""},
+	{`<b xmlns="urn:boolean">tr<!-- x -->ue</b>`, ""},
+	{`<b xmlns="urn:boolean"><![CDATA[true]]></b>`, ""},
+	{`<b xmlns="urn:boolean"><?pi?>true</b>`, ""},
+	{`<?xml version="1.0"?><!-- c --><?pi x?> <p:b xmlns:p="urn:boolean">&#x74;rue</p:b><!-- t --> `, ""},
+	{`<?xml version="1.1"?><b xmlns="urn:boolean">true</b>`, ""},
+	{"\xef\xbb\xbf<b xmlns=\"urn:boolean\">true</b>", ""},
+	{`<!DOCTYPE b [<!ENTITY t "true">]><b xmlns="urn:boolean">&t;</b>`, ""},
+	{`<!DOCTYPE b SYSTEM "x.dtd"><b xmlns="urn:boolean">true</b>`, ""},
+	{`<!DOCTYPE b [<!ATTLIST b foo CDATA "x">]><b xmlns="urn:boolean">true</b>`, ""},
+	{`<c xmlns="urn:boolean">true</c>`, "cvc-assess-elt"},
+	{`<b>true</b>`, "cvc-assess-elt"},
+	{`<b xmlns="urn:boolean"><c/>true</b>`, "cvc-type"},
+	{`<b xmlns="urn:boolean">true<c/></b>`, "cvc-type"},
+	{`<b xmlns="urn:boolean" schemaLocation="boolean.xsd">true</b>`, "cvc-type"},
+	{`<b xmlns="urn:boolean" foo="1">true</b>`, "cvc-type"},
+	{`<b xmlns="urn:boolean" xml:lang="en">true</b>`, "cvc-type"},
+	{xsi + ` xsi:foo="1">true</b>`, "cvc-type"},
+	{xsi + ` xsi:nil="true"/>`, "cvc-elt"},
+	{xsi + ` xsi:nil="false">true</b>`, "cvc-elt"},
+	{xsi + ` xsi:type="xs:string">true</b>`, "cvc-elt"},
+	{xsi + ` xsi:type="xs:boolean">true</b>`, "decline"},
+	{`<b xmlns="urn:boolean"/>`, "cvc-type"},
+	{`<b xmlns="urn:boolean">true`, "xml-wf"},
+	{`<b xmlns="urn:boolean">true</b><c/>`, "xml-wf"},
+	{`<b xmlns="urn:boolean">&undefined;</b>`, "xml-wf"},
+	{``, "xml-wf"},
+}
+
+// documentRows are one row per seed, its document, valid where decodeB
+// accepts the seed and otherwise charged cvc-type, the rule codec.Decode
+// charges a rejected lexical to, then structuralRows.
+func documentRows(t testing.TB) []documentRow {
+	rows := make([]documentRow, 0, len(seeds)+len(structuralRows))
+	for _, lexical := range seeds {
+		row := documentRow{doc: string(document(t, lexical))}
+		if _, err := decodeB([]byte(lexical)); err != nil {
+			row.codec = string(typeRule)
+		}
+		rows = append(rows, row)
+	}
+	return append(rows, structuralRows...)
+}
+
+// validRows and invalidRows are the counts of documentRows codec.Decode[B]
+// decodes and does not, the figures TestDecodeB quotes.
+const validRows, invalidRows = 22, 32
+
+// codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
+// *codec.DeclineError, the Rule of its first violation for a charged
+// instance, the Rule of an *xsderr.Error for a source fault, and the text of
+// any other error.
+func codecOutcome(err error) string {
+	var decline *codec.DeclineError
+	var source *xsderr.Error
+	switch violations := codec.ViolationsOf(err); {
+	case err == nil:
+		return ""
+	case errors.As(err, &decline):
+		return "decline"
+	case len(violations) > 0:
+		return string(violations[0].Rule)
+	case errors.As(err, &source):
+		return string(source.Rule)
+	}
+	return err.Error()
+}
+
+// checkEntry fails unless DecodeB keeps on doc both arms of the entry
+// contract package codegen's doc states under "The Emitter seam", and reports
+// whether DecodeB decided doc.
+func checkEntry(t testing.TB, schema *xsd.Schema, doc []byte) bool {
+	t.Helper()
+	got, err := DecodeB(doc)
+	if err != nil {
+		if !errors.Is(err, errors.ErrUnsupported) || got != *new(B) {
+			t.Errorf("%q: DecodeB = (%v, %v), want the zero B and an error wrapping errors.ErrUnsupported", doc, got, err)
+		}
+		return false
+	}
+	want, cerr := codec.Decode[B](schema, strict.New(), doc)
+	if cerr != nil || !reflect.DeepEqual(got, *want) {
+		t.Errorf("%q: DecodeB decides %v, codec.Decode[B] gives (%v, %v)", doc, got, want, cerr)
+	}
+	return true
+}
+
+// TestDecodeB holds DecodeB to codec.Decode[B] on strict's backend over
+// documentRows, distinct documents: each valid row is decided, validRows of
+// them, and each invalid one undecided, invalidRows of them, codec.Decode[B]'s
+// outcome on each being the row's.
+func TestDecodeB(t *testing.T) {
+	schema := parseSchema(t)
+	rows := documentRows(t)
+	docs := make([]string, len(rows))
+	for i, row := range rows {
+		docs[i] = row.doc
+	}
+	if distinct := len(slices.Compact(slices.Sorted(slices.Values(docs)))); distinct != len(rows) {
+		t.Fatalf("%d distinct documents among %d rows", distinct, len(rows))
+	}
+	var valid, invalid, decided, undecided int
+	for _, row := range rows {
+		_, err := codec.Decode[B](schema, strict.New(), []byte(row.doc))
+		if got := codecOutcome(err); got != row.codec {
+			t.Errorf("%q: codec.Decode[B]'s outcome is %q, the row says %q", row.doc, got, row.codec)
+		}
+		isDecided := checkEntry(t, schema, []byte(row.doc))
+		switch {
+		case row.codec == "" && isDecided:
+			valid++
+			decided++
+		case row.codec == "":
+			valid++
+			t.Errorf("%q: DecodeB does not decide a document codec.Decode[B] decodes", row.doc)
+		case !isDecided:
+			invalid++
+			undecided++
+		default:
+			invalid++
+		}
+	}
+	if valid != validRows || invalid != invalidRows {
+		t.Errorf("%d valid and %d invalid rows, want %d and %d", valid, invalid, validRows, invalidRows)
+	}
+	t.Logf("%d valid rows: %d decided; %d invalid rows: %d undecided", valid, decided, invalid, undecided)
+}
+
+// FuzzDecodeB runs checkEntry on fuzzed documents from documentRows'.
+func FuzzDecodeB(f *testing.F) {
+	for _, row := range documentRows(f) {
+		f.Add([]byte(row.doc))
+	}
+	schema := parseSchema(f)
+	f.Fuzz(func(t *testing.T, doc []byte) {
+		checkEntry(t, schema, doc)
+	})
+}
+
+// entryAllocs is the testing.AllocsPerRun figure of DecodeB on allocsDocument.
+const entryAllocs = 34
+
+// allocsDocument is the document TestDecodeAllocs measures DecodeB and
+// codec.Decode[B] on.
+const allocsDocument = `<b xmlns="urn:boolean">true</b>`
+
+// TestDecodeAllocs pins DecodeB's allocations on allocsDocument at
+// entryAllocs, below codec.Decode[B]'s on the same document, the schema and
+// backend built outside the measurement.
+func TestDecodeAllocs(t *testing.T) {
+	schema := parseSchema(t)
+	backend := strict.New()
+	data := []byte(allocsDocument)
+	fast := testing.AllocsPerRun(1000, func() { _, _ = DecodeB(data) })
+	runtime := testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[B](schema, backend, data) })
+	if fast != entryAllocs || fast >= runtime {
+		t.Errorf("DecodeB: %v allocs/run, want %d, below codec.Decode[B]'s %v", fast, entryAllocs, runtime)
+	}
+	t.Logf("%s: DecodeB %v allocs/run, codec.Decode[B] %v", allocsDocument, fast, runtime)
 }

@@ -2,6 +2,8 @@ package codegen
 
 import (
 	"bytes"
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -20,10 +22,10 @@ import (
 // differential_test.go holds its functions to codec.Decode.
 var fastGoldens = []string{"boolean", "integers"}
 
-// TestFastGolden byte-compares what Generate and emitFast write for each
-// golden package's schema document, on strict's backend, with the xsd_gen.go
-// and xsd_fast_gen.go committed there (the codec.TestDecodeReadmeOrder
-// pattern), and with -update rewrites them first.
+// TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
+// writes for each golden package's schema document, Backend strict's, with
+// the files committed there (the codec.TestDecodeReadmeOrder pattern), and
+// with -update rewrites them first.
 func TestFastGolden(t *testing.T) {
 	for _, pkg := range fastGoldens {
 		golden := filepath.Join("internal", "fastpath", pkg)
@@ -33,20 +35,15 @@ func TestFastGolden(t *testing.T) {
 			t.Fatal(err)
 		}
 		dir := filepath.Join(moduleTempDir(t), pkg)
-		fast, err := emitFast(schema, strict.New(), pkg, dir)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, file := range []struct {
-			name string
-			got  []byte
-		}{
-			{fileName, generateOne(t, Target{Schema: schema, Dir: dir, Package: pkg})},
-			{fastFileName, fast},
-		} {
-			path := filepath.Join(golden, file.name)
+		generateOne(t, Target{Schema: schema, Dir: dir, Package: pkg, Backend: strict.New()})
+		for _, name := range []string{fileName, fastFileName} {
+			got, err := os.ReadFile(filepath.Join(dir, name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			path := filepath.Join(golden, name)
 			if *update {
-				if err := os.WriteFile(path, file.got, 0o644); err != nil {
+				if err := os.WriteFile(path, got, 0o644); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -54,11 +51,28 @@ func TestFastGolden(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !bytes.Equal(file.got, want) {
-				t.Errorf("codegen writes for %s, which %s must hold byte for byte:\n%s", document, path, file.got)
+			if !bytes.Equal(got, want) {
+				t.Errorf("Generate writes for %s, which %s must hold byte for byte:\n%s", document, path, got)
 			}
 		}
 	}
+}
+
+// fastSource runs Generate on schema with Backend b, into a new directory of
+// a moduleTempDir, and returns the xsd_fast_gen.go it wrote, nil where it
+// wrote none.
+func fastSource(t *testing.T, schema *xsd.Schema, b value.Backend) []byte {
+	t.Helper()
+	dir := filepath.Join(moduleTempDir(t), "p")
+	generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: b})
+	src, err := os.ReadFile(filepath.Join(dir, fastFileName))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	return src
 }
 
 // emitterBackend is a value.Backend mapping the builtin local alone, with
@@ -100,7 +114,7 @@ func boolFunction(t *testing.T) string {
 }
 
 // TestEmitFastNone pins the declarations fastFunction emits no function for,
-// a gate of its doc per row: emitFast returns nil source for a schema holding
+// a gate of its doc per row: Generate writes no fast file for a schema holding
 // only such declarations.
 func TestEmitFastNone(t *testing.T) {
 	const b = `<xs:element name="b" type="xs:boolean"/>`
@@ -110,6 +124,7 @@ func TestEmitFastNone(t *testing.T) {
 		backend    value.Backend
 	}{
 		{"abstract", `<xs:element name="b" type="xs:boolean" abstract="true"/>`, strict.New()},
+		{"nillable", `<xs:element name="b" type="xs:boolean" nillable="true"/>`, strict.New()},
 		{"fixed", `<xs:element name="b" type="xs:boolean" fixed="true"/>`, strict.New()},
 		{"default", `<xs:element name="b" type="xs:boolean" default="true"/>`, strict.New()},
 		{"unique", `<xs:element name="b" type="xs:boolean"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`, strict.New()},
@@ -136,9 +151,8 @@ func TestEmitFastNone(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
-			src, err := emitFast(schema, tc.backend, "p", t.TempDir())
-			if err != nil || src != nil {
-				t.Errorf("emitFast = (%q, %v), want (nil, nil)", src, err)
+			if src := fastSource(t, schema, tc.backend); src != nil {
+				t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
 			}
 		})
 	}
@@ -156,9 +170,8 @@ func restrictInt(facets string) string {
 func TestEmitFastIntegerRestatements(t *testing.T) {
 	for _, facets := range []string{`<xs:pattern value="[\-+]?[0-9]+"/>`, `<xs:fractionDigits value="0"/>`} {
 		schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrictInt(facets)+`</xs:schema>`)
-		src, err := emitFast(schema, strict.New(), "p", t.TempDir())
-		if err != nil || !bytes.Contains(src, []byte("func decodeI(")) {
-			t.Errorf("%s: emitFast = (%q, %v), want a source holding decodeI", facets, src, err)
+		if src := fastSource(t, schema, strict.New()); !bytes.Contains(src, []byte("func decodeI(")) {
+			t.Errorf("%s: Generate writes xsd_fast_gen.go %q, want a source holding decodeI", facets, src)
 		}
 	}
 }
@@ -168,13 +181,10 @@ func TestEmitFastIntegerRestatements(t *testing.T) {
 // by xs:decimal's Mapping.
 func TestEmitFastFoldsBounds(t *testing.T) {
 	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrictInt(`<xs:minInclusive value="-0"/><xs:maxInclusive value=" +0100 "/>`)+`</xs:schema>`)
-	src, err := emitFast(schema, strict.New(), "p", t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
+	src := fastSource(t, schema, strict.New())
 	for _, want := range []string{`compareInteger(normalized, "0") < 0`, `compareInteger(normalized, "100") > 0`} {
 		if !bytes.Contains(src, []byte(want)) {
-			t.Errorf("emitFast source holds no %s:\n%s", want, src)
+			t.Errorf("xsd_fast_gen.go holds no %s:\n%s", want, src)
 		}
 	}
 }
@@ -233,16 +243,82 @@ func TestFoldBoundDeclaringMapping(t *testing.T) {
 	}
 }
 
+// TestEmitFastEntryCollision pins the entry's collision rule: b's DecodeB
+// would redeclare the type DecodeB, so the fast file holds decodeB and no
+// DecodeB, and the package type-checks.
+func TestEmitFastEntryCollision(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"/><xs:element name="DecodeB" type="xs:string"/></xs:schema>`)
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, "xsd_gen.go", src, []string{"type DecodeB string"}, nil)
+	assertLines(t, fastFileName, fast, []string{"func decodeB(lexical []byte) (B, error) {"}, []string{"func DecodeB("})
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+}
+
+// TestEmitFastImportNames pins the import name rule over the fast file's
+// names: z imports p.xsd from a target whose Package is a name z's fast file
+// declares, the entry DecodeB or the helper rootContent, so it imports that
+// package under the name with the suffix 2, and z's files type-check together
+// with that package. z also aliases Pe, and its fast file holds the entry
+// DecodeB of its own b.
+func TestEmitFastImportNames(t *testing.T) {
+	docs := []schemaDoc{
+		{location: "p.xsd", body: `<xs:element name="pe" type="xs:string"/>`},
+		{location: "z.xsd", body: `<xs:include schemaLocation="p.xsd"/><xs:element name="b" type="xs:boolean"/>`},
+	}
+	for _, pkg := range []string{"DecodeB", "rootContent"} {
+		t.Run(pkg, func(t *testing.T) {
+			root := moduleTempDir(t)
+			targets := []Target{
+				{Schema: parseDocs(t, "p.xsd", docs), Dir: filepath.Join(root, "one"), Package: pkg},
+				{Schema: parseDocs(t, "z.xsd", docs), Dir: filepath.Join(root, "z"), Package: "z", Backend: strict.New()},
+			}
+			srcs := generateAll(t, targets)
+			fast := read(t, filepath.Join(targets[1].Dir, fastFileName))
+			assertLines(t, "z's file", srcs[1], []string{
+				`import ` + pkg + `2 "example.com/m/one"`,
+				"type Pe = " + pkg + "2.Pe",
+			}, nil)
+			assertLines(t, "z's fast file", fast, []string{"func DecodeB(data []byte) (B, error) {"}, nil)
+			checkPackages(t, []string{"example.com/m/one", "example.com/m/z"}, [][]string{{srcs[0]}, {srcs[1], fast}})
+		})
+	}
+}
+
+// TestEmitFastAliasedEntry pins the fast file of a target importing a
+// document: c imports shared.xsd from a, aliasing B = a.B, and its fast file
+// still declares DecodeB and decodeB over the alias, beside DecodeY of its own
+// y; a's and c's files type-check together.
+func TestEmitFastAliasedEntry(t *testing.T) {
+	docs := []schemaDoc{
+		{location: "shared.xsd", targetNamespace: "urn:s", body: `<xs:element name="b" type="xs:boolean"/>`},
+		{location: "a.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="x" type="xs:string"/>`},
+		{location: "c.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="y" type="xs:int"/>`},
+	}
+	root := moduleTempDir(t)
+	targets := []Target{
+		{Schema: parseDocs(t, "a.xsd", docs), Dir: filepath.Join(root, "a"), Package: "a", Backend: strict.New()},
+		{Schema: parseDocs(t, "c.xsd", docs), Dir: filepath.Join(root, "c"), Package: "c", Backend: strict.New()},
+	}
+	srcs := generateAll(t, targets)
+	fast := []string{read(t, filepath.Join(targets[0].Dir, fastFileName)), read(t, filepath.Join(targets[1].Dir, fastFileName))}
+	assertLines(t, "c's file", srcs[1], []string{"type B = a.B"}, nil)
+	assertLines(t, "c's fast file", fast[1], []string{
+		"func DecodeB(data []byte) (B, error) {",
+		"func decodeB(lexical []byte) (B, error) {",
+		"func DecodeY(data []byte) (Y, error) {",
+	}, nil)
+	checkPackages(t, []string{"example.com/m/a", "example.com/m/c"}, [][]string{{srcs[0], fast[0]}, {srcs[1], fast[1]}})
+}
+
 // TestEmitFastImports pins the import gate's other side: a function importing
 // the standard library and xsderr is emitted, each path once and sorted.
 func TestEmitFastImports(t *testing.T) {
 	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"/><xs:element name="c" type="xs:boolean"/></xs:schema>`)
 	emitter := fixedEmitter{boolFunction(t), []string{"unicode/utf8", "github.com/kud360/goxsd8/xsderr"}}
-	src, err := emitFast(schema, value.Override(strict.New(), emitterBackend{"boolean", emitter}), "p", t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if want := []byte("import (\n\t\"github.com/kud360/goxsd8/xsderr\"\n\t\"unicode/utf8\"\n)\n"); !bytes.Contains(src, want) {
-		t.Errorf("emitFast source holds no import block\n%s\nin:\n%s", want, src)
+	src := fastSource(t, schema, value.Override(strict.New(), emitterBackend{"boolean", emitter}))
+	if want := []byte("import (\n\t\"bytes\"\n\t\"errors\"\n\t\"fmt\"\n\t\"github.com/kud360/goxsd8/parser/xmltree\"\n\t\"github.com/kud360/goxsd8/xsderr\"\n\t\"io\"\n\t\"unicode/utf8\"\n)\n"); !bytes.Contains(src, want) {
+		t.Errorf("xsd_fast_gen.go holds no import block\n%s\nin:\n%s", want, src)
 	}
 }

@@ -3,11 +3,32 @@
 package integers
 
 import (
+	"bytes"
 	"cmp"
+	"errors"
 	"fmt"
+	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsderr"
+	"io"
 	"regexp"
 )
+
+// DecodeLong is generated from element {urn:integers}long declared at integers.xsd:4:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam".
+func DecodeLong(data []byte) (Long, error) {
+	var zero Long
+	lexical, ok := rootContent(data, "urn:integers", "long")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeLong(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
 
 // decodeLong is generated from element {urn:integers}long declared at integers.xsd:4:3.
 // It collapses the whiteSpace of a lexical of xs:long, matches it against
@@ -26,6 +47,23 @@ func decodeLong(lexical []byte) (Long, error) {
 	}
 	v, err := parseLong(normalized)
 	return Long(v), err
+}
+
+// DecodeInt is generated from element {urn:integers}int declared at integers.xsd:5:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam".
+func DecodeInt(data []byte) (Int, error) {
+	var zero Int
+	lexical, ok := rootContent(data, "urn:integers", "int")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeInt(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
 }
 
 // decodeInt is generated from element {urn:integers}int declared at integers.xsd:5:3.
@@ -47,6 +85,23 @@ func decodeInt(lexical []byte) (Int, error) {
 	return Int(v), err
 }
 
+// DecodeShort is generated from element {urn:integers}short declared at integers.xsd:6:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam".
+func DecodeShort(data []byte) (Short, error) {
+	var zero Short
+	lexical, ok := rootContent(data, "urn:integers", "short")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeShort(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // decodeShort is generated from element {urn:integers}short declared at integers.xsd:6:3.
 // It collapses the whiteSpace of a lexical of xs:short, matches it against
 // xs:integer's pattern, compares it with the bounds of its {facets}, then maps
@@ -64,6 +119,23 @@ func decodeShort(lexical []byte) (Short, error) {
 	}
 	v, err := parseShort(normalized)
 	return Short(v), err
+}
+
+// DecodeByte is generated from element {urn:integers}byte declared at integers.xsd:7:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam".
+func DecodeByte(data []byte) (Byte, error) {
+	var zero Byte
+	lexical, ok := rootContent(data, "urn:integers", "byte")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeByte(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
 }
 
 // decodeByte is generated from element {urn:integers}byte declared at integers.xsd:7:3.
@@ -85,6 +157,23 @@ func decodeByte(lexical []byte) (Byte, error) {
 	return Byte(v), err
 }
 
+// DecodeUnsignedLong is generated from element {urn:integers}unsignedLong declared at integers.xsd:8:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam".
+func DecodeUnsignedLong(data []byte) (UnsignedLong, error) {
+	var zero UnsignedLong
+	lexical, ok := rootContent(data, "urn:integers", "unsignedLong")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeUnsignedLong(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // decodeUnsignedLong is generated from element {urn:integers}unsignedLong declared at integers.xsd:8:3.
 // It collapses the whiteSpace of a lexical of xs:unsignedLong, matches it against
 // xs:integer's pattern, compares it with the bounds of its {facets}, then maps
@@ -102,6 +191,23 @@ func decodeUnsignedLong(lexical []byte) (UnsignedLong, error) {
 	}
 	v, err := parseUnsignedLong(normalized)
 	return UnsignedLong(v), err
+}
+
+// DecodeUnsignedInt is generated from element {urn:integers}unsignedInt declared at integers.xsd:9:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam".
+func DecodeUnsignedInt(data []byte) (UnsignedInt, error) {
+	var zero UnsignedInt
+	lexical, ok := rootContent(data, "urn:integers", "unsignedInt")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeUnsignedInt(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
 }
 
 // decodeUnsignedInt is generated from element {urn:integers}unsignedInt declared at integers.xsd:9:3.
@@ -123,6 +229,23 @@ func decodeUnsignedInt(lexical []byte) (UnsignedInt, error) {
 	return UnsignedInt(v), err
 }
 
+// DecodeUnsignedShort is generated from element {urn:integers}unsignedShort declared at integers.xsd:10:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam".
+func DecodeUnsignedShort(data []byte) (UnsignedShort, error) {
+	var zero UnsignedShort
+	lexical, ok := rootContent(data, "urn:integers", "unsignedShort")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeUnsignedShort(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // decodeUnsignedShort is generated from element {urn:integers}unsignedShort declared at integers.xsd:10:3.
 // It collapses the whiteSpace of a lexical of xs:unsignedShort, matches it against
 // xs:integer's pattern, compares it with the bounds of its {facets}, then maps
@@ -140,6 +263,23 @@ func decodeUnsignedShort(lexical []byte) (UnsignedShort, error) {
 	}
 	v, err := parseUnsignedShort(normalized)
 	return UnsignedShort(v), err
+}
+
+// DecodeUnsignedByte is generated from element {urn:integers}unsignedByte declared at integers.xsd:11:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam".
+func DecodeUnsignedByte(data []byte) (UnsignedByte, error) {
+	var zero UnsignedByte
+	lexical, ok := rootContent(data, "urn:integers", "unsignedByte")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeUnsignedByte(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
 }
 
 // decodeUnsignedByte is generated from element {urn:integers}unsignedByte declared at integers.xsd:11:3.
@@ -161,6 +301,23 @@ func decodeUnsignedByte(lexical []byte) (UnsignedByte, error) {
 	return UnsignedByte(v), err
 }
 
+// DecodePercent is generated from element {urn:integers}percent declared at integers.xsd:12:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam".
+func DecodePercent(data []byte) (Percent, error) {
+	var zero Percent
+	lexical, ok := rootContent(data, "urn:integers", "percent")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodePercent(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // decodePercent is generated from element {urn:integers}percent declared at integers.xsd:12:3.
 // It collapses the whiteSpace of a lexical of {urn:integers}percent, matches it against
 // xs:integer's pattern, compares it with the bounds of its {facets}, then maps
@@ -178,6 +335,23 @@ func decodePercent(lexical []byte) (Percent, error) {
 	}
 	v, err := parseInt(normalized)
 	return Percent(v), err
+}
+
+// DecodeTenth is generated from element {urn:integers}tenth declared at integers.xsd:13:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam".
+func DecodeTenth(data []byte) (Tenth, error) {
+	var zero Tenth
+	lexical, ok := rootContent(data, "urn:integers", "tenth")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeTenth(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
 }
 
 // decodeTenth is generated from element {urn:integers}tenth declared at integers.xsd:13:3.
@@ -585,6 +759,63 @@ func parseUnsignedByte(lexical []byte) (uint8, error) {
 		magnitude = magnitude*10 + d
 	}
 	return uint8(magnitude), nil
+}
+
+// errUndecided is the error of each Decode function on a document it does
+// not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
+// document: codec.Decode gives that.
+var errUndecided = fmt.Errorf("the generated fast path does not decide this document, codec.Decode does: %w", errors.ErrUnsupported)
+
+// xsiNamespace is the XML Schema Instance namespace name.
+const xsiNamespace = "http://www.w3.org/2001/XMLSchema-instance"
+
+// rootContent returns the character content of data's document element, ok
+// true, when data is a well-formed document whose document element has the
+// expanded name {space}local (cvc-elt clause 1), carries no attribute but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil nor
+// xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
+// element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string) (content []byte, ok bool) {
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	inRoot := false
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return content, true
+		}
+		if err != nil {
+			return nil, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if inRoot || !admitted(n, space, local) {
+				return nil, false
+			}
+			inRoot = true
+		case *xmltree.CharData:
+			if inRoot {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			inRoot = false
+		}
+	}
+}
+
+// admitted reports whether the start tag e has the expanded name {space}local
+// and carries no attribute but xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation.
+func admitted(e *xmltree.StartElement, space, local string) bool {
+	if e.Name().Space() != space || e.Name().Local() != local {
+		return false
+	}
+	for _, a := range e.Attributes() {
+		name := a.Name()
+		if name.Space() != xsiNamespace || name.Local() != "schemaLocation" && name.Local() != "noNamespaceSchemaLocation" {
+			return false
+		}
+	}
+	return true
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).

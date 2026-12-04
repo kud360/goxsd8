@@ -3,8 +3,30 @@
 package boolean
 
 import (
+	"bytes"
+	"errors"
+	"fmt"
+	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsderr"
+	"io"
 )
+
+// DecodeB is generated from element {urn:boolean}b declared at boolean.xsd:3:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam".
+func DecodeB(data []byte) (B, error) {
+	var zero B
+	lexical, ok := rootContent(data, "urn:boolean", "b")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeB(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
 
 // decodeB is generated from element {urn:boolean}b declared at boolean.xsd:3:3.
 // It collapses the whiteSpace of a lexical of xs:boolean, then maps it to a B.
@@ -25,6 +47,63 @@ func parseB(lexical []byte) (bool, error) {
 		return false, nil
 	}
 	return false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:boolean, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+}
+
+// errUndecided is the error of each Decode function on a document it does
+// not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
+// document: codec.Decode gives that.
+var errUndecided = fmt.Errorf("the generated fast path does not decide this document, codec.Decode does: %w", errors.ErrUnsupported)
+
+// xsiNamespace is the XML Schema Instance namespace name.
+const xsiNamespace = "http://www.w3.org/2001/XMLSchema-instance"
+
+// rootContent returns the character content of data's document element, ok
+// true, when data is a well-formed document whose document element has the
+// expanded name {space}local (cvc-elt clause 1), carries no attribute but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil nor
+// xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
+// element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string) (content []byte, ok bool) {
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	inRoot := false
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return content, true
+		}
+		if err != nil {
+			return nil, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if inRoot || !admitted(n, space, local) {
+				return nil, false
+			}
+			inRoot = true
+		case *xmltree.CharData:
+			if inRoot {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			inRoot = false
+		}
+	}
+}
+
+// admitted reports whether the start tag e has the expanded name {space}local
+// and carries no attribute but xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation.
+func admitted(e *xmltree.StartElement, space, local string) bool {
+	if e.Name().Space() != space || e.Name().Local() != local {
+		return false
+	}
+	for _, a := range e.Attributes() {
+		name := a.Name()
+		if name.Space() != xsiNamespace || name.Local() != "schemaLocation" && name.Local() != "noNamespaceSchemaLocation" {
+			return false
+		}
+	}
+	return true
 }
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,

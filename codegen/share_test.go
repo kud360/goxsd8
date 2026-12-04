@@ -64,26 +64,43 @@ func generateAll(t *testing.T, targets []Target) []string {
 
 // checkTogether type-checks srcs in order as the packages of paths, each
 // import of an earlier one resolving to that checked package and every other
-// import through the default importer, and returns the checked packages.
+// import through the source importer, and returns the checked packages.
 func checkTogether(t *testing.T, paths, srcs []string) []*types.Package {
 	t.Helper()
-	pkgs := make([]*types.Package, len(srcs))
-	fallback := importer.Default()
+	files := make([][]string, len(srcs))
+	for i, src := range srcs {
+		files[i] = []string{src}
+	}
+	return checkPackages(t, paths, files)
+}
+
+// checkPackages is checkTogether over packages of several files: files[i]
+// holds the sources of the package of paths[i].
+func checkPackages(t *testing.T, paths []string, files [][]string) []*types.Package {
+	t.Helper()
+	pkgs := make([]*types.Package, len(files))
+	// The source importer resolves a module package, such as the
+	// parser/xmltree a fast file imports, which the default one does not.
+	fallback := importer.ForCompiler(token.NewFileSet(), "source", nil)
 	imp := importerFunc(func(path string) (*types.Package, error) {
 		if i := slices.Index(paths, path); i >= 0 && pkgs[i] != nil {
 			return pkgs[i], nil
 		}
 		return fallback.Import(path)
 	})
-	for i, src := range srcs {
+	for i, srcs := range files {
 		fset := token.NewFileSet()
-		file, err := parser.ParseFile(fset, fileName, src, parser.ParseComments)
-		if err != nil {
-			t.Fatalf("parsing %s: %v\n%s", paths[i], err, src)
+		parsed := make([]*ast.File, len(srcs))
+		for j, src := range srcs {
+			file, err := parser.ParseFile(fset, fmt.Sprintf("file%d.go", j), src, parser.ParseComments)
+			if err != nil {
+				t.Fatalf("parsing %s: %v\n%s", paths[i], err, src)
+			}
+			parsed[j] = file
 		}
-		pkg, err := (&types.Config{Importer: imp}).Check(paths[i], fset, []*ast.File{file}, nil)
+		pkg, err := (&types.Config{Importer: imp}).Check(paths[i], fset, parsed, nil)
 		if err != nil {
-			t.Fatalf("type-checking %s: %v\n%s", paths[i], err, src)
+			t.Fatalf("type-checking %s: %v\n%s", paths[i], err, strings.Join(srcs, "\n"))
 		}
 		pkgs[i] = pkg
 	}

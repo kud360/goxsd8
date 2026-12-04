@@ -121,15 +121,17 @@ Value implementations, parsing, validation, and generation live above them.
                  validate        (instance validation; adapters xmlsrc, jsonsrc, bersrc) [2]
                  codegen  codec  (generation; dataset ser/de)               [1]
                  codegen/internal/fastpath/boolean (codegen's golden fast-path
-                                  package: generated code importing xsderr only,
+                                  package: generated code importing the standard
+                                  library, xsderr and parser/xmltree only,
                                   whose test also imports codec, parser,
                                   loader, value, xsd and builtin/strict;
                                   nothing imports it)
                  codegen/internal/fastpath/integers (codegen's golden fast-path
                                   package: generated code importing the standard
-                                  library and xsderr only, whose test also
-                                  imports codec, parser, loader, xsd and
-                                  builtin/strict; nothing imports it)
+                                  library, xsderr and parser/xmltree only,
+                                  whose test also imports codec, parser,
+                                  loader, xsd and builtin/strict; nothing
+                                  imports it)
                  conformance     (harness + ratchet; repo infrastructure)
                  cmd/goxsd8      (the CLI; help, parse, validate and gen ship —
                                   validate over XML and JSON instances)
@@ -835,21 +837,23 @@ present tense because it is a design contract; read it as "will", not
   `xs:boolean` and, for the sized Go integers, `xs:decimal`; to be
   implemented by `builtin/native`, and by user
   backends that want it). At codegen time the emitter
-  contributes specialized decode/encode code for its types — parsing
-  directly from the reader's byte window into the target field, no
-  intermediate string, no boxed `value.Value`, facet checks inlined.
+  contributes specialized decode/encode code for its types — no boxed
+  `value.Value`, facet checks inlined — and the document entry `codegen`
+  emits around it reads through `parser/xmltree.Reader`, the reader
+  `codec` decodes through: no byte-window reader is exported.
   A mapping without an emitter gets no fast function. `codegen/doc.go`
-  "# The Emitter seam" states what is emitted today.
+  "# The Emitter seam" states what is emitted today and the entry's contract.
 - Runtime hot-path APIs will follow the appender convention
   (`AppendCanonical(dst []byte, v) []byte`, `ParseBytes(b []byte)`) so
   even the non-generated path can be allocation-frugal. **Neither method
   exists yet**; the convention is named here and in `codec/doc.go` so the
   first implementation does not invent a second spelling.
 
-The two paths must implement the *same* pipeline stages with the *same*
-spec rule IDs, which is what will make them **differentially testable**:
-for every type, property tests feed identical input to both paths and
-require identical values and identical error rule IDs, and
+The runtime path and the fast path's functions must implement the *same*
+pipeline stages with the *same* spec rule IDs, which is what will make them
+**differentially testable**: for every type, property tests feed identical
+input to both paths and require identical values and identical error rule
+IDs, and
 `testing.AllocsPerRun` benchmarks pin the fast path's allocation budget. A
 fast path that disagrees with the runtime path is wrong by definition.
 The differential and allocation tests of the golden packages under
