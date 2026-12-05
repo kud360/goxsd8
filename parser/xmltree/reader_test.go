@@ -1255,11 +1255,12 @@ func TestColonInNCNamePositionIsRejected(t *testing.T) {
 	// nor when the run is no well-formed Name or no ';' closes it: each stays
 	// the decoder's fault, wrapped as the cause.
 	for _, doc := range []string{
-		`<!DOCTYPE d [<!ENTITY e "&a:b;"`,
+		`<!DOCTYPE d [<!ENTITY e "&a:b;`,
 		`<d><!-- &a:b;`,
 		`<d><?p &a:b;`,
 		"<d>a\xff:b;</d>",
 		"<d>&a\xff:b;</d>",
+		`<d>&1:b;</d>`,
 		`<d>&a:b</d>`,
 	} {
 		t.Run(doc, func(t *testing.T) {
