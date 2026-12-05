@@ -916,7 +916,7 @@ const subcommandExampleLead = "For example: goxsd8 "
 // that subcommand's paragraph: the two spell one command, and <sub> -help
 // prints only the second (#4408). The second runs to its first word that is
 // neither a flag, opening with "-", nor a flag value or file argument, holding
-// "." or "/", so the prose after it on the line (parse's "prints two") is no
+// ".", so the prose after it on the line (parse's "prints two") is no
 // part of it and its end is read without the first copy.
 func TestUsageExamplesAgree(t *testing.T) {
 	_, para := usageExamples(t)
@@ -934,7 +934,7 @@ func TestUsageExamplesAgree(t *testing.T) {
 			}
 			words := []string{early[0]}
 			for _, w := range strings.Fields(rest) {
-				if !strings.HasPrefix(w, "-") && !strings.ContainsAny(w, "./") {
+				if !strings.HasPrefix(w, "-") && !strings.Contains(w, ".") {
 					break
 				}
 				words = append(words, w)
