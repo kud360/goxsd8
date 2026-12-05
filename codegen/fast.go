@@ -339,8 +339,8 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 }
 
 // renderFast returns the source of the fast file of the package pkg holding
-// funcs, or nil when funcs is empty: for each, in order, the exported entry
-// DecodeN, unless declared, the names of the package's declarations in
+// funcs, or nil when it renders no function: for each, in order, the exported
+// entry DecodeN, unless declared, the names of the package's declarations in
 // xsd_gen.go, holds DecodeN, then, for a simpleRoot, the unexported decodeN,
 // rendered either way; and each distinct function an Emitter writes for a
 // leaf they call, once, as its own function parseN, N the type of the first
@@ -351,9 +351,6 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 // rendered, and isWhiteSpace where either of the last two is. Its error is a
 // Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error) {
-	if len(funcs) == 0 {
-		return nil, nil
-	}
 	var decodes, parses, entries, helpers strings.Builder
 	var imports []string
 	// parsed holds each distinct literal rendered as its own function, in
@@ -401,6 +398,9 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 			decodes.WriteString(f.elementOnlyEntry(c, parse(c.attribute.leaf, f.name), parse(c.child.leaf, f.name)))
 			children = true
 		}
+	}
+	if decodes.Len() == 0 {
+		return nil, nil
 	}
 	var src strings.Builder
 	fmt.Fprintf(&src, "%s\n\npackage %s\n\nimport (\n", generatedHeader, pkg)
@@ -613,9 +613,10 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, b
 // top-level element declaration decl, whose type the walk named name, where
 // the package doc's "# The Emitter seam" admits st: its governing mapping
 // under b carries an Emitter, its Go type passes fastTarget, its facets
-// collapseAlone for bool and integerStagesOf for an integer, and the Emitter
-// passes emittedLeaf. An ungoverned st answers the zero Mapping, whose Emitter
-// is nil. Its header names decl and its Loc, rendered against base, and st.
+// whiteSpaceAlone collapse for bool and integerStagesOf for an integer, and
+// the Emitter passes emittedLeaf. An ungoverned st answers the zero Mapping,
+// whose Emitter is nil. Its header names decl and its Loc, rendered against
+// base, and st.
 func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (simpleRoot, bool, error) {
 	m, _, err := value.GoverningMapping(b, e.schema, st)
 	if err != nil || m.Emitter == nil {
@@ -725,13 +726,18 @@ func inlineTerm(p xsd.Particle) xsd.Term {
 }
 
 // stringLeaf returns the leaf of td where td is xs:string itself, compared by
-// identity with the schema's builtin, its governing mapping under b carries
-// an Emitter, and the Emitter passes emittedLeaf for target string.
+// identity with the schema's builtin, whose effective facets pass
+// whiteSpaceAlone preserve, its governing mapping under b carries an Emitter,
+// and the Emitter passes emittedLeaf for target string.
 func (e *emitter) stringLeaf(td xsd.TypeDefinition, b value.Backend) (leaf, bool, error) {
 	builtin, _ := e.schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"})
 	st, isSimple := td.(*xsd.SimpleType)
 	if !isSimple || td != builtin {
 		return leaf{}, false, nil
+	}
+	preserve, err := whiteSpaceAlone(e.schema, st, "preserve")
+	if err != nil || !preserve {
+		return leaf{}, false, err
 	}
 	m, _, err := value.GoverningMapping(b, e.schema, st)
 	if err != nil || m.Emitter == nil {
@@ -753,20 +759,21 @@ func emittedLeaf(em value.Emitter, target reflect.Type) (leaf, bool) {
 }
 
 // facetStages dispatches the facet test on a, the atomic st is declared over:
-// collapseAlone for AtomicBool, which emits no stage of its own, and
-// integerStagesOf for an integer.
+// whiteSpaceAlone collapse for AtomicBool, which emits no stage of its own,
+// and integerStagesOf for an integer.
 func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (*integerStages, bool, error) {
 	if a == goshape.AtomicBool {
-		ok, err := collapseAlone(schema, st)
+		ok, err := whiteSpaceAlone(schema, st, "collapse")
 		return nil, ok, err
 	}
 	return integerStagesOf(schema, b, st)
 }
 
-// collapseAlone reports whether the effective facets of st are exactly one
-// whiteSpace facet whose {value} is collapse: the one stage the fast file
-// emits ahead of an Emitter's function for bool.
-func collapseAlone(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
+// whiteSpaceAlone reports whether the effective facets of st are exactly one
+// whiteSpace facet whose {value} is ws: collapse for bool, the one stage the
+// fast file emits ahead of an Emitter's function for it, and preserve for an
+// xs:string leaf, which gets none.
+func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType, ws string) (bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
 		return false, err
@@ -774,7 +781,7 @@ func collapseAlone(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 	if len(eff) != 1 || eff[0].Facet().Kind() != xsd.FacetWhiteSpace {
 		return false, nil
 	}
-	return slices.Equal(eff[0].Facet().Values(), []string{"collapse"}), nil
+	return slices.Equal(eff[0].Facet().Values(), []string{ws}), nil
 }
 
 // integerStagesOf classifies the effective facets of st, whose Go type is an

@@ -15,6 +15,7 @@ import (
 	xsdparser "github.com/kud360/goxsd8/parser"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
+	"github.com/kud360/goxsd8/xsderr"
 )
 
 // fastGoldens are the committed golden packages of the fast emission, each
@@ -229,6 +230,48 @@ func TestEmitFastElementOnly(t *testing.T) {
 	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+elementOnlyDecl("", child, attribute)+`</xs:schema>`)
 	src := string(fastSource(t, schema, strict.New()))
 	assertLines(t, fastFileName, src, []string{"func DecodeO(data []byte) (O, error) {", "func parseO(lexical []byte) (string, error) {", "func whiteSpaceOnly(data string) bool {"}, []string{"func collapseWhiteSpace(", "func rootContent("})
+}
+
+// TestEmitFastBuiltString pins stringLeaf's facet test on a schema built
+// through the xsd constructors, where xs:string is whatever type of that name
+// the builder was given: elementOnlyDecl with child and attribute, its
+// xs:string replaced by a primitive of the row's facets, gets a fast file only
+// where those facets are a whiteSpace preserve alone.
+func TestEmitFastBuiltString(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		facets []xsd.Facet
+		fast   bool
+	}{
+		{"preserve", []xsd.Facet{xsd.NewFacet(xsd.FacetWhiteSpace, []string{"preserve"}, false)}, true},
+		{"preserve and maxLength", []xsd.Facet{xsd.NewFacet(xsd.FacetWhiteSpace, []string{"preserve"}, false), xsd.NewFacet(xsd.FacetMaxLength, []string{"1"}, false)}, false},
+		{"collapse", []xsd.Facet{xsd.NewFacet(xsd.FacetWhiteSpace, []string{"collapse"}, false)}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			parsed := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+elementOnlyDecl("", child, attribute)+`</xs:schema>`)
+			str, err := xsd.NewPrimitiveType(xsderr.Loc{}, xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"}, tc.facets, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			src := fastSource(t, replacedSchema(t, parsed, str), strict.New())
+			if (src != nil) != tc.fast {
+				t.Errorf("Generate writes xsd_fast_gen.go: %v, want %v:\n%s", src != nil, tc.fast, src)
+			}
+		})
+	}
+}
+
+// TestEmitFastElementOnlyCollision pins renderFast's nil answer: o's entry
+// DecodeO would redeclare the type DecodeO of the element decodeO, which gets
+// no fast function, so Generate writes no fast file.
+func TestEmitFastElementOnlyCollision(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+elementOnlyDecl("", child, attribute)+`<xs:element name="decodeO"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element></xs:schema>`)
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+	assertLines(t, "xsd_gen.go", src, []string{"type DecodeO struct {"}, nil)
+	if _, err := os.Stat(filepath.Join(dir, fastFileName)); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("Generate writes %s (stat error %v), want none", fastFileName, err)
+	}
 }
 
 // restrictInt is an element i whose anonymous simple type restricts xs:int by

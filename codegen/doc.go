@@ -1150,6 +1150,7 @@
 //     conditions above on a declaration, its one governing type xs:string
 //     itself; and whose {attribute uses} are exactly one, optional, with no
 //     effective value constraint, its declaration's type xs:string itself,
+//     each xs:string having no facet but a whiteSpace preserve,
 //
 // and only when each such type's governing mapping carries an Emitter that
 // emits a function literal for that type's Go type, string for xs:string,
@@ -1195,7 +1196,7 @@
 // children, each with the expanded name of the particle's element
 // declaration (cvc-complex-type clause 1.4, cvc-complex-content), carrying no
 // attribute but those two and holding no element (cvc-type clauses 3.1.1 and
-// 3.1.2); and hold no character data between them but XML 1.0's S
+// 3.1.2); and hold no character data outside its children but XML 1.0's S
 // (cvc-complex-type clause 1.3, read conservatively); and the
 // Emitter's function must accept each child's character content and the
 // attribute's normalized value. The error carries no violation and no rule
