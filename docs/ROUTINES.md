@@ -166,7 +166,15 @@ translate the local times above and mind DST drift. Keep develop slots
     against that report, runs a refused read itself, has the arbiter run a
     refused probe at the verdict, or dispatches a round for only what
     nobody could establish; whatever nobody could apply, the post-land
-    pass records on the thread as owed (#1791).
+    pass records on the thread as owed (#1791). Check a premise at a past
+    commit — an issue body's "at `<sha>`" base — with `git show
+    <sha>:<path>` first, which reads that commit's files without
+    materialising it: a temporary `git worktree`, checkout or build at
+    that commit may be refused in an isolated worktree, and a premise
+    checked by `git show` is reported as read there, not probed, in the
+    words of the Acceptance placeholder under
+    `.claude/agents/cartographer.md` `## Issue bodies`, "probed or read
+    there and saying which" (#4414).
   - **Scratch files go under the session scratchpad and stay there.**
     Every agent writes its trial trees, differential copies, probe modules
     and built binaries under the scratchpad, never inside the checkout,
