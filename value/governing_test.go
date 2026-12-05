@@ -100,8 +100,9 @@ func TestGoverningMappingUnreadableChainIsAFault(t *testing.T) {
 // t itself still answers xs:short's minInclusive in xs:decimal's space, so
 // its Canonical renders "-32768". The declaring type is the reading
 // BoundFacetValue's doc names. t's own maxInclusive is parsed by t's mapping,
-// which declares it. An enumeration facet, a bound facet carrying two
-// {value}s and a bound facet of a list type answer ok false.
+// which declares it. A facet whose declaring type is off st's chain, an
+// unmapped chain, an enumeration facet, a bound facet carrying two {value}s
+// and a bound facet of a list type answer ok false.
 func TestBoundFacetValueDeclaringMapping(t *testing.T) {
 	tName := xsd.QName{Space: "urn:t", Local: "t"}
 	b := value.Override(strict.New(), mapBackend{tName: constMapping("p-t")})
@@ -136,6 +137,21 @@ func TestBoundFacetValueDeclaringMapping(t *testing.T) {
 	v, _, ok, err = value.BoundFacetValue(b, builtinsOnly{}, st, facet(st, eff, xsd.FacetMaxInclusive))
 	if v != "p-t" || !ok || err != nil {
 		t.Errorf("BoundFacetValue(t's maxInclusive) = (%v, %v, %v), want (%q, true, nil)", v, ok, err, "p-t")
+	}
+
+	// t's maxInclusive handed with xs:short, whose chain t is not on, and with
+	// t under a backend that maps nothing.
+	for _, tc := range []struct {
+		name string
+		b    value.Backend
+		st   *xsd.SimpleType
+	}{
+		{"declaring type off the chain", b, seededType(t, b, "short")},
+		{"unmapped chain", mapBackend{}, st},
+	} {
+		if v, m, ok, err := value.BoundFacetValue(tc.b, builtinsOnly{}, tc.st, facet(st, eff, xsd.FacetMaxInclusive)); v != nil || m.Parse != nil || ok || err != nil {
+			t.Errorf("BoundFacetValue(%s) = (%v, parse nil %v, %v, %v), want (nil, true, false, nil)", tc.name, v, m.Parse == nil, ok, err)
+		}
 	}
 
 	for _, tc := range []struct {
