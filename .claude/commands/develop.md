@@ -342,8 +342,17 @@ counts.
    for a new identifier, or a change to what an existing one accepts,
    returns or promises in its doc — have **warden** pre-flight
    the planned shape before any code exists. `go tool surface` answers the
-   signature question alone and is not that ruling. Where the body offers
-   arms, a `RULING:` comment picks the arm and its constraints and quotes
+   signature question alone and is not that ruling. **A pre-flight reaches
+   the mason only with warden.md's closing block**: a line opening
+   `PRE-FLIGHT:`, a line opening `RULINGS:` whose every item carries its
+   own mark `read`, `probed` or `inferred`, and a line opening `INFERRED:`
+   that names each claim an item marks inferred, or reads `none` where no
+   item marks one. Look for those literal tokens, case and colon included;
+   a sentence saying probes were refused or claims are inferred marks no
+   item. A pre-flight short of any of them goes back to a fresh warden with
+   the same brief, naming what it lacks, before any mason is delegated;
+   like `BRIEF INCOMPLETE`, that is not a round (#4448). Where the body
+   offers arms, a `RULING:` comment picks the arm and its constraints and quotes
    any earlier ruling it relies on; it names no implementation site (#1480).
    Then delegate to **mason**, always with worktree isolation, and put
    WORKFLOW's commit-as-you-go clause in its prompt — and in every mason
