@@ -173,7 +173,8 @@ func NewReader(uri string, r io.Reader) *Reader {
 // declarations are read on the way past (see HasUnparsedEntity), and a reference
 // to an internal entity one declares is replaced by the nodes its replacement
 // text parses to (see included). Malformed input, unbound namespace prefixes,
-// names that are no QName (the package doc's "Namespace-scoped" contract), and
+// names that are no QName or, where Namespaces in XML §7 requires one, no
+// NCName (the package doc's "Namespace-scoped" contract), and
 // mismatched or unclosed tags are returned as errors carrying an xsderr.Loc
 // — never as a panic (see the fuzz target).
 func (r *Reader) Token() (Node, error) {
@@ -192,7 +193,7 @@ func (r *Reader) Token() (Node, error) {
 		r.pos.release(off)
 		tok, err := r.dec.RawToken()
 		if err != nil {
-			return r.handleReadErr(err)
+			return r.handleReadErr(err, off)
 		}
 		node, emit, err := r.classify(tok, off)
 		if err != nil {
@@ -204,11 +205,14 @@ func (r *Reader) Token() (Node, error) {
 	}
 }
 
-// handleReadErr maps a RawToken error to the reader's contract: io.EOF ends a
-// well-formed document (unclosed elements are an error instead, and input with
-// no start tag is endOfInput's); any other error is a malformed-XML failure
-// wrapped with the current location, quoted as decoderFault quotes it.
-func (r *Reader) handleReadErr(err error) (Node, error) {
+// handleReadErr maps a RawToken error, met reading the token whose first byte
+// is at offset off, to the reader's contract: io.EOF ends a well-formed
+// document (unclosed elements are an error instead, and input with no start
+// tag is endOfInput's); a refused entity reference whose Name holds a colon
+// (refusedReference) is colonFault's, at its '&'; any other error is a
+// malformed-XML failure wrapped with the current location, quoted as
+// decoderFault quotes it.
+func (r *Reader) handleReadErr(err error, off int64) (Node, error) {
 	if errors.Is(err, io.EOF) {
 		r.eof = true
 		if len(r.stack) > 0 {
@@ -216,6 +220,11 @@ func (r *Reader) handleReadErr(err error) (Node, error) {
 			return nil, xsderr.New(xsderr.RuleXMLWellFormed, open.loc, "unexpected end of document: element %s left unclosed", qname(open.name))
 		}
 		return nil, r.endOfInput()
+	}
+	if amp, name, ok := refusedReference(r.source(off)); ok {
+		if err := colonFault(r.locAt(off+int64(amp)), "entity reference name", name); err != nil {
+			return nil, err
+		}
 	}
 	return nil, decoderFault(r.locAt(r.dec.InputOffset()), "", err)
 }
@@ -289,6 +298,9 @@ func (r *Reader) classify(tok xml.Token, off int64) (Node, bool, error) {
 		return &CharData{data: string(t), offset: off, loc: loc}, true, nil
 	case xml.ProcInst:
 		if err := r.checkChars(r.source(off), off); err != nil {
+			return nil, false, err
+		}
+		if err := colonFault(loc, "processing instruction target", t.Target); err != nil {
 			return nil, false, err
 		}
 		if !strings.EqualFold(t.Target, "xml") {

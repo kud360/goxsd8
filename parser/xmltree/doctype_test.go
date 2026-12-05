@@ -43,7 +43,7 @@ func TestHasUnparsedEntityReadsTheInternalSubset(t *testing.T) {
   <!NOTATION gif SYSTEM "image/gif">
   <!ENTITY pic SYSTEM "pic.gif" NDATA gif>
   <!ENTITY pub PUBLIC "-//x//y" 'pub.gif' NDATA gif>
-  <!ENTITY namechars SYSTEM "x" NDATA _g-i.f:9>
+  <!ENTITY namechars SYSTEM "x" NDATA _g-i.f9>
   <!ENTITY accented SYSTEM "x" NDATA ïmage>
   <!ENTITY cjk SYSTEM "x" NDATA 画像>
   <!ENTITY undertie SYSTEM "x" NDATA a‿·b>

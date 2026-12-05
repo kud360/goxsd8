@@ -29,7 +29,24 @@
 //     local part (":lang", "p:", ":") by the reader at the name — an
 //     element's start tag, an attribute's own name — and one with a second
 //     colon by the decoder (internal/xmltok), after the name; in
-//     replacement text either is located at the entity reference.
+//     replacement text either is located at the entity reference. A
+//     processing instruction target, an entity name, declared or referenced,
+//     general or parameter, and a notation name, declared, in an NDataDecl or
+//     listed in a NOTATION type, that holds a colon is rejected as
+//     RuleXMLWellFormed by the reader (Namespaces in XML §7, [4] NCName): a
+//     processing instruction in the document at its "<?"; any such name in
+//     the DOCTYPE's internal subset at the directive, an expanded parameter
+//     entity's replacement text, the subset read after a parameter-entity
+//     reference that is not read, an entity value's and a default value's
+//     references and those in the replacement text of an entity a default
+//     value references included; a reference in document source, in character
+//     data or an attribute value, at its '&'; and in a general entity's replacement
+//     text at the reference that includes it, or, in an attribute value, at
+//     the attribute's name. The replacement text of a general entity no
+//     reference reaches is not checked. The DOCTYPE's document type name and
+//     an <!ELEMENT> or <!ATTLIST> declaration's element type and attribute
+//     names are QName positions, and an Enumeration lists Nmtokens: none of
+//     them is charged.
 //   - Every node (element, attribute, character data) answers Loc()
 //     (URI, line, column) and, for character content, the byte offset —
 //     decode errors downstream cite it.
