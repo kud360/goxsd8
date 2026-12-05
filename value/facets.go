@@ -805,9 +805,11 @@ func governingNode(b Backend, r xsd.TypeResolver, node *xsd.SimpleType) (*xsd.Si
 // never the DECLARING type of a facet reaching here: only enumeration and the
 // four bound facets route through this resolution, and §3.16.2.1 map.std.common
 // case 3 gives a constructed list exactly one facet, whiteSpace, which the
-// normalization stage consumes without consulting Declaring(). A caller that
-// nonetheless passed the zero QName would match the nearest anonymous node from
-// leaf upward, which is the same nearest-declaration rule a named match gets.
+// normalization stage consumes without consulting Declaring(). A facet a
+// user-declared anonymous type declares does reach here with the zero QName,
+// and matches as [BoundFacetValue]'s doc states for a bound facet, enumeration
+// alike: the nearest anonymous node from leaf upward, which need not be the
+// one that declared it (#552).
 //
 // a is governingMapping's, read only for a list or union declaring type.
 func declaringFacetSpace(b Backend, r xsd.TypeResolver, leaf *xsd.SimpleType, declaring xsd.QName, a AssertionEvaluator) (m Mapping, ws whiteSpace, ok bool, err error) {
