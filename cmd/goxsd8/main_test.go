@@ -407,7 +407,7 @@ func TestSubcommandDiagnosisPrintsSynopsis(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"validate", "x.xml"}, "goxsd8: validate: no schema given\n" + validateUsageLine + "\n" + helpPointer + "\n"},
+		{[]string{"validate", "x.xml"}, "goxsd8: validate: no schema given; instance hints are read only beside a -schema\n" + validateUsageLine + "\n" + helpPointer + "\n"},
 		{[]string{"validate", "testdata/order-valid.xml", "-schema", "testdata/order.xsd"},
 			fmt.Sprintf(flagAfterPositionalFmt, "validate", "-schema") + "\n" + validateUsageLine + "\n" + helpPointer + "\n"},
 		{[]string{"gen", "-schema"}, "goxsd8: gen: flag needs an argument: -schema\n" + genUsageLine + "\n" + helpPointer + "\n"},
@@ -849,7 +849,7 @@ func TestUsagePipelineExample(t *testing.T) {
 
 // usageExamplesLead opens usage's paragraph of one command line per
 // subcommand, which runs to the first blank line after it.
-const usageExamplesLead = "\n  For example, run from testdata/readme in the module source:\n"
+const usageExamplesLead = "\n  For example, run from testdata/readme in the module source (the CLI section\n  at https://github.com/kud360/goxsd8 opens with one needing no clone):\n"
 
 // usageExampleLine matches a line of that paragraph: the command line, then
 // the exit code it is shown to answer with.
