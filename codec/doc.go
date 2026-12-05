@@ -24,10 +24,10 @@
 // There order.Order is the type the goxsd8 gen command, or
 // [github.com/kud360/goxsd8/codegen.Generate], emits for order.xsd's order
 // declaration; codegen's "# Simple types" gives the Go type each builtin
-// simple type becomes, its "# Complex types", "# Particles" and "# Naming"
+// simple type becomes, and its "# Complex types", "# Particles" and "# Naming"
 // state a complex type's struct, the slice or pointer an element particle's
-// occurrence gives its field, and the Go names, and ExampleDecode runs the
-// whole path.
+// occurrence gives its field, and the Go names. ExampleDecode runs the whole
+// path.
 //
 // Decodes today, under the conditions "# What decodes" states: atomic, list
 // and union simple types; top-level element declarations as document
