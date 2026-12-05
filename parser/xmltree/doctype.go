@@ -1430,7 +1430,8 @@ func (sc *subsetScan) markupDecl(s string) (body, after string, closed bool, err
 // ([4]) and every later one a NameChar ([4a]), both internal/xmlname's tables.
 // It checks the DOCTYPE's document type name, an entity's declared name, the
 // name a PEReference carries, between declarations or in an entity value, the
-// name an EntityRef in an entity value or an attribute default carries, the
+// name an EntityRef in an entity value or an attribute default carries, or
+// that ends the source of a token a decoder failed on (refusedReference), the
 // notation name an NDataDecl closes on, and the element type, attribute and
 // notation names of <!ELEMENT> and <!ATTLIST> declarations, rejecting `1x`,
 // `g&h` and `a×b` (U+00D7 is in neither production).
