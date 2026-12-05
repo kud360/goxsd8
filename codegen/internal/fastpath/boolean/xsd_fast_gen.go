@@ -9,6 +9,7 @@ import (
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
+	"slices"
 )
 
 // DecodeB is generated from element {urn:boolean}b declared at boolean.xsd:3:3.
@@ -57,6 +58,26 @@ var errUndecided = fmt.Errorf("the generated fast path does not decide this docu
 // xsiNamespace is the XML Schema Instance namespace name.
 const xsiNamespace = "http://www.w3.org/2001/XMLSchema-instance"
 
+// admitted reports whether the start tag e has the expanded name {space}local
+// and carries no attribute but xsi:schemaLocation,
+// xsi:noNamespaceSchemaLocation and those whose expanded names uses holds,
+// each a namespace name and a local name.
+func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) bool {
+	if e.Name().Space() != space || e.Name().Local() != local {
+		return false
+	}
+	for _, a := range e.Attributes() {
+		name := a.Name()
+		if name.Space() == xsiNamespace && (name.Local() == "schemaLocation" || name.Local() == "noNamespaceSchemaLocation") {
+			continue
+		}
+		if !slices.Contains(uses, [2]string{name.Space(), name.Local()}) {
+			return false
+		}
+	}
+	return true
+}
+
 // rootContent returns the character content of data's document element, ok
 // true, when data is a well-formed document whose document element has the
 // expanded name {space}local (cvc-elt clause 1), carries no attribute but
@@ -88,22 +109,6 @@ func rootContent(data []byte, space, local string) (content []byte, ok bool) {
 			inRoot = false
 		}
 	}
-}
-
-// admitted reports whether the start tag e has the expanded name {space}local
-// and carries no attribute but xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation.
-func admitted(e *xmltree.StartElement, space, local string) bool {
-	if e.Name().Space() != space || e.Name().Local() != local {
-		return false
-	}
-	for _, a := range e.Attributes() {
-		name := a.Name()
-		if name.Space() != xsiNamespace || name.Local() != "schemaLocation" && name.Local() != "noNamespaceSchemaLocation" {
-			return false
-		}
-	}
-	return true
 }
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,

@@ -18,19 +18,26 @@ import (
 )
 
 // fastGoldens are the committed golden packages of the fast emission, each
-// under internal/fastpath, holding the schema document <package>.xsd, whose
-// differential_test.go holds its functions to codec.Decode.
-var fastGoldens = []string{"boolean", "integers"}
+// under internal/fastpath, whose differential_test.go holds its functions to
+// codec.Decode, each with the directory holding its schema document
+// <package>.xsd: the package's own, but for order's, README's
+// testdata/readme/order.xsd, read in place.
+var fastGoldens = []struct{ pkg, documents string }{
+	{"boolean", filepath.Join("internal", "fastpath", "boolean")},
+	{"integers", filepath.Join("internal", "fastpath", "integers")},
+	{"order", filepath.Join("..", "testdata", "readme")},
+}
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
 // writes for each golden package's schema document, Backend strict's, with
 // the files committed there (the codec.TestDecodeReadmeOrder pattern), and
 // with -update rewrites them first.
 func TestFastGolden(t *testing.T) {
-	for _, pkg := range fastGoldens {
+	for _, g := range fastGoldens {
+		pkg := g.pkg
 		golden := filepath.Join("internal", "fastpath", pkg)
 		document := pkg + ".xsd"
-		schema, err := xsdparser.Parse(document, xsdparser.WithResolver(loader.Dir(golden)))
+		schema, err := xsdparser.Parse(document, xsdparser.WithResolver(loader.Dir(g.documents)))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -148,6 +155,38 @@ func TestEmitFastNone(t *testing.T) {
 		{"int maxExclusive", restrictInt(`<xs:maxExclusive value="9"/>`), strict.New()},
 		{"int assertion", restrictInt(`<xs:assertion test="$value gt 0"/>`), strict.New()},
 		{"int pattern", restrictInt(`<xs:pattern value="[0-9]+"/>`), strict.New()},
+		{"string leaf nil Emitter", elementOnlyDecl("", child, attribute), value.Override(strict.New(), emitterBackend{local: "string"})},
+		{"string leaf Emit declines", elementOnlyDecl("", child, attribute), value.Override(strict.New(), emitterBackend{"string", fixedEmitter{}})},
+		{"string leaf foreign import", elementOnlyDecl("", child, attribute), value.Override(strict.New(), emitterBackend{"string", fixedEmitter{stringFunction(t), []string{"example.com/x"}}})},
+		{"string leaf no function literal", elementOnlyDecl("", child, attribute), value.Override(strict.New(), emitterBackend{"string", fixedEmitter{"parseS", nil}})},
+		{"abstract type", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType>`, strict.New()},
+		{"mixed", elementOnlyDecl(` mixed="true"`, child, attribute), strict.New()},
+		{"assertion on complex", elementOnlyDecl("", child, attribute+`<xs:assert test="true()"/>`), strict.New()},
+		{"attribute wildcard", elementOnlyDecl("", child, attribute+`<xs:anyAttribute/>`), strict.New()},
+		{"open content", `<xs:element name="o"><xs:complexType><xs:openContent><xs:any/></xs:openContent><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
+		{"empty content", `<xs:element name="o"><xs:complexType>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
+		{"sequence occurs twice", `<xs:element name="o"><xs:complexType><xs:sequence maxOccurs="2">` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
+		{"choice", `<xs:element name="o"><xs:complexType><xs:choice>` + child + `</xs:choice>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
+		{"group ref", `<xs:group name="g"><xs:sequence>` + child + `</xs:sequence></xs:group><xs:element name="o"><xs:complexType><xs:group ref="g"/>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
+		{"nested sequence", elementOnlyDecl("", `<xs:sequence>`+child+`</xs:sequence>`, attribute), strict.New()},
+		{"two particles", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string"/>`, attribute), strict.New()},
+		{"child min 0", elementOnlyDecl("", `<xs:element name="i" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"child max 1", elementOnlyDecl("", `<xs:element name="i" type="xs:string"/>`, attribute), strict.New()},
+		{"child max 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="2"/>`, attribute), strict.New()},
+		{"child ref", `<xs:element name="i" type="xs:string"/>` + elementOnlyDecl("", `<xs:element ref="i" maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"child wildcard", elementOnlyDecl("", `<xs:any maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"child token", elementOnlyDecl("", `<xs:element name="i" type="xs:token" maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"child restricts string", elementOnlyDecl("", `<xs:element name="i" maxOccurs="unbounded"><xs:simpleType><xs:restriction base="xs:string"/></xs:simpleType></xs:element>`, attribute), strict.New()},
+		{"child nillable", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
+		{"child default", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
+		{"child unique", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`, attribute), strict.New()},
+		{"child type table", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:token"/></xs:element>`, attribute), strict.New()},
+		{"no attribute", elementOnlyDecl("", child, ""), strict.New()},
+		{"two attributes", elementOnlyDecl("", child, attribute+`<xs:attribute name="l" type="xs:string"/>`), strict.New()},
+		{"required attribute", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" use="required"/>`), strict.New()},
+		{"attribute default", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" default="d"/>`), strict.New()},
+		{"attribute fixed", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" fixed="d"/>`), strict.New()},
+		{"attribute token", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:token"/>`), strict.New()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
@@ -156,6 +195,40 @@ func TestEmitFastNone(t *testing.T) {
 			}
 		})
 	}
+}
+
+// child and attribute are the particle and attribute use of order.xsd's
+// shape, the one elementOnlyOf admits.
+const (
+	child     = `<xs:element name="i" type="xs:string" maxOccurs="unbounded"/>`
+	attribute = `<xs:attribute name="k" type="xs:string"/>`
+)
+
+// elementOnlyDecl is an element o whose anonymous complex type, its start tag
+// carrying attrs, holds a sequence of particles and then uses.
+func elementOnlyDecl(attrs, particles, uses string) string {
+	return `<xs:element name="o"><xs:complexType` + attrs + `><xs:sequence>` + particles + `</xs:sequence>` + uses + `</xs:complexType></xs:element>`
+}
+
+// stringFunction is the function strict's xs:string Emitter emits for string.
+func stringFunction(t *testing.T) string {
+	t.Helper()
+	m, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"})
+	fn, _, ok := m.Emitter.Emit(reflect.TypeFor[string]())
+	if !ok {
+		t.Fatal("strict's xs:string Emitter emits nothing for string")
+	}
+	return fn
+}
+
+// TestEmitFastElementOnly pins the shape TestEmitFastNone's element-only rows
+// each depart from: elementOnlyDecl with child and attribute, under strict's
+// backend, gets the entry DecodeO, and the whitespace stage is not written,
+// since no function calls it.
+func TestEmitFastElementOnly(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+elementOnlyDecl("", child, attribute)+`</xs:schema>`)
+	src := string(fastSource(t, schema, strict.New()))
+	assertLines(t, fastFileName, src, []string{"func DecodeO(data []byte) (O, error) {", "func parseO(lexical []byte) (string, error) {", "func whiteSpaceOnly(data string) bool {"}, []string{"func collapseWhiteSpace(", "func rootContent("})
 }
 
 // restrictInt is an element i whose anonymous simple type restricts xs:int by
@@ -318,7 +391,7 @@ func TestEmitFastImports(t *testing.T) {
 	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"/><xs:element name="c" type="xs:boolean"/></xs:schema>`)
 	emitter := fixedEmitter{boolFunction(t), []string{"unicode/utf8", "github.com/kud360/goxsd8/xsderr"}}
 	src := fastSource(t, schema, value.Override(strict.New(), emitterBackend{"boolean", emitter}))
-	if want := []byte("import (\n\t\"bytes\"\n\t\"errors\"\n\t\"fmt\"\n\t\"github.com/kud360/goxsd8/parser/xmltree\"\n\t\"github.com/kud360/goxsd8/xsderr\"\n\t\"io\"\n\t\"unicode/utf8\"\n)\n"); !bytes.Contains(src, want) {
+	if want := []byte("import (\n\t\"bytes\"\n\t\"errors\"\n\t\"fmt\"\n\t\"github.com/kud360/goxsd8/parser/xmltree\"\n\t\"github.com/kud360/goxsd8/xsderr\"\n\t\"io\"\n\t\"slices\"\n\t\"unicode/utf8\"\n)\n"); !bytes.Contains(src, want) {
 		t.Errorf("xsd_fast_gen.go holds no import block\n%s\nin:\n%s", want, src)
 	}
 }

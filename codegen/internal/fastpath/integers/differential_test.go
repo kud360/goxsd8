@@ -374,6 +374,10 @@ func structuralRows(el element) []documentRow {
 		{"\xef\xbb\xbf" + open + `10` + end, ""},
 		{`<!DOCTYPE ` + el.local + ` [<!ENTITY t "10">]>` + open + `&t;` + end, ""},
 		{`<!DOCTYPE ` + el.local + ` SYSTEM "x.dtd">` + open + `10` + end, ""},
+		// GAP(xml): the Reader applies no attribute default (package
+		// parser/xmltree's doc), so this document decodes, and the entry
+		// decides it, where a validating read supplies foo and charges
+		// cvc-type (#2073).
 		{`<!DOCTYPE ` + el.local + ` [<!ATTLIST ` + el.local + ` foo CDATA "x">]>` + open + `10` + end, ""},
 		{`<other xmlns="urn:integers">10</other>`, "cvc-assess-elt"},
 		{`<` + el.local + `>10` + end, "cvc-assess-elt"},
