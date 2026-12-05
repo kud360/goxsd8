@@ -173,10 +173,9 @@ func TestCheckInvisibleRunes(t *testing.T) {
 
 // markdownFiles returns, slash-separated, relative to root and in lexical
 // order, every .md file STYLE P5 scopes in: all of root outside testdata
-// trees, docs/specs/md (generated from the pristine spec HTML, whose U+00A0
-// are the W3C's) and .claude/worktrees (other checkouts, each its own tree).
-// Unlike goSourceFiles it enters every other dot directory, so .claude/agents
-// and .claude/commands are scanned.
+// trees, docs/specs/md and .claude/worktrees. Unlike goSourceFiles it enters
+// every other dot directory, so .claude/agents and .claude/commands are
+// scanned.
 func markdownFiles(t *testing.T, root string) []string {
 	t.Helper()
 	var out []string
