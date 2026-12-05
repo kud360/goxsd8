@@ -546,8 +546,8 @@ var canonicalInteger = regexp.MustCompile(`^(0|-?[1-9][0-9]*)$`)
 // foldBound folds the {value} of ef, a bound facet in st's {facets}, to the
 // canonical integer compareInteger compares with, as value's bound stage
 // parses it: [value.BoundFacetValue] states the space it is parsed in. ok is
-// false where that space has no governing mapping or Canonical, or the
-// canonical form is no integer.
+// false where [value.BoundFacetValue] answers ok false, where its Mapping
+// has no Canonical, or where the canonical form is no integer.
 func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.EffectiveFacet) (string, bool, error) {
 	v, m, ok, err := value.BoundFacetValue(b, schema, st, ef)
 	if err != nil || !ok || m.Canonical == nil {

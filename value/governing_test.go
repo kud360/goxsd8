@@ -139,6 +139,36 @@ func TestBoundFacetValueDeclaringMapping(t *testing.T) {
 		t.Errorf("BoundFacetValue(t's maxInclusive) = (%v, %v, %v), want (%q, true, nil)", v, ok, err, "p-t")
 	}
 
+	// Anonymous l restricts T, which restricts anonymous a, which declares
+	// maxInclusive "5" over xs:short. The zero {name} ef carries matches l,
+	// the nearest anonymous type, so the {value} is parsed by l's governing
+	// mapping, T's, not a's. #552's match by component identity flips this
+	// row to a's space.
+	TName := xsd.QName{Space: "urn:t", Local: "T"}
+	anonB := value.Override(strict.New(), mapBackend{TName: constMapping("p-T")})
+	a, err := xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{}, xsd.RestrictionDerivation{},
+		xsd.OwnedSimpleType{Definition: seededType(t, anonB, "short")},
+		[]xsd.Facet{xsd.NewFacet(xsd.FacetMaxInclusive, []string{"5"}, false)}, nil)
+	if err != nil {
+		t.Fatalf("NewSimpleType(a): %v", err)
+	}
+	T, err := xsd.NewSimpleType(xsderr.Loc{}, TName, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: a}, nil, nil)
+	if err != nil {
+		t.Fatalf("NewSimpleType(T): %v", err)
+	}
+	l, err := xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{}, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: T}, nil, nil)
+	if err != nil {
+		t.Fatalf("NewSimpleType(l): %v", err)
+	}
+	lEff, err := l.EffectiveFacets(builtinsOnly{})
+	if err != nil {
+		t.Fatalf("EffectiveFacets(l): %v", err)
+	}
+	v, _, ok, err = value.BoundFacetValue(anonB, builtinsOnly{}, l, facet(l, lEff, xsd.FacetMaxInclusive))
+	if v != "p-T" || !ok || err != nil {
+		t.Errorf("BoundFacetValue(l's maxInclusive, declared by anonymous a) = (%v, %v, %v), want (%q, true, nil)", v, ok, err, "p-T")
+	}
+
 	// t's maxInclusive handed with xs:short, whose chain t is not on, and with
 	// t under a backend that maps nothing.
 	for _, tc := range []struct {
