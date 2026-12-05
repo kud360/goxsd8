@@ -106,14 +106,14 @@ type Error struct {
 	Rule Rule
 	// Loc is where the offending construct lives; the zero Loc means unknown.
 	Loc Loc
-	// Msg is the human-readable explanation.
+	// Msg is the human-readable explanation; it may quote another error as
+	// [CauseText] renders it.
 	Msg string
 	// Err is an optional wrapped cause; Unwrap returns it.
 	Err error
 }
 
-// Error renders the error as "loc: [rule] msg". Msg may quote another error as
-// [CauseText] renders it.
+// Error renders the error as "loc: [rule] msg".
 func (e *Error) Error() string {
 	return e.Loc.String() + ": " + e.ruleMsg()
 }

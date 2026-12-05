@@ -25,15 +25,19 @@ func readAll(t *testing.T, rc io.ReadCloser) string {
 	return string(b)
 }
 
+// TestMapResolve pins, among the rest, Map's doc promise that it hands back
+// the resolved location as given: the key is one that case-folding or path
+// cleaning would respell.
 func TestMapResolve(t *testing.T) {
-	r := Map(map[string]string{"a.xsd": "<a/>"})
+	const key = "Sub/./A.xsd"
+	r := Map(map[string]string{key: "<a/>"})
 
-	rc, resolved, err := r.Resolve("urn:ns", "a.xsd")
+	rc, resolved, err := r.Resolve("urn:ns", key)
 	if err != nil {
-		t.Fatalf("Resolve(a.xsd): %v", err)
+		t.Fatalf("Resolve(%q): %v", key, err)
 	}
-	if resolved != "a.xsd" {
-		t.Errorf("resolved location = %q, want a.xsd", resolved)
+	if resolved != key {
+		t.Errorf("resolved location = %q, want %q as given", resolved, key)
 	}
 	if got := readAll(t, rc); got != "<a/>" {
 		t.Errorf("body = %q, want <a/>", got)

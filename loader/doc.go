@@ -14,7 +14,7 @@
 //	    duplicating. That identity is capability-gated, as §4.2.3
 //	    gates it: a resolver able to determine that two spellings name
 //	    one resource must return one string for both (Dir does); one
-//	    that cannot returns the location as given (FS, HTTP) and the
+//	    that cannot returns the location as given (FS, HTTP, Map) and the
 //	    document composes more than once, which the spec permits.
 //
 //	type ResolverFunc func(namespace, location string) (io.ReadCloser, string, error)
@@ -45,7 +45,7 @@
 // dependency — the HTTP resolver's *http.Client carries its own Transport
 // timeouts, and a caller needing cancellation wraps Resolve itself. Path-
 // traversal defense (Dir), on-disk-case canonicalization of Dir's resolved
-// location (which §4.2.3 and §4.2.6.2 encourage but never require, so FS and
-// HTTP leave it to the caller), request construction (HTTP), and this omission
+// location (which §4.2.3 and §4.2.6.2 encourage but never require, so FS, HTTP
+// and Map leave it to the caller), request construction (HTTP), and this omission
 // are engineering decisions, not spec rules — no XSD text governs them.
 package loader
