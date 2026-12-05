@@ -545,44 +545,19 @@ var canonicalInteger = regexp.MustCompile(`^(0|-?[1-9][0-9]*)$`)
 
 // foldBound folds the {value} of ef, a bound facet in st's {facets}, to the
 // canonical integer compareInteger compares with, as value's bound stage
-// parses it: by the governing mapping of the type on st's base chain that
-// declares ef, matched by its {name} nearest st, after the whiteSpace of that
-// type's base, the widest-space rule (value/doc.go). ok is false where that
-// type has no governing mapping or Canonical, or the canonical form is no
-// integer.
+// parses it: [value.BoundFacetValue] states the space it is parsed in. ok is
+// false where that space has no governing mapping or Canonical, or the
+// canonical form is no integer.
 func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.EffectiveFacet) (string, bool, error) {
-	values := ef.Facet().Values()
-	if len(values) != 1 {
-		return "", false, nil
+	v, m, ok, err := value.BoundFacetValue(b, schema, st, ef)
+	if err != nil || !ok || m.Canonical == nil {
+		return "", false, err
 	}
-	for s := st; s != nil; {
-		base, err := s.Base(schema)
-		if err != nil {
-			return "", false, err
-		}
-		if s.Name() != ef.Declaring() {
-			s = base
-			continue
-		}
-		m, ok, err := value.GoverningMapping(b, schema, s)
-		if err != nil || !ok || m.Canonical == nil || base == nil {
-			return "", false, err
-		}
-		normalized, err := value.ApplyWhiteSpace(schema, base, values[0])
-		if err != nil {
-			return "", false, err
-		}
-		v, err := m.Parse(normalized, nil)
-		if err != nil {
-			return "", false, err
-		}
-		canonical, err := m.Canonical(v)
-		if err != nil {
-			return "", false, err
-		}
-		return canonical, canonicalInteger.MatchString(canonical), nil
+	canonical, err := m.Canonical(v)
+	if err != nil {
+		return "", false, err
 	}
-	return "", false, nil
+	return canonical, canonicalInteger.MatchString(canonical), nil
 }
 
 // fastTarget returns the target fastFunction asks an Emitter for when a type is

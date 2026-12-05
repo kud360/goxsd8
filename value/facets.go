@@ -789,18 +789,14 @@ func governingNode(b Backend, r xsd.TypeResolver, node *xsd.SimpleType) (*xsd.Si
 // a narrow derived representation can never corrupt an inherited bound/enum
 // comparison (overflow, collapsed precision, different ordering).
 //
-// The whiteSpace MODE is the one in force on the declaring type's {base type
-// definition}, not on the declaring type itself. A facet's {value} is "a value
-// from the value space of the {base type definition}" (§4.3.7.1 f-mai-value and
-// its siblings, §4.3.5.1 for enumeration), and reaching that value space from the
-// facet's XML `value` attribute runs the base type's lexical mapping, whose first
-// stage is that type's whiteSpace normalization (key-vv §3.1.3, key-nv §3.1.4,
-// cvc-simple-type §3.16.4). A declaring type that overrides whiteSpace on its own
-// account (say collapse over a replace base) narrows what its own INSTANCES may
-// look like; it does not retroactively renormalize the facet {value}s it writes
-// against the base. A zero mode — an unmapped/absent base, or one carrying no
-// usable whiteSpace facet (xs:anySimpleType, xs:anyAtomicType, a union) — means
-// no normalization applies (whiteSpaceInForce).
+// The whiteSpace MODE, for a bound facet, is the mode [BoundFacetValue]'s doc
+// states; for enumeration the same, from §4.3.5.1. A declaring type that
+// overrides whiteSpace on its own account (say collapse over a replace base)
+// narrows what its own INSTANCES may look like; it does not retroactively
+// renormalize the facet {value}s it writes against the base. A zero mode — an
+// unmapped/absent base, or one carrying no usable whiteSpace facet
+// (xs:anySimpleType, xs:anyAtomicType, a union) — means no normalization
+// applies (whiteSpaceInForce).
 //
 // Types are matched by QName, and an ANONYMOUS component (the zero QName) is a
 // normal inhabitant of a base chain — every builtin list datatype restricts an
@@ -844,7 +840,8 @@ func declaringFacetSpace(b Backend, r xsd.TypeResolver, leaf *xsd.SimpleType, de
 // member of the value space m governs, and is the ONLY place in this package a
 // facet {value} is parsed: newBoundFacet and newEnumFacet reach it at
 // instance-pipeline construction, restriction.go's boundLimit and
-// checkEnumerationRestriction at schema-construction restriction checking.
+// checkEnumerationRestriction at schema-construction restriction checking, and
+// BoundFacetValue for a caller outside this package.
 //
 // It normalizes BEFORE parsing because a facet's {value} property is already a
 // parsed value ("a value from the value space of the {base type definition}",
