@@ -234,6 +234,9 @@ var structuralRows = []documentRow{
 	{"\xef\xbb\xbf<b xmlns=\"urn:boolean\">true</b>", ""},
 	{`<!DOCTYPE b [<!ENTITY t "true">]><b xmlns="urn:boolean">&t;</b>`, ""},
 	{`<!DOCTYPE b SYSTEM "x.dtd"><b xmlns="urn:boolean">true</b>`, ""},
+	// GAP(xml): the Reader applies no attribute default (package
+	// parser/xmltree's doc), so this document decodes, and DecodeB decides
+	// it, where a validating read supplies foo and charges cvc-type (#2073).
 	{`<!DOCTYPE b [<!ATTLIST b foo CDATA "x">]><b xmlns="urn:boolean">true</b>`, ""},
 	{`<c xmlns="urn:boolean">true</c>`, "cvc-assess-elt"},
 	{`<b>true</b>`, "cvc-assess-elt"},

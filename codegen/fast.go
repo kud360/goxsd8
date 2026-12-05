@@ -67,6 +67,11 @@ func collapseRuns(trimmed []byte) []byte {
 	return out
 }
 
+`
+
+// whiteSpaceSource is the fast file's test of one byte against XML 1.0's [3]
+// S, which collapseSource and elementOnlySource call.
+const whiteSpaceSource = `
 // isWhiteSpace reports whether c is #x20, #x9, #xA or #xD.
 func isWhiteSpace(c byte) bool {
 	return c == ' ' || c == '\t' || c == '\n' || c == '\r'
@@ -133,10 +138,16 @@ func compareInteger(lexical []byte, bound string) int {
 }
 `
 
-// entrySource is the fast file's document stage, which each Decode function
-// runs ahead of its decodeN, formatted with the XML Schema Instance namespace
-// name. Each test it makes is a gate of the package doc's "# The Emitter
-// seam": a document failing one is undecided, never charged.
+// entrySource is the document stage every Decode function shares, formatted
+// with the XML Schema Instance namespace name. Each test a Decode function
+// makes is a gate of the package doc's "# The Emitter seam": a document
+// failing one is undecided, never charged.
+//
+// GAP(xml): admitted, and an elementOnly's DecodeN after it, read the
+// attributes the Reader reports, which hold no attribute default (package
+// github.com/kud360/goxsd8/parser/xmltree's doc), so a Decode function decides
+// a document whose DOCTYPE defaults an attribute as codec.Decode decodes it,
+// as if the attribute were absent (#2073).
 const entrySource = `
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
@@ -146,6 +157,30 @@ var errUndecided = fmt.Errorf("the generated fast path does not decide this docu
 // xsiNamespace is the XML Schema Instance namespace name.
 const xsiNamespace = %q
 
+// admitted reports whether the start tag e has the expanded name {space}local
+// and carries no attribute but xsi:schemaLocation,
+// xsi:noNamespaceSchemaLocation and those whose expanded names uses holds,
+// each a namespace name and a local name.
+func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) bool {
+	if e.Name().Space() != space || e.Name().Local() != local {
+		return false
+	}
+	for _, a := range e.Attributes() {
+		name := a.Name()
+		if name.Space() == xsiNamespace && (name.Local() == "schemaLocation" || name.Local() == "noNamespaceSchemaLocation") {
+			continue
+		}
+		if !slices.Contains(uses, [2]string{name.Space(), name.Local()}) {
+			return false
+		}
+	}
+	return true
+}
+`
+
+// rootContentSource is the document stage of each Decode function of a
+// simpleRoot, which runs ahead of its decodeN.
+const rootContentSource = `
 // rootContent returns the character content of data's document element, ok
 // true, when data is a well-formed document whose document element has the
 // expanded name {space}local (cvc-elt clause 1), carries no attribute but
@@ -178,17 +213,16 @@ func rootContent(data []byte, space, local string) (content []byte, ok bool) {
 		}
 	}
 }
+`
 
-// admitted reports whether the start tag e has the expanded name {space}local
-// and carries no attribute but xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation.
-func admitted(e *xmltree.StartElement, space, local string) bool {
-	if e.Name().Space() != space || e.Name().Local() != local {
-		return false
-	}
-	for _, a := range e.Attributes() {
-		name := a.Name()
-		if name.Space() != xsiNamespace || name.Local() != "schemaLocation" && name.Local() != "noNamespaceSchemaLocation" {
+// elementOnlySource is the test the Decode function of an elementOnly makes
+// of each character data run between its document element's children.
+const elementOnlySource = `
+// whiteSpaceOnly reports whether every character of data is #x20, #x9, #xA
+// or #xD: XML 1.0's [3] S.
+func whiteSpaceOnly(data string) bool {
+	for i := range len(data) {
+		if !isWhiteSpace(data[i]) {
 			return false
 		}
 	}
@@ -197,24 +231,69 @@ func admitted(e *xmltree.StartElement, space, local string) bool {
 `
 
 // fastFunc is the fast function fastFunction gives one declaration: the
-// pieces renderFast renders decodeN and DecodeN from once it has named the
-// Emitter's function.
+// pieces renderFast renders DecodeN from once it has named each Emitter's
+// function.
 type fastFunc struct {
 	// name is N, the type the walk named for the declaration.
 	name string
 	// element is the declaration's expanded name, which DecodeN's document
 	// element must have.
 	element xsd.QName
-	// header is decodeN's doc comment, and entryHeader DecodeN's.
-	header, entryHeader string
+	// entryHeader is DecodeN's doc comment.
+	entryHeader string
+	// content is the content the declaration's governing type admits.
+	content entryContent
+}
+
+// entryContent is the content of a fast function's document element by its
+// governing type's {variety} (§3.4.1, ct-content_type): a simpleRoot or an
+// elementOnly, sealed by isEntryContent, the sealed sum STYLE T2 allows a
+// schema-closed set.
+type entryContent interface{ isEntryContent() }
+
+// simpleRoot is the content of a document element whose governing type is a
+// simple type: character content, which decodeN, whose doc comment is header,
+// maps through leaf after collapsing its whiteSpace, the one whiteSpace
+// stage the package doc's "# The Emitter seam" admits for a simple type.
+type simpleRoot struct {
+	header string
+	leaf   leaf
+}
+
+func (simpleRoot) isEntryContent() {}
+
+// elementOnly is the content of a document element whose governing type is a
+// complex type of element-only content in the one shape the package doc's
+// "# The Emitter seam" admits: one or more elements of child, and attribute
+// at most once.
+type elementOnly struct {
+	child, attribute member
+}
+
+func (elementOnly) isEntryContent() {}
+
+// member is the element declaration of an elementOnly's child particle, or
+// the attribute declaration of its attribute use: its expanded name, the
+// field of N that holds its values, as the walk that wrote xsd_gen.go named
+// it, and the leaf that maps its character content or normalized value. Its
+// type is xs:string itself, whose whiteSpace is preserve, so no whiteSpace
+// stage precedes leaf.
+type member struct {
+	name  xsd.QName
+	field string
+	leaf  leaf
+}
+
+// leaf is one Emitter's function and the integer stages ahead of it.
+type leaf struct {
 	// literal is the source of the Emitter's function literal, and imports
 	// the paths it uses.
 	literal string
 	imports []string
-	// target is the Go type literal returns, which N converts from.
+	// target is the Go type literal returns.
 	target reflect.Type
-	// stages are the integer stages between the whiteSpace stage and literal,
-	// nil for a type with none.
+	// stages are the integer stages ahead of literal, nil for a type with
+	// none.
 	stages *integerStages
 }
 
@@ -260,44 +339,68 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 }
 
 // renderFast returns the source of the fast file of the package pkg holding
-// funcs, or nil when funcs is empty: for each, in order, the exported entry
-// DecodeN, unless declared, the names of the package's declarations in
-// xsd_gen.go, holds DecodeN, then the unexported decodeN; and each distinct
-// function an Emitter writes, once, as its own function parseN, N the type of
-// the first decodeN that calls it. Its error is a Go source fault.
+// funcs, or nil when it renders no function: for each, in order, the exported
+// entry DecodeN, unless declared, the names of the package's declarations in
+// xsd_gen.go, holds DecodeN, then, for a simpleRoot, the unexported decodeN,
+// rendered either way; and each distinct function an Emitter writes for a
+// leaf they call, once, as its own function parseN, N the type of the first
+// fast function that calls it. The helpers the rendered functions call
+// follow: entrySource's where an entry is rendered, rootContent where a
+// simpleRoot's is, whiteSpaceOnly where an elementOnly's is, the integer
+// stages' where a leaf has them, collapseWhiteSpace where a decodeN is
+// rendered, and isWhiteSpace where either of the last two is. Its error is a
+// Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error) {
-	if len(funcs) == 0 {
-		return nil, nil
-	}
-	var decodes, parses, helpers, entries strings.Builder
+	var decodes, parses, entries, helpers strings.Builder
 	var imports []string
-	// parsed holds each distinct function an Emitter wrote, in the order
-	// decodeN functions first call it.
-	var parsed []fastFunc
+	// parsed holds each distinct literal rendered as its own function, in
+	// the order rendering first calls it, and that function's name.
+	var parsed [][2]string
+	// parse renders l's literal as its own function the first time a fast
+	// function whose type is name calls it, and returns that function's
+	// name.
+	parse := func(l leaf, name string) string {
+		i := slices.IndexFunc(parsed, func(p [2]string) bool { return p[0] == l.literal })
+		if i >= 0 {
+			return parsed[i][1]
+		}
+		parsed = append(parsed, [2]string{l.literal, "parse" + name})
+		body, _ := strings.CutPrefix(l.literal, "func")
+		fmt.Fprintf(&parses, "\n// parse%s is the function an Emitter writes for %s.\nfunc parse%[1]s%[3]s\n", name, l.target, body)
+		imports = append(imports, l.imports...)
+		return "parse" + name
+	}
+	var roots, children bool
 	for _, f := range funcs {
-		i := slices.IndexFunc(parsed, func(p fastFunc) bool { return p.literal == f.literal })
-		if i < 0 {
-			i = len(parsed)
-			parsed = append(parsed, f)
-			body, _ := strings.CutPrefix(f.literal, "func")
-			fmt.Fprintf(&parses, "\n// parse%s is the function an Emitter writes for %s.\nfunc parse%[1]s%[3]s\n", f.name, f.target, body)
-			imports = append(imports, f.imports...)
+		entry := !slices.Contains(declared, "Decode"+f.name)
+		if entry && entries.Len() == 0 {
+			imports = append(imports, "bytes", "errors", "fmt", "io", "slices", xmltreePath)
+			fmt.Fprintf(&entries, entrySource, xsd.XMLSchemaInstanceNS)
 		}
-		if !slices.Contains(declared, "Decode"+f.name) {
-			decodes.WriteString(f.entry())
-			if entries.Len() == 0 {
-				imports = append(imports, "bytes", "errors", "fmt", "io", xmltreePath)
-				fmt.Fprintf(&entries, entrySource, xsd.XMLSchemaInstanceNS)
+		switch c := f.content.(type) {
+		case simpleRoot:
+			if entry {
+				decodes.WriteString(f.rootEntry())
+				roots = true
 			}
+			decodes.WriteString(f.source(c, parse(c.leaf, f.name)))
+			if c.leaf.stages == nil || helpers.Len() > 0 {
+				continue
+			}
+			// Every integer function's stages hold the one pattern, xs:integer's.
+			imports = append(imports, "cmp", "regexp", xsderrPath)
+			fmt.Fprintf(&helpers, patternSource, c.leaf.stages.pattern)
+			helpers.WriteString(boundSource)
+		case elementOnly:
+			if !entry {
+				continue
+			}
+			decodes.WriteString(f.elementOnlyEntry(c, parse(c.attribute.leaf, f.name), parse(c.child.leaf, f.name)))
+			children = true
 		}
-		decodes.WriteString(f.source("parse" + parsed[i].name))
-		if f.stages == nil || helpers.Len() > 0 {
-			continue
-		}
-		// Every integer function's stages hold the one pattern, xs:integer's.
-		imports = append(imports, "cmp", "regexp", xsderrPath)
-		fmt.Fprintf(&helpers, patternSource, f.stages.pattern)
-		helpers.WriteString(boundSource)
+	}
+	if decodes.Len() == 0 {
+		return nil, nil
 	}
 	var src strings.Builder
 	fmt.Fprintf(&src, "%s\n\npackage %s\n\nimport (\n", generatedHeader, pkg)
@@ -310,8 +413,18 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	src.WriteString(decodes.String())
 	src.WriteString(parses.String())
 	src.WriteString(entries.String())
-	src.WriteString(helpers.String())
-	src.WriteString(collapseSource)
+	decodeN := slices.ContainsFunc(funcs, func(f fastFunc) bool {
+		_, simple := f.content.(simpleRoot)
+		return simple
+	})
+	for _, s := range []struct {
+		emit   bool
+		source string
+	}{{roots, rootContentSource}, {children, elementOnlySource}, {true, helpers.String()}, {decodeN, collapseSource}, {decodeN || children, whiteSpaceSource}} {
+		if s.emit {
+			src.WriteString(s.source)
+		}
+	}
 	out, err := format.Source([]byte(src.String()))
 	if err != nil {
 		return nil, fmt.Errorf("formatting %s: %w", fastFileName, err)
@@ -319,9 +432,9 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	return out, nil
 }
 
-// entry renders DecodeN: rootContent's document stage, then decodeN,
-// either failing being errUndecided with N's zero value.
-func (f fastFunc) entry() string {
+// rootEntry renders the DecodeN of a simpleRoot: rootContent's document
+// stage, then decodeN, either failing being errUndecided with N's zero value.
+func (f fastFunc) rootEntry() string {
 	return fmt.Sprintf(`
 %sfunc Decode%[2]s(data []byte) (%[2]s, error) {
 	var zero %[2]s
@@ -338,17 +451,91 @@ func (f fastFunc) entry() string {
 `, f.entryHeader, f.name, f.element.Space, f.element.Local)
 }
 
-// source renders decodeN, calling parse, the function the Emitter wrote:
-// the whiteSpace stage, then f's integer stages, if any, then parse.
-func (f fastFunc) source(parse string) string {
+// elementOnlyEntry renders the DecodeN of c, an elementOnly whose attribute
+// leaf's function is attribute and whose child leaf's is child, deciding the
+// documents the package doc's "# The Emitter seam" states for a complex type
+// by admitted and whiteSpaceOnly, and every other document errUndecided with
+// N's zero value. A decided document's value holds, in the attribute's field,
+// the value attribute maps its normalized value to, where the document
+// element carries it, and, appended to the child's field in document order,
+// the value child maps each child's character content to.
+func (f fastFunc) elementOnlyEntry(c elementOnly, attribute, child string) string {
+	return fmt.Sprintf(`
+%[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
+	var zero, v %[2]s
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, %[3]q, %[4]q, [2]string{%[5]q, %[6]q}):
+				for _, a := range n.Attributes() {
+					if a.Name().Space() != %[5]q || a.Name().Local() != %[6]q {
+						continue
+					}
+					s, err := %[7]s([]byte(a.Value()))
+					if err != nil {
+						return zero, errUndecided
+					}
+					v.%[8]s = &s
+				}
+			case depth == 1 && admitted(n, %[9]q, %[10]q):
+				content = content[:0]
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			s, err := %[11]s(content)
+			if err != nil {
+				return zero, errUndecided
+			}
+			v.%[12]s = append(v.%[12]s, s)
+		}
+	}
+	if len(v.%[12]s) == 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+`, f.entryHeader, f.name, f.element.Space, f.element.Local,
+		c.attribute.name.Space, c.attribute.name.Local, attribute, c.attribute.field,
+		c.child.name.Space, c.child.name.Local, child, c.child.field)
+}
+
+// source renders the decodeN of c, a simpleRoot, calling parse, the function
+// the Emitter wrote: the whiteSpace stage, then c's integer stages, if any,
+// then parse.
+func (f fastFunc) source(c simpleRoot, parse string) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n\tnormalized := collapseWhiteSpace(lexical)\n", f.header, f.name)
-	if f.stages != nil {
+	fmt.Fprintf(&b, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n\tnormalized := collapseWhiteSpace(lexical)\n", c.header, f.name)
+	if stages := c.leaf.stages; stages != nil {
 		b.WriteString(`	if !integerPattern.Match(normalized) {
 		return 0, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 `)
-		for _, bd := range f.stages.bounds {
+		for _, bd := range stages.bounds {
 			kind, rule, id, relation, order := xsd.FacetMinInclusive, "ruleMinInclusiveValid", "cvc-minInclusive-valid", "greater than or equal to", "< 0"
 			if bd.upper {
 				kind, rule, id, relation, order = xsd.FacetMaxInclusive, "ruleMaxInclusiveValid", "cvc-maxInclusive-valid", "less than or equal to", "> 0"
@@ -364,24 +551,47 @@ func (f fastFunc) source(parse string) string {
 // fastFunction returns the fast function of the top-level element declaration
 // decl, whose type N the walk named; ok is false where it emits none. It
 // emits one where the package doc's "# The Emitter seam" says the fast file
-// holds one, the governing mapping taken under b, the Go type test
-// fastTarget and the facet test collapseAlone for bool and integerStagesOf
-// for an integer. Its header names decl and its Loc, rendered against base,
-// and the simple type, and its entryHeader decl and its Loc.
+// holds one: admissible gives decl a governing type, and simpleRootOf admits
+// it as a simple type or elementOnlyOf as a complex one, under b. Its
+// entryHeader names decl and its Loc, rendered against base.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, base string) (f fastFunc, ok bool, err error) {
+	td, ok, err := e.admissible(decl)
+	if err != nil || !ok {
+		return fastFunc{}, false, err
+	}
+	name := e.elements[decl.Name()].name
+	var content entryContent
+	switch t := td.(type) {
+	case *xsd.SimpleType:
+		content, ok, err = e.simpleRootOf(decl, t, b, base, name)
+	case xsd.ComplexType:
+		content, ok, err = e.elementOnlyOf(t, b, name)
+	}
+	if err != nil || !ok {
+		return fastFunc{}, false, err
+	}
+	entryHeader := fmt.Sprintf("// Decode%[3]s is generated from element %[1]s declared at %[2]s.\n// It decodes a document whose document element that declaration governs,\n// as package github.com/kud360/goxsd8/codegen's doc states under \"The\n// Emitter seam\".\n", decl.Name().String(), headerLoc(base, decl.Loc()), name)
+	return fastFunc{name: name, element: decl.Name(), entryHeader: entryHeader, content: content}, true, nil
+}
+
+// admissible returns the one governing type of the element declaration decl,
+// ok true, where decl meets the conditions the package doc's "# The Emitter
+// seam" sets a declaration, the top-level one and the child particle's of a
+// complex type alike, and ok false for any other decl.
+func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, bool, error) {
 	if decl.Abstract() {
-		return fastFunc{}, false, nil
+		return nil, false, nil
 	}
 	// A nillable declaration brings in cvc-elt clause 3.2, under which
 	// xsi:nil="true" nills an element whose value no lexical gives.
 	if decl.Nillable() {
-		return fastFunc{}, false, nil
+		return nil, false, nil
 	}
 	// A {value constraint} brings in cvc-elt clause 5, a stage the lexical
 	// decides (5.1 on an empty one, 5.2.2.2.2 on any other) and the fast file
 	// does not emit.
 	if _, constrained := decl.ValueConstraint(); constrained {
-		return fastFunc{}, false, nil
+		return nil, false, nil
 	}
 	// An identity constraint brings in cvc-elt clause 6, a stage the fast file
 	// does not emit: a keyref whose referenced key is declared on another
@@ -390,62 +600,180 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 	// a scratch differential found no disagreement under, is declined with
 	// them.
 	if len(decl.IdentityConstraints()) > 0 {
-		return fastFunc{}, false, nil
+		return nil, false, nil
 	}
 	branches, sum, err := e.governingTypes(decl)
 	if err != nil || sum {
-		return fastFunc{}, false, err
+		return nil, false, err
 	}
-	st, isSimple := branches[0].Type().(*xsd.SimpleType)
-	if !isSimple {
-		return fastFunc{}, false, nil
-	}
-	// An ungoverned st answers the zero Mapping, whose Emitter is nil.
+	return branches[0].Type(), true, nil
+}
+
+// simpleRootOf returns the simpleRoot of st, the governing type of the
+// top-level element declaration decl, whose type the walk named name, where
+// the package doc's "# The Emitter seam" admits st: its governing mapping
+// under b carries an Emitter, its Go type passes fastTarget, its facets
+// whiteSpaceAlone collapse for bool and integerStagesOf for an integer, and
+// the Emitter passes emittedLeaf. An ungoverned st answers the zero Mapping,
+// whose Emitter is nil. Its header names decl and its Loc, rendered against
+// base, and st.
+func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (simpleRoot, bool, error) {
 	m, _, err := value.GoverningMapping(b, e.schema, st)
 	if err != nil || m.Emitter == nil {
-		return fastFunc{}, false, err
+		return simpleRoot{}, false, err
 	}
 	a, atomic, err := goshape.AtomicType(e.schema, st)
 	if err != nil || !atomic {
-		return fastFunc{}, false, err
+		return simpleRoot{}, false, err
 	}
 	target, ok := fastTarget(a)
 	if !ok {
-		return fastFunc{}, false, nil
+		return simpleRoot{}, false, nil
 	}
 	stages, ok, err := facetStages(e.schema, b, st, a)
 	if err != nil || !ok {
-		return fastFunc{}, false, err
+		return simpleRoot{}, false, err
 	}
-	literal, imports, ok := m.Emitter.Emit(target)
-	if !ok || !strings.HasPrefix(literal, "func(") || slices.ContainsFunc(imports, foreignImport) {
-		return fastFunc{}, false, nil
+	l, ok := emittedLeaf(m.Emitter, target)
+	if !ok {
+		return simpleRoot{}, false, nil
 	}
-	name := e.elements[decl.Name()].name
+	l.stages = stages
 	steps := "collapses the whiteSpace of a lexical of %[3]s, then maps it to a %[4]s"
 	if stages != nil {
 		steps = "collapses the whiteSpace of a lexical of %[3]s, matches it against\n// xs:integer's pattern, compares it with the bounds of its {facets}, then maps\n// it to a %[4]s"
 	}
 	header := fmt.Sprintf("// decode%[4]s is generated from element %[1]s declared at %[2]s.\n// It "+steps+".\n", decl.Name().String(), headerLoc(base, decl.Loc()), typeName(st), name)
-	entryHeader := fmt.Sprintf("// Decode%[3]s is generated from element %[1]s declared at %[2]s.\n// It decodes a document whose document element that declaration governs,\n// as package github.com/kud360/goxsd8/codegen's doc states under \"The\n// Emitter seam\".\n", decl.Name().String(), headerLoc(base, decl.Loc()), name)
-	return fastFunc{name: name, element: decl.Name(), header: header, entryHeader: entryHeader, literal: literal, imports: imports, target: target, stages: stages}, true, nil
+	return simpleRoot{header: header, leaf: l}, true, nil
+}
+
+// elementOnlyOf returns the elementOnly of t, the governing type of the
+// top-level element declaration whose type the walk named name, where t,
+// read from its finalized component, has the complex-type shape the package
+// doc's "# The Emitter seam" admits, its child's declaration passing
+// admissible. Each leaf is stringLeaf's under b, and each field the one body
+// claimed for it: by body's order, the child's and then the attribute's.
+func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string) (elementOnly, bool, error) {
+	content, isElement := t.ContentType().(xsd.ElementContent)
+	_, wildcard := t.AttributeWildcard()
+	if len(t.Assertions()) > 0 || wildcard || !isElement || content.Mixed || content.OpenContent != nil || content.Particle.Occurs() != goshape.ExactlyOnce() {
+		return elementOnly{}, false, nil
+	}
+	group, isGroup := inlineTerm(content.Particle).(xsd.ModelGroup)
+	if !isGroup || group.Compositor() != xsd.CompositorSequence || len(group.Particles()) != 1 {
+		return elementOnly{}, false, nil
+	}
+	p := group.Particles()[0]
+	decl, isDecl := inlineTerm(p).(xsd.ElementDeclaration)
+	if !isDecl || p.Occurs().Min() != 1 || !p.Occurs().IsUnbounded() {
+		return elementOnly{}, false, nil
+	}
+	td, ok, err := e.admissible(decl)
+	if err != nil || !ok {
+		return elementOnly{}, false, err
+	}
+	child, ok, err := e.stringLeaf(td, b)
+	if err != nil || !ok {
+		return elementOnly{}, false, err
+	}
+	uses := t.AttributeUses()
+	if len(uses) != 1 || uses[0].Required() {
+		return elementOnly{}, false, nil
+	}
+	if _, constrained := e.schema.EffectiveValueConstraint(uses[0]); constrained {
+		return elementOnly{}, false, nil
+	}
+	attr, ok := e.schema.ResolvedAttributeDeclaration(uses[0])
+	if !ok {
+		return elementOnly{}, false, fmt.Errorf("attribute %s at %s: its {attribute declaration} does not resolve", uses[0].DeclarationName().Display(), t.Loc())
+	}
+	atd, ok := e.schema.ResolvedType(attr.TypeDefinition())
+	if !ok {
+		return elementOnly{}, false, fmt.Errorf("attribute %s at %s: its {type definition} does not resolve", attr.Name().Display(), attr.Loc())
+	}
+	attribute, ok, err := e.stringLeaf(atd, b)
+	if err != nil || !ok {
+		return elementOnly{}, false, err
+	}
+	i := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == name })
+	if i < 0 || !slices.Equal(goTypes(e.decls[i].fields), []string{"[]string", "*string"}) {
+		return elementOnly{}, false, fmt.Errorf("element-only type %s: the walk emitted no struct of fields []string and *string", name)
+	}
+	fields := e.decls[i].fields
+	return elementOnly{
+		child:     member{name: decl.Name(), field: fields[0].name, leaf: child},
+		attribute: member{name: attr.Name(), field: fields[1].name, leaf: attribute},
+	}, true, nil
+}
+
+// goTypes returns the Go type of each of fields, in order.
+func goTypes(fields []goField) []string {
+	types := make([]string, len(fields))
+	for i, f := range fields {
+		types[i] = f.goType
+	}
+	return types
+}
+
+// inlineTerm returns the {term} of p where it is inline (xsd.ResolvedTerm),
+// and nil for an <element ref> or a <group ref>.
+func inlineTerm(p xsd.Particle) xsd.Term {
+	resolved, ok := p.Term().(xsd.ResolvedTerm)
+	if !ok {
+		return nil
+	}
+	return resolved.Term
+}
+
+// stringLeaf returns the leaf of td where td is xs:string itself, compared by
+// identity with the schema's builtin, whose effective facets pass
+// whiteSpaceAlone preserve, its governing mapping under b carries an Emitter,
+// and the Emitter passes emittedLeaf for target string.
+func (e *emitter) stringLeaf(td xsd.TypeDefinition, b value.Backend) (leaf, bool, error) {
+	builtin, _ := e.schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"})
+	st, isSimple := td.(*xsd.SimpleType)
+	if !isSimple || td != builtin {
+		return leaf{}, false, nil
+	}
+	preserve, err := whiteSpaceAlone(e.schema, st, "preserve")
+	if err != nil || !preserve {
+		return leaf{}, false, err
+	}
+	m, _, err := value.GoverningMapping(b, e.schema, st)
+	if err != nil || m.Emitter == nil {
+		return leaf{}, false, err
+	}
+	l, ok := emittedLeaf(m.Emitter, reflect.TypeFor[string]())
+	return l, ok, nil
+}
+
+// emittedLeaf returns the leaf of em's function for target, ok true, where em
+// emits one the package doc's "# The Emitter seam" admits, its imports passing
+// foreignImport.
+func emittedLeaf(em value.Emitter, target reflect.Type) (leaf, bool) {
+	literal, imports, ok := em.Emit(target)
+	if !ok || !strings.HasPrefix(literal, "func(") || slices.ContainsFunc(imports, foreignImport) {
+		return leaf{}, false
+	}
+	return leaf{literal: literal, imports: imports, target: target}, true
 }
 
 // facetStages dispatches the facet test on a, the atomic st is declared over:
-// collapseAlone for AtomicBool, which emits no stage of its own, and
-// integerStagesOf for an integer.
+// whiteSpaceAlone collapse for AtomicBool, which emits no stage of its own,
+// and integerStagesOf for an integer.
 func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (*integerStages, bool, error) {
 	if a == goshape.AtomicBool {
-		ok, err := collapseAlone(schema, st)
+		ok, err := whiteSpaceAlone(schema, st, "collapse")
 		return nil, ok, err
 	}
 	return integerStagesOf(schema, b, st)
 }
 
-// collapseAlone reports whether the effective facets of st are exactly one
-// whiteSpace facet whose {value} is collapse: the one stage the fast file
-// emits ahead of an Emitter's function for bool.
-func collapseAlone(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
+// whiteSpaceAlone reports whether the effective facets of st are exactly one
+// whiteSpace facet whose {value} is ws: collapse for bool, the one stage the
+// fast file emits ahead of an Emitter's function for it, and preserve for an
+// xs:string leaf, which gets none.
+func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType, ws string) (bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
 		return false, err
@@ -453,7 +781,7 @@ func collapseAlone(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 	if len(eff) != 1 || eff[0].Facet().Kind() != xsd.FacetWhiteSpace {
 		return false, nil
 	}
-	return slices.Equal(eff[0].Facet().Values(), []string{"collapse"}), nil
+	return slices.Equal(eff[0].Facet().Values(), []string{ws}), nil
 }
 
 // integerStagesOf classifies the effective facets of st, whose Go type is an

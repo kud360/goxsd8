@@ -132,6 +132,12 @@ Value implementations, parsing, validation, and generation live above them.
                                   whose test also imports codec, parser,
                                   loader, xsd and builtin/strict; nothing
                                   imports it)
+                 codegen/internal/fastpath/order (codegen's golden fast-path
+                                  package: generated code importing the standard
+                                  library, xsderr and parser/xmltree only,
+                                  whose test also imports codec, parser,
+                                  loader, xsd and builtin/strict; nothing
+                                  imports it)
                  conformance     (harness + ratchet; repo infrastructure)
                  cmd/goxsd8      (the CLI; help, parse, validate and gen ship —
                                   validate over XML and JSON instances)
@@ -185,7 +191,7 @@ Only `xsderr`, `xsd`, `internal/schemaloc`, `internal/xmldecl`,
 `internal/xmlenc`, `internal/xmlname`, `internal/xmlchar`,
 `internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/goshape`, `internal/declared`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `loader`,
 `parser`, `parser/xmltree`, `xpath`, `icpath`, `validate`,
-`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codec`, `conformance` and `cmd/goxsd8` carry
+`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codec`, `conformance` and `cmd/goxsd8` carry
 code today.
 
 **The module has two tiers, and the dependency rules govern the first.**
@@ -834,7 +840,7 @@ present tense because it is a design contract; read it as "will", not
   allocation-tolerant.
 - **Generated fast path** (begun): a backend's `value.Mapping` carries a
   **code emitter**, `value.Emitter` (implemented by `builtin/strict` for
-  `xs:boolean` and, for the sized Go integers, `xs:decimal`; to be
+  the mappings its `New` doc names; to be
   implemented by `builtin/native`, and by user
   backends that want it). At codegen time the emitter
   contributes specialized decode/encode code for its types — no boxed

@@ -474,12 +474,16 @@ func walk(schema *xsd.Schema, types typeNamer) (*emitter, []*DeclineError, error
 // declaration renders against any target's Dir. reaches is the type names its
 // package must declare with it that its code does not name: Nillable for the
 // type of a nillable top-level declaration, whose nilled value it is (topLevel).
+// fields holds, for a struct body declares, its fields in order as
+// claimFields names them, which elementOnlyOf reads; it is nil for every
+// other declaration.
 type declaration struct {
 	name          string
 	before, after string
 	loc           *xsderr.Loc
 	code          string
 	reaches       []string
+	fields        []goField
 }
 
 // comment returns d's doc comment, rendering its Loc, when it has one, with
@@ -1319,6 +1323,7 @@ func (e *emitter) body(typ emittedType, nested scope, chain []valueNode, o origi
 		e.attributes[typ.name] = structAttributes{from: o.from, fields: claimed[attributesFrom:]}
 	}
 	e.decls[slot] = declare(typ.name, o.from, "", renderStruct(typ.name, claimed))
+	e.decls[slot].fields = claimed
 	return nil
 }
 

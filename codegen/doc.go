@@ -1134,26 +1134,43 @@
 //
 // A backend's value.Mapping may carry a value.Emitter, whose doc states the
 // function it writes. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds
-// a fast function only for a top-level element declaration that is not abstract,
-// is not nillable, has no {value constraint} and no {identity-constraint
-// definitions} and has one governing type, a simple type whose Go type is over
-// bool or one of the eight sized integers int8 to uint64, and only when that
-// type's governing mapping carries an Emitter that emits a function literal for
-// that Go type importing nothing beyond the standard library and xsderr. A type
-// over bool must have no facet but a whiteSpace collapse; a type over an integer
-// no facet but a whiteSpace collapse, xs:integer's pattern, fractionDigits 0,
-// and at least one minInclusive and one maxInclusive, so an enumeration,
+// a fast function only for a top-level element declaration that is not
+// abstract, is not nillable, has no {value constraint} and no
+// {identity-constraint definitions} and has one governing type, which is
+// either
+//
+//   - a simple type whose Go type is over bool or one of the eight sized
+//     integers int8 to uint64; or
+//   - a complex type of README's order.xsd shape, the one complex shape
+//     admitted: with no {assertions} (cvc-complex-type clause 6), no
+//     {attribute wildcard}, and element-only content with no {open content},
+//     whose content particle occurs exactly once and whose term is an inline
+//     sequence holding exactly one particle, occurring one or more times
+//     without bound, whose term is an inline element declaration meeting the
+//     conditions above on a declaration, its one governing type xs:string
+//     itself; and whose {attribute uses} are exactly one, optional, with no
+//     effective value constraint, its declaration's type xs:string itself,
+//     each xs:string having no facet but a whiteSpace preserve,
+//
+// and only when each such type's governing mapping carries an Emitter that
+// emits a function literal for that type's Go type, string for xs:string,
+// importing nothing beyond the standard library and xsderr. A simple type over
+// bool must have no facet but a whiteSpace collapse; one over an integer no
+// facet but a whiteSpace collapse, xs:integer's pattern, fractionDigits 0, and
+// at least one minInclusive and one maxInclusive, so an enumeration,
 // totalDigits, an exclusive bound, an assertion or a pattern of any other
-// {value} gets no fast function. Each fast function chains the whiteSpace stage,
-// for an integer the pattern stage, compiled at generation time from
-// regex.Translate's output into a standard-library regexp, and a stage per bound
-// facet, comparing sign and digits with the bound's {value} folded to a
-// canonical integer, and then the Emitter's function, which the fast file holds
-// once as its own function however many fast functions call it. The bound stages
-// precede that function, so a value outside the Go type's range is charged to
-// the bound facet, as codec's runtime path charges it. The agreement each fast
-// function keeps with that path is the one package codec's doc states in
-// "# Planned decode paths".
+// {value} gets no fast function. The fast function of a simple type chains the
+// whiteSpace stage, for an integer the pattern stage, compiled at generation
+// time from regex.Translate's output into a standard-library regexp, and a
+// stage per bound facet, comparing sign and digits with the bound's {value}
+// folded to a canonical integer, and then the Emitter's function. The bound
+// stages precede that function, so a value outside the Go type's range is
+// charged to the bound facet, as codec's runtime path charges it. A complex
+// type's leaves, of xs:string, whose whiteSpace is preserve, get the Emitter's
+// function alone. The fast file holds each Emitter's function once as its own
+// function however many fast functions call it. The agreement each fast
+// function keeps with codec's runtime path is the one package codec's doc
+// states in "# Planned decode paths".
 //
 // For each declaration given a fast function, whose type is N, the fast file
 // also declares the entry
@@ -1169,10 +1186,20 @@
 // codec.Decode gives the verdict. DecodeN reads data through the Reader of
 // package github.com/kud360/goxsd8/parser/xmltree and decides a document only
 // when it is well-formed, its document element has the declaration's expanded
-// name (cvc-elt clause 1), carries no attribute but xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation, so neither xsi:nil nor xsi:type (cvc-elt
-// clauses 3 and 4), and holds no element (cvc-type clause 3.1.2), and the fast
-// function accepts its character content. The error carries no violation and
-// no rule ID. The fast file imports the standard library, xsderr and that
-// Reader's package alone.
+// name (cvc-elt clause 1), and no element in it carries xsi:nil or xsi:type
+// (cvc-elt clauses 3 and 4). Of a simple type, the document element must
+// carry no attribute but xsi:schemaLocation and xsi:noNamespaceSchemaLocation
+// (cvc-type clause 3.1.1) and hold no element (cvc-type clause 3.1.2), and
+// the fast function must accept its character content. Of a complex type,
+// the document element must carry no attribute but the declared use's and
+// those two (cvc-complex-type clauses 2.1 and 2.2.1); hold one or more
+// children, each with the expanded name of the particle's element
+// declaration (cvc-complex-type clause 1.4, cvc-complex-content), carrying no
+// attribute but those two and holding no element (cvc-type clauses 3.1.1 and
+// 3.1.2); and hold no character data outside its children but XML 1.0's S
+// (cvc-complex-type clause 1.3, read conservatively); and the
+// Emitter's function must accept each child's character content and the
+// attribute's normalized value. The error carries no violation and no rule
+// ID. The fast file imports the standard library, xsderr and that Reader's
+// package alone.
 package codegen
