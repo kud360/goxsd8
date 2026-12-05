@@ -238,6 +238,9 @@ func (sc *subsetScan) scan(s string) error {
 			if !ok {
 				return sc.stray(s)
 			}
+			if err := colonFault(sc.loc, "in the "+sc.where()+", the parameter-entity reference's name", name); err != nil {
+				return err
+			}
 			if err := sc.expand(name); err != nil {
 				return err
 			}
@@ -326,8 +329,8 @@ func (sc *subsetScan) comment(s string) (after string, closed bool, err error) {
 
 // pi reads the processing instruction s opens: XML 1.0 [16] PI, whose target
 // — the text up to its first S, or all of it — must be a Name other than
-// "xml" in any case ([17] PITarget). Parameter-entity references are not
-// recognized in it.
+// "xml" in any case ([17] PITarget), and hold no colon (colonFault).
+// Parameter-entity references are not recognized in it.
 func (sc *subsetScan) pi(s string) (after string, closed bool, err error) {
 	body := s[len("<?"):]
 	end := strings.Index(body, "?>")
@@ -341,12 +344,15 @@ func (sc *subsetScan) pi(s string) (after string, closed bool, err error) {
 	if !isName(target) || strings.EqualFold(target, "xml") {
 		return "", true, xsderr.New(xsderr.RuleXMLWellFormed, sc.loc, "%s holds a processing instruction whose target %q is no PITarget (XML 1.0 [16] PI, [17] PITarget)", sc.where(), target)
 	}
+	if err := colonFault(sc.loc, "in the "+sc.where()+", the processing instruction target", target); err != nil {
+		return "", true, err
+	}
 	return body[end+len("?>"):], true, nil
 }
 
 // notation reads the notation declaration s opens, which must match XML 1.0
 // [82] NotationDecl: '<!NOTATION' S Name S, then an ExternalID ([75]) or a
-// PublicID ([83]), then S? '>'.
+// PublicID ([83]), then S? '>'. Its Name must hold no colon (colonFault).
 func (sc *subsetScan) notation(s string) (after string, closed bool, err error) {
 	body, after, closed, err := sc.markupDecl(s[len("<!NOTATION"):])
 	if err != nil || !closed {
@@ -355,8 +361,12 @@ func (sc *subsetScan) notation(s string) (after string, closed bool, err error) 
 	if err := sc.noPEReference(body); err != nil {
 		return "", true, err
 	}
-	if !notationDecl(body) {
+	name, ok := notationDecl(body)
+	if !ok {
 		return "", true, xsderr.New(xsderr.RuleXMLWellFormed, sc.loc, "%s holds a <!NOTATION> declaration that is no Name followed by an ExternalID or PublicID (XML 1.0 [82] NotationDecl, [75] ExternalID, [83] PublicID, [12] PubidLiteral)", sc.where())
+	}
+	if err := colonFault(sc.loc, "in the "+sc.where()+", the <!NOTATION> declaration's name", name); err != nil {
+		return "", true, err
 	}
 	return after, true, nil
 }
@@ -364,23 +374,27 @@ func (sc *subsetScan) notation(s string) (after string, closed bool, err error) 
 // notationDecl reports whether body, a <!NOTATION> declaration's text after
 // its keyword, reads by position as S Name S, then 'SYSTEM' S SystemLiteral,
 // 'PUBLIC' S PubidLiteral S SystemLiteral or 'PUBLIC' S PubidLiteral, then S?
-// (XML 1.0 [82], [75], [83], [11], [12]). Every token ends only at white space,
-// so a literal run on into a keyword or another literal is no literal.
-func notationDecl(body string) bool {
+// (XML 1.0 [82], [75], [83], [11], [12]), returning the Name when it does.
+// Every token ends only at white space, so a literal run on into a keyword or
+// another literal is no literal.
+func notationDecl(body string) (name string, ok bool) {
 	if body == "" || !strings.ContainsRune(declSpace, rune(body[0])) {
-		return false
+		return "", false
 	}
 	toks := splitDecl(body, true)
 	if len(toks) < 3 || !isName(toks[0]) {
-		return false
+		return "", false
 	}
 	switch toks[1] {
 	case "SYSTEM":
-		return len(toks) == 3 && isLiteral(toks[2])
+		ok = len(toks) == 3 && isLiteral(toks[2])
 	case "PUBLIC":
-		return isPubidLiteral(toks[2]) && (len(toks) == 3 || len(toks) == 4 && isLiteral(toks[3]))
+		ok = isPubidLiteral(toks[2]) && (len(toks) == 3 || len(toks) == 4 && isLiteral(toks[3]))
 	}
-	return false
+	if !ok {
+		return "", false
+	}
+	return toks[0], true
 }
 
 // isPubidLiteral reports whether t, one of splitDecl's tokens, is a quoted
@@ -568,9 +582,10 @@ func (sc *subsetScan) readAttlistDecl(body string) error {
 // AttType S DefaultDecl (see defaultDecl), returning what follows it. AttType
 // ([54]) is 'CDATA' ([55] StringType), a [56] TokenizedType keyword, or an
 // EnumeratedType ([57]): 'NOTATION' S and a parenthesized list of Names ([58]
-// NotationType) or a parenthesized list of Nmtokens ([59] Enumeration, [7]
-// Nmtoken), see enumeration. Keywords are in upper case. Unless checkOnly, it
-// records the definition on atts (XML 1.0 §5.1).
+// NotationType), each holding no colon (colonFault), or a parenthesized list
+// of Nmtokens ([59] Enumeration, [7] Nmtoken), see enumeration. Keywords are
+// in upper case. Unless checkOnly, it records the definition on atts (XML 1.0
+// §5.1).
 func (sc *subsetScan) attDef(elem, def string) (rest string, err error) {
 	name, rest := tokenRun(def)
 	if !isName(name) {
@@ -582,13 +597,18 @@ func (sc *subsetScan) attDef(elem, def string) (rest string, err error) {
 	case !ok: // no S before the AttType
 	case kw == "NOTATION":
 		list, spaced := cutSpace(rest)
-		after, listed := enumeration(list, isName)
+		notations, after, listed := enumeration(list, isName)
 		if !spaced || !listed {
 			return "", xsderr.New(xsderr.RuleXMLWellFormed, sc.loc, "%s holds an <!ATTLIST> declaration of %q whose attribute %q has %q where S and a parenthesized list of Names must follow 'NOTATION' (XML 1.0 [58] NotationType, [5] Name)", sc.where(), elem, name, excerpt(list))
 		}
+		for _, n := range notations {
+			if err := colonFault(sc.loc, "in the "+sc.where()+", the NOTATION type of attribute "+strconv.Quote(name)+" of "+strconv.Quote(elem)+" lists the notation name", n); err != nil {
+				return "", err
+			}
+		}
 		rest = after
 	case kw == "" && strings.HasPrefix(typ, "("):
-		after, listed := enumeration(typ, isNmtoken)
+		_, after, listed := enumeration(typ, isNmtoken)
 		if !listed {
 			return "", xsderr.New(xsderr.RuleXMLWellFormed, sc.loc, "%s holds an <!ATTLIST> declaration of %q whose attribute %q has the enumerated type %q, which is no Enumeration (XML 1.0 [59] Enumeration, [7] Nmtoken)", sc.where(), elem, name, excerpt(typ))
 		}
@@ -620,24 +640,25 @@ func isTypeKeyword(kw string) bool {
 
 // enumeration reads the parenthesized list s opens, '(' S? tok (S? '|' S?
 // tok)* S? ')', each tok a run valid accepts — a Name in a [58] NotationType,
-// an Nmtoken in a [59] Enumeration — returning what follows it, or reports
-// false.
-func enumeration(s string, valid func(string) bool) (rest string, ok bool) {
+// an Nmtoken in a [59] Enumeration — returning its toks, in document order,
+// and what follows it, or reports false.
+func enumeration(s string, valid func(string) bool) (toks []string, rest string, ok bool) {
 	s, ok = strings.CutPrefix(s, "(")
 	if !ok {
-		return "", false
+		return nil, "", false
 	}
 	for {
 		tok, after := tokenRun(strings.TrimLeft(s, declSpace))
 		if !valid(tok) {
-			return "", false
+			return nil, "", false
 		}
+		toks = append(toks, tok)
 		s = strings.TrimLeft(after, declSpace)
 		if rest, ok := strings.CutPrefix(s, ")"); ok {
-			return rest, true
+			return toks, rest, true
 		}
 		if s, ok = strings.CutPrefix(s, "|"); !ok {
-			return "", false
+			return nil, "", false
 		}
 	}
 }
@@ -844,10 +865,11 @@ type walkFrame struct {
 // fault walks from name, a declared general entity the default value about
 // describes references, depth first through the replacement text of every
 // entity it reaches, and returns the fault of the first it finds: an entity
-// enter refuses, a reference to one already on the path (XML 1.0 WFC: No
-// Recursion), or, where declared, a reference to a name no declaration outside
-// every parameter entity declares, in the replacement text of an entity whose
-// binding declaration stands outside every parameter entity too (WFC: Entity
+// enter refuses, a reference whose Name holds a colon (colonFault), a
+// reference to one already on the path (XML 1.0 WFC: No Recursion), or, where
+// declared, a reference to a name no declaration outside every parameter
+// entity declares, in the replacement text of an entity whose binding
+// declaration stands outside every parameter entity too (WFC: Entity
 // Declared; see defaultsFault). The path is a slice, not the call stack, so
 // entities nested as deeply as the subset can declare them cost no recursion
 // and no bound. A predefined name is passed over, and so, unless declared, is
@@ -871,6 +893,9 @@ func (g *entityGraph) fault(about, name string) error {
 		top.rest = after
 		if _, builtin := predefined[ref]; builtin {
 			continue
+		}
+		if err := colonFault(g.loc, about+" that references, directly or indirectly, entity "+top.name+", whose replacement text holds an entity reference whose name", ref); err != nil {
+			return err
 		}
 		if _, counted := g.outside[ref]; g.declared && !counted && !g.decls[g.first[top.name]].inPE {
 			return xsderr.New(xsderr.RuleXMLWellFormed, g.loc, "%s that references, directly or indirectly, entity %s, whose replacement text references entity %s, which no general entity declaration outside every parameter entity declares (XML 1.0 WFC: Entity Declared)", about, top.name, ref)
@@ -984,7 +1009,8 @@ func (sc *subsetScan) noPEReference(body string) error {
 // followed by an NDataDecl ([76]), 'NDATA' S Name, in a general entity's
 // EntityDef alone, never in a PEDef ([74]). The notation the NDataDecl names
 // need not be declared: VC: Notation Declared binds a validating processor
-// only. A SystemLiteral and a PubidLiteral recognize no reference.
+// only. The declared name and the NDataDecl's Name hold no colon (colonFault).
+// A SystemLiteral and a PubidLiteral recognize no reference.
 func (sc *subsetScan) readEntityDecl(body string) (entityDecl, bool, error) {
 	if body == "" || !strings.ContainsRune(declSpace, rune(body[0])) {
 		return entityDecl{}, false, xsderr.New(xsderr.RuleXMLWellFormed, sc.loc, "%s holds an <!ENTITY> declaration with no S after its keyword (XML 1.0 [71] GEDecl, [72] PEDecl)", sc.where())
@@ -1002,6 +1028,9 @@ func (sc *subsetScan) readEntityDecl(body string) (entityDecl, bool, error) {
 			name = toks[0]
 		}
 		return entityDecl{}, false, xsderr.New(xsderr.RuleXMLWellFormed, sc.loc, "%s holds an <!ENTITY> declaration whose name %q is not a Name (XML 1.0 %s, [5] Name)", sc.where(), name, decl)
+	}
+	if err := colonFault(sc.loc, "in the "+sc.where()+", the <!ENTITY> declaration's name", toks[0]); err != nil {
+		return entityDecl{}, false, err
 	}
 	d := entityDecl{name: toks[0], inPE: sc.depth > 0}
 	def := toks[1:]
@@ -1029,6 +1058,9 @@ func (sc *subsetScan) readEntityDecl(body string) (entityDecl, bool, error) {
 	}
 	if len(ndata) != 2 || ndata[0] != "NDATA" || !isName(ndata[1]) {
 		return entityDecl{}, false, xsderr.New(xsderr.RuleXMLWellFormed, sc.loc, "%s holds an <!ENTITY> declaration with %q after its ExternalID, where only an NDataDecl, 'NDATA' S Name, may stand (XML 1.0 [71] GEDecl, [73] EntityDef, [76] NDataDecl)", sc.where(), strings.Join(ndata, " "))
+	}
+	if err := colonFault(sc.loc, "in the "+sc.where()+", the notation name the NDataDecl of entity "+d.name+" gives", ndata[1]); err != nil {
+		return entityDecl{}, false, err
 	}
 	d.unparsed = true
 	return d, false, nil
@@ -1086,18 +1118,24 @@ func (sc *subsetScan) entityValueFault(lit string) error {
 
 // reference reads the Reference whose '&' has just been consumed from rest, in
 // the literal what describes, whose production is rule, returning what follows
-// its ';', or the fault of a '&' that opens no Reference: an EntityRef, '&'
-// Name ';' ([68]), or a CharRef ([66]), '&#' [0-9]+ ';' or '&#x' [0-9a-fA-F]+
-// ';', naming a Char (WFC: Legal Character).
+// its ';', or the fault of a '&' that opens no Reference — an EntityRef, '&'
+// Name ';' ([68]), or a CharRef ([66]), '&#' [0-9]+ ';' or '&#x'
+// [0-9a-fA-F]+ ';', naming a Char (WFC: Legal Character) — or of an
+// EntityRef whose Name holds a colon (colonFault).
 func (sc *subsetScan) reference(rest, what, rule string) (after string, err error) {
 	end := strings.IndexByte(rest, ';')
 	if end < 0 || !isReference(rest[:end]) {
 		return "", xsderr.New(xsderr.RuleXMLWellFormed, sc.loc, "%s holds %s with a '&' that opens no Reference (XML 1.0 %s, [67] Reference, [68] EntityRef, [66] CharRef)", sc.where(), what, rule)
 	}
-	if digits, ok := strings.CutPrefix(rest[:end], "#"); ok {
-		if _, legal := charRef(digits); !legal {
-			return "", xsderr.New(xsderr.RuleXMLWellFormed, sc.loc, "%s holds %s whose character reference &#%s; names no XML character (XML 1.0 [66] CharRef, WFC: Legal Character)", sc.where(), what, digits)
+	digits, ok := strings.CutPrefix(rest[:end], "#")
+	if !ok {
+		if err := colonFault(sc.loc, "in the "+sc.where()+", "+what+" holds an entity reference whose name", rest[:end]); err != nil {
+			return "", err
 		}
+		return rest[end+1:], nil
+	}
+	if _, legal := charRef(digits); !legal {
+		return "", xsderr.New(xsderr.RuleXMLWellFormed, sc.loc, "%s holds %s whose character reference &#%s; names no XML character (XML 1.0 [66] CharRef, WFC: Legal Character)", sc.where(), what, digits)
 	}
 	return rest[end+1:], nil
 }
@@ -1392,7 +1430,8 @@ func (sc *subsetScan) markupDecl(s string) (body, after string, closed bool, err
 // ([4]) and every later one a NameChar ([4a]), both internal/xmlname's tables.
 // It checks the DOCTYPE's document type name, an entity's declared name, the
 // name a PEReference carries, between declarations or in an entity value, the
-// name an EntityRef in an entity value or an attribute default carries, the
+// name an EntityRef in an entity value or an attribute default carries, or
+// that ends the source of a token a decoder failed on (refusedReference), the
 // notation name an NDataDecl closes on, and the element type, attribute and
 // notation names of <!ELEMENT> and <!ATTLIST> declarations, rejecting `1x`,
 // `g&h` and `a×b` (U+00D7 is in neither production).

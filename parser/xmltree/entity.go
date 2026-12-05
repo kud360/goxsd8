@@ -178,8 +178,9 @@ func (c *content) chars(s string, at func(int) int64, src bool, open []string) e
 // an element it opens must close in it, and it closes none it did not open.
 // Every node it produces is located at the reference. A syntax error the
 // decoder finds in a token holding a '&' that begins no Reference is that
-// fault, charged wrapping no cause (noReference, strayInToken); any other is
-// wrapped as the cause.
+// fault, charged wrapping no cause (noReference, strayInToken), and so is one
+// refusing a reference whose Name holds a colon (refusedReference,
+// colonFault); any other is wrapped as the cause.
 func (c *content) include(name, text string, ref int64, open []string) error {
 	loc := c.r.locAt(ref)
 	open, err := c.r.charge(name, text, loc, open)
@@ -199,6 +200,11 @@ func (c *content) include(name, text string, ref int64, open []string) error {
 		if err != nil {
 			if strayInToken(text[from:]) {
 				return noReference(loc, open)
+			}
+			if _, ref, ok := refusedReference(text[from:dec.InputOffset()]); ok {
+				if err := colonFault(loc, "in the replacement text of entity "+name+", the entity reference name", ref); err != nil {
+					return err
+				}
 			}
 			return decoderFault(loc, "in the replacement text of entity "+name+": ", err)
 		}
@@ -236,7 +242,7 @@ func strayInToken(src string) bool {
 // and a processing instruction add nothing; one targeting "xml" in any case
 // ([17] PITarget) and any directive are RuleXMLWellFormed faults at loc, the
 // reference, since replacement text included in content must match [43]
-// content (XML 1.0 §4.3.2).
+// content (XML 1.0 §4.3.2), and so is a target holding a colon (colonFault).
 func (c *content) token(tok xml.Token, raw string, at func(int) int64, depth int, loc xsderr.Loc, open []string) error {
 	switch t := tok.(type) {
 	case xml.StartElement:
@@ -265,6 +271,9 @@ func (c *content) token(tok xml.Token, raw string, at func(int) int64, depth int
 		}
 		return c.chars(raw, at, false, open)
 	case xml.ProcInst:
+		if err := colonFault(loc, "in the replacement text of entity "+open[len(open)-1]+", the processing instruction target", t.Target); err != nil {
+			return err
+		}
 		if strings.EqualFold(t.Target, "xml") {
 			return xsderr.New(xsderr.RuleXMLWellFormed, loc, "processing instruction target %q in the replacement text of entity %s, a name XML 1.0 [17] PITarget excludes", t.Target, open[len(open)-1])
 		}
@@ -313,26 +322,29 @@ var errExpansionBound = errors.New("general-entity expansion bound reached")
 // loc inside the inclusions open, outermost first. A character reference and a
 // predefined entity resolve to the character they name; a general entity to
 // its replacement text, with entity set. A malformed character reference is
-// not well-formed (WFC Legal Character), and so, in a standalone="yes"
-// document, is a reference that does not occur within a parameter entity
-// (withinPE) to an entity declared only in a parameter entity's replacement
-// text, which WFC Entity Declared does not count (XML 1.0 wf-entdeclared): the
-// clause keys on where the declaration stands, not on what it declares, so it
-// is charged before readability is asked, for an external entity, an unparsed
-// one among them, as for an internal one. Outside a standalone document an
-// internal subset that declares one has referenced a parameter entity, which
-// lifts that constraint. Next, a reference to an entity whose declaration the
-// reader read is charged if its binding declaration forbids it where it stands
-// (declaredEntityFault): an unparsed entity in content (attr false) or in an
-// attribute value (attr true), an external one in an attribute value. Only a
-// recorded declaration grounds that charge, never the zero boundEntity of an
-// unrecorded name: Parsed Entity is among the constraints a non-validating
-// processor need not detect where it did not read the declaration (XML 1.0
-// §5.2). Any other name that resolves to no replacement text — an undeclared
-// entity, an external parsed one referenced in content, which §4.4.3 lets the
-// reader decline to include, one declared where the reader did not read — is
-// refused, wrapping a cause, as the decoder refuses a name no recorded
-// declaration names (see Reader.entities).
+// not well-formed (WFC Legal Character), nor is an EntityRef whose Name holds
+// a colon (colonFault), which a decoder refuses before it gets here everywhere
+// but in replacement text an attribute value includes, and so, in a
+// standalone="yes" document, is a reference that does not occur within a
+// parameter entity (withinPE) to an entity declared only in a parameter
+// entity's replacement text, which WFC Entity Declared does not count (XML 1.0
+// wf-entdeclared): the clause keys on where the declaration stands, not on
+// what it declares, so it is charged before readability is asked, for an
+// external entity, an unparsed one among them, as for an internal one.
+// Outside a standalone document an internal subset that declares one has
+// referenced a parameter entity, which lifts that constraint. Next, a
+// reference to an entity whose declaration the reader read is charged if its
+// binding declaration forbids it where it stands (declaredEntityFault): an
+// unparsed entity in content (attr false) or in an attribute value (attr
+// true), an external one in an attribute value. Only a recorded declaration
+// grounds that charge, never the zero boundEntity of an unrecorded name:
+// Parsed Entity is among the constraints a non-validating processor need not
+// detect where it did not read the declaration (XML 1.0 §5.2). Any other name
+// that resolves to no replacement text — an undeclared entity, an external
+// parsed one referenced in content, which §4.4.3 lets the reader decline to
+// include, one declared where the reader did not read — is refused, wrapping
+// a cause, as the decoder refuses a name no recorded declaration names (see
+// Reader.entities).
 func (r *Reader) reference(name string, loc xsderr.Loc, open []string, attr bool) (text string, entity bool, err error) {
 	if digits, ok := strings.CutPrefix(name, "#"); ok {
 		c, legal := charRef(digits)
@@ -343,6 +355,13 @@ func (r *Reader) reference(name string, loc xsderr.Loc, open []string, attr bool
 	}
 	if c, ok := predefined[name]; ok {
 		return c, false, nil
+	}
+	what := "entity reference name"
+	if len(open) > 0 {
+		what = "in the replacement text of entity " + open[len(open)-1] + ", the " + what
+	}
+	if err := colonFault(loc, what, name); err != nil {
+		return "", false, err
 	}
 	bound, declared := r.entities[name]
 	if r.standalone && bound.onlyInPE && !r.withinPE(open) {

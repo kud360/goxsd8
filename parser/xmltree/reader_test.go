@@ -1182,3 +1182,93 @@ func TestEmptyQNamePartIsRejected(t *testing.T) {
 		})
 	}
 }
+
+// TestColonInNCNamePositionIsRejected pins that a processing instruction
+// target, an entity name, declared or referenced, general or parameter, and a
+// notation name, declared, in an NDataDecl or in a NOTATION type's list, that
+// holds a colon is a RuleXMLWellFormed fault the reader charges itself,
+// wrapping no cause (Namespaces in XML §7, [4] NCName). Each is located as the
+// package doc's "Namespace-scoped" contract states. The accepted rows are
+// guards: rows covering every position that contract names uncharged, and one each
+// for a processing instruction's data, a character reference's character and
+// a target that merely begins with "xml".
+func TestColonInNCNamePositionIsRejected(t *testing.T) {
+	const fault = ` holds a colon, but Namespaces in XML §7 requires every entity name, processing instruction target and notation name to be a [4] NCName`
+	const subset = `in the DOCTYPE internal subset, `
+	for _, tc := range []struct {
+		doc, want string
+	}{
+		{`<?p:q x?><d/>`, `t.xml:1:1: [xml-wf] processing instruction target "p:q"`},
+		{`<?p: x?><d/>`, `t.xml:1:1: [xml-wf] processing instruction target "p:"`},
+		{`<d><?a:b?></d>`, `t.xml:1:4: [xml-wf] processing instruction target "a:b"`},
+		{`<d/><?a:b?>`, `t.xml:1:5: [xml-wf] processing instruction target "a:b"`},
+		{`<!DOCTYPE d [<?q:r?>]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `the processing instruction target "q:r"`},
+		{`<!DOCTYPE d [%p; <?q:r?>]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `the processing instruction target "q:r"`},
+		{`<!DOCTYPE d [<!ENTITY e "<?a:b?>">]><d>&e;</d>`, `t.xml:1:40: [xml-wf] in the replacement text of entity e, the processing instruction target "a:b"`},
+		{`<!DOCTYPE d [<!ENTITY % e "<?a:b?>"> %e;]><d/>`, `t.xml:1:1: [xml-wf] in the replacement text of a parameter entity referenced between DOCTYPE declarations, the processing instruction target "a:b"`},
+		{`<!DOCTYPE d [<!ENTITY a:b "x">]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `the <!ENTITY> declaration's name "a:b"`},
+		{`<!DOCTYPE d [<!ENTITY % a:b "x">]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `the <!ENTITY> declaration's name "a:b"`},
+		{`<!DOCTYPE d [%p; <!ENTITY a:b "x">]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `the <!ENTITY> declaration's name "a:b"`},
+		{`<!DOCTYPE d [<!ENTITY a:b "x">]><d>&a:b;</d>`, `t.xml:1:1: [xml-wf] ` + subset + `the <!ENTITY> declaration's name "a:b"`},
+		{`<!DOCTYPE d SYSTEM "x.dtd"><d>&a:b;</d>`, `t.xml:1:31: [xml-wf] entity reference name "a:b"`},
+		{`<d a="&a:b;"/>`, `t.xml:1:7: [xml-wf] entity reference name "a:b"`},
+		{`<!DOCTYPE d [%a:b;]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `the parameter-entity reference's name "a:b"`},
+		{`<!DOCTYPE d [<!ENTITY e "&a:b;">]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `an entity value literal holds an entity reference whose name "a:b"`},
+		{`<!DOCTYPE d [<!ATTLIST d a CDATA "&a:b;">]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `an <!ATTLIST> declaration of "d" whose attribute "a" has a default value holds an entity reference whose name "a:b"`},
+		{`<!DOCTYPE d [<!ENTITY e "&#38;a:b;"><!ATTLIST d a CDATA "&e;">]><d/>`, `t.xml:1:1: [xml-wf] DOCTYPE internal subset holds an <!ATTLIST> declaration of "d" whose attribute "a" has a default value that references, directly or indirectly, entity e, whose replacement text holds an entity reference whose name "a:b"`},
+		{`<!DOCTYPE d [<!ENTITY e "&#38;a:b;">]><d>&e;</d>`, `t.xml:1:42: [xml-wf] in the replacement text of entity e, the entity reference name "a:b"`},
+		{`<!DOCTYPE d [<!ENTITY e "<x a='&#38;a:b;'/>">]><d>&e;</d>`, `t.xml:1:51: [xml-wf] in the replacement text of entity e, the entity reference name "a:b"`},
+		{`<!DOCTYPE d [<!ENTITY e "&#38;a:b;">]><d a="&e;"/>`, `t.xml:1:42: [xml-wf] in the replacement text of entity e, the entity reference name "a:b"`},
+		{`<!DOCTYPE d [<!NOTATION n:m SYSTEM "x">]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `the <!NOTATION> declaration's name "n:m"`},
+		{`<!DOCTYPE d [<!NOTATION n SYSTEM "x"><!ENTITY u SYSTEM "y" NDATA n:m>]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `the notation name the NDataDecl of entity u gives "n:m"`},
+		{`<!DOCTYPE d [<!ATTLIST d a NOTATION (n:m) #IMPLIED>]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `the NOTATION type of attribute "a" of "d" lists the notation name "n:m"`},
+		{`<!DOCTYPE d [<!ATTLIST d a NOTATION (n|o:p) #IMPLIED>]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `the NOTATION type of attribute "a" of "d" lists the notation name "o:p"`},
+	} {
+		t.Run(tc.doc, func(t *testing.T) {
+			_, err := collect(t, "t.xml", tc.doc)
+			wantWellFormednessError(t, err)
+			if !strings.HasPrefix(fmt.Sprint(err), tc.want+fault) {
+				t.Errorf("error = %q, want it to open %q", err, tc.want+fault)
+			}
+			if errors.Unwrap(err) != nil {
+				t.Errorf("error %v wraps the cause %v, want a charge wrapping none", err, errors.Unwrap(err))
+			}
+		})
+	}
+	for _, doc := range []string{
+		`<p:d xmlns:p="urn:p"/>`,
+		`<d xml:lang="en"/>`,
+		`<?xml-stylesheet href="s"?><d/>`,
+		`<?p a:b?><d/>`,
+		`<d>&#38;a:b;</d>`,
+		`<!DOCTYPE p:d [<!ELEMENT p:d (q:e|r)*><!ATTLIST p:d xmlns:p CDATA #FIXED "urn:p" a:b CDATA #IMPLIED>]><p:d xmlns:p="urn:p"/>`,
+		`<!DOCTYPE d [<!ATTLIST d a (x:y|z) #IMPLIED>]><d a="x:y"/>`,
+	} {
+		t.Run(doc, func(t *testing.T) {
+			if _, err := collect(t, "t.xml", doc); err != nil {
+				t.Errorf("collect: %v, want the document accepted", err)
+			}
+		})
+	}
+	// A decoder failure whose token's source ends in '&', a colon-bearing run
+	// and ';' is no refused reference outside character data and a start tag,
+	// nor when the run is no well-formed Name or no ';' closes it: each stays
+	// the decoder's fault, wrapped as the cause.
+	for _, doc := range []string{
+		`<!DOCTYPE d [<!ENTITY e "&a:b;`,
+		`<d><!-- &a:b;`,
+		`<d><?p &a:b;`,
+		"<d>a\xff:b;</d>",
+		"<d>&a\xff:b;</d>",
+		`<d>&1:b;</d>`,
+		`<d>&a:b</d>`,
+	} {
+		t.Run(doc, func(t *testing.T) {
+			_, err := collect(t, "t.xml", doc)
+			wantWellFormednessError(t, err)
+			if errors.Unwrap(err) == nil || strings.Contains(fmt.Sprint(err), fault) {
+				t.Errorf("error = %v, want the decoder's fault wrapped as the cause", err)
+			}
+		})
+	}
+}
