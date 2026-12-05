@@ -48,7 +48,9 @@ your account names the departure from the dictation (#3345). Every other
 token a ruling dictates — a heading pointer such as `doc.go "# Particles"`,
 an identifier, a message string — is written byte for byte as dictated,
 because its readers find it by `git grep`; a departure is named in the
-account the same way (#3668).
+account the same way (#3668). A dictated `Msg` text is the exception:
+STYLE E4 and E5 win over the dictation, and your account names the
+departure (#4398).
 
 Before writing: read the issue, its whole thread and its `GROUNDING:`
 comment. **A brief whose `GROUNDING:` part is missing, is not headed by

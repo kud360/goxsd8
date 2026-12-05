@@ -93,7 +93,11 @@ each:
   the pre-flight, the dictated text becoming the pointer (#3910). Dictated
   code, and dictated doc text for an exported identifier, is run through
   `go tool lint` on a tree carrying it, its exit (zero or non-zero) and
-  each finding quoted with the commit, or marked inferred (#4227).
+  each finding quoted with the commit, or marked inferred (#4227). A
+  dictated `Msg` text conforms to STYLE E4 and E5, or carries a
+  non-conformance mark naming the letter it breaks, for the mason to
+  resolve; an inferred or not-lint-probed mark does not stand in for that
+  conformance (#4398).
 - **A constraint that keeps code as it is** — "stays byte-identical",
   "untouched" — names what is kept as the results its named callers
   observe, never as source text, so a STYLE T4 or D3 unification stays
