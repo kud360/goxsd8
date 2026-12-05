@@ -655,7 +655,7 @@ func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, 
 func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string) (elementOnly, bool, error) {
 	content, isElement := t.ContentType().(xsd.ElementContent)
 	_, wildcard := t.AttributeWildcard()
-	if t.Abstract() || len(t.Assertions()) > 0 || wildcard || !isElement || content.Mixed || content.OpenContent != nil || content.Particle.Occurs() != goshape.ExactlyOnce() {
+	if len(t.Assertions()) > 0 || wildcard || !isElement || content.Mixed || content.OpenContent != nil || content.Particle.Occurs() != goshape.ExactlyOnce() {
 		return elementOnly{}, false, nil
 	}
 	group, isGroup := inlineTerm(content.Particle).(xsd.ModelGroup)

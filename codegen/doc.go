@@ -1142,15 +1142,14 @@
 //   - a simple type whose Go type is over bool or one of the eight sized
 //     integers int8 to uint64; or
 //   - a complex type of README's order.xsd shape, the one complex shape
-//     admitted: not abstract (cvc-type clause 2), with no {assertions}
-//     (cvc-complex-type clause 6), no {attribute wildcard}, and element-only
-//     content with no {open content}, whose content particle occurs exactly
-//     once and whose term is an inline sequence holding exactly one particle,
-//     occurring one or more times without bound, whose term is an inline
-//     element declaration meeting the conditions above on a declaration, its
-//     one governing type xs:string itself; and whose {attribute uses} are
-//     exactly one, optional, with no effective value constraint, its
-//     declaration's type xs:string itself,
+//     admitted: with no {assertions} (cvc-complex-type clause 6), no
+//     {attribute wildcard}, and element-only content with no {open content},
+//     whose content particle occurs exactly once and whose term is an inline
+//     sequence holding exactly one particle, occurring one or more times
+//     without bound, whose term is an inline element declaration meeting the
+//     conditions above on a declaration, its one governing type xs:string
+//     itself; and whose {attribute uses} are exactly one, optional, with no
+//     effective value constraint, its declaration's type xs:string itself,
 //
 // and only when each such type's governing mapping carries an Emitter that
 // emits a function literal for that type's Go type, string for xs:string,
