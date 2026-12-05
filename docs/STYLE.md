@@ -290,10 +290,13 @@ the two apart (#1619).
 offset index over the stream, not retained content.
 
 **P5. Spell invisible characters as escapes.** No Go string, rune or
-comment token holds a raw character of Unicode category Zs other than
-U+0020, Zl, Zp or Cf, or U+0085: a literal writes its escape (`\u00a0`),
-a comment its name (`U+00A0`), because the raw character reads as a plain
-space or as nothing (#4353).
+comment token, and no byte of a Markdown file outside `testdata` trees
+and `docs/specs/md/` (dot directories included; a `.claude/worktrees/`
+checkout is its own tree), holds a raw character of Unicode category Zs
+other than U+0020, Zl, Zp or Cf, or U+0085: a literal, and a Markdown
+code span quoting one, writes its escape (`\u00a0`); a comment and other
+Markdown write its name (`U+00A0`); because the raw character reads as a
+plain space or as nothing (#4353, #4419).
 
 ## Enforcement
 
@@ -307,10 +310,15 @@ duplicates, D2 map-iteration-into-output, D3 derivable state, D5, E2 rule
 mapping, T5 justification, T5a citations — is the arbiter's and warden's
 job; keep the linter set lean rather than approximating those.
 
-`invisiblerunes_test.go`, in gate part 1, enforces P5 over every `.go`
-file outside dot directories and `testdata`. Staticcheck's ST1018 also
-flags the Cf characters among P5's in string literals; nothing in `go
-tool lint` flags U+00A0 or U+2028.
+`invisiblerunes_test.go`, in gate part 1, enforces P5:
+`TestNoInvisibleRunesInGoSources` over every `.go` file outside dot
+directories and `testdata`, `TestNoInvisibleRunesInMarkdown` over every
+byte of P5's Markdown files. In string literals only, Staticcheck's ST1018
+(the `honnef.co/go/tools` that `tools/lint`'s `linterPin` requires) also
+flags U+0085 and the Cf characters among P5's, except the tag characters
+U+E0020 to U+E007F, U+200D after a symbol or variation selector, and
+nine Arabic ones (U+0600 to U+0605, U+0890, U+0891, U+08E2); nothing in
+`go tool lint` flags U+00A0 or U+2028.
 
 ## Logging
 
