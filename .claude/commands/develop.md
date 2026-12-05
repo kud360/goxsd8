@@ -231,7 +231,20 @@ counts.
      in the grounding: the mutation reaching code the row exercises does
      not show the row fails, and a probe showing it reaches none rules the
      row non-discriminating, dropped or kept as a regression row named so
-     (#4207).
+     (#4207);
+   - a figure printed by code the base does not contain — a temporary
+     patch to a tool or to the library a census drives, an env-gated
+     diagnostic — rather than by a probe feeding input to committed code:
+     the sentence quoting it marks it a hypothesis (WORKFLOW "Anything
+     unchecked is written as a hypothesis"), states the patch's limits —
+     cutoff, stub, bucket definition — and names a bucket a limit produces
+     as the patch's, not a construct. A bar or bound resting on it is
+     ruled on the committed instrument's output before and after the
+     change — for a census row, the landing's per-case `-paths` join — and
+     quotes the figure only as the hypothesis that output tests, never as
+     the bound. A pre-flight carrying it keeps that mark, under warden.md's
+     sentence "A premise taken from the grounding or any other comment
+     keeps that comment's mark" (#4085).
 
    **ACCEPTANCE** — rule every bullet as the filer wrote it, against the
    current tree. Two questions, and a bullet fails on either: **can this
