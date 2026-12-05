@@ -589,6 +589,53 @@ func GoverningMapping(b Backend, r xsd.TypeResolver, st *xsd.SimpleType) (m Mapp
 	return m, ok, nil
 }
 
+// BoundFacetValue returns the {value} of ef, a minInclusive, maxInclusive,
+// minExclusive or maxExclusive facet in st's {facets}, parsed in the value
+// space of the type that declares ef, and the [Mapping] that parsed it: that
+// type's governing mapping, as the widest-space rule in the [Backend] doc
+// names it. The declaring type is the type nearest st on st's {base type
+// definition} chain, st included, whose {name} is ef's
+// [xsd.EffectiveFacet.Declaring]; where that {name} is absent it is the
+// nearest anonymous type, which need not be the one that declared ef.
+// Before it is parsed the {value} is normalized under the whiteSpace facet
+// in force on the declaring type's {base type definition}, whose value space
+// the {value} is drawn from (Datatypes §4.3.7.1 f-mai-value and its
+// siblings), and is parsed as written where no single whiteSpace mode is in
+// force there. The spec names no type whose mapping parses a facet's
+// {value}: the declaring type is this package's reading.
+//
+// ok is true exactly when err is nil, st's {variety} is atomic, ef is one of
+// those four kinds and carries one {value}, a type on st's chain carries ef's
+// declaring {name}, and b maps that type or a type on its own chain; otherwise
+// v is nil and m is the zero Mapping. err is a fault of st or of ef, never a
+// verdict about any literal, so [IsDatatypeVerdict] reports false for it: the
+// error resolving st's chain, or the error m's Parse returned for the {value}.
+func BoundFacetValue(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, ef xsd.EffectiveFacet) (v Value, m Mapping, ok bool, err error) {
+	values := ef.Facet().Values()
+	if !isBoundKind(ef.Facet().Kind()) || len(values) != 1 {
+		return nil, Mapping{}, false, nil
+	}
+	variety, err := st.Variety(r)
+	if err != nil {
+		return nil, Mapping{}, false, typeFault(err)
+	}
+	if _, atomic := variety.(xsd.Atomic); !atomic {
+		return nil, Mapping{}, false, nil
+	}
+	m, ws, ok, err := declaringFacetSpace(b, r, st, ef.Declaring(), nil)
+	if err != nil {
+		return nil, Mapping{}, false, typeFault(err)
+	}
+	if !ok {
+		return nil, Mapping{}, false, nil
+	}
+	v, err = facetValue(m, ws, values[0], nil)
+	if err != nil {
+		return nil, Mapping{}, false, typeFault(err)
+	}
+	return v, m, true, nil
+}
+
 // contextDependent reports whether t's {primitive type definition} is QName or
 // NOTATION — the two primitives whose lexical mapping needs a [Context] (§3.3.18,
 // §3.3.19). An absent {primitive type definition} (xs:anyAtomicType alone,
