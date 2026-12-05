@@ -864,16 +864,12 @@ var usageExampleLine = regexp.MustCompile(`^      goxsd8 (.*?) +# exit ([0-9]+)$
 // directory lacks, or misspelling a flag, fails it. The gen line writes
 // ./gen/order there, which the checkout ignores.
 func TestUsageExamplesFirst(t *testing.T) {
-	at := strings.Index(usage, usageExamplesLead)
-	if at < 0 {
-		t.Fatalf("usage has no %q header", strings.TrimSpace(usageExamplesLead))
-	}
+	at, para := usageExamples(t)
 	leadLine := strings.Count(usage[:at], "\n") + 1
 	firstRow := slices.IndexFunc(strings.Split(usage, "\n"), flagIndexRow.MatchString)
 	if firstRow < leadLine {
 		t.Errorf("usage's example paragraph opens at line %d, after its flag index's first row at line %d", leadLine+1, firstRow+1)
 	}
-	para, _, _ := strings.Cut(usage[at+len(usageExamplesLead):], "\n\n")
 
 	t.Chdir(filepath.Join("..", "..", "testdata", "readme"))
 	var names []string
@@ -896,6 +892,62 @@ func TestUsageExamplesFirst(t *testing.T) {
 	}
 	if !slices.Equal(names, subcommands) {
 		t.Errorf("usage's example lines run %q, and usage shows one line for each of %q, in that order", names, subcommands)
+	}
+}
+
+// usageExamples returns the offset in usage of usageExamplesLead and the
+// paragraph of example command lines following it.
+func usageExamples(t *testing.T) (at int, para string) {
+	t.Helper()
+	at = strings.Index(usage, usageExamplesLead)
+	if at < 0 {
+		t.Fatalf("usage has no %q header", strings.TrimSpace(usageExamplesLead))
+	}
+	para, _, _ = strings.Cut(usage[at+len(usageExamplesLead):], "\n\n")
+	return at, para
+}
+
+// subcommandExampleLead opens a subcommand's own example command in its
+// paragraph of usage, once the subcommand's name and a space follow it.
+const subcommandExampleLead = "For example: goxsd8 "
+
+// TestUsageExamplesAgree holds each line of usage's example paragraph to its
+// subcommand's own example command, the one subcommandExampleLead opens in
+// that subcommand's paragraph: the two spell one command, and <sub> -help
+// prints only the second (#4408). The second runs to its first word that is
+// neither a flag, opening with "-", nor a flag value or file argument, holding
+// "." or "/", so the prose after it on the line (parse's "prints two") is no
+// part of it and its end is read without the first copy.
+func TestUsageExamplesAgree(t *testing.T) {
+	_, para := usageExamples(t)
+	for _, line := range strings.Split(para, "\n") {
+		m := usageExampleLine.FindStringSubmatch(line)
+		if m == nil {
+			continue // TestUsageExamplesFirst reports the line
+		}
+		early := strings.Fields(m[1])
+		var own [][]string
+		for l := range strings.Lines(usage) {
+			_, rest, ok := strings.Cut(l, subcommandExampleLead+early[0]+" ")
+			if !ok {
+				continue
+			}
+			words := []string{early[0]}
+			for _, w := range strings.Fields(rest) {
+				if !strings.HasPrefix(w, "-") && !strings.ContainsAny(w, "./") {
+					break
+				}
+				words = append(words, w)
+			}
+			own = append(own, words)
+		}
+		if len(own) != 1 {
+			t.Errorf("usage spells %d %q commands, want 1", len(own), subcommandExampleLead+early[0])
+			continue
+		}
+		if !slices.Equal(own[0], early) {
+			t.Errorf("usage's example paragraph shows goxsd8 %s, and the %s paragraph shows %s%s", strings.Join(early, " "), early[0], subcommandExampleLead, strings.Join(own[0], " "))
+		}
 	}
 }
 
