@@ -189,6 +189,22 @@ func TestBoundFacetValueNormalizes(t *testing.T) {
 	}
 }
 
+// resolveOnce is an xsd.TypeResolver that resolves name to def on the first
+// lookup and resolves nothing after it.
+type resolveOnce struct {
+	name   xsd.QName
+	def    xsd.TypeDefinition
+	served bool
+}
+
+func (r *resolveOnce) Type(name xsd.QName) (xsd.TypeDefinition, bool) {
+	if name != r.name || r.served {
+		return nil, false
+	}
+	r.served = true
+	return r.def, true
+}
+
 // TestBoundFacetValueFaultIsNoVerdict pins BoundFacetValue's error contract: a
 // {value} its mapping rejects, and an unresolvable {base type definition}, are
 // errors, ok false, that are no datatype verdict.
@@ -210,14 +226,19 @@ func TestBoundFacetValueFaultIsNoVerdict(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewSimpleType(dangling): %v", err)
 	}
+	gone := xsd.QName{Space: "urn:x", Local: "gone"}
 	for _, tc := range []struct {
 		name string
+		r    xsd.TypeResolver
 		st   *xsd.SimpleType
 	}{
-		{"unparsable {value}", unparsable},
-		{"dangling base", dangling},
+		{"unparsable {value}", builtinsOnly{}, unparsable},
+		{"dangling base", builtinsOnly{}, dangling},
+		// The base resolves for st's {variety} and is lost on the next lookup,
+		// so the error is the one resolving the chain to the declaring type.
+		{"base lost after {variety}", &resolveOnce{name: gone, def: seededType(t, b, "short")}, dangling},
 	} {
-		v, m, ok, err := value.BoundFacetValue(b, builtinsOnly{}, tc.st, eff[i])
+		v, m, ok, err := value.BoundFacetValue(b, tc.r, tc.st, eff[i])
 		if err == nil || ok || v != nil || m.Parse != nil {
 			t.Errorf("BoundFacetValue(%s) = (%v, parse nil %v, %v, %v), want (nil, true, false, an error)", tc.name, v, m.Parse == nil, ok, err)
 		}
