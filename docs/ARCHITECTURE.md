@@ -834,7 +834,7 @@ present tense because it is a design contract; read it as "will", not
   allocation-tolerant.
 - **Generated fast path** (begun): a backend's `value.Mapping` carries a
   **code emitter**, `value.Emitter` (implemented by `builtin/strict` for
-  `xs:boolean` and, for the sized Go integers, `xs:decimal`; to be
+  the mappings its `New` doc names; to be
   implemented by `builtin/native`, and by user
   backends that want it). At codegen time the emitter
   contributes specialized decode/encode code for its types — no boxed

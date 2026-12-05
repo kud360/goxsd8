@@ -144,7 +144,8 @@ func TestBooleanReject(t *testing.T) {
 }
 
 // TestEmitterCarriers pins New's doc: of every builtin type strict maps,
-// xs:boolean's and xs:decimal's Mappings alone carry a value.Emitter.
+// xs:boolean's, xs:decimal's and xs:string's Mappings alone carry a
+// value.Emitter.
 func TestEmitterCarriers(t *testing.T) {
 	backend := strict.New()
 	for _, spec := range builtin.Types {
@@ -152,7 +153,7 @@ func TestEmitterCarriers(t *testing.T) {
 		if !ok {
 			continue
 		}
-		if got, want := m.Emitter != nil, spec.Name == "boolean" || spec.Name == "decimal"; got != want {
+		if got, want := m.Emitter != nil, spec.Name == "boolean" || spec.Name == "decimal" || spec.Name == "string"; got != want {
 			t.Errorf("Mapping(xs:%s).Emitter != nil = %v, want %v", spec.Name, got, want)
 		}
 	}
@@ -169,6 +170,23 @@ func TestBooleanEmitTargets(t *testing.T) {
 		t.Errorf("Emit(bool) = (%q, %q, %v), want a function, [github.com/kud360/goxsd8/xsderr], true", fn, imports, ok)
 	}
 	for _, target := range []reflect.Type{reflect.TypeFor[definedBool](), reflect.TypeFor[string](), reflect.TypeFor[int](), nil} {
+		if fn, imports, ok := e.Emit(target); ok || fn != "" || imports != nil {
+			t.Errorf("Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", target, fn, imports, ok)
+		}
+	}
+}
+
+// TestStringEmitTargets pins stringEmitter's doc: Emit answers ok only for
+// target string, with the imports its source uses, and answers false,
+// without panicking, for a defined string type, []byte, bool and nil.
+func TestStringEmitTargets(t *testing.T) {
+	type definedString string
+	e := mappingFor(t, "string").Emitter
+	fn, imports, ok := e.Emit(reflect.TypeFor[string]())
+	if !ok || !strings.HasPrefix(fn, "func(lexical []byte) (string, error) {") || !slices.Equal(imports, []string{"github.com/kud360/goxsd8/xsderr", "unicode/utf8"}) {
+		t.Errorf("Emit(string) = (%q, %q, %v), want a function to string, [github.com/kud360/goxsd8/xsderr unicode/utf8], true", fn, imports, ok)
+	}
+	for _, target := range []reflect.Type{reflect.TypeFor[definedString](), reflect.TypeFor[[]byte](), reflect.TypeFor[bool](), nil} {
 		if fn, imports, ok := e.Emit(target); ok || fn != "" || imports != nil {
 			t.Errorf("Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", target, fn, imports, ok)
 		}

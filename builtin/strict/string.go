@@ -1,6 +1,9 @@
 package strict
 
 import (
+	"fmt"
+	"reflect"
+
 	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsderr"
@@ -20,6 +23,11 @@ func parseString(lexical string, _ value.Context) (value.Value, error) {
 	return stringVal(lexical), nil
 }
 
+// charRejection is the message checkChars and stringEmitter's function give a
+// lexical holding a byte that starts no XML 1.0 Char, formatted with that
+// lexical, the byte's offset and the type's local name.
+const charRejection = "%q holds a byte at offset %d that starts no XML 1.0 Char, so it is not in the lexical space of xs:%s, which cvc-datatype-valid clause 2.1 requires it to be in"
+
 // checkChars returns the cvc-datatype-valid clause 2.1 error for a lexical of
 // xs:typ that is not UTF-8 of XML 1.0 [2] Char characters only, and nil for
 // one that is.
@@ -28,8 +36,35 @@ func checkChars(typ, lexical string) error {
 	if i < 0 {
 		return nil
 	}
-	return xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-		"%q holds a byte at offset %d that starts no XML 1.0 Char, so it is not in the lexical space of xs:%s, which cvc-datatype-valid clause 2.1 requires it to be in", lexical, i, typ)
+	return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, charRejection, lexical, i, typ)
+}
+
+// stringEmitter is the [value.Emitter] of xs:string's Mapping: the function it
+// emits is parseString over a []byte, returning the string its value holds.
+type stringEmitter struct{}
+
+// Emit answers ok only for target string. The function it emits rejects a
+// lexical as checkChars does, under parseString's Rule and message, through
+// its own copy of internal/xmlchar's IsChar, since package codegen emits no
+// fast function importing an internal package, and returns every other
+// lexical unchanged.
+func (stringEmitter) Emit(target reflect.Type) (fn string, imports []string, ok bool) {
+	if target != reflect.TypeFor[string]() {
+		return "", nil, false
+	}
+	return fmt.Sprintf(`func(lexical []byte) (string, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = %q
+	for i := 0; i < len(lexical); {
+		r, size := utf8.DecodeRune(lexical[i:])
+		// Each character must be an XML 1.0 [2] Char.
+		if r == utf8.RuneError && size == 1 || !(r == 0x9 || r == 0xA || r == 0xD || r >= 0x20 && r <= 0xD7FF || r >= 0xE000 && r <= 0xFFFD || r >= 0x10000 && r <= 0x10FFFF) {
+			return "", xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %q, lexical, i, "string")
+		}
+		i += size
+	}
+	return string(lexical), nil
+}`, ruleDatatypeValid, charRejection), []string{"github.com/kud360/goxsd8/xsderr", "unicode/utf8"}, true
 }
 
 // canonicalString is the Mapping.Canonical wrapper: it rejects a foreign value

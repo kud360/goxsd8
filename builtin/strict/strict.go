@@ -52,8 +52,7 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     value/facets.go's scaleFacet through [value.Scaled].
 //   - xs:boolean — [value.Eq], [value.Identical] and [value.Canonical]. It is
 //     deliberately NOT [value.Ordered] (ordered=false, §3.3.2.3). Its
-//     Mapping carries a [value.Emitter] for bool, and xs:decimal's is the
-//     only other Mapping here that carries one.
+//     Mapping carries a [value.Emitter] for bool.
 //   - xs:string — [value.Eq], [value.Lengthed] (character count) and
 //     [value.Canonical]. It is deliberately NOT [value.Ordered]
 //     (ordered=false, §3.3.1.3). Its lexical space is Char* (§3.3.1.2), and
@@ -61,7 +60,7 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     XML 1.0's [2] Char, so Parse rejects a lexical that is not UTF-8, or
 //     that holds a character outside Char (U+0000, a surrogate, U+FFFE or
 //     U+FFFF among them), with "cvc-datatype-valid", and maps every other
-//     lexical to itself.
+//     lexical to itself. Its Mapping carries a [value.Emitter] for string.
 //   - xs:anyURI — [value.Eq], [value.Lengthed] (character count) and
 //     [value.Canonical]. It is deliberately NOT [value.Ordered]
 //     (ordered=false, §3.3.17.3). Its lexical space is Char* too (§3.3.17.2),
@@ -144,7 +143,7 @@ func (backend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	case "boolean":
 		return value.Mapping{Parse: parseBoolean, Canonical: canonicalBoolean, Emitter: boolEmitter{}}, true
 	case "string":
-		return value.Mapping{Parse: parseString, Canonical: canonicalString}, true
+		return value.Mapping{Parse: parseString, Canonical: canonicalString, Emitter: stringEmitter{}}, true
 	case "anyURI":
 		return value.Mapping{Parse: parseAnyURI, Canonical: canonicalAnyURI}, true
 	case "float":
