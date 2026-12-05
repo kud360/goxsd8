@@ -163,6 +163,32 @@ func TestBoundFacetValueDeclaringMapping(t *testing.T) {
 	}
 }
 
+// TestBoundFacetValueNormalizes pins that BoundFacetValue normalizes the
+// {value} before it parses it: u's maxInclusive " +0100 ", collapsed under
+// xs:short's whiteSpace, parses as 100.
+func TestBoundFacetValueNormalizes(t *testing.T) {
+	b := strict.New()
+	st, err := xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{Space: "urn:t", Local: "u"}, xsd.RestrictionDerivation{},
+		xsd.OwnedSimpleType{Definition: seededType(t, b, "short")},
+		[]xsd.Facet{xsd.NewFacet(xsd.FacetMaxInclusive, []string{" +0100 "}, false)}, nil)
+	if err != nil {
+		t.Fatalf("NewSimpleType: %v", err)
+	}
+	eff, err := st.EffectiveFacets(builtinsOnly{})
+	if err != nil {
+		t.Fatalf("EffectiveFacets: %v", err)
+	}
+	i := slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetMaxInclusive })
+	v, m, ok, err := value.BoundFacetValue(b, builtinsOnly{}, st, eff[i])
+	if err != nil || !ok || m.Canonical == nil {
+		t.Fatalf("BoundFacetValue(u's maxInclusive) = (%v, Canonical nil %v, %v, %v), want xs:decimal's mapping, true, nil",
+			v, m.Canonical == nil, ok, err)
+	}
+	if c, err := m.Canonical(v); c != "100" || err != nil {
+		t.Errorf("Canonical(BoundFacetValue(u's maxInclusive)) = %q, %v; want %q, nil", c, err, "100")
+	}
+}
+
 // TestBoundFacetValueFaultIsNoVerdict pins BoundFacetValue's error contract: a
 // {value} its mapping rejects, and an unresolvable {base type definition}, are
 // errors, ok false, that are no datatype verdict.
