@@ -7,7 +7,8 @@
 //	goxsd8 validate [-q] [-v] [-strict] [-format xml|json|ber (not yet implemented)] [-no-hints] -schema <schema.xsd> [-schema <s2>]... <instance>...
 //	goxsd8 gen [-q] [-v] [-strict] -schema <schema.xsd> -out <dir> [-schema <s2> -out <d2>]...
 //
-//	For example, run from testdata/readme in the module source:
+//	For example, run from testdata/readme in the module source (the CLI section
+//	at https://github.com/kud360/goxsd8 opens with one needing no clone):
 //	    goxsd8 parse order.xsd items.xsd                         # exit 0
 //	    goxsd8 validate -schema order.xsd order.xml order.json   # exit 0
 //	    goxsd8 gen -schema order.xsd -out ./gen/order            # exit 0
