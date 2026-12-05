@@ -255,7 +255,7 @@ Find your task's package and entry point here:
 | Validate a JSON instance | `validate/jsonsrc` | `validate.New`, then `jsonsrc.Validate` |
 | Generate Go types | `codegen` | `codegen.Generate` |
 | Decode and encode an instance | `codec` | `codec.Decode`, `codec.Append` |
-| Resolve schema documents | `loader` | `loader.Dir`, `loader.FS`, `loader.Map` |
+| Resolve schema documents | `loader` | `loader.Dir`, `loader.FS`, `loader.HTTP`, `loader.Map`, `loader.Chain` |
 | Classify an error | `xsderr` | `xsderr.RuleOf` |
 
 The program below and its continuations open the CLI section's files, so run

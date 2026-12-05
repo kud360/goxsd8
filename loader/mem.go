@@ -22,6 +22,9 @@ type mapResolver struct {
 //
 // Map copies docs at construction so later mutation of the caller's map
 // cannot change what the Resolver serves.
+//
+// Unlike Dir, Map does NOT canonicalize the resolved location it returns: it
+// hands back location as given.
 func Map(docs map[string]string) Resolver {
 	m := make(map[string]string, len(docs))
 	for k, v := range docs {

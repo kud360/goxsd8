@@ -27,7 +27,7 @@ var ErrNotFound = errors.New("loader: schema document not found")
 // location strings name one resource must return the SAME string for both —
 // Dir does, respelling each path segment as the filesystem lists it. A
 // Resolver that cannot, or does not attempt to, simply returns the location
-// as given (FS and HTTP do), and the loader composes that document more than
+// as given (FS, HTTP and Map do), and the loader composes that document more than
 // once, which §4.2.3 and §4.2.6.2 permit — their Notes encourage collapsing
 // spellings, they never require it. A third-party implementation adapted
 // through ResolverFunc sits on exactly this footing.
