@@ -847,8 +847,9 @@ func TestUsagePipelineExample(t *testing.T) {
 	}
 }
 
-// usageExamplesLead opens usage's paragraph of one command line per
-// subcommand, which runs to the first blank line after it.
+// usageExamplesLead is the whole header, both its lines, opening usage's
+// paragraph of one command line per subcommand, which runs to the first blank
+// line after it.
 const usageExamplesLead = "\n  For example, run from testdata/readme in the module source (the CLI section\n  at https://github.com/kud360/goxsd8 opens with one needing no clone):\n"
 
 // usageExampleLine matches a line of that paragraph: the command line, then
@@ -865,7 +866,7 @@ var usageExampleLine = regexp.MustCompile(`^      goxsd8 (.*?) +# exit ([0-9]+)$
 func TestUsageExamplesFirst(t *testing.T) {
 	at := strings.Index(usage, usageExamplesLead)
 	if at < 0 {
-		t.Fatalf("usage has no %q line", strings.TrimSpace(usageExamplesLead))
+		t.Fatalf("usage has no %q header", strings.TrimSpace(usageExamplesLead))
 	}
 	leadLine := strings.Count(usage[:at], "\n") + 1
 	firstRow := slices.IndexFunc(strings.Split(usage, "\n"), flagIndexRow.MatchString)
