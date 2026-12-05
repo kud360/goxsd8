@@ -601,12 +601,12 @@ func GoverningMapping(b Backend, r xsd.TypeResolver, st *xsd.SimpleType) (m Mapp
 // whose mapping parses a facet's {value}: the declaring type is this
 // package's reading.
 //
-// ok is true exactly when st's {variety} is atomic, ef is one of those four
-// kinds and carries one {value}, the type that declares ef sits on st's
-// chain, and b maps that type or a type on its own chain; otherwise v is nil
-// and m is the zero Mapping. err is a fault of st or of ef, never a verdict
-// about any literal, so [IsDatatypeVerdict] reports false for it: the error
-// resolving st's chain, or the error m's Parse returned for the {value}.
+// ok is true exactly when err is nil, st's {variety} is atomic, ef is one of
+// those four kinds and carries one {value}, the type that declares ef sits on
+// st's chain, and b maps that type or a type on its own chain; otherwise v is
+// nil and m is the zero Mapping. err is a fault of st or of ef, never a
+// verdict about any literal, so [IsDatatypeVerdict] reports false for it: the
+// error resolving st's chain, or the error m's Parse returned for the {value}.
 func BoundFacetValue(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, ef xsd.EffectiveFacet) (v Value, m Mapping, ok bool, err error) {
 	values := ef.Facet().Values()
 	if !isBoundKind(ef.Facet().Kind()) || len(values) != 1 {
