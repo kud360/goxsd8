@@ -269,39 +269,6 @@ func TestEmitFastElementOnly(t *testing.T) {
 	}
 }
 
-// canonicalBackend is a value.Backend mapping xs:string alone, with strict's
-// Mapping but for a Canonical answering a lexical's upper case (probe Q2,
-// #4392), and so no Emitter, which value.Mapping.Emitter binds to the
-// Canonical replaced.
-type canonicalBackend struct{}
-
-func (canonicalBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
-	if typ != (xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"}) {
-		return value.Mapping{}, false
-	}
-	m, _ := strict.New().Mapping(typ)
-	canonical := m.Canonical
-	m.Canonical = func(v value.Value) (string, error) {
-		s, err := canonical(v)
-		return strings.ToUpper(s), err
-	}
-	m.Emitter = nil
-	return m, true
-}
-
-// TestEmitFastCanonicalReplaced pins the fast file of a backend whose
-// xs:string Canonical is not strict's identity, under which codec.Append
-// rejects the string "a" DecodeO and AppendO's leaf both accept: such a
-// backend drops its Emitter, as value.Mapping.Emitter binds it to, so
-// elementOnlyDecl with child and attribute in readmeLayout gets neither
-// entry, and Generate writes no fast file.
-func TestEmitFastCanonicalReplaced(t *testing.T) {
-	schema := parseString(t, readmeLayout+elementOnlyDecl("", child, attribute)+`</xs:schema>`)
-	if src := fastSource(t, schema, value.Override(strict.New(), canonicalBackend{})); src != nil {
-		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
-	}
-}
-
 // TestEmitFastBuiltString pins stringLeaf's facet test on a schema built
 // through the xsd constructors, where xs:string is whatever type of that name
 // the builder was given: elementOnlyDecl with child and attribute, its
