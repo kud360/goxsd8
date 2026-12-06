@@ -42,33 +42,38 @@ type documentRow struct {
 // orderRows are the documents that hold pair.xsd's sequence of a, one or
 // more times, then b, one or more times (Structures §3.8.4.1.1), to its
 // order: the valid ones (codec ""), then the invalid ones, each holding
-// codec's first violation rule. Each guard row fails under the misreading its
-// comment names.
+// codec's first violation rule. Each guard row's comment names the
+// misreading of DecodePair it fails under (#4456).
 var orderRows = []documentRow{
 	{o + ` k="x"><a>1</a><b>2</b></pair>`, ""},
 	{o + `><a/><b/></pair>`, ""},
 	{o + `><a>1</a><a>2</a><b>3</b></pair>`, ""},
 	{o + `><a>1</a><b>2</b><b>3</b></pair>`, ""},
-	// Out of order, and interleaved: each guards against matching children
-	// by name in any order.
+	// Out of order, and interleaved: matching each child by name in any order,
+	// deciding where each particle matched one, decides these two.
 	{o + `><b/><a/></pair>`, "cvc-complex-content"},
 	{o + `><a/><b/><a/></pair>`, "cvc-complex-content"},
-	// The second particle's name where the first is owed: guards against
-	// treating the first particle as optional.
+	// Interleaved, ending on the last particle: admitting a child of the first
+	// particle after one of the second decides this one alone.
+	{o + `><a/><b/><a/><b/></pair>`, "cvc-complex-content"},
+	// The second particle's name where the first is owed: treating the first
+	// particle as optional decides these two.
 	{o + `><b/></pair>`, "cvc-complex-content"},
 	{o + `><b/><b/></pair>`, "cvc-complex-content"},
-	// The first particle's name, then an undeclared one: guards against
-	// checking the first child's name alone.
+	// The first particle's name, then an undeclared one: checking the first
+	// child's name alone decides this one.
 	{o + `><a/><c/></pair>`, "cvc-complex-content"},
-	// The first particle's children alone: guards against accepting them as
-	// the whole content.
+	// The first particle's children alone: accepting them as the whole content
+	// decides these two.
 	{o + `><a/></pair>`, "cvc-complex-content"},
 	{o + `><a/><a/></pair>`, "cvc-complex-content"},
+	// No child: deciding at the end whatever particle the last child matched
+	// decides this one and the two above.
 	{o + `></pair>`, "cvc-complex-content"},
 }
 
 // orderValid and orderInvalid are orderRows' valid and invalid documents.
-const orderValid, orderInvalid = 4, 8
+const orderValid, orderInvalid = 4, 9
 
 // gateRows are the documents that reach each other gate of DecodePair: white
 // space, comments, CDATA and references in a and b's content and in k's
