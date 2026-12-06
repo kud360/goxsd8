@@ -21,9 +21,9 @@ import (
 
 // fastGoldens are the committed golden packages of the fast emission, each
 // under internal/fastpath, whose differential_test.go holds its functions to
-// codec.Decode, each with the directory holding its schema document
-// <package>.xsd: the package's own, but for order's, README's
-// testdata/readme/order.xsd, read in place.
+// codec.Decode, and order's AppendOrder to codec.Append, each with the
+// directory holding its schema document <package>.xsd: the package's own,
+// but for order's, README's testdata/readme/order.xsd, read in place.
 var fastGoldens = []struct{ pkg, documents string }{
 	{"boolean", filepath.Join("internal", "fastpath", "boolean")},
 	{"integers", filepath.Join("internal", "fastpath", "integers")},
