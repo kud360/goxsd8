@@ -1149,9 +1149,9 @@
 //     without bound, whose term is an inline element declaration meeting the
 //     conditions above on a declaration, its one governing type a leaf type;
 //     and whose {attribute uses} are exactly one, optional, with no effective
-//     value constraint, its declaration's type a leaf type: xs:string itself,
-//     having no facet but a whiteSpace preserve, or a simple type the first
-//     bullet admits,
+//     value constraint, its declaration's type a leaf type, a leaf type being
+//     xs:string itself, having no facet but a whiteSpace preserve, or a
+//     simple type the first bullet admits,
 //
 // and only when each such type's governing mapping carries an Emitter that
 // emits a function literal for that type's Go type, string for xs:string,

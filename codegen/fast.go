@@ -323,10 +323,11 @@ type entryContent interface{ isEntryContent() }
 
 // simpleRoot is the content of a document element whose governing type is a
 // simple type: character content, which decodeN, whose doc comment is header,
-// maps through leaf and its stages.
+// maps through collapse and then leaf.
 type simpleRoot struct {
-	header string
-	leaf   leaf
+	header   string
+	leaf     leaf
+	collapse collapseStage
 }
 
 func (simpleRoot) isEntryContent() {}
@@ -345,14 +346,16 @@ func (elementOnly) isEntryContent() {}
 // the attribute declaration of its attribute use: its expanded name, the
 // field of N that holds its values, as the walk that wrote xsd_gen.go named
 // it, and the leaf that maps its character content or normalized value.
+// collapse is its whiteSpace stage collapse and the stages after it, nil for a
+// leaf whose whiteSpace is preserve, which gets no stage.
 type member struct {
-	name  xsd.QName
-	field string
-	leaf  leaf
+	name     xsd.QName
+	field    string
+	leaf     leaf
+	collapse *collapseStage
 }
 
-// leaf is one Emitter's function and the whiteSpace and integer stages ahead
-// of it.
+// leaf is one Emitter's function.
 type leaf struct {
 	// literal is the source of the Emitter's function literal, and imports
 	// the paths it uses.
@@ -360,13 +363,10 @@ type leaf struct {
 	imports []string
 	// target is the Go type literal returns.
 	target reflect.Type
-	// collapse is the whiteSpace stage collapse ahead of literal, nil for a
-	// leaf whose whiteSpace is preserve, which gets no stage.
-	collapse *collapseStage
 }
 
-// collapseStage is a leaf's whiteSpace stage collapse and the stages after
-// it.
+// collapseStage is the whiteSpace stage collapse ahead of a leaf and the
+// stages after it.
 type collapseStage struct {
 	// integer is the integer stages after the collapse, nil for a leaf with
 	// none.
@@ -477,7 +477,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	// and pattern is the RE2 source of xs:integer's pattern once a rendered
 	// chain has integer stages: every chain's stages hold that one pattern.
 	collapsed, pattern := false, ""
-	// chain renders the stages of c, a leaf's whiteSpace collapse, ahead of
+	// chain renders the stages of c, the whiteSpace collapse ahead of a leaf, ahead of
 	// the Emitter's function parse, as the body of a function returning
 	// result.
 	chain := func(c collapseStage, parse, result string) string {
@@ -493,13 +493,13 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	// renders the first time a DecodeN calls it.
 	leafFunction := func(m member, n string) string {
 		p := parse(m.leaf, n)
-		if m.leaf.collapse == nil {
+		if m.collapse == nil {
 			return p
 		}
-		body := chain(*m.leaf.collapse, p, m.leaf.target.String())
+		body := chain(*m.collapse, p, m.leaf.target.String())
 		name, fresh := allocate(body, "decode"+n+m.field)
 		if fresh {
-			fmt.Fprintf(&parses, "\n%sfunc %s(lexical []byte) (%s, error) {\n%s", stagedHeader(name, *m.leaf.collapse, m.leaf.target), name, m.leaf.target, body)
+			fmt.Fprintf(&parses, "\n%sfunc %s(lexical []byte) (%s, error) {\n%s", stagedHeader(name, *m.collapse, m.leaf.target), name, m.leaf.target, body)
 		}
 		return name
 	}
@@ -516,7 +516,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 				decodes.WriteString(f.rootEntry())
 				roots = true
 			}
-			fmt.Fprintf(&decodes, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n%s", c.header, f.name, chain(*c.leaf.collapse, parse(c.leaf, f.name), f.name))
+			fmt.Fprintf(&decodes, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n%s", c.header, f.name, chain(c.collapse, parse(c.leaf, f.name), f.name))
 		case elementOnly:
 			if entry {
 				decodes.WriteString(f.elementOnlyEntry(c, leafFunction(c.attribute, f.name), leafFunction(c.child, f.name)))
@@ -820,64 +820,69 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, b
 // collapseLeaf admits st under b. Its header names decl and its Loc, rendered
 // against base, and st.
 func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (simpleRoot, bool, error) {
-	l, ok, err := e.collapseLeaf(st, b)
+	l, stage, ok, err := e.collapseLeaf(st, b)
 	if err != nil || !ok {
 		return simpleRoot{}, false, err
 	}
 	steps := "collapses the whiteSpace of a lexical of %[3]s, then maps it to a %[4]s"
-	if l.collapse.integer != nil {
+	if stage.integer != nil {
 		steps = "collapses the whiteSpace of a lexical of %[3]s, matches it against\n// xs:integer's pattern, compares it with the bounds of its {facets}, then maps\n// it to a %[4]s"
 	}
 	header := fmt.Sprintf("// decode%[4]s is generated from element %[1]s declared at %[2]s.\n// It "+steps+".\n", decl.Name().String(), headerLoc(base, decl.Loc()), typeName(st), name)
-	return simpleRoot{header: header, leaf: l}, true, nil
+	return simpleRoot{header: header, leaf: l, collapse: stage}, true, nil
 }
 
-// collapseLeaf returns the leaf of the simple type st, its whiteSpace stage
+// collapseLeaf returns the leaf of the simple type st and its whiteSpace stage
 // collapse, where the package doc's "# The Emitter seam" admits st: its
 // governing mapping under b carries an Emitter, its Go type passes
 // fastTarget, its facets pass facetStages, and the Emitter passes emittedLeaf.
 // An ungoverned st, a list or union among them, answers the zero Mapping,
 // whose Emitter is nil, before goshape.AtomicType, which errs on one, reads
 // it.
-func (e *emitter) collapseLeaf(st *xsd.SimpleType, b value.Backend) (leaf, bool, error) {
+func (e *emitter) collapseLeaf(st *xsd.SimpleType, b value.Backend) (leaf, collapseStage, bool, error) {
 	m, _, err := value.GoverningMapping(b, e.schema, st)
 	if err != nil || m.Emitter == nil {
-		return leaf{}, false, err
+		return leaf{}, collapseStage{}, false, err
 	}
 	a, atomic, err := goshape.AtomicType(e.schema, st)
 	if err != nil || !atomic {
-		return leaf{}, false, err
+		return leaf{}, collapseStage{}, false, err
 	}
 	target, ok := fastTarget(a)
 	if !ok {
-		return leaf{}, false, nil
+		return leaf{}, collapseStage{}, false, nil
 	}
 	stage, ok, err := facetStages(e.schema, b, st, a)
 	if err != nil || !ok {
-		return leaf{}, false, err
+		return leaf{}, collapseStage{}, false, err
 	}
 	l, ok := emittedLeaf(m.Emitter, target)
 	if !ok {
-		return leaf{}, false, nil
+		return leaf{}, collapseStage{}, false, nil
 	}
-	l.collapse = stage
-	return l, true, nil
+	return l, stage, true, nil
 }
 
-// memberLeaf returns the leaf of td, the type of an elementOnly's member,
-// where the package doc's "# The Emitter seam" admits it: stringLeaf's for
-// xs:string itself, compared by identity with the schema's builtin, and
-// collapseLeaf's for any other simple type.
-func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leaf, bool, error) {
+// memberLeaf returns the leaf of td, the type of an elementOnly's member, and
+// its whiteSpace stage collapse, where the package doc's "# The Emitter seam"
+// admits it: stringLeaf's, with no stage, for xs:string itself, compared by
+// identity with the schema's builtin, and collapseLeaf's for any other simple
+// type.
+func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leaf, *collapseStage, bool, error) {
 	builtin, _ := e.schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"})
 	if td == builtin {
-		return e.stringLeaf(td, b)
+		l, ok, err := e.stringLeaf(td, b)
+		return l, nil, ok, err
 	}
 	st, isSimple := td.(*xsd.SimpleType)
 	if !isSimple {
-		return leaf{}, false, nil
+		return leaf{}, nil, false, nil
 	}
-	return e.collapseLeaf(st, b)
+	l, stage, ok, err := e.collapseLeaf(st, b)
+	if err != nil || !ok {
+		return leaf{}, nil, false, err
+	}
+	return l, &stage, true, nil
 }
 
 // elementOnlyOf returns the elementOnly of t, the governing type of the
@@ -906,7 +911,7 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 	if err != nil || !ok {
 		return elementOnly{}, false, err
 	}
-	child, ok, err := e.memberLeaf(td, b)
+	child, childStage, ok, err := e.memberLeaf(td, b)
 	if err != nil || !ok {
 		return elementOnly{}, false, err
 	}
@@ -925,7 +930,7 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 	if !ok {
 		return elementOnly{}, false, fmt.Errorf("attribute %s at %s: its {type definition} does not resolve", attr.Name().Display(), attr.Loc())
 	}
-	attribute, ok, err := e.memberLeaf(atd, b)
+	attribute, attributeStage, ok, err := e.memberLeaf(atd, b)
 	if err != nil || !ok {
 		return elementOnly{}, false, err
 	}
@@ -936,8 +941,8 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 	}
 	fields := e.decls[i].fields
 	return elementOnly{
-		child:     member{name: decl.Name(), field: fields[0].name, leaf: child},
-		attribute: member{name: attr.Name(), field: fields[1].name, leaf: attribute},
+		child:     member{name: decl.Name(), field: fields[0].name, leaf: child, collapse: childStage},
+		attribute: member{name: attr.Name(), field: fields[1].name, leaf: attribute, collapse: attributeStage},
 	}, true, nil
 }
 
@@ -997,19 +1002,19 @@ func emittedLeaf(em value.Emitter, target reflect.Type) (leaf, bool) {
 // and returns the stages it admits: whiteSpaceAlone collapse for AtomicBool,
 // the collapse alone, and integerStagesOf for an integer, the collapse and
 // its integer stages.
-func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (*collapseStage, bool, error) {
+func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (collapseStage, bool, error) {
 	if a == goshape.AtomicBool {
 		ok, err := whiteSpaceAlone(schema, st, "collapse")
 		if err != nil || !ok {
-			return nil, false, err
+			return collapseStage{}, false, err
 		}
-		return &collapseStage{}, true, nil
+		return collapseStage{}, true, nil
 	}
 	stages, ok, err := integerStagesOf(schema, b, st)
 	if err != nil || !ok {
-		return nil, false, err
+		return collapseStage{}, false, err
 	}
-	return &collapseStage{integer: stages}, true, nil
+	return collapseStage{integer: stages}, true, nil
 }
 
 // whiteSpaceAlone reports whether the effective facets of st are exactly one
