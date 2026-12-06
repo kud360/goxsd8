@@ -1147,27 +1147,31 @@
 //     whose content particle occurs exactly once and whose term is an inline
 //     sequence holding exactly one particle, occurring one or more times
 //     without bound, whose term is an inline element declaration meeting the
-//     conditions above on a declaration, its one governing type xs:string
-//     itself; and whose {attribute uses} are exactly one, optional, with no
-//     effective value constraint, its declaration's type xs:string itself,
-//     each xs:string having no facet but a whiteSpace preserve,
+//     conditions above on a declaration, its one governing type a leaf type;
+//     and whose {attribute uses} are exactly one, optional, with no effective
+//     value constraint, its declaration's type a leaf type, a leaf type being
+//     xs:string itself, having no facet but a whiteSpace preserve, or a
+//     simple type the first bullet admits,
 //
 // and only when each such type's governing mapping carries an Emitter that
 // emits a function literal for that type's Go type, string for xs:string,
 // importing nothing beyond the standard library and xsderr. A simple type over
 // bool must have no facet but a whiteSpace collapse; one over an integer no
 // facet but a whiteSpace collapse, xs:integer's pattern, fractionDigits 0, and
-// at least one minInclusive and one maxInclusive, so an enumeration,
-// totalDigits, an exclusive bound, an assertion or a pattern of any other
-// {value} gets no fast function. The fast function of a simple type chains the
-// whiteSpace stage, for an integer the pattern stage, compiled at generation
-// time from regex.Translate's output into a standard-library regexp, and a
-// stage per bound facet, comparing sign and digits with the bound's {value}
-// folded to a canonical integer, and then the Emitter's function. The bound
-// stages precede that function, so a value outside the Go type's range is
-// charged to the bound facet, as codec's runtime path charges it. A complex
-// type's leaves, of xs:string, whose whiteSpace is preserve, get the Emitter's
-// function alone. The fast file holds each Emitter's function once as its own
+// at least one minInclusive and one maxInclusive, so a declaration whose type,
+// or one of whose complex type's leaf types, has an enumeration, totalDigits,
+// an exclusive bound, an assertion or a pattern of any other {value} gets no
+// fast function. The fast function of a simple type chains the whiteSpace
+// stage, for an integer the pattern stage, compiled at generation time from
+// regex.Translate's output into a standard-library regexp, and a stage per
+// bound facet, comparing sign and digits with the bound's {value} folded to a
+// canonical integer, and then the Emitter's function. The bound stages precede
+// that function, so a value outside the Go type's range is charged to the
+// bound facet, as codec's runtime path charges it. A complex type's leaf of
+// xs:string, whose whiteSpace is preserve, gets the Emitter's function alone;
+// a leaf over bool or an integer gets the chain a simple type's fast function
+// is, in a function of its own that the fast file holds once however many
+// leaves call it. The fast file holds each Emitter's function once as its own
 // function however many fast functions call it. The agreement each fast
 // function keeps with codec's runtime path is the one package codec's doc
 // states in "# Planned decode paths".
@@ -1197,15 +1201,16 @@
 // declaration (cvc-complex-type clause 1.4, cvc-complex-content), carrying no
 // attribute but those two and holding no element (cvc-type clauses 3.1.1 and
 // 3.1.2); and hold no character data outside its children but XML 1.0's S
-// (cvc-complex-type clause 1.3, read conservatively); and the
-// Emitter's function must accept each child's character content and the
+// (cvc-complex-type clause 1.3, read conservatively); and each leaf's stages
+// and Emitter's function must accept each child's character content and the
 // attribute's normalized value. The error carries no violation and no rule
 // ID.
 //
-// For each declaration given a fast function of a complex type in README's
-// order.xsd namespace layout, the declaration having a namespace name, the
-// particle's element declaration the same one and the attribute declaration
-// none, the fast file also declares the entry
+// For each declaration given a fast function of a complex type whose leaf
+// types are xs:string, in README's order.xsd namespace layout, the
+// declaration having a namespace name, the particle's element declaration the
+// same one and the attribute declaration none, the fast file also declares
+// the entry
 //
 //	func AppendN(dst []byte, v N) ([]byte, error)
 //

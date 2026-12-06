@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:toggles" elementFormDefault="qualified">
+  <xs:element name="toggles">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="on" type="xs:boolean" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="level" type="xs:byte"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
