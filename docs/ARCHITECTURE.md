@@ -136,8 +136,8 @@ Value implementations, parsing, validation, and generation live above them.
                                   package: generated code importing the standard
                                   library, xsderr and parser/xmltree only,
                                   whose test also imports codec, parser,
-                                  loader, xsd and builtin/strict; nothing
-                                  imports it)
+                                  loader, xsd, builtin/strict and
+                                  internal/xmlchar; nothing imports it)
                  conformance     (harness + ratchet; repo infrastructure)
                  cmd/goxsd8      (the CLI; help, parse, validate and gen ship —
                                   validate over XML and JSON instances)
@@ -843,12 +843,11 @@ present tense because it is a design contract; read it as "will", not
   and by user backends that want it). At codegen time the emitter writes
   one decode function per Go type, mapping a lexical straight to that type
   with no boxed `value.Value`, and `codegen` inlines the whiteSpace,
-  pattern and bound-facet stages ahead of it. No encode code is emitted
-  yet. The document entry `codegen` emits around it reads through
-  `parser/xmltree.Reader`, the reader `codec` decodes through: no
-  byte-window reader is exported.
+  pattern and bound-facet stages ahead of it. The decode entry `codegen`
+  emits around it reads through `parser/xmltree.Reader`, the reader
+  `codec` decodes through: no byte-window reader is exported.
   A mapping without an emitter gets no fast function. `codegen/doc.go`
-  "# The Emitter seam" states what is emitted today and the entry's contract.
+  "# The Emitter seam" states what is emitted today and the entries' contracts.
 - Runtime hot-path APIs will follow the appender convention
   (`AppendCanonical(dst []byte, v) []byte`, `ParseBytes(b []byte)`) so
   even the non-generated path can be allocation-frugal. **Neither method

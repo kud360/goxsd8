@@ -78,8 +78,9 @@ type Mapping struct {
 	Canonical func(v Value) (string, error)
 	// Emitter, when non-nil, is the source of a generated fast function
 	// equivalent to Parse (see [Emitter]); nil means codegen emits no fast
-	// function for this mapping. It is bound to this Parse: a Mapping built
-	// by copying another and replacing Parse must drop or replace Emitter.
+	// function for this mapping. It is bound to this Parse and this
+	// Canonical: a Mapping built by copying another and replacing either must
+	// drop or replace Emitter.
 	Emitter Emitter
 }
 
@@ -96,8 +97,10 @@ type Emitter interface {
 	// lexical Parse rejects, the function returns an *xsderr.Error of the
 	// same Rule; on any other it returns the value package codec's
 	// conversion of Parse's value to target gives, and a conversion fault is
-	// a plain error. The function receives no [Context], so the Mapping of a
-	// context-dependent type (QName, NOTATION) carries no Emitter.
+	// a plain error. For target string, ok true also states that Canonical
+	// renders the value Parse maps any lexical it accepts as that lexical. The
+	// function receives no [Context], so the Mapping of a context-dependent
+	// type (QName, NOTATION) carries no Emitter.
 	Emit(target reflect.Type) (fn string, imports []string, ok bool)
 }
 

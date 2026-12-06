@@ -230,19 +230,88 @@ func whiteSpaceOnly(data string) bool {
 }
 `
 
+// appendSource is the stage every Append function shares: its error, the
+// check codec.Append makes of each string it writes, and the escaping it
+// writes each one with, a copy of codec's appendEscaped. Each test an Append
+// function makes is a gate of the package doc's "# The Emitter seam": a value
+// failing one is unwritten, never charged.
+const appendSource = `
+// errUnwritten is the error of each Append function on a value it does not
+// write. It wraps errors.ErrUnsupported alone and is no verdict on the value:
+// codec.Append gives that.
+var errUnwritten = fmt.Errorf("the generated fast path does not write this value, codec.Append does: %w", errors.ErrUnsupported)
+
+// indexNonChar returns the byte offset in s of the first byte that is no
+// UTF-8 or starts a character outside XML 1.0's [2] Char, and -1 where s has
+// none: the XML 1.0 Char xs:string's lexical space is read with, which
+// Datatypes §3.3.1.1 leaves implementation-defined, and which codec.Append
+// checks each string it writes against whatever the backend is.
+func indexNonChar(s string) int {
+	for i, r := range s {
+		if r == utf8.RuneError {
+			if _, size := utf8.DecodeRuneInString(s[i:]); size <= 1 {
+				return i
+			}
+		}
+		if !(r == 0x9 || r == 0xA || r == 0xD || r >= 0x20 && r <= 0xD7FF || r >= 0xE000 && r <= 0xFFFD || r >= 0x10000 && r <= 0x10FFFF) {
+			return i
+		}
+	}
+	return -1
+}
+
+// appendEscaped appends s to dst escaped for an attribute value delimited by
+// '"' (attr) or for element content: '<', '&' and '>' always, so that "]]>"
+// is never written; '"' and TAB and LF in an attribute value, which XML 1.0
+// §3.3.3 attribute-value normalization would otherwise rewrite to a space;
+// and CR everywhere, which XML 1.0 §2.11 end-of-line handling would otherwise
+// rewrite to LF or remove. Every other character is written as itself, the
+// apostrophe among them.
+func appendEscaped(dst []byte, s string, attr bool) []byte {
+	for i := range len(s) {
+		c := s[i]
+		switch {
+		case c == '<':
+			dst = append(dst, "&lt;"...)
+		case c == '&':
+			dst = append(dst, "&amp;"...)
+		case c == '>':
+			dst = append(dst, "&gt;"...)
+		case c == '\r':
+			dst = append(dst, "&#xD;"...)
+		case attr && c == '"':
+			dst = append(dst, "&quot;"...)
+		case attr && c == '\t':
+			dst = append(dst, "&#x9;"...)
+		case attr && c == '\n':
+			dst = append(dst, "&#xA;"...)
+		default:
+			dst = append(dst, c)
+		}
+	}
+	return dst
+}
+`
+
 // fastFunc is the fast function fastFunction gives one declaration: the
-// pieces renderFast renders DecodeN from once it has named each Emitter's
-// function.
+// pieces renderFast renders DecodeN and AppendN from once it has named each
+// Emitter's function.
 type fastFunc struct {
 	// name is N, the type the walk named for the declaration.
 	name string
 	// element is the declaration's expanded name, which DecodeN's document
-	// element must have.
+	// element must have and AppendN's has.
 	element xsd.QName
-	// entryHeader is DecodeN's doc comment.
-	entryHeader string
+	// loc is the declaration's Loc, rendered against the target's directory.
+	loc string
 	// content is the content the declaration's governing type admits.
 	content entryContent
+}
+
+// entryHeader renders the doc comment of the entry prefix+N, which does what
+// verb, "decodes" or "appends", says to a document of f's declaration.
+func (f fastFunc) entryHeader(prefix, verb string) string {
+	return fmt.Sprintf("// %s%s is generated from element %s declared at %s.\n// It %s a document whose document element that declaration governs,\n// as package github.com/kud360/goxsd8/codegen's doc states under \"The\n// Emitter seam\".\n", prefix, f.name, f.element.String(), f.loc, verb)
 }
 
 // entryContent is the content of a fast function's document element by its
@@ -342,14 +411,16 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 // funcs, or nil when it renders no function: for each, in order, the exported
 // entry DecodeN, unless declared, the names of the package's declarations in
 // xsd_gen.go, holds DecodeN, then, for a simpleRoot, the unexported decodeN,
-// rendered either way; and each distinct function an Emitter writes for a
-// leaf they call, once, as its own function parseN, N the type of the first
-// fast function that calls it. The helpers the rendered functions call
-// follow: entrySource's where an entry is rendered, rootContent where a
-// simpleRoot's is, whiteSpaceOnly where an elementOnly's is, the integer
-// stages' where a leaf has them, collapseWhiteSpace where a decodeN is
-// rendered, and isWhiteSpace where either of the last two is. Its error is a
-// Go source fault.
+// rendered either way, and, for an elementOnly that appends admits, the
+// exported entry AppendN, unless declared holds AppendN; and each distinct
+// function an Emitter writes for a leaf they call, once, as its own function
+// parseN, N the type of the first fast function that calls it. The helpers
+// the rendered functions call follow: entrySource's where a DecodeN is
+// rendered, appendSource's where an AppendN is, rootContent where a
+// simpleRoot's DecodeN is, whiteSpaceOnly where an elementOnly's is, the
+// integer stages' where a leaf has them, collapseWhiteSpace where a decodeN
+// is rendered, and isWhiteSpace where either of the last two is. Its error is
+// a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error) {
 	var decodes, parses, entries, helpers strings.Builder
 	var imports []string
@@ -370,7 +441,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		imports = append(imports, l.imports...)
 		return "parse" + name
 	}
-	var roots, children bool
+	var roots, children, appended bool
 	for _, f := range funcs {
 		entry := !slices.Contains(declared, "Decode"+f.name)
 		if entry && entries.Len() == 0 {
@@ -392,11 +463,18 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 			fmt.Fprintf(&helpers, patternSource, c.leaf.stages.pattern)
 			helpers.WriteString(boundSource)
 		case elementOnly:
-			if !entry {
+			if entry {
+				decodes.WriteString(f.elementOnlyEntry(c, parse(c.attribute.leaf, f.name), parse(c.child.leaf, f.name)))
+				children = true
+			}
+			if !f.appends(c) || slices.Contains(declared, "Append"+f.name) {
 				continue
 			}
-			decodes.WriteString(f.elementOnlyEntry(c, parse(c.attribute.leaf, f.name), parse(c.child.leaf, f.name)))
-			children = true
+			if !appended {
+				imports = append(imports, "errors", "fmt", "unicode/utf8")
+			}
+			decodes.WriteString(f.appendEntry(c, parse(c.attribute.leaf, f.name), parse(c.child.leaf, f.name)))
+			appended = true
 		}
 	}
 	if decodes.Len() == 0 {
@@ -420,7 +498,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	for _, s := range []struct {
 		emit   bool
 		source string
-	}{{roots, rootContentSource}, {children, elementOnlySource}, {true, helpers.String()}, {decodeN, collapseSource}, {decodeN || children, whiteSpaceSource}} {
+	}{{appended, appendSource}, {roots, rootContentSource}, {children, elementOnlySource}, {true, helpers.String()}, {decodeN, collapseSource}, {decodeN || children, whiteSpaceSource}} {
 		if s.emit {
 			src.WriteString(s.source)
 		}
@@ -448,7 +526,7 @@ func (f fastFunc) rootEntry() string {
 	}
 	return v, nil
 }
-`, f.entryHeader, f.name, f.element.Space, f.element.Local)
+`, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local)
 }
 
 // elementOnlyEntry renders the DecodeN of c, an elementOnly whose attribute
@@ -519,9 +597,66 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, attribute, child string) strin
 	}
 	return v, nil
 }
-`, f.entryHeader, f.name, f.element.Space, f.element.Local,
+`, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local,
 		c.attribute.name.Space, c.attribute.name.Local, attribute, c.attribute.field,
 		c.child.name.Space, c.child.name.Local, child, c.child.field)
+}
+
+// appends reports whether f, whose content is c, gets an AppendN: where its
+// names are in README's order.xsd namespace layout, as the package doc's
+// "# The Emitter seam" states it, read from the expanded names fastFunction
+// stored.
+func (f fastFunc) appends(c elementOnly) bool {
+	return f.element.Space != "" && c.child.name.Space == f.element.Space && c.attribute.name.Space == ""
+}
+
+// appendEntry renders the AppendN of c, an elementOnly whose attribute leaf's
+// function is attribute and whose child leaf's is child, writing the values
+// and bytes the package doc's "# The Emitter seam" states, and answering dst
+// and errUnwritten for every other value: one whose child's field is empty,
+// or one holding a string indexNonChar or that leaf's function rejects.
+func (f fastFunc) appendEntry(c elementOnly, attribute, child string) string {
+	return fmt.Sprintf(`
+%[1]sfunc Append%[2]s(dst []byte, v %[2]s) ([]byte, error) {
+	if len(v.%[3]s) == 0 {
+		return dst, errUnwritten
+	}
+	out := append(dst, %[4]q...)
+	out = appendEscaped(out, %[5]q, true)
+	out = append(out, '"')
+	if s := v.%[6]s; s != nil {
+		if indexNonChar(*s) >= 0 {
+			return dst, errUnwritten
+		}
+		if _, err := %[7]s([]byte(*s)); err != nil {
+			return dst, errUnwritten
+		}
+		out = append(out, %[8]q...)
+		out = appendEscaped(out, *s, true)
+		out = append(out, '"')
+	}
+	out = append(out, '>')
+	for _, s := range v.%[3]s {
+		if indexNonChar(s) >= 0 {
+			return dst, errUnwritten
+		}
+		if _, err := %[9]s([]byte(s)); err != nil {
+			return dst, errUnwritten
+		}
+		if s == "" {
+			out = append(out, %[10]q...)
+			continue
+		}
+		out = append(out, %[11]q...)
+		out = appendEscaped(out, s, false)
+		out = append(out, %[12]q...)
+	}
+	return append(out, %[13]q...), nil
+}
+`, f.entryHeader("Append", "appends"), f.name, c.child.field,
+		"<"+f.element.Local+` xmlns="`, f.element.Space, c.attribute.field, attribute,
+		" "+c.attribute.name.Local+`="`, child,
+		"<"+c.child.name.Local+"/>", "<"+c.child.name.Local+">", "</"+c.child.name.Local+">", "</"+f.element.Local+">")
 }
 
 // source renders the decodeN of c, a simpleRoot, calling parse, the function
@@ -552,8 +687,8 @@ func (f fastFunc) source(c simpleRoot, parse string) string {
 // decl, whose type N the walk named; ok is false where it emits none. It
 // emits one where the package doc's "# The Emitter seam" says the fast file
 // holds one: admissible gives decl a governing type, and simpleRootOf admits
-// it as a simple type or elementOnlyOf as a complex one, under b. Its
-// entryHeader names decl and its Loc, rendered against base.
+// it as a simple type or elementOnlyOf as a complex one, under b. Its loc is
+// decl's Loc, rendered against base.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, base string) (f fastFunc, ok bool, err error) {
 	td, ok, err := e.admissible(decl)
 	if err != nil || !ok {
@@ -570,8 +705,7 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 	if err != nil || !ok {
 		return fastFunc{}, false, err
 	}
-	entryHeader := fmt.Sprintf("// Decode%[3]s is generated from element %[1]s declared at %[2]s.\n// It decodes a document whose document element that declaration governs,\n// as package github.com/kud360/goxsd8/codegen's doc states under \"The\n// Emitter seam\".\n", decl.Name().String(), headerLoc(base, decl.Loc()), name)
-	return fastFunc{name: name, element: decl.Name(), entryHeader: entryHeader, content: content}, true, nil
+	return fastFunc{name: name, element: decl.Name(), loc: headerLoc(base, decl.Loc()), content: content}, true, nil
 }
 
 // admissible returns the one governing type of the element declaration decl,

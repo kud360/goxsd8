@@ -1,7 +1,7 @@
 // Package codegen emits Go type declarations from a compiled schema set. It
-// emits no encode code, and decode code only as "# The Emitter seam" states:
-// decoding into the declarations is package codec's, whose package doc states
-// which of them it decodes today.
+// emits decoding and appending functions only as "# The Emitter seam" states:
+// decoding into the declarations and appending them is package codec's,
+// whose package doc states which of them it decodes and encodes today.
 //
 // # Entry point
 //
@@ -1200,6 +1200,33 @@
 // (cvc-complex-type clause 1.3, read conservatively); and the
 // Emitter's function must accept each child's character content and the
 // attribute's normalized value. The error carries no violation and no rule
-// ID. The fast file imports the standard library, xsderr and that Reader's
-// package alone.
+// ID.
+//
+// For each declaration given a fast function of a complex type in README's
+// order.xsd namespace layout, the declaration having a namespace name, the
+// particle's element declaration the same one and the attribute declaration
+// none, the fast file also declares the entry
+//
+//	func AppendN(dst []byte, v N) ([]byte, error)
+//
+// unless xsd_gen.go declares a type named AppendN; each entry is withheld for
+// its own name alone, so a declared DecodeN withholds no AppendN. A nil error
+// means codec.Append, called with dst, the target's Schema and Backend, the
+// declaration's expanded name and v and no option, returns the same bytes. Any
+// other error wraps errors.ErrUnsupported and nothing else, comes with dst
+// unextended, though AppendN may have written into its spare capacity, as
+// codec.Append may, and is no verdict on v: codec.Append gives that. AppendN
+// writes v only when the child's field holds one or more strings
+// (cvc-complex-type clause 1.4, cvc-complex-content) and every string v holds
+// is UTF-8 of XML 1.0 [2] Char characters, the check codec.Append makes
+// whatever the backend, and is accepted by the Emitter's function. That
+// acceptance stands for codec.Append's check that the governing mapping's
+// Canonical renders the value as the string itself, which value.Emitter's doc
+// makes the Emitter's promise for target string. A written v is the document
+// element's start tag declaring the namespace name as the default namespace,
+// then the attribute where v's field holds a string, the empty one included,
+// then each string of the child's field as a child, an empty element for the
+// empty string, each string escaped as codec.Append escapes it, and the end
+// tag: no xsi:nil and no xsi:type (cvc-elt clauses 3 and 4). The fast file
+// imports the standard library, xsderr and that Reader's package alone.
 package codegen
