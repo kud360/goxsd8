@@ -47,7 +47,8 @@ type stringEmitter struct{}
 // lexical as checkChars does, under parseString's Rule and message, through
 // its own copy of internal/xmlchar's IsChar, since package codegen emits no
 // fast function importing an internal package, and returns every other
-// lexical unchanged.
+// lexical unchanged. It keeps [value.Emitter]'s promise for target string:
+// canonicalString is the identity.
 func (stringEmitter) Emit(target reflect.Type) (fn string, imports []string, ok bool) {
 	if target != reflect.TypeFor[string]() {
 		return "", nil, false

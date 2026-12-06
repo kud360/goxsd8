@@ -767,7 +767,7 @@
 // calls, is code emitted at codegen time via value.Emitter, with the facet
 // checks it emits inlined, and planned to reach zero-allocation scalar decode
 // on the native backend; package codegen's doc, "# The Emitter seam", states
-// what it emits and the contract of its document entry. Its fast functions
+// what it emits and the contracts of its document entries. Its fast functions
 // implement the SAME pipeline stages as the runtime path with the SAME spec
 // rule IDs: differential tests feed identical input to both and require
 // identical values and identical error rule IDs, testing.AllocsPerRun

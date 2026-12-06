@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin/strict"
@@ -20,9 +21,9 @@ import (
 
 // fastGoldens are the committed golden packages of the fast emission, each
 // under internal/fastpath, whose differential_test.go holds its functions to
-// codec.Decode, each with the directory holding its schema document
-// <package>.xsd: the package's own, but for order's, README's
-// testdata/readme/order.xsd, read in place.
+// codec.Decode, and order's AppendOrder to codec.Append, each with the
+// directory holding its schema document <package>.xsd: the package's own,
+// but for order's, README's testdata/readme/order.xsd, read in place.
 var fastGoldens = []struct{ pkg, documents string }{
 	{"boolean", filepath.Join("internal", "fastpath", "boolean")},
 	{"integers", filepath.Join("internal", "fastpath", "integers")},
@@ -222,14 +223,83 @@ func stringFunction(t *testing.T) string {
 	return fn
 }
 
+// readmeLayout is the start tag of a schema document of README's order.xsd
+// namespace layout: a target namespace, urn:t, local elements qualified and
+// local attributes not.
+const readmeLayout = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" elementFormDefault="qualified">`
+
+// appendLines are the lines of the fast file of elementOnlyDecl with child
+// and attribute in readmeLayout that only its AppendO and the helpers
+// AppendO alone calls hold.
+var appendLines = []string{
+	"func AppendO(dst []byte, v O) ([]byte, error) {",
+	"\tout = appendEscaped(out, \"urn:t\", true)",
+	"func indexNonChar(s string) int {",
+	"func appendEscaped(dst []byte, s string, attr bool) []byte {",
+}
+
 // TestEmitFastElementOnly pins the shape TestEmitFastNone's element-only rows
 // each depart from: elementOnlyDecl with child and attribute, under strict's
-// backend, gets the entry DecodeO, and the whitespace stage is not written,
-// since no function calls it.
+// backend, gets the entry DecodeO in each namespace layout, and the entry
+// AppendO in readmeLayout alone; the whitespace stage is not written, since
+// no function calls it.
 func TestEmitFastElementOnly(t *testing.T) {
-	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+elementOnlyDecl("", child, attribute)+`</xs:schema>`)
-	src := string(fastSource(t, schema, strict.New()))
-	assertLines(t, fastFileName, src, []string{"func DecodeO(data []byte) (O, error) {", "func parseO(lexical []byte) (string, error) {", "func whiteSpaceOnly(data string) bool {"}, []string{"func collapseWhiteSpace(", "func rootContent("})
+	decode := []string{"func DecodeO(data []byte) (O, error) {", "func parseO(lexical []byte) (string, error) {", "func whiteSpaceOnly(data string) bool {"}
+	for _, tc := range []struct {
+		name, schema string
+		appends      bool
+	}{
+		{"no namespace", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`, false},
+		{"README", readmeLayout, true},
+		{"elements unqualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t">`, false},
+		{"attributes qualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" attributeFormDefault="qualified">`, false},
+		{"both qualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" elementFormDefault="qualified" attributeFormDefault="qualified">`, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, tc.schema+elementOnlyDecl("", child, attribute)+`</xs:schema>`)
+			src := string(fastSource(t, schema, strict.New()))
+			present, absent := decode, []string{"func collapseWhiteSpace(", "func rootContent("}
+			if tc.appends {
+				present = slices.Concat(present, appendLines)
+			} else {
+				absent = slices.Concat(absent, appendLines[:1], appendLines[2:])
+			}
+			assertLines(t, fastFileName, src, present, absent)
+		})
+	}
+}
+
+// canonicalBackend is a value.Backend mapping xs:string alone, with strict's
+// Mapping but for a Canonical answering a lexical's upper case (probe Q2,
+// #4392), and so no Emitter, which value.Mapping.Emitter binds to the
+// Canonical replaced.
+type canonicalBackend struct{}
+
+func (canonicalBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
+	if typ != (xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"}) {
+		return value.Mapping{}, false
+	}
+	m, _ := strict.New().Mapping(typ)
+	canonical := m.Canonical
+	m.Canonical = func(v value.Value) (string, error) {
+		s, err := canonical(v)
+		return strings.ToUpper(s), err
+	}
+	m.Emitter = nil
+	return m, true
+}
+
+// TestEmitFastCanonicalReplaced pins the fast file of a backend whose
+// xs:string Canonical is not strict's identity, under which codec.Append
+// rejects the string "a" DecodeO and AppendO's leaf both accept: such a
+// backend drops its Emitter, as value.Mapping.Emitter binds it to, so
+// elementOnlyDecl with child and attribute in readmeLayout gets neither
+// entry, and Generate writes no fast file.
+func TestEmitFastCanonicalReplaced(t *testing.T) {
+	schema := parseString(t, readmeLayout+elementOnlyDecl("", child, attribute)+`</xs:schema>`)
+	if src := fastSource(t, schema, value.Override(strict.New(), canonicalBackend{})); src != nil {
+		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
+	}
 }
 
 // TestEmitFastBuiltString pins stringLeaf's facet test on a schema built
@@ -261,16 +331,27 @@ func TestEmitFastBuiltString(t *testing.T) {
 	}
 }
 
-// TestEmitFastElementOnlyCollision pins renderFast's nil answer: o's entry
-// DecodeO would redeclare the type DecodeO of the element decodeO, which gets
-// no fast function, so Generate writes no fast file.
+// TestEmitFastElementOnlyCollision pins renderFast's collision rule, each
+// entry gated on its own name: in readmeLayout, o's entry DecodeO would
+// redeclare the type DecodeO of the element decodeO, and AppendO the type
+// AppendO of appendO, neither of which gets a fast function, so the fast file
+// holds the other entry alone, and the package type-checks.
 func TestEmitFastElementOnlyCollision(t *testing.T) {
-	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+elementOnlyDecl("", child, attribute)+`<xs:element name="decodeO"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element></xs:schema>`)
-	dir := filepath.Join(moduleTempDir(t), "p")
-	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
-	assertLines(t, "xsd_gen.go", src, []string{"type DecodeO struct {"}, nil)
-	if _, err := os.Stat(filepath.Join(dir, fastFileName)); !errors.Is(err, fs.ErrNotExist) {
-		t.Errorf("Generate writes %s (stat error %v), want none", fastFileName, err)
+	for _, tc := range []struct {
+		element, entry, other string
+	}{
+		{"decodeO", "func DecodeO(", "func AppendO(dst []byte, v O) ([]byte, error) {"},
+		{"appendO", "func AppendO(", "func DecodeO(data []byte) (O, error) {"},
+	} {
+		t.Run(tc.element, func(t *testing.T) {
+			schema := parseString(t, readmeLayout+elementOnlyDecl("", child, attribute)+`<xs:element name="`+tc.element+`"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element></xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, "xsd_gen.go", src, []string{"type " + strings.ToUpper(tc.element[:1]) + tc.element[1:] + " struct {"}, nil)
+			assertLines(t, fastFileName, fast, []string{tc.other}, []string{tc.entry})
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
 	}
 }
 
@@ -308,7 +389,8 @@ func TestEmitFastFoldsBounds(t *testing.T) {
 // plusBackend is a value.Backend mapping name alone, with strict's xs:decimal
 // Mapping but for a Canonical writing a + before strict's canonical form,
 // which canonicalInteger does not match, or, where nilCanonical, a nil
-// Canonical.
+// Canonical, and no Emitter, which value.Mapping.Emitter binds to the
+// Canonical replaced.
 type plusBackend struct {
 	name         xsd.QName
 	nilCanonical bool
@@ -319,6 +401,7 @@ func (b plusBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 		return value.Mapping{}, false
 	}
 	m, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
+	m.Emitter = nil
 	if b.nilCanonical {
 		m.Canonical = nil
 		return m, true
