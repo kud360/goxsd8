@@ -291,11 +291,13 @@ chooses (#350).
 
 **The orchestrator holds the pen only for words already written on the
 thread.** Its edit transcribes an issue-body re-statement a grounding
-writes, or a fix whose replacement text a review or verdict states, or is
-mechanical — a reflow, a renumbering, a SHA — and its commit body links the
-comment it transcribes. Every other implementation diff is a mason round,
-one whose whole text a `RULING:` dictates included (#3996): composing new
-text is design content, in a `.md` file as much as a `.go` one (#1442).
+writes, or a fix whose replacement text a review or verdict states and
+does not mark a hypothesis (`.claude/agents/arbiter.md` "## Verdict
+format"), or is mechanical — a reflow, a renumbering, a SHA — and its
+commit body links the comment it transcribes. Every other implementation
+diff is a mason round, one whose whole text a `RULING:` dictates included
+(#3996): composing new text is design content, in a `.md` file as much as
+a `.go` one (#1442).
 
 **Every orchestrator edit is a new commit.** Amend and force-push of a
 pushed `wip/*` or `parked/*` ref are forbidden without exception —
