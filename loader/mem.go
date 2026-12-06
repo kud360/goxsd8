@@ -14,7 +14,9 @@ type mapResolver struct {
 // Map returns a Resolver backed by an in-memory location→content map, for
 // tests and tools.
 //
-// The map key is the location hint (the location argument of Resolve), NOT
+// The map key is the location argument of Resolve, in the form Resolver's doc
+// says that argument arrives: a directive's schemaLocation="b.xsd" in a
+// document loaded as s/a.xsd is looked up under the key s/b.xsd. It is NOT
 // the namespace: a location-addressable store is the natural model for a
 // hint→document lookup, and namespace is orthogonal (it is empty for
 // no-namespace schemas, so it cannot be the sole key). namespace is ignored
