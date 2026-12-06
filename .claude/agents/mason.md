@@ -176,28 +176,27 @@ in your account, and in every doc comment, `doc.go` line, marker, test
 comment and message the diff adds. The worktree is isolated so you can
 break the line, watch the test, and put it back:
 
-- **Mutations.** Commit before you mutate, and put the line back as
-  docs/WORKFLOW.md's "Never destroy uncommitted work" paragraph says
-  (#2512). A mutation you describe and did not execute is the one the
-  arbiter runs (#472). A test comment claiming a
-  case discriminates a path — "this fails without X" — is such a
-  mutation, and your account names it and its result (#642). A comment
-  that says which rows a mutation fails is written from that run's output
-  and names those rows and no others; one written before the run names no
-  outcome (#2463). Run each guard row whose bar or `## Acceptance` names
-  the misreading or mutation it fails under against a mutation that
-  implements exactly that misreading, and name that mutation and the
-  row's result in your account; the row's result under a neighbouring
-  mutation, failing or passing, is not this check, which
-  `.claude/agents/arbiter.md` "Tests that cannot fail" applies at the
-  verdict (#4260). Kill every mutation your rows survive with a committed
-  row before hand-off — whatever scope a finding or a brief sets, the
-  account naming the row (#4048) — or show it equivalent: no input
-  distinguishes it, across the probe set **Negative and universal
-  claims** has you name. An explanation of why it survives is not a
-  disposition, and writing that explanation as unverified does not
-  discharge it: probe it, and an input the probe finds is the killing row
-  (#4254).
+- **Mutations.** Commit before you mutate, run one mutation at a time,
+  and put each back with the Edit tool as docs/WORKFLOW.md's "Never
+  destroy uncommitted work" says; before the next one, confirm `git diff
+  --stat HEAD` prints nothing, because a refused restore command leaves
+  the mutation in place under the next (#4458). A mutation you describe
+  and did not execute is the one the arbiter runs (#472).
+  - A test comment claiming a row discriminates a path — "this fails
+    without X" — is a mutation: the account names it and its result
+    (#642). A comment saying which rows a mutation fails is written from
+    that run's output and names those rows and no others (#2463).
+  - A guard row whose bar or `## Acceptance` names the misreading it fails
+    under runs against a mutation implementing exactly that misreading,
+    and the account names both; its result under a neighbouring mutation
+    is not that check (#4260).
+  - Every mutation your rows survive is killed by a committed row, named
+    in the account, before hand-off — whatever scope a finding or a brief
+    sets (#4048) — or shown
+    equivalent: no input distinguishes it across the probe set
+    **Negative and universal claims** has you name. An explanation of
+    why it survives, verified or not, is not a disposition — probe it,
+    and an input the probe finds is the killing row (#4254).
 - **Sum arms.** A new arm of a sealed sum is deleted in each switch that
   names it, separately, and the account names the row that failed each
   time, or why no reachable row can (#2498).

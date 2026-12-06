@@ -126,9 +126,15 @@ already done, and the commit body says so.
    horizontal completeness.
 
    **Process, tooling and refactors earn rows by what they cost, and the
-   retro's metrics are the dial.** A `kind/process` or `kind/tooling`
-   issue ranks on the sessions the log shows it costing; one that costs a
-   round in consecutive sessions belongs in the band (#527). A
+   retro's metrics are the dial.** A `kind/process` issue whose whole
+   deliverable is an edit to a process document — WORKFLOW, a command
+   file, an agent file, STYLE, PRINCIPLES — earns no row: the next
+   `/retro` discharges it (`.claude/agents/chronicler.md`), and the Next
+   planning action names that retro first when it is overdue. A
+   `kind/process` issue that needs a tool, a test or a measurement, and a
+   `kind/tooling` issue, ranks on the sessions the log shows it costing;
+   one that costs a round in consecutive sessions belongs in the band
+   (#527). A
    `kind/refactor` ranks on a measured cost of delay, never on a ranking
    word (#1499): its body's `## Cost of delay` states a figure that
    repeats exactly across runs on one commit and the command that
