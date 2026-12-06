@@ -344,10 +344,10 @@ counts.
    the planned shape before any code exists. `go tool surface` answers the
    signature question alone and is not that ruling. **A pre-flight reaches
    the mason only with warden.md's closing block**: a line opening
-   `PRE-FLIGHT:`, a line opening `RULINGS:` whose every item carries its
-   own mark `read`, `probed` or `inferred`, and a line opening `INFERRED:`
-   that names each claim an item marks inferred, or reads `none` where no
-   item marks one. Look for those literal tokens, case and colon included;
+   `PRE-FLIGHT:`, a line opening `RULINGS:` whose every item and every
+   `dictated:` sub-item carries its own mark `read`, `probed` or
+   `inferred`, and a line opening `INFERRED:` that names each claim an item
+   or sub-item marks inferred, or reads `none` where none marks one. Look for those literal tokens, case and colon included;
    a sentence saying probes were refused or claims are inferred marks no
    item. A pre-flight short of any of them goes back to a fresh warden with
    the same brief, naming what it lacks, before any mason is delegated;
