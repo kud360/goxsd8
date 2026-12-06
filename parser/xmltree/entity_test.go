@@ -90,21 +90,60 @@ func TestInternalEntityIsIncluded(t *testing.T) {
 	}
 }
 
-// TestIncludedNodesAreLocatedAtTheReference locates every node an inclusion
-// produces where the reference is, and the text after the reference where it
-// is in the source.
+// TestIncludedNodesAreLocatedAtTheReference pins the Loc of every node of each
+// row's stream, with CharData.Offset and Attribute.Loc beside it, to what
+// Node.Loc, EndElement.Loc and CharData.Loc state: for elements, attributes
+// and text in an entity's replacement text, an empty element there beside one
+// in the source, a nested reference, a run that begins in the source before a
+// reference, the text after a reference, and a CDATA section in the source.
+// The nested row is a regression row: the outermost reference, not the
+// nearest.
 func TestIncludedNodesAreLocatedAtTheReference(t *testing.T) {
-	nodes, err := collect(t, "doc.xml", "<!DOCTYPE r [<!ENTITY e \"x<b/>\">]><r>a\n  &e;b</r>")
-	if err != nil {
-		t.Fatalf("Token: %v", err)
+	for _, tc := range []struct {
+		name, doc string
+		want      []string
+	}{
+		{"text around a reference", "<!DOCTYPE r [<!ENTITY e \"x<b/>\">]><r>a\n  &e;b</r>",
+			[]string{"Start r 1:35", `Char "a\n  x" 1:38 @37`, "Start b 2:3", "End b 2:3", `Char "b" 2:6 @44`, "End r 2:7"}},
+		{"elements and text", `<!DOCTYPE d [<!ENTITY e "<a>x</a><b/>">]><d>&e;</d>`,
+			[]string{"Start d 1:42", "Start a 1:45", `Char "x" 1:45 @44`, "End a 1:45", "Start b 1:45", "End b 1:45", "End d 1:48"}},
+		{"empty element beside a source one", `<!DOCTYPE d [<!ENTITY e "<b/>">]><d>&e;<b/></d>`,
+			[]string{"Start d 1:34", "Start b 1:37", "End b 1:37", "Start b 1:40", "End b 1:44", "End d 1:44"}},
+		{"nested reference", `<!DOCTYPE d [<!ENTITY f "<c>y</c>"><!ENTITY e "<a>x&f;z</a>">]><d>&e;</d>`,
+			[]string{"Start d 1:64", "Start a 1:67", `Char "x" 1:67 @66`, "Start c 1:67", `Char "y" 1:67 @66`, "End c 1:67",
+				`Char "z" 1:67 @66`, "End a 1:67", "End d 1:70"}},
+		{"attributes", `<!DOCTYPE d [<!ENTITY e "<a p='1' q='2'>x</a>">]><d>&e;</d>`,
+			[]string{"Start d 1:50", "Start a 1:53 @p 1:53 @q 1:53", `Char "x" 1:53 @52`, "End a 1:53", "End d 1:56"}},
+		{"run beginning in the source", `<!DOCTYPE d [<!ENTITY e "x<b/>y">]><d>ab&e;</d>`,
+			[]string{"Start d 1:36", `Char "abx" 1:39 @38`, "Start b 1:41", "End b 1:41", `Char "y" 1:41 @40`, "End d 1:44"}},
+		{"source CDATA", `<d><![CDATA[x]]>y</d>`,
+			[]string{"Start d 1:1", `Char "x" 1:4 @3`, `Char "y" 1:17 @16`, "End d 1:18"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			nodes, err := collect(t, "doc.xml", tc.doc)
+			if err != nil {
+				t.Fatalf("Token: %v", err)
+			}
+			got := make([]string, len(nodes))
+			for i, n := range nodes {
+				loc := n.Loc()
+				switch n := n.(type) {
+				case *xmltree.StartElement:
+					got[i] = fmt.Sprintf("Start %s %d:%d", n.Name().Local(), loc.Line, loc.Col)
+					for _, a := range n.Attributes() {
+						got[i] += fmt.Sprintf(" @%s %d:%d", a.Name().Local(), a.Loc().Line, a.Loc().Col)
+					}
+				case *xmltree.EndElement:
+					got[i] = fmt.Sprintf("End %s %d:%d", n.Name().Local(), loc.Line, loc.Col)
+				case *xmltree.CharData:
+					got[i] = fmt.Sprintf("Char %q %d:%d @%d", n.Data(), loc.Line, loc.Col, n.Offset())
+				}
+			}
+			if strings.Join(got, "; ") != strings.Join(tc.want, "; ") {
+				t.Errorf("read\n %s\nwant\n %s", strings.Join(got, "; "), strings.Join(tc.want, "; "))
+			}
+		})
 	}
-	if got, want := render(nodes), `<r>"a\n  x"<b></b>"b"</r>`; got != want {
-		t.Fatalf("read %s, want %s", got, want)
-	}
-	wantLoc(t, nodes[1], 1, 38)
-	wantLoc(t, nodes[2], 2, 3)
-	wantLoc(t, nodes[3], 2, 3)
-	wantLoc(t, nodes[4], 2, 6)
 }
 
 // TestEntityInclusionFaults charges what XML 1.0 makes not well-formed in an

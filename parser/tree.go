@@ -6,12 +6,12 @@ import (
 )
 
 // Node is one item in a parsed schema document's element tree: an element or a
-// run of character data. It is a closed set (STYLE T2 sealed sum) — consumers
-// type-switch over *Element and *Text — sealed by the unexported node method so
-// no other package can add a case. Every Node answers Loc.
+// run of character data. It is a closed set — consumers type-switch over
+// *Element and *Text — sealed by an unexported method so no other package can
+// add a case. Every Node answers Loc.
 type Node interface {
-	// Loc reports where the node begins: the document URI plus the 1-based
-	// line and column of its first byte.
+	// Loc reports where the node begins: the xmltree.Node.Loc of the start
+	// tag or character-data run it was read from.
 	Loc() xsderr.Loc
 	node()
 }
@@ -113,8 +113,7 @@ func (e *Element) inScopePrefixes() []xmltree.Namespace {
 	return e.src.InScopePrefixes()
 }
 
-// Loc reports the position of the element's opening "<", delegating to the
-// underlying start tag.
+// Loc reports the xmltree.StartElement.Loc of the element's start tag.
 func (e *Element) Loc() xsderr.Loc { return e.src.Loc() }
 
 // Children returns the element's child nodes — elements and character-data runs
@@ -144,7 +143,7 @@ type Text struct {
 // references already expanded by the underlying reader.
 func (t *Text) Data() string { return t.data }
 
-// Loc reports the position of the content's first byte.
+// Loc reports the xmltree.CharData.Loc of the run the text was read from.
 func (t *Text) Loc() xsderr.Loc { return t.loc }
 
 func (t *Text) node() {}

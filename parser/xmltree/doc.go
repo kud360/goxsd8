@@ -195,8 +195,8 @@
 //     standalone="yes" document, is not processed (§5.1).
 //   - A reference to an internal general entity is replaced by its
 //     replacement text (XML 1.0 §4.4.2, §4.4.5): in content, parsed as
-//     content in the scope in force at the reference, its nodes located at
-//     the reference; in an attribute value, normalized per §3.3.3 together
+//     content in the scope in force at the reference, its nodes located as
+//     Node.Loc states; in an attribute value, normalized per §3.3.3 together
 //     with the rest of that value. Nested references expand at inclusion
 //     (§4.5). A recursive reference, a '<' in replacement text an attribute
 //     value includes, a '&' in included replacement text that begins no

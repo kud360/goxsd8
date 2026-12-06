@@ -3,13 +3,16 @@ package xmltree
 import "github.com/kud360/goxsd8/xsderr"
 
 // Node is one item in the token stream produced by a Reader: a start tag, an
-// end tag, or a run of character data. It is a closed set (STYLE T2 sealed
-// sum) — consumers type-switch over *StartElement, *EndElement, and
-// *CharData — sealed by the unexported node method so no other package can
-// add a case. Every Node answers Loc.
+// end tag, or a run of character data. It is a closed set — consumers
+// type-switch over *StartElement, *EndElement, and *CharData — sealed by an
+// unexported method so no other package can add a case. Every Node answers
+// Loc.
 type Node interface {
 	// Loc reports where the node begins: the document URI plus the 1-based
-	// line and column of its first byte.
+	// line and column of the first byte of the source that spells it, or, for
+	// a node that begins in an entity's replacement text, of the '&' of the
+	// outermost entity reference that includes it. EndElement.Loc states where
+	// the synthesized end of an empty element is.
 	Loc() xsderr.Loc
 	node()
 }
@@ -43,7 +46,8 @@ func (e *StartElement) LookupPrefix(prefix string) (uri string, ok bool) {
 	return e.scope.lookup(prefix)
 }
 
-// Loc reports the position of the element's opening "<".
+// Loc reports the position of the start tag's opening "<", or, for a start
+// tag in an entity's replacement text, of the reference Node.Loc names.
 func (e *StartElement) Loc() xsderr.Loc { return e.loc }
 
 func (e *StartElement) node() {}
@@ -60,9 +64,11 @@ type EndElement struct {
 // Name returns the resolved (namespace, local) name of the closed element.
 func (e *EndElement) Name() Name { return e.name }
 
-// Loc reports the position of the end tag's "<". For the synthesized end of
-// an empty element <e/>, it reports the position just past the element, since
-// the empty element has no distinct end tag.
+// Loc reports the position of the end tag's "<", or, for an end tag in an
+// entity's replacement text, of the reference Node.Loc names. For the
+// synthesized end of an empty element <e/> in the document's own source, it
+// reports the position just past the element, since the empty element has no
+// distinct end tag.
 func (e *EndElement) Loc() xsderr.Loc { return e.loc }
 
 func (e *EndElement) node() {}
@@ -79,16 +85,15 @@ type CharData struct {
 // Data returns the decoded character content.
 func (c *CharData) Data() string { return c.data }
 
-// Offset returns the byte offset of the content's first byte in the input
-// stream, so a downstream decode error on this content can cite the exact
-// position (the contract's "byte offset" for character content). Content
-// beginning in an entity's replacement text answers the offset of the
-// outermost reference that includes it (XML 1.0 §4.4.2).
+// Offset returns the byte offset of the position Loc reports, in the stream
+// NewReader states locations count, so a downstream decode error on this
+// content can cite the exact position (the contract's "byte offset" for
+// character content).
 func (c *CharData) Offset() int64 { return c.offset }
 
-// Loc reports the position of the content's first byte, or, for content
-// beginning in an entity's replacement text, of the outermost reference that
-// includes it (XML 1.0 §4.4.2).
+// Loc reports where the run begins, as Node.Loc states: a run read from a
+// CDATA section in the document's own source begins at the section's "<", not
+// at its content.
 func (c *CharData) Loc() xsderr.Loc { return c.loc }
 
 func (c *CharData) node() {}
@@ -119,6 +124,6 @@ func (a Attribute) Value() string { return a.value }
 
 // Loc reports the position of the first byte of the attribute's name as its
 // start tag spells it, prefix included, or, for a start tag in an entity's
-// replacement text, of the outermost reference that includes it (XML 1.0
-// §4.4.2). The column counts bytes, from 1.
+// replacement text, of the reference Node.Loc names. The column counts bytes,
+// from 1.
 func (a Attribute) Loc() xsderr.Loc { return a.loc }
