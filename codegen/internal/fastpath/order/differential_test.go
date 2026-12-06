@@ -11,6 +11,7 @@ import (
 
 	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/codec"
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/loader"
 	"github.com/kud360/goxsd8/parser"
 	"github.com/kud360/goxsd8/xsd"
@@ -303,4 +304,211 @@ func TestDecodeAllocs(t *testing.T) {
 		t.Errorf("DecodeOrder: %v allocs/run, want %d, below codec.Decode[Order]'s %v", fast, entryAllocs, runtime)
 	}
 	t.Logf("order.xml: DecodeOrder %v allocs/run, codec.Decode[Order] %v", fast, runtime)
+}
+
+// orderName is the expanded name of order.xsd's element order, the name
+// codec.Append writes an Order under.
+var orderName = xsd.QName{Space: "urn:o", Local: "order"}
+
+// prefix is what each dst checkAppend passes holds, with spare capacity
+// after it.
+const prefix = "PRE"
+
+// kind returns a pointer to s, an Order's Kind.
+func kind(s string) *string { return &s }
+
+// valueRow is one Order TestAppendOrder compares AppendOrder and codec.Append
+// on, and whether codec.Append writes it.
+type valueRow struct {
+	v       Order
+	written bool
+}
+
+// valueRows are the warden's probe P3 (#4319), then the values the
+// pre-flight added (#4392): an empty item, which codec writes as <item/>; an
+// empty Item, which codec writes nothing for, as for a nil one; and
+// characters beyond ASCII, U+0085, U+2028 and U+00A0 among them, which codec
+// writes as themselves in an item and in kind.
+var valueRows = []valueRow{
+	{Order{Item: []string{"a"}, Kind: kind("")}, true},
+	{Order{Item: []string{"a\r<&>]]>", "\t\n"}, Kind: kind("\"\t\n'<")}, true},
+	{Order{}, false},
+	{Order{Item: []string{"a\x00"}}, false},
+	{Order{Item: []string{"\xff"}}, false},
+	{Order{Item: []string{"\ufffe"}}, false},
+	{Order{Item: []string{""}}, true},
+	{Order{Item: []string{}}, false},
+	{Order{Item: []string{"é\u0085\u2028\u00a0"}, Kind: kind("é\u0085\u2028\u00a0")}, true},
+}
+
+// valueWritten and valueUnwritten are valueRows' written and unwritten
+// values, the figures TestAppendOrder quotes.
+const valueWritten, valueUnwritten = 4, 5
+
+// byteRows are every byte 0x00 to 0x7F alone in an item, then each alone in
+// kind beside the item "a", each written exactly where it is an XML 1.0 [2]
+// Char: #x9, #xA, #xD or #x20 and above.
+func byteRows() []valueRow {
+	var items, kinds []valueRow
+	for b := range byte(0x80) {
+		s := string(rune(b))
+		char := b == 0x9 || b == 0xA || b == 0xD || b >= 0x20
+		items = append(items, valueRow{Order{Item: []string{s}}, char})
+		kinds = append(kinds, valueRow{Order{Item: []string{"a"}, Kind: kind(s)}, char})
+	}
+	return slices.Concat(items, kinds)
+}
+
+// byteWritten and byteUnwritten are byteRows' written and unwritten values:
+// 99 and 29 bytes in each of its two positions.
+const byteWritten, byteUnwritten = 198, 58
+
+// checkAppend fails unless AppendOrder keeps on v both arms of the entry
+// contract package codegen's doc states under "The Emitter seam", a dst
+// holding prefix passed, and reports whether AppendOrder wrote v.
+func checkAppend(t testing.TB, schema *xsd.Schema, v Order) bool {
+	t.Helper()
+	dst := append(make([]byte, 0, 64), prefix...)
+	got, err := AppendOrder(dst, v)
+	if err != nil {
+		if !errors.Is(err, errors.ErrUnsupported) || string(got) != prefix {
+			t.Errorf("%+v: AppendOrder = (%q, %v), want dst unextended and an error wrapping errors.ErrUnsupported", v, got, err)
+		}
+		return false
+	}
+	want, cerr := codec.Append(nil, schema, strict.New(), orderName, v)
+	if cerr != nil || string(got) != prefix+string(want) {
+		t.Errorf("%+v: AppendOrder gives %q, a dst holding %q passed; codec.Append gives (%q, %v)", v, got, prefix, want, cerr)
+	}
+	return true
+}
+
+// tallyValues holds rows to codec.Append and AppendOrder: each row's written
+// is codec.Append's verdict, each written row is written by AppendOrder too
+// and each other one unwritten. It returns the counts of written rows written
+// and of unwritten rows unwritten.
+func tallyValues(t *testing.T, schema *xsd.Schema, rows []valueRow) (written, unwritten int) {
+	t.Helper()
+	for _, row := range rows {
+		if _, err := codec.Append(nil, schema, strict.New(), orderName, row.v); (err == nil) != row.written {
+			t.Errorf("%+v: codec.Append's error is %v, the row says written %v", row.v, err, row.written)
+		}
+		isWritten := checkAppend(t, schema, row.v)
+		switch {
+		case row.written && isWritten:
+			written++
+		case row.written:
+			t.Errorf("%+v: AppendOrder does not write a value codec.Append writes", row.v)
+		case !isWritten:
+			unwritten++
+		}
+	}
+	return written, unwritten
+}
+
+// TestAppendOrder holds AppendOrder to codec.Append on strict's backend over
+// valueRows, whose valueWritten written values are each written and whose
+// valueUnwritten others each unwritten, and over byteRows, alike with
+// byteWritten and byteUnwritten.
+func TestAppendOrder(t *testing.T) {
+	schema := parseSchema(t)
+	for _, set := range []struct {
+		name               string
+		rows               []valueRow
+		written, unwritten int
+	}{
+		{"values", valueRows, valueWritten, valueUnwritten},
+		{"bytes", byteRows(), byteWritten, byteUnwritten},
+	} {
+		written, unwritten := tallyValues(t, schema, set.rows)
+		if written != set.written || unwritten != set.unwritten || len(set.rows) != set.written+set.unwritten {
+			t.Errorf("%s: %d rows, %d written values written and %d unwritten ones unwritten, want %d and %d", set.name, len(set.rows), written, unwritten, set.written, set.unwritten)
+		}
+		t.Logf("%s: %d written values written of %d; %d unwritten values unwritten of %d", set.name, written, set.written, unwritten, set.unwritten)
+	}
+}
+
+// FuzzAppendOrder runs checkAppend on fuzzed Orders from valueRows' and
+// byteRows': shape 0 is a nil Item, 1 the item a, 2 the items a and b, and 3
+// an empty Item, each modulo 4; Kind is k where hasKind holds, and nil
+// otherwise.
+func FuzzAppendOrder(f *testing.F) {
+	for _, row := range slices.Concat(valueRows, byteRows()) {
+		items := append(slices.Clone(row.v.Item), "", "")
+		shape := uint8(len(row.v.Item))
+		if row.v.Item != nil && len(row.v.Item) == 0 {
+			shape = 3
+		}
+		k := ""
+		if row.v.Kind != nil {
+			k = *row.v.Kind
+		}
+		f.Add(shape, items[0], items[1], row.v.Kind != nil, k)
+	}
+	schema := parseSchema(f)
+	f.Fuzz(func(t *testing.T, shape uint8, a, b string, hasKind bool, k string) {
+		var v Order
+		switch shape % 4 {
+		case 1:
+			v.Item = []string{a}
+		case 2:
+			v.Item = []string{a, b}
+		case 3:
+			v.Item = []string{}
+		}
+		if hasKind {
+			v.Kind = &k
+		}
+		checkAppend(t, schema, v)
+	})
+}
+
+// TestIndexNonChar holds indexNonChar, the fast file's copy of
+// internal/xmlchar's IndexNonChar, to it over every Unicode scalar value
+// alone, U+0000 to U+10FFFF but the surrogates, which a string of one rune
+// cannot spell, and over invalidUTF8, which holds the encodings of two
+// surrogates: each answers the same offset.
+func TestIndexNonChar(t *testing.T) {
+	var lexicals []string
+	for r := rune(0); r <= utf8.MaxRune; r++ {
+		if utf8.ValidRune(r) {
+			lexicals = append(lexicals, string(r))
+		}
+	}
+	lexicals = append(lexicals, invalidUTF8...)
+	var chars, faults int
+	for _, s := range lexicals {
+		got, want := indexNonChar(s), xmlchar.IndexNonChar(s)
+		if got != want {
+			t.Errorf("%q: indexNonChar = %d, xmlchar.IndexNonChar = %d", s, got, want)
+		}
+		if want < 0 {
+			chars++
+			continue
+		}
+		faults++
+	}
+	t.Logf("%d strings: %d Chars alone, %d holding a fault, each at the same offset", len(lexicals), chars, faults)
+}
+
+// appendAllocs is the testing.AllocsPerRun figure of AppendOrder on the
+// Order holding the items a and b and the kind x, into a dst of capacity
+// 4096.
+const appendAllocs = 3
+
+// TestAppendAllocs pins AppendOrder's allocations on the Order holding the
+// items a and b and the kind x, into a dst of capacity 4096, at appendAllocs,
+// below codec.Append's on the same value and dst, the value and dst made and
+// the schema and backend built outside the measurement.
+func TestAppendAllocs(t *testing.T) {
+	schema := parseSchema(t)
+	backend := strict.New()
+	v := Order{Item: []string{"a", "b"}, Kind: kind("x")}
+	dst := make([]byte, 0, 4096)
+	fast := testing.AllocsPerRun(1000, func() { _, _ = AppendOrder(dst, v) })
+	runtime := testing.AllocsPerRun(1000, func() { _, _ = codec.Append(dst, schema, backend, orderName, v) })
+	if fast != appendAllocs || fast >= runtime {
+		t.Errorf("AppendOrder: %v allocs/run, want %d, below codec.Append's %v", fast, appendAllocs, runtime)
+	}
+	t.Logf("Order{a, b; x}: AppendOrder %v allocs/run, codec.Append %v", fast, runtime)
 }

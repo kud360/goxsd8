@@ -843,10 +843,9 @@ present tense because it is a design contract; read it as "will", not
   and by user backends that want it). At codegen time the emitter writes
   one decode function per Go type, mapping a lexical straight to that type
   with no boxed `value.Value`, and `codegen` inlines the whiteSpace,
-  pattern and bound-facet stages ahead of it. No encode code is emitted
-  yet. The document entry `codegen` emits around it reads through
-  `parser/xmltree.Reader`, the reader `codec` decodes through: no
-  byte-window reader is exported.
+  pattern and bound-facet stages ahead of it. The decode entry `codegen`
+  emits around it reads through `parser/xmltree.Reader`, the reader
+  `codec` decodes through: no byte-window reader is exported.
   A mapping without an emitter gets no fast function. `codegen/doc.go`
   "# The Emitter seam" states what is emitted today and the entry's contract.
 - Runtime hot-path APIs will follow the appender convention

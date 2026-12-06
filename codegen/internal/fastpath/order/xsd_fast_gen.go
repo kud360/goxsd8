@@ -76,6 +76,47 @@ func DecodeOrder(data []byte) (Order, error) {
 	return v, nil
 }
 
+// AppendOrder is generated from element {urn:o}order declared at order.xsd:3:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam".
+func AppendOrder(dst []byte, v Order) ([]byte, error) {
+	if len(v.Item) == 0 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<order xmlns=\""...)
+	out = appendEscaped(out, "urn:o", true)
+	out = append(out, '"')
+	if s := v.Kind; s != nil {
+		if indexNonChar(*s) >= 0 {
+			return dst, errUnwritten
+		}
+		if _, err := parseOrder([]byte(*s)); err != nil {
+			return dst, errUnwritten
+		}
+		out = append(out, " kind=\""...)
+		out = appendEscaped(out, *s, true)
+		out = append(out, '"')
+	}
+	out = append(out, '>')
+	for _, s := range v.Item {
+		if indexNonChar(s) >= 0 {
+			return dst, errUnwritten
+		}
+		if _, err := parseOrder([]byte(s)); err != nil {
+			return dst, errUnwritten
+		}
+		if s == "" {
+			out = append(out, "<item/>"...)
+			continue
+		}
+		out = append(out, "<item>"...)
+		out = appendEscaped(out, s, false)
+		out = append(out, "</item>"...)
+	}
+	return append(out, "</order>"...), nil
+}
+
 // parseOrder is the function an Emitter writes for string.
 func parseOrder(lexical []byte) (string, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -117,6 +158,62 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 		}
 	}
 	return true
+}
+
+// errUnwritten is the error of each Append function on a value it does not
+// write. It wraps errors.ErrUnsupported alone and is no verdict on the value:
+// codec.Append gives that.
+var errUnwritten = fmt.Errorf("the generated fast path does not write this value, codec.Append does: %w", errors.ErrUnsupported)
+
+// indexNonChar returns the byte offset in s of the first byte that is no
+// UTF-8 or starts a character outside XML 1.0's [2] Char, and -1 where s has
+// none: the XML 1.0 Char xs:string's lexical space is read with, which
+// Datatypes §3.3.1.1 leaves implementation-defined, and which codec.Append
+// checks each string it writes against whatever the backend is.
+func indexNonChar(s string) int {
+	for i, r := range s {
+		if r == utf8.RuneError {
+			if _, size := utf8.DecodeRuneInString(s[i:]); size <= 1 {
+				return i
+			}
+		}
+		if !(r == 0x9 || r == 0xA || r == 0xD || r >= 0x20 && r <= 0xD7FF || r >= 0xE000 && r <= 0xFFFD || r >= 0x10000 && r <= 0x10FFFF) {
+			return i
+		}
+	}
+	return -1
+}
+
+// appendEscaped appends s to dst escaped for an attribute value delimited by
+// '"' (attr) or for element content: '<', '&' and '>' always, so that "]]>"
+// is never written; '"' and TAB and LF in an attribute value, which XML 1.0
+// §3.3.3 attribute-value normalization would otherwise rewrite to a space;
+// and CR everywhere, which XML 1.0 §2.11 end-of-line handling would otherwise
+// rewrite to LF or remove. Every other character is written as itself, the
+// apostrophe among them.
+func appendEscaped(dst []byte, s string, attr bool) []byte {
+	for i := range len(s) {
+		c := s[i]
+		switch {
+		case c == '<':
+			dst = append(dst, "&lt;"...)
+		case c == '&':
+			dst = append(dst, "&amp;"...)
+		case c == '>':
+			dst = append(dst, "&gt;"...)
+		case c == '\r':
+			dst = append(dst, "&#xD;"...)
+		case attr && c == '"':
+			dst = append(dst, "&quot;"...)
+		case attr && c == '\t':
+			dst = append(dst, "&#x9;"...)
+		case attr && c == '\n':
+			dst = append(dst, "&#xA;"...)
+		default:
+			dst = append(dst, c)
+		}
+	}
+	return dst
 }
 
 // whiteSpaceOnly reports whether every character of data is #x20, #x9, #xA
