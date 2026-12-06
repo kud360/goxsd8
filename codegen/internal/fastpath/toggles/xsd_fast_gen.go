@@ -23,6 +23,9 @@ func DecodeToggles(data []byte) (Toggles, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
 	var content []byte
 	for {
 		n, err := r.Token()
@@ -46,11 +49,12 @@ func DecodeToggles(data []byte) (Toggles, error) {
 					}
 					v.Level = &s
 				}
-			case depth == 1 && admitted(n, "urn:toggles", "on"):
-				content = content[:0]
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:toggles", "on"):
+				particle = 0
 			default:
 				return zero, errUndecided
 			}
+			content = content[:0]
 			depth++
 		case *xmltree.CharData:
 			if depth == 1 && !whiteSpaceOnly(n.Data()) {
@@ -64,14 +68,17 @@ func DecodeToggles(data []byte) (Toggles, error) {
 			if depth != 1 {
 				continue
 			}
-			s, err := decodeTogglesOn(content)
-			if err != nil {
-				return zero, errUndecided
+			switch particle {
+			case 0:
+				s, err := decodeTogglesOn(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.On = append(v.On, s)
 			}
-			v.On = append(v.On, s)
 		}
 	}
-	if len(v.On) == 0 {
+	if particle != 0 {
 		return zero, errUndecided
 	}
 	return v, nil

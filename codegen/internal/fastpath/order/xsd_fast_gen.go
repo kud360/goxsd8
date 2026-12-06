@@ -22,6 +22,9 @@ func DecodeOrder(data []byte) (Order, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
 	var content []byte
 	for {
 		n, err := r.Token()
@@ -45,11 +48,12 @@ func DecodeOrder(data []byte) (Order, error) {
 					}
 					v.Kind = &s
 				}
-			case depth == 1 && admitted(n, "urn:o", "item"):
-				content = content[:0]
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:o", "item"):
+				particle = 0
 			default:
 				return zero, errUndecided
 			}
+			content = content[:0]
 			depth++
 		case *xmltree.CharData:
 			if depth == 1 && !whiteSpaceOnly(n.Data()) {
@@ -63,14 +67,17 @@ func DecodeOrder(data []byte) (Order, error) {
 			if depth != 1 {
 				continue
 			}
-			s, err := parseOrder(content)
-			if err != nil {
-				return zero, errUndecided
+			switch particle {
+			case 0:
+				s, err := parseOrder(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Item = append(v.Item, s)
 			}
-			v.Item = append(v.Item, s)
 		}
 	}
-	if len(v.Item) == 0 {
+	if particle != 0 {
 		return zero, errUndecided
 	}
 	return v, nil
