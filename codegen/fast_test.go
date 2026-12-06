@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin/strict"
+	"github.com/kud360/goxsd8/internal/goshape"
 	"github.com/kud360/goxsd8/loader"
 	xsdparser "github.com/kud360/goxsd8/parser"
 	"github.com/kud360/goxsd8/value"
@@ -407,6 +408,36 @@ func TestEmitFastBuiltString(t *testing.T) {
 				t.Errorf("Generate writes xsd_fast_gen.go: %v, want %v:\n%s", src != nil, tc.fast, src)
 			}
 		})
+	}
+}
+
+// TestEmitFastBuiltEmptySequence pins elementOnlyOf's decline of a sequence
+// of no particle in element-only content with no {open content}, built
+// through the xsd constructors: the type T of element o, its content
+// replaced by such a sequence occurring exactly once, its one attribute use
+// kept, gets no fast file.
+func TestEmitFastBuiltEmptySequence(t *testing.T) {
+	parsed := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="o" type="T"/><xs:complexType name="T"><xs:sequence>`+child+`</xs:sequence>`+attribute+`</xs:complexType></xs:schema>`)
+	declared, _ := parsed.Type(xsd.QName{Local: "T"})
+	ct, isComplex := declared.(xsd.ComplexType)
+	if !isComplex || len(ct.AttributeUses()) != 1 {
+		t.Fatalf("the parsed schema declares no complex type T of one attribute use: %v", declared)
+	}
+	group, err := xsd.NewModelGroup(xsderr.Loc{}, xsd.CompositorSequence, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	particle, err := xsd.NewParticle(xsderr.Loc{}, goshape.ExactlyOnce(), xsd.ResolvedTerm{Term: group})
+	if err != nil {
+		t.Fatal(err)
+	}
+	empty, err := xsd.NewComplexType(ct.Loc(), ct.Name(), anyTypeName, nil, xsd.DerivationRestriction, false,
+		[]xsd.AttributeUseOrGroupRef{xsd.ResolvedAttributeUse{Use: ct.AttributeUses()[0]}}, nil, nil, xsd.ElementContent{Particle: particle}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if src := fastSource(t, replacedSchema(t, parsed, empty), strict.New()); src != nil {
+		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
 	}
 }
 
