@@ -1978,7 +1978,7 @@ func TestValidateUsageErrors(t *testing.T) {
 		// alone (#3333).
 		shape bool
 	}{
-		{"no schema", []string{"validate", validInstance}, "goxsd8: validate: no schema given; instance hints are read only beside a -schema", true},
+		{"no schema", []string{"validate", validInstance}, "goxsd8: validate: no schema given; pass one with -schema <schema.xsd>, the schema an instance's hint names where it carries one; instance hints are read only beside a -schema", true},
 		// The schema named after the instance (#1290). The seen map below is
 		// what this row is for: this answer was byte-identical to the row above
 		// it, so a user who named a schema was told they had not.
