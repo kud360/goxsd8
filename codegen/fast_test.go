@@ -28,6 +28,8 @@ var fastGoldens = []struct{ pkg, documents string }{
 	{"boolean", filepath.Join("internal", "fastpath", "boolean")},
 	{"integers", filepath.Join("internal", "fastpath", "integers")},
 	{"order", filepath.Join("..", "testdata", "readme")},
+	{"toggles", filepath.Join("internal", "fastpath", "toggles")},
+	{"readings", filepath.Join("internal", "fastpath", "readings")},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -189,6 +191,23 @@ func TestEmitFastNone(t *testing.T) {
 		{"attribute default", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" default="d"/>`), strict.New()},
 		{"attribute fixed", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" fixed="d"/>`), strict.New()},
 		{"attribute token", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:token"/>`), strict.New()},
+		{"child boolean pattern", elementOnlyDecl("", childOf(`<xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction>`), attribute), strict.New()},
+		{"attribute boolean pattern", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction>`)), strict.New()},
+		{"child int enumeration", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:enumeration value="1"/></xs:restriction>`), attribute), strict.New()},
+		{"attribute int enumeration", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:enumeration value="1"/></xs:restriction>`)), strict.New()},
+		{"child int totalDigits", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:totalDigits value="3"/></xs:restriction>`), attribute), strict.New()},
+		{"attribute int minExclusive", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:minExclusive value="0"/></xs:restriction>`)), strict.New()},
+		{"attribute int maxExclusive", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:maxExclusive value="9"/></xs:restriction>`)), strict.New()},
+		{"child int assertion", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:assertion test="$value gt 0"/></xs:restriction>`), attribute), strict.New()},
+		{"attribute int pattern", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:pattern value="[0-9]+"/></xs:restriction>`)), strict.New()},
+		{"child integer", elementOnlyDecl("", `<xs:element name="i" type="xs:integer" maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"attribute integer", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:integer"/>`), strict.New()},
+		{"child decimal", elementOnlyDecl("", `<xs:element name="i" type="xs:decimal" maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"attribute decimal", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:decimal"/>`), strict.New()},
+		{"child list", elementOnlyDecl("", childOf(`<xs:list itemType="xs:boolean"/>`), attribute), strict.New()},
+		{"attribute list", elementOnlyDecl("", child, attributeOf(`<xs:list itemType="xs:boolean"/>`)), strict.New()},
+		{"child boolean nil Emitter", elementOnlyDecl("", boolChild, attribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
+		{"attribute boolean nil Emitter", elementOnlyDecl("", child, boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
@@ -205,6 +224,26 @@ const (
 	child     = `<xs:element name="i" type="xs:string" maxOccurs="unbounded"/>`
 	attribute = `<xs:attribute name="k" type="xs:string"/>`
 )
+
+// boolChild, boolAttribute and byteAttribute are a particle and attribute
+// uses of order.xsd's shape whose leaves are xs:boolean and xs:byte.
+const (
+	boolChild     = `<xs:element name="i" type="xs:boolean" maxOccurs="unbounded"/>`
+	boolAttribute = `<xs:attribute name="k" type="xs:boolean"/>`
+	byteAttribute = `<xs:attribute name="k" type="xs:byte"/>`
+)
+
+// childOf is a particle of order.xsd's shape whose element's anonymous
+// simple type holds derivation.
+func childOf(derivation string) string {
+	return `<xs:element name="i" maxOccurs="unbounded"><xs:simpleType>` + derivation + `</xs:simpleType></xs:element>`
+}
+
+// attributeOf is an attribute use of order.xsd's shape whose declaration's
+// anonymous simple type holds derivation.
+func attributeOf(derivation string) string {
+	return `<xs:attribute name="k"><xs:simpleType>` + derivation + `</xs:simpleType></xs:attribute>`
+}
 
 // elementOnlyDecl is an element o whose anonymous complex type, its start tag
 // carrying attrs, holds a sequence of particles and then uses.
@@ -265,6 +304,70 @@ func TestEmitFastElementOnly(t *testing.T) {
 				absent = slices.Concat(absent, appendLines[:1], appendLines[2:])
 			}
 			assertLines(t, fastFileName, src, present, absent)
+		})
+	}
+}
+
+// TestEmitFastMemberLeaves pins the leaves memberLeaf admits beside
+// xs:string's, each row an elementOnlyDecl in readmeLayout, under strict's
+// backend: its fast file holds DecodeO and the row's lines, the staged
+// functions among them, holds no line of appendLines nor the row's absent
+// ones, and type-checks with xsd_gen.go. The xs:byte row's one leaf of both
+// members gets one Emitter's function and one staged function, and the oI row
+// takes decodeOI, so the child's staged function is decodeOI2.
+func TestEmitFastMemberLeaves(t *testing.T) {
+	collapse := "func collapseWhiteSpace(lexical []byte) []byte {"
+	integer := []string{collapse, `var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")`, "func compareInteger(lexical []byte, bound string) int {"}
+	for _, tc := range []struct {
+		name, body      string
+		present, absent []string
+	}{
+		{"boolean child, byte attribute", elementOnlyDecl("", boolChild, byteAttribute), slices.Concat(integer, []string{
+			"func parseO(lexical []byte) (int8, error) {",
+			"func decodeOK(lexical []byte) (int8, error) {",
+			"func parseO2(lexical []byte) (bool, error) {",
+			"func decodeOI(lexical []byte) (bool, error) {",
+			"\t\t\t\t\ts, err := decodeOK([]byte(a.Value()))",
+			"\t\t\ts, err := decodeOI(content)",
+		}), nil},
+		{"string child, boolean attribute", elementOnlyDecl("", child, boolAttribute), []string{
+			collapse,
+			"func parseO(lexical []byte) (bool, error) {",
+			"func decodeOK(lexical []byte) (bool, error) {",
+			"func parseO2(lexical []byte) (string, error) {",
+			"\t\t\ts, err := parseO2(content)",
+		}, []string{"func compareInteger(", "var integerPattern", "func decodeOI("}},
+		{"boolean child, string attribute", elementOnlyDecl("", boolChild, attribute), []string{
+			collapse,
+			"func parseO(lexical []byte) (string, error) {",
+			"func parseO2(lexical []byte) (bool, error) {",
+			"func decodeOI(lexical []byte) (bool, error) {",
+			"\t\t\t\t\ts, err := parseO([]byte(a.Value()))",
+		}, []string{"func compareInteger(", "var integerPattern", "func decodeOK("}},
+		{"restrictions", elementOnlyDecl("", childOf(`<xs:restriction base="xs:boolean"/>`), attributeOf(`<xs:restriction base="xs:int"><xs:minInclusive value="0"/><xs:maxInclusive value="100"/></xs:restriction>`)), slices.Concat(integer, []string{
+			"func decodeOK(lexical []byte) (int32, error) {",
+			`	if compareInteger(normalized, "100") > 0 {`,
+			"func decodeOI(lexical []byte) (bool, error) {",
+		}), nil},
+		{"byte child, byte attribute", elementOnlyDecl("", `<xs:element name="i" type="xs:byte" maxOccurs="unbounded"/>`, byteAttribute), slices.Concat(integer, []string{
+			"func decodeOK(lexical []byte) (int8, error) {",
+			"\t\t\ts, err := decodeOK(content)",
+		}), []string{"func parseO2(", "func decodeOI("}},
+		{"oI", elementOnlyDecl("", boolChild, byteAttribute) + `<xs:element name="oI" type="xs:int"/>`, slices.Concat(integer, []string{
+			"func decodeOK(lexical []byte) (int8, error) {",
+			"func decodeOI(lexical []byte) (OI, error) {",
+			"func decodeOI2(lexical []byte) (bool, error) {",
+			"func parseOI(lexical []byte) (int32, error) {",
+		}), nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, readmeLayout+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			present := slices.Concat([]string{"func DecodeO(data []byte) (O, error) {"}, tc.present)
+			assertLines(t, fastFileName, fast, present, slices.Concat(appendLines[:1], appendLines[2:], tc.absent))
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
 	}
 }
