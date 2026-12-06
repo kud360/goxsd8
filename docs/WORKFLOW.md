@@ -286,8 +286,11 @@ chooses (#350).
   the branch finds nothing (#1099). Then discard the worktree and
   checkpoint. To put any branch or worktree at a given commit, `git merge
   --ff-only <sha>` when the branch is that commit's ancestor, otherwise
-  `git checkout -B <branch> <sha>`: `.claude/settings.json` denies `git
-  reset --hard` (#2223).
+  `git checkout -B <branch> <sha>` — `.claude/settings.json` denies `git
+  reset --hard` (#2223) — naming a fetched tip as `origin/<ref>` after a
+  one-ref `git fetch origin <ref>`, never as `FETCH_HEAD`: a fetch of two
+  refs writes both to it, and a checkout takes the first line's ref
+  (#4061).
 
 **The orchestrator holds the pen only for words already written on the
 thread.** Its edit transcribes an issue-body re-statement a grounding
