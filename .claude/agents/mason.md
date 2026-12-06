@@ -191,11 +191,13 @@ break the line, watch the test, and put it back:
   mutation, failing or passing, is not this check, which
   `.claude/agents/arbiter.md` "Tests that cannot fail" applies at the
   verdict (#4260). Kill every mutation your rows survive with a committed
-  row before hand-off, or show it equivalent: no input distinguishes it,
-  across the probe set **Negative and universal claims** has you name. An
-  explanation of why it survives is not a disposition, and writing that
-  explanation as unverified does not discharge it: probe it, and an input
-  the probe finds is the killing row (#4254).
+  row before hand-off — whatever scope a finding or a brief sets, the
+  account naming the row (#4048) — or show it equivalent: no input
+  distinguishes it, across the probe set **Negative and universal
+  claims** has you name. An explanation of why it survives is not a
+  disposition, and writing that explanation as unverified does not
+  discharge it: probe it, and an input the probe finds is the killing row
+  (#4254).
 - **Sum arms.** A new arm of a sealed sum is deleted in each switch that
   names it, separately, and the account names the row that failed each
   time, or why no reachable row can (#2498).

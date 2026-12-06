@@ -45,10 +45,16 @@ not delivered:** return `BRIEF INCOMPLETE: <part>` before doing anything
 else (#3137).
 
 Every "revise" finding names the concrete redesign — what type or shape to
-use instead — not just the objection. A finding against a string or
-pattern that can recur — a miscite, a stale name, a wrong rule ID — quotes
-it and the repo-wide `git grep`, test data included, whose output is the
-site list; the sites you happened to read are not the list (#3158).
+use instead — not just the objection. A redesign that changes which code
+holds an invariant — a check moved, keys merged into one index, a field
+folded into a type — names the test row, or the mutation, that pins the
+invariant once it lands; where you cannot name one, the finding says the
+row is owed, and `mason.md`'s Mutations bullet has the mason write it. A
+finding may scope out behaviour, surface or doc changes, never tests
+(#4048). A finding against a string or pattern that can recur — a
+miscite, a stale name, a wrong rule ID — quotes it and the repo-wide
+`git grep`, test data included, whose output is the site list; the sites
+you happened to read are not the list (#3158).
 
 A pre-flight settles **shape**: signatures, sums, which package owns what,
 which return channel carries which distinction. It does not settle a
