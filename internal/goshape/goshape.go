@@ -513,7 +513,8 @@ func termEmptiable(schema *xsd.Schema, term xsd.TermOrRef) (bool, error) {
 // fields over a nillable decl hold Nillable. It is the one test of it: every
 // codegen site that wraps a type in Nillable, or passes a field over decl as
 // no struct value, reads it, and so do codec, for a field and a document
-// element alike, and tools/decodecensus.
+// element alike, and tools/internal/codeccensus, which decodecensus,
+// encodecensus and fastcensus share.
 func Nillable(decl xsd.ElementDeclaration) bool {
 	if !decl.Nillable() {
 		return false

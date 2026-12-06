@@ -53,10 +53,10 @@ type Population struct {
 }
 
 // A Summary is a driver's summary, the type its entry writes:
-// assess.Summary is assess.Drive's, and assess.EncodeSummary
-// assess.DriveEncode's (entryOf).
+// assess.Summary is assess.Drive's, assess.EncodeSummary
+// assess.DriveEncode's, and assess.FastSummary assess.DriveFast's (entryOf).
 type Summary interface {
-	assess.Summary | assess.EncodeSummary
+	assess.Summary | assess.EncodeSummary | assess.FastSummary
 }
 
 // Walk runs the census over the suite at root up to its drivers' summaries:
@@ -185,13 +185,20 @@ func writeModule(dir string, m module) error {
 }
 
 // batch is one driver's share of the census: the request it reads, the
-// generated packages it imports, and the codecs it compiles, each a
-// qualified type, `p<N>.<Name>`, at the index a case's assess.Case.Codec
-// names.
+// generated packages it imports, and the codecs it compiles, each at the
+// index a case's assess.Case.Codec names.
 type batch struct {
 	req      assess.Request
 	packages []genPackage
-	codecs   []string
+	codecs   []codecDecl
+}
+
+// codecDecl is one codec a driver compiles: its qualified type,
+// `p<N>.<Name>`, and fast, whether its package's fast file declares that
+// type's Decode<N> entry (hasEntry).
+type codecDecl struct {
+	typ  string
+	fast bool
 }
 
 // genPackage is one generated package a driver imports: its name, p<N>, its
@@ -257,10 +264,14 @@ func plan(abs, root string, cases []conformance.CatalogEntry, dir string) (Popul
 		}
 		pkg := "p" + strconv.Itoa(n)
 		pkgDir := filepath.Join(dir, pkg)
-		if errs := codegen.Generate([]codegen.Target{{Schema: schema, Dir: pkgDir, Package: pkg, Name: pkg}}); errs != nil {
+		if errs := codegen.Generate([]codegen.Target{{Schema: schema, Dir: pkgDir, Package: pkg, Name: pkg, Backend: backend}}); errs != nil {
 			continue
 		}
 		gen, err := parseGenerated(filepath.Join(pkgDir, "xsd_gen.go"))
+		if err != nil {
+			return Population{}, nil, err
+		}
+		fast, err := parseFast(pkgDir)
 		if err != nil {
 			return Population{}, nil, err
 		}
@@ -281,7 +292,8 @@ func plan(abs, root string, cases []conformance.CatalogEntry, dir string) (Popul
 				return Population{}, nil, err
 			}
 			typ, decl, ok := resolveCase(schema, types, name, pkgDir)
-			qualified := pkg + "." + typ
+			own := pkg + "." + typ
+			qualified := own
 			if ok {
 				qualified, ok = family.root(schema, types, name, typ, pkg)
 			}
@@ -294,7 +306,8 @@ func plan(abs, root string, cases []conformance.CatalogEntry, dir string) (Popul
 				continue
 			}
 			used = true
-			ag.Cases = append(ag.Cases, assess.Case{ID: c.ID, Instance: inst, Codec: cur.codec(qualified)})
+			entry := qualified == own && hasEntry(fast, schema, name, typ, pkgDir)
+			ag.Cases = append(ag.Cases, assess.Case{ID: c.ID, Instance: inst, Codec: cur.codec(codecDecl{typ: qualified, fast: entry})})
 		}
 		cur.req.Groups = append(cur.req.Groups, ag)
 		if !used {
@@ -318,14 +331,53 @@ type groupCases struct {
 	cases  []conformance.CatalogEntry
 }
 
-// codec returns the index of the codec of typ, a qualified type, adding it
-// when b has none.
-func (b *batch) codec(typ string) int {
-	if i := slices.Index(b.codecs, typ); i >= 0 {
+// codec returns the index of the codec d, adding it when b has none: a
+// qualified type's fast is its package's alone, so one type is one codec.
+func (b *batch) codec(d codecDecl) int {
+	if i := slices.Index(b.codecs, d); i >= 0 {
 		return i
 	}
-	b.codecs = append(b.codecs, typ)
+	b.codecs = append(b.codecs, d)
 	return len(b.codecs) - 1
+}
+
+// fastFile is the name of the file codegen.Generate writes a target's fast
+// functions and their entries into, for a non-nil Target.Backend.
+const fastFile = "xsd_fast_gen.go"
+
+// parseFast returns the fast file Generate wrote into dir, and the zero
+// generatedFile where it wrote none.
+func parseFast(dir string) (generatedFile, error) {
+	path := filepath.Join(dir, fastFile)
+	if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
+		return generatedFile{}, nil
+	}
+	return parseGenerated(path)
+}
+
+// hasEntry reports whether fast, a package's fast file, declares the entry
+// Decode<typ> of the top-level element declaration of schema that name
+// names, typ the type ownType found for it in dir: a function of that name
+// with no receiver whose doc comment opens with the line codegen's
+// entryHeader renders for that declaration, its expanded name and its Loc
+// rendered as headerLoc renders it for dir.
+func hasEntry(fast generatedFile, schema *xsd.Schema, name xsd.QName, typ, dir string) bool {
+	if fast.file == nil {
+		return false
+	}
+	decl, ok := schema.Element(name)
+	if !ok {
+		return false
+	}
+	entry := "Decode" + typ
+	header := "// " + entry + " is generated from element " + decl.Name().String() + " declared at " + headerLoc(dir, decl.Loc()) + "."
+	for _, d := range fast.file.Decls {
+		fn, ok := d.(*ast.FuncDecl)
+		if ok && fn.Recv == nil && fn.Name.Name == entry && fn.Doc != nil && fn.Doc.List[0].Text == header {
+			return true
+		}
+	}
+	return false
 }
 
 // resolveCase returns the name of the type ownType finds for the top-level
@@ -567,11 +619,14 @@ func drive[S Summary](dir string, n int, b batch) (S, error) {
 }
 
 // entryOf returns the name of the function of package assess that writes an
-// S: DriveEncode for an assess.EncodeSummary, and Drive for an
-// assess.Summary.
+// S: DriveEncode for an assess.EncodeSummary, DriveFast for an
+// assess.FastSummary, and Drive for an assess.Summary.
 func entryOf[S Summary]() string {
-	if _, ok := any(*new(S)).(assess.EncodeSummary); ok {
+	switch any(*new(S)).(type) {
+	case assess.EncodeSummary:
 		return "DriveEncode"
+	case assess.FastSummary:
+		return "DriveFast"
 	}
 	return "Drive"
 }
@@ -583,8 +638,10 @@ func entryOf[S Summary]() string {
 // codec.WithPrecisionDecimalArms of its four arms in order for a
 // PrecisionDecimal's Value interface, and a codec.WithBranches for every
 // other; a codec per qualified type, in b's order, bound to its package's
-// list; and a main calling entry, assess.Drive or assess.DriveEncode, with
-// those codecs.
+// list, through assess.FastCodecFor of the type's Decode<N> where its
+// package declares one and assess.CodecFor otherwise; and a main calling
+// entry, assess.Drive, assess.DriveEncode or assess.DriveFast, with those
+// codecs.
 func driverSource(b batch, entry string) []byte {
 	var s strings.Builder
 	s.WriteString("// Code generated by the codec census; DO NOT EDIT.\n\npackage main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n\n")
@@ -623,12 +680,20 @@ func driverSource(b batch, entry string) []byte {
 	}
 	s.WriteString("\nvar codecs = []assess.Codec{\n")
 	for _, d := range b.codecs {
-		pkg, _, _ := strings.Cut(d, ".")
+		pkg, typ, _ := strings.Cut(d.typ, ".")
 		bound := ""
 		if i := slices.IndexFunc(b.packages, func(p genPackage) bool { return p.name == pkg }); i >= 0 && b.packages[i].bound() {
 			bound = pkg + "Branches..."
 		}
-		fmt.Fprintf(&s, "\tassess.CodecFor[%s](%s),\n", d, bound)
+		if d.fast {
+			sep := ""
+			if bound != "" {
+				sep = ", "
+			}
+			fmt.Fprintf(&s, "\tassess.FastCodecFor(%s.Decode%s%s%s),\n", pkg, typ, sep, bound)
+			continue
+		}
+		fmt.Fprintf(&s, "\tassess.CodecFor[%s](%s),\n", d.typ, bound)
 	}
 	s.WriteString("}\n\nfunc main() {\n\tif err := assess." + entry + "(os.Stdin, os.Stdout, codecs); err != nil {\n" +
 		"\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n}\n")
@@ -674,11 +739,15 @@ func PrintCases(w *bufio.Writer, heading string, ids []string) {
 	}
 }
 
-// Caveats are the limits on reading a figure either command prints that
-// come from the population, the assembly and the drivers, which this
-// package owns; each command adds its own report's.
+// Caveats are the limits on reading a figure each command prints that come
+// from the population, the assembly and the drivers, which this package
+// owns; each command adds its own report's.
 var Caveats = []string{
 	"Cases, not documents: each instance case counts once, however many cases name its instance document or share its schema.",
 	"Assembly: the instance lane's schema is wider. It also serves the suite's own XLink schema, declines an assembly outside the parser's decidable subset, widens the group's schema by the hints on the instance's document element for namespaces it leaves uncovered, and builds a schema from the instance's hints or the built-ins for a group declaring other than one schemaTest, whose cases the census counts as not generating.",
-	"The decline table keys a construct on its codec.Construct inside each driver, and across drivers on the Construct's String, which codec makes distinct for each Construct.",
 }
+
+// DeclineKeyCaveat is the caveat on the key of a decline table, which
+// decodecensus and encodecensus print after [Caveats]: assess.Drive's doc
+// states that key.
+const DeclineKeyCaveat = "The decline table keys a construct on its codec.Construct inside each driver, and across drivers on the Construct's String, which codec makes distinct for each Construct."
