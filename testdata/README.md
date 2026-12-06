@@ -19,7 +19,8 @@ name, but for those of its `go generate` recipe, which lie in the reader's own
 module. The examples after the first run from it; the first writes its files
 with heredocs into a fresh directory, and the copies here are the ones
 `TestReadmeTranscripts` in `cmd/goxsd8/readme_test.go` runs its transcripts
-against. `TestReadmeFixtures` in the root `readme_test.go` holds each file
+against; `TestReadmeCommands` beside it runs README's other `goxsd8` lines
+against a copy of them. `TestReadmeFixtures` in the root `readme_test.go` holds each file
 README shows to the text README shows for it, and its doc comment names
 them; `TestReadmeSharedDocument` does the same for the two-target `gen`
 example's files. `main.go` is the Library program README's Library section names,
