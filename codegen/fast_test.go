@@ -308,7 +308,8 @@ func TestEmitFastFoldsBounds(t *testing.T) {
 // plusBackend is a value.Backend mapping name alone, with strict's xs:decimal
 // Mapping but for a Canonical writing a + before strict's canonical form,
 // which canonicalInteger does not match, or, where nilCanonical, a nil
-// Canonical.
+// Canonical, and no Emitter, which value.Mapping.Emitter binds to the
+// Canonical replaced.
 type plusBackend struct {
 	name         xsd.QName
 	nilCanonical bool
@@ -319,6 +320,7 @@ func (b plusBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 		return value.Mapping{}, false
 	}
 	m, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
+	m.Emitter = nil
 	if b.nilCanonical {
 		m.Canonical = nil
 		return m, true
