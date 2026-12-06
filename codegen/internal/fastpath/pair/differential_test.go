@@ -83,11 +83,18 @@ const orderValid, orderInvalid = 4, 9
 // value, which no whiteSpace stage may touch, xs:string's whiteSpace being
 // preserve, and S between children; then one invalid document per structural
 // outcome codec.Decode[Pair] gives pair, each holding codec's first violation
-// rule, "xml-wf" for the ill-formed one and "decline" for the declined one.
+// rule, "xml-wf" for the ill-formed one and "decline" for the declined one,
+// and one per gate of each particle's children, a's and b's, which DecodePair
+// tests by particle.
 var gateRows = []documentRow{
 	{o + " k=\" x  y \">\n  <a> a  b </a>\n  <b>a<!-- c --><![CDATA[b]]>&amp;</b>\n</pair>", ""},
 	{o + " k=\"a&#9;b&#10;\"><a>&#32;a</a>\t&#xD;&#xA;&#x20;<b>\t</b></pair>", ""},
-	{xsi + ` xsi:schemaLocation="urn:pair pair.xsd"><a xsi:noNamespaceSchemaLocation="x">1</a><b>2</b></pair>`, ""},
+	{xsi + ` xsi:schemaLocation="urn:pair pair.xsd"><a xsi:noNamespaceSchemaLocation="x">1</a><b xsi:noNamespaceSchemaLocation="y">2</b></pair>`, ""},
+	{o + `><a xmlns=""/><b/></pair>`, "cvc-complex-content"},
+	{xsi + `><a xsi:nil="true"/><b/></pair>`, "cvc-elt"},
+	{o + `><a><x/></a><b/></pair>`, "cvc-type"},
+	{o + `><a foo="1"/><b/></pair>`, "cvc-type"},
+	{xsi + `><a xsi:type="xs:string">1</a><b/></pair>`, "decline"},
 	{o + ` foo="1"><a/><b/></pair>`, "cvc-complex-type"},
 	{o + `>t<a/><b/></pair>`, "cvc-complex-type"},
 	{o + "><a/>\u00a0<b/></pair>", "cvc-complex-type"},
@@ -105,7 +112,7 @@ var gateRows = []documentRow{
 }
 
 // gateValid and gateInvalid are gateRows' valid and invalid documents.
-const gateValid, gateInvalid = 3, 14
+const gateValid, gateInvalid = 3, 19
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
