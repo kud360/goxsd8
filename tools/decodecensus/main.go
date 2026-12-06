@@ -107,13 +107,15 @@ func (r report) declined() int {
 }
 
 // caveats are the limits on reading any figure the census prints,
-// codeccensus.Caveats among them; the report adds the placeholder's, which
-// carries its counts.
+// codeccensus.Caveats and codeccensus.DeclineKeyCaveat among
+// them; the report adds the placeholder's, which carries its
+// counts.
 var caveats = slices.Concat([]string{
 	"Defects: \"" + rejectedLabel + "\" and \"" + differentialLabel + "\" are defects in codec, and any count other than 0 is one to file.",
 	"\"failed other\" is no defect count: it holds every Decode error that is no decline, no undecided validation and no type mismatch on codegen's type: a source fault, every instance validate charges, as the suite's invalid instances are meant to be, and an error of Decode's second read after validation.",
 	"One decline per case: Decode returns its first decline, so a case counts once, under that construct.",
 }, codeccensus.Caveats, []string{
+	codeccensus.DeclineKeyCaveat,
 	"No count is a yield: lifting a construct exposes each of its cases' next decline, so its count bounds from above the cases lifting it alone makes decode.",
 })
 

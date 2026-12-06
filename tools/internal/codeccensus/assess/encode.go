@@ -53,20 +53,33 @@ func DriveEncode(r io.Reader, w io.Writer, codecs []Codec) error {
 	// index maps a construct to its position in sum.Declines, for lookup
 	// only; nothing ranges over it (STYLE D2).
 	index := map[codec.Construct]int{}
-	err := walk(r, codecs, func(schema *xsd.Schema, backend value.Backend, data []byte, c Case, k Codec, own bool) {
-		if !own {
-			return
+	err := walk(r, codecs, func(schema *xsd.Schema, backend value.Backend, data []byte, c Case, k Codec, own bool) error {
+		v, in := roundTripped(schema, backend, data, c, k, own)
+		if in {
+			tallyRoundTrip(&sum, index, c.ID, roundTrip(schema, backend, data, c.Instance, k, v))
 		}
-		o, v := assess(schema, backend, data, c.Instance, k, own)
-		if o.bucket != decoded || o.differential {
-			return
-		}
-		tallyRoundTrip(&sum, index, c.ID, roundTrip(schema, backend, data, c.Instance, k, v))
+		return nil
 	})
 	if err != nil {
 		return err
 	}
 	return writeSummary(w, sum)
+}
+
+// roundTripped decodes c's instance data with k, as [Drive] assesses it,
+// and returns the value decode returned and in true where c is one
+// [DriveEncode] round-trips: k is own, never the placeholder's, and the case
+// decoded where the census's validation accepts it. [DriveFast] reads the
+// same cases.
+func roundTripped(schema *xsd.Schema, backend value.Backend, data []byte, c Case, k Codec, own bool) (v any, in bool) {
+	if !own {
+		return nil, false
+	}
+	o, v := assess(schema, backend, data, c.Instance, k, own)
+	if o.bucket != decoded || o.differential {
+		return nil, false
+	}
+	return v, true
 }
 
 // encodeBucket is the class of one round trip. The zero value is invalid
@@ -133,7 +146,7 @@ func tallyRoundTrip(sum *EncodeSummary, index map[codec.Construct]int, id string
 	case encoded:
 		sum.Encoded++
 	case encodeDeclined:
-		sum.Declines = addDecline(sum.Declines, index, o.construct, id)
+		sum.Declines = addTally(sum.Declines, index, o.construct, o.construct.String(), id)
 	case appendFailed:
 		sum.AppendFailed = append(sum.AppendFailed, id)
 	case reValidateRejected:

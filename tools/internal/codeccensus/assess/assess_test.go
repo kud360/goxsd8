@@ -21,7 +21,8 @@ import (
 // flattens, which codec decodes and declines to encode by its particle's
 // value, u, a's shape with an assertion whose for expression the
 // XPath subset declines, so validate leaves it undecided (cvc-assertion), and
-// e, of empty content, whose struct has the placeholder's shape; and
+// e, of empty content, whose struct has the placeholder's shape; ds, whose
+// optional repeated child decodes, when absent, to a nil slice; and
 // bit, l's particle's type, an xs:boolean restriction whose pattern rejects
 // the canonical representation of every value, so that codec declines to
 // encode one by the construct of a value with no canonical representation.
@@ -34,6 +35,7 @@ const fixtureSchema = `<?xml version="1.0"?>
   <xs:element name="u"><xs:complexType><xs:sequence><xs:element name="b" type="xs:string"/></xs:sequence>
     <xs:assert test="(for $x in b return string-length($x)) = 1"/></xs:complexType></xs:element>
   <xs:element name="e"><xs:complexType/></xs:element>
+  <xs:element name="ds"><xs:complexType><xs:sequence><xs:element name="d" type="xs:string" minOccurs="0" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
   <xs:simpleType name="bit"><xs:restriction base="xs:boolean"><xs:pattern value="1|0"/></xs:restriction></xs:simpleType>
 </xs:schema>
 `
@@ -59,9 +61,9 @@ type (
 
 func (lm) isLItem() {}
 
-// The fixture's instances: valid.xml, nested.xml, choice.xml, flat.xml and
-// empty.xml are valid, invalid.xml lacks a's required child b, so validate charges
-// it, and undecided.xml is Undecided.
+// The fixture's instances: valid.xml, nested.xml, choice.xml, flat.xml,
+// empty.xml and none.xml are valid, invalid.xml lacks a's required child b,
+// so validate charges it, and undecided.xml is Undecided.
 var fixtureFiles = map[string]string{
 	"s.xsd":         fixtureSchema,
 	"valid.xml":     `<a><b>x</b></a>`,
@@ -71,6 +73,7 @@ var fixtureFiles = map[string]string{
 	"flat.xml":      `<l><m>1</m></l>`,
 	"undecided.xml": `<u><b>x</b></u>`,
 	"empty.xml":     `<e/>`,
+	"none.xml":      `<ds/>`,
 }
 
 // a is the struct codegen emits for element a: Decode compares its fields

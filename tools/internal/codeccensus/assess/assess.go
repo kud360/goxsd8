@@ -1,15 +1,16 @@
 // Package assess is the half of the codec census (package codeccensus) that
 // runs inside its driver: the program the census compiles, in a temporary
 // module, beside the packages codegen emitted, so that codec.Decode and
-// codec.Append can be instantiated with each generated type. Its importers
-// are that driver's generated main package, which calls [Drive] or
-// [DriveEncode] with one [CodecFor] Codec per type, and package codeccensus,
+// codec.Append can be instantiated with each generated type, and each
+// generated Decode<N> called. Its importers are that driver's generated main
+// package, which calls [Drive], [DriveEncode] or [DriveFast] with one
+// [CodecFor] or [FastCodecFor] Codec per type, and package codeccensus,
 // which calls [Assemble] and [DocumentElement] and writes the [Request] each
 // reads. Package codeccensus owns the population, the assembly and the
-// drivers, and `go tool decodecensus` and `go tool encodecensus` each own
-// their report; this package owns how one instance, and one round trip, is
-// classified, so that the tests that pin each class run the classifier the
-// driver runs.
+// drivers, and `go tool decodecensus`, `go tool encodecensus` and `go tool
+// fastcensus` each own their report; this package owns how one instance, one
+// round trip and one Decode<N> call is classified, so that the tests that pin
+// each class run the classifier the driver runs.
 package assess
 
 import (
@@ -96,11 +97,14 @@ func closureReached(resolver loader.Resolver, report *parser.AssemblyReport, loc
 // decodes the instance data against schema, compiled with backend, into that
 // type and returns codec.Decode's *T, as an any, and its error, and encode
 // appends a value decode returned to no bytes as the document element name
-// names and returns codec.Append's result. A test makes a Codec of other
+// names and returns codec.Append's result. fast, nil unless [FastCodecFor]
+// made the Codec, calls the type's generated Decode<N> on an instance's bytes
+// and returns its N, as an any, and its error. A test makes a Codec of other
 // functions to drive a class no codec answer reaches.
 type Codec struct {
 	decode func(schema *xsd.Schema, backend value.Backend, data []byte, opts ...codec.Option) (any, error)
 	encode func(schema *xsd.Schema, backend value.Backend, name xsd.QName, v any) ([]byte, error)
+	fast   func(data []byte) (any, error)
 }
 
 // CodecFor returns the Codec of T: codec.Decode[T] under bound and then the
@@ -285,9 +289,10 @@ func Drive(r io.Reader, w io.Writer, codecs []Codec) error {
 	// index maps a construct to its position in sum.Declines, for lookup
 	// only; nothing ranges over it (STYLE D2).
 	index := map[codec.Construct]int{}
-	err := walk(r, codecs, func(schema *xsd.Schema, backend value.Backend, data []byte, c Case, k Codec, own bool) {
+	err := walk(r, codecs, func(schema *xsd.Schema, backend value.Backend, data []byte, c Case, k Codec, own bool) error {
 		o, _ := assess(schema, backend, data, c.Instance, k, own)
 		tallyOutcome(&sum, index, c.ID, o)
+		return nil
 	})
 	if err != nil {
 		return err
@@ -299,8 +304,8 @@ func Drive(r io.Reader, w io.Writer, codecs []Codec) error {
 // in request order, with its group's schema, the backend that schema was
 // assembled with, the instance's bytes, and the Codec codecs holds at the
 // case's index, own true, or the placeholder's, own false. It returns the
-// errors [Drive]'s doc states.
-func walk(r io.Reader, codecs []Codec, visit func(schema *xsd.Schema, backend value.Backend, data []byte, c Case, k Codec, own bool)) error {
+// errors [Drive]'s doc states, and visit's first.
+func walk(r io.Reader, codecs []Codec, visit func(schema *xsd.Schema, backend value.Backend, data []byte, c Case, k Codec, own bool) error) error {
 	var req Request
 	if err := json.NewDecoder(r).Decode(&req); err != nil {
 		return fmt.Errorf("assess: reading the request: %w", err)
@@ -320,7 +325,9 @@ func walk(r io.Reader, codecs []Codec, visit func(schema *xsd.Schema, backend va
 			if err != nil {
 				return fmt.Errorf("assess: case %s: %w", c.Instance, err)
 			}
-			visit(schema, backend, data, c, k, own)
+			if err := visit(schema, backend, data, c, k, own); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -356,7 +363,7 @@ func tallyOutcome(sum *Summary, index map[codec.Construct]int, id string, o outc
 	case decoded:
 		sum.Decoded++
 	case declined:
-		sum.Declines = addDecline(sum.Declines, index, o.construct, id)
+		sum.Declines = addTally(sum.Declines, index, o.construct, o.construct.String(), id)
 	case undecided:
 		sum.Undecided++
 	case rejected:
@@ -369,15 +376,17 @@ func tallyOutcome(sum *Summary, index map[codec.Construct]int, id string, o outc
 	}
 }
 
-// addDecline adds the case id, declining construct, to declines and returns
-// them, index mapping a construct to its Tally's position in declines.
-func addDecline(declines []Tally, index map[codec.Construct]int, construct codec.Construct, id string) []Tally {
-	i, seen := index[construct]
+// addTally adds the case id to the Tally of key in tallies, a new one
+// rendering key as construct where tallies holds none, and returns them,
+// index mapping a key to its Tally's position in tallies: a decline is keyed
+// on its codec.Construct ([Drive]), and a fast census row on its [Shape].
+func addTally[K comparable](tallies []Tally, index map[K]int, key K, construct, id string) []Tally {
+	i, seen := index[key]
 	if !seen {
-		i = len(declines)
-		index[construct] = i
-		declines = append(declines, Tally{Construct: construct.String()})
+		i = len(tallies)
+		index[key] = i
+		tallies = append(tallies, Tally{Construct: construct})
 	}
-	declines[i].Cases = append(declines[i].Cases, id)
-	return declines
+	tallies[i].Cases = append(tallies[i].Cases, id)
+	return tallies
 }

@@ -97,6 +97,7 @@ go tool lanepartition -log run.log <lane> < gapissues.json   # banked fails clus
 go tool gencensus [-paths]            # M9's measure: suite documents codegen emits, first declines by construct
 go tool decodecensus [-paths]         # M10's measure: instance cases codec decodes, first declines by construct
 go tool encodecensus [-paths]         # M10's encode measure: decoded cases that re-encode, re-validate and re-decode equal
+go tool fastcensus [-paths]           # M10's fast-path measure: decoded cases a generated Decode<N> decodes equal, punts by shape
 ```
 
 `wipsurvey` and `gapaudit` read their issue list from **stdin** in `gh issue
