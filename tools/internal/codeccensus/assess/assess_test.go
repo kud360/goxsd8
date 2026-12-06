@@ -95,7 +95,7 @@ func writeSuite(t *testing.T) string {
 	return root
 }
 
-// driveWith runs entry, Drive or DriveEncode, over one group of the fixture
+// driveWith runs entry, Drive, DriveEncode or DriveFast, over one group of the fixture
 // schema holding cases, with codecs, and returns the summary it writes.
 func driveWith[S any](t *testing.T, entry func(io.Reader, io.Writer, []Codec) error, codecs []Codec, cases ...Case) S {
 	t.Helper()
