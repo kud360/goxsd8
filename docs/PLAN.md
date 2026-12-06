@@ -907,8 +907,11 @@ held to `codec.Decode` by a committed differential, which #4317 landed
 (`AppendEmitter`) and #4394 (`gen` and README). #4389 landed
 (`1a0f3e67`) and #4390 (`5bb85df1`). D2 admitted `order.xsd`'s shape
 alone, so #4455, #4456 and #4457 widen the element-only admission, each
-held by its own seed table. #4485 adds the fast path's census, `go tool
-fastcensus`, which ranks those slices by yield.
+held by its own seed table. The fast path's measure is `go tool
+fastcensus` (#4485, `de8ac129`): of the cases `encodecensus` reads decoded,
+those a generated `Decode<N>` decodes equal to `codec.Decode`, and the rest
+by declaration shape, largest first, which ranks the admission slices by
+yield.
 codec and codegen each encode the XSD→Go mapping today. #3530 gave it one
 home, `internal/goshape`; #3538, #3578, #3540, #3587 and #3557 moved the
 splice, attribute-field, shape, flattening and atomic-type rules there, and
