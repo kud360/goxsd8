@@ -407,7 +407,7 @@ func TestSubcommandDiagnosisPrintsSynopsis(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"validate", "x.xml"}, "goxsd8: validate: no schema given; instance hints are read only beside a -schema\n" + validateUsageLine + "\n" + helpPointer + "\n"},
+		{[]string{"validate", "x.xml"}, "goxsd8: validate: no schema given; pass one with -schema <schema.xsd>, the schema an instance's hint names where it carries one; instance hints are read only beside a -schema\n" + validateUsageLine + "\n" + helpPointer + "\n"},
 		{[]string{"validate", "testdata/order-valid.xml", "-schema", "testdata/order.xsd"},
 			fmt.Sprintf(flagAfterPositionalFmt, "validate", "-schema") + "\n" + validateUsageLine + "\n" + helpPointer + "\n"},
 		{[]string{"gen", "-schema"}, "goxsd8: gen: flag needs an argument: -schema\n" + genUsageLine + "\n" + helpPointer + "\n"},
