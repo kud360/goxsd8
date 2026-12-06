@@ -167,10 +167,16 @@ func readmeCommands(fences []readmeFence) ([]readmeCommand, []error) {
 // as readmeCommands reads them, to the exit code its comment states (#4443):
 // it fails when run's exit code differs, when a command line's comment carries
 // other than one "exit N", and when no command line is run. Each command runs
-// from its own copy of testdata/readme in a directory moduleTempDir makes, so
-// every gen -out lies in a Go module and gen writes outside the checkout.
+// from its own copy of testdata/readme under a temporary directory holding a
+// copy of the checkout's go.mod, as TestReadmeSharedDocument's does, so every
+// gen -out lies in the module it does in the checkout and gen writes outside
+// the checkout.
 func TestReadmeCommands(t *testing.T) {
 	src, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod, err := os.ReadFile(filepath.Join("..", "..", "go.mod"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -183,7 +189,11 @@ func TestReadmeCommands(t *testing.T) {
 		t.Error(err)
 	}
 	for _, c := range cmds {
-		dir := filepath.Join(moduleTempDir(t), "readme")
+		root := t.TempDir()
+		if err := os.WriteFile(filepath.Join(root, "go.mod"), gomod, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		dir := filepath.Join(root, "testdata", "readme")
 		if err := os.CopyFS(dir, os.DirFS(fixtures)); err != nil {
 			t.Fatal(err)
 		}
