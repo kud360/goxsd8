@@ -226,7 +226,7 @@ func TestCanonicalCase(t *testing.T) {
 	if got, want := canonicalCase(root, right), filepath.Join(sub, "schZ012_b.xsd"); got != want {
 		t.Errorf("canonicalCase(%q) = %q, want %q", right, got, want)
 	}
-	// Degrade (a): nothing folds-equal, so the input's casing survives.
+	// Degrade: no entry folds to the segment, so its casing survives as given.
 	if got, want := canonicalCase(root, "Nope.xsd"), filepath.Join(root, "Nope.xsd"); got != want {
 		t.Errorf("canonicalCase(no match) = %q, want %q", got, want)
 	}

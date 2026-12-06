@@ -93,12 +93,16 @@ func (d dirResolver) Resolve(namespace, location string) (io.ReadCloser, string,
 // ever refined. Substitutes come from the parent directory's own listing,
 // which never yields "." or "..", so confinement cannot be reopened.
 //
-// It is best-effort and total — no error return. It degrades to rel's own
-// casing, unchanged, whenever the on-disk name cannot be confirmed: a
+// It is best-effort and total — no error return. Where the on-disk name
+// cannot be confirmed it keeps rel's own casing, in one of two shapes. A
 // directory that cannot be listed (a search-only 0111 mode is
-// openable-through but not listable) or a Unicode fold that open(2) accepted
-// but [strings.EqualFold] does not agree with (Turkish dotless i, HFS+
-// normalization). The caller has already opened this path successfully, so
+// openable-through but not listable) ends the walk: the prefix already
+// respelled is kept, and the segment under that directory and every one after
+// it are returned as given — all of rel only when root itself cannot be
+// listed. A segment no entry folds to (a Unicode fold that open(2) accepted
+// but [strings.EqualFold] does not agree with: Turkish dotless i, HFS+
+// normalization) stays as given alone, and the segments after it are still
+// respelled. The caller has already opened this path successfully, so
 // returning its own casing on degradation is the previously-correct answer,
 // never a new failure mode.
 func canonicalCase(root, rel string) string {
