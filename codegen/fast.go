@@ -606,9 +606,10 @@ func (f fastFunc) rootEntry() string {
 // the last child matched the last particle. The index skips no particle and
 // counts no child: it leaves undecided every document lacking a child of some
 // particle, and decides any number of consecutive children of one, so it is
-// sound only where no particle's {max occurs} is bounded, and decides every
-// valid document only where each particle's {min occurs} is 1, the one
-// occurrence elementOnlyOf admits. A decided document's value holds,
+// sound only where each particle's {min occurs} is at most 1 and no
+// particle's {max occurs} is bounded, and decides every valid document only
+// where no particle's {min occurs} is 0: together, only the occurrence
+// 1..unbounded, the one elementOnlyOf admits. A decided document's value holds,
 // in the attribute's field, the value attribute maps its normalized value to,
 // where the document element carries it, and, appended to each particle's
 // field in document order, the value that particle's function maps the
