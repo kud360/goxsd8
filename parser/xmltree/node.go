@@ -85,9 +85,10 @@ type CharData struct {
 // Data returns the decoded character content.
 func (c *CharData) Data() string { return c.data }
 
-// Offset returns the byte offset in the input stream of the position Loc
-// reports, so a downstream decode error on this content can cite the exact
-// position (the contract's "byte offset" for character content).
+// Offset returns the byte offset of the position Loc reports, in the stream
+// NewReader states locations count, so a downstream decode error on this
+// content can cite the exact position (the contract's "byte offset" for
+// character content).
 func (c *CharData) Offset() int64 { return c.offset }
 
 // Loc reports where the run begins, as Node.Loc states: a run read from a
