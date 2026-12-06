@@ -50,7 +50,8 @@ var orderRows = []documentRow{
 	{o + `><a>1</a><a>2</a><b>3</b></pair>`, ""},
 	{o + `><a>1</a><b>2</b><b>3</b></pair>`, ""},
 	// Out of order, and interleaved: matching each child by name in any order,
-	// deciding where each particle matched one, decides these two.
+	// deciding where each particle matched one, decides these two and the next
+	// row.
 	{o + `><b/><a/></pair>`, "cvc-complex-content"},
 	{o + `><a/><b/><a/></pair>`, "cvc-complex-content"},
 	// Interleaved, ending on the last particle: admitting a child of the first
@@ -61,7 +62,9 @@ var orderRows = []documentRow{
 	{o + `><b/></pair>`, "cvc-complex-content"},
 	{o + `><b/><b/></pair>`, "cvc-complex-content"},
 	// The first particle's name, then an undeclared one: checking the first
-	// child's name alone decides this one.
+	// child's name alone decides this one, the two interleaved rows above, and
+	// gateRows' four whose b is in no namespace, is nilled, carries an
+	// attribute or carries xsi:type.
 	{o + `><a/><c/></pair>`, "cvc-complex-content"},
 	// The first particle's children alone: accepting them as the whole content
 	// decides these two.
