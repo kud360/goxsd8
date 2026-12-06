@@ -150,7 +150,7 @@ identifier for either of them and they import nothing from this module, so the
 edges drawn above do not exist yet in `go list -deps`. Read every
 present-tense sentence in their sections below as "will", not "does".
 `codec` has left this note: it exports `Decode`/`CheckDecode`/`DocumentElementName`/`Option`/`WithURI`/`WithBranches`/`WithPrecisionDecimalArms`/`WithLogger`,
-`Append`, `CheckAppend`, `ErrInvalidValue`, `DeclineError` and its `Construct`, `UndecidedError`, `ViolationsOf` and `ErrTypeMismatch`, and
+`Append`, `CheckAppend`, `ErrInvalidValue`, `ErrUndeclaredElement`, `ErrAbstractElement`, `DeclineError` and its `Construct`, `UndecidedError`, `ViolationsOf` and `ErrTypeMismatch`, and
 imports `icpath`, `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd`,
 `xsderr`, `internal/declared`, `internal/goname`, `internal/goshape`, `internal/xmlchar`, `internal/xmlname` and `internal/xmlqname` (its section says what ships).
 `codegen` has left this note: it exports `Generate`, `CheckTargets` and
@@ -327,8 +327,9 @@ represents it**:
   representation is a mapping error on that type, never a false validity
   verdict.
 - **`value.Backend`** answers `Mapping(typ)` → a
-  `value.Mapping{Parse(lexical, ctx), Canonical(v)}` pair. `Parse` takes a
-  context because QName/NOTATION need in-scope namespace bindings.
+  `value.Mapping{Parse(lexical, ctx), Canonical(v)}` pair, which may also
+  carry an `Emitter` ("Two decode paths, one semantics" below). `Parse`
+  takes a context because QName/NOTATION need in-scope namespace bindings.
   Comparison, length, digits, scale, identity are **not** backend methods —
   they are capability interfaces discovered on the returned values.
 - **`builtin.Seed(backend)`** composes the generated table with a backend
@@ -551,26 +552,24 @@ Two access styles over the compiled model, one shared core:
   retire into. `loader/doc.go` states the reader in the present tense; that
   sentence is drift (#1286).
 
-- `parser`: the schema-document compiler — the M4 spine, and the only
-  writer of `xsd` components. `Parse(location, opts…)` reads the root
-  document through one `loader.Resolver`, walks the
+- `parser`: the schema-document compiler — the M4 spine, and the only writer
+  of `xsd` components. `Parse(location, opts…)` reads the root document
+  through one `loader.Resolver`, walks the
   `<xs:include>`/`<xs:override>`/`<xs:redefine>`/`<xs:import>` closure
   (§4.2.3, §4.2.5, §4.2.4, §4.2.6.2) depth-first in document order with a
-  load-once index keyed by resolved location, the namespace the document
-  was reached under and the
-  override applied to it (document identity, *not* a cycle guard — include
-  cycles are spec-legal); the redefinition is deliberately outside that key,
-  so a document reached both plainly and as an `<xs:redefine>` target is
-  composed once and contributes each definition the redefinition does not
-  name once (#1349). It applies chameleon coercion to a
-  no-`targetNamespace` included, overridden or redefined document (§F.1),
-  carries override pre-processing (§F.2) and redefinition (§4.2.4) alike as
-  data beside the effective namespace,
-  then produces every document into
-  one shared `xsd.SchemaBuilder` and finalizes. `Produce(doc, backend)` is
-  the single-document entry point and follows no inter-document reference.
-  `<redefine>` is followed (#286) for all four redefinable kinds; a
-  redefining `complexType` is paired with the `{name}`-absent original
+  load-once index keyed by resolved location, the namespace the document was
+  reached under and the override applied to it (document identity, *not* a
+  cycle guard — include cycles are spec-legal); the redefinition is
+  deliberately outside that key, so a document reached both plainly and as
+  an `<xs:redefine>` target is composed once and contributes each definition
+  the redefinition does not name once (#1349). It applies chameleon coercion
+  to a no-`targetNamespace` included, overridden or redefined document
+  (§F.1), carries override pre-processing (§F.2) and redefinition (§4.2.4)
+  alike as data beside the effective namespace, then produces every document
+  into one shared `xsd.SchemaBuilder` and finalizes. `Produce(doc, backend)`
+  is the single-document entry point and follows no inter-document
+  reference. `<redefine>` is followed (#286) for all four redefinable kinds;
+  a redefining `complexType` is paired with the `{name}`-absent original
   `src-expredef` cl. 1.1 defines, which `xsd.ComplexType` holds in the
   `InlineTypeDefinition` arm of its `{base type definition}` slot (#505).
   The assembly-wide symbol table is seeded with the builtins exactly once
@@ -791,7 +790,7 @@ for a declaration before an instance arrives, `DocumentElementName`, which reads
 name of an instance's document element for a caller choosing T, `Append`, which encodes a value of that type
 back out in canonical form for the slice `codec/doc.go`'s "What encodes" states, declining
 every other construct, `CheckAppend`, which returns `Append`'s schema-level declines and T
-mismatches for a declaration before any value exists, `Option`/`WithURI`/`WithBranches`/`WithPrecisionDecimalArms`/`WithLogger`, `ErrInvalidValue`, `DeclineError` and its `Construct`, `UndecidedError`, `ViolationsOf`, and `ErrTypeMismatch`. `Decode`'s
+mismatches for a declaration before any value exists, `Option`/`WithURI`/`WithBranches`/`WithPrecisionDecimalArms`/`WithLogger`, `ErrInvalidValue`, `ErrUndeclaredElement`, `ErrAbstractElement`, `DeclineError` and its `Construct`, `UndecidedError`, `ViolationsOf`, and `ErrTypeMismatch`. `Decode`'s
 runtime path today runs, for a union, the identification of its ·active
 basic member· (`value.ValidatingType`), then the whiteSpace stage
 (`value.ApplyWhiteSpace`) and, for a non-string atomic type, the governing
@@ -840,13 +839,14 @@ present tense because it is a design contract; read it as "will", not
   allocation-tolerant.
 - **Generated fast path** (begun): a backend's `value.Mapping` carries a
   **code emitter**, `value.Emitter` (implemented by `builtin/strict` for
-  the mappings its `New` doc names; to be
-  implemented by `builtin/native`, and by user
-  backends that want it). At codegen time the emitter
-  contributes specialized decode/encode code for its types — no boxed
-  `value.Value`, facet checks inlined — and the document entry `codegen`
-  emits around it reads through `parser/xmltree.Reader`, the reader
-  `codec` decodes through: no byte-window reader is exported.
+  the mappings its `New` doc names; to be implemented by `builtin/native`,
+  and by user backends that want it). At codegen time the emitter writes
+  one decode function per Go type, mapping a lexical straight to that type
+  with no boxed `value.Value`, and `codegen` inlines the whiteSpace,
+  pattern and bound-facet stages ahead of it. No encode code is emitted
+  yet. The document entry `codegen` emits around it reads through
+  `parser/xmltree.Reader`, the reader `codec` decodes through: no
+  byte-window reader is exported.
   A mapping without an emitter gets no fast function. `codegen/doc.go`
   "# The Emitter seam" states what is emitted today and the entry's contract.
 - Runtime hot-path APIs will follow the appender convention
@@ -942,16 +942,17 @@ compiles, is documented, and has **zero** callers module-wide.
   `AllowsAttributeWildcardName` and `EffectiveValueConstraint`** — no caller
   through the view since `validate/jsonsrc` began reading
   `Validator.HandedDown` (#3683). Filed as #3699.
-- **`codegen.TargetError.Index`** — no caller outside `codegen`'s tests:
-  `cmd/goxsd8` prints each failure's text and `tools/gencensus` reads only
-  the `*DeclineError`. **Justified and not to be filed**: it is the slice
-  index #3048 exported for an external caller of a multi-target `Generate`,
-  on the same footing as `loader`'s helpers. Re-check, do not re-file.
+- **`codegen.TargetError.Index`** is off this list: `cmd/goxsd8`'s
+  `packageRefusals` reads it. That reader re-runs `CheckTargets` over a
+  probe to tell a `Package` refusal from the rest, which #4488 retires.
 - **`codec.CheckDecode`, `codec.CheckAppend`, `codec.ViolationsOf`,
-  `codec.ErrInvalidValue`** — no caller outside `codec`'s own examples and
-  tests and the root package's README test. **Justified and not to be
+  `codec.ErrInvalidValue`, `codec.ErrUndeclaredElement`,
+  `codec.ErrAbstractElement`** — no caller outside tests: `codec`'s own
+  examples and tests, the root package's README test and the
+  `codegen/internal/fastpath` differential tests. **Justified and not to be
   filed**: each answers a library-user story for an external caller of
-  `Decode` or `Append` (#3368, #3367, #3863, #3898), on the same footing as
+  `Decode` or `Append` (#3368, #3367, #3863, #3898, #4119), on the same
+  footing as
   `loader`'s helpers. Re-check, do not re-file.
 - **`xsderr.IsValidRule`** — **resolved (#273); re-check, do not re-file.**
   It still has zero non-test consumers, but the module-wide test
@@ -1030,4 +1031,5 @@ two triples) to stay correct.
 `log/slog` injected at construction, namespaced groups, silent by default.
 The debug level is designed for agents: messages carry rule ID, component
 QName, and location so a conformance failure can be localized from logs
-alone (`GOXSD_DEBUG=parser,validate` in tests).
+alone. Scoping it by package with `GOXSD_DEBUG` is a destination: nothing
+reads the variable (#1185).
