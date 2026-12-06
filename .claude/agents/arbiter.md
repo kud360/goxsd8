@@ -132,7 +132,11 @@ sites — an order of charges, "every", "never" — names the census command
 run over the claim's whole population and its site list, not the sites a
 finding happened to touch (#3644), that population searched as
 docs/WORKFLOW.md's "A set taken from the tree or the corpus states how it
-was taken" says (#4236).
+was taken" says (#4236). Replacement wording a finding offers is held to
+the standard of a claim the diff makes: the verdict names the census
+command run over the population of each claim the wording makes — for a
+claim about one site, the probe of that site — or marks the wording a
+hypothesis; a remedy that only deletes text needs no probe (#4432).
 
 A verdict missing `RATCHET-STATE` is incomplete, not merely short a
 paragraph. Say each thing once: a count, summary or inventory in a verdict

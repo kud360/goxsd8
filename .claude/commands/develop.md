@@ -382,8 +382,8 @@ counts.
 
 5. **Judge.** Where step 4 owed a warden diff review, delegate the
    arbiter only once that verdict is posted and, on revise, each finding
-   is fixed on `wip/issue-<N>`: by your transcription where the revise
-   states the replacement text (WORKFLOW's pen, its commit body linking
+   is fixed on `wip/issue-<N>`: by your transcription where WORKFLOW's pen
+   admits the replacement text the revise states (its commit body linking
    the transcribed comment by its `issuecomment-` URL), otherwise by a
    mason repair round briefed from the revise, which no reject cap
    counts. The warden does not re-review the fix; the arbiter judges it
