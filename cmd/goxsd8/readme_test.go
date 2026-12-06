@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
@@ -107,27 +108,25 @@ func TestReadmeTranscripts(t *testing.T) {
 	}
 }
 
-// TestReadmeCommands holds each goxsd8 command line in README.md's sh fences
-// to the exit code its comment states (#4443). A command line is a fence line
-// opening "goxsd8 ", with no "$ " prompt, joined with the next line while it
-// ends in " \", and then with the line after it when that line's first
-// non-blank character is "#". Its words before the first word opening "#" are
-// the command, and the rest is its comment, which carries one "exit N",
-// wherever it sits and whatever text follows N; the test fails when run's exit
-// code differs from N, and when no command line is run. Each command runs from
-// its own copy of testdata/readme in a directory moduleTempDir makes, so every
-// gen -out lies in a Go module and gen writes outside the checkout.
-func TestReadmeCommands(t *testing.T) {
-	src, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	fixtures, err := filepath.Abs(filepath.Join("..", "..", "testdata", "readme"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	ran := 0
-	for _, f := range readmeShFences(string(src)) {
+// readmeCommand is one README.md command line: at locates it as
+// "README.md:first-last", and run's exit code for args is to be exit.
+type readmeCommand struct {
+	at   string
+	args []string
+	exit int
+}
+
+// readmeCommands returns the command lines of fences, in order, and an error
+// for each one whose comment does not carry exactly one "exit N". A command
+// line is a fence line opening "goxsd8 ", with no "$ " prompt, joined with the
+// next line while it ends in " \", and then with the line after it when that
+// line's first non-blank character is "#". Its words after "goxsd8" and before
+// the first word opening "#" are its args, and the rest is its comment, which
+// carries its "exit N" wherever it sits and whatever text follows N.
+func readmeCommands(fences []readmeFence) ([]readmeCommand, []error) {
+	var cmds []readmeCommand
+	var errs []error
+	for _, f := range fences {
 		for i := 0; i < len(f.lines); i++ {
 			if !strings.HasPrefix(f.lines[i], readmeCommandPrefix) {
 				continue
@@ -148,32 +147,109 @@ func TestReadmeCommands(t *testing.T) {
 			if k < 0 {
 				k = len(words)
 			}
-			args, comment := words[1:k], strings.Join(words[k:], " ")
-			codes := readmeExitCode.FindAllStringSubmatch(comment, -1)
+			codes := readmeExitCode.FindAllStringSubmatch(strings.Join(words[k:], " "), -1)
 			if len(codes) != 1 {
-				t.Errorf("%s: command line %q carries %d \"exit N\" in its comment, want 1", at, joined, len(codes))
+				errs = append(errs, fmt.Errorf("%s: command line %q carries %d \"exit N\" in its comment, want 1", at, joined, len(codes)))
 				continue
 			}
-			wantCode, err := strconv.Atoi(codes[0][1])
+			exit, err := strconv.Atoi(codes[0][1])
 			if err != nil {
-				t.Errorf("%s: command line %q: exit code: %v", at, joined, err)
+				errs = append(errs, fmt.Errorf("%s: command line %q: exit code: %w", at, joined, err))
 				continue
 			}
-			dir := filepath.Join(moduleTempDir(t), "readme")
-			if err := os.CopyFS(dir, os.DirFS(fixtures)); err != nil {
-				t.Fatal(err)
-			}
-			t.Chdir(dir)
-			var stdout, stderr bytes.Buffer
-			code := run(args, &stdout, &stderr)
-			ran++
-			t.Logf("%s: goxsd8 %s exits %d", at, strings.Join(args, " "), code)
-			if code != wantCode {
-				t.Errorf("%s: goxsd8 %s exits %d, and README shows %d; stdout:\n%s\nstderr:\n%s", at, strings.Join(args, " "), code, wantCode, stdout.String(), stderr.String())
-			}
+			cmds = append(cmds, readmeCommand{at: at, args: words[1:k], exit: exit})
 		}
 	}
-	if ran == 0 {
+	return cmds, errs
+}
+
+// TestReadmeCommands holds each goxsd8 command line in README.md's sh fences,
+// as readmeCommands reads them, to the exit code its comment states (#4443):
+// it fails when run's exit code differs, when a command line's comment carries
+// other than one "exit N", and when no command line is run. Each command runs
+// from its own copy of testdata/readme in a directory moduleTempDir makes, so
+// every gen -out lies in a Go module and gen writes outside the checkout.
+func TestReadmeCommands(t *testing.T) {
+	src, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixtures, err := filepath.Abs(filepath.Join("..", "..", "testdata", "readme"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmds, errs := readmeCommands(readmeShFences(string(src)))
+	for _, err := range errs {
+		t.Error(err)
+	}
+	for _, c := range cmds {
+		dir := filepath.Join(moduleTempDir(t), "readme")
+		if err := os.CopyFS(dir, os.DirFS(fixtures)); err != nil {
+			t.Fatal(err)
+		}
+		t.Chdir(dir)
+		var stdout, stderr bytes.Buffer
+		code := run(c.args, &stdout, &stderr)
+		t.Logf("%s: goxsd8 %s exits %d", c.at, strings.Join(c.args, " "), code)
+		if code != c.exit {
+			t.Errorf("%s: goxsd8 %s exits %d, and README shows %d; stdout:\n%s\nstderr:\n%s", c.at, strings.Join(c.args, " "), code, c.exit, stdout.String(), stderr.String())
+		}
+	}
+	if len(cmds) == 0 {
 		t.Errorf("README.md shows no %q command line in an sh fence to run", strings.TrimSpace(readmeCommandPrefix))
+	}
+}
+
+// TestReadmeShFences pins readmeShFences' fences and line numbers: an empty
+// fence, a fence the text's end closes, and a fence of another language left
+// out.
+func TestReadmeShFences(t *testing.T) {
+	src := "x\n```sh\na\n```\n```go\nb\n```\n```sh\n```\n```sh\nc\nd"
+	want := []readmeFence{{3, []string{"a"}}, {9, []string{}}, {11, []string{"c", "d"}}}
+	if got := readmeShFences(src); !reflect.DeepEqual(got, want) {
+		t.Errorf("readmeShFences = %+v, want %+v", got, want)
+	}
+}
+
+// TestReadmeCommandsRead pins how readmeCommands reads a fence: the " \" and
+// comment-line joins, each at a fence's end too, an "exit N" anywhere in the
+// comment and followed by any text, a transcript line left alone, and an
+// error for a comment carrying no "exit N" or two.
+func TestReadmeCommandsRead(t *testing.T) {
+	fence := readmeFence{start: 10, lines: []string{
+		"goxsd8 a x # one; exit 0 (codes)",
+		"goxsd8 b \\",
+		"    y # exit 3",
+		"goxsd8 c z",
+		"   # see above, exit 1",
+		"$ goxsd8 d # exit 9",
+		"goxsd8 e # reexit 5; exit 2",
+		"goxsd8 f",
+		"goxsd8 g # exit 1, not exit 2",
+		"goxsd8 h \\",
+	}}
+	last := readmeFence{start: 30, lines: []string{"goxsd8 i \\", "  j", "# exit 4"}}
+	cmds, errs := readmeCommands([]readmeFence{fence, last})
+	want := []readmeCommand{
+		{"README.md:10-10", []string{"a", "x"}, 0},
+		{"README.md:11-12", []string{"b", "y"}, 3},
+		{"README.md:13-14", []string{"c", "z"}, 1},
+		{"README.md:16-16", []string{"e"}, 2},
+		{"README.md:30-32", []string{"i", "j"}, 4},
+	}
+	if !reflect.DeepEqual(cmds, want) {
+		t.Errorf("readmeCommands = %+v, want %+v", cmds, want)
+	}
+	wantErrs := []string{
+		`README.md:17-17: command line "goxsd8 f" carries 0 "exit N" in its comment, want 1`,
+		`README.md:18-18: command line "goxsd8 g # exit 1, not exit 2" carries 2 "exit N" in its comment, want 1`,
+		`README.md:19-19: command line "goxsd8 h \\" carries 0 "exit N" in its comment, want 1`,
+	}
+	var got []string
+	for _, err := range errs {
+		got = append(got, err.Error())
+	}
+	if !slices.Equal(got, wantErrs) {
+		t.Errorf("readmeCommands errors = %q, want %q", got, wantErrs)
 	}
 }
