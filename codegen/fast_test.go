@@ -30,6 +30,7 @@ var fastGoldens = []struct{ pkg, documents string }{
 	{"order", filepath.Join("..", "testdata", "readme")},
 	{"toggles", filepath.Join("internal", "fastpath", "toggles")},
 	{"readings", filepath.Join("internal", "fastpath", "readings")},
+	{"pair", filepath.Join("internal", "fastpath", "pair")},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -173,7 +174,11 @@ func TestEmitFastNone(t *testing.T) {
 		{"choice", `<xs:element name="o"><xs:complexType><xs:choice>` + child + `</xs:choice>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
 		{"group ref", `<xs:group name="g"><xs:sequence>` + child + `</xs:sequence></xs:group><xs:element name="o"><xs:complexType><xs:group ref="g"/>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
 		{"nested sequence", elementOnlyDecl("", `<xs:sequence>`+child+`</xs:sequence>`, attribute), strict.New()},
-		{"two particles", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string"/>`, attribute), strict.New()},
+		{"second particle max 1", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string"/>`, attribute), strict.New()},
+		{"second particle min 0", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"second particle ref", `<xs:element name="j" type="xs:string"/>` + elementOnlyDecl("", child+`<xs:element ref="j" maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"second particle nillable", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
+		{"repeated name", elementOnlyDecl("", child+second+child, attribute), strict.New()},
 		{"child min 0", elementOnlyDecl("", `<xs:element name="i" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"child max 1", elementOnlyDecl("", `<xs:element name="i" type="xs:string"/>`, attribute), strict.New()},
 		{"child max 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="2"/>`, attribute), strict.New()},
@@ -219,10 +224,12 @@ func TestEmitFastNone(t *testing.T) {
 }
 
 // child and attribute are the particle and attribute use of order.xsd's
-// shape, the one elementOnlyOf admits.
+// shape, and second a particle that may follow child in a sequence
+// elementOnlyOf admits.
 const (
 	child     = `<xs:element name="i" type="xs:string" maxOccurs="unbounded"/>`
 	attribute = `<xs:attribute name="k" type="xs:string"/>`
+	second    = `<xs:element name="j" type="xs:string" maxOccurs="unbounded"/>`
 )
 
 // boolChild, boolAttribute and byteAttribute are a particle and attribute
@@ -277,25 +284,27 @@ var appendLines = []string{
 	"func appendEscaped(dst []byte, s string, attr bool) []byte {",
 }
 
-// TestEmitFastElementOnly pins the shape TestEmitFastNone's element-only rows
-// each depart from: elementOnlyDecl with child and attribute, under strict's
-// backend, gets the entry DecodeO in each namespace layout, and the entry
-// AppendO in readmeLayout alone; the whitespace stage is not written, since
-// no function calls it.
+// TestEmitFastElementOnly pins the shapes TestEmitFastNone's element-only
+// rows each depart from: elementOnlyDecl with the row's particles, child or
+// child and then second, and attribute, under strict's backend, gets the
+// entry DecodeO in each namespace layout, and the entry AppendO in
+// readmeLayout of child alone; the whitespace stage is not written, since no
+// function calls it.
 func TestEmitFastElementOnly(t *testing.T) {
 	decode := []string{"func DecodeO(data []byte) (O, error) {", "func parseO(lexical []byte) (string, error) {", "func whiteSpaceOnly(data string) bool {"}
 	for _, tc := range []struct {
-		name, schema string
-		appends      bool
+		name, schema, particles string
+		appends                 bool
 	}{
-		{"no namespace", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`, false},
-		{"README", readmeLayout, true},
-		{"elements unqualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t">`, false},
-		{"attributes qualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" attributeFormDefault="qualified">`, false},
-		{"both qualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" elementFormDefault="qualified" attributeFormDefault="qualified">`, false},
+		{"no namespace", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`, child, false},
+		{"README", readmeLayout, child, true},
+		{"README, two particles", readmeLayout, child + second, false},
+		{"elements unqualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t">`, child, false},
+		{"attributes qualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" attributeFormDefault="qualified">`, child, false},
+		{"both qualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" elementFormDefault="qualified" attributeFormDefault="qualified">`, child, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			schema := parseString(t, tc.schema+elementOnlyDecl("", child, attribute)+`</xs:schema>`)
+			schema := parseString(t, tc.schema+elementOnlyDecl("", tc.particles, attribute)+`</xs:schema>`)
 			src := string(fastSource(t, schema, strict.New()))
 			present, absent := decode, []string{"func collapseWhiteSpace(", "func rootContent("}
 			if tc.appends {
@@ -328,14 +337,14 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 			"func parseO2(lexical []byte) (bool, error) {",
 			"func decodeOI(lexical []byte) (bool, error) {",
 			"\t\t\t\t\ts, err := decodeOK([]byte(a.Value()))",
-			"\t\t\ts, err := decodeOI(content)",
+			"\t\t\t\ts, err := decodeOI(content)",
 		}), nil},
 		{"string child, boolean attribute", elementOnlyDecl("", child, boolAttribute), []string{
 			collapse,
 			"func parseO(lexical []byte) (bool, error) {",
 			"func decodeOK(lexical []byte) (bool, error) {",
 			"func parseO2(lexical []byte) (string, error) {",
-			"\t\t\ts, err := parseO2(content)",
+			"\t\t\t\ts, err := parseO2(content)",
 		}, []string{"func compareInteger(", "var integerPattern", "func decodeOI("}},
 		{"boolean child, string attribute", elementOnlyDecl("", boolChild, attribute), []string{
 			collapse,
@@ -351,7 +360,7 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 		}), nil},
 		{"byte child, byte attribute", elementOnlyDecl("", `<xs:element name="i" type="xs:byte" maxOccurs="unbounded"/>`, byteAttribute), slices.Concat(integer, []string{
 			"func decodeOK(lexical []byte) (int8, error) {",
-			"\t\t\ts, err := decodeOK(content)",
+			"\t\t\t\ts, err := decodeOK(content)",
 		}), []string{"func parseO2(", "func decodeOI("}},
 		{"oI", elementOnlyDecl("", boolChild, byteAttribute) + `<xs:element name="oI" type="xs:int"/>`, slices.Concat(integer, []string{
 			"func decodeOK(lexical []byte) (int8, error) {",

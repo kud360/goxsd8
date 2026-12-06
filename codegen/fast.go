@@ -333,16 +333,18 @@ type simpleRoot struct {
 func (simpleRoot) isEntryContent() {}
 
 // elementOnly is the content of a document element whose governing type is a
-// complex type of element-only content in the one shape the package doc's
-// "# The Emitter seam" admits: one or more elements of child, and attribute
-// at most once.
+// complex type of element-only content in the shape the package doc's "# The
+// Emitter seam" admits: children, one or more particles in {particles} order,
+// and attribute at most once. Only elementOnlyOf constructs one, so children
+// is never empty.
 type elementOnly struct {
-	child, attribute member
+	children  []member
+	attribute member
 }
 
 func (elementOnly) isEntryContent() {}
 
-// member is the element declaration of an elementOnly's child particle, or
+// member is the element declaration of one of an elementOnly's particles, or
 // the attribute declaration of its attribute use: its expanded name, the
 // field of N that holds its values, as the walk that wrote xsd_gen.go named
 // it, and the leaf that maps its character content or normalized value.
@@ -519,7 +521,12 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 			fmt.Fprintf(&decodes, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n%s", c.header, f.name, chain(c.collapse, parse(c.leaf, f.name), f.name))
 		case elementOnly:
 			if entry {
-				decodes.WriteString(f.elementOnlyEntry(c, leafFunction(c.attribute, f.name), leafFunction(c.child, f.name)))
+				attribute := leafFunction(c.attribute, f.name)
+				particles := make([]string, len(c.children))
+				for i, m := range c.children {
+					particles[i] = leafFunction(m, f.name)
+				}
+				decodes.WriteString(f.elementOnlyEntry(c, attribute, particles))
 				children = true
 			}
 			if !f.appends(c) || slices.Contains(declared, "Append"+f.name) {
@@ -528,7 +535,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 			if !appended {
 				imports = append(imports, "errors", "fmt", "unicode/utf8")
 			}
-			decodes.WriteString(f.appendEntry(c, parse(c.attribute.leaf, f.name), parse(c.child.leaf, f.name)))
+			decodes.WriteString(f.appendEntry(c, parse(c.attribute.leaf, f.name), parse(c.children[0].leaf, f.name)))
 			appended = true
 		}
 	}
@@ -586,22 +593,35 @@ func (f fastFunc) rootEntry() string {
 }
 
 // elementOnlyEntry renders the DecodeN of c, an elementOnly whose attribute
-// leaf is mapped by the function attribute and whose child leaf by child,
-// each the leaf's staged function where its whiteSpace collapses and the
-// Emitter's function otherwise. It decides by admitted and whiteSpaceOnly the
-// documents the package doc's "# The Emitter seam" states for a complex type,
-// and every other document errUndecided with N's zero value. A decided
-// document's value holds, in the attribute's field, the value attribute maps
-// its normalized value to, where the document element carries it, and,
-// appended to the child's field in document order, the value child maps each
-// child's character content to.
-func (f fastFunc) elementOnlyEntry(c elementOnly, attribute, child string) string {
+// leaf is mapped by the function attribute and whose i-th particle's leaf by
+// particles[i], each the leaf's staged function where its whiteSpace
+// collapses and the Emitter's function otherwise. It decides by admitted and
+// whiteSpaceOnly the documents the package doc's "# The Emitter seam" states
+// for a complex type, and every other document errUndecided with N's zero
+// value. It tracks the particle the last child matched by its index in
+// {particles} order, -1 before the first child: a child matches the particle
+// at that index or the next one, by admitted with that particle's expanded
+// name, or the document is undecided, and the document is decided only where
+// the last child matched the last particle. A decided document's value holds,
+// in the attribute's field, the value attribute maps its normalized value to,
+// where the document element carries it, and, appended to each particle's
+// field in document order, the value that particle's function maps the
+// character content of each child it matched to.
+func (f fastFunc) elementOnlyEntry(c elementOnly, attribute string, particles []string) string {
+	var starts, ends strings.Builder
+	for i, m := range c.children {
+		fmt.Fprintf(&starts, "\t\t\tcase depth == 1 && (particle == %d || particle == %d) && admitted(n, %q, %q):\n\t\t\t\tparticle = %[2]d\n", i-1, i, m.name.Space, m.name.Local)
+		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.%s = append(v.%[3]s, s)\n", i, particles[i], m.field)
+	}
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
 	var zero, v %[2]s
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
 	var content []byte
 	for {
 		n, err := r.Token()
@@ -625,11 +645,10 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, attribute, child string) strin
 					}
 					v.%[8]s = &s
 				}
-			case depth == 1 && admitted(n, %[9]q, %[10]q):
-				content = content[:0]
-			default:
+%[9]s			default:
 				return zero, errUndecided
 			}
+			content = content[:0]
 			depth++
 		case *xmltree.CharData:
 			if depth == 1 && !whiteSpaceOnly(n.Data()) {
@@ -643,38 +662,41 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, attribute, child string) strin
 			if depth != 1 {
 				continue
 			}
-			s, err := %[11]s(content)
-			if err != nil {
-				return zero, errUndecided
-			}
-			v.%[12]s = append(v.%[12]s, s)
+			switch particle {
+%[10]s			}
 		}
 	}
-	if len(v.%[12]s) == 0 {
+	if particle != %[11]d {
 		return zero, errUndecided
 	}
 	return v, nil
 }
 `, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local,
 		c.attribute.name.Space, c.attribute.name.Local, attribute, c.attribute.field,
-		c.child.name.Space, c.child.name.Local, child, c.child.field)
+		starts.String(), ends.String(), len(c.children)-1)
 }
 
-// appends reports whether f, whose content is c, gets an AppendN: where both
-// of c's leaves map to string and its names are in README's order.xsd
-// namespace layout, as the package doc's "# The Emitter seam" states it, read
-// from the expanded names and leaves fastFunction stored.
+// appends reports whether f, whose content is c, gets an AppendN: where c has
+// one particle, both of c's leaves map to string and its names are in
+// README's order.xsd namespace layout, as the package doc's "# The Emitter
+// seam" states it, read from the expanded names and leaves fastFunction
+// stored. appendEntry writes one particle's field alone.
 func (f fastFunc) appends(c elementOnly) bool {
 	str := reflect.TypeFor[string]()
-	return c.child.leaf.target == str && c.attribute.leaf.target == str &&
-		f.element.Space != "" && c.child.name.Space == f.element.Space && c.attribute.name.Space == ""
+	if len(c.children) != 1 {
+		return false
+	}
+	child := c.children[0]
+	return child.leaf.target == str && c.attribute.leaf.target == str &&
+		f.element.Space != "" && child.name.Space == f.element.Space && c.attribute.name.Space == ""
 }
 
-// appendEntry renders the AppendN of c, an elementOnly whose attribute leaf's
-// function is attribute and whose child leaf's is child, writing the values
-// and bytes the package doc's "# The Emitter seam" states, and answering dst
-// and errUnwritten for every other value: one whose child's field is empty,
-// or one holding a string indexNonChar or that leaf's function rejects.
+// appendEntry renders the AppendN of c, an elementOnly of one particle, as
+// appends admits, whose attribute leaf's function is attribute and whose
+// particle's leaf's is child, writing the values and bytes the package doc's
+// "# The Emitter seam" states, and answering dst and errUnwritten for every
+// other value: one whose particle's field is empty, or one holding a string
+// indexNonChar or that leaf's function rejects.
 func (f fastFunc) appendEntry(c elementOnly, attribute, child string) string {
 	return fmt.Sprintf(`
 %[1]sfunc Append%[2]s(dst []byte, v %[2]s) ([]byte, error) {
@@ -713,10 +735,10 @@ func (f fastFunc) appendEntry(c elementOnly, attribute, child string) string {
 	}
 	return append(out, %[13]q...), nil
 }
-`, f.entryHeader("Append", "appends"), f.name, c.child.field,
+`, f.entryHeader("Append", "appends"), f.name, c.children[0].field,
 		"<"+f.element.Local+` xmlns="`, f.element.Space, c.attribute.field, attribute,
 		" "+c.attribute.name.Local+`="`, child,
-		"<"+c.child.name.Local+"/>", "<"+c.child.name.Local+">", "</"+c.child.name.Local+">", "</"+f.element.Local+">")
+		"<"+c.children[0].name.Local+"/>", "<"+c.children[0].name.Local+">", "</"+c.children[0].name.Local+">", "</"+f.element.Local+">")
 }
 
 // stagesSource renders the body, from its first statement to its closing
@@ -782,8 +804,8 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 
 // admissible returns the one governing type of the element declaration decl,
 // ok true, where decl meets the conditions the package doc's "# The Emitter
-// seam" sets a declaration, the top-level one and the child particle's of a
-// complex type alike, and ok false for any other decl.
+// seam" sets a declaration, the top-level one and each particle's of a complex
+// type alike, and ok false for any other decl.
 func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, bool, error) {
 	if decl.Abstract() {
 		return nil, false, nil
@@ -888,10 +910,10 @@ func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leaf, *col
 // elementOnlyOf returns the elementOnly of t, the governing type of the
 // top-level element declaration whose type the walk named name, where t,
 // read from its finalized component, has the complex-type shape the package
-// doc's "# The Emitter seam" admits, its child's declaration passing
+// doc's "# The Emitter seam" admits, each particle's declaration passing
 // admissible. Each leaf is the one memberLeaf gives under b, and each field
-// the one body claimed for it: by body's order, the child's and then the
-// attribute's.
+// the one body claimed for it: by body's order, each particle's in
+// {particles} order and then the attribute's.
 func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string) (elementOnly, bool, error) {
 	content, isElement := t.ContentType().(xsd.ElementContent)
 	_, wildcard := t.AttributeWildcard()
@@ -899,21 +921,27 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 		return elementOnly{}, false, nil
 	}
 	group, isGroup := inlineTerm(content.Particle).(xsd.ModelGroup)
-	if !isGroup || group.Compositor() != xsd.CompositorSequence || len(group.Particles()) != 1 {
+	if !isGroup || group.Compositor() != xsd.CompositorSequence || len(group.Particles()) == 0 {
 		return elementOnly{}, false, nil
 	}
-	p := group.Particles()[0]
-	decl, isDecl := inlineTerm(p).(xsd.ElementDeclaration)
-	if !isDecl || p.Occurs().Min() != 1 || !p.Occurs().IsUnbounded() {
-		return elementOnly{}, false, nil
-	}
-	td, ok, err := e.admissible(decl)
-	if err != nil || !ok {
-		return elementOnly{}, false, err
-	}
-	child, childStage, ok, err := e.memberLeaf(td, b)
-	if err != nil || !ok {
-		return elementOnly{}, false, err
+	var children []member
+	for _, p := range group.Particles() {
+		decl, isDecl := inlineTerm(p).(xsd.ElementDeclaration)
+		if !isDecl || p.Occurs().Min() != 1 || !p.Occurs().IsUnbounded() {
+			return elementOnly{}, false, nil
+		}
+		if slices.ContainsFunc(children, func(m member) bool { return m.name == decl.Name() }) {
+			return elementOnly{}, false, nil
+		}
+		td, ok, err := e.admissible(decl)
+		if err != nil || !ok {
+			return elementOnly{}, false, err
+		}
+		l, stage, ok, err := e.memberLeaf(td, b)
+		if err != nil || !ok {
+			return elementOnly{}, false, err
+		}
+		children = append(children, member{name: decl.Name(), leaf: l, collapse: stage})
 	}
 	uses := t.AttributeUses()
 	if len(uses) != 1 || uses[0].Required() {
@@ -934,15 +962,22 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 	if err != nil || !ok {
 		return elementOnly{}, false, err
 	}
-	want := []string{"[]" + child.target.String(), "*" + attribute.target.String()}
+	want := make([]string, 0, len(children)+1)
+	for _, m := range children {
+		want = append(want, "[]"+m.leaf.target.String())
+	}
+	want = append(want, "*"+attribute.target.String())
 	i := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == name })
 	if i < 0 || !slices.Equal(goTypes(e.decls[i].fields), want) {
-		return elementOnly{}, false, fmt.Errorf("element-only type %s: the walk emitted no struct of fields %s and %s", name, want[0], want[1])
+		return elementOnly{}, false, fmt.Errorf("element-only type %s: the walk emitted no struct of fields %s", name, strings.Join(want, ", "))
 	}
 	fields := e.decls[i].fields
+	for j := range children {
+		children[j].field = fields[j].name
+	}
 	return elementOnly{
-		child:     member{name: decl.Name(), field: fields[0].name, leaf: child, collapse: childStage},
-		attribute: member{name: attr.Name(), field: fields[1].name, leaf: attribute, collapse: attributeStage},
+		children:  children,
+		attribute: member{name: attr.Name(), field: fields[len(children)].name, leaf: attribute, collapse: attributeStage},
 	}, true, nil
 }
 

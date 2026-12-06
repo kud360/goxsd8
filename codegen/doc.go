@@ -1141,13 +1141,13 @@
 //
 //   - a simple type whose Go type is over bool or one of the eight sized
 //     integers int8 to uint64; or
-//   - a complex type of README's order.xsd shape, the one complex shape
-//     admitted: with no {assertions} (cvc-complex-type clause 6), no
+//   - a complex type with no {assertions} (cvc-complex-type clause 6), no
 //     {attribute wildcard}, and element-only content with no {open content},
 //     whose content particle occurs exactly once and whose term is an inline
-//     sequence holding exactly one particle, occurring one or more times
-//     without bound, whose term is an inline element declaration meeting the
-//     conditions above on a declaration, its one governing type a leaf type;
+//     sequence holding one or more particles, README's order.xsd holding one,
+//     each occurring one or more times without bound, each term an inline
+//     element declaration meeting the conditions above on a declaration, its
+//     one governing type a leaf type, no two of them sharing an expanded name;
 //     and whose {attribute uses} are exactly one, optional, with no effective
 //     value constraint, its declaration's type a leaf type, a leaf type being
 //     xs:string itself, having no facet but a whiteSpace preserve, or a
@@ -1196,9 +1196,10 @@
 // (cvc-type clause 3.1.1) and hold no element (cvc-type clause 3.1.2), and
 // the fast function must accept its character content. Of a complex type,
 // the document element must carry no attribute but the declared use's and
-// those two (cvc-complex-type clauses 2.1 and 2.2.1); hold one or more
-// children, each with the expanded name of the particle's element
-// declaration (cvc-complex-type clause 1.4, cvc-complex-content), carrying no
+// those two (cvc-complex-type clauses 2.1 and 2.2.1); hold, for each particle
+// in {particles} order, one or more consecutive children with the expanded
+// name of its element declaration, and no other child (cvc-complex-type
+// clause 1.4, cvc-complex-content, Structures §3.8.4.1.1), each carrying no
 // attribute but those two and holding no element (cvc-type clauses 3.1.1 and
 // 3.1.2); and hold no character data outside its children but XML 1.0's S
 // (cvc-complex-type clause 1.3, read conservatively); and each leaf's stages
@@ -1206,11 +1207,11 @@
 // attribute's normalized value. The error carries no violation and no rule
 // ID.
 //
-// For each declaration given a fast function of a complex type whose leaf
-// types are xs:string, in README's order.xsd namespace layout, the
-// declaration having a namespace name, the particle's element declaration the
-// same one and the attribute declaration none, the fast file also declares
-// the entry
+// For each declaration given a fast function of a complex type whose sequence
+// holds one particle and whose leaf types are xs:string, in README's
+// order.xsd namespace layout, the declaration having a namespace name, the
+// particle's element declaration the same one and the attribute declaration
+// none, the fast file also declares the entry
 //
 //	func AppendN(dst []byte, v N) ([]byte, error)
 //
@@ -1221,7 +1222,7 @@
 // other error wraps errors.ErrUnsupported and nothing else, comes with dst
 // unextended, though AppendN may have written into its spare capacity, as
 // codec.Append may, and is no verdict on v: codec.Append gives that. AppendN
-// writes v only when the child's field holds one or more strings
+// writes v only when the particle's field holds one or more strings
 // (cvc-complex-type clause 1.4, cvc-complex-content) and every string v holds
 // is UTF-8 of XML 1.0 [2] Char characters, the check codec.Append makes
 // whatever the backend, and is accepted by the Emitter's function. That
@@ -1230,7 +1231,7 @@
 // makes the Emitter's promise for target string. A written v is the document
 // element's start tag declaring the namespace name as the default namespace,
 // then the attribute where v's field holds a string, the empty one included,
-// then each string of the child's field as a child, an empty element for the
+// then each string of the particle's field as a child, an empty element for the
 // empty string, each string escaped as codec.Append escapes it, and the end
 // tag: no xsi:nil and no xsi:type (cvc-elt clauses 3 and 4). The fast file
 // imports the standard library, xsderr and that Reader's package alone.
