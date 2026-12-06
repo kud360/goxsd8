@@ -529,13 +529,14 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 				decodes.WriteString(f.elementOnlyEntry(c, attribute, particles))
 				children = true
 			}
-			if !f.appends(c) || slices.Contains(declared, "Append"+f.name) {
+			child, ok := f.appends(c)
+			if !ok || slices.Contains(declared, "Append"+f.name) {
 				continue
 			}
 			if !appended {
 				imports = append(imports, "errors", "fmt", "unicode/utf8")
 			}
-			decodes.WriteString(f.appendEntry(c, parse(c.attribute.leaf, f.name), parse(c.children[0].leaf, f.name)))
+			decodes.WriteString(f.appendEntry(child, c.attribute, parse(c.attribute.leaf, f.name), parse(child.leaf, f.name)))
 			appended = true
 		}
 	}
@@ -602,7 +603,12 @@ func (f fastFunc) rootEntry() string {
 // {particles} order, -1 before the first child: a child matches the particle
 // at that index or the next one, by admitted with that particle's expanded
 // name, or the document is undecided, and the document is decided only where
-// the last child matched the last particle. A decided document's value holds,
+// the last child matched the last particle. The index skips no particle and
+// counts no child: it leaves undecided every document lacking a child of some
+// particle, and decides any number of consecutive children of one, so it is
+// sound only where no particle's {max occurs} is bounded, and decides every
+// valid document only where each particle's {min occurs} is 1, the one
+// occurrence elementOnlyOf admits. A decided document's value holds,
 // in the attribute's field, the value attribute maps its normalized value to,
 // where the document element carries it, and, appended to each particle's
 // field in document order, the value that particle's function maps the
@@ -676,28 +682,29 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, attribute string, particles []
 		starts.String(), ends.String(), len(c.children)-1)
 }
 
-// appends reports whether f, whose content is c, gets an AppendN: where c has
-// one particle, both of c's leaves map to string and its names are in
-// README's order.xsd namespace layout, as the package doc's "# The Emitter
-// seam" states it, read from the expanded names and leaves fastFunction
-// stored. appendEntry writes one particle's field alone.
-func (f fastFunc) appends(c elementOnly) bool {
+// appends returns c's one particle, ok true, where f, whose content is c, gets
+// an AppendN: where c has one particle, both of c's leaves map to string and
+// its names are in README's order.xsd namespace layout, as the package doc's
+// "# The Emitter seam" states it, read from the expanded names and leaves
+// fastFunction stored; and ok false for every other c.
+func (f fastFunc) appends(c elementOnly) (member, bool) {
 	str := reflect.TypeFor[string]()
 	if len(c.children) != 1 {
-		return false
+		return member{}, false
 	}
 	child := c.children[0]
-	return child.leaf.target == str && c.attribute.leaf.target == str &&
+	ok := child.leaf.target == str && c.attribute.leaf.target == str &&
 		f.element.Space != "" && child.name.Space == f.element.Space && c.attribute.name.Space == ""
+	return child, ok
 }
 
-// appendEntry renders the AppendN of c, an elementOnly of one particle, as
-// appends admits, whose attribute leaf's function is attribute and whose
-// particle's leaf's is child, writing the values and bytes the package doc's
-// "# The Emitter seam" states, and answering dst and errUnwritten for every
-// other value: one whose particle's field is empty, or one holding a string
-// indexNonChar or that leaf's function rejects.
-func (f fastFunc) appendEntry(c elementOnly, attribute, child string) string {
+// appendEntry renders the AppendN of f whose content's one particle is child
+// and whose attribute use is attr, as appends returns them, where parseAttr
+// is attr's leaf's function and parseChild child's, writing the values and
+// bytes the package doc's "# The Emitter seam" states, and answering dst and
+// errUnwritten for every other value: one whose field of child is empty, or one
+// holding a string indexNonChar or that leaf's function rejects.
+func (f fastFunc) appendEntry(child, attr member, parseAttr, parseChild string) string {
 	return fmt.Sprintf(`
 %[1]sfunc Append%[2]s(dst []byte, v %[2]s) ([]byte, error) {
 	if len(v.%[3]s) == 0 {
@@ -735,10 +742,10 @@ func (f fastFunc) appendEntry(c elementOnly, attribute, child string) string {
 	}
 	return append(out, %[13]q...), nil
 }
-`, f.entryHeader("Append", "appends"), f.name, c.children[0].field,
-		"<"+f.element.Local+` xmlns="`, f.element.Space, c.attribute.field, attribute,
-		" "+c.attribute.name.Local+`="`, child,
-		"<"+c.children[0].name.Local+"/>", "<"+c.children[0].name.Local+">", "</"+c.children[0].name.Local+">", "</"+f.element.Local+">")
+`, f.entryHeader("Append", "appends"), f.name, child.field,
+		"<"+f.element.Local+` xmlns="`, f.element.Space, attr.field, parseAttr,
+		" "+attr.name.Local+`="`, parseChild,
+		"<"+child.name.Local+"/>", "<"+child.name.Local+">", "</"+child.name.Local+">", "</"+f.element.Local+">")
 }
 
 // stagesSource renders the body, from its first statement to its closing
