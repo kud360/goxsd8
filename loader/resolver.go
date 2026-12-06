@@ -29,8 +29,12 @@ var ErrNotFound = errors.New("loader: schema document not found")
 // Resolver that cannot, or does not attempt to, simply returns the location
 // as given (FS, HTTP and Map do), and the loader composes that document more than
 // once, which §4.2.3 and §4.2.6.2 permit — their Notes encourage collapsing
-// spellings, they never require it. A third-party implementation adapted
-// through ResolverFunc sits on exactly this footing.
+// spellings, they never require it. The two spellings then name two schema
+// documents as §4.2.3 reads them, so a document that declares any named
+// top-level component contributes it twice and the schema is rejected under
+// sch-props-correct clause 2; one that declares none composes twice cleanly.
+// A third-party implementation adapted through ResolverFunc sits on exactly
+// this footing.
 //
 // The empty string is the well-defined "no namespace" state (absence of
 // targetNamespace, §4.2.6.2 / §4.3.2), so namespace == "" is the sentinel
