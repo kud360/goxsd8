@@ -8,11 +8,11 @@
 // measure of the fast path, as encodecensus is of encode.
 //
 // Package codeccensus owns the population, the assembly and the drivers the
-// census runs, its Generate given the strict backend so that each package
-// holds its fast file; this command owns the report. assess.DriveFast's doc
-// states which cases the census reads and how, assess.FastSummary's the row
-// each lands in, the report printing one count per row, and assess.Shape's
-// the key the table counts a punt or a case without an entry under.
+// census runs, its fast files included; this command owns the report.
+// assess.DriveFast's doc states which cases the census reads and how,
+// assess.FastSummary's the row each lands in, the report printing one count
+// per row, and assess.Shape's the key the table counts a punt or a case
+// without an entry under.
 //
 // Usage:
 //
