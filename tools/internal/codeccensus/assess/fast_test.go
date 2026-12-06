@@ -136,8 +136,9 @@ const shapeSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 </xs:schema>`
 
 // TestShapeKeysEachPart pins Shape over shapeSchema, one row per part of
-// its key: each row fails with the clause of Shape, simpleShape,
-// complexShape, particleShape or countOf that renders that part changed.
+// its key. The smaller row fails with simpleShape's walk stopped after the
+// type itself, the ref row with particleShape's group-reference arm
+// removed, and the every row with Shape's type-table part removed.
 func TestShapeKeysEachPart(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "s.xsd"), []byte(shapeSchema), 0o644); err != nil {

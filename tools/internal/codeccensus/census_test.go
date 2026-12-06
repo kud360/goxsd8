@@ -1,12 +1,14 @@
 package codeccensus
 
 import (
+	"go/ast"
 	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 
+	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/codegen"
 	"github.com/kud360/goxsd8/loader"
 	"github.com/kud360/goxsd8/parser"
@@ -231,5 +233,69 @@ func (DQ) isD() {}
 	}
 	if strings.Contains(got, "p1Branches") {
 		t.Errorf("driver source\n%s\ndeclares branches for p1, which declares no interface", got)
+	}
+}
+
+// TestHasEntryMatchesTheDeclarationsEntry generates a schema declaring b, an
+// xs:boolean root codegen gives a Decode<N>, and c, an xs:string root it
+// gives none, with the strict backend, and pins hasEntry on that fast file
+// and on two hand-written ones: b's entry is found, c has none, a DecodeB
+// whose header records another declaration is not b's, and a method named
+// DecodeB is no entry. The third row fails with hasEntry's header test
+// removed, and the fourth with its receiver test removed.
+func TestHasEntryMatchesTheDeclarationsEntry(t *testing.T) {
+	root := writeTree(t, map[string]string{
+		"s.xsd":      `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"/><xs:element name="c" type="xs:string"/></xs:schema>`,
+		"out/go.mod": "module census\n",
+	})
+	schema, err := parser.Parse("s.xsd", parser.WithResolver(loader.Dir(root)))
+	if err != nil {
+		t.Fatalf("parsing: %v", err)
+	}
+	dir := filepath.Join(root, "out", "p")
+	if errs := codegen.Generate([]codegen.Target{{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}}); errs != nil {
+		t.Fatalf("Generate: %v", errs)
+	}
+	generated, err := parseFast(dir)
+	if err != nil {
+		t.Fatalf("parseFast: %v", err)
+	}
+	// header is the first doc line of the DecodeB Generate wrote.
+	var header string
+	for _, d := range generated.file.Decls {
+		if fn, ok := d.(*ast.FuncDecl); ok && fn.Name.Name == "DecodeB" {
+			header = fn.Doc.List[0].Text + "\n"
+		}
+	}
+	if !strings.Contains(header, "element b ") {
+		t.Fatalf("the fast file's DecodeB header %q names no element b", header)
+	}
+	other := writeTree(t, map[string]string{
+		"other.go":  "package p\n\n" + strings.Replace(header, "element b", "element c", 1) + "func DecodeB(data []byte) (B, error) { return false, nil }\n\ntype B bool\n",
+		"method.go": "package p\n\ntype B bool\n\n" + header + "func (B) DecodeB(data []byte) (B, error) { return false, nil }\n",
+	})
+	parse := func(name string) generatedFile {
+		gen, err := parseGenerated(filepath.Join(other, name))
+		if err != nil {
+			t.Fatalf("parsing %s: %v", name, err)
+		}
+		return gen
+	}
+	cases := []struct {
+		name       string
+		fast       generatedFile
+		local, typ string
+		want       bool
+	}{
+		{"b's entry", generated, "b", "B", true},
+		{"c has none", generated, "c", "C", false},
+		{"another declaration's header", parse("other.go"), "b", "B", false},
+		{"a method", parse("method.go"), "b", "B", false},
+		{"no fast file", generatedFile{}, "b", "B", false},
+	}
+	for _, tc := range cases {
+		if got := hasEntry(tc.fast, schema, xsd.QName{Local: tc.local}, tc.typ, dir); got != tc.want {
+			t.Errorf("%s: hasEntry(%s, %s) = %v, want %v", tc.name, tc.local, tc.typ, got, tc.want)
+		}
 	}
 }
