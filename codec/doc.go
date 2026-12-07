@@ -1,17 +1,18 @@
 // Package codec is the dataset codec: schema-directed decode of instance data
 // into Go values, and encode of Go values back out in canonical form for the
-// slice "# What encodes" states; the allocation-frugal decode paths
-// "# Planned decode paths" names are not yet built. [CheckDecode] and
-// [CheckAppend] answer, at start-up, whether a top-level element declaration
-// decodes into a Go type T and encodes from one, each within the bounds its
-// doc states. A program parses its schema with
-// [github.com/kud360/goxsd8/parser.Parse] on a backend such as
-// [github.com/kud360/goxsd8/builtin/strict.New]'s, calls CheckDecode once at
-// start-up for each declaration and T it decodes a document element into, and
-// CheckAppend for each it encodes one from, each passed the options [Decode]
-// or [Append] is passed, then calls Decode for each instance, first reading
-// its name with [DocumentElementName] where it decodes documents of several
-// roots, and Append for each value:
+// slice "# What encodes" states. The generated fast path "# Runtime and
+// generated paths" names ships, emitted by package codegen; the
+// allocation-frugal APIs "# Planned allocation-frugal paths (not yet
+// implemented)" names are not yet built. [CheckDecode] and [CheckAppend]
+// answer, at start-up, whether a top-level element declaration decodes into a
+// Go type T and encodes from one, each within the bounds its doc states. A
+// program parses its schema with [github.com/kud360/goxsd8/parser.Parse] on a
+// backend such as [github.com/kud360/goxsd8/builtin/strict.New]'s, calls
+// CheckDecode once at start-up for each declaration and T it decodes a
+// document element into, and CheckAppend for each it encodes one from, each
+// passed the options [Decode] or [Append] is passed, then calls Decode for
+// each instance, first reading its name with [DocumentElementName] where it
+// decodes documents of several roots, and Append for each value:
 //
 //	backend := strict.New()
 //	schema, err := parser.Parse("order.xsd", parser.WithBackend(backend))
@@ -754,25 +755,26 @@
 // byte offset. Decode traces each stage it runs on the logger [WithLogger]
 // sets, whose doc states each record. No package reads GOXSD_DEBUG.
 //
-// # Planned decode paths
+// # Runtime and generated paths
 //
 // Decode today is the slice above, validate's facet pipeline followed by the
-// stages the Debuggability section names. Append follows the appender
-// convention named below. Two paths are planned. The runtime path is Decode
-// and Append, always available, of the facet pipeline and value.Mapping
-// driven by the compiled schema, general, reflective and allocation-tolerant;
-// its planned hot-path APIs, not yet implemented, follow the appender
-// convention (AppendCanonical(dst []byte, v) []byte; ParseBytes([]byte)) so
-// that it too is allocation-frugal. The generated fast path, which codec never
-// calls, is code emitted at codegen time via value.Emitter, with the facet
-// checks it emits inlined, and planned to reach zero-allocation scalar decode
-// on the native backend; package codegen's doc, "# The Emitter seam", states
-// what it emits and the contracts of its document entries. Its fast functions
-// implement the SAME pipeline stages as the runtime path with the SAME spec
-// rule IDs: differential tests feed identical input to both and require
-// identical values and identical error rule IDs, testing.AllocsPerRun
-// benchmarks pin the fast path's budget, and a fast path that disagrees with
-// the runtime path is wrong by definition. Generated fast paths preserve what
-// the Debuggability section states and map back to their emitting backend and
-// schema construct via header comments.
+// stages the Debuggability section names. The runtime path is Decode and
+// Append, always available, of the facet pipeline and value.Mapping driven by
+// the compiled schema, general, reflective and allocation-tolerant. The
+// generated fast path, which codec never calls, is code emitted at codegen
+// time via value.Emitter, with the facet checks it emits inlined; package
+// codegen's doc, "# The Emitter seam", states what it emits and the contracts
+// of its document entries. Its fast functions implement the SAME pipeline
+// stages as the runtime path with the SAME spec rule IDs: differential tests
+// feed identical input to both and require identical values and identical
+// error rule IDs, testing.AllocsPerRun benchmarks pin the fast path's budget,
+// and a fast path that disagrees with the runtime path is wrong by definition.
+//
+// # Planned allocation-frugal paths (not yet implemented)
+//
+// The runtime path's hot-path APIs are to follow the appender convention
+// (AppendCanonical(dst []byte, v) []byte; ParseBytes([]byte)) so that it too
+// is allocation-frugal. The generated fast path is to reach zero-allocation
+// scalar decode on the native backend, preserve what the Debuggability section
+// states, and map back to its emitting backend via header comments.
 package codec

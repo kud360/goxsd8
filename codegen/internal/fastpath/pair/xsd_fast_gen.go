@@ -16,7 +16,8 @@ import (
 // DecodePair is generated from element {urn:pair}pair declared at pair.xsd:4:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodePair(data []byte) (Pair, error) {
 	var zero, v Pair
 	r := xmltree.NewReader("", bytes.NewReader(data))

@@ -43,8 +43,8 @@ types for your schemas.
   output directories. Package `codec` decodes an instance into the
   generated types and encodes a value of them back, each for the slice its
   package doc states ("# What decodes", "# What encodes"); decode paths
-  specialized for minimal allocation are planned (its "# Planned decode
-  paths").
+  specialized for minimal allocation are planned (its "# Planned
+  allocation-frugal paths (not yet implemented)").
 - **Bring your own value backend.** One ships today — `builtin/strict`
   (spec-exact: arbitrary precision, `precisionDecimal`, seven-property
   temporal model); a second, `builtin/native` (Go-friendly: `int64`,

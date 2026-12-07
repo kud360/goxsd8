@@ -52,7 +52,11 @@ type Target struct {
 	Name string
 	// Backend supplies the governing mappings whose Emitters write the target's
 	// fast functions, as the package doc's "# The Emitter seam" states; a nil
-	// Backend writes none. CheckTargets does not read it.
+	// Backend writes none. CheckTargets does not read it. That seam states
+	// each entry's guarantee against codec.Decode and codec.Append called with
+	// Schema and Backend, so pass the backend Schema was parsed with; Generate
+	// does not check that it is. [github.com/kud360/goxsd8/builtin/strict.New]
+	// gives a backend whose Mappings carry Emitters.
 	Backend value.Backend
 }
 

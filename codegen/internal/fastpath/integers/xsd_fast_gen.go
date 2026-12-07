@@ -17,7 +17,8 @@ import (
 // DecodeLong is generated from element {urn:integers}long declared at integers.xsd:4:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLong(data []byte) (Long, error) {
 	var zero Long
 	lexical, ok := rootContent(data, "urn:integers", "long")
@@ -53,7 +54,8 @@ func decodeLong(lexical []byte) (Long, error) {
 // DecodeInt is generated from element {urn:integers}int declared at integers.xsd:5:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeInt(data []byte) (Int, error) {
 	var zero Int
 	lexical, ok := rootContent(data, "urn:integers", "int")
@@ -89,7 +91,8 @@ func decodeInt(lexical []byte) (Int, error) {
 // DecodeShort is generated from element {urn:integers}short declared at integers.xsd:6:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeShort(data []byte) (Short, error) {
 	var zero Short
 	lexical, ok := rootContent(data, "urn:integers", "short")
@@ -125,7 +128,8 @@ func decodeShort(lexical []byte) (Short, error) {
 // DecodeByte is generated from element {urn:integers}byte declared at integers.xsd:7:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeByte(data []byte) (Byte, error) {
 	var zero Byte
 	lexical, ok := rootContent(data, "urn:integers", "byte")
@@ -161,7 +165,8 @@ func decodeByte(lexical []byte) (Byte, error) {
 // DecodeUnsignedLong is generated from element {urn:integers}unsignedLong declared at integers.xsd:8:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUnsignedLong(data []byte) (UnsignedLong, error) {
 	var zero UnsignedLong
 	lexical, ok := rootContent(data, "urn:integers", "unsignedLong")
@@ -197,7 +202,8 @@ func decodeUnsignedLong(lexical []byte) (UnsignedLong, error) {
 // DecodeUnsignedInt is generated from element {urn:integers}unsignedInt declared at integers.xsd:9:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUnsignedInt(data []byte) (UnsignedInt, error) {
 	var zero UnsignedInt
 	lexical, ok := rootContent(data, "urn:integers", "unsignedInt")
@@ -233,7 +239,8 @@ func decodeUnsignedInt(lexical []byte) (UnsignedInt, error) {
 // DecodeUnsignedShort is generated from element {urn:integers}unsignedShort declared at integers.xsd:10:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUnsignedShort(data []byte) (UnsignedShort, error) {
 	var zero UnsignedShort
 	lexical, ok := rootContent(data, "urn:integers", "unsignedShort")
@@ -269,7 +276,8 @@ func decodeUnsignedShort(lexical []byte) (UnsignedShort, error) {
 // DecodeUnsignedByte is generated from element {urn:integers}unsignedByte declared at integers.xsd:11:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUnsignedByte(data []byte) (UnsignedByte, error) {
 	var zero UnsignedByte
 	lexical, ok := rootContent(data, "urn:integers", "unsignedByte")
@@ -305,7 +313,8 @@ func decodeUnsignedByte(lexical []byte) (UnsignedByte, error) {
 // DecodePercent is generated from element {urn:integers}percent declared at integers.xsd:12:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodePercent(data []byte) (Percent, error) {
 	var zero Percent
 	lexical, ok := rootContent(data, "urn:integers", "percent")
@@ -341,7 +350,8 @@ func decodePercent(lexical []byte) (Percent, error) {
 // DecodeTenth is generated from element {urn:integers}tenth declared at integers.xsd:13:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeTenth(data []byte) (Tenth, error) {
 	var zero Tenth
 	lexical, ok := rootContent(data, "urn:integers", "tenth")

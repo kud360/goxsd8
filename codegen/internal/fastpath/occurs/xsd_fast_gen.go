@@ -16,7 +16,8 @@ import (
 // DecodeOne is generated from element {urn:occurs}one declared at occurs.xsd:6:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeOne(data []byte) (One, error) {
 	var zero, v One
 	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -76,7 +77,8 @@ func DecodeOne(data []byte) (One, error) {
 // DecodeOpt is generated from element {urn:occurs}opt declared at occurs.xsd:13:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeOpt(data []byte) (Opt, error) {
 	var zero, v Opt
 	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -133,7 +135,8 @@ func DecodeOpt(data []byte) (Opt, error) {
 // DecodeMany is generated from element {urn:occurs}many declared at occurs.xsd:20:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeMany(data []byte) (Many, error) {
 	var zero, v Many
 	r := xmltree.NewReader("", bytes.NewReader(data))

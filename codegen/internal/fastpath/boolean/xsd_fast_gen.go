@@ -15,7 +15,8 @@ import (
 // DecodeB is generated from element {urn:boolean}b declared at boolean.xsd:3:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeB(data []byte) (B, error) {
 	var zero B
 	lexical, ok := rootContent(data, "urn:boolean", "b")
