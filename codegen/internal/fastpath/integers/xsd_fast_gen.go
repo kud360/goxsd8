@@ -38,14 +38,15 @@ func DecodeLong(data []byte) (Long, error) {
 // it to a Long.
 func decodeLong(lexical []byte) (Long, error) {
 	normalized := collapseWhiteSpace(lexical)
+	var zero Long
 	if !integerPattern.Match(normalized) {
-		return 0, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 	if compareInteger(normalized, "9223372036854775807") > 0 {
-		return 0, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 9223372036854775807, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 9223372036854775807, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
 	if compareInteger(normalized, "-9223372036854775808") < 0 {
-		return 0, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -9223372036854775808, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -9223372036854775808, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
 	v, err := parseLong(normalized)
 	return Long(v), err
@@ -75,14 +76,15 @@ func DecodeInt(data []byte) (Int, error) {
 // it to a Int.
 func decodeInt(lexical []byte) (Int, error) {
 	normalized := collapseWhiteSpace(lexical)
+	var zero Int
 	if !integerPattern.Match(normalized) {
-		return 0, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 	if compareInteger(normalized, "2147483647") > 0 {
-		return 0, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
 	if compareInteger(normalized, "-2147483648") < 0 {
-		return 0, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
 	v, err := parseInt(normalized)
 	return Int(v), err
@@ -112,14 +114,15 @@ func DecodeShort(data []byte) (Short, error) {
 // it to a Short.
 func decodeShort(lexical []byte) (Short, error) {
 	normalized := collapseWhiteSpace(lexical)
+	var zero Short
 	if !integerPattern.Match(normalized) {
-		return 0, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 	if compareInteger(normalized, "32767") > 0 {
-		return 0, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 32767, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 32767, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
 	if compareInteger(normalized, "-32768") < 0 {
-		return 0, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -32768, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -32768, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
 	v, err := parseShort(normalized)
 	return Short(v), err
@@ -149,14 +152,15 @@ func DecodeByte(data []byte) (Byte, error) {
 // it to a Byte.
 func decodeByte(lexical []byte) (Byte, error) {
 	normalized := collapseWhiteSpace(lexical)
+	var zero Byte
 	if !integerPattern.Match(normalized) {
-		return 0, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 	if compareInteger(normalized, "127") > 0 {
-		return 0, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 127, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 127, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
 	if compareInteger(normalized, "-128") < 0 {
-		return 0, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -128, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -128, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
 	v, err := parseByte(normalized)
 	return Byte(v), err
@@ -186,14 +190,15 @@ func DecodeUnsignedLong(data []byte) (UnsignedLong, error) {
 // it to a UnsignedLong.
 func decodeUnsignedLong(lexical []byte) (UnsignedLong, error) {
 	normalized := collapseWhiteSpace(lexical)
+	var zero UnsignedLong
 	if !integerPattern.Match(normalized) {
-		return 0, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 	if compareInteger(normalized, "18446744073709551615") > 0 {
-		return 0, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 18446744073709551615, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 18446744073709551615, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
 	if compareInteger(normalized, "0") < 0 {
-		return 0, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
 	v, err := parseUnsignedLong(normalized)
 	return UnsignedLong(v), err
@@ -223,14 +228,15 @@ func DecodeUnsignedInt(data []byte) (UnsignedInt, error) {
 // it to a UnsignedInt.
 func decodeUnsignedInt(lexical []byte) (UnsignedInt, error) {
 	normalized := collapseWhiteSpace(lexical)
+	var zero UnsignedInt
 	if !integerPattern.Match(normalized) {
-		return 0, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 	if compareInteger(normalized, "4294967295") > 0 {
-		return 0, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 4294967295, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 4294967295, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
 	if compareInteger(normalized, "0") < 0 {
-		return 0, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
 	v, err := parseUnsignedInt(normalized)
 	return UnsignedInt(v), err
@@ -260,14 +266,15 @@ func DecodeUnsignedShort(data []byte) (UnsignedShort, error) {
 // it to a UnsignedShort.
 func decodeUnsignedShort(lexical []byte) (UnsignedShort, error) {
 	normalized := collapseWhiteSpace(lexical)
+	var zero UnsignedShort
 	if !integerPattern.Match(normalized) {
-		return 0, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 	if compareInteger(normalized, "65535") > 0 {
-		return 0, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 65535, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 65535, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
 	if compareInteger(normalized, "0") < 0 {
-		return 0, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
 	v, err := parseUnsignedShort(normalized)
 	return UnsignedShort(v), err
@@ -297,14 +304,15 @@ func DecodeUnsignedByte(data []byte) (UnsignedByte, error) {
 // it to a UnsignedByte.
 func decodeUnsignedByte(lexical []byte) (UnsignedByte, error) {
 	normalized := collapseWhiteSpace(lexical)
+	var zero UnsignedByte
 	if !integerPattern.Match(normalized) {
-		return 0, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 	if compareInteger(normalized, "255") > 0 {
-		return 0, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 255, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 255, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
 	if compareInteger(normalized, "0") < 0 {
-		return 0, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
 	v, err := parseUnsignedByte(normalized)
 	return UnsignedByte(v), err
@@ -334,14 +342,15 @@ func DecodePercent(data []byte) (Percent, error) {
 // it to a Percent.
 func decodePercent(lexical []byte) (Percent, error) {
 	normalized := collapseWhiteSpace(lexical)
+	var zero Percent
 	if !integerPattern.Match(normalized) {
-		return 0, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 	if compareInteger(normalized, "0") < 0 {
-		return 0, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
 	if compareInteger(normalized, "100") > 0 {
-		return 0, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 100, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 100, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
 	v, err := parseInt(normalized)
 	return Percent(v), err
@@ -371,14 +380,15 @@ func DecodeTenth(data []byte) (Tenth, error) {
 // it to a Tenth.
 func decodeTenth(lexical []byte) (Tenth, error) {
 	normalized := collapseWhiteSpace(lexical)
+	var zero Tenth
 	if !integerPattern.Match(normalized) {
-		return 0, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 	if compareInteger(normalized, "0") < 0 {
-		return 0, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
 	if compareInteger(normalized, "10") > 0 {
-		return 0, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 10, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 10, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
 	v, err := parseInt(normalized)
 	return Tenth(v), err
