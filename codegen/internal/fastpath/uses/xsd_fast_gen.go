@@ -16,7 +16,8 @@ import (
 // DecodeZero is generated from element {urn:uses}zero declared at uses.xsd:4:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZero(data []byte) (Zero, error) {
 	var zero, v Zero
 	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -76,7 +77,8 @@ func DecodeZero(data []byte) (Zero, error) {
 // DecodeTwo is generated from element {urn:uses}two declared at uses.xsd:11:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeTwo(data []byte) (Two, error) {
 	var zero, v Two
 	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -152,7 +154,8 @@ func DecodeTwo(data []byte) (Two, error) {
 // DecodeReq is generated from element {urn:uses}req declared at uses.xsd:20:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeReq(data []byte) (Req, error) {
 	var zero, v Req
 	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -235,7 +238,8 @@ func DecodeReq(data []byte) (Req, error) {
 // DecodeReqs is generated from element {urn:uses}reqs declared at uses.xsd:29:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeReqs(data []byte) (Reqs, error) {
 	var zero, v Reqs
 	r := xmltree.NewReader("", bytes.NewReader(data))

@@ -310,9 +310,11 @@ type fastFunc struct {
 }
 
 // entryHeader renders the doc comment of the entry prefix+N, which does what
-// verb, "decodes" or "appends", says to a document of f's declaration.
+// verb, "decodes" or "appends", says to a document of f's declaration, and
+// names codec's function of the same prefix as the one whose verdict a
+// non-nil error leaves to.
 func (f fastFunc) entryHeader(prefix, verb string) string {
-	return fmt.Sprintf("// %s%s is generated from element %s declared at %s.\n// It %s a document whose document element that declaration governs,\n// as package github.com/kud360/goxsd8/codegen's doc states under \"The\n// Emitter seam\".\n", prefix, f.name, f.element.String(), f.loc, verb)
+	return fmt.Sprintf("// %s%s is generated from element %s declared at %s.\n// It %s a document whose document element that declaration governs,\n// as package github.com/kud360/goxsd8/codegen's doc states under \"The\n// Emitter seam\". A non-nil error is no verdict: package\n// github.com/kud360/goxsd8/codec's %s gives one.\n", prefix, f.name, f.element.String(), f.loc, verb, prefix)
 }
 
 // entryContent is the content of a fast function's document element by its

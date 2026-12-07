@@ -17,7 +17,8 @@ import (
 // DecodeReadings is generated from element {urn:readings}readings declared at readings.xsd:4:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeReadings(data []byte) (Readings, error) {
 	var zero, v Readings
 	r := xmltree.NewReader("", bytes.NewReader(data))

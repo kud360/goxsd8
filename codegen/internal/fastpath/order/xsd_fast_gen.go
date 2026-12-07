@@ -16,7 +16,8 @@ import (
 // DecodeOrder is generated from element {urn:o}order declared at order.xsd:3:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeOrder(data []byte) (Order, error) {
 	var zero, v Order
 	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -86,7 +87,8 @@ func DecodeOrder(data []byte) (Order, error) {
 // AppendOrder is generated from element {urn:o}order declared at order.xsd:3:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
-// Emitter seam".
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
 func AppendOrder(dst []byte, v Order) ([]byte, error) {
 	if len(v.Item) == 0 {
 		return dst, errUnwritten
