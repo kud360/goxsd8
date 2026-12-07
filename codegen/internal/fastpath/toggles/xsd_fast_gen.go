@@ -140,14 +140,15 @@ func parseToggles(lexical []byte) (int8, error) {
 // then maps it to a value of type int8.
 func decodeTogglesLevel(lexical []byte) (int8, error) {
 	normalized := collapseWhiteSpace(lexical)
+	var zero int8
 	if !integerPattern.Match(normalized) {
-		return 0, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 	if compareInteger(normalized, "127") > 0 {
-		return 0, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 127, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 127, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
 	if compareInteger(normalized, "-128") < 0 {
-		return 0, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -128, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -128, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
 	v, err := parseToggles(normalized)
 	return int8(v), err

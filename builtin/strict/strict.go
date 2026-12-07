@@ -35,8 +35,7 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     [value.DigitCounted] (totalDigits/fractionDigits) and [value.Canonical].
 //     It is deliberately NOT [value.Scaled]: decimal collapses precision, so
 //     1.0 and 1.00 are the same value. Its Mapping carries a [value.Emitter]
-//     for the eight sized Go integers, int8 to uint64, which the bounded
-//     integer builtins it governs decode to.
+//     for big.Rat, big.Int and the sized Go integers int8 to uint64.
 //   - xs:precisionDecimal — the (·numericalValue·, ·scale·, ·sign·) triple
 //     (xsd-precisionDecimal §3.1). [value.Ordered] (PARTIAL order, §3.1: −INF <
 //     numeric < +INF, NaN incomparable with everything including itself),

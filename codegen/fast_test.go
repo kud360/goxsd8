@@ -35,6 +35,7 @@ var fastGoldens = []struct{ pkg, documents string }{
 	{"uses", filepath.Join("internal", "fastpath", "uses")},
 	{"occurs", filepath.Join("internal", "fastpath", "occurs")},
 	{"lists", filepath.Join("internal", "fastpath", "lists")},
+	{"bignums", filepath.Join("internal", "fastpath", "bignums")},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -224,10 +225,26 @@ func TestEmitFastNone(t *testing.T) {
 		{"attribute int maxExclusive", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:maxExclusive value="9"/></xs:restriction>`)), strict.New()},
 		{"child int assertion", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:assertion test="$value gt 0"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute int pattern", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:pattern value="[0-9]+"/></xs:restriction>`)), strict.New()},
-		{"child integer", elementOnlyDecl("", `<xs:element name="i" type="xs:integer" maxOccurs="unbounded"/>`, attribute), strict.New()},
-		{"attribute integer", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:integer"/>`), strict.New()},
-		{"child decimal", elementOnlyDecl("", `<xs:element name="i" type="xs:decimal" maxOccurs="unbounded"/>`, attribute), strict.New()},
-		{"attribute decimal", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:decimal"/>`), strict.New()},
+		{"integer enumeration", restrict("xs:integer", `<xs:enumeration value="1"/>`), strict.New()},
+		{"integer totalDigits", restrict("xs:integer", `<xs:totalDigits value="3"/>`), strict.New()},
+		{"integer minExclusive", restrict("xs:integer", `<xs:minExclusive value="0"/>`), strict.New()},
+		{"integer maxExclusive", restrict("xs:integer", `<xs:maxExclusive value="9"/>`), strict.New()},
+		{"integer assertion", restrict("xs:integer", `<xs:assertion test="$value gt 0"/>`), strict.New()},
+		{"integer pattern", restrict("xs:integer", `<xs:pattern value="[0-9]+"/>`), strict.New()},
+		{"positiveInteger maxExclusive", restrict("xs:positiveInteger", `<xs:maxExclusive value="9"/>`), strict.New()},
+		{"decimal enumeration", restrict("xs:decimal", `<xs:enumeration value="1.5"/>`), strict.New()},
+		{"decimal totalDigits", restrict("xs:decimal", `<xs:totalDigits value="3"/>`), strict.New()},
+		{"decimal minExclusive", restrict("xs:decimal", `<xs:minExclusive value="0"/>`), strict.New()},
+		{"decimal maxExclusive", restrict("xs:decimal", `<xs:maxExclusive value="9.5"/>`), strict.New()},
+		{"decimal assertion", restrict("xs:decimal", `<xs:assertion test="$value gt 0"/>`), strict.New()},
+		{"decimal pattern", restrict("xs:decimal", `<xs:pattern value="[0-9]+(\.[0-9]+)?"/>`), strict.New()},
+		{"decimal fractionDigits 2", restrict("xs:decimal", `<xs:fractionDigits value="2"/>`), strict.New()},
+		{"decimal fractionDigits 0", restrict("xs:decimal", `<xs:fractionDigits value="0"/>`), strict.New()},
+		{"decimal fractionDigits 2 bounded", restrict("xs:decimal", `<xs:fractionDigits value="2"/><xs:maxInclusive value="9"/>`), strict.New()},
+		{"child decimal fractionDigits 0", elementOnlyDecl("", childOf(`<xs:restriction base="xs:decimal"><xs:fractionDigits value="0"/></xs:restriction>`), attribute), strict.New()},
+		{"attribute decimal totalDigits", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:decimal"><xs:totalDigits value="3"/></xs:restriction>`)), strict.New()},
+		{"list of decimal fractionDigits 2", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:decimal"><xs:fractionDigits value="2"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
+		{"list of integer enumeration", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:integer"><xs:enumeration value="1"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
 		{"child list", elementOnlyDecl("", childOf(`<xs:list itemType="xs:boolean"/>`), attribute), strict.New()},
 		{"attribute list", elementOnlyDecl("", child, attributeOf(`<xs:list itemType="xs:boolean"/>`)), strict.New()},
 		{"child boolean nil Emitter", elementOnlyDecl("", boolChild, attribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
@@ -395,6 +412,32 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 			"func decodeOI2(lexical []byte) (bool, error) {",
 			"func parseOI(lexical []byte) (int32, error) {",
 		}), nil},
+		{"integer child, decimal attribute", elementOnlyDecl("", `<xs:element name="i" type="xs:integer" maxOccurs="unbounded"/>`, `<xs:attribute name="k" type="xs:decimal"/>`), []string{
+			collapse,
+			`var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")`,
+			"func parseO(lexical []byte) (big.Rat, error) {",
+			"func decodeOK(lexical []byte) (big.Rat, error) {",
+			"func parseO2(lexical []byte) (big.Int, error) {",
+			"func decodeOI(lexical []byte) (big.Int, error) {",
+			"\t\t\t\t\t\ts, err := decodeOK([]byte(a.Value()))",
+			"\t\t\t\ts, err := decodeOI(content)",
+		}, []string{"func compareInteger(", "func compareDecimal(", "const ruleMinInclusiveValid"}},
+		{"bounded integer child, bounded decimal attribute", elementOnlyDecl("", childOf(`<xs:restriction base="xs:nonNegativeInteger"/>`), attributeOf(`<xs:restriction base="xs:decimal"><xs:minInclusive value="0.50"/></xs:restriction>`)), slices.Concat(integer, []string{
+			"func decodeOK(lexical []byte) (big.Rat, error) {",
+			`	if compareDecimal(normalized, "0.5") < 0 {`,
+			"func compareDecimal(lexical []byte, bound string) int {",
+			"func decodeOI(lexical []byte) (big.Int, error) {",
+			`	if compareInteger(normalized, "0") < 0 {`,
+		}), nil},
+		{"string child, bounded decimal attribute", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:decimal"><xs:maxInclusive value="-1.50"/></xs:restriction>`)), []string{
+			collapse,
+			"// decodeOK collapses the whiteSpace of a lexical, maps it to a value of",
+			"// type big.Rat, then compares that value with the bounds of its type's",
+			"func decodeOK(lexical []byte) (big.Rat, error) {",
+			`	if compareDecimal(normalized, "-1.5") > 0 {`,
+			`const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"`,
+			"func compareDecimal(lexical []byte, bound string) int {",
+		}, []string{"func compareInteger(", "var integerPattern"}},
 		{"oI list", elementOnlyDecl("", boolChild, byteAttribute) + `<xs:element name="oI"><xs:simpleType><xs:list itemType="xs:int"/></xs:simpleType></xs:element>`, slices.Concat(integer, []string{
 			"func decodeOK(lexical []byte) (int8, error) {",
 			"func decodeOI(lexical []byte) (OI, error) {",
@@ -549,7 +592,13 @@ func TestEmitFastStringList(t *testing.T) {
 // restrictInt is an element i whose anonymous simple type restricts xs:int by
 // facets.
 func restrictInt(facets string) string {
-	return `<xs:element name="i"><xs:simpleType><xs:restriction base="xs:int">` + facets + `</xs:restriction></xs:simpleType></xs:element>`
+	return restrict("xs:int", facets)
+}
+
+// restrict is an element i whose anonymous simple type restricts base by
+// facets.
+func restrict(base, facets string) string {
+	return `<xs:element name="i"><xs:simpleType><xs:restriction base="` + base + `">` + facets + `</xs:restriction></xs:simpleType></xs:element>`
 }
 
 // TestEmitFastIntegerRestatements pins integerStagesOf's admissions beyond
@@ -561,6 +610,26 @@ func TestEmitFastIntegerRestatements(t *testing.T) {
 		if src := fastSource(t, schema, strict.New()); !bytes.Contains(src, []byte("func decodeI(")) {
 			t.Errorf("%s: Generate writes xsd_fast_gen.go %q, want a source holding decodeI", facets, src)
 		}
+	}
+}
+
+// TestFacetStagesSizedBounds is the regression row of the bound rule the
+// package doc's "# The Emitter seam" states for a sized integer: xs:integer,
+// which has no bound, gets integer stages of no bound stage under
+// AtomicBigInt and none under AtomicInt64.
+func TestFacetStagesSizedBounds(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"/>`)
+	td, _ := schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "integer"})
+	st, isSimple := td.(*xsd.SimpleType)
+	if !isSimple {
+		t.Fatal("the schema holds no xs:integer")
+	}
+	stage, ok, err := facetStages(schema, strict.New(), st, goshape.AtomicBigInt)
+	if s, isInteger := stage.stages.(integerStages); !ok || err != nil || !isInteger || len(s.bounds) != 0 {
+		t.Errorf("facetStages(xs:integer, AtomicBigInt) = (%+v, %v, %v), want integer stages of no bound, true", stage, ok, err)
+	}
+	if stage, ok, err := facetStages(schema, strict.New(), st, goshape.AtomicInt64); ok || err != nil {
+		t.Errorf("facetStages(xs:integer, AtomicInt64) = (%+v, %v, %v), want ok false", stage, ok, err)
 	}
 }
 
@@ -579,9 +648,9 @@ func TestEmitFastFoldsBounds(t *testing.T) {
 
 // plusBackend is a value.Backend mapping name alone, with strict's xs:decimal
 // Mapping but for a Canonical writing a + before strict's canonical form,
-// which canonicalInteger does not match, or, where nilCanonical, a nil
-// Canonical, and no Emitter, which value.Mapping.Emitter binds to the
-// Canonical replaced.
+// which neither canonicalInteger nor canonicalDecimal matches, or, where
+// nilCanonical, a nil Canonical, and no Emitter, which value.Mapping.Emitter
+// binds to the Canonical replaced.
 type plusBackend struct {
 	name         xsd.QName
 	nilCanonical bool
@@ -622,13 +691,68 @@ func TestFoldBoundDeclaringMapping(t *testing.T) {
 	}
 	b := value.Override(strict.New(), plusBackend{name: xsd.QName{Local: "t"}})
 	i := slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetMinInclusive })
-	if canonical, ok, err := foldBound(schema, b, st, eff[i]); canonical != "-32768" || !ok || err != nil {
+	if canonical, ok, err := foldBound(schema, b, st, eff[i], canonicalInteger); canonical != "-32768" || !ok || err != nil {
 		t.Errorf("foldBound(xs:short's minInclusive) = (%q, %v, %v), want (\"-32768\", true, nil)", canonical, ok, err)
 	}
 	i = slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetMaxInclusive })
 	for _, b := range []value.Backend{b, value.Override(strict.New(), plusBackend{xsd.QName{Local: "t"}, true})} {
-		if canonical, ok, err := foldBound(schema, b, st, eff[i]); ok || err != nil {
+		if canonical, ok, err := foldBound(schema, b, st, eff[i], canonicalInteger); ok || err != nil {
 			t.Errorf("foldBound(t's maxInclusive) = (%q, %v, %v), want ok false and no error", canonical, ok, err)
+		}
+	}
+}
+
+// TestFoldBoundDecimal pins foldBound's canonicalDecimal test: d's
+// maxInclusive 1.50, folded by strict's xs:decimal Mapping, is the canonical
+// decimal 1.5, and folded by d's own mapping, which plusBackend renders
+// "+1.5", answers ok false.
+func TestFoldBoundDecimal(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:simpleType name="d"><xs:restriction base="xs:decimal"><xs:maxInclusive value="1.50"/></xs:restriction></xs:simpleType></xs:schema>`)
+	td, _ := schema.Type(xsd.QName{Local: "d"})
+	st, isSimple := td.(*xsd.SimpleType)
+	if !isSimple {
+		t.Fatal("the schema holds no simple type d")
+	}
+	eff, err := st.EffectiveFacets(schema)
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetMaxInclusive })
+	if canonical, ok, err := foldBound(schema, strict.New(), st, eff[i], canonicalDecimal); canonical != "1.5" || !ok || err != nil {
+		t.Errorf("foldBound(d's maxInclusive) = (%q, %v, %v), want (\"1.5\", true, nil)", canonical, ok, err)
+	}
+	b := value.Override(strict.New(), plusBackend{name: xsd.QName{Local: "d"}})
+	if canonical, ok, err := foldBound(schema, b, st, eff[i], canonicalDecimal); canonical != "+1.5" || ok || err != nil {
+		t.Errorf("foldBound(d's maxInclusive) under plusBackend = (%q, %v, %v), want (\"+1.5\", false, nil)", canonical, ok, err)
+	}
+}
+
+// TestCanonicalDecimal holds canonicalDecimal to strict's xs:decimal
+// Canonical: each canonical form Canonical renders for decimalLexicals
+// matches it, and none of nonCanonical, each a lexical of a decimal value
+// spelled other than canonically, does.
+func TestCanonicalDecimal(t *testing.T) {
+	m, ok := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
+	if !ok {
+		t.Fatal("strict maps no xs:decimal")
+	}
+	decimalLexicals := []string{"0", "-0", "+0", "0.0", "-.0", "007", "-10", "1.5", "1.50", "+01.5000", "-1.5", "-01.50", ".5", "5.", "0.5000001", "-0.0000001", "10.20", "100", "-99999999999999999999.000100"}
+	for _, lexical := range decimalLexicals {
+		v, err := m.Parse(lexical, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		form, err := m.Canonical(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !canonicalDecimal.MatchString(form) {
+			t.Errorf("%q: Canonical renders %q, which canonicalDecimal does not match", lexical, form)
+		}
+	}
+	for _, lexical := range []string{"+1.5", "1.50", "01.5", ".5", "5.", "-0", "0.0", "1.0", "+0", "00", "-.5", "1e3"} {
+		if canonicalDecimal.MatchString(lexical) {
+			t.Errorf("canonicalDecimal matches %q", lexical)
 		}
 	}
 }

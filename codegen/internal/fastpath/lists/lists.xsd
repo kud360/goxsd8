@@ -63,6 +63,16 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+  <xs:element name="integers">
+    <xs:simpleType>
+      <xs:list itemType="xs:integer"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="decimals">
+    <xs:simpleType>
+      <xs:list itemType="xs:decimal"/>
+    </xs:simpleType>
+  </xs:element>
   <xs:element name="pat">
     <xs:simpleType>
       <xs:restriction base="intList">
