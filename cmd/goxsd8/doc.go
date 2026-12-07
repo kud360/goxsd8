@@ -720,10 +720,11 @@
 // mapping is not whole: the inputs it still declines (its doc's Every decline)
 // reach the exit-4 decline line above rather than a verdict. Code generation is
 // codegen.Generate, which gen calls once with one Target per -schema/-out pair;
-// it emits Go types for M9's first slice of schema shapes, and the constructs
-// outside that slice reach gen's exit-4 decline line. The capabilities this
-// page reserves are not whole library routes either: codec (M10) decodes a
-// narrow slice through codec.Decode and encodes nothing, and validate/bersrc
+// it emits Go types for M9's first slice of schema shapes, and beside them the
+// fast functions usage's gen block names, and the constructs outside that
+// slice reach gen's exit-4 decline line. The capabilities this page reserves
+// are not whole library routes either: codec (M10) decodes and encodes a
+// narrow slice through codec.Decode and codec.Append, and validate/bersrc
 // (M11) exports nothing yet, so no subcommand decodes, encodes or reads a BER
 // instance until those milestones land. Error output is stable and
 // line-oriented for scripting.
