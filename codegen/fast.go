@@ -71,7 +71,7 @@ func collapseRuns(trimmed []byte) []byte {
 `
 
 // whiteSpaceSource is the fast file's test of one byte against XML 1.0's [3]
-// S, which collapseSource and elementOnlySource call.
+// S, which collapseSource, elementOnlySource and listSource call.
 const whiteSpaceSource = `
 // isWhiteSpace reports whether c is #x20, #x9, #xA or #xD.
 func isWhiteSpace(c byte) bool {
@@ -180,7 +180,7 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 `
 
 // rootContentSource is the document stage of each Decode function of a
-// simpleRoot, which runs ahead of its decodeN.
+// simpleRoot or a listRoot, which runs ahead of its decodeN.
 const rootContentSource = `
 // rootContent returns the character content of data's document element, ok
 // true, when data is a well-formed document whose document element has the
@@ -228,6 +228,36 @@ func whiteSpaceOnly(data string) bool {
 		}
 	}
 	return true
+}
+`
+
+// listSource is the split the decodeN of each listRoot makes of its lexical.
+const listSource = `
+// nextItem returns the first item of lexical, a list's lexical, and the bytes
+// after it: the run of bytes up to the first of XML 1.0's [3] S after any S
+// leading lexical, empty where nothing but S remains. A list's items are
+// separated at white space (Datatypes §2.4.1.2) after the list's whiteSpace
+// collapse (rf-whiteSpace, Datatypes §4.3.6), so the items nextItem finds are
+// those the collapsed lexical holds between its #x20s.
+func nextItem(lexical []byte) (item, rest []byte) {
+	start := 0
+	for start < len(lexical) && isWhiteSpace(lexical[start]) {
+		start++
+	}
+	end := start
+	for end < len(lexical) && !isWhiteSpace(lexical[end]) {
+		end++
+	}
+	return lexical[start:end], lexical[end:]
+}
+
+// countItems returns the number of items nextItem finds in lexical.
+func countItems(lexical []byte) int {
+	n := 0
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		n++
+	}
+	return n
 }
 `
 
@@ -318,14 +348,15 @@ func (f fastFunc) entryHeader(prefix, verb string) string {
 }
 
 // entryContent is the content of a fast function's document element by its
-// governing type's {variety} (§3.4.1, ct-content_type): a simpleRoot or an
-// elementOnly, sealed by isEntryContent, the sealed sum STYLE T2 allows a
-// schema-closed set.
+// governing type's {variety} (§3.4.1, ct-content_type, and Datatypes §2.4.1):
+// a simpleRoot, a listRoot or an elementOnly, sealed by isEntryContent, the
+// sealed sum STYLE T2 allows a schema-closed set.
 type entryContent interface{ isEntryContent() }
 
 // simpleRoot is the content of a document element whose governing type is a
-// simple type: character content, which decodeN, whose doc comment is header,
-// maps through collapse and then leaf.
+// simple type of {variety} other than list: character content, which
+// decodeN, whose doc comment is header, maps through collapse and then
+// leaf.
 type simpleRoot struct {
 	header   string
 	leaf     leaf
@@ -333,6 +364,54 @@ type simpleRoot struct {
 }
 
 func (simpleRoot) isEntryContent() {}
+
+// listRoot is the content of a document element whose governing type is a
+// simple type of {variety} list (Datatypes §2.4.1.2): character content, which
+// decodeN, whose doc comment is header, splits into items at each run of XML
+// 1.0's S, maps each through item, and counts against counts.
+type listRoot struct {
+	header string
+	item   leafStages
+	counts lengths
+}
+
+func (listRoot) isEntryContent() {}
+
+// lengths are a list type's length, minLength and maxLength facets, each its
+// {value}, nil where the type's {facets} holds none of that kind: each a
+// count stage of a listRoot's decodeN, which measures the list in items
+// (cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid, clause 2
+// each).
+type lengths struct{ length, minLength, maxLength *int }
+
+// countStage is one of lengths' stages as a decodeN renders it: the rule
+// constant it charges, that rule's title, Datatypes section and ID, the
+// comparison of the number of items with limit, the facet's {value}, that
+// fails it, and the requirement its message states.
+type countStage struct {
+	constant, title, section, rule, fails, requirement string
+	limit                                              int
+}
+
+// stages returns l's count stages in the order a decodeN tests them: length,
+// minLength, then maxLength, each where l holds it.
+func (l lengths) stages() []countStage {
+	var stages []countStage
+	for _, s := range []struct {
+		limit *int
+		stage countStage
+	}{
+		{l.length, countStage{constant: "ruleLengthValid", title: "Length Valid", section: "4.3.1.3", rule: "cvc-length-valid", fails: "!=", requirement: "exactly"}},
+		{l.minLength, countStage{constant: "ruleMinLengthValid", title: "minLength Valid", section: "4.3.2.3", rule: "cvc-minLength-valid", fails: "<", requirement: "at least"}},
+		{l.maxLength, countStage{constant: "ruleMaxLengthValid", title: "maxLength Valid", section: "4.3.3.3", rule: "cvc-maxLength-valid", fails: ">", requirement: "at most"}},
+	} {
+		if s.limit != nil {
+			s.stage.limit = *s.limit
+			stages = append(stages, s.stage)
+		}
+	}
+	return stages
+}
 
 // elementOnly is the content of a document element whose governing type is a
 // complex type of element-only content in the shape the package doc's "# The
@@ -359,12 +438,18 @@ type particle struct {
 // member is the element declaration of one of an elementOnly's particles, or
 // the attribute declaration of one of its attribute uses: its expanded name,
 // the field of N that holds its values, as the walk that wrote xsd_gen.go
-// named it, and the leaf that maps its character content or normalized value.
-// collapse is its whiteSpace stage collapse and the stages after it, nil for a
-// leaf whose whiteSpace is preserve, which gets no stage.
+// named it, and the leaf and stages that map its character content or
+// normalized value.
 type member struct {
-	name     xsd.QName
-	field    string
+	name  xsd.QName
+	field string
+	leafStages
+}
+
+// leafStages is what memberLeaf gives a leaf type: the leaf mapping a lexical
+// of it, and collapse, its whiteSpace stage collapse and the stages after it,
+// nil for a leaf whose whiteSpace is preserve, which gets no stage.
+type leafStages struct {
 	leaf     leaf
 	collapse *collapseStage
 }
@@ -439,24 +524,27 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 // renderFast returns the source of the fast file of the package pkg holding
 // funcs, or nil when it renders no function: for each, in order, the exported
 // entry DecodeN, unless declared, the names of the package's declarations in
-// xsd_gen.go, holds DecodeN, then, for a simpleRoot, the unexported decodeN,
-// rendered either way, and, for an elementOnly that appends admits, the
-// exported entry AppendN, unless declared holds AppendN; each distinct
-// function an Emitter writes for a leaf they call, once, as its own function;
-// and, for each distinct leaf of an elementOnly whose whiteSpace collapses
-// that a rendered DecodeN calls, its stages and that function, once, as its
-// own staged function. One allocator names the last two kinds: it first
-// reserves each simpleRoot's decodeN, then names an Emitter's function parseN
-// and a staged function decodeNF, N the type of the first fast function that
-// calls it and F the field of the first member whose leaf it maps, unless a
-// function of other source holds that name, in which case it appends the
-// least integer from 2 that frees it. The helpers the rendered functions call
-// follow: entrySource's where a DecodeN is rendered, appendSource's where an
-// AppendN is, rootContent where a simpleRoot's DecodeN is, whiteSpaceOnly
-// where an elementOnly's is, the integer stages' where a rendered chain has
-// them, collapseWhiteSpace where a decodeN or a staged function is rendered,
-// and isWhiteSpace where either of the last two is. Its error is a Go source
-// fault.
+// xsd_gen.go, holds DecodeN, then, for a simpleRoot or a listRoot, the
+// unexported decodeN, rendered either way, and, for an elementOnly that
+// appends admits, the exported entry AppendN, unless declared holds AppendN;
+// each distinct function an Emitter writes for a leaf they call, once, as its
+// own function; and, for each distinct leaf of an elementOnly's member or of a
+// listRoot's item whose whiteSpace collapses that a rendered decode function
+// calls, its stages and that function, once, as its own staged function. One
+// allocator names the last two kinds: it first reserves each simpleRoot's and
+// listRoot's decodeN, then names an Emitter's function parseN and a staged
+// function decodeNF, N the type of the first fast function that calls it and
+// F the field of the first member whose leaf it maps, or Item where that is a
+// listRoot's item, unless a function of other source holds that name, in which
+// case it appends the least integer from 2 that frees it. The helpers the
+// rendered functions call follow: entrySource's where a DecodeN is rendered,
+// appendSource's where an AppendN is, rootContent where a simpleRoot's or a
+// listRoot's DecodeN is, whiteSpaceOnly where an elementOnly's is, nextItem
+// and countItems where a listRoot's decodeN is, the integer stages' where a
+// rendered chain has them, collapseWhiteSpace where a simpleRoot's decodeN or
+// a staged function is rendered, and isWhiteSpace where an elementOnly's
+// DecodeN, a listRoot's decodeN or either of the last two is. Its error is a
+// Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	var imports []string
@@ -466,7 +554,8 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	// reserved decodeNs hold no source.
 	var named [][2]string
 	for _, f := range funcs {
-		if _, simple := f.content.(simpleRoot); simple {
+		switch f.content.(type) {
+		case simpleRoot, listRoot:
 			named = append(named, [2]string{"", "decode" + f.name})
 		}
 	}
@@ -509,23 +598,24 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		}
 		return stagesSource(c, parse, result)
 	}
-	// leafFunction returns the name of the function mapping m's leaf in a
-	// DecodeN of the type n: the Emitter's function for a leaf whose
-	// whiteSpace is preserve, and otherwise the staged function, which it
-	// renders the first time a DecodeN calls it.
-	leafFunction := func(m member, n string) string {
-		p := parse(m.leaf, n)
-		if m.collapse == nil {
+	// leafFunction returns the name of the function mapping ls's leaf in a
+	// decode function of the fast function whose type is n: the Emitter's
+	// function for a leaf whose whiteSpace is preserve, and otherwise the
+	// staged function, which it renders the first time a decode function
+	// calls it.
+	leafFunction := func(ls leafStages, n, staged string) string {
+		p := parse(ls.leaf, n)
+		if ls.collapse == nil {
 			return p
 		}
-		body := chain(*m.collapse, p, m.leaf.target.String())
-		name, fresh := allocate(body, "decode"+n+m.field)
+		body := chain(*ls.collapse, p, ls.leaf.target.String())
+		name, fresh := allocate(body, staged)
 		if fresh {
-			fmt.Fprintf(&parses, "\n%sfunc %s(lexical []byte) (%s, error) {\n%s", stagedHeader(name, *m.collapse, m.leaf.target), name, m.leaf.target, body)
+			fmt.Fprintf(&parses, "\n%sfunc %s(lexical []byte) (%s, error) {\n%s", stagedHeader(name, *ls.collapse, ls.leaf.target), name, ls.leaf.target, body)
 		}
 		return name
 	}
-	var roots, children, appended bool
+	var roots, listed, children, appended bool
 	for _, f := range funcs {
 		entry := !slices.Contains(declared, "Decode"+f.name)
 		if entry && entries.Len() == 0 {
@@ -539,15 +629,25 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 				roots = true
 			}
 			fmt.Fprintf(&decodes, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n%s", c.header, f.name, chain(c.collapse, parse(c.leaf, f.name), f.name))
+		case listRoot:
+			if entry {
+				decodes.WriteString(f.rootEntry())
+				roots = true
+			}
+			decodes.WriteString(c.decodeSource(f.name, leafFunction(c.item, f.name, "decode"+f.name+"Item")))
+			if len(c.counts.stages()) > 0 {
+				imports = append(imports, xsderrPath)
+			}
+			listed = true
 		case elementOnly:
 			if entry {
 				uses := make([]string, len(c.uses))
 				for j, u := range c.uses {
-					uses[j] = leafFunction(u.member, f.name)
+					uses[j] = leafFunction(u.leafStages, f.name, "decode"+f.name+u.field)
 				}
 				particles := make([]string, len(c.children))
 				for i, p := range c.children {
-					particles[i] = leafFunction(p.member, f.name)
+					particles[i] = leafFunction(p.leafStages, f.name, "decode"+f.name+p.field)
 				}
 				decodes.WriteString(f.elementOnlyEntry(c, uses, particles))
 				children = true
@@ -585,7 +685,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	for _, s := range []struct {
 		emit   bool
 		source string
-	}{{appended, appendSource}, {roots, rootContentSource}, {children, elementOnlySource}, {pattern != "", integer}, {collapsed, collapseSource}, {collapsed || children, whiteSpaceSource}} {
+	}{{appended, appendSource}, {roots, rootContentSource}, {children, elementOnlySource}, {listed, listSource}, {pattern != "", integer}, {collapsed, collapseSource}, {collapsed || children || listed, whiteSpaceSource}} {
 		if s.emit {
 			src.WriteString(s.source)
 		}
@@ -597,8 +697,9 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	return out, nil
 }
 
-// rootEntry renders the DecodeN of a simpleRoot: rootContent's document
-// stage, then decodeN, either failing being errUndecided with N's zero value.
+// rootEntry renders the DecodeN of a simpleRoot or a listRoot: rootContent's
+// document stage, then decodeN, either failing being errUndecided with N's
+// zero value.
 func (f fastFunc) rootEntry() string {
 	return fmt.Sprintf(`
 %sfunc Decode%[2]s(data []byte) (%[2]s, error) {
@@ -614,6 +715,34 @@ func (f fastFunc) rootEntry() string {
 	return v, nil
 }
 `, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local)
+}
+
+// decodeSource renders the decodeN of c, a listRoot whose type is n, item
+// being the function mapping each of its items: it makes a non-nil N with
+// room for each item countItems counts, appends the value item maps each item
+// nextItem finds to, in order, returning nil and the first error item
+// returns, and then tests the number of items against each of c's count
+// stages, returning nil and an error charging that stage's rule for the first
+// it fails.
+func (c listRoot) decodeSource(n, item string) string {
+	var counts strings.Builder
+	for _, s := range c.counts.stages() {
+		message := fmt.Sprintf("the list %%q holds %%d items, but %s clause 2 requires %s %d", s.rule, s.requirement, s.limit)
+		fmt.Fprintf(&counts, "\t// %s is %s (Datatypes §%s).\n\tconst %[1]s xsderr.Rule = %[4]q\n\tif len(v) %[5]s %[6]d {\n\t\treturn nil, xsderr.New(%[1]s, xsderr.Loc{}, %[7]q, lexical, len(v))\n\t}\n", s.constant, s.title, s.section, s.rule, s.fails, s.limit, message)
+	}
+	return fmt.Sprintf(`
+%[1]sfunc decode%[2]s(lexical []byte) (%[2]s, error) {
+	v := make(%[2]s, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := %[3]s(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+%[4]s	return v, nil
+}
+`, c.header, n, item, counts.String())
 }
 
 // elementOnlyEntry renders the DecodeN of c, an elementOnly whose j-th
@@ -807,7 +936,7 @@ func (f fastFunc) appendEntry(child, attr member, parseAttr, parseChild string) 
 
 // stagesSource renders the body, from its first statement to its closing
 // brace, of a function of a lexical that returns result: a simpleRoot's
-// decodeN and a member's staged function alike. The body chains c, the
+// decodeN and a staged function alike. The body chains c, the
 // whiteSpace collapse, then c's integer stages, if any, then parse, the
 // function the Emitter wrote, whose value it converts to result.
 func stagesSource(c collapseStage, parse, result string) string {
@@ -832,8 +961,9 @@ func stagesSource(c collapseStage, parse, result string) string {
 }
 
 // stagedHeader renders the doc comment of the staged function name, which
-// maps a member's leaf to target through the stages c. It names no
-// declaration: members of more than one declaration share it.
+// maps the leaf of a member or of a listRoot's item to target through the
+// stages c. It names no declaration: the members and items of more than one
+// declaration share it.
 func stagedHeader(name string, c collapseStage, target reflect.Type) string {
 	if c.integer == nil {
 		return fmt.Sprintf("// %s collapses the whiteSpace of a lexical, then maps it to a\n// value of type %s.\n", name, target)
@@ -844,9 +974,11 @@ func stagedHeader(name string, c collapseStage, target reflect.Type) string {
 // fastFunction returns the fast function of the top-level element declaration
 // decl, whose type N the walk named; ok is false where it emits none. It
 // emits one where the package doc's "# The Emitter seam" says the fast file
-// holds one: admissible gives decl a governing type, and simpleRootOf admits
-// it as a simple type or elementOnlyOf as a complex one, under b. Its loc is
-// decl's Loc, rendered against base.
+// holds one: admissible gives decl a governing type, and, under b, listRootOf
+// admits it as a simple type of {variety} list, simpleRootOf as any other
+// simple type, or elementOnlyOf as a complex one. Its loc is decl's Loc,
+// rendered against base. {variety} is a closed sum, so its switch is STYLE
+// T2's sealed-sum exception.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, base string) (f fastFunc, ok bool, err error) {
 	td, ok, err := e.admissible(decl)
 	if err != nil || !ok {
@@ -856,7 +988,17 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 	var content entryContent
 	switch t := td.(type) {
 	case *xsd.SimpleType:
-		content, ok, err = e.simpleRootOf(decl, t, b, base, name)
+		var variety xsd.Variety
+		variety, err = t.Variety(e.schema)
+		if err != nil {
+			return fastFunc{}, false, err
+		}
+		switch variety.(type) {
+		case xsd.List:
+			content, ok, err = e.listRootOf(decl, t, b, base, name)
+		default:
+			content, ok, err = e.simpleRootOf(decl, t, b, base, name)
+		}
 	case xsd.ComplexType:
 		content, ok, err = e.elementOnlyOf(t, b, name)
 	}
@@ -949,26 +1091,86 @@ func (e *emitter) collapseLeaf(st *xsd.SimpleType, b value.Backend) (leaf, colla
 	return l, stage, true, nil
 }
 
-// memberLeaf returns the leaf of td, the type of an elementOnly's member, and
-// its whiteSpace stage collapse, where the package doc's "# The Emitter seam"
-// admits it: stringLeaf's, with no stage, for xs:string itself, compared by
-// identity with the schema's builtin, and collapseLeaf's for any other simple
-// type.
-func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leaf, *collapseStage, bool, error) {
+// listRootOf returns the listRoot of st, a simple type of {variety} list
+// governing the top-level element declaration decl, whose type the walk named
+// name, where the package doc's "# The Emitter seam" admits st: memberLeaf
+// admits its {item type definition} under b, and each of its effective facets
+// is a whiteSpace collapse or a length, minLength or maxLength whose {value} is
+// one integer that strconv.ParseInt reads into an int and is not negative.
+// Any other facet, a pattern, an enumeration and assertions among them,
+// declines st. Its header names decl and its Loc, rendered against base, and
+// st.
+func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (listRoot, bool, error) {
+	item, err := st.Item(e.schema)
+	if err != nil {
+		return listRoot{}, false, err
+	}
+	ls, ok, err := e.memberLeaf(item, b)
+	if err != nil || !ok {
+		return listRoot{}, false, err
+	}
+	eff, err := st.EffectiveFacets(e.schema)
+	if err != nil {
+		return listRoot{}, false, err
+	}
+	var counts lengths
+	for _, ef := range eff {
+		values := ef.Facet().Values()
+		var limit **int
+		switch ef.Facet().Kind() {
+		case xsd.FacetWhiteSpace:
+			if !slices.Equal(values, []string{"collapse"}) {
+				return listRoot{}, false, nil
+			}
+			continue
+		case xsd.FacetLength:
+			limit = &counts.length
+		case xsd.FacetMinLength:
+			limit = &counts.minLength
+		case xsd.FacetMaxLength:
+			limit = &counts.maxLength
+		default:
+			return listRoot{}, false, nil
+		}
+		if len(values) != 1 {
+			return listRoot{}, false, nil
+		}
+		n, err := strconv.ParseInt(values[0], 10, 0)
+		if err != nil || n < 0 {
+			//nolint:nilerr // a {value} no int holds declines the fast function: the runtime path still decides the type.
+			return listRoot{}, false, nil
+		}
+		count := int(n)
+		*limit = &count
+	}
+	steps := "splits a lexical of %[3]s into its items at each run of\n// white space, then maps each to an element of a %[4]s"
+	if len(counts.stages()) > 0 {
+		steps = "splits a lexical of %[3]s into its items at each run of\n// white space, maps each to an element of a %[4]s, then counts them against\n// its length facets"
+	}
+	header := fmt.Sprintf("// decode%[4]s is generated from element %[1]s declared at %[2]s.\n// It "+steps+".\n", decl.Name().String(), headerLoc(base, decl.Loc()), typeName(st), name)
+	return listRoot{header: header, item: ls, counts: counts}, true, nil
+}
+
+// memberLeaf returns the leafStages of td, the type of an elementOnly's member
+// or a listRoot's {item type definition}, where the package doc's "# The
+// Emitter seam" admits it: stringLeaf's leaf, with no stage, for xs:string
+// itself, compared by identity with the schema's builtin, and collapseLeaf's
+// leaf and stage for any other simple type.
+func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages, bool, error) {
 	builtin, _ := e.schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"})
 	if td == builtin {
 		l, ok, err := e.stringLeaf(td, b)
-		return l, nil, ok, err
+		return leafStages{leaf: l}, ok, err
 	}
 	st, isSimple := td.(*xsd.SimpleType)
 	if !isSimple {
-		return leaf{}, nil, false, nil
+		return leafStages{}, false, nil
 	}
 	l, stage, ok, err := e.collapseLeaf(st, b)
 	if err != nil || !ok {
-		return leaf{}, nil, false, err
+		return leafStages{}, false, err
 	}
-	return l, &stage, true, nil
+	return leafStages{leaf: l, collapse: &stage}, true, nil
 }
 
 // elementOnlyOf returns the elementOnly of t, the governing type of the
@@ -1012,13 +1214,13 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 		if err != nil || !ok {
 			return elementOnly{}, false, err
 		}
-		l, stage, ok, err := e.memberLeaf(td, b)
+		ls, ok, err := e.memberLeaf(td, b)
 		if err != nil || !ok {
 			return elementOnly{}, false, err
 		}
 		s, _ := goshape.ParticleShape(occurs, false)
-		want = append(want, shapedGoType(s, l.target.String()))
-		children = append(children, particle{member: member{name: decl.Name(), leaf: l, collapse: stage}, optional: occurs.Min() == 0, repeated: occurs.IsUnbounded()})
+		want = append(want, shapedGoType(s, ls.leaf.target.String()))
+		children = append(children, particle{member: member{name: decl.Name(), leafStages: ls}, optional: occurs.Min() == 0, repeated: occurs.IsUnbounded()})
 	}
 	var uses []attributeUse
 	for _, u := range t.AttributeUses() {
@@ -1039,12 +1241,12 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 		if !ok {
 			return elementOnly{}, false, fmt.Errorf("attribute %s at %s: its {type definition} does not resolve", attr.Name().Display(), attr.Loc())
 		}
-		l, stage, ok, err := e.memberLeaf(atd, b)
+		ls, ok, err := e.memberLeaf(atd, b)
 		if err != nil || !ok {
 			return elementOnly{}, false, err
 		}
-		want = append(want, shapedGoType(goshape.AttributeShape(e.schema, u, false), l.target.String()))
-		uses = append(uses, attributeUse{member: member{name: attr.Name(), leaf: l, collapse: stage}, required: u.Required()})
+		want = append(want, shapedGoType(goshape.AttributeShape(e.schema, u, false), ls.leaf.target.String()))
+		uses = append(uses, attributeUse{member: member{name: attr.Name(), leafStages: ls}, required: u.Required()})
 	}
 	i := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == name })
 	if i < 0 || !slices.Equal(goTypes(e.decls[i].fields), want) {

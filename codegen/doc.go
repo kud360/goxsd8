@@ -1139,8 +1139,11 @@
 // {identity-constraint definitions} and has one governing type, which is
 // either
 //
-//   - a simple type whose Go type is over bool or one of the eight sized
-//     integers int8 to uint64; or
+//   - a simple type of {variety} atomic whose Go type is over bool or one of
+//     the eight sized integers int8 to uint64;
+//   - a simple type of {variety} list whose {item type definition} is a leaf
+//     type and whose facets are none but a whiteSpace collapse and a length,
+//     minLength or maxLength whose {value} a Go int holds; or
 //   - a complex type with no {assertions} (cvc-complex-type clause 6), no
 //     {attribute wildcard}, and element-only content with no {open content},
 //     whose content particle occurs exactly once and whose term is an inline
@@ -1152,28 +1155,38 @@
 //     no two of them sharing an expanded name; and whose {attribute uses},
 //     none or any number, each have no effective value constraint and a
 //     declaration outside the XML Schema Instance namespace whose type is a
-//     leaf type, a leaf type being xs:string itself, having no facet but a
-//     whiteSpace preserve, or a simple type the first bullet admits,
+//     leaf type,
 //
-// and only when each such type's governing mapping carries an Emitter that
-// emits a function literal for that type's Go type, string for xs:string,
-// importing nothing beyond the standard library and xsderr. A simple type over
-// bool must have no facet but a whiteSpace collapse; one over an integer no
-// facet but a whiteSpace collapse, xs:integer's pattern, fractionDigits 0, and
-// at least one minInclusive and one maxInclusive, so a declaration whose type,
-// or one of whose complex type's leaf types, has an enumeration, totalDigits,
-// an exclusive bound, an assertion or a pattern of any other {value} gets no
-// fast function. The fast function of a simple type chains the whiteSpace
-// stage, for an integer the pattern stage, compiled at generation time from
-// regex.Translate's output into a standard-library regexp, and a stage per
-// bound facet, comparing sign and digits with the bound's {value} folded to a
-// canonical integer, and then the Emitter's function. The bound stages precede
-// that function, so a value outside the Go type's range is charged to the
-// bound facet, as codec's runtime path charges it. A complex type's leaf of
-// xs:string, whose whiteSpace is preserve, gets the Emitter's function alone;
-// a leaf over bool or an integer gets the chain a simple type's fast function
-// is, in a function of its own that the fast file holds once however many
-// leaves call it. The fast file holds each Emitter's function once as its own
+// a leaf type being xs:string itself, having no facet but a whiteSpace
+// preserve, or a simple type the first bullet admits, and only when the
+// governing mapping of each such type but a list, and of a list's {item type
+// definition}, carries an Emitter that emits a function literal for that
+// type's Go type, string for xs:string, importing nothing beyond the standard
+// library and xsderr. A simple type over bool must have no facet but a
+// whiteSpace collapse; one over an integer no facet but a whiteSpace collapse,
+// xs:integer's pattern, fractionDigits 0, and at least one minInclusive and
+// one maxInclusive, so a declaration whose type, one of whose complex type's
+// leaf types, or whose list's {item type definition}, has an enumeration,
+// totalDigits, an exclusive bound, an assertion or a pattern of any other
+// {value} gets no fast function, and neither does one whose list type has a
+// pattern, an enumeration or an assertion. The fast function of an atomic
+// simple type chains the whiteSpace stage, for an integer the pattern stage,
+// compiled at generation time from regex.Translate's output into a
+// standard-library regexp, and a stage per bound facet, comparing sign and
+// digits with the bound's {value} folded to a canonical integer, and then the
+// Emitter's function. The bound stages precede that function, so a value
+// outside the Go type's range is charged to the bound facet, as codec's
+// runtime path charges it. A complex type's leaf of xs:string, whose
+// whiteSpace is preserve, gets the Emitter's function alone; a leaf over bool
+// or an integer gets the chain an atomic simple type's fast function is, in a
+// function of its own that the fast file holds once however many leaves call
+// it. The fast function of a list splits its character content into items at
+// each run of XML 1.0's S, which is the list's whiteSpace collapse and then
+// its split at each #x20 (Datatypes §2.4.1.2), maps each item as a complex
+// type maps a leaf of its {item type definition}, and then tests the number of
+// items against each length, minLength and maxLength, which measure a list in
+// items (cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid, clause
+// 2 each). The fast file holds each Emitter's function once as its own
 // function however many fast functions call it. The agreement each fast
 // function keeps with codec's runtime path is the one package codec's doc
 // states in "# Runtime and generated paths".
@@ -1185,20 +1198,22 @@
 //
 // unless xsd_gen.go declares a type named DecodeN. A nil error means
 // codec.Decode[N], called with the target's Schema and Backend and no option,
-// returns a pointer to a value equal to the one DecodeN returns. Any other
-// error wraps errors.ErrUnsupported and nothing else, comes with the zero N
-// and is no verdict on data: DecodeN returns it for every document it does not
-// decide, valid, invalid, ill-formed or one codec declines alike, and
-// codec.Decode gives the verdict. DecodeN reads data through the Reader of
-// package github.com/kud360/goxsd8/parser/xmltree and decides a document only
-// when it is well-formed, its document element has the declaration's expanded
-// name (cvc-elt clause 1), and no element in it carries xsi:nil or xsi:type
-// (cvc-elt clauses 3 and 4). Of a simple type, the document element must
-// carry no attribute but xsi:schemaLocation and xsi:noNamespaceSchemaLocation
-// (cvc-type clause 3.1.1) and hold no element (cvc-type clause 3.1.2), and
-// the fast function must accept its character content. Of a complex type,
-// the document element must carry no attribute but a declared use's and those
-// two (cvc-complex-type clauses 2.1 and 2.2.1), and carry each required use's
+// returns a pointer to a value equal to the one DecodeN returns: of a list
+// type, an N holding no item where the content holds none, empty and not nil,
+// as codec.Decode's is. Any other error wraps errors.ErrUnsupported and
+// nothing else, comes with the zero N and is no verdict on data: DecodeN
+// returns it for every document it does not decide, valid, invalid, ill-formed
+// or one codec declines alike, and codec.Decode gives the verdict. DecodeN
+// reads data through the Reader of package
+// github.com/kud360/goxsd8/parser/xmltree and decides a document only when it
+// is well-formed, its document element has the declaration's expanded name
+// (cvc-elt clause 1), and no element in it carries xsi:nil or xsi:type
+// (cvc-elt clauses 3 and 4). Of a simple type, the document element must carry
+// no attribute but xsi:schemaLocation and xsi:noNamespaceSchemaLocation
+// (cvc-type clause 3.1.1) and hold no element (cvc-type clause 3.1.2), and the
+// fast function must accept its character content. Of a complex type, the
+// document element must carry no attribute but a declared use's and those two
+// (cvc-complex-type clauses 2.1 and 2.2.1), and carry each required use's
 // (clause 3); hold, for each particle in {particles} order, consecutive
 // children with the expanded name of its element declaration: exactly one
 // where its {min occurs} and {max occurs} are 1, at most one where they are 0

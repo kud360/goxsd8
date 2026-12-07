@@ -34,6 +34,7 @@ var fastGoldens = []struct{ pkg, documents string }{
 	{"pair", filepath.Join("internal", "fastpath", "pair")},
 	{"uses", filepath.Join("internal", "fastpath", "uses")},
 	{"occurs", filepath.Join("internal", "fastpath", "occurs")},
+	{"lists", filepath.Join("internal", "fastpath", "lists")},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -147,7 +148,15 @@ func TestEmitFastNone(t *testing.T) {
 		{"keyref", `<xs:element name="b" type="xs:boolean"><xs:keyref name="r" refer="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:keyref></xs:element><xs:element name="c" type="xs:token"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:key></xs:element>`, strict.New()},
 		{"governing types", `<xs:element name="t" type="xs:boolean"><xs:alternative test="@x" type="bt"/></xs:element><xs:simpleType name="bt"><xs:restriction base="xs:boolean"/></xs:simpleType>`, strict.New()},
 		{"complex", `<xs:element name="c"><xs:complexType><xs:simpleContent><xs:extension base="xs:boolean"><xs:attribute name="x"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>`, strict.New()},
-		{"list", `<xs:element name="l"><xs:simpleType><xs:list itemType="xs:boolean"/></xs:simpleType></xs:element>`, strict.New()},
+		{"list pattern", restrictList("xs:int", `<xs:pattern value="1"/>`), strict.New()},
+		{"list enumeration", restrictList("xs:int", `<xs:enumeration value="1"/>`), strict.New()},
+		{"list assertion", restrictList("xs:int", `<xs:assertion test="count($value) gt 0"/>`), strict.New()},
+		{"list length overflows", restrictList("xs:int", `<xs:length value="99999999999999999999"/>`), strict.New()},
+		{"list of restricted string", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:string"/></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
+		{"list of token", restrictList("xs:token", ""), strict.New()},
+		{"list of union", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:boolean"/></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
+		{"NMTOKENS", `<xs:element name="l" type="xs:NMTOKENS"/>`, strict.New()},
+		{"list nil Emitter", restrictList("xs:boolean", ""), emitterBackend{local: "boolean"}},
 		{"union", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean"/></xs:simpleType></xs:element>`, strict.New()},
 		{"nil Emitter", b, emitterBackend{local: "boolean"}},
 		{"string", `<xs:element name="s" type="xs:string"/>`, strict.New()},
@@ -339,8 +348,9 @@ func TestEmitFastElementOnly(t *testing.T) {
 // backend: its fast file holds DecodeO and the row's lines, the staged
 // functions among them, holds no line of appendLines nor the row's absent
 // ones, and type-checks with xsd_gen.go. The xs:byte row's one leaf of both
-// members gets one Emitter's function and one staged function, and the oI row
-// takes decodeOI, so the child's staged function is decodeOI2.
+// members gets one Emitter's function and one staged function, and the oI and
+// oI list rows' root, of an int and of a list of int, takes decodeOI, so the
+// child's staged function is decodeOI2.
 func TestEmitFastMemberLeaves(t *testing.T) {
 	collapse := "func collapseWhiteSpace(lexical []byte) []byte {"
 	integer := []string{collapse, `var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")`, "func compareInteger(lexical []byte, bound string) int {"}
@@ -384,6 +394,13 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 			"func decodeOI(lexical []byte) (OI, error) {",
 			"func decodeOI2(lexical []byte) (bool, error) {",
 			"func parseOI(lexical []byte) (int32, error) {",
+		}), nil},
+		{"oI list", elementOnlyDecl("", boolChild, byteAttribute) + `<xs:element name="oI"><xs:simpleType><xs:list itemType="xs:int"/></xs:simpleType></xs:element>`, slices.Concat(integer, []string{
+			"func decodeOK(lexical []byte) (int8, error) {",
+			"func decodeOI(lexical []byte) (OI, error) {",
+			"func decodeOI2(lexical []byte) (bool, error) {",
+			"func decodeOIItem(lexical []byte) (int32, error) {",
+			"func nextItem(lexical []byte) (item, rest []byte) {",
 		}), nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -493,6 +510,40 @@ func TestEmitFastElementOnlyWithheld(t *testing.T) {
 	if src := fastSource(t, schema, strict.New()); src != nil {
 		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
 	}
+}
+
+// restrictList is an element l whose anonymous simple type restricts by facets
+// an anonymous list whose {item type definition} is item.
+func restrictList(item, facets string) string {
+	return `<xs:element name="l"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="` + item + `"/></xs:simpleType>` + facets + `</xs:restriction></xs:simpleType></xs:element>`
+}
+
+// TestEmitFastListCountImport pins the import a listRoot's count stage
+// brings: a list of xs:boolean restricted by maxLength, whose Emitter's
+// function imports nothing, gets a fast file charging cvc-maxLength-valid
+// that type-checks with xsd_gen.go, so it imports xsderr for the count stage
+// alone.
+func TestEmitFastListCountImport(t *testing.T) {
+	fn := "func(lexical []byte) (bool, error) {\n\treturn string(lexical) == \"true\", nil\n}"
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrictList("xs:boolean", `<xs:maxLength value="2"/>`)+`</xs:schema>`)
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, nil}})}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, fastFileName, fast, []string{"func DecodeL(data []byte) (L, error) {", "\tconst ruleMaxLengthValid xsderr.Rule = \"cvc-maxLength-valid\""}, nil)
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+}
+
+// TestEmitFastStringList pins the helpers a listRoot of xs:string items
+// alone calls: its fast file holds no collapseWhiteSpace, which no function
+// it renders calls, and isWhiteSpace, which nextItem calls, and type-checks
+// with xsd_gen.go.
+func TestEmitFastStringList(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="l"><xs:simpleType><xs:list itemType="xs:string"/></xs:simpleType></xs:element></xs:schema>`)
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, fastFileName, fast, []string{"func decodeL(lexical []byte) (L, error) {", "\t\ts, err := parseL(item)", "func isWhiteSpace(c byte) bool {"}, []string{"func collapseWhiteSpace("})
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 }
 
 // restrictInt is an element i whose anonymous simple type restricts xs:int by
