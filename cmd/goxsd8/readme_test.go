@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -207,6 +208,96 @@ func TestReadmeCommands(t *testing.T) {
 	}
 	if len(cmds) == 0 {
 		t.Errorf("README.md shows no %q command line in an sh fence to run", strings.TrimSpace(readmeCommandPrefix))
+	}
+}
+
+// readmeGenerateDirective opens the //go:generate line of README.md's go
+// generate recipe.
+const readmeGenerateDirective = "//go:generate goxsd8 "
+
+// TestReadmeRecipe runs README.md's go generate recipe in a module other than
+// goxsd8's (#4394): the one line opening readmeGenerateDirective, its words
+// after "goxsd8" run from the root of a module example.com/consumer, at the
+// go version of the checkout's go.mod, that holds testdata/readme/order.xsd
+// at the recipe's schemas/order.xsd. It fails unless gen exits 0 and writes
+// xsd_fast_gen.go in the -out, unless go build of the -out then fails naming a
+// goxsd8 package no required module provides, and unless it builds once
+// go.mod requires goxsd8, resolved to this checkout by a replace directive in
+// place of README's go get line. The go command runs with GOPROXY=off,
+// GOFLAGS empty and GOWORK=off, so it reaches no network and reads no
+// workspace.
+func TestReadmeRecipe(t *testing.T) {
+	src, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var directives [][]string
+	for line := range strings.Lines(string(src)) {
+		if rest, ok := strings.CutPrefix(line, readmeGenerateDirective); ok {
+			directives = append(directives, strings.Fields(rest))
+		}
+	}
+	if len(directives) != 1 {
+		t.Fatalf("README.md holds %d lines opening %q, want 1", len(directives), readmeGenerateDirective)
+	}
+	args := directives[0]
+	k := slices.Index(args, "-out")
+	if k < 0 || k+1 == len(args) {
+		t.Fatalf("README.md's directive %q names no -out", args)
+	}
+	out := args[k+1]
+	checkout, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	gomod, err := os.ReadFile(filepath.Join(checkout, "go.mod"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var version string
+	for line := range strings.Lines(string(gomod)) {
+		if v, ok := strings.CutPrefix(line, "go "); ok {
+			version = strings.TrimSpace(v)
+		}
+	}
+	schema, err := os.ReadFile(filepath.Join(checkout, "testdata", "readme", "order.xsd"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, "schemas"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "schemas", "order.xsd"), schema, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	module := "module example.com/consumer\n\ngo " + version + "\n"
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte(module), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(root)
+	var stdout, stderr bytes.Buffer
+	if code := run(args, &stdout, &stderr); code != exitOK {
+		t.Fatalf("goxsd8 %s exits %d, want %d; stderr:\n%s", strings.Join(args, " "), code, exitOK, stderr.String())
+	}
+	if _, err := os.Stat(filepath.Join(out, "xsd_fast_gen.go")); err != nil {
+		t.Fatalf("goxsd8 %s writes no xsd_fast_gen.go: %v", strings.Join(args, " "), err)
+	}
+	build := func() ([]byte, error) {
+		cmd := exec.Command("go", "build", "./"+filepath.ToSlash(filepath.Clean(out)))
+		cmd.Env = append(os.Environ(), "GOPROXY=off", "GOFLAGS=", "GOWORK=off")
+		return cmd.CombinedOutput()
+	}
+	missing := "no required module provides package github.com/kud360/goxsd8/"
+	if got, err := build(); err == nil || !strings.Contains(string(got), missing) {
+		t.Errorf("go build of %s with no require = %v, want it to fail with %q:\n%s", out, err, missing, got)
+	}
+	module += "\nrequire github.com/kud360/goxsd8 v0.0.0\n\nreplace github.com/kud360/goxsd8 => " + checkout + "\n"
+	if err := os.WriteFile("go.mod", []byte(module), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := build(); err != nil {
+		t.Errorf("go build of %s requiring goxsd8: %v:\n%s", out, err, got)
 	}
 }
 

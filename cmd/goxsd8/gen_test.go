@@ -747,7 +747,8 @@ func TestGenRefusalsOutrankEveryPair(t *testing.T) {
 }
 
 // TestGenEmptiesFastFile pins usage's gen block sentence on an xsd_fast_gen.go
-// generated earlier in the -out.
+// generated earlier in the -out of a pair whose fast file would hold nothing:
+// flat.xsd gets no fast function on gen's builtin/strict backend.
 func TestGenEmptiesFastFile(t *testing.T) {
 	flat := absFixture(t, flatFixture)
 	out := filepath.Join(moduleTempDir(t), "flat")

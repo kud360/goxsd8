@@ -39,10 +39,17 @@ import (
 // It holds README's code-generation snippet to readmeCodegen's body, which
 // compiles with this file, and the xsd_gen.go README shows to the file that
 // running readmeCodegen writes for order.xsd, both byte for byte as a fence's
-// body. It holds README's decode and encode snippets to readmeDecode's and
-// readmeAppend's bodies the same way, runs readmeDecode on order.xml and
-// readmeAppend on the Order it decodes, and holds what each prints to the
-// output its snippet's last comment states.
+// body, and the xsd_fast_gen.go readmeCodegen writes beside it to package
+// order's, which declares the DecodeOrder and AppendOrder README names. It
+// holds README's decode and encode snippets, and its fast-function snippets,
+// to readmeDecode's, readmeAppend's, readmeFastDecode's and
+// readmeFastAppend's bodies the same way, runs readmeDecode and
+// readmeFastDecode on order.xml and readmeAppend and readmeFastAppend on the
+// Order it decodes, and holds what each prints to the output its snippet's
+// last comment states. It then reaches each fast snippet's codec fallback:
+// readmeFastDecode on a document DecodeOrder does not decide, and
+// readmeFastAppend on a value AppendOrder does not write, each printing
+// codec's verdict.
 func TestReadmeFixtures(t *testing.T) {
 	readme, err := os.ReadFile("README.md")
 	if err != nil {
@@ -76,7 +83,7 @@ func TestReadmeFixtures(t *testing.T) {
 	if want := "```go\n" + snippet + "```\n"; !strings.Contains(string(readme), want) {
 		t.Errorf("README.md does not show readmeCodegen's body as\n%s", want)
 	}
-	for _, name := range []string{"readmeDecode", "readmeAppend"} {
+	for _, name := range []string{"readmeDecode", "readmeAppend", "readmeFastDecode", "readmeFastAppend"} {
 		snippet, err = funcBody("readme_test.go", name)
 		if err != nil {
 			t.Fatal(err)
@@ -87,10 +94,17 @@ func TestReadmeFixtures(t *testing.T) {
 	}
 	// Read before the test leaves the checkout's root.
 	decodePrints, appendPrints := lastComment(t, "readmeDecode"), lastComment(t, "readmeAppend")
+	fastDecodePrints, fastAppendPrints := lastComment(t, "readmeFastDecode"), lastComment(t, "readmeFastAppend")
+	golden, err := os.ReadFile(filepath.Join("codec", "testdata", "readme", "order", "xsd_fast_gen.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	// The program parses order.xsd with testdata/readme as its working
-	// directory, so its Loc reads order.xsd:3:3.
-	schema, err := parser.Parse("order.xsd", parser.WithResolver(loader.Dir(filepath.Join("testdata", "readme"))))
+	// directory, so its Loc reads order.xsd:3:3, on the backend it hands
+	// Generate.
+	backend := strict.New()
+	schema, err := parser.Parse("order.xsd", parser.WithResolver(loader.Dir(filepath.Join("testdata", "readme"))), parser.WithBackend(backend))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +119,7 @@ func TestReadmeFixtures(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Chdir(root)
-	readmeCodegen(schema)
+	readmeCodegen(schema, backend)
 	gen, err := os.ReadFile(filepath.Join("gen", "order", "xsd_gen.go"))
 	if err != nil {
 		t.Fatal(err)
@@ -113,26 +127,76 @@ func TestReadmeFixtures(t *testing.T) {
 	if want := "```go\n" + string(gen) + "```\n"; !strings.Contains(string(readme), want) {
 		t.Errorf("README.md does not show the xsd_gen.go Generate writes for testdata/readme/order.xsd as\n%s", want)
 	}
+	fast, err := os.ReadFile(filepath.Join("gen", "order", "xsd_fast_gen.go"))
+	if err != nil || string(fast) != string(golden) {
+		t.Errorf("readmeCodegen writes the xsd_fast_gen.go (%v):\n%s\nwant package order's:\n%s", err, fast, golden)
+	}
 
 	// The program reads order.xml from its working directory; package order
-	// is the golden copy of the file readmeCodegen writes, which
+	// is the golden copy of the files readmeCodegen writes, which
 	// codec.TestDecodeReadmeOrder holds to codegen's output.
 	t.Chdir(filepath.Join(wd, "testdata", "readme"))
-	if got := stdout(t, func() { readmeDecode(schema, strict.New()) }); got != decodePrints {
+	if got := stdout(t, func() { readmeDecode(schema, backend) }); got != decodePrints {
 		t.Errorf("readmeDecode prints %q, its last comment states %q", got, decodePrints)
 	}
 	data, err := os.ReadFile("order.xml")
 	if err != nil {
 		t.Fatal(err)
 	}
-	o, err := codec.Decode[order.Order](schema, strict.New(), data, codec.WithURI("order.xml"))
+	o, err := codec.Decode[order.Order](schema, backend, data, codec.WithURI("order.xml"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := stdout(t, func() { readmeAppend(schema, strict.New(), o) }); got != appendPrints {
+	if got := stdout(t, func() { readmeAppend(schema, backend, o) }); got != appendPrints {
 		t.Errorf("readmeAppend prints %q, its last comment states %q", got, appendPrints)
 	}
+
+	// order.xml is a document DecodeOrder decides, and its Order a value
+	// AppendOrder writes, so these runs take each snippet's fast arm.
+	if _, err := order.DecodeOrder(data); err != nil {
+		t.Errorf("DecodeOrder(order.xml) = %v, want order.xml decided", err)
+	}
+	if got := stdout(t, func() { readmeFastDecode(schema, backend, data) }); got != fastDecodePrints {
+		t.Errorf("readmeFastDecode prints %q, its last comment states %q", got, fastDecodePrints)
+	}
+	if got := stdout(t, func() { readmeFastAppend(schema, backend, *o) }); got != fastAppendPrints {
+		t.Errorf("readmeFastAppend prints %q, its last comment states %q", got, fastAppendPrints)
+	}
+
+	// The fallbacks: a document with no item, which DecodeOrder does not
+	// decide and codec.Decode charges, and the Order holding no item, which
+	// AppendOrder does not write and codec.Append refuses as no valid
+	// document's value.
+	for _, c := range []struct {
+		name, want string
+		fast       error
+		run        func()
+	}{
+		{"readmeFastDecode", readmeEmptyPrints, func() error { _, err := order.DecodeOrder([]byte(readmeEmptyOrder)); return err }(),
+			func() { readmeFastDecode(schema, backend, []byte(readmeEmptyOrder)) }},
+		{"readmeFastAppend", readmeUnwrittenPrints, func() error { _, err := order.AppendOrder(nil, order.Order{}); return err }(),
+			func() { readmeFastAppend(schema, backend, order.Order{}) }},
+	} {
+		if !errors.Is(c.fast, errors.ErrUnsupported) {
+			t.Errorf("%s's fallback row: the fast function returns %v, want an error wrapping errors.ErrUnsupported", c.name, c.fast)
+		}
+		if got := stdout(t, c.run); got != c.want {
+			t.Errorf("%s on its fallback row prints %q, want codec's verdict %q", c.name, got, c.want)
+		}
+	}
 }
+
+// readmeEmptyOrder is an order holding no item, which order.xsd's item
+// particle, of minOccurs 1, makes invalid, and readmeEmptyPrints the
+// violation line readmeFastDecode prints for it.
+const (
+	readmeEmptyOrder  = `<o:order xmlns:o="urn:o" kind="x"/>`
+	readmeEmptyPrints = "order.xml:1:1 cvc-complex-content\n"
+)
+
+// readmeUnwrittenPrints is what readmeFastAppend prints for the Order holding
+// no item: codec.Append's ErrInvalidValue error.
+const readmeUnwrittenPrints = "codec: Append: Order.Item holds 0 items, outside the occurrence 1..unbounded of the particle of element {urn:o}item declared at order.xsd:6:9\n"
 
 // heredoc returns the shell lines README's first CLI example writes file
 // with: `cat > <file> <<'EOF'`, body, then `EOF`. The delimiter is quoted, so
@@ -420,11 +484,11 @@ func TestReadmeSharedDocument(t *testing.T) {
 }
 
 // readmeCodegen is README's code-generation snippet: README shows its body
-// byte for byte, each line less one leading tab. schema stands for the
-// program's variable of that name.
-func readmeCodegen(schema *xsd.Schema) {
+// byte for byte, each line less one leading tab. schema and backend stand for
+// the program's variables of those names.
+func readmeCodegen(schema *xsd.Schema, backend value.Backend) {
 	// Writes package order into gen/order.
-	if errs := codegen.Generate([]codegen.Target{{Schema: schema, Dir: "gen/order", Package: "order"}}); errs != nil {
+	if errs := codegen.Generate([]codegen.Target{{Schema: schema, Dir: "gen/order", Package: "order", Backend: backend}}); errs != nil {
 		// Generate returns one *codegen.TargetError per failure: print each, a
 		// decline by its Loc and Construct, any other failure as it reads.
 		for _, e := range errs {
@@ -515,6 +579,53 @@ func readmeAppend(schema *xsd.Schema, backend value.Backend, o *order.Order) {
 			fmt.Println(err)
 		}
 		log.Fatal(err)
+	}
+	fmt.Println(string(out)) // <order xmlns="urn:o" kind="x"><item>a</item><item>b</item></order>
+}
+
+// readmeFastDecode is README's DecodeOrder snippet: README shows its body byte
+// for byte, each line less one leading tab. schema, backend and data stand for
+// the decode snippet's variables of those names.
+func readmeFastDecode(schema *xsd.Schema, backend value.Backend, data []byte) {
+	// ord is order.xml's Order, from DecodeOrder where it decides the document.
+	ord, err := order.DecodeOrder(data)
+	if err != nil {
+		// No verdict: codec.Decode gives one, read by codec's classes.
+		o, cerr := codec.Decode[order.Order](schema, backend, data, codec.WithURI("order.xml"))
+		var ue *codec.UndecidedError
+		switch vs := codec.ViolationsOf(cerr); {
+		case errors.As(cerr, &ue):
+			fmt.Println(ue.Unevaluated().Loc(), ue.Unevaluated().Rule())
+			return
+		case vs != nil:
+			for _, v := range vs {
+				fmt.Println(v.Loc, v.Rule)
+			}
+			return
+		case cerr != nil:
+			log.Fatal(cerr)
+		}
+		ord = *o
+	}
+	fmt.Println(ord.Item, *ord.Kind) // [a b] x
+}
+
+// readmeFastAppend is README's AppendOrder snippet: README shows its body byte
+// for byte, each line less one leading tab. schema and backend stand for the
+// program's variables of those names, and ord for the Order readmeFastDecode's
+// snippet decodes.
+func readmeFastAppend(schema *xsd.Schema, backend value.Backend, ord order.Order) {
+	out, err := order.AppendOrder(nil, ord)
+	if err != nil {
+		// No verdict: codec.Append gives one, read by codec's classes.
+		out, err = codec.Append(nil, schema, backend, xsd.QName{Space: "urn:o", Local: "order"}, ord)
+		if errors.Is(err, codec.ErrInvalidValue) {
+			fmt.Println(err)
+			return
+		}
+		if err != nil {
+			log.Fatal(err)
+		}
 	}
 	fmt.Println(string(out)) // <order xmlns="urn:o" kind="x"><item>a</item><item>b</item></order>
 }
