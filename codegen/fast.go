@@ -358,9 +358,8 @@ type member struct {
 }
 
 // attributeUse is one of an elementOnly's attribute uses: the member of its
-// attribute declaration and its {required} (cvc-complex-type clause 3). A
-// required use's field holds its value itself, an optional one's a pointer to
-// it, as goshape.AttributeShape gives them.
+// attribute declaration and its {required} (cvc-complex-type clause 3), which
+// also decides its field's Go type (goshape.AttributeShape).
 type attributeUse struct {
 	member
 	required bool
@@ -713,10 +712,8 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) stri
 }
 
 // appends returns c's one particle and its one attribute use's member, ok
-// true, where f, whose content is c, gets an AppendN: where c has one particle
-// and one attribute use, an optional one, both of c's leaves map to string and
-// its names are in README's order.xsd namespace layout, as the package doc's
-// "# The Emitter seam" states it, read from the expanded names and leaves
+// true, where the package doc's "# The Emitter seam" gives f, whose content is
+// c, an AppendN, read from the expanded names, leaves and {required} values
 // fastFunction stored; and ok false for every other c.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 	str := reflect.TypeFor[string]()

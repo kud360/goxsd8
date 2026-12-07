@@ -51,7 +51,8 @@ var zeroRows = []documentRow{
 	{zeroTag + `><a/><a/></zero>`, ""},
 	{zeroTag + xsiBindings + ` xsi:schemaLocation="urn:uses uses.xsd"><a/></zero>`, ""},
 	// An undeclared attribute (cvc-complex-type clause 2.2.1): admitted
-	// skipping the attribute test where no use is declared decides it.
+	// skipping the attribute test where no use is declared decides it and
+	// the xsi:nil row after it.
 	{zeroTag + ` k="x"><a/></zero>`, "cvc-complex-type"},
 	{zeroTag + xsiBindings + ` xsi:nil="true"><a/></zero>`, "cvc-elt"},
 	{zeroTag + `></zero>`, "cvc-complex-content"},
@@ -65,7 +66,8 @@ var twoRows = []documentRow{
 	{twoTag + ` k="x" l="y"><a/></two>`, ""},
 	{twoTag + ` l="y" k="x"><a/></two>`, ""},
 	{twoTag + ` k="x"><a/></two>`, ""},
-	// l alone: admitting only the first use decides none of this row.
+	// l alone: admitting only the first use leaves this row undecided, and
+	// every other valid row carrying l.
 	{twoTag + ` l="y"><a/></two>`, ""},
 	{twoTag + `><a/></two>`, ""},
 	{twoTag + " k=\" x  y \" l=\"\"><a/></two>", ""},
@@ -88,7 +90,8 @@ var reqRows = []documentRow{
 	// r repeated, which the Reader reports twice: codec keeps the last value.
 	{reqTag + ` r="y" r="z"><a/></req>`, ""},
 	// r absent, alone and beside k (cvc-complex-type clause 3): reading r as
-	// optional decides both.
+	// optional, with no presence test, decides both and the DOCTYPE row
+	// below.
 	{reqTag + `><a/></req>`, "cvc-complex-type"},
 	{reqTag + ` k="x"><a/></req>`, "cvc-complex-type"},
 	// GAP(xml): the Reader applies no attribute default (package
