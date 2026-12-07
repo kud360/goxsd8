@@ -185,8 +185,10 @@ func TestEmitFastNone(t *testing.T) {
 		{"second particle type table", elementOnlyDecl("", child+`<xs:element name="j" type="xs:int" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:short"/></xs:element>`, attribute), strict.New()},
 		{"second particle token", elementOnlyDecl("", child+`<xs:element name="j" type="xs:token" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"repeated name", elementOnlyDecl("", child+second+child, attribute), strict.New()},
-		{"child min 0", elementOnlyDecl("", `<xs:element name="i" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>`, attribute), strict.New()},
-		{"child max 1", elementOnlyDecl("", `<xs:element name="i" type="xs:string"/>`, attribute), strict.New()},
+		{"first particle min 0", elementOnlyDecl("", `<xs:element name="i" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>`+second, attribute), strict.New()},
+		{"first particle max 1", elementOnlyDecl("", `<xs:element name="i" type="xs:string"/>`+second, attribute), strict.New()},
+		{"first particle optional", elementOnlyDecl("", `<xs:element name="i" type="xs:string" minOccurs="0"/>`+second, attribute), strict.New()},
+		{"child min 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" minOccurs="2" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"child max 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="2"/>`, attribute), strict.New()},
 		{"child ref", `<xs:element name="i" type="xs:string"/>` + elementOnlyDecl("", `<xs:element ref="i" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"child wildcard", elementOnlyDecl("", `<xs:any maxOccurs="unbounded"/>`, attribute), strict.New()},
@@ -295,9 +297,9 @@ var appendLines = []string{
 // rows each depart from: elementOnlyDecl with the row's particles, child or
 // child and then second, and the row's uses, under strict's backend, gets the
 // entry DecodeO in each namespace layout, and the entry AppendO in
-// readmeLayout of child and attribute alone, never of no use, two uses or a
-// required one; the whitespace stage is not written, since no function calls
-// it.
+// readmeLayout of child and attribute alone, never of no use, two uses, a
+// required one or a particle occurring other than 1..unbounded; the
+// whitespace stage is not written, since no function calls it.
 func TestEmitFastElementOnly(t *testing.T) {
 	decode := []string{"func DecodeO(data []byte) (O, error) {", "func parseO(lexical []byte) (string, error) {", "func whiteSpaceOnly(data string) bool {"}
 	for _, tc := range []struct {
@@ -310,6 +312,9 @@ func TestEmitFastElementOnly(t *testing.T) {
 		{"README, no attribute", readmeLayout, child, "", false},
 		{"README, two attributes", readmeLayout, child, attribute + `<xs:attribute name="l" type="xs:string"/>`, false},
 		{"README, required attribute", readmeLayout, child, `<xs:attribute name="k" type="xs:string" use="required"/>`, false},
+		{"README, child 0..1", readmeLayout, `<xs:element name="i" type="xs:string" minOccurs="0"/>`, attribute, false},
+		{"README, child 1..1", readmeLayout, `<xs:element name="i" type="xs:string"/>`, attribute, false},
+		{"README, child 0..unbounded", readmeLayout, `<xs:element name="i" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>`, attribute, false},
 		{"elements unqualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t">`, child, attribute, false},
 		{"attributes qualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" attributeFormDefault="qualified">`, child, attribute, false},
 		{"both qualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" elementFormDefault="qualified" attributeFormDefault="qualified">`, child, attribute, false},
@@ -454,8 +459,9 @@ func TestEmitFastBuiltEmptySequence(t *testing.T) {
 // TestEmitFastElementOnlyCollision pins renderFast's collision rule, each
 // entry gated on its own name: in readmeLayout, o's entry DecodeO would
 // redeclare the type DecodeO of the element decodeO, and AppendO the type
-// AppendO of appendO, neither of which gets a fast function, so the fast file
-// holds the other entry alone, and the package type-checks.
+// AppendO of appendO, neither of which gets a fast function, its one particle
+// z occurring at most twice, so the fast file holds the other entry alone,
+// and the package type-checks.
 func TestEmitFastElementOnlyCollision(t *testing.T) {
 	for _, tc := range []struct {
 		element, entry, other string
@@ -464,14 +470,27 @@ func TestEmitFastElementOnlyCollision(t *testing.T) {
 		{"appendO", "func AppendO(", "func DecodeO(data []byte) (O, error) {"},
 	} {
 		t.Run(tc.element, func(t *testing.T) {
-			schema := parseString(t, readmeLayout+elementOnlyDecl("", child, attribute)+`<xs:element name="`+tc.element+`"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element></xs:schema>`)
+			schema := parseString(t, readmeLayout+elementOnlyDecl("", child, attribute)+`<xs:element name="`+tc.element+`"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element></xs:schema>`)
 			dir := filepath.Join(moduleTempDir(t), "p")
 			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
 			fast := read(t, filepath.Join(dir, fastFileName))
-			assertLines(t, "xsd_gen.go", src, []string{"type " + strings.ToUpper(tc.element[:1]) + tc.element[1:] + " struct {"}, nil)
-			assertLines(t, fastFileName, fast, []string{tc.other}, []string{tc.entry})
+			own := strings.ToUpper(tc.element[:1]) + tc.element[1:]
+			assertLines(t, "xsd_gen.go", src, []string{"type " + own + " struct {"}, nil)
+			assertLines(t, fastFileName, fast, []string{tc.other}, []string{tc.entry, "func Decode" + own + "(", "func Append" + own + "("})
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
+	}
+}
+
+// TestEmitFastElementOnlyWithheld pins the fast file of a target whose one
+// fast function contributes nothing: in readmeLayout, o, of child and no use,
+// gets no AppendO, and its DecodeO would redeclare the type DecodeO of the
+// element decodeO, which gets no fast function, its one particle z occurring
+// at most twice, so Generate writes no xsd_fast_gen.go.
+func TestEmitFastElementOnlyWithheld(t *testing.T) {
+	schema := parseString(t, readmeLayout+elementOnlyDecl("", child, "")+`<xs:element name="decodeO"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element></xs:schema>`)
+	if src := fastSource(t, schema, strict.New()); src != nil {
+		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
 	}
 }
 

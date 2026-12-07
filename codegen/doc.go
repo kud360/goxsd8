@@ -1144,15 +1144,16 @@
 //   - a complex type with no {assertions} (cvc-complex-type clause 6), no
 //     {attribute wildcard}, and element-only content with no {open content},
 //     whose content particle occurs exactly once and whose term is an inline
-//     sequence holding one or more particles, README's order.xsd holding one,
-//     each occurring one or more times without bound, each term an inline
-//     element declaration meeting the conditions above on a declaration, its
-//     one governing type a leaf type, no two of them sharing an expanded name;
-//     and whose {attribute uses}, none or any number, each have no effective
-//     value constraint and a declaration outside the XML Schema Instance
-//     namespace whose type is a leaf type, a leaf type being xs:string itself,
-//     having no facet but a whiteSpace preserve, or a simple type the first
-//     bullet admits,
+//     sequence holding one or more particles, README's order.xsd holding one:
+//     a particle alone with {min occurs} 0 or 1 and {max occurs} 1 or
+//     unbounded, and each of two or more with {min occurs} 1 and {max occurs}
+//     unbounded; each term an inline element declaration meeting the
+//     conditions above on a declaration, its one governing type a leaf type,
+//     no two of them sharing an expanded name; and whose {attribute uses},
+//     none or any number, each have no effective value constraint and a
+//     declaration outside the XML Schema Instance namespace whose type is a
+//     leaf type, a leaf type being xs:string itself, having no facet but a
+//     whiteSpace preserve, or a simple type the first bullet admits,
 //
 // and only when each such type's governing mapping carries an Emitter that
 // emits a function literal for that type's Go type, string for xs:string,
@@ -1198,35 +1199,39 @@
 // the fast function must accept its character content. Of a complex type,
 // the document element must carry no attribute but a declared use's and those
 // two (cvc-complex-type clauses 2.1 and 2.2.1), and carry each required use's
-// (clause 3); hold, for each particle in {particles} order, one or more
-// consecutive children with the expanded name of its element declaration, and
-// no other child (cvc-complex-type clause 1.4, cvc-complex-content, Structures
-// §3.8.4.1.1), each carrying no attribute but those two and holding no element
-// (cvc-type clauses 3.1.1 and 3.1.2); and hold no character data outside its
-// children but XML 1.0's S (cvc-complex-type clause 1.3, read conservatively);
-// and each leaf's stages and Emitter's function must accept each child's
-// character content and each attribute's normalized value. The error carries
-// no violation and no rule ID.
+// (clause 3); hold, for each particle in {particles} order, consecutive
+// children with the expanded name of its element declaration: exactly one
+// where its {min occurs} and {max occurs} are 1, at most one where they are 0
+// and 1, any number where 0 and unbounded, and one or more where 1 and
+// unbounded (cvc-accept clauses 2.1 and 2.2), and no other child
+// (cvc-complex-type clause 1.4, cvc-complex-content, Structures §3.8.4.1.1),
+// each carrying no attribute but those two and holding no element (cvc-type
+// clauses 3.1.1 and 3.1.2); and hold no character data outside its children
+// but XML 1.0's S (cvc-complex-type clause 1.3, read conservatively); and each
+// leaf's stages and Emitter's function must accept each child's character
+// content and each attribute's normalized value. The error carries no
+// violation and no rule ID.
 //
 // For each declaration given a fast function of a complex type whose
-// sequence holds one particle, whose {attribute uses} are exactly one,
-// optional, and whose leaf types are xs:string, in README's order.xsd
-// namespace layout, the declaration having a namespace name, the particle's
-// element declaration the same one and the attribute declaration none, the
-// fast file also declares the entry
+// sequence holds one particle, occurring one or more times without bound,
+// whose {attribute uses} are exactly one, optional, and whose leaf types
+// are xs:string, in README's order.xsd namespace layout, the declaration
+// having a namespace name, the particle's element declaration the same one
+// and the attribute declaration none, the fast file also declares the entry
 //
 //	func AppendN(dst []byte, v N) ([]byte, error)
 //
 // unless xsd_gen.go declares a type named AppendN; each entry is withheld for
-// its own name alone, so a declared DecodeN withholds no AppendN. A nil error
-// means codec.Append, called with dst, the target's Schema and Backend, the
-// declaration's expanded name and v and no option, returns the same bytes. Any
-// other error wraps errors.ErrUnsupported and nothing else, comes with dst
-// unextended, though AppendN may have written into its spare capacity, as
-// codec.Append may, and is no verdict on v: codec.Append gives that. AppendN
-// writes v only when the particle's field holds one or more strings
-// (cvc-complex-type clause 1.4, cvc-complex-content) and every string v holds
-// is UTF-8 of XML 1.0 [2] Char characters, the check codec.Append makes
+// its own name alone, so a declared DecodeN withholds no AppendN, and a
+// declaration of a complex type given neither entry contributes nothing to the
+// fast file. A nil error means codec.Append, called with dst, the target's
+// Schema and Backend, the declaration's expanded name and v and no option,
+// returns the same bytes. Any other error wraps errors.ErrUnsupported and
+// nothing else, comes with dst unextended, though AppendN may have written into
+// its spare capacity, as codec.Append may, and is no verdict on v: codec.Append
+// gives that. AppendN writes v only when the particle's field holds one or more
+// strings (cvc-complex-type clause 1.4, cvc-complex-content) and every string v
+// holds is UTF-8 of XML 1.0 [2] Char characters, the check codec.Append makes
 // whatever the backend, and is accepted by the Emitter's function. That
 // acceptance stands for codec.Append's check that the governing mapping's
 // Canonical renders the value as the string itself, which value.Emitter's doc
