@@ -758,8 +758,7 @@
 // # Runtime and generated paths
 //
 // Decode today is the slice above, validate's facet pipeline followed by the
-// stages the Debuggability section names. Append follows the appender
-// convention the planned section below names. The runtime path is Decode and
+// stages the Debuggability section names. The runtime path is Decode and
 // Append, always available, of the facet pipeline and value.Mapping driven by
 // the compiled schema, general, reflective and allocation-tolerant. The
 // generated fast path, which codec never calls, is code emitted at codegen
@@ -777,6 +776,5 @@
 // (AppendCanonical(dst []byte, v) []byte; ParseBytes([]byte)) so that it too
 // is allocation-frugal. The generated fast path is to reach zero-allocation
 // scalar decode on the native backend, preserve what the Debuggability section
-// states, and map back to its emitting backend via header comments; today each
-// entry's header names its declaration and that declaration's Loc.
+// states, and map back to its emitting backend via header comments.
 package codec
