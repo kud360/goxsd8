@@ -71,6 +71,26 @@ func TestParseSetAttributesEachShortfallToItsRoot(t *testing.T) {
 	}
 }
 
+// TestParseSetHintRootAsPassed is TestParseRootAsPassedIncludeCleaned for a
+// parser.HintAt root, which reaches the resolver along its own path: the hint
+// ./s/a.xsd is asked for as passed, so it is followed rather than recorded among
+// UnfollowedRoots, and its schemaLocation="b.xsd" as s/b.xsd, so bt is present.
+func TestParseSetHintRootAsPassed(t *testing.T) {
+	s, report, err := parseSet(t, []parser.Root{parser.HintAt("urn:a", "./s/a.xsd")}, map[string]string{
+		"./s/a.xsd": wrap("urn:a", `<xs:include schemaLocation="b.xsd"/>`+
+			`<xs:element name="e" type="tns:bt"/>`),
+		"s/b.xsd": wrap("urn:a", `<xs:simpleType name="bt">`+
+			`<xs:restriction base="xs:string"/></xs:simpleType>`),
+	})
+	if err != nil {
+		t.Fatalf("ParseSet: %v", err)
+	}
+	if got := report.UnfollowedRoots(); len(got) != 0 {
+		t.Fatalf("UnfollowedRoots() = %v, want none: the hint was not asked for as passed", got)
+	}
+	mustType(t, s, xsd.QName{Space: "urn:a", Local: "bt"})
+}
+
 // TestParseSetReportsAsFarAsAssemblyGot pins the error path's report: the roots
 // before the one that failed, and their shortfalls, are in it, and a
 // non-schema RootAt root is ParseReport's own plain error.
