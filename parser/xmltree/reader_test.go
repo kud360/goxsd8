@@ -1188,7 +1188,8 @@ func TestEmptyQNamePartIsRejected(t *testing.T) {
 // notation name, declared, in an NDataDecl or in a NOTATION type's list, that
 // holds a colon is a RuleXMLWellFormed fault the reader charges itself,
 // wrapping no cause (Namespaces in XML §7, [4] NCName). Each is located as the
-// package doc's "Namespace-scoped" contract states. The accepted rows are
+// package doc's "Namespace-scoped" contract states, and a target followed by
+// neither S nor "?>" (piTargetFault) is charged its colon first. The accepted rows are
 // guards: rows covering every position that contract names uncharged, and one each
 // for a processing instruction's data, a character reference's character and
 // a target that merely begins with "xml".
@@ -1200,11 +1201,13 @@ func TestColonInNCNamePositionIsRejected(t *testing.T) {
 	}{
 		{`<?p:q x?><d/>`, `t.xml:1:1: [xml-wf] processing instruction target "p:q"`},
 		{`<?p: x?><d/>`, `t.xml:1:1: [xml-wf] processing instruction target "p:"`},
+		{`<?p:? x?><d/>`, `t.xml:1:1: [xml-wf] processing instruction target "p:"`},
 		{`<d><?a:b?></d>`, `t.xml:1:4: [xml-wf] processing instruction target "a:b"`},
 		{`<d/><?a:b?>`, `t.xml:1:5: [xml-wf] processing instruction target "a:b"`},
 		{`<!DOCTYPE d [<?q:r?>]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `the processing instruction target "q:r"`},
 		{`<!DOCTYPE d [%p; <?q:r?>]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `the processing instruction target "q:r"`},
 		{`<!DOCTYPE d [<!ENTITY e "<?a:b?>">]><d>&e;</d>`, `t.xml:1:40: [xml-wf] in the replacement text of entity e, the processing instruction target "a:b"`},
+		{`<!DOCTYPE d [<!ENTITY e "<?a:? x?>">]><d>&e;</d>`, `t.xml:1:42: [xml-wf] in the replacement text of entity e, the processing instruction target "a:"`},
 		{`<!DOCTYPE d [<!ENTITY % e "<?a:b?>"> %e;]><d/>`, `t.xml:1:1: [xml-wf] in the replacement text of a parameter entity referenced between DOCTYPE declarations, the processing instruction target "a:b"`},
 		{`<!DOCTYPE d [<!ENTITY a:b "x">]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `the <!ENTITY> declaration's name "a:b"`},
 		{`<!DOCTYPE d [<!ENTITY % a:b "x">]><d/>`, `t.xml:1:1: [xml-wf] ` + subset + `the <!ENTITY> declaration's name "a:b"`},
