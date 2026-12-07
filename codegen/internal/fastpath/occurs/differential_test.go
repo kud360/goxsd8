@@ -131,8 +131,9 @@ var manyRows = []documentRow{
 	{manyTag + xsiBindings + `><a xsi:type="xs:string">x</a></many>`, "decline"},
 	{manyTag + `><a>x</a>`, "xml-wf"},
 	{`<many><a>x</a></many>`, "cvc-assess-elt"},
-	// No document element: DecodeMany has no final test, so reading the
-	// Reader's error as the end of input decides it.
+	// No document element: DecodeMany has no final test, so the Reader's
+	// error alone leaves it undecided; reading that error as the end of input
+	// decides it and the unclosed row above.
 	{`<?xml version="1.0"?><!-- c -->`, "xml-wf"},
 }
 
