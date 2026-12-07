@@ -1272,3 +1272,63 @@ func TestColonInNCNamePositionIsRejected(t *testing.T) {
 		})
 	}
 }
+
+// TestPITargetFollowedByNeitherSNorCloseIsRejected pins XML 1.0 [16] PI: after
+// the [17] PITarget comes S and then the data, or the closing "?>" at once,
+// and anything else is a RuleXMLWellFormed fault the reader charges itself,
+// wrapping no cause — in the document at the instruction's "<?", in a general
+// entity's replacement text at the reference that includes it. The accepted
+// rows are guards: the empty optional group, each S character, data ending in
+// '?', the XML declaration, S followed by data that opens with '?', and a
+// target outside ASCII, whose byte length, not its rune count, places what
+// follows it.
+func TestPITargetFollowedByNeitherSNorCloseIsRejected(t *testing.T) {
+	const fault = `, but XML 1.0 [16] PI admits only S or the closing "?>" after a [17] PITarget`
+	const entity = `<!DOCTYPE d [<!ENTITY e "`
+	at := func(col int) xsderr.Loc { return xsderr.Loc{URI: "t.xml", Line: 1, Col: col} }
+	for _, tc := range []struct {
+		doc  string
+		loc  xsderr.Loc
+		want string
+	}{
+		{`<?pq? x?><d/>`, at(1), `t.xml:1:1: [xml-wf] processing instruction target "pq" is followed by '?'`},
+		{`<?pq"x?><d/>`, at(1), `t.xml:1:1: [xml-wf] processing instruction target "pq" is followed by '"'`},
+		{`<d><?pq? x?></d>`, at(4), `t.xml:1:4: [xml-wf] processing instruction target "pq" is followed by '?'`},
+		{`<d/><?pq? x?>`, at(5), `t.xml:1:5: [xml-wf] processing instruction target "pq" is followed by '?'`},
+		{"<?é? x?><d/>", at(1), `t.xml:1:1: [xml-wf] processing instruction target "é" is followed by '?'`},
+		{entity + `<?pq? x?>">]><d>&e;</d>`, at(42), `t.xml:1:42: [xml-wf] in the replacement text of entity e, the processing instruction target "pq" is followed by '?'`},
+	} {
+		t.Run(tc.doc, func(t *testing.T) {
+			_, err := collect(t, "t.xml", tc.doc)
+			wantWellFormednessError(t, err)
+			if loc, _ := xsderr.LocOf(err); loc != tc.loc {
+				t.Errorf("error %v: loc = %+v, want %+v", err, loc, tc.loc)
+			}
+			if !strings.HasPrefix(fmt.Sprint(err), tc.want+fault) {
+				t.Errorf("error = %q, want it to open %q", err, tc.want+fault)
+			}
+			if errors.Unwrap(err) != nil {
+				t.Errorf("error %v wraps the cause %v, want a charge wrapping none", err, errors.Unwrap(err))
+			}
+		})
+	}
+	for _, doc := range []string{
+		`<?pq?><d/>`,
+		`<?pq x?><d/>`,
+		"<?pq\tx?><d/>",
+		"<?pq\nx?><d/>",
+		"<?pq\rx?><d/>",
+		`<?pq x??><d/>`,
+		`<?pq ? x?><d/>`,
+		`<?xml version="1.0"?><d/>`,
+		"<?é x?><d/>",
+		entity + `<?pq?>">]><d>&e;</d>`,
+		entity + `<?pq x?>">]><d>&e;</d>`,
+	} {
+		t.Run(doc, func(t *testing.T) {
+			if _, err := collect(t, "t.xml", doc); err != nil {
+				t.Errorf("collect: %v, want the document accepted", err)
+			}
+		})
+	}
+}

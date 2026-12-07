@@ -83,6 +83,11 @@
 //     directive outside the document element that is no doctypedecl: a
 //     keyword other than "DOCTYPE" in that case, <!FOO> or <!doctype r>, or
 //     one with no S after it, <!DOCTYPEr> ([22] prolog, [27] Misc, [28]).
+//     So, by the reader, is a processing instruction whose target is
+//     followed by neither S nor the closing "?>", <?pq? x?> ([16] PI): in
+//     the document at its "<?", in a general entity's replacement text at
+//     the reference that includes it, and in the internal subset at the
+//     directive, where the target running to the first S is no Name.
 //   - A document whose XML declaration specifies a 1.x version number
 //     other than 1.0 is read as a 1.0 document (XML 1.0 §2.8 Note), by a
 //     same-length rewrite of that number (internal/xmldecl), so locations

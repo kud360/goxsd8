@@ -166,7 +166,8 @@ func NewReader(uri string, r io.Reader) *Reader {
 // located at the end of input, never io.EOF, and returns it again on every
 // later call. Comments, processing instructions, and the DOCTYPE directive are
 // skipped, once checked for ill-formed UTF-8 and for characters outside [2] Char
-// (checkChars) and then for their place: a processing instruction targeting
+// (checkChars), a processing instruction's target then for what follows it
+// (piTargetFault), and then for their place: a processing instruction targeting
 // "xml" in any case anywhere but as the XML declaration at the document's first
 // character (see xmlDeclFault), a directive inside the document element, and a
 // DOCTYPE after it or after another are errors. The DOCTYPE's entity
@@ -303,6 +304,9 @@ func (r *Reader) classify(tok xml.Token, off int64) (Node, bool, error) {
 		if err := colonFault(loc, "processing instruction target", t.Target); err != nil {
 			return nil, false, err
 		}
+		if err := piTargetFault(r.source(off), t.Target, loc, "processing instruction target"); err != nil {
+			return nil, false, err
+		}
 		if !strings.EqualFold(t.Target, "xml") {
 			return nil, false, nil
 		}
@@ -343,6 +347,22 @@ func xmlDeclFault(target string, off int64, loc xsderr.Loc) error {
 		return xsderr.New(xsderr.RuleXMLWellFormed, loc, "processing instruction target \"xml\" after the document's first character, which XML 1.0 [17] PITarget excludes everywhere but in the [23] XMLDecl that opens [22] prolog")
 	}
 	return nil
+}
+
+// piTargetFault charges the processing instruction whose source is raw, "<?"
+// through the "?>" that closes it, and whose target is target, as
+// RuleXMLWellFormed at loc when the target is followed by neither S nor that
+// "?>": XML 1.0 [16] PI admits its data only after S, and nothing else after
+// the [17] PITarget. The decoder skips any S after the target, so its token
+// reads `<?pq? x?>` and `<?pq ? x?>` alike; the check reads raw. what names
+// the target where the instruction stands, as colonFault's what does.
+func piTargetFault(raw, target string, loc xsderr.Loc, what string) error {
+	rest := raw[len("<?")+len(target):]
+	if strings.HasPrefix(rest, "?>") || strings.TrimLeft(rest, declSpace) != rest {
+		return nil
+	}
+	next, _ := utf8.DecodeRuneInString(rest)
+	return xsderr.New(xsderr.RuleXMLWellFormed, loc, "%s %q is followed by %q, but XML 1.0 [16] PI admits only S or the closing \"?>\" after a [17] PITarget", what, target, next)
 }
 
 // directiveName is the keyword of raw, a directive's source "<!" through '>',
