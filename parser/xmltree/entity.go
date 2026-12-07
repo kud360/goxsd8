@@ -242,7 +242,8 @@ func strayInToken(src string) bool {
 // and a processing instruction add nothing; one targeting "xml" in any case
 // ([17] PITarget) and any directive are RuleXMLWellFormed faults at loc, the
 // reference, since replacement text included in content must match [43]
-// content (XML 1.0 §4.3.2), and so is a target holding a colon (colonFault).
+// content (XML 1.0 §4.3.2), and so are a target holding a colon (colonFault)
+// and one followed by neither S nor "?>" (piTargetFault).
 func (c *content) token(tok xml.Token, raw string, at func(int) int64, depth int, loc xsderr.Loc, open []string) error {
 	switch t := tok.(type) {
 	case xml.StartElement:
@@ -271,7 +272,11 @@ func (c *content) token(tok xml.Token, raw string, at func(int) int64, depth int
 		}
 		return c.chars(raw, at, false, open)
 	case xml.ProcInst:
-		if err := colonFault(loc, "in the replacement text of entity "+open[len(open)-1]+", the processing instruction target", t.Target); err != nil {
+		what := "in the replacement text of entity " + open[len(open)-1] + ", the processing instruction target"
+		if err := colonFault(loc, what, t.Target); err != nil {
+			return err
+		}
+		if err := piTargetFault(raw, t.Target, loc, what); err != nil {
 			return err
 		}
 		if strings.EqualFold(t.Target, "xml") {
