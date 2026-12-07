@@ -40,14 +40,14 @@ func DecodeReadings(data []byte) (Readings, error) {
 			switch {
 			case depth == 0 && admitted(n, "urn:readings", "readings", [2]string{"", "valid"}):
 				for _, a := range n.Attributes() {
-					if a.Name().Space() != "" || a.Name().Local() != "valid" {
-						continue
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "valid"}:
+						s, err := decodeReadingsValid([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Valid = &s
 					}
-					s, err := decodeReadingsValid([]byte(a.Value()))
-					if err != nil {
-						return zero, errUndecided
-					}
-					v.Valid = &s
 				}
 			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:readings", "reading"):
 				particle = 0

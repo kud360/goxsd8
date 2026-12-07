@@ -88,7 +88,7 @@ Every figure is unchanged since `c5c1a23b`. **Decode is done.** Its decline rows
 | a {test} reading in-scope namespaces | 1 | #4202 attributed it |
 | a locally typed lax match | 1 | coupled to #2081 |
 
-**M10's fast path has no census yet; #4485 (Tier A row 3) adds it.** Until then, each slice's measure is its committed differential against `codec.Decode`, or `codec.Append` for an Append entry. Six goldens hold it today under `codegen/internal/fastpath/`: boolean, integers, `order`, from #4390, `toggles` and `readings`, from #4391, and `pair`, from #4456.
+**M10's fast path has no census yet; #4485 (Tier A row 3) adds it.** Until then, each slice's measure is its committed differential against `codec.Decode`, or `codec.Append` for an Append entry. Seven goldens hold it today under `codegen/internal/fastpath/`: boolean, integers, `order`, from #4390, `toggles` and `readings`, from #4391, `pair`, from #4456, and `uses`, from #4457.
 
 ### Branch namespace, `origin` (report-only; this pass deletes no ref)
 

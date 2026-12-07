@@ -39,14 +39,14 @@ func DecodePair(data []byte) (Pair, error) {
 			switch {
 			case depth == 0 && admitted(n, "urn:pair", "pair", [2]string{"", "k"}):
 				for _, a := range n.Attributes() {
-					if a.Name().Space() != "" || a.Name().Local() != "k" {
-						continue
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "k"}:
+						s, err := parsePair([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.K = &s
 					}
-					s, err := parsePair([]byte(a.Value()))
-					if err != nil {
-						return zero, errUndecided
-					}
-					v.K = &s
 				}
 			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:pair", "a"):
 				particle = 0
