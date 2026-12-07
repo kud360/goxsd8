@@ -11,9 +11,11 @@ import (
 	"syscall"
 	"testing"
 
+	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/codegen"
 	"github.com/kud360/goxsd8/loader"
 	"github.com/kud360/goxsd8/parser"
+	"github.com/kud360/goxsd8/xsd"
 )
 
 // flatFixture is codegen's own fixture of the shapes its first slice accepts.
@@ -63,16 +65,25 @@ func assertAbsent(t *testing.T, path string) {
 	}
 }
 
+// orderFixture is README's order.xsd, whose order declaration gets a fast
+// function under builtin/strict.
+const orderFixture = "../../testdata/readme/order.xsd"
+
 // TestGenWritesWhatGenerateWrites pins exit 0: each pair's -out receives the
-// file codegen.Generate writes for a Target built from parser.Parse of the
-// absolute location gen hands the parser, in the package the -out's last path
-// element after filepath.Clean names: a trailing slash and a trailing ..
-// included. -q changes nothing. The three pairs share flat.xsd, so the second
-// and third files alias the first's types; the CLI and library trees are each
-// the root of a module of one path, so the import paths agree. Before #2964
-// this run exited 2, reporting gen as not yet implemented.
+// files codegen.Generate writes for a Target built from parser.Parse of the
+// absolute location gen hands the parser on a builtin/strict backend, given as
+// the Target's Backend, in the package the -out's last path element after
+// filepath.Clean names: a trailing slash and a trailing .. included. -q
+// changes nothing. The first three pairs share flat.xsd, so the second and
+// third files alias the first's types, and get no fast function; the fourth
+// pair's order.xsd gets DecodeOrder and AppendOrder in xsd_fast_gen.go, which
+// gen writes only when it passes its backend as Target.Backend. The CLI and
+// library trees are each the root of a module of one path, so the import
+// paths agree. Before #2964 this run exited 2, reporting gen as not yet
+// implemented.
 func TestGenWritesWhatGenerateWrites(t *testing.T) {
 	flat := absFixture(t, flatFixture)
+	orderXSD := absFixture(t, orderFixture)
 	tmp := t.TempDir()
 	for _, root := range []string{"cli", "lib"} {
 		if err := os.Mkdir(filepath.Join(tmp, root), 0o755); err != nil {
@@ -85,8 +96,9 @@ func TestGenWritesWhatGenerateWrites(t *testing.T) {
 	out := filepath.Join(tmp, "cli", "flat")
 	order := filepath.Join(tmp, "cli", "order") + string(filepath.Separator)
 	up := filepath.Join(tmp, "cli", "up", "sub") + string(filepath.Separator) + ".."
+	readme := filepath.Join(tmp, "cli", "readme")
 	var stdout, stderr bytes.Buffer
-	code := run([]string{"gen", "-q", "-schema", flatFixture, "-out", out, "-schema", flatFixture, "-out", order, "-schema", flatFixture, "-out", up}, &stdout, &stderr)
+	code := run([]string{"gen", "-q", "-schema", flatFixture, "-out", out, "-schema", flatFixture, "-out", order, "-schema", flatFixture, "-out", up, "-schema", orderFixture, "-out", readme}, &stdout, &stderr)
 	if code != exitOK {
 		t.Fatalf("gen = %d, want %d (stderr %q)", code, exitOK, stderr.String())
 	}
@@ -94,24 +106,44 @@ func TestGenWritesWhatGenerateWrites(t *testing.T) {
 		t.Errorf("gen stdout = %q, stderr = %q, want both empty", stdout.String(), stderr.String())
 	}
 
-	schema, err := parser.Parse(flat, parser.WithResolver(loader.Dir(filesystemRoot(flat))))
-	if err != nil {
-		t.Fatal(err)
+	backend := strict.New()
+	parse := func(location string) *xsd.Schema {
+		schema, err := parser.Parse(location, parser.WithResolver(loader.Dir(filesystemRoot(location))), parser.WithBackend(backend))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return schema
 	}
+	schema, readmeSchema := parse(flat), parse(orderXSD)
 	lib := filepath.Join(tmp, "lib")
 	if err := codegen.Generate([]codegen.Target{
-		{Schema: schema, Dir: filepath.Join(lib, "flat"), Package: "flat"},
-		{Schema: schema, Dir: filepath.Join(lib, "order"), Package: "order"},
-		{Schema: schema, Dir: filepath.Join(lib, "up"), Package: "up"},
+		{Schema: schema, Dir: filepath.Join(lib, "flat"), Package: "flat", Backend: backend},
+		{Schema: schema, Dir: filepath.Join(lib, "order"), Package: "order", Backend: backend},
+		{Schema: schema, Dir: filepath.Join(lib, "up"), Package: "up", Backend: backend},
+		{Schema: readmeSchema, Dir: filepath.Join(lib, "readme"), Package: "readme", Backend: backend},
 	}); err != nil {
 		t.Fatal(err)
 	}
+	for _, dir := range []string{"flat", "order", "up", "readme"} {
+		for _, file := range []string{"xsd_gen.go", "xsd_fast_gen.go"} {
+			got, gotErr := os.ReadFile(filepath.Join(tmp, "cli", dir, file))
+			want, wantErr := os.ReadFile(filepath.Join(lib, dir, file))
+			if !bytes.Equal(got, want) || (gotErr == nil) != (wantErr == nil) {
+				t.Errorf("gen wrote for -out %s the %s (%v):\n%s\nwant what Generate writes (%v):\n%s", dir, file, gotErr, got, wantErr, want)
+			}
+		}
+	}
+	fast, err := os.ReadFile(filepath.Join(readme, "xsd_fast_gen.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range []string{"\nfunc DecodeOrder(data []byte) (Order, error) {\n", "\nfunc AppendOrder(dst []byte, v Order) ([]byte, error) {\n"} {
+		if !bytes.Contains(fast, []byte(entry)) {
+			t.Errorf("gen wrote for -out readme an xsd_fast_gen.go declaring no %q:\n%s", strings.TrimSpace(entry), fast)
+		}
+	}
 	for _, dir := range []string{"flat", "order", "up"} {
 		got := generatedFile(t, filepath.Join(tmp, "cli", dir))
-		want := generatedFile(t, filepath.Join(lib, dir))
-		if !bytes.Equal(got, want) {
-			t.Errorf("gen wrote for -out %s:\n%s\nwant what Generate writes:\n%s", dir, got, want)
-		}
 		if !bytes.Contains(got, []byte("\npackage "+dir+"\n")) {
 			t.Errorf("gen wrote for -out %s no package %s clause:\n%s", dir, dir, got)
 		}
