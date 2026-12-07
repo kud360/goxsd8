@@ -1249,29 +1249,18 @@ func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.E
 }
 
 // fastTarget returns the target fastFunction asks an Emitter for when a type is
-// declared over a: the bare Go type codec decodes a's values into, as codec's
-// atomicTypes holds it, for the atomics the package doc's "# The Emitter
-// seam" says the fast file covers.
+// declared over a: the bare Go type codec decodes a's values into, as
+// goshape.Atomic.Scalar gives it, for the atomics the package doc's "# The
+// Emitter seam" says the fast file covers.
 func fastTarget(a goshape.Atomic) (reflect.Type, bool) {
-	switch a {
-	case goshape.AtomicBool:
-		return reflect.TypeFor[bool](), true
-	case goshape.AtomicInt8:
-		return reflect.TypeFor[int8](), true
-	case goshape.AtomicInt16:
-		return reflect.TypeFor[int16](), true
-	case goshape.AtomicInt32:
-		return reflect.TypeFor[int32](), true
-	case goshape.AtomicInt64:
-		return reflect.TypeFor[int64](), true
-	case goshape.AtomicUint8:
-		return reflect.TypeFor[uint8](), true
-	case goshape.AtomicUint16:
-		return reflect.TypeFor[uint16](), true
-	case goshape.AtomicUint32:
-		return reflect.TypeFor[uint32](), true
-	case goshape.AtomicUint64:
-		return reflect.TypeFor[uint64](), true
+	t, ok := a.Scalar()
+	if !ok {
+		return nil, false
+	}
+	switch t.Kind() {
+	case reflect.Bool, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		return t, true
 	default:
 		return nil, false
 	}

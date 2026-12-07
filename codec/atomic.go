@@ -53,35 +53,20 @@ const (
 	atomicPrecisionDecimal  = atomic(goshape.AtomicPrecisionDecimal)
 )
 
-// atomicTypes holds, indexed by atomic, each one's bare Go type: for a
-// datatype struct other than PrecisionDecimal (codegen/doc.go "# Simple
-// types"), the unnamed struct reflect.StructOf builds of goshape.Atomic.Fields'
-// fields, to which the struct codegen emits in the caller's package, which
-// codec cannot name, converts and back, its underlying type being identical;
-// and for PrecisionDecimal's, whose one field is of the caller's own sealed
-// interface, so that no struct of codec's converts to it, codec's
-// decimalValue.
+// atomicTypes holds, indexed by atomic, each one's bare Go type: where it is
+// no datatype struct, goshape.Atomic.Scalar's; for a datatype struct other than
+// PrecisionDecimal (codegen/doc.go "# Simple types"), the unnamed struct
+// reflect.StructOf builds of goshape.Atomic.Fields' fields, to which the struct
+// codegen emits in the caller's package, which codec cannot name, converts and
+// back, its underlying type being identical; and for PrecisionDecimal's, whose
+// one field is of the caller's own sealed interface, so that no struct of
+// codec's converts to it, codec's decimalValue.
 var atomicTypes = func() []reflect.Type {
-	types := []reflect.Type{
-		atomicString:           reflect.TypeFor[string](),
-		atomicBool:             reflect.TypeFor[bool](),
-		atomicFloat32:          reflect.TypeFor[float32](),
-		atomicFloat64:          reflect.TypeFor[float64](),
-		atomicBigRat:           reflect.TypeFor[big.Rat](),
-		atomicBigInt:           reflect.TypeFor[big.Int](),
-		atomicInt8:             reflect.TypeFor[int8](),
-		atomicInt16:            reflect.TypeFor[int16](),
-		atomicInt32:            reflect.TypeFor[int32](),
-		atomicInt64:            reflect.TypeFor[int64](),
-		atomicUint8:            reflect.TypeFor[uint8](),
-		atomicUint16:           reflect.TypeFor[uint16](),
-		atomicUint32:           reflect.TypeFor[uint32](),
-		atomicUint64:           reflect.TypeFor[uint64](),
-		atomicHexBinary:        reflect.TypeFor[[]byte](),
-		atomicBase64Binary:     reflect.TypeFor[[]byte](),
-		atomicPrecisionDecimal: decimalValueType,
-	}
+	types := []reflect.Type{atomicPrecisionDecimal: decimalValueType}
 	for a := range types {
+		if t, ok := goshape.Atomic(a).Scalar(); ok {
+			types[a] = t
+		}
 		if fields := goshape.Atomic(a).Fields(); fields != nil {
 			types[a] = structOf(fields)
 		}

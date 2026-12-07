@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -17,13 +18,6 @@ import (
 // anyTypeName is the name of xs:anyType, which the raw-content structs'
 // header records (anyTypeType).
 var anyTypeName = xsd.QName{Space: xsd.XMLSchemaNS, Local: "anyType"}
-
-// The math/big types "# Simple types" maps to; a field or named type of
-// either makes the generated file import math/big (analysis.usesBig).
-const (
-	bigInt = "big.Int"
-	bigRat = "big.Rat"
-)
 
 // goField is one field of an emitted struct after its name is claimed
 // (claimFields): its Go name and its Go type.
@@ -857,43 +851,13 @@ func (e *emitter) listItemPath(t *xsd.SimpleType, under unionNaming) (unionNamin
 // emitting a datatype struct (datatypeType) or PrecisionDecimal's group
 // (precisionDecimalType) at its first use.
 func (e *emitter) atomicType(a goshape.Atomic) string {
-	switch a {
-	case goshape.AtomicString:
-		return "string"
-	case goshape.AtomicBool:
-		return "bool"
-	case goshape.AtomicFloat32:
-		return "float32"
-	case goshape.AtomicFloat64:
-		return "float64"
-	case goshape.AtomicBigRat:
-		return bigRat
-	case goshape.AtomicBigInt:
-		return bigInt
-	case goshape.AtomicInt8:
-		return "int8"
-	case goshape.AtomicInt16:
-		return "int16"
-	case goshape.AtomicInt32:
-		return "int32"
-	case goshape.AtomicInt64:
-		return "int64"
-	case goshape.AtomicUint8:
-		return "uint8"
-	case goshape.AtomicUint16:
-		return "uint16"
-	case goshape.AtomicUint32:
-		return "uint32"
-	case goshape.AtomicUint64:
-		return "uint64"
-	case goshape.AtomicHexBinary, goshape.AtomicBase64Binary:
-		return "[]byte"
-	case goshape.AtomicPrecisionDecimal:
+	if t, ok := a.Scalar(); ok {
+		return goSource(t)
+	}
+	if a == goshape.AtomicPrecisionDecimal {
 		return e.precisionDecimalType()
-	case goshape.AtomicDateTime, goshape.AtomicDateTimeStamp, goshape.AtomicTime, goshape.AtomicDate,
-		goshape.AtomicGYearMonth, goshape.AtomicGYear, goshape.AtomicGMonthDay, goshape.AtomicGDay,
-		goshape.AtomicGMonth, goshape.AtomicDuration, goshape.AtomicDayTimeDuration,
-		goshape.AtomicYearMonthDuration, goshape.AtomicQName:
+	}
+	if _, ok := a.Datatype(); ok {
 		return e.datatypeType(a)
 	}
 	// The zero Atomic, and any beyond goshape's, is an internal bug, never
@@ -1023,8 +987,7 @@ func (e *emitter) simpleFrom(t *xsd.SimpleType) provenance {
 // earlier declaration did: its name is claimed in e.types at that first use,
 // from a's datatype (goshape.Atomic.Datatype), by the package doc's "Naming",
 // and its declaration, of goshape.Atomic.Fields' fields, each Go type spelled
-// by its reflect.Type's String, and of datatypeDocs' header line, joins
-// e.tailDecls.
+// by goSource, and of datatypeDocs' header line, joins e.tailDecls.
 func (e *emitter) datatypeType(a goshape.Atomic) string {
 	datatype, _ := a.Datatype()
 	if name, ok := e.datatypes[datatype]; ok {
@@ -1045,12 +1008,22 @@ func (e *emitter) datatypeType(a goshape.Atomic) string {
 }
 
 // writeFields writes fields to b, one "\tName Type\n" line each in order, each
-// Go type spelled by its reflect.Type's String, which spells math/big's types
-// big.Int and big.Rat as "# Simple types" names them.
+// Go type spelled by goSource.
 func writeFields(b *strings.Builder, fields []goshape.DatatypeField) {
 	for _, f := range fields {
-		fmt.Fprintf(b, "\t%s %s\n", f.Name, f.Type)
+		fmt.Fprintf(b, "\t%s %s\n", f.Name, goSource(f.Type))
 	}
+}
+
+// goSource spells t as Go source: as reflect's String spells it, which spells
+// math/big's types big.Int and big.Rat as "# Simple types" names them, but
+// for a slice of bytes, which String spells []uint8 and "# Simple types"
+// []byte.
+func goSource(t reflect.Type) string {
+	if t == reflect.TypeFor[[]byte]() {
+		return "[]byte"
+	}
+	return t.String()
 }
 
 // precisionDecimalType returns the name of the struct PrecisionDecimal, which

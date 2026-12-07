@@ -34,3 +34,22 @@ func TestDatatypeFields(t *testing.T) {
 		t.Error("PrecisionDecimal's numerical arm has no field")
 	}
 }
+
+// TestScalarDatatypePartition holds that exactly one of Scalar and Datatype
+// answers for each Atomic the constants name, and neither for any other: a
+// scalarTypes entry deleted, or one added for a datatype struct's Atomic,
+// fails here.
+func TestScalarDatatypePartition(t *testing.T) {
+	for i := 0; i <= math.MaxUint8; i++ {
+		a := Atomic(i)
+		_, datatype := a.Datatype()
+		typ, scalar := a.Scalar()
+		named := a >= AtomicString && a <= AtomicPrecisionDecimal
+		if named != (datatype != scalar) || !named && (datatype || scalar) {
+			t.Errorf("Atomic %d: Datatype %t, Scalar %t (%v); want exactly one for a named Atomic, neither for another", a, datatype, scalar, typ)
+		}
+		if scalar && typ == nil {
+			t.Errorf("Atomic %d: Scalar answers true with a nil type", a)
+		}
+	}
+}

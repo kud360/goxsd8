@@ -82,6 +82,39 @@ func (a Atomic) Datatype() (xsd.QName, bool) {
 	return xsd.QName{Space: xsd.XMLSchemaNS, Local: datatypeNames[a]}, true
 }
 
+// scalarTypes holds, indexed by an Atomic whose Go type is no datatype
+// struct, that Go type (Scalar reads it): every Atomic but those of
+// datatypeNames, which TestScalarDatatypePartition holds.
+var scalarTypes = [...]reflect.Type{
+	AtomicString:       reflect.TypeFor[string](),
+	AtomicBool:         reflect.TypeFor[bool](),
+	AtomicFloat32:      reflect.TypeFor[float32](),
+	AtomicFloat64:      reflect.TypeFor[float64](),
+	AtomicBigRat:       reflect.TypeFor[big.Rat](),
+	AtomicBigInt:       reflect.TypeFor[big.Int](),
+	AtomicInt8:         reflect.TypeFor[int8](),
+	AtomicInt16:        reflect.TypeFor[int16](),
+	AtomicInt32:        reflect.TypeFor[int32](),
+	AtomicInt64:        reflect.TypeFor[int64](),
+	AtomicUint8:        reflect.TypeFor[uint8](),
+	AtomicUint16:       reflect.TypeFor[uint16](),
+	AtomicUint32:       reflect.TypeFor[uint32](),
+	AtomicUint64:       reflect.TypeFor[uint64](),
+	AtomicHexBinary:    reflect.TypeFor[[]byte](),
+	AtomicBase64Binary: reflect.TypeFor[[]byte](),
+}
+
+// Scalar returns the Go type codegen/doc.go "# Simple types", which owns the
+// rule, gives a, and true, where that type is no datatype struct; or false
+// where Datatype answers for a, AtomicPrecisionDecimal included, and for an
+// Atomic none of the constants names.
+func (a Atomic) Scalar() (reflect.Type, bool) {
+	if int(a) >= len(scalarTypes) || scalarTypes[a] == nil {
+		return nil, false
+	}
+	return scalarTypes[a], true
+}
+
 // DatatypeField is one field of a datatype struct, or of PrecisionDecimal's
 // numerical arm: its Go name and its Go type.
 type DatatypeField struct {
