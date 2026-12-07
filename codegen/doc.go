@@ -1176,7 +1176,7 @@
 // leaves call it. The fast file holds each Emitter's function once as its own
 // function however many fast functions call it. The agreement each fast
 // function keeps with codec's runtime path is the one package codec's doc
-// states in "# Planned decode paths".
+// states in "# Runtime and generated paths".
 //
 // For each declaration given a fast function, whose type is N, the fast file
 // also declares the entry

@@ -58,6 +58,10 @@
 // value carries exactly the capability interfaces its applicable facets require
 // (cos-applicable-facets), documented per type on [New].
 //
+// Some Mappings of [New]'s backend carry a [value.Emitter], each named in
+// New's per-type list; package github.com/kud360/goxsd8/codegen's doc states
+// under "The Emitter seam" the fast functions it writes from them.
+//
 // # Facet pipeline
 //
 // The backend-generic facet pipeline (whiteSpace normalization, pattern, lexical
