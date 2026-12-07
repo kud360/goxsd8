@@ -458,6 +458,8 @@ func TestSubsetMarkupIsWellFormed(t *testing.T) {
 		{head + `<?XmL?>` + tail, subset + `holds a processing instruction whose target "XmL"` + target},
 		{head + `<?1x y?>` + tail, subset + `holds a processing instruction whose target "1x"` + target},
 		{head + `<? x?>` + tail, subset + `holds a processing instruction whose target ""` + target},
+		{head + `<?pq"x?>` + tail, subset + `holds a processing instruction whose target "pq\"x"` + target},
+		{head + `<?pq? x?>` + tail, subset + `holds a processing instruction whose target "pq?"` + target},
 		{head + `<!ENTITY % p "<?xml x?>"> %p;` + tail, inPE + `holds a processing instruction whose target "xml"` + target},
 		{head + `<!NOTATION n SYSTEM>` + tail, subset + notation},
 		{head + `<!NOTATION n>` + tail, subset + notation},
