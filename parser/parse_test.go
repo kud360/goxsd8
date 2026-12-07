@@ -554,6 +554,23 @@ func TestParseIncludeRelativeToBase(t *testing.T) {
 	}
 }
 
+// TestParseRootAsPassedIncludeCleaned pins the two arrival forms
+// loader.Resolver documents: the root ./s/a.xsd is asked for as passed, and its
+// schemaLocation="b.xsd" as the cleaned s/b.xsd. The reference to bt fails
+// src-resolve if the include is asked for under any other key.
+func TestParseRootAsPassedIncludeCleaned(t *testing.T) {
+	s, err := parseMap(t, "./s/a.xsd", map[string]string{
+		"./s/a.xsd": wrap("urn:a", `<xs:include schemaLocation="b.xsd"/>`+
+			`<xs:element name="e" type="tns:bt"/>`),
+		"s/b.xsd": wrap("urn:a", `<xs:simpleType name="bt">`+
+			`<xs:restriction base="xs:string"/></xs:simpleType>`),
+	})
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	mustType(t, s, xsd.QName{Space: "urn:a", Local: "bt"})
+}
+
 // TestParseDuplicateAcrossDocuments checks that assembly feeds sch-props-correct
 // clause 2 correctly: two documents declaring the same expanded name collide,
 // while the once-seeded builtins do not collide with themselves.

@@ -101,6 +101,8 @@ func Parse(location string, opts ...Option) (*xsd.Schema, error) {
 // reads tmp/a.xsd under the working directory, ordinarily not found. A caller
 // holding absolute paths passes a resolver rooted where they are interpreted,
 // such as WithResolver(loader.Dir(base)) with each location relative to base.
+// [loader.Resolver] states the form location reaches the resolver in, and the
+// different form a directive's location reaches it in.
 //
 // Every document of the assembly is ·conditional-inclusion pre-processed·
 // (§4.2.2) as it is read, before its own directives are followed, so schema(D)
