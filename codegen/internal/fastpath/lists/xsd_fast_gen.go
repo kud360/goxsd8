@@ -10,6 +10,7 @@ import (
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
+	"math/big"
 	"regexp"
 	"slices"
 	"unicode/utf8"
@@ -330,6 +331,72 @@ func decodeCollapsed(lexical []byte) (Collapsed, error) {
 	return v, nil
 }
 
+// DecodeIntegers is generated from element {urn:lists}integers declared at lists.xsd:66:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIntegers(data []byte) (Integers, error) {
+	var zero Integers
+	lexical, ok := rootContent(data, "urn:lists", "integers")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeIntegers(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeIntegers is generated from element {urn:lists}integers declared at lists.xsd:66:3.
+// It splits a lexical of (anonymous) into its items at each run of
+// white space, then maps each to an element of a Integers.
+func decodeIntegers(lexical []byte) (Integers, error) {
+	v := make(Integers, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIntegersItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeDecimals is generated from element {urn:lists}decimals declared at lists.xsd:71:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDecimals(data []byte) (Decimals, error) {
+	var zero Decimals
+	lexical, ok := rootContent(data, "urn:lists", "decimals")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeDecimals(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeDecimals is generated from element {urn:lists}decimals declared at lists.xsd:71:3.
+// It splits a lexical of (anonymous) into its items at each run of
+// white space, then maps each to an element of a Decimals.
+func decodeDecimals(lexical []byte) (Decimals, error) {
+	v := make(Decimals, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeDecimalsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
 // parseBools is the function an Emitter writes for bool.
 func parseBools(lexical []byte) (bool, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -587,6 +654,108 @@ func decodeSmallsItem(lexical []byte) (int8, error) {
 	}
 	v, err := parseSmalls(normalized)
 	return int8(v), err
+}
+
+// parseIntegers is the function an Emitter writes for big.Int.
+func parseIntegers(lexical []byte) (big.Int, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
+	// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
+	i, negative := 0, false
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		negative = lexical[i] == '-'
+		i++
+	}
+	start := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	digits, fraction := lexical[start:i], lexical[i:i]
+	if i < len(lexical) && lexical[i] == '.' {
+		i++
+		point := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		fraction = lexical[point:i]
+	}
+	if i != len(lexical) || len(digits)+len(fraction) == 0 {
+		return big.Int{}, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	for _, c := range fraction {
+		if c != '0' {
+			return big.Int{}, fmt.Errorf("%q has a nonzero fractional digit, so no big.Int holds its value", lexical)
+		}
+	}
+	var v big.Int
+	if len(digits) == 0 {
+		return v, nil
+	}
+	if _, ok := v.SetString(string(digits), 10); !ok {
+		return big.Int{}, fmt.Errorf("big.Int does not read %q in base 10", digits)
+	}
+	if negative {
+		v.Neg(&v)
+	}
+	return v, nil
+}
+
+// decodeIntegersItem collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern, then maps it to a value of type big.Int.
+func decodeIntegersItem(lexical []byte) (big.Int, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero big.Int
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseIntegers(normalized)
+	return big.Int(v), err
+}
+
+// parseDecimals is the function an Emitter writes for big.Rat.
+func parseDecimals(lexical []byte) (big.Rat, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
+	// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
+	i, negative := 0, false
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		negative = lexical[i] == '-'
+		i++
+	}
+	start := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	digits, fraction := lexical[start:i], lexical[i:i]
+	if i < len(lexical) && lexical[i] == '.' {
+		i++
+		point := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		fraction = lexical[point:i]
+	}
+	if i != len(lexical) || len(digits)+len(fraction) == 0 {
+		return big.Rat{}, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	var v big.Rat
+	if _, ok := v.SetString(string(lexical[start:])); !ok {
+		return big.Rat{}, fmt.Errorf("big.Rat does not read %q", lexical[start:])
+	}
+	if negative {
+		v.Neg(&v)
+	}
+	return v, nil
+}
+
+// decodeDecimalsItem collapses the whiteSpace of a lexical, then maps it to a
+// value of type big.Rat.
+func decodeDecimalsItem(lexical []byte) (big.Rat, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseDecimals(normalized)
+	return big.Rat(v), err
 }
 
 // errUndecided is the error of each Decode function on a document it does

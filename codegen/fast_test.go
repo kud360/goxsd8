@@ -35,6 +35,7 @@ var fastGoldens = []struct{ pkg, documents string }{
 	{"uses", filepath.Join("internal", "fastpath", "uses")},
 	{"occurs", filepath.Join("internal", "fastpath", "occurs")},
 	{"lists", filepath.Join("internal", "fastpath", "lists")},
+	{"bignums", filepath.Join("internal", "fastpath", "bignums")},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
