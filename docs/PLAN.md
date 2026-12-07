@@ -926,9 +926,14 @@ against codegen's key and pinned it (`TestDecodeNestedOccurrenceGroupPath`).
 ### M12 — Native backend completion
 
 `builtin/native` mappings and emitter, backendtest green, performance
-pass. Its first issue, #4493, is a ruling: native's construction, its
-first construct, its backendtest deviation options and whether that
-slice carries an Emitter. It then files the slices in order.
+pass. #4493 ruled the first slice: `native.New` is `value.Override`
+over `strict.New`, with an unexported partial mapping xs:long and
+xs:unsignedInt to int64, each Mapping carrying an Emitter; codegen and
+codec need no change. Its chain: #4511 (backendtest integer vectors, and
+Run skips an unmapped derived type) → #4512 (`native.New`, the first
+exporting slice) → #4513 (the unbounded integer family with a
+`backendtest` range option). The other `native/doc.go` families each wait
+on their own representation ruling.
 
 ## v1.0 — the stability line
 
