@@ -429,6 +429,15 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 			"func decodeOI(lexical []byte) (big.Int, error) {",
 			`	if compareInteger(normalized, "0") < 0 {`,
 		}), nil},
+		{"string child, bounded decimal attribute", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:decimal"><xs:maxInclusive value="-1.50"/></xs:restriction>`)), []string{
+			collapse,
+			"// decodeOK collapses the whiteSpace of a lexical, maps it to a value of",
+			"// type big.Rat, then compares that value with the bounds of its type's",
+			"func decodeOK(lexical []byte) (big.Rat, error) {",
+			`	if compareDecimal(normalized, "-1.5") > 0 {`,
+			`const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"`,
+			"func compareDecimal(lexical []byte, bound string) int {",
+		}, []string{"func compareInteger(", "var integerPattern"}},
 		{"oI list", elementOnlyDecl("", boolChild, byteAttribute) + `<xs:element name="oI"><xs:simpleType><xs:list itemType="xs:int"/></xs:simpleType></xs:element>`, slices.Concat(integer, []string{
 			"func decodeOK(lexical []byte) (int8, error) {",
 			"func decodeOI(lexical []byte) (OI, error) {",
