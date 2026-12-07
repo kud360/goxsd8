@@ -41,6 +41,7 @@
 //	type Atomic uint8
 //	const AtomicString, AtomicBool, …, AtomicPrecisionDecimal Atomic
 //	func (a Atomic) Datatype() (xsd.QName, bool)
+//	func (a Atomic) Scalar() (reflect.Type, bool)
 //	type DatatypeField struct{ Name string; Type reflect.Type }
 //	func (a Atomic) Fields() []DatatypeField
 //	func NumericalFields() []DatatypeField

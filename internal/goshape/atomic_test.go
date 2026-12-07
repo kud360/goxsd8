@@ -34,3 +34,39 @@ func TestDatatypeFields(t *testing.T) {
 		t.Error("PrecisionDecimal's numerical arm has no field")
 	}
 }
+
+// TestScalarDatatypePartition holds that exactly one of Scalar and Datatype
+// answers for each Atomic the constants name, and neither for any other: a
+// scalarTypes entry deleted, or one added for a datatype struct's Atomic,
+// fails here, and so does a constant added with an entry in neither table,
+// which go tool lint makes constant list.
+func TestScalarDatatypePartition(t *testing.T) {
+	for i := 0; i <= math.MaxUint8; i++ {
+		a := Atomic(i)
+		_, datatype := a.Datatype()
+		typ, scalar := a.Scalar()
+		named := constant(a)
+		if named != (datatype != scalar) || !named && (datatype || scalar) {
+			t.Errorf("Atomic %d: Datatype %t, Scalar %t (%v); want exactly one for a named Atomic, neither for another", a, datatype, scalar, typ)
+		}
+		if scalar && typ == nil {
+			t.Errorf("Atomic %d: Scalar answers true with a nil type", a)
+		}
+	}
+}
+
+// constant reports whether a is one of the constants. Its switch has no default,
+// so go tool lint's exhaustive check fails on a constant it does not list.
+func constant(a Atomic) bool {
+	switch a {
+	case AtomicString, AtomicBool, AtomicFloat32, AtomicFloat64, AtomicBigRat, AtomicBigInt,
+		AtomicInt8, AtomicInt16, AtomicInt32, AtomicInt64,
+		AtomicUint8, AtomicUint16, AtomicUint32, AtomicUint64,
+		AtomicDateTime, AtomicDateTimeStamp, AtomicTime, AtomicDate,
+		AtomicGYearMonth, AtomicGYear, AtomicGMonthDay, AtomicGDay, AtomicGMonth,
+		AtomicDuration, AtomicDayTimeDuration, AtomicYearMonthDuration,
+		AtomicHexBinary, AtomicBase64Binary, AtomicQName, AtomicPrecisionDecimal:
+		return true
+	}
+	return false
+}
