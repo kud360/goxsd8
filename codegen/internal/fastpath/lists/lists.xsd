@@ -1,0 +1,89 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="urn:lists" targetNamespace="urn:lists">
+  <xs:element name="bools">
+    <xs:simpleType>
+      <xs:list itemType="xs:boolean"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="ints" type="intList"/>
+  <xs:element name="strings">
+    <xs:simpleType>
+      <xs:list itemType="xs:string"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="five">
+    <xs:simpleType>
+      <xs:restriction base="intList">
+        <xs:length value="5"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="atLeast">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:unsignedByte"/>
+        </xs:simpleType>
+        <xs:minLength value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="atMost">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:string"/>
+        </xs:simpleType>
+        <xs:maxLength value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="percents">
+    <xs:simpleType>
+      <xs:list itemType="percent"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="smalls">
+    <xs:simpleType>
+      <xs:list>
+        <xs:simpleType>
+          <xs:restriction base="xs:byte">
+            <xs:minInclusive value="-5"/>
+            <xs:maxInclusive value="5"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:list>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="collapsed">
+    <xs:simpleType>
+      <xs:restriction base="intList">
+        <xs:whiteSpace value="collapse"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="pat">
+    <xs:simpleType>
+      <xs:restriction base="intList">
+        <xs:pattern value="\d( \d)*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="enum">
+    <xs:simpleType>
+      <xs:restriction base="intList">
+        <xs:enumeration value="1 2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:simpleType name="intList">
+    <xs:list itemType="xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="percent">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="0"/>
+      <xs:maxInclusive value="100"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

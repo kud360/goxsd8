@@ -34,6 +34,7 @@ var fastGoldens = []struct{ pkg, documents string }{
 	{"pair", filepath.Join("internal", "fastpath", "pair")},
 	{"uses", filepath.Join("internal", "fastpath", "uses")},
 	{"occurs", filepath.Join("internal", "fastpath", "occurs")},
+	{"lists", filepath.Join("internal", "fastpath", "lists")},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -147,7 +148,15 @@ func TestEmitFastNone(t *testing.T) {
 		{"keyref", `<xs:element name="b" type="xs:boolean"><xs:keyref name="r" refer="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:keyref></xs:element><xs:element name="c" type="xs:token"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:key></xs:element>`, strict.New()},
 		{"governing types", `<xs:element name="t" type="xs:boolean"><xs:alternative test="@x" type="bt"/></xs:element><xs:simpleType name="bt"><xs:restriction base="xs:boolean"/></xs:simpleType>`, strict.New()},
 		{"complex", `<xs:element name="c"><xs:complexType><xs:simpleContent><xs:extension base="xs:boolean"><xs:attribute name="x"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>`, strict.New()},
-		{"list", `<xs:element name="l"><xs:simpleType><xs:list itemType="xs:boolean"/></xs:simpleType></xs:element>`, strict.New()},
+		{"list pattern", restrictList("xs:int", `<xs:pattern value="1"/>`), strict.New()},
+		{"list enumeration", restrictList("xs:int", `<xs:enumeration value="1"/>`), strict.New()},
+		{"list assertion", restrictList("xs:int", `<xs:assertion test="count($value) gt 0"/>`), strict.New()},
+		{"list length overflows", restrictList("xs:int", `<xs:length value="99999999999999999999"/>`), strict.New()},
+		{"list of restricted string", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:string"/></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
+		{"list of token", restrictList("xs:token", ""), strict.New()},
+		{"list of union", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:boolean"/></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
+		{"NMTOKENS", `<xs:element name="l" type="xs:NMTOKENS"/>`, strict.New()},
+		{"list nil Emitter", restrictList("xs:boolean", ""), emitterBackend{local: "boolean"}},
 		{"union", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean"/></xs:simpleType></xs:element>`, strict.New()},
 		{"nil Emitter", b, emitterBackend{local: "boolean"}},
 		{"string", `<xs:element name="s" type="xs:string"/>`, strict.New()},
@@ -493,6 +502,12 @@ func TestEmitFastElementOnlyWithheld(t *testing.T) {
 	if src := fastSource(t, schema, strict.New()); src != nil {
 		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
 	}
+}
+
+// restrictList is an element l whose anonymous simple type restricts by facets
+// an anonymous list whose {item type definition} is item.
+func restrictList(item, facets string) string {
+	return `<xs:element name="l"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="` + item + `"/></xs:simpleType>` + facets + `</xs:restriction></xs:simpleType></xs:element>`
 }
 
 // restrictInt is an element i whose anonymous simple type restricts xs:int by
