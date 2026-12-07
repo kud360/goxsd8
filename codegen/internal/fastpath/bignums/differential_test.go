@@ -186,8 +186,9 @@ var undecidable = []string{"", "+", ".", "-", "1e3", "1E3", "1/2", "0x10", "0b1"
 // sized Go integer holds; positive's "0", "-0" and "+000" stay undecided
 // under xs:positiveInteger's builtin minInclusive 1; the zero lexicals of
 // either type and the decimal lexicals of a leading or trailing point decide
-// equal by reflect.DeepEqual, so an Emitter returning big.Rat{} for zero
-// fails them; each bounded decimal decides the lexicals of its bound's value
+// equal by reflect.DeepEqual, decimal's "0", "-0", "0.0" and "-.0" and
+// nonNegative's "-0.0", "-.0" and "0" failing under an Emitter returning
+// big.Rat{} for zero; each bounded decimal decides the lexicals of its bound's value
 // in other precisions and leaves the least value past its bound undecided;
 // and the lexicals of undecidable stay undecided under every decimal element.
 func contentRows() []contentRow {
