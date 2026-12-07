@@ -631,15 +631,20 @@ func (f fastFunc) rootEntry() string {
 // repeated, that one again, or the document is undecided; and the document is
 // decided only where the last child matched the last particle, a test left out
 // where children holds one particle and it is optional. The index skips no
-// particle and counts no child, so it decides every document that section
-// states because elementOnlyOf admits no other optional particle. A decided
-// document's value holds, in each use's field, the value that use's
-// function maps the normalized value of the last attribute matching it to,
-// itself where the use is required and a pointer to it otherwise, where the
-// document element carries one, and, in each particle's field, the value that
-// particle's function maps the character content of each child it matched to:
-// appended in document order where the particle is repeated, a pointer to it
-// where it is optional and not repeated, and itself otherwise.
+// particle and counts no child: of each particle a decided document holds one
+// child where it is not repeated, one or more where it is, and, where children
+// holds that particle alone and it is optional, also none. It is therefore
+// sound only where each particle's {min occurs} is at most 1 and its {max
+// occurs} at least 1, and decides every valid document only where each {max
+// occurs} is 1 or unbounded and no optional particle has a sibling;
+// elementOnlyOf admits no other occurrence. A decided document's value holds,
+// in each use's field, the value that use's function maps the normalized value
+// of the last attribute matching it to, itself where the use is required and a
+// pointer to it otherwise, where the document element carries one, and, in
+// each particle's field, the value that particle's function maps the character
+// content of each child it matched to: appended in document order where the
+// particle is repeated, a pointer to it where it is optional and not repeated,
+// and itself otherwise.
 func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) string {
 	var names, attributes, starts, ends strings.Builder
 	var present []string
