@@ -571,7 +571,7 @@ type integerStages struct {
 func (integerStages) isChainStages() {}
 
 // decimalStages is the bound stages decimalStagesOf admits, which follow the
-// Emitter's function. Only decimalStagesOf constructs one, so bounds is never
+// Emitter's function. Only facetStages constructs one, so bounds is never
 // empty.
 type decimalStages struct {
 	// bounds are the minInclusive and maxInclusive facets, in {facets} order,
@@ -1483,11 +1483,14 @@ func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a gosh
 		return collapseStage{}, true, nil
 	}
 	if a == goshape.AtomicBigRat {
-		stages, ok, err := decimalStagesOf(schema, b, st)
+		bounds, ok, err := decimalStagesOf(schema, b, st)
 		if err != nil || !ok {
 			return collapseStage{}, false, err
 		}
-		return collapseStage{stages: stages}, true, nil
+		if len(bounds) == 0 {
+			return collapseStage{}, true, nil
+		}
+		return collapseStage{stages: decimalStages{bounds: bounds}}, true, nil
 	}
 	stages, ok, err := integerStagesOf(schema, b, st, a)
 	if err != nil || !ok {
@@ -1580,14 +1583,14 @@ func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a 
 }
 
 // decimalStagesOf classifies the effective facets of st, whose Go type is
-// big.Rat, by kind, answering the stages the fast file emits after an
-// Emitter's function, nil where st has no bound, or ok false where the
+// big.Rat, by kind, answering the bounds the fast file's stages compare after
+// an Emitter's function, empty where st has no bound, or ok false where the
 // package doc's "# The Emitter seam" says st gets no fast function. Its
 // whiteSpace facet is collapseWhiteSpace, and each minInclusive and
-// maxInclusive facet a bound stage whose {value} foldBound folds to a
-// canonical decimal; any other facet, every fractionDigits and totalDigits
-// among them, declines st.
-func decimalStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) (chainStages, bool, error) {
+// maxInclusive facet a bound whose {value} foldBound folds to a canonical
+// decimal; any other facet, every fractionDigits and totalDigits among them,
+// declines st.
+func decimalStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]bound, bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
 		return nil, false, err
@@ -1609,10 +1612,7 @@ func decimalStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) (c
 			return nil, false, nil
 		}
 	}
-	if len(bounds) == 0 {
-		return nil, true, nil
-	}
-	return decimalStages{bounds: bounds}, true, nil
+	return bounds, true, nil
 }
 
 // integerPatternValues returns the {value} of the pattern facet the schema's
