@@ -629,14 +629,11 @@ func (f fastFunc) rootEntry() string {
 // the first child: a child matches, by admitted with that particle's expanded
 // name, the particle after that index or, where the particle at it is
 // repeated, that one again, or the document is undecided; and the document is
-// decided only where the last child matched the last particle or, where
-// children holds one particle and it is optional, no child matched. The index
-// skips no particle and counts no child, so over the occurrences elementOnlyOf
-// admits, every particle of two or more 1..unbounded and the one particle of
-// one 1..1, 0..1, 0..unbounded or 1..unbounded, the children it decides are
-// exactly, for each particle in order, as many consecutive children with its
-// expanded name as its occurrence permits (cvc-accept clauses 2.1 and 2.2). A
-// decided document's value holds, in each use's field, the value that use's
+// decided only where the last child matched the last particle, a test left out
+// where children holds one particle and it is optional. The index skips no
+// particle and counts no child, so it decides every document that section
+// states because elementOnlyOf admits no other optional particle. A decided
+// document's value holds, in each use's field, the value that use's
 // function maps the normalized value of the last attribute matching it to,
 // itself where the use is required and a pointer to it otherwise, where the
 // document element carries one, and, in each particle's field, the value that

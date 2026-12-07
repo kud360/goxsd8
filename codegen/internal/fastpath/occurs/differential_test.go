@@ -92,8 +92,9 @@ var optRows = []documentRow{
 	{optTag + xsiBindings + ` xsi:nil="true"/>`, "cvc-elt"},
 	{`<opt/>`, "cvc-assess-elt"},
 	{optTag + `>`, "xml-wf"},
-	// No document element: with no final test, only the Reader's error
-	// leaves this undecided, and the prolog-only row of manyRows.
+	// No document element (XML 1.0 [1]): DecodeOpt has no final test, so
+	// the Reader's error alone leaves it undecided; reading that error as the
+	// end of input decides it and the unclosed row above.
 	{``, "xml-wf"},
 }
 
@@ -103,8 +104,8 @@ const optValid, optInvalid = 4, 9
 // manyRows are many's documents, whose one particle a occurs any number of
 // times.
 var manyRows = []documentRow{
-	// No a: keeping the final test, as for 1..unbounded, leaves it undecided;
-	// its value's A is nil, which an empty slice is not under
+	// No a: keeping the final test, as for 1..unbounded, leaves it undecided,
+	// and decoding A as an empty slice, not codec's nil, fails
 	// reflect.DeepEqual.
 	{manyTag + `/>`, ""},
 	{manyTag + `><a>x</a></many>`, ""},
@@ -115,6 +116,8 @@ var manyRows = []documentRow{
 	{manyTag + ` k="x"/>`, "cvc-complex-type"},
 	{manyTag + xsiBindings + `><a>x</a><a xsi:nil="true"/></many>`, "cvc-elt"},
 	{`<many><a>x</a></many>`, "cvc-assess-elt"},
+	// No document element: DecodeMany has no final test, so reading the
+	// Reader's error as the end of input decides it.
 	{`<?xml version="1.0"?><!-- c -->`, "xml-wf"},
 }
 
