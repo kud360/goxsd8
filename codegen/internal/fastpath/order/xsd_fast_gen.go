@@ -39,14 +39,14 @@ func DecodeOrder(data []byte) (Order, error) {
 			switch {
 			case depth == 0 && admitted(n, "urn:o", "order", [2]string{"", "kind"}):
 				for _, a := range n.Attributes() {
-					if a.Name().Space() != "" || a.Name().Local() != "kind" {
-						continue
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "kind"}:
+						s, err := parseOrder([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Kind = &s
 					}
-					s, err := parseOrder([]byte(a.Value()))
-					if err != nil {
-						return zero, errUndecided
-					}
-					v.Kind = &s
 				}
 			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:o", "item"):
 				particle = 0

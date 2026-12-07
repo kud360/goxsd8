@@ -40,14 +40,14 @@ func DecodeToggles(data []byte) (Toggles, error) {
 			switch {
 			case depth == 0 && admitted(n, "urn:toggles", "toggles", [2]string{"", "level"}):
 				for _, a := range n.Attributes() {
-					if a.Name().Space() != "" || a.Name().Local() != "level" {
-						continue
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "level"}:
+						s, err := decodeTogglesLevel([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Level = &s
 					}
-					s, err := decodeTogglesLevel([]byte(a.Value()))
-					if err != nil {
-						return zero, errUndecided
-					}
-					v.Level = &s
 				}
 			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:toggles", "on"):
 				particle = 0

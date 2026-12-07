@@ -32,6 +32,7 @@ var fastGoldens = []struct{ pkg, documents string }{
 	{"toggles", filepath.Join("internal", "fastpath", "toggles")},
 	{"readings", filepath.Join("internal", "fastpath", "readings")},
 	{"pair", filepath.Join("internal", "fastpath", "pair")},
+	{"uses", filepath.Join("internal", "fastpath", "uses")},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -195,9 +196,10 @@ func TestEmitFastNone(t *testing.T) {
 		{"child default", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
 		{"child unique", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`, attribute), strict.New()},
 		{"child type table", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:token"/></xs:element>`, attribute), strict.New()},
-		{"no attribute", elementOnlyDecl("", child, ""), strict.New()},
-		{"two attributes", elementOnlyDecl("", child, attribute+`<xs:attribute name="l" type="xs:string"/>`), strict.New()},
-		{"required attribute", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" use="required"/>`), strict.New()},
+		{"second attribute fixed", elementOnlyDecl("", child, attribute+`<xs:attribute name="l" type="xs:string" fixed="d"/>`), strict.New()},
+		{"second attribute token", elementOnlyDecl("", child, attribute+`<xs:attribute name="l" type="xs:token"/>`), strict.New()},
+		{"required attribute fixed", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" use="required" fixed="d"/>`), strict.New()},
+		{"xsi:nil use", `<xs:import namespace="http://www.w3.org/2001/XMLSchema-instance"/>` + elementOnlyDecl("", child, attribute+`<xs:attribute xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ref="xsi:nil"/>`), strict.New()},
 		{"attribute default", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" default="d"/>`), strict.New()},
 		{"attribute fixed", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" fixed="d"/>`), strict.New()},
 		{"attribute token", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:token"/>`), strict.New()},
@@ -291,25 +293,29 @@ var appendLines = []string{
 
 // TestEmitFastElementOnly pins the shapes TestEmitFastNone's element-only
 // rows each depart from: elementOnlyDecl with the row's particles, child or
-// child and then second, and attribute, under strict's backend, gets the
+// child and then second, and the row's uses, under strict's backend, gets the
 // entry DecodeO in each namespace layout, and the entry AppendO in
-// readmeLayout of child alone; the whitespace stage is not written, since no
-// function calls it.
+// readmeLayout of child and attribute alone, never of no use, two uses or a
+// required one; the whitespace stage is not written, since no function calls
+// it.
 func TestEmitFastElementOnly(t *testing.T) {
 	decode := []string{"func DecodeO(data []byte) (O, error) {", "func parseO(lexical []byte) (string, error) {", "func whiteSpaceOnly(data string) bool {"}
 	for _, tc := range []struct {
-		name, schema, particles string
-		appends                 bool
+		name, schema, particles, uses string
+		appends                       bool
 	}{
-		{"no namespace", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`, child, false},
-		{"README", readmeLayout, child, true},
-		{"README, two particles", readmeLayout, child + second, false},
-		{"elements unqualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t">`, child, false},
-		{"attributes qualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" attributeFormDefault="qualified">`, child, false},
-		{"both qualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" elementFormDefault="qualified" attributeFormDefault="qualified">`, child, false},
+		{"no namespace", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`, child, attribute, false},
+		{"README", readmeLayout, child, attribute, true},
+		{"README, two particles", readmeLayout, child + second, attribute, false},
+		{"README, no attribute", readmeLayout, child, "", false},
+		{"README, two attributes", readmeLayout, child, attribute + `<xs:attribute name="l" type="xs:string"/>`, false},
+		{"README, required attribute", readmeLayout, child, `<xs:attribute name="k" type="xs:string" use="required"/>`, false},
+		{"elements unqualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t">`, child, attribute, false},
+		{"attributes qualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" attributeFormDefault="qualified">`, child, attribute, false},
+		{"both qualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" elementFormDefault="qualified" attributeFormDefault="qualified">`, child, attribute, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			schema := parseString(t, tc.schema+elementOnlyDecl("", tc.particles, attribute)+`</xs:schema>`)
+			schema := parseString(t, tc.schema+elementOnlyDecl("", tc.particles, tc.uses)+`</xs:schema>`)
 			src := string(fastSource(t, schema, strict.New()))
 			present, absent := decode, []string{"func collapseWhiteSpace(", "func rootContent("}
 			if tc.appends {
@@ -341,7 +347,7 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 			"func decodeOK(lexical []byte) (int8, error) {",
 			"func parseO2(lexical []byte) (bool, error) {",
 			"func decodeOI(lexical []byte) (bool, error) {",
-			"\t\t\t\t\ts, err := decodeOK([]byte(a.Value()))",
+			"\t\t\t\t\t\ts, err := decodeOK([]byte(a.Value()))",
 			"\t\t\t\ts, err := decodeOI(content)",
 		}), nil},
 		{"string child, boolean attribute", elementOnlyDecl("", child, boolAttribute), []string{
@@ -356,7 +362,7 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 			"func parseO(lexical []byte) (string, error) {",
 			"func parseO2(lexical []byte) (bool, error) {",
 			"func decodeOI(lexical []byte) (bool, error) {",
-			"\t\t\t\t\ts, err := parseO([]byte(a.Value()))",
+			"\t\t\t\t\t\ts, err := parseO([]byte(a.Value()))",
 		}, []string{"func compareInteger(", "var integerPattern", "func decodeOK("}},
 		{"restrictions", elementOnlyDecl("", childOf(`<xs:restriction base="xs:boolean"/>`), attributeOf(`<xs:restriction base="xs:int"><xs:minInclusive value="0"/><xs:maxInclusive value="100"/></xs:restriction>`)), slices.Concat(integer, []string{
 			"func decodeOK(lexical []byte) (int32, error) {",
