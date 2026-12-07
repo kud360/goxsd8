@@ -87,9 +87,16 @@ var optRows = []documentRow{
 	{optTag + `><a>x</a><a>y</a></opt>`, "cvc-complex-content"},
 	{optTag + `><a/><a/></opt>`, "cvc-complex-content"},
 	{optTag + `><b/></opt>`, "cvc-complex-content"},
+	{optTag + `><a xmlns="">x</a></opt>`, "cvc-complex-content"},
 	{optTag + `>t</opt>`, "cvc-complex-type"},
+	{optTag + "><a>x</a>\u00a0</opt>", "cvc-complex-type"},
 	{optTag + ` k="x"/>`, "cvc-complex-type"},
+	{optTag + `><a k="x">x</a></opt>`, "cvc-type"},
+	{optTag + `><a><b/></a></opt>`, "cvc-type"},
 	{optTag + xsiBindings + ` xsi:nil="true"/>`, "cvc-elt"},
+	{optTag + xsiBindings + ` xsi:type="xs:anyType"/>`, "cvc-elt"},
+	{optTag + xsiBindings + `><a xsi:nil="true"/></opt>`, "cvc-elt"},
+	{optTag + xsiBindings + `><a xsi:type="xs:string">x</a></opt>`, "decline"},
 	{`<opt/>`, "cvc-assess-elt"},
 	{optTag + `>`, "xml-wf"},
 	// No document element (XML 1.0 [1]): DecodeOpt has no final test, so
@@ -99,7 +106,7 @@ var optRows = []documentRow{
 }
 
 // optValid and optInvalid are optRows' valid and invalid documents.
-const optValid, optInvalid = 4, 9
+const optValid, optInvalid = 4, 16
 
 // manyRows are many's documents, whose one particle a occurs any number of
 // times.
@@ -112,9 +119,17 @@ var manyRows = []documentRow{
 	{manyTag + `><a>x</a><a/><a>y</a></many>`, ""},
 	{manyTag + ">\n  <a>x</a>\n  <a>y</a>\n</many>", ""},
 	{manyTag + `><a>x</a><b/></many>`, "cvc-complex-content"},
+	{manyTag + `><a xmlns="">x</a></many>`, "cvc-complex-content"},
 	{manyTag + `><a>x</a>t<a>y</a></many>`, "cvc-complex-type"},
+	{manyTag + "><a>x</a>\u00a0<a>y</a></many>", "cvc-complex-type"},
 	{manyTag + ` k="x"/>`, "cvc-complex-type"},
+	{manyTag + `><a>x</a><a k="x">y</a></many>`, "cvc-type"},
+	{manyTag + `><a><b/></a></many>`, "cvc-type"},
+	{manyTag + xsiBindings + ` xsi:nil="true"/>`, "cvc-elt"},
+	{manyTag + xsiBindings + ` xsi:type="xs:anyType"/>`, "cvc-elt"},
 	{manyTag + xsiBindings + `><a>x</a><a xsi:nil="true"/></many>`, "cvc-elt"},
+	{manyTag + xsiBindings + `><a xsi:type="xs:string">x</a></many>`, "decline"},
+	{manyTag + `><a>x</a>`, "xml-wf"},
 	{`<many><a>x</a></many>`, "cvc-assess-elt"},
 	// No document element: DecodeMany has no final test, so reading the
 	// Reader's error as the end of input decides it.
@@ -122,7 +137,7 @@ var manyRows = []documentRow{
 }
 
 // manyValid and manyInvalid are manyRows' valid and invalid documents.
-const manyValid, manyInvalid = 4, 6
+const manyValid, manyInvalid = 4, 14
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
