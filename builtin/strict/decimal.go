@@ -89,36 +89,63 @@ func parseDecimal(lexical string, _ value.Context) (value.Value, error) {
 // lexical.
 const decimalRejection = "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in"
 
-// decimalTargets are the Go types decimalEmitter emits a function for: the
-// eight sized integers codec converts a value of a bounded integer builtin to.
+// decimalTargets are the sized Go integers decimalEmitter emits a function
+// for: the eight codec converts a value of a bounded integer builtin to.
 var decimalTargets = []reflect.Type{
 	reflect.TypeFor[int8](), reflect.TypeFor[int16](), reflect.TypeFor[int32](), reflect.TypeFor[int64](),
 	reflect.TypeFor[uint8](), reflect.TypeFor[uint16](), reflect.TypeFor[uint32](), reflect.TypeFor[uint64](),
 }
 
 // decimalEmitter is the [value.Emitter] of xs:decimal's Mapping: the function
-// it emits is parseDecimal over a []byte, returning the integer codec's
-// conversion of its value's canonical form gives.
+// it emits is parseDecimal over a []byte, returning the value codec's
+// conversion of its value's canonical form gives: a sized integer of
+// decimalTargets, a big.Int or a big.Rat.
 type decimalEmitter struct{}
 
-// Emit answers ok only for a target in decimalTargets. The function it emits
+// Emit answers ok for a target in decimalTargets, for big.Int and for big.Rat,
+// and false for every other target, nil among them. The function it emits
 // reads the lexical as parseDecimal's decimalLexical does, rejecting any other
-// with parseDecimal's Rule, and answers a plain error where the value has a
-// nonzero fractional digit or lies outside target's range, as strconv's
-// ParseInt and ParseUint do on the canonical form; "-0" is zero, which an
-// unsigned target holds.
+// with parseDecimal's Rule before it converts, so math/big never reads a
+// lexical outside decimalLexical. To an integer target it answers a plain
+// error where the value has a nonzero fractional digit, and to a sized one
+// where it lies outside target's range, as strconv's ParseInt and ParseUint do
+// on the canonical form, "-0" being zero, which an unsigned target holds. A
+// big.Int is math/big's reading of the integer digits in base 10, zero where
+// there are none, and a big.Rat its reading of the lexical after its sign,
+// either negated for a minus sign.
 func (decimalEmitter) Emit(target reflect.Type) (fn string, imports []string, ok bool) {
-	if !slices.Contains(decimalTargets, target) {
-		return "", nil, false
+	zero, conversion := "0", ""
+	imports = []string{"fmt", "github.com/kud360/goxsd8/xsderr"}
+	switch {
+	case target == reflect.TypeFor[big.Int]():
+		zero = "big.Int{}"
+		conversion = integral(target, zero) + `var v big.Int
+	if len(digits) == 0 {
+		return v, nil
 	}
-	bits := target.Bits()
-	// above and below are the magnitudes of target's greatest and least
-	// values: below is 0 for an unsigned target.
-	above, below := uint64(math.MaxUint64)>>(64-bits), uint64(0)
-	result := fmt.Sprintf("return %s(magnitude), nil", target)
-	if target.Kind() >= reflect.Int8 && target.Kind() <= reflect.Int64 {
-		above, below = above>>1, above>>1+1
-		result = fmt.Sprintf("if negative {\n\t\treturn %[1]s(-int64(magnitude)), nil\n\t}\n\t%[2]s", target, result)
+	if _, ok := v.SetString(string(digits), 10); !ok {
+		return big.Int{}, fmt.Errorf("big.Int does not read %q in base 10", digits)
+	}
+	if negative {
+		v.Neg(&v)
+	}
+	return v, nil`
+		imports = append(imports, "math/big")
+	case target == reflect.TypeFor[big.Rat]():
+		zero = "big.Rat{}"
+		conversion = `var v big.Rat
+	if _, ok := v.SetString(string(lexical[start:])); !ok {
+		return big.Rat{}, fmt.Errorf("big.Rat does not read %q", lexical[start:])
+	}
+	if negative {
+		v.Neg(&v)
+	}
+	return v, nil`
+		imports = append(imports, "math/big")
+	case slices.Contains(decimalTargets, target):
+		conversion = integral(target, zero) + sized(target)
+	default:
+		return "", nil, false
 	}
 	return fmt.Sprintf(`func(lexical []byte) (%[1]s, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -144,16 +171,40 @@ func (decimalEmitter) Emit(target reflect.Type) (fn string, imports []string, ok
 		fraction = lexical[point:i]
 	}
 	if i != len(lexical) || len(digits)+len(fraction) == 0 {
-		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %[3]q, lexical)
+		return %[4]s, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %[3]q, lexical)
 	}
-	for _, c := range fraction {
+	%[5]s
+}`, target, ruleDatatypeValid, decimalRejection, zero, conversion), imports, true
+}
+
+// integral is the source of the step of decimalEmitter's function to target,
+// an integer whose zero value zero spells, that answers a plain error where
+// the value has a nonzero fractional digit.
+func integral(target reflect.Type, zero string) string {
+	return fmt.Sprintf(`for _, c := range fraction {
 		if c != '0' {
-			return 0, fmt.Errorf("%%q has a nonzero fractional digit, so no %[1]s holds its value", lexical)
+			return %[2]s, fmt.Errorf("%%q has a nonzero fractional digit, so no %[1]s holds its value", lexical)
 		}
 	}
-	limit := uint64(%[4]d)
+	`, target, zero)
+}
+
+// sized is the source of the last step of decimalEmitter's function to
+// target, one of decimalTargets: a plain error where the value of the integer
+// digits and sign lies outside target's range, and otherwise that value.
+func sized(target reflect.Type) string {
+	bits := target.Bits()
+	// above and below are the magnitudes of target's greatest and least
+	// values: below is 0 for an unsigned target.
+	above, below := uint64(math.MaxUint64)>>(64-bits), uint64(0)
+	result := fmt.Sprintf("return %s(magnitude), nil", target)
+	if target.Kind() >= reflect.Int8 && target.Kind() <= reflect.Int64 {
+		above, below = above>>1, above>>1+1
+		result = fmt.Sprintf("if negative {\n\t\treturn %[1]s(-int64(magnitude)), nil\n\t}\n\t%[2]s", target, result)
+	}
+	return fmt.Sprintf(`limit := uint64(%[2]d)
 	if negative {
-		limit = %[5]d
+		limit = %[3]d
 	}
 	var magnitude uint64
 	for _, c := range digits {
@@ -163,8 +214,7 @@ func (decimalEmitter) Emit(target reflect.Type) (fn string, imports []string, ok
 		}
 		magnitude = magnitude*10 + d
 	}
-	%[6]s
-}`, target, ruleDatatypeValid, decimalRejection, above, below, result), []string{"fmt", "github.com/kud360/goxsd8/xsderr"}, true
+	%[4]s`, target, above, below, result)
 }
 
 // canonicalDecimal is the Mapping.Canonical wrapper: it rejects a foreign value
