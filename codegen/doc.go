@@ -1148,7 +1148,7 @@
 //     {attribute wildcard}, and element-only content with no {open content},
 //     whose content particle occurs exactly once and whose term is an inline
 //     sequence holding one or more particles, README's order.xsd holding one:
-//     a particle with {min occurs} 0 or 1 and {max occurs} 1 or unbounded;
+//     each particle with {min occurs} 0 or 1 and {max occurs} 1 or unbounded;
 //     each term an inline element declaration meeting the conditions above on
 //     a declaration, its one governing type a leaf type, no two of them
 //     sharing an expanded name; and whose {attribute uses}, none or any
