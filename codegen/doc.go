@@ -1148,14 +1148,12 @@
 //     {attribute wildcard}, and element-only content with no {open content},
 //     whose content particle occurs exactly once and whose term is an inline
 //     sequence holding one or more particles, README's order.xsd holding one:
-//     a particle alone with {min occurs} 0 or 1 and {max occurs} 1 or
-//     unbounded, and each of two or more with {min occurs} 1 and {max occurs}
-//     unbounded; each term an inline element declaration meeting the
-//     conditions above on a declaration, its one governing type a leaf type,
-//     no two of them sharing an expanded name; and whose {attribute uses},
-//     none or any number, each have no effective value constraint and a
-//     declaration outside the XML Schema Instance namespace whose type is a
-//     leaf type,
+//     each particle with {min occurs} 0 or 1 and {max occurs} 1 or unbounded;
+//     each term an inline element declaration meeting the conditions above on
+//     a declaration, its one governing type a leaf type, no two of them
+//     sharing an expanded name; and whose {attribute uses}, none or any
+//     number, each have no effective value constraint and a declaration
+//     outside the XML Schema Instance namespace whose type is a leaf type,
 //
 // a leaf type being xs:string itself, having no facet but a whiteSpace
 // preserve, or a simple type the first bullet admits, and only when the

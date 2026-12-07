@@ -36,6 +36,7 @@ var fastGoldens = []struct{ pkg, documents string }{
 	{"occurs", filepath.Join("internal", "fastpath", "occurs")},
 	{"lists", filepath.Join("internal", "fastpath", "lists")},
 	{"bignums", filepath.Join("internal", "fastpath", "bignums")},
+	{"sequences", filepath.Join("internal", "fastpath", "sequences")},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -187,8 +188,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"choice", `<xs:element name="o"><xs:complexType><xs:choice>` + child + `</xs:choice>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
 		{"group ref", `<xs:group name="g"><xs:sequence>` + child + `</xs:sequence></xs:group><xs:element name="o"><xs:complexType><xs:group ref="g"/>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
 		{"nested sequence", elementOnlyDecl("", `<xs:sequence>`+child+`</xs:sequence>`, attribute), strict.New()},
-		{"second particle max 1", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string"/>`, attribute), strict.New()},
-		{"second particle min 0", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"second particle ref", `<xs:element name="j" type="xs:string"/>` + elementOnlyDecl("", child+`<xs:element ref="j" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"second particle nillable", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
 		{"second particle default", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
@@ -196,9 +195,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"second particle type table", elementOnlyDecl("", child+`<xs:element name="j" type="xs:int" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:short"/></xs:element>`, attribute), strict.New()},
 		{"second particle token", elementOnlyDecl("", child+`<xs:element name="j" type="xs:token" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"repeated name", elementOnlyDecl("", child+second+child, attribute), strict.New()},
-		{"first particle min 0", elementOnlyDecl("", `<xs:element name="i" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>`+second, attribute), strict.New()},
-		{"first particle max 1", elementOnlyDecl("", `<xs:element name="i" type="xs:string"/>`+second, attribute), strict.New()},
-		{"first particle optional", elementOnlyDecl("", `<xs:element name="i" type="xs:string" minOccurs="0"/>`+second, attribute), strict.New()},
 		{"child min 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" minOccurs="2" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"child max 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="2"/>`, attribute), strict.New()},
 		{"child ref", `<xs:element name="i" type="xs:string"/>` + elementOnlyDecl("", `<xs:element ref="i" maxOccurs="unbounded"/>`, attribute), strict.New()},

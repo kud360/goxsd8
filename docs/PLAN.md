@@ -96,7 +96,7 @@ Every figure is unchanged since `c5c1a23b`. **Decode is done.** Its decline rows
 | simple type, union | 218 | dismissed at #4485's post-land: no ruling on a union's sum type |
 | atomic from xs:decimal, xs:integer and its four sign-bounded types | 194 + 176 + 685 | #4501 (bounded at 332 by its filing) |
 
-The other atomic rows (date and time, binary, string-derived, float, double) are held by strict having no `Emitter` for the type. Ten goldens under `codegen/internal/fastpath/` hold the differential: `boolean`, `integers`, `order`, `toggles`, `readings`, `pair`, `uses`, `occurs`, `lists` and `bignums`.
+The other atomic rows (date and time, binary, string-derived, float, double) are held by strict having no `Emitter` for the type. Eleven goldens under `codegen/internal/fastpath/` hold the differential: `boolean`, `integers`, `order`, `toggles`, `readings`, `pair`, `uses`, `occurs`, `lists`, `bignums` and `sequences`.
 
 ### Branch namespace, `origin` (report-only; this pass deletes no ref)
 
