@@ -205,11 +205,13 @@ func (t Target) failed(i int, err error) *TargetError {
 // Phase 2 creates Dir and its parents when absent. An existing xsd_gen.go or
 // xsd_fast_gen.go is overwritten only when its first line matches `^// Code
 // generated .* DO NOT EDIT\.$`; otherwise phase 1 fails, whatever the
-// target's Backend. A target given no fast function writes no xsd_fast_gen.go
-// where none exists, and writes its header and package clause alone over an
-// existing one. Generate never deletes a file and never touches another file
-// in Dir. An I/O failure during phase 2 is the only failure that can leave
-// some targets written and others not.
+// target's Backend. A target whose fast file would hold nothing, given no
+// fast function or only ones contributing nothing, as the package doc's "The
+// Emitter seam" states, writes no xsd_fast_gen.go where none exists, and
+// writes its header and package clause alone over an existing one. Generate
+// never deletes a file and never touches another file in Dir. An I/O failure
+// during phase 2 is the only failure that can leave some targets written and
+// others not.
 func Generate(targets []Target) []*TargetError {
 	var errs []*TargetError
 	units := make([]*unit, len(targets))
@@ -248,8 +250,8 @@ func Generate(targets []Target) []*TargetError {
 
 // writeFast writes src, the fast file's source, into dir, the output
 // directory of the package pkg, or, where src is nil, what Generate's doc
-// states a target given no fast function writes, an existing fast file being
-// one checkDestination let phase 1 pass as generated.
+// states a target whose fast file would hold nothing writes, an existing
+// fast file being one checkDestination let phase 1 pass as generated.
 func writeFast(dir, pkg string, src []byte) error {
 	path := filepath.Join(dir, fastFileName)
 	if src == nil {

@@ -39,10 +39,10 @@ func instanceTest(name, doc string) string {
 // xs:boolean root (b.xml, and ns.xml, ent.xml, cd.xml and pi.xml, which
 // spell that root through a namespace declaration, an entity reference, a
 // CDATA section and processing instructions); find no Decode<N> (a.xml, a
-// sequence, f.xml, an xs:string root, and n.xml, a nillable one); and lie
-// outside the population: bad.xml, which does not decode, and u.xml, whose
-// document element no declaration names, which decodes into the
-// placeholder.
+// sequence of one particle occurring at most twice, f.xml, an xs:string root,
+// and n.xml, a nillable one); and lie outside the population: bad.xml, which
+// does not decode, and u.xml, whose document element no declaration names,
+// which decodes into the placeholder.
 var censusSuite = map[string]string{
 	"suite.xml": `<testSuite xmlns:xlink="http://www.w3.org/1999/xlink"><testSetRef xlink:href="sets/s.testSet"/></testSuite>`,
 	"sets/s.testSet": `<testSet name="S" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -53,7 +53,7 @@ var censusSuite = map[string]string{
 </testSet>`,
 	"d/s.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="b" type="xs:boolean"/>
-  <xs:element name="a"><xs:complexType><xs:sequence><xs:element name="c" type="xs:string"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="a"><xs:complexType><xs:sequence><xs:element name="c" type="xs:string" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="f" type="xs:string"/>
   <xs:element name="n" type="xs:boolean" nillable="true"/>
 </xs:schema>`,

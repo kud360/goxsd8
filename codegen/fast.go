@@ -336,13 +336,23 @@ func (simpleRoot) isEntryContent() {}
 // complex type of element-only content in the shape the package doc's "# The
 // Emitter seam" admits: children, one or more particles in {particles} order,
 // and uses, its {attribute uses} in that order, nil where it has none. Only
-// elementOnlyOf constructs one, so children is never empty.
+// elementOnlyOf constructs one, so children is never empty, and every child
+// of a children holding two or more is repeated and not optional.
 type elementOnly struct {
-	children []member
+	children []particle
 	uses     []attributeUse
 }
 
 func (elementOnly) isEntryContent() {}
+
+// particle is one of an elementOnly's particles: the member of its element
+// declaration and its {min occurs} and {max occurs}, optional where {min
+// occurs} is 0 and repeated where {max occurs} is unbounded, the zero value
+// occurring exactly once.
+type particle struct {
+	member
+	optional, repeated bool
+}
 
 // member is the element declaration of one of an elementOnly's particles, or
 // the attribute declaration of one of its attribute uses: its expanded name,
@@ -534,8 +544,8 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 					uses[j] = leafFunction(u.member, f.name)
 				}
 				particles := make([]string, len(c.children))
-				for i, m := range c.children {
-					particles[i] = leafFunction(m, f.name)
+				for i, p := range c.children {
+					particles[i] = leafFunction(p.member, f.name)
 				}
 				decodes.WriteString(f.elementOnlyEntry(c, uses, particles))
 				children = true
@@ -616,21 +626,25 @@ func (f fastFunc) rootEntry() string {
 // it and tested once the start tag's attributes are read, never a count of
 // matches, since the Reader reports a repeated attribute twice. It tracks the
 // particle the last child matched by its index in {particles} order, -1 before
-// the first child: a child matches the particle at that index or the next one,
-// by admitted with that particle's expanded name, or the document is undecided,
-// and the document is decided only where the last child matched the last
-// particle. The index skips no particle and counts no child: it leaves
-// undecided every document lacking a child of some particle, and decides any
-// number of consecutive children of one, so it is sound only where each
-// particle's {min occurs} is at most 1 and no particle's {max occurs} is
-// bounded, and decides every valid document only where no particle's {min
-// occurs} is 0: together, only the occurrence 1..unbounded, the one
-// elementOnlyOf admits. A decided document's value holds, in each use's field,
-// the value that use's function maps the normalized value of the last attribute
-// matching it to, itself where the use is required and a pointer to it
-// otherwise, where the document element carries one, and, appended to each
-// particle's field in document order, the value that particle's function maps
-// the character content of each child it matched to.
+// the first child: a child matches, by admitted with that particle's expanded
+// name, the particle after that index or, where the particle at it is
+// repeated, that one again, or the document is undecided; and the document is
+// decided only where the last child matched the last particle, a test left out
+// where children holds one particle and it is optional. The index skips no
+// particle and counts no child: of each particle a decided document holds one
+// child where it is not repeated, one or more where it is, and, where children
+// holds that particle alone and it is optional, also none. It is therefore
+// sound only where each particle's {min occurs} is at most 1 and its {max
+// occurs} at least 1, and decides every valid document only where each {max
+// occurs} is 1 or unbounded and no optional particle has a sibling;
+// elementOnlyOf admits no other occurrence. A decided document's value holds,
+// in each use's field, the value that use's function maps the normalized value
+// of the last attribute matching it to, itself where the use is required and a
+// pointer to it otherwise, where the document element carries one, and, in
+// each particle's field, the value that particle's function maps the character
+// content of each child it matched to: appended in document order where the
+// particle is repeated, a pointer to it where it is optional and not repeated,
+// and itself otherwise.
 func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) string {
 	var names, attributes, starts, ends strings.Builder
 	var present []string
@@ -655,9 +669,25 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) stri
 		}
 		start = fmt.Sprintf("%s\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tswitch [2]string{a.Name().Space(), a.Name().Local()} {\n%s\t\t\t\t\t}\n\t\t\t\t}\n%s", declare, attributes.String(), test)
 	}
-	for i, m := range c.children {
-		fmt.Fprintf(&starts, "\t\t\tcase depth == 1 && (particle == %d || particle == %d) && admitted(n, %q, %q):\n\t\t\t\tparticle = %[2]d\n", i-1, i, m.name.Space, m.name.Local)
-		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.%s = append(v.%[3]s, s)\n", i, particles[i], m.field)
+	for i, p := range c.children {
+		follows := fmt.Sprintf("particle == %d", i-1)
+		assign := fmt.Sprintf("v.%s = append(v.%[1]s, s)", p.field)
+		switch {
+		case p.repeated:
+			follows = fmt.Sprintf("(particle == %d || particle == %d)", i-1, i)
+		case p.optional:
+			assign = fmt.Sprintf("v.%s = &s", p.field)
+		default:
+			assign = fmt.Sprintf("v.%s = s", p.field)
+		}
+		fmt.Fprintf(&starts, "\t\t\tcase depth == 1 && %s && admitted(n, %q, %q):\n\t\t\t\tparticle = %d\n", follows, p.name.Space, p.name.Local, i)
+		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\t%s\n", i, particles[i], assign)
+	}
+	// complete is the test that the last child matched the last particle,
+	// left out where an absent child is valid.
+	var complete string
+	if len(c.children) != 1 || !c.children[0].optional {
+		complete = fmt.Sprintf("\tif particle != %d {\n\t\treturn zero, errUndecided\n\t}\n", len(c.children)-1)
 	}
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
@@ -702,25 +732,22 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) stri
 %[8]s			}
 		}
 	}
-	if particle != %[9]d {
-		return zero, errUndecided
-	}
-	return v, nil
+%[9]s	return v, nil
 }
 `, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local,
-		names.String(), start, starts.String(), ends.String(), len(c.children)-1)
+		names.String(), start, starts.String(), ends.String(), complete)
 }
 
-// appends returns c's one particle and its one attribute use's member, ok
+// appends returns c's one particle's and its one attribute use's members, ok
 // true, where the package doc's "# The Emitter seam" gives f, whose content is
-// c, an AppendN, read from the expanded names, leaves and {required} values
-// fastFunction stored; and ok false for every other c.
+// c, an AppendN, read from the expanded names, leaves, occurrences and
+// {required} values fastFunction stored; and ok false for every other c.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 	str := reflect.TypeFor[string]()
-	if len(c.children) != 1 || len(c.uses) != 1 || c.uses[0].required {
+	if len(c.children) != 1 || !c.children[0].repeated || c.children[0].optional || len(c.uses) != 1 || c.uses[0].required {
 		return member{}, member{}, false
 	}
-	child, attr = c.children[0], c.uses[0].member
+	child, attr = c.children[0].member, c.uses[0].member
 	ok = child.leaf.target == str && attr.leaf.target == str &&
 		f.element.Space != "" && child.name.Space == f.element.Space && attr.name.Space == ""
 	return child, attr, ok
@@ -946,11 +973,13 @@ func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leaf, *col
 // top-level element declaration whose type the walk named name, where t,
 // read from its finalized component, has the complex-type shape the package
 // doc's "# The Emitter seam" admits, each particle's declaration passing
-// admissible; one attribute use failing a test of that section's means no
-// elementOnly. Each leaf is the one memberLeaf gives under b, and each
-// field the one body claimed for it: by body's order, each particle's in
-// {particles} order and then each attribute use's in {attribute uses} order,
-// its Go type the one goshape.AttributeShape gives the use.
+// admissible and its occurrence one that section admits for a sequence of as
+// many particles as t's; one attribute use failing a test of that section's
+// means no elementOnly. Each leaf is the one memberLeaf gives under b, and
+// each field the one body claimed for it: by body's order, each particle's in
+// {particles} order, its Go type the one goshape.ParticleShape gives the
+// particle's occurrence, and then each attribute use's in {attribute uses}
+// order, its Go type the one goshape.AttributeShape gives the use.
 func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string) (elementOnly, bool, error) {
 	content, isElement := t.ContentType().(xsd.ElementContent)
 	_, wildcard := t.AttributeWildcard()
@@ -961,13 +990,20 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 	if !isGroup || group.Compositor() != xsd.CompositorSequence || len(group.Particles()) == 0 {
 		return elementOnly{}, false, nil
 	}
-	var children []member
+	var children []particle
+	var want []string
 	for _, p := range group.Particles() {
 		decl, isDecl := inlineTerm(p).(xsd.ElementDeclaration)
-		if !isDecl || p.Occurs().Min() != 1 || !p.Occurs().IsUnbounded() {
+		occurs := p.Occurs()
+		upper, bounded := occurs.Max()
+		fits := occurs.Min() <= 1 && (!bounded || upper == 1)
+		if len(group.Particles()) > 1 {
+			fits = occurs.Min() == 1 && !bounded
+		}
+		if !isDecl || !fits {
 			return elementOnly{}, false, nil
 		}
-		if slices.ContainsFunc(children, func(m member) bool { return m.name == decl.Name() }) {
+		if slices.ContainsFunc(children, func(c particle) bool { return c.name == decl.Name() }) {
 			return elementOnly{}, false, nil
 		}
 		td, ok, err := e.admissible(decl)
@@ -978,11 +1014,9 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 		if err != nil || !ok {
 			return elementOnly{}, false, err
 		}
-		children = append(children, member{name: decl.Name(), leaf: l, collapse: stage})
-	}
-	want := make([]string, 0, len(children)+len(t.AttributeUses()))
-	for _, m := range children {
-		want = append(want, "[]"+m.leaf.target.String())
+		s, _ := goshape.ParticleShape(occurs, false)
+		want = append(want, shapedGoType(s, l.target.String()))
+		children = append(children, particle{member: member{name: decl.Name(), leaf: l, collapse: stage}, optional: occurs.Min() == 0, repeated: occurs.IsUnbounded()})
 	}
 	var uses []attributeUse
 	for _, u := range t.AttributeUses() {
