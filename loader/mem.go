@@ -15,10 +15,11 @@ type mapResolver struct {
 // tests and tools.
 //
 // The map key is the location argument of Resolve, in the form Resolver's doc
-// says that argument arrives: a directive's schemaLocation="b.xsd" in a
-// document loaded as s/a.xsd is looked up under the key s/b.xsd. It is NOT
-// the namespace: a location-addressable store is the natural model for a
-// hint→document lookup, and namespace is orthogonal (it is empty for
+// says that argument arrives, which differs between a root and the documents
+// its directives reach: a root ./s/a.xsd is looked up under the key ./s/a.xsd,
+// and its schemaLocation="b.xsd" under s/b.xsd, as it is for a root s/a.xsd.
+// It is NOT the namespace: a location-addressable store is the natural model
+// for a hint→document lookup, and namespace is orthogonal (it is empty for
 // no-namespace schemas, so it cannot be the sole key). namespace is ignored
 // here. A location absent from the map maps to ErrNotFound.
 //

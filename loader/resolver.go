@@ -56,9 +56,19 @@ var ErrNotFound = errors.New("loader: schema document not found")
 // "" or a namespace the document does not declare as "not mine" for an
 // include-family or RootAt request.
 //
-// The location argument is ALREADY RESOLVED against the owner element's
-// base URI: §4.3.2 clause 4 makes relative-reference resolution the
-// caller's (parser's) job, so Resolve is location-hint-in / reader-out and
+// Which form the location argument arrives in also depends on what made the
+// request. A root's location — the argument of parser.Parse or
+// parser.ParseReport, or the location of a parser.RootAt or parser.HintAt
+// root — arrives exactly as the caller passed it. A directive's location
+// arrives ALREADY RESOLVED against the base URI in scope at the directive
+// (§4.3.2 clause 4), that base starting from the location its document was
+// requested under, not the string Resolve returned for it. For a non-empty
+// schemaLocation that, like that base, parses as a URI reference: an absolute
+// one arrives as written; one resolved against an absolute base arrives
+// resolved by RFC 3986, dot segments removed; one resolved against a relative
+// base arrives path-cleaned, so schemaLocation="b.xsd" in a document requested
+// as ./s/a.xsd arrives as s/b.xsd. Clause 4 fixes which base is used and no
+// algorithm: the cleaning is this module's strategy, not the spec's. Resolve
 // performs no URI-relative resolution of its own.
 //
 // There is deliberately no context.Context parameter: library code here

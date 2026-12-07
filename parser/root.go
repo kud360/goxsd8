@@ -65,6 +65,8 @@ func RootAt(location string) Root { return documentRoot{location: location} }
 // — judged even when the document is already in the assembly, as for a repeated
 // <xs:import>. Clause 1 does not apply: there is no importing document to import
 // its own namespace.
+//
+// [loader.Resolver] states the form location reaches the resolver in.
 func HintAt(namespace, location string) Root {
 	return hintRoot{namespace: namespace, location: location}
 }
