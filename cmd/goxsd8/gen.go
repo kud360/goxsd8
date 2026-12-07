@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 
+	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/codegen"
 )
 
@@ -61,7 +62,10 @@ func genFlags(opts *genOptions) *flag.FlagSet {
 // each -schema/-out pair alone, as parse compiles an argument, and, when no
 // -out was refused and every -schema compiled, calls codegen.Generate once with
 // one Target per pair in argument order. args excludes the subcommand name
-// itself.
+// itself. Each Target's Backend is the one builtin/strict backend every
+// -schema is compiled on, so the one its Schema was parsed with, as
+// Target.Backend's doc requires; usage's gen block states the xsd_fast_gen.go
+// this gives.
 //
 // runGen restates none of codegen's checks (STYLE D3): it charges each refusal
 // CheckTargets reports exit 2, appending packageRemedy to each packageRefusals
@@ -98,12 +102,14 @@ func runGen(args []string, stderr io.Writer) int {
 	// compiled and reported before Generate is called, as usage's gen block
 	// states. A pair -strict charges for a skip stops generation as a rejected
 	// one does: its code is not exitOK.
+	backend := strict.New()
 	targets := make([]codegen.Target, len(pairs))
 	for i, p := range pairs {
 		targets[i] = codegen.Target{
 			Dir:     p.out,
 			Package: filepath.Base(filepath.Clean(p.out)),
 			Name:    p.label(),
+			Backend: backend,
 		}
 	}
 	code := exitOK
@@ -117,7 +123,7 @@ func runGen(args []string, stderr io.Writer) int {
 		code = worse(code, subcommandFault(stderr, line))
 	}
 	for i, p := range pairs {
-		schema, c := compileArgument("gen", genBareImportRemedy, p.schema, opts.strict, log, stderr)
+		schema, c := compileArgument("gen", genBareImportRemedy, p.schema, backend, opts.strict, log, stderr)
 		code = worse(code, c)
 		targets[i].Schema = schema
 	}

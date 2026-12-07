@@ -465,9 +465,17 @@ Usage:
       Generate Go types, one package per -schema/-out pair: the file
       xsd_gen.go in the -out directory, which is created with its
       parents when absent, declaring a package named by the
-      directory's last path element (./gen/order/ is package order).
-      An xsd_fast_gen.go generated there earlier is written over with
-      its header and package clause alone.
+      directory's last path element (./gen/order/ is package order),
+      and beside it the file xsd_fast_gen.go, holding the fast
+      functions codegen's "The Emitter seam" states for the
+      declarations it admits, each -schema being compiled on the
+      builtin/strict backend. A pair whose fast file would hold
+      nothing writes it as codegen's Generate states: not at all
+      where none exists, and with its header and package clause
+      alone over one generated there earlier. go doc
+      github.com/kud360/goxsd8/codegen renders both, which needs the
+      module source; without it, read codegen/doc.go and
+      codegen/generate.go at https://github.com/kud360/goxsd8.
       Every -out lies in a Go module, which gives its package an
       import path: the module path of the nearest go.mod at or above
       the -out, then the -out's path below that go.mod's directory.
@@ -478,7 +486,7 @@ Usage:
       every top-level element declaration of the -schema's composed
       set, an imported or included document's among them. A set
       declaring no top-level element gives a package with no type.
-      The comments of the generated file name each document by its
+      The comments of the generated files name each document by its
       path relative to the -out directory, climbing with ../ out of
       it. A rejected -schema prints its first error on stderr as
       parse's does (goxsd8 parse -help), the no-rule-to-cite

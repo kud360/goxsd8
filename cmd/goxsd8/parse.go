@@ -10,8 +10,10 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/loader"
 	"github.com/kud360/goxsd8/parser"
+	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
 )
@@ -55,9 +57,10 @@ func runParse(args []string, stdout, stderr io.Writer) int {
 		log = slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	}
 
+	backend := strict.New()
 	code := exitOK
 	for _, location := range locations {
-		code = worse(code, parseOne(location, opts.quiet, opts.strict, log, stdout, stderr))
+		code = worse(code, parseOne(location, backend, opts.quiet, opts.strict, log, stdout, stderr))
 	}
 	return code
 }
@@ -84,8 +87,8 @@ func parseFlags(opts *parseOptions) *flag.FlagSet {
 // stops the run: every argument is compiled and reported, so one broken schema
 // does not hide the next argument's verdict. A schema that compiled prints its
 // summary whatever code compileArgument charged it, which is skipCode's.
-func parseOne(location string, quiet, strict bool, log *slog.Logger, stdout, stderr io.Writer) int {
-	schema, code := compileArgument("parse", parseBareImportRemedy, location, strict, log, stderr)
+func parseOne(location string, backend value.Backend, quiet, strict bool, log *slog.Logger, stdout, stderr io.Writer) int {
+	schema, code := compileArgument("parse", parseBareImportRemedy, location, backend, strict, log, stderr)
 	if schema == nil || quiet {
 		return code
 	}
@@ -97,8 +100,8 @@ func parseOne(location string, quiet, strict bool, log *slog.Logger, stdout, std
 	return code
 }
 
-// compileArgument compiles one schema argument as its own root document, the
-// way parse and gen both do, and returns the schema, or nil and the exit code
+// compileArgument compiles one schema argument as its own root document on
+// backend, the way parse and gen both do, and returns the schema, or nil and the exit code
 // its failure is charged: 2 for an argument that cannot be read, 1 for a
 // rejection, whose first error it prints on stderr. verb is the subcommand the
 // diagnoses are charged to, and bareRemedy closes its reportBareImports lines.
@@ -109,7 +112,7 @@ func parseOne(location string, quiet, strict bool, log *slog.Logger, stdout, std
 // answer over those lines: exitOK, or exitUndecided where strict is set and a
 // line was named. On the rejected path strict changes nothing, exitInvalid
 // outranking exitUndecided.
-func compileArgument(verb, bareRemedy, location string, strict bool, log *slog.Logger, stderr io.Writer) (*xsd.Schema, int) {
+func compileArgument(verb, bareRemedy, location string, backend value.Backend, strict bool, log *slog.Logger, stderr io.Writer) (*xsd.Schema, int) {
 	root, err := rootLocation(location)
 	if err != nil {
 		return nil, subcommandFault(stderr, fmt.Sprintf("goxsd8: %s: %v", verb, err))
@@ -124,6 +127,7 @@ func compileArgument(verb, bareRemedy, location string, strict bool, log *slog.L
 	// privileges.
 	schema, report, err := parser.ParseReport(root,
 		parser.WithResolver(loader.Dir(filesystemRoot(root))),
+		parser.WithBackend(backend),
 		parser.WithLogger(log))
 	if err != nil {
 		// Above the verdict, and reported on this path for the reason

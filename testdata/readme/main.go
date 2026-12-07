@@ -111,7 +111,7 @@ func main() {
 	// Read res.Standing(), res.Violations() and res.Unevaluated() as above.
 
 	// Writes package order into gen/order.
-	if errs := codegen.Generate([]codegen.Target{{Schema: schema, Dir: "gen/order", Package: "order"}}); errs != nil {
+	if errs := codegen.Generate([]codegen.Target{{Schema: schema, Dir: "gen/order", Package: "order", Backend: backend}}); errs != nil {
 		// Generate returns one *codegen.TargetError per failure: print each, a
 		// decline by its Loc and Construct, any other failure as it reads.
 		for _, e := range errs {

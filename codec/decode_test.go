@@ -53,11 +53,14 @@ func instanceOf(attrs, content string) []byte {
 }
 
 // TestDecodeReadmeOrder pins README's order example end to end: the golden
-// package order holds the file codegen writes for testdata/readme/order.xsd,
-// byte for byte, and README's order.xml decodes into its Order.
+// package order holds the xsd_gen.go and xsd_fast_gen.go codegen writes for
+// testdata/readme/order.xsd, parsed on builtin/strict and given that backend
+// as Target.Backend, as README's Generate snippet does, byte for byte, and
+// README's order.xml decodes into its Order.
 func TestDecodeReadmeOrder(t *testing.T) {
 	readme := filepath.Join("..", "testdata", "readme")
-	schema, err := parser.Parse("order.xsd", parser.WithResolver(loader.Dir(readme)))
+	backend := strict.New()
+	schema, err := parser.Parse("order.xsd", parser.WithResolver(loader.Dir(readme)), parser.WithBackend(backend))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,20 +69,22 @@ func TestDecodeReadmeOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 	dir := filepath.Join(root, "order")
-	if err := codegen.Generate([]codegen.Target{{Schema: schema, Dir: dir, Package: "order"}}); err != nil {
+	if err := codegen.Generate([]codegen.Target{{Schema: schema, Dir: dir, Package: "order", Backend: backend}}); err != nil {
 		t.Fatal(err)
 	}
-	got, err := os.ReadFile(filepath.Join(dir, "xsd_gen.go"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	golden := filepath.Join("testdata", "readme", "order", "xsd_gen.go")
-	want, err := os.ReadFile(golden)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(got, want) {
-		t.Fatalf("codegen writes for order.xsd, which %s must hold byte for byte:\n%s", golden, got)
+	for _, file := range []string{"xsd_gen.go", "xsd_fast_gen.go"} {
+		got, err := os.ReadFile(filepath.Join(dir, file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		golden := filepath.Join("testdata", "readme", "order", file)
+		want, err := os.ReadFile(golden)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got, want) {
+			t.Fatalf("codegen writes for order.xsd, which %s must hold byte for byte:\n%s", golden, got)
+		}
 	}
 
 	data, err := os.ReadFile(filepath.Join(readme, "order.xml"))
