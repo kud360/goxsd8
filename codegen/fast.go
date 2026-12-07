@@ -384,10 +384,13 @@ func (listRoot) isEntryContent() {}
 // each).
 type lengths struct{ length, minLength, maxLength *int }
 
-// countStage is one of lengths' stages: its facet kind and {value}.
+// countStage is one of lengths' stages as a decodeN renders it: the rule
+// constant it charges, that rule's title, Datatypes section and ID, the
+// comparison of the number of items with limit, the facet's {value}, that
+// fails it, and the requirement its message states.
 type countStage struct {
-	kind  xsd.FacetKind
-	limit int
+	constant, title, section, rule, fails, requirement string
+	limit                                              int
 }
 
 // stages returns l's count stages in the order a decodeN tests them: length,
@@ -395,11 +398,16 @@ type countStage struct {
 func (l lengths) stages() []countStage {
 	var stages []countStage
 	for _, s := range []struct {
-		kind  xsd.FacetKind
 		limit *int
-	}{{xsd.FacetLength, l.length}, {xsd.FacetMinLength, l.minLength}, {xsd.FacetMaxLength, l.maxLength}} {
+		stage countStage
+	}{
+		{l.length, countStage{constant: "ruleLengthValid", title: "Length Valid", section: "4.3.1.3", rule: "cvc-length-valid", fails: "!=", requirement: "exactly"}},
+		{l.minLength, countStage{constant: "ruleMinLengthValid", title: "minLength Valid", section: "4.3.2.3", rule: "cvc-minLength-valid", fails: "<", requirement: "at least"}},
+		{l.maxLength, countStage{constant: "ruleMaxLengthValid", title: "maxLength Valid", section: "4.3.3.3", rule: "cvc-maxLength-valid", fails: ">", requirement: "at most"}},
+	} {
 		if s.limit != nil {
-			stages = append(stages, countStage{kind: s.kind, limit: *s.limit})
+			s.stage.limit = *s.limit
+			stages = append(stages, s.stage)
 		}
 	}
 	return stages
@@ -719,15 +727,8 @@ func (f fastFunc) rootEntry() string {
 func (c listRoot) decodeSource(n, item string) string {
 	var counts strings.Builder
 	for _, s := range c.counts.stages() {
-		constant, title, section, id, failed, requirement := "ruleLengthValid", "Length Valid", "4.3.1.3", "cvc-length-valid", "!=", "exactly"
-		switch s.kind {
-		case xsd.FacetMinLength:
-			constant, title, section, id, failed, requirement = "ruleMinLengthValid", "minLength Valid", "4.3.2.3", "cvc-minLength-valid", "<", "at least"
-		case xsd.FacetMaxLength:
-			constant, title, section, id, failed, requirement = "ruleMaxLengthValid", "maxLength Valid", "4.3.3.3", "cvc-maxLength-valid", ">", "at most"
-		}
-		message := fmt.Sprintf("the list %%q holds %%d items, but %s clause 2 requires %s %d", id, requirement, s.limit)
-		fmt.Fprintf(&counts, "\t// %s is %s (Datatypes §%s).\n\tconst %[1]s xsderr.Rule = %[4]q\n\tif len(v) %[5]s %[6]d {\n\t\treturn nil, xsderr.New(%[1]s, xsderr.Loc{}, %[7]q, lexical, len(v))\n\t}\n", constant, title, section, id, failed, s.limit, message)
+		message := fmt.Sprintf("the list %%q holds %%d items, but %s clause 2 requires %s %d", s.rule, s.requirement, s.limit)
+		fmt.Fprintf(&counts, "\t// %s is %s (Datatypes §%s).\n\tconst %[1]s xsderr.Rule = %[4]q\n\tif len(v) %[5]s %[6]d {\n\t\treturn nil, xsderr.New(%[1]s, xsderr.Loc{}, %[7]q, lexical, len(v))\n\t}\n", s.constant, s.title, s.section, s.rule, s.fails, s.limit, message)
 	}
 	return fmt.Sprintf(`
 %[1]sfunc decode%[2]s(lexical []byte) (%[2]s, error) {
