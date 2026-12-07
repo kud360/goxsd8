@@ -2,6 +2,8 @@
 
 package lists
 
+import "math/big"
+
 // Bools is generated from element {urn:lists}bools declared at lists.xsd:4:3.
 type Bools []bool
 
@@ -29,8 +31,14 @@ type Smalls []int8
 // Collapsed is generated from element {urn:lists}collapsed declared at lists.xsd:59:3.
 type Collapsed []int32
 
-// Pat is generated from element {urn:lists}pat declared at lists.xsd:66:3.
+// Integers is generated from element {urn:lists}integers declared at lists.xsd:66:3.
+type Integers []big.Int
+
+// Decimals is generated from element {urn:lists}decimals declared at lists.xsd:71:3.
+type Decimals []big.Rat
+
+// Pat is generated from element {urn:lists}pat declared at lists.xsd:76:3.
 type Pat []int32
 
-// Enum is generated from element {urn:lists}enum declared at lists.xsd:73:3.
+// Enum is generated from element {urn:lists}enum declared at lists.xsd:83:3.
 type Enum []int32

@@ -149,6 +149,8 @@ var elements = []element{
 	elementOf("percents", "1", decodePercents, DecodePercents),
 	elementOf("smalls", "1", decodeSmalls, DecodeSmalls),
 	elementOf("collapsed", "1", decodeCollapsed, DecodeCollapsed),
+	elementOf("integers", "1", decodeIntegers, DecodeIntegers),
+	elementOf("decimals", "1.5", decodeDecimals, DecodeDecimals),
 }
 
 // elementNamed is the element of elements whose local name is local.
@@ -182,7 +184,10 @@ type contentRow struct {
 //     items it does not, or the reverse, and "1 2 3 4 5" under five the
 //     reverse of "12345";
 //   - "" and "   " under bools, ints and strings are the list of no item,
-//     which codec.Decode gives as an empty slice that is not nil.
+//     which codec.Decode gives as an empty slice that is not nil;
+//   - under integers and decimals, items past int64's range and the zero
+//     and leading- or trailing-point lexicals decode reflect.DeepEqual to
+//     codec's big.Int and big.Rat items.
 var contentRows = []contentRow{
 	{"bools", "", ""},
 	{"bools", "   ", ""},
@@ -236,6 +241,14 @@ var contentRows = []contentRow{
 	{"smalls", "128", "cvc-type: cvc-maxInclusive-valid"},
 	{"collapsed", " 1  2 ", ""},
 	{"collapsed", "1 y", "cvc-type: cvc-pattern-valid"},
+	{"integers", "", ""},
+	{"integers", "1 -0 +000 007 99999999999999999999999 -99999999999999999999999", ""},
+	{"integers", "1 x", "cvc-type: cvc-pattern-valid"},
+	{"integers", "1 1.0", "cvc-type: cvc-pattern-valid"},
+	{"decimals", "", ""},
+	{"decimals", "1.50 -.0 5. 0 +.5 -0.0 123456789012345678901234567890.5", ""},
+	{"decimals", "1 1e3", "cvc-type: cvc-datatype-valid"},
+	{"decimals", "1/2", "cvc-type: cvc-datatype-valid"},
 }
 
 // xsiTag opens a start tag of the element local binding the prefix xsi to the
@@ -289,6 +302,8 @@ var emptyRows = []documentRow{
 	{`<percents xmlns="urn:lists"/>`, ""},
 	{`<smalls xmlns="urn:lists"/>`, ""},
 	{`<collapsed xmlns="urn:lists"/>`, ""},
+	{`<integers xmlns="urn:lists"/>`, ""},
+	{`<decimals xmlns="urn:lists"/>`, ""},
 }
 
 // checkEntry fails unless entry, the DecodeN of the element local, keeps on
@@ -339,7 +354,7 @@ func allRows(t testing.TB) []elementRow {
 
 // validRows and invalidRows are allRows' documents codec.Decode decodes and
 // does not, the figures TestDecodeLists quotes.
-const validRows, invalidRows = 74, 86
+const validRows, invalidRows = 88, 104
 
 // TestDecodeLists holds each element's DecodeN to codec.Decode[N] on strict's
 // backend over allRows, distinct documents: each valid row is decided,
@@ -409,7 +424,8 @@ func FuzzDecodeLists(f *testing.F) {
 // tokens are the lexicals TestLeafParity holds each item function to codec
 // on, none holding XML S, each a list of one item: xs:boolean's lexicals and
 // others, integers at and past each item type's bounds, with signs and
-// leading zeros, decimal lexicals xs:integer's pattern rejects, and
+// leading zeros, decimal lexicals xs:integer's pattern rejects, lexicals
+// outside xs:decimal's lexical space that math/big's Rat.SetString reads, and
 // characters beyond ASCII, those unicode.IsSpace reports among them.
 var tokens = []string{
 	"true", "false", "1", "0", "TRUE", "yes",
@@ -417,6 +433,7 @@ var tokens = []string{
 	"127", "128", "-128", "-129", "255", "256",
 	"2147483647", "2147483648", "-2147483648", "-2147483649", "99999999999999999999",
 	"1.0", "1.5", ".5", "1e3", "x", "+", "-",
+	"5.", "-.0", "+.5", "1.50", "-01.50", ".", "1/2", "0x10", "99999999999999999999999",
 	"é", "\u00a0", "\u0085", "\u2028", "\u3000", "a&b", "<", "\U0001F600",
 }
 
@@ -464,6 +481,8 @@ var itemFunctions = []itemFunction{
 	itemFunctionOf[AtLeast]("decodeAtLeastItem", "atLeast", 2, decodeAtLeastItem),
 	itemFunctionOf[Percents]("decodePercentsItem", "percents", 1, decodePercentsItem),
 	itemFunctionOf[Smalls]("decodeSmallsItem", "smalls", 1, decodeSmallsItem),
+	itemFunctionOf[Integers]("decodeIntegersItem", "integers", 1, decodeIntegersItem),
+	itemFunctionOf[Decimals]("decodeDecimalsItem", "decimals", 1, decodeDecimalsItem),
 }
 
 // TestLeafParity holds each item function to codec.Decode[N] on strict's

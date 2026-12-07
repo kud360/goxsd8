@@ -194,22 +194,30 @@ func TestStringEmitTargets(t *testing.T) {
 }
 
 // TestDecimalEmitTargets pins decimalEmitter's doc: Emit answers ok for each
-// sized Go integer, with the imports its source uses, and false, without
-// panicking, for a defined integer type, unsized integers, big.Int, bool and
+// sized Go integer, big.Int and big.Rat, with the imports its source uses,
+// and false, without panicking, for a defined integer type, a defined type
+// over big.Int, unsized integers, pointers to big.Int and big.Rat, bool and
 // nil.
 func TestDecimalEmitTargets(t *testing.T) {
 	type definedInt32 int32
+	type definedBigInt big.Int
+	sized := []string{"fmt", "github.com/kud360/goxsd8/xsderr"}
+	bigs := []string{"fmt", "github.com/kud360/goxsd8/xsderr", "math/big"}
 	e := mappingFor(t, "decimal").Emitter
-	for _, target := range []reflect.Type{
-		reflect.TypeFor[int8](), reflect.TypeFor[int16](), reflect.TypeFor[int32](), reflect.TypeFor[int64](),
-		reflect.TypeFor[uint8](), reflect.TypeFor[uint16](), reflect.TypeFor[uint32](), reflect.TypeFor[uint64](),
+	for _, tc := range []struct {
+		target  reflect.Type
+		imports []string
+	}{
+		{reflect.TypeFor[int8](), sized}, {reflect.TypeFor[int16](), sized}, {reflect.TypeFor[int32](), sized}, {reflect.TypeFor[int64](), sized},
+		{reflect.TypeFor[uint8](), sized}, {reflect.TypeFor[uint16](), sized}, {reflect.TypeFor[uint32](), sized}, {reflect.TypeFor[uint64](), sized},
+		{reflect.TypeFor[big.Int](), bigs}, {reflect.TypeFor[big.Rat](), bigs},
 	} {
-		fn, imports, ok := e.Emit(target)
-		if !ok || !strings.HasPrefix(fn, "func(lexical []byte) ("+target.String()+", error) {") || !slices.Equal(imports, []string{"fmt", "github.com/kud360/goxsd8/xsderr"}) {
-			t.Errorf("Emit(%v) = (%q, %q, %v), want a function to %v, [fmt github.com/kud360/goxsd8/xsderr], true", target, fn, imports, ok, target)
+		fn, imports, ok := e.Emit(tc.target)
+		if !ok || !strings.HasPrefix(fn, "func(lexical []byte) ("+tc.target.String()+", error) {") || !slices.Equal(imports, tc.imports) {
+			t.Errorf("Emit(%v) = (%q, %q, %v), want a function to %v, %q, true", tc.target, fn, imports, ok, tc.target, tc.imports)
 		}
 	}
-	for _, target := range []reflect.Type{reflect.TypeFor[definedInt32](), reflect.TypeFor[int](), reflect.TypeFor[uint](), reflect.TypeFor[big.Int](), reflect.TypeFor[bool](), nil} {
+	for _, target := range []reflect.Type{reflect.TypeFor[definedInt32](), reflect.TypeFor[definedBigInt](), reflect.TypeFor[int](), reflect.TypeFor[uint](), reflect.TypeFor[*big.Int](), reflect.TypeFor[*big.Rat](), reflect.TypeFor[bool](), nil} {
 		if fn, imports, ok := e.Emit(target); ok || fn != "" || imports != nil {
 			t.Errorf("Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", target, fn, imports, ok)
 		}
