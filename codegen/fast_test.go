@@ -604,11 +604,10 @@ func TestEmitFastIntegerRestatements(t *testing.T) {
 	}
 }
 
-// TestFacetStagesSizedBounds is the regression row of the sized-integer
-// bound rule: xs:integer, which has no bound, gets integer stages of no bound
-// stage under AtomicBigInt, its Go type big.Int holding every integer, and
-// none under AtomicInt64, a sized integer needing at least one minInclusive
-// and one maxInclusive.
+// TestFacetStagesSizedBounds is the regression row of the bound rule the
+// package doc's "# The Emitter seam" states for a sized integer: xs:integer,
+// which has no bound, gets integer stages of no bound stage under
+// AtomicBigInt and none under AtomicInt64.
 func TestFacetStagesSizedBounds(t *testing.T) {
 	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"/>`)
 	td, _ := schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "integer"})
@@ -640,9 +639,9 @@ func TestEmitFastFoldsBounds(t *testing.T) {
 
 // plusBackend is a value.Backend mapping name alone, with strict's xs:decimal
 // Mapping but for a Canonical writing a + before strict's canonical form,
-// which canonicalInteger does not match, or, where nilCanonical, a nil
-// Canonical, and no Emitter, which value.Mapping.Emitter binds to the
-// Canonical replaced.
+// which neither canonicalInteger nor canonicalDecimal matches, or, where
+// nilCanonical, a nil Canonical, and no Emitter, which value.Mapping.Emitter
+// binds to the Canonical replaced.
 type plusBackend struct {
 	name         xsd.QName
 	nilCanonical bool

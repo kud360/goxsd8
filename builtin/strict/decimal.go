@@ -90,15 +90,14 @@ func parseDecimal(lexical string, _ value.Context) (value.Value, error) {
 const decimalRejection = "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in"
 
 // decimalTargets are the sized Go integers decimalEmitter emits a function
-// for: the eight codec converts a value of a bounded integer builtin to.
+// for, int8 to uint64.
 var decimalTargets = []reflect.Type{
 	reflect.TypeFor[int8](), reflect.TypeFor[int16](), reflect.TypeFor[int32](), reflect.TypeFor[int64](),
 	reflect.TypeFor[uint8](), reflect.TypeFor[uint16](), reflect.TypeFor[uint32](), reflect.TypeFor[uint64](),
 }
 
 // decimalEmitter is the [value.Emitter] of xs:decimal's Mapping: the function
-// it emits is parseDecimal over a []byte, returning the value codec's
-// conversion of its value's canonical form gives: a sized integer of
+// it emits is parseDecimal over a []byte, to a sized integer of
 // decimalTargets, a big.Int or a big.Rat.
 type decimalEmitter struct{}
 

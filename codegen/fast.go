@@ -1520,8 +1520,8 @@ func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType, ws string) (bool, e
 // {value}, read from the schema's builtin; its fractionDigits facet emits
 // nothing, since no lexical integerPattern matches has a fractional digit;
 // and each minInclusive and maxInclusive facet is a bound stage whose {value}
-// foldBound folds to a canonical integer. A sized integer needs at least one
-// of each bound, an a of AtomicBigInt none.
+// foldBound folds to a canonical integer. Which bounds it needs, a sized a's
+// or AtomicBigInt's, is that section's.
 func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (integerStages, bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
