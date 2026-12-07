@@ -198,7 +198,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"child nillable", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
 		{"child default", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
 		{"child unique", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`, attribute), strict.New()},
-		{"child type table", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:token"/></xs:element>`, attribute), strict.New()},
+		{"child type table", elementOnlyDecl("", `<xs:element name="i" type="xs:int" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:short"/></xs:element>`, attribute), strict.New()},
 		{"second attribute fixed", elementOnlyDecl("", child, attribute+`<xs:attribute name="l" type="xs:string" fixed="d"/>`), strict.New()},
 		{"second attribute token", elementOnlyDecl("", child, attribute+`<xs:attribute name="l" type="xs:token"/>`), strict.New()},
 		{"required attribute fixed", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" use="required" fixed="d"/>`), strict.New()},
