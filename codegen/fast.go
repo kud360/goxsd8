@@ -601,8 +601,8 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	// leafFunction returns the name of the function mapping ls's leaf in a
 	// decode function of the fast function whose type is n: the Emitter's
 	// function for a leaf whose whiteSpace is preserve, and otherwise the
-	// staged function, which it renders, named staged unless the allocator
-	// frees that name, the first time a decode function calls it.
+	// staged function, which it renders the first time a decode function
+	// calls it.
 	leafFunction := func(ls leafStages, n, staged string) string {
 		p := parse(ls.leaf, n)
 		if ls.collapse == nil {
