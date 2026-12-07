@@ -510,6 +510,21 @@ func restrictList(item, facets string) string {
 	return `<xs:element name="l"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="` + item + `"/></xs:simpleType>` + facets + `</xs:restriction></xs:simpleType></xs:element>`
 }
 
+// TestEmitFastListCountImport pins the import a listRoot's count stage
+// brings: a list of xs:boolean restricted by maxLength, whose Emitter's
+// function imports nothing, gets a fast file charging cvc-maxLength-valid
+// that type-checks with xsd_gen.go, so it imports xsderr for the count stage
+// alone.
+func TestEmitFastListCountImport(t *testing.T) {
+	fn := "func(lexical []byte) (bool, error) {\n\treturn string(lexical) == \"true\", nil\n}"
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrictList("xs:boolean", `<xs:maxLength value="2"/>`)+`</xs:schema>`)
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, nil}})}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, fastFileName, fast, []string{"func DecodeL(data []byte) (L, error) {", "\tconst ruleMaxLengthValid xsderr.Rule = \"cvc-maxLength-valid\""}, nil)
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+}
+
 // restrictInt is an element i whose anonymous simple type restricts xs:int by
 // facets.
 func restrictInt(facets string) string {
