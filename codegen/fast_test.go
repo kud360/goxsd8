@@ -348,8 +348,9 @@ func TestEmitFastElementOnly(t *testing.T) {
 // backend: its fast file holds DecodeO and the row's lines, the staged
 // functions among them, holds no line of appendLines nor the row's absent
 // ones, and type-checks with xsd_gen.go. The xs:byte row's one leaf of both
-// members gets one Emitter's function and one staged function, and the oI row
-// takes decodeOI, so the child's staged function is decodeOI2.
+// members gets one Emitter's function and one staged function, and the oI and
+// oI list rows' root, of an int and of a list of int, takes decodeOI, so the
+// child's staged function is decodeOI2.
 func TestEmitFastMemberLeaves(t *testing.T) {
 	collapse := "func collapseWhiteSpace(lexical []byte) []byte {"
 	integer := []string{collapse, `var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")`, "func compareInteger(lexical []byte, bound string) int {"}
@@ -393,6 +394,13 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 			"func decodeOI(lexical []byte) (OI, error) {",
 			"func decodeOI2(lexical []byte) (bool, error) {",
 			"func parseOI(lexical []byte) (int32, error) {",
+		}), nil},
+		{"oI list", elementOnlyDecl("", boolChild, byteAttribute) + `<xs:element name="oI"><xs:simpleType><xs:list itemType="xs:int"/></xs:simpleType></xs:element>`, slices.Concat(integer, []string{
+			"func decodeOK(lexical []byte) (int8, error) {",
+			"func decodeOI(lexical []byte) (OI, error) {",
+			"func decodeOI2(lexical []byte) (bool, error) {",
+			"func decodeOIItem(lexical []byte) (int32, error) {",
+			"func nextItem(lexical []byte) (item, rest []byte) {",
 		}), nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -522,6 +530,19 @@ func TestEmitFastListCountImport(t *testing.T) {
 	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, nil}})}))
 	fast := read(t, filepath.Join(dir, fastFileName))
 	assertLines(t, fastFileName, fast, []string{"func DecodeL(data []byte) (L, error) {", "\tconst ruleMaxLengthValid xsderr.Rule = \"cvc-maxLength-valid\""}, nil)
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+}
+
+// TestEmitFastStringList pins the helpers a listRoot of xs:string items
+// alone calls: its fast file holds no collapseWhiteSpace, which no function
+// it renders calls, and isWhiteSpace, which nextItem calls, and type-checks
+// with xsd_gen.go.
+func TestEmitFastStringList(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="l"><xs:simpleType><xs:list itemType="xs:string"/></xs:simpleType></xs:element></xs:schema>`)
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, fastFileName, fast, []string{"func decodeL(lexical []byte) (L, error) {", "\t\ts, err := parseL(item)", "func isWhiteSpace(c byte) bool {"}, []string{"func collapseWhiteSpace("})
 	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 }
 
