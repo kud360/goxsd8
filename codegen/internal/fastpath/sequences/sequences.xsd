@@ -1,0 +1,85 @@
+<?xml version="1.0"?>
+<!-- Each declaration's sequence occurs exactly once and holds two or three
+     particles. The first six cross one particle's occurrence, 0..1, 1..1 or
+     0..unbounded, with its position, first or last, the other particle
+     occurring 1..unbounded. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:sequences" elementFormDefault="qualified">
+  <xs:element name="optFirst">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" minOccurs="0"/>
+        <xs:element name="b" type="xs:string" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="oneFirst">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:string" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="anyFirst">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="b" type="xs:string" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="optLast">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" maxOccurs="unbounded"/>
+        <xs:element name="b" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="oneLast">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" maxOccurs="unbounded"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="anyLast">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" maxOccurs="unbounded"/>
+        <xs:element name="b" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- Every particle optional: empty content is valid. -->
+  <xs:element name="allOpt">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" minOccurs="0"/>
+        <xs:element name="b" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- c may follow the start, a or b: two optional particles skipped. -->
+  <xs:element name="twoOpt">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" minOccurs="0"/>
+        <xs:element name="b" type="xs:string" minOccurs="0"/>
+        <xs:element name="c" type="xs:string" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- c may follow a, b or c, never the start, since a is required. -->
+  <xs:element name="skipMid">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:string" minOccurs="0"/>
+        <xs:element name="c" type="xs:string" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
