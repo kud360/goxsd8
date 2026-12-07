@@ -62,9 +62,10 @@ func genFlags(opts *genOptions) *flag.FlagSet {
 // each -schema/-out pair alone, as parse compiles an argument, and, when no
 // -out was refused and every -schema compiled, calls codegen.Generate once with
 // one Target per pair in argument order. args excludes the subcommand name
-// itself. Every -schema is compiled on one builtin/strict backend, and each
-// Target's Backend is that backend, the one its Schema was parsed with, as
-// Target.Backend's doc requires, so Generate writes each pair's fast functions.
+// itself. Each Target's Backend is the one builtin/strict backend every
+// -schema is compiled on, so the one its Schema was parsed with, as
+// Target.Backend's doc requires; usage's gen block states the xsd_fast_gen.go
+// this gives.
 //
 // runGen restates none of codegen's checks (STYLE D3): it charges each refusal
 // CheckTargets reports exit 2, appending packageRemedy to each packageRefusals

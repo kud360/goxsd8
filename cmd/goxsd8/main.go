@@ -467,14 +467,15 @@ Usage:
       parents when absent, declaring a package named by the
       directory's last path element (./gen/order/ is package order),
       and beside it the file xsd_fast_gen.go, holding the fast
-      functions go doc github.com/kud360/goxsd8/codegen states under
-      "The Emitter seam", which needs the module source; without it,
-      read codegen/doc.go at https://github.com/kud360/goxsd8. Each
-      -schema is compiled on the builtin/strict backend, and its
-      package gets them for the declarations that section admits. A
-      pair whose fast file would hold nothing writes no
-      xsd_fast_gen.go where none exists, and writes one generated
-      there earlier over with its header and package clause alone.
+      functions codegen's "The Emitter seam" states for the
+      declarations it admits, each -schema being compiled on the
+      builtin/strict backend. A pair whose fast file would hold
+      nothing writes it as codegen's Generate states: not at all
+      where none exists, and with its header and package clause
+      alone over one generated there earlier. go doc
+      github.com/kud360/goxsd8/codegen renders both, which needs the
+      module source; without it, read codegen/doc.go and
+      codegen/generate.go at https://github.com/kud360/goxsd8.
       Every -out lies in a Go module, which gives its package an
       import path: the module path of the nearest go.mod at or above
       the -out, then the -out's path below that go.mod's directory.
