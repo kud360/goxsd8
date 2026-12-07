@@ -1279,8 +1279,7 @@ func TestColonInNCNamePositionIsRejected(t *testing.T) {
 // TestPITargetFollowedByNeitherSNorCloseIsRejected pins XML 1.0 [16] PI: after
 // the [17] PITarget comes S and then the data, or the closing "?>" at once,
 // and anything else is a RuleXMLWellFormed fault the reader charges itself,
-// wrapping no cause — in the document at the instruction's "<?", in a general
-// entity's replacement text at the reference that includes it. The accepted
+// wrapping no cause, located as the package doc states it. The accepted
 // rows are guards: the empty optional group, each S character, data ending in
 // '?', the XML declaration, S followed by data that opens with '?', and a
 // target outside ASCII, whose byte length, not its rune count, places what
