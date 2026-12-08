@@ -174,8 +174,8 @@ func DecodeAtLeast(data []byte) (AtLeast, error) {
 
 // decodeAtLeast is generated from element {urn:lists}atLeast declared at lists.xsd:22:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
-// maps each to an element of a AtLeast, then tests the list against its length
-// facet.
+// maps each to an element of a AtLeast, then tests the list against its
+// minLength facet.
 func decodeAtLeast(lexical []byte) (AtLeast, error) {
 	v := make(AtLeast, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
@@ -213,8 +213,8 @@ func DecodeAtMost(data []byte) (AtMost, error) {
 
 // decodeAtMost is generated from element {urn:lists}atMost declared at lists.xsd:32:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
-// maps each to an element of a AtMost, then tests the list against its length
-// facet.
+// maps each to an element of a AtMost, then tests the list against its
+// maxLength facet.
 func decodeAtMost(lexical []byte) (AtMost, error) {
 	v := make(AtMost, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
@@ -693,8 +693,8 @@ func DecodeThree(data []byte) (Three, error) {
 
 // decodeThree is generated from element {urn:lists}three declared at lists.xsd:125:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
-// maps each to an element of a Three, then tests the list against its length
-// facets in {facets} order.
+// maps each to an element of a Three, then tests the list against its minLength
+// and length facets in {facets} order.
 func decodeThree(lexical []byte) (Three, error) {
 	v := make(Three, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {

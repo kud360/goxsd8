@@ -503,7 +503,9 @@ type countStage struct {
 	limit                                              int
 }
 
-func (countStage) facet() string { return "length" }
+func (s countStage) facet() string {
+	return strings.TrimSuffix(strings.TrimPrefix(s.rule, "cvc-"), "-valid")
+}
 
 func (s countStage) source(string, reflect.Type) (decl, test string, imports []string) {
 	message := fmt.Sprintf("the list %%q holds %%d items, but %s clause 2 requires %s %d", s.rule, s.requirement, s.limit)
