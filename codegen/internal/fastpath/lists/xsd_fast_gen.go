@@ -35,8 +35,8 @@ func DecodeBools(data []byte) (Bools, error) {
 }
 
 // decodeBools is generated from element {urn:lists}bools declared at lists.xsd:4:3.
-// It splits a lexical of (anonymous) into its items at each run of
-// white space, then maps each to an element of a Bools.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Bools.
 func decodeBools(lexical []byte) (Bools, error) {
 	v := make(Bools, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
@@ -68,8 +68,8 @@ func DecodeInts(data []byte) (Ints, error) {
 }
 
 // decodeInts is generated from element {urn:lists}ints declared at lists.xsd:9:3.
-// It splits a lexical of {urn:lists}intList into its items at each run of
-// white space, then maps each to an element of a Ints.
+// It splits a lexical of {urn:lists}intList into its items at each run of white
+// space, then maps each to an element of a Ints.
 func decodeInts(lexical []byte) (Ints, error) {
 	v := make(Ints, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
@@ -101,8 +101,8 @@ func DecodeStrings(data []byte) (Strings, error) {
 }
 
 // decodeStrings is generated from element {urn:lists}strings declared at lists.xsd:10:3.
-// It splits a lexical of (anonymous) into its items at each run of
-// white space, then maps each to an element of a Strings.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Strings.
 func decodeStrings(lexical []byte) (Strings, error) {
 	v := make(Strings, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
@@ -134,9 +134,9 @@ func DecodeFive(data []byte) (Five, error) {
 }
 
 // decodeFive is generated from element {urn:lists}five declared at lists.xsd:15:3.
-// It splits a lexical of (anonymous) into its items at each run of
-// white space, maps each to an element of a Five, then counts them against
-// its length facets.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a Five, then tests the list against its length
+// facet.
 func decodeFive(lexical []byte) (Five, error) {
 	v := make(Five, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
@@ -173,9 +173,9 @@ func DecodeAtLeast(data []byte) (AtLeast, error) {
 }
 
 // decodeAtLeast is generated from element {urn:lists}atLeast declared at lists.xsd:22:3.
-// It splits a lexical of (anonymous) into its items at each run of
-// white space, maps each to an element of a AtLeast, then counts them against
-// its length facets.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a AtLeast, then tests the list against its length
+// facet.
 func decodeAtLeast(lexical []byte) (AtLeast, error) {
 	v := make(AtLeast, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
@@ -212,9 +212,9 @@ func DecodeAtMost(data []byte) (AtMost, error) {
 }
 
 // decodeAtMost is generated from element {urn:lists}atMost declared at lists.xsd:32:3.
-// It splits a lexical of (anonymous) into its items at each run of
-// white space, maps each to an element of a AtMost, then counts them against
-// its length facets.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a AtMost, then tests the list against its length
+// facet.
 func decodeAtMost(lexical []byte) (AtMost, error) {
 	v := make(AtMost, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
@@ -251,8 +251,8 @@ func DecodePercents(data []byte) (Percents, error) {
 }
 
 // decodePercents is generated from element {urn:lists}percents declared at lists.xsd:42:3.
-// It splits a lexical of (anonymous) into its items at each run of
-// white space, then maps each to an element of a Percents.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Percents.
 func decodePercents(lexical []byte) (Percents, error) {
 	v := make(Percents, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
@@ -284,8 +284,8 @@ func DecodeSmalls(data []byte) (Smalls, error) {
 }
 
 // decodeSmalls is generated from element {urn:lists}smalls declared at lists.xsd:47:3.
-// It splits a lexical of (anonymous) into its items at each run of
-// white space, then maps each to an element of a Smalls.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Smalls.
 func decodeSmalls(lexical []byte) (Smalls, error) {
 	v := make(Smalls, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
@@ -317,8 +317,8 @@ func DecodeCollapsed(data []byte) (Collapsed, error) {
 }
 
 // decodeCollapsed is generated from element {urn:lists}collapsed declared at lists.xsd:59:3.
-// It splits a lexical of (anonymous) into its items at each run of
-// white space, then maps each to an element of a Collapsed.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Collapsed.
 func decodeCollapsed(lexical []byte) (Collapsed, error) {
 	v := make(Collapsed, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
@@ -350,8 +350,8 @@ func DecodeIntegers(data []byte) (Integers, error) {
 }
 
 // decodeIntegers is generated from element {urn:lists}integers declared at lists.xsd:66:3.
-// It splits a lexical of (anonymous) into its items at each run of
-// white space, then maps each to an element of a Integers.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Integers.
 func decodeIntegers(lexical []byte) (Integers, error) {
 	v := make(Integers, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
@@ -383,8 +383,8 @@ func DecodeDecimals(data []byte) (Decimals, error) {
 }
 
 // decodeDecimals is generated from element {urn:lists}decimals declared at lists.xsd:71:3.
-// It splits a lexical of (anonymous) into its items at each run of
-// white space, then maps each to an element of a Decimals.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Decimals.
 func decodeDecimals(lexical []byte) (Decimals, error) {
 	v := make(Decimals, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
@@ -422,9 +422,9 @@ var patternsPat = []*regexp.Regexp{
 }
 
 // decodePat is generated from element {urn:lists}pat declared at lists.xsd:76:3.
-// It collapses the whiteSpace of a lexical of (anonymous), matches it
-// against its pattern facets, splits it into its items, then maps each to an
-// element of a Pat.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its pattern facets, splits it into its items, then maps each to an element of
+// a Pat.
 func decodePat(lexical []byte) (Pat, error) {
 	normalized := collapseWhiteSpace(lexical)
 	for _, pattern := range patternsPat {
@@ -469,9 +469,9 @@ var patternsSteps = []*regexp.Regexp{
 }
 
 // decodeSteps is generated from element {urn:lists}steps declared at lists.xsd:83:3.
-// It collapses the whiteSpace of a lexical of (anonymous), matches it
-// against its pattern facets, splits it into its items, then maps each to an
-// element of a Steps.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its pattern facets, splits it into its items, then maps each to an element of
+// a Steps.
 func decodeSteps(lexical []byte) (Steps, error) {
 	normalized := collapseWhiteSpace(lexical)
 	for _, pattern := range patternsSteps {
@@ -515,9 +515,9 @@ var patternsEither = []*regexp.Regexp{
 }
 
 // decodeEither is generated from element {urn:lists}either declared at lists.xsd:90:3.
-// It collapses the whiteSpace of a lexical of (anonymous), matches it
-// against its pattern facets, splits it into its items, then maps each to an
-// element of a Either.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its pattern facets, splits it into its items, then maps each to an element of
+// a Either.
 func decodeEither(lexical []byte) (Either, error) {
 	normalized := collapseWhiteSpace(lexical)
 	for _, pattern := range patternsEither {
@@ -561,9 +561,9 @@ var patternsLetters = []*regexp.Regexp{
 }
 
 // decodeLetters is generated from element {urn:lists}letters declared at lists.xsd:98:3.
-// It collapses the whiteSpace of a lexical of (anonymous), matches it
-// against its pattern facets, splits it into its items, then maps each to an
-// element of a Letters.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its pattern facets, splits it into its items, then maps each to an element of
+// a Letters.
 func decodeLetters(lexical []byte) (Letters, error) {
 	normalized := collapseWhiteSpace(lexical)
 	for _, pattern := range patternsLetters {
@@ -607,9 +607,9 @@ var patternsMarks = []*regexp.Regexp{
 }
 
 // decodeMarks is generated from element {urn:lists}marks declared at lists.xsd:108:3.
-// It collapses the whiteSpace of a lexical of (anonymous), matches it
-// against its pattern facets, splits it into its items, then maps each to an
-// element of a Marks.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its pattern facets, splits it into its items, then maps each to an element of
+// a Marks.
 func decodeMarks(lexical []byte) (Marks, error) {
 	normalized := collapseWhiteSpace(lexical)
 	for _, pattern := range patternsMarks {
@@ -624,6 +624,51 @@ func decodeMarks(lexical []byte) (Marks, error) {
 			return nil, err
 		}
 		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeEnum is generated from element {urn:lists}enum declared at lists.xsd:118:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEnum(data []byte) (Enum, error) {
+	var zero Enum
+	lexical, ok := rootContent(data, "urn:lists", "enum")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeEnum(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationEnum holds the members of the enumeration facet of decodeEnum's
+// list type, each mapped to a Enum at code generation time.
+var enumerationEnum = []Enum{
+	{1, 2},
+}
+
+// decodeEnum is generated from element {urn:lists}enum declared at lists.xsd:118:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a Enum, then tests the list against its
+// enumeration facet.
+func decodeEnum(lexical []byte) (Enum, error) {
+	v := make(Enum, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIntsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationEnum, func(m Enum) bool { return slices.Equal(v, m) }) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
 	}
 	return v, nil
 }
@@ -647,9 +692,9 @@ func DecodeThree(data []byte) (Three, error) {
 }
 
 // decodeThree is generated from element {urn:lists}three declared at lists.xsd:125:3.
-// It splits a lexical of (anonymous) into its items at each run of
-// white space, maps each to an element of a Three, then counts them against
-// its length facets.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a Three, then tests the list against its length
+// facets in {facets} order.
 func decodeThree(lexical []byte) (Three, error) {
 	v := make(Three, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
@@ -668,6 +713,542 @@ func decodeThree(lexical []byte) (Three, error) {
 	const ruleLengthValid xsderr.Rule = "cvc-length-valid"
 	if len(v) != 3 {
 		return nil, xsderr.New(ruleLengthValid, xsderr.Loc{}, "the list %q holds %d items, but cvc-length-valid clause 2 requires exactly 3", lexical, len(v))
+	}
+	return v, nil
+}
+
+// DecodeChoices is generated from element {urn:lists}choices declared at lists.xsd:132:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeChoices(data []byte) (Choices, error) {
+	var zero Choices
+	lexical, ok := rootContent(data, "urn:lists", "choices")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeChoices(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationChoices holds the members of the enumeration facet of decodeChoices's
+// list type, each mapped to a Choices at code generation time.
+var enumerationChoices = []Choices{
+	{1, 2},
+	{3, 4, 5},
+}
+
+// decodeChoices is generated from element {urn:lists}choices declared at lists.xsd:132:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a Choices, then tests the list against its
+// enumeration facet.
+func decodeChoices(lexical []byte) (Choices, error) {
+	v := make(Choices, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIntsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationChoices, func(m Choices) bool { return slices.Equal(v, m) }) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodeWords is generated from element {urn:lists}words declared at lists.xsd:140:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeWords(data []byte) (Words, error) {
+	var zero Words
+	lexical, ok := rootContent(data, "urn:lists", "words")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeWords(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationWords holds the members of the enumeration facet of decodeWords's
+// list type, each mapped to a Words at code generation time.
+var enumerationWords = []Words{
+	{"a", "b"},
+}
+
+// decodeWords is generated from element {urn:lists}words declared at lists.xsd:140:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a Words, then tests the list against its
+// enumeration facet.
+func decodeWords(lexical []byte) (Words, error) {
+	v := make(Words, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := parseStrings(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationWords, func(m Words) bool { return slices.Equal(v, m) }) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodeAmounts is generated from element {urn:lists}amounts declared at lists.xsd:150:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAmounts(data []byte) (Amounts, error) {
+	var zero Amounts
+	lexical, ok := rootContent(data, "urn:lists", "amounts")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeAmounts(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationAmounts holds the members of the enumeration facet of decodeAmounts's
+// list type, each mapped to a Amounts at code generation time.
+var enumerationAmounts = func() []Amounts {
+	members := []Amounts{make(Amounts, 2)}
+	members[0][0].SetString("0")
+	members[0][1].SetString("1.5")
+	return members
+}()
+
+// decodeAmounts is generated from element {urn:lists}amounts declared at lists.xsd:150:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a Amounts, then tests the list against its
+// enumeration facet.
+func decodeAmounts(lexical []byte) (Amounts, error) {
+	v := make(Amounts, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeDecimalsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationAmounts, func(m Amounts) bool { return slices.EqualFunc(v, m, func(a, b big.Rat) bool { return a.Cmp(&b) == 0 }) }) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodeBigs is generated from element {urn:lists}bigs declared at lists.xsd:160:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBigs(data []byte) (Bigs, error) {
+	var zero Bigs
+	lexical, ok := rootContent(data, "urn:lists", "bigs")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeBigs(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationBigs holds the members of the enumeration facet of decodeBigs's
+// list type, each mapped to a Bigs at code generation time.
+var enumerationBigs = func() []Bigs {
+	members := []Bigs{make(Bigs, 2), make(Bigs, 1)}
+	members[0][0].SetString("99999999999999999999", 10)
+	members[0][1].SetString("-1", 10)
+	members[1][0].SetString("0", 10)
+	return members
+}()
+
+// decodeBigs is generated from element {urn:lists}bigs declared at lists.xsd:160:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a Bigs, then tests the list against its
+// enumeration facet.
+func decodeBigs(lexical []byte) (Bigs, error) {
+	v := make(Bigs, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIntegersItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationBigs, func(m Bigs) bool { return slices.EqualFunc(v, m, func(a, b big.Int) bool { return a.Cmp(&b) == 0 }) }) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodeFlags is generated from element {urn:lists}flags declared at lists.xsd:171:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeFlags(data []byte) (Flags, error) {
+	var zero Flags
+	lexical, ok := rootContent(data, "urn:lists", "flags")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeFlags(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationFlags holds the members of the enumeration facet of decodeFlags's
+// list type, each mapped to a Flags at code generation time.
+var enumerationFlags = []Flags{
+	{true, false},
+}
+
+// decodeFlags is generated from element {urn:lists}flags declared at lists.xsd:171:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a Flags, then tests the list against its
+// enumeration facet.
+func decodeFlags(lexical []byte) (Flags, error) {
+	v := make(Flags, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeBoolsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationFlags, func(m Flags) bool { return slices.Equal(v, m) }) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodeBlank is generated from element {urn:lists}blank declared at lists.xsd:181:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBlank(data []byte) (Blank, error) {
+	var zero Blank
+	lexical, ok := rootContent(data, "urn:lists", "blank")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeBlank(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationBlank holds the members of the enumeration facet of decodeBlank's
+// list type, each mapped to a Blank at code generation time.
+var enumerationBlank = []Blank{
+	{},
+}
+
+// decodeBlank is generated from element {urn:lists}blank declared at lists.xsd:181:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a Blank, then tests the list against its
+// enumeration facet.
+func decodeBlank(lexical []byte) (Blank, error) {
+	v := make(Blank, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIntsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationBlank, func(m Blank) bool { return slices.Equal(v, m) }) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodeEnumLength is generated from element {urn:lists}enumLength declared at lists.xsd:188:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEnumLength(data []byte) (EnumLength, error) {
+	var zero EnumLength
+	lexical, ok := rootContent(data, "urn:lists", "enumLength")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeEnumLength(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationEnumLength holds the members of the enumeration facet of decodeEnumLength's
+// list type, each mapped to a EnumLength at code generation time.
+var enumerationEnumLength = []EnumLength{
+	{1, 2},
+}
+
+// decodeEnumLength is generated from element {urn:lists}enumLength declared at lists.xsd:188:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a EnumLength, then tests the list against its
+// enumeration and length facets in {facets} order.
+func decodeEnumLength(lexical []byte) (EnumLength, error) {
+	v := make(EnumLength, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIntsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationEnumLength, func(m EnumLength) bool { return slices.Equal(v, m) }) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	// ruleLengthValid is Length Valid (Datatypes §4.3.1.3).
+	const ruleLengthValid xsderr.Rule = "cvc-length-valid"
+	if len(v) != 2 {
+		return nil, xsderr.New(ruleLengthValid, xsderr.Loc{}, "the list %q holds %d items, but cvc-length-valid clause 2 requires exactly 2", lexical, len(v))
+	}
+	return v, nil
+}
+
+// DecodeLengthEnum is generated from element {urn:lists}lengthEnum declared at lists.xsd:196:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLengthEnum(data []byte) (LengthEnum, error) {
+	var zero LengthEnum
+	lexical, ok := rootContent(data, "urn:lists", "lengthEnum")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeLengthEnum(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationLengthEnum holds the members of the enumeration facet of decodeLengthEnum's
+// list type, each mapped to a LengthEnum at code generation time.
+var enumerationLengthEnum = []LengthEnum{
+	{1, 2},
+}
+
+// decodeLengthEnum is generated from element {urn:lists}lengthEnum declared at lists.xsd:196:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a LengthEnum, then tests the list against its
+// length and enumeration facets in {facets} order.
+func decodeLengthEnum(lexical []byte) (LengthEnum, error) {
+	v := make(LengthEnum, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIntsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleLengthValid is Length Valid (Datatypes §4.3.1.3).
+	const ruleLengthValid xsderr.Rule = "cvc-length-valid"
+	if len(v) != 2 {
+		return nil, xsderr.New(ruleLengthValid, xsderr.Loc{}, "the list %q holds %d items, but cvc-length-valid clause 2 requires exactly 2", lexical, len(v))
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationLengthEnum, func(m LengthEnum) bool { return slices.Equal(v, m) }) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodeBaseLength is generated from element {urn:lists}baseLength declared at lists.xsd:204:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBaseLength(data []byte) (BaseLength, error) {
+	var zero BaseLength
+	lexical, ok := rootContent(data, "urn:lists", "baseLength")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeBaseLength(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationBaseLength holds the members of the enumeration facet of decodeBaseLength's
+// list type, each mapped to a BaseLength at code generation time.
+var enumerationBaseLength = []BaseLength{
+	{1, 2},
+}
+
+// decodeBaseLength is generated from element {urn:lists}baseLength declared at lists.xsd:204:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a BaseLength, then tests the list against its
+// length and enumeration facets in {facets} order.
+func decodeBaseLength(lexical []byte) (BaseLength, error) {
+	v := make(BaseLength, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIntsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleLengthValid is Length Valid (Datatypes §4.3.1.3).
+	const ruleLengthValid xsderr.Rule = "cvc-length-valid"
+	if len(v) != 2 {
+		return nil, xsderr.New(ruleLengthValid, xsderr.Loc{}, "the list %q holds %d items, but cvc-length-valid clause 2 requires exactly 2", lexical, len(v))
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationBaseLength, func(m BaseLength) bool { return slices.Equal(v, m) }) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodeBaseEnum is generated from element {urn:lists}baseEnum declared at lists.xsd:211:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBaseEnum(data []byte) (BaseEnum, error) {
+	var zero BaseEnum
+	lexical, ok := rootContent(data, "urn:lists", "baseEnum")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeBaseEnum(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationBaseEnum holds the members of the enumeration facet of decodeBaseEnum's
+// list type, each mapped to a BaseEnum at code generation time.
+var enumerationBaseEnum = []BaseEnum{
+	{1, 2},
+}
+
+// decodeBaseEnum is generated from element {urn:lists}baseEnum declared at lists.xsd:211:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a BaseEnum, then tests the list against its
+// enumeration and length facets in {facets} order.
+func decodeBaseEnum(lexical []byte) (BaseEnum, error) {
+	v := make(BaseEnum, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIntsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationBaseEnum, func(m BaseEnum) bool { return slices.Equal(v, m) }) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	// ruleLengthValid is Length Valid (Datatypes §4.3.1.3).
+	const ruleLengthValid xsderr.Rule = "cvc-length-valid"
+	if len(v) != 2 {
+		return nil, xsderr.New(ruleLengthValid, xsderr.Loc{}, "the list %q holds %d items, but cvc-length-valid clause 2 requires exactly 2", lexical, len(v))
+	}
+	return v, nil
+}
+
+// DecodePatEnum is generated from element {urn:lists}patEnum declared at lists.xsd:218:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodePatEnum(data []byte) (PatEnum, error) {
+	var zero PatEnum
+	lexical, ok := rootContent(data, "urn:lists", "patEnum")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodePatEnum(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// patternsPatEnum holds the pattern facets of decodePatEnum's list type, one per
+// derivation step, each translated to RE2 at code generation time.
+var patternsPatEnum = []*regexp.Regexp{
+	regexp.MustCompile("(?:\\A(?:\\p{Nd}(?: \\p{Nd})*)\\z)"),
+}
+
+// enumerationPatEnum holds the members of the enumeration facet of decodePatEnum's
+// list type, each mapped to a PatEnum at code generation time.
+var enumerationPatEnum = []PatEnum{
+	{1, 2},
+	{3},
+}
+
+// decodePatEnum is generated from element {urn:lists}patEnum declared at lists.xsd:218:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its pattern facets, splits it into its items, maps each to an element of a
+// PatEnum, then tests the list against its enumeration facet.
+func decodePatEnum(lexical []byte) (PatEnum, error) {
+	normalized := collapseWhiteSpace(lexical)
+	for _, pattern := range patternsPatEnum {
+		if !pattern.Match(normalized) {
+			return nil, xsderr.New(rulePatternValid, xsderr.Loc{}, "the list %q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+		}
+	}
+	v := make(PatEnum, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIntsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationPatEnum, func(m PatEnum) bool { return slices.Equal(v, m) }) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
 	}
 	return v, nil
 }

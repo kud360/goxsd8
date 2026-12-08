@@ -57,3 +57,36 @@ type Enum []int32
 
 // Three is generated from element {urn:lists}three declared at lists.xsd:125:3.
 type Three []int32
+
+// Choices is generated from element {urn:lists}choices declared at lists.xsd:132:3.
+type Choices []int32
+
+// Words is generated from element {urn:lists}words declared at lists.xsd:140:3.
+type Words []string
+
+// Amounts is generated from element {urn:lists}amounts declared at lists.xsd:150:3.
+type Amounts []big.Rat
+
+// Bigs is generated from element {urn:lists}bigs declared at lists.xsd:160:3.
+type Bigs []big.Int
+
+// Flags is generated from element {urn:lists}flags declared at lists.xsd:171:3.
+type Flags []bool
+
+// Blank is generated from element {urn:lists}blank declared at lists.xsd:181:3.
+type Blank []int32
+
+// EnumLength is generated from element {urn:lists}enumLength declared at lists.xsd:188:3.
+type EnumLength []int32
+
+// LengthEnum is generated from element {urn:lists}lengthEnum declared at lists.xsd:196:3.
+type LengthEnum []int32
+
+// BaseLength is generated from element {urn:lists}baseLength declared at lists.xsd:204:3.
+type BaseLength []int32
+
+// BaseEnum is generated from element {urn:lists}baseEnum declared at lists.xsd:211:3.
+type BaseEnum []int32
+
+// PatEnum is generated from element {urn:lists}patEnum declared at lists.xsd:218:3.
+type PatEnum []int32
