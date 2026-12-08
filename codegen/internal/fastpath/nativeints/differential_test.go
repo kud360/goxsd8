@@ -67,10 +67,10 @@ const seedCount = 79
 // rejected lexical to, its cause the rule the lexical failed (clause 3.1.3).
 const typeRule xsderr.Rule = "cvc-type"
 
-// parseSchema parses this package's nativeints.xsd on native's backend.
-func parseSchema(t testing.TB) *xsd.Schema {
+// parseSchema parses this package's nativeints.xsd on b.
+func parseSchema(t testing.TB, b value.Backend) *xsd.Schema {
 	t.Helper()
-	schema, err := parser.Parse("nativeints.xsd", parser.WithResolver(loader.Dir(".")), parser.WithBackend(native.New()))
+	schema, err := parser.Parse("nativeints.xsd", parser.WithResolver(loader.Dir(".")), parser.WithBackend(b))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -199,7 +199,7 @@ func TestDifferential(t *testing.T) {
 	if distinct := len(slices.Compact(slices.Sorted(slices.Values(seeds)))); distinct != seedCount {
 		t.Fatalf("%d distinct seeds, want %d", distinct, seedCount)
 	}
-	schema := parseSchema(t)
+	schema := parseSchema(t, native.New())
 	b := native.New()
 	for _, el := range elements {
 		for _, lexical := range seeds {
@@ -229,12 +229,12 @@ const deviations = 63
 // native charges cvc-datatype-valid and strict a bound facet; deviations
 // pairs do.
 func TestDecodeAgreement(t *testing.T) {
-	schema := parseSchema(t)
 	nb, sb := native.New(), strict.New()
+	ns, ss := parseSchema(t, nb), parseSchema(t, sb)
 	count := 0
 	for _, el := range elements {
 		for _, lexical := range seeds {
-			n, s := el.runtime(t, schema, nb, lexical), el.runtime(t, schema, sb, lexical)
+			n, s := el.runtime(t, ns, nb, lexical), el.runtime(t, ss, sb, lexical)
 			if n.accepted != s.accepted || n.value != s.value {
 				t.Errorf("%s %q: native decodes %+v, strict %+v", el.local, lexical, n, s)
 				continue
@@ -259,7 +259,7 @@ func TestDecodeAgreement(t *testing.T) {
 // decodes to the same value, and every one codec.Decode decodes, DecodeN
 // decides.
 func TestDecodeEntries(t *testing.T) {
-	schema := parseSchema(t)
+	schema := parseSchema(t, native.New())
 	b := native.New()
 	for _, el := range elements {
 		for _, lexical := range seeds {
@@ -356,7 +356,7 @@ func FuzzDifferential(f *testing.F) {
 	for _, lexical := range slices.Concat(seeds, parseSeeds) {
 		f.Add(lexical)
 	}
-	schema := parseSchema(f)
+	schema := parseSchema(f, native.New())
 	b := native.New()
 	f.Fuzz(func(t *testing.T, lexical string) {
 		for _, p := range parseFunctions {
@@ -380,7 +380,7 @@ const fastAllocs = 0
 // TestFastAllocs pins each decodeN's allocations at fastAllocs on each seed
 // codec.Decode[N] accepts.
 func TestFastAllocs(t *testing.T) {
-	schema := parseSchema(t)
+	schema := parseSchema(t, native.New())
 	b := native.New()
 	measured := 0
 	for _, el := range elements {
@@ -432,7 +432,7 @@ const appendWritten, appendUnwritten = 266, 56
 // errors.ErrUnsupported; appendWritten and appendUnwritten are the counts of
 // each.
 func TestAppend(t *testing.T) {
-	schema := parseSchema(t)
+	schema := parseSchema(t, native.New())
 	var written, unwritten int
 	for _, el := range elements {
 		for _, lexical := range seeds {
