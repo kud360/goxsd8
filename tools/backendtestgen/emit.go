@@ -18,7 +18,7 @@ func emit(types []typeVectors) ([]byte, error) {
 	b.WriteString("// facets in spec order (cos-applicable-facets). The cohort covers boolean,\n")
 	b.WriteString("// decimal, string, float, double, hexBinary, base64Binary, duration, dateTime\n")
 	b.WriteString("// and the seven-property siblings time, date, gYearMonth, gYear, gMonthDay,\n")
-	b.WriteString("// gDay and gMonth.\n")
+	b.WriteString("// gDay and gMonth, then the integer-derived long and unsignedInt.\n")
 	b.WriteString("var vectors = []typeVectors{\n")
 	for _, t := range types {
 		emitType(&b, t)

@@ -88,7 +88,7 @@ Value implementations, parsing, validation, and generation live above them.
                                   declarations that validate's undeclared-root charge and
                                   codec's undeclared-name refusal carry; imports xsd)
                  value           (value-space contracts, facet pipeline; imports xsd, xsderr, regex)
-                 value/backendtest (conformance kit for any backend)
+                 value/backendtest (conformance kit for any backend; imports value, xsd, xsderr and builtin)
                  builtin         (the generated TypeSpec table and Seed; imports value, xsd, xsderr)
    builtin/strict  builtin/native  <user backends>   (implement value contracts; builtin/strict
                                   also imports builtin and regex, to compile xs:NCName's

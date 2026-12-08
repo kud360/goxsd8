@@ -8,8 +8,11 @@ import (
 	"math"
 	"math/big"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/kud360/goxsd8/tools/hfnextract/builtins"
 )
 
 // typeVectors is the generator's view of one builtin type's vectors. It mirrors
@@ -304,6 +307,163 @@ func decimalCanonical(lexical string) string {
 // least one digit), and the empty string.
 func decimalInvalids(re *regexp.Regexp, lexicals []string) []string {
 	candidates := []string{lexicals[0] + "E2", "+", ".", ""}
+	var out []string
+	seen := map[string]bool{}
+	for _, c := range candidates {
+		if seen[c] || re.MatchString(c) {
+			continue
+		}
+		seen[c] = true
+		out = append(out, c)
+	}
+	return out
+}
+
+// parseInteger derives the vectors of row, an integer-derived builtin (long
+// §3.4.16, unsignedInt §3.4.22), from the Datatypes spec and row's facets:
+//
+//   - the lexical test is row's own pattern facet (§3.4.16.3/§3.4.22.3), and
+//     its bounds are row's minInclusive and maxInclusive facet values;
+//   - valid holds the §3.4.13.1 examples, then row's own Lexical
+//     representation examples, then the two bounds, then the signed spellings
+//     "+0" and "-0" of each zero example (§3.4.22.1 admits either sign on a
+//     lexical denoting zero), then each bound with one leading zero after its
+//     sign — keeping only lexicals inside the bounds, deduplicated in that order.
+//     Each canonical form is decimalCanonical's: the canonical mapping of a
+//     type derived by value-space facets is a subset of its primitive's (§2.1
+//     Note), here decimal's (f-decimalCanmap), which drops a '+' and leading
+//     zeroes as §3.4.13.2 states;
+//   - invalid holds the near-misses integerInvalids builds that the pattern
+//     rejects, so cvc-datatype-valid charges each; at least one must be a lexical
+//     the decimal production accepts, or the vectors could not tell an integer
+//     mapping from a decimal one.
+//
+// A lexical the pattern accepts outside the bounds is in neither list:
+// cvc-maxInclusive-valid/cvc-minInclusive-valid charge it, not the lexical
+// mapping, so §3.4.13.1's examples -1 and 12678967543233 are absent from
+// unsignedInt's vectors. No lexical carries whitespace: whiteSpace collapse
+// (§4.3.6) normalizes before the lexical mapping runs (§4.1.4).
+func parseInteger(spec string, row builtins.Builtin) (typeVectors, error) {
+	if row.Name == "" {
+		return typeVectors{}, fmt.Errorf("no builtin row")
+	}
+	re, lo, hi, err := integerFacets(row)
+	if err != nil {
+		return typeVectors{}, err
+	}
+	decSec, err := section(spec, `id="decimal-lexical-representation"`, `id="decimal-facets"`)
+	if err != nil {
+		return typeVectors{}, fmt.Errorf("decimal lexical mapping: %w", err)
+	}
+	decimalRE, err := decimalLexicalRegex(decSec)
+	if err != nil {
+		return typeVectors{}, err
+	}
+	examples, err := integerExamples(spec, "integer")
+	if err != nil {
+		return typeVectors{}, err
+	}
+	own, err := integerExamples(spec, row.Name)
+	if err != nil {
+		return typeVectors{}, err
+	}
+	examples = append(examples, own...)
+	lexicals := append(append([]string{}, examples...), lo.String(), hi.String())
+	for _, lex := range examples {
+		if decimalCanonical(lex) == "0" {
+			lexicals = append(lexicals, "+"+lex, "-"+lex)
+		}
+	}
+	lexicals = append(lexicals, zeroPadded(lo.String()), zeroPadded(hi.String()))
+
+	var valid []roundtrip
+	seen := map[string]bool{}
+	for _, lex := range lexicals {
+		if !re.MatchString(lex) {
+			return typeVectors{}, fmt.Errorf("lexical %q does not match the type's own pattern %s", lex, re)
+		}
+		v, ok := new(big.Int).SetString(lex, 10)
+		if !ok {
+			return typeVectors{}, fmt.Errorf("lexical %q is not a base-10 integer", lex)
+		}
+		if seen[lex] || v.Cmp(lo) < 0 || v.Cmp(hi) > 0 {
+			continue
+		}
+		seen[lex] = true
+		valid = append(valid, roundtrip{Lexical: lex, Canonical: decimalCanonical(lex)})
+	}
+
+	invalid := integerInvalids(re, examples[0])
+	if !slices.ContainsFunc(invalid, decimalRE.MatchString) {
+		return typeVectors{}, fmt.Errorf("no invalid lexical %q is one the decimal production accepts", invalid)
+	}
+	return typeVectors{Local: row.Name, Valid: valid, Invalid: invalid}, nil
+}
+
+// integerFacets reads row's own pattern facet, anchored (^…$: XSD regular
+// expressions are implicitly anchored, Appendix G), and its minInclusive and
+// maxInclusive values. It fails loud if any of the three is missing or does
+// not parse.
+func integerFacets(row builtins.Builtin) (re *regexp.Regexp, lo, hi *big.Int, err error) {
+	values := map[string]string{}
+	for _, f := range row.Facets {
+		values[f.Name] = f.Value
+	}
+	for _, name := range []string{"pattern", "minInclusive", "maxInclusive"} {
+		if values[name] == "" {
+			return nil, nil, nil, fmt.Errorf("facet %s has no value", name)
+		}
+	}
+	re, err = regexp.Compile("^(?:" + values["pattern"] + ")$")
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("compiling pattern %q: %w", values["pattern"], err)
+	}
+	lo, okLo := new(big.Int).SetString(values["minInclusive"], 10)
+	hi, okHi := new(big.Int).SetString(values["maxInclusive"], 10)
+	if !okLo || !okHi {
+		return nil, nil, nil, fmt.Errorf("bounds %q..%q are not base-10 integers", values["minInclusive"], values["maxInclusive"])
+	}
+	return re, lo, hi, nil
+}
+
+// integerExamples extracts the comma-separated examples ending the "For
+// example:" sentence of local's Lexical representation section (§3.4.13.1 for
+// integer, §3.4.16.1, §3.4.22.1). It fails loud if the sentence moves.
+func integerExamples(spec, local string) ([]string, error) {
+	sec, err := section(spec, `id="`+local+`-lexical-representation"`, `id="`+local+`-canonical-repr"`)
+	if err != nil {
+		return nil, fmt.Errorf("%s lexical representation: %w", local, err)
+	}
+	list, err := between(sec, "For example: ", ".")
+	if err != nil {
+		return nil, fmt.Errorf("%s lexical representation examples: %w", local, err)
+	}
+	examples := strings.Split(list, ", ")
+	for _, ex := range examples {
+		if ex == "" {
+			return nil, fmt.Errorf("%s lexical representation: empty example in %q", local, list)
+		}
+	}
+	return examples, nil
+}
+
+// zeroPadded returns the integer lexical with one leading zero inserted after
+// its sign, a lexical §3.4.13.2's canonical representation prohibits.
+func zeroPadded(lexical string) string {
+	if lexical[0] == '+' || lexical[0] == '-' {
+		return lexical[:1] + "0" + lexical[1:]
+	}
+	return "0" + lexical
+}
+
+// integerInvalids derives a deterministic near-miss sample from seed's digits
+// (the first §3.4.13.1 example, sign dropped), keeping only those the type's
+// pattern re rejects: the trailing fractional part and the trailing point
+// integer's definition disallows (§3.4.13; the decimal production accepts
+// both), an exponent form, a double sign, a bare sign and the empty string.
+func integerInvalids(re *regexp.Regexp, seed string) []string {
+	digits := strings.TrimLeft(seed, "+-")
+	candidates := []string{digits + ".0", digits + ".", digits + "E0", "+-" + digits, "+", ""}
 	var out []string
 	seen := map[string]bool{}
 	for _, c := range candidates {

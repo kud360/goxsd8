@@ -11,7 +11,9 @@
 // identity). Each type also carries its applicable constraining facets in spec
 // order (cos-applicable-facets, §4.1.5), read from the shared builtin spec
 // parser (tools/hfnextract/builtins). Later types append rows to the same table
-// as their mapping definitions are wired in.
+// as their mapping definitions are wired in; the integer-derived long and
+// unsignedInt also read their pattern and bound facet values from that parser
+// (parseInteger).
 package main
 
 import (
@@ -117,56 +119,51 @@ func build(datatypesPath, precisionPath string) ([]byte, error) {
 		return nil, fmt.Errorf("parsing %s: gMonth: %w", datatypesPath, err)
 	}
 
-	facets, err := applicableFacets(datatypesPath, precisionPath)
+	rows, err := builtinRows(datatypesPath, precisionPath)
 	if err != nil {
 		return nil, err
 	}
-	boolean.ApplicableFacets = facets["boolean"]
-	decimal.ApplicableFacets = facets["decimal"]
-	str.ApplicableFacets = facets["string"]
-	flt.ApplicableFacets = facets["float"]
-	dbl.ApplicableFacets = facets["double"]
-	hexBin.ApplicableFacets = facets["hexBinary"]
-	b64Bin.ApplicableFacets = facets["base64Binary"]
-	dur.ApplicableFacets = facets["duration"]
-	dt.ApplicableFacets = facets["dateTime"]
-	tm.ApplicableFacets = facets["time"]
-	da.ApplicableFacets = facets["date"]
-	gym.ApplicableFacets = facets["gYearMonth"]
-	gy.ApplicableFacets = facets["gYear"]
-	gmd.ApplicableFacets = facets["gMonthDay"]
-	gd.ApplicableFacets = facets["gDay"]
-	gm.ApplicableFacets = facets["gMonth"]
+	lng, err := parseInteger(spec, rows["long"])
+	if err != nil {
+		return nil, fmt.Errorf("parsing %s: long: %w", datatypesPath, err)
+	}
+	unsignedInt, err := parseInteger(spec, rows["unsignedInt"])
+	if err != nil {
+		return nil, fmt.Errorf("parsing %s: unsignedInt: %w", datatypesPath, err)
+	}
 
-	return emit([]typeVectors{boolean, decimal, str, flt, dbl, hexBin, b64Bin, dur, dt, tm, da, gym, gy, gmd, gd, gm})
+	types := []typeVectors{boolean, decimal, str, flt, dbl, hexBin, b64Bin, dur, dt, tm, da, gym, gy, gmd, gd, gm, lng, unsignedInt}
+	for i := range types {
+		row, ok := rows[types[i].Local]
+		if !ok {
+			return nil, fmt.Errorf("applicable facets: builtin %q not found in the spec parser output", types[i].Local)
+		}
+		types[i].ApplicableFacets = facetNames(row)
+	}
+	return emit(types)
 }
 
-// applicableFacets reads each cohort type's applicable constraining facets in
-// spec order (cos-applicable-facets, §4.1.5) from the shared builtin spec
-// parser — the same source tools/typespecgen consumes, never a second hand-rolled
-// parser (STYLE D1). The parser needs both spec files; precisionDecimal is not
-// in this cohort, but Parse's signature requires the path.
-func applicableFacets(datatypesPath, precisionPath string) (map[string][]string, error) {
+// builtinRows indexes builtins.Parse's rows by type name: the source
+// tools/typespecgen also consumes, never a second hand-rolled parser (STYLE
+// D1). Parse needs both spec files; precisionDecimal has no vectors, but its
+// signature requires the path.
+func builtinRows(datatypesPath, precisionPath string) (map[string]builtins.Builtin, error) {
 	types, err := builtins.Parse(datatypesPath, precisionPath)
 	if err != nil {
-		return nil, fmt.Errorf("applicable facets: %w", err)
+		return nil, fmt.Errorf("builtin rows: %w", err)
 	}
-	want := map[string]bool{"boolean": true, "decimal": true, "string": true, "float": true, "double": true, "hexBinary": true, "base64Binary": true, "duration": true, "dateTime": true, "time": true, "date": true, "gYearMonth": true, "gYear": true, "gMonthDay": true, "gDay": true, "gMonth": true}
-	out := make(map[string][]string, len(want))
+	out := make(map[string]builtins.Builtin, len(types))
 	for _, b := range types {
-		if !want[b.Name] {
-			continue
-		}
-		names := make([]string, 0, len(b.Facets))
-		for _, f := range b.Facets {
-			names = append(names, f.Name)
-		}
-		out[b.Name] = names
-	}
-	for name := range want {
-		if _, ok := out[name]; !ok {
-			return nil, fmt.Errorf("applicable facets: builtin %q not found in the spec parser output", name)
-		}
+		out[b.Name] = b
 	}
 	return out, nil
+}
+
+// facetNames returns the Name of each of b.Facets, in order.
+func facetNames(b builtins.Builtin) []string {
+	names := make([]string, 0, len(b.Facets))
+	for _, f := range b.Facets {
+		names = append(names, f.Name)
+	}
+	return names
 }
