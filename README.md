@@ -54,7 +54,8 @@ types for your schemas.
   temporal model); a second, `builtin/native` (Go-friendly: `int64`,
   `time.Time`, documented deviations), has begun: its `New` maps
   `xs:long` and `xs:unsignedInt` to `int64` over `builtin/strict`, and
-  its `doc.go` states the deviations and plans the rest (M12). Backends are composable per type, and
+  its `doc.go` states the deviations and plans the rest (M12).
+  Backends are composable per type, and
   `value/backendtest` certifies third-party backends.
 
 ## Quickstart

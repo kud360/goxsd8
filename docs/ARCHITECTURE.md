@@ -915,10 +915,12 @@ present tense because it is a design contract; read it as "will", not
 - **Generated fast path** (begun): a backend's `value.Mapping` carries a
   **code emitter**, `value.Emitter` (implemented by `builtin/strict` for
   the mappings its `New` doc names, by `builtin/native` for its `int64`
-  mapping, and to be implemented by user backends that want it). At codegen time the emitter writes
+  mapping, and to be implemented by user backends that want it). At
+  codegen time the emitter writes
   one decode function per Go type, mapping a lexical straight to that type
   with no boxed `value.Value`, and `codegen` inlines the whiteSpace,
-  pattern and bound-facet stages ahead of it; for a Go type every value of
+  pattern and bound-facet stages around it, in the order `codegen/doc.go`
+  "# The Emitter seam" states; for a Go type every value of
   which has a canonical form, it also writes one append function, which
   `codegen` calls after testing the bound facets. The decode entry `codegen`
   emits around it reads through `parser/xmltree.Reader`, the reader
