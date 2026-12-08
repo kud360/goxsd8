@@ -455,22 +455,13 @@ func zeroPadded(lexical string) string {
 
 // integerInvalids derives a deterministic near-miss sample from seed's digits
 // (the first §3.4.13.1 example, sign dropped), keeping only those the type's
-// pattern re rejects: the trailing fractional part and the trailing point
-// integer's definition disallows (§3.4.13; the decimal production accepts
-// both), an exponent form, a double sign, a bare sign and the empty string.
+// pattern re rejects (binaryInvalids): the trailing fractional part and the
+// trailing point integer's definition disallows (§3.4.13; the decimal
+// production accepts both), an exponent form, a double sign, a bare sign and
+// the empty string.
 func integerInvalids(re *regexp.Regexp, seed string) []string {
 	digits := strings.TrimLeft(seed, "+-")
-	candidates := []string{digits + ".0", digits + ".", digits + "E0", "+-" + digits, "+", ""}
-	var out []string
-	seen := map[string]bool{}
-	for _, c := range candidates {
-		if seen[c] || re.MatchString(c) {
-			continue
-		}
-		seen[c] = true
-		out = append(out, c)
-	}
-	return out
+	return binaryInvalids(re, []string{digits + ".0", digits + ".", digits + "E0", "+-" + digits, "+", ""})
 }
 
 // parseFloating derives the float (bitSize 32) or double (bitSize 64) vectors
