@@ -155,6 +155,7 @@ var elements = []element{
 	elementOf("either", "3", decodeEither, DecodeEither),
 	elementOf("letters", "a", decodeLetters, DecodeLetters),
 	elementOf("marks", "1", decodeMarks, DecodeMarks),
+	elementOf("three", "1 2 3", decodeThree, DecodeThree),
 }
 
 // elementNamed is the element of elements whose local name is local.
@@ -201,7 +202,10 @@ type contentRow struct {
 //   - "1 2" under either matches one of its step's two values and not the
 //     other, which a match of both rejects;
 //   - "50 101" under marks matches its pattern and holds an item failing its
-//     maxInclusive, and "-0" the reverse.
+//     maxInclusive, and "-0" the reverse;
+//   - "1" under three fails both its base's minLength 2, ahead in {facets},
+//     and its own length 3, which a fixed length, minLength, maxLength order
+//     charges instead.
 var contentRows = []contentRow{
 	{"bools", "", ""},
 	{"bools", "   ", ""},
@@ -288,6 +292,10 @@ var contentRows = []contentRow{
 	{"marks", " 7\t\t8 ", ""},
 	{"marks", "50 101", "cvc-type: cvc-maxInclusive-valid"},
 	{"marks", "-0", "cvc-type: cvc-pattern-valid"},
+	{"three", "1 2 3", ""},
+	{"three", "1", "cvc-type: cvc-minLength-valid"},
+	{"three", "1 2", "cvc-type: cvc-length-valid"},
+	{"three", "1 2 3 4", "cvc-type: cvc-length-valid"},
 }
 
 // xsiTag opens a start tag of the element local binding the prefix xsi to the
@@ -330,8 +338,8 @@ func structuralRows(el element) []documentRow {
 
 // emptyRows are the documents whose document element is empty, one per
 // element, and codec.Decode[N]'s outcome on each: the list of no item, which
-// five's length and atLeast's minLength reject, and the pattern of each of
-// pat, steps, either, letters and marks.
+// five's length, atLeast's minLength and three's base's minLength reject, and
+// the pattern of each of pat, steps, either, letters and marks.
 var emptyRows = []documentRow{
 	{`<bools xmlns="urn:lists"/>`, ""},
 	{`<ints xmlns="urn:lists"/>`, ""},
@@ -349,6 +357,7 @@ var emptyRows = []documentRow{
 	{`<either xmlns="urn:lists"/>`, "cvc-type: cvc-pattern-valid"},
 	{`<letters xmlns="urn:lists"/>`, "cvc-type: cvc-pattern-valid"},
 	{`<marks xmlns="urn:lists"/>`, "cvc-type: cvc-pattern-valid"},
+	{`<three xmlns="urn:lists"/>`, "cvc-type: cvc-minLength-valid"},
 }
 
 // checkEntry fails unless entry, the DecodeN of the element local, keeps on
@@ -399,7 +408,7 @@ func allRows(t testing.TB) []elementRow {
 
 // validRows and invalidRows are allRows' documents codec.Decode decodes and
 // does not, the figures TestDecodeLists quotes.
-const validRows, invalidRows = 120, 157
+const validRows, invalidRows = 125, 168
 
 // TestDecodeLists holds each element's DecodeN to codec.Decode[N] on strict's
 // backend over allRows, distinct documents: each valid row is decided,

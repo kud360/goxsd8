@@ -54,3 +54,6 @@ type Marks []int32
 
 // Enum is generated from element {urn:lists}enum declared at lists.xsd:118:3.
 type Enum []int32
+
+// Three is generated from element {urn:lists}three declared at lists.xsd:125:3.
+type Three []int32

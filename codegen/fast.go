@@ -458,11 +458,15 @@ func (simpleRoot) isEntryContent() {}
 // simple type of {variety} list (Datatypes §2.4.1.2): character content, which
 // decodeN, whose doc comment is header, matches, its whiteSpace collapsed,
 // against each of patterns, splits into items at each run of XML 1.0's S, maps
-// each through item, and counts against counts.
+// each through item, and tests against each of checks in turn.
 type listRoot struct {
 	header string
 	item   leafStages
-	counts lengths
+	// checks are the stages of the type's length, minLength and maxLength
+	// facets, one each in {facets} order, the order codec's runtime path
+	// tests them in; nil where the type has none. Only listRootOf constructs
+	// one.
+	checks []listCheck
 	// patterns are the type's pattern facets, one regular expression per
 	// derivation step in {facets} order, each compiled from its step's values,
 	// translated by regex.Translate, as the branches of one; nil where the
@@ -472,14 +476,22 @@ type listRoot struct {
 
 func (listRoot) isEntryContent() {}
 
-// lengths are a list type's length, minLength and maxLength facets, each its
-// {value}, nil where the type's {facets} holds none of that kind: each a
-// count stage of a listRoot's decodeN, which measures the list in items
-// (cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid, clause 2
-// each).
-type lengths struct{ length, minLength, maxLength *int }
+// listCheck is one of a listRoot's stages after its items: a stage testing
+// the list its items mapped to against one facet, which renders its own
+// source. It is a capability, not a sum: decodeN runs every one alike.
+type listCheck interface {
+	// facet names the kind of facet the stage tests, as decodeN's header
+	// names it.
+	facet() string
+	// source renders the statements decodeN runs to test v, the list of its
+	// items, which return nil and an error charging the facet's rule where v
+	// fails it.
+	source() string
+}
 
-// countStage is one of lengths' stages as a decodeN renders it: the rule
+// countStage is the stage of a list type's length, minLength or maxLength
+// facet, which measures the list in items (cvc-length-valid,
+// cvc-minLength-valid and cvc-maxLength-valid, clause 2 each): the rule
 // constant it charges, that rule's title, Datatypes section and ID, the
 // comparison of the number of items with limit, the facet's {value}, that
 // fails it, and the requirement its message states.
@@ -488,24 +500,11 @@ type countStage struct {
 	limit                                              int
 }
 
-// stages returns l's count stages in the order a decodeN tests them: length,
-// minLength, then maxLength, each where l holds it.
-func (l lengths) stages() []countStage {
-	var stages []countStage
-	for _, s := range []struct {
-		limit *int
-		stage countStage
-	}{
-		{l.length, countStage{constant: "ruleLengthValid", title: "Length Valid", section: "4.3.1.3", rule: "cvc-length-valid", fails: "!=", requirement: "exactly"}},
-		{l.minLength, countStage{constant: "ruleMinLengthValid", title: "minLength Valid", section: "4.3.2.3", rule: "cvc-minLength-valid", fails: "<", requirement: "at least"}},
-		{l.maxLength, countStage{constant: "ruleMaxLengthValid", title: "maxLength Valid", section: "4.3.3.3", rule: "cvc-maxLength-valid", fails: ">", requirement: "at most"}},
-	} {
-		if s.limit != nil {
-			s.stage.limit = *s.limit
-			stages = append(stages, s.stage)
-		}
-	}
-	return stages
+func (countStage) facet() string { return "length" }
+
+func (s countStage) source() string {
+	message := fmt.Sprintf("the list %%q holds %%d items, but %s clause 2 requires %s %d", s.rule, s.requirement, s.limit)
+	return fmt.Sprintf("\t// %s is %s (Datatypes §%s).\n\tconst %[1]s xsderr.Rule = %[4]q\n\tif len(v) %[5]s %[6]d {\n\t\treturn nil, xsderr.New(%[1]s, xsderr.Loc{}, %[7]q, lexical, len(v))\n\t}\n", s.constant, s.title, s.section, s.rule, s.fails, s.limit, message)
 }
 
 // elementOnly is the content of a document element whose governing type is a
@@ -811,7 +810,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 				roots = true
 			}
 			decodes.WriteString(c.decodeSource(f.name, leafFunction(c.item, f.name, "decode"+f.name+"Item")))
-			if len(c.counts.stages()) > 0 {
+			if len(c.checks) > 0 {
 				imports = append(imports, xsderrPath)
 			}
 			if len(c.patterns) > 0 {
@@ -922,9 +921,9 @@ func (f fastFunc) rootEntry() string {
 // them in order, returning nil and an error charging cvc-pattern-valid for the
 // first it fails; it then makes a non-nil N with room for each item
 // countItems counts, appends the value item maps each item nextItem finds to,
-// in order, returning nil and the first error item returns, and then tests
-// the number of items against each of c's count stages, returning nil and an
-// error charging that stage's rule for the first it fails.
+// in order, returning nil and the first error item returns, and then runs
+// each of c's checks in order, returning nil and an error charging that
+// check's rule for the first it fails.
 func (c listRoot) decodeSource(n, item string) string {
 	var patterns, match strings.Builder
 	if len(c.patterns) > 0 {
@@ -935,10 +934,9 @@ func (c listRoot) decodeSource(n, item string) string {
 		patterns.WriteString("}\n")
 		fmt.Fprintf(&match, "\tnormalized := collapseWhiteSpace(lexical)\n\tfor _, pattern := range patterns%s {\n\t\tif !pattern.Match(normalized) {\n\t\t\treturn nil, xsderr.New(rulePatternValid, xsderr.Loc{}, %q, normalized)\n\t\t}\n\t}\n", n, "the list %q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match")
 	}
-	var counts strings.Builder
-	for _, s := range c.counts.stages() {
-		message := fmt.Sprintf("the list %%q holds %%d items, but %s clause 2 requires %s %d", s.rule, s.requirement, s.limit)
-		fmt.Fprintf(&counts, "\t// %s is %s (Datatypes §%s).\n\tconst %[1]s xsderr.Rule = %[4]q\n\tif len(v) %[5]s %[6]d {\n\t\treturn nil, xsderr.New(%[1]s, xsderr.Loc{}, %[7]q, lexical, len(v))\n\t}\n", s.constant, s.title, s.section, s.rule, s.fails, s.limit, message)
+	var checks strings.Builder
+	for _, s := range c.checks {
+		checks.WriteString(s.source())
 	}
 	return patterns.String() + fmt.Sprintf(`
 %[1]sfunc decode%[2]s(lexical []byte) (%[2]s, error) {
@@ -952,7 +950,7 @@ func (c listRoot) decodeSource(n, item string) string {
 	}
 %[4]s	return v, nil
 }
-`, c.header, n, item, counts.String(), match.String())
+`, c.header, n, item, checks.String(), match.String())
 }
 
 // elementOnlyEntry renders the DecodeN of c, an elementOnly whose j-th
@@ -1432,11 +1430,11 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 	if err != nil {
 		return listRoot{}, false, err
 	}
-	var counts lengths
+	var checks []listCheck
 	var patterns []*regexp.Regexp
 	for _, ef := range eff {
 		values := ef.Facet().Values()
-		var limit **int
+		var stage countStage
 		switch ef.Facet().Kind() {
 		case xsd.FacetWhiteSpace:
 			if !slices.Equal(values, []string{"collapse"}) {
@@ -1451,11 +1449,11 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 			patterns = append(patterns, re)
 			continue
 		case xsd.FacetLength:
-			limit = &counts.length
+			stage = countStage{constant: "ruleLengthValid", title: "Length Valid", section: "4.3.1.3", rule: "cvc-length-valid", fails: "!=", requirement: "exactly"}
 		case xsd.FacetMinLength:
-			limit = &counts.minLength
+			stage = countStage{constant: "ruleMinLengthValid", title: "minLength Valid", section: "4.3.2.3", rule: "cvc-minLength-valid", fails: "<", requirement: "at least"}
 		case xsd.FacetMaxLength:
-			limit = &counts.maxLength
+			stage = countStage{constant: "ruleMaxLengthValid", title: "maxLength Valid", section: "4.3.3.3", rule: "cvc-maxLength-valid", fails: ">", requirement: "at most"}
 		default:
 			return listRoot{}, false, nil
 		}
@@ -1467,20 +1465,20 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 			//nolint:nilerr // a {value} no int holds declines the fast function: the runtime path still decides the type.
 			return listRoot{}, false, nil
 		}
-		count := int(n)
-		*limit = &count
+		stage.limit = int(n)
+		checks = append(checks, stage)
 	}
 	steps := "splits a lexical of %[3]s into its items at each run of\n// white space, then maps each to an element of a %[4]s"
 	switch {
-	case len(patterns) > 0 && len(counts.stages()) > 0:
+	case len(patterns) > 0 && len(checks) > 0:
 		steps = "collapses the whiteSpace of a lexical of %[3]s, matches it\n// against its pattern facets, splits it into its items, maps each to an\n// element of a %[4]s, then counts them against its length facets"
 	case len(patterns) > 0:
 		steps = "collapses the whiteSpace of a lexical of %[3]s, matches it\n// against its pattern facets, splits it into its items, then maps each to an\n// element of a %[4]s"
-	case len(counts.stages()) > 0:
+	case len(checks) > 0:
 		steps = "splits a lexical of %[3]s into its items at each run of\n// white space, maps each to an element of a %[4]s, then counts them against\n// its length facets"
 	}
 	header := fmt.Sprintf("// decode%[4]s is generated from element %[1]s declared at %[2]s.\n// It "+steps+".\n", decl.Name().String(), headerLoc(base, decl.Loc()), typeName(st), name)
-	return listRoot{header: header, item: ls, counts: counts, patterns: patterns}, true, nil
+	return listRoot{header: header, item: ls, checks: checks, patterns: patterns}, true, nil
 }
 
 // patternOf returns the regular expression of the pattern facet whose {value}

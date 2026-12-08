@@ -122,8 +122,20 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+  <xs:element name="three">
+    <xs:simpleType>
+      <xs:restriction base="minTwo">
+        <xs:length value="3"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
   <xs:simpleType name="intList">
     <xs:list itemType="xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="minTwo">
+    <xs:restriction base="intList">
+      <xs:minLength value="2"/>
+    </xs:restriction>
   </xs:simpleType>
   <xs:simpleType name="digits">
     <xs:restriction base="intList">

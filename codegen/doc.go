@@ -1201,7 +1201,8 @@
 // item as a complex type maps a leaf of its {item type definition} (clause
 // 2.2), and then tests the number of items against each length, minLength and
 // maxLength, which measure a list in items (cvc-length-valid,
-// cvc-minLength-valid and cvc-maxLength-valid, clause 2 each). The fast file
+// cvc-minLength-valid and cvc-maxLength-valid, clause 2 each), in {facets}
+// order, the order codec's runtime path tests them in. The fast file
 // holds each Emitter's function, an Emit or an EmitAppend one, once as its own
 // function however many fast functions call it. The agreement each fast
 // function keeps with codec's runtime path is the one package codec's doc

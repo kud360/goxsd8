@@ -628,6 +628,50 @@ func decodeMarks(lexical []byte) (Marks, error) {
 	return v, nil
 }
 
+// DecodeThree is generated from element {urn:lists}three declared at lists.xsd:125:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeThree(data []byte) (Three, error) {
+	var zero Three
+	lexical, ok := rootContent(data, "urn:lists", "three")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeThree(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeThree is generated from element {urn:lists}three declared at lists.xsd:125:3.
+// It splits a lexical of (anonymous) into its items at each run of
+// white space, maps each to an element of a Three, then counts them against
+// its length facets.
+func decodeThree(lexical []byte) (Three, error) {
+	v := make(Three, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIntsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleMinLengthValid is minLength Valid (Datatypes §4.3.2.3).
+	const ruleMinLengthValid xsderr.Rule = "cvc-minLength-valid"
+	if len(v) < 2 {
+		return nil, xsderr.New(ruleMinLengthValid, xsderr.Loc{}, "the list %q holds %d items, but cvc-minLength-valid clause 2 requires at least 2", lexical, len(v))
+	}
+	// ruleLengthValid is Length Valid (Datatypes §4.3.1.3).
+	const ruleLengthValid xsderr.Rule = "cvc-length-valid"
+	if len(v) != 3 {
+		return nil, xsderr.New(ruleLengthValid, xsderr.Loc{}, "the list %q holds %d items, but cvc-length-valid clause 2 requires exactly 3", lexical, len(v))
+	}
+	return v, nil
+}
+
 // parseBools is the function an Emitter writes for bool.
 func parseBools(lexical []byte) (bool, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
