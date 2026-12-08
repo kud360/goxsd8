@@ -113,8 +113,10 @@ func (b emitterBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	return m, true
 }
 
-// editedBackend is a value.Backend mapping the builtin local alone, with
-// strict's Mapping for it, Emitter included, as edit changes it. It differs
+// editedBackend is a value.Backend mapping the builtin local alone, where
+// strict maps it, with strict's Mapping for it, Emitter included, as edit
+// changes it; a type strict leaves to a primitive's mapping, xs:int among
+// them, is edited through that primitive's local. It differs
 // from emitterBackend, which replaces the Emitter alone, in changing Parse or
 // Canonical under a kept Emitter, a Mapping the value.Mapping doc forbids
 // building and the only one that reaches enumStageOf's declines a strict
@@ -128,7 +130,10 @@ func (b editedBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	if typ != (xsd.QName{Space: xsd.XMLSchemaNS, Local: b.local}) {
 		return value.Mapping{}, false
 	}
-	m, _ := strict.New().Mapping(typ)
+	m, ok := strict.New().Mapping(typ)
+	if !ok {
+		return value.Mapping{}, false
+	}
 	return b.edit(m), true
 }
 
@@ -208,13 +213,13 @@ func TestEmitFastNone(t *testing.T) {
 		{"complex", `<xs:element name="c"><xs:complexType><xs:simpleContent><xs:extension base="xs:boolean"><xs:attribute name="x"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>`, strict.New()},
 		{"list pattern RE2 rejects", restrictList("xs:int", `<xs:pattern value="((\d{100}){100}){100}"/>`), strict.New()},
 		{"list pattern Translate refuses", restrictList("xs:int", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
-		{"list enumeration item refused", restrictList("xs:int", `<xs:enumeration value="1 2"/>`), value.Override(strict.New(), editedBackend{"int", refusing("2")})},
+		{"list enumeration item refused", restrictList("xs:int", `<xs:enumeration value="1 2"/>`), value.Override(strict.New(), editedBackend{"decimal", refusing("2")})},
 		{"list enumeration no Canonical", restrictList("xs:boolean", `<xs:enumeration value="true"/>`), value.Override(strict.New(), editedBackend{"boolean", canonicalBy(nil)})},
 		{"list enumeration Canonical fails", restrictList("xs:boolean", `<xs:enumeration value="true"/>`), value.Override(strict.New(), editedBackend{"boolean", canonicalBy(func(value.Value) (string, error) { return "true", errors.New("no canonical form") })})},
 		{"list enumeration bool form", restrictList("xs:boolean", `<xs:enumeration value="true"/>`), value.Override(strict.New(), editedBackend{"boolean", canonicalOf("1")})},
-		{"list enumeration integer form", restrictList("xs:integer", `<xs:enumeration value="1"/>`), value.Override(strict.New(), editedBackend{"integer", canonicalOf("+1")})},
+		{"list enumeration integer form", restrictList("xs:integer", `<xs:enumeration value="1"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalOf("+1")})},
 		{"list enumeration decimal form", restrictList("xs:decimal", `<xs:enumeration value="1.5"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalOf("1.50")})},
-		{"list enumeration int range", restrictList("xs:int", `<xs:enumeration value="1"/>`), value.Override(strict.New(), editedBackend{"int", canonicalOf("99999999999")})},
+		{"list enumeration int range", restrictList("xs:int", `<xs:enumeration value="1"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalOf("99999999999")})},
 		{"list assertion", restrictList("xs:int", `<xs:assertion test="count($value) gt 0"/>`), strict.New()},
 		{"list length overflows", restrictList("xs:int", `<xs:length value="99999999999999999999"/>`), strict.New()},
 		{"list of restricted string", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:string"/></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
