@@ -835,8 +835,8 @@ func TestEmitFastListEmptyPattern(t *testing.T) {
 // whose one member is "1 x", which xs:int's mapping refuses, and a list of a
 // restriction of xs:int by maxInclusive 100 restricted by an enumeration of
 // the members "101" and "50", whose "101" that mapping maps and the facet
-// refuses, each get no fast function. codec.Decode decides no document of
-// either type.
+// refuses, each get no fast function; codec.Decode does not decode either
+// type's document "<l>50</l>", which the second's member "50" would decide.
 func TestEmitFastListEnumerationUnmapped(t *testing.T) {
 	member := func(lexical string) xsd.EnumerationMember { return xsd.NewEnumerationMember(lexical, nil, nil) }
 	for _, schema := range []*xsd.Schema{
