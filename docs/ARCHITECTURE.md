@@ -276,7 +276,8 @@ argument for standing it up is owed. `tools/hfnextract/internal` is the
 same shape one level down.
 
 **Give an XML 1.0 or Namespaces in XML production two library packages read
-one home in a stdlib-only `internal/<name>` leaf**; do not export it from
+one home in an `internal/<name>` leaf that imports only the standard
+library and the other leaves this rule places**; do not export it from
 either reader, and do not add an edge between them. `parser/xmltree` in particular never
 imports `regex` to reach one. The Name productions ([4] `NameStartChar`,
 [4a] `NameChar`) live in `internal/xmlname`, read by `regex`'s `\i`/`\c`
