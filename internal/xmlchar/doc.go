@@ -12,7 +12,8 @@
 // of each string token its walk reads.
 //
 // [3] S is read by parser/xmltree's markup-declaration, XML-declaration and
-// attribute-value readers, internal/xmltok's tokenizer, internal/xmldecl's
+// attribute-value readers and its processing-instruction target and
+// outside-the-document-element checks, internal/xmltok's tokenizer, internal/xmldecl's
 // version rewrite, internal/xmlqname's collapse, parser's ·actual value· trim
 // and list splits, validate's collapse, replace, list splits and element-only
 // content check, validate/jsonsrc's element-only content check, xpath's
