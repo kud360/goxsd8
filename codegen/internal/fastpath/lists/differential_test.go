@@ -135,9 +135,8 @@ func elementOf[N any](local, valid string, decode, entry func([]byte) (N, error)
 	}
 }
 
-// elements are lists.xsd's top-level elements given a fast function, in
-// document order: all but enum, whose list type carries an enumeration,
-// which TestFastGolden in package codegen holds to no DecodeEnum.
+// elements are lists.xsd's top-level elements, each given a fast function, in
+// document order.
 var elements = []element{
 	elementOf("bools", "true", decodeBools, DecodeBools),
 	elementOf("ints", "1", decodeInts, DecodeInts),
@@ -155,6 +154,19 @@ var elements = []element{
 	elementOf("either", "3", decodeEither, DecodeEither),
 	elementOf("letters", "a", decodeLetters, DecodeLetters),
 	elementOf("marks", "1", decodeMarks, DecodeMarks),
+	elementOf("enum", "1 2", decodeEnum, DecodeEnum),
+	elementOf("three", "1 2 3", decodeThree, DecodeThree),
+	elementOf("choices", "3 4 5", decodeChoices, DecodeChoices),
+	elementOf("words", "a b", decodeWords, DecodeWords),
+	elementOf("amounts", "0 1.5", decodeAmounts, DecodeAmounts),
+	elementOf("bigs", "0", decodeBigs, DecodeBigs),
+	elementOf("flags", "true false", decodeFlags, DecodeFlags),
+	elementOf("blank", "", decodeBlank, DecodeBlank),
+	elementOf("enumLength", "1 2", decodeEnumLength, DecodeEnumLength),
+	elementOf("lengthEnum", "1 2", decodeLengthEnum, DecodeLengthEnum),
+	elementOf("baseLength", "1 2", decodeBaseLength, DecodeBaseLength),
+	elementOf("baseEnum", "1 2", decodeBaseEnum, DecodeBaseEnum),
+	elementOf("patEnum", "1 2", decodePatEnum, DecodePatEnum),
 }
 
 // elementNamed is the element of elements whose local name is local.
@@ -201,7 +213,33 @@ type contentRow struct {
 //   - "1 2" under either matches one of its step's two values and not the
 //     other, which a match of both rejects;
 //   - "50 101" under marks matches its pattern and holds an item failing its
-//     maxInclusive, and "-0" the reverse.
+//     maxInclusive, and "-0" the reverse;
+//   - "1" under three fails both its base's minLength 2, ahead in {facets},
+//     and its own length 3, which a fixed length, minLength, maxLength order
+//     charges instead;
+//   - "+1 02" under enum, "-0.0 1.50" under amounts and
+//     "+099999999999999999999 -01" under bigs each equal a member in value and
+//     not in lexical, which a comparison of the collapsed lexical with the
+//     member's rejects;
+//   - "2 1" under enum holds its member's items in another order, which an
+//     order-free comparison accepts;
+//   - "1 2 2" and "1" under enum hold its member's items and one more, or
+//     one fewer, which a prefix or set comparison accepts;
+//   - "3 4 5" under choices equals its second member, which a comparison with
+//     the first alone rejects;
+//   - "1 -1" under bigs and "0 1.25" under amounts hold items of a member's
+//     signs and other values, which a comparison of big.Int or big.Rat items
+//     by sign accepts;
+//   - "a B" under words differs from its member "a b" in one codepoint alone,
+//     which a comparison folding case accepts;
+//   - "c\u00a0d" under words equals its member of one item holding U+00A0,
+//     and "c d" does not, which a member split at unicode.IsSpace reverses;
+//   - "1" under enumLength and lengthEnum, and "1 2 3" under baseLength and
+//     baseEnum, fail both an enumeration and a length facet, which codec
+//     charges to the one ahead in {facets};
+//   - "1 x" under enum fails an item's pattern and the enumeration, which
+//     codec charges to the item, and "12" under patEnum fails the list's
+//     pattern and the enumeration, which codec charges to the pattern.
 var contentRows = []contentRow{
 	{"bools", "", ""},
 	{"bools", "   ", ""},
@@ -288,6 +326,67 @@ var contentRows = []contentRow{
 	{"marks", " 7\t\t8 ", ""},
 	{"marks", "50 101", "cvc-type: cvc-maxInclusive-valid"},
 	{"marks", "-0", "cvc-type: cvc-pattern-valid"},
+	{"enum", "1 2", ""},
+	{"enum", " 1\t2 ", ""},
+	{"enum", "+1 02", ""},
+	{"enum", "2 1", "cvc-type: cvc-enumeration-valid"},
+	{"enum", "1 2 2", "cvc-type: cvc-enumeration-valid"},
+	{"enum", "1", "cvc-type: cvc-enumeration-valid"},
+	{"enum", "1 x", "cvc-type: cvc-pattern-valid"},
+	{"enum", "99999999999 2", "cvc-type: cvc-maxInclusive-valid"},
+	{"three", "1 2 3", ""},
+	{"three", "1", "cvc-type: cvc-minLength-valid"},
+	{"three", "1 2", "cvc-type: cvc-length-valid"},
+	{"three", "1 2 3 4", "cvc-type: cvc-length-valid"},
+	{"choices", "1 2", ""},
+	{"choices", "3 4 5", ""},
+	{"choices", " 3\n4  5", ""},
+	{"choices", "3 4", "cvc-type: cvc-enumeration-valid"},
+	{"choices", "1 2 3 4 5", "cvc-type: cvc-enumeration-valid"},
+	{"choices", "4 5 3", "cvc-type: cvc-enumeration-valid"},
+	{"words", " a  b ", ""},
+	{"words", "a\tb", ""},
+	{"words", "a B", "cvc-type: cvc-enumeration-valid"},
+	{"words", "a", "cvc-type: cvc-enumeration-valid"},
+	{"words", "a\u00a0b", "cvc-type: cvc-enumeration-valid"},
+	{"words", "c\u00a0d", ""},
+	{"words", "c d", "cvc-type: cvc-enumeration-valid"},
+	{"amounts", "0 1.5", ""},
+	{"amounts", "-0.0 1.50", ""},
+	{"amounts", ".0 +1.500", ""},
+	{"amounts", "0 1.25", "cvc-type: cvc-enumeration-valid"},
+	{"amounts", "1.5 0", "cvc-type: cvc-enumeration-valid"},
+	{"amounts", "0 1e0", "cvc-type: cvc-datatype-valid"},
+	{"bigs", "99999999999999999999 -1", ""},
+	{"bigs", "+099999999999999999999 -01", ""},
+	{"bigs", "-0", ""},
+	{"bigs", "99999999999999999999", "cvc-type: cvc-enumeration-valid"},
+	{"bigs", "-1 99999999999999999999", "cvc-type: cvc-enumeration-valid"},
+	{"bigs", "1", "cvc-type: cvc-enumeration-valid"},
+	{"bigs", "1 -1", "cvc-type: cvc-enumeration-valid"},
+	{"flags", "true false", ""},
+	{"flags", "1 0", ""},
+	{"flags", "false true", "cvc-type: cvc-enumeration-valid"},
+	{"flags", "true", "cvc-type: cvc-enumeration-valid"},
+	{"blank", "   ", ""},
+	{"blank", "1", "cvc-type: cvc-enumeration-valid"},
+	{"enumLength", " 1 2", ""},
+	{"enumLength", "1", "cvc-type: cvc-enumeration-valid"},
+	{"enumLength", "1 2 3", "cvc-type: cvc-enumeration-valid"},
+	{"lengthEnum", " 1 2", ""},
+	{"lengthEnum", "1", "cvc-type: cvc-length-valid"},
+	{"lengthEnum", "2 1", "cvc-type: cvc-enumeration-valid"},
+	{"baseLength", " 1 2", ""},
+	{"baseLength", "1 2 3", "cvc-type: cvc-length-valid"},
+	{"baseLength", "2 1", "cvc-type: cvc-enumeration-valid"},
+	{"baseEnum", " 1 2", ""},
+	{"baseEnum", "1 2 3", "cvc-type: cvc-enumeration-valid"},
+	{"baseEnum", "2 1", "cvc-type: cvc-enumeration-valid"},
+	{"patEnum", "3", ""},
+	{"patEnum", " 1  2 ", ""},
+	{"patEnum", "12", "cvc-type: cvc-pattern-valid"},
+	{"patEnum", "1 3", "cvc-type: cvc-enumeration-valid"},
+	{"patEnum", "1 x", "cvc-type: cvc-pattern-valid"},
 }
 
 // xsiTag opens a start tag of the element local binding the prefix xsi to the
@@ -330,8 +429,11 @@ func structuralRows(el element) []documentRow {
 
 // emptyRows are the documents whose document element is empty, one per
 // element, and codec.Decode[N]'s outcome on each: the list of no item, which
-// five's length and atLeast's minLength reject, and the pattern of each of
-// pat, steps, either, letters and marks.
+// five's length, atLeast's minLength, three's base's minLength, the length of
+// lengthEnum and baseLength and the enumeration of enum, choices, words,
+// amounts, bigs, flags, enumLength and baseEnum reject, and the pattern of
+// each of pat, steps, either, letters, marks and patEnum; blank's enumeration
+// holds it.
 var emptyRows = []documentRow{
 	{`<bools xmlns="urn:lists"/>`, ""},
 	{`<ints xmlns="urn:lists"/>`, ""},
@@ -349,6 +451,19 @@ var emptyRows = []documentRow{
 	{`<either xmlns="urn:lists"/>`, "cvc-type: cvc-pattern-valid"},
 	{`<letters xmlns="urn:lists"/>`, "cvc-type: cvc-pattern-valid"},
 	{`<marks xmlns="urn:lists"/>`, "cvc-type: cvc-pattern-valid"},
+	{`<enum xmlns="urn:lists"/>`, "cvc-type: cvc-enumeration-valid"},
+	{`<three xmlns="urn:lists"/>`, "cvc-type: cvc-minLength-valid"},
+	{`<choices xmlns="urn:lists"/>`, "cvc-type: cvc-enumeration-valid"},
+	{`<words xmlns="urn:lists"/>`, "cvc-type: cvc-enumeration-valid"},
+	{`<amounts xmlns="urn:lists"/>`, "cvc-type: cvc-enumeration-valid"},
+	{`<bigs xmlns="urn:lists"/>`, "cvc-type: cvc-enumeration-valid"},
+	{`<flags xmlns="urn:lists"/>`, "cvc-type: cvc-enumeration-valid"},
+	{`<blank xmlns="urn:lists"/>`, ""},
+	{`<enumLength xmlns="urn:lists"/>`, "cvc-type: cvc-enumeration-valid"},
+	{`<lengthEnum xmlns="urn:lists"/>`, "cvc-type: cvc-length-valid"},
+	{`<baseLength xmlns="urn:lists"/>`, "cvc-type: cvc-length-valid"},
+	{`<baseEnum xmlns="urn:lists"/>`, "cvc-type: cvc-enumeration-valid"},
+	{`<patEnum xmlns="urn:lists"/>`, "cvc-type: cvc-pattern-valid"},
 }
 
 // checkEntry fails unless entry, the DecodeN of the element local, keeps on
@@ -399,7 +514,7 @@ func allRows(t testing.TB) []elementRow {
 
 // validRows and invalidRows are allRows' documents codec.Decode decodes and
 // does not, the figures TestDecodeLists quotes.
-const validRows, invalidRows = 120, 157
+const validRows, invalidRows = 198, 296
 
 // TestDecodeLists holds each element's DecodeN to codec.Decode[N] on strict's
 // backend over allRows, distinct documents: each valid row is decided,

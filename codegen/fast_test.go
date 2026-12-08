@@ -14,6 +14,7 @@ import (
 	"github.com/kud360/goxsd8/builtin"
 	"github.com/kud360/goxsd8/builtin/native"
 	"github.com/kud360/goxsd8/builtin/strict"
+	"github.com/kud360/goxsd8/codec"
 	"github.com/kud360/goxsd8/internal/goshape"
 	"github.com/kud360/goxsd8/loader"
 	xsdparser "github.com/kud360/goxsd8/parser"
@@ -118,6 +119,59 @@ func (b emitterBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	return m, true
 }
 
+// editedBackend is a value.Backend mapping the builtin local alone, where
+// strict maps it, with strict's Mapping for it, Emitter included, as edit
+// changes it; a type strict leaves to a primitive's mapping, xs:int among
+// them, is edited through that primitive's local. It differs
+// from emitterBackend, which replaces the Emitter alone, in changing Parse or
+// Canonical under a kept Emitter, a Mapping the value.Mapping doc forbids
+// building and the only one that reaches enumStageOf's declines a strict
+// item's Emitter does not reach first.
+type editedBackend struct {
+	local string
+	edit  func(value.Mapping) value.Mapping
+}
+
+func (b editedBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
+	if typ != (xsd.QName{Space: xsd.XMLSchemaNS, Local: b.local}) {
+		return value.Mapping{}, false
+	}
+	m, ok := strict.New().Mapping(typ)
+	if !ok {
+		return value.Mapping{}, false
+	}
+	return b.edit(m), true
+}
+
+// refusing is an edit of a Mapping whose Parse refuses lexical and parses
+// every other lexical as before.
+func refusing(lexical string) func(value.Mapping) value.Mapping {
+	return func(m value.Mapping) value.Mapping {
+		parse := m.Parse
+		m.Parse = func(l string, ctx value.Context) (value.Value, error) {
+			if l == lexical {
+				return nil, errors.New("refused")
+			}
+			return parse(l, ctx)
+		}
+		return m
+	}
+}
+
+// canonicalBy is an edit of a Mapping whose Canonical is canonical.
+func canonicalBy(canonical func(value.Value) (string, error)) func(value.Mapping) value.Mapping {
+	return func(m value.Mapping) value.Mapping {
+		m.Canonical = canonical
+		return m
+	}
+}
+
+// canonicalOf is an edit of a Mapping whose Canonical answers form for every
+// value.
+func canonicalOf(form string) func(value.Mapping) value.Mapping {
+	return canonicalBy(func(value.Value) (string, error) { return form, nil })
+}
+
 // fixedEmitter's Emit answers every target with fn and imports, ok exactly
 // when fn is not empty, and its EmitAppend answers ok false for every target.
 type fixedEmitter struct {
@@ -165,7 +219,13 @@ func TestEmitFastNone(t *testing.T) {
 		{"complex", `<xs:element name="c"><xs:complexType><xs:simpleContent><xs:extension base="xs:boolean"><xs:attribute name="x"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>`, strict.New()},
 		{"list pattern RE2 rejects", restrictList("xs:int", `<xs:pattern value="((\d{100}){100}){100}"/>`), strict.New()},
 		{"list pattern Translate refuses", restrictList("xs:int", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
-		{"list enumeration", restrictList("xs:int", `<xs:enumeration value="1"/>`), strict.New()},
+		{"list enumeration item refused", restrictList("xs:int", `<xs:enumeration value="1 2"/>`), value.Override(strict.New(), editedBackend{"decimal", refusing("2")})},
+		{"list enumeration no Canonical", restrictList("xs:boolean", `<xs:enumeration value="true"/>`), value.Override(strict.New(), editedBackend{"boolean", canonicalBy(nil)})},
+		{"list enumeration Canonical fails", restrictList("xs:boolean", `<xs:enumeration value="true"/>`), value.Override(strict.New(), editedBackend{"boolean", canonicalBy(func(value.Value) (string, error) { return "true", errors.New("no canonical form") })})},
+		{"list enumeration bool form", restrictList("xs:boolean", `<xs:enumeration value="true"/>`), value.Override(strict.New(), editedBackend{"boolean", canonicalOf("1")})},
+		{"list enumeration integer form", restrictList("xs:integer", `<xs:enumeration value="1"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalOf("+1")})},
+		{"list enumeration decimal form", restrictList("xs:decimal", `<xs:enumeration value="1.5"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalOf("1.50")})},
+		{"list enumeration int range", restrictList("xs:int", `<xs:enumeration value="1"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalOf("99999999999")})},
 		{"list assertion", restrictList("xs:int", `<xs:assertion test="count($value) gt 0"/>`), strict.New()},
 		{"list length overflows", restrictList("xs:int", `<xs:length value="99999999999999999999"/>`), strict.New()},
 		{"list of restricted string", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:string"/></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
@@ -716,6 +776,23 @@ func TestEmitFastListCountImport(t *testing.T) {
 	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 }
 
+// TestEmitFastListEnumerationImport pins the imports a listRoot's
+// enumeration stage brings: a list of xs:boolean, whose Emitter's function
+// imports nothing, restricted by an enumeration, whose entry DecodeL would
+// redeclare the type DecodeL of the element decodeL, which gets no fast
+// function, its one particle z occurring at most twice, gets a fast file
+// holding decodeL and no entry, whose entrySource would import slices, and
+// type-checks with xsd_gen.go, so the stage imports slices and xsderr itself.
+func TestEmitFastListEnumerationImport(t *testing.T) {
+	fn := "func(lexical []byte) (bool, error) {\n\treturn string(lexical) == \"true\", nil\n}"
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrictList("xs:boolean", `<xs:enumeration value="true false"/>`)+`<xs:element name="decodeL"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element></xs:schema>`)
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, nil}})}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, fastFileName, fast, []string{"func decodeL(lexical []byte) (L, error) {", "\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\""}, []string{"func DecodeL(", "func admitted("})
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+}
+
 // TestEmitFastStringList pins the helpers a listRoot of xs:string items
 // alone calls: its fast file holds no collapseWhiteSpace, which no function
 // it renders calls, and isWhiteSpace, which nextItem calls, and type-checks
@@ -751,6 +828,56 @@ func TestEmitFastStringListPattern(t *testing.T) {
 // fast function, where the empty join of its values would match every
 // lexical.
 func TestEmitFastListEmptyPattern(t *testing.T) {
+	schema := constructedIntList(t, xsd.NewFacet(xsd.FacetPattern, nil, false))
+	if src := fastSource(t, schema, strict.New()); src != nil {
+		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
+	}
+}
+
+// TestEmitFastListEnumerationUnmapped pins enumStageOf's decline of a member
+// one of whose items is not Datatype Valid against the item type, which the
+// parser rejects (enumeration-valid-restriction), so the schema is built
+// through the constructors: a list of xs:int restricted by an enumeration
+// whose one member is "1 x", which xs:int's mapping refuses, and a list of a
+// restriction of xs:int by maxInclusive 100 restricted by an enumeration of
+// the members "101" and "50", whose "101" that mapping maps and the facet
+// refuses, each get no fast function; codec.Decode does not decode either
+// type's document "<l>50</l>", which the second's member "50" would decide.
+func TestEmitFastListEnumerationUnmapped(t *testing.T) {
+	member := func(lexical string) xsd.EnumerationMember { return xsd.NewEnumerationMember(lexical, nil, nil) }
+	for _, schema := range []*xsd.Schema{
+		constructedIntList(t, xsd.NewEnumerationFacet([]xsd.EnumerationMember{member("1 x")})),
+		constructedIntList(t, xsd.NewEnumerationFacet([]xsd.EnumerationMember{member("101"), member("50")}), xsd.NewFacet(xsd.FacetMaxInclusive, []string{"100"}, false)),
+	} {
+		if _, err := codec.Decode[[]int32](schema, strict.New(), []byte("<l>50</l>")); err == nil {
+			t.Error(`codec.Decode decodes "<l>50</l>"`)
+		}
+		if src := fastSource(t, schema, strict.New()); src != nil {
+			t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
+		}
+	}
+}
+
+// TestEmitFastListEnumerationEmpty pins the enumeration stage of an
+// enumeration facet of no members, which xsd.NewEnumerationFacet builds, so
+// the schema is built through the constructors: a list of xs:int restricted by
+// one gets a fast file holding the stage over no member, which no list equals,
+// and type-checks with xsd_gen.go.
+func TestEmitFastListEnumerationEmpty(t *testing.T) {
+	schema := constructedIntList(t, xsd.NewEnumerationFacet(nil))
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, fastFileName, fast, []string{"var enumerationL = []L{}", "\tif !slices.ContainsFunc(enumerationL, func(m L) bool { return slices.Equal(v, m) }) {"}, nil)
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+}
+
+// constructedIntList builds through the xsd constructors, on strict's seeded
+// builtins, a schema whose one element l has the type R restricting by facet
+// an anonymous list of xs:int or, given itemFacets, of the anonymous
+// restriction of xs:int by them.
+func constructedIntList(t *testing.T, facet xsd.Facet, itemFacets ...xsd.Facet) *xsd.Schema {
+	t.Helper()
 	seeded, err := builtin.Seed(strict.New())
 	if err != nil {
 		t.Fatal(err)
@@ -763,6 +890,12 @@ func TestEmitFastListEmptyPattern(t *testing.T) {
 			item = st
 		}
 	}
+	if len(itemFacets) > 0 {
+		item, err = xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{}, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: item}, itemFacets, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
 	list, err := xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{}, xsd.ListDerivation{Item: xsd.OwnedSimpleType{Definition: item}},
 		xsd.OwnedSimpleType{Definition: xsd.AnySimpleType()}, []xsd.Facet{xsd.NewFacet(xsd.FacetWhiteSpace, []string{"collapse"}, true)}, nil)
 	if err != nil {
@@ -770,7 +903,7 @@ func TestEmitFastListEmptyPattern(t *testing.T) {
 	}
 	name := xsd.QName{Local: "R"}
 	r, err := xsd.NewSimpleType(xsderr.Loc{}, name, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: list},
-		[]xsd.Facet{xsd.NewFacet(xsd.FacetPattern, nil, false)}, nil)
+		[]xsd.Facet{facet}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -784,9 +917,7 @@ func TestEmitFastListEmptyPattern(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Finalize: %v", err)
 	}
-	if src := fastSource(t, schema, strict.New()); src != nil {
-		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
-	}
+	return schema
 }
 
 // restrictInt is an element i whose anonymous simple type restricts xs:int by

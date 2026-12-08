@@ -458,11 +458,15 @@ func (simpleRoot) isEntryContent() {}
 // simple type of {variety} list (Datatypes §2.4.1.2): character content, which
 // decodeN, whose doc comment is header, matches, its whiteSpace collapsed,
 // against each of patterns, splits into items at each run of XML 1.0's S, maps
-// each through item, and counts against counts.
+// each through item, and tests against each of checks in turn.
 type listRoot struct {
 	header string
 	item   leafStages
-	counts lengths
+	// checks are the stages of the type's length, minLength, maxLength and
+	// enumeration facets, one each, in the order the package doc's "# The
+	// Emitter seam" states; nil where the type has none. Only listRootOf
+	// constructs one.
+	checks []listCheck
 	// patterns are the type's pattern facets, one regular expression per
 	// derivation step in {facets} order, each compiled from its step's values,
 	// translated by regex.Translate, as the branches of one; nil where the
@@ -472,14 +476,25 @@ type listRoot struct {
 
 func (listRoot) isEntryContent() {}
 
-// lengths are a list type's length, minLength and maxLength facets, each its
-// {value}, nil where the type's {facets} holds none of that kind: each a
-// count stage of a listRoot's decodeN, which measures the list in items
-// (cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid, clause 2
-// each).
-type lengths struct{ length, minLength, maxLength *int }
+// listCheck is one of a listRoot's stages after its items: a stage testing
+// the list its items mapped to against one facet, which renders its own
+// source. It is a capability, not a sum: decodeN runs every one alike.
+type listCheck interface {
+	// facet names the kind of facet the stage tests, as decodeN's header
+	// names it.
+	facet() string
+	// source renders the stage in the decodeN of a list of type n whose items
+	// are of the Go type target: decl, the package-level declaration its
+	// statements read, "" where they read none; test, the statements decodeN
+	// runs to test v, the list of its items, which return nil and an error
+	// charging the facet's rule where v fails it; and imports, the paths they
+	// use.
+	source(n string, target reflect.Type) (decl, test string, imports []string)
+}
 
-// countStage is one of lengths' stages as a decodeN renders it: the rule
+// countStage is the stage of a list type's length, minLength or maxLength
+// facet, which measures the list in items (cvc-length-valid,
+// cvc-minLength-valid and cvc-maxLength-valid, clause 2 each): the rule
 // constant it charges, that rule's title, Datatypes section and ID, the
 // comparison of the number of items with limit, the facet's {value}, that
 // fails it, and the requirement its message states.
@@ -488,24 +503,81 @@ type countStage struct {
 	limit                                              int
 }
 
-// stages returns l's count stages in the order a decodeN tests them: length,
-// minLength, then maxLength, each where l holds it.
-func (l lengths) stages() []countStage {
-	var stages []countStage
-	for _, s := range []struct {
-		limit *int
-		stage countStage
-	}{
-		{l.length, countStage{constant: "ruleLengthValid", title: "Length Valid", section: "4.3.1.3", rule: "cvc-length-valid", fails: "!=", requirement: "exactly"}},
-		{l.minLength, countStage{constant: "ruleMinLengthValid", title: "minLength Valid", section: "4.3.2.3", rule: "cvc-minLength-valid", fails: "<", requirement: "at least"}},
-		{l.maxLength, countStage{constant: "ruleMaxLengthValid", title: "maxLength Valid", section: "4.3.3.3", rule: "cvc-maxLength-valid", fails: ">", requirement: "at most"}},
-	} {
-		if s.limit != nil {
-			s.stage.limit = *s.limit
-			stages = append(stages, s.stage)
+func (s countStage) facet() string {
+	return strings.TrimSuffix(strings.TrimPrefix(s.rule, "cvc-"), "-valid")
+}
+
+func (s countStage) source(string, reflect.Type) (decl, test string, imports []string) {
+	message := fmt.Sprintf("the list %%q holds %%d items, but %s clause 2 requires %s %d", s.rule, s.requirement, s.limit)
+	test = fmt.Sprintf("\t// %s is %s (Datatypes §%s).\n\tconst %[1]s xsderr.Rule = %[4]q\n\tif len(v) %[5]s %[6]d {\n\t\treturn nil, xsderr.New(%[1]s, xsderr.Loc{}, %[7]q, lexical, len(v))\n\t}\n", s.constant, s.title, s.section, s.rule, s.fails, s.limit, message)
+	return "", test, []string{xsderrPath}
+}
+
+// enumStage is the stage of a list type's enumeration facet
+// (cvc-enumeration-valid): members are its {value}'s members in document
+// order, each the canonical forms of its items in order, as enumStageOf maps
+// them. It tests a list's equality with a member as the package doc's "# The
+// Emitter seam" states, comparing items in the item's Go type: by == for a
+// sized integer, bool or string, whose equality and identity coincide, and by
+// Cmp for big.Int and big.Rat. It is the stage however many members it holds,
+// none among them, under which every list fails it, as codec's runtime path
+// fails it.
+type enumStage struct {
+	members [][]string
+}
+
+func (enumStage) facet() string { return "enumeration" }
+
+// source renders the variable enumerationN, which holds the members as values
+// of N, and the test that v equals one of them. Of a big.Int or big.Rat item,
+// whose value no literal spells, the variable's initializer builds each item
+// once by SetString from its canonical form; its imports leave out math/big,
+// which the item's function, returning that type, imports already. N's
+// {facets} holds at most one enumeration facet
+// (xsd.SimpleType.EffectiveFacets supersedes a base's, and st-props-correct
+// admits one per step), so the one name is never declared twice.
+func (s enumStage) source(n string, target reflect.Type) (decl, test string, imports []string) {
+	var b strings.Builder
+	fmt.Fprintf(&b, "\n// enumeration%s holds the members of the enumeration facet of decode%[1]s's\n// list type, each mapped to a %[1]s at code generation time.\n", n)
+	equal := "slices.Equal(v, m)"
+	switch target {
+	case reflect.TypeFor[big.Int](), reflect.TypeFor[big.Rat]():
+		fmt.Fprintf(&b, "var enumeration%s = func() []%[1]s {\n\tmembers := []%[1]s{", n)
+		for i, member := range s.members {
+			if i > 0 {
+				b.WriteString(", ")
+			}
+			fmt.Fprintf(&b, "make(%s, %d)", n, len(member))
 		}
+		b.WriteString("}\n")
+		base := ", 10"
+		if target == reflect.TypeFor[big.Rat]() {
+			base = ""
+		}
+		for i, member := range s.members {
+			for j, form := range member {
+				fmt.Fprintf(&b, "\tmembers[%d][%d].SetString(%q%s)\n", i, j, form, base)
+			}
+		}
+		b.WriteString("\treturn members\n}()\n")
+		equal = fmt.Sprintf("slices.EqualFunc(v, m, func(a, b %s) bool { return a.Cmp(&b) == 0 })", target)
+	default:
+		fmt.Fprintf(&b, "var enumeration%s = []%[1]s{\n", n)
+		for _, member := range s.members {
+			items := make([]string, len(member))
+			for j, form := range member {
+				items[j] = form
+				if target == reflect.TypeFor[string]() {
+					items[j] = strconv.Quote(form)
+				}
+			}
+			fmt.Fprintf(&b, "\t{%s},\n", strings.Join(items, ", "))
+		}
+		b.WriteString("}\n")
 	}
-	return stages
+	message := "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one"
+	test = fmt.Sprintf("\t// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).\n\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\"\n\tif !slices.ContainsFunc(enumeration%s, func(m %[1]s) bool { return %s }) {\n\t\treturn nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, %q, lexical)\n\t}\n", n, equal, message)
+	return b.String(), test, []string{xsderrPath, "slices"}
 }
 
 // elementOnly is the content of a document element whose governing type is a
@@ -810,10 +882,9 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 				decodes.WriteString(f.rootEntry())
 				roots = true
 			}
-			decodes.WriteString(c.decodeSource(f.name, leafFunction(c.item, f.name, "decode"+f.name+"Item")))
-			if len(c.counts.stages()) > 0 {
-				imports = append(imports, xsderrPath)
-			}
+			src, paths := c.decodeSource(f.name, leafFunction(c.item, f.name, "decode"+f.name+"Item"))
+			decodes.WriteString(src)
+			imports = append(imports, paths...)
 			if len(c.patterns) > 0 {
 				collapsed, listPatterned = true, true
 			}
@@ -922,10 +993,11 @@ func (f fastFunc) rootEntry() string {
 // them in order, returning nil and an error charging cvc-pattern-valid for the
 // first it fails; it then makes a non-nil N with room for each item
 // countItems counts, appends the value item maps each item nextItem finds to,
-// in order, returning nil and the first error item returns, and then tests
-// the number of items against each of c's count stages, returning nil and an
-// error charging that stage's rule for the first it fails.
-func (c listRoot) decodeSource(n, item string) string {
+// in order, returning nil and the first error item returns, and then runs
+// each of c's checks in order, returning nil and an error charging that
+// check's rule for the first it fails, each check's declaration following
+// patternsN. It also returns the import paths the checks use.
+func (c listRoot) decodeSource(n, item string) (string, []string) {
 	var patterns, match strings.Builder
 	if len(c.patterns) > 0 {
 		fmt.Fprintf(&patterns, "\n// patterns%s holds the pattern facets of decode%[1]s's list type, one per\n// derivation step, each translated to RE2 at code generation time.\nvar patterns%[1]s = []*regexp.Regexp{\n", n)
@@ -935,10 +1007,13 @@ func (c listRoot) decodeSource(n, item string) string {
 		patterns.WriteString("}\n")
 		fmt.Fprintf(&match, "\tnormalized := collapseWhiteSpace(lexical)\n\tfor _, pattern := range patterns%s {\n\t\tif !pattern.Match(normalized) {\n\t\t\treturn nil, xsderr.New(rulePatternValid, xsderr.Loc{}, %q, normalized)\n\t\t}\n\t}\n", n, "the list %q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match")
 	}
-	var counts strings.Builder
-	for _, s := range c.counts.stages() {
-		message := fmt.Sprintf("the list %%q holds %%d items, but %s clause 2 requires %s %d", s.rule, s.requirement, s.limit)
-		fmt.Fprintf(&counts, "\t// %s is %s (Datatypes §%s).\n\tconst %[1]s xsderr.Rule = %[4]q\n\tif len(v) %[5]s %[6]d {\n\t\treturn nil, xsderr.New(%[1]s, xsderr.Loc{}, %[7]q, lexical, len(v))\n\t}\n", s.constant, s.title, s.section, s.rule, s.fails, s.limit, message)
+	var checks strings.Builder
+	var imports []string
+	for _, s := range c.checks {
+		decl, test, paths := s.source(n, c.item.leaf.target)
+		patterns.WriteString(decl)
+		checks.WriteString(test)
+		imports = append(imports, paths...)
 	}
 	return patterns.String() + fmt.Sprintf(`
 %[1]sfunc decode%[2]s(lexical []byte) (%[2]s, error) {
@@ -952,7 +1027,7 @@ func (c listRoot) decodeSource(n, item string) string {
 	}
 %[4]s	return v, nil
 }
-`, c.header, n, item, counts.String(), match.String())
+`, c.header, n, item, checks.String(), match.String()), imports
 }
 
 // elementOnlyEntry renders the DecodeN of c, an elementOnly whose j-th
@@ -1423,10 +1498,12 @@ func (e *emitter) collapseLeaf(st *xsd.SimpleType, b value.Backend) (leaf, colla
 // governing the top-level element declaration decl, whose type the walk named
 // name, where the package doc's "# The Emitter seam" admits st: memberLeaf
 // admits its {item type definition} under b, patternOf compiles each of its
-// pattern facets, and strconv.ParseInt reads the {value} of each of its
-// length, minLength and maxLength facets into an int that is not negative; a
-// whiteSpace facet must be collapse, and any other facet kind declines st.
-// Its header names decl and its Loc, rendered against base, and st.
+// pattern facets, strconv.ParseInt reads the {value} of each of its length,
+// minLength and maxLength facets into an int that is not negative, and
+// enumStageOf maps each member of its enumeration facet; a whiteSpace facet
+// must be collapse, and any other facet kind declines st. Its header names
+// decl and its Loc, rendered against base, and st, and states the stages
+// decodeSource renders, the facet kinds of its checks in their first order.
 func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (listRoot, bool, error) {
 	item, err := st.Item(e.schema)
 	if err != nil {
@@ -1440,11 +1517,11 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 	if err != nil {
 		return listRoot{}, false, err
 	}
-	var counts lengths
+	var checks []listCheck
 	var patterns []*regexp.Regexp
 	for _, ef := range eff {
 		values := ef.Facet().Values()
-		var limit **int
+		var stage countStage
 		switch ef.Facet().Kind() {
 		case xsd.FacetWhiteSpace:
 			if !slices.Equal(values, []string{"collapse"}) {
@@ -1459,11 +1536,18 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 			patterns = append(patterns, re)
 			continue
 		case xsd.FacetLength:
-			limit = &counts.length
+			stage = countStage{constant: "ruleLengthValid", title: "Length Valid", section: "4.3.1.3", rule: "cvc-length-valid", fails: "!=", requirement: "exactly"}
 		case xsd.FacetMinLength:
-			limit = &counts.minLength
+			stage = countStage{constant: "ruleMinLengthValid", title: "minLength Valid", section: "4.3.2.3", rule: "cvc-minLength-valid", fails: "<", requirement: "at least"}
 		case xsd.FacetMaxLength:
-			limit = &counts.maxLength
+			stage = countStage{constant: "ruleMaxLengthValid", title: "maxLength Valid", section: "4.3.3.3", rule: "cvc-maxLength-valid", fails: ">", requirement: "at most"}
+		case xsd.FacetEnumeration:
+			enum, ok, err := e.enumStageOf(st, item, ef.Facet(), b, ls.leaf.target)
+			if err != nil || !ok {
+				return listRoot{}, false, err
+			}
+			checks = append(checks, enum)
+			continue
 		default:
 			return listRoot{}, false, nil
 		}
@@ -1475,20 +1559,114 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 			//nolint:nilerr // a {value} no int holds declines the fast function: the runtime path still decides the type.
 			return listRoot{}, false, nil
 		}
-		count := int(n)
-		*limit = &count
+		stage.limit = int(n)
+		checks = append(checks, stage)
 	}
-	steps := "splits a lexical of %[3]s into its items at each run of\n// white space, then maps each to an element of a %[4]s"
+	steps := []string{"splits a lexical of " + typeName(st) + " into its items at each run of white space"}
+	if len(patterns) > 0 {
+		steps = []string{"collapses the whiteSpace of a lexical of " + typeName(st), "matches it against its pattern facets", "splits it into its items"}
+	}
+	steps = append(steps, "maps each to an element of a "+name)
+	if len(checks) > 0 {
+		var kinds []string
+		for _, c := range checks {
+			if !slices.Contains(kinds, c.facet()) {
+				kinds = append(kinds, c.facet())
+			}
+		}
+		against := "tests the list against its " + strings.Join(kinds, " and ") + " facet"
+		if len(checks) > 1 {
+			against += "s in {facets} order"
+		}
+		steps = append(steps, against)
+	}
+	last := len(steps) - 1
+	steps[last] = "then " + steps[last]
+	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(base, decl.Loc()), commentLines("It "+strings.Join(steps, ", ")+"."))
+	return listRoot{header: header, item: ls, checks: checks, patterns: patterns}, true, nil
+}
+
+// commentLines renders text as the lines of a // comment, each but a lone
+// word's at most 80 columns, broken at spaces.
+func commentLines(text string) string {
+	var b strings.Builder
+	line := "//"
+	for _, word := range strings.Fields(text) {
+		if len(line)+1+len(word) > 80 && line != "//" {
+			b.WriteString(line + "\n")
+			line = "//"
+		}
+		line += " " + word
+	}
+	b.WriteString(line + "\n")
+	return b.String()
+}
+
+// enumStageOf returns the enumStage of f, the enumeration facet in the
+// {facets} of st, a list type whose {item type definition} memberLeaf
+// admitted as item with the Go type target, mapping each member of f's {value}
+// as the package doc's "# The Emitter seam" states, through these calls: the
+// member collapsed by value.ApplyWhiteSpace on st, split at each #x20 as
+// value's list mapping splits a list, each item Datatype Valid against item,
+// its facets included, as the ValidDefault of value.NewValueSpace(b) decides
+// it, mapped by item's governing mapping under b, and that value folded by its
+// Canonical. ok is false where an item is not decided valid, where that
+// mapping refuses an item or has no Canonical, where Canonical refuses its
+// value, or where memberForm does not admit its canonical form for target:
+// that declines the fast function, never fails Generate, since codec.Decode,
+// not Generate, answers for the type. Its error is a fault reading st or item.
+func (e *emitter) enumStageOf(st, item *xsd.SimpleType, f xsd.Facet, b value.Backend, target reflect.Type) (enumStage, bool, error) {
+	m, ok, err := value.GoverningMapping(b, e.schema, item)
+	if err != nil || !ok || m.Canonical == nil {
+		return enumStage{}, false, err
+	}
+	space := value.NewValueSpace(b)
+	members, _ := f.EnumerationMembers()
+	stage := enumStage{members: make([][]string, len(members))}
+	for i, member := range members {
+		collapsed, err := value.ApplyWhiteSpace(e.schema, st, member.Lexical())
+		if err != nil {
+			return enumStage{}, false, err
+		}
+		for _, token := range strings.FieldsFunc(collapsed, func(r rune) bool { return r == ' ' }) {
+			if cause, decided := space.ValidDefault(e.schema, item, xsd.NewValueConstraint(xsd.ValueFixed, token, nil, nil)); !decided || cause != nil {
+				//nolint:nilerr // an enumeration member holding an item not Datatype Valid declines the fast function: the runtime path still decides the type.
+				return enumStage{}, false, nil
+			}
+			v, err := m.Parse(token, nil)
+			if err != nil {
+				//nolint:nilerr // an enumeration member no item maps declines the fast function: the runtime path still decides the type.
+				return enumStage{}, false, nil
+			}
+			form, err := m.Canonical(v)
+			if err != nil || !memberForm(target, form) {
+				//nolint:nilerr // an item of no canonical form a literal spells declines the fast function: the runtime path still decides the type.
+				return enumStage{}, false, nil
+			}
+			stage.members[i] = append(stage.members[i], form)
+		}
+	}
+	return stage, true, nil
+}
+
+// memberForm reports whether canonical, the canonical form of an item of an
+// enumeration member, is one the package doc's "# The Emitter seam" admits for
+// an item of the Go type target, which fastTarget or stringLeaf gives, and so
+// one enumStage's source can spell as a value of target.
+func memberForm(target reflect.Type, canonical string) bool {
 	switch {
-	case len(patterns) > 0 && len(counts.stages()) > 0:
-		steps = "collapses the whiteSpace of a lexical of %[3]s, matches it\n// against its pattern facets, splits it into its items, maps each to an\n// element of a %[4]s, then counts them against its length facets"
-	case len(patterns) > 0:
-		steps = "collapses the whiteSpace of a lexical of %[3]s, matches it\n// against its pattern facets, splits it into its items, then maps each to an\n// element of a %[4]s"
-	case len(counts.stages()) > 0:
-		steps = "splits a lexical of %[3]s into its items at each run of\n// white space, maps each to an element of a %[4]s, then counts them against\n// its length facets"
+	case target == reflect.TypeFor[string]():
+		return true
+	case target == reflect.TypeFor[bool]():
+		return canonical == "true" || canonical == "false"
+	case target == reflect.TypeFor[big.Rat]():
+		return canonicalDecimal.MatchString(canonical)
+	case !canonicalInteger.MatchString(canonical):
+		return false
+	case target == reflect.TypeFor[big.Int]():
+		return true
 	}
-	header := fmt.Sprintf("// decode%[4]s is generated from element %[1]s declared at %[2]s.\n// It "+steps+".\n", decl.Name().String(), headerLoc(base, decl.Loc()), typeName(st), name)
-	return listRoot{header: header, item: ls, counts: counts, patterns: patterns}, true, nil
+	return holds(target, canonical)
 }
 
 // patternOf returns the regular expression of the pattern facet whose {value}
