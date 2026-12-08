@@ -134,8 +134,10 @@ func run(stdout io.Writer, stdin io.Reader) error {
 		return err
 	}
 	if !fed {
-		_, err := fmt.Fprintln(stdout, "queueaudit: no issue list fed on stdin — nothing classified.")
-		return err
+		if _, err := fmt.Fprintln(stdout, "queueaudit: no issue list fed on stdin — nothing classified."); err != nil {
+			return fmt.Errorf("writing the no-feed line: %w", err)
+		}
+		return nil
 	}
 	issues, err := parse(rows)
 	if err != nil {
@@ -415,16 +417,16 @@ func render(w io.Writer, issues []*issue) error {
 			}
 			reported[i]++
 			if _, err := fmt.Fprintf(w, "class %d %s: #%d %s\n", i+1, c.name, iss.number, detail); err != nil {
-				return err
+				return fmt.Errorf("writing class %d line for issue #%d: %w", i+1, iss.number, err)
 			}
 		}
 	}
 	if _, err := fmt.Fprintf(w, "census: %d issues fed\n", len(issues)); err != nil {
-		return err
+		return fmt.Errorf("writing the census line: %w", err)
 	}
 	for i, c := range classes {
 		if _, err := fmt.Fprintf(w, "class %d %s: %d of %d %s\n", i+1, c.name, reported[i], read[i], c.population); err != nil {
-			return err
+			return fmt.Errorf("writing class %d's census line: %w", i+1, err)
 		}
 	}
 	return nil

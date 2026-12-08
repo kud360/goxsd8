@@ -345,23 +345,39 @@ func TestBlockedClassesDisjoint(t *testing.T) {
 	}
 }
 
-// failWriter refuses every write, standing in for a closed pipe.
-type failWriter struct{}
+// failWriter accepts its first ok writes and refuses every later one,
+// standing in for a pipe closed mid-report.
+type failWriter struct{ ok int }
 
-func (failWriter) Write([]byte) (int, error) { return 0, errRefused }
+func (w *failWriter) Write(p []byte) (int, error) {
+	if w.ok == 0 {
+		return 0, errRefused
+	}
+	w.ok--
+	return len(p), nil
+}
 
 var errRefused = errors.New("refused")
 
 // TestWriteFailure exits 2 when the report, or the empty-input line, cannot
-// be written.
+// be written, and names the line it could not write.
 func TestWriteFailure(t *testing.T) {
-	for _, stdin := range []string{"", `[{"number":5,"state":"open","labels":[],"body":""}]`, `[]`} {
+	for _, c := range []struct {
+		stdin string
+		ok    int
+		want  string
+	}{
+		{"", 0, "queueaudit: writing the no-feed line: refused\n"},
+		{`[{"number":5,"state":"open","labels":[],"body":""}]`, 0, "queueaudit: writing class 1 line for issue #5: refused\n"},
+		{`[]`, 0, "queueaudit: writing the census line: refused\n"},
+		{`[]`, 1, "queueaudit: writing class 1's census line: refused\n"},
+	} {
 		var stderr strings.Builder
-		if code := cli(failWriter{}, &stderr, strings.NewReader(stdin)); code != 2 {
-			t.Errorf("stdin %q: exit %d, want 2", stdin, code)
+		if code := cli(&failWriter{ok: c.ok}, &stderr, strings.NewReader(c.stdin)); code != 2 {
+			t.Errorf("stdin %q, %d writes: exit %d, want 2", c.stdin, c.ok, code)
 		}
-		if stderr.String() != "queueaudit: refused\n" {
-			t.Errorf("stdin %q: stderr %q", stdin, stderr.String())
+		if stderr.String() != c.want {
+			t.Errorf("stdin %q, %d writes: stderr %q, want %q", c.stdin, c.ok, stderr.String(), c.want)
 		}
 	}
 }
