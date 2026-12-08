@@ -87,8 +87,9 @@ var reqRows = []documentRow{
 	{reqTag + ` r="y" k="x"><a/></req>`, ""},
 	{reqTag + ` k="x" r="y"><a/></req>`, ""},
 	{reqTag + ` r=""><a/></req>`, ""},
-	// r repeated, which the Reader reports twice: codec keeps the last value.
-	{reqTag + ` r="y" r="z"><a/></req>`, ""},
+	// r repeated, a well-formedness fault (package parser/xmltree's
+	// "Namespace-scoped" contract): codec and DecodeReq read no attribute.
+	{reqTag + ` r="y" r="z"><a/></req>`, "xml-wf"},
 	// r absent, alone and beside k (cvc-complex-type clause 3): reading r as
 	// optional, with no presence test, decides both and the DOCTYPE row
 	// below.
@@ -104,7 +105,7 @@ var reqRows = []documentRow{
 }
 
 // reqValid and reqInvalid are reqRows' valid and invalid documents.
-const reqValid, reqInvalid = 5, 4
+const reqValid, reqInvalid = 4, 5
 
 // reqsRows are reqs's documents, whose type has two required uses, r and s.
 var reqsRows = []documentRow{
@@ -112,9 +113,9 @@ var reqsRows = []documentRow{
 	{reqsTag + ` s="y" r="x"><a/></reqs>`, ""},
 	{reqsTag + ` r="x"><a/></reqs>`, "cvc-complex-type"},
 	{reqsTag + ` s="y"><a/></reqs>`, "cvc-complex-type"},
-	// r twice and s absent: counting the required attributes matched, in
-	// place of a bool per required use, decides it.
-	{reqsTag + ` r="x" r="z"><a/></reqs>`, "cvc-complex-type"},
+	// r twice and s absent, a well-formedness fault (package parser/xmltree's
+	// "Namespace-scoped" contract): codec and DecodeReqs read no attribute.
+	{reqsTag + ` r="x" r="z"><a/></reqs>`, "xml-wf"},
 	{reqsTag + `><a/></reqs>`, "cvc-complex-type"},
 }
 

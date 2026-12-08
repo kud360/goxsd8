@@ -175,9 +175,9 @@ func NewReader(uri string, r io.Reader) *Reader {
 // to an internal entity one declares is replaced by the nodes its replacement
 // text parses to (see included). Malformed input, unbound namespace prefixes,
 // names that are no QName or, where Namespaces in XML §7 requires one, no
-// NCName (the package doc's "Namespace-scoped" contract), and
-// mismatched or unclosed tags are returned as errors carrying an xsderr.Loc
-// — never as a panic (see the fuzz target).
+// NCName, an attribute name repeated on one start tag (the package doc's
+// "Namespace-scoped" contract), and mismatched or unclosed tags are returned as
+// errors carrying an xsderr.Loc — never as a panic (see the fuzz target).
 func (r *Reader) Token() (Node, error) {
 	if len(r.pending) > 0 {
 		node := r.pending[0]
@@ -529,7 +529,11 @@ func (r *Reader) startElement(tag xml.Name, attrs []rawAttr, loc xsderr.Loc) (*S
 	if err := r.checkUndeclarations(attrs); err != nil {
 		return nil, err
 	}
-	child := r.currentScope().child(bindingsOf(attrs))
+	bs, err := bindingsOf(attrs)
+	if err != nil {
+		return nil, err
+	}
+	child := r.currentScope().child(bs)
 
 	if tag.Space == xmlnsPrefix {
 		return nil, xsderr.New(xsderr.RuleXMLWellFormed, loc, "%q is a reserved prefix and cannot name an element", xmlnsPrefix)
@@ -664,20 +668,29 @@ func (r *Reader) currentScope() *scope {
 
 // bindingsOf extracts the namespace declarations from an element's raw
 // attributes, in document order. RawToken reports xmlns:p as {Space:"xmlns",
-// Local:"p"} and the default xmlns as {Space:"", Local:"xmlns"}.
-func bindingsOf(attrs []rawAttr) []binding {
+// Local:"p"} and the default xmlns as {Space:"", Local:"xmlns"}. It charges a
+// declaration of the prefix an earlier one declares, xmlns twice included, as
+// the package doc's "Namespace-scoped" contract states, so no scope link
+// holds two bindings of one prefix.
+func bindingsOf(attrs []rawAttr) ([]binding, error) {
 	var bs []binding
 	for _, ra := range attrs {
 		a := ra.attr
-		if a.Name.Space == xmlnsPrefix {
-			bs = append(bs, binding{prefix: a.Name.Local, uri: a.Value})
+		if !isDeclaration(a) {
 			continue
 		}
-		if a.Name.Space == "" && a.Name.Local == xmlnsPrefix {
-			bs = append(bs, binding{prefix: "", uri: a.Value})
+		b := binding{prefix: "", uri: a.Value}
+		if a.Name.Space == xmlnsPrefix {
+			b.prefix = a.Name.Local
 		}
+		for _, prev := range bs {
+			if prev.prefix == b.prefix {
+				return nil, xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q repeats the attribute name of an earlier declaration on the same start tag, but XML 1.0 WFC: Unique Att Spec allows an attribute name only once per tag", rawName(a.Name), a.Value)
+			}
+		}
+		bs = append(bs, b)
 	}
-	return bs
+	return bs, nil
 }
 
 // resolveAttrs resolves the non-declaration attributes of an element against
@@ -687,7 +700,11 @@ func bindingsOf(attrs []rawAttr) []binding {
 // with an empty prefix or local part (emptyQNamePart) as the package doc's
 // "Namespace-scoped" contract states, xmlns: and :xmlns among them, which
 // isDeclaration takes for no declaration. Each Attribute keeps the position of
-// its own name (rawAttr).
+// its own name (rawAttr). It charges an attribute whose name resolves to the
+// Name of an earlier one as the package doc's "Namespace-scoped" contract
+// states, which covers two non-declarations spelled alike: equal raw names
+// resolve to one Name, or the first is charged as an unbound prefix or an
+// empty QName part before the second is read.
 func resolveAttrs(attrs []rawAttr, s *scope) ([]Attribute, error) {
 	var out []Attribute
 	for _, ra := range attrs {
@@ -706,7 +723,13 @@ func resolveAttrs(attrs []rawAttr, s *scope) ([]Attribute, error) {
 			}
 			space = resolved
 		}
-		out = append(out, Attribute{name: Name{space: space, local: a.Name.Local}, value: a.Value, loc: ra.loc})
+		name := Name{space: space, local: a.Name.Local}
+		for _, prev := range out {
+			if prev.name == name {
+				return nil, xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "attribute %s repeats the expanded name %s of an earlier attribute on the same start tag, but Namespaces in XML nsc-AttrsUnique allows an expanded name only once per tag", rawName(a.Name), qname(name))
+			}
+		}
+		out = append(out, Attribute{name: name, value: a.Value, loc: ra.loc})
 	}
 	return out, nil
 }
