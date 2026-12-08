@@ -330,7 +330,8 @@ func structuralRows(el element) []documentRow {
 
 // emptyRows are the documents whose document element is empty, one per
 // element, and codec.Decode[N]'s outcome on each: the list of no item, which
-// five's length and atLeast's minLength reject.
+// five's length and atLeast's minLength reject, and the pattern of each of
+// pat, steps, either, letters and marks.
 var emptyRows = []documentRow{
 	{`<bools xmlns="urn:lists"/>`, ""},
 	{`<ints xmlns="urn:lists"/>`, ""},
