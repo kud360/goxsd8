@@ -33,7 +33,9 @@ func (e *StartElement) Name() Name { return e.name }
 
 // Attributes returns the element's attributes in document order, excluding
 // namespace declarations (xmlns / xmlns:p), which are not attributes but
-// scope. The slice is the reader's own; its Attribute values are immutable.
+// scope. No two of them share a Name (the package doc's "Namespace-scoped"
+// contract). The slice is the reader's own; its Attribute values are
+// immutable.
 func (e *StartElement) Attributes() []Attribute { return e.attrs }
 
 // LookupPrefix resolves prefix to a namespace URI using the bindings in

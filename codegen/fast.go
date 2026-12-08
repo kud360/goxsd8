@@ -926,8 +926,7 @@ func (c listRoot) decodeSource(n, item string) string {
 // N's zero value. The document element's start tag is admitted with every
 // use's expanded name; each attribute is matched to a use by expanded name;
 // and each required use has a bool of its own, set where an attribute matched
-// it and tested once the start tag's attributes are read, never a count of
-// matches, since the Reader reports a repeated attribute twice. It tracks the
+// it and tested once the start tag's attributes are read. It tracks the
 // particle the last child matched by its index in {particles} order, -1 before
 // the first child: a child matches, by admitted with that particle's expanded
 // name, the particle at that index again where it is repeated, or a particle
@@ -942,7 +941,7 @@ func (c listRoot) decodeSource(n, item string) string {
 // sound and decides every valid document wherever each {min occurs} is 0 or 1
 // and each {max occurs} 1 or unbounded; elementOnlyOf admits no other
 // occurrence. A decided document's value holds, in each use's field, the value
-// that use's function maps the normalized value of the last attribute matching
+// that use's function maps the normalized value of the attribute matching
 // it to, itself where the use is required and a pointer to it otherwise, where
 // the document element carries one, and, in each particle's field, the value
 // that particle's function maps the character content of each child it matched

@@ -982,6 +982,49 @@ func TestReservedDeclarations(t *testing.T) {
 	}
 }
 
+// TestRepeatedAttributeNames pins the package doc's "Namespace-scoped"
+// rejection of a repeated attribute name, message and location whole. Two
+// declarations of one prefix are charged before the element's name is
+// resolved (bindingsOf), so the XML 1.1 row whose second xmlns:p undeclares p
+// is charged at the repeat, not as an unbound prefix on p:d at its '<'; in
+// XML 1.0 the same tag is charged by nsc-NoPrefixUndecl first. A raw name
+// repeated with an unbound prefix or an empty QName part is charged at its
+// first occurrence by that charge, before any repeat. The rows with
+// no error are the guards: one local part in two namespaces, a no-namespace
+// attribute beside a qualified one of the same local part (§6.2: the default
+// namespace does not apply to attributes), and two prefixes bound to one
+// namespace name with no attribute.
+func TestRepeatedAttributeNames(t *testing.T) {
+	for _, row := range []struct{ doc, want string }{
+		{`<d y="1" y="2"/>`, `t.xml:1:10: [xml-wf] attribute y repeats the expanded name y of an earlier attribute on the same start tag, but Namespaces in XML nsc-AttrsUnique allows an expanded name only once per tag`},
+		{`<d xmlns:p="urn:p" p:y="1" p:y="2"/>`, `t.xml:1:28: [xml-wf] attribute p:y repeats the expanded name {urn:p}y of an earlier attribute on the same start tag, but Namespaces in XML nsc-AttrsUnique allows an expanded name only once per tag`},
+		{`<d xmlns:p="urn:p" xmlns:q="urn:p" p:y="1" q:y="2"/>`, `t.xml:1:44: [xml-wf] attribute q:y repeats the expanded name {urn:p}y of an earlier attribute on the same start tag, but Namespaces in XML nsc-AttrsUnique allows an expanded name only once per tag`},
+		{`<d xmlns="urn:p" xmlns="urn:q"/>`, `t.xml:1:18: [xml-wf] namespace declaration xmlns="urn:q" repeats the attribute name of an earlier declaration on the same start tag, but XML 1.0 WFC: Unique Att Spec allows an attribute name only once per tag`},
+		{`<d xmlns:p="urn:p" xmlns:p="urn:q"/>`, `t.xml:1:20: [xml-wf] namespace declaration xmlns:p="urn:q" repeats the attribute name of an earlier declaration on the same start tag, but XML 1.0 WFC: Unique Att Spec allows an attribute name only once per tag`},
+		{`<?xml version="1.1"?><p:d xmlns:p="urn:p" xmlns:p=""/>`, `t.xml:1:43: [xml-wf] namespace declaration xmlns:p="" repeats the attribute name of an earlier declaration on the same start tag, but XML 1.0 WFC: Unique Att Spec allows an attribute name only once per tag`},
+		{`<p:d xmlns:p="urn:p" xmlns:p=""/>`, `t.xml:1:22: [xml-wf] namespace declaration xmlns:p has an empty value: only an XML 1.1 document may undeclare a prefix (nsc-NoPrefixUndecl)`},
+		{`<d p:y="1" p:y="2"/>`, `t.xml:1:4: [xml-wf] unbound namespace prefix "p" on attribute p:y`},
+		{`<d p:="1" p:="2"/>`, `t.xml:1:4: [xml-wf] attribute name "p:" has an empty prefix or local part, but Namespaces in XML [7] QName requires each to be a non-empty [4] NCName`},
+		{"<!DOCTYPE r [<!ENTITY e \"<s x='1'\nx='2'/>\">]><r>\n  &e;</r>", `t.xml:3:3: [xml-wf] attribute x repeats the expanded name x of an earlier attribute on the same start tag, but Namespaces in XML nsc-AttrsUnique allows an expanded name only once per tag`},
+		{`<d xmlns:p="urn:p" xmlns:q="urn:q" p:y="1" q:y="2"/>`, ""},
+		{`<d y="1" p:y="2" xmlns:p="urn:p"/>`, ""},
+		{`<d xmlns:p="urn:p" xmlns:q="urn:p"/>`, ""},
+	} {
+		_, err := collect(t, "t.xml", row.doc)
+		if row.want == "" {
+			if err != nil {
+				t.Errorf("%s: collect = %v, want the document accepted", row.doc, err)
+			}
+			continue
+		}
+		if err == nil || err.Error() != row.want {
+			t.Errorf("%s: collect = %v, want %q", row.doc, err, row.want)
+			continue
+		}
+		wantWellFormednessError(t, err)
+	}
+}
+
 // TestVersion1xIsReadAs10 pins XML 1.0 §2.8's Note: a document whose
 // declaration specifies a 1.x version number other than 1.0 is read as the 1.0
 // document it would be under a 1.0 label, nodes and locations alike, in either
