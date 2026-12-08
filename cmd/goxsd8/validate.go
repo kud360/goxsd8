@@ -142,7 +142,7 @@ func runValidate(args []string, stdout, stderr io.Writer) int {
 		return subcommandUsageError(stderr, "validate", fmt.Sprintf(flagAfterPositionalFmt, "validate", arg))
 	}
 	if len(schemas) == 0 {
-		return subcommandUsageError(stderr, "validate", "goxsd8: validate: no schema given; pass one with -schema <schema.xsd>, the schema an instance's hint names where it carries one; instance hints are read only beside a -schema")
+		return subcommandUsageError(stderr, "validate", "goxsd8: validate: no schema given; pass at least one -schema <schema.xsd>; an instance's hints can only augment the -schema set, never replace it")
 	}
 	if len(instances) == 0 {
 		return subcommandUsageError(stderr, "validate", "goxsd8: validate: no instance given")
