@@ -210,7 +210,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"list pattern Translate refuses", restrictList("xs:int", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
 		{"list enumeration item refused", restrictList("xs:int", `<xs:enumeration value="1 2"/>`), value.Override(strict.New(), editedBackend{"int", refusing("2")})},
 		{"list enumeration no Canonical", restrictList("xs:boolean", `<xs:enumeration value="true"/>`), value.Override(strict.New(), editedBackend{"boolean", canonicalBy(nil)})},
-		{"list enumeration Canonical fails", restrictList("xs:boolean", `<xs:enumeration value="true"/>`), value.Override(strict.New(), editedBackend{"boolean", canonicalBy(func(value.Value) (string, error) { return "", errors.New("no canonical form") })})},
+		{"list enumeration Canonical fails", restrictList("xs:boolean", `<xs:enumeration value="true"/>`), value.Override(strict.New(), editedBackend{"boolean", canonicalBy(func(value.Value) (string, error) { return "true", errors.New("no canonical form") })})},
 		{"list enumeration bool form", restrictList("xs:boolean", `<xs:enumeration value="true"/>`), value.Override(strict.New(), editedBackend{"boolean", canonicalOf("1")})},
 		{"list enumeration integer form", restrictList("xs:integer", `<xs:enumeration value="1"/>`), value.Override(strict.New(), editedBackend{"integer", canonicalOf("+1")})},
 		{"list enumeration decimal form", restrictList("xs:decimal", `<xs:enumeration value="1.5"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalOf("1.50")})},
