@@ -109,8 +109,8 @@ func (b emitterBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	return m, true
 }
 
-// fixedEmitter answers every target with fn and imports, ok exactly when fn is
-// not empty.
+// fixedEmitter's Emit answers every target with fn and imports, ok exactly
+// when fn is not empty, and its EmitAppend answers ok false for every target.
 type fixedEmitter struct {
 	fn      string
 	imports []string
@@ -118,6 +118,10 @@ type fixedEmitter struct {
 
 func (e fixedEmitter) Emit(reflect.Type) (string, []string, bool) {
 	return e.fn, e.imports, e.fn != ""
+}
+
+func (fixedEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
+	return "", nil, false
 }
 
 // boolFunction is the function strict's xs:boolean Emitter emits for bool.

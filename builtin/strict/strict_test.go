@@ -224,6 +224,83 @@ func TestDecimalEmitTargets(t *testing.T) {
 	}
 }
 
+// TestEmitAppendTargets pins each EmitAppend's doc: boolEmitter's answers ok
+// only for target bool and decimalEmitter's for each sized Go integer, each
+// with a function literal over target importing strconv alone, and every
+// other target, big.Int and big.Rat among them, and every target of
+// stringEmitter's answers ("", nil, false) without panicking.
+func TestEmitAppendTargets(t *testing.T) {
+	type definedBool bool
+	type definedInt32 int32
+	sized := []reflect.Type{
+		reflect.TypeFor[int8](), reflect.TypeFor[int16](), reflect.TypeFor[int32](), reflect.TypeFor[int64](),
+		reflect.TypeFor[uint8](), reflect.TypeFor[uint16](), reflect.TypeFor[uint32](), reflect.TypeFor[uint64](),
+	}
+	others := []reflect.Type{
+		reflect.TypeFor[definedBool](), reflect.TypeFor[definedInt32](), reflect.TypeFor[int](), reflect.TypeFor[uint](),
+		reflect.TypeFor[big.Int](), reflect.TypeFor[big.Rat](), reflect.TypeFor[*big.Int](), reflect.TypeFor[string](), nil,
+	}
+	for _, tc := range []struct {
+		local      string
+		emits, not []reflect.Type
+	}{
+		{"boolean", []reflect.Type{reflect.TypeFor[bool]()}, slices.Concat(sized, others)},
+		{"decimal", sized, append([]reflect.Type{reflect.TypeFor[bool]()}, others...)},
+		{"string", nil, slices.Concat([]reflect.Type{reflect.TypeFor[bool]()}, sized, others)},
+	} {
+		e := mappingFor(t, tc.local).Emitter
+		for _, target := range tc.emits {
+			fn, imports, ok := e.EmitAppend(target)
+			if !ok || !strings.HasPrefix(fn, "func(dst []byte, v "+target.String()+") []byte {") || !slices.Equal(imports, []string{"strconv"}) {
+				t.Errorf("xs:%s EmitAppend(%v) = (%q, %q, %v), want a function over %v, [strconv], true", tc.local, target, fn, imports, ok, target)
+			}
+		}
+		for _, target := range tc.not {
+			if fn, imports, ok := e.EmitAppend(target); ok || fn != "" || imports != nil {
+				t.Errorf("xs:%s EmitAppend(%v) = (%q, %q, %v), want (\"\", nil, false)", tc.local, target, fn, imports, ok)
+			}
+		}
+	}
+}
+
+// TestEmitAppendCanonical holds the premise of the EmitAppend docs, that
+// strconv's base-10 form of a bool and of an integer is the form Canonical
+// renders: for each bool, and for each sized Go integer's least and greatest
+// values, each of those ±1 within the range, and every integer from -1000 to
+// 1000, Parse accepts strconv's form and Canonical renders it unchanged.
+func TestEmitAppendCanonical(t *testing.T) {
+	var forms []string
+	for bits := 8; bits <= 64; bits *= 2 {
+		least, greatest := int64(-1)<<(bits-1), int64(1)<<(bits-1)-1
+		unsigned := uint64(1)<<(bits-1)<<1 - 1
+		forms = append(forms, fmt.Sprint(least), fmt.Sprint(least+1), fmt.Sprint(greatest-1), fmt.Sprint(greatest), fmt.Sprint(unsigned-1), fmt.Sprint(unsigned))
+	}
+	for i := -1000; i <= 1000; i++ {
+		forms = append(forms, fmt.Sprint(i))
+	}
+	decimal := mappingFor(t, "decimal")
+	for _, form := range forms {
+		v, err := decimal.Parse(form, nil)
+		if err != nil {
+			t.Fatalf("xs:decimal Parse(%q): %v", form, err)
+		}
+		if got, err := decimal.Canonical(v); got != form || err != nil {
+			t.Errorf("xs:decimal Canonical(Parse(%q)) = (%q, %v), want (%[1]q, nil)", form, got, err)
+		}
+	}
+	boolean := mappingFor(t, "boolean")
+	for _, form := range []string{"true", "false"} {
+		v, err := boolean.Parse(form, nil)
+		if err != nil {
+			t.Fatalf("xs:boolean Parse(%q): %v", form, err)
+		}
+		if got, err := boolean.Canonical(v); got != form || err != nil {
+			t.Errorf("xs:boolean Canonical(Parse(%q)) = (%q, %v), want (%[1]q, nil)", form, got, err)
+		}
+	}
+	t.Logf("%d integer forms and 2 bool forms: each Canonical's own", len(forms))
+}
+
 func TestBooleanEqIdenticalNotOrdered(t *testing.T) {
 	m := mappingFor(t, "boolean")
 	tru, _ := m.Parse("1", nil)
