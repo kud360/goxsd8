@@ -32,7 +32,8 @@ func dateTimeQName() xsd.QName {
 }
 
 // gregorianQNames are the seven-property date/time siblings (issue #109), a
-// separate group so othersAbsent and the all-cohort Absent list stay one source.
+// separate group so othersAbsent and the all-primitives Absent list stay one
+// source.
 func gregorianQNames() []xsd.QName {
 	locals := []string{"time", "date", "gYearMonth", "gYear", "gMonthDay", "gDay", "gMonth"}
 	out := make([]xsd.QName, len(locals))
@@ -142,10 +143,10 @@ func TestRunAbsentSkipsUnmapped(t *testing.T) {
 	}
 
 	var r2 recordT
-	allCohort := append([]xsd.QName{booleanQName(), decimalQName(), stringQName(), floatQName(), doubleQName(), hexBinaryQName(), base64BinaryQName(), durationQName(), dateTimeQName()}, gregorianQNames()...)
-	run(&r2, empty, []Option{Absent(allCohort...)})
+	allPrimitives := append([]xsd.QName{booleanQName(), decimalQName(), stringQName(), floatQName(), doubleQName(), hexBinaryQName(), base64BinaryQName(), durationQName(), dateTimeQName()}, gregorianQNames()...)
+	run(&r2, empty, []Option{Absent(allPrimitives...)})
 	if len(r2.msgs) != 0 {
-		t.Fatalf("Absent(all cohort): run reported %d failures, want 0", len(r2.msgs))
+		t.Fatalf("Absent(every vectored primitive): run reported %d failures, want 0", len(r2.msgs))
 	}
 }
 
