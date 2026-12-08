@@ -1,6 +1,10 @@
 package xmltree
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/kud360/goxsd8/internal/xmlchar"
+)
 
 // pseudoAttr returns the value of an XML declaration's name pseudo-attribute
 // (encoding, standalone), or "" when the declaration omits it. inst is the
@@ -23,11 +27,11 @@ func pseudoAttr(inst, name string) string {
 // pseudoAttrValue reads the quoted value of a pseudo-attribute whose name has
 // just been consumed, reporting false when what follows is not "= 'value'".
 func pseudoAttrValue(rest string) (string, bool) {
-	rest = strings.TrimLeft(rest, " \t\r\n")
+	rest = strings.TrimLeftFunc(rest, xmlchar.IsS)
 	if !strings.HasPrefix(rest, "=") {
 		return "", false
 	}
-	rest = strings.TrimLeft(rest[1:], " \t\r\n")
+	rest = strings.TrimLeftFunc(rest[1:], xmlchar.IsS)
 	if rest == "" {
 		return "", false
 	}

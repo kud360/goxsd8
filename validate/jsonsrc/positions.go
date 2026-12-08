@@ -99,7 +99,9 @@ func skipped(c byte) bool {
 	return space(c) || c == ':' || c == ','
 }
 
-// space reports whether c is JSON white space (RFC 8259 §2, ws).
+// space reports whether c is JSON white space (RFC 8259 §2, ws). It does not
+// read xmlchar.IsS: ws is JSON's production, not XML 1.0 [3] S, and the two
+// sets are equal only by coincidence.
 func space(c byte) bool {
 	switch c {
 	case ' ', '\t', '\n', '\r':

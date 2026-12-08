@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
 )
@@ -142,7 +143,7 @@ func syntaxTokenize(s string) ([]syntaxToken, int, bool) {
 	for i := 0; i < len(s); {
 		c := s[i]
 		switch {
-		case c == ' ' || c == '\t' || c == '\r' || c == '\n':
+		case xmlchar.IsS(rune(c)):
 			i++
 		case strings.HasPrefix(s[i:], "(:"):
 			j, ok := ctaSkipComment(s, i)

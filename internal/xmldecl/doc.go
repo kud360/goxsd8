@@ -24,5 +24,6 @@
 // constraint itself: parser/xmltree admits a prefix undeclaration
 // (xmlns:p="") only in a document labelled 1.1 (nsc-NoPrefixUndecl).
 //
-// It depends on nothing but the standard library.
+// It depends on the standard library and internal/xmlchar (XML 1.0 [3] S)
+// only.
 package xmldecl

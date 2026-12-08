@@ -72,7 +72,12 @@ func collapseRuns(trimmed []byte) []byte {
 `
 
 // whiteSpaceSource is the fast file's test of one byte against XML 1.0's [3]
-// S, which collapseSource, elementOnlySource and listSource call.
+// S, which collapseSource, elementOnlySource and listSource call. It spells
+// S's four characters itself, in every fast file generated from it, rather
+// than reading internal/xmlchar.IsS: a generated file lives in its caller's
+// module, where Go's internal rule forbids that import, and foreignImport
+// admits no module package but xsderr to a fast function. The generated
+// copies carry no reason of their own; this one is theirs.
 const whiteSpaceSource = `
 // isWhiteSpace reports whether c is #x20, #x9, #xA or #xD.
 func isWhiteSpace(c byte) bool {

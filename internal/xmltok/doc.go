@@ -44,5 +44,6 @@
 //
 // It is a fork of Go 1.26's encoding/xml/xml.go and read.go's Skip, under
 // the BSD license in this directory's LICENSE file. It depends on the standard
-// library, internal/xmlname and internal/xmlchar (XML 1.0 [2] Char) only.
+// library, internal/xmlname and internal/xmlchar (XML 1.0 [2] Char and [3] S)
+// only.
 package xmltok

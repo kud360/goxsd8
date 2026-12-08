@@ -12,6 +12,12 @@ func IsChar(r rune) bool {
 		r >= 0x10000 && r <= 0x10FFFF
 }
 
+// IsS reports whether r is one of the four characters of XML 1.0 [3] S, as
+// the package doc's "# Contract" states.
+func IsS(r rune) bool {
+	return r == 0x20 || r == 0x9 || r == 0xD || r == 0xA
+}
+
 // IndexNonChar finds the first non-Char in s, as the package doc's
 // "# Contract" states.
 func IndexNonChar(s string) int {

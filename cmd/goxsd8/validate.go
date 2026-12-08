@@ -14,6 +14,7 @@ import (
 
 	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/internal/schemaloc"
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/loader"
 	"github.com/kud360/goxsd8/parser"
 	"github.com/kud360/goxsd8/parser/xmltree"
@@ -838,7 +839,7 @@ func instanceHints(uri, base string, r io.Reader) ([]parser.Root, io.Reader) {
 // parser.HintAt's absent namespace "".
 //
 // xsi:schemaLocation's type is a list of xs:anyURI (§3.2.7.3), so its items
-// are delimited on XML white space alone (xmlSpaceFields).
+// are delimited on XML white space alone (xmlchar.IsS).
 // xsi:noNamespaceSchemaLocation's is ONE xs:anyURI (§3.2.7.4), not a list: its
 // ·actual value· is the whiteSpace = collapse normalization (Datatypes §4.3.6)
 // and names one location however many spaces it holds. xs:anyURI admits every
@@ -850,7 +851,7 @@ func hintsOf(start *xmltree.StartElement, base string) []parser.Root {
 		if a.Name().Space() != xsd.XMLSchemaInstanceNS {
 			continue
 		}
-		fields := xmlSpaceFields(a.Value())
+		fields := strings.FieldsFunc(a.Value(), xmlchar.IsS)
 		switch a.Name().Local() {
 		case "noNamespaceSchemaLocation":
 			// An empty value is dropped, as it was when this attribute was
@@ -869,13 +870,4 @@ func hintsOf(start *xmltree.StartElement, base string) []parser.Root {
 		}
 	}
 	return hints
-}
-
-// xmlSpaceFields splits s into the maximal runs of characters outside the XML
-// S production (xml.md [3]: #x20, #x9, #xD, #xA), the only characters a list
-// value is delimited on (cvc-datatype-valid, Datatypes §4.1.4 clause 2.2) or
-// whiteSpace = collapse normalizes (§4.3.6). strings.Fields is not this split:
-// it also breaks on U+00A0, U+2028 and the other Unicode spaces.
-func xmlSpaceFields(s string) []string {
-	return strings.FieldsFunc(s, func(r rune) bool { return strings.ContainsRune(" \t\r\n", r) })
 }

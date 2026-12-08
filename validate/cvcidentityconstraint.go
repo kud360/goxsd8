@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/kud360/goxsd8/icpath"
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
@@ -1278,7 +1279,7 @@ func (w *walk) primitiveItems(m icKeyMember) ([]icPrimitiveItem, bool) {
 		if err != nil {
 			return nil, false
 		}
-		tokens := strings.FieldsFunc(m.lexical, isXMLSpace)
+		tokens := strings.FieldsFunc(m.lexical, xmlchar.IsS)
 		items := make([]icPrimitiveItem, 0, len(tokens))
 		for _, token := range tokens {
 			basic, ok := w.basicType(itemType, token, m.ctx)
@@ -1364,9 +1365,9 @@ func normalizedLexical(r xsd.TypeResolver, st *xsd.SimpleType, lexical string) (
 }
 
 // replaceXMLSpace is whiteSpace = replace on one rune (§4.3.6): each of
-// xmlWhitespace's characters becomes a space.
+// XML 1.0 [3] S's characters (xmlchar.IsS) becomes a space.
 func replaceXMLSpace(r rune) rune {
-	if isXMLSpace(r) {
+	if xmlchar.IsS(r) {
 		return ' '
 	}
 	return r

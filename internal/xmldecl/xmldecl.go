@@ -1,6 +1,10 @@
 package xmldecl
 
-import "io"
+import (
+	"io"
+
+	"github.com/kud360/goxsd8/internal/xmlchar"
+)
 
 // As10 returns a reader over r that presents a leading XML declaration's
 // VersionNum (XML 1.0 [26] '1.' [0-9]+) as "1.0" whenever it is any other 1.x
@@ -108,7 +112,7 @@ func (x *Reader) rewrite(start, n int, quote byte) {
 		return
 	}
 	b, ok := x.next()
-	if !ok || (!isSpace(b) && b != '?') {
+	if !ok || (!xmlchar.IsS(rune(b)) && b != '?') {
 		return
 	}
 	x.head[start] = '0'
@@ -136,7 +140,7 @@ func (x *Reader) afterSpace() (byte, bool, bool) {
 	spaced := false
 	for {
 		b, ok := x.next()
-		if !ok || !isSpace(b) {
+		if !ok || !xmlchar.IsS(rune(b)) {
 			return b, spaced, ok
 		}
 		spaced = true
@@ -153,9 +157,4 @@ func (x *Reader) next() (byte, bool) {
 	}
 	x.head = append(x.head, b[0])
 	return b[0], true
-}
-
-// isSpace reports whether b is one of XML 1.0's S characters ([3]).
-func isSpace(b byte) bool {
-	return b == ' ' || b == '\t' || b == '\r' || b == '\n'
 }

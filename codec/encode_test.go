@@ -4405,6 +4405,14 @@ func TestAppendGovernedMatch(t *testing.T) {
 			_ = asDecline(t, err, "codec does not encode "+constructCapturedPrefix.name()+": "+row.want)
 		})
 	}
+	// The token split is on XML white space alone (xmlchar.IsS): a U+00A0
+	// before p1:v leaves one token, no NCName:NCName, which no binding
+	// captures and the assessment charges. Fails with the split widened to
+	// U+00A0, which cuts the captured p1:v out of it.
+	t.Run("a prefix behind U+00A0 is no captured token", func(t *testing.T) {
+		got, err := appendChecked(t, []byte("pre"), laxQ, strict.New(), rootName, match("q", anyType{Text: "a\u00a0p1:v"}))
+		assessedCharge(t, got, err, "cvc-type", "3.1.3", `"a\u00a0p1:v"`)
+	})
 	local := "codec does not encode " + constructLocallyTypedMatch.name() + ": element {urn:s}a at seqWild.Any, in the match of wildcard particle 1 of the {type definition} of element {urn:s}r declared at "
 	t.Run("a strict match with a locally declared type", func(t *testing.T) {
 		_, err := appendChecked(t, nil, strictS, strict.New(), rootName, match("a", anyType{Namespaces: def, Text: "2"}))

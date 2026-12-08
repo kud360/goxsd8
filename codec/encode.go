@@ -3076,7 +3076,7 @@ func (e *encoder) list(s scalar, v reflect.Value, path, subject string) (written
 		if err != nil {
 			return written{}, err
 		}
-		if w.ok && (w.text == "" || strings.ContainsAny(w.text, listSeparators)) {
+		if w.ok && (w.text == "" || strings.ContainsFunc(w.text, xmlchar.IsS)) {
 			e.invalidate(fmt.Errorf("codec: Append: %s holds %s, of %s, which is empty or holds white space, so no list item's lexical representation spells it (Datatypes §2.4.1.2)", ipath, strconv.Quote(w.text), isubject))
 			w.ok = false
 		}
@@ -3112,11 +3112,6 @@ func (e *encoder) list(s scalar, v reflect.Value, path, subject string) (written
 	}
 	return out, nil
 }
-
-// listSeparators are the white space characters that separate a list's items
-// (Datatypes §2.4.1.2, the S production of XML 1.0 §2.3): #x9, #xA, #xD and
-// #x20, not unicode.IsSpace's set.
-const listSeparators = "\t\n\r "
 
 // str returns s, a value of the simple type st whose primitive is xs:string
 // or xs:anyURI or that is a special type, after checking, in this order, that
@@ -4146,7 +4141,7 @@ var xsiNilName = xsd.QName{Space: xsd.XMLSchemaInstanceNS, Local: "nil"}
 // capturedIn records item 7 of [Append]'s doc, constructCapturedPrefix, where
 // no decline is recorded yet and text, held at path in an element written
 // from an AnyType whose Namespaces' prefixed entries are held, holds a token,
-// split at XML white space (listSeparators), spelled NCName:NCName whose
+// split at XML white space (xmlchar.IsS), spelled NCName:NCName whose
 // prefix, other than xml, no entry of held binds but a binding of e.bound, one
 // Append declares, puts in scope where it is written, so that the token would
 // resolve where the value says nothing does (Datatypes §3.3.18). A token whose
@@ -4156,7 +4151,7 @@ func (e *encoder) capturedIn(text string, held []nsBinding, path string) {
 	if e.declined != nil {
 		return
 	}
-	for _, token := range strings.FieldsFunc(text, func(r rune) bool { return strings.ContainsRune(listSeparators, r) }) {
+	for _, token := range strings.FieldsFunc(text, xmlchar.IsS) {
 		prefix, local, ok := strings.Cut(token, ":")
 		if !ok || prefix == "xml" || !xmlname.IsNCName(prefix) || !xmlname.IsNCName(local) || slices.ContainsFunc(held, func(b nsBinding) bool { return b.prefix == prefix }) {
 			continue

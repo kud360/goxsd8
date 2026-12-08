@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/internal/xmlname"
 	"github.com/kud360/goxsd8/internal/xmlqname"
 	"github.com/kud360/goxsd8/validate"
@@ -24,12 +25,6 @@ const (
 	ruleCvcElt            xsderr.Rule = "cvc-elt"
 	ruleCvcAttribute      xsderr.Rule = "cvc-attribute"
 )
-
-// xmlWhitespace is white space as XML defines it (S ::= (#x20 | #x9 | #xD |
-// #xA)+), the text cvc-complex-type clause 1.3 leaves uncharged under an
-// element-only {content type}. It restates validate's xmlWhitespace across the
-// package boundary, which exports no such test.
-const xmlWhitespace = " \t\r\n"
 
 // noteAt is the charge a note answers: its rule and its location.
 type noteAt struct {
@@ -507,7 +502,7 @@ func (w *walker) noteTypeLexical(e *element, typ *attribute) {
 // element charges its text: a complex type whose {content type} is empty,
 // which cvc-complex-type clause 1.1 charges for any character information
 // item, or element-only, which clause 1.3 charges for one that is not all
-// white space (xmlWhitespace). An empty lexical is no character information
+// white space (xmlchar.IsS). An empty lexical is no character information
 // item (walker.scalar), and is charged under neither. A bareElement has no
 // declaration, and the engine assesses it under ·xs:anyType· (key-lva), whose
 // content is mixed. The notes kept grow with the scalars those types charge,
@@ -554,7 +549,7 @@ func (w *walker) noteCharacters(m elementMember, key, lexical string, loc xsderr
 	if v != xsd.ContentEmpty && v != xsd.ContentElementOnly {
 		return
 	}
-	if v == xsd.ContentElementOnly && strings.TrimLeft(lexical, xmlWhitespace) == "" {
+	if v == xsd.ContentElementOnly && strings.TrimLeftFunc(lexical, xmlchar.IsS) == "" {
 		return
 	}
 	w.notes[noteAt{loc: loc, rule: ruleCvcComplexType}] = characters{key: key, lexical: lexical, variety: v}

@@ -37,6 +37,47 @@ func TestIsChar(t *testing.T) {
 	}
 }
 
+// TestIsS pins XML 1.0 [3] S as its four characters, and as none of the
+// characters unicode.IsSpace adds to them: U+000B, U+0085, U+00A0 and U+2028.
+func TestIsS(t *testing.T) {
+	for _, tc := range []struct {
+		r    rune
+		want bool
+	}{
+		{0x20, true},
+		{0x9, true},
+		{0xD, true},
+		{0xA, true},
+		{0xB, false},
+		{0xC, false},
+		{0x85, false},
+		{0xA0, false},
+		{0x2028, false},
+		{0x1680, false},
+		{0x0, false},
+		{'a', false},
+	} {
+		if got := IsS(tc.r); got != tc.want {
+			t.Errorf("IsS(%#x) = %v, want %v", tc.r, got, tc.want)
+		}
+	}
+}
+
+// TestIsSByte pins the package doc's byte reading: of the 256 bytes, IsS
+// admits rune(b) for exactly the four S characters, so no byte at or above
+// 0x80, a part of a multi-byte character, reads as S.
+func TestIsSByte(t *testing.T) {
+	var got []byte
+	for b := range 256 {
+		if IsS(rune(b)) {
+			got = append(got, byte(b))
+		}
+	}
+	if string(got) != "\t\n\r " {
+		t.Errorf("bytes b with IsS(rune(b)) = %q, want %q", got, "\t\n\r ")
+	}
+}
+
 // TestIndexNonChar pins IndexNonChar on each side of the invalid-byte and
 // literal-U+FFFD split, and on Chars an over-narrow reading would reject.
 func TestIndexNonChar(t *testing.T) {
