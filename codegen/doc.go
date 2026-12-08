@@ -1179,51 +1179,54 @@
 // and maxExclusive, so any fractionDigits, 0 among them, declines it. A
 // declaration whose type, one of whose complex type's leaf types, or whose
 // list's {item type definition}, has an enumeration, totalDigits, an
-// assertion or a pattern of any other {value} therefore gets no fast
-// function, and neither does one whose list type has an assertion, a pattern
-// that regex.Translate or regexp refuses, or an enumeration the list bullet
-// above does not admit. The fast function of an atomic simple type chains the
-// whiteSpace stage, then, for an integer, the pattern stage, compiled at
-// generation time from regex.Translate's output into a standard-library
-// regexp, a stage per bound facet, comparing sign and digits with the bound's
-// {value} folded to a canonical integer, and the Emitter's function; and, for
-// big.Rat, the Emitter's function and then a stage per bound facet, comparing
-// in xs:decimal's value space the sign, integer digits and fractional digits
-// of the lexical that function accepted with the bound's {value} folded to a
+// assertion or a pattern of any other {value} therefore gets no fast function, and neither does one
+// whose list type has an assertion, a pattern that regex.Translate or regexp
+// refuses, or an enumeration the list bullet above does not admit. The fast
+// function of an atomic simple type chains the whiteSpace stage, then, for an
+// integer, the pattern stage, compiled at generation time from
+// regex.Translate's output into a standard-library regexp, the Emitter's
+// function, and a stage per bound facet, comparing sign and digits with the
+// bound's {value} folded to a canonical integer; and, for big.Rat, the
+// Emitter's function and then a stage per bound facet, comparing in
+// xs:decimal's value space the sign, integer digits and fractional digits of
+// the lexical that function accepted with the bound's {value} folded to a
 // canonical decimal. Each bound stage, in {facets} order, the order codec's
 // runtime path tests them in, rejects a value equal to the {value} of a
 // minExclusive or maxExclusive (cvc-minExclusive-valid,
 // cvc-maxExclusive-valid) and admits one equal to that of a minInclusive or
-// maxInclusive. An integer's bound stages precede the Emitter's function, so a
-// value outside a sized Go type's range is charged to the bound facet, as
-// codec's runtime path charges it; big.Rat's follow it, so they read no
-// lexical outside xs:decimal's lexical space. A complex type's leaf of
-// xs:string, whose whiteSpace is preserve, gets the Emitter's function alone;
-// a leaf over bool, an integer or big.Rat gets the chain an atomic simple
-// type's fast function is, in a function of its own that the fast file holds
-// once however many leaves call it. The fast function of a list first, where
-// its type has patterns, collapses its character content's whiteSpace and
-// matches the whole result against the pattern of each derivation step in
-// turn, each compiled at generation time from its step's values, translated by
-// regex.Translate, as the branches of one regexp (cvc-datatype-valid clause 1,
-// cvc-pattern-valid), so a list's pattern is charged before its items' rules,
-// as codec's runtime path charges it; it then splits its character content
-// into items at each run of XML 1.0's S, which is the list's whiteSpace
-// collapse and then its split at each #x20 (Datatypes §2.4.1.2), maps each
-// item as a complex type maps a leaf of its {item type definition} (clause
-// 2.2), and then tests the list against each length, minLength and maxLength,
-// which measure a list in items (cvc-length-valid, cvc-minLength-valid and
-// cvc-maxLength-valid, clause 2 each), and against an enumeration, one of
-// whose members it must equal (cvc-enumeration-valid): hold as many items,
-// each equal to the member's item at its position (Datatypes §2.2.2), each
-// member mapped at generation time by the list's whiteSpace collapse, its
-// split at each #x20 and its item's governing mapping (Datatypes §4.3.5.2). It
-// tests these facets in {facets} order, after every item is mapped, the order
-// codec's runtime path tests them in. The fast file holds each Emitter's
-// function, an Emit or an EmitAppend one, once as its own function however
-// many fast functions call it. The agreement each fast function keeps with
-// codec's runtime path is the one package codec's doc states in "# Runtime and
-// generated paths".
+// maxInclusive. Whatever the backend, an integer's chain returns the
+// *xsderr.Error the Emitter's function gives for a lexical its Mapping's
+// Parse rejects before any bound stage runs, and holds any other error of
+// that function, a conversion fault, until every bound stage has passed, so a
+// value outside a sized Go type's range but within the backend's capacity is
+// charged to the bound facet; big.Rat's bound stages follow the function, so
+// they read no lexical outside xs:decimal's lexical space. A complex type's
+// leaf of xs:string, whose whiteSpace is preserve, gets the Emitter's
+// function alone; a leaf over bool, an integer or big.Rat gets the chain an
+// atomic simple type's fast function is, in a function of its own that the
+// fast file holds once however many leaves call it. The fast function of a
+// list first, where its type has patterns, collapses its character content's
+// whiteSpace and matches the whole result against the pattern of each
+// derivation step in turn, each compiled at generation time from its step's
+// values, translated by regex.Translate, as the branches of one regexp
+// (cvc-datatype-valid clause 1, cvc-pattern-valid), so a list's pattern is
+// charged before its items' rules, as codec's runtime path charges it; it
+// then splits its character content into items at each run of XML 1.0's S,
+// which is the list's whiteSpace collapse and then its split at each #x20
+// (Datatypes §2.4.1.2), maps each item as a complex type maps a leaf of its
+// {item type definition} (clause 2.2), and then tests the list against each
+// length, minLength and maxLength, which measure a list in items
+// (cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid, clause 2
+// each), and against an enumeration, one of whose members it must equal
+// (cvc-enumeration-valid): hold as many items, each equal to the member's
+// item at its position (Datatypes §2.2.2), each member mapped at generation
+// time by the list's whiteSpace collapse, its split at each #x20 and its
+// item's governing mapping (Datatypes §4.3.5.2). It tests these facets in
+// {facets} order, after every item is mapped, the order codec's runtime path
+// tests them in. The fast file holds each Emitter's function, an Emit or an
+// EmitAppend one, once as its own function however many fast functions call
+// it. The agreement each fast function keeps with codec's runtime path is the
+// one package codec's doc states in "# Runtime and generated paths".
 //
 // For each declaration given a fast function, whose type is N, the fast file
 // also declares the entry

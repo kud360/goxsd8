@@ -28,7 +28,8 @@
 //     identical to itself) await the date/time and float families;
 //   - the widest-space discipline for DERIVED mappings awaits the
 //     derived-type facet model (#33): the narrowReject slot and the
-//     inherited-facet vectors are exercised once a derived mapping lands.
+//     inherited-facet vectors are exercised once a backend maps a derived
+//     type to a representation narrower than that type's value space.
 //
 // Coverage checking is likewise partial: Run's doc states which unmapped types
 // it reports. Full primitive coverage (every builtin primitive mapped or

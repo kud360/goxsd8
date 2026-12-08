@@ -66,13 +66,19 @@ func DecodeHuge(data []byte) (Huge, error) {
 
 // decodeHuge is generated from element {urn:bignums}huge declared at bignums.xsd:6:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
-// xs:integer's pattern, compares it with the bounds of its {facets}, then maps
-// it to a Huge.
+// xs:integer's pattern, maps it to a Huge, returning the mapping's
+// rejection, then compares it with the bounds of its {facets}.
 func decodeHuge(lexical []byte) (Huge, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Huge
 	if !integerPattern.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInteger(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
 	}
 	if compareInteger(normalized, "-99999999999999999999") < 0 {
 		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -99999999999999999999, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
@@ -80,7 +86,6 @@ func decodeHuge(lexical []byte) (Huge, error) {
 	if compareInteger(normalized, "99999999999999999999") > 0 {
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 99999999999999999999, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
-	v, err := parseInteger(normalized)
 	return Huge(v), err
 }
 
@@ -104,18 +109,23 @@ func DecodeSmall(data []byte) (Small, error) {
 
 // decodeSmall is generated from element {urn:bignums}small declared at bignums.xsd:14:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
-// xs:integer's pattern, compares it with the bounds of its {facets}, then maps
-// it to a Small.
+// xs:integer's pattern, maps it to a Small, returning the mapping's
+// rejection, then compares it with the bounds of its {facets}.
 func decodeSmall(lexical []byte) (Small, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Small
 	if !integerPattern.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
+	v, err := parseInteger(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
 	if compareInteger(normalized, "-10") > 0 {
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is -10, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
-	v, err := parseInteger(normalized)
 	return Small(v), err
 }
 
@@ -139,18 +149,23 @@ func DecodePositive(data []byte) (Positive, error) {
 
 // decodePositive is generated from element {urn:bignums}positive declared at bignums.xsd:21:3.
 // It collapses the whiteSpace of a lexical of xs:positiveInteger, matches it against
-// xs:integer's pattern, compares it with the bounds of its {facets}, then maps
-// it to a Positive.
+// xs:integer's pattern, maps it to a Positive, returning the mapping's
+// rejection, then compares it with the bounds of its {facets}.
 func decodePositive(lexical []byte) (Positive, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Positive
 	if !integerPattern.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
+	v, err := parseInteger(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
 	if compareInteger(normalized, "1") < 0 {
 		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 1, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
-	v, err := parseInteger(normalized)
 	return Positive(v), err
 }
 
@@ -174,13 +189,19 @@ func DecodeHundred(data []byte) (Hundred, error) {
 
 // decodeHundred is generated from element {urn:bignums}hundred declared at bignums.xsd:22:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
-// xs:integer's pattern, compares it with the bounds of its {facets}, then maps
-// it to a Hundred.
+// xs:integer's pattern, maps it to a Hundred, returning the mapping's
+// rejection, then compares it with the bounds of its {facets}.
 func decodeHundred(lexical []byte) (Hundred, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Hundred
 	if !integerPattern.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInteger(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
 	}
 	if compareInteger(normalized, "1") < 0 {
 		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 1, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
@@ -188,7 +209,6 @@ func decodeHundred(lexical []byte) (Hundred, error) {
 	if compareInteger(normalized, "100") > 0 {
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 100, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
-	v, err := parseInteger(normalized)
 	return Hundred(v), err
 }
 
@@ -408,18 +428,23 @@ func DecodeUnderEleven(data []byte) (UnderEleven, error) {
 
 // decodeUnderEleven is generated from element {urn:bignums}underEleven declared at bignums.xsd:65:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
-// xs:integer's pattern, compares it with the bounds of its {facets}, then maps
-// it to a UnderEleven.
+// xs:integer's pattern, maps it to a UnderEleven, returning the mapping's
+// rejection, then compares it with the bounds of its {facets}.
 func decodeUnderEleven(lexical []byte) (UnderEleven, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero UnderEleven
 	if !integerPattern.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
+	v, err := parseInteger(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
 	if compareInteger(normalized, "11") >= 0 {
 		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 11, but cvc-maxExclusive-valid requires a value less than it", normalized)
 	}
-	v, err := parseInteger(normalized)
 	return UnderEleven(v), err
 }
 
@@ -443,13 +468,19 @@ func DecodePastHuge(data []byte) (PastHuge, error) {
 
 // decodePastHuge is generated from element {urn:bignums}pastHuge declared at bignums.xsd:72:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
-// xs:integer's pattern, compares it with the bounds of its {facets}, then maps
-// it to a PastHuge.
+// xs:integer's pattern, maps it to a PastHuge, returning the mapping's
+// rejection, then compares it with the bounds of its {facets}.
 func decodePastHuge(lexical []byte) (PastHuge, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero PastHuge
 	if !integerPattern.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInteger(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
 	}
 	if compareInteger(normalized, "0") < 0 {
 		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
@@ -457,7 +488,6 @@ func decodePastHuge(lexical []byte) (PastHuge, error) {
 	if compareInteger(normalized, "99999999999999999999") <= 0 {
 		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is 99999999999999999999, but cvc-minExclusive-valid requires a value greater than it", normalized)
 	}
-	v, err := parseInteger(normalized)
 	return PastHuge(v), err
 }
 

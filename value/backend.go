@@ -36,9 +36,8 @@ type Context interface {
 // context-dependent types. A lexical that the wider-space facet checks accept
 // but a narrow derived representation cannot hold is a mapping error on the
 // derived type — Parse returns it as an *xsderr.Error (the concrete rule ID is
-// chosen by the concrete backend that produces the value; no such backend
-// exists yet, so the rule is TBD until one lands), never a false validity
-// verdict.
+// chosen by the concrete backend that produces the value, and that backend's
+// package doc names it), never a false validity verdict.
 //
 // Canonical renders a value back to its canonical lexical form. It MAY be nil:
 // some types have no canonical mapping at all (QName's is context-dependent and

@@ -1,10 +1,43 @@
 // Package native is the Go-friendly value backend: familiar Go types
 // with documented, deliberate deviations from the spec value spaces.
 //
-// # Planned representations (M12 — not yet implemented; contract fixed now)
+// Use native for ergonomic data binding (codegen fields people want to
+// touch); use strict when verdict-grade fidelity matters. Mix per type
+// with value.Override.
 //
-//   - integer family — int64; lexicals outside int64 range are errors
-//     (a deviation: the spec spaces are unbounded).
+// # Current coverage
+//
+// [New] returns package github.com/kud360/goxsd8/builtin/strict's backend
+// with xs:long and xs:unsignedInt mapped to one int64-backed value instead.
+// That one mapping, shared by the two types, also governs xs:int, xs:short
+// and xs:byte, which derive from xs:long, and xs:unsignedShort and
+// xs:unsignedByte, which derive from xs:unsignedInt; every other type,
+// xs:integer, xs:nonNegativeInteger and xs:unsignedLong among them, keeps
+// strict's mapping. Its Parse accepts xs:integer's lexical space (Datatypes
+// §3.4.13.1), leading zeros and a sign on a form denoting zero included
+// (§3.4.22.1), and its value carries [value.Ordered], [value.Eq],
+// [value.DigitCounted] and [value.Canonical], rendering the canonical
+// representation of §3.4.13.2. Its Mapping carries a [value.Emitter] for the
+// Go types int8 to int64 and uint8 to uint32. The backend passes
+// value/backendtest's Run with no option.
+//
+// Two deviations from strict follow, both within these seven types:
+//
+//   - A lexical whose value int64 does not hold is rejected by the mapping's
+//     Parse under cvc-datatype-valid (clause 3), in place of the
+//     cvc-maxInclusive-valid or cvc-minInclusive-valid strict charges it;
+//     the verdict, invalid, is the same, since each of the seven is bounded
+//     within int64, and the capacity is this backend's (Datatypes §5.4).
+//     GAP(datatypes): which rule such a lexical is charged (#4568).
+//   - GAP(value): a value-constraint pair whose two types now resolve to
+//     different governing mappings, xs:int against xs:integer, xs:long
+//     against xs:unsignedInt and xs:unsignedInt against xs:unsignedLong, is
+//     not compared (#2087).
+//
+// # Planned representations (M12 — not yet implemented)
+//
+//   - the rest of the integer family — int64; lexicals outside int64
+//     range are errors (a deviation: the spec spaces are unbounded).
 //   - decimal, float, double — float64 (a deviation: decimal loses
 //     precision beyond float64).
 //   - precisionDecimal — float64 with scale facets admitted but inert
@@ -14,15 +47,7 @@
 //   - string family — string; binaries — []byte; QName — a small
 //     namespace/local struct.
 //
-// Every deviation is documented on the mapping and exercised by
+// Each planned deviation will be documented on its mapping and exercised by
 // value/backendtest options that relax only the deviating vectors —
 // nothing deviates silently.
-//
-// Use native for ergonomic data binding (codegen fields people want to
-// touch); use strict when verdict-grade fidelity matters. Mix per type
-// with value.Override.
-//
-// The package is designed to pass value/backendtest (with its declared
-// deviations) and to implement value.Emitter for zero-allocation scalar
-// decode paths.
 package native

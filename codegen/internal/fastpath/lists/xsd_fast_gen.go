@@ -1326,13 +1326,20 @@ func parseInts(lexical []byte) (int32, error) {
 }
 
 // decodeIntsItem collapses the whiteSpace of a lexical, matches it against
-// xs:integer's pattern, compares it with the bounds of its type's {facets},
-// then maps it to a value of type int32.
+// xs:integer's pattern, maps it to a value of type int32, returning the
+// mapping's rejection, then compares it with the bounds of its type's
+// {facets}.
 func decodeIntsItem(lexical []byte) (int32, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero int32
 	if !integerPattern.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInts(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
 	}
 	if compareInteger(normalized, "2147483647") > 0 {
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
@@ -1340,7 +1347,6 @@ func decodeIntsItem(lexical []byte) (int32, error) {
 	if compareInteger(normalized, "-2147483648") < 0 {
 		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
-	v, err := parseInts(normalized)
 	return int32(v), err
 }
 
@@ -1407,13 +1413,20 @@ func parseAtLeast(lexical []byte) (uint8, error) {
 }
 
 // decodeAtLeastItem collapses the whiteSpace of a lexical, matches it against
-// xs:integer's pattern, compares it with the bounds of its type's {facets},
-// then maps it to a value of type uint8.
+// xs:integer's pattern, maps it to a value of type uint8, returning the
+// mapping's rejection, then compares it with the bounds of its type's
+// {facets}.
 func decodeAtLeastItem(lexical []byte) (uint8, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero uint8
 	if !integerPattern.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseAtLeast(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
 	}
 	if compareInteger(normalized, "255") > 0 {
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 255, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
@@ -1421,18 +1434,24 @@ func decodeAtLeastItem(lexical []byte) (uint8, error) {
 	if compareInteger(normalized, "0") < 0 {
 		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
-	v, err := parseAtLeast(normalized)
 	return uint8(v), err
 }
 
 // decodePercentsItem collapses the whiteSpace of a lexical, matches it against
-// xs:integer's pattern, compares it with the bounds of its type's {facets},
-// then maps it to a value of type int32.
+// xs:integer's pattern, maps it to a value of type int32, returning the
+// mapping's rejection, then compares it with the bounds of its type's
+// {facets}.
 func decodePercentsItem(lexical []byte) (int32, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero int32
 	if !integerPattern.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInts(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
 	}
 	if compareInteger(normalized, "0") < 0 {
 		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
@@ -1440,7 +1459,6 @@ func decodePercentsItem(lexical []byte) (int32, error) {
 	if compareInteger(normalized, "100") > 0 {
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 100, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
-	v, err := parseInts(normalized)
 	return int32(v), err
 }
 
@@ -1495,13 +1513,20 @@ func parseSmalls(lexical []byte) (int8, error) {
 }
 
 // decodeSmallsItem collapses the whiteSpace of a lexical, matches it against
-// xs:integer's pattern, compares it with the bounds of its type's {facets},
-// then maps it to a value of type int8.
+// xs:integer's pattern, maps it to a value of type int8, returning the
+// mapping's rejection, then compares it with the bounds of its type's
+// {facets}.
 func decodeSmallsItem(lexical []byte) (int8, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero int8
 	if !integerPattern.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseSmalls(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
 	}
 	if compareInteger(normalized, "-5") < 0 {
 		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -5, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
@@ -1509,7 +1534,6 @@ func decodeSmallsItem(lexical []byte) (int8, error) {
 	if compareInteger(normalized, "5") > 0 {
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 5, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
-	v, err := parseSmalls(normalized)
 	return int8(v), err
 }
 

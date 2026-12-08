@@ -168,13 +168,20 @@ func parseScores(lexical []byte) (uint8, error) {
 }
 
 // decodeScoresCap collapses the whiteSpace of a lexical, matches it against
-// xs:integer's pattern, compares it with the bounds of its type's {facets},
-// then maps it to a value of type uint8.
+// xs:integer's pattern, maps it to a value of type uint8, returning the
+// mapping's rejection, then compares it with the bounds of its type's
+// {facets}.
 func decodeScoresCap(lexical []byte) (uint8, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero uint8
 	if !integerPattern.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseScores(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
 	}
 	if compareInteger(normalized, "255") > 0 {
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 255, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
@@ -188,7 +195,6 @@ func decodeScoresCap(lexical []byte) (uint8, error) {
 	if compareInteger(normalized, "11") >= 0 {
 		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 11, but cvc-maxExclusive-valid requires a value less than it", normalized)
 	}
-	v, err := parseScores(normalized)
 	return uint8(v), err
 }
 
@@ -243,13 +249,20 @@ func parseScores2(lexical []byte) (int16, error) {
 }
 
 // decodeScoresScore collapses the whiteSpace of a lexical, matches it against
-// xs:integer's pattern, compares it with the bounds of its type's {facets},
-// then maps it to a value of type int16.
+// xs:integer's pattern, maps it to a value of type int16, returning the
+// mapping's rejection, then compares it with the bounds of its type's
+// {facets}.
 func decodeScoresScore(lexical []byte) (int16, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero int16
 	if !integerPattern.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseScores2(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
 	}
 	if compareInteger(normalized, "-5") < 0 {
 		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -5, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
@@ -257,7 +270,6 @@ func decodeScoresScore(lexical []byte) (int16, error) {
 	if compareInteger(normalized, "100") > 0 {
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 100, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
-	v, err := parseScores2(normalized)
 	return int16(v), err
 }
 
