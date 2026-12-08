@@ -85,13 +85,17 @@ func isWhiteSpace(c byte) bool {
 }
 `
 
-// patternSource is the fast file's pattern stage, formatted with the RE2
-// source regex.Translate gives for xs:integer's pattern: the one pattern
-// integerStages admits.
-const patternSource = `
+// patternRuleSource is the rule of the fast file's pattern stages, an integer
+// chain's and a listRoot's alike.
+const patternRuleSource = `
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).
 const rulePatternValid xsderr.Rule = "cvc-pattern-valid"
+`
 
+// integerPatternSource is an integer chain's pattern stage, formatted with the
+// RE2 source regex.Translate gives for xs:integer's pattern: the one pattern
+// integerStages admits.
+const integerPatternSource = `
 // integerPattern is xs:integer's pattern facet, translated to RE2 at code
 // generation time.
 var integerPattern = regexp.MustCompile(%q)
@@ -452,12 +456,18 @@ func (simpleRoot) isEntryContent() {}
 
 // listRoot is the content of a document element whose governing type is a
 // simple type of {variety} list (Datatypes §2.4.1.2): character content, which
-// decodeN, whose doc comment is header, splits into items at each run of XML
-// 1.0's S, maps each through item, and counts against counts.
+// decodeN, whose doc comment is header, matches, its whiteSpace collapsed,
+// against each of patterns, splits into items at each run of XML 1.0's S, maps
+// each through item, and counts against counts.
 type listRoot struct {
 	header string
 	item   leafStages
 	counts lengths
+	// patterns are the type's pattern facets, one regular expression per
+	// derivation step in {facets} order, each compiled from its step's values,
+	// translated by regex.Translate, as the branches of one; nil where the
+	// type has none. Only listRootOf constructs one.
+	patterns []*regexp.Regexp
 }
 
 func (listRoot) isEntryContent() {}
@@ -657,12 +667,14 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 // AppendN is, nonCharSource's where an AppendN writes a leaf of xs:string,
 // rootContent where a simpleRoot's or a listRoot's DecodeN is, whiteSpaceOnly
 // where an elementOnly's is, nextItem and countItems where a listRoot's decodeN
-// is, the pattern stage's where a rendered chain has integer stages, the bound
-// rules where one has a bound stage, compareInteger where an integer chain has
-// one and compareDecimal where a decimal chain does, collapseWhiteSpace where a
-// simpleRoot's decodeN or a staged function is rendered, and isWhiteSpace where
-// an elementOnly's DecodeN, a listRoot's decodeN or either of the last two is.
-// Its error is a Go source fault.
+// is, the pattern rule where a rendered chain has integer stages or a rendered
+// listRoot has patterns, integerPattern where a rendered chain has integer
+// stages, the bound rules where one has a bound stage, compareInteger where an
+// integer chain has one and compareDecimal where a decimal chain does,
+// collapseWhiteSpace where a simpleRoot's decodeN, a staged function or the
+// decodeN of a listRoot that has patterns is rendered, and isWhiteSpace where
+// an elementOnly's DecodeN, a listRoot's decodeN or collapseWhiteSpace is. Its
+// error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	var imports []string
@@ -718,9 +730,10 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	// collapsed is true once a rendered function calls collapseWhiteSpace;
 	// pattern is the RE2 source of xs:integer's pattern once a rendered chain
 	// has integer stages, every integer chain's stages holding that one
-	// pattern; and integerBound and decimalBound are true once a rendered
-	// integer chain, or decimal chain, has a bound stage.
-	collapsed, pattern, integerBound, decimalBound := false, "", false, false
+	// pattern; listPatterned is true once a rendered listRoot has patterns;
+	// and integerBound and decimalBound are true once a rendered integer
+	// chain, or decimal chain, has a bound stage.
+	collapsed, pattern, listPatterned, integerBound, decimalBound := false, "", false, false, false
 	// chain renders the stages of c, the whiteSpace collapse ahead of a leaf,
 	// around the Emitter's function parse, as the body of a function
 	// returning result. chainStages is a closed sum, so its switch is STYLE
@@ -801,6 +814,9 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 			if len(c.counts.stages()) > 0 {
 				imports = append(imports, xsderrPath)
 			}
+			if len(c.patterns) > 0 {
+				collapsed, listPatterned = true, true
+			}
 			listed = true
 		case elementOnly:
 			if entry {
@@ -829,14 +845,18 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	if decodes.Len() == 0 {
 		return nil, nil
 	}
-	// stages is the source of the helpers the rendered chains call: the
-	// pattern stage's where an integer chain is rendered, the bound rules
-	// where any chain with a bound stage is, and each comparison where a
-	// chain whose bound stages make it is.
+	// stages is the source of the helpers the rendered chains and listRoots
+	// call: the pattern rule where an integer chain or a listRoot with
+	// patterns is rendered, integerPattern where an integer chain is, the
+	// bound rules where any chain with a bound stage is, and each comparison
+	// where a chain whose bound stages make it is.
 	var stages string
-	if pattern != "" {
+	if pattern != "" || listPatterned {
 		imports = append(imports, "regexp", xsderrPath)
-		stages = fmt.Sprintf(patternSource, pattern)
+		stages = patternRuleSource
+	}
+	if pattern != "" {
+		stages += fmt.Sprintf(integerPatternSource, pattern)
 	}
 	if integerBound || decimalBound {
 		imports = append(imports, "cmp", xsderrPath)
@@ -895,21 +915,34 @@ func (f fastFunc) rootEntry() string {
 }
 
 // decodeSource renders the decodeN of c, a listRoot whose type is n, item
-// being the function mapping each of its items: it makes a non-nil N with
-// room for each item countItems counts, appends the value item maps each item
-// nextItem finds to, in order, returning nil and the first error item
-// returns, and then tests the number of items against each of c's count
-// stages, returning nil and an error charging that stage's rule for the first
-// it fails.
+// being the function mapping each of its items, preceded, where c has
+// patterns, by the variable patternsN holding them, compiled by
+// regexp.MustCompile from each one's source: it first, where c has patterns,
+// collapses the lexical's whiteSpace and matches the result against each of
+// them in order, returning nil and an error charging cvc-pattern-valid for the
+// first it fails; it then makes a non-nil N with room for each item
+// countItems counts, appends the value item maps each item nextItem finds to,
+// in order, returning nil and the first error item returns, and then tests
+// the number of items against each of c's count stages, returning nil and an
+// error charging that stage's rule for the first it fails.
 func (c listRoot) decodeSource(n, item string) string {
+	var patterns, match strings.Builder
+	if len(c.patterns) > 0 {
+		fmt.Fprintf(&patterns, "\n// patterns%s holds the pattern facets of decode%[1]s's list type, one per\n// derivation step, each translated to RE2 at code generation time.\nvar patterns%[1]s = []*regexp.Regexp{\n", n)
+		for _, re := range c.patterns {
+			fmt.Fprintf(&patterns, "\tregexp.MustCompile(%q),\n", re.String())
+		}
+		patterns.WriteString("}\n")
+		fmt.Fprintf(&match, "\tnormalized := collapseWhiteSpace(lexical)\n\tfor _, pattern := range patterns%s {\n\t\tif !pattern.Match(normalized) {\n\t\t\treturn nil, xsderr.New(rulePatternValid, xsderr.Loc{}, %q, normalized)\n\t\t}\n\t}\n", n, "the list %q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match")
+	}
 	var counts strings.Builder
 	for _, s := range c.counts.stages() {
 		message := fmt.Sprintf("the list %%q holds %%d items, but %s clause 2 requires %s %d", s.rule, s.requirement, s.limit)
 		fmt.Fprintf(&counts, "\t// %s is %s (Datatypes §%s).\n\tconst %[1]s xsderr.Rule = %[4]q\n\tif len(v) %[5]s %[6]d {\n\t\treturn nil, xsderr.New(%[1]s, xsderr.Loc{}, %[7]q, lexical, len(v))\n\t}\n", s.constant, s.title, s.section, s.rule, s.fails, s.limit, message)
 	}
-	return fmt.Sprintf(`
+	return patterns.String() + fmt.Sprintf(`
 %[1]sfunc decode%[2]s(lexical []byte) (%[2]s, error) {
-	v := make(%[2]s, 0, countItems(lexical))
+%[5]s	v := make(%[2]s, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
 		s, err := %[3]s(item)
 		if err != nil {
@@ -919,7 +952,7 @@ func (c listRoot) decodeSource(n, item string) string {
 	}
 %[4]s	return v, nil
 }
-`, c.header, n, item, counts.String())
+`, c.header, n, item, counts.String(), match.String())
 }
 
 // elementOnlyEntry renders the DecodeN of c, an elementOnly whose j-th
@@ -1381,12 +1414,11 @@ func (e *emitter) collapseLeaf(st *xsd.SimpleType, b value.Backend) (leaf, colla
 // listRootOf returns the listRoot of st, a simple type of {variety} list
 // governing the top-level element declaration decl, whose type the walk named
 // name, where the package doc's "# The Emitter seam" admits st: memberLeaf
-// admits its {item type definition} under b, and each of its effective facets
-// is a whiteSpace collapse or a length, minLength or maxLength whose {value} is
-// one integer that strconv.ParseInt reads into an int and is not negative.
-// Any other facet, a pattern, an enumeration and assertions among them,
-// declines st. Its header names decl and its Loc, rendered against base, and
-// st.
+// admits its {item type definition} under b, patternOf compiles each of its
+// pattern facets, and strconv.ParseInt reads the {value} of each of its
+// length, minLength and maxLength facets into an int that is not negative; a
+// whiteSpace facet must be collapse, and any other facet kind declines st.
+// Its header names decl and its Loc, rendered against base, and st.
 func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (listRoot, bool, error) {
 	item, err := st.Item(e.schema)
 	if err != nil {
@@ -1401,6 +1433,7 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 		return listRoot{}, false, err
 	}
 	var counts lengths
+	var patterns []*regexp.Regexp
 	for _, ef := range eff {
 		values := ef.Facet().Values()
 		var limit **int
@@ -1409,6 +1442,13 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 			if !slices.Equal(values, []string{"collapse"}) {
 				return listRoot{}, false, nil
 			}
+			continue
+		case xsd.FacetPattern:
+			re, ok := patternOf(values)
+			if !ok {
+				return listRoot{}, false, nil
+			}
+			patterns = append(patterns, re)
 			continue
 		case xsd.FacetLength:
 			limit = &counts.length
@@ -1431,11 +1471,46 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 		*limit = &count
 	}
 	steps := "splits a lexical of %[3]s into its items at each run of\n// white space, then maps each to an element of a %[4]s"
-	if len(counts.stages()) > 0 {
+	switch {
+	case len(patterns) > 0 && len(counts.stages()) > 0:
+		steps = "collapses the whiteSpace of a lexical of %[3]s, matches it\n// against its pattern facets, splits it into its items, maps each to an\n// element of a %[4]s, then counts them against its length facets"
+	case len(patterns) > 0:
+		steps = "collapses the whiteSpace of a lexical of %[3]s, matches it\n// against its pattern facets, splits it into its items, then maps each to an\n// element of a %[4]s"
+	case len(counts.stages()) > 0:
 		steps = "splits a lexical of %[3]s into its items at each run of\n// white space, maps each to an element of a %[4]s, then counts them against\n// its length facets"
 	}
 	header := fmt.Sprintf("// decode%[4]s is generated from element %[1]s declared at %[2]s.\n// It "+steps+".\n", decl.Name().String(), headerLoc(base, decl.Loc()), typeName(st), name)
-	return listRoot{header: header, item: ls, counts: counts}, true, nil
+	return listRoot{header: header, item: ls, counts: counts, patterns: patterns}, true, nil
+}
+
+// patternOf returns the regular expression of the pattern facet whose {value}
+// is values, ORed as xsd.Facet.Values' doc states: each value translated by
+// regex.Translate, wrapped in (?:…) and joined by |, the join compiled by
+// regexp.Compile. ok is false where regex.Translate refuses a value or the
+// joined source does not compile: that declines the fast function, never
+// fails Generate, since codec.Decode, not Generate, answers for the type. ok is
+// also false for no values, which xsd.NewFacet builds and value's pattern
+// stage, looping over no regexp, rejects every lexical against, where the
+// empty join would match every one.
+func patternOf(values []string) (*regexp.Regexp, bool) {
+	if len(values) == 0 {
+		return nil, false
+	}
+	branches := make([]string, len(values))
+	for i, v := range values {
+		translated, err := regex.Translate(v, regex.FlavorXSD, "")
+		if err != nil {
+			return nil, false
+		}
+		branches[i] = "(?:" + translated + ")"
+	}
+	// The emitted regexp.MustCompile, of this source, cannot panic once this
+	// compiles.
+	re, err := regexp.Compile(strings.Join(branches, "|"))
+	if err != nil {
+		return nil, false
+	}
+	return re, true
 }
 
 // memberLeaf returns the leafStages of td, the type of an elementOnly's member

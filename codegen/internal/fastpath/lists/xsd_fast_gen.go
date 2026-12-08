@@ -397,6 +397,237 @@ func decodeDecimals(lexical []byte) (Decimals, error) {
 	return v, nil
 }
 
+// DecodePat is generated from element {urn:lists}pat declared at lists.xsd:76:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodePat(data []byte) (Pat, error) {
+	var zero Pat
+	lexical, ok := rootContent(data, "urn:lists", "pat")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodePat(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// patternsPat holds the pattern facets of decodePat's list type, one per
+// derivation step, each translated to RE2 at code generation time.
+var patternsPat = []*regexp.Regexp{
+	regexp.MustCompile("(?:\\A(?:\\p{Nd}(?: \\p{Nd})*)\\z)"),
+}
+
+// decodePat is generated from element {urn:lists}pat declared at lists.xsd:76:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it
+// against its pattern facets, splits it into its items, then maps each to an
+// element of a Pat.
+func decodePat(lexical []byte) (Pat, error) {
+	normalized := collapseWhiteSpace(lexical)
+	for _, pattern := range patternsPat {
+		if !pattern.Match(normalized) {
+			return nil, xsderr.New(rulePatternValid, xsderr.Loc{}, "the list %q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+		}
+	}
+	v := make(Pat, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIntsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeSteps is generated from element {urn:lists}steps declared at lists.xsd:83:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSteps(data []byte) (Steps, error) {
+	var zero Steps
+	lexical, ok := rootContent(data, "urn:lists", "steps")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeSteps(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// patternsSteps holds the pattern facets of decodeSteps's list type, one per
+// derivation step, each translated to RE2 at code generation time.
+var patternsSteps = []*regexp.Regexp{
+	regexp.MustCompile("(?:\\A(?:\\p{Nd}(?: \\p{Nd})*)\\z)"),
+	regexp.MustCompile("(?:\\A(?:1[^\\n\\r]*)\\z)"),
+}
+
+// decodeSteps is generated from element {urn:lists}steps declared at lists.xsd:83:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it
+// against its pattern facets, splits it into its items, then maps each to an
+// element of a Steps.
+func decodeSteps(lexical []byte) (Steps, error) {
+	normalized := collapseWhiteSpace(lexical)
+	for _, pattern := range patternsSteps {
+		if !pattern.Match(normalized) {
+			return nil, xsderr.New(rulePatternValid, xsderr.Loc{}, "the list %q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+		}
+	}
+	v := make(Steps, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIntsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeEither is generated from element {urn:lists}either declared at lists.xsd:90:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEither(data []byte) (Either, error) {
+	var zero Either
+	lexical, ok := rootContent(data, "urn:lists", "either")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeEither(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// patternsEither holds the pattern facets of decodeEither's list type, one per
+// derivation step, each translated to RE2 at code generation time.
+var patternsEither = []*regexp.Regexp{
+	regexp.MustCompile("(?:\\A(?:1 2)\\z)|(?:\\A(?:3)\\z)"),
+}
+
+// decodeEither is generated from element {urn:lists}either declared at lists.xsd:90:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it
+// against its pattern facets, splits it into its items, then maps each to an
+// element of a Either.
+func decodeEither(lexical []byte) (Either, error) {
+	normalized := collapseWhiteSpace(lexical)
+	for _, pattern := range patternsEither {
+		if !pattern.Match(normalized) {
+			return nil, xsderr.New(rulePatternValid, xsderr.Loc{}, "the list %q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+		}
+	}
+	v := make(Either, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIntsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeLetters is generated from element {urn:lists}letters declared at lists.xsd:98:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLetters(data []byte) (Letters, error) {
+	var zero Letters
+	lexical, ok := rootContent(data, "urn:lists", "letters")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeLetters(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// patternsLetters holds the pattern facets of decodeLetters's list type, one per
+// derivation step, each translated to RE2 at code generation time.
+var patternsLetters = []*regexp.Regexp{
+	regexp.MustCompile("(?:\\A(?:[a-c]+(?: [a-c]+)*)\\z)"),
+}
+
+// decodeLetters is generated from element {urn:lists}letters declared at lists.xsd:98:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it
+// against its pattern facets, splits it into its items, then maps each to an
+// element of a Letters.
+func decodeLetters(lexical []byte) (Letters, error) {
+	normalized := collapseWhiteSpace(lexical)
+	for _, pattern := range patternsLetters {
+		if !pattern.Match(normalized) {
+			return nil, xsderr.New(rulePatternValid, xsderr.Loc{}, "the list %q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+		}
+	}
+	v := make(Letters, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := parseStrings(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeMarks is generated from element {urn:lists}marks declared at lists.xsd:108:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMarks(data []byte) (Marks, error) {
+	var zero Marks
+	lexical, ok := rootContent(data, "urn:lists", "marks")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeMarks(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// patternsMarks holds the pattern facets of decodeMarks's list type, one per
+// derivation step, each translated to RE2 at code generation time.
+var patternsMarks = []*regexp.Regexp{
+	regexp.MustCompile("(?:\\A(?:\\p{Nd}+(?: \\p{Nd}+)*)\\z)"),
+}
+
+// decodeMarks is generated from element {urn:lists}marks declared at lists.xsd:108:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it
+// against its pattern facets, splits it into its items, then maps each to an
+// element of a Marks.
+func decodeMarks(lexical []byte) (Marks, error) {
+	normalized := collapseWhiteSpace(lexical)
+	for _, pattern := range patternsMarks {
+		if !pattern.Match(normalized) {
+			return nil, xsderr.New(rulePatternValid, xsderr.Loc{}, "the list %q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+		}
+	}
+	v := make(Marks, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodePercentsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
 // parseBools is the function an Emitter writes for bool.
 func parseBools(lexical []byte) (bool, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).

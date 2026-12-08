@@ -80,6 +80,41 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+  <xs:element name="steps">
+    <xs:simpleType>
+      <xs:restriction base="digits">
+        <xs:pattern value="1.*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="either">
+    <xs:simpleType>
+      <xs:restriction base="intList">
+        <xs:pattern value="1 2"/>
+        <xs:pattern value="3"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="letters">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:string"/>
+        </xs:simpleType>
+        <xs:pattern value="[a-c]+( [a-c]+)*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="marks">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="percent"/>
+        </xs:simpleType>
+        <xs:pattern value="\d+( \d+)*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
   <xs:element name="enum">
     <xs:simpleType>
       <xs:restriction base="intList">
@@ -89,6 +124,11 @@
   </xs:element>
   <xs:simpleType name="intList">
     <xs:list itemType="xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="digits">
+    <xs:restriction base="intList">
+      <xs:pattern value="\d( \d)*"/>
+    </xs:restriction>
   </xs:simpleType>
   <xs:simpleType name="percent">
     <xs:restriction base="xs:int">
