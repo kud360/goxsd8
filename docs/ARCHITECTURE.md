@@ -100,7 +100,9 @@ Value implementations, parsing, validation, and generation live above them.
    builtin/strict  builtin/native  <user backends>   (implement value contracts; builtin/strict
                                   also imports builtin and regex, to compile xs:NCName's
                                   generated pattern, and internal/xmlchar, for the Char
-                                  check of xs:string and xs:anyURI lexicals)
+                                  check of xs:string and xs:anyURI lexicals;
+                                  builtin/native also imports builtin/strict,
+                                  whose backend its New composes over)
                  regex           (one engine, XSD + F&O flavors)
                  parser/xmltree  (position-tracking XML; imports xsderr,
                                   internal/xmldecl, internal/xmlenc,
@@ -200,17 +202,25 @@ Value implementations, parsing, validation, and generation live above them.
                                   whose test also imports codec, parser,
                                   loader, xsd and builtin/strict; nothing
                                   imports it)
+                 codegen/internal/fastpath/nativeints (codegen's golden fast-path
+                                  package, generated under builtin/native's
+                                  backend: generated code importing the standard
+                                  library, xsderr and parser/xmltree only,
+                                  whose test also imports codec, parser,
+                                  loader, value, xsd, builtin/strict and
+                                  builtin/native; nothing imports it)
                  conformance     (harness + ratchet; repo infrastructure)
                  cmd/goxsd8      (the CLI; help, parse, validate and gen ship —
                                   validate over XML and JSON instances)
 ```
 
 **[1] These boxes are DESTINATIONS, not shipped layers.**
-`validate/bersrc` and
-`builtin/native` are `doc.go`-only today: `go doc` renders no exported
-identifier for either of them and they import nothing from this module, so the
+`validate/bersrc` is `doc.go`-only today: `go doc` renders no exported
+identifier for it and it imports nothing from this module, so the
 edges drawn above do not exist yet in `go list -deps`. Read every
-present-tense sentence in their sections below as "will", not "does".
+present-tense sentence in its section below as "will", not "does".
+`builtin/native` has left this note: it exports `New` and imports
+`builtin/strict`, `value`, `xsd` and `xsderr` (its section says what ships).
 `codec` has left this note: it exports `Decode`/`CheckDecode`/`DocumentElementName`/`Option`/`WithURI`/`WithBranches`/`WithPrecisionDecimalArms`/`WithLogger`,
 `Append`, `CheckAppend`, `ErrInvalidValue`, `ErrUndeclaredElement`, `ErrAbstractElement`, `DeclineError` and its `Construct`, `UndecidedError`, `ViolationsOf` and `ErrTypeMismatch`, and
 imports `icpath`, `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd`,
@@ -251,9 +261,9 @@ them;
 
 Only `xsderr`, `xsd`, `internal/schemaloc`, `internal/xmldecl`,
 `internal/xmlenc`, `internal/xmlname`, `internal/xmlchar`,
-`internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/goshape`, `internal/declared`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `loader`,
+`internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/goshape`, `internal/declared`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `builtin/native`, `loader`,
 `parser`, `parser/xmltree`, `xpath`, `icpath`, `validate`,
-`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codec`, `conformance` and `cmd/goxsd8` carry
+`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codegen/internal/fastpath/nativeints`, `codec`, `conformance` and `cmd/goxsd8` carry
 code today.
 
 **The module has two tiers, and the dependency rules govern the first.**
@@ -398,24 +408,25 @@ represents it**:
   at schema-construction time; `value.Override(base, partial)` swaps
   individual types (back only `xs:decimal` with a money type, keep strict
   for the rest).
-- Two backends are planned; **one ships today**:
+- Two backends are planned; **one ships today, and the other has begun**:
   - `builtin/strict` (ships) — spec-exact: arbitrary-precision
     decimal/integer, `precisionDecimal` (coefficient/scale/sign identity,
     NaN/±INF), the 7-property date/time model, XSD-exact float/double
     behavior. It imports `builtin` for one datum, `builtin.NCNamePattern`,
     which its QName lexical check compiles; `builtin` imports no backend,
     so the edge points toward the leaves like every other.
-  - `builtin/native` (**M12 — doc-only contract, exports nothing today**)
-    — Go-friendly: `int64`, `float64`, `string`, `time.Time`; documented,
-    deliberate deviations from the spec value spaces (range limits,
-    timezone folding). Its `doc.go` is the normative contract and already
-    marks itself planned.
+  - `builtin/native` (**M12 — begun**) — Go-friendly: `int64`,
+    `float64`, `string`, `time.Time`; documented, deliberate deviations
+    from the spec value spaces (range limits, timezone folding). Its `New`
+    lays an `int64` mapping of `xs:long` and `xs:unsignedInt` over
+    `builtin/strict`'s backend; its `doc.go` states that coverage and its
+    deviations under "Current coverage", and marks the rest planned.
 - **Third-party backends are a supported surface.** `value/backendtest`
   is the public conformance kit: `backendtest.Run(t, backend)` drives
   spec-derived vectors (lexical→value→canonical round-trips, order and
   identity cases, the capability set each type's facets require) plus a
-  primitive-coverage check. `builtin/strict` passes it in-repo (that is the
-  whole of "our backends" until M12); a custom backend that passes it is
+  primitive-coverage check. `builtin/strict` and `builtin/native` pass it
+  in-repo; a custom backend that passes it is
   first-class.
 
 ## Component model (`xsd`)
@@ -903,11 +914,13 @@ present tense because it is a design contract; read it as "will", not
   allocation-tolerant.
 - **Generated fast path** (begun): a backend's `value.Mapping` carries a
   **code emitter**, `value.Emitter` (implemented by `builtin/strict` for
-  the mappings its `New` doc names; to be implemented by `builtin/native`,
-  and by user backends that want it). At codegen time the emitter writes
+  the mappings its `New` doc names, by `builtin/native` for its `int64`
+  mapping, and to be implemented by user backends that want it). At
+  codegen time the emitter writes
   one decode function per Go type, mapping a lexical straight to that type
   with no boxed `value.Value`, and `codegen` inlines the whiteSpace,
-  pattern and bound-facet stages ahead of it; for a Go type every value of
+  pattern and bound-facet stages around it, in the order `codegen/doc.go`
+  "# The Emitter seam" states; for a Go type every value of
   which has a canonical form, it also writes one append function, which
   `codegen` calls after testing the bound facets. The decode entry `codegen`
   emits around it reads through `parser/xmltree.Reader`, the reader

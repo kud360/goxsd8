@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin"
+	"github.com/kud360/goxsd8/builtin/native"
 	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/codec"
 	"github.com/kud360/goxsd8/internal/goshape"
@@ -27,24 +28,29 @@ import (
 // codec.Decode, and its AppendN entries, where it has any, to codec.Append,
 // each with the directory holding its schema document <package>.xsd: the
 // package's own, but for order's, README's testdata/readme/order.xsd, read
-// in place.
-var fastGoldens = []struct{ pkg, documents string }{
-	{"boolean", filepath.Join("internal", "fastpath", "boolean")},
-	{"integers", filepath.Join("internal", "fastpath", "integers")},
-	{"order", filepath.Join("..", "testdata", "readme")},
-	{"toggles", filepath.Join("internal", "fastpath", "toggles")},
-	{"readings", filepath.Join("internal", "fastpath", "readings")},
-	{"scores", filepath.Join("internal", "fastpath", "scores")},
-	{"pair", filepath.Join("internal", "fastpath", "pair")},
-	{"uses", filepath.Join("internal", "fastpath", "uses")},
-	{"occurs", filepath.Join("internal", "fastpath", "occurs")},
-	{"lists", filepath.Join("internal", "fastpath", "lists")},
-	{"bignums", filepath.Join("internal", "fastpath", "bignums")},
-	{"sequences", filepath.Join("internal", "fastpath", "sequences")},
+// in place; and with the Backend Generate writes it under, which its
+// differential_test.go holds it to codec's paths under.
+var fastGoldens = []struct {
+	pkg, documents string
+	backend        value.Backend
+}{
+	{"boolean", filepath.Join("internal", "fastpath", "boolean"), strict.New()},
+	{"integers", filepath.Join("internal", "fastpath", "integers"), strict.New()},
+	{"order", filepath.Join("..", "testdata", "readme"), strict.New()},
+	{"toggles", filepath.Join("internal", "fastpath", "toggles"), strict.New()},
+	{"readings", filepath.Join("internal", "fastpath", "readings"), strict.New()},
+	{"scores", filepath.Join("internal", "fastpath", "scores"), strict.New()},
+	{"pair", filepath.Join("internal", "fastpath", "pair"), strict.New()},
+	{"uses", filepath.Join("internal", "fastpath", "uses"), strict.New()},
+	{"occurs", filepath.Join("internal", "fastpath", "occurs"), strict.New()},
+	{"lists", filepath.Join("internal", "fastpath", "lists"), strict.New()},
+	{"bignums", filepath.Join("internal", "fastpath", "bignums"), strict.New()},
+	{"sequences", filepath.Join("internal", "fastpath", "sequences"), strict.New()},
+	{"nativeints", filepath.Join("internal", "fastpath", "nativeints"), native.New()},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
-// writes for each golden package's schema document, Backend strict's, with
+// writes for each golden package's schema document, under its backend, with
 // the files committed there (the codec.TestDecodeReadmeOrder pattern), and
 // with -update rewrites them first.
 func TestFastGolden(t *testing.T) {
@@ -57,7 +63,7 @@ func TestFastGolden(t *testing.T) {
 			t.Fatal(err)
 		}
 		dir := filepath.Join(moduleTempDir(t), pkg)
-		generateOne(t, Target{Schema: schema, Dir: dir, Package: pkg, Backend: strict.New()})
+		generateOne(t, Target{Schema: schema, Dir: dir, Package: pkg, Backend: g.backend})
 		for _, name := range []string{fileName, fastFileName} {
 			got, err := os.ReadFile(filepath.Join(dir, name))
 			if err != nil {

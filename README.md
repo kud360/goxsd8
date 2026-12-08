@@ -52,8 +52,10 @@ types for your schemas.
 - **Bring your own value backend.** One ships today — `builtin/strict`
   (spec-exact: arbitrary precision, `precisionDecimal`, seven-property
   temporal model); a second, `builtin/native` (Go-friendly: `int64`,
-  `time.Time`, documented deviations), is a fixed planned contract
-  (M12 — see its `doc.go`). Backends are composable per type, and
+  `time.Time`, documented deviations), has begun: its `New` maps
+  `xs:long` and `xs:unsignedInt` to `int64` over `builtin/strict`, and
+  its `doc.go` states the deviations and plans the rest (M12).
+  Backends are composable per type, and
   `value/backendtest` certifies third-party backends.
 
 ## Quickstart
