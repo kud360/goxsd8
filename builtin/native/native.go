@@ -27,18 +27,15 @@ type partial struct{}
 // pipeline checks, and not in their lexical mapping (§3.4.16, §3.4.22). Its
 // Parse yields a negative value under xs:unsignedInt too, so
 // int64Emitter.EmitAppend's int64 target keeps value.Emitter's promise there.
-// Through value's governingNode, the Mapping also governs xs:int, xs:short and
-// xs:byte, which derive from xs:long, and xs:unsignedShort and xs:unsignedByte,
-// which derive from xs:unsignedInt. It maps no unbounded integer type, whose
+// Through value's governingNode, the Mapping also governs the five types the
+// package doc names. It maps no unbounded integer type, whose
 // space int64 cannot hold (Datatypes §5.4).
 //
-// GAP(value): with xs:long and xs:unsignedInt mapped here, xs:int against
-// xs:integer, xs:long against xs:unsignedInt and xs:unsignedInt against
-// xs:unsignedLong resolve to different governing mappings, so a
-// value-constraint pair of them is one ValueSpace leaves undecided (#2087).
-// The two GAP(xsd) markers on package xsd's fixedValueConstraintSubsumes and
-// checkAttributeValueConstraintSubsumes state that case and the direction of
-// each reader that meets it.
+// GAP(value): mapping xs:long and xs:unsignedInt here widens the
+// different-governing-mappings case the package doc's second deviation names
+// (#2087). The two GAP(xsd) markers on package xsd's
+// fixedValueConstraintSubsumes and checkAttributeValueConstraintSubsumes
+// state that case and the direction of each reader that meets it.
 func (partial) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	if typ.Space != xsd.XMLSchemaNS || (typ.Local != "long" && typ.Local != "unsignedInt") {
 		return value.Mapping{}, false

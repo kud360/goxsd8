@@ -588,9 +588,8 @@ type collapseStage struct {
 // exclusive fields.
 type chainStages interface{ isChainStages() }
 
-// integerStages is the pattern and bound stages integerStagesOf admits: the
-// pattern stage precedes the Emitter's function, and the bound stages follow
-// it, as stagesSource orders them.
+// integerStages is the pattern and bound stages integerStagesOf admits, in
+// the order stagesSource renders them around the Emitter's function.
 type integerStages struct {
 	// pattern is the RE2 source of xs:integer's pattern.
 	pattern string
@@ -1220,16 +1219,14 @@ func (f fastFunc) rootAppend(bounds []bound, call string, target reflect.Type) s
 // brace, of a function of a lexical that returns result: a simpleRoot's
 // decodeN and a staged function alike. The body chains c, the whiteSpace
 // collapse, then, for integer stages, the pattern stage, then parse, the
-// function the Emitter wrote, returning at once the *xsderr.Error it gives
-// for a lexical its Mapping's Parse rejects, then each bound stage, and then
-// parse's value converted to result, or its other error, a conversion fault;
-// for decimal stages it calls parse first, returning its error, and then
-// each bound stage on the lexical parse accepted. A conversion fault waits
-// for the bound stages so that a value outside a sized Go type's range but
-// within the backend's capacity is charged to its bound facet, and the
-// capacity is the backend's alone, reaching codegen only through that
-// error's type. Each stage failing returns result's zero value. chainStages
-// is a closed sum, so its switch is STYLE T2's sealed-sum exception.
+// function the Emitter wrote, returning at once an *xsderr.Error it gives,
+// then each bound stage, and then parse's value converted to result, or its
+// other error; for decimal stages it calls parse first, returning its error,
+// and then each bound stage on the lexical parse accepted. The package doc's
+// "# The Emitter seam" states why an integer chain's other error waits for
+// its bound stages. Each stage failing returns result's zero value.
+// chainStages is a closed sum, so its switch is STYLE T2's sealed-sum
+// exception.
 func stagesSource(c collapseStage, parse, result string) string {
 	var b strings.Builder
 	b.WriteString("\tnormalized := collapseWhiteSpace(lexical)\n")

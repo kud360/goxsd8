@@ -219,8 +219,8 @@ func beyondInt64(lexical string) bool {
 }
 
 // deviations is the count of (element, seed) pairs on which codec.Decode
-// charges a different rule under native than under strict, each one the
-// package doc of builtin/native's first deviation.
+// charges a different rule under native than under strict, each one an
+// instance of the first deviation builtin/native's package doc states.
 const deviations = 63
 
 // TestDecodeAgreement holds codec.Decode[N] under native to codec.Decode[N]

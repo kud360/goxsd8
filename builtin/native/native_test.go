@@ -71,8 +71,8 @@ func mapping(t *testing.T, b value.Backend, local string) value.Mapping {
 }
 
 // TestDigitParity holds the int64 value's TotalDigits and FractionDigits to
-// strict's xs:decimal value's on 0, 1, -1 and int64's bounds: math.MinInt64
-// counts 19 digits, its sign not among them.
+// strict's xs:decimal value's on 0, 1, -1 and int64's bounds, math.MinInt64
+// among them, the one a sign-counting TotalDigits miscounts.
 func TestDigitParity(t *testing.T) {
 	long, decimal := mapping(t, native.New(), "long"), mapping(t, strict.New(), "decimal")
 	for _, n := range []int64{0, 1, -1, math.MaxInt64, math.MinInt64} {
@@ -131,10 +131,9 @@ func seeded(t *testing.T, b value.Backend, local string) *xsd.SimpleType {
 	return nil
 }
 
-// TestBeyondInt64 is the package doc's first deviation: on each of the seven
-// types the int64 mapping governs, value.ValidateLexical charges a lexical
-// just beyond int64 cvc-datatype-valid under native, where strict charges the
-// bound facet it lies beyond, and both reject it.
+// TestBeyondInt64 pins the package doc's first deviation through
+// value.ValidateLexical on each of the seven types the int64 mapping governs,
+// at the lexical just beyond int64 in each sign.
 func TestBeyondInt64(t *testing.T) {
 	nb, sb := native.New(), strict.New()
 	for _, local := range []string{"long", "int", "short", "byte", "unsignedInt", "unsignedShort", "unsignedByte"} {

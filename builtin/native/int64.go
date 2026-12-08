@@ -21,25 +21,23 @@ const lexicalRejection = "%q is not an optional sign followed by one or more dig
 
 // capacityRejection is the message parseInt64 and int64Emitter's function
 // give an xs:integer lexical whose value int64 does not hold, formatted with
-// that lexical. Every type the int64 Mapping governs is bounded within int64,
-// so such a value lies outside its type's bounds (clause 3).
+// that lexical; the package doc's first deviation states why it cites clause
+// 3.
 const capacityRejection = "%q denotes an integer outside int64's range, so outside its type's bounds, which cvc-datatype-valid clause 3 requires it to lie within"
 
-// int64Val is a value of xs:long's value space, or of xs:unsignedInt's
-// (§3.4.16, §3.4.22): every int64 is one, and no other integer is.
+// int64Val is a value the int64 Mapping's Parse produces. Every int64 is
+// one, so its values are exactly xs:long's value space (§3.4.16); under
+// xs:unsignedInt, its bound facets exclude the values outside its own.
 type int64Val int64
 
-// parseInt64 maps an xs:integer lexical (§3.4.13.1): an optional sign, then
-// one or more of the digits #x30-#x39, any number of them leading zeros, each
-// sign allowed on a form denoting zero (§3.4.22.1) as on any other. It rejects
-// any other lexical with lexicalRejection, and one whose value int64 does not
-// hold with capacityRejection, both under cvc-datatype-valid.
+// parseInt64 is the int64 Mapping's Parse, mapping the lexicals the package
+// doc's "Current coverage" says it accepts. It rejects any other with
+// lexicalRejection, and one whose value int64 does not hold with
+// capacityRejection.
 //
-// GAP(datatypes): a lexical beyond int64 is charged cvc-datatype-valid here,
-// where strict's xs:decimal Parse accepts it and value's bound facets charge
-// cvc-maxInclusive-valid or cvc-minInclusive-valid; the package doc states the
-// deviation, and #4568 owns charging the facet rule or ruling the umbrella
-// permanent.
+// GAP(datatypes): capacityRejection is the package doc's first deviation,
+// charged here; #4568 owns charging the facet rule instead or ruling the
+// umbrella permanent.
 func parseInt64(lexical string, _ value.Context) (value.Value, error) {
 	digits := lexical
 	if digits != "" && (digits[0] == '+' || digits[0] == '-') {
@@ -68,8 +66,8 @@ func canonicalInt64(v value.Value) (string, error) {
 	return n.Canonical(), nil
 }
 
-// Canonical renders the canonical representation of §3.4.13.2 and §3.4.22.2:
-// no "+" sign and no leading zero, so "-0", "+0" and "00" render "0".
+// Canonical renders the canonical representation the package doc names, in
+// strconv's base 10.
 func (n int64Val) Canonical() string { return strconv.FormatInt(int64(n), 10) }
 
 // Cmp is the total order on the integers (§3.4.13, ordered=total). An
@@ -114,8 +112,8 @@ func (n int64Val) TotalDigits() int {
 // fractionDigits is fixed at 0).
 func (int64Val) FractionDigits() int { return 0 }
 
-// int64Targets are the Go types int64Emitter emits a function for: those
-// every value of which an int64 holds, int8 to int64 and uint8 to uint32.
+// int64Targets are the Go types int64Emitter emits a function for, those
+// every value of which an int64 holds; the package doc names them.
 var int64Targets = []reflect.Type{
 	reflect.TypeFor[int8](), reflect.TypeFor[int16](), reflect.TypeFor[int32](), reflect.TypeFor[int64](),
 	reflect.TypeFor[uint8](), reflect.TypeFor[uint16](), reflect.TypeFor[uint32](),
@@ -127,8 +125,7 @@ type int64Emitter struct{}
 
 // Emit answers ok for a target in int64Targets and false for every other,
 // nil and uint64 among them. The function it emits rejects, under
-// parseInt64's rule, exactly the lexicals parseInt64 rejects: one outside
-// xs:integer's lexical space, and one whose value int64 does not hold. To a
+// parseInt64's rule, exactly the lexicals parseInt64 rejects. To a
 // target narrower than int64 it answers a plain error where the value lies
 // outside target's range, as strconv's ParseInt and ParseUint do on the
 // canonical form, "-0" being zero, which an unsigned target holds.
@@ -191,9 +188,9 @@ func (int64Emitter) Emit(target reflect.Type) (fn string, imports []string, ok b
 // EmitAppend answers ok for a target in int64Targets and false for every
 // other, uint64 among them, not every value of which is the conversion of an
 // int64. The function it emits is the one xs:decimal's Emitter in strict
-// emits for target: it appends v in base 10, which is Canonical's form of the
-// value whose conversion to target is v, §3.4.13.2's integer canonical form
-// being xs:decimal's for an integer (§3.3.3.2).
+// emits for target, which keeps value.Emitter's promise here too: its base-10
+// form is Canonical's, §3.4.13.2's integer canonical form being xs:decimal's
+// for an integer (§3.3.3.2).
 func (int64Emitter) EmitAppend(target reflect.Type) (fn string, imports []string, ok bool) {
 	if !slices.Contains(int64Targets, target) {
 		return "", nil, false
