@@ -1307,18 +1307,20 @@ func recordingResolver(docs map[string]string) (loader.Resolver, *[]string) {
 	}), &requested
 }
 
-// TestParseXMLBaseOnRelativeLocation pins that an xml:base on the root of a
+// TestParseXMLBaseOnPathLocation pins that an xml:base on the root of a
 // schema document requested under a relative location composes a relative base
 // URI, so an <include> under it is requested from the Resolver relative too
 // (§4.3.2 clause 4: the schemaLocation resolves against the [base URI] of the
-// directive). The e→bt reference crosses into the included document, so a
-// request the Map misses (src-include 2.4 skips it silently) surfaces as a
-// src-resolve error rather than passing unseen.
+// directive), and that under a rooted location it is requested unescaped, as a
+// schemaLocation naming the same directory would be. Each row parses the
+// location its want list starts with. The e→bt reference crosses into the
+// included document, so a request the Map misses (src-include 2.4 skips it
+// silently) surfaces as a src-resolve error rather than passing unseen.
 //
 // "trailing slash" holds a decoy s/b.xsd that also declares bt: a composition
 // that drops xml:base's trailing "/" (s/sub, whose directory is s) asks for
 // s/b.xsd, finds it, and is caught only by the request list.
-func TestParseXMLBaseOnRelativeLocation(t *testing.T) {
+func TestParseXMLBaseOnPathLocation(t *testing.T) {
 	root := func(xmlBase string) string {
 		return `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xml:base="` + xmlBase + `">` +
 			`<xs:include schemaLocation="b.xsd"/><xs:element name="e" type="bt"/></xs:schema>`
@@ -1333,11 +1335,13 @@ func TestParseXMLBaseOnRelativeLocation(t *testing.T) {
 		{"trailing slash", map[string]string{"s/a.xsd": root("sub/"), "s/sub/b.xsd": bt, "s/b.xsd": bt}, []string{"s/a.xsd", "s/sub/b.xsd"}},
 		{"dot segments", map[string]string{"s/a.xsd": root("../up/"), "up/b.xsd": bt}, []string{"s/a.xsd", "up/b.xsd"}},
 		{"dot", map[string]string{"s/a.xsd": root("."), "s/b.xsd": bt}, []string{"s/a.xsd", "s/b.xsd"}},
+		{"colon in a first segment", map[string]string{"a.xsd": root("./x:y/"), "x:y/b.xsd": bt}, []string{"a.xsd", "x:y/b.xsd"}},
+		{"rooted location", map[string]string{"/abs/a.xsd": root("a b/"), "/abs/a b/b.xsd": bt}, []string{"/abs/a.xsd", "/abs/a b/b.xsd"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			r, requested := recordingResolver(tt.docs)
-			if _, err := parser.Parse("s/a.xsd", parser.WithResolver(r)); err != nil {
+			if _, err := parser.Parse(tt.want[0], parser.WithResolver(r)); err != nil {
 				t.Fatalf("Parse: %v (requested %v)", err, *requested)
 			}
 			if !slices.Equal(*requested, tt.want) {

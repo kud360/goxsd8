@@ -145,18 +145,28 @@ func xmlBaseOf(src *xmltree.StartElement) string {
 // a reference against the parent base, following internal/schemaloc.Resolve's
 // split, whose doc states it and why: net/url.URL.ResolveReference when the
 // parent base or the value is an absolute URI, path-wise against the parent
-// base's directory when neither is. It departs from Resolve in three ways.
+// base's directory when neither is, a rooted ("/"-led) value replacing that
+// directory, cleaned. On the path-wise arm a value is not percent-escaped, so
+// a directory named by xml:base is requested as a schemaLocation naming it
+// would be. It departs from Resolve in five ways.
 //
-//   - A rooted ("/"-led) parent base or value goes through ResolveReference
-//     too, since its result is rooted anyway: its dot segments are removed and
-//     a network-path "//host/x/" keeps its authority. So does an absolute value.
+//   - A network-path ("//"-led) parent base or value goes through
+//     ResolveReference too, because a path-wise join would fold its "//" and
+//     lose the authority: "sub/" against "//host/d/a.xsd" is "//host/d/sub/".
+//     So does an absolute value, which therefore loses its dot segments.
 //   - On the path-wise arm a value naming a directory — ending in "/", "." or
 //     ".." — composes a base ending in "/", because a base URI's directory is
 //     what the next reference resolves against: "sub/" against "s/a.xsd" is
 //     "s/sub/" and "." is "s/".
+//   - On the path-wise arm a result whose first segment holds a ":" is prefixed
+//     "./", because the join drops the "./" or ".." that kept it from reading as
+//     a scheme: "./x:y/" against "a.xsd" is "./x:y/", not the absolute "x:y/".
 //   - On the path-wise arm a value with no path, such as "#f" or "?q", keeps the
 //     parent base and replaces its fragment, and its query when the value has
 //     one, as reference resolution does.
+//   - On the path-wise arm only the paths are joined: the value's query and
+//     fragment follow the result as written and the parent base's are dropped,
+//     so "..#f" against "s/a/b.xsd" is "s/#f".
 //
 // A value, or a parent base under a non-empty value, that net/url cannot parse
 // is an error.
@@ -183,7 +193,7 @@ func composeBaseURI(parentBase, value string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("parsing xml:base %q: %w", value, err)
 	}
-	if base.IsAbs() || ref.IsAbs() || strings.HasPrefix(parentBase, "/") || strings.HasPrefix(value, "/") {
+	if base.IsAbs() || ref.IsAbs() || strings.HasPrefix(parentBase, "//") || strings.HasPrefix(value, "//") {
 		return base.ResolveReference(ref).String(), nil
 	}
 	if ref.Path == "" {
@@ -193,9 +203,28 @@ func composeBaseURI(parentBase, value string) (string, error) {
 		}
 		return kept + value, nil
 	}
-	joined := path.Join(path.Dir(parentBase), value)
-	if last := path.Base(value); strings.HasSuffix(value, "/") || last == "." || last == ".." {
+	parentPath, _ := cutPath(parentBase)
+	valuePath, tail := cutPath(value)
+	joined := path.Join(path.Dir(parentPath), valuePath)
+	if strings.HasPrefix(valuePath, "/") {
+		joined = path.Clean(valuePath)
+	}
+	if last := path.Base(valuePath); !strings.HasSuffix(joined, "/") && (strings.HasSuffix(valuePath, "/") || last == "." || last == "..") {
 		joined += "/"
 	}
-	return joined, nil
+	if first, _, _ := strings.Cut(joined, "/"); strings.Contains(first, ":") {
+		joined = "./" + joined
+	}
+	return joined + tail, nil
+}
+
+// cutPath splits a URI reference at its first "?" or "#" into the path before
+// it and the query and fragment from it on, so a path-wise join touches only
+// the path.
+func cutPath(ref string) (p, tail string) {
+	i := strings.IndexAny(ref, "?#")
+	if i < 0 {
+		return ref, ""
+	}
+	return ref[:i], ref[i:]
 }

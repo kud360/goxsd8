@@ -100,9 +100,10 @@ func TestReadDocumentBaseURIInheritAndOverride(t *testing.T) {
 
 // This test is package-internal because composeBaseURI is unexported. Its rows
 // pin each arm of the split composeBaseURI's doc states: the url.ResolveReference
-// arm (absolute or rooted parent base, absolute or rooted value), the path-wise
-// arm (a relative value against a relative parent base, with and without a
-// directory-naming last segment), the path-less value, and the empty value.
+// arm (absolute or network-path parent base, absolute or network-path value),
+// the path-wise arm (a relative or rooted value against a relative or rooted
+// parent base, with and without a directory-naming last segment, and with a
+// ":" in the result's first segment), the path-less value, and the empty value.
 func TestComposeBaseURI(t *testing.T) {
 	tests := []struct {
 		name, parent, value, want string
@@ -118,7 +119,18 @@ func TestComposeBaseURI(t *testing.T) {
 		{"dot segments", "s/a.xsd", "../up/", "up/"},
 		{"dot names a directory", "s/a.xsd", ".", "s/"},
 		{"dot-dot names a directory", "s/a/b.xsd", "..", "s/"},
-		{"rooted parent base", "/abs/a.xsd", "a b/", "/abs/a%20b/"},
+		{"rooted value is not escaped", "s/a.xsd", "/a b/", "/a b/"},
+		{"rooted value is cleaned", "s/a.xsd", "/x/../y/./", "/y/"},
+		{"rooted value names the root", "s/a.xsd", "/", "/"},
+		{"rooted parent base is not escaped", "/abs/a.xsd", "a b/", "/abs/a b/"},
+		{"rooted parent base dot segments stop at the root", "/abs/a.xsd", "../../x/", "/x/"},
+		{"rooted parent base dot-dot names the root", "/a.xsd", "..", "/"},
+		{"colon in a first segment keeps its dot", "a.xsd", "./x:y/", "./x:y/"},
+		{"colon in a first segment reached by dot-dot", "s/a.xsd", "../x:y/", "./x:y/"},
+		{"colon in a later segment", "s/a.xsd", "./x:y/", "s/x:y/"},
+		{"value query and fragment are not joined", "s/a/b.xsd", "..#f", "s/#f"},
+		{"value query is not cleaned", "s/a.xsd", "sub?x/../y", "s/sub?x/../y"},
+		{"parent query is not joined", "s/a.xsd?x/y", "sub/", "s/sub/"},
 		{"network-path parent base keeps authority", "//host/d/a.xsd", "sub/", "//host/d/sub/"},
 		{"fragment-only value keeps parent path", "s/a.xsd#old", "#f", "s/a.xsd#f"},
 		{"query-only value replaces parent query", "s/a.xsd?x#old", "?q", "s/a.xsd?q"},
