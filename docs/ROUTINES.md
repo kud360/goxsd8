@@ -227,9 +227,9 @@ This file does not restate them.
 **Feed the survey tools with `go tool issuefeed -dir <dir>`, naming a
 directory outside the checkout** — the session scratchpad — so the lists
 never ride a `git add -A` (#1217). It writes the files `go tool wipsurvey`,
-`go tool gapaudit` and `go tool lanepartition` read on stdin:
-`<dir>/issues.json` for `wipsurvey`, and `<dir>/gapissues.json`, the shape
-that also carries `title` and `body`, for `gapaudit` and `lanepartition`:
+`go tool gapaudit`, `go tool lanepartition` and `go tool queueaudit` read on
+stdin: `<dir>/issues.json` for `wipsurvey`, and `<dir>/gapissues.json`, the
+shape that also carries `title` and `body`, for the other three:
 
 ```sh
 go tool issuefeed -dir /abs/scratchpad/feed
@@ -255,9 +255,10 @@ numbers in that range did not. The stamp is the only record that a walk was
 verified.
 
 No part of the reshape is optional: **pull requests share the issues endpoint**
-and every survey miscounts unless they are dropped, and **both tools read a
-label** — `needs-replan` in `wipsurvey`, `kind/gap` in `gapaudit` — so a row
-that loses `labels` loses a verdict (#840, #1062). JSON from any other
+and every survey miscounts unless they are dropped, and **the surveys read
+labels** — `needs-replan` in `wipsurvey`, `kind/gap` in `gapaudit`, the queue
+labels in `queueaudit` — so a row that loses `labels` loses a verdict (#840,
+#1062). JSON from any other
 channel feeds the tools only in the same shape: rows of `number`, `state` and
 `labels: [.labels[] | {name}]` with pull requests dropped, plus `title` and
 `body` for `gapissues.json`.

@@ -1,12 +1,12 @@
 // Command issuefeed reads the repository's issues over REST in one of two
 // modes. Its feed writes the issue lists `go tool wipsurvey`, `go tool
-// gapaudit` and `go tool lanepartition` read on stdin: `issues.json`, rows of
-// `{number, state, labels: [{name}]}`, and `gapissues.json`, the same rows
-// plus `title` and `body`. Its -owner-comments survey prints the comments the
-// repository owner wrote outside the Claude app on `blocked` issues. Each
-// mode walks REST listings page by page through `gh api`, as one plain
-// command the worktree-isolation guard admits, where a shell loop is refused
-// (#2235).
+// gapaudit`, `go tool lanepartition` and `go tool queueaudit` read on stdin:
+// `issues.json`, rows of `{number, state, labels: [{name}]}`, and
+// `gapissues.json`, the same rows plus `title` and `body`. Its
+// -owner-comments survey prints the comments the repository owner wrote
+// outside the Claude app on `blocked` issues. Each mode walks REST listings
+// page by page through `gh api`, as one plain command the worktree-isolation
+// guard admits, where a shell loop is refused (#2235).
 //
 // Every listing — the issue listing, and the survey's per-issue events and
 // comments — is walked under the rules this paragraph and the next state.
