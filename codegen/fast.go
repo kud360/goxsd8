@@ -1605,13 +1605,8 @@ func commentLines(text string) string {
 // value, or where memberForm does not admit its canonical form for target:
 // that declines the fast function, never fails Generate, since codec.Decode,
 // not Generate, answers for the type. Its error is a fault reading st or item.
-func (e *emitter) enumStageOf(st *xsd.SimpleType, item xsd.TypeDefinition, f xsd.Facet, b value.Backend, target reflect.Type) (enumStage, bool, error) {
-	// memberLeaf admits no item but a simple type.
-	ist, isSimple := item.(*xsd.SimpleType)
-	if !isSimple {
-		return enumStage{}, false, nil
-	}
-	m, ok, err := value.GoverningMapping(b, e.schema, ist)
+func (e *emitter) enumStageOf(st, item *xsd.SimpleType, f xsd.Facet, b value.Backend, target reflect.Type) (enumStage, bool, error) {
+	m, ok, err := value.GoverningMapping(b, e.schema, item)
 	if err != nil || !ok || m.Canonical == nil {
 		return enumStage{}, false, err
 	}
@@ -1624,7 +1619,7 @@ func (e *emitter) enumStageOf(st *xsd.SimpleType, item xsd.TypeDefinition, f xsd
 			return enumStage{}, false, err
 		}
 		for _, token := range strings.FieldsFunc(collapsed, func(r rune) bool { return r == ' ' }) {
-			if cause, decided := space.ValidDefault(e.schema, ist, xsd.NewValueConstraint(xsd.ValueFixed, token, nil, nil)); !decided || cause != nil {
+			if cause, decided := space.ValidDefault(e.schema, item,xsd.NewValueConstraint(xsd.ValueFixed, token, nil, nil)); !decided || cause != nil {
 				//nolint:nilerr // an enumeration member holding an item not Datatype Valid declines the fast function: the runtime path still decides the type.
 				return enumStage{}, false, nil
 			}
