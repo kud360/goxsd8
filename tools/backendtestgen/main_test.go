@@ -513,6 +513,39 @@ func TestUnsignedIntVectors(t *testing.T) {
 		[]string{"1.0", "1.", "1E0", "+-1", "+", ""})
 }
 
+// TestIntegerGuards pins the checks the spec never trips: integerInvalids drops
+// a candidate the pattern accepts, and parseInteger fails loud on a missing row,
+// a row lacking a bound facet, and an example its pattern rejects.
+func TestIntegerGuards(t *testing.T) {
+	if got := integerInvalids(regexp.MustCompile(`^[0-9]+\.?$`), "-1"); slices.Contains(got, "1.") {
+		t.Errorf("integerInvalids kept %q, which the pattern accepts: %q", "1.", got)
+	}
+	spec := readSpec(t)
+	long := readRows(t)["long"]
+	noBound := builtins.Builtin{Name: "long"}
+	for _, f := range long.Facets {
+		if f.Name != "maxInclusive" {
+			noBound.Facets = append(noBound.Facets, f)
+		}
+	}
+	narrow := builtins.Builtin{Name: "long", Facets: []builtins.Facet{
+		{Name: "pattern", Value: "[0-9]+"}, {Name: "minInclusive", Value: "-5"}, {Name: "maxInclusive", Value: "5"},
+	}}
+	cases := []struct {
+		name string
+		row  builtins.Builtin
+	}{
+		{"no row", builtins.Builtin{}},
+		{"no maxInclusive", noBound},
+		{"example outside the pattern", narrow},
+	}
+	for _, c := range cases {
+		if _, err := parseInteger(spec, c.row); err == nil {
+			t.Errorf("%s: parseInteger succeeded, want an error", c.name)
+		}
+	}
+}
+
 // checkIntegerBars asserts over tv's rows that (a) row's minInclusive and
 // maxInclusive facet values are valid vectors, (b) no valid vector lies outside
 // them, and (c) every invalid vector is one row's pattern rejects, at least one
