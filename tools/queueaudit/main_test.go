@@ -255,6 +255,20 @@ var classRows = []classRow{
 	{"trigger shape: struck ref then trigger dash", blocked("~~#1~~ discharged; #2 closed.\n\ntrigger — the next retro."), nil},
 	{"struck closed ref beside a live open ref", blocked("~~#1~~ and #3."), nil},
 	{"struck open ref beside a live closed ref", blocked("~~#3~~ and #1."), []string{"3 #10"}},
+	{"section ends at the next level-2 heading", map[string]any{
+		"number": 10, "state": "open", "labels": labels("blocked"),
+		"body": "## Goal\n\nDo it.\n\n## Depends on\n\n#1.\n\n### Detail\n\n#2.\n\n## Notes\n\nSee #3." + footerText,
+	}, []string{"3 #10"}},
+	{"a level-3 heading stays inside the section", blocked("#1.\n\n### Still open\n\n#3."), nil},
+	{"a level-1 line stays inside the section", blocked("#1.\n\n```sh\n# re-check\n```\n\n#3."), nil},
+	{"CRLF body: footer stripped, headings found", map[string]any{
+		"number": 10, "state": "open", "labels": labels("blocked"),
+		"body": strings.ReplaceAll(blockedBody(""), "\n", "\r\n"),
+	}, []string{"2 #10"}},
+	{"CRLF ready body carries all six sections", map[string]any{
+		"number": 10, "state": "open", "labels": labels("ready", "kind/bug"),
+		"body": strings.ReplaceAll(readyBody, "\n", "\r\n"),
+	}, nil},
 	{"only live ref absent from the feed", blocked("#999."), nil},
 	{"ref outside the section is not read", blocked("#1."), []string{"3 #10"}},
 
@@ -349,6 +363,22 @@ func TestWriteFailure(t *testing.T) {
 		if stderr.String() != "queueaudit: refused\n" {
 			t.Errorf("stdin %q: stderr %q", stdin, stderr.String())
 		}
+	}
+}
+
+// TestClass2Details pins the two class-2 lines apart: a body with no heading
+// and a heading over an empty section.
+func TestClass2Details(t *testing.T) {
+	code, out, errOut := audit(feedOf(t,
+		map[string]any{"number": 10, "state": "open", "labels": labels("blocked"), "body": "## Goal\n\nDo it."},
+		blocked("")))
+	if code != 0 {
+		t.Fatalf("exit %d, stderr %q", code, errOut)
+	}
+	want := "class 2 BLOCKED, NO DEPENDENCY: #10 no ## Depends on heading\n" +
+		"class 2 BLOCKED, NO DEPENDENCY: #10 ## Depends on is empty\n"
+	if !strings.HasPrefix(out, want) {
+		t.Errorf("stdout %q, want prefix %q", out, want)
 	}
 }
 
