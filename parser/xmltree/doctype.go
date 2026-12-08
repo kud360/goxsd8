@@ -245,7 +245,7 @@ func (sc *subsetScan) scan(s string) error {
 				return err
 			}
 			s = after
-		case strings.ContainsRune(declSpace, rune(s[0])):
+		case xmlchar.IsS(rune(s[0])):
 			s = s[1:]
 		default:
 			return sc.stray(s)
@@ -338,7 +338,7 @@ func (sc *subsetScan) pi(s string) (after string, closed bool, err error) {
 		return "", false, nil
 	}
 	target := body[:end]
-	if sp := strings.IndexAny(target, declSpace); sp >= 0 {
+	if sp := strings.IndexFunc(target, xmlchar.IsS); sp >= 0 {
 		target = target[:sp]
 	}
 	if !isName(target) || strings.EqualFold(target, "xml") {
@@ -378,7 +378,7 @@ func (sc *subsetScan) notation(s string) (after string, closed bool, err error) 
 // Every token ends only at white space, so a literal run on into a keyword or
 // another literal is no literal.
 func notationDecl(body string) (name string, ok bool) {
-	if body == "" || !strings.ContainsRune(declSpace, rune(body[0])) {
+	if body == "" || !xmlchar.IsS(rune(body[0])) {
 		return "", false
 	}
 	toks := splitDecl(body, true)
@@ -438,13 +438,13 @@ func (sc *subsetScan) readElementDecl(body string) error {
 	if !ok {
 		return xsderr.New(xsderr.RuleXMLWellFormed, sc.loc, "%s holds an <!ELEMENT> declaration of %q with %q where S and a contentspec must stand (XML 1.0 [45] elementdecl)", sc.where(), name, excerpt(rest))
 	}
-	spec = strings.TrimRight(spec, declSpace)
+	spec = strings.TrimRightFunc(spec, xmlchar.IsS)
 	if spec == "EMPTY" || spec == "ANY" {
 		return nil
 	}
 	tail, ok, rule := "", false, "[46] contentspec"
 	switch {
-	case strings.HasPrefix(spec, "(") && strings.HasPrefix(strings.TrimLeft(spec[1:], declSpace), "#PCDATA"):
+	case strings.HasPrefix(spec, "(") && strings.HasPrefix(strings.TrimLeftFunc(spec[1:], xmlchar.IsS), "#PCDATA"):
 		tail, ok = mixed(spec)
 		rule += ", [51] Mixed"
 	case strings.HasPrefix(spec, "("):
@@ -463,20 +463,20 @@ func (sc *subsetScan) readElementDecl(body string) error {
 // Mixed naming an element type closes with ")*", no S inside it, and
 // "(#PCDATA)" takes no '?' or '+'.
 func mixed(spec string) (rest string, ok bool) {
-	s := strings.TrimPrefix(strings.TrimLeft(spec[1:], declSpace), "#PCDATA")
+	s := strings.TrimPrefix(strings.TrimLeftFunc(spec[1:], xmlchar.IsS), "#PCDATA")
 	names := false
 	for {
-		after, bar := strings.CutPrefix(strings.TrimLeft(s, declSpace), "|")
+		after, bar := strings.CutPrefix(strings.TrimLeftFunc(s, xmlchar.IsS), "|")
 		if !bar {
 			break
 		}
-		name, after := tokenRun(strings.TrimLeft(after, declSpace))
+		name, after := tokenRun(strings.TrimLeftFunc(after, xmlchar.IsS))
 		if !isName(name) {
 			return "", false
 		}
 		s, names = after, true
 	}
-	s = strings.TrimLeft(s, declSpace)
+	s = strings.TrimLeftFunc(s, xmlchar.IsS)
 	if rest, ok := strings.CutPrefix(s, ")*"); ok {
 		return rest, true
 	}
@@ -499,7 +499,7 @@ func children(spec string) (rest string, ok bool) {
 	seps := []byte{0}
 	s := spec[1:]
 	for {
-		s = strings.TrimLeft(s, declSpace)
+		s = strings.TrimLeftFunc(s, xmlchar.IsS)
 		if after, open := strings.CutPrefix(s, "("); open {
 			seps = append(seps, 0)
 			s = after
@@ -511,7 +511,7 @@ func children(spec string) (rest string, ok bool) {
 		}
 		s = occurrence(after)
 		for {
-			s = strings.TrimLeft(s, declSpace)
+			s = strings.TrimLeftFunc(s, xmlchar.IsS)
 			if s == "" {
 				return "", false
 			}
@@ -648,12 +648,12 @@ func enumeration(s string, valid func(string) bool) (toks []string, rest string,
 		return nil, "", false
 	}
 	for {
-		tok, after := tokenRun(strings.TrimLeft(s, declSpace))
+		tok, after := tokenRun(strings.TrimLeftFunc(s, xmlchar.IsS))
 		if !valid(tok) {
 			return nil, "", false
 		}
 		toks = append(toks, tok)
-		s = strings.TrimLeft(after, declSpace)
+		s = strings.TrimLeftFunc(after, xmlchar.IsS)
 		if rest, ok := strings.CutPrefix(s, ")"); ok {
 			return toks, rest, true
 		}
@@ -961,7 +961,7 @@ func nextEntityRef(s string) (name, after string, ok bool) {
 // cutSpace reports whether s opens with S (XML 1.0 [3]), returning s with its
 // leading S removed.
 func cutSpace(s string) (rest string, spaced bool) {
-	rest = strings.TrimLeft(s, declSpace)
+	rest = strings.TrimLeftFunc(s, xmlchar.IsS)
 	return rest, len(rest) < len(s)
 }
 
@@ -970,7 +970,7 @@ func cutSpace(s string) (rest string, spaced bool) {
 // well-formed <!ELEMENT> or <!ATTLIST> declaration a Name, an Nmtoken or a
 // keyword — and what follows it.
 func tokenRun(s string) (tok, rest string) {
-	end := strings.IndexAny(s, declSpace+`"'()|,?*+`)
+	end := strings.IndexFunc(s, func(r rune) bool { return xmlchar.IsS(r) || strings.ContainsRune(`"'()|,?*+`, r) })
 	if end < 0 {
 		return s, ""
 	}
@@ -1012,7 +1012,7 @@ func (sc *subsetScan) noPEReference(body string) error {
 // only. The declared name and the NDataDecl's Name hold no colon (colonFault).
 // A SystemLiteral and a PubidLiteral recognize no reference.
 func (sc *subsetScan) readEntityDecl(body string) (entityDecl, bool, error) {
-	if body == "" || !strings.ContainsRune(declSpace, rune(body[0])) {
+	if body == "" || !xmlchar.IsS(rune(body[0])) {
 		return entityDecl{}, false, xsderr.New(xsderr.RuleXMLWellFormed, sc.loc, "%s holds an <!ENTITY> declaration with no S after its keyword (XML 1.0 [71] GEDecl, [72] PEDecl)", sc.where())
 	}
 	toks := entityDefTokens(body)
@@ -1231,7 +1231,7 @@ func (sc *subsetScan) stray(s string) error {
 // directive's closing '>': S alone may stand there (XML 1.0 [28]
 // doctypedecl), and any other text is a fault.
 func (sc *subsetScan) subsetEnd(after string) error {
-	rest := strings.TrimLeft(after, declSpace)
+	rest := strings.TrimLeftFunc(after, xmlchar.IsS)
 	if rest == "" {
 		return nil
 	}
@@ -1245,7 +1245,7 @@ func excerpt(s string) string {
 	if s == "" {
 		return ""
 	}
-	if end := strings.IndexAny(s[1:], declSpace+"<]"); end >= 0 {
+	if end := strings.IndexFunc(s[1:], func(r rune) bool { return xmlchar.IsS(r) || r == '<' || r == ']' }); end >= 0 {
 		s = s[:end+1]
 	}
 	runes := 0
@@ -1470,11 +1470,6 @@ func isLiteral(t string) bool {
 	return len(t) >= 2 && (t[0] == '"' || t[0] == '\'') && strings.IndexByte(t[1:], t[0]) == len(t)-2
 }
 
-// declSpace is XML 1.0's S production: the white space that separates the
-// tokens of a markup declaration, and the only character data that may precede
-// or follow the document element (see outsideRootFault).
-const declSpace = " \t\r\n"
-
 // declTokens splits a markup declaration body on white space, keeping each
 // quoted literal whole and WITH its quotes, so a literal never compares equal
 // to a keyword.
@@ -1500,7 +1495,7 @@ func entityDefTokens(s string) []string {
 func splitDecl(s string, runOn bool) []string {
 	var toks []string
 	for {
-		s = strings.TrimLeft(s, declSpace)
+		s = strings.TrimLeftFunc(s, xmlchar.IsS)
 		if s == "" {
 			return toks
 		}
@@ -1517,11 +1512,7 @@ func splitDecl(s string, runOn bool) []string {
 			s = s[end:]
 			continue
 		}
-		stops := declSpace + `"'`
-		if runOn {
-			stops = declSpace
-		}
-		end := strings.IndexAny(s, stops)
+		end := strings.IndexFunc(s, func(r rune) bool { return xmlchar.IsS(r) || !runOn && (r == '"' || r == '\'') })
 		if end < 0 {
 			return append(toks, s)
 		}
@@ -1533,7 +1524,7 @@ func splitDecl(s string, runOn bool) []string {
 // runEnd reports the index of the first white space in s at or after from, or
 // len(s).
 func runEnd(s string, from int) int {
-	end := strings.IndexAny(s[from:], declSpace)
+	end := strings.IndexFunc(s[from:], xmlchar.IsS)
 	if end < 0 {
 		return len(s)
 	}

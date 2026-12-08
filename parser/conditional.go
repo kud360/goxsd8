@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/kud360/goxsd8/builtin"
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
@@ -392,7 +393,7 @@ func supportedFacet(qn xsd.QName) bool {
 // "locally ·valid· with respect to a simple type definition with {variety} =
 // list and {item type definition} = xs:QName".
 //
-// Items are split by xmlSpaceFields, on XML white space alone, the list
+// Items are split on XML white space alone (xmlchar.IsS), the list
 // separator §3.16.4's list mapping uses, which subsumes the whiteSpace =
 // collapse xs:QName carries: an empty or all-whitespace value is the empty
 // list, the case §4.2.2 calls out.
@@ -419,7 +420,7 @@ func supportedFacet(qn xsd.QName) bool {
 // loc is the attribute's own Loc, from versioningAttr, and both charges are
 // located there, not at the item (#3463).
 func conditionalQNames(el *Element, attr, lexical string, loc xsderr.Loc) ([]xsd.QName, error) {
-	items := xmlSpaceFields(lexical)
+	items := strings.FieldsFunc(lexical, xmlchar.IsS)
 	names := make([]xsd.QName, 0, len(items))
 	for _, item := range items {
 		prefix, local, fault := qnameLexical(item)

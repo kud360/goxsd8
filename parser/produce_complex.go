@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
 )
@@ -3724,7 +3725,7 @@ func (p *producer) namespaceVarietyAndSet(ns string, hasNS bool, notNS string, h
 		variety = xsd.NamespaceConstraintNot
 	}
 	var set []xsd.Namespace
-	for _, tok := range xmlSpaceFields(list) {
+	for _, tok := range strings.FieldsFunc(list, xmlchar.IsS) {
 		switch tok {
 		case "##targetNamespace":
 			set = append(set, xsd.NamespaceName(p.target))
@@ -3774,7 +3775,7 @@ func (p *producer) disallowedNames(el *Element) ([]xsd.QName, []xsd.DisallowedNa
 	attributeWildcard := el.Name().Local() == "anyAttribute"
 	var names []xsd.QName
 	var keywords []xsd.DisallowedNameKeyword
-	for _, tok := range xmlSpaceFields(notQName.Value()) {
+	for _, tok := range strings.FieldsFunc(notQName.Value(), xmlchar.IsS) {
 		if strings.HasPrefix(tok, "##") {
 			kw, err := disallowedNameKeywordOf(tok, attributeWildcard, notQName.Loc())
 			if err != nil {

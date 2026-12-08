@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/internal/xmltok"
 	"github.com/kud360/goxsd8/xsderr"
 )
@@ -432,7 +433,7 @@ func (r *Reader) withinPE(open []string) bool {
 // (collapseSpace). An attribute it defines as CDATA, or not at all, is read as
 // CDATA (§3.3.3's last paragraph). The decoder's value is already steps 1–3's
 // for a value whose source holds neither a reference to a general entity nor a
-// literal #x9, #xA or #xD (attrSpace): the decoder resolves character
+// literal #x9, #xA or #xD (isAttrSpace): the decoder resolves character
 // references and predefined entities and applies §2.11, but not step 3. Every
 // other value is re-read from its source. src reports that raw is document
 // source rather than replacement text; open names the inclusions raw is part
@@ -454,7 +455,7 @@ func (r *Reader) expandAttrs(t xml.StartElement, raw string, src bool, at func(i
 			return nil, xsderr.Wrap(xsderr.RuleXMLWellFormed, loc, fmt.Errorf("%w: the decoder read attribute %d as %s, where the source spells %q", errAttrScan, i+1, rawName(a.Name), excerpt(raw[span.name:])))
 		}
 		attrLoc := r.locAt(at(span.name))
-		if refersToEntity(span.value) || strings.ContainsAny(span.value, attrSpace) {
+		if refersToEntity(span.value) || strings.ContainsFunc(span.value, isAttrSpace) {
 			var b strings.Builder
 			if err := r.attrValue(&b, span.value, src, attrLoc, open); err != nil {
 				return nil, err
@@ -490,9 +491,12 @@ func collapseSpace(v string) string {
 	return strings.Join(strings.FieldsFunc(v, func(c rune) bool { return c == ' ' }), " ")
 }
 
-// attrSpace is the white space §3.3.3's step 3 maps to #x20 and the decoder
-// leaves in an attribute value as it is: declSpace less #x20 itself.
-const attrSpace = "\t\n\r"
+// isAttrSpace reports whether r is white space §3.3.3's step 3 maps to #x20
+// and the decoder leaves in an attribute value as it is: XML 1.0 [3] S less
+// #x20 itself.
+func isAttrSpace(r rune) bool {
+	return r != ' ' && xmlchar.IsS(r)
+}
 
 // attrSpan is one attribute of a start tag's source: name is the byte index
 // of the first byte of its name, prefix included, and value the text between
@@ -537,8 +541,8 @@ func nameStart(seg string) int {
 	if eq < 0 {
 		return 0
 	}
-	name := strings.TrimRight(seg[:eq], declSpace)
-	return strings.LastIndexAny(name, declSpace) + 1
+	name := strings.TrimRightFunc(seg[:eq], xmlchar.IsS)
+	return strings.LastIndexFunc(name, xmlchar.IsS) + 1
 }
 
 // attrValue appends to b the normalized value of s, an attribute value's
@@ -580,7 +584,7 @@ func (r *Reader) attrValue(b *strings.Builder, s string, src bool, loc xsderr.Lo
 		case src && c == '\r' && strings.HasPrefix(s[i+1:], "\n"):
 			b.WriteByte(' ')
 			i++
-		case strings.IndexByte(declSpace, c) >= 0:
+		case xmlchar.IsS(rune(c)):
 			b.WriteByte(' ')
 		default:
 			b.WriteByte(c)

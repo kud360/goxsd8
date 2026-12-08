@@ -358,7 +358,7 @@ func xmlDeclFault(target string, off int64, loc xsderr.Loc) error {
 // the target where the instruction stands, as colonFault's what does.
 func piTargetFault(raw, target string, loc xsderr.Loc, what string) error {
 	rest := raw[len("<?")+len(target):]
-	if strings.HasPrefix(rest, "?>") || strings.TrimLeft(rest, declSpace) != rest {
+	if strings.HasPrefix(rest, "?>") || strings.TrimLeftFunc(rest, xmlchar.IsS) != rest {
 		return nil
 	}
 	next, _ := utf8.DecodeRuneInString(rest)
@@ -648,7 +648,7 @@ func (r *Reader) endElement(t xml.EndElement, loc xsderr.Loc) (*EndElement, erro
 // The fault is located at loc, the token's own start, before the document
 // element or after its end tag (phase ended), each with its own message.
 func (r *Reader) outsideRootFault(raw string, loc xsderr.Loc) error {
-	if strings.Trim(raw, declSpace) == "" {
+	if strings.TrimFunc(raw, xmlchar.IsS) == "" {
 		return nil
 	}
 	if r.phase == ended {

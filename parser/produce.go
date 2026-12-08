@@ -8,6 +8,7 @@ import (
 
 	"github.com/kud360/goxsd8/builtin"
 	"github.com/kud360/goxsd8/internal/nearname"
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/regex"
 	"github.com/kud360/goxsd8/value"
@@ -803,10 +804,11 @@ var (
 	s4sSimpleDerivationSet = s4sDerivationSet{"xs:simpleDerivationSet", []xsd.DerivationMethod{xsd.DerivationList, xsd.DerivationUnion, xsd.DerivationRestriction, xsd.DerivationExtension}}
 )
 
-// admits reports whether lexical is in s's ·lexical space·. Tokens are split by
-// xmlSpaceFields, so a U+00A0 inside a value leaves one token that is no member.
+// admits reports whether lexical is in s's ·lexical space·. Tokens are split on
+// XML white space (xmlchar.IsS), so a U+00A0 inside a value leaves one token
+// that is no member.
 func (s s4sDerivationSet) admits(lexical string) bool {
-	items := xmlSpaceFields(lexical)
+	items := strings.FieldsFunc(lexical, xmlchar.IsS)
 	if len(items) == 1 && items[0] == "#all" {
 		return true
 	}
@@ -2685,7 +2687,7 @@ func (p *producer) constructUnionType(name xsd.QName, elem, union *Element) (*xs
 // charged once, at finalize.
 func (p *producer) unionMembers(union *Element) ([]xsd.SimpleTypeOrRef, error) {
 	memberAttr, _ := union.attr("memberTypes") // absent: the zero Attribute holds no items
-	items := xmlSpaceFields(memberAttr.Value())
+	items := strings.FieldsFunc(memberAttr.Value(), xmlchar.IsS)
 	inlines := childElements(union, xsd.XMLSchemaNS, "simpleType")
 	if len(items) == 0 && len(inlines) == 0 {
 		return nil, xsderr.New(ruleSrcSimpleType, union.Loc(),
@@ -3259,7 +3261,7 @@ func (p *producer) substitutionGroupAffiliations(elem *Element) ([]xsd.QName, er
 		return nil, nil
 	}
 	var heads []xsd.QName
-	for _, item := range xmlSpaceFields(sg.Value()) {
+	for _, item := range strings.FieldsFunc(sg.Value(), xmlchar.IsS) {
 		head, err := p.resolveQName(elem, item, sg)
 		if err != nil {
 			return nil, err
@@ -3355,7 +3357,7 @@ func (p *producer) substitutionGroupHeadType(head xsd.QName) (xsd.TypeDefinition
 		if !has {
 			return xsd.TypeDefinitionRef{Name: anyTypeName}, nil // the head's own {type definition} is case 4
 		}
-		items := xmlSpaceFields(sgAttr.Value())
+		items := strings.FieldsFunc(sgAttr.Value(), xmlchar.IsS)
 		if len(items) == 0 {
 			return xsd.TypeDefinitionRef{Name: anyTypeName}, nil
 		}
@@ -4121,14 +4123,14 @@ func facetValueLexical(kind xsd.FacetKind, lexical string) string {
 	case xsd.FacetLength, xsd.FacetMinLength, xsd.FacetMaxLength, xsd.FacetFractionDigits,
 		xsd.FacetTotalDigits, xsd.FacetWhiteSpace, xsd.FacetExplicitTimezone,
 		xsd.FacetMaxScale, xsd.FacetMinScale:
-		return strings.Join(xmlSpaceFields(lexical), " ")
+		return strings.Join(strings.FieldsFunc(lexical, xmlchar.IsS), " ")
 	default:
 		return lexical
 	}
 }
 
-// collapseTrim strips the four characters §4.3.6's whiteSpace facet is
-// whitespace for — #x9, #xA, #xD, #x20 — from both ends of a lexical form.
+// collapseTrim strips the characters §4.3.6's whiteSpace facet is whitespace
+// for, XML 1.0 [3] S (xmlchar.IsS), from both ends of a lexical form.
 // whiteSpace is fixed to collapse for every datatype the schema for schema
 // documents declares the attributes read here with, and it is applied BEFORE
 // lexical-space membership is tested (§4.1.4), so a padded " true " is the
@@ -4154,26 +4156,10 @@ func facetValueLexical(kind xsd.FacetKind, lexical string) string {
 // with interior whitespace nor its R lexically — but neither names a declared
 // component, since every declared name is an NCName.
 // [producer.namespaceVarietyAndSet] also splits its trimmed value into tokens,
-// and xmlSpaceFields splits a value identically with or without its ends
+// and a split on S splits a value identically with or without its ends
 // trimmed.
 func collapseTrim(lexical string) string {
-	return strings.Trim(lexical, xmlSpace)
-}
-
-// xmlSpace is the four characters §4.3.6's whiteSpace facet is whitespace for:
-// #x9, #xA, #xD, #x20.
-const xmlSpace = "\x09\x0A\x0D\x20"
-
-// xmlSpaceFields splits a list-typed lexical into its items: the maximal runs
-// of characters outside xmlSpace, the XML S production (xml.md [3]). A list
-// value is delimited on #x20 (cvc-datatype-valid, Datatypes §4.1.4 clause 2.2)
-// after whiteSpace = collapse has mapped #x9, #xA and #xD to it (§4.3.6), and on
-// nothing else. strings.Fields is not this split: it also breaks on U+0085,
-// U+00A0, U+1680, U+2028, U+3000 and the other Unicode spaces, so it can cut one
-// valid item in two (U+1680 is an NCName character) or two invalid halves out
-// of one invalid item.
-func xmlSpaceFields(lexical string) []string {
-	return strings.FieldsFunc(lexical, func(r rune) bool { return strings.ContainsRune(xmlSpace, r) })
+	return strings.TrimFunc(lexical, xmlchar.IsS)
 }
 
 // facetCountValue checks a length or digits facet element's value attribute

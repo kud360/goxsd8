@@ -37,6 +37,31 @@ func TestIsChar(t *testing.T) {
 	}
 }
 
+// TestIsS pins XML 1.0 [3] S as its four characters, and as none of the
+// characters unicode.IsSpace adds to them: U+000B, U+0085, U+00A0 and U+2028.
+func TestIsS(t *testing.T) {
+	for _, tc := range []struct {
+		r    rune
+		want bool
+	}{
+		{0x20, true},
+		{0x9, true},
+		{0xD, true},
+		{0xA, true},
+		{0xB, false},
+		{0xC, false},
+		{0x85, false},
+		{0xA0, false},
+		{0x2028, false},
+		{0x0, false},
+		{'a', false},
+	} {
+		if got := IsS(tc.r); got != tc.want {
+			t.Errorf("IsS(%#x) = %v, want %v", tc.r, got, tc.want)
+		}
+	}
+}
+
 // TestIndexNonChar pins IndexNonChar on each side of the invalid-byte and
 // literal-U+FFFD split, and on Chars an over-narrow reading would reject.
 func TestIndexNonChar(t *testing.T) {
