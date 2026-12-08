@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kud360/goxsd8/builtin"
 	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/internal/goshape"
 	"github.com/kud360/goxsd8/loader"
@@ -156,7 +157,8 @@ func TestEmitFastNone(t *testing.T) {
 		{"keyref", `<xs:element name="b" type="xs:boolean"><xs:keyref name="r" refer="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:keyref></xs:element><xs:element name="c" type="xs:token"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:key></xs:element>`, strict.New()},
 		{"governing types", `<xs:element name="t" type="xs:boolean"><xs:alternative test="@x" type="bt"/></xs:element><xs:simpleType name="bt"><xs:restriction base="xs:boolean"/></xs:simpleType>`, strict.New()},
 		{"complex", `<xs:element name="c"><xs:complexType><xs:simpleContent><xs:extension base="xs:boolean"><xs:attribute name="x"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>`, strict.New()},
-		{"list pattern", restrictList("xs:int", `<xs:pattern value="1"/>`), strict.New()},
+		{"list pattern RE2 rejects", restrictList("xs:int", `<xs:pattern value="((\d{100}){100}){100}"/>`), strict.New()},
+		{"list pattern Translate refuses", restrictList("xs:int", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
 		{"list enumeration", restrictList("xs:int", `<xs:enumeration value="1"/>`), strict.New()},
 		{"list assertion", restrictList("xs:int", `<xs:assertion test="count($value) gt 0"/>`), strict.New()},
 		{"list length overflows", restrictList("xs:int", `<xs:length value="99999999999999999999"/>`), strict.New()},
@@ -719,6 +721,66 @@ func TestEmitFastStringList(t *testing.T) {
 	fast := read(t, filepath.Join(dir, fastFileName))
 	assertLines(t, fastFileName, fast, []string{"func decodeL(lexical []byte) (L, error) {", "\t\ts, err := parseL(item)", "func isWhiteSpace(c byte) bool {"}, []string{"func collapseWhiteSpace("})
 	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+}
+
+// TestEmitFastStringListPattern pins the helpers a listRoot's patterns bring
+// to a fast file holding no integer chain: a list of xs:string items, whose
+// leaf has no collapse, restricted by a pattern gets a fast file holding
+// collapseWhiteSpace and rulePatternValid, which its decodeN calls, and no
+// integerPattern, which nothing calls, and type-checks with xsd_gen.go.
+func TestEmitFastStringListPattern(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrictList("xs:string", `<xs:pattern value="a+( a+)*"/>`)+`</xs:schema>`)
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, fastFileName, fast, []string{"func decodeL(lexical []byte) (L, error) {", "func collapseWhiteSpace(lexical []byte) []byte {", `const rulePatternValid xsderr.Rule = "cvc-pattern-valid"`}, []string{"var integerPattern"})
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+}
+
+// TestEmitFastListEmptyPattern pins patternOf's decline of a pattern facet of
+// no values, which xsd.NewFacet builds and the parser gives neither
+// <xs:pattern/> nor <xs:pattern value=""/>, each read as the one value "", so
+// the schema is built through the constructors: a list of xs:int restricted
+// by one, under which codec.Decode charges cvc-pattern-valid on "1 2", gets no
+// fast function, where the empty join of its values would match every
+// lexical.
+func TestEmitFastListEmptyPattern(t *testing.T) {
+	seeded, err := builtin.Seed(strict.New())
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := xsd.NewSchemaBuilder()
+	var item *xsd.SimpleType
+	for _, st := range seeded {
+		b.AddType(st)
+		if st.Name() == (xsd.QName{Space: xsd.XMLSchemaNS, Local: "int"}) {
+			item = st
+		}
+	}
+	list, err := xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{}, xsd.ListDerivation{Item: xsd.OwnedSimpleType{Definition: item}},
+		xsd.OwnedSimpleType{Definition: xsd.AnySimpleType()}, []xsd.Facet{xsd.NewFacet(xsd.FacetWhiteSpace, []string{"collapse"}, true)}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := xsd.QName{Local: "R"}
+	r, err := xsd.NewSimpleType(xsderr.Loc{}, name, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: list},
+		[]xsd.Facet{xsd.NewFacet(xsd.FacetPattern, nil, false)}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e, err := xsd.NewElementDeclaration(xsderr.Loc{}, xsd.QName{Local: "l"}, xsd.TypeDefinitionRef{Name: name}, nil, xsd.NewGlobalScope(), nil, false, nil, nil, nil, false, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.AddType(r)
+	b.AddElement(e)
+	schema, err := b.Finalize()
+	if err != nil {
+		t.Fatalf("Finalize: %v", err)
+	}
+	if src := fastSource(t, schema, strict.New()); src != nil {
+		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
+	}
 }
 
 // restrictInt is an element i whose anonymous simple type restricts xs:int by

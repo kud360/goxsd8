@@ -40,5 +40,17 @@ type Decimals []big.Rat
 // Pat is generated from element {urn:lists}pat declared at lists.xsd:76:3.
 type Pat []int32
 
-// Enum is generated from element {urn:lists}enum declared at lists.xsd:83:3.
+// Steps is generated from element {urn:lists}steps declared at lists.xsd:83:3.
+type Steps []int32
+
+// Either is generated from element {urn:lists}either declared at lists.xsd:90:3.
+type Either []int32
+
+// Letters is generated from element {urn:lists}letters declared at lists.xsd:98:3.
+type Letters []string
+
+// Marks is generated from element {urn:lists}marks declared at lists.xsd:108:3.
+type Marks []int32
+
+// Enum is generated from element {urn:lists}enum declared at lists.xsd:118:3.
 type Enum []int32

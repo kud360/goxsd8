@@ -136,9 +136,8 @@ func elementOf[N any](local, valid string, decode, entry func([]byte) (N, error)
 }
 
 // elements are lists.xsd's top-level elements given a fast function, in
-// document order: all but pat and enum, whose list types carry a pattern
-// and an enumeration, which TestFastGolden in package codegen holds to no
-// DecodePat and no DecodeEnum.
+// document order: all but enum, whose list type carries an enumeration,
+// which TestFastGolden in package codegen holds to no DecodeEnum.
 var elements = []element{
 	elementOf("bools", "true", decodeBools, DecodeBools),
 	elementOf("ints", "1", decodeInts, DecodeInts),
@@ -151,6 +150,11 @@ var elements = []element{
 	elementOf("collapsed", "1", decodeCollapsed, DecodeCollapsed),
 	elementOf("integers", "1", decodeIntegers, DecodeIntegers),
 	elementOf("decimals", "1.5", decodeDecimals, DecodeDecimals),
+	elementOf("pat", "1", decodePat, DecodePat),
+	elementOf("steps", "1", decodeSteps, DecodeSteps),
+	elementOf("either", "3", decodeEither, DecodeEither),
+	elementOf("letters", "a", decodeLetters, DecodeLetters),
+	elementOf("marks", "1", decodeMarks, DecodeMarks),
 }
 
 // elementNamed is the element of elements whose local name is local.
@@ -187,7 +191,17 @@ type contentRow struct {
 //     which codec.Decode gives as an empty slice that is not nil;
 //   - under integers and decimals, items past int64's range and the zero
 //     and leading- or trailing-point lexicals decode reflect.DeepEqual to
-//     codec's big.Int and big.Rat items.
+//     codec's big.Int and big.Rat items;
+//   - "1\t 2" and " 1  2\n" under pat match \d( \d)* only once collapsed;
+//   - "12 3" under pat holds "2 3", which matches \d( \d)* unanchored;
+//   - "9999999999" and "1 2147483648" under pat fail both the pattern and an
+//     item's maxInclusive, which codec charges to the pattern;
+//   - "2 3" under steps matches digits' pattern and not the restriction's,
+//     which a match of either step's alone accepts;
+//   - "1 2" under either matches one of its step's two values and not the
+//     other, which a match of both rejects;
+//   - "50 101" under marks matches its pattern and holds an item failing its
+//     maxInclusive, and "-0" the reverse.
 var contentRows = []contentRow{
 	{"bools", "", ""},
 	{"bools", "   ", ""},
@@ -249,6 +263,31 @@ var contentRows = []contentRow{
 	{"decimals", "1.50 -.0 5. 0 +.5 -0.0 123456789012345678901234567890.5", ""},
 	{"decimals", "1 1e3", "cvc-type: cvc-datatype-valid"},
 	{"decimals", "1/2", "cvc-type: cvc-datatype-valid"},
+	{"pat", "1", ""},
+	{"pat", "1 2 3", ""},
+	{"pat", "1\t 2", ""},
+	{"pat", " 1  2\n", ""},
+	{"pat", "12 3", "cvc-type: cvc-pattern-valid"},
+	{"pat", "1 2x", "cvc-type: cvc-pattern-valid"},
+	{"pat", "9999999999", "cvc-type: cvc-pattern-valid"},
+	{"pat", "1 2147483648", "cvc-type: cvc-pattern-valid"},
+	{"steps", "1 2", ""},
+	{"steps", " 1\n2 ", ""},
+	{"steps", "2 3", "cvc-type: cvc-pattern-valid"},
+	{"steps", "12", "cvc-type: cvc-pattern-valid"},
+	{"either", "1 2", ""},
+	{"either", " 1\r\n2", ""},
+	{"either", "1 2 3", "cvc-type: cvc-pattern-valid"},
+	{"either", "31 2", "cvc-type: cvc-pattern-valid"},
+	{"either", "4", "cvc-type: cvc-pattern-valid"},
+	{"letters", " ab\tc ", ""},
+	{"letters", "a b c", ""},
+	{"letters", "a d", "cvc-type: cvc-pattern-valid"},
+	{"letters", "ab\u00a0c", "cvc-type: cvc-pattern-valid"},
+	{"marks", "0 50 100", ""},
+	{"marks", " 7\t\t8 ", ""},
+	{"marks", "50 101", "cvc-type: cvc-maxInclusive-valid"},
+	{"marks", "-0", "cvc-type: cvc-pattern-valid"},
 }
 
 // xsiTag opens a start tag of the element local binding the prefix xsi to the
@@ -291,7 +330,8 @@ func structuralRows(el element) []documentRow {
 
 // emptyRows are the documents whose document element is empty, one per
 // element, and codec.Decode[N]'s outcome on each: the list of no item, which
-// five's length and atLeast's minLength reject.
+// five's length and atLeast's minLength reject, and the pattern of each of
+// pat, steps, either, letters and marks.
 var emptyRows = []documentRow{
 	{`<bools xmlns="urn:lists"/>`, ""},
 	{`<ints xmlns="urn:lists"/>`, ""},
@@ -304,6 +344,11 @@ var emptyRows = []documentRow{
 	{`<collapsed xmlns="urn:lists"/>`, ""},
 	{`<integers xmlns="urn:lists"/>`, ""},
 	{`<decimals xmlns="urn:lists"/>`, ""},
+	{`<pat xmlns="urn:lists"/>`, "cvc-type: cvc-pattern-valid"},
+	{`<steps xmlns="urn:lists"/>`, "cvc-type: cvc-pattern-valid"},
+	{`<either xmlns="urn:lists"/>`, "cvc-type: cvc-pattern-valid"},
+	{`<letters xmlns="urn:lists"/>`, "cvc-type: cvc-pattern-valid"},
+	{`<marks xmlns="urn:lists"/>`, "cvc-type: cvc-pattern-valid"},
 }
 
 // checkEntry fails unless entry, the DecodeN of the element local, keeps on
@@ -354,7 +399,7 @@ func allRows(t testing.TB) []elementRow {
 
 // validRows and invalidRows are allRows' documents codec.Decode decodes and
 // does not, the figures TestDecodeLists quotes.
-const validRows, invalidRows = 88, 104
+const validRows, invalidRows = 120, 157
 
 // TestDecodeLists holds each element's DecodeN to codec.Decode[N] on strict's
 // backend over allRows, distinct documents: each valid row is decided,
