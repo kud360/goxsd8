@@ -25,7 +25,8 @@ type typeVectors struct {
 	// narrow representation cannot hold; Parse must surface a mapping error,
 	// never a validity verdict (the widest-space discipline, value.Backend doc).
 	// It is empty for primitives, whose representation is the widest — the slot
-	// exists for derived-type backends and is exercised once one lands.
+	// exists for a backend mapping a derived type to a representation
+	// narrower than that type's value space, and is exercised once one lands.
 	narrowReject []string
 	// applicableFacets are the type's applicable constraining facets in spec
 	// order (cos-applicable-facets, §4.1.5). checkCapabilities asserts the value
