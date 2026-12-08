@@ -122,8 +122,126 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+  <xs:element name="three">
+    <xs:simpleType>
+      <xs:restriction base="minTwo">
+        <xs:length value="3"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="choices">
+    <xs:simpleType>
+      <xs:restriction base="intList">
+        <xs:enumeration value="1 2"/>
+        <xs:enumeration value=" 3  4 5 "/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="words">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:string"/>
+        </xs:simpleType>
+        <xs:enumeration value="a b"/>
+        <xs:enumeration value="c&#xA0;d"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="amounts">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:decimal"/>
+        </xs:simpleType>
+        <xs:enumeration value="0 1.5"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="bigs">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:integer"/>
+        </xs:simpleType>
+        <xs:enumeration value="99999999999999999999 -1"/>
+        <xs:enumeration value="0"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="flags">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:boolean"/>
+        </xs:simpleType>
+        <xs:enumeration value="true false"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="blank">
+    <xs:simpleType>
+      <xs:restriction base="intList">
+        <xs:enumeration value=""/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="enumLength">
+    <xs:simpleType>
+      <xs:restriction base="intList">
+        <xs:enumeration value="1 2"/>
+        <xs:length value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="lengthEnum">
+    <xs:simpleType>
+      <xs:restriction base="intList">
+        <xs:length value="2"/>
+        <xs:enumeration value="1 2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="baseLength">
+    <xs:simpleType>
+      <xs:restriction base="pair">
+        <xs:enumeration value="1 2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="baseEnum">
+    <xs:simpleType>
+      <xs:restriction base="oneTwo">
+        <xs:length value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="patEnum">
+    <xs:simpleType>
+      <xs:restriction base="intList">
+        <xs:pattern value="\d( \d)*"/>
+        <xs:enumeration value="1 2"/>
+        <xs:enumeration value="3"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
   <xs:simpleType name="intList">
     <xs:list itemType="xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="pair">
+    <xs:restriction base="intList">
+      <xs:length value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="oneTwo">
+    <xs:restriction base="intList">
+      <xs:enumeration value="1 2"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="minTwo">
+    <xs:restriction base="intList">
+      <xs:minLength value="2"/>
+    </xs:restriction>
   </xs:simpleType>
   <xs:simpleType name="digits">
     <xs:restriction base="intList">
