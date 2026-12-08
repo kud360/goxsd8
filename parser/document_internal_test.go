@@ -7,6 +7,7 @@ import (
 	"unicode/utf16"
 
 	"github.com/kud360/goxsd8/xsd"
+	"github.com/kud360/goxsd8/xsderr"
 )
 
 // rawTreeDoc is this file's own fixture: a well-formed schema document carrying
@@ -94,6 +95,77 @@ func TestReadDocumentBaseURIInheritAndOverride(t *testing.T) {
 	}
 	if got := child.baseURI; got != "http://example.org/base/sub/" {
 		t.Errorf("overridden base URI = %q, want %q", got, "http://example.org/base/sub/")
+	}
+}
+
+// This test is package-internal because composeBaseURI is unexported. Its rows
+// pin each arm of the split composeBaseURI's doc states: the url.ResolveReference
+// arm (absolute or network-path parent base, absolute or network-path value),
+// the path-wise arm (a relative or rooted value against a relative or rooted
+// parent base, with and without a directory-naming last segment, and with a
+// ":" in the result's first segment), the path-less value, and the empty value.
+func TestComposeBaseURI(t *testing.T) {
+	tests := []struct {
+		name, parent, value, want string
+	}{
+		{"empty value inherits", "s/a.xsd", "", "s/a.xsd"},
+		{"absolute parent base", "http://host/dir/main.xsd", "../up/", "http://host/up/"},
+		{"absolute value wins", "s/a.xsd", "http://other.org/x/", "http://other.org/x/"},
+		{"absolute value loses dot segments", "s/a.xsd", "http://other.org/a/../x/", "http://other.org/x/"},
+		{"rooted value on relative parent", "s/a.xsd", "/x/", "/x/"},
+		{"network-path value keeps authority", "s/a.xsd", "//host/x/", "//host/x/"},
+		{"relative value keeps trailing slash", "s/a.xsd", "sub/", "s/sub/"},
+		{"relative value without trailing slash", "s/a.xsd", "sub", "s/sub"},
+		{"dot segments", "s/a.xsd", "../up/", "up/"},
+		{"dot names a directory", "s/a.xsd", ".", "s/"},
+		{"dot-dot names a directory", "s/a/b.xsd", "..", "s/"},
+		{"rooted value is not escaped", "s/a.xsd", "/a b/", "/a b/"},
+		{"rooted value is cleaned", "s/a.xsd", "/x/../y/./", "/y/"},
+		{"rooted value names the root", "s/a.xsd", "/", "/"},
+		{"rooted parent base is not escaped", "/abs/a.xsd", "a b/", "/abs/a b/"},
+		{"rooted parent base dot segments stop at the root", "/abs/a.xsd", "../../x/", "/x/"},
+		{"rooted parent base dot-dot names the root", "/a.xsd", "..", "/"},
+		{"colon in a first segment keeps its dot", "a.xsd", "./x:y/", "./x:y/"},
+		{"colon in a first segment reached by dot-dot", "s/a.xsd", "../x:y/", "./x:y/"},
+		{"colon in a later segment", "s/a.xsd", "./x:y/", "s/x:y/"},
+		{"value query and fragment are not joined", "s/a/b.xsd", "..#f", "s/#f"},
+		{"value query is not cleaned", "s/a.xsd", "sub?x/../y", "s/sub?x/../y"},
+		{"directory value with a fragment keeps its slash", "s/a.xsd", "sub/#f", "s/sub/#f"},
+		{"parent query is not joined", "s/a.xsd?x/y", "sub/", "s/sub/"},
+		{"network-path parent base keeps authority", "//host/d/a.xsd", "sub/", "//host/d/sub/"},
+		{"fragment-only value keeps parent path", "s/a.xsd#old", "#f", "s/a.xsd#f"},
+		{"query-only value replaces parent query", "s/a.xsd?x#old", "?q", "s/a.xsd?q"},
+		{"empty query replaces parent query", "s/a.xsd?x", "?", "s/a.xsd?"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := composeBaseURI(tt.parent, tt.value)
+			if err != nil {
+				t.Fatalf("composeBaseURI(%q, %q): %v", tt.parent, tt.value, err)
+			}
+			if got != tt.want {
+				t.Errorf("composeBaseURI(%q, %q) = %q, want %q", tt.parent, tt.value, got, tt.want)
+			}
+		})
+	}
+}
+
+// This test is package-internal for the same reason as TestComposeBaseURI. It
+// pins that an xml:base value, or a parent base under a non-empty value, that
+// net/url cannot parse is charged by ReadDocument as an xml-wf error, whichever
+// arm of composeBaseURI's split the parseable half would select.
+func TestReadDocumentUnparsableXMLBase(t *testing.T) {
+	tests := []struct{ uri, xmlBase string }{
+		{"http://host/dir/main.xsd", "%zz"},
+		{"s/a.xsd", "%zz"},
+		{"%zz/a.xsd", "sub/"},
+	}
+	for _, tt := range tests {
+		doc := `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xml:base="` + tt.xmlBase + `"/>`
+		_, err := ReadDocument(tt.uri, strings.NewReader(doc))
+		if rule, ok := xsderr.RuleOf(err); !ok || rule != xsderr.RuleXMLWellFormed {
+			t.Errorf("ReadDocument(%q) with xml:base=%q: error %v, rule %q (%v), want %q", tt.uri, tt.xmlBase, err, rule, ok, xsderr.RuleXMLWellFormed)
+		}
 	}
 }
 
