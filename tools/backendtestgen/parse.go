@@ -344,9 +344,6 @@ func decimalInvalids(re *regexp.Regexp, lexicals []string) []string {
 // unsignedInt's vectors. No lexical carries whitespace: whiteSpace collapse
 // (§4.3.6) normalizes before the lexical mapping runs (§4.1.4).
 func parseInteger(spec string, row builtins.Builtin) (typeVectors, error) {
-	if row.Name == "" {
-		return typeVectors{}, fmt.Errorf("no builtin row")
-	}
 	re, lo, hi, err := integerFacets(row)
 	if err != nil {
 		return typeVectors{}, err
