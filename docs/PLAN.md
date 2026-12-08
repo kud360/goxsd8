@@ -257,9 +257,8 @@ Rows 1–4 share `codegen/fast.go`, "# The Emitter seam" and `fastGoldens`. They
 ### Next planning action
 
 1. **Take Tier A rows 1–4 in order, and row 5 beside them.** Each post-land pass re-reads `fastcensus` and files the next slice from its largest row. The string pattern and enumeration slices follow #4563. The numeric pattern, enumeration and totalDigits residues follow #4536. The 1297-case one-particle sequence row needs a probe of what its cases punt on before it is filed.
-2. **#779's post-land `docs/LOG` entry is not on `main`.** Its follow-ups are filed as #4559, #4560 and #4561. Land that entry, or record its absence, before the next post-land pass.
-3. **Consult libuser at #4512's landing**, on the backend-author surface.
-4. **The next `/retro` is due 2026-12-13.** It discharges #4498, #4515, #4516, #4524, #4531, #4537, #4559, #4560 and #3273. It reads the product share of the last two windows: 7 of 11 sessions, then 9 of 11.
+2. **Consult libuser at #4512's landing**, on the backend-author surface.
+3. **The next `/retro` is due 2026-12-13.** It discharges #4498, #4515, #4516, #4524, #4531, #4537, #4559, #4560 and #3273. It reads the product share of the last two windows: 7 of 11 sessions, then 9 of 11.
 5. **Owed to a human:** #1885, #2081, #1790, #2022, #2749, #3031 and #3791, the ref deletions listed above, and PRs #3337 and #2735.
 
 ## Milestones
