@@ -765,6 +765,22 @@ func TestEmitFastListCountImport(t *testing.T) {
 	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 }
 
+// TestEmitFastListEnumerationImport pins the imports a listRoot's
+// enumeration stage brings: a list of xs:boolean restricted by an
+// enumeration, whose entry DecodeL would redeclare the type DecodeL of the
+// element decodeL, which gets no fast function, its one particle z occurring
+// at most twice, gets a fast file holding decodeL and no entry, whose
+// entrySource would import slices, and type-checks with xsd_gen.go, so the
+// stage imports slices and xsderr itself.
+func TestEmitFastListEnumerationImport(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrictList("xs:boolean", `<xs:enumeration value="true false"/>`)+`<xs:element name="decodeL"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element></xs:schema>`)
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, fastFileName, fast, []string{"func decodeL(lexical []byte) (L, error) {", "\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\""}, []string{"func DecodeL(", "func admitted("})
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+}
+
 // TestEmitFastStringList pins the helpers a listRoot of xs:string items
 // alone calls: its fast file holds no collapseWhiteSpace, which no function
 // it renders calls, and isWhiteSpace, which nextItem calls, and type-checks
