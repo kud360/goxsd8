@@ -516,7 +516,7 @@ func TestUnsignedIntVectors(t *testing.T) {
 // TestIntegerGuards pins the checks the spec never trips: integerInvalids drops
 // a candidate the pattern accepts, integerFacets fails loud on a row lacking its
 // pattern facet, and parseInteger on a missing row, a row lacking a bound facet,
-// and an example its pattern rejects.
+// an example its pattern rejects and an example that is no base-10 integer.
 func TestIntegerGuards(t *testing.T) {
 	if got := integerInvalids(regexp.MustCompile(`^[0-9]+\.?$`), "-1"); slices.Contains(got, "1.") {
 		t.Errorf("integerInvalids kept %q, which the pattern accepts: %q", "1.", got)
@@ -553,6 +553,16 @@ func TestIntegerGuards(t *testing.T) {
 		if _, err := parseInteger(spec, c.row); err == nil {
 			t.Errorf("%s: parseInteger succeeded, want an error", c.name)
 		}
+	}
+	// A spec whose example is no base-10 integer, under a pattern admitting it.
+	synthetic := "id=\"decimal-lexical-representation\"\n`(\\+|-)?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)`\nid=\"decimal-facets\"\n" +
+		"id=\"integer-lexical-representation\" For example: 1, x. id=\"integer-canonical-repr\"\n" +
+		"id=\"long-lexical-representation\" For example: 1. id=\"long-canonical-repr\"\n"
+	anything := builtins.Builtin{Name: "long", Facets: []builtins.Facet{
+		{Name: "pattern", Value: ".*"}, {Name: "minInclusive", Value: "-5"}, {Name: "maxInclusive", Value: "5"},
+	}}
+	if _, err := parseInteger(synthetic, anything); err == nil {
+		t.Error("example outside base-10: parseInteger succeeded, want an error")
 	}
 }
 
