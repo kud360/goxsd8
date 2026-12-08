@@ -199,7 +199,7 @@ func composeBaseURI(parentBase, value string) (string, error) {
 	if ref.Path == "" {
 		kept, _, _ := strings.Cut(parentBase, "#")
 		if ref.RawQuery != "" || ref.ForceQuery {
-			kept, _, _ = strings.Cut(kept, "?")
+			kept, _ = cutPath(parentBase)
 		}
 		return kept + value, nil
 	}
