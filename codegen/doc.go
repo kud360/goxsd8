@@ -1179,17 +1179,17 @@
 // and maxExclusive, so any fractionDigits, 0 among them, declines it. A
 // declaration whose type, one of whose complex type's leaf types, or whose
 // list's {item type definition}, has an enumeration, totalDigits, an
-// assertion or a pattern of any other {value} therefore gets no fast function, and neither does one
-// whose list type has an assertion, a pattern that regex.Translate or regexp
-// refuses, or an enumeration the list bullet above does not admit. The fast
-// function of an atomic simple type chains the whiteSpace stage, then, for an
-// integer, the pattern stage, compiled at generation time from
-// regex.Translate's output into a standard-library regexp, the Emitter's
-// function, and a stage per bound facet, comparing sign and digits with the
-// bound's {value} folded to a canonical integer; and, for big.Rat, the
-// Emitter's function and then a stage per bound facet, comparing in
-// xs:decimal's value space the sign, integer digits and fractional digits of
-// the lexical that function accepted with the bound's {value} folded to a
+// assertion or a pattern of any other {value} therefore gets no fast
+// function, and neither does one whose list type has an assertion, a pattern
+// that regex.Translate or regexp refuses, or an enumeration the list bullet
+// above does not admit. The fast function of an atomic simple type chains the
+// whiteSpace stage, then, for an integer, the pattern stage, compiled at
+// generation time from regex.Translate's output into a standard-library
+// regexp, the Emitter's function, and a stage per bound facet, comparing sign
+// and digits with the bound's {value} folded to a canonical integer; and, for
+// big.Rat, the Emitter's function and then a stage per bound facet, comparing
+// in xs:decimal's value space the sign, integer digits and fractional digits
+// of the lexical that function accepted with the bound's {value} folded to a
 // canonical decimal. Each bound stage, in {facets} order, the order codec's
 // runtime path tests them in, rejects a value equal to the {value} of a
 // minExclusive or maxExclusive (cvc-minExclusive-valid,
