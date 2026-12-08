@@ -176,6 +176,24 @@ func (decimalEmitter) Emit(target reflect.Type) (fn string, imports []string, ok
 }`, target, ruleDatatypeValid, decimalRejection, zero, conversion), imports, true
 }
 
+// EmitAppend answers ok for a target in decimalTargets and false for every
+// other, big.Int and big.Rat among them. The function it emits appends v in
+// base 10 as strconv's AppendInt or AppendUint does, which is
+// canonicalDecimal's form of an integer (f-decimalCanmap through
+// f-noDecCanMap).
+func (decimalEmitter) EmitAppend(target reflect.Type) (fn string, imports []string, ok bool) {
+	if !slices.Contains(decimalTargets, target) {
+		return "", nil, false
+	}
+	call := "strconv.AppendInt(dst, int64(v), 10)"
+	if target.Kind() >= reflect.Uint8 {
+		call = "strconv.AppendUint(dst, uint64(v), 10)"
+	}
+	return fmt.Sprintf(`func(dst []byte, v %s) []byte {
+	return %s
+}`, target, call), []string{"strconv"}, true
+}
+
 // integral is the source of the step of decimalEmitter's function to target,
 // an integer whose zero value zero spells, that answers a plain error where
 // the value has a nonzero fractional digit.

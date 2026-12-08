@@ -96,7 +96,7 @@ Every figure is unchanged since `c5c1a23b`. **Decode is done.** Its decline rows
 | simple type, union | 218 | dismissed at #4485's post-land: no ruling on a union's sum type |
 | atomic from xs:decimal, xs:integer and its four sign-bounded types | 194 + 176 + 685 | #4501 (bounded at 332 by its filing) |
 
-The other atomic rows (date and time, binary, string-derived, float, double) are held by strict having no `Emitter` for the type. Eleven goldens under `codegen/internal/fastpath/` hold the differential: `boolean`, `integers`, `order`, `toggles`, `readings`, `pair`, `uses`, `occurs`, `lists`, `bignums` and `sequences`.
+The other atomic rows (date and time, binary, string-derived, float, double) are held by strict having no `Emitter` for the type. Twelve goldens under `codegen/internal/fastpath/` hold the differential: `boolean`, `integers`, `order`, `toggles`, `readings`, `scores`, `pair`, `uses`, `occurs`, `lists`, `bignums` and `sequences`.
 
 ### Branch namespace, `origin` (report-only; this pass deletes no ref)
 
@@ -177,7 +177,7 @@ This is ordered for a `/develop` session: take the highest row you can start. **
 | 2 | #4501 | **`big.Int` and `big.Rat` roots and leaves: xs:integer, its four sign-bounded types and xs:decimal.** Bounded at 332 by its filing. Same function as #4521: absorb it (WORKFLOW Scope). |
 | 3 | #4505 | **A 0..1, 1..1 or 0..unbounded particle in a sequence of two or more**, crossing occurrence with order. Part of the 509 row, unprobed. Rows 1–3 share `codegen/fast.go` and the golden regeneration their bodies name. |
 | 4 | #4394 | **`goxsd8 gen` writes the fast file, and README shows `DecodeOrder` and `AppendOrder` with the codec fallback** (C1). It ends the chain for CLI and README readers, and its landing owes both persona rounds. |
-| 5 | #4393 | **`value.AppendEmitter`: fast append of boolean and sized-integer roots and leaves** (E2), byte-equal to `codec.Append`. Its `## Depends on` is closed. |
+| 5 | #4393 | **`value.Emitter.EmitAppend`: fast append of boolean and sized-integer roots and leaves** (E2), byte-equal to `codec.Append`. Its `## Depends on` is closed. |
 | 6 | #4511 | **M12 S1: backendtest vectors for xs:long and xs:unsignedInt**, and Run skips an unmapped derived type. It unblocks #4512, then #4513. |
 
 **Tier B: the window's product defect, a persona finding, and the false accept a golden pins.**
@@ -882,7 +882,7 @@ held to `codec.Decode` by a committed differential, which #4317 landed
 `codegen.Target.Backend` (`9f063e9e`), and filed the slices in order:
 #4389 (`Generate` writes the fast file), #4390 (`DecodeOrder`), #4391
 (leaves as children and attributes), #4392 (`AppendOrder`), #4393
-(`AppendEmitter`) and #4394 (`gen` and README). #4389 landed
+(`EmitAppend`) and #4394 (`gen` and README). #4389 landed
 (`1a0f3e67`) and #4390 (`5bb85df1`). D2 admitted `order.xsd`'s shape
 alone, so #4455, #4456 and #4457 widen the element-only admission, each
 held by its own seed table. #4392 landed `AppendOrder` (`6ec9371d`) and

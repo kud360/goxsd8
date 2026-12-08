@@ -12,6 +12,7 @@ import (
 	"io"
 	"regexp"
 	"slices"
+	"strconv"
 )
 
 // DecodeReadings is generated from element {urn:readings}readings declared at readings.xsd:4:3.
@@ -83,6 +84,37 @@ func DecodeReadings(data []byte) (Readings, error) {
 		return zero, errUndecided
 	}
 	return v, nil
+}
+
+// AppendReadings is generated from element {urn:readings}readings declared at readings.xsd:4:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendReadings(dst []byte, v Readings) ([]byte, error) {
+	if len(v.Reading) == 0 {
+		return dst, errUnwritten
+	}
+	for _, s := range v.Reading {
+		if s > 2147483647 || s < -2147483648 {
+			return dst, errUnwritten
+		}
+	}
+	out := append(dst, "<readings xmlns=\""...)
+	out = appendEscaped(out, "urn:readings", true)
+	out = append(out, '"')
+	if s := v.Valid; s != nil {
+		out = append(out, " valid=\""...)
+		out = canonicalReadings(out, *s)
+		out = append(out, '"')
+	}
+	out = append(out, '>')
+	for _, s := range v.Reading {
+		out = append(out, "<reading>"...)
+		out = canonicalReadings2(out, s)
+		out = append(out, "</reading>"...)
+	}
+	return append(out, "</readings>"...), nil
 }
 
 // parseReadings is the function an Emitter writes for bool.
@@ -175,6 +207,16 @@ func decodeReadingsReading(lexical []byte) (int32, error) {
 	return int32(v), err
 }
 
+// canonicalReadings is the function an Emitter's EmitAppend writes for bool.
+func canonicalReadings(dst []byte, v bool) []byte {
+	return strconv.AppendBool(dst, v)
+}
+
+// canonicalReadings2 is the function an Emitter's EmitAppend writes for int32.
+func canonicalReadings2(dst []byte, v int32) []byte {
+	return strconv.AppendInt(dst, int64(v), 10)
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -201,6 +243,43 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 		}
 	}
 	return true
+}
+
+// errUnwritten is the error of each Append function on a value it does not
+// write. It wraps errors.ErrUnsupported alone and is no verdict on the value:
+// codec.Append gives that.
+var errUnwritten = fmt.Errorf("the generated fast path does not write this value, codec.Append does: %w", errors.ErrUnsupported)
+
+// appendEscaped appends s to dst escaped for an attribute value delimited by
+// '"' (attr) or for element content: '<', '&' and '>' always, so that "]]>"
+// is never written; '"' and TAB and LF in an attribute value, which XML 1.0
+// §3.3.3 attribute-value normalization would otherwise rewrite to a space;
+// and CR everywhere, which XML 1.0 §2.11 end-of-line handling would otherwise
+// rewrite to LF or remove. Every other character is written as itself, the
+// apostrophe among them.
+func appendEscaped(dst []byte, s string, attr bool) []byte {
+	for i := range len(s) {
+		c := s[i]
+		switch {
+		case c == '<':
+			dst = append(dst, "&lt;"...)
+		case c == '&':
+			dst = append(dst, "&amp;"...)
+		case c == '>':
+			dst = append(dst, "&gt;"...)
+		case c == '\r':
+			dst = append(dst, "&#xD;"...)
+		case attr && c == '"':
+			dst = append(dst, "&quot;"...)
+		case attr && c == '\t':
+			dst = append(dst, "&#x9;"...)
+		case attr && c == '\n':
+			dst = append(dst, "&#xA;"...)
+		default:
+			dst = append(dst, c)
+		}
+	}
+	return dst
 }
 
 // whiteSpaceOnly reports whether every character of data is #x20, #x9, #xA

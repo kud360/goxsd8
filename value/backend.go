@@ -76,17 +76,18 @@ type Mapping struct {
 	// or whose canonical form is beyond the backend's capacity (§5.4). Such an
 	// error is not a validity verdict — see the [Mapping] doc.
 	Canonical func(v Value) (string, error)
-	// Emitter, when non-nil, is the source of a generated fast function
-	// equivalent to Parse (see [Emitter]); nil means codegen emits no fast
-	// function for this mapping. It is bound to this Parse and this
+	// Emitter, when non-nil, is the source of generated fast functions
+	// equivalent to Parse and to Canonical (see [Emitter]); nil means codegen
+	// emits neither for this mapping. It is bound to this Parse and this
 	// Canonical: a Mapping built by copying another and replacing either must
 	// drop or replace Emitter.
 	Emitter Emitter
 }
 
-// Emitter writes, at code-generation time, the Go source of a function that
-// maps a whiteSpace-normalized lexical straight to a Go value, in place of a
-// [Mapping]'s Parse. Package codegen owns where that source is emitted, and
+// Emitter writes, at code-generation time, the Go source of functions in place
+// of a [Mapping]'s Parse and Canonical: Emit's maps a whiteSpace-normalized
+// lexical straight to a Go value, and EmitAppend's appends a Go value's
+// canonical lexical. Package codegen owns where that source is emitted, and
 // whether codegen.Generate reaches it.
 type Emitter interface {
 	// Emit returns the source of a Go function literal of type
@@ -102,6 +103,14 @@ type Emitter interface {
 	// function receives no [Context], so the Mapping of a context-dependent
 	// type (QName, NOTATION) carries no Emitter.
 	Emit(target reflect.Type) (fn string, imports []string, ok bool)
+	// EmitAppend is Emit for a function literal of type func(dst []byte, v T)
+	// []byte. The function appends to dst the lexical Canonical renders for
+	// the value whose conversion to target by package codec is v, and nothing
+	// else. ok true states that every v of target is such a conversion and
+	// that Canonical renders that value with a nil error, so the function
+	// checks no facet and cannot fail: a value a type's facets exclude is its
+	// caller's to decline before calling it.
+	EmitAppend(target reflect.Type) (fn string, imports []string, ok bool)
 }
 
 // Backend supplies the lexical↔value mappings for builtin types. A backend

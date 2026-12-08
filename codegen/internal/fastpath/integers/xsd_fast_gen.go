@@ -12,6 +12,7 @@ import (
 	"io"
 	"regexp"
 	"slices"
+	"strconv"
 )
 
 // DecodeLong is generated from element {urn:integers}long declared at integers.xsd:4:3.
@@ -52,6 +53,22 @@ func decodeLong(lexical []byte) (Long, error) {
 	return Long(v), err
 }
 
+// AppendLong is generated from element {urn:integers}long declared at integers.xsd:4:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendLong(dst []byte, v Long) ([]byte, error) {
+	if v > 9223372036854775807 || v < -9223372036854775808 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<long xmlns=\""...)
+	out = appendEscaped(out, "urn:integers", true)
+	out = append(out, "\">"...)
+	out = canonicalLong(out, int64(v))
+	return append(out, "</long>"...), nil
+}
+
 // DecodeInt is generated from element {urn:integers}int declared at integers.xsd:5:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
@@ -88,6 +105,22 @@ func decodeInt(lexical []byte) (Int, error) {
 	}
 	v, err := parseInt(normalized)
 	return Int(v), err
+}
+
+// AppendInt is generated from element {urn:integers}int declared at integers.xsd:5:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendInt(dst []byte, v Int) ([]byte, error) {
+	if v > 2147483647 || v < -2147483648 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<int xmlns=\""...)
+	out = appendEscaped(out, "urn:integers", true)
+	out = append(out, "\">"...)
+	out = canonicalInt(out, int32(v))
+	return append(out, "</int>"...), nil
 }
 
 // DecodeShort is generated from element {urn:integers}short declared at integers.xsd:6:3.
@@ -128,6 +161,22 @@ func decodeShort(lexical []byte) (Short, error) {
 	return Short(v), err
 }
 
+// AppendShort is generated from element {urn:integers}short declared at integers.xsd:6:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendShort(dst []byte, v Short) ([]byte, error) {
+	if v > 32767 || v < -32768 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<short xmlns=\""...)
+	out = appendEscaped(out, "urn:integers", true)
+	out = append(out, "\">"...)
+	out = canonicalShort(out, int16(v))
+	return append(out, "</short>"...), nil
+}
+
 // DecodeByte is generated from element {urn:integers}byte declared at integers.xsd:7:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
@@ -164,6 +213,22 @@ func decodeByte(lexical []byte) (Byte, error) {
 	}
 	v, err := parseByte(normalized)
 	return Byte(v), err
+}
+
+// AppendByte is generated from element {urn:integers}byte declared at integers.xsd:7:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendByte(dst []byte, v Byte) ([]byte, error) {
+	if v > 127 || v < -128 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<byte xmlns=\""...)
+	out = appendEscaped(out, "urn:integers", true)
+	out = append(out, "\">"...)
+	out = canonicalByte(out, int8(v))
+	return append(out, "</byte>"...), nil
 }
 
 // DecodeUnsignedLong is generated from element {urn:integers}unsignedLong declared at integers.xsd:8:3.
@@ -204,6 +269,22 @@ func decodeUnsignedLong(lexical []byte) (UnsignedLong, error) {
 	return UnsignedLong(v), err
 }
 
+// AppendUnsignedLong is generated from element {urn:integers}unsignedLong declared at integers.xsd:8:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendUnsignedLong(dst []byte, v UnsignedLong) ([]byte, error) {
+	if v > 18446744073709551615 || v < 0 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<unsignedLong xmlns=\""...)
+	out = appendEscaped(out, "urn:integers", true)
+	out = append(out, "\">"...)
+	out = canonicalUnsignedLong(out, uint64(v))
+	return append(out, "</unsignedLong>"...), nil
+}
+
 // DecodeUnsignedInt is generated from element {urn:integers}unsignedInt declared at integers.xsd:9:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
@@ -240,6 +321,22 @@ func decodeUnsignedInt(lexical []byte) (UnsignedInt, error) {
 	}
 	v, err := parseUnsignedInt(normalized)
 	return UnsignedInt(v), err
+}
+
+// AppendUnsignedInt is generated from element {urn:integers}unsignedInt declared at integers.xsd:9:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendUnsignedInt(dst []byte, v UnsignedInt) ([]byte, error) {
+	if v > 4294967295 || v < 0 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<unsignedInt xmlns=\""...)
+	out = appendEscaped(out, "urn:integers", true)
+	out = append(out, "\">"...)
+	out = canonicalUnsignedInt(out, uint32(v))
+	return append(out, "</unsignedInt>"...), nil
 }
 
 // DecodeUnsignedShort is generated from element {urn:integers}unsignedShort declared at integers.xsd:10:3.
@@ -280,6 +377,22 @@ func decodeUnsignedShort(lexical []byte) (UnsignedShort, error) {
 	return UnsignedShort(v), err
 }
 
+// AppendUnsignedShort is generated from element {urn:integers}unsignedShort declared at integers.xsd:10:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendUnsignedShort(dst []byte, v UnsignedShort) ([]byte, error) {
+	if v > 65535 || v < 0 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<unsignedShort xmlns=\""...)
+	out = appendEscaped(out, "urn:integers", true)
+	out = append(out, "\">"...)
+	out = canonicalUnsignedShort(out, uint16(v))
+	return append(out, "</unsignedShort>"...), nil
+}
+
 // DecodeUnsignedByte is generated from element {urn:integers}unsignedByte declared at integers.xsd:11:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
@@ -316,6 +429,22 @@ func decodeUnsignedByte(lexical []byte) (UnsignedByte, error) {
 	}
 	v, err := parseUnsignedByte(normalized)
 	return UnsignedByte(v), err
+}
+
+// AppendUnsignedByte is generated from element {urn:integers}unsignedByte declared at integers.xsd:11:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendUnsignedByte(dst []byte, v UnsignedByte) ([]byte, error) {
+	if v > 255 || v < 0 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<unsignedByte xmlns=\""...)
+	out = appendEscaped(out, "urn:integers", true)
+	out = append(out, "\">"...)
+	out = canonicalUnsignedByte(out, uint8(v))
+	return append(out, "</unsignedByte>"...), nil
 }
 
 // DecodePercent is generated from element {urn:integers}percent declared at integers.xsd:12:3.
@@ -356,6 +485,22 @@ func decodePercent(lexical []byte) (Percent, error) {
 	return Percent(v), err
 }
 
+// AppendPercent is generated from element {urn:integers}percent declared at integers.xsd:12:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendPercent(dst []byte, v Percent) ([]byte, error) {
+	if v < 0 || v > 100 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<percent xmlns=\""...)
+	out = appendEscaped(out, "urn:integers", true)
+	out = append(out, "\">"...)
+	out = canonicalInt(out, int32(v))
+	return append(out, "</percent>"...), nil
+}
+
 // DecodeTenth is generated from element {urn:integers}tenth declared at integers.xsd:13:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
@@ -392,6 +537,22 @@ func decodeTenth(lexical []byte) (Tenth, error) {
 	}
 	v, err := parseInt(normalized)
 	return Tenth(v), err
+}
+
+// AppendTenth is generated from element {urn:integers}tenth declared at integers.xsd:13:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendTenth(dst []byte, v Tenth) ([]byte, error) {
+	if v < 0 || v > 10 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<tenth xmlns=\""...)
+	out = appendEscaped(out, "urn:integers", true)
+	out = append(out, "\">"...)
+	out = canonicalInt(out, int32(v))
+	return append(out, "</tenth>"...), nil
 }
 
 // parseLong is the function an Emitter writes for int64.
@@ -444,6 +605,11 @@ func parseLong(lexical []byte) (int64, error) {
 	return int64(magnitude), nil
 }
 
+// canonicalLong is the function an Emitter's EmitAppend writes for int64.
+func canonicalLong(dst []byte, v int64) []byte {
+	return strconv.AppendInt(dst, int64(v), 10)
+}
+
 // parseInt is the function an Emitter writes for int32.
 func parseInt(lexical []byte) (int32, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -492,6 +658,11 @@ func parseInt(lexical []byte) (int32, error) {
 		return int32(-int64(magnitude)), nil
 	}
 	return int32(magnitude), nil
+}
+
+// canonicalInt is the function an Emitter's EmitAppend writes for int32.
+func canonicalInt(dst []byte, v int32) []byte {
+	return strconv.AppendInt(dst, int64(v), 10)
 }
 
 // parseShort is the function an Emitter writes for int16.
@@ -544,6 +715,11 @@ func parseShort(lexical []byte) (int16, error) {
 	return int16(magnitude), nil
 }
 
+// canonicalShort is the function an Emitter's EmitAppend writes for int16.
+func canonicalShort(dst []byte, v int16) []byte {
+	return strconv.AppendInt(dst, int64(v), 10)
+}
+
 // parseByte is the function an Emitter writes for int8.
 func parseByte(lexical []byte) (int8, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -594,6 +770,11 @@ func parseByte(lexical []byte) (int8, error) {
 	return int8(magnitude), nil
 }
 
+// canonicalByte is the function an Emitter's EmitAppend writes for int8.
+func canonicalByte(dst []byte, v int8) []byte {
+	return strconv.AppendInt(dst, int64(v), 10)
+}
+
 // parseUnsignedLong is the function an Emitter writes for uint64.
 func parseUnsignedLong(lexical []byte) (uint64, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -639,6 +820,11 @@ func parseUnsignedLong(lexical []byte) (uint64, error) {
 		magnitude = magnitude*10 + d
 	}
 	return uint64(magnitude), nil
+}
+
+// canonicalUnsignedLong is the function an Emitter's EmitAppend writes for uint64.
+func canonicalUnsignedLong(dst []byte, v uint64) []byte {
+	return strconv.AppendUint(dst, uint64(v), 10)
 }
 
 // parseUnsignedInt is the function an Emitter writes for uint32.
@@ -688,6 +874,11 @@ func parseUnsignedInt(lexical []byte) (uint32, error) {
 	return uint32(magnitude), nil
 }
 
+// canonicalUnsignedInt is the function an Emitter's EmitAppend writes for uint32.
+func canonicalUnsignedInt(dst []byte, v uint32) []byte {
+	return strconv.AppendUint(dst, uint64(v), 10)
+}
+
 // parseUnsignedShort is the function an Emitter writes for uint16.
 func parseUnsignedShort(lexical []byte) (uint16, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -733,6 +924,11 @@ func parseUnsignedShort(lexical []byte) (uint16, error) {
 		magnitude = magnitude*10 + d
 	}
 	return uint16(magnitude), nil
+}
+
+// canonicalUnsignedShort is the function an Emitter's EmitAppend writes for uint16.
+func canonicalUnsignedShort(dst []byte, v uint16) []byte {
+	return strconv.AppendUint(dst, uint64(v), 10)
 }
 
 // parseUnsignedByte is the function an Emitter writes for uint8.
@@ -782,6 +978,11 @@ func parseUnsignedByte(lexical []byte) (uint8, error) {
 	return uint8(magnitude), nil
 }
 
+// canonicalUnsignedByte is the function an Emitter's EmitAppend writes for uint8.
+func canonicalUnsignedByte(dst []byte, v uint8) []byte {
+	return strconv.AppendUint(dst, uint64(v), 10)
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -808,6 +1009,43 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 		}
 	}
 	return true
+}
+
+// errUnwritten is the error of each Append function on a value it does not
+// write. It wraps errors.ErrUnsupported alone and is no verdict on the value:
+// codec.Append gives that.
+var errUnwritten = fmt.Errorf("the generated fast path does not write this value, codec.Append does: %w", errors.ErrUnsupported)
+
+// appendEscaped appends s to dst escaped for an attribute value delimited by
+// '"' (attr) or for element content: '<', '&' and '>' always, so that "]]>"
+// is never written; '"' and TAB and LF in an attribute value, which XML 1.0
+// §3.3.3 attribute-value normalization would otherwise rewrite to a space;
+// and CR everywhere, which XML 1.0 §2.11 end-of-line handling would otherwise
+// rewrite to LF or remove. Every other character is written as itself, the
+// apostrophe among them.
+func appendEscaped(dst []byte, s string, attr bool) []byte {
+	for i := range len(s) {
+		c := s[i]
+		switch {
+		case c == '<':
+			dst = append(dst, "&lt;"...)
+		case c == '&':
+			dst = append(dst, "&amp;"...)
+		case c == '>':
+			dst = append(dst, "&gt;"...)
+		case c == '\r':
+			dst = append(dst, "&#xD;"...)
+		case attr && c == '"':
+			dst = append(dst, "&quot;"...)
+		case attr && c == '\t':
+			dst = append(dst, "&#x9;"...)
+		case attr && c == '\n':
+			dst = append(dst, "&#xA;"...)
+		default:
+			dst = append(dst, c)
+		}
+	}
+	return dst
 }
 
 // rootContent returns the character content of data's document element, ok

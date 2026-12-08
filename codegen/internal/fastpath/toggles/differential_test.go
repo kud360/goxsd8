@@ -367,3 +367,130 @@ func TestDecodeAllocs(t *testing.T) {
 	}
 	t.Logf("%s: DecodeToggles %v allocs/run, codec.Decode[Toggles] %v; of DecodeToggles', the Reader %v, Data %v, content %v, []byte(level's value) %v", allocsDocument, fast, runtime, reader, reads, content, converted-unconverted)
 }
+
+// togglesName is the expanded name of toggles.xsd's element toggles, the name
+// codec.Append writes a Toggles under.
+var togglesName = xsd.QName{Space: "urn:toggles", Local: "toggles"}
+
+// prefix is what each dst checkAppend passes holds, with spare capacity
+// after it.
+const prefix = "PRE"
+
+// level returns a pointer to n, a Toggles' Level.
+func level(n int8) *int8 { return &n }
+
+// valueRow is one Toggles TestAppendToggles compares AppendToggles and
+// codec.Append on, and whether codec.Append writes it.
+type valueRow struct {
+	v       Toggles
+	written bool
+}
+
+// valueRows are true and false on, alone and together, with no level and
+// with level's bounds, -1 and 0, then the values codec writes nothing for: a
+// nil On and an empty one, the last with a level.
+var valueRows = []valueRow{
+	{Toggles{On: []bool{true}}, true},
+	{Toggles{On: []bool{false}}, true},
+	{Toggles{On: []bool{true, false, true}}, true},
+	{Toggles{On: []bool{false}, Level: level(-128)}, true},
+	{Toggles{On: []bool{true}, Level: level(127)}, true},
+	{Toggles{On: []bool{true, false}, Level: level(0)}, true},
+	{Toggles{On: []bool{false}, Level: level(-1)}, true},
+	{Toggles{}, false},
+	{Toggles{On: []bool{}}, false},
+	{Toggles{Level: level(5)}, false},
+}
+
+// valueWritten and valueUnwritten are valueRows' written and unwritten
+// values, the figures TestAppendToggles quotes.
+const valueWritten, valueUnwritten = 7, 3
+
+// checkAppend fails unless AppendToggles keeps on v both arms of the entry
+// contract package codegen's doc states under "The Emitter seam", a dst
+// holding prefix passed, and reports whether AppendToggles wrote v.
+func checkAppend(t testing.TB, schema *xsd.Schema, v Toggles) bool {
+	t.Helper()
+	dst := append(make([]byte, 0, 64), prefix...)
+	got, err := AppendToggles(dst, v)
+	if err != nil {
+		if !errors.Is(err, errors.ErrUnsupported) || string(got) != prefix {
+			t.Errorf("%+v: AppendToggles = (%q, %v), want dst unextended and an error wrapping errors.ErrUnsupported", v, got, err)
+		}
+		return false
+	}
+	want, cerr := codec.Append(nil, schema, strict.New(), togglesName, v)
+	if cerr != nil || string(got) != prefix+string(want) {
+		t.Errorf("%+v: AppendToggles gives %q, a dst holding %q passed; codec.Append gives (%q, %v)", v, got, prefix, want, cerr)
+	}
+	return true
+}
+
+// TestAppendToggles holds AppendToggles to codec.Append on strict's backend
+// over valueRows: each row's written is codec.Append's verdict, and its
+// valueWritten written values are each written and its valueUnwritten others
+// each unwritten.
+func TestAppendToggles(t *testing.T) {
+	schema := parseSchema(t)
+	var written, unwritten int
+	for _, row := range valueRows {
+		if _, err := codec.Append(nil, schema, strict.New(), togglesName, row.v); (err == nil) != row.written {
+			t.Errorf("%+v: codec.Append's error is %v, the row says written %v", row.v, err, row.written)
+		}
+		isWritten := checkAppend(t, schema, row.v)
+		switch {
+		case row.written && isWritten:
+			written++
+		case row.written:
+			t.Errorf("%+v: AppendToggles does not write a value codec.Append writes", row.v)
+		case !isWritten:
+			unwritten++
+		}
+	}
+	if written != valueWritten || unwritten != valueUnwritten || len(valueRows) != valueWritten+valueUnwritten {
+		t.Errorf("%d rows, %d written values written and %d unwritten ones unwritten, want %d and %d", len(valueRows), written, unwritten, valueWritten, valueUnwritten)
+	}
+	t.Logf("%d written values written of %d; %d unwritten values unwritten of %d", written, valueWritten, unwritten, valueUnwritten)
+}
+
+// FuzzAppendToggles runs checkAppend on fuzzed Toggles: On holds the low n
+// bits of bits, n modulo 4, each a bool, nil for 0, and Level is l where
+// hasLevel holds and nil otherwise.
+func FuzzAppendToggles(f *testing.F) {
+	f.Add(uint8(1), uint8(1), false, int8(0))
+	f.Add(uint8(3), uint8(5), true, int8(-128))
+	f.Add(uint8(0), uint8(0), true, int8(127))
+	schema := parseSchema(f)
+	f.Fuzz(func(t *testing.T, n, bits uint8, hasLevel bool, l int8) {
+		var v Toggles
+		for i := range n % 4 {
+			v.On = append(v.On, bits>>i&1 == 1)
+		}
+		if hasLevel {
+			v.Level = &l
+		}
+		checkAppend(t, schema, v)
+	})
+}
+
+// appendAllocs is the testing.AllocsPerRun figure of AppendToggles on the
+// Toggles holding on true and false and level 12, into a dst of capacity
+// 4096.
+const appendAllocs = 0
+
+// TestAppendAllocs pins AppendToggles' allocations on the Toggles holding on
+// true and false and level 12, into a dst of capacity 4096, at appendAllocs,
+// below codec.Append's on the same value and dst, the value and dst made and
+// the schema and backend built outside the measurement.
+func TestAppendAllocs(t *testing.T) {
+	schema := parseSchema(t)
+	backend := strict.New()
+	v := Toggles{On: []bool{true, false}, Level: level(12)}
+	dst := make([]byte, 0, 4096)
+	fast := testing.AllocsPerRun(1000, func() { _, _ = AppendToggles(dst, v) })
+	runtime := testing.AllocsPerRun(1000, func() { _, _ = codec.Append(dst, schema, backend, togglesName, v) })
+	if fast != appendAllocs || fast >= runtime {
+		t.Errorf("AppendToggles: %v allocs/run, want %d, below codec.Append's %v", fast, appendAllocs, runtime)
+	}
+	t.Logf("Toggles{true, false; 12}: AppendToggles %v allocs/run, codec.Append %v", fast, runtime)
+}

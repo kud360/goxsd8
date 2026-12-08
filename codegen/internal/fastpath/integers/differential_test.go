@@ -126,14 +126,38 @@ type element struct {
 	check func(t testing.TB, schema *xsd.Schema, doc []byte) bool
 	// outcome is codecOutcome of codec.Decode[N]'s error on doc.
 	outcome func(schema *xsd.Schema, doc []byte) string
+	// write is, for the value N's integerOf reads lexical as, held false
+	// where it reads none, checkAppend of AppendN on it and whether
+	// codec.Append writes it.
+	write func(t testing.TB, schema *xsd.Schema, lexical string) (held, written, codecWrites bool)
+	// appendAllocs is testing.AllocsPerRun of AppendN on the value N's
+	// integerOf reads lexical as, into dst, and of codec.Append on it.
+	appendAllocs func(schema *xsd.Schema, dst []byte, lexical string) (fast, runtime float64)
 }
 
 // elementOf is the element local, whose type is N, named xsiType, and whose
-// fast function and entry are decode and entry.
-func elementOf[N comparable](local, xsiType string, decode, entry func([]byte) (N, error)) element {
+// fast function and entries are decode, entry and appendEntry.
+func elementOf[N comparable](local, xsiType string, decode, entry func([]byte) (N, error), appendEntry func([]byte, N) ([]byte, error)) element {
+	name := xsd.QName{Space: "urn:integers", Local: local}
 	return element{
 		local:   local,
 		xsiType: xsiType,
+		write: func(t testing.TB, schema *xsd.Schema, lexical string) (held, written, codecWrites bool) {
+			t.Helper()
+			v, held := integerOf[N](lexical)
+			if !held {
+				return false, false, false
+			}
+			_, cerr := codec.Append(nil, schema, strict.New(), name, v)
+			return true, checkAppend(t, schema, name, appendEntry, v), cerr == nil
+		},
+		appendAllocs: func(schema *xsd.Schema, dst []byte, lexical string) (fast, runtime float64) {
+			v, _ := integerOf[N](lexical)
+			backend := strict.New()
+			fast = testing.AllocsPerRun(1000, func() { _, _ = appendEntry(dst, v) })
+			runtime = testing.AllocsPerRun(1000, func() { _, _ = codec.Append(dst, schema, backend, name, v) })
+			return fast, runtime
+		},
 		check: func(t testing.TB, schema *xsd.Schema, doc []byte) bool {
 			t.Helper()
 			return checkEntry(t, schema, local, entry, doc)
@@ -164,16 +188,16 @@ func elementOf[N comparable](local, xsiType string, decode, entry func([]byte) (
 
 // elements are integers.xsd's top-level elements, in document order.
 var elements = []element{
-	elementOf("long", "xs:long", decodeLong, DecodeLong),
-	elementOf("int", "xs:int", decodeInt, DecodeInt),
-	elementOf("short", "xs:short", decodeShort, DecodeShort),
-	elementOf("byte", "xs:byte", decodeByte, DecodeByte),
-	elementOf("unsignedLong", "xs:unsignedLong", decodeUnsignedLong, DecodeUnsignedLong),
-	elementOf("unsignedInt", "xs:unsignedInt", decodeUnsignedInt, DecodeUnsignedInt),
-	elementOf("unsignedShort", "xs:unsignedShort", decodeUnsignedShort, DecodeUnsignedShort),
-	elementOf("unsignedByte", "xs:unsignedByte", decodeUnsignedByte, DecodeUnsignedByte),
-	elementOf("percent", "i:percent", decodePercent, DecodePercent),
-	elementOf("tenth", "", decodeTenth, DecodeTenth),
+	elementOf("long", "xs:long", decodeLong, DecodeLong, AppendLong),
+	elementOf("int", "xs:int", decodeInt, DecodeInt, AppendInt),
+	elementOf("short", "xs:short", decodeShort, DecodeShort, AppendShort),
+	elementOf("byte", "xs:byte", decodeByte, DecodeByte, AppendByte),
+	elementOf("unsignedLong", "xs:unsignedLong", decodeUnsignedLong, DecodeUnsignedLong, AppendUnsignedLong),
+	elementOf("unsignedInt", "xs:unsignedInt", decodeUnsignedInt, DecodeUnsignedInt, AppendUnsignedInt),
+	elementOf("unsignedShort", "xs:unsignedShort", decodeUnsignedShort, DecodeUnsignedShort, AppendUnsignedShort),
+	elementOf("unsignedByte", "xs:unsignedByte", decodeUnsignedByte, DecodeUnsignedByte, AppendUnsignedByte),
+	elementOf("percent", "i:percent", decodePercent, DecodePercent, AppendPercent),
+	elementOf("tenth", "", decodeTenth, DecodeTenth, AppendTenth),
 }
 
 // disagreements counts, for lexical on el, a value disagreement where one
@@ -546,4 +570,123 @@ func TestDecodeAllocs(t *testing.T) {
 		t.Errorf("DecodeInt: %v allocs/run, want %d, below codec.Decode[Int]'s %v", fast, entryAllocs, runtime)
 	}
 	t.Logf("%s: DecodeInt %v allocs/run, codec.Decode[Int] %v", allocsDocument, fast, runtime)
+}
+
+// integerOf returns the value of N that strconv's ParseUint, for an unsigned
+// N, or ParseInt reads lexical as in base 10 at N's width, ok false where it
+// reads none.
+func integerOf[N any](lexical string) (N, bool) {
+	var v N
+	rv := reflect.ValueOf(&v).Elem()
+	if rv.CanUint() {
+		n, err := strconv.ParseUint(lexical, 10, rv.Type().Bits())
+		if err != nil {
+			return v, false
+		}
+		rv.SetUint(n)
+		return v, true
+	}
+	n, err := strconv.ParseInt(lexical, 10, rv.Type().Bits())
+	if err != nil {
+		return v, false
+	}
+	rv.SetInt(n)
+	return v, true
+}
+
+// prefix is what each dst checkAppend passes holds, with spare capacity
+// after it.
+const prefix = "PRE"
+
+// checkAppend fails unless entry, the AppendN of the element name, keeps on v
+// both arms of the entry contract package codegen's doc states under "The
+// Emitter seam", a dst holding prefix passed, and reports whether entry wrote
+// v.
+func checkAppend[N any](t testing.TB, schema *xsd.Schema, name xsd.QName, entry func([]byte, N) ([]byte, error), v N) bool {
+	t.Helper()
+	dst := append(make([]byte, 0, 64), prefix...)
+	got, err := entry(dst, v)
+	if err != nil {
+		if !errors.Is(err, errors.ErrUnsupported) || string(got) != prefix {
+			t.Errorf("%s %v: Append = (%q, %v), want dst unextended and an error wrapping errors.ErrUnsupported", name.Local, v, got, err)
+		}
+		return false
+	}
+	want, cerr := codec.Append(nil, schema, strict.New(), name, v)
+	if cerr != nil || string(got) != prefix+string(want) {
+		t.Errorf("%s %v: Append gives %q, a dst holding %q passed; codec.Append gives (%q, %v)", name.Local, v, got, prefix, want, cerr)
+	}
+	return true
+}
+
+// The (element, seed) pairs TestAppend compares on: appendWritten values
+// codec.Append writes and appendUnwritten ones it does not.
+const appendWritten, appendUnwritten = 259, 57
+
+// TestAppend holds each element's AppendN to codec.Append on strict's
+// backend over the value of each seed integerOf reads, the bounds of every
+// element and each bound ±1 within its Go type among them: codec.Append
+// writes it exactly where decodeN accepts the seed, AppendN writes it exactly
+// where codec.Append does, and appendWritten and appendUnwritten are the
+// counts of each.
+func TestAppend(t *testing.T) {
+	schema := parseSchema(t)
+	var written, unwritten int
+	for _, el := range elements {
+		for _, lexical := range seeds {
+			held, isWritten, codecWrites := el.write(t, schema, lexical)
+			if !held {
+				continue
+			}
+			if codecWrites != el.fast(lexical).accepted {
+				t.Errorf("%s %q: codec.Append writes %v, decode accepts %v", el.local, lexical, codecWrites, el.fast(lexical).accepted)
+			}
+			switch {
+			case codecWrites && isWritten:
+				written++
+			case codecWrites:
+				t.Errorf("%s %q: AppendN does not write a value codec.Append writes", el.local, lexical)
+			case !isWritten:
+				unwritten++
+			}
+		}
+	}
+	if written != appendWritten || unwritten != appendUnwritten {
+		t.Errorf("%d values written and %d unwritten, want %d and %d", written, unwritten, appendWritten, appendUnwritten)
+	}
+	t.Logf("%d elements: %d values written, %d unwritten, each as codec.Append", len(elements), written, unwritten)
+}
+
+// FuzzAppend runs each element's checkAppend on the value of each fuzzed
+// lexical integerOf reads, from seeds.
+func FuzzAppend(f *testing.F) {
+	for _, lexical := range seeds {
+		f.Add(lexical)
+	}
+	schema := parseSchema(f)
+	f.Fuzz(func(t *testing.T, lexical string) {
+		for _, el := range elements {
+			el.write(t, schema, lexical)
+		}
+	})
+}
+
+// appendAllocs is the testing.AllocsPerRun figure of each element's AppendN
+// on 10, into a dst of capacity 4096.
+const appendAllocs = 0
+
+// TestAppendAllocs pins each element's AppendN's allocations on 10, in range
+// for every element, into a dst of capacity 4096, at appendAllocs, below
+// codec.Append's on the same value and dst, the dst made and the schema and
+// backend built outside the measurement.
+func TestAppendAllocs(t *testing.T) {
+	schema := parseSchema(t)
+	dst := make([]byte, 0, 4096)
+	for _, el := range elements {
+		fast, runtime := el.appendAllocs(schema, dst, "10")
+		if fast != appendAllocs || fast >= runtime {
+			t.Errorf("%s: AppendN %v allocs/run, want %d, below codec.Append's %v", el.local, fast, appendAllocs, runtime)
+		}
+		t.Logf("%s 10: AppendN %v allocs/run, codec.Append %v", el.local, fast, runtime)
+	}
 }

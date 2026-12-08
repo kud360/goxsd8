@@ -388,3 +388,45 @@ func TestDecodeAllocs(t *testing.T) {
 	}
 	t.Logf("%s: DecodeB %v allocs/run, codec.Decode[B] %v", allocsDocument, fast, runtime)
 }
+
+// bName is the expanded name of boolean.xsd's element b, the name codec.Append
+// writes a B under.
+var bName = xsd.QName{Space: "urn:boolean", Local: "b"}
+
+// prefix is what each dst TestAppendB passes holds, with spare capacity after
+// it.
+const prefix = "PRE"
+
+// TestAppendB holds AppendB to codec.Append on strict's backend over true and
+// false: each is written, a dst holding prefix passed, as the bytes
+// codec.Append writes after prefix.
+func TestAppendB(t *testing.T) {
+	schema := parseSchema(t)
+	for _, v := range []B{true, false} {
+		dst := append(make([]byte, 0, 64), prefix...)
+		got, err := AppendB(dst, v)
+		want, cerr := codec.Append(nil, schema, strict.New(), bName, v)
+		if err != nil || cerr != nil || string(got) != prefix+string(want) {
+			t.Errorf("%v: AppendB = (%q, %v), a dst holding %q passed; codec.Append gives (%q, %v)", v, got, err, prefix, want, cerr)
+		}
+	}
+}
+
+// appendAllocs is the testing.AllocsPerRun figure of AppendB on true, into a
+// dst of capacity 4096.
+const appendAllocs = 0
+
+// TestAppendAllocs pins AppendB's allocations on true, into a dst of capacity
+// 4096, at appendAllocs, below codec.Append's on the same value and dst, the
+// dst made and the schema and backend built outside the measurement.
+func TestAppendAllocs(t *testing.T) {
+	schema := parseSchema(t)
+	backend := strict.New()
+	dst := make([]byte, 0, 4096)
+	fast := testing.AllocsPerRun(1000, func() { _, _ = AppendB(dst, true) })
+	runtime := testing.AllocsPerRun(1000, func() { _, _ = codec.Append(dst, schema, backend, bName, B(true)) })
+	if fast != appendAllocs || fast >= runtime {
+		t.Errorf("AppendB: %v allocs/run, want %d, below codec.Append's %v", fast, appendAllocs, runtime)
+	}
+	t.Logf("true: AppendB %v allocs/run, codec.Append %v", fast, runtime)
+}

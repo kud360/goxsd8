@@ -53,6 +53,17 @@ func (boolEmitter) Emit(target reflect.Type) (fn string, imports []string, ok bo
 }`, ruleDatatypeValid, booleanRejection), []string{"github.com/kud360/goxsd8/xsderr"}, true
 }
 
+// EmitAppend answers ok only for target bool. The function it emits appends
+// true or false, canonicalBoolean's form (f-booleanCanmap).
+func (boolEmitter) EmitAppend(target reflect.Type) (fn string, imports []string, ok bool) {
+	if target != reflect.TypeFor[bool]() {
+		return "", nil, false
+	}
+	return `func(dst []byte, v bool) []byte {
+	return strconv.AppendBool(dst, v)
+}`, []string{"strconv"}, true
+}
+
 // canonicalBoolean is the Mapping.Canonical wrapper: it rejects a foreign value
 // as an *xsderr.Error rather than panicking (warden guardrail).
 func canonicalBoolean(v value.Value) (string, error) {

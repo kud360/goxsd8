@@ -68,6 +68,13 @@ func (stringEmitter) Emit(target reflect.Type) (fn string, imports []string, ok 
 }`, ruleDatatypeValid, charRejection), []string{"github.com/kud360/goxsd8/xsderr", "unicode/utf8"}, true
 }
 
+// EmitAppend answers ok false for every target: not every Go string is a
+// value of xs:string (see [New]), so target string cannot keep
+// [value.Emitter]'s promise for ok true.
+func (stringEmitter) EmitAppend(reflect.Type) (fn string, imports []string, ok bool) {
+	return "", nil, false
+}
+
 // canonicalString is the Mapping.Canonical wrapper: it rejects a foreign value
 // as an *xsderr.Error rather than panicking (warden guardrail). It never fails
 // for a string value — the canonical mapping is the identity.
