@@ -529,15 +529,15 @@ func (enumStage) facet() string { return "enumeration" }
 // source renders the variable enumerationN, which holds the members as values
 // of N, and the test that v equals one of them. Of a big.Int or big.Rat item,
 // whose value no literal spells, the variable's initializer builds each item
-// once by SetString from its canonical form. N's {facets} holds at most one
-// enumeration facet (xsd.SimpleType.EffectiveFacets supersedes a base's, and
-// st-props-correct admits one per step), so the one name is never declared
-// twice.
+// once by SetString from its canonical form; its imports leave out math/big,
+// which the item's function, returning that type, imports already. N's
+// {facets} holds at most one enumeration facet
+// (xsd.SimpleType.EffectiveFacets supersedes a base's, and st-props-correct
+// admits one per step), so the one name is never declared twice.
 func (s enumStage) source(n string, target reflect.Type) (decl, test string, imports []string) {
 	var b strings.Builder
 	fmt.Fprintf(&b, "\n// enumeration%s holds the members of the enumeration facet of decode%[1]s's\n// list type, each mapped to a %[1]s at code generation time.\n", n)
 	equal := "slices.Equal(v, m)"
-	imports = []string{xsderrPath, "slices"}
 	switch target {
 	case reflect.TypeFor[big.Int](), reflect.TypeFor[big.Rat]():
 		fmt.Fprintf(&b, "var enumeration%s = func() []%[1]s {\n\tmembers := []%[1]s{", n)
@@ -559,7 +559,6 @@ func (s enumStage) source(n string, target reflect.Type) (decl, test string, imp
 		}
 		b.WriteString("\treturn members\n}()\n")
 		equal = fmt.Sprintf("slices.EqualFunc(v, m, func(a, b %s) bool { return a.Cmp(&b) == 0 })", target)
-		imports = append(imports, "math/big")
 	default:
 		fmt.Fprintf(&b, "var enumeration%s = []%[1]s{\n", n)
 		for _, member := range s.members {
@@ -576,7 +575,7 @@ func (s enumStage) source(n string, target reflect.Type) (decl, test string, imp
 	}
 	message := "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one"
 	test = fmt.Sprintf("\t// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).\n\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\"\n\tif !slices.ContainsFunc(enumeration%s, func(m %[1]s) bool { return %s }) {\n\t\treturn nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, %q, lexical)\n\t}\n", n, equal, message)
-	return b.String(), test, imports
+	return b.String(), test, []string{xsderrPath, "slices"}
 }
 
 // elementOnly is the content of a document element whose governing type is a
