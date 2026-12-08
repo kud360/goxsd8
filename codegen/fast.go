@@ -588,8 +588,9 @@ type collapseStage struct {
 // exclusive fields.
 type chainStages interface{ isChainStages() }
 
-// integerStages is the pattern and bound stages integerStagesOf admits,
-// which precede the Emitter's function.
+// integerStages is the pattern and bound stages integerStagesOf admits: the
+// pattern stage precedes the Emitter's function, and the bound stages follow
+// it, as stagesSource orders them.
 type integerStages struct {
 	// pattern is the RE2 source of xs:integer's pattern.
 	pattern string
@@ -1218,12 +1219,17 @@ func (f fastFunc) rootAppend(bounds []bound, call string, target reflect.Type) s
 // stagesSource renders the body, from its first statement to its closing
 // brace, of a function of a lexical that returns result: a simpleRoot's
 // decodeN and a staged function alike. The body chains c, the whiteSpace
-// collapse, then, for integer stages, the pattern stage and each bound stage,
-// then parse, the function the Emitter wrote, whose value it converts to
-// result; for decimal stages it calls parse first, returning its error, and
-// then each bound stage on the lexical parse accepted. Each stage failing
-// returns result's zero value. chainStages is a closed sum, so its switch is
-// STYLE T2's sealed-sum exception.
+// collapse, then, for integer stages, the pattern stage, then parse, the
+// function the Emitter wrote, returning at once the *xsderr.Error it gives
+// for a lexical its Mapping's Parse rejects, then each bound stage, and then
+// parse's value converted to result, or its other error, a conversion fault;
+// for decimal stages it calls parse first, returning its error, and then
+// each bound stage on the lexical parse accepted. A conversion fault waits
+// for the bound stages so that a value outside a sized Go type's range but
+// within the backend's capacity is charged to its bound facet, and the
+// capacity is the backend's alone, reaching codegen only through that
+// error's type. Each stage failing returns result's zero value. chainStages
+// is a closed sum, so its switch is STYLE T2's sealed-sum exception.
 func stagesSource(c collapseStage, parse, result string) string {
 	var b strings.Builder
 	b.WriteString("\tnormalized := collapseWhiteSpace(lexical)\n")
@@ -1235,8 +1241,13 @@ func stagesSource(c collapseStage, parse, result string) string {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 `, result)
-		for _, bd := range s.bounds {
-			b.WriteString(bd.stage("compareInteger"))
+		if len(s.bounds) > 0 {
+			fmt.Fprintf(&b, "%s\tif err != nil {\n\t\tif _, rejected := xsderr.RuleOf(err); rejected {\n\t\t\treturn zero, err\n\t\t}\n\t}\n", call)
+			for _, bd := range s.bounds {
+				b.WriteString(bd.stage("compareInteger"))
+			}
+			fmt.Fprintf(&b, "\treturn %s(v), err\n}\n", result)
+			return b.String()
 		}
 	case decimalStages:
 		fmt.Fprintf(&b, "\tvar zero %s\n%s\tif err != nil {\n\t\treturn zero, err\n\t}\n", result, call)
@@ -1264,9 +1275,9 @@ func (bd bound) stage(compare string) string {
 
 // stagedHeader renders the doc comment of the staged function name, which
 // maps the leaf of a member or of a listRoot's item to target through the
-// stages c: the collapse, then, for integer stages, the pattern stage and,
-// where they have one, the bound stages before the mapping, and, for decimal
-// stages, the bound stages after it. It names no declaration: the members and
+// stages c: the collapse, then, for integer stages, the pattern stage before
+// the mapping and, where they have one, the bound stages after it, and, for
+// decimal stages, the bound stages after it. It names no declaration: the members and
 // items of more than one declaration share it. chainStages is a closed sum,
 // so its switch is STYLE T2's sealed-sum exception.
 func stagedHeader(name string, c collapseStage, target reflect.Type) string {
@@ -1275,7 +1286,7 @@ func stagedHeader(name string, c collapseStage, target reflect.Type) string {
 	case integerStages:
 		steps = "// %s collapses the whiteSpace of a lexical, matches it against\n// xs:integer's pattern, then maps it to a value of type %s.\n"
 		if len(s.bounds) > 0 {
-			steps = "// %s collapses the whiteSpace of a lexical, matches it against\n// xs:integer's pattern, compares it with the bounds of its type's {facets},\n// then maps it to a value of type %s.\n"
+			steps = "// %s collapses the whiteSpace of a lexical, matches it against\n// xs:integer's pattern, maps it to a value of type %s, returning the\n// mapping's rejection, then compares it with the bounds of its type's\n// {facets}.\n"
 		}
 	case decimalStages:
 		steps = "// %s collapses the whiteSpace of a lexical, maps it to a value of\n// type %s, then compares that value with the bounds of its type's\n// {facets}.\n"
@@ -1371,7 +1382,7 @@ func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, 
 	case integerStages:
 		steps = "collapses the whiteSpace of a lexical of %[3]s, matches it against\n// xs:integer's pattern, then maps it to a %[4]s"
 		if len(s.bounds) > 0 {
-			steps = "collapses the whiteSpace of a lexical of %[3]s, matches it against\n// xs:integer's pattern, compares it with the bounds of its {facets}, then maps\n// it to a %[4]s"
+			steps = "collapses the whiteSpace of a lexical of %[3]s, matches it against\n// xs:integer's pattern, maps it to a %[4]s, returning the mapping's\n// rejection, then compares it with the bounds of its {facets}"
 		}
 	case decimalStages:
 		steps = "collapses the whiteSpace of a lexical of %[3]s, maps it to a %[4]s,\n// then compares that value with the bounds of its {facets}"
@@ -1790,7 +1801,7 @@ func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType, ws string) (bool, e
 }
 
 // integerStagesOf classifies the effective facets of st, whose Go type is the
-// integer of a, by kind, answering the stages the fast file emits ahead of an
+// integer of a, by kind, answering the stages the fast file emits around an
 // Emitter's function, or ok false where the package doc's "# The Emitter
 // seam" says st gets no fast function. Its whiteSpace facet is
 // collapseWhiteSpace; its pattern facets are the one integerPattern, since
