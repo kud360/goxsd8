@@ -1133,7 +1133,7 @@
 // # The Emitter seam (value.Emitter)
 //
 // A backend's value.Mapping may carry a value.Emitter, whose doc states the
-// function it writes. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds
+// functions it writes. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds
 // a fast function only for a top-level element declaration that is not
 // abstract, is not nillable, has no {value constraint} and no
 // {identity-constraint definitions} and has one governing type, which is
@@ -1194,10 +1194,10 @@
 // definition}, and then tests the number of items against each length,
 // minLength and maxLength, which measure a list in items (cvc-length-valid,
 // cvc-minLength-valid and cvc-maxLength-valid, clause 2 each). The fast file
-// holds each Emitter's function once as its own function however many fast
-// functions call it. The agreement each fast function keeps with codec's
-// runtime path is the one package codec's doc states in "# Runtime and
-// generated paths".
+// holds each Emitter's function, an Emit or an EmitAppend one, once as its own
+// function however many fast functions call it. The agreement each fast
+// function keeps with codec's runtime path is the one package codec's doc
+// states in "# Runtime and generated paths".
 //
 // For each declaration given a fast function, whose type is N, the fast file
 // also declares the entry
@@ -1235,34 +1235,45 @@
 // content and each attribute's normalized value. The error carries no
 // violation and no rule ID.
 //
-// For each declaration given a fast function of a complex type whose
-// sequence holds one particle, occurring one or more times without bound,
-// whose {attribute uses} are exactly one, optional, and whose leaf types
-// are xs:string, in README's order.xsd namespace layout, the declaration
-// having a namespace name, the particle's element declaration the same one
-// and the attribute declaration none, the fast file also declares the entry
+// For each declaration given a fast function that has a namespace name and
+// whose type is either a simple type over bool or a sized integer, or a
+// complex type whose sequence holds one particle, occurring one or more times
+// without bound, and whose {attribute uses} are exactly one, optional, in
+// README's order.xsd namespace layout, the particle's element declaration
+// having the declaration's namespace name and the attribute declaration none,
+// the fast file also declares the entry
 //
 //	func AppendN(dst []byte, v N) ([]byte, error)
 //
-// unless xsd_gen.go declares a type named AppendN; each entry is withheld for
-// its own name alone, so a declared DecodeN withholds no AppendN, and a
-// declaration of a complex type given neither entry contributes nothing to the
-// fast file. A nil error means codec.Append, called with dst, the target's
-// Schema and Backend, the declaration's expanded name and v and no option,
-// returns the same bytes. Any other error wraps errors.ErrUnsupported and
-// nothing else, comes with dst unextended, though AppendN may have written into
-// its spare capacity, as codec.Append may, and is no verdict on v: codec.Append
-// gives that. AppendN writes v only when the particle's field holds one or more
-// strings (cvc-complex-type clause 1.4, cvc-complex-content) and every string v
-// holds is UTF-8 of XML 1.0 [2] Char characters, the check codec.Append makes
+// when each of its leaf types, the simple type itself for a simple type, is
+// either xs:string or a type over bool or a sized integer whose governing
+// mapping's Emitter emits, by EmitAppend, a function literal for that type's
+// Go type, importing nothing beyond the standard library and xsderr, and each
+// of whose bounds that Go type holds; and unless xsd_gen.go declares a type
+// named AppendN. Each entry is withheld for its own name alone, so a declared
+// DecodeN withholds no AppendN, and a declaration of a complex type given
+// neither entry contributes nothing to the fast file. A nil error means
+// codec.Append, called with dst, the target's Schema and Backend, the
+// declaration's expanded name and v and no option, returns the same bytes. Any
+// other error wraps errors.ErrUnsupported and nothing else, comes with dst
+// unextended, though AppendN may have written into its spare capacity, as
+// codec.Append may, and is no verdict on v: codec.Append gives that. AppendN
+// writes v only when every integer v holds lies within the minInclusive and
+// maxInclusive of its type, which AppendN tests before it writes a byte, and,
+// of a complex type, when the particle's field holds one or more values
+// (cvc-complex-type clause 1.4, cvc-complex-content) and every string v holds
+// is UTF-8 of XML 1.0 [2] Char characters, the check codec.Append makes
 // whatever the backend, and is accepted by the Emitter's function. That
 // acceptance stands for codec.Append's check that the governing mapping's
 // Canonical renders the value as the string itself, which value.Emitter's doc
-// makes the Emitter's promise for target string. A written v is the document
-// element's start tag declaring the namespace name as the default namespace,
-// then the attribute where v's field holds a string, the empty one included,
-// then each string of the particle's field as a child, an empty element for the
-// empty string, each string escaped as codec.Append escapes it, and the end
-// tag: no xsi:nil and no xsi:type (cvc-elt clauses 3 and 4). The fast file
-// imports the standard library, xsderr and that Reader's package alone.
+// makes the Emitter's promise for target string; a bool or an integer is
+// written as the EmitAppend function writes it, which value.Emitter's doc
+// makes the lexical Canonical renders. A written v is the document element's
+// start tag declaring the namespace name as the default namespace, then, of a
+// simple type, v itself, and, of a complex type, the attribute where v's field
+// holds a value, the empty string included, then each value of the particle's
+// field as a child, an empty element for the empty string, each string escaped
+// as codec.Append escapes it; and then the end tag: no xsi:nil and no xsi:type
+// (cvc-elt clauses 3 and 4). The fast file imports the standard library,
+// xsderr and that Reader's package alone.
 package codegen

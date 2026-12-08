@@ -150,6 +150,12 @@ Value implementations, parsing, validation, and generation live above them.
                                   whose test also imports codec, parser,
                                   loader, xsd and builtin/strict; nothing
                                   imports it)
+                 codegen/internal/fastpath/scores (codegen's golden fast-path
+                                  package: generated code importing the standard
+                                  library, xsderr and parser/xmltree only,
+                                  whose test also imports codec, parser,
+                                  loader, xsd and builtin/strict; nothing
+                                  imports it)
                  codegen/internal/fastpath/pair (codegen's golden fast-path
                                   package: generated code importing the standard
                                   library, xsderr and parser/xmltree only,
@@ -239,7 +245,7 @@ Only `xsderr`, `xsd`, `internal/schemaloc`, `internal/xmldecl`,
 `internal/xmlenc`, `internal/xmlname`, `internal/xmlchar`,
 `internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/goshape`, `internal/declared`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `loader`,
 `parser`, `parser/xmltree`, `xpath`, `icpath`, `validate`,
-`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codec`, `conformance` and `cmd/goxsd8` carry
+`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codec`, `conformance` and `cmd/goxsd8` carry
 code today.
 
 **The module has two tiers, and the dependency rules govern the first.**
@@ -891,7 +897,9 @@ present tense because it is a design contract; read it as "will", not
   and by user backends that want it). At codegen time the emitter writes
   one decode function per Go type, mapping a lexical straight to that type
   with no boxed `value.Value`, and `codegen` inlines the whiteSpace,
-  pattern and bound-facet stages ahead of it. The decode entry `codegen`
+  pattern and bound-facet stages ahead of it; for a Go type every value of
+  which has a canonical form, it also writes one append function, which
+  `codegen` calls after testing the bound facets. The decode entry `codegen`
   emits around it reads through `parser/xmltree.Reader`, the reader
   `codec` decodes through: no byte-window reader is exported.
   A mapping without an emitter gets no fast function. `codegen/doc.go`

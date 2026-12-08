@@ -334,9 +334,7 @@ func countItems(lexical []byte) int {
 }
 `
 
-// appendSource is the stage every Append function shares: its error, the
-// check codec.Append makes of each string it writes, and the escaping it
-// writes each one with, a copy of codec's appendEscaped. Each test an Append
+// appendSource is the error every Append function shares. Each test an Append
 // function makes is a gate of the package doc's "# The Emitter seam": a value
 // failing one is unwritten, never charged.
 const appendSource = `
@@ -344,7 +342,11 @@ const appendSource = `
 // write. It wraps errors.ErrUnsupported alone and is no verdict on the value:
 // codec.Append gives that.
 var errUnwritten = fmt.Errorf("the generated fast path does not write this value, codec.Append does: %w", errors.ErrUnsupported)
+`
 
+// nonCharSource is the check codec.Append makes of each string it writes,
+// which an Append function writing a leaf of xs:string makes.
+const nonCharSource = `
 // indexNonChar returns the byte offset in s of the first byte that is no
 // UTF-8 or starts a character outside XML 1.0's [2] Char, and -1 where s has
 // none: the XML 1.0 Char xs:string's lexical space is read with, which
@@ -363,7 +365,12 @@ func indexNonChar(s string) int {
 	}
 	return -1
 }
+`
 
+// escapeSource is the escaping every Append function writes its document
+// element's namespace name with, and a leaf of xs:string, a copy of codec's
+// appendEscaped.
+const escapeSource = `
 // appendEscaped appends s to dst escaped for an attribute value delimited by
 // '"' (attr) or for element content: '<', '&' and '>' always, so that "]]>"
 // is never written; '"' and TAB and LF in an attribute value, which XML 1.0
@@ -535,14 +542,22 @@ type attributeUse struct {
 	required bool
 }
 
-// leaf is one Emitter's function.
-type leaf struct {
-	// literal is the source of the Emitter's function literal, and imports
-	// the paths it uses.
+// function is the source of a function literal an Emitter writes, and the
+// import paths it uses.
+type function struct {
 	literal string
 	imports []string
-	// target is the Go type literal returns.
+}
+
+// leaf is one Emitter's functions for one target.
+type leaf struct {
+	// function is the Emitter's Emit function.
+	function
+	// target is the Go type that function returns.
 	target reflect.Type
+	// appends is the Emitter's EmitAppend function for target, nil where
+	// emittedLeaf asked for none or the Emitter emits none it admits.
+	appends *function
 }
 
 // collapseStage is the whiteSpace stage collapse ahead of a leaf and the
@@ -618,28 +633,31 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 // funcs, or nil when it renders no function: for each, in order, the exported
 // entry DecodeN, unless declared, the names of the package's declarations in
 // xsd_gen.go, holds DecodeN, then, for a simpleRoot or a listRoot, the
-// unexported decodeN, rendered either way, and, for an elementOnly that
-// appends admits, the exported entry AppendN, unless declared holds AppendN;
-// each distinct function an Emitter writes for a leaf they call, once, as its
-// own function; and, for each distinct leaf of an elementOnly's member or of a
+// unexported decodeN, rendered either way, and, for a simpleRoot whose leaf
+// appendable admits and whose declaration has a namespace name, or an
+// elementOnly that appends admits, the exported entry AppendN, unless declared
+// holds AppendN; each distinct function an Emitter writes for a leaf they
+// call, its Emit function or its EmitAppend function, once, as its own
+// function; and, for each distinct leaf of an elementOnly's member or of a
 // listRoot's item whose whiteSpace collapses that a rendered decode function
 // calls, its stages and that function, once, as its own staged function. One
 // allocator names the last two kinds: it first reserves each simpleRoot's and
-// listRoot's decodeN, then names an Emitter's function parseN and a staged
-// function decodeNF, N the type of the first fast function that calls it and
-// F the field of the first member whose leaf it maps, or Item where that is a
-// listRoot's item, unless a function of other source holds that name, in which
-// case it appends the least integer from 2 that frees it. The helpers the
-// rendered functions call follow: entrySource's where a DecodeN is rendered,
-// appendSource's where an AppendN is, rootContent where a simpleRoot's or a
-// listRoot's DecodeN is, whiteSpaceOnly where an elementOnly's is, nextItem
-// and countItems where a listRoot's decodeN is, the pattern stage's where a
-// rendered chain has integer stages, the bound rules where one has a bound
-// stage, compareInteger where an integer chain has one and compareDecimal
-// where a decimal chain does, collapseWhiteSpace where a simpleRoot's decodeN or
-// a staged function is rendered, and isWhiteSpace where an elementOnly's
-// DecodeN, a listRoot's decodeN or either of the last two is. Its error is a
-// Go source fault.
+// listRoot's decodeN, then names an Emit function parseN, an EmitAppend
+// function canonicalN and a staged function decodeNF, N the type of the first
+// fast function that calls it and F the field of the first member whose leaf
+// it maps, or Item where that is a listRoot's item, unless a function of other
+// source holds that name, in which case it appends the least integer from 2
+// that frees it. The helpers the rendered functions call follow: entrySource's
+// where a DecodeN is rendered, appendSource's and escapeSource's where an
+// AppendN is, nonCharSource's where an AppendN writes a leaf of xs:string,
+// rootContent where a simpleRoot's or a listRoot's DecodeN is, whiteSpaceOnly
+// where an elementOnly's is, nextItem and countItems where a listRoot's decodeN
+// is, the pattern stage's where a rendered chain has integer stages, the bound
+// rules where one has a bound stage, compareInteger where an integer chain has
+// one and compareDecimal where a decimal chain does, collapseWhiteSpace where a
+// simpleRoot's decodeN or a staged function is rendered, and isWhiteSpace where
+// an elementOnly's DecodeN, a listRoot's decodeN or either of the last two is.
+// Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	var imports []string
@@ -677,6 +695,19 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		body, _ := strings.CutPrefix(l.literal, "func")
 		fmt.Fprintf(&parses, "\n// %s is the function an Emitter writes for %s.\nfunc %[1]s%[3]s\n", name, l.target, body)
 		imports = append(imports, l.imports...)
+		return name
+	}
+	// canonical renders l's append function as its own function the first
+	// time an Append function whose type is n calls it, and returns that
+	// function's name.
+	canonical := func(l leaf, n string) string {
+		name, fresh := allocate(l.appends.literal, "canonical"+n)
+		if !fresh {
+			return name
+		}
+		body, _ := strings.CutPrefix(l.appends.literal, "func")
+		fmt.Fprintf(&parses, "\n// %s is the function an Emitter's EmitAppend writes for %s.\nfunc %[1]s%[3]s\n", name, l.target, body)
+		imports = append(imports, l.appends.imports...)
 		return name
 	}
 	// collapsed is true once a rendered function calls collapseWhiteSpace;
@@ -717,7 +748,26 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		}
 		return name
 	}
-	var roots, listed, children, appended bool
+	var roots, listed, children, appended, nonChar bool
+	// startAppend notes that an AppendN is rendered, importing what every
+	// one's helpers use the first time.
+	startAppend := func() {
+		if !appended {
+			imports = append(imports, "errors", "fmt")
+		}
+		appended = true
+	}
+	// called returns the name of the function an AppendN of the fast function
+	// whose type is n calls on m's value: for a leaf of xs:string, the
+	// Emitter's function, whose acceptance stands for codec.Append's check,
+	// and for any other, its append function.
+	called := func(m member, n string) string {
+		if m.leaf.target == reflect.TypeFor[string]() {
+			nonChar = true
+			return parse(m.leaf, n)
+		}
+		return canonical(m.leaf, n)
+	}
 	for _, f := range funcs {
 		entry := !slices.Contains(declared, "Decode"+f.name)
 		if entry && entries.Len() == 0 {
@@ -731,6 +781,12 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 				roots = true
 			}
 			fmt.Fprintf(&decodes, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n%s", c.header, f.name, chain(c.collapse, parse(c.leaf, f.name), f.name))
+			bounds, ok := appendable(c.leaf, &c.collapse)
+			if !ok || f.element.Space == "" || slices.Contains(declared, "Append"+f.name) {
+				continue
+			}
+			startAppend()
+			decodes.WriteString(f.rootAppend(bounds, canonical(c.leaf, f.name), c.leaf.target))
 		case listRoot:
 			if entry {
 				decodes.WriteString(f.rootEntry())
@@ -758,12 +814,12 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 			if !ok || slices.Contains(declared, "Append"+f.name) {
 				continue
 			}
-			if !appended {
-				imports = append(imports, "errors", "fmt", "unicode/utf8")
-			}
-			decodes.WriteString(f.appendEntry(child, attr, parse(attr.leaf, f.name), parse(child.leaf, f.name)))
-			appended = true
+			startAppend()
+			decodes.WriteString(f.appendEntry(child, attr, called(attr, f.name), called(child, f.name)))
 		}
+	}
+	if nonChar {
+		imports = append(imports, "unicode/utf8")
 	}
 	if decodes.Len() == 0 {
 		return nil, nil
@@ -801,7 +857,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	for _, s := range []struct {
 		emit   bool
 		source string
-	}{{appended, appendSource}, {roots, rootContentSource}, {children, elementOnlySource}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {collapsed || children || listed, whiteSpaceSource}} {
+	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {collapsed || children || listed, whiteSpaceSource}} {
 		if s.emit {
 			src.WriteString(s.source)
 		}
@@ -1017,67 +1073,109 @@ func indexWithin(first, last int) string {
 
 // appends returns c's one particle's and its one attribute use's members, ok
 // true, where the package doc's "# The Emitter seam" gives f, whose content is
-// c, an AppendN, read from the expanded names, leaves, occurrences and
-// {required} values fastFunction stored; and ok false for every other c.
+// c, an AppendN, read from the expanded names, leaves, stages, occurrences and
+// {required} values fastFunction stored, appendable admitting each member's
+// leaf; and ok false for every other c.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
-	str := reflect.TypeFor[string]()
 	if len(c.children) != 1 || !c.children[0].repeated || c.children[0].optional || len(c.uses) != 1 || c.uses[0].required {
 		return member{}, member{}, false
 	}
 	child, attr = c.children[0].member, c.uses[0].member
-	ok = child.leaf.target == str && attr.leaf.target == str &&
+	_, childOK := appendable(child.leaf, child.collapse)
+	_, attrOK := appendable(attr.leaf, attr.collapse)
+	ok = childOK && attrOK &&
 		f.element.Space != "" && child.name.Space == f.element.Space && attr.name.Space == ""
 	return child, attr, ok
 }
 
 // appendEntry renders the AppendN of f whose content's one particle is child
-// and whose attribute use is attr, as appends returns them, where parseAttr
-// is attr's leaf's function and parseChild child's, writing the values and
-// bytes the package doc's "# The Emitter seam" states, and answering dst and
-// errUnwritten for every other value: one whose field of child is empty, or one
-// holding a string indexNonChar or that leaf's function rejects.
-func (f fastFunc) appendEntry(child, attr member, parseAttr, parseChild string) string {
+// and whose attribute use is attr, as appends returns them, where callAttr is
+// the function called on attr's value and callChild on child's, as renderFast
+// names them, writing the values and bytes the package doc's "# The Emitter
+// seam" states, and answering dst and errUnwritten for every other value: one
+// whose field of child is empty, one holding a string indexNonChar or that
+// leaf's Emitter's function rejects, or one holding an integer that fails a
+// bound appendable gives its leaf. The bound tests precede the first byte
+// written; a string's tests precede that string's bytes.
+func (f fastFunc) appendEntry(child, attr member, callAttr, callChild string) string {
+	str := reflect.TypeFor[string]()
+	var bounded, attrBody, childBody string
+	attrBounds, _ := appendable(attr.leaf, attr.collapse)
+	if len(attrBounds) > 0 {
+		bounded = fmt.Sprintf("\tif s := v.%s; s != nil && (%s) {\n\t\treturn dst, errUnwritten\n\t}\n", attr.field, boundTest("*s", attrBounds))
+	}
+	childBounds, _ := appendable(child.leaf, child.collapse)
+	if len(childBounds) > 0 {
+		bounded += fmt.Sprintf("\tfor _, s := range v.%s {\n\t\tif %s {\n\t\t\treturn dst, errUnwritten\n\t\t}\n\t}\n", child.field, boundTest("s", childBounds))
+	}
+	attrBody = fmt.Sprintf("\t\tout = append(out, %q...)\n\t\tout = %s(out, *s)\n\t\tout = append(out, '\"')\n", " "+attr.name.Local+`="`, callAttr)
+	if attr.leaf.target == str {
+		attrBody = fmt.Sprintf(`		if indexNonChar(*s) >= 0 {
+			return dst, errUnwritten
+		}
+		if _, err := %[1]s([]byte(*s)); err != nil {
+			return dst, errUnwritten
+		}
+		out = append(out, %[2]q...)
+		out = appendEscaped(out, *s, true)
+		out = append(out, '"')
+`, callAttr, " "+attr.name.Local+`="`)
+	}
+	childBody = fmt.Sprintf("\t\tout = append(out, %q...)\n\t\tout = %s(out, s)\n\t\tout = append(out, %q...)\n", "<"+child.name.Local+">", callChild, "</"+child.name.Local+">")
+	if child.leaf.target == str {
+		childBody = fmt.Sprintf(`		if indexNonChar(s) >= 0 {
+			return dst, errUnwritten
+		}
+		if _, err := %[1]s([]byte(s)); err != nil {
+			return dst, errUnwritten
+		}
+		if s == "" {
+			out = append(out, %[2]q...)
+			continue
+		}
+		out = append(out, %[3]q...)
+		out = appendEscaped(out, s, false)
+		out = append(out, %[4]q...)
+`, callChild, "<"+child.name.Local+"/>", "<"+child.name.Local+">", "</"+child.name.Local+">")
+	}
 	return fmt.Sprintf(`
 %[1]sfunc Append%[2]s(dst []byte, v %[2]s) ([]byte, error) {
 	if len(v.%[3]s) == 0 {
 		return dst, errUnwritten
 	}
-	out := append(dst, %[4]q...)
-	out = appendEscaped(out, %[5]q, true)
+%[4]s	out := append(dst, %[5]q...)
+	out = appendEscaped(out, %[6]q, true)
 	out = append(out, '"')
-	if s := v.%[6]s; s != nil {
-		if indexNonChar(*s) >= 0 {
-			return dst, errUnwritten
-		}
-		if _, err := %[7]s([]byte(*s)); err != nil {
-			return dst, errUnwritten
-		}
-		out = append(out, %[8]q...)
-		out = appendEscaped(out, *s, true)
-		out = append(out, '"')
-	}
+	if s := v.%[7]s; s != nil {
+%[8]s	}
 	out = append(out, '>')
 	for _, s := range v.%[3]s {
-		if indexNonChar(s) >= 0 {
-			return dst, errUnwritten
-		}
-		if _, err := %[9]s([]byte(s)); err != nil {
-			return dst, errUnwritten
-		}
-		if s == "" {
-			out = append(out, %[10]q...)
-			continue
-		}
-		out = append(out, %[11]q...)
-		out = appendEscaped(out, s, false)
-		out = append(out, %[12]q...)
-	}
-	return append(out, %[13]q...), nil
+%[9]s	}
+	return append(out, %[10]q...), nil
 }
-`, f.entryHeader("Append", "appends"), f.name, child.field,
-		"<"+f.element.Local+` xmlns="`, f.element.Space, attr.field, parseAttr,
-		" "+attr.name.Local+`="`, parseChild,
-		"<"+child.name.Local+"/>", "<"+child.name.Local+">", "</"+child.name.Local+">", "</"+f.element.Local+">")
+`, f.entryHeader("Append", "appends"), f.name, child.field, bounded,
+		"<"+f.element.Local+` xmlns="`, f.element.Space, attr.field, attrBody, childBody, "</"+f.element.Local+">")
+}
+
+// rootAppend renders the AppendN of f, a simpleRoot whose leaf's target is
+// target and whose append function is call, writing the bytes the package
+// doc's "# The Emitter seam" states, and answering dst and errUnwritten for a
+// value failing one of bounds, as appendable gives them, before it writes a
+// byte.
+func (f fastFunc) rootAppend(bounds []bound, call string, target reflect.Type) string {
+	var bounded string
+	if len(bounds) > 0 {
+		bounded = fmt.Sprintf("\tif %s {\n\t\treturn dst, errUnwritten\n\t}\n", boundTest("v", bounds))
+	}
+	return fmt.Sprintf(`
+%[1]sfunc Append%[2]s(dst []byte, v %[2]s) ([]byte, error) {
+%[3]s	out := append(dst, %[4]q...)
+	out = appendEscaped(out, %[5]q, true)
+	out = append(out, %[6]q...)
+	out = %[7]s(out, %[8]s(v))
+	return append(out, %[9]q...), nil
+}
+`, f.entryHeader("Append", "appends"), f.name, bounded, "<"+f.element.Local+` xmlns="`, f.element.Space, `">`, call, target, "</"+f.element.Local+">")
 }
 
 // stagesSource renders the body, from its first statement to its closing
@@ -1486,14 +1584,85 @@ func (e *emitter) stringLeaf(td xsd.TypeDefinition, b value.Backend) (leaf, bool
 }
 
 // emittedLeaf returns the leaf of em's function for target, ok true, where em
-// emits one the package doc's "# The Emitter seam" admits, its imports passing
-// foreignImport.
+// emits one emitted admits. For a target sizedOrBool admits, it also asks em
+// for its append function, which the leaf carries where emitted admits that
+// one; it asks for none for any other target.
 func emittedLeaf(em value.Emitter, target reflect.Type) (leaf, bool) {
 	literal, imports, ok := em.Emit(target)
-	if !ok || !strings.HasPrefix(literal, "func(") || slices.ContainsFunc(imports, foreignImport) {
+	if !emitted(literal, imports, ok) {
 		return leaf{}, false
 	}
-	return leaf{literal: literal, imports: imports, target: target}, true
+	l := leaf{function: function{literal: literal, imports: imports}, target: target}
+	if !sizedOrBool(target) {
+		return l, true
+	}
+	literal, imports, ok = em.EmitAppend(target)
+	if emitted(literal, imports, ok) {
+		l.appends = &function{literal: literal, imports: imports}
+	}
+	return l, true
+}
+
+// emitted reports whether an Emitter's answer of literal, imports and ok is a
+// function the package doc's "# The Emitter seam" admits: ok true, a function
+// literal, and imports passing foreignImport.
+func emitted(literal string, imports []string, ok bool) bool {
+	return ok && strings.HasPrefix(literal, "func(") && !slices.ContainsFunc(imports, foreignImport)
+}
+
+// appendable returns the bounds of l, whose stages are c, that an Append
+// function compares a value of l with before writing it, ok true, where the
+// package doc's "# The Emitter seam" gives l an append: none for l of target
+// string, xs:string's, which is written as itself, and, for any other l, the
+// bounds of its integer stages, none for bool, where l carries an append
+// function and each bound's canonical form is a value of l's target. ok is
+// false for every other l. chainStages is a closed sum, so its switch is
+// STYLE T2's sealed-sum exception.
+func appendable(l leaf, c *collapseStage) ([]bound, bool) {
+	if l.target == reflect.TypeFor[string]() {
+		return nil, true
+	}
+	if l.appends == nil {
+		return nil, false
+	}
+	switch s := c.stages.(type) {
+	case integerStages:
+		for _, bd := range s.bounds {
+			if !holds(l.target, bd.canonical) {
+				return nil, false
+			}
+		}
+		return s.bounds, true
+	case decimalStages:
+		return nil, false
+	}
+	return nil, true
+}
+
+// holds reports whether the canonical integer canonical is a value of target,
+// a sized Go integer: whether strconv's ParseInt, or ParseUint for an
+// unsigned target, reads it at target's width.
+func holds(target reflect.Type, canonical string) bool {
+	if target.Kind() >= reflect.Uint8 {
+		_, err := strconv.ParseUint(canonical, 10, target.Bits())
+		return err == nil
+	}
+	_, err := strconv.ParseInt(canonical, 10, target.Bits())
+	return err == nil
+}
+
+// boundTest renders the test that the value expr, of a sized Go integer, fails
+// one of bounds: a comparison per bound, in bounds' order, joined by ||.
+func boundTest(expr string, bounds []bound) string {
+	tests := make([]string, len(bounds))
+	for i, bd := range bounds {
+		order := "<"
+		if bd.upper {
+			order = ">"
+		}
+		tests[i] = expr + " " + order + " " + bd.canonical
+	}
+	return strings.Join(tests, " || ")
 }
 
 // facetStages dispatches the facet test on a, the atomic st is declared over,
@@ -1697,15 +1866,22 @@ func fastTarget(a goshape.Atomic) (reflect.Type, bool) {
 	if !ok {
 		return nil, false
 	}
-	if t == reflect.TypeFor[big.Int]() || t == reflect.TypeFor[big.Rat]() {
+	if t == reflect.TypeFor[big.Int]() || t == reflect.TypeFor[big.Rat]() || sizedOrBool(t) {
 		return t, true
 	}
+	return nil, false
+}
+
+// sizedOrBool reports whether t is of kind bool or a sized integer, int8 to
+// uint64: of the targets fastTarget gives, those emittedLeaf asks an Emitter
+// for an append function for.
+func sizedOrBool(t reflect.Type) bool {
 	switch t.Kind() {
 	case reflect.Bool, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
 		reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
-		return t, true
+		return true
 	default:
-		return nil, false
+		return false
 	}
 }
 

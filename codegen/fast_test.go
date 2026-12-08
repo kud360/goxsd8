@@ -22,15 +22,17 @@ import (
 
 // fastGoldens are the committed golden packages of the fast emission, each
 // under internal/fastpath, whose differential_test.go holds its functions to
-// codec.Decode, and order's AppendOrder to codec.Append, each with the
-// directory holding its schema document <package>.xsd: the package's own,
-// but for order's, README's testdata/readme/order.xsd, read in place.
+// codec.Decode, and its AppendN entries, where it has any, to codec.Append,
+// each with the directory holding its schema document <package>.xsd: the
+// package's own, but for order's, README's testdata/readme/order.xsd, read
+// in place.
 var fastGoldens = []struct{ pkg, documents string }{
 	{"boolean", filepath.Join("internal", "fastpath", "boolean")},
 	{"integers", filepath.Join("internal", "fastpath", "integers")},
 	{"order", filepath.Join("..", "testdata", "readme")},
 	{"toggles", filepath.Join("internal", "fastpath", "toggles")},
 	{"readings", filepath.Join("internal", "fastpath", "readings")},
+	{"scores", filepath.Join("internal", "fastpath", "scores")},
 	{"pair", filepath.Join("internal", "fastpath", "pair")},
 	{"uses", filepath.Join("internal", "fastpath", "uses")},
 	{"occurs", filepath.Join("internal", "fastpath", "occurs")},
@@ -363,17 +365,22 @@ func TestEmitFastElementOnly(t *testing.T) {
 // TestEmitFastMemberLeaves pins the leaves memberLeaf admits beside
 // xs:string's, each row an elementOnlyDecl in readmeLayout, under strict's
 // backend: its fast file holds DecodeO and the row's lines, the staged
-// functions among them, holds no line of appendLines nor the row's absent
-// ones, and type-checks with xsd_gen.go. The xs:byte row's one leaf of both
-// members gets one Emitter's function and one staged function, and the oI and
-// oI list rows' root, of an int and of a list of int, takes decodeOI, so the
-// child's staged function is decodeOI2.
+// functions among them, holds none of the row's absent ones, and type-checks
+// with xsd_gen.go. A row of appends holds AppendO, appendEscaped and its
+// appends lines, the bound tests and the calls of each member's function
+// among them, and indexNonChar exactly where a member is xs:string's; any
+// other row holds no line of appendLines. The xs:byte row's one leaf of both
+// members gets one Emitter's function, one staged function and one append
+// function, and the oI and oI list rows' root, of an int and of a list of
+// int, takes decodeOI, so the child's staged function is decodeOI2; the oI
+// row's root also gets AppendOI, and the oI list row's none.
 func TestEmitFastMemberLeaves(t *testing.T) {
 	collapse := "func collapseWhiteSpace(lexical []byte) []byte {"
 	integer := []string{collapse, `var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")`, "func compareInteger(lexical []byte, bound string) int {"}
+	nonChar := "func indexNonChar(s string) int {"
 	for _, tc := range []struct {
-		name, body      string
-		present, absent []string
+		name, body               string
+		present, appends, absent []string
 	}{
 		{"boolean child, byte attribute", elementOnlyDecl("", boolChild, byteAttribute), slices.Concat(integer, []string{
 			"func parseO(lexical []byte) (int8, error) {",
@@ -382,36 +389,65 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 			"func decodeOI(lexical []byte) (bool, error) {",
 			"\t\t\t\t\t\ts, err := decodeOK([]byte(a.Value()))",
 			"\t\t\t\ts, err := decodeOI(content)",
-		}), nil},
+		}), []string{
+			"\tif s := v.K; s != nil && (*s > 127 || *s < -128) {",
+			"\t\tout = canonicalO(out, *s)",
+			"\t\tout = canonicalO2(out, s)",
+			"func canonicalO(dst []byte, v int8) []byte {",
+			"func canonicalO2(dst []byte, v bool) []byte {",
+		}, []string{nonChar, "\tfor _, s := range v.I {\n\t\tif"}},
 		{"string child, boolean attribute", elementOnlyDecl("", child, boolAttribute), []string{
 			collapse,
 			"func parseO(lexical []byte) (bool, error) {",
 			"func decodeOK(lexical []byte) (bool, error) {",
 			"func parseO2(lexical []byte) (string, error) {",
 			"\t\t\t\ts, err := parseO2(content)",
-		}, []string{"func compareInteger(", "var integerPattern", "func decodeOI("}},
+		}, []string{
+			"\t\tout = canonicalO(out, *s)",
+			"\t\tif _, err := parseO2([]byte(s)); err != nil {",
+			"func canonicalO(dst []byte, v bool) []byte {",
+			nonChar,
+		}, []string{"func compareInteger(", "var integerPattern", "func decodeOI(", "\tif s := v.K; s != nil && ("}},
 		{"boolean child, string attribute", elementOnlyDecl("", boolChild, attribute), []string{
 			collapse,
 			"func parseO(lexical []byte) (string, error) {",
 			"func parseO2(lexical []byte) (bool, error) {",
 			"func decodeOI(lexical []byte) (bool, error) {",
 			"\t\t\t\t\t\ts, err := parseO([]byte(a.Value()))",
+		}, []string{
+			"\t\tif _, err := parseO([]byte(*s)); err != nil {",
+			"\t\tout = canonicalO(out, s)",
+			"func canonicalO(dst []byte, v bool) []byte {",
+			nonChar,
 		}, []string{"func compareInteger(", "var integerPattern", "func decodeOK("}},
 		{"restrictions", elementOnlyDecl("", childOf(`<xs:restriction base="xs:boolean"/>`), attributeOf(`<xs:restriction base="xs:int"><xs:minInclusive value="0"/><xs:maxInclusive value="100"/></xs:restriction>`)), slices.Concat(integer, []string{
 			"func decodeOK(lexical []byte) (int32, error) {",
 			`	if compareInteger(normalized, "100") > 0 {`,
 			"func decodeOI(lexical []byte) (bool, error) {",
-		}), nil},
+		}), []string{
+			"\tif s := v.K; s != nil && (*s < 0 || *s > 100) {",
+			"func canonicalO(dst []byte, v int32) []byte {",
+		}, []string{nonChar}},
 		{"byte child, byte attribute", elementOnlyDecl("", `<xs:element name="i" type="xs:byte" maxOccurs="unbounded"/>`, byteAttribute), slices.Concat(integer, []string{
 			"func decodeOK(lexical []byte) (int8, error) {",
 			"\t\t\t\ts, err := decodeOK(content)",
-		}), []string{"func parseO2(", "func decodeOI("}},
+		}), []string{
+			"\tif s := v.K; s != nil && (*s > 127 || *s < -128) {",
+			"\tfor _, s := range v.I {",
+			"\t\tif s > 127 || s < -128 {",
+			"\t\tout = canonicalO(out, *s)",
+			"\t\tout = canonicalO(out, s)",
+		}, []string{"func parseO2(", "func decodeOI(", "func canonicalO2(", nonChar}},
 		{"oI", elementOnlyDecl("", boolChild, byteAttribute) + `<xs:element name="oI" type="xs:int"/>`, slices.Concat(integer, []string{
 			"func decodeOK(lexical []byte) (int8, error) {",
 			"func decodeOI(lexical []byte) (OI, error) {",
 			"func decodeOI2(lexical []byte) (bool, error) {",
 			"func parseOI(lexical []byte) (int32, error) {",
-		}), nil},
+			"func AppendOI(dst []byte, v OI) ([]byte, error) {",
+			"\tif v > 2147483647 || v < -2147483648 {",
+			"\tout = canonicalOI(out, int32(v))",
+			"func canonicalOI(dst []byte, v int32) []byte {",
+		}), []string{"\t\tout = canonicalO2(out, s)"}, []string{nonChar}},
 		{"integer child, decimal attribute", elementOnlyDecl("", `<xs:element name="i" type="xs:integer" maxOccurs="unbounded"/>`, `<xs:attribute name="k" type="xs:decimal"/>`), []string{
 			collapse,
 			`var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")`,
@@ -421,14 +457,14 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 			"func decodeOI(lexical []byte) (big.Int, error) {",
 			"\t\t\t\t\t\ts, err := decodeOK([]byte(a.Value()))",
 			"\t\t\t\ts, err := decodeOI(content)",
-		}, []string{"func compareInteger(", "func compareDecimal(", "const ruleMinInclusiveValid"}},
+		}, nil, []string{"func compareInteger(", "func compareDecimal(", "const ruleMinInclusiveValid"}},
 		{"bounded integer child, bounded decimal attribute", elementOnlyDecl("", childOf(`<xs:restriction base="xs:nonNegativeInteger"/>`), attributeOf(`<xs:restriction base="xs:decimal"><xs:minInclusive value="0.50"/></xs:restriction>`)), slices.Concat(integer, []string{
 			"func decodeOK(lexical []byte) (big.Rat, error) {",
 			`	if compareDecimal(normalized, "0.5") < 0 {`,
 			"func compareDecimal(lexical []byte, bound string) int {",
 			"func decodeOI(lexical []byte) (big.Int, error) {",
 			`	if compareInteger(normalized, "0") < 0 {`,
-		}), nil},
+		}), nil, nil},
 		{"string child, bounded decimal attribute", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:decimal"><xs:maxInclusive value="-1.50"/></xs:restriction>`)), []string{
 			collapse,
 			"// decodeOK collapses the whiteSpace of a lexical, maps it to a value of",
@@ -437,14 +473,14 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 			`	if compareDecimal(normalized, "-1.5") > 0 {`,
 			`const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"`,
 			"func compareDecimal(lexical []byte, bound string) int {",
-		}, []string{"func compareInteger(", "var integerPattern"}},
+		}, nil, []string{"func compareInteger(", "var integerPattern"}},
 		{"oI list", elementOnlyDecl("", boolChild, byteAttribute) + `<xs:element name="oI"><xs:simpleType><xs:list itemType="xs:int"/></xs:simpleType></xs:element>`, slices.Concat(integer, []string{
 			"func decodeOK(lexical []byte) (int8, error) {",
 			"func decodeOI(lexical []byte) (OI, error) {",
 			"func decodeOI2(lexical []byte) (bool, error) {",
 			"func decodeOIItem(lexical []byte) (int32, error) {",
 			"func nextItem(lexical []byte) (item, rest []byte) {",
-		}), nil},
+		}), []string{"\t\tout = canonicalO2(out, s)"}, []string{"func AppendOI(", nonChar}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, readmeLayout+tc.body+`</xs:schema>`)
@@ -452,9 +488,105 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
 			fast := read(t, filepath.Join(dir, fastFileName))
 			present := slices.Concat([]string{"func DecodeO(data []byte) (O, error) {"}, tc.present)
-			assertLines(t, fastFileName, fast, present, slices.Concat(appendLines[:1], appendLines[2:], tc.absent))
+			absent := slices.Concat(appendLines[:1], appendLines[2:], tc.absent)
+			if tc.appends != nil {
+				present = slices.Concat(present, []string{appendLines[0], appendLines[1], appendLines[3]}, tc.appends)
+				absent = tc.absent
+			}
+			assertLines(t, fastFileName, fast, present, absent)
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
+	}
+}
+
+// appendingEmitter is Emitter but for EmitAppend, which answers every target
+// with fn and imports, ok exactly when fn is not empty.
+type appendingEmitter struct {
+	value.Emitter
+	fn      string
+	imports []string
+}
+
+func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
+	return e.fn, e.imports, e.fn != ""
+}
+
+// TestEmitFastAppendGates pins the gates of an AppendN beside DecodeN's, a
+// gate of renderFast's, appends' or emittedLeaf's doc per row: each row's
+// schema, in readmeLayout unless the row says otherwise, gets DecodeN, and
+// AppendN exactly where the row's appends holds. The xs:boolean rows replace
+// strict's xs:boolean EmitAppend by appendingEmitter's, the xs:integer row
+// strict's xs:decimal one, whose function for big.Int emittedLeaf never asks
+// for, and the element-only rows apply the same replacement to a bool leaf.
+func TestEmitFastAppendGates(t *testing.T) {
+	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
+	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
+	const fn = "func(dst []byte, v bool) []byte {\n\treturn strconv.AppendBool(dst, v)\n}"
+	const b = `<xs:element name="b" type="xs:boolean"/>`
+	with := func(local string, e value.Emitter) value.Backend {
+		return value.Override(strict.New(), emitterBackend{local, e})
+	}
+	for _, tc := range []struct {
+		name, layout, body, n string
+		backend               value.Backend
+		appends               bool
+	}{
+		{"strict", readmeLayout, b, "B", strict.New(), true},
+		{"admitted", readmeLayout, b, "B", with("boolean", appendingEmitter{boolean.Emitter, fn, []string{"strconv"}}), true},
+		{"no namespace", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`, b, "B", strict.New(), false},
+		{"declared", readmeLayout, b + `<xs:element name="appendB" type="xs:string"/>`, "B", strict.New(), false},
+		{"EmitAppend declines", readmeLayout, b, "B", with("boolean", appendingEmitter{boolean.Emitter, "", nil}), false},
+		{"foreign import", readmeLayout, b, "B", with("boolean", appendingEmitter{boolean.Emitter, fn, []string{"example.com/x"}}), false},
+		{"no function literal", readmeLayout, b, "B", with("boolean", appendingEmitter{boolean.Emitter, "canonicalB", nil}), false},
+		{"big.Int", readmeLayout, `<xs:element name="i" type="xs:integer"/>`, "I", with("decimal", appendingEmitter{decimal.Emitter, "func(dst []byte, v big.Int) []byte {\n\treturn dst\n}", nil}), false},
+		{"leaf admitted", readmeLayout, elementOnlyDecl("", boolChild, attribute), "O", with("boolean", appendingEmitter{boolean.Emitter, fn, []string{"strconv"}}), true},
+		{"leaf EmitAppend declines", readmeLayout, elementOnlyDecl("", boolChild, attribute), "O", with("boolean", appendingEmitter{boolean.Emitter, "", nil}), false},
+		{"attribute EmitAppend declines", readmeLayout, elementOnlyDecl("", child, boolAttribute), "O", with("boolean", appendingEmitter{boolean.Emitter, "", nil}), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, tc.layout+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: tc.backend}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			entry := "func Append" + tc.n + "(dst []byte, v " + tc.n + ") ([]byte, error) {"
+			present, absent := []string{"func Decode" + tc.n + "(data []byte) (" + tc.n + ", error) {"}, []string{entry, "func canonical", "var errUnwritten"}
+			if tc.appends {
+				present, absent = append(present, entry), nil
+			}
+			assertLines(t, fastFileName, fast, present, absent)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
+	}
+}
+
+// TestAppendableBounds pins appendable's bound test: a bound of a sized
+// integer leaf's integer stages that its target holds admits the leaf, with
+// that bound, and one it does not hold declines it, past either end of a
+// signed and an unsigned target; a leaf carrying no append function is
+// declined whatever its bounds.
+func TestAppendableBounds(t *testing.T) {
+	int8Leaf := leaf{target: reflect.TypeFor[int8](), appends: &function{literal: "func(dst []byte, v int8) []byte { return dst }"}}
+	uint8Leaf := leaf{target: reflect.TypeFor[uint8](), appends: &function{literal: "func(dst []byte, v uint8) []byte { return dst }"}}
+	for _, tc := range []struct {
+		name string
+		l    leaf
+		b    bound
+		ok   bool
+	}{
+		{"int8 127", int8Leaf, bound{upper: true, canonical: "127"}, true},
+		{"int8 128", int8Leaf, bound{upper: true, canonical: "128"}, false},
+		{"int8 -128", int8Leaf, bound{canonical: "-128"}, true},
+		{"int8 -129", int8Leaf, bound{canonical: "-129"}, false},
+		{"uint8 0", uint8Leaf, bound{canonical: "0"}, true},
+		{"uint8 -1", uint8Leaf, bound{canonical: "-1"}, false},
+		{"uint8 255", uint8Leaf, bound{upper: true, canonical: "255"}, true},
+		{"uint8 256", uint8Leaf, bound{upper: true, canonical: "256"}, false},
+		{"no append function", leaf{target: reflect.TypeFor[int8]()}, bound{canonical: "0"}, false},
+	} {
+		bounds, ok := appendable(tc.l, &collapseStage{stages: integerStages{bounds: []bound{tc.b}}})
+		if ok != tc.ok || ok && !slices.Equal(bounds, []bound{tc.b}) {
+			t.Errorf("%s: appendable = (%v, %v), want ok %v", tc.name, bounds, ok, tc.ok)
+		}
 	}
 }
 

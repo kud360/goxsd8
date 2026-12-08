@@ -369,3 +369,128 @@ func TestDecodeAllocs(t *testing.T) {
 	}
 	t.Logf("%s: DecodeReadings %v allocs/run, codec.Decode[Readings] %v; of DecodeReadings', the Reader %v, Data %v, content %v, []byte(valid's value) %v", allocsDocument, fast, runtime, reader, reads, content, converted-unconverted)
 }
+
+// readingsName is the expanded name of readings.xsd's element readings, the
+// name codec.Append writes a Readings under.
+var readingsName = xsd.QName{Space: "urn:readings", Local: "readings"}
+
+// prefix is what each dst checkAppend passes holds, with spare capacity
+// after it.
+const prefix = "PRE"
+
+// valid returns a pointer to b, a Readings' Valid.
+func valid(b bool) *bool { return &b }
+
+// valueRow is one Readings TestAppendReadings compares AppendReadings and
+// codec.Append on, and whether codec.Append writes it.
+type valueRow struct {
+	v       Readings
+	written bool
+}
+
+// valueRows are reading's bounds, each bound ±1 within int32 and 0, alone
+// and together, with no valid and with true and false, then the values codec
+// writes nothing for: a nil Reading and an empty one, the last with a valid.
+var valueRows = []valueRow{
+	{Readings{Reading: []int32{0}}, true},
+	{Readings{Reading: []int32{-2147483648, -2147483647}}, true},
+	{Readings{Reading: []int32{2147483646, 2147483647}, Valid: valid(true)}, true},
+	{Readings{Reading: []int32{-7, 12, 0}, Valid: valid(false)}, true},
+	{Readings{}, false},
+	{Readings{Reading: []int32{}}, false},
+	{Readings{Valid: valid(true)}, false},
+}
+
+// valueWritten and valueUnwritten are valueRows' written and unwritten
+// values, the figures TestAppendReadings quotes.
+const valueWritten, valueUnwritten = 4, 3
+
+// checkAppend fails unless AppendReadings keeps on v both arms of the entry
+// contract package codegen's doc states under "The Emitter seam", a dst
+// holding prefix passed, and reports whether AppendReadings wrote v.
+func checkAppend(t testing.TB, schema *xsd.Schema, v Readings) bool {
+	t.Helper()
+	dst := append(make([]byte, 0, 64), prefix...)
+	got, err := AppendReadings(dst, v)
+	if err != nil {
+		if !errors.Is(err, errors.ErrUnsupported) || string(got) != prefix {
+			t.Errorf("%+v: AppendReadings = (%q, %v), want dst unextended and an error wrapping errors.ErrUnsupported", v, got, err)
+		}
+		return false
+	}
+	want, cerr := codec.Append(nil, schema, strict.New(), readingsName, v)
+	if cerr != nil || string(got) != prefix+string(want) {
+		t.Errorf("%+v: AppendReadings gives %q, a dst holding %q passed; codec.Append gives (%q, %v)", v, got, prefix, want, cerr)
+	}
+	return true
+}
+
+// TestAppendReadings holds AppendReadings to codec.Append on strict's backend
+// over valueRows: each row's written is codec.Append's verdict, and its
+// valueWritten written values are each written and its valueUnwritten others
+// each unwritten.
+func TestAppendReadings(t *testing.T) {
+	schema := parseSchema(t)
+	var written, unwritten int
+	for _, row := range valueRows {
+		if _, err := codec.Append(nil, schema, strict.New(), readingsName, row.v); (err == nil) != row.written {
+			t.Errorf("%+v: codec.Append's error is %v, the row says written %v", row.v, err, row.written)
+		}
+		isWritten := checkAppend(t, schema, row.v)
+		switch {
+		case row.written && isWritten:
+			written++
+		case row.written:
+			t.Errorf("%+v: AppendReadings does not write a value codec.Append writes", row.v)
+		case !isWritten:
+			unwritten++
+		}
+	}
+	if written != valueWritten || unwritten != valueUnwritten || len(valueRows) != valueWritten+valueUnwritten {
+		t.Errorf("%d rows, %d written values written and %d unwritten ones unwritten, want %d and %d", len(valueRows), written, unwritten, valueWritten, valueUnwritten)
+	}
+	t.Logf("%d written values written of %d; %d unwritten values unwritten of %d", written, valueWritten, unwritten, valueUnwritten)
+}
+
+// FuzzAppendReadings runs checkAppend on fuzzed Readings: Reading holds the
+// first n of a and b, n modulo 3, nil for 0, and Valid is valid where
+// hasValid holds and nil otherwise.
+func FuzzAppendReadings(f *testing.F) {
+	f.Add(uint8(1), int32(0), int32(0), false, false)
+	f.Add(uint8(2), int32(-2147483648), int32(2147483647), true, true)
+	f.Add(uint8(0), int32(5), int32(6), true, false)
+	schema := parseSchema(f)
+	f.Fuzz(func(t *testing.T, n uint8, a, b int32, hasValid, isValid bool) {
+		var v Readings
+		v.Reading = []int32{a, b}[:n%3]
+		if n%3 == 0 {
+			v.Reading = nil
+		}
+		if hasValid {
+			v.Valid = &isValid
+		}
+		checkAppend(t, schema, v)
+	})
+}
+
+// appendAllocs is the testing.AllocsPerRun figure of AppendReadings on the
+// Readings holding the readings 12 and 0 and valid true, into a dst of
+// capacity 4096.
+const appendAllocs = 0
+
+// TestAppendAllocs pins AppendReadings' allocations on the Readings holding
+// the readings 12 and 0 and valid true, into a dst of capacity 4096, at
+// appendAllocs, below codec.Append's on the same value and dst, the value and
+// dst made and the schema and backend built outside the measurement.
+func TestAppendAllocs(t *testing.T) {
+	schema := parseSchema(t)
+	backend := strict.New()
+	v := Readings{Reading: []int32{12, 0}, Valid: valid(true)}
+	dst := make([]byte, 0, 4096)
+	fast := testing.AllocsPerRun(1000, func() { _, _ = AppendReadings(dst, v) })
+	runtime := testing.AllocsPerRun(1000, func() { _, _ = codec.Append(dst, schema, backend, readingsName, v) })
+	if fast != appendAllocs || fast >= runtime {
+		t.Errorf("AppendReadings: %v allocs/run, want %d, below codec.Append's %v", fast, appendAllocs, runtime)
+	}
+	t.Logf("Readings{12, 0; true}: AppendReadings %v allocs/run, codec.Append %v", fast, runtime)
+}

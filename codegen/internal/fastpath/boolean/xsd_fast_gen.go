@@ -10,6 +10,7 @@ import (
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
 	"slices"
+	"strconv"
 )
 
 // DecodeB is generated from element {urn:boolean}b declared at boolean.xsd:3:3.
@@ -38,6 +39,19 @@ func decodeB(lexical []byte) (B, error) {
 	return B(v), err
 }
 
+// AppendB is generated from element {urn:boolean}b declared at boolean.xsd:3:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendB(dst []byte, v B) ([]byte, error) {
+	out := append(dst, "<b xmlns=\""...)
+	out = appendEscaped(out, "urn:boolean", true)
+	out = append(out, "\">"...)
+	out = canonicalB(out, bool(v))
+	return append(out, "</b>"...), nil
+}
+
 // parseB is the function an Emitter writes for bool.
 func parseB(lexical []byte) (bool, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -49,6 +63,11 @@ func parseB(lexical []byte) (bool, error) {
 		return false, nil
 	}
 	return false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:boolean, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+}
+
+// canonicalB is the function an Emitter's EmitAppend writes for bool.
+func canonicalB(dst []byte, v bool) []byte {
+	return strconv.AppendBool(dst, v)
 }
 
 // errUndecided is the error of each Decode function on a document it does
@@ -77,6 +96,43 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 		}
 	}
 	return true
+}
+
+// errUnwritten is the error of each Append function on a value it does not
+// write. It wraps errors.ErrUnsupported alone and is no verdict on the value:
+// codec.Append gives that.
+var errUnwritten = fmt.Errorf("the generated fast path does not write this value, codec.Append does: %w", errors.ErrUnsupported)
+
+// appendEscaped appends s to dst escaped for an attribute value delimited by
+// '"' (attr) or for element content: '<', '&' and '>' always, so that "]]>"
+// is never written; '"' and TAB and LF in an attribute value, which XML 1.0
+// §3.3.3 attribute-value normalization would otherwise rewrite to a space;
+// and CR everywhere, which XML 1.0 §2.11 end-of-line handling would otherwise
+// rewrite to LF or remove. Every other character is written as itself, the
+// apostrophe among them.
+func appendEscaped(dst []byte, s string, attr bool) []byte {
+	for i := range len(s) {
+		c := s[i]
+		switch {
+		case c == '<':
+			dst = append(dst, "&lt;"...)
+		case c == '&':
+			dst = append(dst, "&amp;"...)
+		case c == '>':
+			dst = append(dst, "&gt;"...)
+		case c == '\r':
+			dst = append(dst, "&#xD;"...)
+		case attr && c == '"':
+			dst = append(dst, "&quot;"...)
+		case attr && c == '\t':
+			dst = append(dst, "&#x9;"...)
+		case attr && c == '\n':
+			dst = append(dst, "&#xA;"...)
+		default:
+			dst = append(dst, c)
+		}
+	}
+	return dst
 }
 
 // rootContent returns the character content of data's document element, ok
