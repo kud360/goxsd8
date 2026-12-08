@@ -12,8 +12,8 @@ type row struct {
 	Body   string `json:"body"`
 }
 
-// TestDecodeEmpty reads no bytes and whitespace alone as no feed, not as an
-// error.
+// TestDecodeEmpty pins [Decode]'s empty-input rule over no bytes and over
+// whitespace alone.
 func TestDecodeEmpty(t *testing.T) {
 	for _, in := range []string{"", "\n", " \t\r\n "} {
 		rows, fed, err := Decode[row](strings.NewReader(in), "state")

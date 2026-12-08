@@ -3,13 +3,8 @@
 // the fields that reader needs. It is the one home of the feed decode, the
 // empty-input rule, the required-field check and the label shape for `go tool
 // queueaudit` (STYLE T4). `go tool gapaudit` and `go tool wipsurvey` still
-// carry their own copies, and #1735 moves them here.
-//
-// Empty input — no bytes, or whitespace only — is a supported mode and not an
-// error: [Decode] reports it as no feed at all, which its caller prints as
-// such. A row is checked for each required field by key presence, so a key
-// whose value is JSON `null` is carried and decodes to its field's zero value,
-// while an absent key is an error naming the first row that lacks it.
+// carry their own copies, and #1735 moves them here. [Decode] states the
+// input contract.
 package issuefeed
 
 import (
@@ -28,11 +23,13 @@ type Label struct {
 
 // Decode reads the feed from r into rows of T, after checking that every row
 // carries each key in required. It returns fed false, and no error, when r
-// holds nothing but whitespace. It returns an error for input that is not one
-// JSON array of objects decoding into T, for anything after that array but
-// whitespace, and for the first required key, in required's order, that some
-// row lacks; the error names the first such row, in fed order, by its
-// `number`.
+// holds nothing but whitespace: empty input is a supported mode, which the
+// caller reports as no feed. A required key is checked by presence, so one
+// whose value is JSON `null` is carried and decodes to its field's zero
+// value. It returns an error for input that is not one JSON array of objects
+// decoding into T, for anything after that array but whitespace, and for the
+// first required key, in required's order, that some row lacks; the error
+// names the first such row, in fed order, by its `number`.
 func Decode[T any](r io.Reader, required ...string) (rows []T, fed bool, err error) {
 	dec := json.NewDecoder(r)
 	var raw []json.RawMessage
@@ -63,8 +60,8 @@ func Decode[T any](r io.Reader, required ...string) (rows []T, fed bool, err err
 	return rows, true, nil
 }
 
-// missing returns an error naming the first row, in fed order, whose keys lack
-// field, or nil when every row carries it. It words a feed where no row has
+// missing returns the error [Decode] states for a required field some row
+// lacks, or nil when every row carries it. It words a feed where no row has
 // the key apart from one where only some do: the first is a reshape that never
 // asked for the field, the second a join or merge that lost it for part of the
 // list.

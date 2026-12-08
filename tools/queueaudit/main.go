@@ -1,15 +1,13 @@
 // Command queueaudit reports, from the issue list alone, every open issue
-// whose queue state cannot be acted on: one in neither queue, one `blocked`
-// with nothing the unblock sweep can read, one `blocked` on dependencies that
-// have all closed, and one `ready` whose body drops a section a later step
-// reads. docs/WORKFLOW.md's "## GitHub conventions" makes `blocked` mean
-// waiting on a dependency named in `## Depends on`, and the cartographer's
-// unblock duty reads only that section of only `blocked` issues, so an issue
-// outside both queues, or `blocked` on nothing the section names, is a defect
-// in the sweep's input that no sweep can find. Each class was first found by
-// hand, more than once (#779); PRINCIPLES 27 turns that shape of repetitive,
-// deterministic survey into a tool. It reports and never relabels: no
-// process, no network, no file write.
+// whose queue state cannot be acted on, in the seven classes "What it
+// reports" lists. docs/WORKFLOW.md's "## GitHub conventions" makes `blocked`
+// mean waiting on a dependency named in `## Depends on`, and the
+// cartographer's post-land Unblock duty finds `blocked` issues by what that
+// section names, so an issue outside both queues, or `blocked` on nothing the
+// section names, is a defect in the sweep's input that no sweep can find.
+// Three passes on one day found such defects by hand (#779); PRINCIPLES 27
+// turns that shape of repetitive, deterministic survey into a tool. It
+// reports and never relabels: no process, no network, no file write.
 //
 // # What it reports
 //
@@ -72,9 +70,10 @@
 //
 // # Usage
 //
-//	go tool issuefeed -dir <dir>
+//	go tool issuefeed -dir <dir>                # one channel; it shells `gh api`
 //	go tool queueaudit < <dir>/gapissues.json
-//	go tool queueaudit < /dev/null   # no issue list: says so, classifies nothing
+//	go tool queueaudit < rows.json              # JSON from any other channel, in the same row shape
+//	go tool queueaudit < /dev/null              # no issue list: says so, classifies nothing
 //
 // `issuefeed` reaches GitHub through `gh api`, so it is one channel and not
 // the only one: JSON from any channel feeds this tool in the same shape,
@@ -93,7 +92,8 @@
 // lacking `state`, `labels` or `body`, a `state` that is neither open nor
 // closed, in any case, or a write to stdout that fails. Every error but the
 // last is found before any line is printed, so such a run prints no class
-// line, and a row-level one names the first offending issue.
+// line. A missing field or a bad state names the first offending issue; a
+// row that does not decode is named by its position in the list.
 package main
 
 import (
@@ -113,9 +113,8 @@ func main() {
 	os.Exit(cli(os.Stdout, os.Stderr, os.Stdin))
 }
 
-// cli runs the audit and returns the exit status the package doc states:
-// 0 for a completed report, whatever it found, and 2 for an operational
-// error, which it prints to stderr as `queueaudit: <error>`.
+// cli runs the audit and returns the exit status the package doc states,
+// printing an operational error to stderr as `queueaudit: <error>`.
 func cli(stdout, stderr io.Writer, stdin io.Reader) int {
 	err := run(stdout, stdin)
 	if err == nil {
@@ -171,10 +170,10 @@ func (iss *issue) has(name string) bool {
 	return slices.Contains(iss.labels, name)
 }
 
-// parse turns fed rows into issues sorted by number. A row whose state is
-// neither open nor closed, in any case, is an error: `gh` spells the two
-// `OPEN` and `CLOSED`, REST `open` and `closed`, and any other value would be
-// read as neither, silently.
+// parse turns fed rows into issues sorted by number, refusing the state the
+// package doc's exit paragraph names: `gh` spells the two states `OPEN` and
+// `CLOSED`, REST `open` and `closed`, and any other value would be read as
+// neither, silently.
 func parse(rows []row) ([]*issue, error) {
 	issues := make([]*issue, 0, len(rows))
 	for _, r := range rows {
@@ -218,10 +217,9 @@ func stripFooter(body string) string {
 // fenced shell block reads the same.
 var headingLine = regexp.MustCompile(`(?m)^## `)
 
-// section returns the text of body's first `## <name>` section and whether
-// body carries that heading. The heading is the name at a line's start after
-// `## `, followed by the end of the line or by whitespace; the section runs to
-// the next level-2 heading.
+// section returns the text of body's first section called name, found and
+// bounded as the package doc's "How a body is read" states, and whether body
+// carries its heading at all.
 func section(body, name string) (string, bool) {
 	heading := regexp.MustCompile(`(?m)^## ` + regexp.QuoteMeta(name) + `(?:[ \t]|$)`)
 	loc := heading.FindStringIndex(body)
@@ -344,13 +342,13 @@ func noDependency(iss *issue, _ map[int]bool) (string, bool) {
 	return "", false
 }
 
-// triggered reports whether the issue's `## Depends on` section mentions a
-// trigger, which excludes it from classes 3 and 4.
+// triggered reports whether the issue's `## Depends on` section carries the
+// package doc's first heuristic's exclusion.
 func triggered(iss *issue) bool {
 	return strings.Contains(strings.ToLower(iss.depends), "trigger")
 }
 
-// allClosed is class 3. A number the feed does not carry is not closed.
+// allClosed is class 3.
 func allClosed(iss *issue, closed map[int]bool) (string, bool) {
 	refs := liveRefs(iss.depends)
 	if len(refs) == 0 || triggered(iss) {
