@@ -55,8 +55,8 @@ type Target struct {
 	// Backend writes none. CheckTargets does not read it. That seam states
 	// each entry's guarantee against codec.Decode and codec.Append called with
 	// Schema and Backend, so pass the backend Schema was parsed with; Generate
-	// does not check that it is. [github.com/kud360/goxsd8/builtin/strict.New]
-	// gives a backend whose Mappings carry Emitters.
+	// does not check that it is. Which Mappings of a backend carry Emitters
+	// is that backend's package doc's to state.
 	Backend value.Backend
 }
 
