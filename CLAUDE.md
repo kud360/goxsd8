@@ -90,6 +90,7 @@ go tool lanestatus                    # committed lane scores, as PLAN.md's tabl
 go tool surface -base origin/main     # what this branch added/removed from the exported surface (T5)
 go tool wipsurvey < issues.json       # LIVE/CLAIMED/EXPIRED/BLOCKED/RETIRED/UNKNOWN branches, then the Working band's rows
 go tool gapaudit  < gapissues.json    # GAP( markers vs trackers
+go tool queueaudit < gapissues.json   # open issues no queue sweep can act on, by class
 go tool suiteindex <query>            # suite fixtures carrying a construct; <query> shapes below
 go tool suiteindex -paths <query> | go tool casejoin join <lane>   # that census's candidate cases in a lane
 go tool casejoin ids <fixture-path>   # every case ID naming that document, withheld ones included
@@ -100,17 +101,17 @@ go tool encodecensus [-paths]         # M10's encode measure: decoded cases that
 go tool fastcensus [-paths]           # M10's fast-path measure: decoded cases a generated Decode<N> decodes equal, punts by shape
 ```
 
-`wipsurvey` and `gapaudit` read their issue list from **stdin** in `gh issue
-list --json`-shaped JSON, so any GitHub channel that can write that JSON to
-a file feeds them. docs/ROUTINES.md ranks the channels, states what to do
+`wipsurvey`, `gapaudit` and `queueaudit` read their issue list from **stdin**
+in `gh issue list --json`-shaped JSON, so any GitHub channel that can write
+that JSON to a file feeds them. docs/ROUTINES.md ranks the channels, states what to do
 when one errors, and spells the paginate-and-reshape recipe under "Survey
 input".
 
 Empty stdin is a supported mode for a census, not a failure. `wipsurvey`
 then reports leases only, can never report BLOCKED or RETIRED, and reads every band
 row's state UNKNOWN; `gapaudit` reports the
-marker census only and reconciles nothing against trackers. Each says so in
-its own output; neither exits non-zero. A run whose output an issue's
+marker census only and reconciles nothing against trackers; `queueaudit`
+classifies nothing. Each says so in its own output; none exits non-zero. A run whose output an issue's
 `## Acceptance` quotes is a measurement, and only a fed run discharges it
 (#1157).
 
