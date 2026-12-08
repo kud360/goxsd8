@@ -685,30 +685,30 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		named = append(named, [2]string{source, name})
 		return name, true
 	}
-	// parse renders l's literal as its own function the first time a fast
-	// function whose type is n calls it, and returns that function's name.
-	parse := func(l leaf, n string) string {
-		name, fresh := allocate(l.literal, "parse"+n)
+	// emit renders fn, an Emitter's function, as its own function, named by
+	// allocate from candidate, the first time a fast function calls it, its
+	// doc comment stating that the Emitter's method writes it for target, and
+	// returns that function's name.
+	emit := func(fn function, candidate, method string, target reflect.Type) string {
+		name, fresh := allocate(fn.literal, candidate)
 		if !fresh {
 			return name
 		}
-		body, _ := strings.CutPrefix(l.literal, "func")
-		fmt.Fprintf(&parses, "\n// %s is the function an Emitter writes for %s.\nfunc %[1]s%[3]s\n", name, l.target, body)
-		imports = append(imports, l.imports...)
+		body, _ := strings.CutPrefix(fn.literal, "func")
+		fmt.Fprintf(&parses, "\n// %s is the function an Emitter%s writes for %s.\nfunc %[1]s%[4]s\n", name, method, target, body)
+		imports = append(imports, fn.imports...)
 		return name
+	}
+	// parse renders l's literal as its own function the first time a fast
+	// function whose type is n calls it, and returns that function's name.
+	parse := func(l leaf, n string) string {
+		return emit(l.function, "parse"+n, "", l.target)
 	}
 	// canonical renders l's append function as its own function the first
 	// time an Append function whose type is n calls it, and returns that
 	// function's name.
 	canonical := func(l leaf, n string) string {
-		name, fresh := allocate(l.appends.literal, "canonical"+n)
-		if !fresh {
-			return name
-		}
-		body, _ := strings.CutPrefix(l.appends.literal, "func")
-		fmt.Fprintf(&parses, "\n// %s is the function an Emitter's EmitAppend writes for %s.\nfunc %[1]s%[3]s\n", name, l.target, body)
-		imports = append(imports, l.appends.imports...)
-		return name
+		return emit(*l.appends, "canonical"+n, "'s EmitAppend", l.target)
 	}
 	// collapsed is true once a rendered function calls collapseWhiteSpace;
 	// pattern is the RE2 source of xs:integer's pattern once a rendered chain
