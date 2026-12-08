@@ -3,6 +3,7 @@ package codegen
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -943,25 +944,34 @@ func TestEmitFastIntegerRestatements(t *testing.T) {
 // TestEmitFastExclusiveBounds pins integerStagesOf's and decimalStagesOf's
 // exclusive bounds: each row's minExclusive or maxExclusive, on an atomic
 // root or on a complex type's attribute leaf, over a sized integer, big.Int
-// or big.Rat, gets a fast file whose stage rejects a value equal to the
-// bound's {value}, under the operator stage names, charged the exclusive rule.
+// or big.Rat, gets a fast file holding the stage that rejects a value equal
+// to the bound's canonical {value}, under the operator failing gives it, and
+// charges the exclusive rule in a message naming that rule's relation.
 func TestEmitFastExclusiveBounds(t *testing.T) {
-	for _, tc := range []struct{ name, body, stage, rule string }{
-		{"int minExclusive", restrictInt(`<xs:minExclusive value="0"/>`), `if compareInteger(normalized, "0") <= 0 {`, "ruleMinExclusiveValid"},
-		{"int maxExclusive", restrictInt(`<xs:maxExclusive value="9"/>`), `if compareInteger(normalized, "9") >= 0 {`, "ruleMaxExclusiveValid"},
-		{"attribute int minExclusive", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:minExclusive value="0"/></xs:restriction>`)), `if compareInteger(normalized, "0") <= 0 {`, "ruleMinExclusiveValid"},
-		{"attribute int maxExclusive", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:maxExclusive value="9"/></xs:restriction>`)), `if compareInteger(normalized, "9") >= 0 {`, "ruleMaxExclusiveValid"},
-		{"integer minExclusive", restrict("xs:integer", `<xs:minExclusive value="0"/>`), `if compareInteger(normalized, "0") <= 0 {`, "ruleMinExclusiveValid"},
-		{"integer maxExclusive", restrict("xs:integer", `<xs:maxExclusive value="9"/>`), `if compareInteger(normalized, "9") >= 0 {`, "ruleMaxExclusiveValid"},
-		{"positiveInteger maxExclusive", restrict("xs:positiveInteger", `<xs:maxExclusive value="9"/>`), `if compareInteger(normalized, "9") >= 0 {`, "ruleMaxExclusiveValid"},
-		{"decimal minExclusive", restrict("xs:decimal", `<xs:minExclusive value="0"/>`), `if compareDecimal(normalized, "0") <= 0 {`, "ruleMinExclusiveValid"},
-		{"decimal maxExclusive", restrict("xs:decimal", `<xs:maxExclusive value="9.5"/>`), `if compareDecimal(normalized, "9.5") >= 0 {`, "ruleMaxExclusiveValid"},
+	type form struct{ kind, order, rule, id, relation string }
+	lower := form{"minExclusive", "<=", "ruleMinExclusiveValid", "cvc-minExclusive-valid", "greater than"}
+	upper := form{"maxExclusive", ">=", "ruleMaxExclusiveValid", "cvc-maxExclusive-valid", "less than"}
+	for _, tc := range []struct {
+		name, body, compare, value string
+		form                       form
+	}{
+		{"int minExclusive", restrictInt(`<xs:minExclusive value="0"/>`), "compareInteger", "0", lower},
+		{"int maxExclusive", restrictInt(`<xs:maxExclusive value="9"/>`), "compareInteger", "9", upper},
+		{"attribute int minExclusive", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:minExclusive value="0"/></xs:restriction>`)), "compareInteger", "0", lower},
+		{"attribute int maxExclusive", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:maxExclusive value="9"/></xs:restriction>`)), "compareInteger", "9", upper},
+		{"integer minExclusive", restrict("xs:integer", `<xs:minExclusive value="0"/>`), "compareInteger", "0", lower},
+		{"integer maxExclusive", restrict("xs:integer", `<xs:maxExclusive value="9"/>`), "compareInteger", "9", upper},
+		{"positiveInteger maxExclusive", restrict("xs:positiveInteger", `<xs:maxExclusive value="9"/>`), "compareInteger", "9", upper},
+		{"decimal minExclusive", restrict("xs:decimal", `<xs:minExclusive value="0"/>`), "compareDecimal", "0", lower},
+		{"decimal maxExclusive", restrict("xs:decimal", `<xs:maxExclusive value="9.50"/>`), "compareDecimal", "9.5", upper},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
 			src := string(fastSource(t, schema, strict.New()))
-			if _, after, ok := strings.Cut(src, tc.stage); !ok || !strings.HasPrefix(after, "\n\t\treturn zero, xsderr.New("+tc.rule+",") {
-				t.Errorf("xsd_fast_gen.go holds no %s returning an error of %s:\n%s", tc.stage, tc.rule, src)
+			message := fmt.Sprintf("%%q violates the %s facet, whose {value} is %s, but %s requires a value %s it", tc.form.kind, tc.value, tc.form.id, tc.form.relation)
+			stage := fmt.Sprintf("\tif %s(normalized, %q) %s 0 {\n\t\treturn zero, xsderr.New(%s, xsderr.Loc{}, %q, normalized)\n\t}\n", tc.compare, tc.value, tc.form.order, tc.form.rule, message)
+			if !strings.Contains(src, stage) {
+				t.Errorf("xsd_fast_gen.go holds no stage\n%s\n:\n%s", stage, src)
 			}
 		})
 	}
