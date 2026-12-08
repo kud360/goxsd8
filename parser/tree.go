@@ -49,9 +49,9 @@ type Element struct {
 	// namespace scope, none of which any pre-processing touches.
 	attrs    []xmltree.Attribute
 	children []Node
-	// baseURI is the element's base URI: its xml:base attribute resolved as an
-	// RFC 3986 relative reference against its parent's base URI, or the parent's
-	// base URI inherited unchanged when it declares no xml:base. ReadDocument
+	// baseURI is the element's base URI: its xml:base attribute resolved as a
+	// reference against its parent's base URI, or the parent's base URI
+	// inherited unchanged when it declares no xml:base. ReadDocument
 	// composes it top-down as the tree is built; see composeBaseURI for the rule
 	// and its (external, not locally spec-grounded) provenance.
 	baseURI string

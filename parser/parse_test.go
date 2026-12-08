@@ -1280,23 +1280,69 @@ func TestParseDirectiveDocumentOrder(t *testing.T) {
 		"b2.xsd": wrap("urn:b", `<xs:element name="e2" type="xs:string"/>`),
 		"b3.xsd": wrap("urn:b", `<xs:element name="e3" type="xs:string"/>`),
 	}
-	var requested []string
-	inner := loader.Map(docs)
-	recording := loader.ResolverFunc(func(namespace, location string) (io.ReadCloser, string, error) {
-		requested = append(requested, location)
-		return inner.Resolve(namespace, location)
-	})
+	recording, requested := recordingResolver(docs)
 	s, err := parser.Parse("main.xsd", parser.WithResolver(recording))
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
 	want := []string{"main.xsd", "b1.xsd", "lib.xsd", "b3.xsd", "b2.xsd"}
-	if !slices.Equal(requested, want) {
-		t.Fatalf("resolution order = %v, want %v (single document-order pass, depth-first)", requested, want)
+	if !slices.Equal(*requested, want) {
+		t.Fatalf("resolution order = %v, want %v (single document-order pass, depth-first)", *requested, want)
 	}
 	for _, local := range []string{"e1", "e2", "e3"} {
 		if _, ok := s.Element(xsd.QName{Space: "urn:b", Local: local}); !ok {
 			t.Fatalf("element {urn:b}%s not found", local)
 		}
+	}
+}
+
+// recordingResolver resolves through loader.Map(docs) and appends every
+// location it is asked for, in request order, to the slice it returns.
+func recordingResolver(docs map[string]string) (loader.Resolver, *[]string) {
+	var requested []string
+	inner := loader.Map(docs)
+	return loader.ResolverFunc(func(namespace, location string) (io.ReadCloser, string, error) {
+		requested = append(requested, location)
+		return inner.Resolve(namespace, location)
+	}), &requested
+}
+
+// TestParseXMLBaseOnRelativeLocation pins that an xml:base on the root of a
+// schema document requested under a relative location composes a relative base
+// URI, so an <include> under it is requested from the Resolver relative too
+// (§4.3.2 clause 4: the schemaLocation resolves against the [base URI] of the
+// directive). The e→bt reference crosses into the included document, so a
+// request the Map misses (src-include 2.4 skips it silently) surfaces as a
+// src-resolve error rather than passing unseen.
+//
+// "trailing slash" holds a decoy s/b.xsd that also declares bt: a composition
+// that drops xml:base's trailing "/" (s/sub, whose directory is s) asks for
+// s/b.xsd, finds it, and is caught only by the request list.
+func TestParseXMLBaseOnRelativeLocation(t *testing.T) {
+	root := func(xmlBase string) string {
+		return `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xml:base="` + xmlBase + `">` +
+			`<xs:include schemaLocation="b.xsd"/><xs:element name="e" type="bt"/></xs:schema>`
+	}
+	bt := wrap("", `<xs:simpleType name="bt"><xs:restriction base="xs:string"/></xs:simpleType>`)
+	tests := []struct {
+		name string
+		docs map[string]string
+		want []string
+	}{
+		{"relative xml:base", map[string]string{"s/a.xsd": root("sub/"), "s/sub/b.xsd": bt}, []string{"s/a.xsd", "s/sub/b.xsd"}},
+		{"trailing slash", map[string]string{"s/a.xsd": root("sub/"), "s/sub/b.xsd": bt, "s/b.xsd": bt}, []string{"s/a.xsd", "s/sub/b.xsd"}},
+		{"dot segments", map[string]string{"s/a.xsd": root("../up/"), "up/b.xsd": bt}, []string{"s/a.xsd", "up/b.xsd"}},
+		{"dot", map[string]string{"s/a.xsd": root("."), "s/b.xsd": bt}, []string{"s/a.xsd", "s/b.xsd"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r, requested := recordingResolver(tt.docs)
+			if _, err := parser.Parse("s/a.xsd", parser.WithResolver(r)); err != nil {
+				t.Fatalf("Parse: %v (requested %v)", err, *requested)
+			}
+			if !slices.Equal(*requested, tt.want) {
+				t.Fatalf("requested %v, want %v", *requested, tt.want)
+			}
+		})
 	}
 }

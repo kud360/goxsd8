@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"path"
+	"strings"
 
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsd"
@@ -140,7 +142,24 @@ func xmlBaseOf(src *xmltree.StartElement) string {
 // composeBaseURI composes an element's base URI from its parent's base URI and
 // its own xml:base attribute value, per [XML Base] over RFC 3986: an empty
 // value inherits the parent base unchanged; otherwise the value is resolved as
-// a relative reference against the parent base (net/url.URL.ResolveReference).
+// a reference against the parent base, following internal/schemaloc.Resolve's
+// split, whose doc states it and why: net/url.URL.ResolveReference when the
+// parent base or the value is an absolute URI, path-wise against the parent
+// base's directory when neither is. It departs from Resolve in three ways.
+//
+//   - A rooted ("/"-led) parent base or value goes through ResolveReference
+//     too, since its result is rooted anyway: its dot segments are removed and
+//     a network-path "//host/x/" keeps its authority. So does an absolute value.
+//   - On the path-wise arm a value naming a directory — ending in "/", "." or
+//     ".." — composes a base ending in "/", because a base URI's directory is
+//     what the next reference resolves against: "sub/" against "s/a.xsd" is
+//     "s/sub/" and "." is "s/".
+//   - On the path-wise arm a value with no path, such as "#f" or "?q", keeps the
+//     parent base and replaces its fragment, and its query when the value has
+//     one, as reference resolution does.
+//
+// A value, or a parent base under a non-empty value, that net/url cannot parse
+// is an error.
 //
 // This composition rule is NOT locally spec-grounded. Structures never mentions
 // "xml:base" and never spells out the algorithm — it only names [[base URI]]
@@ -164,5 +183,19 @@ func composeBaseURI(parentBase, value string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("parsing xml:base %q: %w", value, err)
 	}
-	return base.ResolveReference(ref).String(), nil
+	if base.IsAbs() || ref.IsAbs() || strings.HasPrefix(parentBase, "/") || strings.HasPrefix(value, "/") {
+		return base.ResolveReference(ref).String(), nil
+	}
+	if ref.Path == "" {
+		kept, _, _ := strings.Cut(parentBase, "#")
+		if ref.RawQuery != "" || ref.ForceQuery {
+			kept, _, _ = strings.Cut(kept, "?")
+		}
+		return kept + value, nil
+	}
+	joined := path.Join(path.Dir(parentBase), value)
+	if last := path.Base(value); strings.HasSuffix(value, "/") || last == "." || last == ".." {
+		joined += "/"
+	}
+	return joined, nil
 }
