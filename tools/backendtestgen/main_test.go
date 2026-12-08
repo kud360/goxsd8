@@ -487,6 +487,7 @@ func TestLongVectors(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parseInteger(long): %v", err)
 	}
+	checkIntegerBars(t, rows["long"], tv)
 	checkVectors(t, "long", tv,
 		[]roundtrip{
 			{"-1", "-1"}, {"0", "0"}, {"12678967543233", "12678967543233"}, {"+100000", "100000"},
@@ -495,7 +496,6 @@ func TestLongVectors(t *testing.T) {
 			{"-09223372036854775808", "-9223372036854775808"}, {"09223372036854775807", "9223372036854775807"},
 		},
 		[]string{"1.0", "1.", "1E0", "+-1", "+", ""})
-	checkIntegerBars(t, rows["long"], tv)
 }
 
 func TestUnsignedIntVectors(t *testing.T) {
@@ -504,13 +504,13 @@ func TestUnsignedIntVectors(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parseInteger(unsignedInt): %v", err)
 	}
+	checkIntegerBars(t, rows["unsignedInt"], tv)
 	checkVectors(t, "unsignedInt", tv,
 		[]roundtrip{
 			{"0", "0"}, {"+100000", "100000"}, {"1267896754", "1267896754"}, {"100000", "100000"},
 			{"4294967295", "4294967295"}, {"+0", "0"}, {"-0", "0"}, {"00", "0"}, {"04294967295", "4294967295"},
 		},
 		[]string{"1.0", "1.", "1E0", "+-1", "+", ""})
-	checkIntegerBars(t, rows["unsignedInt"], tv)
 }
 
 // checkIntegerBars asserts over tv's rows that (a) row's minInclusive and
