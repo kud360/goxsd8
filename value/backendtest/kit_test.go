@@ -3,8 +3,11 @@ package backendtest
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 
+	"github.com/kud360/goxsd8/builtin"
+	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
@@ -29,7 +32,8 @@ func dateTimeQName() xsd.QName {
 }
 
 // gregorianQNames are the seven-property date/time siblings (issue #109), a
-// separate group so othersAbsent and the all-cohort Absent list stay one source.
+// separate group so othersAbsent and the all-primitives Absent list stay one
+// source.
 func gregorianQNames() []xsd.QName {
 	locals := []string{"time", "date", "gYearMonth", "gYear", "gMonthDay", "gDay", "gMonth"}
 	out := make([]xsd.QName, len(locals))
@@ -39,10 +43,11 @@ func gregorianQNames() []xsd.QName {
 	return out
 }
 
-// othersAbsent declares the cohort types other than boolean absent, so the
-// boolean-only test backends below are checked purely on boolean without Run
-// reporting the (intentionally) unmapped decimal/string/float/double/hexBinary/
-// base64Binary/duration/dateTime and seven-property sibling vectors.
+// othersAbsent declares the vectored primitives other than boolean absent, so
+// the boolean-only test backends below are checked purely on boolean without
+// Run reporting the (intentionally) unmapped decimal/string/float/double/
+// hexBinary/base64Binary/duration/dateTime and seven-property sibling vectors;
+// Run skips the unmapped non-primitives (long, unsignedInt) itself.
 func othersAbsent() []Option {
 	absent := append([]xsd.QName{decimalQName(), stringQName(), floatQName(), doubleQName(), hexBinaryQName(), base64BinaryQName(), durationQName(), dateTimeQName()}, gregorianQNames()...)
 	return []Option{Absent(absent...)}
@@ -138,10 +143,96 @@ func TestRunAbsentSkipsUnmapped(t *testing.T) {
 	}
 
 	var r2 recordT
-	allCohort := append([]xsd.QName{booleanQName(), decimalQName(), stringQName(), floatQName(), doubleQName(), hexBinaryQName(), base64BinaryQName(), durationQName(), dateTimeQName()}, gregorianQNames()...)
-	run(&r2, empty, []Option{Absent(allCohort...)})
+	allPrimitives := append([]xsd.QName{booleanQName(), decimalQName(), stringQName(), floatQName(), doubleQName(), hexBinaryQName(), base64BinaryQName(), durationQName(), dateTimeQName()}, gregorianQNames()...)
+	run(&r2, empty, []Option{Absent(allPrimitives...)})
 	if len(r2.msgs) != 0 {
-		t.Fatalf("Absent(all cohort): run reported %d failures, want 0", len(r2.msgs))
+		t.Fatalf("Absent(every vectored primitive): run reported %d failures, want 0", len(r2.msgs))
+	}
+}
+
+func longQName() xsd.QName { return xsd.QName{Space: xsd.XMLSchemaNS, Local: "long"} }
+
+// TestRunSkipsUnmappedDerived pins that run passes strict.New(), which leaves
+// xs:long unmapped (the row checks that premise). It fails with the
+// mappingOptional skip removed from run.
+func TestRunSkipsUnmappedDerived(t *testing.T) {
+	if _, ok := strict.New().Mapping(longQName()); ok {
+		t.Fatal("strict.New() maps xs:long; the row needs a backend that does not")
+	}
+	var r recordT
+	run(&r, strict.New(), nil)
+	if len(r.msgs) != 0 {
+		t.Fatalf("run over strict.New() reported %q, want nothing", r.msgs)
+	}
+}
+
+// TestRunChecksMappedDerived pins that a mapped xs:long meets its vectors: a
+// backend whose xs:long is strict's xs:decimal mapping accepts "1.0", and run
+// reports it. It fails if the long vectors are absent or skipped when mapped.
+func TestRunChecksMappedDerived(t *testing.T) {
+	dec, ok := strict.New().Mapping(decimalQName())
+	if !ok {
+		t.Fatal("strict.New() does not map xs:decimal")
+	}
+	var long *typeVectors
+	for i := range vectors {
+		if vectors[i].typ == longQName() {
+			long = &vectors[i]
+		}
+	}
+	if long == nil || !slices.Contains(long.invalid, "1.0") {
+		t.Fatal(`xs:long's vectors do not hold the invalid lexical "1.0"`)
+	}
+	b := value.Override(strict.New(), mapBackend{longQName(): dec})
+	var r recordT
+	run(&r, b, nil)
+	want := `xs:long: Parse("1.0") accepted an invalid lexical (cvc-datatype-valid); want a mapping error`
+	if !slices.Contains(r.msgs, want) {
+		t.Errorf("run reported %q, want it to include %q", r.msgs, want)
+	}
+	for _, msg := range r.msgs {
+		if !strings.HasPrefix(msg, "xs:long: ") {
+			t.Errorf("run reported %q, want only xs:long failures", msg)
+		}
+	}
+}
+
+// TestMappingOptional pins that the skip is read off builtin.Types: a
+// non-primitive builtin is optional, a primitive, a type outside the XSD
+// namespace and a name builtin.Types does not hold are not.
+func TestMappingOptional(t *testing.T) {
+	xs := func(local string) xsd.QName { return xsd.QName{Space: xsd.XMLSchemaNS, Local: local} }
+	cases := []struct {
+		typ  xsd.QName
+		want bool
+	}{
+		{xs("short"), true},
+		{xs("integer"), true},
+		{xs("NMTOKENS"), true},
+		{xs("decimal"), false},
+		{xs("precisionDecimal"), false},
+		{xs("string"), false},
+		{xsd.QName{Space: "urn:x", Local: "long"}, false},
+		{xs("noSuchType"), false},
+	}
+	for _, c := range cases {
+		if got := mappingOptional(c.typ); got != c.want {
+			t.Errorf("mappingOptional(%s) = %v, want %v", c.typ.Display(), got, c.want)
+		}
+	}
+}
+
+// TestVectorTypesAreBuiltins pins that every vectors row names a type
+// builtin.Types holds, so mappingOptional classifies each from the table rather
+// than defaulting a misspelt name to required.
+func TestVectorTypesAreBuiltins(t *testing.T) {
+	for _, tv := range vectors {
+		found := slices.ContainsFunc(builtin.Types, func(s builtin.TypeSpec) bool {
+			return tv.typ.Space == xsd.XMLSchemaNS && s.Name == tv.typ.Local
+		})
+		if !found {
+			t.Errorf("vectors row %s names no builtin.Types row", tv.typ.Display())
+		}
 	}
 }
 

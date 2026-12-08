@@ -21,7 +21,8 @@ import (
 // backend passes the shared conformance kit for the #27 cohort — round-trips,
 // invalid-lexical rejection, and capability coverage (each value carries the
 // capabilities its applicable facets require, with no type switch). strict maps
-// every type the kit has vectors for, so no Absent option is needed.
+// every primitive the kit has vectors for and Run skips the non-primitives it
+// does not map, so no Absent option is needed.
 func TestBackendtestCertification(t *testing.T) {
 	backendtest.Run(t, strict.New())
 }

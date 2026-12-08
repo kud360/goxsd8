@@ -1,5 +1,5 @@
 // Package backendtest is the conformance kit for value backends: run it
-// against any value.Backend — the two shipped ones or your own — to
+// against any value.Backend — the shipped builtin/strict or your own — to
 // verify it implements the value contracts correctly.
 //
 // # Contract (core round-trip + capability checks implemented; derived-mapping discipline pending)
@@ -30,8 +30,8 @@
 //     derived-type facet model (#33): the narrowReject slot and the
 //     inherited-facet vectors are exercised once a derived mapping lands.
 //
-// Coverage checking is likewise partial: Run checks only the types it has
-// vectors for. Full primitive coverage (every builtin primitive mapped or
+// Coverage checking is likewise partial: Run's doc states which unmapped types
+// it reports. Full primitive coverage (every builtin primitive mapped or
 // declared Absent via Option, absent ones supplied by value.Override) arrives
 // with the first backend that maps them all.
 //

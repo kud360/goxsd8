@@ -1,8 +1,13 @@
 package main
 
 import (
+	"math/big"
 	"os"
+	"regexp"
+	"slices"
 	"testing"
+
+	"github.com/kud360/goxsd8/tools/hfnextract/builtins"
 )
 
 const (
@@ -447,13 +452,162 @@ func TestGMonthVectors(t *testing.T) {
 		[]string{"--13", "--00", "10", "--10-10", "--1", ""})
 }
 
+// readRows returns builtinRows' map over the test spec files, failing t on error.
+func readRows(t *testing.T) map[string]builtins.Builtin {
+	t.Helper()
+	rows, err := builtinRows(testDatatypes, testPrecision)
+	if err != nil {
+		t.Fatalf("builtinRows: %v", err)
+	}
+	return rows
+}
+
+// facetValue returns the spec value of row's facet name.
+func facetValue(t *testing.T, row builtins.Builtin, name string) string {
+	t.Helper()
+	for _, f := range row.Facets {
+		if f.Name == name {
+			return f.Value
+		}
+	}
+	t.Fatalf("%s: no %s facet", row.Name, name)
+	return ""
+}
+
+// TestLongVectors and TestUnsignedIntVectors pin the integer-derived corpora
+// (§3.4.13.1/§3.4.13.2, §3.4.16, §3.4.22): the examples inside the type's
+// bounds, the bounds, the signed zeros and the zero-padded bounds, with
+// f-decimalCanmap's canonical forms, and the pattern-rejected near-misses.
+// unsignedInt's valid list lacks §3.4.13.1's -1 and 12678967543233, which lie
+// outside its bounds. checkIntegerBars asserts the acceptance bars over the
+// emitted rows themselves.
+func TestLongVectors(t *testing.T) {
+	rows := readRows(t)
+	tv, err := parseInteger(readSpec(t), rows["long"])
+	if err != nil {
+		t.Fatalf("parseInteger(long): %v", err)
+	}
+	checkIntegerBars(t, rows["long"], tv)
+	checkVectors(t, "long", tv,
+		[]roundtrip{
+			{"-1", "-1"}, {"0", "0"}, {"12678967543233", "12678967543233"}, {"+100000", "100000"},
+			{"-9223372036854775808", "-9223372036854775808"}, {"9223372036854775807", "9223372036854775807"},
+			{"+0", "0"}, {"-0", "0"},
+			{"-09223372036854775808", "-9223372036854775808"}, {"09223372036854775807", "9223372036854775807"},
+		},
+		[]string{"1.0", "1.", "1E0", "+-1", "+", ""})
+}
+
+func TestUnsignedIntVectors(t *testing.T) {
+	rows := readRows(t)
+	tv, err := parseInteger(readSpec(t), rows["unsignedInt"])
+	if err != nil {
+		t.Fatalf("parseInteger(unsignedInt): %v", err)
+	}
+	checkIntegerBars(t, rows["unsignedInt"], tv)
+	checkVectors(t, "unsignedInt", tv,
+		[]roundtrip{
+			{"0", "0"}, {"+100000", "100000"}, {"1267896754", "1267896754"}, {"100000", "100000"},
+			{"4294967295", "4294967295"}, {"+0", "0"}, {"-0", "0"}, {"00", "0"}, {"04294967295", "4294967295"},
+		},
+		[]string{"1.0", "1.", "1E0", "+-1", "+", ""})
+}
+
+// TestIntegerGuards pins the checks the spec never trips: integerInvalids drops
+// a candidate the pattern accepts, integerFacets fails loud on a row lacking its
+// pattern facet, and parseInteger on a missing row, a row lacking a bound facet,
+// an example its pattern rejects and an example that is no base-10 integer.
+func TestIntegerGuards(t *testing.T) {
+	if got := integerInvalids(regexp.MustCompile(`^[0-9]+\.?$`), "-1"); slices.Contains(got, "1.") {
+		t.Errorf("integerInvalids kept %q, which the pattern accepts: %q", "1.", got)
+	}
+	spec := readSpec(t)
+	long := readRows(t)["long"]
+	noBound := builtins.Builtin{Name: "long"}
+	for _, f := range long.Facets {
+		if f.Name != "maxInclusive" {
+			noBound.Facets = append(noBound.Facets, f)
+		}
+	}
+	narrow := builtins.Builtin{Name: "long", Facets: []builtins.Facet{
+		{Name: "pattern", Value: "[0-9]+"}, {Name: "minInclusive", Value: "-5"}, {Name: "maxInclusive", Value: "5"},
+	}}
+	noPattern := builtins.Builtin{Name: "long"}
+	for _, f := range long.Facets {
+		if f.Name != "pattern" {
+			noPattern.Facets = append(noPattern.Facets, f)
+		}
+	}
+	if _, _, _, err := integerFacets(noPattern); err == nil {
+		t.Error("integerFacets accepted a row with no pattern facet, want an error")
+	}
+	cases := []struct {
+		name string
+		row  builtins.Builtin
+	}{
+		{"no row", builtins.Builtin{}},
+		{"no maxInclusive", noBound},
+		{"example outside the pattern", narrow},
+	}
+	for _, c := range cases {
+		if _, err := parseInteger(spec, c.row); err == nil {
+			t.Errorf("%s: parseInteger succeeded, want an error", c.name)
+		}
+	}
+	// A spec whose example is no base-10 integer, under a pattern admitting it.
+	synthetic := "id=\"decimal-lexical-representation\"\n`(\\+|-)?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)`\nid=\"decimal-facets\"\n" +
+		"id=\"integer-lexical-representation\" For example: 1, x. id=\"integer-canonical-repr\"\n" +
+		"id=\"long-lexical-representation\" For example: 1. id=\"long-canonical-repr\"\n"
+	anything := builtins.Builtin{Name: "long", Facets: []builtins.Facet{
+		{Name: "pattern", Value: ".*"}, {Name: "minInclusive", Value: "-5"}, {Name: "maxInclusive", Value: "5"},
+	}}
+	if _, err := parseInteger(synthetic, anything); err == nil {
+		t.Error("example outside base-10: parseInteger succeeded, want an error")
+	}
+}
+
+// checkIntegerBars asserts over tv's rows that (a) row's minInclusive and
+// maxInclusive facet values are valid vectors, (b) no valid vector lies outside
+// them, and (c) every invalid vector is one row's pattern rejects, at least one
+// being a lexical the decimal production accepts.
+func checkIntegerBars(t *testing.T, row builtins.Builtin, tv typeVectors) {
+	t.Helper()
+	lo, _ := new(big.Int).SetString(facetValue(t, row, "minInclusive"), 10)
+	hi, _ := new(big.Int).SetString(facetValue(t, row, "maxInclusive"), 10)
+	for _, bound := range []*big.Int{lo, hi} {
+		if !slices.ContainsFunc(tv.Valid, func(rt roundtrip) bool { return rt.Lexical == bound.String() }) {
+			t.Errorf("%s: bound %s is not a valid vector", row.Name, bound)
+		}
+	}
+	for _, rt := range tv.Valid {
+		v, ok := new(big.Int).SetString(rt.Lexical, 10)
+		if !ok || v.Cmp(lo) < 0 || v.Cmp(hi) > 0 {
+			t.Errorf("%s: valid vector %q lies outside [%s, %s]", row.Name, rt.Lexical, lo, hi)
+		}
+	}
+	pattern := regexp.MustCompile("^(?:" + facetValue(t, row, "pattern") + ")$")
+	sec, err := section(readSpec(t), `id="decimal-lexical-representation"`, `id="decimal-facets"`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decimalRE, err := decimalLexicalRegex(sec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, lex := range tv.Invalid {
+		if pattern.MatchString(lex) {
+			t.Errorf("%s: invalid vector %q matches the type's pattern", row.Name, lex)
+		}
+	}
+	if !slices.ContainsFunc(tv.Invalid, decimalRE.MatchString) {
+		t.Errorf("%s: no invalid vector %q is a lexical the decimal production accepts", row.Name, tv.Invalid)
+	}
+}
+
 // TestApplicableFacets pins that each cohort type carries its cos-applicable-facets
 // list in spec order (§4.1.5), sourced from the shared builtin spec parser.
 func TestApplicableFacets(t *testing.T) {
-	facets, err := applicableFacets(testDatatypes, testPrecision)
-	if err != nil {
-		t.Fatalf("applicableFacets: %v", err)
-	}
+	rows := readRows(t)
 	want := map[string][]string{
 		"boolean":      {"whiteSpace", "pattern", "assertions"},
 		"string":       {"whiteSpace", "length", "minLength", "maxLength", "pattern", "enumeration", "assertions"},
@@ -471,9 +625,11 @@ func TestApplicableFacets(t *testing.T) {
 		"gMonthDay":    {"whiteSpace", "explicitTimezone", "pattern", "enumeration", "maxInclusive", "maxExclusive", "minInclusive", "minExclusive", "assertions"},
 		"gDay":         {"whiteSpace", "explicitTimezone", "pattern", "enumeration", "maxInclusive", "maxExclusive", "minInclusive", "minExclusive", "assertions"},
 		"gMonth":       {"whiteSpace", "explicitTimezone", "pattern", "enumeration", "maxInclusive", "maxExclusive", "minInclusive", "minExclusive", "assertions"},
+		"long":         {"fractionDigits", "whiteSpace", "pattern", "maxInclusive", "minInclusive", "totalDigits", "enumeration", "maxExclusive", "minExclusive", "assertions"},
+		"unsignedInt":  {"fractionDigits", "whiteSpace", "pattern", "maxInclusive", "minInclusive", "totalDigits", "enumeration", "maxExclusive", "minExclusive", "assertions"},
 	}
 	for name, w := range want {
-		got := facets[name]
+		got := facetNames(rows[name])
 		if len(got) != len(w) {
 			t.Fatalf("%s: got %q, want %q", name, got, w)
 		}

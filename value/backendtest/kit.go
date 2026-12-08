@@ -3,6 +3,7 @@ package backendtest
 import (
 	"testing"
 
+	"github.com/kud360/goxsd8/builtin"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
@@ -60,9 +61,8 @@ type config struct {
 // Run only consults the declaration when the mapping is missing, so a mapped
 // type is checked regardless — Absent can never mask a broken mapping.
 //
-// Full primitive-coverage checking (every builtin primitive mapped or declared
-// Absent) arrives with the first concrete backend (see package doc); today Run
-// checks coverage only over the types it has vectors for.
+// [Run]'s doc states which unmapped types it reports, and so which need
+// declaring; the package doc states how far coverage checking reaches.
 func Absent(types ...xsd.QName) Option {
 	return func(c *config) {
 		for _, t := range types {
@@ -82,6 +82,10 @@ type reporter interface {
 // every deviation from the value contracts (see package doc). It is the
 // conformance kit's entry point: a backend that passes Run for the types it
 // covers implements those types' lexical↔value↔canonical mappings correctly.
+//
+// A primitive with vectors that b does not map is a failure unless declared
+// [Absent]. A non-primitive builtin with vectors that b does not map is skipped,
+// because a backend need not map one directly ([value.Backend]).
 //
 // M3 exercises the lexical→value→canonical round-trips, invalid-lexical
 // rejection, and capability coverage (each type's produced value implements the
@@ -103,7 +107,7 @@ func run(r reporter, b value.Backend, opts []Option) {
 	for _, tv := range vectors {
 		m, ok := b.Mapping(tv.typ)
 		if !ok {
-			if cfg.absent[tv.typ] {
+			if cfg.absent[tv.typ] || mappingOptional(tv.typ) {
 				continue
 			}
 			r.Errorf("backendtest: %s has vectors but the backend does not map it (declare it Absent if intended)", tv.typ.Display())
@@ -111,6 +115,21 @@ func run(r reporter, b value.Backend, opts []Option) {
 		}
 		checkType(r, tv, m)
 	}
+}
+
+// mappingOptional reports whether builtin.Types holds typ as a non-primitive
+// builtin, whose direct mapping a value.Backend MAY omit (value.Backend doc). A
+// type builtin.Types does not hold answers false, so its vectors stay required.
+func mappingOptional(typ xsd.QName) bool {
+	if typ.Space != xsd.XMLSchemaNS {
+		return false
+	}
+	for i := range builtin.Types {
+		if builtin.Types[i].Name == typ.Local {
+			return !builtin.Types[i].IsPrimitive()
+		}
+	}
+	return false
 }
 
 // checkType runs one type's vectors against its mapping.
