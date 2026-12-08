@@ -1148,8 +1148,10 @@
 //     maxLength whose {value} a Go int holds, and an enumeration each item
 //     of each of whose members is Datatype Valid against its {item type
 //     definition} and maps, under that type's governing mapping, to a value
-//     whose canonical form a Go literal of the item's Go type spells or, of
-//     big.Int and big.Rat, SetString reads; or
+//     its Canonical folds to true or false over bool, to a canonical integer
+//     over big.Int, to a canonical integer the Go type holds over a sized
+//     integer, to a canonical decimal over big.Rat, and to any string for
+//     xs:string; or
 //   - a complex type with no {assertions} (cvc-complex-type clause 6), no
 //     {attribute wildcard}, and element-only content with no {open content},
 //     whose content particle occurs exactly once and whose term is an inline

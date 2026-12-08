@@ -1639,11 +1639,10 @@ func (e *emitter) enumStageOf(st, item *xsd.SimpleType, f xsd.Facet, b value.Bac
 	return stage, true, nil
 }
 
-// memberForm reports whether canonical is a canonical form enumStage's
-// source can spell as a value of target, a Go type fastTarget or
-// stringLeaf gives: any for string, which it quotes; true or false for bool;
-// canonicalDecimal's for big.Rat; canonicalInteger's for big.Int; and, for a
-// sized integer, canonicalInteger's where holds admits it for target.
+// memberForm reports whether canonical, the canonical form of an item of an
+// enumeration member, is one the package doc's "# The Emitter seam" admits for
+// an item of the Go type target, which fastTarget or stringLeaf gives, and so
+// one enumStage's source can spell as a value of target.
 func memberForm(target reflect.Type, canonical string) bool {
 	switch {
 	case target == reflect.TypeFor[string]():
