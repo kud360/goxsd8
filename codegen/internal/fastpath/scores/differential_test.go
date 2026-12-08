@@ -212,7 +212,7 @@ type leaf struct {
 // seeds are each leaf's bounds and each bound ±1, the Go range's bounds and
 // each ±1, signs, whiteSpace, and lexicals xs:integer's pattern rejects.
 var seeds = []string{
-	"-6", "-5", "-4", "99", "100", "101", "0", "1", "2", "9", "10", "11",
+	"-6", "-5", "-4", "99", "100", "101", "0", "1", "2", "9", "10", "11", "12",
 	"-32769", "-32768", "32767", "32768", "-1", "255", "256",
 	"+5", "-0", "007", " 5 ", "", "+", "1.0", "x",
 }
