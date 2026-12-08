@@ -1621,7 +1621,7 @@ func (e *emitter) enumStageOf(st, item *xsd.SimpleType, f xsd.Facet, b value.Bac
 			return enumStage{}, false, err
 		}
 		for _, token := range strings.FieldsFunc(collapsed, func(r rune) bool { return r == ' ' }) {
-			if cause, decided := space.ValidDefault(e.schema, item,xsd.NewValueConstraint(xsd.ValueFixed, token, nil, nil)); !decided || cause != nil {
+			if cause, decided := space.ValidDefault(e.schema, item, xsd.NewValueConstraint(xsd.ValueFixed, token, nil, nil)); !decided || cause != nil {
 				//nolint:nilerr // an enumeration member holding an item not Datatype Valid declines the fast function: the runtime path still decides the type.
 				return enumStage{}, false, nil
 			}
