@@ -130,6 +130,7 @@ func TestComposeBaseURI(t *testing.T) {
 		{"colon in a later segment", "s/a.xsd", "./x:y/", "s/x:y/"},
 		{"value query and fragment are not joined", "s/a/b.xsd", "..#f", "s/#f"},
 		{"value query is not cleaned", "s/a.xsd", "sub?x/../y", "s/sub?x/../y"},
+		{"directory value with a fragment keeps its slash", "s/a.xsd", "sub/#f", "s/sub/#f"},
 		{"parent query is not joined", "s/a.xsd?x/y", "sub/", "s/sub/"},
 		{"network-path parent base keeps authority", "//host/d/a.xsd", "sub/", "//host/d/sub/"},
 		{"fragment-only value keeps parent path", "s/a.xsd#old", "#f", "s/a.xsd#f"},
