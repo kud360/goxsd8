@@ -1170,27 +1170,32 @@
 // type's Go type, string for xs:string, importing nothing beyond the standard
 // library and xsderr. A simple type over bool must have no facet but a
 // whiteSpace collapse. One over a sized integer must have no facet but a
-// whiteSpace collapse, xs:integer's pattern, fractionDigits 0, and at least
-// one minInclusive and one maxInclusive; one over big.Int the same facets but
-// for the bounds, of which it needs none, since big.Int holds every integer
-// and no Go range needs guarding. One over big.Rat must have no facet but a
-// whiteSpace collapse, minInclusive and maxInclusive, so any fractionDigits,
-// 0 among them, declines it. A declaration whose type, one of whose complex
-// type's leaf types, or whose list's {item type definition}, has an
-// enumeration, totalDigits, an exclusive bound, an assertion or a pattern of
-// any other {value} therefore gets no fast function, and neither does one
-// whose list type has an assertion, a pattern that regex.Translate or regexp
-// refuses, or an enumeration the list bullet above does not admit. The fast
-// function of an atomic simple type chains the whiteSpace stage, then, for an
-// integer, the pattern stage, compiled at generation time from
-// regex.Translate's output into a standard-library regexp, a stage per bound
-// facet, comparing sign and digits with the bound's {value} folded to a
-// canonical integer, and the Emitter's function; and, for big.Rat, the
-// Emitter's function and then a stage per bound facet, comparing in
-// xs:decimal's value space the sign, integer digits and fractional digits of
-// the lexical that function accepted with the bound's {value} folded to a
-// canonical decimal. An integer's bound stages precede the Emitter's function,
-// so a value outside a sized Go type's range is charged to the bound facet, as
+// whiteSpace collapse, xs:integer's pattern, fractionDigits 0, minExclusive
+// and maxExclusive, and at least one minInclusive and one maxInclusive, an
+// exclusive bound counting toward neither; one over big.Int the same facets
+// but for the inclusive bounds, of which it needs none, since big.Int holds
+// every integer and no Go range needs guarding. One over big.Rat must have no
+// facet but a whiteSpace collapse, minInclusive, minExclusive, maxInclusive
+// and maxExclusive, so any fractionDigits, 0 among them, declines it. A
+// declaration whose type, one of whose complex type's leaf types, or whose
+// list's {item type definition}, has an enumeration, totalDigits, an
+// assertion or a pattern of any other {value} therefore gets no fast
+// function, and neither does one whose list type has an assertion, a pattern
+// that regex.Translate or regexp refuses, or an enumeration the list bullet
+// above does not admit. The fast function of an atomic simple type chains the
+// whiteSpace stage, then, for an integer, the pattern stage, compiled at
+// generation time from regex.Translate's output into a standard-library
+// regexp, a stage per bound facet, comparing sign and digits with the bound's
+// {value} folded to a canonical integer, and the Emitter's function; and, for
+// big.Rat, the Emitter's function and then a stage per bound facet, comparing
+// in xs:decimal's value space the sign, integer digits and fractional digits
+// of the lexical that function accepted with the bound's {value} folded to a
+// canonical decimal. Each bound stage, in {facets} order, the order codec's
+// runtime path tests them in, rejects a value equal to the {value} of a
+// minExclusive or maxExclusive (cvc-minExclusive-valid,
+// cvc-maxExclusive-valid) and admits one equal to that of a minInclusive or
+// maxInclusive. An integer's bound stages precede the Emitter's function, so a
+// value outside a sized Go type's range is charged to the bound facet, as
 // codec's runtime path charges it; big.Rat's follow it, so they read no
 // lexical outside xs:decimal's lexical space. A complex type's leaf of
 // xs:string, whose whiteSpace is preserve, gets the Emitter's function alone;
@@ -1279,8 +1284,9 @@
 // other error wraps errors.ErrUnsupported and nothing else, comes with dst
 // unextended, though AppendN may have written into its spare capacity, as
 // codec.Append may, and is no verdict on v: codec.Append gives that. AppendN
-// writes v only when every integer v holds lies within the minInclusive and
-// maxInclusive of its type, which AppendN tests before it writes a byte, and,
+// writes v only when every integer v holds lies within the minInclusive,
+// minExclusive, maxInclusive and maxExclusive of its type, equal to neither
+// exclusive bound, which AppendN tests before it writes a byte, and,
 // of a complex type, when the particle's field holds one or more values
 // (cvc-complex-type clause 1.4, cvc-complex-content) and every string v holds
 // is UTF-8 of XML 1.0 [2] Char characters, the check codec.Append makes

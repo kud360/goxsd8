@@ -388,7 +388,148 @@ func decodeTwo(lexical []byte) (Two, error) {
 	return Two(v), nil
 }
 
-// DecodeLine is generated from element {urn:bignums}line declared at bignums.xsd:65:3.
+// DecodeUnderEleven is generated from element {urn:bignums}underEleven declared at bignums.xsd:65:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeUnderEleven(data []byte) (UnderEleven, error) {
+	var zero UnderEleven
+	lexical, ok := rootContent(data, "urn:bignums", "underEleven")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeUnderEleven(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeUnderEleven is generated from element {urn:bignums}underEleven declared at bignums.xsd:65:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern, compares it with the bounds of its {facets}, then maps
+// it to a UnderEleven.
+func decodeUnderEleven(lexical []byte) (UnderEleven, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero UnderEleven
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	if compareInteger(normalized, "11") >= 0 {
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 11, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	v, err := parseInteger(normalized)
+	return UnderEleven(v), err
+}
+
+// DecodePastHuge is generated from element {urn:bignums}pastHuge declared at bignums.xsd:72:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodePastHuge(data []byte) (PastHuge, error) {
+	var zero PastHuge
+	lexical, ok := rootContent(data, "urn:bignums", "pastHuge")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodePastHuge(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodePastHuge is generated from element {urn:bignums}pastHuge declared at bignums.xsd:72:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern, compares it with the bounds of its {facets}, then maps
+// it to a PastHuge.
+func decodePastHuge(lexical []byte) (PastHuge, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero PastHuge
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	if compareInteger(normalized, "0") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "99999999999999999999") <= 0 {
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is 99999999999999999999, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	v, err := parseInteger(normalized)
+	return PastHuge(v), err
+}
+
+// DecodeLessThan is generated from element {urn:bignums}lessThan declared at bignums.xsd:79:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLessThan(data []byte) (LessThan, error) {
+	var zero LessThan
+	lexical, ok := rootContent(data, "urn:bignums", "lessThan")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeLessThan(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeLessThan is generated from element {urn:bignums}lessThan declared at bignums.xsd:79:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a LessThan,
+// then compares that value with the bounds of its {facets}.
+func decodeLessThan(lexical []byte) (LessThan, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero LessThan
+	v, err := parseDecimal(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if compareDecimal(normalized, "11") >= 0 {
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 11, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	return LessThan(v), nil
+}
+
+// DecodeMoreThan is generated from element {urn:bignums}moreThan declared at bignums.xsd:86:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMoreThan(data []byte) (MoreThan, error) {
+	var zero MoreThan
+	lexical, ok := rootContent(data, "urn:bignums", "moreThan")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeMoreThan(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeMoreThan is generated from element {urn:bignums}moreThan declared at bignums.xsd:86:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a MoreThan,
+// then compares that value with the bounds of its {facets}.
+func decodeMoreThan(lexical []byte) (MoreThan, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero MoreThan
+	v, err := parseDecimal(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if compareDecimal(normalized, "-1.5") <= 0 {
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is -1.5, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	return MoreThan(v), nil
+}
+
+// DecodeLine is generated from element {urn:bignums}line declared at bignums.xsd:93:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -640,11 +781,17 @@ const rulePatternValid xsderr.Rule = "cvc-pattern-valid"
 // generation time.
 var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")
 
-// ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.4).
+// ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
 const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"
 
-// ruleMaxInclusiveValid is maxInclusive Valid (Datatypes §4.3.7.4).
+// ruleMinExclusiveValid is minExclusive Valid (Datatypes §4.3.9.3).
+const ruleMinExclusiveValid xsderr.Rule = "cvc-minExclusive-valid"
+
+// ruleMaxInclusiveValid is maxInclusive Valid (Datatypes §4.3.7.3).
 const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
+
+// ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
+const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
 
 // compareInteger answers -1, 0 or +1 as the value of lexical, which matches
 // integerPattern, is less than, equal to or greater than bound, a canonical

@@ -25,7 +25,7 @@ import (
 // xs:integer's pattern rejects, and U+00A0, which whiteSpace does not
 // normalise. TestDifferential holds them distinct.
 var seeds = []string{
-	// xs:long
+	// xs:long, and interior's exclusive bounds
 	"-9223372036854775809", "-9223372036854775808", "-9223372036854775807",
 	"9223372036854775806", "9223372036854775807", "9223372036854775808",
 	// xs:int
@@ -40,9 +40,10 @@ var seeds = []string{
 	"4294967294", "4294967295", "4294967296",
 	// xs:unsignedShort
 	"65534", "65535", "65536",
-	// xs:unsignedByte, and every unsigned type's least bound
+	// xs:unsignedByte, every unsigned type's least bound and inside's
+	// exclusive bounds
 	"-1", "0", "1", "254", "255", "256",
-	// percent and tenth
+	// percent, tenth and belowHundred
 	"99", "100", "101", "9", "10", "11",
 	// P1 beyond the bounds above
 	"42", "+0", "1.5", "x",
@@ -198,6 +199,9 @@ var elements = []element{
 	elementOf("unsignedByte", "xs:unsignedByte", decodeUnsignedByte, DecodeUnsignedByte, AppendUnsignedByte),
 	elementOf("percent", "i:percent", decodePercent, DecodePercent, AppendPercent),
 	elementOf("tenth", "", decodeTenth, DecodeTenth, AppendTenth),
+	elementOf("belowHundred", "", decodeBelowHundred, DecodeBelowHundred, AppendBelowHundred),
+	elementOf("inside", "", decodeInside, DecodeInside, AppendInside),
+	elementOf("interior", "", decodeInterior, DecodeInterior, AppendInterior),
 }
 
 // disagreements counts, for lexical on el, a value disagreement where one
@@ -449,7 +453,7 @@ func documentRows(t testing.TB, el element, last bool) []documentRow {
 // validRows and invalidRows are the counts of the documentRows of every
 // element its codec.Decode decodes and does not, the figures TestDecode
 // quotes.
-const validRows, invalidRows = 437, 603
+const validRows, invalidRows = 559, 790
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
@@ -550,26 +554,36 @@ func FuzzDecode(f *testing.F) {
 }
 
 // entryAllocs is the testing.AllocsPerRun figure of DecodeInt on
-// allocsDocument.
+// allocsDocument and of DecodeInside on insideDocument.
 const entryAllocs = 36
 
 // allocsDocument is the document TestDecodeAllocs measures DecodeInt and
-// codec.Decode[Int] on.
-const allocsDocument = `<int xmlns="urn:integers">42</int>`
+// codec.Decode[Int] on, and insideDocument the one it measures DecodeInside,
+// whose type's bounds are exclusive, and codec.Decode[Inside] on.
+const (
+	allocsDocument = `<int xmlns="urn:integers">42</int>`
+	insideDocument = `<inside xmlns="urn:integers">42</inside>`
+)
 
-// TestDecodeAllocs pins DecodeInt's allocations on allocsDocument at
-// entryAllocs, below codec.Decode[Int]'s on the same document, the schema and
-// backend built outside the measurement.
+// TestDecodeAllocs pins DecodeInt's allocations on allocsDocument and
+// DecodeInside's on insideDocument at entryAllocs, each below codec.Decode's
+// on the same document, the schema and backend built outside the measurement.
 func TestDecodeAllocs(t *testing.T) {
 	schema := parseSchema(t)
 	backend := strict.New()
-	data := []byte(allocsDocument)
+	data, inside := []byte(allocsDocument), []byte(insideDocument)
 	fast := testing.AllocsPerRun(1000, func() { _, _ = DecodeInt(data) })
 	runtime := testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[Int](schema, backend, data) })
 	if fast != entryAllocs || fast >= runtime {
 		t.Errorf("DecodeInt: %v allocs/run, want %d, below codec.Decode[Int]'s %v", fast, entryAllocs, runtime)
 	}
 	t.Logf("%s: DecodeInt %v allocs/run, codec.Decode[Int] %v", allocsDocument, fast, runtime)
+	fast = testing.AllocsPerRun(1000, func() { _, _ = DecodeInside(inside) })
+	runtime = testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[Inside](schema, backend, inside) })
+	if fast != entryAllocs || fast >= runtime {
+		t.Errorf("DecodeInside: %v allocs/run, want %d, below codec.Decode[Inside]'s %v", fast, entryAllocs, runtime)
+	}
+	t.Logf("%s: DecodeInside %v allocs/run, codec.Decode[Inside] %v", insideDocument, fast, runtime)
 }
 
 // integerOf returns the value of N that strconv's ParseUint, for an unsigned
@@ -621,7 +635,7 @@ func checkAppend[N any](t testing.TB, schema *xsd.Schema, name xsd.QName, entry 
 
 // The (element, seed) pairs TestAppend compares on: appendWritten values
 // codec.Append writes and appendUnwritten ones it does not.
-const appendWritten, appendUnwritten = 259, 57
+const appendWritten, appendUnwritten = 331, 88
 
 // TestAppend holds each element's AppendN to codec.Append on strict's
 // backend over the value of each seed integerOf reads, the bounds of every

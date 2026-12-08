@@ -17,6 +17,29 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+  <xs:element name="belowHundred">
+    <xs:simpleType>
+      <xs:restriction base="percent">
+        <xs:maxExclusive value="100"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="inside">
+    <xs:simpleType>
+      <xs:restriction base="xs:unsignedByte">
+        <xs:minExclusive value="0"/>
+        <xs:maxExclusive value="255"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="interior">
+    <xs:simpleType>
+      <xs:restriction base="xs:long">
+        <xs:minExclusive value="-9223372036854775808"/>
+        <xs:maxExclusive value="9223372036854775807"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
   <xs:simpleType name="percent">
     <xs:restriction base="xs:int">
       <xs:minInclusive value="0"/>

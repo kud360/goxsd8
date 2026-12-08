@@ -238,8 +238,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"no function literal", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{"parseB", nil}})},
 		{"int enumeration", restrictInt(`<xs:enumeration value="1"/>`), strict.New()},
 		{"int totalDigits", restrictInt(`<xs:totalDigits value="3"/>`), strict.New()},
-		{"int minExclusive", restrictInt(`<xs:minExclusive value="0"/>`), strict.New()},
-		{"int maxExclusive", restrictInt(`<xs:maxExclusive value="9"/>`), strict.New()},
 		{"int assertion", restrictInt(`<xs:assertion test="$value gt 0"/>`), strict.New()},
 		{"int pattern", restrictInt(`<xs:pattern value="[0-9]+"/>`), strict.New()},
 		{"string leaf nil Emitter", elementOnlyDecl("", child, attribute), value.Override(strict.New(), emitterBackend{local: "string"})},
@@ -285,21 +283,14 @@ func TestEmitFastNone(t *testing.T) {
 		{"child int enumeration", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:enumeration value="1"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute int enumeration", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:enumeration value="1"/></xs:restriction>`)), strict.New()},
 		{"child int totalDigits", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:totalDigits value="3"/></xs:restriction>`), attribute), strict.New()},
-		{"attribute int minExclusive", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:minExclusive value="0"/></xs:restriction>`)), strict.New()},
-		{"attribute int maxExclusive", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:maxExclusive value="9"/></xs:restriction>`)), strict.New()},
 		{"child int assertion", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:assertion test="$value gt 0"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute int pattern", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:pattern value="[0-9]+"/></xs:restriction>`)), strict.New()},
 		{"integer enumeration", restrict("xs:integer", `<xs:enumeration value="1"/>`), strict.New()},
 		{"integer totalDigits", restrict("xs:integer", `<xs:totalDigits value="3"/>`), strict.New()},
-		{"integer minExclusive", restrict("xs:integer", `<xs:minExclusive value="0"/>`), strict.New()},
-		{"integer maxExclusive", restrict("xs:integer", `<xs:maxExclusive value="9"/>`), strict.New()},
 		{"integer assertion", restrict("xs:integer", `<xs:assertion test="$value gt 0"/>`), strict.New()},
 		{"integer pattern", restrict("xs:integer", `<xs:pattern value="[0-9]+"/>`), strict.New()},
-		{"positiveInteger maxExclusive", restrict("xs:positiveInteger", `<xs:maxExclusive value="9"/>`), strict.New()},
 		{"decimal enumeration", restrict("xs:decimal", `<xs:enumeration value="1.5"/>`), strict.New()},
 		{"decimal totalDigits", restrict("xs:decimal", `<xs:totalDigits value="3"/>`), strict.New()},
-		{"decimal minExclusive", restrict("xs:decimal", `<xs:minExclusive value="0"/>`), strict.New()},
-		{"decimal maxExclusive", restrict("xs:decimal", `<xs:maxExclusive value="9.5"/>`), strict.New()},
 		{"decimal assertion", restrict("xs:decimal", `<xs:assertion test="$value gt 0"/>`), strict.New()},
 		{"decimal pattern", restrict("xs:decimal", `<xs:pattern value="[0-9]+(\.[0-9]+)?"/>`), strict.New()},
 		{"decimal fractionDigits 2", restrict("xs:decimal", `<xs:fractionDigits value="2"/>`), strict.New()},
@@ -490,6 +481,14 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 			"\tif s := v.K; s != nil && (*s < 0 || *s > 100) {",
 			"func canonicalO(dst []byte, v int32) []byte {",
 		}, []string{nonChar}},
+		{"exclusive restrictions", elementOnlyDecl("", childOf(`<xs:restriction base="xs:byte"><xs:maxExclusive value="10"/></xs:restriction>`), attributeOf(`<xs:restriction base="xs:unsignedByte"><xs:minExclusive value="0"/></xs:restriction>`)), slices.Concat(integer, []string{
+			`	if compareInteger(normalized, "10") >= 0 {`,
+			`	if compareInteger(normalized, "0") <= 0 {`,
+			`const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"`,
+		}), []string{
+			"\tif s := v.K; s != nil && (*s > 255 || *s < 0 || *s <= 0) {",
+			"\t\tif s > 127 || s < -128 || s >= 10 {",
+		}, []string{nonChar}},
 		{"byte child, byte attribute", elementOnlyDecl("", `<xs:element name="i" type="xs:byte" maxOccurs="unbounded"/>`, byteAttribute), slices.Concat(integer, []string{
 			"func decodeOK(lexical []byte) (int8, error) {",
 			"\t\t\t\ts, err := decodeOK(content)",
@@ -624,7 +623,8 @@ func TestEmitFastAppendGates(t *testing.T) {
 // TestAppendableBounds pins appendable's bound test: a bound of a sized
 // integer leaf's integer stages that its target holds admits the leaf, with
 // that bound, and one it does not hold declines it, past either end of a
-// signed and an unsigned target; a leaf carrying no append function is
+// signed and an unsigned target, an exclusive bound alike past a signed
+// target's upper end; a leaf carrying no append function is
 // declined whatever its bounds.
 func TestAppendableBounds(t *testing.T) {
 	int8Leaf := leaf{target: reflect.TypeFor[int8](), appends: &function{literal: "func(dst []byte, v int8) []byte { return dst }"}}
@@ -643,6 +643,8 @@ func TestAppendableBounds(t *testing.T) {
 		{"uint8 -1", uint8Leaf, bound{canonical: "-1"}, false},
 		{"uint8 255", uint8Leaf, bound{upper: true, canonical: "255"}, true},
 		{"uint8 256", uint8Leaf, bound{upper: true, canonical: "256"}, false},
+		{"int8 127 exclusive", int8Leaf, bound{upper: true, strict: true, canonical: "127"}, true},
+		{"int8 128 exclusive", int8Leaf, bound{upper: true, strict: true, canonical: "128"}, false},
 		{"no append function", leaf{target: reflect.TypeFor[int8]()}, bound{canonical: "0"}, false},
 	} {
 		bounds, ok := appendable(tc.l, &collapseStage{stages: integerStages{bounds: []bound{tc.b}}})
@@ -938,16 +940,53 @@ func TestEmitFastIntegerRestatements(t *testing.T) {
 	}
 }
 
+// TestEmitFastExclusiveBounds pins integerStagesOf's and decimalStagesOf's
+// exclusive bounds: each row's minExclusive or maxExclusive, on an atomic
+// root or on a complex type's attribute leaf, over a sized integer, big.Int
+// or big.Rat, gets a fast file whose stage rejects a value equal to the
+// bound's {value}, under the operator stage names, charged the exclusive rule.
+func TestEmitFastExclusiveBounds(t *testing.T) {
+	for _, tc := range []struct{ name, body, stage, rule string }{
+		{"int minExclusive", restrictInt(`<xs:minExclusive value="0"/>`), `if compareInteger(normalized, "0") <= 0 {`, "ruleMinExclusiveValid"},
+		{"int maxExclusive", restrictInt(`<xs:maxExclusive value="9"/>`), `if compareInteger(normalized, "9") >= 0 {`, "ruleMaxExclusiveValid"},
+		{"attribute int minExclusive", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:minExclusive value="0"/></xs:restriction>`)), `if compareInteger(normalized, "0") <= 0 {`, "ruleMinExclusiveValid"},
+		{"attribute int maxExclusive", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:maxExclusive value="9"/></xs:restriction>`)), `if compareInteger(normalized, "9") >= 0 {`, "ruleMaxExclusiveValid"},
+		{"integer minExclusive", restrict("xs:integer", `<xs:minExclusive value="0"/>`), `if compareInteger(normalized, "0") <= 0 {`, "ruleMinExclusiveValid"},
+		{"integer maxExclusive", restrict("xs:integer", `<xs:maxExclusive value="9"/>`), `if compareInteger(normalized, "9") >= 0 {`, "ruleMaxExclusiveValid"},
+		{"positiveInteger maxExclusive", restrict("xs:positiveInteger", `<xs:maxExclusive value="9"/>`), `if compareInteger(normalized, "9") >= 0 {`, "ruleMaxExclusiveValid"},
+		{"decimal minExclusive", restrict("xs:decimal", `<xs:minExclusive value="0"/>`), `if compareDecimal(normalized, "0") <= 0 {`, "ruleMinExclusiveValid"},
+		{"decimal maxExclusive", restrict("xs:decimal", `<xs:maxExclusive value="9.5"/>`), `if compareDecimal(normalized, "9.5") >= 0 {`, "ruleMaxExclusiveValid"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			src := string(fastSource(t, schema, strict.New()))
+			if _, after, ok := strings.Cut(src, tc.stage); !ok || !strings.HasPrefix(after, "\n\t\treturn zero, xsderr.New("+tc.rule+",") {
+				t.Errorf("xsd_fast_gen.go holds no %s returning an error of %s:\n%s", tc.stage, tc.rule, src)
+			}
+		})
+	}
+}
+
 // TestFacetStagesSizedBounds is the regression row of the bound rule the
 // package doc's "# The Emitter seam" states for a sized integer: xs:integer,
 // which has no bound, gets integer stages of no bound stage under
-// AtomicBigInt and none under AtomicInt64.
+// AtomicBigInt and none under AtomicInt64, and neither does its restriction
+// by a minExclusive and a maxExclusive, which count toward no sized integer's
+// minInclusive and maxInclusive.
 func TestFacetStagesSizedBounds(t *testing.T) {
-	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"/>`)
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:simpleType name="t"><xs:restriction base="xs:integer"><xs:minExclusive value="-1"/><xs:maxExclusive value="10"/></xs:restriction></xs:simpleType></xs:schema>`)
 	td, _ := schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "integer"})
 	st, isSimple := td.(*xsd.SimpleType)
 	if !isSimple {
 		t.Fatal("the schema holds no xs:integer")
+	}
+	td, _ = schema.Type(xsd.QName{Local: "t"})
+	exclusive, isSimple := td.(*xsd.SimpleType)
+	if !isSimple {
+		t.Fatal("the schema holds no t")
+	}
+	if stage, ok, err := facetStages(schema, strict.New(), exclusive, goshape.AtomicInt64); ok || err != nil {
+		t.Errorf("facetStages(t, AtomicInt64) = (%+v, %v, %v), want ok false", stage, ok, err)
 	}
 	stage, ok, err := facetStages(schema, strict.New(), st, goshape.AtomicBigInt)
 	if s, isInteger := stage.stages.(integerStages); !ok || err != nil || !isInteger || len(s.bounds) != 0 {

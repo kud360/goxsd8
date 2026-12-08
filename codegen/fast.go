@@ -101,14 +101,21 @@ const integerPatternSource = `
 var integerPattern = regexp.MustCompile(%q)
 `
 
-// boundRulesSource is the rules of the fast file's minInclusive and
-// maxInclusive stages, an integer chain's and a decimal chain's alike.
+// boundRulesSource is the rules of the fast file's minInclusive,
+// minExclusive, maxInclusive and maxExclusive stages, an integer chain's and a
+// decimal chain's alike.
 const boundRulesSource = `
-// ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.4).
+// ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
 const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"
 
-// ruleMaxInclusiveValid is maxInclusive Valid (Datatypes §4.3.7.4).
+// ruleMinExclusiveValid is minExclusive Valid (Datatypes §4.3.9.3).
+const ruleMinExclusiveValid xsderr.Rule = "cvc-minExclusive-valid"
+
+// ruleMaxInclusiveValid is maxInclusive Valid (Datatypes §4.3.7.3).
 const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
+
+// ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
+const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
 `
 
 // compareIntegerSource is the comparison an integer chain's bound stages
@@ -665,8 +672,9 @@ type chainStages interface{ isChainStages() }
 type integerStages struct {
 	// pattern is the RE2 source of xs:integer's pattern.
 	pattern string
-	// bounds are the minInclusive and maxInclusive facets, in {facets} order,
-	// each folded to a canonical integer.
+	// bounds are the minInclusive, minExclusive, maxInclusive and
+	// maxExclusive facets, in {facets} order, each folded to a canonical
+	// integer.
 	bounds []bound
 }
 
@@ -676,19 +684,51 @@ func (integerStages) isChainStages() {}
 // Emitter's function. Only facetStages constructs one, so bounds is never
 // empty.
 type decimalStages struct {
-	// bounds are the minInclusive and maxInclusive facets, in {facets} order,
-	// each folded to a canonical decimal.
+	// bounds are the minInclusive, minExclusive, maxInclusive and
+	// maxExclusive facets, in {facets} order, each folded to a canonical
+	// decimal.
 	bounds []bound
 }
 
 func (decimalStages) isChainStages() {}
 
-// bound is one minInclusive or maxInclusive facet, its {value} folded to the
-// canonical form its stage compares a lexical with.
+// bound is one minInclusive, minExclusive, maxInclusive or maxExclusive
+// facet, its {value} folded to the canonical form its stage compares a
+// lexical with.
 type bound struct {
-	// upper is true for a maxInclusive facet and false for a minInclusive one.
-	upper     bool
+	// upper is true for a maxInclusive or maxExclusive facet and false for a
+	// minInclusive or minExclusive one.
+	upper bool
+	// strict is true for a minExclusive or maxExclusive facet, whose stage
+	// rejects a value equal to canonical, and false for an inclusive one.
+	strict    bool
 	canonical string
+}
+
+// boundOf is the bound of a facet of kind, one of the four bound kinds, whose
+// {value} folds to canonical.
+func boundOf(kind xsd.FacetKind, canonical string) bound {
+	return bound{
+		upper:     kind == xsd.FacetMaxInclusive || kind == xsd.FacetMaxExclusive,
+		strict:    kind == xsd.FacetMinExclusive || kind == xsd.FacetMaxExclusive,
+		canonical: canonical,
+	}
+}
+
+// failing is the Go order operator under which a value, or compareInteger's
+// or compareDecimal's answer for its lexical, fails bd when it stands left of
+// bd's canonical form, or of 0: < for minInclusive, <= for minExclusive, > for
+// maxInclusive and >= for maxExclusive.
+func (bd bound) failing() string {
+	switch {
+	case bd.upper && bd.strict:
+		return ">="
+	case bd.upper:
+		return ">"
+	case bd.strict:
+		return "<="
+	}
+	return "<"
 }
 
 // fastFunctions returns the fast function fastFunction gives each top-level
@@ -1327,14 +1367,22 @@ func stagesSource(c collapseStage, parse, result string) string {
 
 // stage renders bd's bound stage: compare, the fast file's compareInteger or
 // compareDecimal, of the normalized lexical with bd's canonical form, which
-// returns the zero value and an error charging bd's rule where it fails.
+// returns the zero value and an error where it fails, charging the rule codec
+// charges, cvc-minInclusive-valid, cvc-minExclusive-valid,
+// cvc-maxInclusive-valid or cvc-maxExclusive-valid, its message naming that
+// rule's relation.
 func (bd bound) stage(compare string) string {
-	kind, rule, id, relation, order := xsd.FacetMinInclusive, "ruleMinInclusiveValid", "cvc-minInclusive-valid", "greater than or equal to", "< 0"
-	if bd.upper {
-		kind, rule, id, relation, order = xsd.FacetMaxInclusive, "ruleMaxInclusiveValid", "cvc-maxInclusive-valid", "less than or equal to", "> 0"
+	kind, rule, id, relation := xsd.FacetMinInclusive, "ruleMinInclusiveValid", "cvc-minInclusive-valid", "greater than or equal to"
+	switch {
+	case bd.upper && bd.strict:
+		kind, rule, id, relation = xsd.FacetMaxExclusive, "ruleMaxExclusiveValid", "cvc-maxExclusive-valid", "less than"
+	case bd.upper:
+		kind, rule, id, relation = xsd.FacetMaxInclusive, "ruleMaxInclusiveValid", "cvc-maxInclusive-valid", "less than or equal to"
+	case bd.strict:
+		kind, rule, id, relation = xsd.FacetMinExclusive, "ruleMinExclusiveValid", "cvc-minExclusive-valid", "greater than"
 	}
 	message := fmt.Sprintf("%%q violates the %s facet, whose {value} is %s, but %s requires a value %s it", kind, bd.canonical, id, relation)
-	return fmt.Sprintf("\tif %s(normalized, %q) %s {\n\t\treturn zero, xsderr.New(%s, xsderr.Loc{}, %q, normalized)\n\t}\n", compare, bd.canonical, order, rule, message)
+	return fmt.Sprintf("\tif %s(normalized, %q) %s 0 {\n\t\treturn zero, xsderr.New(%s, xsderr.Loc{}, %q, normalized)\n\t}\n", compare, bd.canonical, bd.failing(), rule, message)
 }
 
 // stagedHeader renders the doc comment of the staged function name, which
@@ -1909,15 +1957,13 @@ func holds(target reflect.Type, canonical string) bool {
 }
 
 // boundTest renders the test that the value expr, of a sized Go integer, fails
-// one of bounds: a comparison per bound, in bounds' order, joined by ||.
+// one of bounds: a comparison per bound, in bounds' order, joined by ||, each
+// under the operator failing gives it, so an exclusive bound's test fails its
+// canonical form itself.
 func boundTest(expr string, bounds []bound) string {
 	tests := make([]string, len(bounds))
 	for i, bd := range bounds {
-		order := "<"
-		if bd.upper {
-			order = ">"
-		}
-		tests[i] = expr + " " + order + " " + bd.canonical
+		tests[i] = expr + " " + bd.failing() + " " + bd.canonical
 	}
 	return strings.Join(tests, " || ")
 }
@@ -1975,9 +2021,11 @@ func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType, ws string) (bool, e
 // pattern facets accumulate and are ANDed and each holds xs:integer's
 // {value}, read from the schema's builtin; its fractionDigits facet emits
 // nothing, since no lexical integerPattern matches has a fractional digit;
-// and each minInclusive and maxInclusive facet is a bound stage whose {value}
-// foldBound folds to a canonical integer. Which bounds it needs, a sized a's
-// or AtomicBigInt's, is that section's.
+// and each minInclusive, minExclusive, maxInclusive and maxExclusive facet is
+// a bound stage whose {value} foldBound folds to a canonical integer, an
+// exclusive one compared strictly with that {value} itself. Which bounds it
+// needs, a sized a's or AtomicBigInt's, is that section's; only a minInclusive
+// or a maxInclusive counts toward a sized a's.
 func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (integerStages, bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
@@ -2005,17 +2053,18 @@ func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a 
 			if !slices.Equal(values, []string{"0"}) {
 				return integerStages{}, false, nil
 			}
-		case xsd.FacetMinInclusive, xsd.FacetMaxInclusive:
+		case xsd.FacetMinInclusive, xsd.FacetMinExclusive, xsd.FacetMaxInclusive, xsd.FacetMaxExclusive:
 			canonical, ok, err := foldBound(schema, b, st, ef, canonicalInteger)
 			if err != nil || !ok {
 				return integerStages{}, false, err
 			}
-			bounds = append(bounds, bound{upper: kind == xsd.FacetMaxInclusive, canonical: canonical})
+			bounds = append(bounds, boundOf(kind, canonical))
 			if kind == xsd.FacetMinInclusive {
 				mins++
-				continue
 			}
-			maxes++
+			if kind == xsd.FacetMaxInclusive {
+				maxes++
+			}
 		default:
 			return integerStages{}, false, nil
 		}
@@ -2039,10 +2088,11 @@ func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a 
 // big.Rat, by kind, answering the bounds the fast file's stages compare after
 // an Emitter's function, empty where st has no bound, or ok false where the
 // package doc's "# The Emitter seam" says st gets no fast function. Its
-// whiteSpace facet is collapseWhiteSpace, and each minInclusive and
-// maxInclusive facet a bound whose {value} foldBound folds to a canonical
-// decimal; any other facet, every fractionDigits and totalDigits among them,
-// declines st.
+// whiteSpace facet is collapseWhiteSpace, and each minInclusive,
+// minExclusive, maxInclusive and maxExclusive facet a bound whose {value}
+// foldBound folds to a canonical decimal, an exclusive one compared strictly;
+// any other facet, every fractionDigits and totalDigits among them, declines
+// st.
 func decimalStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]bound, bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
@@ -2055,12 +2105,12 @@ func decimalStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([
 			if !slices.Equal(ef.Facet().Values(), []string{"collapse"}) {
 				return nil, false, nil
 			}
-		case xsd.FacetMinInclusive, xsd.FacetMaxInclusive:
+		case xsd.FacetMinInclusive, xsd.FacetMinExclusive, xsd.FacetMaxInclusive, xsd.FacetMaxExclusive:
 			canonical, ok, err := foldBound(schema, b, st, ef, canonicalDecimal)
 			if err != nil || !ok {
 				return nil, false, err
 			}
-			bounds = append(bounds, bound{upper: kind == xsd.FacetMaxInclusive, canonical: canonical})
+			bounds = append(bounds, boundOf(kind, canonical))
 		default:
 			return nil, false, nil
 		}
