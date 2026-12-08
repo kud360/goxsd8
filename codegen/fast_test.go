@@ -738,9 +738,10 @@ func TestEmitFastStringListPattern(t *testing.T) {
 }
 
 // TestEmitFastListEmptyPattern pins patternOf's decline of a pattern facet of
-// no values, which no schema document yields and xsd.NewFacet builds, so the
-// schema is built through the constructors: a list of xs:int restricted by
-// one, under which codec.Decode charges cvc-pattern-valid on "1 2", gets no
+// no values, which xsd.NewFacet builds and the parser gives neither
+// <xs:pattern/> nor <xs:pattern value=""/>, each read as the one value "", so
+// the schema is built through the constructors: a list of xs:int restricted
+// by one, under which codec.Decode charges cvc-pattern-valid on "1 2", gets no
 // fast function, where the empty join of its values would match every
 // lexical.
 func TestEmitFastListEmptyPattern(t *testing.T) {
