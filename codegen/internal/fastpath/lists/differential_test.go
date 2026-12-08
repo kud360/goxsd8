@@ -227,7 +227,10 @@ type contentRow struct {
 //     one fewer, which a prefix or set comparison accepts;
 //   - "3 4 5" under choices equals its second member, which a comparison with
 //     the first alone rejects;
-//   - "a B" under words differs from its member "a b" in one codepoint alone;
+//   - "a B" under words differs from its member "a b" in one codepoint alone,
+//     which a comparison folding case accepts;
+//   - "c\u00a0d" under words equals its member of one item holding U+00A0,
+//     and "c d" does not, which a member split at unicode.IsSpace reverses;
 //   - "1" under enumLength and lengthEnum, and "1 2 3" under baseLength and
 //     baseEnum, fail both an enumeration and a length facet, which codec
 //     charges to the one ahead in {facets};
@@ -343,6 +346,8 @@ var contentRows = []contentRow{
 	{"words", "a B", "cvc-type: cvc-enumeration-valid"},
 	{"words", "a", "cvc-type: cvc-enumeration-valid"},
 	{"words", "a\u00a0b", "cvc-type: cvc-enumeration-valid"},
+	{"words", "c\u00a0d", ""},
+	{"words", "c d", "cvc-type: cvc-enumeration-valid"},
 	{"amounts", "0 1.5", ""},
 	{"amounts", "-0.0 1.50", ""},
 	{"amounts", ".0 +1.500", ""},
@@ -505,7 +510,7 @@ func allRows(t testing.TB) []elementRow {
 
 // validRows and invalidRows are allRows' documents codec.Decode decodes and
 // does not, the figures TestDecodeLists quotes.
-const validRows, invalidRows = 197, 294
+const validRows, invalidRows = 198, 295
 
 // TestDecodeLists holds each element's DecodeN to codec.Decode[N] on strict's
 // backend over allRows, distinct documents: each valid row is decided,

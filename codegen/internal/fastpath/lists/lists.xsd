@@ -144,6 +144,7 @@
           <xs:list itemType="xs:string"/>
         </xs:simpleType>
         <xs:enumeration value="a b"/>
+        <xs:enumeration value="c&#xA0;d"/>
       </xs:restriction>
     </xs:simpleType>
   </xs:element>

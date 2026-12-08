@@ -785,6 +785,7 @@ func DecodeWords(data []byte) (Words, error) {
 // list type, each mapped to a Words at code generation time.
 var enumerationWords = []Words{
 	{"a", "b"},
+	{"c\u00a0d"},
 }
 
 // decodeWords is generated from element {urn:lists}words declared at lists.xsd:140:3.
@@ -808,7 +809,7 @@ func decodeWords(lexical []byte) (Words, error) {
 	return v, nil
 }
 
-// DecodeAmounts is generated from element {urn:lists}amounts declared at lists.xsd:150:3.
+// DecodeAmounts is generated from element {urn:lists}amounts declared at lists.xsd:151:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -835,7 +836,7 @@ var enumerationAmounts = func() []Amounts {
 	return members
 }()
 
-// decodeAmounts is generated from element {urn:lists}amounts declared at lists.xsd:150:3.
+// decodeAmounts is generated from element {urn:lists}amounts declared at lists.xsd:151:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Amounts, then tests the list against its
 // enumeration facet.
@@ -856,7 +857,7 @@ func decodeAmounts(lexical []byte) (Amounts, error) {
 	return v, nil
 }
 
-// DecodeBigs is generated from element {urn:lists}bigs declared at lists.xsd:160:3.
+// DecodeBigs is generated from element {urn:lists}bigs declared at lists.xsd:161:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -884,7 +885,7 @@ var enumerationBigs = func() []Bigs {
 	return members
 }()
 
-// decodeBigs is generated from element {urn:lists}bigs declared at lists.xsd:160:3.
+// decodeBigs is generated from element {urn:lists}bigs declared at lists.xsd:161:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Bigs, then tests the list against its
 // enumeration facet.
@@ -905,7 +906,7 @@ func decodeBigs(lexical []byte) (Bigs, error) {
 	return v, nil
 }
 
-// DecodeFlags is generated from element {urn:lists}flags declared at lists.xsd:171:3.
+// DecodeFlags is generated from element {urn:lists}flags declared at lists.xsd:172:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -929,7 +930,7 @@ var enumerationFlags = []Flags{
 	{true, false},
 }
 
-// decodeFlags is generated from element {urn:lists}flags declared at lists.xsd:171:3.
+// decodeFlags is generated from element {urn:lists}flags declared at lists.xsd:172:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Flags, then tests the list against its
 // enumeration facet.
@@ -950,7 +951,7 @@ func decodeFlags(lexical []byte) (Flags, error) {
 	return v, nil
 }
 
-// DecodeBlank is generated from element {urn:lists}blank declared at lists.xsd:181:3.
+// DecodeBlank is generated from element {urn:lists}blank declared at lists.xsd:182:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -974,7 +975,7 @@ var enumerationBlank = []Blank{
 	{},
 }
 
-// decodeBlank is generated from element {urn:lists}blank declared at lists.xsd:181:3.
+// decodeBlank is generated from element {urn:lists}blank declared at lists.xsd:182:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Blank, then tests the list against its
 // enumeration facet.
@@ -995,7 +996,7 @@ func decodeBlank(lexical []byte) (Blank, error) {
 	return v, nil
 }
 
-// DecodeEnumLength is generated from element {urn:lists}enumLength declared at lists.xsd:188:3.
+// DecodeEnumLength is generated from element {urn:lists}enumLength declared at lists.xsd:189:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1019,7 +1020,7 @@ var enumerationEnumLength = []EnumLength{
 	{1, 2},
 }
 
-// decodeEnumLength is generated from element {urn:lists}enumLength declared at lists.xsd:188:3.
+// decodeEnumLength is generated from element {urn:lists}enumLength declared at lists.xsd:189:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a EnumLength, then tests the list against its
 // enumeration and length facets in {facets} order.
@@ -1045,7 +1046,7 @@ func decodeEnumLength(lexical []byte) (EnumLength, error) {
 	return v, nil
 }
 
-// DecodeLengthEnum is generated from element {urn:lists}lengthEnum declared at lists.xsd:196:3.
+// DecodeLengthEnum is generated from element {urn:lists}lengthEnum declared at lists.xsd:197:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1069,7 +1070,7 @@ var enumerationLengthEnum = []LengthEnum{
 	{1, 2},
 }
 
-// decodeLengthEnum is generated from element {urn:lists}lengthEnum declared at lists.xsd:196:3.
+// decodeLengthEnum is generated from element {urn:lists}lengthEnum declared at lists.xsd:197:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a LengthEnum, then tests the list against its
 // length and enumeration facets in {facets} order.
@@ -1095,7 +1096,7 @@ func decodeLengthEnum(lexical []byte) (LengthEnum, error) {
 	return v, nil
 }
 
-// DecodeBaseLength is generated from element {urn:lists}baseLength declared at lists.xsd:204:3.
+// DecodeBaseLength is generated from element {urn:lists}baseLength declared at lists.xsd:205:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1119,7 +1120,7 @@ var enumerationBaseLength = []BaseLength{
 	{1, 2},
 }
 
-// decodeBaseLength is generated from element {urn:lists}baseLength declared at lists.xsd:204:3.
+// decodeBaseLength is generated from element {urn:lists}baseLength declared at lists.xsd:205:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a BaseLength, then tests the list against its
 // length and enumeration facets in {facets} order.
@@ -1145,7 +1146,7 @@ func decodeBaseLength(lexical []byte) (BaseLength, error) {
 	return v, nil
 }
 
-// DecodeBaseEnum is generated from element {urn:lists}baseEnum declared at lists.xsd:211:3.
+// DecodeBaseEnum is generated from element {urn:lists}baseEnum declared at lists.xsd:212:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1169,7 +1170,7 @@ var enumerationBaseEnum = []BaseEnum{
 	{1, 2},
 }
 
-// decodeBaseEnum is generated from element {urn:lists}baseEnum declared at lists.xsd:211:3.
+// decodeBaseEnum is generated from element {urn:lists}baseEnum declared at lists.xsd:212:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a BaseEnum, then tests the list against its
 // enumeration and length facets in {facets} order.
@@ -1195,7 +1196,7 @@ func decodeBaseEnum(lexical []byte) (BaseEnum, error) {
 	return v, nil
 }
 
-// DecodePatEnum is generated from element {urn:lists}patEnum declared at lists.xsd:218:3.
+// DecodePatEnum is generated from element {urn:lists}patEnum declared at lists.xsd:219:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1226,7 +1227,7 @@ var enumerationPatEnum = []PatEnum{
 	{3},
 }
 
-// decodePatEnum is generated from element {urn:lists}patEnum declared at lists.xsd:218:3.
+// decodePatEnum is generated from element {urn:lists}patEnum declared at lists.xsd:219:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // its pattern facets, splits it into its items, maps each to an element of a
 // PatEnum, then tests the list against its enumeration facet.
