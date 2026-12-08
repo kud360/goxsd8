@@ -9,6 +9,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/regex"
 	"github.com/kud360/goxsd8/xsd"
 )
@@ -173,7 +174,7 @@ func (n ctaNames) LookupNamespace(prefix string) (namespace string, ok bool) {
 // of lexical is a QName at all is left to the cast's own datatype validation,
 // which raises err:FORG0001 at evaluation.
 func (n ctaNames) resolvesLiteral(lexical string) bool {
-	prefix, _, prefixed := strings.Cut(strings.Trim(lexical, " \t\r\n"), ":")
+	prefix, _, prefixed := strings.Cut(strings.TrimFunc(lexical, xmlchar.IsS), ":")
 	if !prefixed {
 		return true
 	}

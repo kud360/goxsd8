@@ -635,7 +635,7 @@ func (d *Decoder) space() {
 		if !ok {
 			return
 		}
-		if b != ' ' && b != '\r' && b != '\n' && b != '\t' {
+		if !xmlchar.IsS(rune(b)) {
 			d.ungetc(b)
 			return
 		}

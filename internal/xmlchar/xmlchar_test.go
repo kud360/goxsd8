@@ -53,12 +53,28 @@ func TestIsS(t *testing.T) {
 		{0x85, false},
 		{0xA0, false},
 		{0x2028, false},
+		{0x1680, false},
 		{0x0, false},
 		{'a', false},
 	} {
 		if got := IsS(tc.r); got != tc.want {
 			t.Errorf("IsS(%#x) = %v, want %v", tc.r, got, tc.want)
 		}
+	}
+}
+
+// TestIsSByte pins the package doc's byte reading: of the 256 bytes, IsS
+// admits rune(b) for exactly the four S characters, so no byte at or above
+// 0x80, a part of a multi-byte character, reads as S.
+func TestIsSByte(t *testing.T) {
+	var got []byte
+	for b := range 256 {
+		if IsS(rune(b)) {
+			got = append(got, byte(b))
+		}
+	}
+	if string(got) != "\t\n\r " {
+		t.Errorf("bytes b with IsS(rune(b)) = %q, want %q", got, "\t\n\r ")
 	}
 }
 

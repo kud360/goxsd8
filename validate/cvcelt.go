@@ -3,6 +3,7 @@ package validate
 import (
 	"strings"
 
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/internal/xmlqname"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
@@ -343,14 +344,10 @@ func instanceAttribute(e Element, local string) (Attribute, bool) {
 // applied to xsi:nil, whose type xs:boolean fixes that facet; xsi:type's
 // xs:QName is collapsed inside [xmlqname.Resolve] (resolveInstanceQName).
 //
-// The white-space set is xmlWhitespace and deliberately not unicode.IsSpace: a
-// vertical tab is not white space to a schema processor, and collapsing one
-// would move a lexical into a lexical space that does not contain it.
+// The white-space set is XML 1.0 [3] S (xmlchar.IsS), deliberately not
+// unicode.IsSpace: a vertical tab is not white space to a schema processor,
+// and collapsing one would move a lexical into a lexical space that does
+// not contain it.
 func collapseXMLWhitespace(s string) string {
-	return strings.Join(strings.FieldsFunc(s, isXMLSpace), " ")
-}
-
-// isXMLSpace reports whether r is one of xmlWhitespace's four characters.
-func isXMLSpace(r rune) bool {
-	return strings.ContainsRune(xmlWhitespace, r)
+	return strings.Join(strings.FieldsFunc(s, xmlchar.IsS), " ")
 }

@@ -6,6 +6,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 )
@@ -655,17 +656,10 @@ func ctaUnaryStringItem(n ctaUnaryString, c *xsd.SimpleType, env ctaEnv) ctaItem
 	return ctaConvert(ctaNormalizedSpace(s), n.st, c, env)
 }
 
-// ctaNormalizedSpace is fn:normalize-space over s: its runs of XML S — #x20,
-// #x9, #xD and #xA, and nothing else, so neither U+0085 nor U+00A0 is
-// whitespace here — dropped at either end and folded to one #x20 between.
+// ctaNormalizedSpace is fn:normalize-space over s: its runs of XML 1.0 [3] S
+// (xmlchar.IsS) dropped at either end and folded to one #x20 between.
 func ctaNormalizedSpace(s string) string {
-	return strings.Join(strings.FieldsFunc(s, ctaXMLSpace), " ")
-}
-
-// ctaXMLSpace reports whether r is one of the four characters of XML 1.0's S
-// production.
-func ctaXMLSpace(r rune) bool {
-	return r == ' ' || r == '\t' || r == '\r' || r == '\n'
+	return strings.Join(strings.FieldsFunc(s, xmlchar.IsS), " ")
 }
 
 // ctaPresenceItem evaluates n and converts the xs:boolean it returns into c on

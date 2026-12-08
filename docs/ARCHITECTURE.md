@@ -16,6 +16,8 @@ Value implementations, parsing, validation, and generation live above them.
                                   because they are nobody's API. Each imports only the
                                   standard library, except internal/xmltok, whose
                                   two module edges, to internal/xmlname and
+                                  internal/xmlchar, and internal/xmldecl's and
+                                  internal/xmlqname's one edge each, to
                                   internal/xmlchar, are the only
                                   internal-on-internal edges, and
                                   internal/goshape and internal/declared, the
@@ -51,7 +53,12 @@ Value implementations, parsing, validation, and generation live above them.
                                     Append writes, builtin/strict's
                                     xs:string and xs:anyURI Parse and
                                     validate/jsonsrc's check of each
-                                    string token read.
+                                    string token read, and XML 1.0 [3] S,
+                                    which parser/xmltree, internal/xmltok,
+                                    internal/xmldecl, internal/xmlqname,
+                                    parser, validate, validate/jsonsrc,
+                                    xpath, regex, codec and cmd/goxsd8
+                                    read.
                                   - internal/xmlqname, the QName split and prefix
                                     resolution of an xsi:type lexical
                                     (cvc-resolve-instance), which validate's walk,
@@ -107,7 +114,8 @@ Value implementations, parsing, validation, and generation live above them.
                                   it never imports regex — see the XML-production
                                   ruling below)
                  loader          (schema resolution interfaces)
-                 xpath           (XPath 2.0 engine; imports xsd, value, regex, xsderr)
+                 xpath           (XPath 2.0 engine; imports xsd, value, regex, xsderr
+                                  and internal/xmlchar)
                  icpath          (the §3.11.6.2/§3.11.6.3 identity-constraint path
                                   subset whole: the grammar, the two SCCs over it
                                   and the streaming matcher; imports xsd, xsderr,
@@ -212,8 +220,8 @@ imports `icpath`, `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd
 `value`, `regex`, `internal/goname` and `internal/goshape` (its section says what ships).
 `xpath` has left this note: it exports the CTA compile, evaluate and
 statically-check entry points, and the assertion compile and evaluate ones,
-and imports `xsd`, `value`, `regex` and
-`xsderr` for real (its section says which tiers are shipped).
+and imports `xsd`, `value`, `regex`, `xsderr` and
+`internal/xmlchar` for real (its section says which tiers are shipped).
 
 **[2] The infoset seam, the assessment skeleton, the XML adapter and the
 JSON adapter ship; the BER adapter does not.** `validate` exports the infoset views,
@@ -222,7 +230,7 @@ key-cta-select scan its walk makes, `Validator.ConditionallySelectedIndex`,
 that scan answered by position, `Validator.Governing`, the governance
 decision its walk makes, and `Validator.HandedDown`, the [inherited
 attributes] composition its walk makes, and imports `xsd`, `xsderr`, `value`, `xpath`,
-`icpath`, `internal/declared` and `internal/xmlqname` — no longer `regex` directly, whose NCName class left with the
+`icpath`, `internal/declared`, `internal/xmlchar` and `internal/xmlqname` — no longer `regex` directly, whose NCName class left with the
 identity-constraint path lexer for `icpath`, though it stays in the closure
 behind `value` for the pattern facets validate compiles — but never a
 backend: `New` takes the `value.Backend` as a required parameter, so
@@ -281,8 +289,7 @@ gives it its one home there. Whether that table is generated is
 markup check, `internal/xmltok`'s text check (#2187, #2265), `codec`'s
 check of the strings `Append` writes, `builtin/strict`'s xs:string and
 xs:anyURI Parse and `validate/jsonsrc`'s check of each string token. [3] `S`
-is still spelled package-locally across the library, and #3033 gives it
-its one home in `internal/xmlchar`; do not write another copy. The
+lives there too, as `xmlchar.IsS`; its package doc names its readers. The
 [7]-[11] `QName` split and prefix resolution of an xsi:type lexical lives in
 `internal/xmlqname`, read by `validate`'s walk and `validate/jsonsrc`'s
 "$type" member (#2615), and by `codec` for the xsi:type naming an abstract
@@ -672,7 +679,9 @@ flag** (PRINCIPLES 10):
 Character-class handling (`\d \w \p{…}`, subtraction `[a-z-[m]]`) is
 shared. The package sits just above the leaves: it imports only `xsderr`
 (so its `FORX0001`/`FORX0002`/`src-pattern-value` failures are rule-tagged
-per STYLE T2) and `internal/xmlname` (the Name productions behind `\i`/`\c`),
+per STYLE T2), `internal/xmlname` (the Name productions behind `\i`/`\c`)
+and `internal/xmlchar` (the [3] `S` production the `x` flag strips and
+block-name normalization drops),
 otherwise stdlib.
 
 ## XPath (`xpath`)

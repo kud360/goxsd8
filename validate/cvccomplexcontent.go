@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
@@ -1033,13 +1034,9 @@ func namespaceConstraint(nc xsd.NamespaceConstraint) string {
 	return s
 }
 
-// xmlWhitespace is white space as XML 1.1 defines it (S ::= (#x20 | #x9 | #xD
-// | #xA)+), the set clause 1.3 allows an element-only {content type} to carry
-// and the one whiteSpace = collapse removes (collapseXMLWhitespace,
-// cvcelt.go). One encoding serves both (STYLE T4).
-const xmlWhitespace = " \t\r\n"
-
-// isXMLWhitespace reports whether every character of s is xmlWhitespace.
+// isXMLWhitespace reports whether every character of s is XML 1.0 [3] S
+// (xmlchar.IsS), the white space clause 1.3 allows an element-only {content
+// type} to carry.
 func isXMLWhitespace(s string) bool {
-	return strings.TrimLeft(s, xmlWhitespace) == ""
+	return strings.TrimLeftFunc(s, xmlchar.IsS) == ""
 }

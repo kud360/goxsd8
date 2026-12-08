@@ -7,6 +7,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/internal/xmlname"
 )
 
@@ -153,7 +154,10 @@ func (s runeSet) intersect(o runeSet) runeSet {
 	return out
 }
 
-// wsSet is the set \s denotes: [#x20\t\n\r] (Datatypes §G.4.2.5).
+// wsSet is the set \s denotes: [#x20\t\n\r] (Datatypes §G.4.2.5). It spells
+// the four characters of XML 1.0 [3] S itself rather than reading xmlchar.IsS:
+// a class is a range table the algebra unions, subtracts and complements, and
+// a predicate yields no ranges.
 func wsSet() runeSet {
 	return runeSet{{0x9, 0x9}, {0xA, 0xA}, {0xD, 0xD}, {0x20, 0x20}}
 }
@@ -319,12 +323,12 @@ func matchesIsBlock(name string) bool {
 	return true
 }
 
-// normalizeBlockName strips whitespace (#x9/#xA/#xD/#x20) and underbars while
+// normalizeBlockName strips XML white space (xmlchar.IsS) and underbars while
 // retaining hyphens and case (Datatypes §G.4.2.3).
 func normalizeBlockName(nm string) string {
 	var b strings.Builder
 	for _, r := range nm {
-		if r == ' ' || r == '\t' || r == '\n' || r == '\r' || r == '_' {
+		if xmlchar.IsS(r) || r == '_' {
 			continue
 		}
 		b.WriteRune(r)

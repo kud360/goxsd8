@@ -7,6 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/xsderr"
 )
 
@@ -177,7 +178,7 @@ func stripInsignificantWhitespace(s string) string {
 		if c == ']' && depth > 0 {
 			depth--
 		}
-		if depth == 0 && (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
+		if depth == 0 && xmlchar.IsS(rune(c)) {
 			continue
 		}
 		b.WriteByte(c)
