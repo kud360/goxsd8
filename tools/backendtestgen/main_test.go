@@ -514,8 +514,9 @@ func TestUnsignedIntVectors(t *testing.T) {
 }
 
 // TestIntegerGuards pins the checks the spec never trips: integerInvalids drops
-// a candidate the pattern accepts, and parseInteger fails loud on a missing row,
-// a row lacking a bound facet, and an example its pattern rejects.
+// a candidate the pattern accepts, integerFacets fails loud on a row lacking its
+// pattern facet, and parseInteger on a missing row, a row lacking a bound facet,
+// and an example its pattern rejects.
 func TestIntegerGuards(t *testing.T) {
 	if got := integerInvalids(regexp.MustCompile(`^[0-9]+\.?$`), "-1"); slices.Contains(got, "1.") {
 		t.Errorf("integerInvalids kept %q, which the pattern accepts: %q", "1.", got)
@@ -531,6 +532,15 @@ func TestIntegerGuards(t *testing.T) {
 	narrow := builtins.Builtin{Name: "long", Facets: []builtins.Facet{
 		{Name: "pattern", Value: "[0-9]+"}, {Name: "minInclusive", Value: "-5"}, {Name: "maxInclusive", Value: "5"},
 	}}
+	noPattern := builtins.Builtin{Name: "long"}
+	for _, f := range long.Facets {
+		if f.Name != "pattern" {
+			noPattern.Facets = append(noPattern.Facets, f)
+		}
+	}
+	if _, _, _, err := integerFacets(noPattern); err == nil {
+		t.Error("integerFacets accepted a row with no pattern facet, want an error")
+	}
 	cases := []struct {
 		name string
 		row  builtins.Builtin
