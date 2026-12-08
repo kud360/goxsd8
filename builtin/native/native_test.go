@@ -5,6 +5,7 @@ import (
 	"math/big"
 	"reflect"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin"
@@ -176,6 +177,22 @@ func TestEmitterTargets(t *testing.T) {
 		_, _, appends := em.EmitAppend(row.target)
 		if emits != row.ok || appends != row.ok {
 			t.Errorf("%v: Emit ok %v, EmitAppend ok %v; want %v", row.target, emits, appends, row.ok)
+		}
+	}
+}
+
+// TestRejectionMessages pins the opening of each of Parse's two rejections,
+// the lexical first: one outside xs:integer's lexical space, and one beyond
+// int64. The fast file's functions format the same two constants.
+func TestRejectionMessages(t *testing.T) {
+	long := mapping(t, native.New(), "long")
+	for _, row := range []struct{ lexical, opening string }{
+		{"1.0", `"1.0" is not an optional sign followed by one or more digits 0 to 9, which cvc-datatype-valid clause 1`},
+		{"-9223372036854775809", `"-9223372036854775809" denotes an integer outside int64's range, so outside its type's bounds, which cvc-datatype-valid clause 3`},
+	} {
+		_, err := long.Parse(row.lexical, nil)
+		if !isRule(err, "cvc-datatype-valid") || !strings.HasPrefix(err.Error(), "?: [cvc-datatype-valid] "+row.opening) {
+			t.Errorf("Parse(%q) = %v, want a cvc-datatype-valid error opening %q", row.lexical, err, row.opening)
 		}
 	}
 }
