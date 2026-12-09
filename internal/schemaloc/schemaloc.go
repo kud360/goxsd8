@@ -21,6 +21,14 @@ import (
 // "/", turning a resolver-relative location into an absolute one; path-wise
 // resolution against the base's directory is used instead.
 //
+// When base and location both parse, two shapes leave that path-wise join, as
+// loader.Resolver's doc states what each arrives as: a network-path ("//"-led)
+// base or location, whose "//" the join would fold, losing the authority, and
+// a result whose first segment holds a ":", which the join leaves reading as a
+// scheme once it drops the "./" or ".." before it. loader.FS refuses the "./"
+// that second shape is given, so through FS it does not resolve. When either
+// does not parse, the path-wise join stands as it is (#466).
+//
 // Which resolvers that rooting breaks is not uniform, and the strategy is chosen
 // for the ones it does break: the EXACT-KEY resolvers. loader.Map looks the
 // location up as a map key, and loader.FS refuses a rooted path before fsys sees
@@ -40,11 +48,20 @@ func Resolve(base, location string) string {
 		return location
 	}
 	b, baseErr := url.Parse(base)
-	if refErr == nil && baseErr == nil && b.IsAbs() {
+	parsed := refErr == nil && baseErr == nil
+	if parsed && (b.IsAbs() || strings.HasPrefix(base, "//") || strings.HasPrefix(location, "//")) {
 		return b.ResolveReference(ref).String()
 	}
+	joined := path.Join(path.Dir(base), location)
 	if strings.HasPrefix(location, "/") {
-		return path.Clean(location)
+		joined = path.Clean(location)
 	}
-	return path.Join(path.Dir(base), location)
+	first := joined
+	if i := strings.IndexAny(joined, "/?#"); i >= 0 {
+		first = joined[:i]
+	}
+	if parsed && strings.Contains(first, ":") {
+		return "./" + joined
+	}
+	return joined
 }

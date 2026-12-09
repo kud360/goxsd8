@@ -99,7 +99,7 @@ func TestReadDocumentBaseURIInheritAndOverride(t *testing.T) {
 }
 
 // This test is package-internal because composeBaseURI is unexported. Its rows
-// pin each arm of the split composeBaseURI's doc states: the url.ResolveReference
+// pin each arm of the split composeBaseURI follows: the url.ResolveReference
 // arm (absolute or network-path parent base, absolute or network-path value),
 // the path-wise arm (a relative or rooted value against a relative or rooted
 // parent base, with and without a directory-naming last segment, and with a

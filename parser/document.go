@@ -143,24 +143,16 @@ func xmlBaseOf(src *xmltree.StartElement) string {
 // its own xml:base attribute value, per [XML Base] over RFC 3986: an empty
 // value inherits the parent base unchanged; otherwise the value is resolved as
 // a reference against the parent base, following internal/schemaloc.Resolve's
-// split, whose doc states it and why: net/url.URL.ResolveReference when the
-// parent base or the value is an absolute URI, path-wise against the parent
-// base's directory when neither is, a rooted ("/"-led) value replacing that
-// directory, cleaned. On the path-wise arm a value is not percent-escaped, so
-// a directory named by xml:base is requested as a schemaLocation naming it
-// would be. It departs from Resolve in five ways.
+// split, whose doc states it and why. On the path-wise arm a value is not
+// percent-escaped, so a directory named by xml:base is requested as a
+// schemaLocation naming it would be. It departs from Resolve in four ways.
 //
-//   - A network-path ("//"-led) parent base or value goes through
-//     ResolveReference too, because a path-wise join would fold its "//" and
-//     lose the authority: "sub/" against "//host/d/a.xsd" is "//host/d/sub/".
-//     So does an absolute value, which therefore loses its dot segments.
+//   - An absolute value goes through ResolveReference too, and therefore loses
+//     its dot segments.
 //   - On the path-wise arm a value naming a directory — ending in "/", "." or
 //     ".." — composes a base ending in "/", because a base URI's directory is
 //     what the next reference resolves against: "sub/" against "s/a.xsd" is
 //     "s/sub/" and "." is "s/".
-//   - On the path-wise arm a result whose first segment holds a ":" is prefixed
-//     "./", because the join drops the "./" or ".." that kept it from reading as
-//     a scheme: "./x:y/" against "a.xsd" is "./x:y/", not the absolute "x:y/".
 //   - On the path-wise arm a value with no path, such as "#f" or "?q", keeps the
 //     parent base and replaces its fragment, and its query when the value has
 //     one, as reference resolution does.

@@ -64,12 +64,16 @@ var ErrNotFound = errors.New("loader: schema document not found")
 // (§4.3.2 clause 4), that base starting from the location its document was
 // requested under, not the string Resolve returned for it. For a non-empty
 // schemaLocation that, like that base, parses as a URI reference: an absolute
-// one arrives as written; one resolved against an absolute base arrives
-// resolved by RFC 3986, dot segments removed; one resolved against a relative
-// base arrives path-cleaned, so schemaLocation="b.xsd" in a document requested
-// as ./s/a.xsd arrives as s/b.xsd. Clause 4 fixes which base is used and no
-// algorithm: the cleaning is this module's strategy, not the spec's. Resolve
-// performs no URI-relative resolution of its own.
+// one arrives as written; one resolved against an absolute base, or where the
+// base or the location is a network-path ("//"-led) reference, arrives
+// resolved by RFC 3986, dot segments removed; one resolved against any other
+// relative base arrives path-cleaned, so schemaLocation="b.xsd" in a document
+// requested as ./s/a.xsd arrives as s/b.xsd, except that a result whose first
+// segment holds a ":" is led by "./", so schemaLocation="./x:y/b.xsd" in a
+// document requested as a.xsd arrives as ./x:y/b.xsd, not as the absolute
+// x:y/b.xsd. Clause 4 fixes which base is used and no algorithm: the cleaning
+// is this module's strategy, not the spec's. Resolve performs no URI-relative
+// resolution of its own.
 //
 // There is deliberately no context.Context parameter: library code here
 // runs no concurrency of its own (STYLE D5), and callers bound blocking
