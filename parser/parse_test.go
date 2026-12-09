@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/kud360/goxsd8/loader"
 	"github.com/kud360/goxsd8/parser"
@@ -1320,12 +1321,22 @@ func recordingResolver(docs map[string]string) (loader.Resolver, *[]string) {
 // "trailing slash" holds a decoy s/b.xsd that also declares bt: a composition
 // that drops xml:base's trailing "/" (s/sub, whose directory is s) asks for
 // s/b.xsd, finds it, and is caught only by the request list.
+//
+// The rows from "colon two levels" on pin that a request keeps its shape one
+// level further down, whether xml:base or the schemaLocation spelled it: a
+// first segment holding a ":" keeps its "./" lead and a network-path ("//"-led)
+// base or location keeps its authority, so the included document's own
+// <include> is requested beside it (#4550).
 func TestParseXMLBaseOnPathLocation(t *testing.T) {
 	root := func(xmlBase string) string {
 		return `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xml:base="` + xmlBase + `">` +
 			`<xs:include schemaLocation="b.xsd"/><xs:element name="e" type="bt"/></xs:schema>`
 	}
+	using := func(location string) string {
+		return wrap("", `<xs:include schemaLocation="`+location+`"/><xs:element name="e" type="bt"/>`)
+	}
 	bt := wrap("", `<xs:simpleType name="bt"><xs:restriction base="xs:string"/></xs:simpleType>`)
+	includingC := wrap("", `<xs:include schemaLocation="c.xsd"/>`)
 	tests := []struct {
 		name string
 		docs map[string]string
@@ -1335,8 +1346,13 @@ func TestParseXMLBaseOnPathLocation(t *testing.T) {
 		{"trailing slash", map[string]string{"s/a.xsd": root("sub/"), "s/sub/b.xsd": bt, "s/b.xsd": bt}, []string{"s/a.xsd", "s/sub/b.xsd"}},
 		{"dot segments", map[string]string{"s/a.xsd": root("../up/"), "up/b.xsd": bt}, []string{"s/a.xsd", "up/b.xsd"}},
 		{"dot", map[string]string{"s/a.xsd": root("."), "s/b.xsd": bt}, []string{"s/a.xsd", "s/b.xsd"}},
-		{"colon in a first segment", map[string]string{"a.xsd": root("./x:y/"), "x:y/b.xsd": bt}, []string{"a.xsd", "x:y/b.xsd"}},
+		{"colon in a first segment", map[string]string{"a.xsd": root("./x:y/"), "./x:y/b.xsd": bt}, []string{"a.xsd", "./x:y/b.xsd"}},
 		{"rooted location", map[string]string{"/abs/a.xsd": root("a b/"), "/abs/a b/b.xsd": bt}, []string{"/abs/a.xsd", "/abs/a b/b.xsd"}},
+		{"colon two levels", map[string]string{"a.xsd": using("./x:y/b.xsd"), "./x:y/b.xsd": includingC, "./x:y/c.xsd": bt}, []string{"a.xsd", "./x:y/b.xsd", "./x:y/c.xsd"}},
+		{"colon two levels via xml:base", map[string]string{"a.xsd": root("./x:y/"), "./x:y/b.xsd": includingC, "./x:y/c.xsd": bt}, []string{"a.xsd", "./x:y/b.xsd", "./x:y/c.xsd"}},
+		{"network-path root", map[string]string{"//host/d/a.xsd": using("b.xsd"), "//host/d/b.xsd": bt}, []string{"//host/d/a.xsd", "//host/d/b.xsd"}},
+		{"network-path xml:base", map[string]string{"a.xsd": root("//host/d/"), "//host/d/b.xsd": bt}, []string{"a.xsd", "//host/d/b.xsd"}},
+		{"network-path location", map[string]string{"a.xsd": using("//host/d/b.xsd"), "//host/d/b.xsd": bt}, []string{"a.xsd", "//host/d/b.xsd"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -1349,4 +1365,33 @@ func TestParseXMLBaseOnPathLocation(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestParseFSRefusesColonFirstSegment pins what a ":"-first-segment location
+// costs through loader.FS: Resolve leads it with "./" so it stays relative, and
+// fs.ValidPath refuses that "./", so the document FS holds as x:y/b.xsd is not
+// served (#4550); the <include> and the non-empty <redefine> then fare as FS's
+// doc states for a refused location. a.xsd references nothing b.xsd declares,
+// so the include row's nil error is not a src-resolve one masked.
+func TestParseFSRefusesColonFirstSegment(t *testing.T) {
+	fsys := func(directive string) parser.Option {
+		return parser.WithResolver(loader.FS(fstest.MapFS{
+			"a.xsd":     {Data: []byte(wrap("", directive))},
+			"x:y/b.xsd": {Data: []byte(wrap("", `<xs:simpleType name="bt"><xs:restriction base="xs:string"/></xs:simpleType>`))},
+		}))
+	}
+	t.Run("include is unfollowed", func(t *testing.T) {
+		_, report, err := parser.ParseReport("a.xsd", fsys(`<xs:include schemaLocation="./x:y/b.xsd"/>`))
+		if err != nil {
+			t.Fatalf("ParseReport: %v", err)
+		}
+		if got := reasons(report); !slices.Equal(got, []parser.UnfollowedReason{parser.UnfollowedLocationUnresolved}) {
+			t.Fatalf("Unfollowed() reasons = %v, want [%v]", got, parser.UnfollowedLocationUnresolved)
+		}
+	})
+	t.Run("non-empty redefine is an error", func(t *testing.T) {
+		_, err := parser.Parse("a.xsd", fsys(`<xs:redefine schemaLocation="./x:y/b.xsd">`+
+			`<xs:simpleType name="bt"><xs:restriction base="bt"/></xs:simpleType></xs:redefine>`))
+		mustRule(t, err, "src-redefine", `the schemaLocation "./x:y/b.xsd" of this non-empty <redefine> does not resolve`)
+	})
 }
