@@ -727,6 +727,24 @@ func FuzzAppendNotes(f *testing.F) {
 	})
 }
 
+// TestReplaceWhiteSpace pins replaceWhiteSpace's doc: a lexical holding no
+// #x9, #xA or #xD, a run of #x20 among them, is returned itself, with no
+// allocation, and one holding each is returned as a new slice with each made
+// #x20, the lexical itself left as it was.
+func TestReplaceWhiteSpace(t *testing.T) {
+	plain := []byte("a  b ")
+	if got := replaceWhiteSpace(plain); &got[0] != &plain[0] || len(got) != len(plain) {
+		t.Errorf("replaceWhiteSpace(%q) = %q, want the lexical itself", plain, got)
+	}
+	if allocs := testing.AllocsPerRun(100, func() { _ = replaceWhiteSpace(plain) }); allocs != 0 {
+		t.Errorf("replaceWhiteSpace(%q): %v allocs/run, want 0", plain, allocs)
+	}
+	lexical := []byte("a\tb\nc\rd ")
+	if got := replaceWhiteSpace(lexical); string(got) != "a b c d " || string(lexical) != "a\tb\nc\rd " {
+		t.Errorf("replaceWhiteSpace = %q, the lexical now %q, want \"a b c d \" and the lexical unwritten", got, lexical)
+	}
+}
+
 // The testing.AllocsPerRun figures of DecodeAtMost on atMostDocument, of
 // DecodeRecord on recordDocument and of AppendNotes on allocsNotes.
 const (
