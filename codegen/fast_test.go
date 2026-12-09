@@ -858,17 +858,38 @@ func TestEmitFastListEnumerationImport(t *testing.T) {
 	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 }
 
-// TestEmitFastStringList pins the helpers a listRoot of xs:string items
-// alone calls: its fast file holds no collapseWhiteSpace, which no function
-// it renders calls, and isWhiteSpace, which nextItem calls, and type-checks
-// with xsd_gen.go.
-func TestEmitFastStringList(t *testing.T) {
-	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="l"><xs:simpleType><xs:list itemType="xs:string"/></xs:simpleType></xs:element></xs:schema>`)
-	dir := filepath.Join(moduleTempDir(t), "p")
-	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
-	fast := read(t, filepath.Join(dir, fastFileName))
-	assertLines(t, fastFileName, fast, []string{"func decodeL(lexical []byte) (L, error) {", "\t\ts, err := parseL(item)", "func isWhiteSpace(c byte) bool {"}, []string{"func collapseWhiteSpace("})
-	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+// TestEmitFastStringHelpers pins the whiteSpace helpers string chains alone
+// call: each row's fast file holds its present lines and none of its absent
+// ones, and type-checks with xsd_gen.go. A listRoot of xs:string items holds
+// no collapseWhiteSpace, which no function it renders calls, and
+// isWhiteSpace, which nextItem calls; an xs:string root, whose chain has no
+// whiteSpace stage, holds none of collapseWhiteSpace, replaceWhiteSpace and
+// isWhiteSpace; and beside an xs:normalizedString root it holds
+// replaceWhiteSpace and isWhiteSpace, which that root's chain calls, and
+// still no collapseWhiteSpace.
+func TestEmitFastStringHelpers(t *testing.T) {
+	const (
+		collapse = "func collapseWhiteSpace("
+		replace  = "func replaceWhiteSpace(lexical []byte) []byte {"
+		space    = "func isWhiteSpace(c byte) bool {"
+	)
+	for _, tc := range []struct {
+		name, body      string
+		present, absent []string
+	}{
+		{"list of string", `<xs:element name="l"><xs:simpleType><xs:list itemType="xs:string"/></xs:simpleType></xs:element>`, []string{"func decodeL(lexical []byte) (L, error) {", "\t\ts, err := parseL(item)", space}, []string{collapse}},
+		{"string root", `<xs:element name="s" type="xs:string"/>`, []string{"func decodeS(lexical []byte) (S, error) {"}, []string{collapse, replace, "func isWhiteSpace("}},
+		{"string and normalizedString roots", `<xs:element name="s" type="xs:string"/><xs:element name="n" type="xs:normalizedString"/>`, []string{"\tnormalized := replaceWhiteSpace(lexical)", replace, space}, []string{collapse}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, tc.present, tc.absent)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
+	}
 }
 
 // TestEmitFastStringListPattern pins the helpers a listRoot's patterns bring
