@@ -2,6 +2,7 @@ package goshape
 
 import (
 	"math"
+	"reflect"
 	"testing"
 )
 
@@ -32,6 +33,42 @@ func TestDatatypeFields(t *testing.T) {
 	}
 	if len(NumericalFields()) == 0 {
 		t.Error("PrecisionDecimal's numerical arm has no field")
+	}
+}
+
+// TestStruct holds Struct to Fields over every value of Atomic's range: for
+// each Atomic Fields answers for, an unnamed struct of exactly its fields, in
+// name, order and Go type, none embedded or tagged, the same type on every
+// call; for every other, nil and false.
+func TestStruct(t *testing.T) {
+	answered := 0
+	for i := 0; i <= math.MaxUint8; i++ {
+		a := Atomic(i)
+		fields := a.Fields()
+		st, ok := a.Struct()
+		if fields == nil {
+			if ok || st != nil {
+				t.Errorf("Atomic %d has no fields, but Struct gives (%v, %t)", a, st, ok)
+			}
+			continue
+		}
+		answered++
+		if !ok || st.Kind() != reflect.Struct || st.Name() != "" || st.NumField() != len(fields) {
+			t.Errorf("Atomic %d: Struct gives (%v, %t), want an unnamed struct of %v", a, st, ok, fields)
+			continue
+		}
+		for j, f := range fields {
+			sf := st.Field(j)
+			if sf.Name != f.Name || sf.Type != f.Type || sf.Anonymous || sf.Tag != "" {
+				t.Errorf("Atomic %d: field %d of Struct is %+v, want %+v", a, j, sf, f)
+			}
+		}
+		if again, _ := a.Struct(); again != st {
+			t.Errorf("Atomic %d: Struct gives %v, then %v", a, st, again)
+		}
+	}
+	if answered == 0 {
+		t.Error("Struct answers for no Atomic")
 	}
 }
 
