@@ -74,7 +74,9 @@ Value implementations, parsing, validation, and generation live above them.
                                     one declaration, which parser/xmltree's
                                     prefix lookup and declaration check
                                     and internal/xmltok's name translation,
-                                    and value's QName prefix lookup, read.
+                                    value's QName prefix lookup and
+                                    xpath's static-context prefix lookup
+                                    and fn:in-scope-prefixes read.
                                   - internal/xmltok, encoding/xml's strict tokenizer
                                     forked to check names against internal/xmlname's
                                     5e tables, which parser/xmltree's reader and
@@ -126,8 +128,8 @@ Value implementations, parsing, validation, and generation live above them.
                                   it never imports regex — see the XML-production
                                   ruling below)
                  loader          (schema resolution interfaces)
-                 xpath           (XPath 2.0 engine; imports xsd, value, regex, xsderr
-                                  and internal/xmlchar)
+                 xpath           (XPath 2.0 engine; imports xsd, value, regex, xsderr,
+                                  internal/xmlchar and internal/xmlqname)
                  icpath          (the §3.11.6.2/§3.11.6.3 identity-constraint path
                                   subset whole: the grammar, the two SCCs over it
                                   and the streaming matcher; imports xsd, xsderr,
@@ -246,8 +248,8 @@ imports `icpath`, `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd
 `value`, `regex`, `internal/goname` and `internal/goshape` (its section says what ships).
 `xpath` has left this note: it exports the CTA compile, evaluate and
 statically-check entry points, and the assertion compile and evaluate ones,
-and imports `xsd`, `value`, `regex`, `xsderr` and
-`internal/xmlchar` for real (its section says which tiers are shipped).
+and imports `xsd`, `value`, `regex`, `xsderr`,
+`internal/xmlchar` and `internal/xmlqname` for real (its section says which tiers are shipped).
 
 **[2] The infoset seam, the assessment skeleton, the XML adapter and the
 JSON adapter ship; the BER adapter does not.** `validate` exports the infoset views,
@@ -324,7 +326,8 @@ lives there too, as `xmlchar.IsS`; its package doc names its readers. The
 Namespaces in XML §3 `xmlReserved`'s reserved namespace names, the `xml`
 binding no declaration makes and the verdict on one declaration live there
 too, read by `parser/xmltree`'s prefix lookup and declaration check and
-`internal/xmltok`'s name translation, and by `value`'s QName prefix lookup.
+`internal/xmltok`'s name translation, `value`'s QName prefix lookup, and
+`xpath`'s static-context prefix lookup and `fn:in-scope-prefixes`.
 
 **Give logic `xsd` and another library package both run one home in a
 stdlib-only `internal/<name>` leaf**; do not write it twice, and do not

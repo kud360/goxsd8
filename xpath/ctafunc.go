@@ -7,6 +7,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/kud360/goxsd8/internal/xmlchar"
+	"github.com/kud360/goxsd8/internal/xmlqname"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 )
@@ -451,8 +452,8 @@ func (n ctaPrefixMember) eval(env ctaEnv) ctaAnswer {
 // returns for e (xpath-functions.md §11.2.6), which are those of e's [in-scope
 // namespaces] (xml-infoset.md:169), its inherited bindings included:
 //
-//   - "xml" always: it is in every element's [in-scope namespaces], answered
-//     here and never asked of e;
+//   - "xml" always (xmlqname.Predeclared): it is in every element's [in-scope
+//     namespaces], answered here and never asked of e;
 //   - "xmlns" never, nor any other non-empty string that is no NCName, neither
 //     of which a binding can be under; e is not asked about either;
 //   - any other prefix, the zero-length one (the default namespace) included,
@@ -460,10 +461,10 @@ func (n ctaPrefixMember) eval(env ctaEnv) ctaAnswer {
 //     to a zero-length one, and the empty prefix answers ok true with no
 //     default namespace in scope, so uri alone decides and ok is not read.
 func ctaInScopePrefix(e ContextElement, p string) bool {
-	switch {
-	case p == "xml":
+	if _, ok := xmlqname.Predeclared(p); ok {
 		return true
-	case p == "xmlns" || ctaScanNCName(p, 0) != len(p):
+	}
+	if p == "xmlns" || ctaScanNCName(p, 0) != len(p) {
 		return false
 	}
 	uri, _ := e.LookupPrefix(p)

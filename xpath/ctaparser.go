@@ -10,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/kud360/goxsd8/internal/xmlchar"
+	"github.com/kud360/goxsd8/internal/xmlqname"
 	"github.com/kud360/goxsd8/regex"
 	"github.com/kud360/goxsd8/xsd"
 )
@@ -137,27 +138,24 @@ func ctaNamesOf(expr xsd.XPathExpression) ctaNames {
 	return names
 }
 
-// ctaXMLNamespace is the namespace the reserved prefix `xml` is bound to by
-// definition, with no declaration (Namespaces in XML §3).
-const ctaXMLNamespace = "http://www.w3.org/XML/1998/namespace"
-
 // LookupNamespace makes n the [value.Context] a cast of a StringLiteral to
 // xs:QName resolves the literal's prefix against: "the statically known
 // namespaces from the static context", and for an unprefixed literal "the
 // default element/type namespace from the static context" (xpath-functions.md
 // §5.3), which xpath-valid clause 2.2.2 and 2.2.3 fix as the {namespace
-// bindings} and the {default namespace}. `xml` is always bound; the empty
-// prefix answers the {default namespace}, or ("", true) — no namespace — where
-// there is none, so an unprefixed literal is never rejected as unbound; any
-// other prefix answers its binding, or ok false.
+// bindings} and the {default namespace}. `xml` is always bound, through
+// xmlqname.Predeclared (Namespaces in XML §3); the empty prefix answers the
+// {default namespace}, or ("", true) — no namespace — where there is none, so
+// an unprefixed literal is never rejected as unbound; any other prefix answers
+// its binding, or ok false.
 //
 // Those are value.nsContext's answers, written a second time because that type
 // is unexported and its one exported constructor takes an
 // [xsd.ValueConstraint], not an [xsd.XPathExpression]; the two encode one
 // lookup over two records, and unifying them is an export of package value.
 func (n ctaNames) LookupNamespace(prefix string) (namespace string, ok bool) {
-	if prefix == "xml" {
-		return ctaXMLNamespace, true
+	if space, ok := xmlqname.Predeclared(prefix); ok {
+		return space, true
 	}
 	if prefix == "" {
 		return n.defaultNamespace, true
