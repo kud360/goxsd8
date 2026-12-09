@@ -450,9 +450,8 @@ represents it**:
     deviations under "Current coverage", and its plan for the rest.
 - **Third-party backends are a supported surface.** `value/backendtest`
   is the public conformance kit: `backendtest.Run(t, backend)` drives
-  spec-derived vectors (lexical→value→canonical round-trips, order and
-  identity cases, the capability set each type's facets require) plus a
-  primitive-coverage check. `builtin/strict` and `builtin/native` pass it
+  spec-derived vectors through the checks its package doc's Contract
+  lists. `builtin/strict` and `builtin/native` pass it
   in-repo; a custom backend that passes it is
   first-class.
 

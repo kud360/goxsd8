@@ -19,6 +19,10 @@
 //     facet the kit cannot classify is a loud failure. The applicable-facet
 //     lists are spec-derived (cos-applicable-facets); the facet→capability
 //     classification is a fixed, spec-cited table in this package.
+//   - length units: for every string, hexBinary and base64Binary vector,
+//     the value's value.Lengthed Len equals the vector's spec-derived length
+//     (Datatypes §4.3.1), so a Len counted in other units than
+//     value.Lengthed defines fails.
 //
 // Two contract areas named in the value package doc are not yet exercised,
 // because they need inputs no current backend can supply:

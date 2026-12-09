@@ -18,8 +18,7 @@ import (
 
 // typeVectors is the generator's view of one builtin type's vectors. It mirrors
 // the (unexported) schema in value/backendtest; the generator cannot import
-// those private types, so it carries its own string-only copy and emits the
-// literal.
+// those private types, so it carries its own copy and emits the literal.
 type typeVectors struct {
 	Local        string // builtin local name (namespace is the fixed XSD one)
 	Valid        []roundtrip
@@ -30,7 +29,8 @@ type typeVectors struct {
 	ApplicableFacets []string
 }
 
-// roundtrip is a valid lexical paired with the canonical form its value renders.
+// roundtrip is a valid lexical paired with the canonical form its value renders
+// and, where the vectors pin one, its value's length.
 type roundtrip struct {
 	Lexical   string
 	Canonical string
