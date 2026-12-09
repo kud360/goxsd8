@@ -379,15 +379,21 @@ func TestRunCatchesLenUnit(t *testing.T) {
 	}
 }
 
-// TestCheckLengthCatchesMissingLengthed pins that a vector carrying a length is
-// reported when its value is not a value.Lengthed at all, and that a vector
-// carrying none is not checked.
-func TestCheckLengthCatchesMissingLengthed(t *testing.T) {
+// TestCheckLength pins checkLength per vector: a value that is not a
+// value.Lengthed is reported, a Len below the vector's length is reported as
+// one above it is (TestRunCatchesLenUnit), an equal Len is not, and a vector
+// carrying no length is not checked.
+func TestCheckLength(t *testing.T) {
 	typ := xsd.QName{Space: xsd.XMLSchemaNS, Local: "synthetic"}
 	var r recordT
 	checkLength(&r, typ, roundtrip{lexical: "x", canonical: "x", length: new(1)}, orderedVal{})
+	checkLength(&r, typ, roundtrip{lexical: "under", canonical: "under", length: new(4)}, byteLenString{bytes: 3})
+	checkLength(&r, typ, roundtrip{lexical: "equal", canonical: "equal", length: new(4)}, byteLenString{bytes: 4})
 	checkLength(&r, typ, roundtrip{lexical: "y", canonical: "y"}, orderedVal{})
-	want := []string{`xs:synthetic: value of "x" lacks value.Lengthed; want Len 1 (rf-length)`}
+	want := []string{
+		`xs:synthetic: value of "x" lacks value.Lengthed; want Len 1 (rf-length)`,
+		`xs:synthetic: value of "under" has Len 3; want 4 (rf-length)`,
+	}
 	if !slices.Equal(r.msgs, want) {
 		t.Errorf("checkLength reported %q, want %q", r.msgs, want)
 	}
