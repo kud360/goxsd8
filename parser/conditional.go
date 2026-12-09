@@ -432,7 +432,7 @@ func conditionalQNames(el *Element, attr, lexical string, loc xsderr.Loc) ([]xsd
 		}
 		if fault != "" {
 			return nil, xsderr.New(ruleSrcCIP, loc,
-				"vc:%s item %q on <%s> is not in the ·lexical space· of xs:QName, but src-cip requires this attribute's value to be a list of xs:QName: %s (Datatypes §3.3.18, §3.4.7.1)",
+				"vc:%s item %q on <%s> is not in the ·lexical space· of xs:QName, since %s, but src-cip requires this attribute's value to be a list of xs:QName",
 				attr, item, el.Name().Local(), fault)
 		}
 		uri, bound := el.lookupPrefix(prefix)
@@ -461,7 +461,7 @@ func conditionalDecimal(el *Element, attr, lexical string, loc xsderr.Loc) (deci
 	d, ok := parseDecimal(collapseTrim(lexical))
 	if !ok {
 		return decimal{}, xsderr.New(ruleSrcCIP, loc,
-			"vc:%s value %q on <%s> is not in the ·lexical space· of xs:decimal, which src-cip requires it to be valid against (Datatypes §3.3.3.1)",
+			"vc:%s value %q on <%s> is not in the ·lexical space· of xs:decimal, which src-cip requires it to be valid against",
 			attr, lexical, el.Name().Local())
 	}
 	return d, nil

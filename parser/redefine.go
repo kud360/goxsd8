@@ -223,7 +223,7 @@ func newRedefineSet(el *Element) (*redefineSet, error) {
 			continue
 		}
 		if !redefinableKind(c.Name().Local()) {
-			return nil, fmt.Errorf("parser: <redefine> at %s has a <%s> child at %s, but §4.2.4's content model admits only (annotation | (simpleType | complexType | group | attributeGroup)) — <element>, <attribute> and <notation> are <override>'s (§4.2.5), not <redefine>'s", el.Loc(), c.Name().Local(), c.Loc())
+			return nil, fmt.Errorf("parser: <redefine> at %s has a <%s> child at %s, but the <redefine> content model (annotation | (simpleType | complexType | group | attributeGroup))* admits no other — <element>, <attribute> and <notation> are <override>'s, not <redefine>'s", el.Loc(), c.Name().Local(), c.Loc())
 		}
 		if err := rejectProhibitedAttrs(c, formRedefining); err != nil {
 			return nil, err
@@ -871,7 +871,7 @@ func (p *producer) produceRedefinition(rs *redefineSet, e redefineEntry) error {
 		p.builder.AddRedefiningAttributeGroup(ag, original)
 		return nil
 	}
-	return fmt.Errorf("parser: <redefine> child <%s> at %s is outside §4.2.4's content model", e.key.kind, decl.Loc())
+	return fmt.Errorf("parser: <redefine> child <%s> at %s is outside the <redefine> content model (annotation | (simpleType | complexType | group | attributeGroup))*", e.key.kind, decl.Loc())
 }
 
 // checkRedefinition charges the src-redefine clause that constrains a redefining

@@ -599,7 +599,7 @@ func (p *producer) produceComplexType(id complexTypeIdentity, el *Element) (xsd.
 		return xsd.ComplexType{}, fmt.Errorf("parser: top-level <complexType> at %s has no usable name: its name attribute is absent or empty, and the schema for schema documents requires one — xs:topLevelComplexType declares name use=\"required\" with type xs:NCName", el.Loc())
 	}
 	if dup := repeatedContentAlternative(el); dup != nil {
-		return xsd.ComplexType{}, fmt.Errorf("parser: <%s> at %s is a second content alternative on the <complexType> at %s, which the schema for schema documents prohibits: xs:complexTypeModel (§3.4.2) is a plain xs:choice, so a <complexType> carries exactly one of <simpleContent>, <complexContent>, or the implicit-content form", dup.Name().Local(), dup.Loc(), el.Loc())
+		return xsd.ComplexType{}, fmt.Errorf("parser: <%s> at %s is a second content alternative on the <complexType> at %s, which the schema for schema documents prohibits: xs:complexTypeModel is a plain xs:choice, so a <complexType> carries exactly one of <simpleContent>, <complexContent>, or the implicit-content form", dup.Name().Local(), dup.Loc(), el.Loc())
 	}
 	if oc := misplacedOpenContent(el); oc != nil {
 		return xsd.ComplexType{}, fmt.Errorf("parser: <openContent> at %s is in a position the schema for schema documents does not allow: xs:openContent is referenced as a child of <complexType> only in the implicit-content form (no <simpleContent>/<complexContent>), under <complexContent> only of the <restriction>/<extension> alternant, and nowhere at all under <simpleContent>", oc.Loc())
@@ -722,14 +722,14 @@ func (p *producer) produceSimpleContent(id complexTypeIdentity, ctElem, sc *Elem
 			"<complexType> has a <simpleContent> child and a mixed whose ·actual value· is true, but src-ct clause 1 forbids mixed = true when the <simpleContent> alternative is chosen")
 	}
 	if dup := repeatedDerivationAlternant(sc); dup != nil {
-		return xsd.ComplexType{}, fmt.Errorf("parser: <%s> at %s is a second derivation alternant on the <simpleContent> at %s, which the schema for schema documents prohibits: xs:simpleContent (§3.4.2.2) holds a plain xs:choice, so a <simpleContent> carries exactly one of <restriction>, <extension>", dup.Name().Local(), dup.Loc(), sc.Loc())
+		return xsd.ComplexType{}, fmt.Errorf("parser: <%s> at %s is a second derivation alternant on the <simpleContent> at %s, which the schema for schema documents prohibits: xs:simpleContent holds a plain xs:choice, so a <simpleContent> carries exactly one of <restriction>, <extension>", dup.Name().Local(), dup.Loc(), sc.Loc())
 	}
 	if err := checkS4SChildOrder(sc, s4sSimpleContentWrapper); err != nil {
 		return xsd.ComplexType{}, err
 	}
 	derivation, method := derivationAlternant(sc)
 	if derivation == nil {
-		return xsd.ComplexType{}, fmt.Errorf("parser: <simpleContent> at %s has neither a <restriction> nor an <extension> child, one of which §3.4.2.2 requires", sc.Loc())
+		return xsd.ComplexType{}, fmt.Errorf("parser: <simpleContent> at %s has neither a <restriction> nor an <extension> child, one of which the <simpleContent> content model (annotation?, (restriction | extension)) requires", sc.Loc())
 	}
 	alternantModel := s4sSimpleRestriction
 	if method == xsd.DerivationExtension {
@@ -1010,14 +1010,14 @@ func restrictedSimpleBase(base xsd.TypeDefinition, anySimpleType *xsd.SimpleType
 // checkS4SChildOrder's doc.
 func (p *producer) produceComplexContent(id complexTypeIdentity, ctElem, cc *Element) (xsd.ComplexType, error) {
 	if dup := repeatedDerivationAlternant(cc); dup != nil {
-		return xsd.ComplexType{}, fmt.Errorf("parser: <%s> at %s is a second derivation alternant on the <complexContent> at %s, which the schema for schema documents prohibits: xs:complexContent (§3.4.2.3) holds a plain xs:choice, so a <complexContent> carries exactly one of <restriction>, <extension>", dup.Name().Local(), dup.Loc(), cc.Loc())
+		return xsd.ComplexType{}, fmt.Errorf("parser: <%s> at %s is a second derivation alternant on the <complexContent> at %s, which the schema for schema documents prohibits: xs:complexContent holds a plain xs:choice, so a <complexContent> carries exactly one of <restriction>, <extension>", dup.Name().Local(), dup.Loc(), cc.Loc())
 	}
 	if err := checkS4SChildOrder(cc, s4sComplexContentWrapper); err != nil {
 		return xsd.ComplexType{}, err
 	}
 	derivation, method := derivationAlternant(cc)
 	if derivation == nil {
-		return xsd.ComplexType{}, fmt.Errorf("parser: <complexContent> at %s has neither a <restriction> nor an <extension> child, one of which §3.4.2.3 requires", cc.Loc())
+		return xsd.ComplexType{}, fmt.Errorf("parser: <complexContent> at %s has neither a <restriction> nor an <extension> child, one of which the <complexContent> content model (annotation?, (restriction | extension)) requires", cc.Loc())
 	}
 	alternantModel := s4sComplexRestriction
 	if method == xsd.DerivationExtension {
@@ -1684,7 +1684,7 @@ func openContentModeOf(we *Element) (xsd.OpenContentMode, error) {
 		return xsd.OpenContentSuffix, nil
 	}
 	return 0, xsderr.New(ruleCTPropsCorr, we.Loc(),
-		"open content mode %q is not one of none/interleave/suffix (ct-props-correct clause 1)", mode)
+		"open content mode %q is not one of none, interleave or suffix, which ct-props-correct clause 1 requires it to be", mode)
 }
 
 // emptySequenceParticle builds the 1..1 particle over an empty sequence model
@@ -2696,7 +2696,7 @@ func nearestComplexTypeAndRestriction(el *Element) (complexType, restriction *El
 func (p *producer) produceLocalElement(el *Element, scopeParent xsd.ElementScopeParent) (xsd.ElementDeclaration, error) {
 	if _, ok := el.Attr("substitutionGroup"); ok {
 		return xsd.ElementDeclaration{}, xsderr.New(ruleEPropsCorrect, el.Loc(),
-			"a local <element> carries a substitutionGroup attribute, but e-props-correct clause 3 confines a non-empty {substitution group affiliations} to a global {scope}.{variety} — the schema for schema documents accordingly declares the attribute use=\"prohibited\" on xs:localElement (§3.3.2)")
+			"a local <element> carries a substitutionGroup attribute, which the schema for schema documents declares use=\"prohibited\" on xs:localElement, since e-props-correct clause 3 confines a non-empty {substitution group affiliations} to a global {scope}.{variety}")
 	}
 	_, hasType := el.Attr("type")
 	inlineSimple := childElement(el, xsd.XMLSchemaNS, "simpleType")
