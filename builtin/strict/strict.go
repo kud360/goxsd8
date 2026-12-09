@@ -89,7 +89,10 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     since Identical compares the stored ·timezoneOffset· exactly),
 //     [value.Canonical] and [value.TimezoneAware] (the explicitTimezone facet,
 //     §4.3.14, reads HasTimezone). Deliberately NOT [value.Lengthed]/
-//     [value.DigitCounted]/[value.Scaled].
+//     [value.DigitCounted]/[value.Scaled]. Its Mapping carries a
+//     [value.Emitter] for the unnamed struct of its seven properties, Year a
+//     big.Int, Month, Day, Hour and Minute each a uint8, Second a big.Rat
+//     and TimezoneOffset an *int16, and for no other target.
 //   - xs:time, xs:date, xs:gYearMonth, xs:gYear, xs:gMonthDay, xs:gDay, xs:gMonth
 //     — the same seven-property model as xs:dateTime (§3.3.8–§3.3.14/§D.2.1),
 //     each a lexical "projection" that forces a per-type subset of the seven
@@ -100,13 +103,17 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     timezone-shifted pair as for dateTime), [value.Canonical] and
 //     [value.TimezoneAware]. Deliberately NOT [value.Lengthed]/
 //     [value.DigitCounted]/[value.Scaled] — no applicable facet needs them
-//     (cos-applicable-facets §4.1.5: no length family).
+//     (cos-applicable-facets §4.1.5: no length family). Each one's Mapping
+//     carries a [value.Emitter] for the unnamed struct of the properties its
+//     lexical shows, of xs:dateTime's fields, and for no other target.
 //   - xs:dateTimeStamp — a restriction of xs:dateTime (§3.4.28) fixing
 //     explicitTimezone=required; its value representation, order, and canonical
 //     mapping are dateTime's UNCHANGED (the spec defines no separate canonical
-//     mapping for it, §3.4.28.1), so it aliases dateTime's Mapping verbatim; the
-//     mandatory timezone is enforced by the generic explicitTimezone facet
-//     pipeline (#108), not by this backend.
+//     mapping for it, §3.4.28.1), so it aliases dateTime's Mapping verbatim,
+//     its Emitter included, which answers for no struct whose TimezoneOffset
+//     is an int16, as dateTimeStamp's datatype struct's is; the mandatory
+//     timezone is enforced by the generic explicitTimezone facet pipeline
+//     (#108), not by this backend.
 //   - xs:QName, xs:NOTATION — the {namespace name, local part} tuple
 //     (§3.3.18/§3.3.19). Their lexical mapping is CONTEXT-DEPENDENT: Parse
 //     resolves the prefix (empty prefix = default namespace) against the
@@ -168,7 +175,7 @@ func (backend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	case "dayTimeDuration":
 		return value.Mapping{Parse: parseDayTimeDuration, Canonical: canonicalDayTimeDuration}, true
 	case "dateTime":
-		return value.Mapping{Parse: parseDateTime, Canonical: canonicalDateTime}, true
+		return value.Mapping{Parse: parseDateTime, Canonical: canonicalDateTime, Emitter: temporalDateTime}, true
 	case "dateTimeStamp":
 		// dateTimeStamp (§3.4.28) is a restriction of dateTime whose lexical/canonical
 		// mapping IS dateTime's, restricted to the tz-present value subset (§3.4.28.1);
@@ -181,21 +188,21 @@ func (backend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 		// dayTimeDuration): their canonical forms genuinely differ from duration's,
 		// so they will need their own Canonical — re-ground each case against the
 		// spec, don't assume aliasing is always correct.
-		return value.Mapping{Parse: parseDateTime, Canonical: canonicalDateTime}, true
+		return value.Mapping{Parse: parseDateTime, Canonical: canonicalDateTime, Emitter: temporalDateTime}, true
 	case "time":
-		return value.Mapping{Parse: parseTime, Canonical: canonicalTime}, true
+		return value.Mapping{Parse: parseTime, Canonical: canonicalTime, Emitter: temporalTime}, true
 	case "date":
-		return value.Mapping{Parse: parseDate, Canonical: canonicalDate}, true
+		return value.Mapping{Parse: parseDate, Canonical: canonicalDate, Emitter: temporalDate}, true
 	case "gYearMonth":
-		return value.Mapping{Parse: parseGYearMonth, Canonical: canonicalGYearMonth}, true
+		return value.Mapping{Parse: parseGYearMonth, Canonical: canonicalGYearMonth, Emitter: temporalGYearMonth}, true
 	case "gYear":
-		return value.Mapping{Parse: parseGYear, Canonical: canonicalGYear}, true
+		return value.Mapping{Parse: parseGYear, Canonical: canonicalGYear, Emitter: temporalGYear}, true
 	case "gMonthDay":
-		return value.Mapping{Parse: parseGMonthDay, Canonical: canonicalGMonthDay}, true
+		return value.Mapping{Parse: parseGMonthDay, Canonical: canonicalGMonthDay, Emitter: temporalGMonthDay}, true
 	case "gDay":
-		return value.Mapping{Parse: parseGDay, Canonical: canonicalGDay}, true
+		return value.Mapping{Parse: parseGDay, Canonical: canonicalGDay, Emitter: temporalGDay}, true
 	case "gMonth":
-		return value.Mapping{Parse: parseGMonth, Canonical: canonicalGMonth}, true
+		return value.Mapping{Parse: parseGMonth, Canonical: canonicalGMonth, Emitter: temporalGMonth}, true
 	case "QName":
 		// No canonical mapping: the spec defines none for QName (§3.3.18), so
 		// Canonical is nil (value.Mapping documents nil Canonical as legitimate).

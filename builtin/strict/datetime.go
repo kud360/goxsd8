@@ -61,7 +61,7 @@ func parseDateTime(lexical string, _ value.Context) (value.Value, error) {
 	m := dateTimeLexical.FindStringSubmatch(lexical)
 	if m == nil {
 		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q is not in the lexical space of xs:dateTime, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+			fmt.Sprintf(temporalRejection, "dateTime"), lexical)
 	}
 	year, _ := new(big.Int).SetString(m[1], 10) // regex guarantees a valid integer numeral
 	month, _ := strconv.Atoi(m[2])
