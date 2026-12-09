@@ -11,14 +11,14 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/kud360/goxsd8/tools/hfnextract/builtins"
 )
 
 // typeVectors is the generator's view of one builtin type's vectors. It mirrors
 // the (unexported) schema in value/backendtest; the generator cannot import
-// those private types, so it carries its own string-only copy and emits the
-// literal.
+// those private types, so it carries its own copy and emits the literal.
 type typeVectors struct {
 	Local        string // builtin local name (namespace is the fixed XSD one)
 	Valid        []roundtrip
@@ -29,10 +29,14 @@ type typeVectors struct {
 	ApplicableFacets []string
 }
 
-// roundtrip is a valid lexical paired with the canonical form its value renders.
+// roundtrip is a valid lexical paired with the canonical form its value renders
+// and, where the vectors pin one, its value's length.
 type roundtrip struct {
 	Lexical   string
 	Canonical string
+	// Length is the value's length in rf-length's units (Datatypes §4.3.1),
+	// computed by an independent oracle; nil where the vectors pin none.
+	Length *int
 }
 
 // litRE matches a spec literal written as '`X`' (apostrophe, backtick, token,
@@ -187,8 +191,11 @@ func booleanInvalids(lexicals []string) []string {
 // boolean/decimal there is no finite spec production to enumerate: the valid
 // sample is a small deterministic set of representative literals — the empty
 // string, ASCII, a multi-byte (combining) codepoint and an astral codepoint —
-// each round-tripping to itself under the identity canonical mapping. The spec
-// anchors are consulted only to fail loud if the identity mappings move.
+// each round-tripping to itself under the identity canonical mapping. Each
+// sample's Length is its character count (rf-length, cvc-length-valid 1.1),
+// taken as its rune count once the sample is checked to be valid UTF-8, so
+// never its byte count. The spec anchors are consulted only to fail loud if
+// the identity mappings move.
 func parseString(spec string) (typeVectors, error) {
 	for _, anchor := range []string{`id="f-stringLexmap"`, `id="f-stringCanmap"`} {
 		if !strings.Contains(spec, anchor) {
@@ -198,7 +205,10 @@ func parseString(spec string) (typeVectors, error) {
 	sample := []string{"", "abc", "café", "𝔘nicode"}
 	valid := make([]roundtrip, 0, len(sample))
 	for _, s := range sample {
-		valid = append(valid, roundtrip{Lexical: s, Canonical: s})
+		if !utf8.ValidString(s) {
+			return typeVectors{}, fmt.Errorf("string: sample %q is not valid UTF-8, so its rune count is not its character count", s)
+		}
+		valid = append(valid, roundtrip{Lexical: s, Canonical: s, Length: new(utf8.RuneCountInString(s))})
 	}
 	return typeVectors{Local: "string", Valid: valid}, nil
 }
@@ -641,8 +651,9 @@ func floatingCanonical(f float64, bitSize int) string {
 // is unbounded — exercising the empty sequence, lowercase input, uppercase input
 // and a multi-octet value; each is canonicalised by hexBinaryCanonicalOf, an
 // INDEPENDENT oracle implementing f-hexBinaryCanonical (uppercase A–F, E.4.1),
-// never an echo of the backend. Invalid near-misses (odd length, a non-hex digit)
-// are kept only if the extracted regex rejects them.
+// never an echo of the backend, which also gives its Length in octets. Invalid
+// near-misses (odd length, a non-hex digit) are kept only if the extracted regex
+// rejects them.
 func parseHexBinary(spec string) (typeVectors, error) {
 	re, err := hexBinaryLexicalRegex(spec)
 	if err != nil {
@@ -655,11 +666,11 @@ func parseHexBinary(spec string) (typeVectors, error) {
 		if !re.MatchString(lex) {
 			return typeVectors{}, fmt.Errorf("hexBinary: sample lexical %q does not match its own production regex", lex)
 		}
-		canon, err := hexBinaryCanonicalOf(lex)
+		canon, octets, err := hexBinaryCanonicalOf(lex)
 		if err != nil {
 			return typeVectors{}, fmt.Errorf("hexBinary: canonical of %q: %w", lex, err)
 		}
-		valid = append(valid, roundtrip{Lexical: lex, Canonical: canon})
+		valid = append(valid, roundtrip{Lexical: lex, Canonical: canon, Length: new(octets)})
 	}
 
 	return typeVectors{
@@ -692,16 +703,18 @@ func hexBinaryLexicalRegex(spec string) (*regexp.Regexp, error) {
 	return nil, fmt.Errorf("hexBinary: lexical-space regular expression not found")
 }
 
-// hexBinaryCanonicalOf computes the canonical form of a hexBinary lexical, the
-// independent oracle the vectors pin: hexBinaryCanonical uppercases the octets'
-// hex digits (E.4.1). Its input is a lexical the production regex already
-// accepted, so hex.DecodeString cannot fail.
-func hexBinaryCanonicalOf(lex string) (string, error) {
+// hexBinaryCanonicalOf computes the canonical form of a hexBinary lexical and
+// its value's length, the independent oracle the vectors pin: hexBinaryCanonical
+// uppercases the octets' hex digits (E.4.1), and the length is the number of
+// octets decoded (§3.3.15.1, rf-length), never the lexical's length. Its input
+// is a lexical the production regex already accepted, so hex.DecodeString
+// cannot fail.
+func hexBinaryCanonicalOf(lex string) (string, int, error) {
 	octets, err := hex.DecodeString(lex)
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
-	return strings.ToUpper(hex.EncodeToString(octets)), nil
+	return strings.ToUpper(hex.EncodeToString(octets)), len(octets), nil
 }
 
 // parseBase64Binary derives the base64Binary vectors from the Datatypes spec
@@ -711,9 +724,10 @@ func hexBinaryCanonicalOf(lex string) (string, error) {
 // The valid sample is a deterministic representative set exercising the empty
 // sequence, an unpadded quad, single-'=' (two-octet) and double-'=' (one-octet)
 // padding; each is canonicalised by base64CanonicalOf, an INDEPENDENT oracle
-// implementing the §3.3.16.2 encoding (the whitespace-free Base64 form). Invalid
-// near-misses (a non-multiple-of-four count, a bad restricted final char under
-// each padding width) are kept only if the extracted regex rejects them.
+// implementing the §3.3.16.2 encoding (the whitespace-free Base64 form), which
+// also gives its Length in octets. Invalid near-misses (a non-multiple-of-four
+// count, a bad restricted final char under each padding width) are kept only if
+// the extracted regex rejects them.
 func parseBase64Binary(spec string) (typeVectors, error) {
 	re, err := base64LexicalRegex(spec)
 	if err != nil {
@@ -726,11 +740,11 @@ func parseBase64Binary(spec string) (typeVectors, error) {
 		if !re.MatchString(lex) {
 			return typeVectors{}, fmt.Errorf("base64Binary: sample lexical %q does not match its own production regex", lex)
 		}
-		canon, err := base64CanonicalOf(lex)
+		canon, octets, err := base64CanonicalOf(lex)
 		if err != nil {
 			return typeVectors{}, fmt.Errorf("base64Binary: canonical of %q: %w", lex, err)
 		}
-		valid = append(valid, roundtrip{Lexical: lex, Canonical: canon})
+		valid = append(valid, roundtrip{Lexical: lex, Canonical: canon, Length: new(octets)})
 	}
 
 	return typeVectors{
@@ -764,16 +778,19 @@ func base64LexicalRegex(spec string) (*regexp.Regexp, error) {
 	return nil, fmt.Errorf("base64Binary: lexical-space regular expression not found")
 }
 
-// base64CanonicalOf computes the canonical form of a base64Binary lexical, the
-// independent oracle the vectors pin: the §3.3.16.2 encoding is StdEncoding of the
-// decoded octets (standard alphabet, '=' padding, no line breaks). Its input is a
-// lexical the production regex already accepted, so DecodeString cannot fail.
-func base64CanonicalOf(lex string) (string, error) {
+// base64CanonicalOf computes the canonical form of a base64Binary lexical and
+// its value's length, the independent oracle the vectors pin: the §3.3.16.2
+// encoding is StdEncoding of the decoded octets (standard alphabet, '=' padding,
+// no line breaks), and the length is the number of octets decoded (§3.3.16.1,
+// rf-length: three per B64quad, two for Padded16, one for Padded8), never the
+// lexical's length. Its input is a lexical the production regex already
+// accepted, so DecodeString cannot fail.
+func base64CanonicalOf(lex string) (string, int, error) {
 	octets, err := base64.StdEncoding.DecodeString(strings.ReplaceAll(lex, " ", ""))
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
-	return base64.StdEncoding.EncodeToString(octets), nil
+	return base64.StdEncoding.EncodeToString(octets), len(octets), nil
 }
 
 // binaryInvalids keeps the near-miss candidates the extracted regex actually

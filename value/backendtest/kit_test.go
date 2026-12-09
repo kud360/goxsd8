@@ -319,3 +319,82 @@ func TestCheckCapabilitiesUnclassifiedFacet(t *testing.T) {
 		t.Fatal("unclassified facet: checkCapabilities reported 0 failures, want > 0")
 	}
 }
+
+// byteLenString wraps a strict xs:string value, delegating value.Eq to it (so
+// capability coverage still passes) while its Len counts UTF-8 bytes, not the
+// characters rf-length measures string in (Datatypes §4.3.1).
+type byteLenString struct {
+	inner value.Eq
+	bytes int
+}
+
+func (s byteLenString) Eq(other value.Value) bool {
+	o, ok := other.(byteLenString)
+	return ok && s.inner.Eq(o.inner)
+}
+
+func (s byteLenString) Len() int { return s.bytes }
+
+// byteLenStringMapping is strict's xs:string mapping with each value wrapped in
+// byteLenString.
+func byteLenStringMapping(t *testing.T) value.Mapping {
+	t.Helper()
+	str, ok := strict.New().Mapping(stringQName())
+	if !ok {
+		t.Fatal("strict.New() does not map xs:string")
+	}
+	return value.Mapping{
+		Parse: func(lexical string, ctx value.Context) (value.Value, error) {
+			v, err := str.Parse(lexical, ctx)
+			if err != nil {
+				return nil, err
+			}
+			eq, ok := v.(value.Eq)
+			if !ok {
+				return nil, fmt.Errorf("strict's xs:string value %T is not value.Eq", v)
+			}
+			return byteLenString{inner: eq, bytes: len(lexical)}, nil
+		},
+		Canonical: func(v value.Value) (string, error) {
+			return str.Canonical(v.(byteLenString).inner)
+		},
+	}
+}
+
+// TestRunCatchesLenUnit pins that run fails a backend whose xs:string Len counts
+// bytes: exactly the two vectors whose byte count differs from their character
+// count are reported. It fails with checkLength's call removed from
+// checkRoundtrip, and with the check run on each type's valid[0] alone (xs:string's
+// is "", whose byte and character counts agree).
+func TestRunCatchesLenUnit(t *testing.T) {
+	b := value.Override(strict.New(), mapBackend{stringQName(): byteLenStringMapping(t)})
+	var r recordT
+	run(&r, b, nil)
+	want := []string{
+		`xs:string: value of "café" has Len 5; want 4 (rf-length)`,
+		`xs:string: value of "𝔘nicode" has Len 10; want 7 (rf-length)`,
+	}
+	if !slices.Equal(r.msgs, want) {
+		t.Errorf("run reported %q, want %q", r.msgs, want)
+	}
+}
+
+// TestCheckLength pins checkLength per vector: a value that is not a
+// value.Lengthed is reported, a Len below the vector's length is reported as
+// one above it is (TestRunCatchesLenUnit), an equal Len is not, and a vector
+// carrying no length is not checked.
+func TestCheckLength(t *testing.T) {
+	typ := xsd.QName{Space: xsd.XMLSchemaNS, Local: "synthetic"}
+	var r recordT
+	checkLength(&r, typ, roundtrip{lexical: "x", canonical: "x", length: new(1)}, orderedVal{})
+	checkLength(&r, typ, roundtrip{lexical: "under", canonical: "under", length: new(4)}, byteLenString{bytes: 3})
+	checkLength(&r, typ, roundtrip{lexical: "equal", canonical: "equal", length: new(4)}, byteLenString{bytes: 4})
+	checkLength(&r, typ, roundtrip{lexical: "y", canonical: "y"}, orderedVal{})
+	want := []string{
+		`xs:synthetic: value of "x" lacks value.Lengthed; want Len 1 (rf-length)`,
+		`xs:synthetic: value of "under" has Len 3; want 4 (rf-length)`,
+	}
+	if !slices.Equal(r.msgs, want) {
+		t.Errorf("checkLength reported %q, want %q", r.msgs, want)
+	}
+}

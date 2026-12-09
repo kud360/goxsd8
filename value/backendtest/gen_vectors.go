@@ -6,11 +6,13 @@ import "github.com/kud360/goxsd8/xsd"
 
 // vectors is the spec-derived conformance corpus value/backendtest.Run
 // drives every value.Backend through (PRINCIPLES 26). Each row is one
-// builtin type's lexical/canonical vectors plus its applicable constraining
-// facets in spec order (cos-applicable-facets). The cohort covers boolean,
-// decimal, string, float, double, hexBinary, base64Binary, duration, dateTime
-// and the seven-property siblings time, date, gYearMonth, gYear, gMonthDay,
-// gDay and gMonth, then the integer-derived long and unsignedInt.
+// builtin type's lexical/canonical vectors, each with its value's length
+// (rf-length) for string, hexBinary and base64Binary, plus its applicable
+// constraining facets in spec order (cos-applicable-facets). The cohort
+// covers boolean, decimal, string, float, double, hexBinary, base64Binary,
+// duration, dateTime and the seven-property siblings time, date, gYearMonth,
+// gYear, gMonthDay, gDay and gMonth, then the integer-derived long and
+// unsignedInt.
 var vectors = []typeVectors{
 	{
 		typ: xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"},
@@ -64,10 +66,10 @@ var vectors = []typeVectors{
 	{
 		typ: xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"},
 		valid: []roundtrip{
-			{lexical: "", canonical: ""},
-			{lexical: "abc", canonical: "abc"},
-			{lexical: "café", canonical: "café"},
-			{lexical: "𝔘nicode", canonical: "𝔘nicode"},
+			{lexical: "", canonical: "", length: new(0)},
+			{lexical: "abc", canonical: "abc", length: new(3)},
+			{lexical: "café", canonical: "café", length: new(4)},
+			{lexical: "𝔘nicode", canonical: "𝔘nicode", length: new(7)},
 		},
 		applicableFacets: []string{
 			"whiteSpace",
@@ -158,11 +160,11 @@ var vectors = []typeVectors{
 	{
 		typ: xsd.QName{Space: xsd.XMLSchemaNS, Local: "hexBinary"},
 		valid: []roundtrip{
-			{lexical: "", canonical: ""},
-			{lexical: "0FB7", canonical: "0FB7"},
-			{lexical: "0fb7", canonical: "0FB7"},
-			{lexical: "deadBEEF", canonical: "DEADBEEF"},
-			{lexical: "ff", canonical: "FF"},
+			{lexical: "", canonical: "", length: new(0)},
+			{lexical: "0FB7", canonical: "0FB7", length: new(2)},
+			{lexical: "0fb7", canonical: "0FB7", length: new(2)},
+			{lexical: "deadBEEF", canonical: "DEADBEEF", length: new(4)},
+			{lexical: "ff", canonical: "FF", length: new(1)},
 		},
 		invalid: []string{
 			"F",
@@ -183,11 +185,11 @@ var vectors = []typeVectors{
 	{
 		typ: xsd.QName{Space: xsd.XMLSchemaNS, Local: "base64Binary"},
 		valid: []roundtrip{
-			{lexical: "", canonical: ""},
-			{lexical: "AQID", canonical: "AQID"},
-			{lexical: "AQI=", canonical: "AQI="},
-			{lexical: "AQ==", canonical: "AQ=="},
-			{lexical: "TWFu", canonical: "TWFu"},
+			{lexical: "", canonical: "", length: new(0)},
+			{lexical: "AQID", canonical: "AQID", length: new(3)},
+			{lexical: "AQI=", canonical: "AQI=", length: new(2)},
+			{lexical: "AQ==", canonical: "AQ==", length: new(1)},
+			{lexical: "TWFu", canonical: "TWFu", length: new(3)},
 		},
 		invalid: []string{
 			"AQI",

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"math/big"
 	"os"
 	"regexp"
@@ -45,13 +46,13 @@ func TestBooleanVectors(t *testing.T) {
 	}
 
 	wantValid := []roundtrip{
-		{"true", "true"}, {"false", "false"}, {"1", "true"}, {"0", "false"},
+		{"true", "true", nil}, {"false", "false", nil}, {"1", "true", nil}, {"0", "false", nil},
 	}
 	if len(b.Valid) != len(wantValid) {
 		t.Fatalf("valid: got %v, want %v", b.Valid, wantValid)
 	}
 	for i, w := range wantValid {
-		if b.Valid[i] != w {
+		if !sameRoundtrip(b.Valid[i], w) {
 			t.Errorf("valid[%d]: got %v, want %v", i, b.Valid[i], w)
 		}
 	}
@@ -78,16 +79,16 @@ func TestDecimalVectors(t *testing.T) {
 	}
 
 	wantValid := []roundtrip{
-		{"-1.23", "-1.23"},
-		{"12678967.543233", "12678967.543233"},
-		{"+100000.00", "100000"}, // '+' dropped, trailing fractional zeros dropped
-		{"210", "210"},
+		{"-1.23", "-1.23", nil},
+		{"12678967.543233", "12678967.543233", nil},
+		{"+100000.00", "100000", nil}, // '+' dropped, trailing fractional zeros dropped
+		{"210", "210", nil},
 	}
 	if len(d.Valid) != len(wantValid) {
 		t.Fatalf("valid: got %v, want %v", d.Valid, wantValid)
 	}
 	for i, w := range wantValid {
-		if d.Valid[i] != w {
+		if !sameRoundtrip(d.Valid[i], w) {
 			t.Errorf("valid[%d]: got %v, want %v", i, d.Valid[i], w)
 		}
 	}
@@ -104,21 +105,22 @@ func TestDecimalVectors(t *testing.T) {
 }
 
 // TestStringVectors pins the string corpus: representative round-trips under the
-// identity mapping (§3.3.1.2) and no invalid lexicals, which parseString's doc
-// says why it does not derive.
+// identity mapping (§3.3.1.2), each with its Length in characters (rf-length:
+// "café" is 4, not its 5 UTF-8 bytes), and no invalid lexicals, which
+// parseString's doc says why it does not derive.
 func TestStringVectors(t *testing.T) {
 	s, err := parseString(readSpec(t))
 	if err != nil {
 		t.Fatalf("parseString: %v", err)
 	}
 	wantValid := []roundtrip{
-		{"", ""}, {"abc", "abc"}, {"café", "café"}, {"𝔘nicode", "𝔘nicode"},
+		{"", "", new(0)}, {"abc", "abc", new(3)}, {"café", "café", new(4)}, {"𝔘nicode", "𝔘nicode", new(7)},
 	}
 	if len(s.Valid) != len(wantValid) {
 		t.Fatalf("valid: got %v, want %v", s.Valid, wantValid)
 	}
 	for i, w := range wantValid {
-		if s.Valid[i] != w {
+		if !sameRoundtrip(s.Valid[i], w) {
 			t.Errorf("valid[%d]: got %v, want %v", i, s.Valid[i], w)
 		}
 	}
@@ -135,10 +137,10 @@ var floatingWant = struct {
 	invalid []string
 }{
 	valid: []roundtrip{
-		{"INF", "INF"}, {"-INF", "-INF"}, {"NaN", "NaN"}, {"+INF", "INF"},
-		{"0", "0.0E0"}, {"-0", "-0.0E0"}, {"1", "1.0E0"}, {"-1", "-1.0E0"},
-		{"1.5E1", "1.5E1"}, {"100", "1.0E2"}, {".5", "5.0E-1"},
-		{"-0.001", "-1.0E-3"}, {"3.14", "3.14E0"},
+		{"INF", "INF", nil}, {"-INF", "-INF", nil}, {"NaN", "NaN", nil}, {"+INF", "INF", nil},
+		{"0", "0.0E0", nil}, {"-0", "-0.0E0", nil}, {"1", "1.0E0", nil}, {"-1", "-1.0E0", nil},
+		{"1.5E1", "1.5E1", nil}, {"100", "1.0E2", nil}, {".5", "5.0E-1", nil},
+		{"-0.001", "-1.0E-3", nil}, {"3.14", "3.14E0", nil},
 	},
 	invalid: []string{"+NaN", "-NaN", "Infinity", "INF ", "1.5e", "++1", "1.0.0", ""},
 }
@@ -161,7 +163,7 @@ func checkFloatingVectors(t *testing.T, local string, bitSize int) {
 		t.Fatalf("%s valid: got %v, want %v", local, tv.Valid, floatingWant.valid)
 	}
 	for i, w := range floatingWant.valid {
-		if tv.Valid[i] != w {
+		if !sameRoundtrip(tv.Valid[i], w) {
 			t.Errorf("%s valid[%d]: got %v, want %v", local, i, tv.Valid[i], w)
 		}
 	}
@@ -178,7 +180,8 @@ func checkFloatingVectors(t *testing.T, local string, bitSize int) {
 // TestHexBinaryVectors pins the spec-derived hexBinary corpus (§3.3.15.2,
 // nt-hexBinary, f-hexBinaryCanonical): the representative round-trips — empty,
 // lowercase and uppercase input, a multi-octet value — canonicalising to
-// uppercase A–F, and the regex-verified invalid near-misses (odd length, a
+// uppercase A–F, each with its Length in octets (rf-length: "0FB7" is 2, not its
+// 4 digits), and the regex-verified invalid near-misses (odd length, a
 // non-hex digit).
 func TestHexBinaryVectors(t *testing.T) {
 	h, err := parseHexBinary(readSpec(t))
@@ -186,13 +189,13 @@ func TestHexBinaryVectors(t *testing.T) {
 		t.Fatalf("parseHexBinary: %v", err)
 	}
 	wantValid := []roundtrip{
-		{"", ""}, {"0FB7", "0FB7"}, {"0fb7", "0FB7"}, {"deadBEEF", "DEADBEEF"}, {"ff", "FF"},
+		{"", "", new(0)}, {"0FB7", "0FB7", new(2)}, {"0fb7", "0FB7", new(2)}, {"deadBEEF", "DEADBEEF", new(4)}, {"ff", "FF", new(1)},
 	}
 	if len(h.Valid) != len(wantValid) {
 		t.Fatalf("valid: got %v, want %v", h.Valid, wantValid)
 	}
 	for i, w := range wantValid {
-		if h.Valid[i] != w {
+		if !sameRoundtrip(h.Valid[i], w) {
 			t.Errorf("valid[%d]: got %v, want %v", i, h.Valid[i], w)
 		}
 	}
@@ -209,7 +212,8 @@ func TestHexBinaryVectors(t *testing.T) {
 
 // TestBase64BinaryVectors pins the spec-derived base64Binary corpus (§3.3.16.2,
 // nt-Base64Binary): representative round-trips exercising the empty sequence, an
-// unpadded quad and both padding widths, and the regex-verified invalids — a
+// unpadded quad and both padding widths, each with its Length in octets
+// (rf-length: "AQID" is 3, not its 4 characters), and the regex-verified invalids — a
 // non-multiple-of-four count and a bad restricted final character under single
 // ("AQJ=") and double ("AB==") padding.
 func TestBase64BinaryVectors(t *testing.T) {
@@ -218,13 +222,13 @@ func TestBase64BinaryVectors(t *testing.T) {
 		t.Fatalf("parseBase64Binary: %v", err)
 	}
 	wantValid := []roundtrip{
-		{"", ""}, {"AQID", "AQID"}, {"AQI=", "AQI="}, {"AQ==", "AQ=="}, {"TWFu", "TWFu"},
+		{"", "", new(0)}, {"AQID", "AQID", new(3)}, {"AQI=", "AQI=", new(2)}, {"AQ==", "AQ==", new(1)}, {"TWFu", "TWFu", new(3)},
 	}
 	if len(b.Valid) != len(wantValid) {
 		t.Fatalf("valid: got %v, want %v", b.Valid, wantValid)
 	}
 	for i, w := range wantValid {
-		if b.Valid[i] != w {
+		if !sameRoundtrip(b.Valid[i], w) {
 			t.Errorf("valid[%d]: got %v, want %v", i, b.Valid[i], w)
 		}
 	}
@@ -253,16 +257,16 @@ func TestDurationVectors(t *testing.T) {
 		t.Fatalf("parseDuration: %v", err)
 	}
 	wantValid := []roundtrip{
-		{"P1Y", "P1Y"}, {"P1Y2M", "P1Y2M"}, {"P1M", "P1M"}, {"P0M", "PT0S"},
-		{"P1D", "P1D"}, {"PT1M", "PT1M"}, {"PT36H", "P1DT12H"}, {"PT60S", "PT1M"},
-		{"P1DT2H3M4S", "P1DT2H3M4S"}, {"PT1.5S", "PT1.5S"},
-		{"-P1Y2M3DT4H5M6S", "-P1Y2M3DT4H5M6S"},
+		{"P1Y", "P1Y", nil}, {"P1Y2M", "P1Y2M", nil}, {"P1M", "P1M", nil}, {"P0M", "PT0S", nil},
+		{"P1D", "P1D", nil}, {"PT1M", "PT1M", nil}, {"PT36H", "P1DT12H", nil}, {"PT60S", "PT1M", nil},
+		{"P1DT2H3M4S", "P1DT2H3M4S", nil}, {"PT1.5S", "PT1.5S", nil},
+		{"-P1Y2M3DT4H5M6S", "-P1Y2M3DT4H5M6S", nil},
 	}
 	if len(d.Valid) != len(wantValid) {
 		t.Fatalf("valid: got %v, want %v", d.Valid, wantValid)
 	}
 	for i, w := range wantValid {
-		if d.Valid[i] != w {
+		if !sameRoundtrip(d.Valid[i], w) {
 			t.Errorf("valid[%d]: got %v, want %v", i, d.Valid[i], w)
 		}
 	}
@@ -290,21 +294,21 @@ func TestDateTimeVectors(t *testing.T) {
 		t.Fatalf("parseDateTime: %v", err)
 	}
 	wantValid := []roundtrip{
-		{"2001-10-26T21:32:52", "2001-10-26T21:32:52"},
-		{"2001-10-26T21:32:52.125", "2001-10-26T21:32:52.125"},
-		{"2001-10-26T21:32:52+02:00", "2001-10-26T21:32:52+02:00"},
-		{"2001-10-26T19:32:52Z", "2001-10-26T19:32:52Z"},
-		{"2001-10-26T21:32:52-05:00", "2001-10-26T21:32:52-05:00"},
-		{"2024-02-29T00:00:00", "2024-02-29T00:00:00"},
-		{"2023-01-01T24:00:00", "2023-01-02T00:00:00"},
-		{"-0045-03-15T00:00:00Z", "-0045-03-15T00:00:00Z"},
-		{"0001-01-01T00:00:00", "0001-01-01T00:00:00"},
+		{"2001-10-26T21:32:52", "2001-10-26T21:32:52", nil},
+		{"2001-10-26T21:32:52.125", "2001-10-26T21:32:52.125", nil},
+		{"2001-10-26T21:32:52+02:00", "2001-10-26T21:32:52+02:00", nil},
+		{"2001-10-26T19:32:52Z", "2001-10-26T19:32:52Z", nil},
+		{"2001-10-26T21:32:52-05:00", "2001-10-26T21:32:52-05:00", nil},
+		{"2024-02-29T00:00:00", "2024-02-29T00:00:00", nil},
+		{"2023-01-01T24:00:00", "2023-01-02T00:00:00", nil},
+		{"-0045-03-15T00:00:00Z", "-0045-03-15T00:00:00Z", nil},
+		{"0001-01-01T00:00:00", "0001-01-01T00:00:00", nil},
 	}
 	if len(d.Valid) != len(wantValid) {
 		t.Fatalf("valid: got %v, want %v", d.Valid, wantValid)
 	}
 	for i, w := range wantValid {
-		if d.Valid[i] != w {
+		if !sameRoundtrip(d.Valid[i], w) {
 			t.Errorf("valid[%d]: got %v, want %v", i, d.Valid[i], w)
 		}
 	}
@@ -323,6 +327,26 @@ func TestDateTimeVectors(t *testing.T) {
 	}
 }
 
+// sameRoundtrip reports whether a and b hold the same lexical, canonical and
+// Length, comparing Length by the length it points to, both nil included. Each
+// type's pin test compares its Valid rows through it, so each pins Length too:
+// nil for each type but string, hexBinary and base64Binary.
+func sameRoundtrip(a, b roundtrip) bool {
+	if a.Lexical != b.Lexical || a.Canonical != b.Canonical || (a.Length == nil) != (b.Length == nil) {
+		return false
+	}
+	return a.Length == nil || *a.Length == *b.Length
+}
+
+// String renders rt with its Length's value, not its address, for the
+// failure messages above.
+func (rt roundtrip) String() string {
+	if rt.Length == nil {
+		return fmt.Sprintf("{%q %q nil}", rt.Lexical, rt.Canonical)
+	}
+	return fmt.Sprintf("{%q %q %d}", rt.Lexical, rt.Canonical, *rt.Length)
+}
+
 // checkVectors is the shared body of the per-type vector pin tests: it asserts
 // the parser produced exactly wantValid/wantInvalid in order.
 func checkVectors(t *testing.T, local string, got typeVectors, wantValid []roundtrip, wantInvalid []string) {
@@ -331,7 +355,7 @@ func checkVectors(t *testing.T, local string, got typeVectors, wantValid []round
 		t.Fatalf("%s valid: got %v, want %v", local, got.Valid, wantValid)
 	}
 	for i, w := range wantValid {
-		if got.Valid[i] != w {
+		if !sameRoundtrip(got.Valid[i], w) {
 			t.Errorf("%s valid[%d]: got %v, want %v", local, i, got.Valid[i], w)
 		}
 	}
@@ -355,9 +379,9 @@ func TestTimeVectors(t *testing.T) {
 	}
 	checkVectors(t, "time", tv,
 		[]roundtrip{
-			{"13:20:00", "13:20:00"}, {"13:20:00.125", "13:20:00.125"},
-			{"13:20:00Z", "13:20:00Z"}, {"13:20:00+02:00", "13:20:00+02:00"},
-			{"13:20:00-05:00", "13:20:00-05:00"}, {"24:00:00", "00:00:00"},
+			{"13:20:00", "13:20:00", nil}, {"13:20:00.125", "13:20:00.125", nil},
+			{"13:20:00Z", "13:20:00Z", nil}, {"13:20:00+02:00", "13:20:00+02:00", nil},
+			{"13:20:00-05:00", "13:20:00-05:00", nil}, {"24:00:00", "00:00:00", nil},
 		},
 		[]string{"13:20", "25:00:00", "13:60:00", "1:20:00", "13:20:00+15:00", ""})
 }
@@ -371,9 +395,9 @@ func TestDateVectors(t *testing.T) {
 	}
 	checkVectors(t, "date", tv,
 		[]roundtrip{
-			{"2002-10-10", "2002-10-10"}, {"2002-10-10Z", "2002-10-10Z"},
-			{"2002-10-10+02:00", "2002-10-10+02:00"}, {"2002-10-10-05:00", "2002-10-10-05:00"},
-			{"2024-02-29", "2024-02-29"}, {"-0045-03-15", "-0045-03-15"}, {"0001-01-01", "0001-01-01"},
+			{"2002-10-10", "2002-10-10", nil}, {"2002-10-10Z", "2002-10-10Z", nil},
+			{"2002-10-10+02:00", "2002-10-10+02:00", nil}, {"2002-10-10-05:00", "2002-10-10-05:00", nil},
+			{"2024-02-29", "2024-02-29", nil}, {"-0045-03-15", "-0045-03-15", nil}, {"0001-01-01", "0001-01-01", nil},
 		},
 		[]string{"2002-13-01", "2002-10-32", "2023-02-29", "2023-02-30", "2002-10-10T00:00:00", "2002-1-01"})
 }
@@ -386,8 +410,8 @@ func TestGYearMonthVectors(t *testing.T) {
 	}
 	checkVectors(t, "gYearMonth", tv,
 		[]roundtrip{
-			{"2002-10", "2002-10"}, {"2002-10Z", "2002-10Z"}, {"2002-10+02:00", "2002-10+02:00"},
-			{"2002-10-05:00", "2002-10-05:00"}, {"-0045-03", "-0045-03"}, {"0001-01", "0001-01"},
+			{"2002-10", "2002-10", nil}, {"2002-10Z", "2002-10Z", nil}, {"2002-10+02:00", "2002-10+02:00", nil},
+			{"2002-10-05:00", "2002-10-05:00", nil}, {"-0045-03", "-0045-03", nil}, {"0001-01", "0001-01", nil},
 		},
 		[]string{"2002", "2002-13", "2002-10-10", "2002-1", ""})
 }
@@ -401,8 +425,8 @@ func TestGYearVectors(t *testing.T) {
 	}
 	checkVectors(t, "gYear", tv,
 		[]roundtrip{
-			{"2002", "2002"}, {"2002Z", "2002Z"}, {"2002+02:00", "2002+02:00"},
-			{"2002-05:00", "2002-05:00"}, {"-0045", "-0045"}, {"12345", "12345"},
+			{"2002", "2002", nil}, {"2002Z", "2002Z", nil}, {"2002+02:00", "2002+02:00", nil},
+			{"2002-05:00", "2002-05:00", nil}, {"-0045", "-0045", nil}, {"12345", "12345", nil},
 		},
 		[]string{"999", "2002-10", "02002", ""})
 }
@@ -417,8 +441,8 @@ func TestGMonthDayVectors(t *testing.T) {
 	}
 	checkVectors(t, "gMonthDay", tv,
 		[]roundtrip{
-			{"--10-10", "--10-10"}, {"--02-29", "--02-29"}, {"--12-31", "--12-31"},
-			{"--01-01Z", "--01-01Z"}, {"--12-12+13:00", "--12-12+13:00"}, {"--12-12-05:00", "--12-12-05:00"},
+			{"--10-10", "--10-10", nil}, {"--02-29", "--02-29", nil}, {"--12-31", "--12-31", nil},
+			{"--01-01Z", "--01-01Z", nil}, {"--12-12+13:00", "--12-12+13:00", nil}, {"--12-12-05:00", "--12-12-05:00", nil},
 		},
 		[]string{"--13-01", "--02-30", "--04-31", "--10-10-", "10-10", "--1-01"})
 }
@@ -432,8 +456,8 @@ func TestGDayVectors(t *testing.T) {
 	}
 	checkVectors(t, "gDay", tv,
 		[]roundtrip{
-			{"---15", "---15"}, {"---31", "---31"}, {"---15Z", "---15Z"},
-			{"---15-13:00", "---15-13:00"}, {"---16+13:00", "---16+13:00"}, {"---01", "---01"},
+			{"---15", "---15", nil}, {"---31", "---31", nil}, {"---15Z", "---15Z", nil},
+			{"---15-13:00", "---15-13:00", nil}, {"---16+13:00", "---16+13:00", nil}, {"---01", "---01", nil},
 		},
 		[]string{"---00", "---32", "--15", "15", "---1", ""})
 }
@@ -446,8 +470,8 @@ func TestGMonthVectors(t *testing.T) {
 	}
 	checkVectors(t, "gMonth", tv,
 		[]roundtrip{
-			{"--10", "--10"}, {"--01", "--01"}, {"--12", "--12"},
-			{"--05Z", "--05Z"}, {"--11+13:00", "--11+13:00"}, {"--10-05:00", "--10-05:00"},
+			{"--10", "--10", nil}, {"--01", "--01", nil}, {"--12", "--12", nil},
+			{"--05Z", "--05Z", nil}, {"--11+13:00", "--11+13:00", nil}, {"--10-05:00", "--10-05:00", nil},
 		},
 		[]string{"--13", "--00", "10", "--10-10", "--1", ""})
 }
@@ -490,10 +514,10 @@ func TestLongVectors(t *testing.T) {
 	checkIntegerBars(t, rows["long"], tv)
 	checkVectors(t, "long", tv,
 		[]roundtrip{
-			{"-1", "-1"}, {"0", "0"}, {"12678967543233", "12678967543233"}, {"+100000", "100000"},
-			{"-9223372036854775808", "-9223372036854775808"}, {"9223372036854775807", "9223372036854775807"},
-			{"+0", "0"}, {"-0", "0"},
-			{"-09223372036854775808", "-9223372036854775808"}, {"09223372036854775807", "9223372036854775807"},
+			{"-1", "-1", nil}, {"0", "0", nil}, {"12678967543233", "12678967543233", nil}, {"+100000", "100000", nil},
+			{"-9223372036854775808", "-9223372036854775808", nil}, {"9223372036854775807", "9223372036854775807", nil},
+			{"+0", "0", nil}, {"-0", "0", nil},
+			{"-09223372036854775808", "-9223372036854775808", nil}, {"09223372036854775807", "9223372036854775807", nil},
 		},
 		[]string{"1.0", "1.", "1E0", "+-1", "+", ""})
 }
@@ -507,8 +531,8 @@ func TestUnsignedIntVectors(t *testing.T) {
 	checkIntegerBars(t, rows["unsignedInt"], tv)
 	checkVectors(t, "unsignedInt", tv,
 		[]roundtrip{
-			{"0", "0"}, {"+100000", "100000"}, {"1267896754", "1267896754"}, {"100000", "100000"},
-			{"4294967295", "4294967295"}, {"+0", "0"}, {"-0", "0"}, {"00", "0"}, {"04294967295", "4294967295"},
+			{"0", "0", nil}, {"+100000", "100000", nil}, {"1267896754", "1267896754", nil}, {"100000", "100000", nil},
+			{"4294967295", "4294967295", nil}, {"+0", "0", nil}, {"-0", "0", nil}, {"00", "0", nil}, {"04294967295", "4294967295", nil},
 		},
 		[]string{"1.0", "1.", "1E0", "+-1", "+", ""})
 }
