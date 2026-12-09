@@ -182,6 +182,8 @@ func TestReservedMemberDeclines(t *testing.T) {
 			"jsonsrc: instance.json:1:20: ", `binds "a b", which is not an NCName; no xmlns:prefix attribute declares it, so bind an NCName prefix instead`},
 		{"$xmlns binding a prefix with a colon", `{"item":{"$xmlns":{"a:b":"urn:t"}}}`,
 			"jsonsrc: instance.json:1:20: ", `binds "a:b", which is not an NCName; no xmlns:prefix attribute declares it, so bind an NCName prefix instead`},
+		{"$xmlns binding a prefix no NCName starts to the XML namespace name", `{"item":{"$xmlns":{"1x":"http://www.w3.org/XML/1998/namespace"}}}`,
+			"jsonsrc: instance.json:1:20: ", `the "$xmlns" member of "item" binds "1x", which is not an NCName; no xmlns:prefix attribute declares it, so bind an NCName prefix instead`},
 		{"$xmlns binding xml to another namespace", `{"item":{"$xmlns":{"xml":"urn:foo"}}}`,
 			"jsonsrc: instance.json:1:20: ", `the "$xmlns" member of "item" binds the reserved prefix "xml" to "urn:foo", but every element binds it to http://www.w3.org/XML/1998/namespace and none to any other namespace name, so bind another prefix to "urn:foo" and use it in place of "xml" on the keys meant to be in that namespace`},
 		{"$xmlns binding xml to the empty string", `{"item":{"$xmlns":{"xml":""}}}`,
