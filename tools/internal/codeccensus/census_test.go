@@ -237,7 +237,7 @@ func (DQ) isD() {}
 }
 
 // TestHasEntryMatchesTheDeclarationsEntry generates a schema declaring b, an
-// xs:boolean root codegen gives a Decode<N>, and c, an xs:string root it
+// xs:boolean root codegen gives a Decode<N>, and c, an xs:anyURI root it
 // gives none, with the strict backend, and pins hasEntry on that fast file
 // and on two hand-written ones: b's entry is found, c has none, a DecodeB
 // whose header records another declaration is not b's, and a method named
@@ -245,7 +245,7 @@ func (DQ) isD() {}
 // removed, and the fourth with its receiver test removed.
 func TestHasEntryMatchesTheDeclarationsEntry(t *testing.T) {
 	root := writeTree(t, map[string]string{
-		"s.xsd":      `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"/><xs:element name="c" type="xs:string"/></xs:schema>`,
+		"s.xsd":      `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"/><xs:element name="c" type="xs:anyURI"/></xs:schema>`,
 		"out/go.mod": "module census\n",
 	})
 	schema, err := parser.Parse("s.xsd", parser.WithResolver(loader.Dir(root)))
