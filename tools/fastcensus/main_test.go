@@ -39,8 +39,9 @@ func instanceTest(name, doc string) string {
 // xs:boolean root (b.xml, and ns.xml, ent.xml, cd.xml and pi.xml, which
 // spell that root through a namespace declaration, an entity reference, a
 // CDATA section and processing instructions); find no Decode<N> (a.xml, a
-// sequence of one particle occurring at most twice, f.xml, an xs:string root,
-// and n.xml, a nillable one); and lie outside the population: bad.xml, which
+// sequence of one particle occurring at most twice, f.xml, an xs:anyURI
+// root, whose Mapping strict gives no Emitter, and n.xml, a nillable
+// xs:boolean one); and lie outside the population: bad.xml, which
 // does not decode, and u.xml, whose document element no declaration names,
 // which decodes into the placeholder.
 var censusSuite = map[string]string{
@@ -54,7 +55,7 @@ var censusSuite = map[string]string{
 	"d/s.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="b" type="xs:boolean"/>
   <xs:element name="a"><xs:complexType><xs:sequence><xs:element name="c" type="xs:string" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="f" type="xs:string"/>
+  <xs:element name="f" type="xs:anyURI"/>
   <xs:element name="n" type="xs:boolean" nillable="true"/>
 </xs:schema>`,
 	"d/b.xml":   `<b>true</b>`,
@@ -82,8 +83,8 @@ const wantCounts = `fastcensus: 10 instance case(s) under %ROOT%
 
 === First punt, by declaration shape: 3 row(s) ===
        1  complex type, element-only content, sequence of 1 particle, no attribute use
+       1  simple type, atomic, from xs:anyURI
        1  simple type, atomic, from xs:boolean; nillable
-       1  simple type, atomic, from xs:string
 
 === Caveats ===
 `
@@ -93,10 +94,10 @@ const wantPaths = `
 === Cases, by declaration shape ===
 complex type, element-only content, sequence of 1 particle, no attribute use (1):
   S/g/instance/seq
+simple type, atomic, from xs:anyURI (1):
+  S/g/instance/str
 simple type, atomic, from xs:boolean; nillable (1):
   S/g/instance/nil
-simple type, atomic, from xs:string (1):
-  S/g/instance/str
 
 === Cases, by defect count ===
 fast-decoded unequal (0):
