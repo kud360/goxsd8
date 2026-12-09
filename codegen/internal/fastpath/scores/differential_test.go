@@ -39,10 +39,12 @@ type documentRow struct {
 
 // documentRows are the valid documents (codec ""), then one invalid document
 // per bound and position, then the structural outcomes the narrower leaves
-// do not change. The valid ones hold each of score's and cap's bounds; the
-// invalid ones each bound ±1, charged cvc-maxInclusive-valid or
-// cvc-minInclusive-valid, which codec reports under cvc-type and
-// cvc-attribute.
+// do not change. The valid ones hold each of score's inclusive bounds and,
+// for cap, the values one unit inside its exclusive bounds; the invalid ones
+// each of score's bounds ±1, charged cvc-minInclusive-valid or
+// cvc-maxInclusive-valid, each of cap's bounds' own values, charged
+// cvc-minExclusive-valid or cvc-maxExclusive-valid, and a value past each Go
+// type, which codec reports under cvc-type and cvc-attribute.
 var documentRows = []documentRow{
 	{o + ` cap="1"><score>-5</score><score>100</score></scores>`, ""},
 	{o + ` cap=" 10 "><score> 0 </score></scores>`, ""},
@@ -210,7 +212,7 @@ type leaf struct {
 // seeds are each leaf's bounds and each bound ±1, the Go range's bounds and
 // each ±1, signs, whiteSpace, and lexicals xs:integer's pattern rejects.
 var seeds = []string{
-	"-6", "-5", "-4", "99", "100", "101", "0", "1", "2", "9", "10", "11",
+	"-6", "-5", "-4", "99", "100", "101", "0", "1", "2", "9", "10", "11", "12",
 	"-32769", "-32768", "32767", "32768", "-1", "255", "256",
 	"+5", "-0", "007", " 5 ", "", "+", "1.0", "x",
 }
@@ -278,11 +280,14 @@ type valueRow struct {
 	written bool
 }
 
-// valueRows are, in score's position and then in cap's, each bound of the
-// leaf's restriction, which is narrower than its Go type, each written, and
-// each bound ±1 within the Go type and the Go type's bounds outside the
-// restriction, each unwritten beside an in-range value in the other
-// position; then a nil Score and an empty one, each unwritten.
+// valueRows are, in score's position, each inclusive bound of the leaf's
+// restriction, which is narrower than its Go type, each written, and each
+// bound ±1 within the Go type and the Go type's bounds outside the
+// restriction, each unwritten; then, in cap's position, the value one unit
+// inside each exclusive bound of its restriction, each written, each bound's
+// own value and its Go type's upper bound, each unwritten; each beside an
+// in-range value in the other position; then a nil Score and an empty one,
+// each unwritten.
 var valueRows = []valueRow{
 	{Scores{Score: []int16{-5}}, true},
 	{Scores{Score: []int16{100, -5, 0}}, true},
@@ -293,6 +298,8 @@ var valueRows = []valueRow{
 	{Scores{Score: []int16{32767}}, false},
 	{Scores{Score: []int16{1}, Cap: capOf(1)}, true},
 	{Scores{Score: []int16{1}, Cap: capOf(10)}, true},
+	// cap's minExclusive's and maxExclusive's own values: AppendScores
+	// writes each where its bound test compares inclusively.
 	{Scores{Score: []int16{1}, Cap: capOf(0)}, false},
 	{Scores{Score: []int16{1}, Cap: capOf(11)}, false},
 	{Scores{Score: []int16{1}, Cap: capOf(255)}, false},
@@ -390,4 +397,28 @@ func TestAppendAllocs(t *testing.T) {
 		t.Errorf("AppendScores: %v allocs/run, want %d, below codec.Append's %v", fast, appendAllocs, runtime)
 	}
 	t.Logf("Scores{12, 0; 5}: AppendScores %v allocs/run, codec.Append %v", fast, runtime)
+}
+
+// entryAllocs is the testing.AllocsPerRun figure of DecodeScores on
+// allocsDocument.
+const entryAllocs = 60
+
+// allocsDocument is the document TestDecodeAllocs measures DecodeScores and
+// codec.Decode[Scores] on: the scores 12 and 0 and cap 5, inside cap's
+// exclusive bounds.
+const allocsDocument = o + ` cap="5"><score>12</score><score>0</score></scores>`
+
+// TestDecodeAllocs pins DecodeScores' allocations on allocsDocument at
+// entryAllocs, below codec.Decode[Scores]'s on the same document, the schema
+// and backend built outside the measurement.
+func TestDecodeAllocs(t *testing.T) {
+	schema := parseSchema(t)
+	backend := strict.New()
+	data := []byte(allocsDocument)
+	fast := testing.AllocsPerRun(1000, func() { _, _ = DecodeScores(data) })
+	runtime := testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[Scores](schema, backend, data) })
+	if fast != entryAllocs || fast >= runtime {
+		t.Errorf("DecodeScores: %v allocs/run, want %d, below codec.Decode[Scores]'s %v", fast, entryAllocs, runtime)
+	}
+	t.Logf("%s: DecodeScores %v allocs/run, codec.Decode[Scores] %v", allocsDocument, fast, runtime)
 }

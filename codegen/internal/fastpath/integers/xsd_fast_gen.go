@@ -605,6 +605,198 @@ func AppendTenth(dst []byte, v Tenth) ([]byte, error) {
 	return append(out, "</tenth>"...), nil
 }
 
+// DecodeBelowHundred is generated from element {urn:integers}belowHundred declared at integers.xsd:20:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBelowHundred(data []byte) (BelowHundred, error) {
+	var zero BelowHundred
+	lexical, ok := rootContent(data, "urn:integers", "belowHundred")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeBelowHundred(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeBelowHundred is generated from element {urn:integers}belowHundred declared at integers.xsd:20:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern, maps it to a BelowHundred, returning the mapping's
+// rejection, then compares it with the bounds of its {facets}.
+func decodeBelowHundred(lexical []byte) (BelowHundred, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero BelowHundred
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInt(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "0") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "100") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 100, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "100") >= 0 {
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 100, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	return BelowHundred(v), err
+}
+
+// AppendBelowHundred is generated from element {urn:integers}belowHundred declared at integers.xsd:20:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendBelowHundred(dst []byte, v BelowHundred) ([]byte, error) {
+	if v < 0 || v > 100 || v >= 100 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<belowHundred xmlns=\""...)
+	out = appendEscaped(out, "urn:integers", true)
+	out = append(out, "\">"...)
+	out = canonicalInt(out, int32(v))
+	return append(out, "</belowHundred>"...), nil
+}
+
+// DecodeInside is generated from element {urn:integers}inside declared at integers.xsd:27:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeInside(data []byte) (Inside, error) {
+	var zero Inside
+	lexical, ok := rootContent(data, "urn:integers", "inside")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeInside(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeInside is generated from element {urn:integers}inside declared at integers.xsd:27:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern, maps it to a Inside, returning the mapping's
+// rejection, then compares it with the bounds of its {facets}.
+func decodeInside(lexical []byte) (Inside, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Inside
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseUnsignedByte(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "255") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 255, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "0") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "0") <= 0 {
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is 0, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	if compareInteger(normalized, "255") >= 0 {
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 255, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	return Inside(v), err
+}
+
+// AppendInside is generated from element {urn:integers}inside declared at integers.xsd:27:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendInside(dst []byte, v Inside) ([]byte, error) {
+	if v > 255 || v < 0 || v <= 0 || v >= 255 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<inside xmlns=\""...)
+	out = appendEscaped(out, "urn:integers", true)
+	out = append(out, "\">"...)
+	out = canonicalUnsignedByte(out, uint8(v))
+	return append(out, "</inside>"...), nil
+}
+
+// DecodeInterior is generated from element {urn:integers}interior declared at integers.xsd:35:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeInterior(data []byte) (Interior, error) {
+	var zero Interior
+	lexical, ok := rootContent(data, "urn:integers", "interior")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeInterior(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeInterior is generated from element {urn:integers}interior declared at integers.xsd:35:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern, maps it to a Interior, returning the mapping's
+// rejection, then compares it with the bounds of its {facets}.
+func decodeInterior(lexical []byte) (Interior, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Interior
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseLong(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "9223372036854775807") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 9223372036854775807, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-9223372036854775808") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -9223372036854775808, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-9223372036854775808") <= 0 {
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is -9223372036854775808, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	if compareInteger(normalized, "9223372036854775807") >= 0 {
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 9223372036854775807, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	return Interior(v), err
+}
+
+// AppendInterior is generated from element {urn:integers}interior declared at integers.xsd:35:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendInterior(dst []byte, v Interior) ([]byte, error) {
+	if v > 9223372036854775807 || v < -9223372036854775808 || v <= -9223372036854775808 || v >= 9223372036854775807 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<interior xmlns=\""...)
+	out = appendEscaped(out, "urn:integers", true)
+	out = append(out, "\">"...)
+	out = canonicalLong(out, int64(v))
+	return append(out, "</interior>"...), nil
+}
+
 // parseLong is the function an Emitter writes for int64.
 func parseLong(lexical []byte) (int64, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -1138,11 +1330,17 @@ const rulePatternValid xsderr.Rule = "cvc-pattern-valid"
 // generation time.
 var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")
 
-// ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.4).
+// ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
 const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"
 
-// ruleMaxInclusiveValid is maxInclusive Valid (Datatypes §4.3.7.4).
+// ruleMinExclusiveValid is minExclusive Valid (Datatypes §4.3.9.3).
+const ruleMinExclusiveValid xsderr.Rule = "cvc-minExclusive-valid"
+
+// ruleMaxInclusiveValid is maxInclusive Valid (Datatypes §4.3.7.3).
 const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
+
+// ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
+const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
 
 // compareInteger answers -1, 0 or +1 as the value of lexical, which matches
 // integerPattern, is less than, equal to or greater than bound, a canonical

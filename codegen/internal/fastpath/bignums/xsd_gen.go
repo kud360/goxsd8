@@ -37,7 +37,19 @@ type Half big.Rat
 // Two is generated from element {urn:bignums}two declared at bignums.xsd:58:3.
 type Two big.Rat
 
-// Line is generated from element {urn:bignums}line declared at bignums.xsd:65:3.
+// UnderEleven is generated from element {urn:bignums}underEleven declared at bignums.xsd:65:3.
+type UnderEleven big.Int
+
+// PastHuge is generated from element {urn:bignums}pastHuge declared at bignums.xsd:72:3.
+type PastHuge big.Int
+
+// LessThan is generated from element {urn:bignums}lessThan declared at bignums.xsd:79:3.
+type LessThan big.Rat
+
+// MoreThan is generated from element {urn:bignums}moreThan declared at bignums.xsd:86:3.
+type MoreThan big.Rat
+
+// Line is generated from element {urn:bignums}line declared at bignums.xsd:93:3.
 type Line struct {
 	Qty   []big.Int
 	Price *big.Rat

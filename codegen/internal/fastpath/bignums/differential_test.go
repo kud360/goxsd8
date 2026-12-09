@@ -149,6 +149,10 @@ var elements = []element{
 	elementOf("below", "-1.5", decodeBelow, DecodeBelow),
 	elementOf("half", "0.5", decodeHalf, DecodeHalf),
 	elementOf("two", "2.5", decodeTwo, DecodeTwo),
+	elementOf("underEleven", "1", decodeUnderEleven, DecodeUnderEleven),
+	elementOf("pastHuge", "100000000000000000001", decodePastHuge, DecodePastHuge),
+	elementOf("lessThan", "1.5", decodeLessThan, DecodeLessThan),
+	elementOf("moreThan", "1.5", decodeMoreThan, DecodeMoreThan),
 }
 
 // elementNamed is the element of elements whose local name is local.
@@ -174,6 +178,8 @@ const (
 	patternValid  = "cvc-type: cvc-pattern-valid"
 	minInclusive  = "cvc-type: cvc-minInclusive-valid"
 	maxInclusive  = "cvc-type: cvc-maxInclusive-valid"
+	minExclusive  = "cvc-type: cvc-minExclusive-valid"
+	maxExclusive  = "cvc-type: cvc-maxExclusive-valid"
 )
 
 // undecidable are lexicals outside xs:decimal's lexical space, some of which
@@ -182,15 +188,20 @@ const (
 var undecidable = []string{"", "+", ".", "-", "1e3", "1E3", "1/2", "0x10", "0b1", "1_0", "1..2", "--1", "+-1", "1.5.", "INF", "NaN"}
 
 // contentRows are the seed table, the rows issue #4501's grounding set and
-// its pre-flight added. Integers past int64's range decide equal, which no
-// sized Go integer holds; positive's "0", "-0" and "+000" stay undecided
-// under xs:positiveInteger's builtin minInclusive 1; the zero lexicals of
-// either type and the decimal lexicals of a leading or trailing point decide
-// equal by reflect.DeepEqual, decimal's "0", "-0", "0.0" and "-.0" and
-// nonNegative's "-0.0", "-.0" and "0" failing under an Emitter returning
-// big.Rat{} for zero; each bounded decimal decides the lexicals of its bound's value
-// in other precisions and leaves the least value past its bound undecided;
-// and the lexicals of undecidable stay undecided under every decimal element.
+// its pre-flight added, then #4536's exclusive-bound rows. Integers past int64's
+// range decide equal, which no sized Go integer holds; positive's "0", "-0" and
+// "+000" stay undecided under xs:positiveInteger's builtin minInclusive 1; the zero
+// lexicals of either type and the decimal lexicals of a leading or trailing point
+// decide equal by reflect.DeepEqual, decimal's "0", "-0", "0.0" and "-.0" and
+// nonNegative's "-0.0", "-.0" and "0" failing under an Emitter returning big.Rat{}
+// for zero; each bounded decimal decides the lexicals of its bound's value in other
+// precisions and leaves the least value past its bound undecided; each exclusive
+// bound leaves its {value} undecided in every spelling, a sign, leading zeros and,
+// for a decimal, trailing fractional zeros, and decides the values just inside it,
+// for a decimal one with a fractional part, which a ±1 fold of the bound would leave
+// undecided; pastHuge's "0" is charged its minExclusive and "-1"
+// xs:nonNegativeInteger's minInclusive, which precedes it in {facets}; and the
+// lexicals of undecidable stay undecided under every decimal element.
 func contentRows() []contentRow {
 	rows := []contentRow{
 		{"integer", "99999999999999999999999", ""},
@@ -252,8 +263,35 @@ func contentRows() []contentRow {
 		{"two", "2.", ""},
 		{"two", "1.99", minInclusive},
 		{"two", "-3", minInclusive},
+		{"underEleven", "10", ""},
+		{"underEleven", "-99999999999999999999999", ""},
+		{"underEleven", "11", maxExclusive},
+		{"underEleven", "+11", maxExclusive},
+		{"underEleven", "011", maxExclusive},
+		{"underEleven", "12", maxExclusive},
+		{"underEleven", "11.0", patternValid},
+		{"pastHuge", "100000000000000000000", ""},
+		{"pastHuge", "99999999999999999999", minExclusive},
+		{"pastHuge", "+099999999999999999999", minExclusive},
+		{"pastHuge", "0", minExclusive},
+		{"pastHuge", "-1", minInclusive},
+		{"lessThan", "10", ""},
+		{"lessThan", "10.99", ""},
+		{"lessThan", "10.999999999999999999999", ""},
+		{"lessThan", "-11", ""},
+		{"lessThan", "11", maxExclusive},
+		{"lessThan", "11.0", maxExclusive},
+		{"lessThan", "+11", maxExclusive},
+		{"lessThan", "011.000", maxExclusive},
+		{"lessThan", "11.000000000000000000001", maxExclusive},
+		{"moreThan", "-1.4999999", ""},
+		{"moreThan", "-1", ""},
+		{"moreThan", "-1.5", minExclusive},
+		{"moreThan", "-1.50", minExclusive},
+		{"moreThan", "-01.5", minExclusive},
+		{"moreThan", "-1.5000001", minExclusive},
 	}
-	for _, local := range []string{"decimal", "upTo", "nonNegative", "below", "half", "two"} {
+	for _, local := range []string{"decimal", "upTo", "nonNegative", "below", "half", "two", "lessThan", "moreThan"} {
 		for _, lexical := range undecidable {
 			rows = append(rows, contentRow{local, lexical, datatypeValid})
 		}
@@ -385,7 +423,7 @@ func allRows(t testing.TB) []elementRow {
 
 // validRows and invalidRows are allRows' documents codec.Decode decodes and
 // does not, the figures TestDecode quotes.
-const validRows, invalidRows = 86, 205
+const validRows, invalidRows = 111, 283
 
 // TestDecode holds each element's DecodeN, line's among them, to
 // codec.Decode[N] on strict's backend over allRows, distinct documents: each
@@ -470,7 +508,7 @@ func disagreements(t testing.TB, schema *xsd.Schema, el element, lexical string)
 var seeds = slices.Concat([]string{
 	"-99999999999999999999", "99999999999999999999", "100000000000000000000", "-100000000000000000000",
 	"9223372036854775807", "9223372036854775808", "-9223372036854775809",
-	"-11", "-10", "-9", "-1", "1", "99", "100", "101",
+	"-11", "-10", "-9", "-1", "1", "99", "100", "101", "10", "11", "12", "10.99", "11.0", "11.01",
 	"1.4", "1.5", "1.50", "1.6", "-1.4", "-1.5", "-1.6", "0.4", "0.5", "0.6", "1.99", "2", "2.01",
 	"0", "-0", "+0", "000", "0.0", "-0.0", ".0", "-.0", "+.00", "0.", "-0.",
 	"5.", ".5", "+.5", "-.5", "007", "+050", "-0010",
@@ -634,24 +672,36 @@ func FuzzDifferential(f *testing.F) {
 }
 
 // entryAllocs is the testing.AllocsPerRun figure of DecodeDecimal on
-// allocsDocument.
+// allocsDocument and of DecodeLessThan on lessThanDocument.
 const entryAllocs = 44
 
 // allocsDocument is the document TestDecodeAllocs measures DecodeDecimal and
-// codec.Decode[Decimal] on.
-const allocsDocument = `<decimal xmlns="urn:bignums">-12.50</decimal>`
+// codec.Decode[Decimal] on, and lessThanDocument the one it measures
+// DecodeLessThan, whose type's bound is exclusive, and
+// codec.Decode[LessThan] on.
+const (
+	allocsDocument   = `<decimal xmlns="urn:bignums">-12.50</decimal>`
+	lessThanDocument = `<lessThan xmlns="urn:bignums">-12.50</lessThan>`
+)
 
-// TestDecodeAllocs pins DecodeDecimal's allocations on allocsDocument at
-// entryAllocs, below codec.Decode[Decimal]'s on the same document, the schema
-// and backend built outside the measurement.
+// TestDecodeAllocs pins DecodeDecimal's allocations on allocsDocument and
+// DecodeLessThan's on lessThanDocument at entryAllocs, each below
+// codec.Decode's on the same document, the schema and backend built outside
+// the measurement.
 func TestDecodeAllocs(t *testing.T) {
 	schema := parseSchema(t)
 	backend := strict.New()
-	data := []byte(allocsDocument)
+	data, lessThan := []byte(allocsDocument), []byte(lessThanDocument)
 	fast := testing.AllocsPerRun(1000, func() { _, _ = DecodeDecimal(data) })
 	runtime := testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[Decimal](schema, backend, data) })
 	if fast != entryAllocs || fast >= runtime {
 		t.Errorf("DecodeDecimal: %v allocs/run, want %d, below codec.Decode[Decimal]'s %v", fast, entryAllocs, runtime)
 	}
 	t.Logf("%s: DecodeDecimal %v allocs/run, codec.Decode[Decimal] %v", allocsDocument, fast, runtime)
+	fast = testing.AllocsPerRun(1000, func() { _, _ = DecodeLessThan(lessThan) })
+	runtime = testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[LessThan](schema, backend, lessThan) })
+	if fast != entryAllocs || fast >= runtime {
+		t.Errorf("DecodeLessThan: %v allocs/run, want %d, below codec.Decode[LessThan]'s %v", fast, entryAllocs, runtime)
+	}
+	t.Logf("%s: DecodeLessThan %v allocs/run, codec.Decode[LessThan] %v", lessThanDocument, fast, runtime)
 }
