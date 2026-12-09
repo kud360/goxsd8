@@ -90,9 +90,9 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     [value.Canonical] and [value.TimezoneAware] (the explicitTimezone facet,
 //     §4.3.14, reads HasTimezone). Deliberately NOT [value.Lengthed]/
 //     [value.DigitCounted]/[value.Scaled]. Its Mapping carries a
-//     [value.Emitter] for the unnamed struct of its seven properties, Year a
-//     big.Int, Month, Day, Hour and Minute each a uint8, Second a big.Rat
-//     and TimezoneOffset an *int16, and for no other target.
+//     [value.Emitter] for the unnamed struct of the fields of its datatype
+//     struct, as package github.com/kud360/goxsd8/codegen's doc gives them
+//     under "Simple types", and for no other target.
 //   - xs:time, xs:date, xs:gYearMonth, xs:gYear, xs:gMonthDay, xs:gDay, xs:gMonth
 //     — the same seven-property model as xs:dateTime (§3.3.8–§3.3.14/§D.2.1),
 //     each a lexical "projection" that forces a per-type subset of the seven
@@ -104,8 +104,8 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     [value.TimezoneAware]. Deliberately NOT [value.Lengthed]/
 //     [value.DigitCounted]/[value.Scaled] — no applicable facet needs them
 //     (cos-applicable-facets §4.1.5: no length family). Each one's Mapping
-//     carries a [value.Emitter] for the unnamed struct of the properties its
-//     lexical shows, of xs:dateTime's fields, and for no other target.
+//     carries a [value.Emitter] as xs:dateTime's does, for the unnamed struct
+//     of its own datatype struct's fields.
 //   - xs:dateTimeStamp — a restriction of xs:dateTime (§3.4.28) fixing
 //     explicitTimezone=required; its value representation, order, and canonical
 //     mapping are dateTime's UNCHANGED (the spec defines no separate canonical

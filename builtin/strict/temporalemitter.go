@@ -7,11 +7,10 @@ import (
 	"strings"
 )
 
-// temporal is one of the eight date and time datatypes whose Mapping carries
-// it as its [value.Emitter]: xs:dateTime, xs:time, xs:date, xs:gYearMonth,
-// xs:gYear, xs:gMonthDay, xs:gDay and xs:gMonth (Datatypes §3.3.7–§3.3.14).
-// xs:dateTimeStamp's Mapping, dateTime's aliased, carries
-// temporalDateTime. The zero value is invalid (STYLE T1).
+// temporal is a date or time datatype whose Mapping carries it as its
+// [value.Emitter], each one [New]'s doc names as carrying one, one constant
+// per datatype (Datatypes §3.3.7–§3.3.14). The zero value is invalid (STYLE
+// T1).
 type temporal uint8
 
 // The temporals.
@@ -60,9 +59,8 @@ func (d temporal) shape() temporalShape {
 
 // target returns the one type d's Emit answers for: the unnamed struct whose
 // fields are the properties d's shape shows, in §D.2.1's order, each of the
-// Go type package codec's conversion gives it, Year a big.Int, Month, Day,
-// Hour and Minute each a uint8, Second a big.Rat, and TimezoneOffset an
-// *int16, nil for an absent one.
+// Go type package codegen's doc gives it under "Simple types", which package
+// codec's conversion decodes into.
 func (d temporal) target() reflect.Type {
 	s := d.shape()
 	var fields []reflect.StructField
