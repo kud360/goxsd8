@@ -55,33 +55,24 @@ const (
 
 // atomicTypes holds, indexed by atomic, each one's bare Go type: where it is
 // no datatype struct, goshape.Atomic.Scalar's; for a datatype struct other than
-// PrecisionDecimal (codegen/doc.go "# Simple types"), the unnamed struct
-// reflect.StructOf builds of goshape.Atomic.Fields' fields, to which the struct
-// codegen emits in the caller's package, which codec cannot name, converts and
-// back, its underlying type being identical; and for PrecisionDecimal's, whose
-// one field is of the caller's own sealed interface, so that no struct of
-// codec's converts to it, codec's decimalValue.
+// PrecisionDecimal (codegen/doc.go "# Simple types"), goshape.Atomic.Struct's
+// unnamed struct, to which the struct codegen emits in the caller's package,
+// which codec cannot name, converts and back, its underlying type being
+// identical; and for PrecisionDecimal's, whose one field is of the caller's
+// own sealed interface, so that no struct of codec's converts to it, codec's
+// decimalValue.
 var atomicTypes = func() []reflect.Type {
 	types := []reflect.Type{atomicPrecisionDecimal: decimalValueType}
 	for a := range types {
 		if t, ok := goshape.Atomic(a).Scalar(); ok {
 			types[a] = t
 		}
-		if fields := goshape.Atomic(a).Fields(); fields != nil {
-			types[a] = structOf(fields)
+		if t, ok := goshape.Atomic(a).Struct(); ok {
+			types[a] = t
 		}
 	}
 	return types
 }()
-
-// structOf returns the unnamed struct of fields, in order, none embedded.
-func structOf(fields []goshape.DatatypeField) reflect.Type {
-	sf := make([]reflect.StructField, len(fields))
-	for i, f := range fields {
-		sf[i] = reflect.StructField{Name: f.Name, Type: f.Type}
-	}
-	return reflect.StructOf(sf)
-}
 
 // bare returns a's Go type itself, unnamed, or for a datatype struct the
 // unnamed struct of its fields (atomicTypes), or decimalValue for

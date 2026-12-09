@@ -164,7 +164,7 @@ func parseTime(lexical string, _ value.Context) (value.Value, error) {
 	m := timeLexical.FindStringSubmatch(lexical)
 	if m == nil {
 		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q is not in the lexical space of xs:time, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+			fmt.Sprintf(temporalRejection, "time"), lexical)
 	}
 	tz := matchTimezone(m[6])
 	if m[5] != "" { // endOfDayFrag → midnight (timeLexicalRep's Note)
@@ -184,7 +184,7 @@ func parseDate(lexical string, _ value.Context) (value.Value, error) {
 	m := dateLexical.FindStringSubmatch(lexical)
 	if m == nil {
 		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q is not in the lexical space of xs:date, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+			fmt.Sprintf(temporalRejection, "date"), lexical)
 	}
 	year, _ := new(big.Int).SetString(m[1], 10)
 	month, _ := strconv.Atoi(m[2])
@@ -203,7 +203,7 @@ func parseGYearMonth(lexical string, _ value.Context) (value.Value, error) {
 	m := gYearMonthLexical.FindStringSubmatch(lexical)
 	if m == nil {
 		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q is not in the lexical space of xs:gYearMonth, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+			fmt.Sprintf(temporalRejection, "gYearMonth"), lexical)
 	}
 	year, _ := new(big.Int).SetString(m[1], 10)
 	month, _ := strconv.Atoi(m[2])
@@ -216,7 +216,7 @@ func parseGYear(lexical string, _ value.Context) (value.Value, error) {
 	m := gYearLexical.FindStringSubmatch(lexical)
 	if m == nil {
 		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q is not in the lexical space of xs:gYear, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+			fmt.Sprintf(temporalRejection, "gYear"), lexical)
 	}
 	year, _ := new(big.Int).SetString(m[1], 10)
 	return gYearVal{year: year, tzOffset: matchTimezone(m[2])}, nil
@@ -229,7 +229,7 @@ func parseGMonthDay(lexical string, _ value.Context) (value.Value, error) {
 	m := gMonthDayLexical.FindStringSubmatch(lexical)
 	if m == nil {
 		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q is not in the lexical space of xs:gMonthDay, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+			fmt.Sprintf(temporalRejection, "gMonthDay"), lexical)
 	}
 	month, _ := strconv.Atoi(m[1])
 	day, _ := strconv.Atoi(m[2])
@@ -248,7 +248,7 @@ func parseGDay(lexical string, _ value.Context) (value.Value, error) {
 	m := gDayLexical.FindStringSubmatch(lexical)
 	if m == nil {
 		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q is not in the lexical space of xs:gDay, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+			fmt.Sprintf(temporalRejection, "gDay"), lexical)
 	}
 	day, _ := strconv.Atoi(m[1])
 	return gDayVal{day: day, tzOffset: matchTimezone(m[2])}, nil
@@ -260,7 +260,7 @@ func parseGMonth(lexical string, _ value.Context) (value.Value, error) {
 	m := gMonthLexical.FindStringSubmatch(lexical)
 	if m == nil {
 		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q is not in the lexical space of xs:gMonth, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+			fmt.Sprintf(temporalRejection, "gMonth"), lexical)
 	}
 	month, _ := strconv.Atoi(m[1])
 	return gMonthVal{month: month, tzOffset: matchTimezone(m[2])}, nil

@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"math/big"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -101,13 +102,16 @@ func TestDecimalTypesAreCodegens(t *testing.T) {
 // order and Go types: a change to either alone fails here.
 func TestDecimalNumericalFields(t *testing.T) {
 	got := reflect.TypeFor[decimalNumerical]()
-	want := structOf(goshape.NumericalFields())
-	if !got.ConvertibleTo(want) {
-		fields := make([]reflect.StructField, got.NumField())
-		for i := range fields {
-			fields[i] = reflect.StructField{Name: got.Field(i).Name, Type: got.Field(i).Type}
+	want := goshape.NumericalFields()
+	fields := make([]goshape.DatatypeField, got.NumField())
+	for i := range fields {
+		fields[i] = goshape.DatatypeField{Name: got.Field(i).Name, Type: got.Field(i).Type}
+		if got.Field(i).Anonymous {
+			t.Errorf("decimalNumerical embeds its field %s", fields[i].Name)
 		}
-		t.Errorf("decimalNumerical is %s, where goshape.NumericalFields gives %s", reflect.StructOf(fields), want)
+	}
+	if !slices.Equal(fields, want) {
+		t.Errorf("decimalNumerical has the fields %v, where goshape.NumericalFields gives %v", fields, want)
 	}
 }
 

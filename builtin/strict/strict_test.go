@@ -145,16 +145,21 @@ func TestBooleanReject(t *testing.T) {
 }
 
 // TestEmitterCarriers pins New's doc: of every builtin type strict maps,
-// xs:boolean's, xs:decimal's and xs:string's Mappings alone carry a
-// value.Emitter.
+// xs:boolean's, xs:decimal's and xs:string's Mappings, the eight date and
+// time datatypes' of temporalTargets, and xs:dateTimeStamp's, dateTime's
+// aliased, alone carry a value.Emitter.
 func TestEmitterCarriers(t *testing.T) {
 	backend := strict.New()
+	carriers := []string{"boolean", "decimal", "string", "dateTimeStamp"}
+	for _, tc := range temporalTargets {
+		carriers = append(carriers, tc.local)
+	}
 	for _, spec := range builtin.Types {
 		m, ok := backend.Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: spec.Name})
 		if !ok {
 			continue
 		}
-		if got, want := m.Emitter != nil, spec.Name == "boolean" || spec.Name == "decimal" || spec.Name == "string"; got != want {
+		if got, want := m.Emitter != nil, slices.Contains(carriers, spec.Name); got != want {
 			t.Errorf("Mapping(xs:%s).Emitter != nil = %v, want %v", spec.Name, got, want)
 		}
 	}

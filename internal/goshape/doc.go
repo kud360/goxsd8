@@ -44,6 +44,7 @@
 //	func (a Atomic) Scalar() (reflect.Type, bool)
 //	type DatatypeField struct{ Name string; Type reflect.Type }
 //	func (a Atomic) Fields() []DatatypeField
+//	func (a Atomic) Struct() (reflect.Type, bool)
 //	func NumericalFields() []DatatypeField
 //	func AtomicType(r xsd.TypeResolver, st *xsd.SimpleType) (a Atomic, ok bool, err error)
 //

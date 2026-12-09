@@ -684,8 +684,8 @@ type member struct {
 
 // leafStages is what atomicLeaf gives a simple type: the leaf mapping a
 // lexical of it, and stages, the stages chained around that leaf, nil for a
-// chain that is its whiteSpace stage collapse alone: bool's, and big.Rat's
-// where its type has no bound.
+// chain that is its whiteSpace stage collapse alone: bool's, a date or time
+// datatype struct's, and big.Rat's where its type has no bound.
 type leafStages struct {
 	leaf   leaf
 	stages chainStages
@@ -746,6 +746,12 @@ type leaf struct {
 	function
 	// target is the Go type that function returns.
 	target reflect.Type
+	// declared is the Go source of the type the walk declared for target,
+	// which a staged function returns and a field of an elementOnly's struct
+	// holds: for a datatype struct the name the walk claimed for it, which
+	// target, the unnamed struct it converts from, does not spell; for every
+	// other target goSource's spelling of it.
+	declared string
 	// appends is the Emitter's EmitAppend function for target, nil where
 	// emittedLeaf asked for none or the Emitter emits none it admits.
 	appends *function
@@ -1003,10 +1009,10 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		if ls.bare() {
 			return p
 		}
-		body := chain(ls, p, ls.leaf.target.String(), "pattern"+strings.TrimPrefix(staged, "decode"))
+		body := chain(ls, p, ls.leaf.declared, "pattern"+strings.TrimPrefix(staged, "decode"))
 		name, fresh := allocate(body, staged)
 		if fresh {
-			fmt.Fprintf(&parses, "\n%sfunc %s(lexical []byte) (%s, error) {\n%s", stagedHeader(name, ls), name, ls.leaf.target, body)
+			fmt.Fprintf(&parses, "\n%sfunc %s(lexical []byte) (%s, error) {\n%s", stagedHeader(name, ls), name, ls.leaf.declared, body)
 		}
 		return name
 	}
@@ -1620,7 +1626,7 @@ func stagedHeader(name string, ls leafStages) string {
 	steps := "// %s collapses the whiteSpace of a lexical, then maps it to a\n// value of type %s.\n"
 	switch s := ls.stages.(type) {
 	case stringStages:
-		return commentLines(name + " " + stringSteps(s, "a lexical", "a value of type "+ls.leaf.target.String()) + ".")
+		return commentLines(name + " " + stringSteps(s, "a lexical", "a value of type "+ls.leaf.declared) + ".")
 	case integerStages:
 		steps = "// %s collapses the whiteSpace of a lexical, matches it against\n// xs:integer's pattern, then maps it to a value of type %s.\n"
 		if len(s.bounds) > 0 {
@@ -1629,7 +1635,7 @@ func stagedHeader(name string, ls leafStages) string {
 	case decimalStages:
 		steps = "// %s collapses the whiteSpace of a lexical, maps it to a value of\n// type %s, then compares that value with the bounds of its type's\n// {facets}.\n"
 	}
-	return fmt.Sprintf(steps, name, ls.leaf.target)
+	return fmt.Sprintf(steps, name, ls.leaf.declared)
 }
 
 // fastFunction returns the fast function of the top-level element declaration
@@ -1738,7 +1744,10 @@ func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, 
 // fastTarget, its facets pass facetStages, and the Emitter passes emittedLeaf.
 // An ungoverned st, a list or union among them, answers the zero Mapping,
 // whose Emitter is nil, before goshape.AtomicType, which errs on one, reads
-// it.
+// it. The leaf's declared type is the name the walk claimed for a's datatype
+// struct, read from e.datatypes, whose miss is an internal error, since the
+// walk spells every simple type it reaches that is of a datatype struct by
+// that name; and goSource's spelling of the target for any other a.
 func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, bool, error) {
 	m, _, err := value.GoverningMapping(b, e.schema, st)
 	if err != nil || m.Emitter == nil {
@@ -1752,11 +1761,19 @@ func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, b
 	if !ok {
 		return leafStages{}, false, nil
 	}
+	declared := goSource(target)
+	if datatype, isStruct := a.Datatype(); isStruct {
+		name, claimed := e.datatypes[datatype]
+		if !claimed {
+			return leafStages{}, false, fmt.Errorf("simple type %s at %s: the walk claimed no name for the datatype struct of %s", typeName(st), st.Loc(), datatype.Display())
+		}
+		declared = name
+	}
 	stages, ok, err := facetStages(e.schema, b, st, a)
 	if err != nil || !ok {
 		return leafStages{}, false, err
 	}
-	l, ok := emittedLeaf(m.Emitter, target)
+	l, ok := emittedLeaf(m.Emitter, target, declared)
 	if !ok {
 		return leafStages{}, false, nil
 	}
@@ -1907,7 +1924,11 @@ func (e *emitter) enumStageOf(st, item *xsd.SimpleType, f xsd.Facet, b value.Bac
 // memberForm reports whether canonical, the canonical form of an item of an
 // enumeration member, is one the package doc's "# The Emitter seam" admits for
 // an item of the Go type target, which fastTarget gives, and so
-// one enumStage's source can spell as a value of target.
+// one enumStage's source can spell as a value of target: never for a datatype
+// struct's target, whose value no literal spells. holds, which reads a sized
+// integer's width, is asked about a sized integer's target alone, since a
+// datatype struct's canonical form can match canonicalInteger, as xs:gYear's
+// 2000 does.
 func memberForm(target reflect.Type, canonical string) bool {
 	switch {
 	case target == reflect.TypeFor[string]():
@@ -1921,7 +1942,7 @@ func memberForm(target reflect.Type, canonical string) bool {
 	case target == reflect.TypeFor[big.Int]():
 		return true
 	}
-	return holds(target, canonical)
+	return sizedOrBool(target) && holds(target, canonical)
 }
 
 // patternOf returns the regular expression of the pattern facet whose {value}
@@ -2008,7 +2029,7 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 			return elementOnly{}, false, err
 		}
 		s, _ := goshape.ParticleShape(occurs, false)
-		want = append(want, shapedGoType(s, ls.leaf.target.String()))
+		want = append(want, shapedGoType(s, ls.leaf.declared))
 		children = append(children, particle{member: member{name: decl.Name(), leafStages: ls}, optional: occurs.Min() == 0, repeated: occurs.IsUnbounded()})
 	}
 	var uses []attributeUse
@@ -2034,7 +2055,7 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 		if err != nil || !ok {
 			return elementOnly{}, false, err
 		}
-		want = append(want, shapedGoType(goshape.AttributeShape(e.schema, u, false), ls.leaf.target.String()))
+		want = append(want, shapedGoType(goshape.AttributeShape(e.schema, u, false), ls.leaf.declared))
 		uses = append(uses, attributeUse{member: member{name: attr.Name(), leafStages: ls}, required: u.Required()})
 	}
 	i := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == name })
@@ -2071,15 +2092,16 @@ func inlineTerm(p xsd.Particle) xsd.Term {
 }
 
 // emittedLeaf returns the leaf of em's function for target, ok true, where em
-// emits one emitted admits. For a target sizedOrBool admits, it also asks em
-// for its append function, which the leaf carries where emitted admits that
-// one; it asks for none for any other target.
-func emittedLeaf(em value.Emitter, target reflect.Type) (leaf, bool) {
+// emits one emitted admits, its declared type being declared. For a target
+// sizedOrBool admits, it also asks em for its append function, which the leaf
+// carries where emitted admits that one; it asks for none for any other
+// target.
+func emittedLeaf(em value.Emitter, target reflect.Type, declared string) (leaf, bool) {
 	literal, imports, ok := em.Emit(target)
 	if !emitted(literal, imports, ok) {
 		return leaf{}, false
 	}
-	l := leaf{function: function{literal: literal, imports: imports}, target: target}
+	l := leaf{function: function{literal: literal, imports: imports}, target: target, declared: declared}
 	if !sizedOrBool(target) {
 		return l, true
 	}
@@ -2157,11 +2179,17 @@ func boundTest(expr string, bounds []bound) string {
 // and returns the stages it admits: whiteSpaceAlone collapse for AtomicBool,
 // nil, the collapse alone; stringStagesOf for AtomicString, its string
 // stages; decimalStagesOf for AtomicBigRat, the collapse alone where st has no
-// bound and its decimal stages otherwise; and integerStagesOf for an integer,
-// sized or AtomicBigInt, its integer stages.
+// bound and its decimal stages otherwise; temporalFacets for an a of a
+// datatype struct, fastTarget's of fastDatatypes, nil, the collapse alone;
+// and integerStagesOf for an integer, sized or AtomicBigInt, its integer
+// stages.
 func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (chainStages, bool, error) {
 	if a == goshape.AtomicBool {
 		ok, err := whiteSpaceAlone(schema, st)
+		return nil, ok, err
+	}
+	if _, isStruct := a.Datatype(); isStruct {
+		ok, err := temporalFacets(schema, st)
 		return nil, ok, err
 	}
 	if a == goshape.AtomicString {
@@ -2197,6 +2225,36 @@ func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 		return false, nil
 	}
 	return slices.Equal(eff[0].Facet().Values(), []string{"collapse"}), nil
+}
+
+// temporalFacets reports whether each effective facet of st, whose Go type is
+// a date or time datatype struct, is a whiteSpace facet whose {value} is
+// collapse, the {value} its primitive fixes, or an explicitTimezone facet
+// whose {value} is optional: neither fails a value (Datatypes §4.3.6,
+// §4.3.14.3 clause 3), so the fast file emits no stage but the collapse for
+// them. Any other facet, a bound, an enumeration, a pattern and an
+// explicitTimezone required or prohibited among them, declines st.
+func temporalFacets(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
+	eff, err := st.EffectiveFacets(schema)
+	if err != nil {
+		return false, err
+	}
+	for _, ef := range eff {
+		values := ef.Facet().Values()
+		switch ef.Facet().Kind() {
+		case xsd.FacetWhiteSpace:
+			if !slices.Equal(values, []string{"collapse"}) {
+				return false, nil
+			}
+		case xsd.FacetExplicitTimezone:
+			if !slices.Equal(values, []string{"optional"}) {
+				return false, nil
+			}
+		default:
+			return false, nil
+		}
+	}
+	return true, nil
 }
 
 // stringStagesOf classifies the effective facets of st, whose Go type is
@@ -2441,13 +2499,17 @@ func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.E
 
 // fastTarget returns the target fastFunction asks an Emitter for when a type is
 // declared over a: the bare Go type codec decodes a's values into, as
-// goshape.Atomic.Scalar gives it, for the atomics the package doc's "# The
-// Emitter seam" says the fast file covers. string, big.Int and big.Rat are
-// admitted by identity, not by their Kind, which would admit any string or
-// struct Scalar. string is AtomicString's, which goshape also gives xs:anyURI
-// and the special types, so stringStagesOf, not fastTarget, admits only
-// xs:string's derivations.
+// goshape.Atomic.Scalar gives it, or, for a datatype struct of
+// fastDatatypes, as goshape.Atomic.Struct does, for the atomics the package
+// doc's "# The Emitter seam" says the fast file covers. string, big.Int and
+// big.Rat are admitted by identity, not by their Kind, which would admit any
+// string or struct Scalar. string is AtomicString's, which goshape also gives
+// xs:anyURI and the special types, so stringStagesOf, not fastTarget, admits
+// only xs:string's derivations.
 func fastTarget(a goshape.Atomic) (reflect.Type, bool) {
+	if slices.Contains(fastDatatypes, a) {
+		return a.Struct()
+	}
 	t, ok := a.Scalar()
 	if !ok {
 		return nil, false
@@ -2456,6 +2518,15 @@ func fastTarget(a goshape.Atomic) (reflect.Type, bool) {
 		return t, true
 	}
 	return nil, false
+}
+
+// fastDatatypes are the Atomics of the datatype structs fastTarget admits, the
+// eight date and time datatypes of the package doc's "# The Emitter seam":
+// xs:dateTime's, xs:time's, xs:date's, xs:gYearMonth's, xs:gYear's,
+// xs:gMonthDay's, xs:gDay's and xs:gMonth's (Datatypes §3.3.7–§3.3.14).
+var fastDatatypes = []goshape.Atomic{
+	goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,
+	goshape.AtomicGYear, goshape.AtomicGMonthDay, goshape.AtomicGDay, goshape.AtomicGMonth,
 }
 
 // sizedOrBool reports whether t is of kind bool or a sized integer, int8 to
