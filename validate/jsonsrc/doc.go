@@ -443,10 +443,10 @@
 //     object's member — which no spec text orders, so none is charged; a
 //     "$type" whose value is not a string; a "$xmlns" whose value is not an
 //     object of strings, which binds a non-empty prefix that is no NCName (no
-//     xmlns:prefix attribute declares one), binds a prefix twice, or binds a
-//     non-empty prefix to "", or a binding Namespaces in XML §3 xmlReserved
-//     forbids: one of "xmlns", one of "xml" to another name or to "", or one
-//     of another prefix or of "" to either reserved namespace name;
+//     xmlns:prefix attribute declares one), binds a prefix twice, binds a
+//     non-empty prefix to "", or makes a binding Namespaces in XML §3
+//     xmlReserved forbids: one of "xmlns", one of "xml" to another name or to
+//     "", or one of another prefix or of "" to either reserved namespace name;
 //   - a "$type" naming a type that the types a {type table} of its parent's
 //     declaration, or of an ancestor's, can select settle on different types,
 //     where the mapping reads no ·selected type definition· for that table:
