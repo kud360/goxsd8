@@ -162,7 +162,7 @@ func newOverrideSet(el *Element) (*overrideSet, error) {
 			// strength of that intent. The rejection loses a valid assembly, never
 			// accepts an invalid one.
 			return nil, xsderr.New(ruleSrcOverride, c.Loc(),
-				"<override> has two <%s> children named %q (the first at %s), a duplicate override target: the Transformation for xs:override stylesheet would resolve it to the first, but the XML Schema WG resolved in W3C Bugzilla 17617 that src-override rejects it",
+				"<override> has two <%s> children named %q (the first at %s), a duplicate override target: the Transformation for xs:override stylesheet would resolve it to the first, but the XML Schema WG resolved in W3C Bugzilla 17617 that an erratum is needed to make it an error, so this processor reports it under src-override",
 				key.kind, key.name, prev.Loc())
 		}
 		seen[key] = c

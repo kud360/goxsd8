@@ -33,7 +33,7 @@ func TestMessagesCiteTheirRuleInline(t *testing.T) {
 			map[string]string{
 				"main.xsd": head + `<xs:override schemaLocation="o.xsd"><xs:simpleType name="T"><xs:restriction base="xs:string"/></xs:simpleType><xs:simpleType name="T"><xs:restriction base="xs:int"/></xs:simpleType></xs:override>` + tail,
 				"o.xsd":    head + `<xs:simpleType name="T"><xs:restriction base="xs:string"/></xs:simpleType>` + tail},
-			`main.xsd:1:221: [src-override] <override> has two <simpleType> children named "T" (the first at main.xsd:1:147), a duplicate override target: the Transformation for xs:override stylesheet would resolve it to the first, but the XML Schema WG resolved in W3C Bugzilla 17617 that src-override rejects it`},
+			`main.xsd:1:221: [src-override] <override> has two <simpleType> children named "T" (the first at main.xsd:1:147), a duplicate override target: the Transformation for xs:override stylesheet would resolve it to the first, but the XML Schema WG resolved in W3C Bugzilla 17617 that an erratum is needed to make it an error, so this processor reports it under src-override`},
 		{"cvc-datatype-valid id outside xs:ID",
 			map[string]string{"main.xsd": head + `<xs:element name="e" id="1a"/>` + tail},
 			`main.xsd:1:132: [cvc-datatype-valid] <element> id "1a" is not in the ·lexical space· of xs:ID, the type the schema for schema documents declares for it, since an xs:ID is an NCName, which carries no colon and begins with a letter or '_', and cvc-datatype-valid clause 1 requires it to match the pattern xs:ID inherits from xs:NCName`},
