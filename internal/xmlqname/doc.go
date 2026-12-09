@@ -7,7 +7,9 @@
 // definition} is the member that element's xsi:type names; and for codec,
 // which decodes an xs:QName or xs:NOTATION value into the expanded name it
 // resolves to (Datatypes §3.3.18, §3.3.19) and holds the spelling Append
-// writes for one to resolving back to it.
+// writes for one to resolving back to it. It also holds Namespaces in XML §3's
+// reserved prefixes and namespace names, "# Reserved prefixes" below, for every
+// library package that reads a prefix or checks a namespace declaration.
 //
 // # Contract
 //
@@ -30,6 +32,35 @@
 // no NCName is the {name} of no component, so the component lookup a caller
 // makes with the result turns it away as it turns away a well-formed name
 // nothing declares.
+//
+// # Reserved prefixes
+//
+//	const XMLNamespace = "http://www.w3.org/XML/1998/namespace"
+//	const XMLNSNamespace = "http://www.w3.org/2000/xmlns/"
+//	func Predeclared(prefix string) (space string, ok bool)
+//	func Reserved(prefix, space string) Verdict
+//
+// Namespaces in XML §3 xmlReserved binds the prefix xml to XMLNamespace by
+// definition, declared or not, and the prefix xmlns to XMLNSNamespace, which
+// no declaration may name. Predeclared answers the first: it is XMLNamespace
+// and true for the prefix xml, and false for every other prefix, xmlns
+// included, which binds nothing a lookup can answer. A caller asks it before
+// its own bindings.
+//
+// Reserved is the xmlReserved verdict on one namespace declaration binding
+// prefix to the namespace name space, prefix "" denoting the default
+// declaration, as Resolve's lookup("") does. It is total over strings, checks
+// neither half against the NCName production, and compares prefixes case
+// sensitively: a prefix only beginning with x, m, l, in any case combination,
+// is one processors "MUST NOT treat … as fatal errors", and Reserved admits it
+// as it admits any other. In order: the prefix xmlns is DeclaresXMLNS whatever
+// space is; the prefix xml is Admitted bound to XMLNamespace and RebindsXML
+// bound to any other name, "" included; any other prefix, and the default, is
+// BindsXMLNamespace or BindsXMLNSNamespace bound to that name, and Admitted
+// otherwise. A prefix bound to "" is not a case of xmlReserved, so Reserved
+// admits it; Namespaces in XML 1.0 forbids it by nsc-NoPrefixUndecl, which is
+// the caller's to charge. Each caller formats its own charge or decline from
+// the verdict.
 //
 // It depends on the standard library and internal/xmlchar (XML 1.0 [3] S)
 // only.

@@ -66,7 +66,11 @@ Value implementations, parsing, validation, and generation live above them.
                                     member selection must resolve alike, and of an
                                     xs:QName or
                                     xs:NOTATION value codec decodes into
-                                    QName's datatype struct.
+                                    QName's datatype struct; and Namespaces
+                                    in XML §3 xmlReserved's two reserved
+                                    namespace names, the xml binding no
+                                    declaration makes and the verdict on
+                                    one declaration.
                                   - internal/xmltok, encoding/xml's strict tokenizer
                                     forked to check names against internal/xmlname's
                                     5e tables, which parser/xmltree's reader and
