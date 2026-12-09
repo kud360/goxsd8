@@ -328,9 +328,9 @@ func TestDateTimeVectors(t *testing.T) {
 }
 
 // sameRoundtrip reports whether a and b hold the same lexical, canonical and
-// Length, comparing Length by the length it points to, both nil included. Every
-// Valid comparison in this file goes through it, so each type's pin test pins
-// Length too: nil for each type but string, hexBinary and base64Binary.
+// Length, comparing Length by the length it points to, both nil included. Each
+// type's pin test compares its Valid rows through it, so each pins Length too:
+// nil for each type but string, hexBinary and base64Binary.
 func sameRoundtrip(a, b roundtrip) bool {
 	if a.Lexical != b.Lexical || a.Canonical != b.Canonical || (a.Length == nil) != (b.Length == nil) {
 		return false
