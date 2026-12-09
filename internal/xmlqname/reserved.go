@@ -1,11 +1,9 @@
 package xmlqname
 
-// XMLNamespace is the namespace name the prefix xml is bound to by definition
-// (Namespaces in XML §3 xmlReserved).
+// XMLNamespace is the prefix xml's reserved namespace name (package doc).
 const XMLNamespace = "http://www.w3.org/XML/1998/namespace"
 
-// XMLNSNamespace is the namespace name the prefix xmlns is bound to by
-// definition (Namespaces in XML §3 xmlReserved).
+// XMLNSNamespace is the prefix xmlns's reserved namespace name (package doc).
 const XMLNSNamespace = "http://www.w3.org/2000/xmlns/"
 
 // Predeclared is the namespace name prefix is bound to with no declaration in

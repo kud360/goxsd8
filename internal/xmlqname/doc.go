@@ -8,8 +8,9 @@
 // which decodes an xs:QName or xs:NOTATION value into the expanded name it
 // resolves to (Datatypes §3.3.18, §3.3.19) and holds the spelling Append
 // writes for one to resolving back to it. It also holds Namespaces in XML §3's
-// reserved prefixes and namespace names, "# Reserved prefixes" below, for every
-// library package that reads a prefix or checks a namespace declaration.
+// reserved prefixes and namespace names, "# Reserved prefixes" below, which
+// parser/xmltree, internal/xmltok, value, xpath, codec and validate/jsonsrc
+// read.
 //
 // # Contract
 //
