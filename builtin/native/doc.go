@@ -36,8 +36,13 @@
 //
 // # Planned representations (M12 — not yet implemented)
 //
-//   - the rest of the integer family — int64; lexicals outside int64
-//     range are errors (a deviation: the spec spaces are unbounded).
+//   - the rest of the integer family — none planned: the unbounded
+//     xs:integer, xs:nonPositiveInteger, xs:negativeInteger,
+//     xs:nonNegativeInteger and xs:positiveInteger (Datatypes §3.4.13,
+//     §3.4.14, §3.4.15, §3.4.20, §3.4.25), and xs:unsignedLong, bounded but
+//     beyond int64 (§3.4.21), keep strict's mapping (see "Current
+//     coverage"), which holds every integer, so no lexical of theirs exceeds
+//     a capacity of this backend (§5.4).
 //   - decimal, float, double — float64 (a deviation: decimal loses
 //     precision beyond float64).
 //   - precisionDecimal — float64 with scale facets admitted but inert

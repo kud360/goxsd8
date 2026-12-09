@@ -154,6 +154,19 @@ func TestBeyondInt64(t *testing.T) {
 	}
 }
 
+// TestIntegerBeyondInt64 pins the package doc's integer bullet: under
+// native.New, value.ValidateLexical of xs:integer 9223372036854775808, valid
+// (Datatypes §3.4.13; cvc-datatype-valid) and beyond int64, returns no
+// datatype verdict, since a capacity-limited mapping must not charge it
+// invalid (§5.4).
+func TestIntegerBeyondInt64(t *testing.T) {
+	nb := native.New()
+	_, err := value.ValidateLexical(nb, noSchema{}, seeded(t, nb, "integer"), "9223372036854775808", nil, nil)
+	if value.IsDatatypeVerdict(err) {
+		t.Errorf("xs:integer %q: native charges %v, want no datatype verdict", "9223372036854775808", err)
+	}
+}
+
 // TestEmitterTargets holds the int64 Mapping's Emitter to int8 through int64
 // and uint8 through uint32, Emit and EmitAppend alike.
 func TestEmitterTargets(t *testing.T) {
