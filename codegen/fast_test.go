@@ -230,18 +230,23 @@ func TestEmitFastNone(t *testing.T) {
 		{"list enumeration int range", restrictList("xs:int", `<xs:enumeration value="1"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalOf("99999999999")})},
 		{"list assertion", restrictList("xs:int", `<xs:assertion test="count($value) gt 0"/>`), strict.New()},
 		{"list length overflows", restrictList("xs:int", `<xs:length value="99999999999999999999"/>`), strict.New()},
-		{"list of string pattern", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:string"><xs:pattern value="a"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
-		{"list of Name", restrictList("xs:Name", ""), strict.New()},
+		{"list of string pattern Translate refuses", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType>` + refusedString + `</xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
+		{"list of ID", restrictList("xs:ID", ""), strict.New()},
+		{"list of IDREF", restrictList("xs:IDREF", ""), strict.New()},
+		{"list of ENTITY", restrictList("xs:ENTITY", ""), strict.New()},
+		{"IDREFS", `<xs:element name="l" type="xs:IDREFS"/>`, strict.New()},
+		{"ENTITIES", `<xs:element name="l" type="xs:ENTITIES"/>`, strict.New()},
 		{"list of union", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:boolean"/></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
-		{"NMTOKENS", `<xs:element name="l" type="xs:NMTOKENS"/>`, strict.New()},
 		{"list nil Emitter", restrictList("xs:boolean", ""), emitterBackend{local: "boolean"}},
 		{"union", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean"/></xs:simpleType></xs:element>`, strict.New()},
 		{"nil Emitter", b, emitterBackend{local: "boolean"}},
-		{"Name", `<xs:element name="s" type="xs:Name"/>`, strict.New()},
-		{"NCName", `<xs:element name="s" type="xs:NCName"/>`, strict.New()},
-		{"NMTOKEN", `<xs:element name="s" type="xs:NMTOKEN"/>`, strict.New()},
-		{"language", `<xs:element name="s" type="xs:language"/>`, strict.New()},
-		{"string pattern", restrict("xs:string", `<xs:pattern value="a"/>`), strict.New()},
+		{"ID", `<xs:element name="s" type="xs:ID"/>`, strict.New()},
+		{"IDREF", `<xs:element name="s" type="xs:IDREF"/>`, strict.New()},
+		{"ENTITY", `<xs:element name="s" type="xs:ENTITY"/>`, strict.New()},
+		{"IDREF restriction", restrict("xs:IDREF", `<xs:maxLength value="3"/>`), strict.New()},
+		{"string pattern RE2 rejects", restrict("xs:string", `<xs:pattern value="((\d{100}){100}){100}"/>`), strict.New()},
+		{"string pattern Translate refuses", `<xs:element name="i"><xs:simpleType>` + refusedString + `</xs:simpleType></xs:element>`, strict.New()},
+		{"NCName pattern Translate refuses", restrict("xs:NCName", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
 		{"token enumeration", restrict("xs:token", `<xs:enumeration value="a"/>`), strict.New()},
 		{"string assertion", restrict("xs:string", `<xs:assertion test="true()"/>`), strict.New()},
 		{"string length overflows", restrict("xs:string", `<xs:maxLength value="99999999999999999999"/>`), strict.New()},
@@ -274,24 +279,27 @@ func TestEmitFastNone(t *testing.T) {
 		{"second particle default", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
 		{"second particle unique", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`, attribute), strict.New()},
 		{"second particle type table", elementOnlyDecl("", child+`<xs:element name="j" type="xs:int" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:short"/></xs:element>`, attribute), strict.New()},
-		{"second particle language", elementOnlyDecl("", child+`<xs:element name="j" type="xs:language" maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"second particle pattern Translate refuses", elementOnlyDecl("", child+`<xs:element name="j" maxOccurs="unbounded"><xs:simpleType>`+refusedString+`</xs:simpleType></xs:element>`, attribute), strict.New()},
 		{"repeated name", elementOnlyDecl("", child+second+child, attribute), strict.New()},
 		{"child min 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" minOccurs="2" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"child max 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="2"/>`, attribute), strict.New()},
 		{"child wildcard", elementOnlyDecl("", `<xs:any maxOccurs="unbounded"/>`, attribute), strict.New()},
-		{"child NMTOKEN", elementOnlyDecl("", `<xs:element name="i" type="xs:NMTOKEN" maxOccurs="unbounded"/>`, attribute), strict.New()},
-		{"child string pattern", elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"><xs:pattern value="a"/></xs:restriction>`), attribute), strict.New()},
+		{"child ID", elementOnlyDecl("", `<xs:element name="i" type="xs:ID" maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"child IDREF", elementOnlyDecl("", `<xs:element name="i" type="xs:IDREF" maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"child ENTITY", elementOnlyDecl("", `<xs:element name="i" type="xs:ENTITY" maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"child string pattern Translate refuses", elementOnlyDecl("", childOf(refusedString), attribute), strict.New()},
 		{"child nillable", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
 		{"child default", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
 		{"child unique", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`, attribute), strict.New()},
 		{"child type table", elementOnlyDecl("", `<xs:element name="i" type="xs:int" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:short"/></xs:element>`, attribute), strict.New()},
 		{"second attribute fixed", elementOnlyDecl("", child, attribute+`<xs:attribute name="l" type="xs:string" fixed="d"/>`), strict.New()},
-		{"second attribute NCName", elementOnlyDecl("", child, attribute+`<xs:attribute name="l" type="xs:NCName"/>`), strict.New()},
+		{"second attribute pattern Translate refuses", elementOnlyDecl("", child, attribute+`<xs:attribute name="l"><xs:simpleType>`+refusedString+`</xs:simpleType></xs:attribute>`), strict.New()},
 		{"required attribute fixed", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" use="required" fixed="d"/>`), strict.New()},
 		{"xsi:nil use", `<xs:import namespace="http://www.w3.org/2001/XMLSchema-instance"/>` + elementOnlyDecl("", child, attribute+`<xs:attribute xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ref="xsi:nil"/>`), strict.New()},
 		{"attribute default", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" default="d"/>`), strict.New()},
 		{"attribute fixed", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" fixed="d"/>`), strict.New()},
-		{"attribute Name", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:Name"/>`), strict.New()},
+		{"attribute ID", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:ID"/>`), strict.New()},
+		{"attribute pattern Translate refuses", elementOnlyDecl("", child, attributeOf(refusedString)), strict.New()},
 		{"child boolean pattern", elementOnlyDecl("", childOf(`<xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute boolean pattern", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction>`)), strict.New()},
 		{"child int enumeration", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:enumeration value="1"/></xs:restriction>`), attribute), strict.New()},
@@ -327,6 +335,11 @@ func TestEmitFastNone(t *testing.T) {
 		})
 	}
 }
+
+// refusedString is a restriction of xs:string by a pattern regex.Translate
+// refuses, its repetition count past RE2's limit, which stringStagesOf's
+// pattern arm declines.
+const refusedString = `<xs:restriction base="xs:string"><xs:pattern value="\d{0,2000}"/></xs:restriction>`
 
 // child and attribute are the particle and attribute use of order.xsd's
 // shape, and second a particle that may follow child in a sequence
@@ -605,9 +618,10 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 // replacement to a bool leaf. The xs:string root, which carries no append
 // function, gets no AppendS; of the element-only string rows under strict's
 // backend, a restriction of xs:string by no facet but its whiteSpace
-// preserve, a bare leaf, gets AppendO, and an xs:token child or a
-// maxLength-restricted xs:string attribute, whose stages AppendO would not
-// test, none.
+// preserve, a bare leaf, gets AppendO, and an xs:token child, a
+// maxLength-restricted xs:string attribute, or a pattern-restricted xs:string
+// child or attribute, whose stages AppendO would not test, none: codec.Append
+// rejects a value its pattern does not match, "b" against pattern "a".
 func TestEmitFastAppendGates(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
@@ -636,6 +650,8 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"restricted string child", readmeLayout, elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"/>`), attribute), "O", strict.New(), true},
 		{"token child", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:token" maxOccurs="unbounded"/>`, attribute), "O", strict.New(), false},
 		{"maxLength attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:string"><xs:maxLength value="2"/></xs:restriction>`)), "O", strict.New(), false},
+		{"pattern child", readmeLayout, elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"><xs:pattern value="a"/></xs:restriction>`), attribute), "O", strict.New(), false},
+		{"pattern attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:string"><xs:pattern value="a"/></xs:restriction>`)), "O", strict.New(), false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, tc.layout+tc.body+`</xs:schema>`)
@@ -692,8 +708,10 @@ func TestAppendableBounds(t *testing.T) {
 // the builder was given: elementOnlyDecl with child and attribute, its
 // xs:string replaced by a primitive of the row's facets, gets a fast file
 // exactly where those facets are one whiteSpace facet, preserve, replace or
-// collapse, and length facets whose {value} an int holds: never for no
-// whiteSpace facet, an unknown whiteSpace {value}, or a pattern.
+// collapse, length facets whose {value} an int holds and pattern facets
+// patternOf compiles: never for no whiteSpace facet, an unknown whiteSpace
+// {value}, a pattern regex.Translate refuses, or a pattern of no values,
+// which patternOf declines.
 func TestEmitFastBuiltString(t *testing.T) {
 	ws := func(value string) xsd.Facet { return xsd.NewFacet(xsd.FacetWhiteSpace, []string{value}, false) }
 	for _, tc := range []struct {
@@ -708,7 +726,9 @@ func TestEmitFastBuiltString(t *testing.T) {
 		{"no whiteSpace", nil, false},
 		{"maxLength alone", []xsd.Facet{xsd.NewFacet(xsd.FacetMaxLength, []string{"1"}, false)}, false},
 		{"unknown whiteSpace", []xsd.Facet{ws("trim")}, false},
-		{"preserve and pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, []string{"a"}, false)}, false},
+		{"preserve and pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, []string{"a"}, false)}, true},
+		{"preserve and refused pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, []string{`\d{0,2000}`}, false)}, false},
+		{"preserve and empty pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, nil, false)}, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			parsed := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+elementOnlyDecl("", child, attribute)+`</xs:schema>`)

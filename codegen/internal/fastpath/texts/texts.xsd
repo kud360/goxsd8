@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:texts"
            targetNamespace="urn:texts" elementFormDefault="qualified">
   <xs:element name="string" type="xs:string"/>
   <xs:element name="normalized" type="xs:normalizedString"/>
@@ -55,6 +55,52 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+  <xs:simpleType name="leading">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="a."/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="stepped">
+    <xs:simpleType>
+      <xs:restriction base="t:leading">
+        <xs:pattern value=".b"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="either">
+    <xs:simpleType>
+      <xs:restriction base="xs:string">
+        <xs:pattern value="a"/>
+        <xs:pattern value="b+"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="trimmed">
+    <xs:simpleType>
+      <xs:restriction base="xs:token">
+        <xs:pattern value="a b"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="colonFree">
+    <xs:simpleType>
+      <xs:restriction base="xs:NCName">
+        <xs:pattern value="a:b|a"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="capped">
+    <xs:simpleType>
+      <xs:restriction base="xs:string">
+        <xs:pattern value="a+"/>
+        <xs:maxLength value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="named" type="xs:Name"/>
+  <xs:element name="ncname" type="xs:NCName"/>
+  <xs:element name="nmtoken" type="xs:NMTOKEN"/>
+  <xs:element name="lang" type="xs:language"/>
   <xs:element name="record">
     <xs:complexType>
       <xs:sequence>
@@ -90,6 +136,29 @@
       <xs:attribute name="by" type="xs:string"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="tagged">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="tag" maxOccurs="unbounded">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:pattern value="[a-z]+"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+        <xs:element name="lang" type="xs:language" minOccurs="0"/>
+        <xs:element name="token" type="xs:NMTOKEN" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="num">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:pattern value="[0-9]+"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="ref" type="xs:NCName"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="tokens">
     <xs:simpleType>
       <xs:list itemType="xs:token"/>
@@ -111,6 +180,23 @@
         <xs:simpleType>
           <xs:restriction base="xs:token">
             <xs:maxLength value="2"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:list>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="names">
+    <xs:simpleType>
+      <xs:list itemType="xs:Name"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="nmtokens" type="xs:NMTOKENS"/>
+  <xs:element name="codes">
+    <xs:simpleType>
+      <xs:list>
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:pattern value="[a-c]+"/>
           </xs:restriction>
         </xs:simpleType>
       </xs:list>

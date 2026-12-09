@@ -226,9 +226,9 @@ func TestGenerateDestination(t *testing.T) {
 	})
 	// The fast-file rule, for a target given no fast function: acceptedDoc's
 	// under a nil Backend, and, under strict's, which gives acceptedDoc's
-	// xs:string one, a document whose one element's xs:NMTOKEN carries the
-	// pattern facet the fast file declines.
-	declined := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="e" type="xs:NMTOKEN"/></xs:schema>`)
+	// xs:string one, a document whose one element's restriction of xs:string
+	// carries a pattern regex.Translate refuses, which the fast file declines.
+	declined := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="e"><xs:simpleType>`+refusedString+`</xs:simpleType></xs:element></xs:schema>`)
 	for _, tc := range []struct {
 		b      value.Backend
 		schema *xsd.Schema
