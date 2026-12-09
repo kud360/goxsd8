@@ -684,8 +684,8 @@ type member struct {
 
 // leafStages is what atomicLeaf gives a simple type: the leaf mapping a
 // lexical of it, and stages, the stages chained around that leaf, nil for a
-// chain that is its whiteSpace stage collapse alone: bool's, and big.Rat's
-// where its type has no bound.
+// chain that is its whiteSpace stage collapse alone: bool's, a date or time
+// datatype struct's, and big.Rat's where its type has no bound.
 type leafStages struct {
 	leaf   leaf
 	stages chainStages
@@ -2179,11 +2179,17 @@ func boundTest(expr string, bounds []bound) string {
 // and returns the stages it admits: whiteSpaceAlone collapse for AtomicBool,
 // nil, the collapse alone; stringStagesOf for AtomicString, its string
 // stages; decimalStagesOf for AtomicBigRat, the collapse alone where st has no
-// bound and its decimal stages otherwise; and integerStagesOf for an integer,
-// sized or AtomicBigInt, its integer stages.
+// bound and its decimal stages otherwise; temporalFacets for an a of a
+// datatype struct, fastTarget's of fastDatatypes, nil, the collapse alone;
+// and integerStagesOf for an integer, sized or AtomicBigInt, its integer
+// stages.
 func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (chainStages, bool, error) {
 	if a == goshape.AtomicBool {
 		ok, err := whiteSpaceAlone(schema, st)
+		return nil, ok, err
+	}
+	if _, isStruct := a.Datatype(); isStruct {
+		ok, err := temporalFacets(schema, st)
 		return nil, ok, err
 	}
 	if a == goshape.AtomicString {
@@ -2219,6 +2225,36 @@ func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 		return false, nil
 	}
 	return slices.Equal(eff[0].Facet().Values(), []string{"collapse"}), nil
+}
+
+// temporalFacets reports whether each effective facet of st, whose Go type is
+// a date or time datatype struct, is a whiteSpace facet whose {value} is
+// collapse, the {value} its primitive fixes, or an explicitTimezone facet
+// whose {value} is optional: neither fails a value (Datatypes §4.3.6,
+// §4.3.14.3 clause 3), so the fast file emits no stage but the collapse for
+// them. Any other facet, a bound, an enumeration, a pattern and an
+// explicitTimezone required or prohibited among them, declines st.
+func temporalFacets(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
+	eff, err := st.EffectiveFacets(schema)
+	if err != nil {
+		return false, err
+	}
+	for _, ef := range eff {
+		values := ef.Facet().Values()
+		switch ef.Facet().Kind() {
+		case xsd.FacetWhiteSpace:
+			if !slices.Equal(values, []string{"collapse"}) {
+				return false, nil
+			}
+		case xsd.FacetExplicitTimezone:
+			if !slices.Equal(values, []string{"optional"}) {
+				return false, nil
+			}
+		default:
+			return false, nil
+		}
+	}
+	return true, nil
 }
 
 // stringStagesOf classifies the effective facets of st, whose Go type is
@@ -2463,13 +2499,17 @@ func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.E
 
 // fastTarget returns the target fastFunction asks an Emitter for when a type is
 // declared over a: the bare Go type codec decodes a's values into, as
-// goshape.Atomic.Scalar gives it, for the atomics the package doc's "# The
-// Emitter seam" says the fast file covers. string, big.Int and big.Rat are
-// admitted by identity, not by their Kind, which would admit any string or
-// struct Scalar. string is AtomicString's, which goshape also gives xs:anyURI
-// and the special types, so stringStagesOf, not fastTarget, admits only
-// xs:string's derivations.
+// goshape.Atomic.Scalar gives it, or, for a datatype struct of
+// fastDatatypes, as goshape.Atomic.Struct does, for the atomics the package
+// doc's "# The Emitter seam" says the fast file covers. string, big.Int and
+// big.Rat are admitted by identity, not by their Kind, which would admit any
+// string or struct Scalar. string is AtomicString's, which goshape also gives
+// xs:anyURI and the special types, so stringStagesOf, not fastTarget, admits
+// only xs:string's derivations.
 func fastTarget(a goshape.Atomic) (reflect.Type, bool) {
+	if slices.Contains(fastDatatypes, a) {
+		return a.Struct()
+	}
 	t, ok := a.Scalar()
 	if !ok {
 		return nil, false
@@ -2478,6 +2518,15 @@ func fastTarget(a goshape.Atomic) (reflect.Type, bool) {
 		return t, true
 	}
 	return nil, false
+}
+
+// fastDatatypes are the Atomics of the datatype structs fastTarget admits, the
+// eight date and time datatypes of the package doc's "# The Emitter seam":
+// xs:dateTime's, xs:time's, xs:date's, xs:gYearMonth's, xs:gYear's,
+// xs:gMonthDay's, xs:gDay's and xs:gMonth's (Datatypes §3.3.7–§3.3.14).
+var fastDatatypes = []goshape.Atomic{
+	goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,
+	goshape.AtomicGYear, goshape.AtomicGMonthDay, goshape.AtomicGDay, goshape.AtomicGMonth,
 }
 
 // sizedOrBool reports whether t is of kind bool or a sized integer, int8 to

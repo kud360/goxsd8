@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="urn:temporals" targetNamespace="urn:temporals"
+           elementFormDefault="qualified">
+  <xs:element name="time" type="xs:string"/>
+  <xs:element name="date" type="xs:date"/>
+  <xs:element name="instant" type="xs:dateTime"/>
+  <xs:element name="clock" type="xs:time"/>
+  <xs:element name="yearMonth" type="xs:gYearMonth"/>
+  <xs:element name="year" type="xs:gYear"/>
+  <xs:element name="monthDay" type="xs:gMonthDay"/>
+  <xs:element name="day" type="xs:gDay"/>
+  <xs:element name="month" type="xs:gMonth"/>
+  <xs:element name="zoned" type="zonedDate"/>
+  <xs:element name="dates" type="dateList"/>
+  <xs:element name="years">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:gYear"/>
+        </xs:simpleType>
+        <xs:maxLength value="3"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="window">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="opens" type="xs:dateTime"/>
+        <xs:element name="at" type="xs:time" minOccurs="0"/>
+        <xs:element name="months" type="xs:gYearMonth" maxOccurs="unbounded"/>
+        <xs:element name="days" type="zonedDate" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="since" type="xs:date"/>
+      <xs:attribute name="every" type="xs:gDay" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:simpleType name="zonedDate">
+    <xs:restriction base="xs:date">
+      <xs:whiteSpace value="collapse"/>
+      <xs:explicitTimezone value="optional"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="dateList">
+    <xs:list itemType="xs:date"/>
+  </xs:simpleType>
+</xs:schema>
