@@ -451,12 +451,11 @@ type entryContent interface{ isEntryContent() }
 
 // simpleRoot is the content of a document element whose governing type is a
 // simple type of {variety} other than list: character content, which
-// decodeN, whose doc comment is header, maps through collapse and then
-// leaf.
+// decodeN, whose doc comment is header, maps through the leaf and stages
+// atomicLeaf gives the type.
 type simpleRoot struct {
-	header   string
-	leaf     leaf
-	collapse collapseStage
+	header string
+	leafStages
 }
 
 func (simpleRoot) isEntryContent() {}
@@ -499,15 +498,50 @@ type listCheck interface {
 	source(n string, target reflect.Type) (decl, test string, imports []string)
 }
 
-// countStage is the stage of a list type's length, minLength or maxLength
-// facet, which measures the list in items (cvc-length-valid,
-// cvc-minLength-valid and cvc-maxLength-valid, clause 2 each): the rule
-// constant it charges, that rule's title, Datatypes section and ID, the
-// comparison of the number of items with limit, the facet's {value}, that
-// fails it, and the requirement its message states.
-type countStage struct {
+// lengthLimit is one length, minLength or maxLength facet, as lengthLimitOf
+// reads it: the rule constant its stage charges, that rule's title, Datatypes
+// section and ID, the comparison of a length with limit, the facet's {value},
+// that fails it, and the requirement its stage's message states. The unit the
+// length is measured in is the structure holding it: a countStage's is the
+// list item, and a stringStages' the character.
+type lengthLimit struct {
 	constant, title, section, rule, fails, requirement string
 	limit                                              int
+}
+
+// lengthLimitOf returns the lengthLimit of f, ok true, where f is a length,
+// minLength or maxLength facet whose {value} is one lexical strconv.ParseInt
+// reads into an int that is not negative; ok is false for any other f, which
+// declines the fast function: the runtime path still decides the type.
+func lengthLimitOf(f xsd.Facet) (lengthLimit, bool) {
+	var limit lengthLimit
+	switch f.Kind() {
+	case xsd.FacetLength:
+		limit = lengthLimit{constant: "ruleLengthValid", title: "Length Valid", section: "4.3.1.3", rule: "cvc-length-valid", fails: "!=", requirement: "exactly"}
+	case xsd.FacetMinLength:
+		limit = lengthLimit{constant: "ruleMinLengthValid", title: "minLength Valid", section: "4.3.2.3", rule: "cvc-minLength-valid", fails: "<", requirement: "at least"}
+	case xsd.FacetMaxLength:
+		limit = lengthLimit{constant: "ruleMaxLengthValid", title: "maxLength Valid", section: "4.3.3.3", rule: "cvc-maxLength-valid", fails: ">", requirement: "at most"}
+	default:
+		return lengthLimit{}, false
+	}
+	values := f.Values()
+	if len(values) != 1 {
+		return lengthLimit{}, false
+	}
+	n, err := strconv.ParseInt(values[0], 10, 0)
+	if err != nil || n < 0 {
+		return lengthLimit{}, false
+	}
+	limit.limit = int(n)
+	return limit, true
+}
+
+// countStage is the stage of a list type's length, minLength or maxLength
+// facet, which measures the list in items (cvc-length-valid,
+// cvc-minLength-valid and cvc-maxLength-valid, clause 2 each).
+type countStage struct {
+	lengthLimit
 }
 
 func (s countStage) facet() string {
@@ -620,13 +654,44 @@ type member struct {
 	leafStages
 }
 
-// leafStages is what memberLeaf gives a leaf type: the leaf mapping a lexical
-// of it, and collapse, its whiteSpace stage collapse and the stages after it,
-// nil for a leaf whose whiteSpace is preserve, which gets no stage.
+// leafStages is what atomicLeaf gives a simple type: the leaf mapping a
+// lexical of it, and stages, the stages chained around that leaf, nil for
+// bool's, whose chain is its whiteSpace stage collapse alone.
 type leafStages struct {
-	leaf     leaf
-	collapse *collapseStage
+	leaf   leaf
+	stages chainStages
 }
+
+// whiteSpace is ls's whiteSpace stage: a stringStages' own, and collapse for
+// every other chain. chainStages is a closed sum, so its type assertion is
+// STYLE T2's sealed-sum exception.
+func (ls leafStages) whiteSpace() whiteSpace {
+	if s, isString := ls.stages.(stringStages); isString {
+		return s.whiteSpace
+	}
+	return collapseWS
+}
+
+// bare reports whether ls maps a lexical through the Emitter's function alone:
+// a stringStages whose whiteSpace is preserve and which has no length stage.
+func (ls leafStages) bare() bool {
+	s, isString := ls.stages.(stringStages)
+	return isString && s.whiteSpace == preserveWS && len(s.lengths) == 0
+}
+
+// whiteSpace is the {value} of a whiteSpace facet (rf-whiteSpace, Datatypes
+// §4.3.6), the stage a chain runs ahead of its Emitter's function. It copies
+// the shape of package value's unexported enum rather than sharing it, which
+// would export it without a consumer outside this package.
+type whiteSpace uint8
+
+const (
+	// preserveWS is preserve: the chain has no whiteSpace stage.
+	preserveWS whiteSpace = iota + 1
+	// collapseWS is collapse: each #x9, #xA and #xD is #x20, each run of
+	// #x20 is one, and none leads or trails.
+	collapseWS
+)
 
 // attributeUse is one of an elementOnly's attribute uses: the member of its
 // attribute declaration and its {required} (cvc-complex-type clause 3), which
@@ -654,18 +719,24 @@ type leaf struct {
 	appends *function
 }
 
-// collapseStage is the whiteSpace stage collapse ahead of a leaf and the
-// stages after it.
-type collapseStage struct {
-	// stages are the stages after the collapse, nil for a leaf with none.
-	stages chainStages
+// chainStages is the stages a leafStages chains around its leaf: an
+// integerStages, a decimalStages or a stringStages, which hold different
+// stages in different places, sealed by isChainStages, the sum STYLE T1 makes
+// of mutually exclusive fields. Only a stringStages carries a whiteSpace
+// stage other than collapse, so no other chain can be written with one.
+type chainStages interface{ isChainStages() }
+
+// stringStages is the whiteSpace stage and length stages a string chain runs
+// around the Emitter's function.
+type stringStages struct {
+	// whiteSpace is the stage ahead of the Emitter's function.
+	whiteSpace whiteSpace
+	// lengths are the length, minLength and maxLength facets, in {facets}
+	// order, each measured in characters after the Emitter's function.
+	lengths []lengthLimit
 }
 
-// chainStages is the stages a collapseStage chains after its collapse: an
-// integerStages or a decimalStages, which hold different stages in different
-// places, sealed by isChainStages, the sum STYLE T1 makes of mutually
-// exclusive fields.
-type chainStages interface{ isChainStages() }
+func (stringStages) isChainStages() {}
 
 // integerStages is the pattern and bound stages integerStagesOf admits, in
 // the order stagesSource renders them around the Emitter's function.
@@ -846,35 +917,33 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	// and integerBound and decimalBound are true once a rendered integer
 	// chain, or decimal chain, has a bound stage.
 	collapsed, pattern, listPatterned, integerBound, decimalBound := false, "", false, false, false
-	// chain renders the stages of c, the whiteSpace collapse ahead of a leaf,
-	// around the Emitter's function parse, as the body of a function
-	// returning result. chainStages is a closed sum, so its switch is STYLE
-	// T2's sealed-sum exception.
-	chain := func(c collapseStage, parse, result string) string {
-		collapsed = true
-		switch s := c.stages.(type) {
+	// chain renders ls's stages around the Emitter's function parse, as the
+	// body of a function returning result. chainStages is a closed sum, so
+	// its switch is STYLE T2's sealed-sum exception.
+	chain := func(ls leafStages, parse, result string) string {
+		collapsed = collapsed || ls.whiteSpace() == collapseWS
+		switch s := ls.stages.(type) {
 		case integerStages:
 			pattern = s.pattern
 			integerBound = integerBound || len(s.bounds) > 0
 		case decimalStages:
 			decimalBound = true
 		}
-		return stagesSource(c, parse, result)
+		return stagesSource(ls, parse, result)
 	}
 	// leafFunction returns the name of the function mapping ls's leaf in a
 	// decode function of the fast function whose type is n: the Emitter's
-	// function for a leaf whose whiteSpace is preserve, and otherwise the
-	// staged function, which it renders the first time a decode function
-	// calls it.
+	// function for a bare leaf, and otherwise the staged function, which it
+	// renders the first time a decode function calls it.
 	leafFunction := func(ls leafStages, n, staged string) string {
 		p := parse(ls.leaf, n)
-		if ls.collapse == nil {
+		if ls.bare() {
 			return p
 		}
-		body := chain(*ls.collapse, p, ls.leaf.target.String())
+		body := chain(ls, p, ls.leaf.target.String())
 		name, fresh := allocate(body, staged)
 		if fresh {
-			fmt.Fprintf(&parses, "\n%sfunc %s(lexical []byte) (%s, error) {\n%s", stagedHeader(name, *ls.collapse, ls.leaf.target), name, ls.leaf.target, body)
+			fmt.Fprintf(&parses, "\n%sfunc %s(lexical []byte) (%s, error) {\n%s", stagedHeader(name, ls), name, ls.leaf.target, body)
 		}
 		return name
 	}
@@ -910,9 +979,11 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 				decodes.WriteString(f.rootEntry())
 				roots = true
 			}
-			fmt.Fprintf(&decodes, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n%s", c.header, f.name, chain(c.collapse, parse(c.leaf, f.name), f.name))
-			bounds, ok := appendable(c.leaf, &c.collapse)
-			if !ok || f.element.Space == "" || slices.Contains(declared, "Append"+f.name) {
+			fmt.Fprintf(&decodes, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n%s", c.header, f.name, chain(c.leafStages, parse(c.leaf, f.name), f.name))
+			bounds, ok := appendable(c.leafStages)
+			// canonical renders the leaf's append function, which a leaf of
+			// target string, written as itself, never carries.
+			if !ok || c.leaf.appends == nil || f.element.Space == "" || slices.Contains(declared, "Append"+f.name) {
 				continue
 			}
 			startAppend()
@@ -1233,8 +1304,8 @@ func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 		return member{}, member{}, false
 	}
 	child, attr = c.children[0].member, c.uses[0].member
-	_, childOK := appendable(child.leaf, child.collapse)
-	_, attrOK := appendable(attr.leaf, attr.collapse)
+	_, childOK := appendable(child.leafStages)
+	_, attrOK := appendable(attr.leafStages)
 	ok = childOK && attrOK &&
 		f.element.Space != "" && child.name.Space == f.element.Space && attr.name.Space == ""
 	return child, attr, ok
@@ -1252,11 +1323,11 @@ func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 func (f fastFunc) appendEntry(child, attr member, callAttr, callChild string) string {
 	str := reflect.TypeFor[string]()
 	var bounded, attrBody, childBody string
-	attrBounds, _ := appendable(attr.leaf, attr.collapse)
+	attrBounds, _ := appendable(attr.leafStages)
 	if len(attrBounds) > 0 {
 		bounded = fmt.Sprintf("\tif s := v.%s; s != nil && (%s) {\n\t\treturn dst, errUnwritten\n\t}\n", attr.field, boundTest("*s", attrBounds))
 	}
-	childBounds, _ := appendable(child.leaf, child.collapse)
+	childBounds, _ := appendable(child.leafStages)
 	if len(childBounds) > 0 {
 		bounded += fmt.Sprintf("\tfor _, s := range v.%s {\n\t\tif %s {\n\t\t\treturn dst, errUnwritten\n\t\t}\n\t}\n", child.field, boundTest("s", childBounds))
 	}
@@ -1332,7 +1403,7 @@ func (f fastFunc) rootAppend(bounds []bound, call string, target reflect.Type) s
 
 // stagesSource renders the body, from its first statement to its closing
 // brace, of a function of a lexical that returns result: a simpleRoot's
-// decodeN and a staged function alike. The body chains c, the whiteSpace
+// decodeN and a staged function alike. The body chains ls's whiteSpace
 // collapse, then, for integer stages, the pattern stage, then parse, the
 // function the Emitter wrote, returning at once an *xsderr.Error it gives,
 // then each bound stage, and then parse's value converted to result, or its
@@ -1342,11 +1413,11 @@ func (f fastFunc) rootAppend(bounds []bound, call string, target reflect.Type) s
 // its bound stages. Each stage failing returns result's zero value.
 // chainStages is a closed sum, so its switch is STYLE T2's sealed-sum
 // exception.
-func stagesSource(c collapseStage, parse, result string) string {
+func stagesSource(ls leafStages, parse, result string) string {
 	var b strings.Builder
 	b.WriteString("\tnormalized := collapseWhiteSpace(lexical)\n")
 	call := fmt.Sprintf("\tv, err := %s(normalized)\n", parse)
-	switch s := c.stages.(type) {
+	switch s := ls.stages.(type) {
 	case integerStages:
 		fmt.Fprintf(&b, `	var zero %s
 	if !integerPattern.Match(normalized) {
@@ -1394,15 +1465,16 @@ func (bd bound) stage(compare string) string {
 }
 
 // stagedHeader renders the doc comment of the staged function name, which
-// maps the leaf of a member or of a listRoot's item to target through the
-// stages c: the collapse, then, for integer stages, the pattern stage before
-// the mapping and, where they have one, the bound stages after it, and, for
-// decimal stages, the bound stages after it. It names no declaration: the members and
-// items of more than one declaration share it. chainStages is a closed sum,
-// so its switch is STYLE T2's sealed-sum exception.
-func stagedHeader(name string, c collapseStage, target reflect.Type) string {
+// maps the leaf of a member or of a listRoot's item to its target through
+// ls's stages: the collapse, then, for integer stages, the pattern stage
+// before the mapping and, where they have one, the bound stages after it,
+// and, for decimal stages, the bound stages after it. It names no
+// declaration: the members and items of more than one declaration share it.
+// chainStages is a closed sum, so its switch is STYLE T2's sealed-sum
+// exception.
+func stagedHeader(name string, ls leafStages) string {
 	steps := "// %s collapses the whiteSpace of a lexical, then maps it to a\n// value of type %s.\n"
-	switch s := c.stages.(type) {
+	switch s := ls.stages.(type) {
 	case integerStages:
 		steps = "// %s collapses the whiteSpace of a lexical, matches it against\n// xs:integer's pattern, then maps it to a value of type %s.\n"
 		if len(s.bounds) > 0 {
@@ -1411,7 +1483,7 @@ func stagedHeader(name string, c collapseStage, target reflect.Type) string {
 	case decimalStages:
 		steps = "// %s collapses the whiteSpace of a lexical, maps it to a value of\n// type %s, then compares that value with the bounds of its type's\n// {facets}.\n"
 	}
-	return fmt.Sprintf(steps, name, target)
+	return fmt.Sprintf(steps, name, ls.leaf.target)
 }
 
 // fastFunction returns the fast function of the top-level element declaration
@@ -1488,17 +1560,17 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, b
 
 // simpleRootOf returns the simpleRoot of st, the governing type of the
 // top-level element declaration decl, whose type the walk named name, where
-// collapseLeaf admits st under b. Its header names decl and its Loc, rendered
+// atomicLeaf admits st under b. Its header names decl and its Loc, rendered
 // against base, and st, and states the stages as stagedHeader does.
 // chainStages is a closed sum, so its switch is STYLE T2's sealed-sum
 // exception.
 func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (simpleRoot, bool, error) {
-	l, stage, ok, err := e.collapseLeaf(st, b)
+	ls, ok, err := e.atomicLeaf(st, b)
 	if err != nil || !ok {
 		return simpleRoot{}, false, err
 	}
 	steps := "collapses the whiteSpace of a lexical of %[3]s, then maps it to a %[4]s"
-	switch s := stage.stages.(type) {
+	switch s := ls.stages.(type) {
 	case integerStages:
 		steps = "collapses the whiteSpace of a lexical of %[3]s, matches it against\n// xs:integer's pattern, then maps it to a %[4]s"
 		if len(s.bounds) > 0 {
@@ -1508,50 +1580,50 @@ func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, 
 		steps = "collapses the whiteSpace of a lexical of %[3]s, maps it to a %[4]s,\n// then compares that value with the bounds of its {facets}"
 	}
 	header := fmt.Sprintf("// decode%[4]s is generated from element %[1]s declared at %[2]s.\n// It "+steps+".\n", decl.Name().String(), headerLoc(base, decl.Loc()), typeName(st), name)
-	return simpleRoot{header: header, leaf: l, collapse: stage}, true, nil
+	return simpleRoot{header: header, leafStages: ls}, true, nil
 }
 
-// collapseLeaf returns the leaf of the simple type st and its whiteSpace stage
-// collapse, where the package doc's "# The Emitter seam" admits st: its
+// atomicLeaf returns the leaf of the simple type st and the stages chained
+// around it, where the package doc's "# The Emitter seam" admits st: its
 // governing mapping under b carries an Emitter, its Go type passes
 // fastTarget, its facets pass facetStages, and the Emitter passes emittedLeaf.
 // An ungoverned st, a list or union among them, answers the zero Mapping,
 // whose Emitter is nil, before goshape.AtomicType, which errs on one, reads
 // it.
-func (e *emitter) collapseLeaf(st *xsd.SimpleType, b value.Backend) (leaf, collapseStage, bool, error) {
+func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, bool, error) {
 	m, _, err := value.GoverningMapping(b, e.schema, st)
 	if err != nil || m.Emitter == nil {
-		return leaf{}, collapseStage{}, false, err
+		return leafStages{}, false, err
 	}
 	a, atomic, err := goshape.AtomicType(e.schema, st)
 	if err != nil || !atomic {
-		return leaf{}, collapseStage{}, false, err
+		return leafStages{}, false, err
 	}
 	target, ok := fastTarget(a)
 	if !ok {
-		return leaf{}, collapseStage{}, false, nil
+		return leafStages{}, false, nil
 	}
-	stage, ok, err := facetStages(e.schema, b, st, a)
+	stages, ok, err := facetStages(e.schema, b, st, a)
 	if err != nil || !ok {
-		return leaf{}, collapseStage{}, false, err
+		return leafStages{}, false, err
 	}
 	l, ok := emittedLeaf(m.Emitter, target)
 	if !ok {
-		return leaf{}, collapseStage{}, false, nil
+		return leafStages{}, false, nil
 	}
-	return l, stage, true, nil
+	return leafStages{leaf: l, stages: stages}, true, nil
 }
 
 // listRootOf returns the listRoot of st, a simple type of {variety} list
 // governing the top-level element declaration decl, whose type the walk named
 // name, where the package doc's "# The Emitter seam" admits st: memberLeaf
 // admits its {item type definition} under b, patternOf compiles each of its
-// pattern facets, strconv.ParseInt reads the {value} of each of its length,
-// minLength and maxLength facets into an int that is not negative, and
-// enumStageOf maps each member of its enumeration facet; a whiteSpace facet
-// must be collapse, and any other facet kind declines st. Its header names
-// decl and its Loc, rendered against base, and st, and states the stages
-// decodeSource renders, the facet kinds of its checks in their first order.
+// pattern facets, lengthLimitOf reads each of its length, minLength and
+// maxLength facets, and enumStageOf maps each member of its enumeration
+// facet; a whiteSpace facet must be collapse, and any other facet kind
+// declines st. Its header names decl and its Loc, rendered against base, and
+// st, and states the stages decodeSource renders, the facet kinds of its
+// checks in their first order.
 func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (listRoot, bool, error) {
 	item, err := st.Item(e.schema)
 	if err != nil {
@@ -1569,46 +1641,32 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 	var patterns []*regexp.Regexp
 	for _, ef := range eff {
 		values := ef.Facet().Values()
-		var stage countStage
 		switch ef.Facet().Kind() {
 		case xsd.FacetWhiteSpace:
 			if !slices.Equal(values, []string{"collapse"}) {
 				return listRoot{}, false, nil
 			}
-			continue
 		case xsd.FacetPattern:
 			re, ok := patternOf(values)
 			if !ok {
 				return listRoot{}, false, nil
 			}
 			patterns = append(patterns, re)
-			continue
-		case xsd.FacetLength:
-			stage = countStage{constant: "ruleLengthValid", title: "Length Valid", section: "4.3.1.3", rule: "cvc-length-valid", fails: "!=", requirement: "exactly"}
-		case xsd.FacetMinLength:
-			stage = countStage{constant: "ruleMinLengthValid", title: "minLength Valid", section: "4.3.2.3", rule: "cvc-minLength-valid", fails: "<", requirement: "at least"}
-		case xsd.FacetMaxLength:
-			stage = countStage{constant: "ruleMaxLengthValid", title: "maxLength Valid", section: "4.3.3.3", rule: "cvc-maxLength-valid", fails: ">", requirement: "at most"}
+		case xsd.FacetLength, xsd.FacetMinLength, xsd.FacetMaxLength:
+			limit, ok := lengthLimitOf(ef.Facet())
+			if !ok {
+				return listRoot{}, false, nil
+			}
+			checks = append(checks, countStage{limit})
 		case xsd.FacetEnumeration:
 			enum, ok, err := e.enumStageOf(st, item, ef.Facet(), b, ls.leaf.target)
 			if err != nil || !ok {
 				return listRoot{}, false, err
 			}
 			checks = append(checks, enum)
-			continue
 		default:
 			return listRoot{}, false, nil
 		}
-		if len(values) != 1 {
-			return listRoot{}, false, nil
-		}
-		n, err := strconv.ParseInt(values[0], 10, 0)
-		if err != nil || n < 0 {
-			//nolint:nilerr // a {value} no int holds declines the fast function: the runtime path still decides the type.
-			return listRoot{}, false, nil
-		}
-		stage.limit = int(n)
-		checks = append(checks, stage)
 	}
 	steps := []string{"splits a lexical of " + typeName(st) + " into its items at each run of white space"}
 	if len(patterns) > 0 {
@@ -1749,24 +1807,20 @@ func patternOf(values []string) (*regexp.Regexp, bool) {
 
 // memberLeaf returns the leafStages of td, the type of an elementOnly's member
 // or a listRoot's {item type definition}, where the package doc's "# The
-// Emitter seam" admits it: stringLeaf's leaf, with no stage, for xs:string
-// itself, compared by identity with the schema's builtin, and collapseLeaf's
-// leaf and stage for any other simple type.
+// Emitter seam" admits it: stringLeaf's leaf, bare, for xs:string itself,
+// compared by identity with the schema's builtin, and atomicLeaf's leaf and
+// stages for any other simple type.
 func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages, bool, error) {
 	builtin, _ := e.schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"})
 	if td == builtin {
 		l, ok, err := e.stringLeaf(td, b)
-		return leafStages{leaf: l}, ok, err
+		return leafStages{leaf: l, stages: stringStages{whiteSpace: preserveWS}}, ok, err
 	}
 	st, isSimple := td.(*xsd.SimpleType)
 	if !isSimple {
 		return leafStages{}, false, nil
 	}
-	l, stage, ok, err := e.collapseLeaf(st, b)
-	if err != nil || !ok {
-		return leafStages{}, false, err
-	}
-	return leafStages{leaf: l, collapse: &stage}, true, nil
+	return e.atomicLeaf(st, b)
 }
 
 // elementOnlyOf returns the elementOnly of t, the governing type of the
@@ -1923,22 +1977,24 @@ func emitted(literal string, imports []string, ok bool) bool {
 	return ok && strings.HasPrefix(literal, "func(") && !slices.ContainsFunc(imports, foreignImport)
 }
 
-// appendable returns the bounds of l, whose stages are c, that an Append
-// function compares a value of l with before writing it, ok true, where the
-// package doc's "# The Emitter seam" gives l an append: none for l of target
-// string, xs:string's, which is written as itself, and, for any other l, the
-// bounds of its integer stages, none for bool, where l carries an append
-// function and each bound's canonical form is a value of l's target. ok is
-// false for every other l. chainStages is a closed sum, so its switch is
-// STYLE T2's sealed-sum exception.
-func appendable(l leaf, c *collapseStage) ([]bound, bool) {
+// appendable returns the bounds of ls's leaf that an Append function compares
+// a value of it with before writing it, ok true, where the package doc's "#
+// The Emitter seam" gives ls an append: none for a bare ls of target string,
+// which is written as itself, and, for a leaf of any other target, the bounds
+// of its integer stages, none for bool, where the leaf carries an append
+// function and each bound's canonical form is a value of its target. ok is
+// false for every other ls, a string chain with a whiteSpace or length stage
+// among them, whose stages an Append function does not test. chainStages is a
+// closed sum, so its switch is STYLE T2's sealed-sum exception.
+func appendable(ls leafStages) ([]bound, bool) {
+	l := ls.leaf
 	if l.target == reflect.TypeFor[string]() {
-		return nil, true
+		return nil, ls.bare()
 	}
 	if l.appends == nil {
 		return nil, false
 	}
-	switch s := c.stages.(type) {
+	switch s := ls.stages.(type) {
 	case integerStages:
 		for _, bd := range s.bounds {
 			if !holds(l.target, bd.canonical) {
@@ -1978,32 +2034,26 @@ func boundTest(expr string, bounds []bound) string {
 
 // facetStages dispatches the facet test on a, the atomic st is declared over,
 // and returns the stages it admits: whiteSpaceAlone collapse for AtomicBool,
-// the collapse alone; decimalStagesOf for AtomicBigRat, the collapse and its
-// decimal stages, if any; and integerStagesOf for an integer, sized or
-// AtomicBigInt, the collapse and its integer stages.
-func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (collapseStage, bool, error) {
+// nil, the collapse alone; decimalStagesOf for AtomicBigRat, the collapse
+// alone where st has no bound and its decimal stages otherwise; and
+// integerStagesOf for an integer, sized or AtomicBigInt, its integer stages.
+func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (chainStages, bool, error) {
 	if a == goshape.AtomicBool {
 		ok, err := whiteSpaceAlone(schema, st, "collapse")
-		if err != nil || !ok {
-			return collapseStage{}, false, err
-		}
-		return collapseStage{}, true, nil
+		return nil, ok, err
 	}
 	if a == goshape.AtomicBigRat {
 		bounds, ok, err := decimalStagesOf(schema, b, st)
-		if err != nil || !ok {
-			return collapseStage{}, false, err
+		if err != nil || !ok || len(bounds) == 0 {
+			return nil, ok, err
 		}
-		if len(bounds) == 0 {
-			return collapseStage{}, true, nil
-		}
-		return collapseStage{stages: decimalStages{bounds: bounds}}, true, nil
+		return decimalStages{bounds: bounds}, true, nil
 	}
 	stages, ok, err := integerStagesOf(schema, b, st, a)
 	if err != nil || !ok {
-		return collapseStage{}, false, err
+		return nil, false, err
 	}
-	return collapseStage{stages: stages}, true, nil
+	return stages, true, nil
 }
 
 // whiteSpaceAlone reports whether the effective facets of st are exactly one

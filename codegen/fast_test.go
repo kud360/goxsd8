@@ -654,7 +654,7 @@ func TestAppendableBounds(t *testing.T) {
 		{"int8 128 exclusive", int8Leaf, bound{upper: true, strict: true, canonical: "128"}, false},
 		{"no append function", leaf{target: reflect.TypeFor[int8]()}, bound{canonical: "0"}, false},
 	} {
-		bounds, ok := appendable(tc.l, &collapseStage{stages: integerStages{bounds: []bound{tc.b}}})
+		bounds, ok := appendable(leafStages{leaf: tc.l, stages: integerStages{bounds: []bound{tc.b}}})
 		if ok != tc.ok || ok && !slices.Equal(bounds, []bound{tc.b}) {
 			t.Errorf("%s: appendable = (%v, %v), want ok %v", tc.name, bounds, ok, tc.ok)
 		}
@@ -1005,7 +1005,7 @@ func TestFacetStagesSizedBounds(t *testing.T) {
 		t.Errorf("facetStages(t, AtomicInt64) = (%+v, %v, %v), want ok false", stage, ok, err)
 	}
 	stage, ok, err := facetStages(schema, strict.New(), st, goshape.AtomicBigInt)
-	if s, isInteger := stage.stages.(integerStages); !ok || err != nil || !isInteger || len(s.bounds) != 0 {
+	if s, isInteger := stage.(integerStages); !ok || err != nil || !isInteger || len(s.bounds) != 0 {
 		t.Errorf("facetStages(xs:integer, AtomicBigInt) = (%+v, %v, %v), want integer stages of no bound, true", stage, ok, err)
 	}
 	if stage, ok, err := facetStages(schema, strict.New(), st, goshape.AtomicInt64); ok || err != nil {
