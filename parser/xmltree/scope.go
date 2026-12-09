@@ -1,6 +1,10 @@
 package xmltree
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/kud360/goxsd8/internal/xmlqname"
+)
 
 // binding is one prefix→namespace declaration. The empty prefix is the
 // default namespace (xmlns="…"); a non-empty prefix comes from xmlns:p="…".
@@ -43,8 +47,8 @@ func (s *scope) child(bindings []binding) *scope {
 // nsc-NoPrefixUndecl), or never declared is unbound: ok is false and the
 // caller reports an error with location.
 func (s *scope) lookup(prefix string) (uri string, ok bool) {
-	if prefix == xmlPrefix {
-		return XMLNamespaceURI, true
+	if space, ok := xmlqname.Predeclared(prefix); ok {
+		return space, true
 	}
 	for cur := s; cur != nil; cur = cur.parent {
 		for i := len(cur.bindings) - 1; i >= 0; i-- {

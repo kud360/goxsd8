@@ -70,7 +70,9 @@ Value implementations, parsing, validation, and generation live above them.
                                     in XML §3 xmlReserved's two reserved
                                     namespace names, the xml binding no
                                     declaration makes and the verdict on
-                                    one declaration.
+                                    one declaration, which parser/xmltree's
+                                    prefix lookup and declaration check
+                                    read.
                                   - internal/xmltok, encoding/xml's strict tokenizer
                                     forked to check names against internal/xmlname's
                                     5e tables, which parser/xmltree's reader and
@@ -111,7 +113,8 @@ Value implementations, parsing, validation, and generation live above them.
                  parser/xmltree  (position-tracking XML; imports xsderr,
                                   internal/xmldecl, internal/xmlenc,
                                   internal/xmlname, internal/xmlchar,
-                                  internal/qnamefmt and internal/xmltok only,
+                                  internal/xmlqname, internal/qnamefmt and
+                                  internal/xmltok only,
                                   and nothing else in the
                                   module — independent of the schema pipeline, not
                                   of the error currency. An internal/ leaf whose
@@ -315,6 +318,9 @@ lives there too, as `xmlchar.IsS`; its package doc names its readers. The
 `internal/xmlqname`, read by `validate`'s walk and `validate/jsonsrc`'s
 "$type" member (#2615), and by `codec` for the xsi:type naming an abstract
 {type definition}'s member and for an xs:QName or xs:NOTATION value.
+Namespaces in XML §3 `xmlReserved`'s reserved namespace names, the `xml`
+binding no declaration makes and the verdict on one declaration live there
+too, read by `parser/xmltree`'s prefix lookup and declaration check.
 
 **Give logic `xsd` and another library package both run one home in a
 stdlib-only `internal/<name>` leaf**; do not write it twice, and do not
