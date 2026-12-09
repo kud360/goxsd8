@@ -58,6 +58,8 @@ func TestResolve(t *testing.T) {
 		// is then handed as-is.
 		{"unparsable location falls through to path join", "http://example.com/a/main.xsd", "%zz.xsd", "http:/example.com/a/%zz.xsd"},
 		{"unparsable base falls through to path join", "http://%zz/main.xsd", "child.xsd", "http:/%zz/child.xsd"},
+		{"unparsable network-path base falls through to path join", "//%zz/main.xsd", "child.xsd", "/%zz/child.xsd"},
+		{"unparsable network-path location falls through to path clean", "main.xsd", "//%zz/child.xsd", "/%zz/child.xsd"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
