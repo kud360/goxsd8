@@ -182,14 +182,26 @@ func TestReservedMemberDeclines(t *testing.T) {
 			"jsonsrc: instance.json:1:20: ", `binds "a b", which is not an NCName; no xmlns:prefix attribute declares it, so bind an NCName prefix instead`},
 		{"$xmlns binding a prefix with a colon", `{"item":{"$xmlns":{"a:b":"urn:t"}}}`,
 			"jsonsrc: instance.json:1:20: ", `binds "a:b", which is not an NCName; no xmlns:prefix attribute declares it, so bind an NCName prefix instead`},
-		{"$xmlns binding xml", `{"item":{"$xmlns":{"xml":"http://www.w3.org/XML/1998/namespace"}}}`,
-			"jsonsrc: instance.json:1:20: ", `the "$xmlns" member of "item" binds the reserved prefix "xml", which every element binds already, so drop the binding`},
 		{"$xmlns binding xml to another namespace", `{"item":{"$xmlns":{"xml":"urn:foo"}}}`,
 			"jsonsrc: instance.json:1:20: ", `the "$xmlns" member of "item" binds the reserved prefix "xml" to "urn:foo", but every element binds it to http://www.w3.org/XML/1998/namespace and none to any other namespace name, so bind another prefix to "urn:foo" and use it in place of "xml" on the keys meant to be in that namespace`},
 		{"$xmlns binding xml to the empty string", `{"item":{"$xmlns":{"xml":""}}}`,
 			"jsonsrc: instance.json:1:20: ", `the "$xmlns" member of "item" binds the reserved prefix "xml", which every element binds already, so drop the binding`},
 		{"$xmlns binding xmlns", `{"item":{"$xmlns":{"xmlns":"urn:t"}}}`,
 			"jsonsrc: instance.json:1:20: ", `binds the reserved prefix "xmlns", which no element binds, so bind another prefix`},
+		{"$xmlns binding xmlns to its own namespace name", `{"item":{"$xmlns":{"xmlns":"http://www.w3.org/2000/xmlns/"}}}`,
+			"jsonsrc: instance.json:1:20: ", `the "$xmlns" member of "item" binds the reserved prefix "xmlns", which no element binds, so bind another prefix`},
+		{"$xmlns binding xml to the xmlns namespace name", `{"item":{"$xmlns":{"xml":"http://www.w3.org/2000/xmlns/"}}}`,
+			"jsonsrc: instance.json:1:20: ", `the "$xmlns" member of "item" binds the reserved prefix "xml" to "http://www.w3.org/2000/xmlns/", but every element binds it to http://www.w3.org/XML/1998/namespace`},
+		{"$xmlns binding a prefix to the XML namespace name", `{"item":{"$xmlns":{"o":"urn:o","p":"http://www.w3.org/XML/1998/namespace"},"a":"x"}}`,
+			"jsonsrc: instance.json:1:32: ", `the "$xmlns" member of "item" binds "p" to http://www.w3.org/XML/1998/namespace, the namespace name of the reserved prefix "xml", which Namespaces in XML xmlReserved forbids`},
+		{"$xmlns binding a prefix to the xmlns namespace name", `{"item":{"$xmlns":{"o":"urn:o","p":"http://www.w3.org/2000/xmlns/"},"a":"x"}}`,
+			"jsonsrc: instance.json:1:32: ", `the "$xmlns" member of "item" binds "p" to http://www.w3.org/2000/xmlns/, the namespace name of the reserved prefix "xmlns", which Namespaces in XML xmlReserved forbids`},
+		{"$xmlns binding the default to the XML namespace name", `{"item":{"$xmlns":{"":"http://www.w3.org/XML/1998/namespace"},"a":"x"}}`,
+			"jsonsrc: instance.json:1:20: ", `the "$xmlns" member of "item" binds the default namespace to http://www.w3.org/XML/1998/namespace, the namespace name of the reserved prefix "xml", which Namespaces in XML xmlReserved forbids`},
+		{"$xmlns binding the default to the xmlns namespace name", `{"item":{"$xmlns":{"":"http://www.w3.org/2000/xmlns/"},"a":"x"}}`,
+			"jsonsrc: instance.json:1:20: ", `the "$xmlns" member of "item" binds the default namespace to http://www.w3.org/2000/xmlns/, the namespace name of the reserved prefix "xmlns", which Namespaces in XML xmlReserved forbids`},
+		{"$xmlns binding xml to its own namespace name twice", `{"item":{"$xmlns":{"xml":"http://www.w3.org/XML/1998/namespace","xml":"http://www.w3.org/XML/1998/namespace"}}}`,
+			"jsonsrc: instance.json:1:65: ", `the "$xmlns" member of "item" binds "xml" twice; bind each prefix once`},
 		{"$xmlns undeclaring a prefix", `{"item":{"$xmlns":{"t":""}}}`,
 			"jsonsrc: instance.json:1:24: ", `binds "t" to the empty string; a prefix cannot be undeclared, so bind it to a namespace name or drop the binding`},
 	} {
@@ -206,6 +218,19 @@ func TestReservedMemberDeclines(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestXMLBindingAdmitted pins the "$xmlns" binding of xml to its own namespace
+// name as its XML twin xmlns:xml="…" is assessed, which Namespaces in XML §3
+// xmlReserved says MAY be declared: a no-op, held as any binding is, so that
+// an "xml:" QName still resolves to the XML namespace.
+func TestXMLBindingAdmitted(t *testing.T) {
+	v := validatorOver(t, typeSchema)
+	const xmlDecl = `xmlns:xml="http://www.w3.org/XML/1998/namespace"`
+	twin(t, v, `{"item":{"$xmlns":{"xml":"http://www.w3.org/XML/1998/namespace"},"a":"x"}}`,
+		`<item xmlns="urn:t" `+xmlDecl+`><a>x</a></item>`, none)
+	twin(t, v, `{"names":{"$xmlns":{"xml":"http://www.w3.org/XML/1998/namespace"},"q":["xml:lang"]}}`,
+		`<names xmlns="urn:t" `+xmlDecl+`><q>xml:lang</q></names>`, none)
 }
 
 // openContentSchema gives x, of type dt, a ·locally declared type· under four

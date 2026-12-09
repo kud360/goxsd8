@@ -76,8 +76,10 @@ Value implementations, parsing, validation, and generation live above them.
                                     and internal/xmltok's name translation,
                                     value's QName prefix lookup,
                                     xpath's static-context prefix lookup
-                                    and fn:in-scope-prefixes, and codec's
-                                    Append and Decode read.
+                                    and fn:in-scope-prefixes, codec's
+                                    Append and Decode, and
+                                    validate/jsonsrc's "$xmlns" check and
+                                    prefixed keys read.
                                   - internal/xmltok, encoding/xml's strict tokenizer
                                     forked to check names against internal/xmlname's
                                     5e tables, which parser/xmltree's reader and
@@ -328,8 +330,9 @@ Namespaces in XML §3 `xmlReserved`'s reserved namespace names, the `xml`
 binding no declaration makes and the verdict on one declaration live there
 too, read by `parser/xmltree`'s prefix lookup and declaration check and
 `internal/xmltok`'s name translation, `value`'s QName prefix lookup, and
-`xpath`'s static-context prefix lookup and `fn:in-scope-prefixes`, and
-`codec`'s `Append` and `Decode`.
+`xpath`'s static-context prefix lookup and `fn:in-scope-prefixes`,
+`codec`'s `Append` and `Decode`, and `validate/jsonsrc`'s `"$xmlns"` check
+and prefixed keys.
 
 **Give logic `xsd` and another library package both run one home in a
 stdlib-only `internal/<name>` leaf**; do not write it twice, and do not

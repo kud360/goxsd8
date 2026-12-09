@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/kud360/goxsd8/internal/xmlqname"
 	"github.com/kud360/goxsd8/validate"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
@@ -21,10 +22,6 @@ var (
 	_ validate.Text      = (*text)(nil)
 	_ validate.Attribute = (*attribute)(nil)
 )
-
-// xmlNamespace is the namespace name the prefix "xml" is bound to in every
-// element's [in-scope namespaces] (Namespaces in XML §3).
-const xmlNamespace = "http://www.w3.org/XML/1998/namespace"
 
 // xsiNil is the expanded name of the xsi:nil attribute a null value presents
 // (walker.nilled), and xsiType that of the xsi:type attribute a "$type"
@@ -65,12 +62,13 @@ func (s *scope) lookup(prefix string) (string, bool) {
 }
 
 // bound is the namespace name the non-empty prefix is bound to in s: "xml"
-// everywhere, as Namespaces in XML §3 binds it, and any other prefix through
+// everywhere, as Namespaces in XML §3 binds it (xmlqname.Predeclared), its
+// own "$xmlns" binding, if any, never read, and any other prefix through
 // lookup. It is what a prefixed key (walker.keyName) and an element's
 // prefixed QNames (element.LookupPrefix) resolve through.
 func (s *scope) bound(prefix string) (string, bool) {
-	if prefix == "xml" {
-		return xmlNamespace, true
+	if space, ok := xmlqname.Predeclared(prefix); ok {
+		return space, true
 	}
 	return s.lookup(prefix)
 }
