@@ -12,6 +12,7 @@ import (
 	"github.com/kud360/goxsd8/internal/declared"
 	"github.com/kud360/goxsd8/internal/goname"
 	"github.com/kud360/goxsd8/internal/goshape"
+	"github.com/kud360/goxsd8/internal/xmlqname"
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/validate"
 	"github.com/kud360/goxsd8/validate/xmlsrc"
@@ -1608,7 +1609,7 @@ func rawNamespaces(ns reflect.Value, start *xmltree.StartElement) {
 		add("", space)
 	}
 	for _, n := range start.InScopePrefixes() {
-		if n.Prefix() == "xml" {
+		if _, ok := xmlqname.Predeclared(n.Prefix()); ok {
 			continue
 		}
 		add(n.Prefix(), n.URI())

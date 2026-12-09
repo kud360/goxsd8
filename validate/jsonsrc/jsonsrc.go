@@ -567,7 +567,7 @@ func (w *walker) rootMember(key string, sc *scope, scalar bool, loc xsderr.Loc) 
 		return nil, w.declinef(loc, "root member %q names top-level element declarations of %d expanded names (%s and %s); an unprefixed key does not choose between them, and a prefixed one, \"p:%s\", names one",
 			key, len(match), match[0].Name().Display(), match[1].Name().Display(), key)
 	}
-	inXML := slices.IndexFunc(match, func(d xsd.ElementDeclaration) bool { return d.Name().Space == xmlNamespace })
+	inXML := slices.IndexFunc(match, func(d xsd.ElementDeclaration) bool { return d.Name().Space == xmlqname.XMLNamespace })
 	if inXML < 0 {
 		return nil, w.declinef(loc, "root member %q names top-level element declarations of %d expanded names (%s and %s); an unprefixed key does not choose between them, and a root whose value is a scalar or null has no object for a \"$xmlns\" member to lead, so \"xml\" is the one prefix bound there and no key names any of them with this value",
 			key, len(match), match[0].Name().Display(), match[1].Name().Display())
@@ -636,7 +636,7 @@ func (w *walker) keyName(key string, o *object, sc *scope, scalarRoot bool, loc 
 		return keyName{}, w.declinef(loc, "member %q: no \"$xmlns\" in scope binds its prefix %q; a namespace declaration is a \"$xmlns\" member, {%q:\"<namespace name>\"}, leading the object of the element it scopes, and never an xmlns: key", key, prefix, key[len(prefix)+1:])
 	}
 	if !ok && scalarRoot {
-		return keyName{}, w.declinef(loc, "member %q: no \"$xmlns\" in scope binds its prefix %q, and a root whose value is a scalar or null has no object for a \"$xmlns\" member to lead, so \"xml\" is the one prefix bound there; key it {\"xml:%s\":...} for the element of that local name in the namespace %s, or by its local name alone, {%q:...}, which names the top-level element declaration of that local name where exactly one carries it", key, prefix, key[len(prefix)+1:], xmlNamespace, key[len(prefix)+1:])
+		return keyName{}, w.declinef(loc, "member %q: no \"$xmlns\" in scope binds its prefix %q, and a root whose value is a scalar or null has no object for a \"$xmlns\" member to lead, so \"xml\" is the one prefix bound there; key it {\"xml:%s\":...} for the element of that local name in the namespace %s, or by its local name alone, {%q:...}, which names the top-level element declaration of that local name where exactly one carries it", key, prefix, key[len(prefix)+1:], xmlqname.XMLNamespace, key[len(prefix)+1:])
 	}
 	if !ok {
 		return keyName{}, w.declinef(loc, "member %q: no \"$xmlns\" in scope binds its prefix %q; a prefixed key names the expanded name its prefix's binding gives it, so bind %q in a \"$xmlns\" member, {%q:\"<namespace name>\"}, leading the object of the element the key names or is an attribute of, or of an ancestor", key, prefix, prefix, prefix)
@@ -1407,7 +1407,7 @@ func (w *walker) wildcardMember(o *object, key string, k keyName, loc xsderr.Loc
 		if o.attributeWildcard != nil {
 			return attributeMember{name: k.name}, nil
 		}
-		if k.name.Space == xmlNamespace {
+		if k.name.Space == xmlqname.XMLNamespace {
 			return nil, w.declinef(loc, "member %q names no child element declaration and no attribute use of the type of %s, and its prefix puts it in the namespace %s; the mapping names no child element in the xml namespace", key, o.owner.Display(), k.name.Space)
 		}
 		return w.namedChild(k.name), nil
@@ -1467,7 +1467,7 @@ func fixedNamespace(wildcards []xsd.Wildcard) (uri, why string, ok bool) {
 		return "", fmt.Sprintf("enumerates %d namespaces; an unprefixed key does not choose between them", len(fixed)), false
 	}
 	uri, _ = fixed[0].URI() // "" for ·absent·, a QName's no-namespace Space
-	if uri == xsd.XMLSchemaInstanceNS || uri == xmlNamespace {
+	if uri == xsd.XMLSchemaInstanceNS || uri == xmlqname.XMLNamespace {
 		return "", fmt.Sprintf("enumerates the namespace %s alone; the mapping names no key in the xsi or xml namespace", uri), false
 	}
 	return uri, "", true
@@ -1866,13 +1866,13 @@ func (w *walker) typeMember(e *element, tok json.Token, loc xsderr.Loc) (*attrib
 // whose every member binds its key, a prefix, to its string value, a namespace
 // name. It declines any other value; a member whose value is not a string; a
 // non-empty prefix that is no NCName, which no xmlns:prefix attribute can
-// declare (Namespaces in XML [2] PrefixedAttName); a prefix bound twice; the
-// prefixes "xml" and "xmlns", which Namespaces in XML §3 reserves, "xml" being
-// bound already (element.LookupPrefix) — the decline says to drop an "xml"
-// binding to that namespace name or to "", and to bind another prefix for any
-// other; and a non-empty prefix bound to the empty string, which would
-// undeclare it. The empty prefix may be bound, and is shadowed: the element's
-// default namespace stays its own namespace name (package doc).
+// declare (Namespaces in XML [2] PrefixedAttName); a binding Namespaces in XML
+// §3 xmlReserved forbids (reservedBinding); a non-empty prefix bound to the
+// empty string, which would undeclare it (nsc-NoPrefixUndecl); and a prefix
+// bound twice. "xml" bound to its own namespace name is held, a no-op, since
+// scope.bound answers "xml" before any binding. The empty prefix may be bound,
+// and is shadowed: the element's default namespace stays its own namespace
+// name (package doc).
 func (w *walker) xmlns(key string) ([]binding, error) {
 	tok, loc, err := w.token()
 	if err != nil {
@@ -1902,14 +1902,8 @@ func (w *walker) xmlns(key string) ([]binding, error) {
 		if prefix != "" && !xmlname.IsNCName(prefix) {
 			return nil, w.declinef(loc, "the \"$xmlns\" member of %q binds %q, which is not an NCName; no xmlns:prefix attribute declares it, so bind an NCName prefix instead", key, prefix)
 		}
-		if prefix == "xml" && uri != xmlNamespace && uri != "" {
-			return nil, w.declinef(loc, "the \"$xmlns\" member of %q binds the reserved prefix %q to %q, but every element binds it to %s and none to any other namespace name, so bind another prefix to %q and use it in place of %q on the keys meant to be in that namespace", key, prefix, uri, xmlNamespace, uri, prefix)
-		}
-		if prefix == "xml" {
-			return nil, w.declinef(loc, "the \"$xmlns\" member of %q binds the reserved prefix %q, which every element binds already, so drop the binding", key, prefix)
-		}
-		if prefix == "xmlns" {
-			return nil, w.declinef(loc, "the \"$xmlns\" member of %q binds the reserved prefix %q, which no element binds, so bind another prefix", key, prefix)
+		if err := w.reservedBinding(key, prefix, uri, loc); err != nil {
+			return nil, err
 		}
 		if prefix != "" && uri == "" {
 			return nil, w.declinef(vloc, "the \"$xmlns\" member of %q binds %q to the empty string; a prefix cannot be undeclared, so bind it to a namespace name or drop the binding", key, prefix)
@@ -1919,6 +1913,32 @@ func (w *walker) xmlns(key string) ([]binding, error) {
 		}
 		bindings = append(bindings, binding{prefix: prefix, uri: uri})
 	}
+}
+
+// reservedBinding declines, at loc, the binding of prefix, "" for the default,
+// to uri in the "$xmlns" member of key where xmlqname.Reserved's verdict on it
+// is not Admitted, with each verdict's own message.
+func (w *walker) reservedBinding(key, prefix, uri string, loc xsderr.Loc) error {
+	var owner string
+	switch xmlqname.Reserved(prefix, uri) {
+	case xmlqname.Admitted:
+		return nil
+	case xmlqname.DeclaresXMLNS:
+		return w.declinef(loc, "the \"$xmlns\" member of %q binds the reserved prefix %q, which no element binds, so bind another prefix", key, prefix)
+	case xmlqname.RebindsXML:
+		if uri == "" {
+			return w.declinef(loc, "the \"$xmlns\" member of %q binds the reserved prefix %q, which every element binds already, so drop the binding", key, prefix)
+		}
+		return w.declinef(loc, "the \"$xmlns\" member of %q binds the reserved prefix %q to %q, but every element binds it to %s and none to any other namespace name, so bind another prefix to %q and use it in place of %q on the keys meant to be in that namespace", key, prefix, uri, xmlqname.XMLNamespace, uri, prefix)
+	case xmlqname.BindsXMLNamespace:
+		owner = "xml"
+	case xmlqname.BindsXMLNSNamespace:
+		owner = "xmlns"
+	}
+	if prefix == "" {
+		return w.declinef(loc, "the \"$xmlns\" member of %q binds the default namespace to %s, the namespace name of the reserved prefix %q, which Namespaces in XML xmlReserved forbids", key, uri, owner)
+	}
+	return w.declinef(loc, "the \"$xmlns\" member of %q binds %q to %s, the namespace name of the reserved prefix %q, which Namespaces in XML xmlReserved forbids", key, prefix, uri, owner)
 }
 
 // declaredType is decl's {type definition}, which must resolve, tokLoc

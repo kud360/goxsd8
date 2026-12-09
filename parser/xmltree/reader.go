@@ -12,6 +12,7 @@ import (
 	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/internal/xmldecl"
 	"github.com/kud360/goxsd8/internal/xmlenc"
+	"github.com/kud360/goxsd8/internal/xmlqname"
 	"github.com/kud360/goxsd8/internal/xmltok"
 	"github.com/kud360/goxsd8/xsderr"
 )
@@ -559,40 +560,39 @@ func (r *Reader) startElement(tag xml.Name, attrs []rawAttr, loc xsderr.Loc) (*S
 // checkReserved enforces Namespaces in XML §3 xmlReserved, the constraint
 // "Reserved Prefixes and Namespace Names", over an element's namespace
 // declarations, attrs, as the package doc's "Namespace-scoped" contract
-// states its rejection, returning the first fault in document order at the
-// declaration's own name (rawAttr). Unlike checkUndeclarations it reads no
-// version label, and startElement calls it first, so xmlns:xml="" is charged
-// here in either XML version. A declaration of the prefix xmlns is charged
-// whatever its value, before the value is read.
+// states its rejection, from internal/xmlqname's verdict, returning the
+// first fault in document order at the declaration's own name (rawAttr).
+// Unlike checkUndeclarations it reads no version label, and startElement
+// calls it first, so xmlns:xml="" is charged here in either XML version. A
+// declaration of the prefix xmlns is charged whatever its value, before the
+// value is read.
 func checkReserved(attrs []rawAttr) error {
 	for _, ra := range attrs {
 		a := ra.attr
+		prefix, ok := declaredPrefix(a)
+		if !ok {
+			continue
+		}
 		name := rawName(a.Name)
-		owner := reservedOwner(a.Value)
-		switch {
-		case a.Name.Space == xmlnsPrefix && a.Name.Local == xmlnsPrefix:
+		var owner string
+		switch xmlqname.Reserved(prefix, a.Value) {
+		case xmlqname.Admitted:
+			continue
+		case xmlqname.DeclaresXMLNS:
 			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q declares the prefix xmlns, which Namespaces in XML xmlReserved forbids", name, a.Value)
-		case a.Name.Space == xmlnsPrefix && a.Name.Local == xmlPrefix && a.Value != XMLNamespaceURI:
+		case xmlqname.RebindsXML:
 			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q declares the prefix xml with a value other than %s, which Namespaces in XML xmlReserved forbids", name, a.Value, XMLNamespaceURI)
-		case a.Name.Space == xmlnsPrefix && a.Name.Local != xmlPrefix && owner != "":
-			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q binds the prefix %s to %s, the namespace name of the prefix %s, which Namespaces in XML xmlReserved forbids", name, a.Value, a.Name.Local, a.Value, owner)
-		case a.Name.Space == "" && a.Name.Local == xmlnsPrefix && owner != "":
+		case xmlqname.BindsXMLNamespace:
+			owner = xmlPrefix
+		case xmlqname.BindsXMLNSNamespace:
+			owner = xmlnsPrefix
+		}
+		if prefix == "" {
 			return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q declares %s, the namespace name of the prefix %s, as the default namespace, which Namespaces in XML xmlReserved forbids", name, a.Value, a.Value, owner)
 		}
+		return xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q binds the prefix %s to %s, the namespace name of the prefix %s, which Namespaces in XML xmlReserved forbids", name, a.Value, prefix, a.Value, owner)
 	}
 	return nil
-}
-
-// reservedOwner returns the reserved prefix uri is bound to by definition
-// (Namespaces in XML §3 xmlReserved), or "" for any other uri.
-func reservedOwner(uri string) string {
-	switch uri {
-	case XMLNamespaceURI:
-		return xmlPrefix
-	case xmlnsNamespaceURI:
-		return xmlnsPrefix
-	}
-	return ""
 }
 
 // checkUndeclarations enforces Namespaces in XML 1.0's nsc-NoPrefixUndecl: "In
@@ -667,8 +667,7 @@ func (r *Reader) currentScope() *scope {
 }
 
 // bindingsOf extracts the namespace declarations from an element's raw
-// attributes, in document order. RawToken reports xmlns:p as {Space:"xmlns",
-// Local:"p"} and the default xmlns as {Space:"", Local:"xmlns"}. It charges a
+// attributes (declaredPrefix), in document order. It charges a
 // declaration of the prefix an earlier one declares, xmlns twice included, as
 // the package doc's "Namespace-scoped" contract states, so no scope link
 // holds two bindings of one prefix.
@@ -676,13 +675,11 @@ func bindingsOf(attrs []rawAttr) ([]binding, error) {
 	var bs []binding
 	for _, ra := range attrs {
 		a := ra.attr
-		if !isDeclaration(a) {
+		prefix, ok := declaredPrefix(a)
+		if !ok {
 			continue
 		}
-		b := binding{prefix: "", uri: a.Value}
-		if a.Name.Space == xmlnsPrefix {
-			b.prefix = a.Name.Local
-		}
+		b := binding{prefix: prefix, uri: a.Value}
 		for _, prev := range bs {
 			if prev.prefix == b.prefix {
 				return nil, xsderr.New(xsderr.RuleXMLWellFormed, ra.loc, "namespace declaration %s=%q repeats the attribute name of an earlier declaration on the same start tag, but XML 1.0 WFC: Unique Att Spec allows an attribute name only once per tag", rawName(a.Name), a.Value)
@@ -737,10 +734,19 @@ func resolveAttrs(attrs []rawAttr, s *scope) ([]Attribute, error) {
 // isDeclaration reports whether a raw attribute is a namespace declaration
 // (xmlns or xmlns:p) rather than a real attribute.
 func isDeclaration(a xml.Attr) bool {
+	_, ok := declaredPrefix(a)
+	return ok
+}
+
+// declaredPrefix is the prefix a raw attribute declares, "" for the default,
+// and true, where it is a namespace declaration: RawToken reports xmlns:p as
+// {Space:"xmlns", Local:"p"} and the default xmlns as {Space:"",
+// Local:"xmlns"}.
+func declaredPrefix(a xml.Attr) (prefix string, ok bool) {
 	if a.Name.Space == xmlnsPrefix {
-		return true
+		return a.Name.Local, true
 	}
-	return a.Name.Space == "" && a.Name.Local == xmlnsPrefix
+	return "", a.Name.Space == "" && a.Name.Local == xmlnsPrefix
 }
 
 // emptyQNamePart reports whether n, an element or attribute name as

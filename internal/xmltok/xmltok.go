@@ -21,6 +21,7 @@ import (
 
 	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/internal/xmlname"
+	"github.com/kud360/goxsd8/internal/xmlqname"
 )
 
 // A Decoder reads XML tokens from one input stream, as encoding/xml's
@@ -115,24 +116,22 @@ func (d *Decoder) Token() (xml.Token, error) {
 	return t, nil
 }
 
-const (
-	xmlURL      = "http://www.w3.org/XML/1998/namespace"
-	xmlnsPrefix = "xmlns"
-	xmlPrefix   = "xml"
-)
+const xmlnsPrefix = "xmlns"
 
-// translate replaces n's prefix with the namespace URL bound to it. The
-// default namespace applies to element names only.
+// translate replaces n's prefix with the namespace URL bound to it, the
+// prefix xml's through xmlqname.Predeclared. The default namespace applies to
+// element names only.
 func (d *Decoder) translate(n *xml.Name, isElementName bool) {
 	switch {
 	case n.Space == xmlnsPrefix:
 		return
 	case n.Space == "" && !isElementName:
 		return
-	case n.Space == xmlPrefix:
-		n.Space = xmlURL
 	case n.Space == "" && n.Local == xmlnsPrefix:
 		return
+	}
+	if space, ok := xmlqname.Predeclared(n.Space); ok {
+		n.Space = space
 	}
 	if v, ok := d.ns[n.Space]; ok {
 		n.Space = v

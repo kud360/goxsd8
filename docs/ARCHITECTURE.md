@@ -15,8 +15,9 @@ Value implementations, parsing, validation, and generation live above them.
                  internal/...    (leaves: helpers over the standard library, unexportable
                                   because they are nobody's API. Each imports only the
                                   standard library, except internal/xmltok, whose
-                                  two module edges, to internal/xmlname and
-                                  internal/xmlchar, and internal/xmldecl's and
+                                  three module edges, to internal/xmlname,
+                                  internal/xmlchar and internal/xmlqname, and
+                                  internal/xmldecl's and
                                   internal/xmlqname's one edge each, to
                                   internal/xmlchar, are the only
                                   internal-on-internal edges, and
@@ -66,7 +67,18 @@ Value implementations, parsing, validation, and generation live above them.
                                     member selection must resolve alike, and of an
                                     xs:QName or
                                     xs:NOTATION value codec decodes into
-                                    QName's datatype struct.
+                                    QName's datatype struct; and Namespaces
+                                    in XML §3 xmlReserved's two reserved
+                                    namespace names, the xml binding no
+                                    declaration makes and the verdict on
+                                    one declaration, which parser/xmltree's
+                                    prefix lookup and declaration check,
+                                    internal/xmltok's name translation,
+                                    value's QName prefix lookup, xpath's
+                                    static-context prefix lookup and
+                                    fn:in-scope-prefixes, codec's Append
+                                    and Decode, and validate/jsonsrc's
+                                    "$xmlns" check and prefixed keys read.
                                   - internal/xmltok, encoding/xml's strict tokenizer
                                     forked to check names against internal/xmlname's
                                     5e tables, which parser/xmltree's reader and
@@ -94,7 +106,8 @@ Value implementations, parsing, validation, and generation live above them.
                  internal/declared (the clause naming a schema's top-level element
                                   declarations that validate's undeclared-root charge and
                                   codec's undeclared-name refusal carry; imports xsd)
-                 value           (value-space contracts, facet pipeline; imports xsd, xsderr, regex)
+                 value           (value-space contracts, facet pipeline; imports xsd, xsderr, regex,
+                                  and internal/xmlqname for the prefix xml's binding)
                  value/backendtest (conformance kit for any backend; imports value, xsd, xsderr and builtin)
                  builtin         (the generated TypeSpec table and Seed; imports value, xsd, xsderr)
    builtin/strict  builtin/native  <user backends>   (implement value contracts; builtin/strict
@@ -107,7 +120,8 @@ Value implementations, parsing, validation, and generation live above them.
                  parser/xmltree  (position-tracking XML; imports xsderr,
                                   internal/xmldecl, internal/xmlenc,
                                   internal/xmlname, internal/xmlchar,
-                                  internal/qnamefmt and internal/xmltok only,
+                                  internal/xmlqname, internal/qnamefmt and
+                                  internal/xmltok only,
                                   and nothing else in the
                                   module — independent of the schema pipeline, not
                                   of the error currency. An internal/ leaf whose
@@ -116,8 +130,8 @@ Value implementations, parsing, validation, and generation live above them.
                                   it never imports regex — see the XML-production
                                   ruling below)
                  loader          (schema resolution interfaces)
-                 xpath           (XPath 2.0 engine; imports xsd, value, regex, xsderr
-                                  and internal/xmlchar)
+                 xpath           (XPath 2.0 engine; imports xsd, value, regex, xsderr,
+                                  internal/xmlchar and internal/xmlqname)
                  icpath          (the §3.11.6.2/§3.11.6.3 identity-constraint path
                                   subset whole: the grammar, the two SCCs over it
                                   and the streaming matcher; imports xsd, xsderr,
@@ -236,8 +250,8 @@ imports `icpath`, `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd
 `value`, `regex`, `internal/goname` and `internal/goshape` (its section says what ships).
 `xpath` has left this note: it exports the CTA compile, evaluate and
 statically-check entry points, and the assertion compile and evaluate ones,
-and imports `xsd`, `value`, `regex`, `xsderr` and
-`internal/xmlchar` for real (its section says which tiers are shipped).
+and imports `xsd`, `value`, `regex`, `xsderr`,
+`internal/xmlchar` and `internal/xmlqname` for real (its section says which tiers are shipped).
 
 **[2] The infoset seam, the assessment skeleton, the XML adapter and the
 JSON adapter ship; the BER adapter does not.** `validate` exports the infoset views,
@@ -311,6 +325,13 @@ lives there too, as `xmlchar.IsS`; its package doc names its readers. The
 `internal/xmlqname`, read by `validate`'s walk and `validate/jsonsrc`'s
 "$type" member (#2615), and by `codec` for the xsi:type naming an abstract
 {type definition}'s member and for an xs:QName or xs:NOTATION value.
+Namespaces in XML §3 `xmlReserved`'s reserved namespace names, the `xml`
+binding no declaration makes and the verdict on one declaration live there
+too, read by `parser/xmltree`'s prefix lookup and declaration check,
+`internal/xmltok`'s name translation, `value`'s QName prefix lookup,
+`xpath`'s static-context prefix lookup and `fn:in-scope-prefixes`, `codec`'s
+`Append` and `Decode`, and `validate/jsonsrc`'s `"$xmlns"` check and prefixed
+keys.
 
 **Give logic `xsd` and another library package both run one home in a
 stdlib-only `internal/<name>` leaf**; do not write it twice, and do not
