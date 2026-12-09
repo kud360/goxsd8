@@ -1140,8 +1140,10 @@
 // either
 //
 //   - a simple type of {variety} atomic whose Go type is over bool, big.Int,
-//     big.Rat or a sized integer, int8 to uint64, or whose {primitive type
-//     definition} is xs:string;
+//     big.Rat or a sized integer, int8 to uint64, or is the datatype struct of
+//     xs:dateTime, xs:time, xs:date, xs:gYearMonth, xs:gYear, xs:gMonthDay,
+//     xs:gDay or xs:gMonth, or whose {primitive type definition} is
+//     xs:string;
 //   - a simple type of {variety} list whose {item type definition} is a leaf
 //     type and whose facets are none but a whiteSpace collapse, a pattern
 //     each of whose values regex.Translate translates and whose translations,
@@ -1168,20 +1170,25 @@
 // governing mapping of each such type but a list, and of a list's {item type
 // definition}, carries an Emitter that emits a function literal for that
 // type's Go type, string for a type whose {primitive type definition} is
-// xs:string, importing nothing beyond the standard library and xsderr. A
-// simple type whose {primitive type definition} is xs:string, compared by
-// identity with the schema's builtin, so neither xs:anyURI nor a special
-// type, must have one whiteSpace facet, of {value} preserve, replace or
-// collapse, and no other facet but a length, minLength and maxLength whose
-// {value} a Go int holds and a pattern each of whose values regex.Translate
-// translates and whose translations, joined, the standard-library regexp
-// compiles, the builtin ones of xs:Name, xs:NCName, xs:NMTOKEN and
-// xs:language among them; and neither it nor any type on its {base type
-// definition} chain may be xs:ID, xs:IDREF or xs:ENTITY, whose values codec's
-// runtime path charges cvc-id or cvc-simple-type clause 3 on, rules no fast
-// stage tests (#4600), so xs:IDREFS and xs:ENTITIES, of such items, get none
-// either. A simple type over bool must have no facet but a whiteSpace
-// collapse. One over a sized integer must have no facet but a whiteSpace collapse,
+// xs:string and, for a datatype struct, the unnamed struct of its fields,
+// which the struct xsd_gen.go declares converts from, importing nothing
+// beyond the standard library and xsderr. A simple type whose {primitive type
+// definition} is xs:string, compared by identity with the schema's builtin, so
+// neither xs:anyURI nor a special type, must have one whiteSpace facet, of
+// {value} preserve, replace or collapse, and no other facet but a length,
+// minLength and maxLength whose {value} a Go int holds and a pattern each of
+// whose values regex.Translate translates and whose translations, joined, the
+// standard-library regexp compiles, the builtin ones of xs:Name, xs:NCName,
+// xs:NMTOKEN and xs:language among them; and neither it nor any type on its
+// {base type definition} chain may be xs:ID, xs:IDREF or xs:ENTITY, whose
+// values codec's runtime path charges cvc-id or cvc-simple-type clause 3 on,
+// rules no fast stage tests (#4600), so xs:IDREFS and xs:ENTITIES, of such
+// items, get none either. A simple type over bool must have no facet but a
+// whiteSpace collapse, and one over a date or time datatype struct none but a
+// whiteSpace collapse and an explicitTimezone optional, neither of which fails a
+// value (Datatypes §4.3.6, §4.3.14.3 clause 3), so a bound facet, an enumeration,
+// a pattern and an explicitTimezone required or prohibited each decline it. One
+// over a sized integer must have no facet but a whiteSpace collapse,
 // xs:integer's pattern, fractionDigits 0, minExclusive and maxExclusive, and at least
 // one minInclusive and one maxInclusive, an exclusive bound counting toward neither;
 // one over big.Int the same facets but for the inclusive bounds, of which it needs
@@ -1213,7 +1220,9 @@
 // and, for big.Rat, the Emitter's function and then a stage per bound facet,
 // comparing in xs:decimal's value space the sign, integer digits and fractional
 // digits of the lexical that function accepted with the bound's {value} folded to a
-// canonical decimal. Each bound stage, in {facets} order, the order codec's runtime
+// canonical decimal; and, for a datatype struct, the Emitter's function alone, whose
+// value, the unnamed struct of its fields, the chain converts to the struct
+// xsd_gen.go declares. Each bound stage, in {facets} order, the order codec's runtime
 // path tests them in, rejects a value equal to the {value} of a minExclusive or
 // maxExclusive (cvc-minExclusive-valid, cvc-maxExclusive-valid) and admits one equal
 // to that of a minInclusive or maxInclusive. Whatever the backend, an integer's chain

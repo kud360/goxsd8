@@ -49,6 +49,7 @@ var fastGoldens = []struct {
 	{"sequences", filepath.Join("internal", "fastpath", "sequences"), strict.New()},
 	{"nativeints", filepath.Join("internal", "fastpath", "nativeints"), native.New()},
 	{"texts", filepath.Join("internal", "fastpath", "texts"), strict.New()},
+	{"temporals", filepath.Join("internal", "fastpath", "temporals"), strict.New()},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -324,6 +325,21 @@ func TestEmitFastNone(t *testing.T) {
 		{"list of integer enumeration", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:integer"><xs:enumeration value="1"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
 		{"child list", elementOnlyDecl("", childOf(`<xs:list itemType="xs:boolean"/>`), attribute), strict.New()},
 		{"attribute list", elementOnlyDecl("", child, attributeOf(`<xs:list itemType="xs:boolean"/>`)), strict.New()},
+		{"list of gYear enumeration", restrictList("xs:gYear", `<xs:enumeration value="2000"/>`), strict.New()},
+		{"list of date enumeration", restrictList("xs:date", `<xs:enumeration value="2000-01-01"/>`), strict.New()},
+		{"date explicitTimezone required", restrict("xs:date", `<xs:explicitTimezone value="required"/>`), strict.New()},
+		{"date explicitTimezone prohibited", restrict("xs:date", `<xs:explicitTimezone value="prohibited"/>`), strict.New()},
+		{"date minInclusive", restrict("xs:date", `<xs:minInclusive value="2000-01-01"/>`), strict.New()},
+		{"date maxExclusive", restrict("xs:date", `<xs:maxExclusive value="2000-01-01"/>`), strict.New()},
+		{"date enumeration", restrict("xs:date", `<xs:enumeration value="2000-01-01"/>`), strict.New()},
+		{"date pattern", restrict("xs:date", `<xs:pattern value="2.*"/>`), strict.New()},
+		{"date assertion", restrict("xs:date", `<xs:assertion test="true()"/>`), strict.New()},
+		{"dateTimeStamp", `<xs:element name="s" type="xs:dateTimeStamp"/>`, strict.New()},
+		{"duration", `<xs:element name="s" type="xs:duration"/>`, strict.New()},
+		{"dayTimeDuration", `<xs:element name="s" type="xs:dayTimeDuration"/>`, strict.New()},
+		{"yearMonthDuration", `<xs:element name="s" type="xs:yearMonthDuration"/>`, strict.New()},
+		{"child date maxInclusive", elementOnlyDecl("", childOf(`<xs:restriction base="xs:date"><xs:maxInclusive value="2000-01-01"/></xs:restriction>`), attribute), strict.New()},
+		{"attribute gDay explicitTimezone required", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:gDay"><xs:explicitTimezone value="required"/></xs:restriction>`)), strict.New()},
 		{"child boolean nil Emitter", elementOnlyDecl("", boolChild, attribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		{"attribute boolean nil Emitter", elementOnlyDecl("", child, boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 	} {
@@ -1087,30 +1103,55 @@ func TestEmitFastExclusiveBounds(t *testing.T) {
 }
 
 // TestFastTarget pins fastTarget over every goshape.Atomic value, 0 to 255:
-// it admits exactly the twelve of admitted, string, bool, big.Rat, big.Int
-// and the eight sized integers, each with the Go type Scalar gives it, and
-// declines every other value, the floats, the datatype structs, []byte and
-// every value no constant names among them.
+// it admits exactly the twelve of scalars, string, bool, big.Rat, big.Int and
+// the eight sized integers, each with the Go type Scalar gives it, and the
+// eight of datatypes, the date and time datatype structs, each with the
+// unnamed struct Struct gives it, and strict's Emitter of its datatype emits
+// a function for that struct; and it declines every other value, the floats,
+// dateTimeStamp's, the durations', QName's and precisionDecimal's datatype
+// structs, []byte and every value no constant names among them.
 func TestFastTarget(t *testing.T) {
-	admitted := []goshape.Atomic{
+	scalars := []goshape.Atomic{
 		goshape.AtomicString, goshape.AtomicBool, goshape.AtomicBigRat, goshape.AtomicBigInt,
 		goshape.AtomicInt8, goshape.AtomicInt16, goshape.AtomicInt32, goshape.AtomicInt64,
 		goshape.AtomicUint8, goshape.AtomicUint16, goshape.AtomicUint32, goshape.AtomicUint64,
+	}
+	datatypes := []goshape.Atomic{
+		goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,
+		goshape.AtomicGYear, goshape.AtomicGMonthDay, goshape.AtomicGDay, goshape.AtomicGMonth,
 	}
 	count := 0
 	for i := range 256 {
 		a := goshape.Atomic(i)
 		target, ok := fastTarget(a)
-		scalar, _ := a.Scalar()
-		if want := slices.Contains(admitted, a); ok != want || ok && target != scalar {
-			t.Errorf("fastTarget(%d) = (%v, %v), want ok %v and the Scalar %v", i, target, ok, want, scalar)
+		want, wanted := a.Scalar()
+		if slices.Contains(datatypes, a) {
+			want, wanted = a.Struct()
+		}
+		if !slices.Contains(scalars, a) && !slices.Contains(datatypes, a) {
+			wanted = false
+		}
+		if ok != wanted || ok && target != want {
+			t.Errorf("fastTarget(%d) = (%v, %v), want ok %v and %v", i, target, ok, wanted, want)
 		}
 		if ok {
 			count++
 		}
+		name, isStruct := a.Datatype()
+		if !ok || !isStruct {
+			continue
+		}
+		m, _ := strict.New().Mapping(name)
+		if m.Emitter == nil {
+			t.Errorf("strict's Mapping of %v carries no Emitter", name)
+			continue
+		}
+		if _, _, emits := m.Emitter.Emit(target); !emits {
+			t.Errorf("strict's Emitter of %v emits no function for %v", name, target)
+		}
 	}
-	if count != len(admitted) {
-		t.Errorf("fastTarget admits %d Atomic values, want %d", count, len(admitted))
+	if count != len(scalars)+len(datatypes) {
+		t.Errorf("fastTarget admits %d Atomic values, want %d", count, len(scalars)+len(datatypes))
 	}
 }
 
