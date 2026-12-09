@@ -447,7 +447,7 @@ represents it**:
     from the spec value spaces (range limits, timezone folding). Its `New`
     lays an `int64` mapping of `xs:long` and `xs:unsignedInt` over
     `builtin/strict`'s backend; its `doc.go` states that coverage and its
-    deviations under "Current coverage", and marks the rest planned.
+    deviations under "Current coverage", and its plan for the rest.
 - **Third-party backends are a supported surface.** `value/backendtest`
   is the public conformance kit: `backendtest.Run(t, backend)` drives
   spec-derived vectors (lexical→value→canonical round-trips, order and
