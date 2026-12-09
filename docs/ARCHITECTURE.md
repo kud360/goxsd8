@@ -73,8 +73,8 @@ Value implementations, parsing, validation, and generation live above them.
                                     declaration makes and the verdict on
                                     one declaration, which parser/xmltree's
                                     prefix lookup and declaration check
-                                    and internal/xmltok's name translation
-                                    read.
+                                    and internal/xmltok's name translation,
+                                    and value's QName prefix lookup, read.
                                   - internal/xmltok, encoding/xml's strict tokenizer
                                     forked to check names against internal/xmlname's
                                     5e tables, which parser/xmltree's reader and
@@ -102,7 +102,8 @@ Value implementations, parsing, validation, and generation live above them.
                  internal/declared (the clause naming a schema's top-level element
                                   declarations that validate's undeclared-root charge and
                                   codec's undeclared-name refusal carry; imports xsd)
-                 value           (value-space contracts, facet pipeline; imports xsd, xsderr, regex)
+                 value           (value-space contracts, facet pipeline; imports xsd, xsderr, regex,
+                                  and internal/xmlqname for the prefix xml's binding)
                  value/backendtest (conformance kit for any backend; imports value, xsd, xsderr and builtin)
                  builtin         (the generated TypeSpec table and Seed; imports value, xsd, xsderr)
    builtin/strict  builtin/native  <user backends>   (implement value contracts; builtin/strict
@@ -323,7 +324,7 @@ lives there too, as `xmlchar.IsS`; its package doc names its readers. The
 Namespaces in XML §3 `xmlReserved`'s reserved namespace names, the `xml`
 binding no declaration makes and the verdict on one declaration live there
 too, read by `parser/xmltree`'s prefix lookup and declaration check and
-`internal/xmltok`'s name translation.
+`internal/xmltok`'s name translation, and by `value`'s QName prefix lookup.
 
 **Give logic `xsd` and another library package both run one home in a
 stdlib-only `internal/<name>` leaf**; do not write it twice, and do not

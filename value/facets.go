@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/kud360/goxsd8/internal/xmlqname"
 	"github.com/kud360/goxsd8/regex"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
@@ -996,12 +997,6 @@ func newEnumFacet(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, f xsd.Facet
 	return enumFacet{members: members, lexicals: lexicals, origin: o}, nil
 }
 
-// xmlNamespaceURI is the single reserved, implicitly-bound XML namespace prefix
-// (Namespaces in XML §3): "xml" is bound by definition with no declaration.
-// "xmlns" deliberately gets no implicit binding — it names
-// namespace-declaration attributes, not a binding (WG ruling, bugzilla 4053).
-const xmlNamespaceURI = "http://www.w3.org/XML/1998/namespace"
-
 // nsContext is this package's ONE encoding of §3.3.18's prefix lookup (STYLE
 // T4): the value.Context a QName/NOTATION Mapping.Parse consumes, built from a
 // captured set of namespace bindings so a prefixed literal resolves against the
@@ -1048,17 +1043,19 @@ func newMemberContext(m xsd.EnumerationMember) nsContext {
 }
 
 // LookupNamespace resolves prefix per §3.3.18. The reserved prefix "xml" is
-// always bound (Namespaces in XML §3); "xmlns" has no case of its own, so it is
-// bound only where the captured bindings carry it. The empty prefix (an
-// unprefixed literal) binds to the {default namespace} if in scope, else to no
-// namespace (ok=true, "") — element-name semantics, so an unprefixed literal is
-// never rejected as unbound. A declared non-empty prefix resolves to its binding;
-// any other non-empty prefix is genuinely unbound (ok=false), which the mapping's
-// Parse turns into a rejection — remapped to src-enumeration-value (§4.3.5.3) for
-// a facet member, and read as undecided for a value constraint (valuespace.go).
+// always bound, through xmlqname.Predeclared (Namespaces in XML §3); "xmlns"
+// deliberately gets no implicit binding — it names namespace-declaration
+// attributes, not a binding (WG ruling, bugzilla 4053) — so it is bound only
+// where the captured bindings carry it. The empty prefix (an unprefixed literal)
+// binds to the {default namespace} if in scope, else to no namespace (ok=true,
+// "") — element-name semantics, so an unprefixed literal is never rejected as
+// unbound. A declared non-empty prefix resolves to its binding; any other
+// non-empty prefix is genuinely unbound (ok=false), which the mapping's Parse
+// turns into a rejection — remapped to src-enumeration-value (§4.3.5.3) for a
+// facet member, and read as undecided for a value constraint (valuespace.go).
 func (c nsContext) LookupNamespace(prefix string) (namespace string, ok bool) {
-	if prefix == "xml" {
-		return xmlNamespaceURI, true
+	if space, ok := xmlqname.Predeclared(prefix); ok {
+		return space, true
 	}
 	if prefix == "" {
 		if c.hasDefault {
