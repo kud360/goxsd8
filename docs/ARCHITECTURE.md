@@ -209,6 +209,12 @@ Value implementations, parsing, validation, and generation live above them.
                                   whose test also imports codec, parser,
                                   loader, value, xsd, builtin/strict and
                                   builtin/native; nothing imports it)
+                 codegen/internal/fastpath/texts (codegen's golden fast-path
+                                  package: generated code importing the standard
+                                  library, xsderr and parser/xmltree only,
+                                  whose test also imports codec, parser,
+                                  loader, xsd and builtin/strict; nothing
+                                  imports it)
                  conformance     (harness + ratchet; repo infrastructure)
                  cmd/goxsd8      (the CLI; help, parse, validate and gen ship —
                                   validate over XML and JSON instances)
@@ -263,7 +269,7 @@ Only `xsderr`, `xsd`, `internal/schemaloc`, `internal/xmldecl`,
 `internal/xmlenc`, `internal/xmlname`, `internal/xmlchar`,
 `internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/goshape`, `internal/declared`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `builtin/native`, `loader`,
 `parser`, `parser/xmltree`, `xpath`, `icpath`, `validate`,
-`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codegen/internal/fastpath/nativeints`, `codec`, `conformance` and `cmd/goxsd8` carry
+`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codegen/internal/fastpath/nativeints`, `codegen/internal/fastpath/texts`, `codec`, `conformance` and `cmd/goxsd8` carry
 code today.
 
 **The module has two tiers, and the dependency rules govern the first.**

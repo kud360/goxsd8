@@ -48,6 +48,7 @@ var fastGoldens = []struct {
 	{"bignums", filepath.Join("internal", "fastpath", "bignums"), strict.New()},
 	{"sequences", filepath.Join("internal", "fastpath", "sequences"), strict.New()},
 	{"nativeints", filepath.Join("internal", "fastpath", "nativeints"), native.New()},
+	{"texts", filepath.Join("internal", "fastpath", "texts"), strict.New()},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -229,17 +230,25 @@ func TestEmitFastNone(t *testing.T) {
 		{"list enumeration int range", restrictList("xs:int", `<xs:enumeration value="1"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalOf("99999999999")})},
 		{"list assertion", restrictList("xs:int", `<xs:assertion test="count($value) gt 0"/>`), strict.New()},
 		{"list length overflows", restrictList("xs:int", `<xs:length value="99999999999999999999"/>`), strict.New()},
-		{"list of restricted string", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:string"/></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
-		{"list of token", restrictList("xs:token", ""), strict.New()},
+		{"list of string pattern", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:string"><xs:pattern value="a"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
+		{"list of Name", restrictList("xs:Name", ""), strict.New()},
 		{"list of union", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:boolean"/></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
 		{"NMTOKENS", `<xs:element name="l" type="xs:NMTOKENS"/>`, strict.New()},
 		{"list nil Emitter", restrictList("xs:boolean", ""), emitterBackend{local: "boolean"}},
 		{"union", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean"/></xs:simpleType></xs:element>`, strict.New()},
 		{"nil Emitter", b, emitterBackend{local: "boolean"}},
-		{"string", `<xs:element name="s" type="xs:string"/>`, strict.New()},
+		{"Name", `<xs:element name="s" type="xs:Name"/>`, strict.New()},
+		{"NCName", `<xs:element name="s" type="xs:NCName"/>`, strict.New()},
+		{"NMTOKEN", `<xs:element name="s" type="xs:NMTOKEN"/>`, strict.New()},
+		{"language", `<xs:element name="s" type="xs:language"/>`, strict.New()},
+		{"string pattern", restrict("xs:string", `<xs:pattern value="a"/>`), strict.New()},
+		{"token enumeration", restrict("xs:token", `<xs:enumeration value="a"/>`), strict.New()},
+		{"string assertion", restrict("xs:string", `<xs:assertion test="true()"/>`), strict.New()},
+		{"string length overflows", restrict("xs:string", `<xs:maxLength value="99999999999999999999"/>`), strict.New()},
+		{"anyURI under string's Emitter", `<xs:element name="u" type="xs:anyURI"/>`, value.Override(strict.New(), emitterBackend{"anyURI", stringEmitter(t)})},
 		{"pattern", `<xs:element name="p"><xs:simpleType><xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction></xs:simpleType></xs:element>`, strict.New()},
 		{"assertion", `<xs:element name="a"><xs:simpleType><xs:restriction base="xs:boolean"><xs:assertion test="$value"/></xs:restriction></xs:simpleType></xs:element>`, strict.New()},
-		{"target", `<xs:element name="k" type="xs:token"/>`, value.Override(strict.New(), emitterBackend{"string", fixedEmitter{fn, nil}})},
+		{"target", `<xs:element name="k" type="xs:float"/>`, value.Override(strict.New(), emitterBackend{"float", fixedEmitter{fn, nil}})},
 		{"Emit declines", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{}})},
 		{"foreign import", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, []string{"example.com/x"}}})},
 		{"no function literal", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{"parseB", nil}})},
@@ -261,30 +270,28 @@ func TestEmitFastNone(t *testing.T) {
 		{"choice", `<xs:element name="o"><xs:complexType><xs:choice>` + child + `</xs:choice>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
 		{"group ref", `<xs:group name="g"><xs:sequence>` + child + `</xs:sequence></xs:group><xs:element name="o"><xs:complexType><xs:group ref="g"/>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
 		{"nested sequence", elementOnlyDecl("", `<xs:sequence>`+child+`</xs:sequence>`, attribute), strict.New()},
-		{"second particle ref", `<xs:element name="j" type="xs:string"/>` + elementOnlyDecl("", child+`<xs:element ref="j" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"second particle nillable", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
 		{"second particle default", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
 		{"second particle unique", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`, attribute), strict.New()},
 		{"second particle type table", elementOnlyDecl("", child+`<xs:element name="j" type="xs:int" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:short"/></xs:element>`, attribute), strict.New()},
-		{"second particle token", elementOnlyDecl("", child+`<xs:element name="j" type="xs:token" maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"second particle language", elementOnlyDecl("", child+`<xs:element name="j" type="xs:language" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"repeated name", elementOnlyDecl("", child+second+child, attribute), strict.New()},
 		{"child min 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" minOccurs="2" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"child max 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="2"/>`, attribute), strict.New()},
-		{"child ref", `<xs:element name="i" type="xs:string"/>` + elementOnlyDecl("", `<xs:element ref="i" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"child wildcard", elementOnlyDecl("", `<xs:any maxOccurs="unbounded"/>`, attribute), strict.New()},
-		{"child token", elementOnlyDecl("", `<xs:element name="i" type="xs:token" maxOccurs="unbounded"/>`, attribute), strict.New()},
-		{"child restricts string", elementOnlyDecl("", `<xs:element name="i" maxOccurs="unbounded"><xs:simpleType><xs:restriction base="xs:string"/></xs:simpleType></xs:element>`, attribute), strict.New()},
+		{"child NMTOKEN", elementOnlyDecl("", `<xs:element name="i" type="xs:NMTOKEN" maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"child string pattern", elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"><xs:pattern value="a"/></xs:restriction>`), attribute), strict.New()},
 		{"child nillable", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
 		{"child default", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
 		{"child unique", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`, attribute), strict.New()},
 		{"child type table", elementOnlyDecl("", `<xs:element name="i" type="xs:int" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:short"/></xs:element>`, attribute), strict.New()},
 		{"second attribute fixed", elementOnlyDecl("", child, attribute+`<xs:attribute name="l" type="xs:string" fixed="d"/>`), strict.New()},
-		{"second attribute token", elementOnlyDecl("", child, attribute+`<xs:attribute name="l" type="xs:token"/>`), strict.New()},
+		{"second attribute NCName", elementOnlyDecl("", child, attribute+`<xs:attribute name="l" type="xs:NCName"/>`), strict.New()},
 		{"required attribute fixed", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" use="required" fixed="d"/>`), strict.New()},
 		{"xsi:nil use", `<xs:import namespace="http://www.w3.org/2001/XMLSchema-instance"/>` + elementOnlyDecl("", child, attribute+`<xs:attribute xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ref="xsi:nil"/>`), strict.New()},
 		{"attribute default", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" default="d"/>`), strict.New()},
 		{"attribute fixed", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" fixed="d"/>`), strict.New()},
-		{"attribute token", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:token"/>`), strict.New()},
+		{"attribute Name", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:Name"/>`), strict.New()},
 		{"child boolean pattern", elementOnlyDecl("", childOf(`<xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute boolean pattern", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction>`)), strict.New()},
 		{"child int enumeration", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:enumeration value="1"/></xs:restriction>`), attribute), strict.New()},
@@ -359,12 +366,21 @@ func elementOnlyDecl(attrs, particles, uses string) string {
 // stringFunction is the function strict's xs:string Emitter emits for string.
 func stringFunction(t *testing.T) string {
 	t.Helper()
-	m, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"})
-	fn, _, ok := m.Emitter.Emit(reflect.TypeFor[string]())
+	fn, _, ok := stringEmitter(t).Emit(reflect.TypeFor[string]())
 	if !ok {
 		t.Fatal("strict's xs:string Emitter emits nothing for string")
 	}
 	return fn
+}
+
+// stringEmitter is strict's xs:string Emitter.
+func stringEmitter(t *testing.T) value.Emitter {
+	t.Helper()
+	m, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"})
+	if m.Emitter == nil {
+		t.Fatal("strict's xs:string Mapping carries no Emitter")
+	}
+	return m.Emitter
 }
 
 // readmeLayout is the start tag of a schema document of README's order.xsd
@@ -580,12 +596,18 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 }
 
 // TestEmitFastAppendGates pins the gates of an AppendN beside DecodeN's, a
-// gate of renderFast's, appends' or emittedLeaf's doc per row: each row's
-// schema, in readmeLayout unless the row says otherwise, gets DecodeN, and
-// AppendN exactly where the row's appends holds. The xs:boolean rows replace
-// strict's xs:boolean EmitAppend by appendingEmitter's, the xs:integer row
-// strict's xs:decimal one, whose function for big.Int emittedLeaf never asks
-// for, and the element-only rows apply the same replacement to a bool leaf.
+// gate of renderFast's, appends', appendable's or emittedLeaf's doc per row:
+// each row's schema, in readmeLayout unless the row says otherwise, gets
+// DecodeN, and AppendN exactly where the row's appends holds. The xs:boolean
+// rows replace strict's xs:boolean EmitAppend by appendingEmitter's, the
+// xs:integer row strict's xs:decimal one, whose function for big.Int
+// emittedLeaf never asks for, and the element-only rows apply the same
+// replacement to a bool leaf. The xs:string root, which carries no append
+// function, gets no AppendS; of the element-only string rows under strict's
+// backend, a restriction of xs:string by no facet but its whiteSpace
+// preserve, a bare leaf, gets AppendO, and an xs:token child or a
+// maxLength-restricted xs:string attribute, whose stages AppendO would not
+// test, none.
 func TestEmitFastAppendGates(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
@@ -610,6 +632,10 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"leaf admitted", readmeLayout, elementOnlyDecl("", boolChild, attribute), "O", with("boolean", appendingEmitter{boolean.Emitter, fn, []string{"strconv"}}), true},
 		{"leaf EmitAppend declines", readmeLayout, elementOnlyDecl("", boolChild, attribute), "O", with("boolean", appendingEmitter{boolean.Emitter, "", nil}), false},
 		{"attribute EmitAppend declines", readmeLayout, elementOnlyDecl("", child, boolAttribute), "O", with("boolean", appendingEmitter{boolean.Emitter, "", nil}), false},
+		{"string root", readmeLayout, `<xs:element name="s" type="xs:string"/>`, "S", strict.New(), false},
+		{"restricted string child", readmeLayout, elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"/>`), attribute), "O", strict.New(), true},
+		{"token child", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:token" maxOccurs="unbounded"/>`, attribute), "O", strict.New(), false},
+		{"maxLength attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:string"><xs:maxLength value="2"/></xs:restriction>`)), "O", strict.New(), false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, tc.layout+tc.body+`</xs:schema>`)
@@ -661,20 +687,28 @@ func TestAppendableBounds(t *testing.T) {
 	}
 }
 
-// TestEmitFastBuiltString pins stringLeaf's facet test on a schema built
+// TestEmitFastBuiltString pins stringStagesOf's facet test on a schema built
 // through the xsd constructors, where xs:string is whatever type of that name
 // the builder was given: elementOnlyDecl with child and attribute, its
-// xs:string replaced by a primitive of the row's facets, gets a fast file only
-// where those facets are a whiteSpace preserve alone.
+// xs:string replaced by a primitive of the row's facets, gets a fast file
+// exactly where those facets are one whiteSpace facet, preserve, replace or
+// collapse, and length facets whose {value} an int holds: never for no
+// whiteSpace facet, an unknown whiteSpace {value}, or a pattern.
 func TestEmitFastBuiltString(t *testing.T) {
+	ws := func(value string) xsd.Facet { return xsd.NewFacet(xsd.FacetWhiteSpace, []string{value}, false) }
 	for _, tc := range []struct {
 		name   string
 		facets []xsd.Facet
 		fast   bool
 	}{
-		{"preserve", []xsd.Facet{xsd.NewFacet(xsd.FacetWhiteSpace, []string{"preserve"}, false)}, true},
-		{"preserve and maxLength", []xsd.Facet{xsd.NewFacet(xsd.FacetWhiteSpace, []string{"preserve"}, false), xsd.NewFacet(xsd.FacetMaxLength, []string{"1"}, false)}, false},
-		{"collapse", []xsd.Facet{xsd.NewFacet(xsd.FacetWhiteSpace, []string{"collapse"}, false)}, false},
+		{"preserve", []xsd.Facet{ws("preserve")}, true},
+		{"preserve and maxLength", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetMaxLength, []string{"1"}, false)}, true},
+		{"replace", []xsd.Facet{ws("replace")}, true},
+		{"collapse", []xsd.Facet{ws("collapse")}, true},
+		{"no whiteSpace", nil, false},
+		{"maxLength alone", []xsd.Facet{xsd.NewFacet(xsd.FacetMaxLength, []string{"1"}, false)}, false},
+		{"unknown whiteSpace", []xsd.Facet{ws("trim")}, false},
+		{"preserve and pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, []string{"a"}, false)}, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			parsed := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+elementOnlyDecl("", child, attribute)+`</xs:schema>`)
@@ -758,25 +792,53 @@ func TestEmitFastElementOnlyWithheld(t *testing.T) {
 	}
 }
 
+// TestEmitFastElementRefs pins elementOnlyOf's decline of a particle whose
+// term is an <element ref>: elementOnlyDecl whose first or second particle
+// refers to the top-level element of xs:string it names, under strict's
+// backend, gets a fast file holding that element's DecodeN, an xs:string
+// root, and no DecodeO.
+func TestEmitFastElementRefs(t *testing.T) {
+	for _, tc := range []struct {
+		name, body, entry string
+	}{
+		{"child ref", `<xs:element name="i" type="xs:string"/>` + elementOnlyDecl("", `<xs:element ref="i" maxOccurs="unbounded"/>`, attribute), "func DecodeI(data []byte) (I, error) {"},
+		{"second particle ref", `<xs:element name="j" type="xs:string"/>` + elementOnlyDecl("", child+`<xs:element ref="j" maxOccurs="unbounded"/>`, attribute), "func DecodeJ(data []byte) (J, error) {"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			assertLines(t, fastFileName, string(fastSource(t, schema, strict.New())), []string{tc.entry}, []string{"func DecodeO("})
+		})
+	}
+}
+
 // restrictList is an element l whose anonymous simple type restricts by facets
 // an anonymous list whose {item type definition} is item.
 func restrictList(item, facets string) string {
 	return `<xs:element name="l"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="` + item + `"/></xs:simpleType>` + facets + `</xs:restriction></xs:simpleType></xs:element>`
 }
 
-// TestEmitFastListCountImport pins the import a listRoot's count stage
-// brings: a list of xs:boolean restricted by maxLength, whose Emitter's
-// function imports nothing, gets a fast file charging cvc-maxLength-valid
-// that type-checks with xsd_gen.go, so it imports xsderr for the count stage
-// alone.
-func TestEmitFastListCountImport(t *testing.T) {
-	fn := "func(lexical []byte) (bool, error) {\n\treturn string(lexical) == \"true\", nil\n}"
-	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrictList("xs:boolean", `<xs:maxLength value="2"/>`)+`</xs:schema>`)
-	dir := filepath.Join(moduleTempDir(t), "p")
-	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, nil}})}))
-	fast := read(t, filepath.Join(dir, fastFileName))
-	assertLines(t, fastFileName, fast, []string{"func DecodeL(data []byte) (L, error) {", "\tconst ruleMaxLengthValid xsderr.Rule = \"cvc-maxLength-valid\""}, nil)
-	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+// TestEmitFastCountImport pins the imports a length stage brings: each row's
+// declaration, restricted by maxLength, under a backend whose Emitter's
+// function for its leaf imports nothing, gets a fast file charging
+// cvc-maxLength-valid that type-checks with xsd_gen.go, so it imports xsderr
+// for a list's count stage, and xsderr and unicode/utf8 for a string's
+// character stage, alone.
+func TestEmitFastCountImport(t *testing.T) {
+	for _, tc := range []struct {
+		name, body, local, fn, n string
+	}{
+		{"list of boolean", restrictList("xs:boolean", `<xs:maxLength value="2"/>`), "boolean", "func(lexical []byte) (bool, error) {\n\treturn string(lexical) == \"true\", nil\n}", "L"},
+		{"string", restrict("xs:string", `<xs:maxLength value="2"/>`), "string", "func(lexical []byte) (string, error) {\n\treturn string(lexical), nil\n}", "I"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: value.Override(strict.New(), emitterBackend{tc.local, fixedEmitter{tc.fn, nil}})}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, []string{"func Decode" + tc.n + "(data []byte) (" + tc.n + ", error) {", "\tconst ruleMaxLengthValid xsderr.Rule = \"cvc-maxLength-valid\""}, nil)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
+	}
 }
 
 // TestEmitFastListEnumerationImport pins the imports a listRoot's
@@ -980,6 +1042,34 @@ func TestEmitFastExclusiveBounds(t *testing.T) {
 				t.Errorf("xsd_fast_gen.go holds no stage\n%s\n:\n%s", stage, src)
 			}
 		})
+	}
+}
+
+// TestFastTarget pins fastTarget over every goshape.Atomic value, 0 to 255:
+// it admits exactly the twelve of admitted, string, bool, big.Rat, big.Int
+// and the eight sized integers, each with the Go type Scalar gives it, and
+// declines every other value, the floats, the datatype structs, []byte and
+// every value no constant names among them.
+func TestFastTarget(t *testing.T) {
+	admitted := []goshape.Atomic{
+		goshape.AtomicString, goshape.AtomicBool, goshape.AtomicBigRat, goshape.AtomicBigInt,
+		goshape.AtomicInt8, goshape.AtomicInt16, goshape.AtomicInt32, goshape.AtomicInt64,
+		goshape.AtomicUint8, goshape.AtomicUint16, goshape.AtomicUint32, goshape.AtomicUint64,
+	}
+	count := 0
+	for i := range 256 {
+		a := goshape.Atomic(i)
+		target, ok := fastTarget(a)
+		scalar, _ := a.Scalar()
+		if want := slices.Contains(admitted, a); ok != want || ok && target != scalar {
+			t.Errorf("fastTarget(%d) = (%v, %v), want ok %v and the Scalar %v", i, target, ok, want, scalar)
+		}
+		if ok {
+			count++
+		}
+	}
+	if count != len(admitted) {
+		t.Errorf("fastTarget admits %d Atomic values, want %d", count, len(admitted))
 	}
 }
 

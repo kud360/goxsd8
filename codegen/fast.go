@@ -71,13 +71,39 @@ func collapseRuns(trimmed []byte) []byte {
 
 `
 
+// replaceSource is the fast file's whiteSpace stage replace: rf-whiteSpace's
+// replace (Datatypes §4.3.6) over a []byte, which writes no byte of its
+// argument and allocates only where it holds a #x9, #xA or #xD.
+const replaceSource = `
+// replaceWhiteSpace is the whiteSpace facet's replace (rf-whiteSpace,
+// Datatypes §4.3.6): each #x9, #xA and #xD is #x20. It returns lexical itself
+// when it holds none of them, and otherwise a new slice; it never writes
+// lexical.
+func replaceWhiteSpace(lexical []byte) []byte {
+	var out []byte
+	for i, c := range lexical {
+		if c == ' ' || !isWhiteSpace(c) {
+			continue
+		}
+		if out == nil {
+			out = append([]byte(nil), lexical...)
+		}
+		out[i] = ' '
+	}
+	if out == nil {
+		return lexical
+	}
+	return out
+}
+`
+
 // whiteSpaceSource is the fast file's test of one byte against XML 1.0's [3]
-// S, which collapseSource, elementOnlySource and listSource call. It spells
-// S's four characters itself, in every fast file generated from it, rather
-// than reading internal/xmlchar.IsS: a generated file lives in its caller's
-// module, where Go's internal rule forbids that import, and foreignImport
-// admits no module package but xsderr to a fast function. The generated
-// copies carry no reason of their own; this one is theirs.
+// S, which collapseSource, replaceSource, elementOnlySource and listSource
+// call. It spells S's four characters itself, in every fast file generated
+// from it, rather than reading internal/xmlchar.IsS: a generated file lives
+// in its caller's module, where Go's internal rule forbids that import, and
+// foreignImport admits no module package but xsderr to a fast function. The
+// generated copies carry no reason of their own; this one is theirs.
 const whiteSpaceSource = `
 // isWhiteSpace reports whether c is #x20, #x9, #xA or #xD.
 func isWhiteSpace(c byte) bool {
@@ -361,7 +387,7 @@ var errUnwritten = fmt.Errorf("the generated fast path does not write this value
 `
 
 // nonCharSource is the check codec.Append makes of each string it writes,
-// which an Append function writing a leaf of xs:string makes.
+// which an Append function writing a leaf of target string makes.
 const nonCharSource = `
 // indexNonChar returns the byte offset in s of the first byte that is no
 // UTF-8 or starts a character outside XML 1.0's [2] Char, and -1 where s has
@@ -384,7 +410,7 @@ func indexNonChar(s string) int {
 `
 
 // escapeSource is the escaping every Append function writes its document
-// element's namespace name with, and a leaf of xs:string, a copy of codec's
+// element's namespace name with, and a leaf of target string, a copy of codec's
 // appendEscaped.
 const escapeSource = `
 // appendEscaped appends s to dst escaped for an attribute value delimited by
@@ -544,8 +570,10 @@ type countStage struct {
 	lengthLimit
 }
 
-func (s countStage) facet() string {
-	return strings.TrimSuffix(strings.TrimPrefix(s.rule, "cvc-"), "-valid")
+// facet names l's facet kind, as a header names it; countStage's is its
+// listCheck facet.
+func (l lengthLimit) facet() string {
+	return strings.TrimSuffix(strings.TrimPrefix(l.rule, "cvc-"), "-valid")
 }
 
 func (s countStage) source(string, reflect.Type) (decl, test string, imports []string) {
@@ -688,8 +716,10 @@ type whiteSpace uint8
 const (
 	// preserveWS is preserve: the chain has no whiteSpace stage.
 	preserveWS whiteSpace = iota + 1
-	// collapseWS is collapse: each #x9, #xA and #xD is #x20, each run of
-	// #x20 is one, and none leads or trails.
+	// replaceWS is replace: each #x9, #xA and #xD is #x20.
+	replaceWS
+	// collapseWS is collapse: replace, then each run of #x20 is one, and none
+	// leads or trails.
 	collapseWS
 )
 
@@ -832,32 +862,33 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 // entry DecodeN, unless declared, the names of the package's declarations in
 // xsd_gen.go, holds DecodeN, then, for a simpleRoot or a listRoot, the
 // unexported decodeN, rendered either way, and, for a simpleRoot whose leaf
-// appendable admits and whose declaration has a namespace name, or an
-// elementOnly that appends admits, the exported entry AppendN, unless declared
-// holds AppendN; each distinct function an Emitter writes for a leaf they
-// call, its Emit function or its EmitAppend function, once, as its own
-// function; and, for each distinct leaf of an elementOnly's member or of a
-// listRoot's item whose whiteSpace collapses that a rendered decode function
-// calls, its stages and that function, once, as its own staged function. One
-// allocator names the last two kinds: it first reserves each simpleRoot's and
-// listRoot's decodeN, then names an Emit function parseN, an EmitAppend
-// function canonicalN and a staged function decodeNF, N the type of the first
-// fast function that calls it and F the field of the first member whose leaf
-// it maps, or Item where that is a listRoot's item, unless a function of other
-// source holds that name, in which case it appends the least integer from 2
-// that frees it. The helpers the rendered functions call follow: entrySource's
-// where a DecodeN is rendered, appendSource's and escapeSource's where an
-// AppendN is, nonCharSource's where an AppendN writes a leaf of xs:string,
-// rootContent where a simpleRoot's or a listRoot's DecodeN is, whiteSpaceOnly
-// where an elementOnly's is, nextItem and countItems where a listRoot's decodeN
-// is, the pattern rule where a rendered chain has integer stages or a rendered
-// listRoot has patterns, integerPattern where a rendered chain has integer
-// stages, the bound rules where one has a bound stage, compareInteger where an
-// integer chain has one and compareDecimal where a decimal chain does,
-// collapseWhiteSpace where a simpleRoot's decodeN, a staged function or the
-// decodeN of a listRoot that has patterns is rendered, and isWhiteSpace where
-// an elementOnly's DecodeN, a listRoot's decodeN or collapseWhiteSpace is. Its
-// error is a Go source fault.
+// appendable admits and carries an append function and whose declaration has
+// a namespace name, or an elementOnly that appends admits, the exported entry
+// AppendN, unless declared holds AppendN; each distinct function an Emitter
+// writes for a leaf they call, its Emit function or its EmitAppend function,
+// once, as its own function; and, for each distinct leaf of an elementOnly's
+// member or of a listRoot's item that is not bare and that a rendered decode
+// function calls, its stages and that function, once, as its own staged
+// function. One allocator names the last two kinds: it first reserves each
+// simpleRoot's and listRoot's decodeN, then names an Emit function parseN, an
+// EmitAppend function canonicalN and a staged function decodeNF, N the type of
+// the first fast function that calls it and F the field of the first member
+// whose leaf it maps, or Item where that is a listRoot's item, unless a
+// function of other source holds that name, in which case it appends the least
+// integer from 2 that frees it. The helpers the rendered functions call follow:
+// entrySource's where a DecodeN is rendered, appendSource's and escapeSource's
+// where an AppendN is, nonCharSource's where an AppendN writes a leaf of target
+// string, rootContent where a simpleRoot's or a listRoot's DecodeN is,
+// whiteSpaceOnly where an elementOnly's is, nextItem and countItems where a
+// listRoot's decodeN is, the pattern rule where a rendered chain has integer
+// stages or a rendered listRoot has patterns, integerPattern where a rendered
+// chain has integer stages, the bound rules where one has a bound stage,
+// compareInteger where an integer chain has one and compareDecimal where a
+// decimal chain does, collapseWhiteSpace where a rendered chain's whiteSpace is
+// collapse or the decodeN of a listRoot that has patterns is rendered,
+// replaceWhiteSpace where a rendered chain's whiteSpace is replace, and
+// isWhiteSpace where an elementOnly's DecodeN, a listRoot's decodeN,
+// collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	var imports []string
@@ -910,24 +941,30 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	canonical := func(l leaf, n string) string {
 		return emit(*l.appends, "canonical"+n, "'s EmitAppend", l.target)
 	}
-	// collapsed is true once a rendered function calls collapseWhiteSpace;
-	// pattern is the RE2 source of xs:integer's pattern once a rendered chain
-	// has integer stages, every integer chain's stages holding that one
-	// pattern; listPatterned is true once a rendered listRoot has patterns;
-	// and integerBound and decimalBound are true once a rendered integer
-	// chain, or decimal chain, has a bound stage.
-	collapsed, pattern, listPatterned, integerBound, decimalBound := false, "", false, false, false
+	// collapsed is true once a rendered function calls collapseWhiteSpace,
+	// and replaced once one calls replaceWhiteSpace; pattern is the RE2
+	// source of xs:integer's pattern once a rendered chain has integer
+	// stages, every integer chain's stages holding that one pattern;
+	// listPatterned is true once a rendered listRoot has patterns; and
+	// integerBound and decimalBound are true once a rendered integer chain,
+	// or decimal chain, has a bound stage.
+	collapsed, replaced, pattern, listPatterned, integerBound, decimalBound := false, false, "", false, false, false
 	// chain renders ls's stages around the Emitter's function parse, as the
 	// body of a function returning result. chainStages is a closed sum, so
 	// its switch is STYLE T2's sealed-sum exception.
 	chain := func(ls leafStages, parse, result string) string {
 		collapsed = collapsed || ls.whiteSpace() == collapseWS
+		replaced = replaced || ls.whiteSpace() == replaceWS
 		switch s := ls.stages.(type) {
 		case integerStages:
 			pattern = s.pattern
 			integerBound = integerBound || len(s.bounds) > 0
 		case decimalStages:
 			decimalBound = true
+		case stringStages:
+			if len(s.lengths) > 0 {
+				imports = append(imports, "unicode/utf8", xsderrPath)
+			}
 		}
 		return stagesSource(ls, parse, result)
 	}
@@ -957,7 +994,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		appended = true
 	}
 	// called returns the name of the function an AppendN of the fast function
-	// whose type is n calls on m's value: for a leaf of xs:string, the
+	// whose type is n calls on m's value: for a leaf of target string, the
 	// Emitter's function, whose acceptance stands for codec.Append's check,
 	// and for any other, its append function.
 	called := func(m member, n string) string {
@@ -1064,7 +1101,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	for _, s := range []struct {
 		emit   bool
 		source string
-	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {collapsed || children || listed, whiteSpaceSource}} {
+	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {replaced, replaceSource}, {collapsed || replaced || children || listed, whiteSpaceSource}} {
 		if s.emit {
 			src.WriteString(s.source)
 		}
@@ -1143,8 +1180,8 @@ func (c listRoot) decodeSource(n, item string) (string, []string) {
 
 // elementOnlyEntry renders the DecodeN of c, an elementOnly whose j-th
 // attribute use's leaf is mapped by the function uses[j] and whose i-th
-// particle's leaf by particles[i], each the leaf's staged function where its
-// whiteSpace collapses and the Emitter's function otherwise. It decides by
+// particle's leaf by particles[i], each the leaf's staged function where it is
+// not bare and the Emitter's function otherwise. It decides by
 // admitted and whiteSpaceOnly the documents the package doc's "# The Emitter
 // seam" states for a complex type, and every other document errUndecided with
 // N's zero value. The document element's start tag is admitted with every
@@ -1403,20 +1440,29 @@ func (f fastFunc) rootAppend(bounds []bound, call string, target reflect.Type) s
 
 // stagesSource renders the body, from its first statement to its closing
 // brace, of a function of a lexical that returns result: a simpleRoot's
-// decodeN and a staged function alike. The body chains ls's whiteSpace
-// collapse, then, for integer stages, the pattern stage, then parse, the
-// function the Emitter wrote, returning at once an *xsderr.Error it gives,
-// then each bound stage, and then parse's value converted to result, or its
-// other error; for decimal stages it calls parse first, returning its error,
-// and then each bound stage on the lexical parse accepted. The package doc's
-// "# The Emitter seam" states why an integer chain's other error waits for
-// its bound stages. Each stage failing returns result's zero value.
-// chainStages is a closed sum, so its switch is STYLE T2's sealed-sum
-// exception.
+// decodeN and a staged function alike. The body chains ls's whiteSpace stage,
+// collapseWhiteSpace, replaceWhiteSpace or none for preserve, then, for
+// integer stages, the pattern stage, then parse, the function the Emitter
+// wrote, returning at once an *xsderr.Error it gives, then each bound stage,
+// and then parse's value converted to result, or its other error; for decimal
+// stages, and for string stages that have a length stage, it calls parse
+// first, returning its error, and then each bound or length stage on what
+// parse accepted. The package doc's "# The Emitter seam" states why an
+// integer chain's other error waits for its bound stages. Each stage failing
+// returns result's zero value. chainStages is a closed sum, so its switch is
+// STYLE T2's sealed-sum exception.
 func stagesSource(ls leafStages, parse, result string) string {
 	var b strings.Builder
-	b.WriteString("\tnormalized := collapseWhiteSpace(lexical)\n")
-	call := fmt.Sprintf("\tv, err := %s(normalized)\n", parse)
+	normalized := "normalized"
+	switch ls.whiteSpace() {
+	case collapseWS:
+		b.WriteString("\tnormalized := collapseWhiteSpace(lexical)\n")
+	case replaceWS:
+		b.WriteString("\tnormalized := replaceWhiteSpace(lexical)\n")
+	default:
+		normalized = "lexical"
+	}
+	call := fmt.Sprintf("\tv, err := %s(%s)\n", parse, normalized)
 	switch s := ls.stages.(type) {
 	case integerStages:
 		fmt.Fprintf(&b, `	var zero %s
@@ -1439,9 +1485,60 @@ func stagesSource(ls leafStages, parse, result string) string {
 		}
 		fmt.Fprintf(&b, "\treturn %s(v), nil\n}\n", result)
 		return b.String()
+	case stringStages:
+		if len(s.lengths) > 0 {
+			fmt.Fprintf(&b, "\tvar zero %s\n%s\tif err != nil {\n\t\treturn zero, err\n\t}\n", result, call)
+			for _, l := range s.lengths {
+				b.WriteString(l.characterStage())
+			}
+			fmt.Fprintf(&b, "\treturn %s(v), nil\n}\n", result)
+			return b.String()
+		}
 	}
 	fmt.Fprintf(&b, "%s\treturn %s(v), err\n}\n", call, result)
 	return b.String()
+}
+
+// characterStage renders l's stage on a string chain, which measures v, the
+// string the Emitter's function returned, in characters, Unicode code points
+// and not bytes (cvc-length-valid, cvc-minLength-valid and
+// cvc-maxLength-valid, clause 1.1 each), and returns the zero value and an
+// error charging l's rule where the count fails it.
+func (l lengthLimit) characterStage() string {
+	message := fmt.Sprintf("the string %%q holds %%d characters, but %s clause 1.1 requires %s %d", l.rule, l.requirement, l.limit)
+	return fmt.Sprintf("\t// %s is %s (Datatypes §%s).\n\tconst %[1]s xsderr.Rule = %[4]q\n\tif n := utf8.RuneCountInString(v); n %[5]s %[6]d {\n\t\treturn zero, xsderr.New(%[1]s, xsderr.Loc{}, %[7]q, v, n)\n\t}\n", l.constant, l.title, l.section, l.rule, l.fails, l.limit, message)
+}
+
+// stringSteps states the stages of s, a string chain, as a doc comment's
+// clause after its function's name: its whiteSpace stage, where it has one,
+// of subject, the mapping to target, of subject where s has no whiteSpace
+// stage, and, where s has length stages, a test of the number of characters
+// against each of their facet kinds, the last step led by "then".
+func stringSteps(s stringStages, subject, target string) string {
+	var steps []string
+	switch s.whiteSpace {
+	case collapseWS:
+		steps = append(steps, "collapses the whiteSpace of "+subject, "maps it to "+target)
+	case replaceWS:
+		steps = append(steps, "replaces each #x9, #xA and #xD of "+subject+" with #x20", "maps it to "+target)
+	default:
+		steps = append(steps, "maps "+subject+" to "+target)
+	}
+	if len(s.lengths) > 0 {
+		kinds := make([]string, len(s.lengths))
+		for i, l := range s.lengths {
+			kinds[i] = l.facet()
+		}
+		against := "tests the number of its characters against its type's " + strings.Join(kinds, " and ") + " facet"
+		if len(kinds) > 1 {
+			against += "s in {facets} order"
+		}
+		steps = append(steps, against)
+	}
+	if len(steps) > 1 {
+		steps[len(steps)-1] = "then " + steps[len(steps)-1]
+	}
+	return strings.Join(steps, ", ")
 }
 
 // stage renders bd's bound stage: compare, the fast file's compareInteger or
@@ -1466,15 +1563,17 @@ func (bd bound) stage(compare string) string {
 
 // stagedHeader renders the doc comment of the staged function name, which
 // maps the leaf of a member or of a listRoot's item to its target through
-// ls's stages: the collapse, then, for integer stages, the pattern stage
-// before the mapping and, where they have one, the bound stages after it,
-// and, for decimal stages, the bound stages after it. It names no
-// declaration: the members and items of more than one declaration share it.
-// chainStages is a closed sum, so its switch is STYLE T2's sealed-sum
-// exception.
+// ls's stages: for string stages, the steps stringSteps states; for any
+// other, the collapse, then, for integer stages, the pattern stage before the
+// mapping and, where they have one, the bound stages after it, and, for
+// decimal stages, the bound stages after it. It names no declaration: the
+// members and items of more than one declaration share it. chainStages is a
+// closed sum, so its switch is STYLE T2's sealed-sum exception.
 func stagedHeader(name string, ls leafStages) string {
 	steps := "// %s collapses the whiteSpace of a lexical, then maps it to a\n// value of type %s.\n"
 	switch s := ls.stages.(type) {
+	case stringStages:
+		return commentLines(name + " " + stringSteps(s, "a lexical", "a value of type "+ls.leaf.target.String()) + ".")
 	case integerStages:
 		steps = "// %s collapses the whiteSpace of a lexical, matches it against\n// xs:integer's pattern, then maps it to a value of type %s.\n"
 		if len(s.bounds) > 0 {
@@ -1571,6 +1670,9 @@ func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, 
 	}
 	steps := "collapses the whiteSpace of a lexical of %[3]s, then maps it to a %[4]s"
 	switch s := ls.stages.(type) {
+	case stringStages:
+		header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(base, decl.Loc()), commentLines("It "+stringSteps(s, "a lexical of "+typeName(st), "a "+name)+"."))
+		return simpleRoot{header: header, leafStages: ls}, true, nil
 	case integerStages:
 		steps = "collapses the whiteSpace of a lexical of %[3]s, matches it against\n// xs:integer's pattern, then maps it to a %[4]s"
 		if len(s.bounds) > 0 {
@@ -1757,7 +1859,7 @@ func (e *emitter) enumStageOf(st, item *xsd.SimpleType, f xsd.Facet, b value.Bac
 
 // memberForm reports whether canonical, the canonical form of an item of an
 // enumeration member, is one the package doc's "# The Emitter seam" admits for
-// an item of the Go type target, which fastTarget or stringLeaf gives, and so
+// an item of the Go type target, which fastTarget gives, and so
 // one enumStage's source can spell as a value of target.
 func memberForm(target reflect.Type, canonical string) bool {
 	switch {
@@ -1807,15 +1909,8 @@ func patternOf(values []string) (*regexp.Regexp, bool) {
 
 // memberLeaf returns the leafStages of td, the type of an elementOnly's member
 // or a listRoot's {item type definition}, where the package doc's "# The
-// Emitter seam" admits it: stringLeaf's leaf, bare, for xs:string itself,
-// compared by identity with the schema's builtin, and atomicLeaf's leaf and
-// stages for any other simple type.
+// Emitter seam" admits it: atomicLeaf's leaf and stages for a simple type.
 func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages, bool, error) {
-	builtin, _ := e.schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"})
-	if td == builtin {
-		l, ok, err := e.stringLeaf(td, b)
-		return leafStages{leaf: l, stages: stringStages{whiteSpace: preserveWS}}, ok, err
-	}
 	st, isSimple := td.(*xsd.SimpleType)
 	if !isSimple {
 		return leafStages{}, false, nil
@@ -1928,28 +2023,6 @@ func inlineTerm(p xsd.Particle) xsd.Term {
 	return resolved.Term
 }
 
-// stringLeaf returns the leaf of td where td is xs:string itself, compared by
-// identity with the schema's builtin, whose effective facets pass
-// whiteSpaceAlone preserve, its governing mapping under b carries an Emitter,
-// and the Emitter passes emittedLeaf for target string.
-func (e *emitter) stringLeaf(td xsd.TypeDefinition, b value.Backend) (leaf, bool, error) {
-	builtin, _ := e.schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"})
-	st, isSimple := td.(*xsd.SimpleType)
-	if !isSimple || td != builtin {
-		return leaf{}, false, nil
-	}
-	preserve, err := whiteSpaceAlone(e.schema, st, "preserve")
-	if err != nil || !preserve {
-		return leaf{}, false, err
-	}
-	m, _, err := value.GoverningMapping(b, e.schema, st)
-	if err != nil || m.Emitter == nil {
-		return leaf{}, false, err
-	}
-	l, ok := emittedLeaf(m.Emitter, reflect.TypeFor[string]())
-	return l, ok, nil
-}
-
 // emittedLeaf returns the leaf of em's function for target, ok true, where em
 // emits one emitted admits. For a target sizedOrBool admits, it also asks em
 // for its append function, which the leaf carries where emitted admits that
@@ -2034,13 +2107,21 @@ func boundTest(expr string, bounds []bound) string {
 
 // facetStages dispatches the facet test on a, the atomic st is declared over,
 // and returns the stages it admits: whiteSpaceAlone collapse for AtomicBool,
-// nil, the collapse alone; decimalStagesOf for AtomicBigRat, the collapse
-// alone where st has no bound and its decimal stages otherwise; and
-// integerStagesOf for an integer, sized or AtomicBigInt, its integer stages.
+// nil, the collapse alone; stringStagesOf for AtomicString, its string
+// stages; decimalStagesOf for AtomicBigRat, the collapse alone where st has no
+// bound and its decimal stages otherwise; and integerStagesOf for an integer,
+// sized or AtomicBigInt, its integer stages.
 func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (chainStages, bool, error) {
 	if a == goshape.AtomicBool {
-		ok, err := whiteSpaceAlone(schema, st, "collapse")
+		ok, err := whiteSpaceAlone(schema, st)
 		return nil, ok, err
+	}
+	if a == goshape.AtomicString {
+		stages, ok, err := stringStagesOf(schema, st)
+		if err != nil || !ok {
+			return nil, false, err
+		}
+		return stages, true, nil
 	}
 	if a == goshape.AtomicBigRat {
 		bounds, ok, err := decimalStagesOf(schema, b, st)
@@ -2057,10 +2138,9 @@ func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a gosh
 }
 
 // whiteSpaceAlone reports whether the effective facets of st are exactly one
-// whiteSpace facet whose {value} is ws: collapse for bool, the one stage the
-// fast file emits ahead of an Emitter's function for it, and preserve for an
-// xs:string leaf, which gets none.
-func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType, ws string) (bool, error) {
+// whiteSpace facet whose {value} is collapse: for bool, the one stage the
+// fast file emits ahead of an Emitter's function for it.
+func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
 		return false, err
@@ -2068,7 +2148,59 @@ func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType, ws string) (bool, e
 	if len(eff) != 1 || eff[0].Facet().Kind() != xsd.FacetWhiteSpace {
 		return false, nil
 	}
-	return slices.Equal(eff[0].Facet().Values(), []string{ws}), nil
+	return slices.Equal(eff[0].Facet().Values(), []string{"collapse"}), nil
+}
+
+// stringStagesOf classifies the effective facets of st, whose Go type is
+// string, by kind, answering the stages the fast file emits around an
+// Emitter's function, or ok false where the package doc's "# The Emitter
+// seam" says st gets no fast function. It first declines st unless its
+// {primitive type definition} is, by identity, the schema's builtin
+// xs:string: goshape.AtomicType gives xs:anyURI and the special types
+// AtomicString too. Its one whiteSpace facet, which it requires, is its
+// whiteSpace stage, preserve, replace or collapse; each length, minLength and
+// maxLength facet a length stage measured in characters, as lengthLimitOf
+// reads it; and any other facet, a pattern, the builtin one of xs:Name,
+// xs:NCName, xs:NMTOKEN and xs:language among them, an enumeration and an
+// assertion, declines st.
+func stringStagesOf(schema *xsd.Schema, st *xsd.SimpleType) (stringStages, bool, error) {
+	builtin, _ := schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"})
+	primitive, err := st.Primitive(schema)
+	if err != nil || primitive == nil || xsd.TypeDefinition(primitive) != builtin {
+		return stringStages{}, false, err
+	}
+	eff, err := st.EffectiveFacets(schema)
+	if err != nil {
+		return stringStages{}, false, err
+	}
+	var stages stringStages
+	for _, ef := range eff {
+		switch ef.Facet().Kind() {
+		case xsd.FacetWhiteSpace:
+			switch values := ef.Facet().Values(); {
+			case slices.Equal(values, []string{"preserve"}):
+				stages.whiteSpace = preserveWS
+			case slices.Equal(values, []string{"replace"}):
+				stages.whiteSpace = replaceWS
+			case slices.Equal(values, []string{"collapse"}):
+				stages.whiteSpace = collapseWS
+			default:
+				return stringStages{}, false, nil
+			}
+		case xsd.FacetLength, xsd.FacetMinLength, xsd.FacetMaxLength:
+			limit, ok := lengthLimitOf(ef.Facet())
+			if !ok {
+				return stringStages{}, false, nil
+			}
+			stages.lengths = append(stages.lengths, limit)
+		default:
+			return stringStages{}, false, nil
+		}
+	}
+	if stages.whiteSpace == 0 {
+		return stringStages{}, false, nil
+	}
+	return stages, true, nil
 }
 
 // integerStagesOf classifies the effective facets of st, whose Go type is the
@@ -2224,14 +2356,17 @@ func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.E
 // fastTarget returns the target fastFunction asks an Emitter for when a type is
 // declared over a: the bare Go type codec decodes a's values into, as
 // goshape.Atomic.Scalar gives it, for the atomics the package doc's "# The
-// Emitter seam" says the fast file covers. big.Int and big.Rat are admitted by
-// identity, not by their struct Kind, which would admit any struct Scalar.
+// Emitter seam" says the fast file covers. string, big.Int and big.Rat are
+// admitted by identity, not by their Kind, which would admit any string or
+// struct Scalar. string is AtomicString's, which goshape also gives xs:anyURI
+// and the special types, so stringStagesOf, not fastTarget, admits only
+// xs:string's derivations.
 func fastTarget(a goshape.Atomic) (reflect.Type, bool) {
 	t, ok := a.Scalar()
 	if !ok {
 		return nil, false
 	}
-	if t == reflect.TypeFor[big.Int]() || t == reflect.TypeFor[big.Rat]() || sizedOrBool(t) {
+	if t == reflect.TypeFor[string]() || t == reflect.TypeFor[big.Int]() || t == reflect.TypeFor[big.Rat]() || sizedOrBool(t) {
 		return t, true
 	}
 	return nil, false

@@ -224,9 +224,16 @@ func TestGenerateDestination(t *testing.T) {
 			t.Fatalf("Generate = %v, want a refusal", err)
 		}
 	})
-	// The fast-file rule, for a target given no fast function, its Backend nil
-	// or emitting none for acceptedDoc's xs:string.
-	for _, b := range []value.Backend{nil, strict.New()} {
+	// The fast-file rule, for a target given no fast function: acceptedDoc's
+	// under a nil Backend, and, under strict's, which gives acceptedDoc's
+	// xs:string one, a document whose one element's xs:NMTOKEN carries the
+	// pattern facet the fast file declines.
+	declined := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="e" type="xs:NMTOKEN"/></xs:schema>`)
+	for _, tc := range []struct {
+		b      value.Backend
+		schema *xsd.Schema
+	}{{nil, schema}, {strict.New(), declined}} {
+		b, schema := tc.b, tc.schema
 		t.Run(fmt.Sprintf("empties a generated fast file, Backend %T", b), func(t *testing.T) {
 			dir := moduleTempDir(t)
 			fast := filepath.Join(dir, fastFileName)
