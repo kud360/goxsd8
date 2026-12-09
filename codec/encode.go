@@ -15,6 +15,7 @@ import (
 	"github.com/kud360/goxsd8/internal/goshape"
 	"github.com/kud360/goxsd8/internal/xmlchar"
 	"github.com/kud360/goxsd8/internal/xmlname"
+	"github.com/kud360/goxsd8/internal/xmlqname"
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/validate"
 	"github.com/kud360/goxsd8/validate/xmlsrc"
@@ -2276,7 +2277,7 @@ func (w *encodeWalk) particleEncodes(p xsd.Particle, subject string, site partic
 // declaration whose {target namespace} is the XSI namespace, but for a
 // location hint's (locationHint), whose field Append would write unassessed
 // (an xsi:type it never holds to Structures §3.3.4.3 cvc-elt clause 4), or
-// xmlnsNamespace, which no prefix declaredPrefix declares may be bound to
+// xmlqname.XMLNSNamespace, which no prefix declaredPrefix declares may be bound to
 // (Namespaces in XML §3), then its simple type.
 func (w *encodeWalk) attributeEncodes(u xsd.AttributeUse) error {
 	decl, ok := w.schema.ResolvedAttributeDeclaration(u)
@@ -2284,7 +2285,7 @@ func (w *encodeWalk) attributeEncodes(u xsd.AttributeUse) error {
 		return fmt.Errorf("codec: the {attribute declaration} of attribute use %s does not resolve", u.DeclarationName().Display())
 	}
 	subject := attributeSubject(decl)
-	if space := decl.Name().Space; space == xsd.XMLSchemaInstanceNS && !locationHint(decl.Name()) || space == xmlnsNamespace {
+	if space := decl.Name().Space; space == xsd.XMLSchemaInstanceNS && !locationHint(decl.Name()) || space == xmlqname.XMLNSNamespace {
 		return encodeDecline(constructReservedAttributeUse, subject)
 	}
 	st, ok := w.schema.ResolvedSimpleType(decl.TypeDefinition())
@@ -3471,7 +3472,7 @@ func (e *encoder) qname(st *xsd.SimpleType, v reflect.Value, path, subject strin
 // other than the XML namespace and e.ns that no open start tag declares a
 // prefix for, it declares one on that start tag (declaredPrefix). Where none
 // spells it — a space holding a byte that starts no XML 1.0 Char, then
-// xmlnsNamespace — it records that value's item 6 error of [Append]'s doc,
+// xmlqname.XMLNSNamespace — it records that value's item 6 error of [Append]'s doc,
 // and ok is false. A space "" is spelled unprefixed: startTag has made e.ns ""
 // on every start tag that spells one (scalar.spellsAbsent), and a space ""
 // under a non-absent e.ns, which no spelling resolves to (Namespaces in XML §5
@@ -3484,7 +3485,7 @@ func (e *encoder) spellQName(space, local, path, shown, subject string) (text st
 		e.invalidate(fmt.Errorf("codec: Append: %s holds %s, of %s, whose namespace name's byte offset %d starts no XML 1.0 Char, so that no namespace declaration binds it (Datatypes §3.3.17.1)", path, shown, subject, i))
 		return "", false
 	}
-	if space == xmlnsNamespace {
+	if space == xmlqname.XMLNSNamespace {
 		e.invalidate(fmt.Errorf("codec: Append: %s holds %s, of %s, whose namespace name is the one the prefix xmlns is bound to, which no other prefix may be bound to and no lexical's prefix resolves to (Namespaces in XML §3)", path, shown, subject))
 		return "", false
 	}
@@ -3498,7 +3499,7 @@ func (e *encoder) spellQName(space, local, path, shown, subject string) (text st
 }
 
 // declaredPrefix returns the prefix of space, a namespace name other than
-// the XML namespace, xmlnsNamespace and "": the one an open start tag
+// the XML namespace, xmlqname.XMLNSNamespace and "": the one an open start tag
 // declares for it (inScopePrefix), or else the first of p1, p2 and so on that
 // no open start tag binds (freshPrefix), whose declaration it appends to the
 // start tag that is open and pushes onto e.bound, so that e.bound holds only
@@ -3727,7 +3728,7 @@ func (e *encoder) writableName(name xsd.QName, path string) bool {
 		e.invalidate(fmt.Errorf("codec: Append: %s holds the namespace name %s, whose byte offset %d starts no XML 1.0 Char", path, strconv.Quote(name.Space), i))
 		return false
 	}
-	if name.Space == xmlnsNamespace {
+	if name.Space == xmlqname.XMLNSNamespace {
 		e.invalidate(fmt.Errorf("codec: Append: %s holds %s, whose namespace name is the one the prefix xmlns is bound to, which no element or attribute is in (Namespaces in XML §3)", path, name.Display()))
 		return false
 	}
@@ -4030,7 +4031,7 @@ func (e *encoder) namePrefix(space, def string, held []nsBinding) string {
 // prefix is bound to (Namespaces in XML §5 nsc-NoPrefixUndecl) and which no
 // "" entry holds, an absent default being no entry; a Space holding a byte
 // that starts no XML 1.0 Char; and a Space that is the XML namespace or
-// xmlnsNamespace, which no other prefix is bound to and no default is
+// xmlqname.XMLNSNamespace, which no other prefix is bound to and no default is
 // (Namespaces in XML §3); then an element of absent namespace under a ""
 // entry, which no prefix spells (nsc-NoPrefixUndecl) (codegen's package doc,
 // "# xs:anyType").
@@ -4061,10 +4062,12 @@ func (e *encoder) heldNamespaces(name xsd.QName, ns reflect.Value, path string) 
 // held AnyType's Namespaces, is one no Decode returns, heldNamespaces states
 // which, or nil.
 func heldBinding(prefix, space string, ns reflect.Value, i int) error {
+	_, xml := xmlqname.Predeclared(prefix)
+	verdict := xmlqname.Reserved(prefix, space)
 	switch {
 	case i > 0 && prefix <= ns.Index(i-1).Field(0).String():
 		return fmt.Errorf("whose Prefix is not after %s, the one of the item before it, so that Namespaces is not sorted by Prefix with one entry per prefix (codegen's package doc, \"# xs:anyType\")", strconv.Quote(ns.Index(i-1).Field(0).String()))
-	case prefix == "xml" || prefix == "xmlns":
+	case xml || verdict == xmlqname.DeclaresXMLNS:
 		return errors.New("which Namespaces never holds, xml being bound everywhere and xmlns never declared (Namespaces in XML §3)")
 	case prefix != "" && (xmlchar.IndexNonChar(prefix) >= 0 || !xmlname.IsNCName(prefix)):
 		return errors.New("whose Prefix is no NCName, so that no declaration binds it (Namespaces in XML [4] NCName)")
@@ -4074,7 +4077,7 @@ func heldBinding(prefix, space string, ns reflect.Value, i int) error {
 		return errors.New(`whose Space "" is no default namespace, an absent one being no entry (codegen's package doc, "# xs:anyType")`)
 	case xmlchar.IndexNonChar(space) >= 0:
 		return fmt.Errorf("whose Space's byte offset %d starts no XML 1.0 Char", xmlchar.IndexNonChar(space))
-	case space == xmltree.XMLNamespaceURI || space == xmlnsNamespace:
+	case verdict == xmlqname.BindsXMLNamespace || verdict == xmlqname.BindsXMLNSNamespace:
 		return errors.New("a namespace name no other prefix may be bound to and no default namespace may be (Namespaces in XML §3)")
 	}
 	return nil
@@ -4153,7 +4156,7 @@ func (e *encoder) capturedIn(text string, held []nsBinding, path string) {
 	}
 	for _, token := range strings.FieldsFunc(text, xmlchar.IsS) {
 		prefix, local, ok := strings.Cut(token, ":")
-		if !ok || prefix == "xml" || !xmlname.IsNCName(prefix) || !xmlname.IsNCName(local) || slices.ContainsFunc(held, func(b nsBinding) bool { return b.prefix == prefix }) {
+		if _, xml := xmlqname.Predeclared(prefix); !ok || xml || !xmlname.IsNCName(prefix) || !xmlname.IsNCName(local) || slices.ContainsFunc(held, func(b nsBinding) bool { return b.prefix == prefix }) {
 			continue
 		}
 		if space, bound := e.boundSpace(prefix); bound {
@@ -4223,7 +4226,7 @@ func (e *encoder) writeXsiType(at writeAt, name xsd.QName) {
 // bindings of the Namespaces of the AnyType holding it, nil for an attribute
 // held in no AnyType, bound to its namespace, or else under declaredPrefix's,
 // whose declaration precedes the attribute's ' '. name.Space is never
-// xmlnsNamespace: rawAttribute (writableName) refuses it upstream, and
+// xmlqname.XMLNSNamespace: rawAttribute (writableName) refuses it upstream, and
 // attributeEncodes declines it. It appends the attribute to e.tag, the open
 // start tag's [attributes], its value value, the [normalized value]
 // appendEscaped's escapes give back (infosetAttribute).
@@ -4441,10 +4444,6 @@ func (e *encoder) rawText(text string, held []nsBinding, path string, typed bool
 	e.out = appendEscaped(e.out, text, false)
 }
 
-// xmlnsNamespace is the namespace name the prefix xmlns is bound to by
-// definition (Namespaces in XML §3); xml's is xmltree.XMLNamespaceURI.
-const xmlnsNamespace = "http://www.w3.org/2000/xmlns/"
-
 // writtenBindings is the value.Context of the namespace bindings in scope at
 // the element whose start tag e has open, the ones the document Append writes
 // declares there: the empty prefix bound to e.ns, "" where it is absent; xml
@@ -4458,11 +4457,11 @@ type writtenBindings struct{ e *encoder }
 
 // LookupNamespace resolves prefix against the bindings writtenBindings states.
 func (b writtenBindings) LookupNamespace(prefix string) (string, bool) {
-	switch prefix {
-	case "":
+	if space, ok := xmlqname.Predeclared(prefix); ok {
+		return space, true
+	}
+	if prefix == "" {
 		return b.e.ns, true
-	case "xml":
-		return xmltree.XMLNamespaceURI, true
 	}
 	return b.e.boundSpace(prefix)
 }

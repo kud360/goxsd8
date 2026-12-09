@@ -1418,7 +1418,7 @@ func TestAppendDeclines(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, err = appendChecked(t, nil, schema, strict.New(), xsd.QName{Space: xmlnsNamespace, Local: "r"}, struct{}{})
+		_, err = appendChecked(t, nil, schema, strict.New(), xsd.QName{Space: xmlqname.XMLNSNamespace, Local: "r"}, struct{}{})
 		d := asDecline(t, err, "codec does not encode "+reserved+": ")
 		if want := (Construct{constructReservedAttributeUse}); d.Construct() != want {
 			t.Errorf("Construct %v, want %v", d.Construct(), want)
@@ -4173,7 +4173,7 @@ func TestAppendWildcardInvalid(t *testing.T) {
 			return err
 		}, `codec: Append: seqWild.Any.Content.Children[0].Element holds the local name "a:b", which is no NCName`},
 		{"a Space that is the xmlns namespace", func(t *testing.T) error {
-			_, err := appendChecked(t, nil, one, strict.New(), rootName, seqWild{A: "x", Any: anyElement{Space: xmlnsNamespace, Local: "w"}})
+			_, err := appendChecked(t, nil, one, strict.New(), rootName, seqWild{A: "x", Any: anyElement{Space: xmlqname.XMLNSNamespace, Local: "w"}})
 			return err
 		}, "codec: Append: seqWild.Any holds {http://www.w3.org/2000/xmlns/}w, whose namespace name is the one the prefix xmlns is bound to"},
 		{"a Space holding a non-Char", func(t *testing.T) error {
@@ -4189,7 +4189,7 @@ func TestAppendWildcardInvalid(t *testing.T) {
 			return err
 		}, "codec: Append: seqWild.Any.Content.Attributes[0] holds the attribute xmlns, a namespace declaration"},
 		{"an attribute in the xmlns namespace", func(t *testing.T) error {
-			_, err := appendChecked(t, nil, one, strict.New(), rootName, held(anyType{Attributes: []anyAttribute{{xmlnsNamespace, "q", "urn:q"}}}))
+			_, err := appendChecked(t, nil, one, strict.New(), rootName, held(anyType{Attributes: []anyAttribute{{xmlqname.XMLNSNamespace, "q", "urn:q"}}}))
 			return err
 		}, "codec: Append: seqWild.Any.Content.Attributes[0] holds {http://www.w3.org/2000/xmlns/}q, whose namespace name is the one the prefix xmlns is bound to"},
 		{"two attributes of one expanded name", func(t *testing.T) error {
@@ -4236,7 +4236,7 @@ func TestAppendWildcardInvalid(t *testing.T) {
 			return err
 		}, `codec: Append: seqWild.Any.Content.Namespaces[0] holds the binding of "xml" to "http://www.w3.org/XML/1998/namespace", which Namespaces never holds`},
 		{"Namespaces binding xmlns", func(t *testing.T) error {
-			_, err := appendChecked(t, nil, one, strict.New(), rootName, held(anyType{Namespaces: []anyNamespace{{"xmlns", xmlnsNamespace}}}))
+			_, err := appendChecked(t, nil, one, strict.New(), rootName, held(anyType{Namespaces: []anyNamespace{{"xmlns", xmlqname.XMLNSNamespace}}}))
 			return err
 		}, `codec: Append: seqWild.Any.Content.Namespaces[0] holds the binding of "xmlns" to "http://www.w3.org/2000/xmlns/", which Namespaces never holds`},
 		{"a Prefix that is no NCName", func(t *testing.T) error {
@@ -4264,7 +4264,7 @@ func TestAppendWildcardInvalid(t *testing.T) {
 			return err
 		}, `codec: Append: seqWild.Any.Content.Namespaces[0] holds the binding of "p" to "http://www.w3.org/XML/1998/namespace", a namespace name no other prefix may be bound to`},
 		{"a default bound to the xmlns namespace", func(t *testing.T) error {
-			_, err := appendChecked(t, nil, one, strict.New(), rootName, held(anyType{Namespaces: []anyNamespace{{"", xmlnsNamespace}}}))
+			_, err := appendChecked(t, nil, one, strict.New(), rootName, held(anyType{Namespaces: []anyNamespace{{"", xmlqname.XMLNSNamespace}}}))
 			return err
 		}, `codec: Append: seqWild.Any.Content.Namespaces[0] holds the binding of "" to "http://www.w3.org/2000/xmlns/", a namespace name no other prefix may be bound to`},
 		{"an element of no namespace under a default", func(t *testing.T) error {
