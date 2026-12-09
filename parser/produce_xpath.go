@@ -214,7 +214,7 @@ func (p *producer) referencedIdentityConstraint(el *Element, category xsd.Identi
 	src, ok := p.symbols.identityConstraints[qn]
 	if !ok {
 		return xsd.IdentityConstraint{}, xsderr.New(ruleSrcResolve, ref.Loc(),
-			"<%s ref=%q> resolves to no identity-constraint definition in the schema%s (src-resolve clause 1.7)", local, qn.Display(), p.symbols.identityConstraintHint(qn, category))
+			"<%s ref=%q> resolves to no identity-constraint definition in the schema, but src-resolve clause 1.7 requires one%s", local, qn.Display(), p.symbols.identityConstraintHint(qn, category))
 	}
 	if src.category != category {
 		return xsd.IdentityConstraint{}, xsderr.New(ruleSrcIdentityConstraint, el.Loc(),

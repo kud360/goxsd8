@@ -755,12 +755,12 @@ func rejectInvalidID(el *Element, ids map[string]*Element) error {
 	id := collapseTrim(attr.Value())
 	if !ncNameRE.MatchString(id) {
 		return xsderr.New(ruleDatatypeValid, attr.Loc(),
-			"<%s> id %q is not in the ·lexical space· of xs:ID, the type the schema for schema documents declares for it (Structures §5.1, §A): an xs:ID is an NCName, which carries no colon and begins with a letter or '_' (Datatypes §3.4.8)",
+			"<%s> id %q is not in the ·lexical space· of xs:ID, the type the schema for schema documents declares for it, since an xs:ID is an NCName, which carries no colon and begins with a letter or '_', and cvc-datatype-valid clause 1 requires it to match the pattern xs:ID inherits from xs:NCName",
 			el.Name().Local(), id)
 	}
 	if first, dup := ids[id]; dup {
 		return xsderr.New(ruleValidationRootValid, attr.Loc(),
-			"<%s> id %q duplicates the id of the <%s> at %s: an xs:ID value identifies one element of its schema document (cvc-id clause 2, Structures §3.3.4.5)",
+			"<%s> id %q duplicates the id of the <%s> at %s: an xs:ID value identifies one element of its schema document, and cvc-id clause 2 forbids an ID bound to more than one element",
 			el.Name().Local(), id, first.Name().Local(), first.Loc())
 	}
 	ids[id] = el
@@ -911,7 +911,7 @@ func rejectInvalidDerivationSet(el *Element) error {
 			continue
 		}
 		return xsderr.New(ruleDatatypeValid, a.Loc(),
-			"<%s> %s %q is not in the ·lexical space· of %s, the type %s declares %s with (Structures §5.1, §A): its value is #all alone or a whitespace-separated list of %s",
+			"<%s> %s %q is not in the ·lexical space· of %s, the type %s declares %s with, since it is neither #all alone nor a whitespace-separated list of %s, but cvc-datatype-valid clause 2.3 requires it to be valid against one of that union's members",
 			el.Name().Local(), attr.name, lexical, attr.typ.name, grammar, attr.name, attr.typ.spelled())
 	}
 	return nil
@@ -1851,7 +1851,7 @@ func declarationName(el *Element, ns string) (xsd.QName, error) {
 	name := collapseTrim(attr.Value())
 	if name != "" && !ncNameRE.MatchString(name) {
 		return xsd.QName{}, xsderr.New(ruleDatatypeValid, attr.Loc(),
-			"<%s> name %q is not in the ·lexical space· of xs:NCName, the type the schema for schema documents declares for it (Structures §5.1, §A): an NCName carries no colon and begins with a letter or '_' (Datatypes §3.4.7.1)",
+			"<%s> name %q is not in the ·lexical space· of xs:NCName, the type the schema for schema documents declares for it, since an NCName carries no colon and begins with a letter or '_', and cvc-datatype-valid clause 1 requires it to match xs:NCName's pattern",
 			el.Name().Local(), name)
 	}
 	return xsd.QName{Space: ns, Local: name}, nil
@@ -1909,7 +1909,7 @@ func rejectXmlnsName(name string, el *Element) error {
 	// position alone, the charge being located at the attribute's name.
 	attr, _ := el.attr("name")
 	return xsderr.New(ruleNoXmlns, attr.Loc(),
-		"attribute declaration has %q as its {name}, which no-xmlns (§3.2.6.3) forbids whether the declaration is local or top-level: [XML Infoset] identifies an attribute so named as a namespace attribute rather than an ordinary one, so a schema neither need nor may declare it (§3.2.1)", name)
+		"attribute declaration has %q as its {name}, the name [XML Infoset] identifies as a namespace attribute rather than an ordinary one, which a schema neither need nor may declare and no-xmlns forbids whether the declaration is local or top-level", name)
 }
 
 // rejectXSITargetNamespace charges no-xsi (§3.2.6.4, xmlschema11-1.md:990): "The
@@ -1959,7 +1959,7 @@ func rejectXSITargetNamespace(name xsd.QName, el *Element) error {
 		return nil
 	}
 	return xsderr.New(ruleNoXSI, el.Loc(),
-		"attribute declaration %s has the XML Schema Instance namespace as its {target namespace}, which no-xsi (§3.2.6.4) forbids whether the declaration is local or top-level: the only attribute declarations in that namespace are the four Built-in Attribute Declarations of §3.2.7 — xsi:type, xsi:nil, xsi:schemaLocation, xsi:noNamespaceSchemaLocation — which every schema holds by definition and no schema document may declare", name.Display())
+		"attribute declaration %s has the XML Schema Instance namespace as its {target namespace}, whose only attribute declarations are the four Built-in Attribute Declarations — xsi:type, xsi:nil, xsi:schemaLocation, xsi:noNamespaceSchemaLocation — that every schema holds by definition, and no-xsi forbids a schema document to declare one there whether the declaration is local or top-level", name.Display())
 }
 
 // buildSimpleType returns the compiled simple type the top-level declaration
@@ -2173,7 +2173,9 @@ func (p *producer) namedComplexTypeIdentity(name xsd.QName, elem *Element) compl
 // (§3.17.6.2) at base (#3463) — the rule and clause finalize charges, at the
 // reference's Loc, for an unresolvable {base type definition} reference
 // (xsd/resolve.go's resolveTypeName), which is the only charge a simple type's
-// base= gets (resolveBase). Its message is resolveTypeName's template, with the
+// base= gets (resolveBase). Its message states resolveTypeName's fact, but cites
+// src-resolve clause 1.1 inline after it, as STYLE E5 shapes it, where
+// resolveTypeName still closes on a trailing parenthetical (#2374), with the
 // referrer spelled as finalize's walk spells a complex type's base slot
 // (xsd/componentwalk.go's walkComplexType) plus the <restriction>/<extension>
 // that carries base, and "anonymous complex type" for a type with no {name}
@@ -2227,7 +2229,7 @@ func (p *producer) resolveBaseType(id complexTypeIdentity, at *Element, base xml
 		owner = "complex type " + n.Display()
 	}
 	return nil, nil, xsderr.New(ruleSrcResolve, base.Loc(),
-		"%s {base type definition} <%s base> references type %s, but no type definition with that expanded name is present in the schema%s (src-resolve clause 1.1)",
+		"%s {base type definition} <%s base> references type %s, but no type definition with that expanded name is present in the schema, which src-resolve clause 1.1 requires%s",
 		owner, at.Name().Local(), name.Display(), p.symbols.typeHint(name))
 }
 
@@ -2752,13 +2754,13 @@ func simpleTypeBody(elem *Element) (*Element, error) {
 			continue
 		}
 		if chosen != nil {
-			return nil, fmt.Errorf("parser: <simpleType> at %s has both a <%s> and a <%s> child, but §3.16.2.1 admits exactly one of <restriction>, <list> and <union>",
+			return nil, fmt.Errorf("parser: <simpleType> at %s has both a <%s> and a <%s> child, but the <simpleType> content model (annotation?, (restriction | list | union)) admits exactly one of the three",
 				elem.Loc(), chosen.Name().Local(), local)
 		}
 		chosen = alt
 	}
 	if chosen == nil {
-		return nil, fmt.Errorf("parser: <simpleType> at %s has no <restriction>, <list> or <union> child, but §3.16.2.1 requires exactly one of the three alternatives",
+		return nil, fmt.Errorf("parser: <simpleType> at %s has no <restriction>, <list> or <union> child, but the <simpleType> content model (annotation?, (restriction | list | union)) requires exactly one of the three",
 			elem.Loc())
 	}
 	return chosen, nil
@@ -3863,7 +3865,7 @@ func (p *producer) bindQName(elem *Element, lexical string, attr xmltree.Attribu
 	prefix, local, fault := qnameLexical(collapseTrim(lexical))
 	if fault != "" {
 		return xsd.QName{}, xsderr.New(ruleDatatypeValid, attr.Loc(),
-			"<%s> %s value %q is not in the ·lexical space· of xs:QName, the type the schema for schema documents declares for it: %s (Datatypes §3.3.18, §3.4.7.1)",
+			"<%s> %s value %q is not in the ·lexical space· of xs:QName, the type the schema for schema documents declares for it, since %s, but cvc-datatype-valid clause 2.1 requires it to be",
 			elem.Name().Local(), attr.Name().Local(), lexical, fault)
 	}
 
@@ -3880,7 +3882,7 @@ func (p *producer) bindQName(elem *Element, lexical string, attr xmltree.Attribu
 	uri, ok := elem.lookupPrefix(prefix)
 	if !ok {
 		return xsd.QName{}, xsderr.New(ruleSrcResolve, attr.Loc(),
-			"the QName prefix %q of %q does not resolve to an in-scope namespace (src-resolve)", prefix, lexical)
+			"the QName prefix %q of %q does not resolve to an in-scope namespace, which src-resolve requires it to", prefix, lexical)
 	}
 	return xsd.QName{Space: uri, Local: local}, nil
 }

@@ -51,12 +51,12 @@ func TestSimpleTypeBodyRejectionsCarryNoRule(t *testing.T) {
 		{
 			name: "more than one alternative",
 			body: `<xs:simpleType name="B"><xs:restriction base="xs:string"/><xs:list itemType="xs:string"/></xs:simpleType>`,
-			want: "has both a <restriction> and a <list> child",
+			want: "parser: <simpleType> at " + simpleTypeBodyURI + ":1:56 has both a <restriction> and a <list> child, but the <simpleType> content model (annotation?, (restriction | list | union)) admits exactly one of the three",
 		},
 		{
 			name: "no alternative",
 			body: `<xs:simpleType name="B"><xs:annotation/></xs:simpleType>`,
-			want: "has no <restriction>, <list> or <union> child",
+			want: "parser: <simpleType> at " + simpleTypeBodyURI + ":1:56 has no <restriction>, <list> or <union> child, but the <simpleType> content model (annotation?, (restriction | list | union)) requires exactly one of the three",
 		},
 	}
 	for _, c := range cases {
@@ -68,13 +68,10 @@ func TestSimpleTypeBodyRejectionsCarryNoRule(t *testing.T) {
 			if rule, ok := xsderr.RuleOf(err); ok {
 				t.Errorf("error = %v, charged %s; want a plain grammar fault carrying no rule ID", err, rule)
 			}
-			if !strings.Contains(err.Error(), c.want) {
-				t.Errorf("error = %v, want it to state %q", err, c.want)
-			}
 			// STYLE E3: a plain error holds no xsderr.Loc, so the position rides in
-			// the message text or it is lost.
-			if !strings.Contains(err.Error(), "<simpleType> at "+simpleTypeBodyURI+":1:") {
-				t.Errorf("error = %v, want it to position the offending <simpleType>", err)
+			// the message text or it is lost; want pins it with the rest.
+			if err.Error() != c.want {
+				t.Errorf("error =\n  %v\nwant\n  %s", err, c.want)
 			}
 		})
 	}
