@@ -2264,10 +2264,10 @@ func stringStagesOf(schema *xsd.Schema, st *xsd.SimpleType) (stringStages, bool,
 
 // identityRole reports whether the schema's builtin xs:ID, xs:IDREF or
 // xs:ENTITY, compared by identity, lies on the {base type definition} chain of
-// st, st itself included: codec's runtime path charges a value of such a type
-// cvc-id or cvc-simple-type clause 3, which no fast stage tests (#4600). The
-// walk carries no cycle guard (STYLE D4): Phase B rejects every
-// circular chain, and xs:anySimpleType, the one type with no base, ends it.
+// st, st itself included, which the package doc's "# The Emitter seam" says
+// gives st no fast function. The walk carries no cycle guard (STYLE D4): Phase
+// B rejects every circular chain, and xs:anySimpleType, the one type with no
+// base, ends it.
 func identityRole(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 	var roles []xsd.TypeDefinition
 	for _, local := range []string{"ID", "IDREF", "ENTITY"} {

@@ -337,8 +337,8 @@ func TestEmitFastNone(t *testing.T) {
 }
 
 // refusedString is a restriction of xs:string by a pattern regex.Translate
-// refuses, which declines stringStagesOf's pattern arm, and which no queued
-// slice of the fast path admits.
+// refuses, its repetition count past RE2's limit, which stringStagesOf's
+// pattern arm declines.
 const refusedString = `<xs:restriction base="xs:string"><xs:pattern value="\d{0,2000}"/></xs:restriction>`
 
 // child and attribute are the particle and attribute use of order.xsd's
@@ -710,9 +710,8 @@ func TestAppendableBounds(t *testing.T) {
 // exactly where those facets are one whiteSpace facet, preserve, replace or
 // collapse, length facets whose {value} an int holds and pattern facets
 // patternOf compiles: never for no whiteSpace facet, an unknown whiteSpace
-// {value}, a pattern regex.Translate refuses, or a pattern of no values, which
-// the parser never builds and value's pattern stage rejects every lexical
-// against.
+// {value}, a pattern regex.Translate refuses, or a pattern of no values,
+// which patternOf declines.
 func TestEmitFastBuiltString(t *testing.T) {
 	ws := func(value string) xsd.Facet { return xsd.NewFacet(xsd.FacetWhiteSpace, []string{value}, false) }
 	for _, tc := range []struct {

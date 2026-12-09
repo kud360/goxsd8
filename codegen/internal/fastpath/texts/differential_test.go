@@ -217,7 +217,8 @@ const (
 // match of its pattern, decided rejected, which an unanchored regexp accepts;
 // and colonFree's "a:b", which its own pattern admits and xs:NCName's does
 // not, decided rejected, which testing the most derived step alone accepts.
-// capped's "bbb" and "aaa" pin the order of its pattern and maxLength stages.
+// capped's "bbb", failing both its pattern and its maxLength, is charged
+// cvc-pattern-valid, which a length stage run first would not charge.
 // Then each element's lexicals around its whiteSpace stage, each length
 // facet's limit and the limit ±1, in characters of one to four bytes, each
 // pattern's matches and near misses, and the empty lexical.
@@ -415,9 +416,11 @@ const (
 // leaves, a token's collapse, a normalizedString's replace keeping a run of
 // spaces, a maxLength in characters and each of tagged's patterns matched,
 // decided; and a leaf lexical a length or pattern facet rejects, an absent or
-// misplaced child and the structural outcomes, undecided. tagged's num="ab"
-// and <tag>12</tag>, each matching the other leaf's pattern alone, are
-// accepted by a staged function shared between the two leaves.
+// misplaced child and the structural outcomes, undecided. Where tag's and
+// num's leaves share one staged function, as they do when its rendered body
+// leaves out their patterns, num's, rendered first, maps both: <tag>12</tag>,
+// which matches num's pattern alone, is decided, and tagged's first two
+// documents are not.
 var complexRows = []struct {
 	el element
 	documentRow
