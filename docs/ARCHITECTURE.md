@@ -15,8 +15,9 @@ Value implementations, parsing, validation, and generation live above them.
                  internal/...    (leaves: helpers over the standard library, unexportable
                                   because they are nobody's API. Each imports only the
                                   standard library, except internal/xmltok, whose
-                                  two module edges, to internal/xmlname and
-                                  internal/xmlchar, and internal/xmldecl's and
+                                  three module edges, to internal/xmlname,
+                                  internal/xmlchar and internal/xmlqname, and
+                                  internal/xmldecl's and
                                   internal/xmlqname's one edge each, to
                                   internal/xmlchar, are the only
                                   internal-on-internal edges, and
@@ -72,6 +73,7 @@ Value implementations, parsing, validation, and generation live above them.
                                     declaration makes and the verdict on
                                     one declaration, which parser/xmltree's
                                     prefix lookup and declaration check
+                                    and internal/xmltok's name translation
                                     read.
                                   - internal/xmltok, encoding/xml's strict tokenizer
                                     forked to check names against internal/xmlname's
@@ -320,7 +322,8 @@ lives there too, as `xmlchar.IsS`; its package doc names its readers. The
 {type definition}'s member and for an xs:QName or xs:NOTATION value.
 Namespaces in XML §3 `xmlReserved`'s reserved namespace names, the `xml`
 binding no declaration makes and the verdict on one declaration live there
-too, read by `parser/xmltree`'s prefix lookup and declaration check.
+too, read by `parser/xmltree`'s prefix lookup and declaration check and
+`internal/xmltok`'s name translation.
 
 **Give logic `xsd` and another library package both run one home in a
 stdlib-only `internal/<name>` leaf**; do not write it twice, and do not
