@@ -236,11 +236,15 @@ and run `go generate ./...` with `goxsd8` on your PATH. The `-schema` and
 runs the command (`go help generate`). The package written there takes its
 import path from your module, `example.com/consumer/internal/order` in a
 module `example.com/consumer`, by the rule the `gen` paragraph of
-`goxsd8 -help` states. Where `gen` writes `xsd_fast_gen.go` beside
-`xsd_gen.go`, as it does for `order.xsd`, that file imports packages of
-goxsd8 itself (`go doc github.com/kud360/goxsd8/codegen`, "The Emitter
-seam"), so your module takes the `go get` line below before it builds the
-package, as a program that imports the library does.
+`goxsd8 -help` states. `gen` compiles each `-schema` on `builtin/strict` and
+passes that backend to `codegen.Generate` as `Target.Backend`, whose
+mappings' Emitters write the fast functions: a backend whose mappings carry
+no Emitter gives none (`go doc github.com/kud360/goxsd8/codegen`, "The
+Emitter seam", which also states what the fast file imports). Where `gen`
+writes `xsd_fast_gen.go` beside `xsd_gen.go`, as it does for `order.xsd`,
+that file imports packages of goxsd8 itself, so your module takes the
+`go get` line below before it builds the package, as a program that imports
+the library does.
 
 ### Library
 
@@ -640,7 +644,8 @@ get a verdict on it, assess it with package `validate` as any document.
 `DecodeOrder` and `AppendOrder`, the fast functions in
 `gen/order/xsd_fast_gen.go`, decode and encode without `codec` the documents
 and values they decide, as `go doc github.com/kud360/goxsd8/codegen` states
-under "The Emitter seam". A non-nil error from either wraps
+under "The Emitter seam". A declaration may get either entry without the
+other, or neither, as that section states. A non-nil error from either wraps
 `errors.ErrUnsupported` and is no verdict: fall back to `codec`, which gives
 one. Read `codec`'s error by its own classes, as the blocks above do, never
 by `errors.ErrUnsupported`, which `codec`'s `*UndecidedError` and

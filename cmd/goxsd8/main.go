@@ -469,10 +469,13 @@ Usage:
       and beside it the file xsd_fast_gen.go, holding the fast
       functions codegen's "The Emitter seam" states for the
       declarations it admits, each -schema being compiled on the
-      builtin/strict backend. A pair whose fast file would hold
-      nothing writes it as codegen's Generate states: not at all
-      where none exists, and with its header and package clause
-      alone over one generated there earlier. go doc
+      builtin/strict backend. xsd_fast_gen.go imports packages of
+      goxsd8 itself, as "The Emitter seam" states, so a module other
+      than goxsd8's own builds the -out's package once its go.mod
+      requires github.com/kud360/goxsd8. When a pair's fast file
+      would hold nothing, as codegen's Generate states, gen does not
+      create it where none exists, and cuts one generated there
+      earlier down to its header and package clause. go doc
       github.com/kud360/goxsd8/codegen renders both, which needs the
       module source; without it, read codegen/doc.go and
       codegen/generate.go at https://github.com/kud360/goxsd8.
