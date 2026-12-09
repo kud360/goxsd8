@@ -39,6 +39,8 @@ type roundtrip struct {
 	lexical string
 	// canonical is the canonical mapping of the value lexical parses to.
 	canonical string
+	// length is the Len the value must report, in the units value.Lengthed defines (Datatypes §4.3.1); nil where the vectors pin none.
+	length *int
 }
 
 // Option configures a [Run]. Options are constructed with the exported option
@@ -270,8 +272,8 @@ func capabilityName(c capability) string {
 	return "no capability"
 }
 
-// checkRoundtrip asserts a valid lexical parses and canonicalizes as the spec
-// requires.
+// checkRoundtrip asserts a valid lexical parses, has the length its vector
+// pins (checkLength), and canonicalizes as the spec requires.
 func checkRoundtrip(r reporter, typ xsd.QName, m value.Mapping, rt roundtrip) {
 	r.Helper()
 	v, err := m.Parse(rt.lexical, nil)
@@ -279,6 +281,7 @@ func checkRoundtrip(r reporter, typ xsd.QName, m value.Mapping, rt roundtrip) {
 		r.Errorf("%s: Parse(%q) = error %v; want it to map", typ.Display(), rt.lexical, err)
 		return
 	}
+	checkLength(r, typ, rt, v)
 	if m.Canonical == nil {
 		return
 	}
@@ -289,6 +292,26 @@ func checkRoundtrip(r reporter, typ xsd.QName, m value.Mapping, rt roundtrip) {
 	}
 	if got != rt.canonical {
 		r.Errorf("%s: %q canonicalizes to %q; want %q", typ.Display(), rt.lexical, got, rt.canonical)
+	}
+}
+
+// checkLength asserts v, the value rt.lexical parsed to, is a value.Lengthed
+// whose Len equals rt.length: cvc-length-valid, cvc-minLength-valid and
+// cvc-maxLength-valid compare that Len with the facet's {value}, so a Len
+// counted in other units than rf-length's (§4.3.1) misjudges them. It checks
+// nothing where rt.length is nil.
+func checkLength(r reporter, typ xsd.QName, rt roundtrip, v value.Value) {
+	r.Helper()
+	if rt.length == nil {
+		return
+	}
+	l, ok := v.(value.Lengthed)
+	if !ok {
+		r.Errorf("%s: value of %q lacks value.Lengthed; want Len %d (rf-length)", typ.Display(), rt.lexical, *rt.length)
+		return
+	}
+	if got := l.Len(); got != *rt.length {
+		r.Errorf("%s: value of %q has Len %d; want %d (rf-length)", typ.Display(), rt.lexical, got, *rt.length)
 	}
 }
 

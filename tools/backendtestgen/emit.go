@@ -14,11 +14,13 @@ func emit(types []typeVectors) ([]byte, error) {
 	b.WriteString(`import "github.com/kud360/goxsd8/xsd"` + "\n\n")
 	b.WriteString("// vectors is the spec-derived conformance corpus value/backendtest.Run\n")
 	b.WriteString("// drives every value.Backend through (PRINCIPLES 26). Each row is one\n")
-	b.WriteString("// builtin type's lexical/canonical vectors plus its applicable constraining\n")
-	b.WriteString("// facets in spec order (cos-applicable-facets). The cohort covers boolean,\n")
-	b.WriteString("// decimal, string, float, double, hexBinary, base64Binary, duration, dateTime\n")
-	b.WriteString("// and the seven-property siblings time, date, gYearMonth, gYear, gMonthDay,\n")
-	b.WriteString("// gDay and gMonth, then the integer-derived long and unsignedInt.\n")
+	b.WriteString("// builtin type's lexical/canonical vectors, each with its value's length\n")
+	b.WriteString("// (rf-length) for string, hexBinary and base64Binary, plus its applicable\n")
+	b.WriteString("// constraining facets in spec order (cos-applicable-facets). The cohort\n")
+	b.WriteString("// covers boolean, decimal, string, float, double, hexBinary, base64Binary,\n")
+	b.WriteString("// duration, dateTime and the seven-property siblings time, date, gYearMonth,\n")
+	b.WriteString("// gYear, gMonthDay, gDay and gMonth, then the integer-derived long and\n")
+	b.WriteString("// unsignedInt.\n")
 	b.WriteString("var vectors = []typeVectors{\n")
 	for _, t := range types {
 		emitType(&b, t)
@@ -41,7 +43,11 @@ func emitType(b *strings.Builder, t typeVectors) {
 	if len(t.Valid) > 0 {
 		b.WriteString("\t\tvalid: []roundtrip{\n")
 		for _, rt := range t.Valid {
-			fmt.Fprintf(b, "\t\t\t{lexical: %q, canonical: %q},\n", rt.Lexical, rt.Canonical)
+			fmt.Fprintf(b, "\t\t\t{lexical: %q, canonical: %q", rt.Lexical, rt.Canonical)
+			if rt.Length != nil {
+				fmt.Fprintf(b, ", length: new(%d)", *rt.Length)
+			}
+			b.WriteString("},\n")
 		}
 		b.WriteString("\t\t},\n")
 	}
