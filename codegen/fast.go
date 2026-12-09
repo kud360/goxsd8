@@ -683,8 +683,9 @@ type member struct {
 }
 
 // leafStages is what atomicLeaf gives a simple type: the leaf mapping a
-// lexical of it, and stages, the stages chained around that leaf, nil for
-// bool's, whose chain is its whiteSpace stage collapse alone.
+// lexical of it, and stages, the stages chained around that leaf, nil for a
+// chain that is its whiteSpace stage collapse alone: bool's, and big.Rat's
+// where its type has no bound.
 type leafStages struct {
 	leaf   leaf
 	stages chainStages

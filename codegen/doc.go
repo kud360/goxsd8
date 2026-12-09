@@ -1171,38 +1171,38 @@
 // xs:string, importing nothing beyond the standard library and xsderr. A
 // simple type whose {primitive type definition} is xs:string, compared by
 // identity with the schema's builtin, so neither xs:anyURI nor a special
-// type, must have one whiteSpace facet, whatever its {value}, and no other
-// facet but a length, minLength and maxLength whose {value} a Go int holds,
-// so a pattern, the builtin one of xs:Name, xs:NCName, xs:NMTOKEN and
-// xs:language among them, declines it. A simple type over bool must have no
-// facet but a whiteSpace collapse. One over a sized integer must have no
-// facet but a whiteSpace collapse, xs:integer's pattern, fractionDigits 0,
-// minExclusive and maxExclusive, and at least one minInclusive and one
-// maxInclusive, an exclusive bound counting toward neither; one over big.Int
-// the same facets but for the inclusive bounds, of which it needs none, since
-// big.Int holds every integer and no Go range needs guarding. One over
-// big.Rat must have no facet but a whiteSpace collapse, minInclusive,
-// minExclusive, maxInclusive and maxExclusive, so any fractionDigits, 0 among
-// them, declines it. A declaration whose type, one of whose complex type's
-// leaf types, or whose list's {item type definition}, has an enumeration,
-// totalDigits, an assertion or a pattern of any other {value} therefore gets
-// no fast function, and neither does one whose list type has an assertion, a
-// pattern that regex.Translate or regexp refuses, or an enumeration the list
-// bullet above does not admit. The fast function of an atomic simple type
-// whose {primitive type definition} is xs:string chains the whiteSpace stage
-// of its facet's {value}, none for preserve, each #x9, #xA and #xD made #x20
-// for replace, and that and then each run of #x20 made one and none leading
-// or trailing for collapse (rf-whiteSpace, Datatypes §4.3.6), then the
-// Emitter's function, and then a stage per length, minLength and maxLength,
-// in {facets} order, measuring the string that function returns in
-// characters, Unicode code points and not bytes (cvc-length-valid,
-// cvc-minLength-valid and cvc-maxLength-valid, clause 1.1 each). That of any
-// other atomic simple type chains the whiteSpace stage collapse, then, for an
-// integer, the pattern stage, compiled at generation time from
-// regex.Translate's output into a standard-library regexp, the Emitter's
-// function, and a stage per bound facet, comparing sign and digits with the
-// bound's {value} folded to a canonical integer; and, for big.Rat, the
-// Emitter's function and then a stage per bound facet, comparing in
+// type, must have one whiteSpace facet, of {value} preserve, replace or
+// collapse, and no other facet but a length, minLength and maxLength whose
+// {value} a Go int holds, so a pattern, the builtin one of xs:Name,
+// xs:NCName, xs:NMTOKEN and xs:language among them, declines it. A simple
+// type over bool must have no facet but a whiteSpace collapse. One over a
+// sized integer must have no facet but a whiteSpace collapse, xs:integer's
+// pattern, fractionDigits 0, minExclusive and maxExclusive, and at least one
+// minInclusive and one maxInclusive, an exclusive bound counting toward
+// neither; one over big.Int the same facets but for the inclusive bounds, of
+// which it needs none, since big.Int holds every integer and no Go range
+// needs guarding. One over big.Rat must have no facet but a whiteSpace
+// collapse, minInclusive, minExclusive, maxInclusive and maxExclusive, so any
+// fractionDigits, 0 among them, declines it. A declaration whose type, one of
+// whose complex type's leaf types, or whose list's {item type definition},
+// has an enumeration, totalDigits, an assertion or a pattern of any other
+// {value} therefore gets no fast function, and neither does one whose list
+// type has an assertion, a pattern that regex.Translate or regexp refuses, or
+// an enumeration the list bullet above does not admit. The fast function of
+// an atomic simple type whose {primitive type definition} is xs:string chains
+// the whiteSpace stage of its facet's {value}, none for preserve, each #x9,
+// #xA and #xD made #x20 for replace, and that and then each run of #x20 made
+// one and none leading or trailing for collapse (rf-whiteSpace, Datatypes
+// §4.3.6), then the Emitter's function, and then a stage per length,
+// minLength and maxLength, in {facets} order, measuring the string that
+// function returns in characters, Unicode code points and not bytes
+// (cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid, clause 1.1
+// each). That of any other atomic simple type chains the whiteSpace stage
+// collapse, then, for an integer, the pattern stage, compiled at generation
+// time from regex.Translate's output into a standard-library regexp, the
+// Emitter's function, and a stage per bound facet, comparing sign and digits
+// with the bound's {value} folded to a canonical integer; and, for big.Rat,
+// the Emitter's function and then a stage per bound facet, comparing in
 // xs:decimal's value space the sign, integer digits and fractional digits of
 // the lexical that function accepted with the bound's {value} folded to a
 // canonical decimal. Each bound stage, in {facets} order, the order codec's
