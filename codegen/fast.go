@@ -903,9 +903,10 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	var imports []string
-	// named holds each function the allocator named, in the order it named
-	// them: the source it renders, which is the literal of an Emitter's
-	// function and the stages of a staged function, and its name. The
+	// named holds each function and pattern variable the allocator named, in
+	// the order it named them: the source it renders, which is the literal
+	// of an Emitter's function, the stages of a staged function or the
+	// regexp.MustCompile expression of a pattern variable, and its name. The
 	// reserved decodeNs hold no source.
 	var named [][2]string
 	for _, f := range funcs {
@@ -914,8 +915,8 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 			named = append(named, [2]string{"", "decode" + f.name})
 		}
 	}
-	// allocate returns the name of the function rendering source, the
-	// allocator's name for it, fresh true where it named it now.
+	// allocate returns the name of the function or variable rendering
+	// source, the allocator's name for it, fresh true where it named it now.
 	allocate := func(source, candidate string) (name string, fresh bool) {
 		if i := slices.IndexFunc(named, func(n [2]string) bool { return n[0] == source }); i >= 0 {
 			return named[i][1], false
