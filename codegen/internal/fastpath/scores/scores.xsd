@@ -16,8 +16,8 @@
       <xs:attribute name="cap">
         <xs:simpleType>
           <xs:restriction base="xs:unsignedByte">
-            <xs:minInclusive value="1"/>
-            <xs:maxInclusive value="10"/>
+            <xs:minExclusive value="0"/>
+            <xs:maxExclusive value="11"/>
           </xs:restriction>
         </xs:simpleType>
       </xs:attribute>

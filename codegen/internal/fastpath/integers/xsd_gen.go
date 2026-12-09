@@ -31,3 +31,12 @@ type Percent int32
 
 // Tenth is generated from element {urn:integers}tenth declared at integers.xsd:13:3.
 type Tenth int32
+
+// BelowHundred is generated from element {urn:integers}belowHundred declared at integers.xsd:20:3.
+type BelowHundred int32
+
+// Inside is generated from element {urn:integers}inside declared at integers.xsd:27:3.
+type Inside uint8
+
+// Interior is generated from element {urn:integers}interior declared at integers.xsd:35:3.
+type Interior int64

@@ -62,6 +62,34 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+  <xs:element name="underEleven">
+    <xs:simpleType>
+      <xs:restriction base="xs:integer">
+        <xs:maxExclusive value="11"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="pastHuge">
+    <xs:simpleType>
+      <xs:restriction base="xs:nonNegativeInteger">
+        <xs:minExclusive value="99999999999999999999"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="lessThan">
+    <xs:simpleType>
+      <xs:restriction base="xs:decimal">
+        <xs:maxExclusive value="11"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="moreThan">
+    <xs:simpleType>
+      <xs:restriction base="xs:decimal">
+        <xs:minExclusive value="-1.50"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
   <xs:element name="line">
     <xs:complexType>
       <xs:sequence>

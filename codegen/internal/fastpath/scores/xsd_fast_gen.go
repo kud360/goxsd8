@@ -95,7 +95,7 @@ func AppendScores(dst []byte, v Scores) ([]byte, error) {
 	if len(v.Score) == 0 {
 		return dst, errUnwritten
 	}
-	if s := v.Cap; s != nil && (*s < 1 || *s > 10) {
+	if s := v.Cap; s != nil && (*s > 255 || *s < 0 || *s <= 0 || *s >= 11) {
 		return dst, errUnwritten
 	}
 	for _, s := range v.Score {
@@ -183,11 +183,17 @@ func decodeScoresCap(lexical []byte) (uint8, error) {
 			return zero, err
 		}
 	}
-	if compareInteger(normalized, "1") < 0 {
-		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 1, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	if compareInteger(normalized, "255") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 255, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
-	if compareInteger(normalized, "10") > 0 {
-		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 10, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	if compareInteger(normalized, "0") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "0") <= 0 {
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is 0, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	if compareInteger(normalized, "11") >= 0 {
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 11, but cvc-maxExclusive-valid requires a value less than it", normalized)
 	}
 	return uint8(v), err
 }
@@ -360,11 +366,17 @@ const rulePatternValid xsderr.Rule = "cvc-pattern-valid"
 // generation time.
 var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")
 
-// ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.4).
+// ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
 const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"
 
-// ruleMaxInclusiveValid is maxInclusive Valid (Datatypes §4.3.7.4).
+// ruleMinExclusiveValid is minExclusive Valid (Datatypes §4.3.9.3).
+const ruleMinExclusiveValid xsderr.Rule = "cvc-minExclusive-valid"
+
+// ruleMaxInclusiveValid is maxInclusive Valid (Datatypes §4.3.7.3).
 const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
+
+// ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
+const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
 
 // compareInteger answers -1, 0 or +1 as the value of lexical, which matches
 // integerPattern, is less than, equal to or greater than bound, a canonical
