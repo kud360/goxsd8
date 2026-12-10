@@ -95,14 +95,16 @@ func fastOutcome(err error) string {
 type element struct {
 	local string
 	// valid is a lexical codec.Decode[N] decodes, the content of the
-	// element's structuralRows; empty for record, notes and tagged, which have none.
+	// element's structuralRows; empty for record, notes, tagged and sized, which
+	// have none.
 	valid string
 	// check is checkEntry of DecodeN on doc.
 	check func(t testing.TB, schema *xsd.Schema, doc []byte) bool
 	// outcome is codecOutcome of codec.Decode[N]'s error on doc.
 	outcome func(schema *xsd.Schema, doc []byte) string
 	// decode is decodeN's value, nil where it returns an error, and
-	// fastOutcome of its error on lexical; nil for record, notes and tagged.
+	// fastOutcome of its error on lexical; nil for record, notes, tagged and
+	// sized.
 	decode func(lexical string) (any, string)
 	// decoded is codec.Decode[N]'s value on doc, nil where it returns none,
 	// and codecOutcome of its error.
@@ -168,12 +170,21 @@ var elements = []element{
 	elementOf("ncname", "ab", decodeNcname, DecodeNcname),
 	elementOf("nmtoken", "a1", decodeNmtoken, DecodeNmtoken),
 	elementOf("lang", "ab-c", decodeLang, DecodeLang),
+	elementOf("spaced", "a b", decodeSpaced, DecodeSpaced),
+	elementOf("unreplaced", "a b", decodeUnreplaced, DecodeUnreplaced),
+	elementOf("declared", "ab", decodeDeclared, DecodeDeclared),
+	elementOf("retrimmed", "ab", decodeRetrimmed, DecodeRetrimmed),
+	elementOf("enumFirst", "a", decodeEnumFirst, DecodeEnumFirst),
+	elementOf("lengthFirst", "a", decodeLengthFirst, DecodeLengthFirst),
+	elementOf("lettered", "a", decodeLettered, DecodeLettered),
+	elementOf("narrowed", "ab", decodeNarrowed, DecodeNarrowed),
 	elementOf("tokens", "abc", decodeTokens, DecodeTokens),
 	elementOf("pair", "abc", decodePair, DecodePair),
 	elementOf("shorts", "ab", decodeShorts, DecodeShorts),
 	elementOf("names", "a b:c", decodeNames, DecodeNames),
 	elementOf("nmtokens", "a 1", decodeNmtokens, DecodeNmtokens),
 	elementOf("codes", "ab ca", decodeCodes, DecodeCodes),
+	elementOf("sizes", "ab a", decodeSizes, DecodeSizes),
 }
 
 // elementNamed is the element of elements whose local name is local.
@@ -195,10 +206,11 @@ type contentRow struct {
 
 // The outcomes contentRows hold for a rejected lexical.
 const (
-	lengthValid    = "cvc-type: cvc-length-valid"
-	minLengthValid = "cvc-type: cvc-minLength-valid"
-	maxLengthValid = "cvc-type: cvc-maxLength-valid"
-	patternValid   = "cvc-type: cvc-pattern-valid"
+	lengthValid      = "cvc-type: cvc-length-valid"
+	minLengthValid   = "cvc-type: cvc-minLength-valid"
+	maxLengthValid   = "cvc-type: cvc-maxLength-valid"
+	patternValid     = "cvc-type: cvc-pattern-valid"
+	enumerationValid = "cvc-type: cvc-enumeration-valid"
 )
 
 // contentRows are the seed table, its rows the guards issue #4563's
@@ -218,12 +230,58 @@ const (
 // and colonFree's "a:b", which its own pattern admits and xs:NCName's does
 // not, decided rejected, which testing the most derived step alone accepts.
 // capped's "bbb", failing both its pattern and its maxLength, is charged
-// cvc-pattern-valid, which a length stage run first would not charge.
-// Then each element's lexicals around its whiteSpace stage, each length
-// facet's limit and the limit ±1, in characters of one to four bytes, each
-// pattern's matches and near misses, and the empty lexical.
+// cvc-pattern-valid, which a length stage run first would not charge. Issue
+// #4583's guards follow, each failing under the misreading it names: spaced's
+// "  a  b ", decided as its member "a b", which comparing the lexical before
+// the whiteSpace stage rejects; unreplaced's "a  b", an xs:normalizedString
+// decided rejected against its member "a b", which a collapse accepts;
+// declared's "a", decided rejected against its member " a ", written against
+// xs:string's preserve, which normalizing the member under declared's own
+// collapse accepts, and retrimmed's "a" alike, its member " a " declared by
+// padded, of xs:string's preserve, and its own whiteSpace collapse;
+// enumFirst's "zzzz", charged cvc-enumeration-valid, which a length stage
+// always run first charges cvc-length-valid, and lengthFirst's "zzzz", charged
+// cvc-length-valid, which an enumeration stage always run first charges
+// cvc-enumeration-valid; lettered's "Z", failing both its pattern and its
+// enumeration, charged cvc-pattern-valid, which an enumeration stage run ahead
+// of the pattern stages charges cvc-enumeration-valid; and narrowed's "b",
+// which its base letters lists and its own enumeration does not, decided
+// rejected, which testing the base's enumeration accepts. Then each element's
+// lexicals around its whiteSpace stage, each length facet's limit and the
+// limit ±1, in characters of one to four bytes, each pattern's matches and
+// near misses, each enumeration's members and near misses, and the empty
+// lexical.
 func contentRows() []contentRow {
 	return []contentRow{
+		{"spaced", "  a  b ", ""},
+		{"unreplaced", "a  b", enumerationValid},
+		{"declared", "a", enumerationValid},
+		{"retrimmed", "a", enumerationValid},
+		{"enumFirst", "zzzz", enumerationValid},
+		{"lengthFirst", "zzzz", lengthValid},
+		{"lettered", "Z", patternValid},
+		{"narrowed", "b", enumerationValid},
+		{"spaced", "ab", ""},
+		{"spaced", "a\tb", ""},
+		{"spaced", "ba", enumerationValid},
+		{"spaced", "", enumerationValid},
+		{"unreplaced", "a\tb", ""},
+		{"unreplaced", " a b", enumerationValid},
+		{"declared", " a ", enumerationValid},
+		{"declared", " ab ", ""},
+		{"retrimmed", " a ", enumerationValid},
+		{"retrimmed", "\tab\n", ""},
+		{"enumFirst", "a", ""},
+		{"enumFirst", "", enumerationValid},
+		{"lengthFirst", "b", enumerationValid},
+		{"lengthFirst", "", lengthValid},
+		{"lettered", "z", enumerationValid},
+		{"lettered", "A", patternValid},
+		{"narrowed", "a", ""},
+		{"narrowed", "abc", enumerationValid},
+		{"sizes", " a  ab ", ""},
+		{"sizes", "", ""},
+		{"sizes", "a b", enumerationValid},
 		{"stepped", "aa", patternValid},
 		{"stepped", "bb", patternValid},
 		{"trimmed", " a b", ""},
@@ -389,7 +447,7 @@ func checkEntry[N any](t testing.TB, schema *xsd.Schema, local string, entry fun
 	return true
 }
 
-// record, notes and tagged are texts.xsd's complex-type elements: record's
+// record, notes, tagged and sized are texts.xsd's complex-type elements: record's
 // leaves are an xs:token, an xs:normalizedString and a maxLength-restricted
 // xs:string child, a length-restricted xs:token attribute and an
 // xs:normalizedString one; notes', in order.xsd's AppendN shape, a
@@ -397,26 +455,31 @@ func checkEntry[N any](t testing.TB, schema *xsd.Schema, local string, entry fun
 // attribute; tagged's, a restriction of xs:string by the pattern [a-z]+, an
 // xs:language and an xs:NMTOKEN child, a restriction of xs:string by the
 // pattern [0-9]+, whose chain differs from the first child's in its pattern
-// alone, and an xs:NCName attribute.
+// alone, and an xs:NCName attribute; and sized's, in order.xsd's AppendN
+// shape, a restriction of xs:token by an enumeration child and a restriction
+// of xs:normalizedString by an enumeration and then a maxLength attribute.
 var (
 	record = entryOf("record", DecodeRecord)
 	notes  = entryOf("notes", DecodeNotes)
 	tagged = entryOf("tagged", DecodeTagged)
+	sized  = entryOf("sized", DecodeSized)
 )
 
-// recordOpen, notesOpen and taggedOpen open record's, notes' and tagged's
-// document elements in no prefix.
+// recordOpen, notesOpen, taggedOpen and sizedOpen open record's, notes',
+// tagged's and sized's document elements in no prefix.
 const (
 	recordOpen = `<record xmlns="urn:texts"`
 	notesOpen  = `<notes xmlns="urn:texts"`
 	taggedOpen = `<tagged xmlns="urn:texts"`
+	sizedOpen  = `<sized xmlns="urn:texts"`
 )
 
-// complexRows are record's, notes' and tagged's documents: the guards'
-// leaves, a token's collapse, a normalizedString's replace keeping a run of
-// spaces, a maxLength in characters and each of tagged's patterns matched,
-// decided; and a leaf lexical a length or pattern facet rejects, an absent or
-// misplaced child and the structural outcomes, undecided. Where tag's and
+// complexRows are record's, notes', tagged's and sized's documents: the
+// guards' leaves, a token's collapse, a normalizedString's replace keeping a
+// run of spaces, a maxLength in characters, each of tagged's patterns matched
+// and each of sized's enumerations met after its whiteSpace stage, decided;
+// and a leaf lexical a length, pattern or enumeration facet rejects, an absent
+// or misplaced child and the structural outcomes, undecided. Where tag's and
 // num's leaves share one staged function, as they do when its rendered body
 // leaves out their patterns, num's, rendered first, maps both: <tag>12</tag>,
 // which matches num's pattern alone, is decided, and tagged's first two
@@ -449,6 +512,13 @@ var complexRows = []struct {
 	{tagged, documentRow{taggedOpen + ` ref="a:b"><tag>a</tag></tagged>`, "cvc-attribute"}},
 	{tagged, documentRow{taggedOpen + `><tag>a</tag><lang>toolongtag</lang></tagged>`, "cvc-type: cvc-pattern-valid"}},
 	{tagged, documentRow{taggedOpen + `><tag>a</tag><token>a b</token></tagged>`, "cvc-type: cvc-pattern-valid"}},
+	{sized, documentRow{sizedOpen + ` tone="a&#9;b"><size>  a  b </size><size>a</size></sized>`, ""}},
+	{sized, documentRow{sizedOpen + `><size>&#10;a&#10;</size></sized>`, ""}},
+	{sized, documentRow{sizedOpen + ` tone="a  b"><size>a</size></sized>`, "cvc-attribute"}},
+	{sized, documentRow{sizedOpen + ` tone="abcd"><size>a</size></sized>`, "cvc-attribute"}},
+	{sized, documentRow{sizedOpen + `><size>b</size></sized>`, "cvc-type: cvc-enumeration-valid"}},
+	{sized, documentRow{sizedOpen + `><size>a</size><size>ab</size></sized>`, "cvc-type: cvc-enumeration-valid"}},
+	{sized, documentRow{sizedOpen + `/>`, "cvc-complex-content"}},
 }
 
 // elementRow is one document of an element's rows, and its outcome.
@@ -478,15 +548,15 @@ func allRows(t testing.TB) []elementRow {
 
 // validRows and invalidRows are allRows' documents codec.Decode decodes and
 // does not, the figures TestDecode quotes.
-const validRows, invalidRows = 169, 234
+const validRows, invalidRows = 217, 321
 
-// TestDecode holds each element's DecodeN, record's, notes' and tagged's among them, to
-// codec.Decode[N] on strict's backend over allRows, distinct documents: each
-// valid row is decided, validRows of them in all, and each invalid one
-// undecided, invalidRows of them in all, codec.Decode[N]'s outcome on each
-// being the row's. It also holds each contentRow's decodeN to codec.Decode[N] on the
-// row's document: a value reflect.DeepEqual to codec's where codec decodes it, and,
-// where codec rejects it, an error of the rule codec's cvc-type violation is caused by.
+// TestDecode holds each element's DecodeN, record's, notes', tagged's and sized's among them, to
+// codec.Decode[N] on strict's backend over allRows, distinct documents: each valid row is
+// decided, validRows of them in all, and each invalid one undecided, invalidRows of them in all,
+// codec.Decode[N]'s outcome on each being the row's. It also holds each contentRow's decodeN to
+// codec.Decode[N] on the row's document: a value reflect.DeepEqual to codec's where codec
+// decodes it, and, where codec rejects it, an error of the rule codec's cvc-type violation is
+// caused by.
 func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
 	rows := allRows(t)
@@ -523,10 +593,10 @@ func TestDecode(t *testing.T) {
 	if valid != validRows || invalid != invalidRows {
 		t.Errorf("%d valid and %d invalid rows, want %d and %d", valid, invalid, validRows, invalidRows)
 	}
-	t.Logf("%d elements, record, notes and tagged: %d valid rows, %d decided; %d invalid rows, %d undecided", len(elements), valid, decided, invalid, undecided)
+	t.Logf("%d elements, record, notes, tagged and sized: %d valid rows, %d decided; %d invalid rows, %d undecided", len(elements), valid, decided, invalid, undecided)
 }
 
-// FuzzDecode runs each element's checkEntry, record's, notes' and tagged's
+// FuzzDecode runs each element's checkEntry, record's, notes', tagged's and sized's
 // among them, on fuzzed documents from allRows'.
 func FuzzDecode(f *testing.F) {
 	for _, row := range allRows(f) {
@@ -534,7 +604,7 @@ func FuzzDecode(f *testing.F) {
 	}
 	schema := parseSchema(f)
 	f.Fuzz(func(t *testing.T, doc []byte) {
-		for _, el := range append(slices.Clone(elements), record, notes, tagged) {
+		for _, el := range append(slices.Clone(elements), record, notes, tagged, sized) {
 			el.check(t, schema, doc)
 		}
 	})
@@ -560,13 +630,15 @@ func disagreements(t testing.TB, schema *xsd.Schema, el element, lexical string)
 // characters of one to four bytes, white space of each kind leading,
 // trailing and in runs, the characters escaping touches, each pattern's
 // matches and near misses, a colon, a leading digit and a language tag among
-// them, and the empty lexical.
+// them, each enumeration's members and near misses, a member's white space
+// changed and letters of either case among them, and the empty lexical.
 var seeds = []string{
 	"", "a", "ab", "abc", "abcd", "abcde", "é", "éé", "ééé", "éééé", "😀", "😀😀😀", "😀😀😀😀😀",
 	"a b", "a  b", "a b c", " a", "a ", "  ", "\t", "\n", "\r", "a\tb", "a\nb", "a\rb", " \t\n\r ",
 	"\ta\t", "a\t\tb", "  ab  ", "ab cd", "ab  cd", "ab abc", "\u00a0a\u00a0", "<&>", "a\"b'c",
 	"aa", "bb", "ba", "abb", "aaa", "bbb", "xa by", " a b", "a:b", ":a", "a:", "1a", "a1", "-", "_a.b-c",
-	"en-US", "en-", "toolongtag", "x-1", "12", "1 2", "a 1b", "ab d",
+	"en-US", "en-", "toolongtag", "x-1", "12", "1 2", "a 1b", "ab d", "A", "Z", "z", "zzzz", " a ", "  a  b ",
+	" ab ", "a ab", "a b b",
 }
 
 // TestDifferential holds each element's decodeN to codec.Decode[N] on
@@ -641,24 +713,42 @@ func runtimeOutcome[N any](t testing.TB, schema *xsd.Schema, doc string, wrapper
 	return outcome{rule: inner.Rule}
 }
 
-// leaf is one staged function of the fast file record's DecodeRecord or
-// tagged's DecodeTagged calls and the position codec reads its lexicals in.
+// leaf is one staged function of the fast file record's DecodeRecord,
+// tagged's DecodeTagged or sized's DecodeSized calls and the position codec
+// reads its lexicals in.
 type leaf struct {
 	name string
 	// fast is the staged function's outcome for lexical.
 	fast func(lexical string) outcome
-	// runtime is codec.Decode[Record]'s, or codec.Decode[Tagged]'s, outcome on
-	// the document holding lexical in the leaf's position.
+	// runtime is codec.Decode[Record]'s, codec.Decode[Tagged]'s or
+	// codec.Decode[Sized]'s outcome on the document holding lexical in the
+	// leaf's position.
 	runtime func(t testing.TB, schema *xsd.Schema, lexical string) outcome
 }
 
 // leaves are record's staged functions: decodeRecordName, which maps name's
 // content, decodeRecordLabel, which maps note's content and label's value,
 // decodeRecordCode, which maps code's content, and decodeRecordId, which maps
-// id's value; and tagged's: decodeTaggedTag, decodeTaggedLang and
+// id's value; tagged's: decodeTaggedTag, decodeTaggedLang and
 // decodeTaggedToken, which map tag's, lang's and token's content, and
-// decodeTaggedNum and decodeTaggedRef, which map num's and ref's value.
+// decodeTaggedNum and decodeTaggedRef, which map num's and ref's value; and
+// sized's: decodeSizedSize, which maps size's content, and decodeSizedTone,
+// which maps tone's value.
 var leaves = []leaf{
+	{
+		name: "decodeSizedSize",
+		fast: func(lexical string) outcome { return outcomeOf(decodeSizedSize([]byte(lexical))) },
+		runtime: func(t testing.TB, schema *xsd.Schema, lexical string) outcome {
+			return runtimeOutcome(t, schema, sizedOpen+`><size>`+escaped(t, lexical)+`</size></sized>`, "cvc-type", func(v Sized) string { return v.Size[0] })
+		},
+	},
+	{
+		name: "decodeSizedTone",
+		fast: func(lexical string) outcome { return outcomeOf(decodeSizedTone([]byte(lexical))) },
+		runtime: func(t testing.TB, schema *xsd.Schema, lexical string) outcome {
+			return runtimeOutcome(t, schema, sizedOpen+` tone="`+escaped(t, lexical)+`"><size>a</size></sized>`, "cvc-attribute", func(v Sized) string { return *v.Tone })
+		},
+	},
 	{
 		name: "decodeRecordName",
 		fast: func(lexical string) outcome { return outcomeOf(decodeRecordName([]byte(lexical))) },
@@ -724,11 +814,12 @@ var leaves = []leaf{
 	},
 }
 
-// TestLeafParity holds each of record's and tagged's staged functions to
-// codec.Decode[Record] or codec.Decode[Tagged] on strict's backend over seeds:
-// each lexical one accepts the other accepts, mapped to the same value, and
-// each one rejects the other rejects under the same rule, the staged
-// function's own and the inner rule of codec's one violation.
+// TestLeafParity holds each of record's, tagged's and sized's staged functions
+// to codec.Decode[Record], codec.Decode[Tagged] or codec.Decode[Sized] on
+// strict's backend over seeds: each lexical one accepts the other accepts,
+// mapped to the same value, and each one rejects the other rejects under the
+// same rule, the staged function's own and the inner rule of codec's one
+// violation.
 func TestLeafParity(t *testing.T) {
 	schema := parseSchema(t)
 	for _, l := range leaves {
@@ -873,24 +964,28 @@ func TestReplaceWhiteSpace(t *testing.T) {
 }
 
 // The testing.AllocsPerRun figures of DecodeAtMost on atMostDocument, of
-// DecodeRecord on recordDocument, of DecodeColonFree on colonFreeDocument and
-// of AppendNotes on allocsNotes.
+// DecodeRecord on recordDocument, of DecodeColonFree on colonFreeDocument, of
+// DecodeSpaced on spacedDocument and of AppendNotes on allocsNotes.
 const (
 	atMostAllocs    = 38
 	recordAllocs    = 102
 	colonFreeAllocs = 36
+	spacedAllocs    = 38
 	appendAllocs    = 5
 )
 
-// atMostDocument, recordDocument and colonFreeDocument are the documents
-// TestDecodeAllocs measures DecodeAtMost, DecodeRecord and DecodeColonFree,
-// and codec.Decode, on: an xs:token maxLength 3 whose content collapses, a
-// record whose leaves each run their whiteSpace stage, and a colonFree whose
-// content collapses and then runs its three pattern stages.
+// atMostDocument, recordDocument, colonFreeDocument and spacedDocument are the
+// documents TestDecodeAllocs measures DecodeAtMost, DecodeRecord,
+// DecodeColonFree and DecodeSpaced, and codec.Decode, on: an xs:token
+// maxLength 3 whose content collapses, a record whose leaves each run their
+// whiteSpace stage, a colonFree whose content collapses and then runs its
+// three pattern stages, and a spaced whose content collapses to its member
+// "a b".
 const (
 	atMostDocument    = `<atMost xmlns="urn:texts"> a  b </atMost>`
 	recordDocument    = recordOpen + ` id=" ab " label="x&#9;y"><name> a  b </name><note>p&#9;q</note><code>abc</code><code>é</code></record>`
 	colonFreeDocument = `<colonFree xmlns="urn:texts"> a </colonFree>`
+	spacedDocument    = `<spaced xmlns="urn:texts"> a  b </spaced>`
 )
 
 // allocsNotes is the Notes TestAppendAllocs measures AppendNotes and
@@ -898,10 +993,11 @@ const (
 var allocsNotes = Notes{Note: []string{"a  b", "é"}, By: byOf("x")}
 
 // TestDecodeAllocs pins DecodeAtMost's allocations on atMostDocument at
-// atMostAllocs, DecodeRecord's on recordDocument at recordAllocs and
+// atMostAllocs, DecodeRecord's on recordDocument at recordAllocs,
 // DecodeColonFree's on colonFreeDocument at colonFreeAllocs, which a pattern
-// compiled per call would raise, each below codec.Decode's on the same
-// document, the schema and backend built outside the measurement.
+// compiled per call would raise, and DecodeSpaced's on spacedDocument at
+// spacedAllocs, each below codec.Decode's on the same document, the schema and
+// backend built outside the measurement.
 func TestDecodeAllocs(t *testing.T) {
 	schema := parseSchema(t)
 	backend := strict.New()
@@ -925,6 +1021,13 @@ func TestDecodeAllocs(t *testing.T) {
 		t.Errorf("DecodeColonFree: %v allocs/run, want %d, below codec.Decode[ColonFree]'s %v", fast, colonFreeAllocs, runtime)
 	}
 	t.Logf("%s: DecodeColonFree %v allocs/run, codec.Decode[ColonFree] %v", colonFreeDocument, fast, runtime)
+	spaced := []byte(spacedDocument)
+	fast = testing.AllocsPerRun(1000, func() { _, _ = DecodeSpaced(spaced) })
+	runtime = testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[Spaced](schema, backend, spaced) })
+	if fast != spacedAllocs || fast >= runtime {
+		t.Errorf("DecodeSpaced: %v allocs/run, want %d, below codec.Decode[Spaced]'s %v", fast, spacedAllocs, runtime)
+	}
+	t.Logf("%s: DecodeSpaced %v allocs/run, codec.Decode[Spaced] %v", spacedDocument, fast, runtime)
 }
 
 // TestAppendAllocs pins AppendNotes' allocations on allocsNotes, into a dst

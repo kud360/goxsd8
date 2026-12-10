@@ -112,8 +112,8 @@ func DecodeExact(data []byte) (Exact, error) {
 }
 
 // decodeExact is generated from element {urn:texts}exact declared at texts.xsd:7:3.
-// It maps a lexical of (anonymous) to a Exact, then tests the number of its
-// characters against its type's length facet.
+// It maps a lexical of (anonymous) to a Exact, then tests that value against
+// its type's length facet.
 func decodeExact(lexical []byte) (Exact, error) {
 	var zero Exact
 	v, err := parseString(lexical)
@@ -148,8 +148,7 @@ func DecodeAtLeast(data []byte) (AtLeast, error) {
 
 // decodeAtLeast is generated from element {urn:texts}atLeast declared at texts.xsd:14:3.
 // It replaces each #x9, #xA and #xD of a lexical of (anonymous) with #x20, maps
-// it to a AtLeast, then tests the number of its characters against its type's
-// minLength facet.
+// it to a AtLeast, then tests that value against its type's minLength facet.
 func decodeAtLeast(lexical []byte) (AtLeast, error) {
 	normalized := replaceWhiteSpace(lexical)
 	var zero AtLeast
@@ -185,7 +184,7 @@ func DecodeAtMost(data []byte) (AtMost, error) {
 
 // decodeAtMost is generated from element {urn:texts}atMost declared at texts.xsd:21:3.
 // It collapses the whiteSpace of a lexical of (anonymous), maps it to a AtMost,
-// then tests the number of its characters against its type's maxLength facet.
+// then tests that value against its type's maxLength facet.
 func decodeAtMost(lexical []byte) (AtMost, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero AtMost
@@ -220,9 +219,8 @@ func DecodeBetween(data []byte) (Between, error) {
 }
 
 // decodeBetween is generated from element {urn:texts}between declared at texts.xsd:28:3.
-// It maps a lexical of (anonymous) to a Between, then tests the number of its
-// characters against its type's minLength and maxLength facets in {facets}
-// order.
+// It maps a lexical of (anonymous) to a Between, then tests that value against
+// its type's minLength and maxLength facets in {facets} order.
 func decodeBetween(lexical []byte) (Between, error) {
 	var zero Between
 	v, err := parseString(lexical)
@@ -314,8 +312,7 @@ func DecodeCollapsed(data []byte) (Collapsed, error) {
 
 // decodeCollapsed is generated from element {urn:texts}collapsed declared at texts.xsd:50:3.
 // It collapses the whiteSpace of a lexical of (anonymous), maps it to a
-// Collapsed, then tests the number of its characters against its type's
-// maxLength facet.
+// Collapsed, then tests that value against its type's maxLength facet.
 func decodeCollapsed(lexical []byte) (Collapsed, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Collapsed
@@ -482,8 +479,7 @@ func DecodeCapped(data []byte) (Capped, error) {
 
 // decodeCapped is generated from element {urn:texts}capped declared at texts.xsd:92:3.
 // It matches a lexical of (anonymous) against its type's pattern facets, maps
-// it to a Capped, then tests the number of its characters against its type's
-// maxLength facet.
+// it to a Capped, then tests that value against its type's maxLength facet.
 func decodeCapped(lexical []byte) (Capped, error) {
 	var zero Capped
 	if !patternCapped.Match(lexical) {
@@ -628,7 +624,305 @@ func decodeLang(lexical []byte) (Lang, error) {
 	return Lang(v), err
 }
 
-// DecodeRecord is generated from element {urn:texts}record declared at texts.xsd:104:3.
+// DecodeSpaced is generated from element {urn:texts}spaced declared at texts.xsd:104:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSpaced(data []byte) (Spaced, error) {
+	var zero Spaced
+	lexical, ok := rootContent(data, "urn:texts", "spaced")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeSpaced(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeSpaced is generated from element {urn:texts}spaced declared at texts.xsd:104:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Spaced,
+// then tests that value against its type's enumeration facet.
+func decodeSpaced(lexical []byte) (Spaced, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Spaced
+	v, err := parseString(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v != "a b" && v != "ab" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", v)
+	}
+	return Spaced(v), nil
+}
+
+// DecodeUnreplaced is generated from element {urn:texts}unreplaced declared at texts.xsd:112:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeUnreplaced(data []byte) (Unreplaced, error) {
+	var zero Unreplaced
+	lexical, ok := rootContent(data, "urn:texts", "unreplaced")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeUnreplaced(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeUnreplaced is generated from element {urn:texts}unreplaced declared at texts.xsd:112:3.
+// It replaces each #x9, #xA and #xD of a lexical of (anonymous) with #x20, maps
+// it to a Unreplaced, then tests that value against its type's enumeration
+// facet.
+func decodeUnreplaced(lexical []byte) (Unreplaced, error) {
+	normalized := replaceWhiteSpace(lexical)
+	var zero Unreplaced
+	v, err := parseString(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v != "a b" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", v)
+	}
+	return Unreplaced(v), nil
+}
+
+// DecodeDeclared is generated from element {urn:texts}declared declared at texts.xsd:119:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDeclared(data []byte) (Declared, error) {
+	var zero Declared
+	lexical, ok := rootContent(data, "urn:texts", "declared")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeDeclared(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeDeclared is generated from element {urn:texts}declared declared at texts.xsd:119:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// Declared, then tests that value against its type's enumeration facet.
+func decodeDeclared(lexical []byte) (Declared, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Declared
+	v, err := parseString(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v != " a " && v != "ab" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", v)
+	}
+	return Declared(v), nil
+}
+
+// DecodeRetrimmed is generated from element {urn:texts}retrimmed declared at texts.xsd:134:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeRetrimmed(data []byte) (Retrimmed, error) {
+	var zero Retrimmed
+	lexical, ok := rootContent(data, "urn:texts", "retrimmed")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeRetrimmed(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeRetrimmed is generated from element {urn:texts}retrimmed declared at texts.xsd:134:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// Retrimmed, then tests that value against its type's enumeration facet.
+func decodeRetrimmed(lexical []byte) (Retrimmed, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Retrimmed
+	v, err := parseString(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v != " a " && v != "ab" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", v)
+	}
+	return Retrimmed(v), nil
+}
+
+// DecodeEnumFirst is generated from element {urn:texts}enumFirst declared at texts.xsd:141:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEnumFirst(data []byte) (EnumFirst, error) {
+	var zero EnumFirst
+	lexical, ok := rootContent(data, "urn:texts", "enumFirst")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeEnumFirst(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeEnumFirst is generated from element {urn:texts}enumFirst declared at texts.xsd:141:3.
+// It maps a lexical of (anonymous) to a EnumFirst, then tests that value
+// against its type's enumeration and length facets in {facets} order.
+func decodeEnumFirst(lexical []byte) (EnumFirst, error) {
+	var zero EnumFirst
+	v, err := parseString(lexical)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v != "a" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", v)
+	}
+	// ruleLengthValid is Length Valid (Datatypes §4.3.1.3).
+	const ruleLengthValid xsderr.Rule = "cvc-length-valid"
+	if n := utf8.RuneCountInString(v); n != 1 {
+		return zero, xsderr.New(ruleLengthValid, xsderr.Loc{}, "the string %q holds %d characters, but cvc-length-valid clause 1.1 requires exactly 1", v, n)
+	}
+	return EnumFirst(v), nil
+}
+
+// DecodeLengthFirst is generated from element {urn:texts}lengthFirst declared at texts.xsd:149:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLengthFirst(data []byte) (LengthFirst, error) {
+	var zero LengthFirst
+	lexical, ok := rootContent(data, "urn:texts", "lengthFirst")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeLengthFirst(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeLengthFirst is generated from element {urn:texts}lengthFirst declared at texts.xsd:149:3.
+// It maps a lexical of (anonymous) to a LengthFirst, then tests that value
+// against its type's length and enumeration facets in {facets} order.
+func decodeLengthFirst(lexical []byte) (LengthFirst, error) {
+	var zero LengthFirst
+	v, err := parseString(lexical)
+	if err != nil {
+		return zero, err
+	}
+	// ruleLengthValid is Length Valid (Datatypes §4.3.1.3).
+	const ruleLengthValid xsderr.Rule = "cvc-length-valid"
+	if n := utf8.RuneCountInString(v); n != 1 {
+		return zero, xsderr.New(ruleLengthValid, xsderr.Loc{}, "the string %q holds %d characters, but cvc-length-valid clause 1.1 requires exactly 1", v, n)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v != "a" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", v)
+	}
+	return LengthFirst(v), nil
+}
+
+// DecodeLettered is generated from element {urn:texts}lettered declared at texts.xsd:157:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLettered(data []byte) (Lettered, error) {
+	var zero Lettered
+	lexical, ok := rootContent(data, "urn:texts", "lettered")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeLettered(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeLettered is generated from element {urn:texts}lettered declared at texts.xsd:157:3.
+// It matches a lexical of (anonymous) against its type's pattern facets, maps
+// it to a Lettered, then tests that value against its type's enumeration facet.
+func decodeLettered(lexical []byte) (Lettered, error) {
+	var zero Lettered
+	if !patternLettered.Match(lexical) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", lexical)
+	}
+	v, err := parseString(lexical)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v != "A" && v != "a" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", v)
+	}
+	return Lettered(v), nil
+}
+
+// DecodeNarrowed is generated from element {urn:texts}narrowed declared at texts.xsd:173:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNarrowed(data []byte) (Narrowed, error) {
+	var zero Narrowed
+	lexical, ok := rootContent(data, "urn:texts", "narrowed")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeNarrowed(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeNarrowed is generated from element {urn:texts}narrowed declared at texts.xsd:173:3.
+// It maps a lexical of (anonymous) to a Narrowed, then tests that value against
+// its type's enumeration facet.
+func decodeNarrowed(lexical []byte) (Narrowed, error) {
+	var zero Narrowed
+	v, err := parseString(lexical)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v != "a" && v != "ab" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", v)
+	}
+	return Narrowed(v), nil
+}
+
+// DecodeRecord is generated from element {urn:texts}record declared at texts.xsd:181:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -721,7 +1015,7 @@ func DecodeRecord(data []byte) (Record, error) {
 	return v, nil
 }
 
-// DecodeNotes is generated from element {urn:texts}notes declared at texts.xsd:127:3.
+// DecodeNotes is generated from element {urn:texts}notes declared at texts.xsd:204:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -792,7 +1086,7 @@ func DecodeNotes(data []byte) (Notes, error) {
 	return v, nil
 }
 
-// AppendNotes is generated from element {urn:texts}notes declared at texts.xsd:127:3.
+// AppendNotes is generated from element {urn:texts}notes declared at texts.xsd:204:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -834,7 +1128,7 @@ func AppendNotes(dst []byte, v Notes) ([]byte, error) {
 	return append(out, "</notes>"...), nil
 }
 
-// DecodeTagged is generated from element {urn:texts}tagged declared at texts.xsd:139:3.
+// DecodeTagged is generated from element {urn:texts}tagged declared at texts.xsd:216:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -927,7 +1221,78 @@ func DecodeTagged(data []byte) (Tagged, error) {
 	return v, nil
 }
 
-// DecodeTokens is generated from element {urn:texts}tokens declared at texts.xsd:162:3.
+// DecodeSized is generated from element {urn:texts}sized declared at texts.xsd:239:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSized(data []byte) (Sized, error) {
+	var zero, v Sized
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:texts", "sized", [2]string{"", "tone"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "tone"}:
+						s, err := decodeSizedTone([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Tone = &s
+					}
+				}
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:texts", "size"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeSizedSize(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Size = append(v.Size, s)
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTokens is generated from element {urn:texts}tokens declared at texts.xsd:262:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -945,7 +1310,7 @@ func DecodeTokens(data []byte) (Tokens, error) {
 	return v, nil
 }
 
-// decodeTokens is generated from element {urn:texts}tokens declared at texts.xsd:162:3.
+// decodeTokens is generated from element {urn:texts}tokens declared at texts.xsd:262:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // then maps each to an element of a Tokens.
 func decodeTokens(lexical []byte) (Tokens, error) {
@@ -960,7 +1325,7 @@ func decodeTokens(lexical []byte) (Tokens, error) {
 	return v, nil
 }
 
-// DecodePair is generated from element {urn:texts}pair declared at texts.xsd:167:3.
+// DecodePair is generated from element {urn:texts}pair declared at texts.xsd:267:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -978,7 +1343,7 @@ func DecodePair(data []byte) (Pair, error) {
 	return v, nil
 }
 
-// decodePair is generated from element {urn:texts}pair declared at texts.xsd:167:3.
+// decodePair is generated from element {urn:texts}pair declared at texts.xsd:267:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Pair, then tests the list against its maxLength
 // facet.
@@ -999,7 +1364,7 @@ func decodePair(lexical []byte) (Pair, error) {
 	return v, nil
 }
 
-// DecodeShorts is generated from element {urn:texts}shorts declared at texts.xsd:177:3.
+// DecodeShorts is generated from element {urn:texts}shorts declared at texts.xsd:277:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1017,7 +1382,7 @@ func DecodeShorts(data []byte) (Shorts, error) {
 	return v, nil
 }
 
-// decodeShorts is generated from element {urn:texts}shorts declared at texts.xsd:177:3.
+// decodeShorts is generated from element {urn:texts}shorts declared at texts.xsd:277:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // then maps each to an element of a Shorts.
 func decodeShorts(lexical []byte) (Shorts, error) {
@@ -1032,7 +1397,7 @@ func decodeShorts(lexical []byte) (Shorts, error) {
 	return v, nil
 }
 
-// DecodeNames is generated from element {urn:texts}names declared at texts.xsd:188:3.
+// DecodeNames is generated from element {urn:texts}names declared at texts.xsd:288:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1050,7 +1415,7 @@ func DecodeNames(data []byte) (Names, error) {
 	return v, nil
 }
 
-// decodeNames is generated from element {urn:texts}names declared at texts.xsd:188:3.
+// decodeNames is generated from element {urn:texts}names declared at texts.xsd:288:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // then maps each to an element of a Names.
 func decodeNames(lexical []byte) (Names, error) {
@@ -1065,7 +1430,7 @@ func decodeNames(lexical []byte) (Names, error) {
 	return v, nil
 }
 
-// DecodeNmtokens is generated from element {urn:texts}nmtokens declared at texts.xsd:193:3.
+// DecodeNmtokens is generated from element {urn:texts}nmtokens declared at texts.xsd:293:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1083,7 +1448,7 @@ func DecodeNmtokens(data []byte) (Nmtokens, error) {
 	return v, nil
 }
 
-// decodeNmtokens is generated from element {urn:texts}nmtokens declared at texts.xsd:193:3.
+// decodeNmtokens is generated from element {urn:texts}nmtokens declared at texts.xsd:293:3.
 // It splits a lexical of xs:NMTOKENS into its items at each run of white space,
 // maps each to an element of a Nmtokens, then tests the list against its
 // minLength facet.
@@ -1104,7 +1469,7 @@ func decodeNmtokens(lexical []byte) (Nmtokens, error) {
 	return v, nil
 }
 
-// DecodeCodes is generated from element {urn:texts}codes declared at texts.xsd:194:3.
+// DecodeCodes is generated from element {urn:texts}codes declared at texts.xsd:294:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1122,13 +1487,46 @@ func DecodeCodes(data []byte) (Codes, error) {
 	return v, nil
 }
 
-// decodeCodes is generated from element {urn:texts}codes declared at texts.xsd:194:3.
+// decodeCodes is generated from element {urn:texts}codes declared at texts.xsd:294:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // then maps each to an element of a Codes.
 func decodeCodes(lexical []byte) (Codes, error) {
 	v := make(Codes, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
 		s, err := decodeCodesItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeSizes is generated from element {urn:texts}sizes declared at texts.xsd:305:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSizes(data []byte) (Sizes, error) {
+	var zero Sizes
+	lexical, ok := rootContent(data, "urn:texts", "sizes")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeSizes(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeSizes is generated from element {urn:texts}sizes declared at texts.xsd:305:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Sizes.
+func decodeSizes(lexical []byte) (Sizes, error) {
+	v := make(Sizes, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeSizesItem(item)
 		if err != nil {
 			return nil, err
 		}
@@ -1192,9 +1590,12 @@ var patternNmtoken = regexp.MustCompile("(?:\\A(?:[\\x{2d}-.0-:A-Z_a-z\\x{b7}\\x
 // values translated to RE2 at code generation time as the branches of one.
 var patternLang = regexp.MustCompile("(?:\\A(?:[A-Za-z]{1,8}(?:-[0-9A-Za-z]{1,8})*)\\z)")
 
+// patternLettered is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternLettered = regexp.MustCompile("(?:\\A(?:[a-z])\\z)")
+
 // decodeRecordId collapses the whiteSpace of a lexical, maps it to a value of
-// type string, then tests the number of its characters against its type's
-// length facet.
+// type string, then tests that value against its type's length facet.
 func decodeRecordId(lexical []byte) (string, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero string
@@ -1226,8 +1627,8 @@ func decodeRecordName(lexical []byte) (string, error) {
 	return string(v), err
 }
 
-// decodeRecordCode maps a lexical to a value of type string, then tests the
-// number of its characters against its type's maxLength facet.
+// decodeRecordCode maps a lexical to a value of type string, then tests that
+// value against its type's maxLength facet.
 func decodeRecordCode(lexical []byte) (string, error) {
 	var zero string
 	v, err := parseString(lexical)
@@ -1311,9 +1712,48 @@ func decodeTaggedToken(lexical []byte) (string, error) {
 	return string(v), err
 }
 
+// decodeSizedTone replaces each #x9, #xA and #xD of a lexical with #x20, maps
+// it to a value of type string, then tests that value against its type's
+// enumeration and maxLength facets in {facets} order.
+func decodeSizedTone(lexical []byte) (string, error) {
+	normalized := replaceWhiteSpace(lexical)
+	var zero string
+	v, err := parseString(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v != "a b" && v != "abcd" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", v)
+	}
+	// ruleMaxLengthValid is maxLength Valid (Datatypes §4.3.3.3).
+	const ruleMaxLengthValid xsderr.Rule = "cvc-maxLength-valid"
+	if n := utf8.RuneCountInString(v); n > 3 {
+		return zero, xsderr.New(ruleMaxLengthValid, xsderr.Loc{}, "the string %q holds %d characters, but cvc-maxLength-valid clause 1.1 requires at most 3", v, n)
+	}
+	return string(v), nil
+}
+
+// decodeSizedSize collapses the whiteSpace of a lexical, maps it to a value of
+// type string, then tests that value against its type's enumeration facet.
+func decodeSizedSize(lexical []byte) (string, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero string
+	v, err := parseString(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v != "a" && v != "a b" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", v)
+	}
+	return string(v), nil
+}
+
 // decodeShortsItem collapses the whiteSpace of a lexical, maps it to a value of
-// type string, then tests the number of its characters against its type's
-// maxLength facet.
+// type string, then tests that value against its type's maxLength facet.
 func decodeShortsItem(lexical []byte) (string, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero string
@@ -1355,6 +1795,23 @@ func decodeCodesItem(lexical []byte) (string, error) {
 	}
 	v, err := parseString(normalized)
 	return string(v), err
+}
+
+// decodeSizesItem collapses the whiteSpace of a lexical, maps it to a value of
+// type string, then tests that value against its type's enumeration facet.
+func decodeSizesItem(lexical []byte) (string, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero string
+	v, err := parseString(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v != "a" && v != "ab" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", v)
+	}
+	return string(v), nil
 }
 
 // errUndecided is the error of each Decode function on a document it does
