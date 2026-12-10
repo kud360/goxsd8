@@ -70,6 +70,8 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     disagree here (NaN ≠ NaN but is identical to itself; +0 = −0 but is not
 //     identical to −0), so both capabilities are implemented independently.
 //     Deliberately NOT [value.Lengthed]/[value.DigitCounted]/[value.Scaled].
+//     xs:float's Mapping carries a [value.Emitter] for float32, and
+//     xs:double's one of its own for float64.
 //   - xs:hexBinary, xs:base64Binary — [value.Eq], [value.Lengthed] (octet count,
 //     §4.3.1.3 clause 1.2 — measured in octets of binary data, never lexical
 //     characters) and [value.Canonical]. They are deliberately NOT [value.Ordered]
@@ -154,9 +156,9 @@ func (backend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	case "anyURI":
 		return value.Mapping{Parse: parseAnyURI, Canonical: canonicalAnyURI}, true
 	case "float":
-		return value.Mapping{Parse: parseFloat, Canonical: canonicalFloat}, true
+		return value.Mapping{Parse: parseFloat, Canonical: canonicalFloat, Emitter: floatEmitter{}}, true
 	case "double":
-		return value.Mapping{Parse: parseDouble, Canonical: canonicalDouble}, true
+		return value.Mapping{Parse: parseDouble, Canonical: canonicalDouble, Emitter: doubleEmitter{}}, true
 	case "hexBinary":
 		return value.Mapping{Parse: parseHexBinary, Canonical: canonicalHexBinary, Emitter: hexBinaryEmitter{}}, true
 	case "base64Binary":
