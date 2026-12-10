@@ -898,6 +898,12 @@ type digits struct {
 // fails Generate, since codec.Decode, not Generate, answers for the type. Past
 // that decline every totalDigits limit is 1 or more, under which countDigits'
 // count of 1 for zero and a count of 0 decide alike.
+//
+// GAP(xsd): totalDigits {value} 0 — xsd.SchemaBuilder.Finalize admits it,
+// reading the {value} as an xs:nonNegativeInteger where Datatypes §4.3.11.1
+// makes it an xs:positiveInteger, so digitsOf declines it rather than render
+// a stage for a schema the spec forbids; TestDigitsOf pins the decline
+// (#4616).
 func digitsOf(f xsd.Facet) (digits, bool) {
 	values := f.Values()
 	if len(values) != 1 {
