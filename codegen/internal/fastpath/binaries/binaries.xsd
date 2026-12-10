@@ -1,0 +1,122 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="urn:binaries" targetNamespace="urn:binaries"
+           elementFormDefault="qualified">
+  <xs:element name="hex" type="xs:hexBinary"/>
+  <xs:element name="base64" type="xs:base64Binary"/>
+  <xs:element name="hexPair">
+    <xs:simpleType>
+      <xs:restriction base="xs:hexBinary">
+        <xs:length value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="hexSome">
+    <xs:simpleType>
+      <xs:restriction base="xs:hexBinary">
+        <xs:minLength value="1"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="base64Three">
+    <xs:simpleType>
+      <xs:restriction base="xs:base64Binary">
+        <xs:maxLength value="3"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="base64Two">
+    <xs:simpleType>
+      <xs:restriction base="xs:base64Binary">
+        <xs:maxLength value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="hexChoice">
+    <xs:simpleType>
+      <xs:restriction base="xs:hexBinary">
+        <xs:enumeration value="0a"/>
+        <xs:enumeration value="FF00"/>
+        <xs:enumeration value=""/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="base64Choice">
+    <xs:simpleType>
+      <xs:restriction base="xs:base64Binary">
+        <xs:enumeration value="QU I="/>
+        <xs:enumeration value="AAAA"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="hexLower" type="hexLower"/>
+  <xs:element name="base64Upper">
+    <xs:simpleType>
+      <xs:restriction base="xs:base64Binary">
+        <xs:pattern value="[A-Z=]*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="hexPairChoice">
+    <xs:simpleType>
+      <xs:restriction base="hexPairShort">
+        <xs:enumeration value="abcd"/>
+        <xs:enumeration value="0102"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="hexes">
+    <xs:simpleType>
+      <xs:list itemType="xs:hexBinary"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="base64s">
+    <xs:simpleType>
+      <xs:list itemType="xs:base64Binary"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="hexPairs">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:hexBinary"/>
+        </xs:simpleType>
+        <xs:enumeration value="0a 0B"/>
+        <xs:enumeration value="ff"/>
+        <xs:maxLength value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="lowers">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="hexLower"/>
+        </xs:simpleType>
+        <xs:enumeration value="0a"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="record">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="hex" type="xs:hexBinary"/>
+        <xs:element name="base64" type="xs:base64Binary"/>
+        <xs:element name="pair" type="hexPairShort" minOccurs="0"/>
+        <xs:element name="chunk" type="xs:base64Binary" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="tag" type="xs:hexBinary"/>
+      <xs:attribute name="key" type="xs:base64Binary" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:simpleType name="hexLower">
+    <xs:restriction base="xs:hexBinary">
+      <xs:pattern value="[0-9a-f]*"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="hexPairShort">
+    <xs:restriction base="xs:hexBinary">
+      <xs:length value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>
