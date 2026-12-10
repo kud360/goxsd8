@@ -256,16 +256,13 @@ func TestEmitFastNone(t *testing.T) {
 		{"list of string pattern Translate refuses", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType>` + refusedString + `</xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
 		{"list of ID", restrictList("xs:ID", ""), strict.New()},
 		{"list of IDREF", restrictList("xs:IDREF", ""), strict.New()},
-		{"list of ENTITY", restrictList("xs:ENTITY", ""), strict.New()},
 		{"IDREFS", `<xs:element name="l" type="xs:IDREFS"/>`, strict.New()},
-		{"ENTITIES", `<xs:element name="l" type="xs:ENTITIES"/>`, strict.New()},
 		{"list of union", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:boolean"/></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
 		{"list nil Emitter", restrictList("xs:boolean", ""), emitterBackend{local: "boolean"}},
 		{"union", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean"/></xs:simpleType></xs:element>`, strict.New()},
 		{"nil Emitter", b, emitterBackend{local: "boolean"}},
 		{"ID", `<xs:element name="s" type="xs:ID"/>`, strict.New()},
 		{"IDREF", `<xs:element name="s" type="xs:IDREF"/>`, strict.New()},
-		{"ENTITY", `<xs:element name="s" type="xs:ENTITY"/>`, strict.New()},
 		{"IDREF restriction", restrict("xs:IDREF", `<xs:maxLength value="3"/>`), strict.New()},
 		{"string pattern RE2 rejects", restrict("xs:string", `<xs:pattern value="((\d{100}){100}){100}"/>`), strict.New()},
 		{"string pattern Translate refuses", `<xs:element name="i"><xs:simpleType>` + refusedString + `</xs:simpleType></xs:element>`, strict.New()},
@@ -312,9 +309,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"child min 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" minOccurs="2" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"child max 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="2"/>`, attribute), strict.New()},
 		{"child wildcard", elementOnlyDecl("", `<xs:any maxOccurs="unbounded"/>`, attribute), strict.New()},
-		{"child ID", elementOnlyDecl("", `<xs:element name="i" type="xs:ID" maxOccurs="unbounded"/>`, attribute), strict.New()},
-		{"child IDREF", elementOnlyDecl("", `<xs:element name="i" type="xs:IDREF" maxOccurs="unbounded"/>`, attribute), strict.New()},
-		{"child ENTITY", elementOnlyDecl("", `<xs:element name="i" type="xs:ENTITY" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"child string pattern Translate refuses", elementOnlyDecl("", childOf(refusedString), attribute), strict.New()},
 		{"child nillable", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
 		{"child default", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
@@ -326,7 +320,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"xsi:nil use", `<xs:import namespace="http://www.w3.org/2001/XMLSchema-instance"/>` + elementOnlyDecl("", child, attribute+`<xs:attribute xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ref="xsi:nil"/>`), strict.New()},
 		{"attribute default", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" default="d"/>`), strict.New()},
 		{"attribute fixed", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" fixed="d"/>`), strict.New()},
-		{"attribute ID", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:ID"/>`), strict.New()},
 		{"attribute pattern Translate refuses", elementOnlyDecl("", child, attributeOf(refusedString)), strict.New()},
 		{"child boolean pattern", elementOnlyDecl("", childOf(`<xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute boolean pattern", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction>`)), strict.New()},
@@ -405,6 +398,77 @@ func attributeOf(derivation string) string {
 // carrying attrs, holds a sequence of particles and then uses.
 func elementOnlyDecl(attrs, particles, uses string) string {
 	return `<xs:element name="o"><xs:complexType` + attrs + `><xs:sequence>` + particles + `</xs:sequence>` + uses + `</xs:complexType></xs:element>`
+}
+
+// TestEmitFastIdentity pins the declarations of xs:ID, xs:IDREF and xs:ENTITY
+// leaves fastFunction admits, beside TestEmitFastNone's ID and IDREF roots
+// it declines, each row under strict's backend getting its DecodeN, holding
+// the row's lines and none of its absent ones, and type-checking with
+// xsd_gen.go: an xs:ENTITY root, and a list of xs:ENTITY, xs:ENTITIES among
+// them, tests its value, or each item, against the Reader rootContent
+// returns; an element-only type tests an xs:ENTITY child's or attribute's
+// value as it maps it; an xs:IDREF child or attribute is tested against each
+// xs:ID child and attribute by identified, in children and then uses order,
+// and against none, identified answering false, where the type has no xs:ID
+// leaf; and an xs:ID leaf beside no xs:IDREF one renders no test.
+func TestEmitFastIdentity(t *testing.T) {
+	const undecided = "return zero, errUndecided"
+	entity := "\t\tif !r.HasUnparsedEntity(s) {"
+	identified := "\tidentified := func(id string) bool {"
+	for _, tc := range []struct {
+		name, body, n   string
+		present, absent []string
+	}{
+		{"ENTITY", `<xs:element name="s" type="xs:ENTITY"/>`, "S", []string{
+			"\tlexical, r, ok := rootContent(data, \"\", \"s\")",
+			"\tif !r.HasUnparsedEntity(string(v)) {",
+		}, []string{identified}},
+		{"ENTITIES", `<xs:element name="l" type="xs:ENTITIES"/>`, "L", []string{
+			"\tlexical, r, ok := rootContent(data, \"\", \"l\")",
+			"\tfor _, item := range v {",
+			"\t\tif !r.HasUnparsedEntity(item) {",
+		}, []string{identified}},
+		{"list of ENTITY", restrictList("xs:ENTITY", ""), "L", []string{
+			"\t\tif !r.HasUnparsedEntity(item) {",
+		}, []string{identified}},
+		{"string", `<xs:element name="s" type="xs:NCName"/>`, "S", []string{
+			"\tlexical, _, ok := rootContent(data, \"\", \"s\")",
+		}, []string{"HasUnparsedEntity", identified}},
+		{"child ENTITY", elementOnlyDecl("", `<xs:element name="i" type="xs:ENTITY" maxOccurs="unbounded"/>`, attribute), "O", []string{
+			"\t\t\t\tif !r.HasUnparsedEntity(s) {",
+		}, []string{identified, "\t\t\t\t\t\tif !r.HasUnparsedEntity(s) {"}},
+		{"attribute ENTITY", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:ENTITY"/>`), "O", []string{
+			"\t\t\t\t\t\tif !r.HasUnparsedEntity(s) {",
+		}, []string{identified, "\n\t\t\t\tif !r.HasUnparsedEntity(s) {"}},
+		{"child ID", elementOnlyDecl("", `<xs:element name="i" type="xs:ID" maxOccurs="unbounded"/>`, attribute), "O", nil, []string{identified, entity}},
+		{"attribute ID", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:ID"/>`), "O", nil, []string{identified, entity}},
+		{"child IDREF", elementOnlyDecl("", `<xs:element name="i" type="xs:IDREF" maxOccurs="unbounded"/>`, attribute), "O", []string{
+			identified,
+			"\t\treturn false",
+			"\tfor _, ref := range v.I {",
+			"\t\tif !identified(ref) {",
+		}, []string{entity}},
+		{"IDs and IDREFs", elementOnlyDecl("",
+			`<xs:element name="a" type="xs:ID"/><xs:element name="b" type="xs:ID" minOccurs="0"/><xs:element name="c" type="xs:ID" maxOccurs="unbounded"/><xs:element name="d" type="xs:IDREF"/><xs:element name="e" type="xs:IDREF" minOccurs="0"/><xs:element name="f" type="xs:IDREF" minOccurs="0" maxOccurs="unbounded"/>`,
+			`<xs:attribute name="g" type="xs:ID" use="required"/><xs:attribute name="h" type="xs:ID"/><xs:attribute name="k" type="xs:IDREF"/>`), "O", []string{
+			identified,
+			"\t\treturn v.A == id ||\n\t\t\tv.B != nil && *v.B == id ||\n\t\t\tslices.Contains(v.C, id) ||\n\t\t\tv.G == id ||\n\t\t\tv.H != nil && *v.H == id",
+			"\tif !identified(v.D) {\n\t\t" + undecided,
+			"\tif v.E != nil && !identified(*v.E) {\n\t\t" + undecided,
+			"\tfor _, ref := range v.F {\n\t\tif !identified(ref) {\n\t\t\t" + undecided,
+			"\tif v.K != nil && !identified(*v.K) {\n\t\t" + undecided,
+		}, []string{entity}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			present := append([]string{"func Decode" + tc.n + "(data []byte) (" + tc.n + ", error) {"}, tc.present...)
+			assertLines(t, fastFileName, fast, present, tc.absent)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
+	}
 }
 
 // stringFunction is the function strict's xs:string Emitter emits for string.
@@ -659,6 +723,11 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 // and neither does one carrying a pattern but xs:integer's, whose canonical
 // lexical AppendN would not test: codec.Append rejects 5 under [0-9]{3}. One
 // restating xs:integer's pattern, which adds no pattern stage, gets AppendI.
+// An xs:ENTITY root, and an element-only type whose child and attribute are of
+// xs:ID, xs:IDREF or xs:ENTITY, each get DecodeN and no AppendN: the root
+// carries no append function, as the xs:string root does not, and appendable
+// withholds AppendO for each leaf, whose chain has xs:NCName's pattern stages
+// and a whiteSpace collapse.
 func TestEmitFastAppendGates(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
@@ -695,6 +764,10 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"pattern int root", readmeLayout, restrictInt(`<xs:pattern value="[0-9]{3}"/>`), "I", strict.New(), false},
 		{"pattern byte attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:byte"><xs:pattern value="[0-9]{2}"/></xs:restriction>`)), "O", strict.New(), false},
 		{"integer pattern restated root", readmeLayout, restrictInt(`<xs:pattern value="[\-+]?[0-9]+"/>`), "I", strict.New(), true},
+		{"ENTITY root", readmeLayout, `<xs:element name="e" type="xs:ENTITY"/>`, "E", strict.New(), false},
+		{"ID child, IDREF attribute", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:ID" maxOccurs="unbounded"/>`, `<xs:attribute name="k" type="xs:IDREF"/>`), "O", strict.New(), false},
+		{"IDREF child, ID attribute", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:IDREF" maxOccurs="unbounded"/>`, `<xs:attribute name="k" type="xs:ID"/>`), "O", strict.New(), false},
+		{"ENTITY child, ENTITY attribute", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:ENTITY" maxOccurs="unbounded"/>`, `<xs:attribute name="k" type="xs:ENTITY"/>`), "O", strict.New(), false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, tc.layout+tc.body+`</xs:schema>`)

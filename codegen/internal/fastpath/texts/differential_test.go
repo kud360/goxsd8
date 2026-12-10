@@ -95,16 +95,16 @@ func fastOutcome(err error) string {
 type element struct {
 	local string
 	// valid is a lexical codec.Decode[N] decodes, the content of the
-	// element's structuralRows; empty for record, notes, tagged and sized, which
-	// have none.
+	// element's structuralRows; empty for record, notes, tagged, sized,
+	// linked, entity and entities, which have none.
 	valid string
 	// check is checkEntry of DecodeN on doc.
 	check func(t testing.TB, schema *xsd.Schema, doc []byte) bool
 	// outcome is codecOutcome of codec.Decode[N]'s error on doc.
 	outcome func(schema *xsd.Schema, doc []byte) string
 	// decode is decodeN's value, nil where it returns an error, and
-	// fastOutcome of its error on lexical; nil for record, notes, tagged and
-	// sized.
+	// fastOutcome of its error on lexical; nil for record, notes, tagged,
+	// sized, linked, entity and entities.
 	decode func(lexical string) (any, string)
 	// decoded is codec.Decode[N]'s value on doc, nil where it returns none,
 	// and codecOutcome of its error.
@@ -148,8 +148,8 @@ func elementOf[N any](local, valid string, decode, entry func([]byte) (N, error)
 	return el
 }
 
-// elements are texts.xsd's simple-type top-level elements, in document
-// order: its atomic roots and then its lists.
+// elements are texts.xsd's simple-type top-level elements but entity and
+// entities, in document order: its atomic roots and then its lists.
 var elements = []element{
 	elementOf("string", "abc", decodeString, DecodeString),
 	elementOf("normalized", "abc", decodeNormalized, DecodeNormalized),
@@ -447,17 +447,18 @@ func checkEntry[N any](t testing.TB, schema *xsd.Schema, local string, entry fun
 	return true
 }
 
-// record, notes, tagged and sized are texts.xsd's complex-type elements: record's
-// leaves are an xs:token, an xs:normalizedString and a maxLength-restricted
-// xs:string child, a length-restricted xs:token attribute and an
-// xs:normalizedString one; notes', in order.xsd's AppendN shape, a
-// restriction of xs:string by no facet, a bare leaf, and an xs:string
-// attribute; tagged's, a restriction of xs:string by the pattern [a-z]+, an
-// xs:language and an xs:NMTOKEN child, a restriction of xs:string by the
-// pattern [0-9]+, whose chain differs from the first child's in its pattern
-// alone, and an xs:NCName attribute; and sized's, in order.xsd's AppendN
-// shape, a restriction of xs:token by an enumeration child and a restriction
-// of xs:normalizedString by an enumeration and then a maxLength attribute.
+// record, notes, tagged and sized are texts.xsd's complex-type elements but
+// linked: record's leaves are an xs:token, an xs:normalizedString and a
+// maxLength-restricted xs:string child, a length-restricted xs:token
+// attribute and an xs:normalizedString one; notes', in order.xsd's AppendN
+// shape, a restriction of xs:string by no facet, a bare leaf, and an
+// xs:string attribute; tagged's, a restriction of xs:string by the pattern
+// [a-z]+, an xs:language and an xs:NMTOKEN child, a restriction of xs:string
+// by the pattern [0-9]+, whose chain differs from the first child's in its
+// pattern alone, and an xs:NCName attribute; and sized's, in order.xsd's
+// AppendN shape, a restriction of xs:token by an enumeration child and a
+// restriction of xs:normalizedString by an enumeration and then a maxLength
+// attribute.
 var (
 	record = entryOf("record", DecodeRecord)
 	notes  = entryOf("notes", DecodeNotes)
@@ -521,6 +522,107 @@ var complexRows = []struct {
 	{sized, documentRow{sizedOpen + `/>`, "cvc-complex-content"}},
 }
 
+// linked, entity and entities are texts.xsd's elements of xs:ID, xs:IDREF and
+// xs:ENTITY leaves: linked's children an xs:ID one occurring any number of
+// times, then an optional xs:IDREF and an optional xs:ENTITY, its attributes
+// an xs:ID and an xs:ENTITY; entity an xs:ENTITY root and entities an
+// xs:ENTITIES one. No decodeN of theirs is held to codec.Decode alone, since
+// their xs:ID, xs:IDREF and xs:ENTITY values are decided against the
+// document by DecodeN.
+var (
+	linked   = entryOf("linked", DecodeLinked)
+	entity   = entryOf("entity", DecodeEntity)
+	entities = entryOf("entities", DecodeEntities)
+)
+
+// linkedOpen opens linked's document element in no prefix.
+const linkedOpen = `<linked xmlns="urn:texts"`
+
+// doctype is the DOCTYPE declaration of a document whose document element is
+// local, declaring the NOTATION n and, through its internal subset, the
+// unparsed entity of each of names, of that notation, then whatever more
+// holds; external, where not empty, is the system identifier of the external
+// subset it names, which neither path reads.
+func doctype(local, external, more string, names ...string) string {
+	d := `<!DOCTYPE ` + local
+	if external != "" {
+		d += ` SYSTEM "` + external + `"`
+	}
+	d += ` [<!NOTATION n SYSTEM "n">`
+	for _, name := range names {
+		d += `<!ENTITY ` + name + ` SYSTEM "` + name + `.bin" NDATA n>`
+	}
+	return d + more + `]>`
+}
+
+// declaring is the document holding lexical, escaped, as the content of the
+// element local, after a doctype declaring the unparsed entity a.
+func declaring(t testing.TB, local, lexical string) []byte {
+	t.Helper()
+	return append([]byte(doctype(local, "", "", "a")), document(t, local, lexical)...)
+}
+
+// The outcomes identityRows hold for a document breaking cvc-id or
+// cvc-simple-type clause 3 at a leaf.
+const (
+	idValid     = "cvc-id"
+	entityValid = "cvc-type: cvc-simple-type"
+)
+
+// identityRows are linked's, entity's and entities' documents, the guards
+// issue #4600's Acceptance names, each failing under the misreading it names:
+// an xs:IDREF child no xs:ID value matches, undecided, which a DecodeLinked
+// testing no IDREF decides; one an xs:ID child or the xs:ID attribute
+// matches, decided, which one charging every IDREF leaves undecided; two
+// xs:ID children of equal value, the first's before its whiteSpace collapse
+// among them, and an xs:ID attribute equal to an xs:ID child, decided, since
+// each binds the one document element (cvc-id clause 2), which one testing ID
+// values for duplicates leaves undecided; an xs:ENTITY child, attribute or
+// root with no DOCTYPE, undecided, which a DecodeN skipping cvc-simple-type
+// clause 3 decides; each of them naming the unparsed entity the internal
+// subset declares, decided, the external subset named beside it among them,
+// which one reading no DOCTYPE, or punting a DTD not fully read, leaves
+// undecided; each naming an entity other than the one declared, and the child
+// and the root naming a parsed entity, undecided, which one taking any entity
+// declaration as declaring the value decides; and entities' "a b" with only a
+// declared, undecided, which one testing only the first item decides.
+var identityRows = []struct {
+	el element
+	documentRow
+}{
+	{linked, documentRow{linkedOpen + `><ref>x</ref></linked>`, idValid}},
+	{linked, documentRow{linkedOpen + `><id>b</id><ref>a</ref></linked>`, idValid}},
+	{linked, documentRow{linkedOpen + ` key="b"><id>c</id><ref>a</ref></linked>`, idValid}},
+	{linked, documentRow{linkedOpen + `><id>a</id><ref>a</ref></linked>`, ""}},
+	{linked, documentRow{linkedOpen + `><id>b</id><id>a</id><ref> a </ref></linked>`, ""}},
+	{linked, documentRow{linkedOpen + ` key="a"><ref>a</ref></linked>`, ""}},
+	{linked, documentRow{linkedOpen + `><id>a</id><id>a</id></linked>`, ""}},
+	{linked, documentRow{linkedOpen + `><id> a </id><id>a</id></linked>`, ""}},
+	{linked, documentRow{linkedOpen + ` key="a"><id>a</id></linked>`, ""}},
+	{linked, documentRow{linkedOpen + `/>`, ""}},
+	{linked, documentRow{linkedOpen + `><id>1a</id></linked>`, "cvc-type: cvc-pattern-valid"}},
+	{linked, documentRow{linkedOpen + `><ent>a</ent></linked>`, entityValid}},
+	{linked, documentRow{linkedOpen + ` file="a"/>`, "cvc-attribute"}},
+	{linked, documentRow{doctype("linked", "", "", "a") + linkedOpen + `><ent> a </ent></linked>`, ""}},
+	{linked, documentRow{doctype("linked", "", "", "a") + linkedOpen + ` file="a"><id>a</id><ref>a</ref><ent>a</ent></linked>`, ""}},
+	{linked, documentRow{doctype("linked", "ext.dtd", "", "a") + linkedOpen + ` file="a"/>`, ""}},
+	{linked, documentRow{doctype("linked", "", "", "a") + linkedOpen + `><ent>b</ent></linked>`, entityValid}},
+	{linked, documentRow{doctype("linked", "", "", "a") + linkedOpen + ` file="b"/>`, "cvc-attribute"}},
+	{linked, documentRow{doctype("linked", "", `<!ENTITY c "x">`) + linkedOpen + `><ent>c</ent></linked>`, entityValid}},
+	{linked, documentRow{doctype("linked", "", "", "a") + linkedOpen + `><ref>x</ref><ent>a</ent></linked>`, idValid}},
+	{entity, documentRow{`<entity xmlns="urn:texts">a</entity>`, entityValid}},
+	{entity, documentRow{doctype("entity", "", "", "a") + `<entity xmlns="urn:texts"> a </entity>`, ""}},
+	{entity, documentRow{doctype("entity", "ext.dtd", "", "a") + `<entity xmlns="urn:texts">a</entity>`, ""}},
+	{entity, documentRow{doctype("entity", "", "", "a") + `<entity xmlns="urn:texts">b</entity>`, entityValid}},
+	{entity, documentRow{doctype("entity", "", `<!ENTITY c "x">`) + `<entity xmlns="urn:texts">c</entity>`, entityValid}},
+	{entity, documentRow{doctype("entity", "", "", "a") + `<entity xmlns="urn:texts">1a</entity>`, patternValid}},
+	{entities, documentRow{`<entities xmlns="urn:texts">a</entities>`, entityValid}},
+	{entities, documentRow{doctype("entities", "", "", "a") + `<entities xmlns="urn:texts">a b</entities>`, entityValid}},
+	{entities, documentRow{doctype("entities", "", "", "a") + `<entities xmlns="urn:texts">a  a</entities>`, ""}},
+	{entities, documentRow{doctype("entities", "", "", "a", "b") + `<entities xmlns="urn:texts"> b a </entities>`, ""}},
+	{entities, documentRow{doctype("entities", "", "", "a") + `<entities xmlns="urn:texts"/>`, minLengthValid}},
+}
+
 // elementRow is one document of an element's rows, and its outcome.
 type elementRow struct {
 	el element
@@ -528,7 +630,7 @@ type elementRow struct {
 }
 
 // allRows are contentRows' documents, then each element's structuralRows,
-// then complexRows.
+// then complexRows, then identityRows.
 func allRows(t testing.TB) []elementRow {
 	var rows []elementRow
 	for _, row := range contentRows() {
@@ -543,20 +645,23 @@ func allRows(t testing.TB) []elementRow {
 	for _, row := range complexRows {
 		rows = append(rows, elementRow{row.el, row.documentRow})
 	}
+	for _, row := range identityRows {
+		rows = append(rows, elementRow{row.el, row.documentRow})
+	}
 	return rows
 }
 
 // validRows and invalidRows are allRows' documents codec.Decode decodes and
 // does not, the figures TestDecode quotes.
-const validRows, invalidRows = 217, 321
+const validRows, invalidRows = 231, 338
 
-// TestDecode holds each element's DecodeN, record's, notes', tagged's and sized's among them, to
-// codec.Decode[N] on strict's backend over allRows, distinct documents: each valid row is
-// decided, validRows of them in all, and each invalid one undecided, invalidRows of them in all,
-// codec.Decode[N]'s outcome on each being the row's. It also holds each contentRow's decodeN to
-// codec.Decode[N] on the row's document: a value reflect.DeepEqual to codec's where codec
-// decodes it, and, where codec rejects it, an error of the rule codec's cvc-type violation is
-// caused by.
+// TestDecode holds each element's DecodeN, record's, notes', tagged's, sized's, linked's, entity's
+// and entities' among them, to codec.Decode[N] on strict's backend over allRows, distinct
+// documents: each valid row is decided, validRows of them in all, and each invalid one undecided,
+// invalidRows of them in all, codec.Decode[N]'s outcome on each being the row's. It also holds
+// each contentRow's decodeN to codec.Decode[N] on the row's document: a value reflect.DeepEqual to
+// codec's where codec decodes it, and, where codec rejects it, an error of the rule codec's
+// cvc-type violation is caused by.
 func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
 	rows := allRows(t)
@@ -593,18 +698,18 @@ func TestDecode(t *testing.T) {
 	if valid != validRows || invalid != invalidRows {
 		t.Errorf("%d valid and %d invalid rows, want %d and %d", valid, invalid, validRows, invalidRows)
 	}
-	t.Logf("%d elements, record, notes, tagged and sized: %d valid rows, %d decided; %d invalid rows, %d undecided", len(elements), valid, decided, invalid, undecided)
+	t.Logf("%d elements, record, notes, tagged, sized, linked, entity and entities: %d valid rows, %d decided; %d invalid rows, %d undecided", len(elements), valid, decided, invalid, undecided)
 }
 
-// FuzzDecode runs each element's checkEntry, record's, notes', tagged's and sized's
-// among them, on fuzzed documents from allRows'.
+// FuzzDecode runs each element's checkEntry, record's, notes', tagged's, sized's,
+// linked's, entity's and entities' among them, on fuzzed documents from allRows'.
 func FuzzDecode(f *testing.F) {
 	for _, row := range allRows(f) {
 		f.Add([]byte(row.doc))
 	}
 	schema := parseSchema(f)
 	f.Fuzz(func(t *testing.T, doc []byte) {
-		for _, el := range append(slices.Clone(elements), record, notes, tagged, sized) {
+		for _, el := range append(slices.Clone(elements), record, notes, tagged, sized, linked, entity, entities) {
 			el.check(t, schema, doc)
 		}
 	})
@@ -641,8 +746,27 @@ var seeds = []string{
 	" ab ", "a ab", "a b b",
 }
 
+// entityDisagreements fails, and counts one, where el's DecodeN and
+// codec.Decode[N] disagree on lexical's document declaring the unparsed
+// entity a: where DecodeN decides a document codec.Decode does not decode or
+// leaves undecided one it decodes, checkEntry failing where they decode it to
+// values reflect.DeepEqual tells apart. Of an xs:ENTITY or xs:ENTITIES root
+// DecodeN decides exactly the documents codec.Decode decodes.
+func entityDisagreements(t testing.TB, schema *xsd.Schema, el element, lexical string) int {
+	t.Helper()
+	doc := declaring(t, el.local, lexical)
+	decided := el.check(t, schema, doc)
+	if decodes := el.outcome(schema, doc) == ""; decided != decodes {
+		t.Errorf("%s %q: Decode decides it %v, codec.Decode decodes it %v", el.local, doc, decided, decodes)
+		return 1
+	}
+	return 0
+}
+
 // TestDifferential holds each element's decodeN to codec.Decode[N] on
-// strict's backend over seeds: 0 disagreements.
+// strict's backend over seeds, and entity's and entities' DecodeN to it over
+// each seed's document declaring a, as entityDisagreements does: 0
+// disagreements.
 func TestDifferential(t *testing.T) {
 	schema := parseSchema(t)
 	n := 0
@@ -651,10 +775,15 @@ func TestDifferential(t *testing.T) {
 			n += disagreements(t, schema, el, lexical)
 		}
 	}
-	t.Logf("%d seeds on %d elements: %d disagreements", len(seeds), len(elements), n)
+	for _, el := range []element{entity, entities} {
+		for _, lexical := range seeds {
+			n += entityDisagreements(t, schema, el, lexical)
+		}
+	}
+	t.Logf("%d seeds on %d elements and entity and entities: %d disagreements", len(seeds), len(elements), n)
 }
 
-// FuzzDifferential runs TestDifferential's comparison on fuzzed lexicals from
+// FuzzDifferential runs TestDifferential's comparisons on fuzzed lexicals from
 // seeds, skipping one that is not UTF-8 or holds a character outside XML
 // 1.0's [2] Char, which escaped writes as U+FFFD, so that its document holds
 // another lexical.
@@ -671,6 +800,9 @@ func FuzzDifferential(f *testing.F) {
 		}
 		for _, el := range elements {
 			disagreements(t, schema, el, lexical)
+		}
+		for _, el := range []element{entity, entities} {
+			entityDisagreements(t, schema, el, lexical)
 		}
 	})
 }
@@ -965,12 +1097,15 @@ func TestReplaceWhiteSpace(t *testing.T) {
 
 // The testing.AllocsPerRun figures of DecodeAtMost on atMostDocument, of
 // DecodeRecord on recordDocument, of DecodeColonFree on colonFreeDocument, of
-// DecodeSpaced on spacedDocument and of AppendNotes on allocsNotes.
+// DecodeSpaced on spacedDocument, of DecodeLinked on linkedDocument, of
+// DecodeEntity on entityDocument and of AppendNotes on allocsNotes.
 const (
 	atMostAllocs    = 38
 	recordAllocs    = 102
 	colonFreeAllocs = 36
 	spacedAllocs    = 38
+	linkedAllocs    = 90
+	entityAllocs    = 57
 	appendAllocs    = 5
 )
 
@@ -980,8 +1115,14 @@ const (
 // maxLength 3 whose content collapses, a record whose leaves each run their
 // whiteSpace stage, a colonFree whose content collapses and then runs its
 // three pattern stages, and a spaced whose content collapses to its member
-// "a b".
+// "a b"; and linkedDocument and entityDocument, documents declaring the
+// unparsed entity a: a linked whose xs:IDREF child matches the second of its
+// xs:ID children and whose xs:ENTITY attribute names a, and an entity naming
+// a.
 const (
+	linkedDocument = `<!DOCTYPE linked [<!NOTATION n SYSTEM "n"><!ENTITY a SYSTEM "a.bin" NDATA n>]>` + linkedOpen + ` file="a"><id>b</id><id>a</id><ref>a</ref></linked>`
+	entityDocument = `<!DOCTYPE entity [<!NOTATION n SYSTEM "n"><!ENTITY a SYSTEM "a.bin" NDATA n>]><entity xmlns="urn:texts"> a </entity>`
+
 	atMostDocument    = `<atMost xmlns="urn:texts"> a  b </atMost>`
 	recordDocument    = recordOpen + ` id=" ab " label="x&#9;y"><name> a  b </name><note>p&#9;q</note><code>abc</code><code>é</code></record>`
 	colonFreeDocument = `<colonFree xmlns="urn:texts"> a </colonFree>`
@@ -996,8 +1137,10 @@ var allocsNotes = Notes{Note: []string{"a  b", "é"}, By: byOf("x")}
 // atMostAllocs, DecodeRecord's on recordDocument at recordAllocs,
 // DecodeColonFree's on colonFreeDocument at colonFreeAllocs, which a pattern
 // compiled per call would raise, and DecodeSpaced's on spacedDocument at
-// spacedAllocs, each below codec.Decode's on the same document, the schema and
-// backend built outside the measurement.
+// spacedAllocs, DecodeLinked's on linkedDocument at linkedAllocs and
+// DecodeEntity's on entityDocument at entityAllocs, each below
+// codec.Decode's on the same document, the schema and backend built outside
+// the measurement.
 func TestDecodeAllocs(t *testing.T) {
 	schema := parseSchema(t)
 	backend := strict.New()
@@ -1028,6 +1171,20 @@ func TestDecodeAllocs(t *testing.T) {
 		t.Errorf("DecodeSpaced: %v allocs/run, want %d, below codec.Decode[Spaced]'s %v", fast, spacedAllocs, runtime)
 	}
 	t.Logf("%s: DecodeSpaced %v allocs/run, codec.Decode[Spaced] %v", spacedDocument, fast, runtime)
+	link := []byte(linkedDocument)
+	fast = testing.AllocsPerRun(1000, func() { _, _ = DecodeLinked(link) })
+	runtime = testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[Linked](schema, backend, link) })
+	if fast != linkedAllocs || fast >= runtime {
+		t.Errorf("DecodeLinked: %v allocs/run, want %d, below codec.Decode[Linked]'s %v", fast, linkedAllocs, runtime)
+	}
+	t.Logf("%s: DecodeLinked %v allocs/run, codec.Decode[Linked] %v", linkedDocument, fast, runtime)
+	ent := []byte(entityDocument)
+	fast = testing.AllocsPerRun(1000, func() { _, _ = DecodeEntity(ent) })
+	runtime = testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[Entity](schema, backend, ent) })
+	if fast != entityAllocs || fast >= runtime {
+		t.Errorf("DecodeEntity: %v allocs/run, want %d, below codec.Decode[Entity]'s %v", fast, entityAllocs, runtime)
+	}
+	t.Logf("%s: DecodeEntity %v allocs/run, codec.Decode[Entity] %v", entityDocument, fast, runtime)
 }
 
 // TestAppendAllocs pins AppendNotes' allocations on allocsNotes, into a dst

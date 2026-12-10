@@ -113,23 +113,38 @@ type Sized struct {
 	Tone *string
 }
 
-// Tokens is generated from element {urn:texts}tokens declared at texts.xsd:262:3.
+// Linked is generated from element {urn:texts}linked declared at texts.xsd:262:3.
+type Linked struct {
+	Id   []string
+	Ref  *string
+	Ent  *string
+	Key  *string
+	File *string
+}
+
+// Entity is generated from element {urn:texts}entity declared at texts.xsd:273:3.
+type Entity string
+
+// Entities is generated from element {urn:texts}entities declared at texts.xsd:274:3.
+type Entities []string
+
+// Tokens is generated from element {urn:texts}tokens declared at texts.xsd:275:3.
 type Tokens []string
 
-// Pair is generated from element {urn:texts}pair declared at texts.xsd:267:3.
+// Pair is generated from element {urn:texts}pair declared at texts.xsd:280:3.
 type Pair []string
 
-// Shorts is generated from element {urn:texts}shorts declared at texts.xsd:277:3.
+// Shorts is generated from element {urn:texts}shorts declared at texts.xsd:290:3.
 type Shorts []string
 
-// Names is generated from element {urn:texts}names declared at texts.xsd:288:3.
+// Names is generated from element {urn:texts}names declared at texts.xsd:301:3.
 type Names []string
 
-// Nmtokens is generated from element {urn:texts}nmtokens declared at texts.xsd:293:3.
+// Nmtokens is generated from element {urn:texts}nmtokens declared at texts.xsd:306:3.
 type Nmtokens []string
 
-// Codes is generated from element {urn:texts}codes declared at texts.xsd:294:3.
+// Codes is generated from element {urn:texts}codes declared at texts.xsd:307:3.
 type Codes []string
 
-// Sizes is generated from element {urn:texts}sizes declared at texts.xsd:305:3.
+// Sizes is generated from element {urn:texts}sizes declared at texts.xsd:318:3.
 type Sizes []string

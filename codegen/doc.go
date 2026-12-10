@@ -1176,13 +1176,23 @@
 // facet, of {value} preserve, replace or collapse, and no other facet but a length, minLength
 // and maxLength whose {value} a Go int holds, a pattern each of whose values regex.Translate
 // translates and whose translations, joined, the standard-library regexp compiles, the builtin
-// ones of xs:Name, xs:NCName, xs:NMTOKEN and xs:language among them, and an enumeration; and
-// neither it nor any type on its {base type definition} chain may be xs:ID, xs:IDREF or xs:ENTITY,
-// whose values codec's runtime path charges cvc-id or cvc-simple-type clause 3 on, rules no fast
-// stage tests (#4600), so xs:IDREFS and xs:ENTITIES, of such items, get none either. A simple type
-// over bool must have no facet but a whiteSpace collapse, and one over a date or time datatype struct
-// none but a whiteSpace collapse and an explicitTimezone optional, neither of which fails a value
-// (Datatypes §4.3.6, §4.3.14.3 clause 3), so a bound facet, an enumeration, a pattern and an
+// ones of xs:Name, xs:NCName, xs:NMTOKEN and xs:language among them, and an enumeration. A
+// declaration whose type, or whose list type's {item type definition}, is or derives from xs:ID or
+// xs:IDREF, xs:IDREFS among them, gets no fast function, since each such value of a document
+// element breaks cvc-id clause 1 (Structures §3.3.4.5, §3.17.5.2): an ID binds the document
+// element's parent, outside the validation root, and an IDREF finds no ID. A complex type's leaf
+// types may be or derive from either, and its DecodeN decides cvc-id (cvc-elt clause 7) as codec's
+// runtime path does: each ID value, an attribute's or a child's, binds the document element, so no
+// binding holds two elements (clause 2) and two equal ID values break nothing; and each value of an
+// xs:IDREF leaf must equal the value of some xs:ID leaf in the document (clause 1), a document
+// holding one that equals none being undecided. A leaf type, a simple type or a list's {item type
+// definition} may be or derive from xs:ENTITY, xs:ENTITIES among them, and each of its values must be
+// a name the HasUnparsedEntity of the Reader of package github.com/kud360/goxsd8/parser/xmltree that
+// read the document reports true for, the Reader codec's runtime path reads [unparsedEntities] from
+// (cvc-simple-type clause 3), a document holding one it reports false for being undecided. A simple
+// type over bool must have no facet but a whiteSpace collapse, and one over a date or time datatype
+// struct none but a whiteSpace collapse and an explicitTimezone optional, neither of which fails a
+// value (Datatypes §4.3.6, §4.3.14.3 clause 3), so a bound facet, an enumeration, a pattern and an
 // explicitTimezone required or prohibited each decline it. One over a sized integer must have no
 // facet but a whiteSpace collapse, a pattern, fractionDigits 0, totalDigits, minExclusive,
 // maxExclusive and an enumeration, and at least one minInclusive and one maxInclusive, an exclusive
@@ -1306,8 +1316,9 @@
 // clauses 3.1.1 and 3.1.2); and hold no character data outside its children
 // but XML 1.0's S (cvc-complex-type clause 1.3, read conservatively); and each
 // leaf's stages and Emitter's function must accept each child's character
-// content and each attribute's normalized value. The error carries no
-// violation and no rule ID.
+// content and each attribute's normalized value. Of either, each xs:IDREF and
+// xs:ENTITY value must meet the cvc-id and cvc-simple-type clause 3 conditions
+// stated above. The error carries no violation and no rule ID.
 //
 // For each declaration given a fast function that has a namespace name and
 // whose type is either a simple type over bool or a sized integer, or a

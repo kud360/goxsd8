@@ -22,7 +22,7 @@ import (
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLong(data []byte) (Long, error) {
 	var zero Long
-	lexical, ok := rootContent(data, "urn:nativeints", "long")
+	lexical, _, ok := rootContent(data, "urn:nativeints", "long")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -81,7 +81,7 @@ func AppendLong(dst []byte, v Long) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeInt(data []byte) (Int, error) {
 	var zero Int
-	lexical, ok := rootContent(data, "urn:nativeints", "int")
+	lexical, _, ok := rootContent(data, "urn:nativeints", "int")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -140,7 +140,7 @@ func AppendInt(dst []byte, v Int) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeShort(data []byte) (Short, error) {
 	var zero Short
-	lexical, ok := rootContent(data, "urn:nativeints", "short")
+	lexical, _, ok := rootContent(data, "urn:nativeints", "short")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -199,7 +199,7 @@ func AppendShort(dst []byte, v Short) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeByte(data []byte) (Byte, error) {
 	var zero Byte
-	lexical, ok := rootContent(data, "urn:nativeints", "byte")
+	lexical, _, ok := rootContent(data, "urn:nativeints", "byte")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -258,7 +258,7 @@ func AppendByte(dst []byte, v Byte) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUnsignedLong(data []byte) (UnsignedLong, error) {
 	var zero UnsignedLong
-	lexical, ok := rootContent(data, "urn:nativeints", "unsignedLong")
+	lexical, _, ok := rootContent(data, "urn:nativeints", "unsignedLong")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -317,7 +317,7 @@ func AppendUnsignedLong(dst []byte, v UnsignedLong) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUnsignedInt(data []byte) (UnsignedInt, error) {
 	var zero UnsignedInt
-	lexical, ok := rootContent(data, "urn:nativeints", "unsignedInt")
+	lexical, _, ok := rootContent(data, "urn:nativeints", "unsignedInt")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -376,7 +376,7 @@ func AppendUnsignedInt(dst []byte, v UnsignedInt) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUnsignedShort(data []byte) (UnsignedShort, error) {
 	var zero UnsignedShort
-	lexical, ok := rootContent(data, "urn:nativeints", "unsignedShort")
+	lexical, _, ok := rootContent(data, "urn:nativeints", "unsignedShort")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -435,7 +435,7 @@ func AppendUnsignedShort(dst []byte, v UnsignedShort) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUnsignedByte(data []byte) (UnsignedByte, error) {
 	var zero UnsignedByte
-	lexical, ok := rootContent(data, "urn:nativeints", "unsignedByte")
+	lexical, _, ok := rootContent(data, "urn:nativeints", "unsignedByte")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -494,7 +494,7 @@ func AppendUnsignedByte(dst []byte, v UnsignedByte) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodePercent(data []byte) (Percent, error) {
 	var zero Percent
-	lexical, ok := rootContent(data, "urn:nativeints", "percent")
+	lexical, _, ok := rootContent(data, "urn:nativeints", "percent")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -553,7 +553,7 @@ func AppendPercent(dst []byte, v Percent) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeTenth(data []byte) (Tenth, error) {
 	var zero Tenth
-	lexical, ok := rootContent(data, "urn:nativeints", "tenth")
+	lexical, _, ok := rootContent(data, "urn:nativeints", "tenth")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -612,7 +612,7 @@ func AppendTenth(dst []byte, v Tenth) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeTen(data []byte) (Ten, error) {
 	var zero Ten
-	lexical, ok := rootContent(data, "urn:nativeints", "ten")
+	lexical, _, ok := rootContent(data, "urn:nativeints", "ten")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -677,7 +677,7 @@ func AppendTen(dst []byte, v Ten) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeJustTen(data []byte) (JustTen, error) {
 	var zero JustTen
-	lexical, ok := rootContent(data, "urn:nativeints", "justTen")
+	lexical, _, ok := rootContent(data, "urn:nativeints", "justTen")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1178,27 +1178,28 @@ func appendEscaped(dst []byte, s string, attr bool) []byte {
 	return dst
 }
 
-// rootContent returns the character content of data's document element, ok
-// true, when data is a well-formed document whose document element has the
-// expanded name {space}local (cvc-elt clause 1), carries no attribute but
-// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil nor
-// xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
-// element (cvc-type clause 3.1.2); ok is false for any other data.
-func rootContent(data []byte, space, local string) (content []byte, ok bool) {
-	r := xmltree.NewReader("", bytes.NewReader(data))
+// rootContent returns the character content of data's document element, and
+// the Reader that read data to its end, ok true, when data is a well-formed
+// document whose document element has the expanded name {space}local (cvc-elt
+// clause 1), carries no attribute but xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation, so neither xsi:nil nor xsi:type (cvc-elt
+// clauses 3 and 4, cvc-type clause 3.1.1), and holds no element (cvc-type
+// clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string) (content []byte, r *xmltree.Reader, ok bool) {
+	r = xmltree.NewReader("", bytes.NewReader(data))
 	inRoot := false
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
-			return content, true
+			return content, r, true
 		}
 		if err != nil {
-			return nil, false
+			return nil, nil, false
 		}
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			if inRoot || !admitted(n, space, local) {
-				return nil, false
+				return nil, nil, false
 			}
 			inRoot = true
 		case *xmltree.CharData:
