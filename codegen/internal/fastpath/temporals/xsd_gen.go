@@ -50,6 +50,69 @@ type Window struct {
 	Every  GDay
 }
 
+// NoonMinInclusive is generated from element {urn:temporals}noonMinInclusive declared at temporals.xsd:47:3.
+type NoonMinInclusive DateTime
+
+// NoonMinExclusive is generated from element {urn:temporals}noonMinExclusive declared at temporals.xsd:54:3.
+type NoonMinExclusive DateTime
+
+// NoonMaxInclusive is generated from element {urn:temporals}noonMaxInclusive declared at temporals.xsd:61:3.
+type NoonMaxInclusive DateTime
+
+// NoonMaxExclusive is generated from element {urn:temporals}noonMaxExclusive declared at temporals.xsd:68:3.
+type NoonMaxExclusive DateTime
+
+// LocalMinInclusive is generated from element {urn:temporals}localMinInclusive declared at temporals.xsd:75:3.
+type LocalMinInclusive DateTime
+
+// LocalMinExclusive is generated from element {urn:temporals}localMinExclusive declared at temporals.xsd:82:3.
+type LocalMinExclusive DateTime
+
+// LocalMaxInclusive is generated from element {urn:temporals}localMaxInclusive declared at temporals.xsd:89:3.
+type LocalMaxInclusive DateTime
+
+// LocalMaxExclusive is generated from element {urn:temporals}localMaxExclusive declared at temporals.xsd:96:3.
+type LocalMaxExclusive DateTime
+
+// FarPast is generated from element {urn:temporals}farPast declared at temporals.xsd:103:3.
+type FarPast Date
+
+// SinceMillennium is generated from element {urn:temporals}sinceMillennium declared at temporals.xsd:110:3.
+type SinceMillennium Date
+
+// SinceYearZero is generated from element {urn:temporals}sinceYearZero declared at temporals.xsd:117:3.
+type SinceYearZero Date
+
+// UntilMillennium is generated from element {urn:temporals}untilMillennium declared at temporals.xsd:124:3.
+type UntilMillennium Date
+
+// Office is generated from element {urn:temporals}office declared at temporals.xsd:131:3.
+type Office Time2
+
+// Quarter is generated from element {urn:temporals}quarter declared at temporals.xsd:139:3.
+type Quarter GYearMonth
+
+// Century is generated from element {urn:temporals}century declared at temporals.xsd:147:3.
+type Century GYear
+
+// Spring is generated from element {urn:temporals}spring declared at temporals.xsd:154:3.
+type Spring GMonthDay
+
+// Payday is generated from element {urn:temporals}payday declared at temporals.xsd:162:3.
+type Payday GDay
+
+// Winter is generated from element {urn:temporals}winter declared at temporals.xsd:169:3.
+type Winter GMonth
+
+// Deadlines is generated from element {urn:temporals}deadlines declared at temporals.xsd:176:3.
+type Deadlines []Date
+
+// Schedule is generated from element {urn:temporals}schedule declared at temporals.xsd:181:3.
+type Schedule struct {
+	Due   []Date
+	Opens *DateTime
+}
+
 // Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
 // TimezoneOffset is in minutes from UTC, nil when absent.
 type Date struct {
