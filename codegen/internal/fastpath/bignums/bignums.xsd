@@ -209,7 +209,7 @@
   <xs:element name="triple">
     <xs:simpleType>
       <xs:restriction base="xs:integer">
-        <xs:pattern value="[0-9]{3}"/>
+        <xs:pattern value="[0-9.]{3}"/>
       </xs:restriction>
     </xs:simpleType>
   </xs:element>

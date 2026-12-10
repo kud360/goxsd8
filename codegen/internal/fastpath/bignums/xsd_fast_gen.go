@@ -1370,7 +1370,7 @@ var patternCents = regexp.MustCompile("(?:\\A(?:[0-9]+\\.[0-9]{2})\\z)")
 
 // patternTriple is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
-var patternTriple = regexp.MustCompile("(?:\\A(?:[0-9]{3})\\z)")
+var patternTriple = regexp.MustCompile("(?:\\A(?:[.0-9]{3})\\z)")
 
 // decodeMeasurePrice collapses the whiteSpace of a lexical, maps it to a value
 // of type big.Rat, then compares that value with the fractionDigits of its

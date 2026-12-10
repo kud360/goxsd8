@@ -256,10 +256,11 @@ type contentRow struct {
 //     "1.234 5 6" an item failing the item's fractionDigits and more items
 //     than the maxLength admits, which codec charges to the item, mapped
 //     before the list's facets are tested;
-//   - under triples, whose xs:int item has the pattern [0-9]{3}, " 123\t007 "
-//     holds two items it matches, "123 5" an item it does not, and "123 1.0"
-//     an item [0-9]{3} does not match and xs:integer's pattern does not
-//     either, which an item stage testing neither pattern accepts.
+//   - under triples, whose xs:int item has the pattern [0-9.]{3}, " 123\t007 "
+//     holds two items it matches, "123 5" an item it does not, which an item
+//     stage missing the item's pattern accepts, and "123 1.0" an item it
+//     matches and xs:integer's pattern does not, which an item pattern
+//     replacing xs:integer's accepts.
 var contentRows = []contentRow{
 	{"bools", "", ""},
 	{"bools", "   ", ""},

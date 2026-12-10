@@ -235,10 +235,11 @@ var undecidable = []string{"", "+", ".", "-", "1e3", "1E3", "1/2", "0x10", "0b1"
 // pattern rejects; cents charges 100.5, past its maxInclusive, ahead of its
 // pattern in {facets}, to the pattern, which codec's runtime path tests
 // before every value stage; and triple, over big.Int, decides " 007 " and
-// leaves 1.0 undecided under xs:integer's pattern, which its own [0-9]{3}
-// joins rather than replaces; and the lexicals of undecidable stay undecided
-// under every decimal element, charged cvc-datatype-valid, and under unsigned
-// and cents, charged their pattern, the stage ahead of the Emitter's function.
+// leaves undecided 1.0, which its own [0-9.]{3} matches and xs:integer's
+// pattern does not, which a pattern replacing xs:integer's admits; and the
+// lexicals of undecidable stay undecided under every decimal element, charged
+// cvc-datatype-valid, and under unsigned and cents, charged their pattern, the stage
+// ahead of the Emitter's function.
 func contentRows() []contentRow {
 	rows := []contentRow{
 		{"integer", "99999999999999999999999", ""},

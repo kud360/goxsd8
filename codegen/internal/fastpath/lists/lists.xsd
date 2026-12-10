@@ -259,7 +259,7 @@
       <xs:list>
         <xs:simpleType>
           <xs:restriction base="xs:int">
-            <xs:pattern value="[0-9]{3}"/>
+            <xs:pattern value="[0-9.]{3}"/>
           </xs:restriction>
         </xs:simpleType>
       </xs:list>

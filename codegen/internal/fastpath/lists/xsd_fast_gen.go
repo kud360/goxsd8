@@ -1788,7 +1788,7 @@ func decodeCentsItem(lexical []byte) (big.Rat, error) {
 
 // patternTriplesItem is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
-var patternTriplesItem = regexp.MustCompile("(?:\\A(?:[0-9]{3})\\z)")
+var patternTriplesItem = regexp.MustCompile("(?:\\A(?:[.0-9]{3})\\z)")
 
 // decodeTriplesItem collapses the whiteSpace of a lexical, matches it against
 // xs:integer's pattern and its type's other pattern facets, maps it to a value
