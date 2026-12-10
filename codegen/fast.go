@@ -2794,7 +2794,7 @@ func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a 
 				return integerStages{}, nil, false, nil
 			}
 		case xsd.FacetMinInclusive, xsd.FacetMinExclusive, xsd.FacetMaxInclusive, xsd.FacetMaxExclusive:
-			canonical, ok, err := foldBound(schema, b, st, ef, canonicalInteger)
+			canonical, ok, err := foldBound(schema, b, st, ef, canonicalInteger.MatchString)
 			if err != nil || !ok {
 				return integerStages{}, nil, false, err
 			}
@@ -2870,7 +2870,7 @@ func decimalStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([
 			}
 			patterns = append(patterns, re)
 		case xsd.FacetMinInclusive, xsd.FacetMinExclusive, xsd.FacetMaxInclusive, xsd.FacetMaxExclusive:
-			canonical, ok, err := foldBound(schema, b, st, ef, canonicalDecimal)
+			canonical, ok, err := foldBound(schema, b, st, ef, canonicalDecimal.MatchString)
 			if err != nil || !ok {
 				return nil, nil, false, err
 			}
@@ -2936,11 +2936,12 @@ func anyForm(string) bool { return true }
 // foldBound folds the {value} of ef, a bound facet in st's {facets}, to the
 // canonical form, an integer's or a decimal's, compareInteger or
 // compareDecimal compares with, as value's bound stage parses it:
-// [value.BoundFacetValue] states the space it is parsed in. ok is false where
-// [value.BoundFacetValue] answers ok false, where its Mapping has no
-// Canonical, or where canonical, canonicalInteger or canonicalDecimal, does
-// not match the canonical form.
-func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.EffectiveFacet, canonical *regexp.Regexp) (string, bool, error) {
+// [value.BoundFacetValue] states the space it is parsed in. canonical is the
+// forms the stage can compare with: canonicalInteger's or canonicalDecimal's
+// MatchString. ok is false where [value.BoundFacetValue] answers ok false,
+// where its Mapping has no Canonical, or where canonical rejects the
+// canonical form.
+func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.EffectiveFacet, canonical func(form string) bool) (string, bool, error) {
 	v, m, ok, err := value.BoundFacetValue(b, schema, st, ef)
 	if err != nil || !ok || m.Canonical == nil {
 		return "", false, err
@@ -2949,7 +2950,7 @@ func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.E
 	if err != nil {
 		return "", false, err
 	}
-	return form, canonical.MatchString(form), nil
+	return form, canonical(form), nil
 }
 
 // foldMembers folds each member of the {value} of ef, the enumeration facet in

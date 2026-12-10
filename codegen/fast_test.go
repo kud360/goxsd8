@@ -1670,12 +1670,12 @@ func TestFoldBoundDeclaringMapping(t *testing.T) {
 	}
 	b := value.Override(strict.New(), plusBackend{name: xsd.QName{Local: "t"}})
 	i := slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetMinInclusive })
-	if canonical, ok, err := foldBound(schema, b, st, eff[i], canonicalInteger); canonical != "-32768" || !ok || err != nil {
+	if canonical, ok, err := foldBound(schema, b, st, eff[i], canonicalInteger.MatchString); canonical != "-32768" || !ok || err != nil {
 		t.Errorf("foldBound(xs:short's minInclusive) = (%q, %v, %v), want (\"-32768\", true, nil)", canonical, ok, err)
 	}
 	i = slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetMaxInclusive })
 	for _, b := range []value.Backend{b, value.Override(strict.New(), plusBackend{xsd.QName{Local: "t"}, true})} {
-		if canonical, ok, err := foldBound(schema, b, st, eff[i], canonicalInteger); ok || err != nil {
+		if canonical, ok, err := foldBound(schema, b, st, eff[i], canonicalInteger.MatchString); ok || err != nil {
 			t.Errorf("foldBound(t's maxInclusive) = (%q, %v, %v), want ok false and no error", canonical, ok, err)
 		}
 	}
@@ -1697,11 +1697,11 @@ func TestFoldBoundDecimal(t *testing.T) {
 		t.Fatal(err)
 	}
 	i := slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetMaxInclusive })
-	if canonical, ok, err := foldBound(schema, strict.New(), st, eff[i], canonicalDecimal); canonical != "1.5" || !ok || err != nil {
+	if canonical, ok, err := foldBound(schema, strict.New(), st, eff[i], canonicalDecimal.MatchString); canonical != "1.5" || !ok || err != nil {
 		t.Errorf("foldBound(d's maxInclusive) = (%q, %v, %v), want (\"1.5\", true, nil)", canonical, ok, err)
 	}
 	b := value.Override(strict.New(), plusBackend{name: xsd.QName{Local: "d"}})
-	if canonical, ok, err := foldBound(schema, b, st, eff[i], canonicalDecimal); canonical != "+1.5" || ok || err != nil {
+	if canonical, ok, err := foldBound(schema, b, st, eff[i], canonicalDecimal.MatchString); canonical != "+1.5" || ok || err != nil {
 		t.Errorf("foldBound(d's maxInclusive) under plusBackend = (%q, %v, %v), want (\"+1.5\", false, nil)", canonical, ok, err)
 	}
 }
