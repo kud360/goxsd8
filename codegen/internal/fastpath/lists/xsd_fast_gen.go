@@ -1974,8 +1974,7 @@ const ruleFractionDigitsValid xsderr.Rule = "cvc-fractionDigits-valid"
 // counts for the value of lexical, which is in xs:decimal's lexical space. It
 // reads sign, integer digits and fractional digits and converts none: leading
 // integer zeros and trailing fractional zeros stripped, total is the digits
-// left less the fraction's leading zeros where no integer digit is left, and 1
-// for zero, and fraction the fractional digits left.
+// left, and 1 for zero, and fraction the fractional digits left.
 func countDigits(lexical []byte) (total, fraction int) {
 	if lexical[0] == '-' || lexical[0] == '+' {
 		lexical = lexical[1:]
@@ -1993,11 +1992,6 @@ func countDigits(lexical []byte) (total, fraction int) {
 		whole = whole[1:]
 	}
 	total = len(whole) + len(frac)
-	if len(whole) == 0 {
-		for i := 0; i < len(frac) && frac[i] == '0'; i++ {
-			total--
-		}
-	}
 	if total == 0 {
 		total = 1
 	}

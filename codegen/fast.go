@@ -360,8 +360,7 @@ const ruleFractionDigitsValid xsderr.Rule = "cvc-fractionDigits-valid"
 // counts for the value of lexical, which is in xs:decimal's lexical space. It
 // reads sign, integer digits and fractional digits and converts none: leading
 // integer zeros and trailing fractional zeros stripped, total is the digits
-// left less the fraction's leading zeros where no integer digit is left, and 1
-// for zero, and fraction the fractional digits left.
+// left, and 1 for zero, and fraction the fractional digits left.
 func countDigits(lexical []byte) (total, fraction int) {
 	if lexical[0] == '-' || lexical[0] == '+' {
 		lexical = lexical[1:]
@@ -379,11 +378,6 @@ func countDigits(lexical []byte) (total, fraction int) {
 		whole = whole[1:]
 	}
 	total = len(whole) + len(frac)
-	if len(whole) == 0 {
-		for i := 0; i < len(frac) && frac[i] == '0'; i++ {
-			total--
-		}
-	}
 	if total == 0 {
 		total = 1
 	}
@@ -3116,14 +3110,6 @@ func decimalStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([
 				return nil, nil, false, err
 			}
 			stages = append(stages, enumeration{members: members})
-		// GAP(datatypes): cvc-totalDigits-valid — the totalDigits stage counts
-		// as strict's decimal TotalDigits does, the coefficient's digits alone,
-		// dropping the rule's n ≤ t clause, so it accepts 0.012 at totalDigits 2,
-		// 0.05 at 1 and 0.0012 at 3, values the rule rejects, as codec.Decode
-		// does (#4615). Its readers are the functions stagesSource renders it
-		// into, a simpleRoot's decodeN and a staged function, a listRoot's
-		// decodeN calling a staged item function, and each DecodeN calling
-		// those. bignums' differential seed table pins that acceptance.
 		case xsd.FacetTotalDigits, xsd.FacetFractionDigits:
 			d, ok := digitsOf(ef.Facet())
 			if !ok {

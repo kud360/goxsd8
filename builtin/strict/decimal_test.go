@@ -115,7 +115,9 @@ func TestDecimalDigitCounts(t *testing.T) {
 		{"010.20", 3, 1}, // minimal 102, scale 1
 		{"1.00", 1, 0},   // minimal 1, scale 0
 		{"0", 1, 0},      // zero convention
-		{"0.05", 1, 2},   // minimal 5, scale 2
+		{"0.05", 2, 2},   // minimal 5, scale 2: n ≤ t needs 2
+		{"0.012", 3, 3},  // minimal 12, scale 3: n ≤ t needs 3
+		{"-0.000", 1, 0}, // zero convention, any spelling
 		{"-1.230", 3, 2}, // minimal -123, scale 2
 		{"100", 3, 0},    // integer trailing zeros are significant
 	}
