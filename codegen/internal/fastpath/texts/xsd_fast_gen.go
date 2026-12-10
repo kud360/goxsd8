@@ -1152,43 +1152,43 @@ func parseString(lexical []byte) (string, error) {
 	return string(lexical), nil
 }
 
-// patternStepped is the pattern facet of one derivation step of a string type, its
+// patternStepped is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternStepped = regexp.MustCompile("(?:\\A(?:a[^\\n\\r])\\z)")
 
-// patternStepped2 is the pattern facet of one derivation step of a string type, its
+// patternStepped2 is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternStepped2 = regexp.MustCompile("(?:\\A(?:[^\\n\\r]b)\\z)")
 
-// patternEither is the pattern facet of one derivation step of a string type, its
+// patternEither is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternEither = regexp.MustCompile("(?:\\A(?:a)\\z)|(?:\\A(?:b+)\\z)")
 
-// patternTrimmed is the pattern facet of one derivation step of a string type, its
+// patternTrimmed is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternTrimmed = regexp.MustCompile("(?:\\A(?:a b)\\z)")
 
-// patternColonFree is the pattern facet of one derivation step of a string type, its
+// patternColonFree is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternColonFree = regexp.MustCompile("(?:\\A(?:[:A-Z_a-z\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{2ff}\\x{370}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}][\\x{2d}-.0-:A-Z_a-z\\x{b7}\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{203f}-\\x{2040}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}]*)\\z)")
 
-// patternColonFree2 is the pattern facet of one derivation step of a string type, its
+// patternColonFree2 is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternColonFree2 = regexp.MustCompile("(?:\\A(?:[A-Z_a-z\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{2ff}\\x{370}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}][\\x{2d}-.0-9A-Z_a-z\\x{b7}\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{203f}-\\x{2040}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}]*)\\z)")
 
-// patternColonFree3 is the pattern facet of one derivation step of a string type, its
+// patternColonFree3 is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternColonFree3 = regexp.MustCompile("(?:\\A(?:a:b|a)\\z)")
 
-// patternCapped is the pattern facet of one derivation step of a string type, its
+// patternCapped is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternCapped = regexp.MustCompile("(?:\\A(?:a+)\\z)")
 
-// patternNmtoken is the pattern facet of one derivation step of a string type, its
+// patternNmtoken is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternNmtoken = regexp.MustCompile("(?:\\A(?:[\\x{2d}-.0-:A-Z_a-z\\x{b7}\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{203f}-\\x{2040}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}]+)\\z)")
 
-// patternLang is the pattern facet of one derivation step of a string type, its
+// patternLang is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternLang = regexp.MustCompile("(?:\\A(?:[A-Za-z]{1,8}(?:-[0-9A-Za-z]{1,8})*)\\z)")
 
@@ -1242,7 +1242,7 @@ func decodeRecordCode(lexical []byte) (string, error) {
 	return string(v), nil
 }
 
-// patternTaggedNum is the pattern facet of one derivation step of a string type, its
+// patternTaggedNum is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternTaggedNum = regexp.MustCompile("(?:\\A(?:[0-9]+)\\z)")
 
@@ -1272,7 +1272,7 @@ func decodeTaggedRef(lexical []byte) (string, error) {
 	return string(v), err
 }
 
-// patternTaggedTag is the pattern facet of one derivation step of a string type, its
+// patternTaggedTag is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternTaggedTag = regexp.MustCompile("(?:\\A(?:[a-z]+)\\z)")
 
@@ -1341,7 +1341,7 @@ func decodeNamesItem(lexical []byte) (string, error) {
 	return string(v), err
 }
 
-// patternCodesItem is the pattern facet of one derivation step of a string type, its
+// patternCodesItem is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternCodesItem = regexp.MustCompile("(?:\\A(?:[a-c]+)\\z)")
 

@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -286,7 +287,8 @@ func TestEmitFastNone(t *testing.T) {
 		{"decimal enumeration Canonical fails", restrict("xs:decimal", `<xs:enumeration value="1.5"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalBy(func(value.Value) (string, error) { return "1.5", errors.New("no canonical form") })})},
 		{"int totalDigits past int32", restrictInt(`<xs:totalDigits value="2147483648"/>`), strict.New()},
 		{"int assertion", restrictInt(`<xs:assertion test="$value gt 0"/>`), strict.New()},
-		{"int pattern", restrictInt(`<xs:pattern value="[0-9]+"/>`), strict.New()},
+		{"int pattern Translate refuses", restrictInt(`<xs:pattern value="\d{0,2000}"/>`), strict.New()},
+		{"int pattern RE2 rejects", restrictInt(`<xs:pattern value="((\d{100}){100}){100}"/>`), strict.New()},
 		{"string leaf nil Emitter", elementOnlyDecl("", child, attribute), value.Override(strict.New(), emitterBackend{local: "string"})},
 		{"string leaf Emit declines", elementOnlyDecl("", child, attribute), value.Override(strict.New(), emitterBackend{"string", fixedEmitter{}})},
 		{"string leaf foreign import", elementOnlyDecl("", child, attribute), value.Override(strict.New(), emitterBackend{"string", fixedEmitter{stringFunction(t), []string{"example.com/x"}}})},
@@ -329,11 +331,12 @@ func TestEmitFastNone(t *testing.T) {
 		{"child boolean pattern", elementOnlyDecl("", childOf(`<xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute boolean pattern", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction>`)), strict.New()},
 		{"child int assertion", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:assertion test="$value gt 0"/></xs:restriction>`), attribute), strict.New()},
-		{"attribute int pattern", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:pattern value="[0-9]+"/></xs:restriction>`)), strict.New()},
+		{"attribute int pattern Translate refuses", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:pattern value="\d{0,2000}"/></xs:restriction>`)), strict.New()},
 		{"integer assertion", restrict("xs:integer", `<xs:assertion test="$value gt 0"/>`), strict.New()},
-		{"integer pattern", restrict("xs:integer", `<xs:pattern value="[0-9]+"/>`), strict.New()},
+		{"integer pattern Translate refuses", restrict("xs:integer", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
 		{"decimal assertion", restrict("xs:decimal", `<xs:assertion test="$value gt 0"/>`), strict.New()},
-		{"decimal pattern", restrict("xs:decimal", `<xs:pattern value="[0-9]+(\.[0-9]+)?"/>`), strict.New()},
+		{"decimal pattern Translate refuses", restrict("xs:decimal", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
+		{"list of int pattern Translate refuses", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:int"><xs:pattern value="\d{0,2000}"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
 		{"decimal fractionDigits past int32", restrict("xs:decimal", `<xs:fractionDigits value="2147483648"/>`), strict.New()},
 		{"child list", elementOnlyDecl("", childOf(`<xs:list itemType="xs:boolean"/>`), attribute), strict.New()},
 		{"attribute list", elementOnlyDecl("", child, attributeOf(`<xs:list itemType="xs:boolean"/>`)), strict.New()},
@@ -592,8 +595,8 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 		}), nil, nil},
 		{"string child, bounded decimal attribute", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:decimal"><xs:maxInclusive value="-1.50"/></xs:restriction>`)), []string{
 			collapse,
-			"// decodeOK collapses the whiteSpace of a lexical, maps it to a value of",
-			"// type big.Rat, then compares that value with the bounds of its type's",
+			"// decodeOK collapses the whiteSpace of a lexical, maps it to a value of type",
+			"// big.Rat, then compares that value with the bounds of its type's {facets}.",
 			"func decodeOK(lexical []byte) (big.Rat, error) {",
 			`	if compareDecimal(normalized, "-1.5") > 0 {`,
 			`const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"`,
@@ -651,7 +654,10 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 // child or attribute, whose stages AppendO would not test, none: codec.Append
 // rejects a value its pattern does not match, "b" against pattern "a". A
 // sized integer root or attribute leaf carrying totalDigits, whose digits
-// stage has no appendTest capability, gets no AppendI and no AppendO.
+// stage has no appendTest capability, gets no AppendI and no AppendO, and
+// neither does one carrying a pattern but xs:integer's, whose canonical
+// lexical AppendN would not test: codec.Append rejects 5 under [0-9]{3}. One
+// restating xs:integer's pattern, which adds no pattern stage, gets AppendI.
 func TestEmitFastAppendGates(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
@@ -684,6 +690,9 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"pattern attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:string"><xs:pattern value="a"/></xs:restriction>`)), "O", strict.New(), false},
 		{"totalDigits root", readmeLayout, restrictInt(`<xs:totalDigits value="3"/>`), "I", strict.New(), false},
 		{"totalDigits attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:byte"><xs:totalDigits value="2"/></xs:restriction>`)), "O", strict.New(), false},
+		{"pattern int root", readmeLayout, restrictInt(`<xs:pattern value="[0-9]{3}"/>`), "I", strict.New(), false},
+		{"pattern byte attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:byte"><xs:pattern value="[0-9]{2}"/></xs:restriction>`)), "O", strict.New(), false},
+		{"integer pattern restated root", readmeLayout, restrictInt(`<xs:pattern value="[\-+]?[0-9]+"/>`), "I", strict.New(), true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, tc.layout+tc.body+`</xs:schema>`)
@@ -709,7 +718,8 @@ func TestEmitFastAppendGates(t *testing.T) {
 // declined whatever its bounds. An enumeration is admitted, with that
 // enumeration, where its target holds each member, none among them, and
 // declined where one member lies past either end of it. A digits stage, which
-// has no appendTest capability, declines the leaf.
+// has no appendTest capability, declines the leaf, and so does a pattern
+// beside a bound its target holds.
 func TestAppendableBounds(t *testing.T) {
 	int8Leaf := leaf{target: reflect.TypeFor[int8](), appends: &function{literal: "func(dst []byte, v int8) []byte { return dst }"}}
 	uint8Leaf := leaf{target: reflect.TypeFor[uint8](), appends: &function{literal: "func(dst []byte, v uint8) []byte { return dst }"}}
@@ -740,6 +750,10 @@ func TestAppendableBounds(t *testing.T) {
 		if ok != tc.ok || ok && !reflect.DeepEqual(stages, []appendTest{tc.s.(appendTest)}) {
 			t.Errorf("%s: appendable = (%v, %v), want ok %v", tc.name, stages, ok, tc.ok)
 		}
+	}
+	patterned := leafStages{leaf: int8Leaf, patterns: []*regexp.Regexp{regexp.MustCompile(`\A[0-9]{3}\z`)}, stages: integerStages{stages: []valueStage{bound{upper: true, canonical: "127"}}}}
+	if stages, ok := appendable(patterned); ok {
+		t.Errorf("int8 127 patterned: appendable = (%v, %v), want ok false", stages, ok)
 	}
 }
 
@@ -1249,6 +1263,75 @@ func TestEmitFastDigits(t *testing.T) {
 	}
 }
 
+// TestEmitFastPatterns pins the pattern stages integerStagesOf and
+// decimalStagesOf admit, the rows TestEmitFastNone held declined before it:
+// each row's declaration, in readmeLayout under strict's backend, an atomic
+// root over a sized integer, big.Int or big.Rat, a complex type's attribute
+// leaf, or a list's item, gets a fast file holding its function, which
+// matches the collapsed lexical against xs:integer's pattern, for an integer,
+// then against the pattern variable of its own step, and only then calls the
+// Emitter's function, and type-checks with xsd_gen.go. A decimal chain of no
+// value stage renders no comparison and no integerPattern. An xs:string
+// child and an xs:int attribute of one pattern share one pattern variable,
+// named for the attribute's function, which renders first.
+func TestEmitFastPatterns(t *testing.T) {
+	match := func(name string) string {
+		return "\tif !" + name + ".Match(normalized) {\n\t\treturn zero, xsderr.New(rulePatternValid, xsderr.Loc{}, \"%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match\", normalized)\n\t}\n"
+	}
+	const integer = "\t\treturn zero, xsderr.New(rulePatternValid, xsderr.Loc{}, \"%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to\", normalized)\n\t}\n"
+	const digits = `regexp.MustCompile("(?:\\A(?:[0-9]+)\\z)")`
+	for _, tc := range []struct {
+		name, body      string
+		present, absent []string
+	}{
+		{"int pattern", restrictInt(`<xs:pattern value="[0-9]+"/>`), []string{
+			"func decodeI(lexical []byte) (I, error) {",
+			"// It collapses the whiteSpace of a lexical of (anonymous), matches it against\n// xs:integer's pattern and its type's other pattern facets, maps it to a I,",
+			integer + match("patternI") + "\tv, err := parseI(normalized)",
+			"var patternI = " + digits,
+			`var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")`,
+		}, nil},
+		{"attribute int pattern", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:pattern value="[0-9]+"/></xs:restriction>`)), []string{
+			"func decodeOK(lexical []byte) (int32, error) {",
+			integer + match("patternOK") + "\tv, err := parseO(normalized)",
+			"var patternOK = " + digits,
+		}, nil},
+		{"integer pattern", restrict("xs:integer", `<xs:pattern value="[0-9]+"/>`), []string{
+			"func decodeI(lexical []byte) (I, error) {",
+			integer + match("patternI") + "\tv, err := parseI(normalized)",
+			"var patternI = " + digits,
+		}, nil},
+		{"decimal pattern", restrict("xs:decimal", `<xs:pattern value="[0-9]+(\.[0-9]+)?"/>`), []string{
+			"func decodeI(lexical []byte) (I, error) {",
+			"\tvar zero I\n" + match("patternI") + "\tv, err := parseI(normalized)\n\treturn I(v), err\n}",
+		}, []string{"var integerPattern", "func compareDecimal("}},
+		{"decimal pattern bounded", restrict("xs:decimal", `<xs:maxInclusive value="9"/><xs:pattern value="[0-9]+"/>`), []string{
+			"func decodeI(lexical []byte) (I, error) {",
+			match("patternI") + "\tv, err := parseI(normalized)\n\tif err != nil {\n\t\treturn zero, err\n\t}\n\tif compareDecimal(normalized, \"9\") > 0 {",
+			"var patternI = " + digits,
+		}, []string{"var integerPattern"}},
+		{"list of int pattern", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:int"><xs:pattern value="[0-9]+"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, []string{
+			"func decodeLItem(lexical []byte) (int32, error) {",
+			integer + match("patternLItem") + "\tv, err := parseL(normalized)",
+			"var patternLItem = " + digits,
+		}, nil},
+		{"string child, int attribute", elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"><xs:pattern value="[0-9]+"/></xs:restriction>`), attributeOf(`<xs:restriction base="xs:int"><xs:pattern value="[0-9]+"/></xs:restriction>`)), []string{
+			integer + match("patternOK") + "\tv, err := parseO(normalized)",
+			"\tvar zero string\n\tif !patternOK.Match(lexical) {",
+			"var patternOK = " + digits,
+		}, []string{"var patternOI"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, readmeLayout+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, tc.present, tc.absent)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
+	}
+}
+
 // TestDigitsOf pins digitsOf's reading of a totalDigits or fractionDigits
 // facet's {value}: one decimal integer from 0 to math.MaxInt32 is the limit,
 // and none, two, one past math.MaxInt32, a negative one, one that is no
@@ -1404,14 +1487,14 @@ func TestFacetStagesSizedBounds(t *testing.T) {
 	if !isSimple {
 		t.Fatal("the schema holds no t")
 	}
-	if stage, ok, err := facetStages(schema, strict.New(), exclusive, goshape.AtomicInt64); ok || err != nil {
+	if stage, _, ok, err := facetStages(schema, strict.New(), exclusive, goshape.AtomicInt64); ok || err != nil {
 		t.Errorf("facetStages(t, AtomicInt64) = (%+v, %v, %v), want ok false", stage, ok, err)
 	}
-	stage, ok, err := facetStages(schema, strict.New(), st, goshape.AtomicBigInt)
-	if s, isInteger := stage.(integerStages); !ok || err != nil || !isInteger || len(s.stages) != 0 {
-		t.Errorf("facetStages(xs:integer, AtomicBigInt) = (%+v, %v, %v), want integer stages of no bound, true", stage, ok, err)
+	stage, patterns, ok, err := facetStages(schema, strict.New(), st, goshape.AtomicBigInt)
+	if s, isInteger := stage.(integerStages); !ok || err != nil || !isInteger || len(s.stages) != 0 || len(patterns) != 0 {
+		t.Errorf("facetStages(xs:integer, AtomicBigInt) = (%+v, %v, %v, %v), want integer stages of no bound, no patterns, true", stage, patterns, ok, err)
 	}
-	if stage, ok, err := facetStages(schema, strict.New(), st, goshape.AtomicInt64); ok || err != nil {
+	if stage, _, ok, err := facetStages(schema, strict.New(), st, goshape.AtomicInt64); ok || err != nil {
 		t.Errorf("facetStages(xs:integer, AtomicInt64) = (%+v, %v, %v), want ok false", stage, ok, err)
 	}
 }

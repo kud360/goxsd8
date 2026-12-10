@@ -84,7 +84,8 @@ func DecodeInstant(data []byte) (Instant, error) {
 }
 
 // decodeInstant is generated from element {urn:temporals}instant declared at temporals.xsd:7:3.
-// It collapses the whiteSpace of a lexical of xs:dateTime, then maps it to a Instant.
+// It collapses the whiteSpace of a lexical of xs:dateTime, then maps it to a
+// Instant.
 func decodeInstant(lexical []byte) (Instant, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parseInstant(normalized)
@@ -136,7 +137,8 @@ func DecodeYearMonth(data []byte) (YearMonth, error) {
 }
 
 // decodeYearMonth is generated from element {urn:temporals}yearMonth declared at temporals.xsd:9:3.
-// It collapses the whiteSpace of a lexical of xs:gYearMonth, then maps it to a YearMonth.
+// It collapses the whiteSpace of a lexical of xs:gYearMonth, then maps it to a
+// YearMonth.
 func decodeYearMonth(lexical []byte) (YearMonth, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parseYearMonth(normalized)
@@ -188,7 +190,8 @@ func DecodeMonthDay(data []byte) (MonthDay, error) {
 }
 
 // decodeMonthDay is generated from element {urn:temporals}monthDay declared at temporals.xsd:11:3.
-// It collapses the whiteSpace of a lexical of xs:gMonthDay, then maps it to a MonthDay.
+// It collapses the whiteSpace of a lexical of xs:gMonthDay, then maps it to a
+// MonthDay.
 func decodeMonthDay(lexical []byte) (MonthDay, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parseMonthDay(normalized)
@@ -240,7 +243,8 @@ func DecodeMonth(data []byte) (Month, error) {
 }
 
 // decodeMonth is generated from element {urn:temporals}month declared at temporals.xsd:13:3.
-// It collapses the whiteSpace of a lexical of xs:gMonth, then maps it to a Month.
+// It collapses the whiteSpace of a lexical of xs:gMonth, then maps it to a
+// Month.
 func decodeMonth(lexical []byte) (Month, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parseMonth(normalized)
@@ -266,7 +270,8 @@ func DecodeZoned(data []byte) (Zoned, error) {
 }
 
 // decodeZoned is generated from element {urn:temporals}zoned declared at temporals.xsd:14:3.
-// It collapses the whiteSpace of a lexical of {urn:temporals}zonedDate, then maps it to a Zoned.
+// It collapses the whiteSpace of a lexical of {urn:temporals}zonedDate, then
+// maps it to a Zoned.
 func decodeZoned(lexical []byte) (Zoned, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parseDate2(normalized)
@@ -1290,8 +1295,8 @@ func decodeWindowOpens(lexical []byte) (DateTime, error) {
 	return DateTime(v), err
 }
 
-// decodeWindowAt collapses the whiteSpace of a lexical, then maps it to a
-// value of type Time2.
+// decodeWindowAt collapses the whiteSpace of a lexical, then maps it to a value
+// of type Time2.
 func decodeWindowAt(lexical []byte) (Time2, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parseClock(normalized)

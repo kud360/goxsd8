@@ -35,8 +35,8 @@ func DecodeLong(data []byte) (Long, error) {
 
 // decodeLong is generated from element {urn:nativeints}long declared at nativeints.xsd:4:3.
 // It collapses the whiteSpace of a lexical of xs:long, matches it against
-// xs:integer's pattern, maps it to a Long, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// xs:integer's pattern, maps it to a Long, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
 func decodeLong(lexical []byte) (Long, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Long
@@ -94,8 +94,8 @@ func DecodeInt(data []byte) (Int, error) {
 
 // decodeInt is generated from element {urn:nativeints}int declared at nativeints.xsd:5:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
-// xs:integer's pattern, maps it to a Int, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// xs:integer's pattern, maps it to a Int, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
 func decodeInt(lexical []byte) (Int, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Int
@@ -153,8 +153,8 @@ func DecodeShort(data []byte) (Short, error) {
 
 // decodeShort is generated from element {urn:nativeints}short declared at nativeints.xsd:6:3.
 // It collapses the whiteSpace of a lexical of xs:short, matches it against
-// xs:integer's pattern, maps it to a Short, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// xs:integer's pattern, maps it to a Short, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
 func decodeShort(lexical []byte) (Short, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Short
@@ -212,8 +212,8 @@ func DecodeByte(data []byte) (Byte, error) {
 
 // decodeByte is generated from element {urn:nativeints}byte declared at nativeints.xsd:7:3.
 // It collapses the whiteSpace of a lexical of xs:byte, matches it against
-// xs:integer's pattern, maps it to a Byte, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// xs:integer's pattern, maps it to a Byte, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
 func decodeByte(lexical []byte) (Byte, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Byte
@@ -270,9 +270,9 @@ func DecodeUnsignedLong(data []byte) (UnsignedLong, error) {
 }
 
 // decodeUnsignedLong is generated from element {urn:nativeints}unsignedLong declared at nativeints.xsd:8:3.
-// It collapses the whiteSpace of a lexical of xs:unsignedLong, matches it against
-// xs:integer's pattern, maps it to a UnsignedLong, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of xs:unsignedLong, matches it
+// against xs:integer's pattern, maps it to a UnsignedLong, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodeUnsignedLong(lexical []byte) (UnsignedLong, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero UnsignedLong
@@ -329,9 +329,9 @@ func DecodeUnsignedInt(data []byte) (UnsignedInt, error) {
 }
 
 // decodeUnsignedInt is generated from element {urn:nativeints}unsignedInt declared at nativeints.xsd:9:3.
-// It collapses the whiteSpace of a lexical of xs:unsignedInt, matches it against
-// xs:integer's pattern, maps it to a UnsignedInt, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of xs:unsignedInt, matches it
+// against xs:integer's pattern, maps it to a UnsignedInt, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodeUnsignedInt(lexical []byte) (UnsignedInt, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero UnsignedInt
@@ -388,9 +388,9 @@ func DecodeUnsignedShort(data []byte) (UnsignedShort, error) {
 }
 
 // decodeUnsignedShort is generated from element {urn:nativeints}unsignedShort declared at nativeints.xsd:10:3.
-// It collapses the whiteSpace of a lexical of xs:unsignedShort, matches it against
-// xs:integer's pattern, maps it to a UnsignedShort, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of xs:unsignedShort, matches it
+// against xs:integer's pattern, maps it to a UnsignedShort, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodeUnsignedShort(lexical []byte) (UnsignedShort, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero UnsignedShort
@@ -447,9 +447,9 @@ func DecodeUnsignedByte(data []byte) (UnsignedByte, error) {
 }
 
 // decodeUnsignedByte is generated from element {urn:nativeints}unsignedByte declared at nativeints.xsd:11:3.
-// It collapses the whiteSpace of a lexical of xs:unsignedByte, matches it against
-// xs:integer's pattern, maps it to a UnsignedByte, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of xs:unsignedByte, matches it
+// against xs:integer's pattern, maps it to a UnsignedByte, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodeUnsignedByte(lexical []byte) (UnsignedByte, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero UnsignedByte
@@ -506,9 +506,9 @@ func DecodePercent(data []byte) (Percent, error) {
 }
 
 // decodePercent is generated from element {urn:nativeints}percent declared at nativeints.xsd:12:3.
-// It collapses the whiteSpace of a lexical of {urn:nativeints}percent, matches it against
-// xs:integer's pattern, maps it to a Percent, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of {urn:nativeints}percent, matches
+// it against xs:integer's pattern, maps it to a Percent, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodePercent(lexical []byte) (Percent, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Percent
@@ -566,8 +566,8 @@ func DecodeTenth(data []byte) (Tenth, error) {
 
 // decodeTenth is generated from element {urn:nativeints}tenth declared at nativeints.xsd:13:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
-// xs:integer's pattern, maps it to a Tenth, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// xs:integer's pattern, maps it to a Tenth, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
 func decodeTenth(lexical []byte) (Tenth, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Tenth

@@ -96,3 +96,6 @@ type Picks []int8
 
 // Cents is generated from element {urn:lists}cents declared at lists.xsd:241:3.
 type Cents []big.Rat
+
+// Triples is generated from element {urn:lists}triples declared at lists.xsd:257:3.
+type Triples []int32
