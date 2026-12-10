@@ -337,16 +337,14 @@ func TestEmitFastNone(t *testing.T) {
 		{"list of date enumeration", restrictList("xs:date", `<xs:enumeration value="2000-01-01"/>`), strict.New()},
 		{"date explicitTimezone required", restrict("xs:date", `<xs:explicitTimezone value="required"/>`), strict.New()},
 		{"date explicitTimezone prohibited", restrict("xs:date", `<xs:explicitTimezone value="prohibited"/>`), strict.New()},
-		{"date minInclusive", restrict("xs:date", `<xs:minInclusive value="2000-01-01"/>`), strict.New()},
-		{"date maxExclusive", restrict("xs:date", `<xs:maxExclusive value="2000-01-01"/>`), strict.New()},
 		{"date enumeration", restrict("xs:date", `<xs:enumeration value="2000-01-01"/>`), strict.New()},
+		{"date bound canonical form refused", restrict("xs:date", `<xs:maxInclusive value="2000-01-01-00:00"/>`), value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01Z")})},
 		{"date pattern", restrict("xs:date", `<xs:pattern value="2.*"/>`), strict.New()},
 		{"date assertion", restrict("xs:date", `<xs:assertion test="true()"/>`), strict.New()},
 		{"dateTimeStamp", `<xs:element name="s" type="xs:dateTimeStamp"/>`, strict.New()},
 		{"duration", `<xs:element name="s" type="xs:duration"/>`, strict.New()},
 		{"dayTimeDuration", `<xs:element name="s" type="xs:dayTimeDuration"/>`, strict.New()},
 		{"yearMonthDuration", `<xs:element name="s" type="xs:yearMonthDuration"/>`, strict.New()},
-		{"child date maxInclusive", elementOnlyDecl("", childOf(`<xs:restriction base="xs:date"><xs:maxInclusive value="2000-01-01"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute gDay explicitTimezone required", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:gDay"><xs:explicitTimezone value="required"/></xs:restriction>`)), strict.New()},
 		{"child boolean nil Emitter", elementOnlyDecl("", boolChild, attribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		{"attribute boolean nil Emitter", elementOnlyDecl("", child, boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
@@ -794,7 +792,8 @@ func TestEmitFastAppendGates(t *testing.T) {
 // enumeration, where its target holds each member, none among them, and
 // declined where one member lies past either end of it. A digits stage, which
 // has no appendTest capability, declines the leaf, and so does a pattern
-// beside a bound its target holds.
+// beside a bound its target holds, and so do temporal stages beside an
+// append function.
 func TestAppendableBounds(t *testing.T) {
 	int8Leaf := leaf{target: reflect.TypeFor[int8](), appends: &function{literal: "func(dst []byte, v int8) []byte { return dst }"}}
 	uint8Leaf := leaf{target: reflect.TypeFor[uint8](), appends: &function{literal: "func(dst []byte, v uint8) []byte { return dst }"}}
@@ -829,6 +828,10 @@ func TestAppendableBounds(t *testing.T) {
 	patterned := leafStages{leaf: int8Leaf, patterns: []*regexp.Regexp{regexp.MustCompile(`\A[0-9]{3}\z`)}, stages: integerStages{stages: []valueStage{bound{upper: true, canonical: "127"}}}}
 	if stages, ok := appendable(patterned); ok {
 		t.Errorf("int8 127 patterned: appendable = (%v, %v), want ok false", stages, ok)
+	}
+	timed := leafStages{leaf: int8Leaf, stages: temporalStages{bounds: []bound{{upper: true, canonical: "2000-01-01"}}}}
+	if stages, ok := appendable(timed); ok {
+		t.Errorf("temporal stages: appendable = (%v, %v), want ok false", stages, ok)
 	}
 }
 
@@ -1240,6 +1243,103 @@ func TestEmitFastExclusiveBounds(t *testing.T) {
 			if !strings.Contains(src, stage) {
 				t.Errorf("xsd_fast_gen.go holds no stage\n%s\n:\n%s", stage, src)
 			}
+		})
+	}
+}
+
+// TestEmitFastTemporalBounds pins the bound stages temporalFacets admits, the
+// rows TestEmitFastNone held declined before it: each row's declaration, in
+// readmeLayout under strict's backend, an atomic root over a date or time
+// datatype struct, a complex type's child or attribute leaf, or a list's
+// item, gets a fast file holding its function, the timeline of the value the
+// Emitter's function returned, computed once, the bound variable mapping the
+// {value}'s canonical form through that function, 1999-12-31T24:00:00 being
+// 2000-01-01T00:00:00, and a stage per bound in {facets} order, an inherited
+// one first, each charging its rule apart for an incomparable value and for
+// one whose order fails the bound, each message naming the value, the facet,
+// its {value} and the rule; and type-checks with xsd_gen.go.
+func TestEmitFastTemporalBounds(t *testing.T) {
+	// incomparable and violated are a stage's two returns for the bound of
+	// kind, rule id and relation whose canonical form is form, under the
+	// rule constant rule.
+	incomparable := func(rule, form, kind, id, relation string) string {
+		return "\t\treturn zero, xsderr.New(" + rule + ", xsderr.Loc{}, \"%q is incomparable with " + form + ", the {value} of the " + kind + " facet, one of the two carrying a timezoneOffset and the other none, but " + id + " requires a value " + relation + " it\", normalized)"
+	}
+	violated := func(rule, form, kind, id, relation string) string {
+		return "\t\treturn zero, xsderr.New(" + rule + ", xsderr.Loc{}, \"%q violates the " + kind + " facet, whose {value} is " + form + ", but " + id + " requires a value " + relation + " it\", normalized)"
+	}
+	for _, tc := range []struct {
+		name, body string
+		present    []string
+	}{
+		{"date minInclusive", restrict("xs:date", `<xs:minInclusive value="2000-01-01"/>`), []string{
+			"func decodeI(lexical []byte) (I, error) {",
+			"\tat := instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset)",
+			"\tswitch order, ok := compareInstant(at, boundI.at, v.TimezoneOffset != nil, boundI.zoned); {",
+			"\tcase !ok:",
+			incomparable("ruleMinInclusiveValid", "2000-01-01", "minInclusive", "cvc-minInclusive-valid", "greater than or equal to"),
+			"\tcase order < 0:",
+			violated("ruleMinInclusiveValid", "2000-01-01", "minInclusive", "cvc-minInclusive-valid", "greater than or equal to"),
+			"var boundI = func() temporalBound {",
+			"\tv, err := parseI([]byte(\"2000-01-01\"))",
+			"\treturn temporalBound{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}",
+			"func compareInstant(v, bound *big.Rat, vZoned, boundZoned bool) (order int, ok bool) {",
+		}},
+		{"dateTime maxExclusive", restrict("xs:dateTime", `<xs:maxExclusive value="1999-12-31T24:00:00"/>`), []string{
+			"\tat := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)",
+			incomparable("ruleMaxExclusiveValid", "2000-01-01T00:00:00", "maxExclusive", "cvc-maxExclusive-valid", "less than"),
+			"\tcase order >= 0:",
+			violated("ruleMaxExclusiveValid", "2000-01-01T00:00:00", "maxExclusive", "cvc-maxExclusive-valid", "less than"),
+			"\tv, err := parseI([]byte(\"2000-01-01T00:00:00\"))",
+		}},
+		{"time minExclusive and maxInclusive", restrict("xs:time", `<xs:minExclusive value="09:00:00"/><xs:maxInclusive value="17:00:00Z"/>`), []string{
+			"\tat := instant(nil, nil, nil, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)",
+			"\tswitch order, ok := compareInstant(at, boundI.at, v.TimezoneOffset != nil, boundI.zoned); {",
+			"\tcase order <= 0:",
+			violated("ruleMinExclusiveValid", "09:00:00", "minExclusive", "cvc-minExclusive-valid", "greater than"),
+			"\tswitch order, ok := compareInstant(at, boundI2.at, v.TimezoneOffset != nil, boundI2.zoned); {",
+			"\tcase order > 0:",
+			violated("ruleMaxInclusiveValid", "17:00:00Z", "maxInclusive", "cvc-maxInclusive-valid", "less than or equal to"),
+		}},
+		{"child gYearMonth maxInclusive", elementOnlyDecl("", childOf(`<xs:restriction base="xs:gYearMonth"><xs:maxInclusive value="2000-02"/></xs:restriction>`), attribute), []string{
+			"func decodeOI(lexical []byte) (GYearMonth, error) {",
+			"\tat := instant(&v.Year, &v.Month, nil, nil, nil, nil, v.TimezoneOffset)",
+			"\tswitch order, ok := compareInstant(at, boundOI.at, v.TimezoneOffset != nil, boundOI.zoned); {",
+			violated("ruleMaxInclusiveValid", "2000-02", "maxInclusive", "cvc-maxInclusive-valid", "less than or equal to"),
+		}},
+		{"attribute gDay minInclusive", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:gDay"><xs:minInclusive value="---15"/></xs:restriction>`)), []string{
+			"func decodeOK(lexical []byte) (GDay, error) {",
+			"\tat := instant(nil, nil, &v.Day, nil, nil, nil, v.TimezoneOffset)",
+			violated("ruleMinInclusiveValid", "---15", "minInclusive", "cvc-minInclusive-valid", "greater than or equal to"),
+		}},
+		{"list of gYear inherited bounds", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction><xs:simpleType><xs:restriction base="xs:gYear"><xs:minInclusive value="1900"/></xs:restriction></xs:simpleType><xs:maxExclusive value="2000"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, []string{
+			"func decodeLItem(lexical []byte) (GYear, error) {",
+			"\tat := instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset)",
+			"\tswitch order, ok := compareInstant(at, boundLItem.at, v.TimezoneOffset != nil, boundLItem.zoned); {",
+			violated("ruleMinInclusiveValid", "1900", "minInclusive", "cvc-minInclusive-valid", "greater than or equal to"),
+			"\tswitch order, ok := compareInstant(at, boundLItem2.at, v.TimezoneOffset != nil, boundLItem2.zoned); {",
+			violated("ruleMaxExclusiveValid", "2000", "maxExclusive", "cvc-maxExclusive-valid", "less than"),
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, readmeLayout+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, tc.present, nil)
+			rest := fast
+			for _, line := range tc.present {
+				i := strings.Index(rest, "\n"+line+"\n")
+				if i < 0 {
+					t.Errorf("%s holds no %q after the row's earlier lines", fastFileName, line)
+					break
+				}
+				rest = rest[i+1:]
+			}
+			if n := strings.Count(fast, "\tat := instant("); n != 1 {
+				t.Errorf("%s computes a value's timeline %d times, want once:\n%s", fastFileName, n, fast)
+			}
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
 	}
 }

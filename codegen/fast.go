@@ -129,8 +129,8 @@ var integerPattern = regexp.MustCompile(%q)
 `
 
 // boundRulesSource is the rules of the fast file's minInclusive,
-// minExclusive, maxInclusive and maxExclusive stages, an integer chain's and a
-// decimal chain's alike.
+// minExclusive, maxInclusive and maxExclusive stages, an integer chain's, a
+// decimal chain's and a date or time chain's alike.
 const boundRulesSource = `
 // ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
 const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"
@@ -252,6 +252,98 @@ func compareDecimal(lexical []byte, bound string) int {
 		}
 	}
 	return sign * cmp.Compare(len(fraction), len(boundFraction))
+}
+`
+
+// instantSource is the timeline a date or time chain's bound stages compare a
+// value and a bound's {value} on, and the order they compare them in
+// (Datatypes §D.2.1, §E.3.4), deciding as strict's cmpInstants does.
+const instantSource = `
+// temporalBound is the {value} of a minInclusive, minExclusive, maxInclusive
+// or maxExclusive facet of a date or time type: its timeOnTimeline, as
+// instant answers it, and whether it carries a timezoneOffset.
+type temporalBound struct {
+	at    *big.Rat
+	zoned bool
+}
+
+// instant answers timeOnTimeline (vp-dt-timeOnTimeline, Datatypes §E.3.4) of
+// the value whose properties are given, a nil pointer being an absent one, as
+// seconds from 1970-01-01T00:00:00Z: each absent property filled from
+// 1972-12-31T00:00:00, an absent day being the last of the (year, month) it
+// fills, and the timezoneOffset, in minutes, subtracted where present. The
+// year and the seconds are exact, so no year overflows.
+func instant(year *big.Int, month, day, hour, minute *uint8, second *big.Rat, offset *int16) *big.Rat {
+	y := big.NewInt(1972)
+	if year != nil {
+		y = year
+	}
+	m := int64(12)
+	if month != nil {
+		m = int64(*month)
+	}
+	divides := func(n int64) bool { return new(big.Int).Rem(y, big.NewInt(n)).Sign() == 0 }
+	d := int64(31)
+	switch {
+	case day != nil:
+		d = int64(*day)
+	case m == 4 || m == 6 || m == 9 || m == 11:
+		d = 30
+	case m == 2 && divides(4) && (!divides(100) || divides(400)):
+		d = 29
+	case m == 2:
+		d = 28
+	}
+	// The day count runs from 1970-01-01 in the proleptic Gregorian
+	// calendar, its years taken from March so that a leap day ends one, each
+	// era of 400 years holding 146097 days.
+	shifted := new(big.Int).Set(y)
+	march := m - 3
+	if m <= 2 {
+		shifted.Sub(shifted, big.NewInt(1))
+		march = m + 9
+	}
+	era, rem := new(big.Int).DivMod(shifted, big.NewInt(400), new(big.Int))
+	yoe := rem.Int64()
+	doe := yoe*365 + yoe/4 - yoe/100 + (153*march+2)/5 + d - 1
+	days := new(big.Int).Mul(era, big.NewInt(146097))
+	days.Add(days, big.NewInt(doe-719468))
+	at := new(big.Rat).SetInt(days.Mul(days, big.NewInt(86400)))
+	if hour != nil {
+		at.Add(at, big.NewRat(int64(*hour)*3600, 1))
+	}
+	if minute != nil {
+		at.Add(at, big.NewRat(int64(*minute)*60, 1))
+	}
+	if second != nil {
+		at.Add(at, second)
+	}
+	if offset != nil {
+		at.Sub(at, big.NewRat(int64(*offset)*60, 1))
+	}
+	return at
+}
+
+// compareInstant answers -1, 0 or +1, ok true, as the value whose
+// timeOnTimeline is v is less than, equal to or greater than the bound whose
+// timeOnTimeline is bound, in the order of Datatypes §D.2.1, vZoned and
+// boundZoned stating which of the two carries a timezoneOffset. Where both or
+// neither do, it is their timelines' order. Where one does, the other is
+// imputed +14:00 and -14:00, each of which moves v 14 hours against bound one
+// way or the other, and the order is the one both imputations give; ok is
+// false, the two incomparable, where they give different ones, one of them
+// equal among them.
+func compareInstant(v, bound *big.Rat, vZoned, boundZoned bool) (order int, ok bool) {
+	if vZoned == boundZoned {
+		return v.Cmp(bound), true
+	}
+	window := big.NewRat(14*60*60, 1)
+	early := new(big.Rat).Sub(v, window).Cmp(bound)
+	late := new(big.Rat).Add(v, window).Cmp(bound)
+	if early != late {
+		return 0, false
+	}
+	return early, true
 }
 `
 
@@ -732,8 +824,8 @@ type member struct {
 // lexical of it, the pattern stages ahead of that leaf, and stages, the other
 // stages chained around it, nil for a chain that is its whiteSpace stage
 // collapse and its pattern stages alone: bool's, a date or time datatype
-// struct's, and big.Rat's where its type has no bound, no enumeration and no
-// digits facet.
+// struct's where its type has no bound, and big.Rat's where its type has no
+// bound, no enumeration and no digits facet.
 type leafStages struct {
 	leaf leaf
 	// patterns are the type's pattern facets, one regular expression per
@@ -822,10 +914,11 @@ type leaf struct {
 }
 
 // chainStages is the stages a leafStages chains around its leaf: an
-// integerStages, a decimalStages or a stringStages, which hold different
-// stages in different places, sealed by isChainStages, the sum STYLE T1 makes
-// of mutually exclusive fields. Only a stringStages carries a whiteSpace
-// stage other than collapse, so no other chain can be written with one.
+// integerStages, a decimalStages, a stringStages or a temporalStages, which
+// hold different stages in different places, sealed by isChainStages, the sum
+// STYLE T1 makes of mutually exclusive fields. Only a stringStages carries a
+// whiteSpace stage other than collapse, so no other chain can be written with
+// one.
 type chainStages interface{ isChainStages() }
 
 // stringStages is the whiteSpace stage and the length and enumeration stages a
@@ -934,6 +1027,19 @@ type decimalStages struct {
 }
 
 func (decimalStages) isChainStages() {}
+
+// temporalStages is the bound stages temporalFacets admits for a date or time
+// datatype struct, which follow the Emitter's function, each comparing the
+// value it returned with one bound's {value} in the order of Datatypes
+// §D.2.1, as the package doc's "# The Emitter seam" states. Only facetStages
+// constructs one, so bounds is never empty.
+type temporalStages struct {
+	// bounds are the bound stages temporalFacets admits, in {facets} order,
+	// each bound's canonical form its {value}'s canonical lexical.
+	bounds []bound
+}
+
+func (temporalStages) isChainStages() {}
 
 // valueStage is one stage an integer or decimal chain runs on the lexical the
 // Emitter's function accepted, at the position the package doc's "# The
@@ -1084,8 +1190,9 @@ func conjunction(tests []string) string {
 }
 
 // bound is one minInclusive, minExclusive, maxInclusive or maxExclusive
-// facet, its {value} folded to the canonical form its stage compares a
-// lexical with.
+// facet, its {value} folded to the canonical form its stage compares with: an
+// integer chain's or a decimal chain's stage compares a lexical with it, and a
+// temporalStages' stage a value with the temporalBound it maps to.
 type bound struct {
 	// upper is true for a maxInclusive or maxExclusive facet and false for a
 	// minInclusive or minExclusive one.
@@ -1174,31 +1281,33 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 // once, as its own function; and, for each distinct leaf of an elementOnly's
 // member or of a listRoot's item that is not bare and that a rendered decode
 // function calls, its stages and that function, once, as its own staged
-// function; and each distinct pattern of a rendered chain, once, as a
-// variable of its own. One allocator names the last three kinds: it first
-// reserves each simpleRoot's and listRoot's decodeN, then names an Emit
+// function; each distinct pattern of a rendered chain, once, as a variable of
+// its own; and each distinct bound of a rendered chain's temporal stages,
+// once, as a variable of its own. One allocator names the last four kinds: it
+// first reserves each simpleRoot's and listRoot's decodeN, then names an Emit
 // function parseN, an EmitAppend function canonicalN, a staged function
-// decodeNF and a pattern variable patternN, of a simpleRoot's chain, or
-// patternNF, of a staged function's, N the type of the first fast function
-// that calls it and F the field of the first member whose leaf it maps, or Item
-// where that is a listRoot's item, unless a function or variable of other
-// source holds that name, in which case it appends the least integer from 2
-// that frees it. The helpers the rendered functions call follow:
-// entrySource's where a DecodeN is rendered, appendSource's and escapeSource's
-// where an AppendN is, nonCharSource's where an AppendN writes a leaf of target
-// string, rootContent where a simpleRoot's or a listRoot's DecodeN is,
-// whiteSpaceOnly where an elementOnly's is, nextItem and countItems where a
-// listRoot's decodeN is, the pattern rule where a rendered chain has integer
-// stages or a rendered listRoot or chain has patterns, integerPattern
-// where a rendered chain has integer stages, the bound rules where one has a
-// bound or an enumeration stage, compareInteger where an integer chain has one
-// and compareDecimal where a decimal chain does, countDigits and the digits
-// rules where a rendered chain has a digits stage, collapseWhiteSpace where a
-// rendered chain's whiteSpace is collapse or the decodeN of a listRoot that has
-// patterns is rendered, replaceWhiteSpace where a rendered chain's whiteSpace
-// is replace, and isWhiteSpace where an elementOnly's DecodeN, a listRoot's
-// decodeN, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source
-// fault.
+// decodeNF, a pattern variable patternN and a bound variable boundN, of a
+// simpleRoot's chain, or patternNF and boundNF, of a staged function's, N the
+// type of the first fast function that calls it and F the field of the first
+// member whose leaf it maps, or Item where that is a listRoot's item, unless a
+// function or variable of other source holds that name, in which case it
+// appends the least integer from 2 that frees it. The helpers the rendered
+// functions call follow: entrySource's where a DecodeN is rendered,
+// appendSource's and escapeSource's where an AppendN is, nonCharSource's where
+// an AppendN writes a leaf of target string, rootContent where a simpleRoot's
+// or a listRoot's DecodeN is, whiteSpaceOnly where an elementOnly's is,
+// nextItem and countItems where a listRoot's decodeN is, the pattern rule where
+// a rendered chain has integer stages or a rendered listRoot or chain has
+// patterns, integerPattern where a rendered chain has integer stages, the bound
+// rules where one has a bound or an enumeration stage, compareInteger where an
+// integer chain has one and compareDecimal where a decimal chain does,
+// temporalBound, instant and compareInstant where a chain has temporal stages,
+// countDigits and the digits rules where a rendered chain has a digits stage,
+// collapseWhiteSpace where a rendered chain's whiteSpace is collapse or the
+// decodeN of a listRoot that has patterns is rendered, replaceWhiteSpace where
+// a rendered chain's whiteSpace is replace, and isWhiteSpace where an
+// elementOnly's DecodeN, a listRoot's decodeN, collapseWhiteSpace or
+// replaceWhiteSpace is. Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	var imports []string
@@ -1260,25 +1369,28 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	// integerCompared is true once a rendered integer chain has a value stage
 	// that calls compareInteger, and decimalCompared once a rendered decimal
 	// chain has one that calls compareDecimal; and counted is true once a
-	// rendered chain has a value stage that calls countDigits.
+	// rendered chain has a value stage that calls countDigits; and timed is
+	// true once a rendered chain has temporal stages.
 	collapsed, replaced, pattern, patterned := false, false, "", false
-	integerCompared, decimalCompared, counted := false, false, false
+	integerCompared, decimalCompared, counted, timed := false, false, false, false
 	// compares reports whether vs calls its chain's comparison.
 	compares := func(vs valueStage) bool { return !vs.counts() }
 	// chain renders ls's stages around the Emitter's function parse, as the
 	// body of a function returning result. Each of ls's patterns is a
-	// variable of its own, named by allocate from candidate and keyed by its
-	// regexp.MustCompile expression, which chain renders the first time a
-	// rendered chain matches against it, so chains whose patterns differ never
-	// render the same body. chainStages is a closed sum, so its switch is
-	// STYLE T2's sealed-sum exception.
-	chain := func(ls leafStages, parse, result, candidate string) string {
+	// variable of its own, named by allocate from "pattern"+suffix and keyed
+	// by its regexp.MustCompile expression, and each bound of its temporal
+	// stages one named from "bound"+suffix and keyed by its initializer,
+	// which maps the bound's canonical form through parse; chain renders
+	// each the first time a rendered chain reads it, so chains whose patterns
+	// or bounds differ never render the same body. chainStages is a closed
+	// sum, so its switch is STYLE T2's sealed-sum exception.
+	chain := func(ls leafStages, parse, result, suffix string) string {
 		collapsed = collapsed || ls.whiteSpace() == collapseWS
 		replaced = replaced || ls.whiteSpace() == replaceWS
-		var names []string
+		var names, bounds []string
 		for _, re := range ls.patterns {
 			compiled := fmt.Sprintf("regexp.MustCompile(%q)", re.String())
-			name, fresh := allocate(compiled, candidate)
+			name, fresh := allocate(compiled, "pattern"+suffix)
 			if fresh {
 				fmt.Fprintf(&parses, "\n// %s is the pattern facet of one derivation step of a simple type, its\n// values translated to RE2 at code generation time as the branches of one.\nvar %[1]s = %s\n", name, compiled)
 			}
@@ -1286,6 +1398,21 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 			patterned = true
 		}
 		switch s := ls.stages.(type) {
+		case temporalStages:
+			timed = true
+			for _, bd := range s.bounds {
+				// The panic is unreachable: temporalFacets admits bd only
+				// where the governing mapping parse was written for accepts
+				// its canonical form, which the Emitter's function then maps
+				// to that value's conversion, which codec makes of a date or
+				// time value without fault.
+				initializer := fmt.Sprintf("func() temporalBound {\n\tv, err := %s([]byte(%q))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn temporalBound{%s, v.TimezoneOffset != nil}\n}()", parse, bd.canonical, instantCall(ls.leaf.target, "v"))
+				name, fresh := allocate(initializer, "bound"+suffix)
+				if fresh {
+					fmt.Fprintf(&parses, "\n// %s is the {value} of a bound facet of a date or time type, its\n// canonical form mapped by %s at package initialization.\nvar %[1]s = %[3]s\n", name, parse, initializer)
+				}
+				bounds = append(bounds, name)
+			}
 		case integerStages:
 			pattern = s.pattern
 			integerCompared = integerCompared || slices.ContainsFunc(s.stages, compares)
@@ -1299,7 +1426,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 				imports = append(imports, paths...)
 			}
 		}
-		return stagesSource(ls, parse, result, names)
+		return stagesSource(ls, parse, result, names, bounds)
 	}
 	// leafFunction returns the name of the function mapping ls's leaf in a
 	// decode function of the fast function whose type is n: the Emitter's
@@ -1310,7 +1437,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		if ls.bare() {
 			return p
 		}
-		body := chain(ls, p, ls.leaf.declared, "pattern"+strings.TrimPrefix(staged, "decode"))
+		body := chain(ls, p, ls.leaf.declared, strings.TrimPrefix(staged, "decode"))
 		name, fresh := allocate(body, staged)
 		if fresh {
 			fmt.Fprintf(&parses, "\n%sfunc %s(lexical []byte) (%s, error) {\n%s", stagedHeader(name, ls), name, ls.leaf.declared, body)
@@ -1349,7 +1476,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 				decodes.WriteString(f.rootEntry(entityTest(c.leafStages, "string(v)", 1)))
 				roots = true
 			}
-			fmt.Fprintf(&decodes, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n%s", c.header, f.name, chain(c.leafStages, parse(c.leaf, f.name), f.name, "pattern"+f.name))
+			fmt.Fprintf(&decodes, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n%s", c.header, f.name, chain(c.leafStages, parse(c.leaf, f.name), f.name, f.name))
 			stages, ok := appendable(c.leafStages)
 			// canonical renders the leaf's append function, which a leaf of
 			// target string, written as itself, never carries.
@@ -1404,9 +1531,10 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	// stages is the source of the helpers the rendered chains and listRoots
 	// call: the pattern rule where an integer chain, or a listRoot or chain
 	// with patterns, is rendered, integerPattern where an integer chain
-	// is, the bound rules where a chain's value stage calls a comparison, each
-	// comparison where one does, and countDigits and its rules where one
-	// calls it.
+	// is, the bound rules where a chain's value stage calls a comparison or a
+	// chain has temporal stages, each comparison where one does, instant and
+	// compareInstant where a chain has temporal stages, and countDigits and
+	// its rules where one calls it.
 	var stages string
 	if pattern != "" || patterned {
 		imports = append(imports, "regexp", xsderrPath)
@@ -1416,8 +1544,15 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		stages += fmt.Sprintf(integerPatternSource, pattern)
 	}
 	if integerCompared || decimalCompared {
-		imports = append(imports, "cmp", xsderrPath)
+		imports = append(imports, "cmp")
+	}
+	if integerCompared || decimalCompared || timed {
+		imports = append(imports, xsderrPath)
 		stages += boundRulesSource
+	}
+	if timed {
+		imports = append(imports, "math/big")
+		stages += instantSource
 	}
 	if integerCompared {
 		stages += compareIntegerSource
@@ -1863,12 +1998,16 @@ func (f fastFunc) rootAppend(stages []appendTest, call string, target reflect.Ty
 // value converted to result, or its other error. For decimal stages, and for
 // string stages that have a length or enumeration stage, it then calls parse,
 // returning its error, and then each value, length or enumeration stage on
-// what parse accepted; for any other ls it calls parse and returns its value
-// converted to result, or its error. The package doc's "# The Emitter seam"
-// states why an integer chain's other error waits for its value stages. Each
-// stage failing returns result's zero value. chainStages is a closed sum, so
-// its switches are STYLE T2's sealed-sum exception.
-func stagesSource(ls leafStages, parse, result string, patterns []string) string {
+// what parse accepted. For temporal stages it then calls parse, returning its
+// error, computes the timeline of parse's value once by instant, and runs
+// each bound stage on it against the temporalBound variable bounds names at
+// its position, the names chain gave its bounds. For any other ls it calls
+// parse and returns its value converted to result, or its error. The package
+// doc's "# The Emitter seam" states why an integer chain's other error waits
+// for its value stages. Each stage failing returns result's zero value.
+// chainStages is a closed sum, so its switches are STYLE T2's sealed-sum
+// exception.
+func stagesSource(ls leafStages, parse, result string, patterns, bounds []string) string {
 	var b strings.Builder
 	normalized := "normalized"
 	switch ls.whiteSpace() {
@@ -1881,7 +2020,7 @@ func stagesSource(ls leafStages, parse, result string, patterns []string) string
 	}
 	zero := len(patterns) > 0
 	switch s := ls.stages.(type) {
-	case integerStages, decimalStages:
+	case integerStages, decimalStages, temporalStages:
 		zero = true
 	case stringStages:
 		zero = zero || len(s.stages) > 0
@@ -1913,6 +2052,13 @@ func stagesSource(ls leafStages, parse, result string, patterns []string) string
 		}
 		fmt.Fprintf(&b, "\treturn %s(v), nil\n}\n", result)
 		return b.String()
+	case temporalStages:
+		fmt.Fprintf(&b, "%s\tif err != nil {\n\t\treturn zero, err\n\t}\n\tat := %s\n", call, instantCall(ls.leaf.target, "v"))
+		for i, bd := range s.bounds {
+			b.WriteString(bd.temporalStage(bounds[i]))
+		}
+		fmt.Fprintf(&b, "\treturn %s(v), nil\n}\n", result)
+		return b.String()
 	case stringStages:
 		if len(s.stages) > 0 {
 			fmt.Fprintf(&b, "%s\tif err != nil {\n\t\treturn zero, err\n\t}\n", call)
@@ -1935,7 +2081,8 @@ func stagesSource(ls leafStages, parse, result string, patterns []string) string
 // where ls has patterns; then the mapping to target, of subject where ls has
 // neither stage before it, returning the mapping's rejection for integer
 // stages that have value stages; then a comparison with the facet kinds of
-// its integer or decimal value stages, in their first order, or, where its
+// its integer or decimal value stages, in their first order, or with the
+// bounds of its temporal stages in the order of Datatypes §D.2.1, or, where its
 // string stages have length or enumeration stages, a test of that value
 // against each of their facet kinds; the last step led by "then".
 // chainStages is a closed sum, so its switches are STYLE T2's sealed-sum
@@ -1976,6 +2123,8 @@ func chainSteps(ls leafStages, subject, target string) string {
 		}
 	case decimalStages:
 		steps = append(steps, "compares that value with the "+strings.Join(facetKinds(s.stages), " and ")+" of its type's {facets}")
+	case temporalStages:
+		steps = append(steps, "compares that value with the "+strings.Join(facetKinds(s.bounds), " and ")+" of its type's {facets} in the order of Datatypes §D.2.1")
 	case stringStages:
 		if len(s.stages) > 0 {
 			kinds := facetKinds(s.stages)
@@ -1999,17 +2148,60 @@ func chainSteps(ls leafStages, subject, target string) string {
 // cvc-maxInclusive-valid or cvc-maxExclusive-valid, its message naming that
 // rule's relation.
 func (bd bound) stage(compare string) string {
-	kind, rule, id, relation := xsd.FacetMinInclusive, "ruleMinInclusiveValid", "cvc-minInclusive-valid", "greater than or equal to"
+	rule, violated, _ := bd.rule()
+	return fmt.Sprintf("\tif %s(normalized, %q) %s 0 {\n\t\treturn zero, xsderr.New(%s, xsderr.Loc{}, %q, normalized)\n\t}\n", compare, bd.canonical, bd.failing(), rule, violated)
+}
+
+// temporalStage renders bd's bound stage in a date or time chain: the fast
+// file's compareInstant of at, the timeline of v, the value the Emitter's
+// function returned, with that of the temporalBound variable name, which
+// returns the zero value and an error charging the rule codec charges where v
+// is incomparable with bd's {value} or where its order fails bd, each with a
+// message of its own, as codec's runtime path gives them.
+func (bd bound) temporalStage(name string) string {
+	rule, violated, incomparable := bd.rule()
+	return fmt.Sprintf("\tswitch order, ok := compareInstant(at, %[1]s.at, v.TimezoneOffset != nil, %[1]s.zoned); {\n\tcase !ok:\n\t\treturn zero, xsderr.New(%[2]s, xsderr.Loc{}, %[3]q, normalized)\n\tcase order %[4]s 0:\n\t\treturn zero, xsderr.New(%[2]s, xsderr.Loc{}, %[5]q, normalized)\n\t}\n", name, rule, incomparable, bd.failing(), violated)
+}
+
+// rule returns the constant of the rule bd's stage charges, as codec charges
+// it, cvc-minInclusive-valid, cvc-minExclusive-valid, cvc-maxInclusive-valid
+// or cvc-maxExclusive-valid, and the messages of its stage, each naming that
+// rule's relation and quoting the value: violated, where the value's order
+// fails bd, and incomparable, where the value is incomparable with bd's
+// {value}, which only a temporalStage renders.
+func (bd bound) rule() (constant, violated, incomparable string) {
+	kind, constant, id, relation := xsd.FacetMinInclusive, "ruleMinInclusiveValid", "cvc-minInclusive-valid", "greater than or equal to"
 	switch {
 	case bd.upper && bd.strict:
-		kind, rule, id, relation = xsd.FacetMaxExclusive, "ruleMaxExclusiveValid", "cvc-maxExclusive-valid", "less than"
+		kind, constant, id, relation = xsd.FacetMaxExclusive, "ruleMaxExclusiveValid", "cvc-maxExclusive-valid", "less than"
 	case bd.upper:
-		kind, rule, id, relation = xsd.FacetMaxInclusive, "ruleMaxInclusiveValid", "cvc-maxInclusive-valid", "less than or equal to"
+		kind, constant, id, relation = xsd.FacetMaxInclusive, "ruleMaxInclusiveValid", "cvc-maxInclusive-valid", "less than or equal to"
 	case bd.strict:
-		kind, rule, id, relation = xsd.FacetMinExclusive, "ruleMinExclusiveValid", "cvc-minExclusive-valid", "greater than"
+		kind, constant, id, relation = xsd.FacetMinExclusive, "ruleMinExclusiveValid", "cvc-minExclusive-valid", "greater than"
 	}
-	message := fmt.Sprintf("%%q violates the %s facet, whose {value} is %s, but %s requires a value %s it", kind, bd.canonical, id, relation)
-	return fmt.Sprintf("\tif %s(normalized, %q) %s 0 {\n\t\treturn zero, xsderr.New(%s, xsderr.Loc{}, %q, normalized)\n\t}\n", compare, bd.canonical, bd.failing(), rule, message)
+	violated = fmt.Sprintf("%%q violates the %s facet, whose {value} is %s, but %s requires a value %s it", kind, bd.canonical, id, relation)
+	incomparable = fmt.Sprintf("%%q is incomparable with %s, the {value} of the %s facet, one of the two carrying a timezoneOffset and the other none, but %s requires a value %s it", bd.canonical, kind, id, relation)
+	return constant, violated, incomparable
+}
+
+// instantCall renders the call of the fast file's instant on x, a value of
+// target, the unnamed struct of a date or time datatype struct: each property
+// instant takes x's field of that name, addressed where the field is no
+// pointer, and nil where target has no such field.
+func instantCall(target reflect.Type, x string) string {
+	args := make([]string, 0, 7)
+	for _, name := range []string{"Year", "Month", "Day", "Hour", "Minute", "Second", "TimezoneOffset"} {
+		f, ok := target.FieldByName(name)
+		switch {
+		case !ok:
+			args = append(args, "nil")
+		case f.Type.Kind() == reflect.Pointer:
+			args = append(args, x+"."+name)
+		default:
+			args = append(args, "&"+x+"."+name)
+		}
+	}
+	return "instant(" + strings.Join(args, ", ") + ")"
 }
 
 // stagedHeader renders the doc comment of the staged function name, which
@@ -2222,9 +2414,9 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 	return listRoot{header: header, item: ls, checks: checks, patterns: patterns}, true, nil
 }
 
-// facetKinds returns the facet of each of stages, a listRoot's checks or a
-// chain's value stages, once, in the order of its first stage: what a header
-// says the stages test.
+// facetKinds returns the facet of each of stages, a listRoot's checks, a
+// chain's value stages or a temporalStages' bounds, once, in the order
+// of its first stage: what a header says the stages test.
 func facetKinds[S interface{ facet() string }](stages []S) []string {
 	var kinds []string
 	for _, s := range stages {
@@ -2505,9 +2697,10 @@ func emitted(literal string, imports []string, ok bool) bool {
 // each stage has the appendTest capability and holds its target, each bound's
 // canonical form and each member's a value of it. ok is false for every other
 // ls, a string chain with a whiteSpace, pattern, length or enumeration stage
-// among them, a chain with a pattern but xs:integer's, and integer stages with
-// a digits stage, whose stages an Append function does not test. chainStages
-// is a closed sum, so its switch is STYLE T2's sealed-sum exception.
+// among them, a chain with a pattern but xs:integer's, integer stages with a
+// digits stage, and decimal and temporal stages, whose stages an Append
+// function does not test. chainStages is a closed sum, so its switch is STYLE
+// T2's sealed-sum exception.
 func appendable(ls leafStages) ([]appendTest, bool) {
 	l := ls.leaf
 	if l.target == reflect.TypeFor[string]() {
@@ -2527,7 +2720,7 @@ func appendable(ls leafStages) ([]appendTest, bool) {
 			tests[i] = test
 		}
 		return tests, true
-	case decimalStages:
+	case decimalStages, temporalStages:
 		return nil, false
 	}
 	return nil, true
@@ -2562,17 +2755,21 @@ func stageTest(expr string, stages []appendTest) string {
 // decimalStagesOf for AtomicBigRat, its patterns and, where st has a value
 // stage, its decimal stages, nil, the collapse and those patterns alone,
 // where it has none; temporalFacets for an a of a datatype struct,
-// fastTarget's of fastDatatypes, nil, the collapse alone, and no patterns;
-// and integerStagesOf for an integer, sized or AtomicBigInt, its integer
-// stages and patterns.
+// fastTarget's of fastDatatypes, no patterns and, where st has a bound, its
+// temporal stages, nil, the collapse alone, where it has none; and
+// integerStagesOf for an integer, sized or AtomicBigInt, its integer stages
+// and patterns.
 func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (chainStages, []*regexp.Regexp, bool, error) {
 	if a == goshape.AtomicBool {
 		ok, err := whiteSpaceAlone(schema, st)
 		return nil, nil, ok, err
 	}
 	if _, isStruct := a.Datatype(); isStruct {
-		ok, err := temporalFacets(schema, st)
-		return nil, nil, ok, err
+		bounds, ok, err := temporalFacets(schema, b, st)
+		if err != nil || !ok || len(bounds) == 0 {
+			return nil, nil, ok, err
+		}
+		return temporalStages{bounds: bounds}, nil, true, nil
 	}
 	if a == goshape.AtomicString {
 		stages, patterns, ok, err := stringStagesOf(schema, b, st)
@@ -2609,34 +2806,58 @@ func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 	return slices.Equal(eff[0].Facet().Values(), []string{"collapse"}), nil
 }
 
-// temporalFacets reports whether each effective facet of st, whose Go type is
-// a date or time datatype struct, is a whiteSpace facet whose {value} is
-// collapse, the {value} its primitive fixes, or an explicitTimezone facet
-// whose {value} is optional: neither fails a value (Datatypes §4.3.6,
-// §4.3.14.3 clause 3), so the fast file emits no stage but the collapse for
-// them. Any other facet, a bound, an enumeration, a pattern and an
-// explicitTimezone required or prohibited among them, declines st.
-func temporalFacets(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
+// temporalFacets classifies the effective facets of st, whose Go type is a
+// date or time datatype struct, by kind, answering the bound stages the fast
+// file runs after an Emitter's function, in {facets} order, none where st has
+// no bound, or ok false where the package doc's "# The Emitter seam" says st
+// gets no fast function. A whiteSpace facet whose {value} is collapse, the
+// {value} its primitive fixes, and an explicitTimezone facet whose {value} is
+// optional fail no value (Datatypes §4.3.6, §4.3.14.3 clause 3), so the fast
+// file emits no stage but the collapse for them; each minInclusive,
+// minExclusive, maxInclusive and maxExclusive facet is a bound whose {value}
+// foldBound folds to its canonical form, admitted only where st's governing
+// mapping, the one whose Emitter writes the chain's function, parses that
+// form, which that function then maps at package initialization; and any
+// other facet, an enumeration, a pattern and an explicitTimezone required or
+// prohibited among them, declines st.
+func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]bound, bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
-		return false, err
+		return nil, false, err
 	}
+	m, ok, err := value.GoverningMapping(b, schema, st)
+	if err != nil || !ok {
+		return nil, false, err
+	}
+	// parses reports whether m's Parse accepts form, a bound's canonical
+	// form, so that the function m's Emitter writes maps it.
+	parses := func(form string) bool {
+		_, err := m.Parse(form, nil)
+		return err == nil
+	}
+	var bounds []bound
 	for _, ef := range eff {
 		values := ef.Facet().Values()
-		switch ef.Facet().Kind() {
+		switch kind := ef.Facet().Kind(); kind {
 		case xsd.FacetWhiteSpace:
 			if !slices.Equal(values, []string{"collapse"}) {
-				return false, nil
+				return nil, false, nil
 			}
 		case xsd.FacetExplicitTimezone:
 			if !slices.Equal(values, []string{"optional"}) {
-				return false, nil
+				return nil, false, nil
 			}
+		case xsd.FacetMinInclusive, xsd.FacetMinExclusive, xsd.FacetMaxInclusive, xsd.FacetMaxExclusive:
+			canonical, ok, err := foldBound(schema, b, st, ef, parses)
+			if err != nil || !ok {
+				return nil, false, err
+			}
+			bounds = append(bounds, boundOf(kind, canonical))
 		default:
-			return false, nil
+			return nil, false, nil
 		}
 	}
-	return true, nil
+	return bounds, true, nil
 }
 
 // stringStagesOf classifies the effective facets of st, whose Go type is
@@ -2936,11 +3157,13 @@ func anyForm(string) bool { return true }
 // foldBound folds the {value} of ef, a bound facet in st's {facets}, to the
 // canonical form, an integer's or a decimal's, compareInteger or
 // compareDecimal compares with, as value's bound stage parses it:
-// [value.BoundFacetValue] states the space it is parsed in. canonical is the
-// forms the stage can compare with: canonicalInteger's or canonicalDecimal's
-// MatchString. ok is false where [value.BoundFacetValue] answers ok false,
-// where its Mapping has no Canonical, or where canonical rejects the
-// canonical form.
+// [value.BoundFacetValue] states the space it is parsed in, or to the
+// canonical form of a date or time type's value that a temporalBound maps.
+// canonical is the forms the stage can compare with: canonicalInteger's or
+// canonicalDecimal's MatchString, or, for a date or time type, temporalFacets'
+// test that the chain's governing mapping parses the form. ok is false where
+// [value.BoundFacetValue] answers ok false, where its Mapping has no
+// Canonical, or where canonical rejects the canonical form.
 func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.EffectiveFacet, canonical func(form string) bool) (string, bool, error) {
 	v, m, ok, err := value.BoundFacetValue(b, schema, st, ef)
 	if err != nil || !ok || m.Canonical == nil {

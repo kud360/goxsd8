@@ -1192,7 +1192,9 @@
 // (cvc-simple-type clause 3), a document holding one it reports false for being undecided. A simple
 // type over bool must have no facet but a whiteSpace collapse, and one over a date or time datatype
 // struct none but a whiteSpace collapse and an explicitTimezone optional, neither of which fails a
-// value (Datatypes §4.3.6, §4.3.14.3 clause 3), so a bound facet, an enumeration, a pattern and an
+// value (Datatypes §4.3.6, §4.3.14.3 clause 3), and a minInclusive, minExclusive, maxInclusive and
+// maxExclusive whose {value}, folded by the Canonical of the governing mapping value.Backend's doc
+// names for the facet, the type's own governing mapping parses, so an enumeration, a pattern and an
 // explicitTimezone required or prohibited each decline it. One over a sized integer must have no
 // facet but a whiteSpace collapse, a pattern, fractionDigits 0, totalDigits, minExclusive,
 // maxExclusive and an enumeration, and at least one minInclusive and one maxInclusive, an exclusive
@@ -1239,41 +1241,50 @@
 // Emitter's function and then a stage per bound facet and per enumeration, comparing in xs:decimal's
 // value space the sign, integer digits and fractional digits of the lexical that function accepted
 // with the bound's {value}, or each member, folded to a canonical decimal, and a stage per
-// totalDigits and per fractionDigits; and, for a datatype struct, the Emitter's function alone, whose
-// value, the unnamed struct of its fields, the chain converts to the struct xsd_gen.go declares. A
-// totalDigits or fractionDigits stage counts the digits of the lexical the Emitter's function
-// accepted as codec's runtime path counts those of its value, its sign uncounted, its leading integer
-// zeros and trailing fractional zeros stripped and, where no integer digit is left, the fraction's
-// leading zeros uncounted as total digits, so 0012.50 has 3 total digits and 1 fraction digit, -123
-// has 3 total digits, 0.012 has 2 total digits, and zero has 1 total digit and no fraction digit, and
-// rejects a value whose count exceeds the facet's {value} (cvc-totalDigits-valid,
-// cvc-fractionDigits-valid). GAP(datatypes): cvc-totalDigits-valid also rejects a value whose
-// fraction digits exceed the totalDigits {value}, so 0.012 fails a totalDigits of 2, which this
-// stage, as codec's runtime path does, accepts (#4615). Each length, bound, enumeration, totalDigits
-// and fractionDigits stage runs in {facets} order, the order codec's runtime path tests them in,
-// which the spec, whose {facets} is a set, leaves to it, so a value is charged the first of those
-// facets it fails; each rejects a value equal to the {value} of a minExclusive or maxExclusive
-// (cvc-minExclusive-valid, cvc-maxExclusive-valid), admits one equal to that of a minInclusive or
-// maxInclusive, and rejects a value equal to no member of an enumeration (cvc-enumeration-valid,
-// Datatypes §2.2.2), so 01 equals the member 1 and, over big.Rat, 1.50 the member 1.5. Whatever the
-// backend, an integer's chain returns the *xsderr.Error the Emitter's function gives for a lexical
-// its Mapping's Parse rejects before any bound, enumeration or totalDigits stage runs, and holds any
-// other error of that function, a conversion fault, until every bound, enumeration and totalDigits
-// stage has passed, so a value outside a sized Go type's range but within the backend's capacity is
-// charged to the first bound, enumeration or totalDigits facet it fails; big.Rat's value stages
-// follow the function, so they read no lexical outside xs:decimal's lexical space. A complex type's
-// leaf whose {primitive type definition} is xs:string, with a whiteSpace preserve and no pattern,
-// length, minLength, maxLength or enumeration, gets the Emitter's function alone; any other leaf gets
-// the chain an atomic simple type's fast function is, in a function of its own that the fast file
-// holds once however many leaves call it. The fast function of a list first, where its type has
-// patterns, collapses its character content's whiteSpace and matches the whole result against the
-// pattern of each derivation step in turn, each compiled at generation time from its step's values,
-// translated by regex.Translate, as the branches of one regexp (cvc-datatype-valid clause 1,
-// cvc-pattern-valid), so a list's pattern is charged before its items' rules, as codec's runtime path
-// charges it; it then splits its character content into items at each run of XML 1.0's S, which is
-// the list's whiteSpace collapse and then its split at each #x20 (Datatypes §2.4.1.2), maps each item
-// as a complex type maps a leaf of its {item type definition} (clause 2.2), and then tests the list
-// against each length, minLength and maxLength, which measure a list in items (cvc-length-valid,
+// totalDigits and per fractionDigits; and, for a datatype struct, the Emitter's function, whose
+// value, the unnamed struct of its fields, the chain converts to the struct xsd_gen.go declares, and
+// then a stage per minInclusive, minExclusive, maxInclusive and maxExclusive, in {facets} order,
+// comparing that value with the bound's {value}, mapped from its canonical form by the same function
+// when the package initializes, in the order of Datatypes §D.2.1 on their timeOnTimeline (§E.3.4),
+// exact for any year, so that where exactly one of the two has a timezoneOffset, the order is the one
+// imputing both +14:00 and -14:00 to the other gives, and where the two imputations give different
+// orders the value is incomparable with the {value} and fails the bound, charged its rule
+// (cvc-minInclusive-valid, cvc-minExclusive-valid, cvc-maxInclusive-valid, cvc-maxExclusive-valid),
+// which decides as codec's runtime path does wherever the backend's values of the type are ordered as
+// §D.2.1 orders them, as strict's are. A totalDigits or fractionDigits stage counts the digits of the
+// lexical the Emitter's function accepted as codec's runtime path counts those of its value, its sign
+// uncounted, its leading integer zeros and trailing fractional zeros stripped and, where no integer
+// digit is left, the fraction's leading zeros uncounted as total digits, so 0012.50 has 3 total
+// digits and 1 fraction digit, -123 has 3 total digits, 0.012 has 2 total digits, and zero has 1
+// total digit and no fraction digit, and rejects a value whose count exceeds the facet's {value}
+// (cvc-totalDigits-valid, cvc-fractionDigits-valid). GAP(datatypes): cvc-totalDigits-valid also
+// rejects a value whose fraction digits exceed the totalDigits {value}, so 0.012 fails a totalDigits
+// of 2, which this stage, as codec's runtime path does, accepts (#4615). Each length, bound,
+// enumeration, totalDigits and fractionDigits stage runs in {facets} order, the order codec's runtime
+// path tests them in, which the spec, whose {facets} is a set, leaves to it, so a value is charged
+// the first of those facets it fails; each rejects a value equal to the {value} of a minExclusive or
+// maxExclusive (cvc-minExclusive-valid, cvc-maxExclusive-valid), admits one equal to that of a
+// minInclusive or maxInclusive, and rejects a value equal to no member of an enumeration
+// (cvc-enumeration-valid, Datatypes §2.2.2), so 01 equals the member 1 and, over big.Rat, 1.50 the
+// member 1.5. Whatever the backend, an integer's chain returns the *xsderr.Error the Emitter's
+// function gives for a lexical its Mapping's Parse rejects before any bound, enumeration or
+// totalDigits stage runs, and holds any other error of that function, a conversion fault, until every
+// bound, enumeration and totalDigits stage has passed, so a value outside a sized Go type's range but
+// within the backend's capacity is charged to the first bound, enumeration or totalDigits facet it
+// fails; big.Rat's value stages follow the function, so they read no lexical outside xs:decimal's
+// lexical space, and a datatype struct's bound stages follow it too. A complex type's leaf whose
+// {primitive type definition} is xs:string, with a whiteSpace preserve and no pattern, length,
+// minLength, maxLength or enumeration, gets the Emitter's function alone; any other leaf gets the
+// chain an atomic simple type's fast function is, in a function of its own that the fast file holds
+// once however many leaves call it. The fast function of a list first, where its type has patterns,
+// collapses its character content's whiteSpace and matches the whole result against the pattern of
+// each derivation step in turn, each compiled at generation time from its step's values, translated
+// by regex.Translate, as the branches of one regexp (cvc-datatype-valid clause 1, cvc-pattern-valid),
+// so a list's pattern is charged before its items' rules, as codec's runtime path charges it; it then
+// splits its character content into items at each run of XML 1.0's S, which is the list's whiteSpace
+// collapse and then its split at each #x20 (Datatypes §2.4.1.2), maps each item as a complex type
+// maps a leaf of its {item type definition} (clause 2.2), and then tests the list against each
+// length, minLength and maxLength, which measure a list in items (cvc-length-valid,
 // cvc-minLength-valid and cvc-maxLength-valid, clause 2 each), and against an enumeration, one of
 // whose members it must equal (cvc-enumeration-valid): hold as many items, each equal to the member's
 // item at its position (Datatypes §2.2.2), each member mapped at generation time by the list's
