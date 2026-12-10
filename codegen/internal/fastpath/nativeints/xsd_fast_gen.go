@@ -605,6 +605,134 @@ func AppendTenth(dst []byte, v Tenth) ([]byte, error) {
 	return append(out, "</tenth>"...), nil
 }
 
+// DecodeTen is generated from element {urn:nativeints}ten declared at nativeints.xsd:20:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTen(data []byte) (Ten, error) {
+	var zero Ten
+	lexical, ok := rootContent(data, "urn:nativeints", "ten")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeTen(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeTen is generated from element {urn:nativeints}ten declared at nativeints.xsd:20:3.
+// It collapses the whiteSpace of a lexical of {urn:nativeints}ten, matches it against
+// xs:integer's pattern, maps it to a Ten, returning the mapping's
+// rejection, then compares it with the bounds and enumeration of its {facets}.
+func decodeTen(lexical []byte) (Ten, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Ten
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInt(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if compareInteger(normalized, "10") != 0 && compareInteger(normalized, "-3") != 0 {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Ten(v), err
+}
+
+// AppendTen is generated from element {urn:nativeints}ten declared at nativeints.xsd:20:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendTen(dst []byte, v Ten) ([]byte, error) {
+	if v > 2147483647 || v < -2147483648 || (v != 10 && v != -3) {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<ten xmlns=\""...)
+	out = appendEscaped(out, "urn:nativeints", true)
+	out = append(out, "\">"...)
+	out = canonicalInt(out, int32(v))
+	return append(out, "</ten>"...), nil
+}
+
+// DecodeJustTen is generated from element {urn:nativeints}justTen declared at nativeints.xsd:21:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeJustTen(data []byte) (JustTen, error) {
+	var zero JustTen
+	lexical, ok := rootContent(data, "urn:nativeints", "justTen")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeJustTen(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeJustTen is generated from element {urn:nativeints}justTen declared at nativeints.xsd:21:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern, maps it to a JustTen, returning the mapping's
+// rejection, then compares it with the bounds and enumeration of its {facets}.
+func decodeJustTen(lexical []byte) (JustTen, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero JustTen
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInt(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if compareInteger(normalized, "10") != 0 {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return JustTen(v), err
+}
+
+// AppendJustTen is generated from element {urn:nativeints}justTen declared at nativeints.xsd:21:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendJustTen(dst []byte, v JustTen) ([]byte, error) {
+	if v > 2147483647 || v < -2147483648 || (v != 10) {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<justTen xmlns=\""...)
+	out = appendEscaped(out, "urn:nativeints", true)
+	out = append(out, "\">"...)
+	out = canonicalInt(out, int32(v))
+	return append(out, "</justTen>"...), nil
+}
+
 // parseLong is the function an Emitter writes for int64.
 func parseLong(lexical []byte) (int64, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).

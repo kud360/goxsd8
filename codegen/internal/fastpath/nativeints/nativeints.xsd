@@ -17,6 +17,20 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+  <xs:element name="ten" type="ten"/>
+  <xs:element name="justTen">
+    <xs:simpleType>
+      <xs:restriction base="ten">
+        <xs:enumeration value="+0010"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:simpleType name="ten">
+    <xs:restriction base="xs:int">
+      <xs:enumeration value="010"/>
+      <xs:enumeration value="-3"/>
+    </xs:restriction>
+  </xs:simpleType>
   <xs:simpleType name="percent">
     <xs:restriction base="xs:int">
       <xs:minInclusive value="0"/>
