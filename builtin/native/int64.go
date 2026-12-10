@@ -36,8 +36,8 @@ type int64Val int64
 // capacityRejection.
 //
 // GAP(datatypes): capacityRejection is the package doc's first deviation,
-// charged here; #4568 owns charging the facet rule instead or ruling the
-// umbrella permanent.
+// charged here, and the package doc states why the umbrella stands;
+// RULED permanent by #4568.
 func parseInt64(lexical string, _ value.Context) (value.Value, error) {
 	digits := lexical
 	if digits != "" && (digits[0] == '+' || digits[0] == '-') {

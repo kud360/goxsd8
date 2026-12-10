@@ -24,11 +24,18 @@
 // Two deviations from strict follow, both within these seven types:
 //
 //   - A lexical whose value int64 does not hold is rejected by the mapping's
-//     Parse under cvc-datatype-valid (clause 3), in place of the
-//     cvc-maxInclusive-valid or cvc-minInclusive-valid strict charges it;
-//     the verdict, invalid, is the same, since each of the seven is bounded
-//     within int64, and the capacity is this backend's (Datatypes §5.4).
-//     GAP(datatypes): which rule such a lexical is charged (#4568).
+//     Parse under cvc-datatype-valid (clause 3), in place of the facet rule
+//     strict charges it: cvc-maxInclusive-valid or cvc-minInclusive-valid on
+//     the seven themselves. The verdict, invalid, is the same, since each of
+//     the seven is bounded within int64, and the capacity is this backend's
+//     (Datatypes §5.4). The spec fixes that verdict, not the rule reported:
+//     cvc-datatype-valid delegates the bounds to cvc-facet-valid (§4.1.4),
+//     and the backend chooses the rule ID a Parse rejection carries
+//     ([value.Mapping]). The cvc-datatype-valid umbrella stands, since a
+//     Parse charging the bound facet would still differ from strict: on some
+//     types derived from the seven, strict charges such a lexical
+//     cvc-enumeration-valid or cvc-totalDigits-valid. GAP(datatypes): which
+//     rule such a lexical is charged, RULED permanent by #4568.
 //   - GAP(value): a value-constraint pair whose two types now resolve to
 //     different governing mappings, xs:int against xs:integer, xs:long
 //     against xs:unsignedInt and xs:unsignedInt against xs:unsignedLong, is
