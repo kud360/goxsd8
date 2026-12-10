@@ -203,7 +203,7 @@ func TestDecodeAtomicRootsAndChoice(t *testing.T) {
 // simple root of an anonymous xs:decimal restriction: a value i/10^n is
 // facet-valid against totalDigits t only where |i| < 10^t and n ≤ t
 // (Datatypes §4.3.11.3 cvc-totalDigits-valid), so a value whose minimal scale
-// exceeds t decodes to no value, its cvc-type violation (Structures §3.3.4.3,
+// exceeds t decodes to no value, its cvc-type violation (Structures §3.3.4.4,
 // clause 3.1.3) caused by a cvc-totalDigits-valid error stating the count,
 // and one at n = t, or whose lexical carries zeros its value does not,
 // decodes.
