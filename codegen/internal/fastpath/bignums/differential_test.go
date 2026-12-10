@@ -155,6 +155,13 @@ var elements = []element{
 	elementOf("moreThan", "1.5", decodeMoreThan, DecodeMoreThan),
 	elementOf("counted", "1", decodeCounted, DecodeCounted),
 	elementOf("scaled", "1.5", decodeScaled, DecodeScaled),
+	elementOf("digits", "1.5", decodeDigits, DecodeDigits),
+	elementOf("twoDigits", "1.5", decodeTwoDigits, DecodeTwoDigits),
+	elementOf("whole", "1", decodeWhole, DecodeWhole),
+	elementOf("single", "1", decodeSingle, DecodeSingle),
+	elementOf("maxFirst", "1", decodeMaxFirst, DecodeMaxFirst),
+	elementOf("digitsFirst", "1", decodeDigitsFirst, DecodeDigitsFirst),
+	elementOf("hundreds", "1", decodeHundreds, DecodeHundreds),
 }
 
 // elementNamed is the element of elements whose local name is local.
@@ -176,13 +183,15 @@ type contentRow struct {
 
 // The outcomes contentRows hold for a rejected lexical.
 const (
-	datatypeValid = "cvc-type: cvc-datatype-valid"
-	patternValid  = "cvc-type: cvc-pattern-valid"
-	minInclusive  = "cvc-type: cvc-minInclusive-valid"
-	maxInclusive  = "cvc-type: cvc-maxInclusive-valid"
-	minExclusive  = "cvc-type: cvc-minExclusive-valid"
-	maxExclusive  = "cvc-type: cvc-maxExclusive-valid"
-	enumerated    = "cvc-type: cvc-enumeration-valid"
+	datatypeValid  = "cvc-type: cvc-datatype-valid"
+	patternValid   = "cvc-type: cvc-pattern-valid"
+	minInclusive   = "cvc-type: cvc-minInclusive-valid"
+	maxInclusive   = "cvc-type: cvc-maxInclusive-valid"
+	minExclusive   = "cvc-type: cvc-minExclusive-valid"
+	maxExclusive   = "cvc-type: cvc-maxExclusive-valid"
+	enumerated     = "cvc-type: cvc-enumeration-valid"
+	totalDigits    = "cvc-type: cvc-totalDigits-valid"
+	fractionDigits = "cvc-type: cvc-fractionDigits-valid"
 )
 
 // undecidable are lexicals outside xs:decimal's lexical space, some of which
@@ -209,8 +218,16 @@ var undecidable = []string{"", "+", ".", "-", "1e3", "1E3", "1/2", "0x10", "0b1"
 // and scaled, the Decimal scale guard, decides its member 1.50 as 1.5 and 1.50
 // and -.25 and 100 in other precisions, and leaves undecided a value past a
 // member in its last digit, which a member compared as a lexical or rounded
-// would admit; and the lexicals of undecidable stay undecided under every
-// decimal element.
+// would admit; then #4597's digits rows, each a guard its acceptance names:
+// digits decides 0012.50, of 3 total digits and 1 fraction digit, which
+// lexical digits counted reject, and whole and twoDigits leave it undecided,
+// which a count of the coefficient's digits as written decides; hundreds
+// decides -123 and +0123, which a sign or a leading zero counted rejects;
+// single decides -0.000 and +000.0, which a sign or the lexical's digits
+// counted rejects, and 0, a regression row a count of 0 for zero still
+// passes; maxFirst's 12 is charged maxInclusive and digitsFirst's 12
+// totalDigits, each the facet ahead in {facets}; and the lexicals of
+// undecidable stay undecided under every decimal element.
 func contentRows() []contentRow {
 	rows := []contentRow{
 		{"integer", "99999999999999999999999", ""},
@@ -317,8 +334,37 @@ func contentRows() []contentRow {
 		{"scaled", "0.25", enumerated},
 		{"scaled", "10", enumerated},
 		{"scaled", "1", enumerated},
+		{"digits", "0012.50", ""},
+		{"digits", "-12.5", ""},
+		{"digits", "0012.55", totalDigits},
+		{"digits", "123.4", totalDigits},
+		{"digits", "1.25", fractionDigits},
+		{"twoDigits", "0.12", ""},
+		{"twoDigits", "0012.50", totalDigits},
+		// GAP(datatypes): cvc-totalDigits-valid — 0.012 = 12/10^3 needs a
+		// totalDigits of 3 or more (n ≤ t), so the rule rejects it at 2;
+		// codec.Decode accepts it, counting the coefficient's digits alone, and
+		// decodeTwoDigits, held equal to it, accepts it too. This row pins that
+		// incomplete behaviour (#4615).
+		{"twoDigits", "0.012", ""},
+		{"whole", "12.000", ""},
+		{"whole", "-7", ""},
+		{"whole", "0012.50", fractionDigits},
+		{"single", "-0.000", ""},
+		{"single", "+000.0", ""},
+		{"single", "0", ""},
+		{"single", "10", totalDigits},
+		{"single", "0.5", fractionDigits},
+		{"maxFirst", "5.0", ""},
+		{"maxFirst", "12", maxInclusive},
+		{"digitsFirst", "7", maxInclusive},
+		{"digitsFirst", "12", totalDigits},
+		{"hundreds", "-123", ""},
+		{"hundreds", "+0123", ""},
+		{"hundreds", "1000", totalDigits},
+		{"hundreds", "1.0", patternValid},
 	}
-	for _, local := range []string{"decimal", "upTo", "nonNegative", "below", "half", "two", "lessThan", "moreThan", "scaled"} {
+	for _, local := range []string{"decimal", "upTo", "nonNegative", "below", "half", "two", "lessThan", "moreThan", "scaled", "digits", "twoDigits", "whole", "single", "maxFirst", "digitsFirst"} {
 		for _, lexical := range undecidable {
 			rows = append(rows, contentRow{local, lexical, datatypeValid})
 		}
@@ -400,8 +446,24 @@ func complexOf[N any](local string, entry func([]byte) (N, error)) element {
 	}
 }
 
-// line and tally are the elements line and tally, of order.xsd's shape.
-var line, tally = complexOf("line", DecodeLine), complexOf("tally", DecodeTally)
+// line, tally and measure are the elements line, tally and measure, of
+// order.xsd's shape.
+var line, tally, measure = complexOf("line", DecodeLine), complexOf("tally", DecodeTally), complexOf("measure", DecodeMeasure)
+
+// measureOpen opens measure's document element in no prefix.
+const measureOpen = `<measure xmlns="urn:bignums"`
+
+// measureRows are measure's documents, whose qty child's xs:integer has a
+// totalDigits facet and whose price attribute's xs:decimal a fractionDigits
+// one: values within each, of a sign, leading zeros and trailing fractional
+// zeros, decided; and a value past either, in its position, undecided.
+var measureRows = []documentRow{
+	{measureOpen + `><qty>99</qty></measure>`, ""},
+	{measureOpen + ` price="0012.50"><qty>-07</qty><qty>+0</qty></measure>`, ""},
+	{measureOpen + `><qty>100</qty></measure>`, totalDigits},
+	{measureOpen + `><qty>1</qty><qty>-100</qty></measure>`, totalDigits},
+	{measureOpen + ` price="1.125"><qty>1</qty></measure>`, "cvc-attribute"},
+}
 
 // tallyOpen opens tally's document element in no prefix.
 const tallyOpen = `<tally xmlns="urn:bignums"`
@@ -452,7 +514,7 @@ type elementRow struct {
 }
 
 // allRows are contentRows' documents, then each element's structuralRows,
-// then lineRows, then tallyRows.
+// then lineRows, then tallyRows, then measureRows.
 func allRows(t testing.TB) []elementRow {
 	var rows []elementRow
 	for _, row := range contentRows() {
@@ -470,14 +532,18 @@ func allRows(t testing.TB) []elementRow {
 	for _, row := range tallyRows {
 		rows = append(rows, elementRow{tally, row})
 	}
+	for _, row := range measureRows {
+		rows = append(rows, elementRow{measure, row})
+	}
 	return rows
 }
 
 // validRows and invalidRows are allRows' documents codec.Decode decodes and
 // does not, the figures TestDecode quotes.
-const validRows, invalidRows = 131, 326
+const validRows, invalidRows = 173, 486
 
-// TestDecode holds each element's DecodeN, line's and tally's among them, to
+// TestDecode holds each element's DecodeN, line's, tally's and measure's
+// among them, to
 // codec.Decode[N] on strict's backend over allRows, distinct documents: each
 // valid row is decided, validRows of them in all, and each invalid one
 // undecided, invalidRows of them in all, codec.Decode[N]'s outcome on each
@@ -521,18 +587,18 @@ func TestDecode(t *testing.T) {
 	if valid != validRows || invalid != invalidRows {
 		t.Errorf("%d valid and %d invalid rows, want %d and %d", valid, invalid, validRows, invalidRows)
 	}
-	t.Logf("%d elements, line and tally: %d valid rows, %d decided; %d invalid rows, %d undecided", len(elements), valid, decided, invalid, undecided)
+	t.Logf("%d elements, line, tally and measure: %d valid rows, %d decided; %d invalid rows, %d undecided", len(elements), valid, decided, invalid, undecided)
 }
 
-// FuzzDecode runs each element's checkEntry, line's and tally's among them, on fuzzed
-// documents from allRows'.
+// FuzzDecode runs each element's checkEntry, line's, tally's and measure's
+// among them, on fuzzed documents from allRows'.
 func FuzzDecode(f *testing.F) {
 	for _, row := range allRows(f) {
 		f.Add([]byte(row.doc))
 	}
 	schema := parseSchema(f)
 	f.Fuzz(func(t *testing.T, doc []byte) {
-		for _, el := range append(slices.Clone(elements), line, tally) {
+		for _, el := range append(slices.Clone(elements), line, tally, measure) {
 			el.check(t, schema, doc)
 		}
 	})
@@ -556,7 +622,8 @@ func disagreements(t testing.TB, schema *xsd.Schema, el element, lexical string)
 // seeds are the lexicals TestDifferential holds every element's decodeN to
 // codec.Decode on: each element's bound and its neighbours, zero in every
 // spelling, magnitudes past int64's range, decimal lexicals xs:integer's
-// pattern rejects, white space and undecidable.
+// pattern rejects, white space, the digits guards and their neighbours, and
+// undecidable.
 var seeds = slices.Concat([]string{
 	"-99999999999999999999", "99999999999999999999", "100000000000000000000", "-100000000000000000000",
 	"9223372036854775807", "9223372036854775808", "-9223372036854775809",
@@ -566,6 +633,17 @@ var seeds = slices.Concat([]string{
 	"5.", ".5", "+.5", "-.5", "007", "+050", "-0010",
 	" 1 ", "\t-2\n", "1 2", "\u00a01",
 	"0.0000000000000000000000000000001", "-12345678901234567890.123456789",
+	"0012.50", "0012.55", "1.25", "123.4", "0.12", "-0.000", "+000.0",
+	"-123", "+0123", "1000", "5.0", "7", "12.000",
+	// GAP(datatypes): cvc-totalDigits-valid — each of these, and
+	// 0.0000000000000000000000000000001 above, has more fraction digits than
+	// its coefficient has digits, so the rule rejects 0.012 and 0.0012 at
+	// twoDigits' totalDigits 2, 0.05 at maxFirst's and digitsFirst's 1, and
+	// 0.0000000000000000000000000000001 at all three; codec.Decode accepts
+	// each, counting the coefficient's digits alone, and decodeTwoDigits,
+	// decodeMaxFirst and decodeDigitsFirst agreeing with it are this table's
+	// pin of that incomplete behaviour (#4615).
+	"0.012", "0.05", "0.0012",
 }, undecidable)
 
 // TestDifferential holds each element's decodeN to codec.Decode[N] on
@@ -724,26 +802,30 @@ func FuzzDifferential(f *testing.F) {
 }
 
 // entryAllocs is the testing.AllocsPerRun figure of DecodeDecimal on
-// allocsDocument and of DecodeLessThan on lessThanDocument.
+// allocsDocument, of DecodeLessThan on lessThanDocument and of DecodeDigits
+// on digitsDocument.
 const entryAllocs = 44
 
 // allocsDocument is the document TestDecodeAllocs measures DecodeDecimal and
-// codec.Decode[Decimal] on, and lessThanDocument the one it measures
+// codec.Decode[Decimal] on, lessThanDocument the one it measures
 // DecodeLessThan, whose type's bound is exclusive, and
-// codec.Decode[LessThan] on.
+// codec.Decode[LessThan] on, and digitsDocument the one it measures
+// DecodeDigits, whose type has totalDigits and fractionDigits facets, and
+// codec.Decode[Digits] on.
 const (
 	allocsDocument   = `<decimal xmlns="urn:bignums">-12.50</decimal>`
 	lessThanDocument = `<lessThan xmlns="urn:bignums">-12.50</lessThan>`
+	digitsDocument   = `<digits xmlns="urn:bignums">-12.50</digits>`
 )
 
-// TestDecodeAllocs pins DecodeDecimal's allocations on allocsDocument and
-// DecodeLessThan's on lessThanDocument at entryAllocs, each below
-// codec.Decode's on the same document, the schema and backend built outside
-// the measurement.
+// TestDecodeAllocs pins DecodeDecimal's allocations on allocsDocument,
+// DecodeLessThan's on lessThanDocument and DecodeDigits' on digitsDocument at
+// entryAllocs, each below codec.Decode's on the same document, the schema and
+// backend built outside the measurement.
 func TestDecodeAllocs(t *testing.T) {
 	schema := parseSchema(t)
 	backend := strict.New()
-	data, lessThan := []byte(allocsDocument), []byte(lessThanDocument)
+	data, lessThan, digits := []byte(allocsDocument), []byte(lessThanDocument), []byte(digitsDocument)
 	fast := testing.AllocsPerRun(1000, func() { _, _ = DecodeDecimal(data) })
 	runtime := testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[Decimal](schema, backend, data) })
 	if fast != entryAllocs || fast >= runtime {
@@ -756,4 +838,10 @@ func TestDecodeAllocs(t *testing.T) {
 		t.Errorf("DecodeLessThan: %v allocs/run, want %d, below codec.Decode[LessThan]'s %v", fast, entryAllocs, runtime)
 	}
 	t.Logf("%s: DecodeLessThan %v allocs/run, codec.Decode[LessThan] %v", lessThanDocument, fast, runtime)
+	fast = testing.AllocsPerRun(1000, func() { _, _ = DecodeDigits(digits) })
+	runtime = testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[Digits](schema, backend, digits) })
+	if fast != entryAllocs || fast >= runtime {
+		t.Errorf("DecodeDigits: %v allocs/run, want %d, below codec.Decode[Digits]'s %v", fast, entryAllocs, runtime)
+	}
+	t.Logf("%s: DecodeDigits %v allocs/run, codec.Decode[Digits] %v", digitsDocument, fast, runtime)
 }

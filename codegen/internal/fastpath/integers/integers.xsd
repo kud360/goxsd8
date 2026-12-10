@@ -64,6 +64,29 @@
     </xs:simpleType>
   </xs:element>
   <xs:element name="ten" type="ten"/>
+  <xs:element name="threeDigits">
+    <xs:simpleType>
+      <xs:restriction base="xs:int">
+        <xs:totalDigits value="3"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="capped">
+    <xs:simpleType>
+      <xs:restriction base="xs:int">
+        <xs:totalDigits value="3"/>
+        <xs:maxInclusive value="500"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="cappedFirst">
+    <xs:simpleType>
+      <xs:restriction base="xs:int">
+        <xs:maxInclusive value="500"/>
+        <xs:totalDigits value="3"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
   <xs:simpleType name="oneFive">
     <xs:restriction base="xs:int">
       <xs:enumeration value="1"/>

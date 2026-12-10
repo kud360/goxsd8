@@ -55,6 +55,11 @@ var seeds = []string{
 	// whiteSpace, signs and leading zeros
 	" 42 ", "\t42\n", "\r\n-7\t", "  +8  ", "4 ", "1 2", " ", "", "\u00a042",
 	"-0", "+", "-", "+-1", "--1", "007", "+050", "-00", "-0010", "0000000000000000000000000000000127",
+	// threeDigits, capped and cappedFirst: a signed value of 3 digits and of
+	// 4, a leading zero and a sign beside 3 digits, capped's bound and its
+	// neighbours, the greatest and least counts of 3 and 4 digits, and a value
+	// past xs:int's range that fails both totalDigits and maxInclusive
+	"-123", "-1234", "+0123", "499", "500", "501", "999", "1000", "3000000000",
 	// magnitudes past every bound
 	"99999999999999999999999", "-99999999999999999999999",
 	// decimal lexicals the pattern rejects
@@ -62,7 +67,7 @@ var seeds = []string{
 }
 
 // seedCount is len(seeds), the figure TestDifferential quotes.
-const seedCount = 86
+const seedCount = 95
 
 // typeRule is cvc-type (Structures §3.3.4.4), the rule codec.Decode charges a
 // rejected lexical to, its cause the rule the lexical failed (clause 3.1.3).
@@ -136,27 +141,29 @@ type element struct {
 	// outcome is codecOutcome of codec.Decode[N]'s error on doc.
 	outcome func(schema *xsd.Schema, doc []byte) string
 	// write is, for the value N's integerOf reads lexical as, held false
-	// where it reads none, checkAppend of AppendN on it and whether
-	// codec.Append writes it.
+	// where it reads none or the fast file gives no AppendN, checkAppend of
+	// AppendN on it and whether codec.Append writes it.
 	write func(t testing.TB, schema *xsd.Schema, lexical string) (held, written, codecWrites bool)
 	// appendAllocs is testing.AllocsPerRun of AppendN on the value N's
-	// integerOf reads lexical as, into dst, and of codec.Append on it.
+	// integerOf reads lexical as, into dst, and of codec.Append on it; nil
+	// where the fast file gives no AppendN.
 	appendAllocs func(schema *xsd.Schema, dst []byte, lexical string) (fast, runtime float64)
 }
 
 // elementOf is the element local, whose type is N, named xsiType, whose
 // structuralRows hold valid, and whose fast function and entries are decode,
-// entry and appendEntry.
+// entry and appendEntry, nil for an element the fast file gives no AppendN,
+// whose write holds no value and whose appendAllocs is nil.
 func elementOf[N comparable](local, xsiType, valid string, decode, entry func([]byte) (N, error), appendEntry func([]byte, N) ([]byte, error)) element {
 	name := xsd.QName{Space: "urn:integers", Local: local}
-	return element{
+	el := element{
 		local:   local,
 		valid:   valid,
 		xsiType: xsiType,
 		write: func(t testing.TB, schema *xsd.Schema, lexical string) (held, written, codecWrites bool) {
 			t.Helper()
 			v, held := integerOf[N](lexical)
-			if !held {
+			if !held || appendEntry == nil {
 				return false, false, false
 			}
 			_, cerr := codec.Append(nil, schema, strict.New(), name, v)
@@ -195,6 +202,10 @@ func elementOf[N comparable](local, xsiType, valid string, decode, entry func([]
 			return testing.AllocsPerRun(1000, func() { _, _ = decode(b) })
 		},
 	}
+	if appendEntry == nil {
+		el.appendAllocs = nil
+	}
+	return el
 }
 
 // elements are integers.xsd's top-level elements, in document order.
@@ -216,6 +227,9 @@ var elements = []element{
 	elementOf("oneOrTwo", "", "2", decodeOneOrTwo, DecodeOneOrTwo, AppendOneOrTwo),
 	elementOf("narrowed", "", "1", decodeNarrowed, DecodeNarrowed, AppendNarrowed),
 	elementOf("ten", "i:ten", "10", decodeTen, DecodeTen, AppendTen),
+	elementOf[ThreeDigits]("threeDigits", "", "10", decodeThreeDigits, DecodeThreeDigits, nil),
+	elementOf[Capped]("capped", "", "10", decodeCapped, DecodeCapped, nil),
+	elementOf[CappedFirst]("cappedFirst", "", "10", decodeCappedFirst, DecodeCappedFirst, nil),
 }
 
 // disagreements counts, for lexical on el, a value disagreement where one
@@ -272,7 +286,12 @@ type guardRow struct {
 // the derived one admits narrowed's 3; the enumeration stage run after every
 // bound charges oneOrFive's 7 to maxInclusive, and run before every bound
 // charges oneOrTwo's 7 to enumeration; and ten's member 010 left unfolded
-// rejects 10 and +010.
+// rejects 10 and +010. Then the totalDigits guards issue #4597's acceptance
+// names: a sign counted rejects threeDigits' -123 and +0123, and a leading
+// zero counted rejects +0123; capped's 3000000000, past xs:int's range, is
+// charged totalDigits, ahead of maxInclusive in {facets}, only by a chain
+// that holds the conversion fault through its digits stage and counts the
+// lexical; and cappedFirst's, maxInclusive, ahead of totalDigits.
 var guardRows = []guardRow{
 	{"oneOrFive", "01", ""},
 	{"oneOrFive", "1", ""},
@@ -285,11 +304,17 @@ var guardRows = []guardRow{
 	{"ten", "10", ""},
 	{"ten", "+010", ""},
 	{"ten", "8", "cvc-enumeration-valid"},
+	{"threeDigits", "-123", ""},
+	{"threeDigits", "+0123", ""},
+	{"threeDigits", "-1234", "cvc-totalDigits-valid"},
+	{"capped", "3000000000", "cvc-totalDigits-valid"},
+	{"capped", "501", "cvc-maxInclusive-valid"},
+	{"cappedFirst", "3000000000", "cvc-maxInclusive-valid"},
 }
 
-// TestEnumerationGuards holds each guardRow's element's decodeN and
-// codec.Decode[N] to the row's outcome.
-func TestEnumerationGuards(t *testing.T) {
+// TestGuards holds each guardRow's element's decodeN and codec.Decode[N] to
+// the row's outcome.
+func TestGuards(t *testing.T) {
 	schema := parseSchema(t)
 	for _, row := range guardRows {
 		i := slices.IndexFunc(elements, func(el element) bool { return el.local == row.local })
@@ -515,7 +540,7 @@ func documentRows(t testing.TB, el element, last bool) []documentRow {
 // validRows and invalidRows are the counts of the documentRows of every
 // element its codec.Decode decodes and does not, the figures TestDecode
 // quotes.
-const validRows, invalidRows = 734, 1198
+const validRows, invalidRows = 965, 1486
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
@@ -616,24 +641,29 @@ func FuzzDecode(f *testing.F) {
 }
 
 // entryAllocs is the testing.AllocsPerRun figure of DecodeInt on
-// allocsDocument and of DecodeInside on insideDocument.
+// allocsDocument, of DecodeInside on insideDocument and of DecodeCapped on
+// cappedDocument.
 const entryAllocs = 36
 
 // allocsDocument is the document TestDecodeAllocs measures DecodeInt and
-// codec.Decode[Int] on, and insideDocument the one it measures DecodeInside,
-// whose type's bounds are exclusive, and codec.Decode[Inside] on.
+// codec.Decode[Int] on, insideDocument the one it measures DecodeInside,
+// whose type's bounds are exclusive, and codec.Decode[Inside] on, and
+// cappedDocument the one it measures DecodeCapped, whose type has a
+// totalDigits facet, and codec.Decode[Capped] on.
 const (
 	allocsDocument = `<int xmlns="urn:integers">42</int>`
 	insideDocument = `<inside xmlns="urn:integers">42</inside>`
+	cappedDocument = `<capped xmlns="urn:integers">42</capped>`
 )
 
-// TestDecodeAllocs pins DecodeInt's allocations on allocsDocument and
-// DecodeInside's on insideDocument at entryAllocs, each below codec.Decode's
-// on the same document, the schema and backend built outside the measurement.
+// TestDecodeAllocs pins DecodeInt's allocations on allocsDocument,
+// DecodeInside's on insideDocument and DecodeCapped's on cappedDocument at
+// entryAllocs, each below codec.Decode's on the same document, the schema and
+// backend built outside the measurement.
 func TestDecodeAllocs(t *testing.T) {
 	schema := parseSchema(t)
 	backend := strict.New()
-	data, inside := []byte(allocsDocument), []byte(insideDocument)
+	data, inside, capped := []byte(allocsDocument), []byte(insideDocument), []byte(cappedDocument)
 	fast := testing.AllocsPerRun(1000, func() { _, _ = DecodeInt(data) })
 	runtime := testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[Int](schema, backend, data) })
 	if fast != entryAllocs || fast >= runtime {
@@ -646,6 +676,12 @@ func TestDecodeAllocs(t *testing.T) {
 		t.Errorf("DecodeInside: %v allocs/run, want %d, below codec.Decode[Inside]'s %v", fast, entryAllocs, runtime)
 	}
 	t.Logf("%s: DecodeInside %v allocs/run, codec.Decode[Inside] %v", insideDocument, fast, runtime)
+	fast = testing.AllocsPerRun(1000, func() { _, _ = DecodeCapped(capped) })
+	runtime = testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[Capped](schema, backend, capped) })
+	if fast != entryAllocs || fast >= runtime {
+		t.Errorf("DecodeCapped: %v allocs/run, want %d, below codec.Decode[Capped]'s %v", fast, entryAllocs, runtime)
+	}
+	t.Logf("%s: DecodeCapped %v allocs/run, codec.Decode[Capped] %v", cappedDocument, fast, runtime)
 }
 
 // integerOf returns the value of N that strconv's ParseUint, for an unsigned
@@ -697,7 +733,7 @@ func checkAppend[N any](t testing.TB, schema *xsd.Schema, name xsd.QName, entry 
 
 // The (element, seed) pairs TestAppend compares on: appendWritten values
 // codec.Append writes and appendUnwritten ones it does not.
-const appendWritten, appendUnwritten = 453, 277
+const appendWritten, appendUnwritten = 506, 333
 
 // TestAppend holds each element's AppendN to codec.Append on strict's
 // backend over the value of each seed integerOf reads, the bounds of every
@@ -747,18 +783,22 @@ func FuzzAppend(f *testing.F) {
 	})
 }
 
-// appendAllocs is the testing.AllocsPerRun figure of each element's AppendN
-// on its valid value, into a dst of capacity 4096.
+// appendAllocs is the testing.AllocsPerRun figure of each AppendN on its
+// element's valid value, into a dst of capacity 4096.
 const appendAllocs = 0
 
-// TestAppendAllocs pins each element's AppendN's allocations on its valid
-// value, into a dst of capacity 4096, at appendAllocs, below codec.Append's on
+// TestAppendAllocs pins the allocations of each element's AppendN, where the
+// fast file gives it one, on its valid value, into a dst of capacity 4096, at
+// appendAllocs, below codec.Append's on
 // the same value and dst, the dst made and the schema and backend built
 // outside the measurement.
 func TestAppendAllocs(t *testing.T) {
 	schema := parseSchema(t)
 	dst := make([]byte, 0, 4096)
 	for _, el := range elements {
+		if el.appendAllocs == nil {
+			continue
+		}
 		fast, runtime := el.appendAllocs(schema, dst, el.valid)
 		if fast != appendAllocs || fast >= runtime {
 			t.Errorf("%s: AppendN %v allocs/run, want %d, below codec.Append's %v", el.local, fast, appendAllocs, runtime)

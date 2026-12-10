@@ -779,6 +779,333 @@ func DecodeTally(data []byte) (Tally, error) {
 	return v, nil
 }
 
+// DecodeDigits is generated from element {urn:bignums}digits declared at bignums.xsd:141:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDigits(data []byte) (Digits, error) {
+	var zero Digits
+	lexical, ok := rootContent(data, "urn:bignums", "digits")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeDigits(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeDigits is generated from element {urn:bignums}digits declared at bignums.xsd:141:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Digits,
+// then compares that value with the totalDigits and fractionDigits of its {facets}.
+func decodeDigits(lexical []byte) (Digits, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Digits
+	v, err := parseDecimal(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if n, _ := countDigits(normalized); n > 3 {
+		return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 3, but cvc-totalDigits-valid requires at most that many", normalized, n)
+	}
+	if _, n := countDigits(normalized); n > 1 {
+		return zero, xsderr.New(ruleFractionDigitsValid, xsderr.Loc{}, "%q has %d fraction digits, more than the fractionDigits facet's {value} 1, but cvc-fractionDigits-valid requires at most that many", normalized, n)
+	}
+	return Digits(v), nil
+}
+
+// DecodeTwoDigits is generated from element {urn:bignums}twoDigits declared at bignums.xsd:149:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTwoDigits(data []byte) (TwoDigits, error) {
+	var zero TwoDigits
+	lexical, ok := rootContent(data, "urn:bignums", "twoDigits")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeTwoDigits(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeTwoDigits is generated from element {urn:bignums}twoDigits declared at bignums.xsd:149:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a TwoDigits,
+// then compares that value with the totalDigits of its {facets}.
+func decodeTwoDigits(lexical []byte) (TwoDigits, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero TwoDigits
+	v, err := parseDecimal(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if n, _ := countDigits(normalized); n > 2 {
+		return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 2, but cvc-totalDigits-valid requires at most that many", normalized, n)
+	}
+	return TwoDigits(v), nil
+}
+
+// DecodeWhole is generated from element {urn:bignums}whole declared at bignums.xsd:156:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeWhole(data []byte) (Whole, error) {
+	var zero Whole
+	lexical, ok := rootContent(data, "urn:bignums", "whole")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeWhole(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeWhole is generated from element {urn:bignums}whole declared at bignums.xsd:156:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Whole,
+// then compares that value with the fractionDigits of its {facets}.
+func decodeWhole(lexical []byte) (Whole, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Whole
+	v, err := parseDecimal(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if _, n := countDigits(normalized); n > 0 {
+		return zero, xsderr.New(ruleFractionDigitsValid, xsderr.Loc{}, "%q has %d fraction digits, more than the fractionDigits facet's {value} 0, but cvc-fractionDigits-valid requires at most that many", normalized, n)
+	}
+	return Whole(v), nil
+}
+
+// DecodeSingle is generated from element {urn:bignums}single declared at bignums.xsd:163:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSingle(data []byte) (Single, error) {
+	var zero Single
+	lexical, ok := rootContent(data, "urn:bignums", "single")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeSingle(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeSingle is generated from element {urn:bignums}single declared at bignums.xsd:163:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Single,
+// then compares that value with the totalDigits and fractionDigits of its {facets}.
+func decodeSingle(lexical []byte) (Single, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Single
+	v, err := parseDecimal(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if n, _ := countDigits(normalized); n > 1 {
+		return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 1, but cvc-totalDigits-valid requires at most that many", normalized, n)
+	}
+	if _, n := countDigits(normalized); n > 0 {
+		return zero, xsderr.New(ruleFractionDigitsValid, xsderr.Loc{}, "%q has %d fraction digits, more than the fractionDigits facet's {value} 0, but cvc-fractionDigits-valid requires at most that many", normalized, n)
+	}
+	return Single(v), nil
+}
+
+// DecodeMaxFirst is generated from element {urn:bignums}maxFirst declared at bignums.xsd:171:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMaxFirst(data []byte) (MaxFirst, error) {
+	var zero MaxFirst
+	lexical, ok := rootContent(data, "urn:bignums", "maxFirst")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeMaxFirst(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeMaxFirst is generated from element {urn:bignums}maxFirst declared at bignums.xsd:171:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a MaxFirst,
+// then compares that value with the bounds and totalDigits of its {facets}.
+func decodeMaxFirst(lexical []byte) (MaxFirst, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero MaxFirst
+	v, err := parseDecimal(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if compareDecimal(normalized, "5") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 5, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if n, _ := countDigits(normalized); n > 1 {
+		return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 1, but cvc-totalDigits-valid requires at most that many", normalized, n)
+	}
+	return MaxFirst(v), nil
+}
+
+// DecodeDigitsFirst is generated from element {urn:bignums}digitsFirst declared at bignums.xsd:179:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDigitsFirst(data []byte) (DigitsFirst, error) {
+	var zero DigitsFirst
+	lexical, ok := rootContent(data, "urn:bignums", "digitsFirst")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeDigitsFirst(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeDigitsFirst is generated from element {urn:bignums}digitsFirst declared at bignums.xsd:179:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a DigitsFirst,
+// then compares that value with the totalDigits and bounds of its {facets}.
+func decodeDigitsFirst(lexical []byte) (DigitsFirst, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero DigitsFirst
+	v, err := parseDecimal(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if n, _ := countDigits(normalized); n > 1 {
+		return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 1, but cvc-totalDigits-valid requires at most that many", normalized, n)
+	}
+	if compareDecimal(normalized, "5") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 5, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return DigitsFirst(v), nil
+}
+
+// DecodeHundreds is generated from element {urn:bignums}hundreds declared at bignums.xsd:187:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHundreds(data []byte) (Hundreds, error) {
+	var zero Hundreds
+	lexical, ok := rootContent(data, "urn:bignums", "hundreds")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeHundreds(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeHundreds is generated from element {urn:bignums}hundreds declared at bignums.xsd:187:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern, maps it to a Hundreds, returning the mapping's
+// rejection, then compares it with the totalDigits of its {facets}.
+func decodeHundreds(lexical []byte) (Hundreds, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Hundreds
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInteger(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if n, _ := countDigits(normalized); n > 3 {
+		return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 3, but cvc-totalDigits-valid requires at most that many", normalized, n)
+	}
+	return Hundreds(v), err
+}
+
+// DecodeMeasure is generated from element {urn:bignums}measure declared at bignums.xsd:194:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMeasure(data []byte) (Measure, error) {
+	var zero, v Measure
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:bignums", "measure", [2]string{"", "price"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "price"}:
+						s, err := decodeMeasurePrice([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Price = &s
+					}
+				}
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:bignums", "qty"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeMeasureQty(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Qty = append(v.Qty, s)
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseInteger is the function an Emitter writes for big.Int.
 func parseInteger(lexical []byte) (big.Int, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -919,6 +1246,44 @@ func decodeTallyQty(lexical []byte) (big.Int, error) {
 	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
 	if compareInteger(normalized, "1") != 0 && compareInteger(normalized, "2") != 0 {
 		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return big.Int(v), err
+}
+
+// decodeMeasurePrice collapses the whiteSpace of a lexical, maps it to a value of
+// type big.Rat, then compares that value with the fractionDigits of its type's
+// {facets}.
+func decodeMeasurePrice(lexical []byte) (big.Rat, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero big.Rat
+	v, err := parseDecimal(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if _, n := countDigits(normalized); n > 2 {
+		return zero, xsderr.New(ruleFractionDigitsValid, xsderr.Loc{}, "%q has %d fraction digits, more than the fractionDigits facet's {value} 2, but cvc-fractionDigits-valid requires at most that many", normalized, n)
+	}
+	return big.Rat(v), nil
+}
+
+// decodeMeasureQty collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern, maps it to a value of type big.Int, returning the
+// mapping's rejection, then compares it with the totalDigits of its type's
+// {facets}.
+func decodeMeasureQty(lexical []byte) (big.Int, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero big.Int
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInteger(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if n, _ := countDigits(normalized); n > 2 {
+		return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 2, but cvc-totalDigits-valid requires at most that many", normalized, n)
 	}
 	return big.Int(v), err
 }
@@ -1113,6 +1478,46 @@ func compareDecimal(lexical []byte, bound string) int {
 		}
 	}
 	return sign * cmp.Compare(len(fraction), len(boundFraction))
+}
+
+// ruleTotalDigitsValid is totalDigits Valid (Datatypes §4.3.11.3).
+const ruleTotalDigitsValid xsderr.Rule = "cvc-totalDigits-valid"
+
+// ruleFractionDigitsValid is fractionDigits Valid (Datatypes §4.3.12.3).
+const ruleFractionDigitsValid xsderr.Rule = "cvc-fractionDigits-valid"
+
+// countDigits answers the total and fraction digits codec's runtime path
+// counts for the value of lexical, which is in xs:decimal's lexical space. It
+// reads sign, integer digits and fractional digits and converts none: leading
+// integer zeros and trailing fractional zeros stripped, total is the digits
+// left less the fraction's leading zeros where no integer digit is left, and 1
+// for zero, and fraction the fractional digits left.
+func countDigits(lexical []byte) (total, fraction int) {
+	if lexical[0] == '-' || lexical[0] == '+' {
+		lexical = lexical[1:]
+	}
+	whole, frac := lexical, lexical[len(lexical):]
+	for i, c := range lexical {
+		if c == '.' {
+			whole, frac = lexical[:i], lexical[i+1:]
+		}
+	}
+	for len(frac) > 0 && frac[len(frac)-1] == '0' {
+		frac = frac[:len(frac)-1]
+	}
+	for len(whole) > 0 && whole[0] == '0' {
+		whole = whole[1:]
+	}
+	total = len(whole) + len(frac)
+	if len(whole) == 0 {
+		for i := 0; i < len(frac) && frac[i] == '0'; i++ {
+			total--
+		}
+	}
+	if total == 0 {
+		total = 1
+	}
+	return total, len(frac)
 }
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,

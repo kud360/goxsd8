@@ -93,3 +93,6 @@ type PatEnum []int32
 
 // Picks is generated from element {urn:lists}picks declared at lists.xsd:228:3.
 type Picks []int8
+
+// Cents is generated from element {urn:lists}cents declared at lists.xsd:241:3.
+type Cents []big.Rat
