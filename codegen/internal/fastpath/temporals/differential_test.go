@@ -5,9 +5,11 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"math/big"
 	"reflect"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/codec"
@@ -440,6 +442,58 @@ func TestDecode(t *testing.T) {
 	for _, row := range scheduleRows {
 		check(schedule, []byte(row.doc), row.codec)
 	}
+}
+
+// TestInstant holds the fast file's instant, timeOnTimeline (Datatypes
+// §E.3.4), to package time's Unix seconds, both in the proleptic Gregorian
+// calendar with a year 0: for every day from -0801-01-01 through 0801-12-31,
+// and of each year from 1599 through 2401, at 00:00:00 and at
+// 23:59:59.5+14:00; and with each property absent in turn, filled from
+// 1972-12-31T00:00:00, an absent day the last of its (year, month), of each
+// month of each year from -0401 through 0401, of each year of these ranges, of
+// each month of 1972 and of each of its days of December.
+func TestInstant(t *testing.T) {
+	half := big.NewRat(1, 2)
+	want := func(at time.Time) *big.Rat {
+		return new(big.Rat).SetInt64(at.Unix())
+	}
+	check := func(got, want *big.Rat, what string) {
+		t.Helper()
+		if got.Cmp(want) != 0 {
+			t.Fatalf("instant(%s) = %s, want %s", what, got.RatString(), want.RatString())
+		}
+	}
+	days := func(from, through int, each func(time.Time)) {
+		for at := time.Date(from, 1, 1, 0, 0, 0, 0, time.UTC); at.Year() <= through; at = at.AddDate(0, 0, 1) {
+			each(at)
+		}
+	}
+	whole := func(at time.Time) {
+		y := big.NewInt(int64(at.Year()))
+		m, d := uint8(at.Month()), uint8(at.Day())
+		check(instant(y, &m, &d, nil, nil, nil, nil), want(at), at.Format("2006-01-02"))
+		h, mi := uint8(23), uint8(59)
+		offset := int16(14 * 60)
+		got := instant(y, &m, &d, &h, &mi, new(big.Rat).Add(big.NewRat(59, 1), half), &offset)
+		check(got, new(big.Rat).Add(want(at.Add(23*time.Hour+59*time.Minute+59*time.Second-14*time.Hour)), half), at.Format("2006-01-02")+"T23:59:59.5+14:00")
+	}
+	days(-801, 801, whole)
+	days(1599, 2401, whole)
+	for year := -401; year <= 401; year++ {
+		y := big.NewInt(int64(year))
+		for month := uint8(1); month <= 12; month++ {
+			last := time.Date(year, time.Month(month)+1, 0, 0, 0, 0, 0, time.UTC)
+			check(instant(y, &month, nil, nil, nil, nil, nil), want(last), fmt.Sprintf("%d-%02d", year, month))
+		}
+		check(instant(y, nil, nil, nil, nil, nil, nil), want(time.Date(year, 12, 31, 0, 0, 0, 0, time.UTC)), fmt.Sprint(year))
+	}
+	for month := uint8(1); month <= 12; month++ {
+		check(instant(nil, &month, nil, nil, nil, nil, nil), want(time.Date(1972, time.Month(month)+1, 0, 0, 0, 0, 0, time.UTC)), fmt.Sprintf("--%02d", month))
+	}
+	for day := uint8(1); day <= 31; day++ {
+		check(instant(nil, nil, &day, nil, nil, nil, nil), want(time.Date(1972, 12, int(day), 0, 0, 0, 0, time.UTC)), fmt.Sprintf("---%02d", day))
+	}
+	check(instant(nil, nil, nil, nil, nil, nil, nil), want(time.Date(1972, 12, 31, 0, 0, 0, 0, time.UTC)), "no property")
 }
 
 // TestParseDateLeapDay is the leaf row of xs:date's Emitter function alone:
