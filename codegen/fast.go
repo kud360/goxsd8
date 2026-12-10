@@ -342,27 +342,28 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 // rootContentSource is the document stage of each Decode function of a
 // simpleRoot or a listRoot, which runs ahead of its decodeN.
 const rootContentSource = `
-// rootContent returns the character content of data's document element, ok
-// true, when data is a well-formed document whose document element has the
-// expanded name {space}local (cvc-elt clause 1), carries no attribute but
-// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil nor
-// xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
-// element (cvc-type clause 3.1.2); ok is false for any other data.
-func rootContent(data []byte, space, local string) (content []byte, ok bool) {
-	r := xmltree.NewReader("", bytes.NewReader(data))
+// rootContent returns the character content of data's document element, and
+// the Reader that read data to its end, ok true, when data is a well-formed
+// document whose document element has the expanded name {space}local (cvc-elt
+// clause 1), carries no attribute but xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation, so neither xsi:nil nor xsi:type (cvc-elt
+// clauses 3 and 4, cvc-type clause 3.1.1), and holds no element (cvc-type
+// clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string) (content []byte, r *xmltree.Reader, ok bool) {
+	r = xmltree.NewReader("", bytes.NewReader(data))
 	inRoot := false
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
-			return content, true
+			return content, r, true
 		}
 		if err != nil {
-			return nil, false
+			return nil, nil, false
 		}
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			if inRoot || !admitted(n, space, local) {
-				return nil, false
+				return nil, nil, false
 			}
 			inRoot = true
 		case *xmltree.CharData:
@@ -756,6 +757,14 @@ func (ls leafStages) whiteSpace() whiteSpace {
 	return collapseWS
 }
 
+// identity is ls's identity role: a stringStages' own, and noIdentity for
+// every other chain. chainStages is a closed sum, so its type assertion is
+// STYLE T2's sealed-sum exception.
+func (ls leafStages) identity() identity {
+	s, _ := ls.stages.(stringStages)
+	return s.identity
+}
+
 // bare reports whether ls maps a lexical through the Emitter's function alone:
 // a stringStages whose whiteSpace is preserve and which has no pattern stage,
 // no length stage and no enumeration stage.
@@ -821,7 +830,7 @@ type chainStages interface{ isChainStages() }
 
 // stringStages is the whiteSpace stage and the length and enumeration stages a
 // string chain runs around its leafStages' pattern stages and the Emitter's
-// function.
+// function, and the identity role of the chain's type.
 type stringStages struct {
 	// whiteSpace is the stage ahead of the pattern stages.
 	whiteSpace whiteSpace
@@ -829,7 +838,27 @@ type stringStages struct {
 	// enumeration facets, in {facets} order, each testing the string the
 	// Emitter's function returned.
 	stages []stringStage
+	// identity is the builtin identityRole finds on the type's {base type
+	// definition} chain, which no stage tests: the package doc's "# The
+	// Emitter seam" states what a fast function does with each.
+	identity identity
 }
+
+// identity is the role a value of a string chain plays in cvc-id or
+// cvc-simple-type clause 3, by the one of xs:ID, xs:IDREF and xs:ENTITY its
+// type is or derives from, the zero value being none of them.
+type identity uint8
+
+const (
+	// noIdentity is a type deriving from none of the three.
+	noIdentity identity = iota
+	// idIdentity is xs:ID's.
+	idIdentity
+	// idrefIdentity is xs:IDREF's.
+	idrefIdentity
+	// entityIdentity is xs:ENTITY's.
+	entityIdentity
+)
 
 func (stringStages) isChainStages() {}
 
@@ -1317,7 +1346,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		switch c := f.content.(type) {
 		case simpleRoot:
 			if entry {
-				decodes.WriteString(f.rootEntry())
+				decodes.WriteString(f.rootEntry(entityTest(c.leafStages, "string(v)", 1)))
 				roots = true
 			}
 			fmt.Fprintf(&decodes, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n%s", c.header, f.name, chain(c.leafStages, parse(c.leaf, f.name), f.name, "pattern"+f.name))
@@ -1331,7 +1360,11 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 			decodes.WriteString(f.rootAppend(stages, canonical(c.leaf, f.name), c.leaf.target))
 		case listRoot:
 			if entry {
-				decodes.WriteString(f.rootEntry())
+				entity := entityTest(c.item, "item", 2)
+				if entity != "" {
+					entity = "\tfor _, item := range v {\n" + entity + "\t}\n"
+				}
+				decodes.WriteString(f.rootEntry(entity))
 				roots = true
 			}
 			src, paths := c.decodeSource(f.name, leafFunction(c.item, f.name, "decode"+f.name+"Item"))
@@ -1423,13 +1456,19 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 }
 
 // rootEntry renders the DecodeN of a simpleRoot or a listRoot: rootContent's
-// document stage, then decodeN, either failing being errUndecided with N's
+// document stage, then decodeN, then, where entity is not empty, entity, the
+// statements testing v, decodeN's value, against r, rootContent's Reader, as
+// entityTest renders them; any of them failing being errUndecided with N's
 // zero value.
-func (f fastFunc) rootEntry() string {
+func (f fastFunc) rootEntry(entity string) string {
+	reader := "_"
+	if entity != "" {
+		reader = "r"
+	}
 	return fmt.Sprintf(`
 %sfunc Decode%[2]s(data []byte) (%[2]s, error) {
 	var zero %[2]s
-	lexical, ok := rootContent(data, %[3]q, %[4]q)
+	lexical, %[5]s, ok := rootContent(data, %[3]q, %[4]q)
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1437,9 +1476,22 @@ func (f fastFunc) rootEntry() string {
 	if err != nil {
 		return zero, errUndecided
 	}
-	return v, nil
+%[6]s	return v, nil
 }
-`, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local)
+`, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local, reader, entity)
+}
+
+// entityTest renders, where ls's identity role is entityIdentity, the
+// statement that x, a string ls's leaf mapped, names an unparsed entity the
+// Reader r read, returning N's zero value and errUndecided where it does not
+// (cvc-simple-type clause 3), indented by indent tabs; and "" for any other
+// ls.
+func entityTest(ls leafStages, x string, indent int) string {
+	if ls.identity() != entityIdentity {
+		return ""
+	}
+	tabs := strings.Repeat("\t", indent)
+	return fmt.Sprintf("%sif !r.HasUnparsedEntity(%s) {\n%[1]s\treturn zero, errUndecided\n%[1]s}\n", tabs, x)
 }
 
 // decodeSource renders the decodeN of c, a listRoot whose type is n, item
@@ -1516,7 +1568,10 @@ func (c listRoot) decodeSource(n, item string) (string, []string) {
 // the document element carries one, and, in each particle's field, the value
 // that particle's function maps the character content of each child it matched
 // to: appended in document order where the particle is repeated, a pointer to
-// it where it is optional and not repeated, and itself otherwise.
+// it where it is optional and not repeated, and itself otherwise. A value a
+// member of identity role entityIdentity maps is tested by entityTest against
+// the Reader as soon as it is mapped, and, once every child is matched, the
+// values of members of role idrefIdentity by idrefTest.
 func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) string {
 	var names, attributes, starts, ends strings.Builder
 	var present []string
@@ -1526,7 +1581,7 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) stri
 		if u.required {
 			value = "s"
 		}
-		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n\t\t\t\t\t\ts, err := %s([]byte(a.Value()))\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t\t}\n\t\t\t\t\t\tv.%s = %s\n", u.name.Space, u.name.Local, uses[j], u.field, value)
+		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n\t\t\t\t\t\ts, err := %s([]byte(a.Value()))\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t\t}\n%s\t\t\t\t\t\tv.%s = %s\n", u.name.Space, u.name.Local, uses[j], entityTest(u.leafStages, "s", 6), u.field, value)
 		if u.required {
 			fmt.Fprintf(&attributes, "\t\t\t\t\t\thas%s = true\n", u.field)
 			present = append(present, "has"+u.field)
@@ -1562,7 +1617,7 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) stri
 			assign = fmt.Sprintf("v.%s = s", p.field)
 		}
 		fmt.Fprintf(&starts, "\t\t\tcase depth == 1 && %s && admitted(n, %q, %q):\n\t\t\t\tparticle = %d\n", follows, p.name.Space, p.name.Local, i)
-		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\t%s\n", i, particles[i], assign)
+		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n%s\t\t\t\t%s\n", i, particles[i], entityTest(p.leafStages, "s", 4), assign)
 	}
 	// complete is the test that every particle after the last child's is
 	// optional, required now the index of the last particle that is not:
@@ -1618,10 +1673,57 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) stri
 %[8]s			}
 		}
 	}
-%[9]s	return v, nil
+%[9]s%[10]s	return v, nil
 }
 `, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local,
-		names.String(), start, starts.String(), ends.String(), complete)
+		names.String(), start, starts.String(), ends.String(), complete, c.idrefTest())
+}
+
+// idrefTest renders the test the DecodeN of c makes, once every child is
+// matched, of each value a member of identity role idrefIdentity holds, in
+// children and then uses order: that some member of role idIdentity holds an
+// equal value, by the closure identified, which tests those members in the
+// same order, a missing value failing it and returning N's zero value and
+// errUndecided (cvc-id clause 1). It tests no ID value against another. It is
+// "" where c has no member of role idrefIdentity.
+func (c elementOnly) idrefTest() string {
+	// holds are the expressions testing whether a member of role idIdentity
+	// holds id, and refs the statements testing each value a member of role
+	// idrefIdentity holds by identified; add renders the member whose leaf is
+	// ls, whose field is field, and whose occurrence is optional, a pointer,
+	// or repeated, a slice, into the one its role names.
+	var holds []string
+	var refs strings.Builder
+	add := func(ls leafStages, field string, optional, repeated bool) {
+		switch {
+		case ls.identity() == idIdentity && repeated:
+			holds = append(holds, fmt.Sprintf("slices.Contains(v.%s, id)", field))
+		case ls.identity() == idIdentity && optional:
+			holds = append(holds, fmt.Sprintf("v.%s != nil && *v.%[1]s == id", field))
+		case ls.identity() == idIdentity:
+			holds = append(holds, fmt.Sprintf("v.%s == id", field))
+		case ls.identity() == idrefIdentity && repeated:
+			fmt.Fprintf(&refs, "\tfor _, ref := range v.%s {\n\t\tif !identified(ref) {\n\t\t\treturn zero, errUndecided\n\t\t}\n\t}\n", field)
+		case ls.identity() == idrefIdentity && optional:
+			fmt.Fprintf(&refs, "\tif v.%s != nil && !identified(*v.%[1]s) {\n\t\treturn zero, errUndecided\n\t}\n", field)
+		case ls.identity() == idrefIdentity:
+			fmt.Fprintf(&refs, "\tif !identified(v.%s) {\n\t\treturn zero, errUndecided\n\t}\n", field)
+		}
+	}
+	for _, p := range c.children {
+		add(p.leafStages, p.field, p.optional && !p.repeated, p.repeated)
+	}
+	for _, u := range c.uses {
+		add(u.leafStages, u.field, !u.required, false)
+	}
+	if refs.Len() == 0 {
+		return ""
+	}
+	held := "false"
+	if len(holds) > 0 {
+		held = strings.Join(holds, " ||\n\t\t\t")
+	}
+	return fmt.Sprintf("\t// identified reports whether a field of an xs:ID leaf holds id.\n\tidentified := func(id string) bool {\n\t\treturn %s\n\t}\n%s", held, refs.String())
 }
 
 // indexWithin renders the test that the index particle is at least first and
@@ -1992,12 +2094,13 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, b
 
 // simpleRootOf returns the simpleRoot of st, the governing type of the
 // top-level element declaration decl, whose type the walk named name, where
-// atomicLeaf admits st under b. Its header names decl and its Loc, rendered
-// against base, and st, and states the stages of st's chain as chainSteps
-// does.
+// atomicLeaf admits st under b and st's identity role is neither idIdentity
+// nor idrefIdentity, which the package doc's "# The Emitter seam" declines at
+// a document element. Its header names decl and its Loc, rendered against
+// base, and st, and states the stages of st's chain as chainSteps does.
 func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (simpleRoot, bool, error) {
 	ls, ok, err := e.atomicLeaf(st, b)
-	if err != nil || !ok {
+	if err != nil || !ok || ls.identity() == idIdentity || ls.identity() == idrefIdentity {
 		return simpleRoot{}, false, err
 	}
 	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(base, decl.Loc()), commentLines("It "+chainSteps(ls, "a lexical of "+typeName(st), "a "+name)+"."))
@@ -2049,7 +2152,8 @@ func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, b
 // listRootOf returns the listRoot of st, a simple type of {variety} list
 // governing the top-level element declaration decl, whose type the walk named
 // name, where the package doc's "# The Emitter seam" admits st: memberLeaf
-// admits its {item type definition} under b, patternOf compiles each of its
+// admits its {item type definition} under b, with an identity role neither
+// idIdentity nor idrefIdentity, patternOf compiles each of its
 // pattern facets, lengthLimitOf reads each of its length, minLength and
 // maxLength facets, and enumStageOf maps each member of its enumeration
 // facet; a whiteSpace facet must be collapse, and any other facet kind
@@ -2062,7 +2166,7 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 		return listRoot{}, false, err
 	}
 	ls, ok, err := e.memberLeaf(item, b)
-	if err != nil || !ok {
+	if err != nil || !ok || ls.identity() == idIdentity || ls.identity() == idrefIdentity {
 		return listRoot{}, false, err
 	}
 	eff, err := st.EffectiveFacets(e.schema)
@@ -2541,8 +2645,9 @@ func temporalFacets(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 // seam" says st gets no fast function. It first declines st unless its
 // {primitive type definition} is, by identity, the schema's builtin
 // xs:string: goshape.AtomicType gives xs:anyURI and the special types
-// AtomicString too. It then declines st where identityRole finds xs:ID,
-// xs:IDREF or xs:ENTITY on its {base type definition} chain. Its one
+// AtomicString too. It records the role identityRole finds on st's {base type
+// definition} chain, which the package doc's "# The Emitter seam" says what a
+// fast function does with, and declines nothing for it. Its one
 // whiteSpace facet, which it requires, is its whiteSpace stage, preserve,
 // replace or collapse; each pattern facet, one per derivation step, one of
 // patterns, the regular expression patternOf compiles from its values, the
@@ -2558,14 +2663,15 @@ func stringStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) (st
 	if err != nil || primitive == nil || xsd.TypeDefinition(primitive) != builtin {
 		return stringStages{}, nil, false, err
 	}
-	if role, err := identityRole(schema, st); err != nil || role {
+	role, err := identityRole(schema, st)
+	if err != nil {
 		return stringStages{}, nil, false, err
 	}
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
 		return stringStages{}, nil, false, err
 	}
-	var stages stringStages
+	stages := stringStages{identity: role}
 	var patterns []*regexp.Regexp
 	for _, ef := range eff {
 		switch ef.Facet().Kind() {
@@ -2608,30 +2714,31 @@ func stringStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) (st
 	return stages, patterns, true, nil
 }
 
-// identityRole reports whether the schema's builtin xs:ID, xs:IDREF or
-// xs:ENTITY, compared by identity, lies on the {base type definition} chain of
-// st, st itself included, which the package doc's "# The Emitter seam" says
-// gives st no fast function. The walk carries no cycle guard (STYLE D4): Phase
-// B rejects every circular chain, and xs:anySimpleType, the one type with no
-// base, ends it.
-func identityRole(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
-	var roles []xsd.TypeDefinition
-	for _, local := range []string{"ID", "IDREF", "ENTITY"} {
-		if td, ok := schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: local}); ok {
-			roles = append(roles, td)
-		}
+// identityRole returns the identity of the first of the schema's builtin
+// xs:ID, xs:IDREF and xs:ENTITY, compared by identity, on the {base type
+// definition} chain of st, st itself included, and noIdentity where none lies
+// on it: each restricts xs:NCName directly, so a chain holds at most one. The
+// package doc's "# The Emitter seam" states what a fast function does with the
+// role. The walk carries no cycle guard (STYLE D4): Phase B rejects every
+// circular chain, and xs:anySimpleType, the one type with no base, ends it.
+func identityRole(schema *xsd.Schema, st *xsd.SimpleType) (identity, error) {
+	// roles holds each builtin the schema has, in the order of identity's
+	// values, so roles[i] plays identity i+1.
+	var roles [3]xsd.TypeDefinition
+	for i, local := range []string{"ID", "IDREF", "ENTITY"} {
+		roles[i], _ = schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: local})
 	}
 	for t := st; t != nil; {
-		if slices.Contains(roles, xsd.TypeDefinition(t)) {
-			return true, nil
+		if i := slices.Index(roles[:], xsd.TypeDefinition(t)); i >= 0 {
+			return identity(i + 1), nil
 		}
 		base, err := t.Base(schema)
 		if err != nil {
-			return false, err
+			return noIdentity, err
 		}
 		t = base
 	}
-	return false, nil
+	return noIdentity, nil
 }
 
 // integerStagesOf classifies the effective facets of st, whose Go type is the

@@ -22,7 +22,7 @@ import (
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLong(data []byte) (Long, error) {
 	var zero Long
-	lexical, ok := rootContent(data, "urn:integers", "long")
+	lexical, _, ok := rootContent(data, "urn:integers", "long")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -81,7 +81,7 @@ func AppendLong(dst []byte, v Long) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeInt(data []byte) (Int, error) {
 	var zero Int
-	lexical, ok := rootContent(data, "urn:integers", "int")
+	lexical, _, ok := rootContent(data, "urn:integers", "int")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -140,7 +140,7 @@ func AppendInt(dst []byte, v Int) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeShort(data []byte) (Short, error) {
 	var zero Short
-	lexical, ok := rootContent(data, "urn:integers", "short")
+	lexical, _, ok := rootContent(data, "urn:integers", "short")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -199,7 +199,7 @@ func AppendShort(dst []byte, v Short) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeByte(data []byte) (Byte, error) {
 	var zero Byte
-	lexical, ok := rootContent(data, "urn:integers", "byte")
+	lexical, _, ok := rootContent(data, "urn:integers", "byte")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -258,7 +258,7 @@ func AppendByte(dst []byte, v Byte) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUnsignedLong(data []byte) (UnsignedLong, error) {
 	var zero UnsignedLong
-	lexical, ok := rootContent(data, "urn:integers", "unsignedLong")
+	lexical, _, ok := rootContent(data, "urn:integers", "unsignedLong")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -317,7 +317,7 @@ func AppendUnsignedLong(dst []byte, v UnsignedLong) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUnsignedInt(data []byte) (UnsignedInt, error) {
 	var zero UnsignedInt
-	lexical, ok := rootContent(data, "urn:integers", "unsignedInt")
+	lexical, _, ok := rootContent(data, "urn:integers", "unsignedInt")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -376,7 +376,7 @@ func AppendUnsignedInt(dst []byte, v UnsignedInt) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUnsignedShort(data []byte) (UnsignedShort, error) {
 	var zero UnsignedShort
-	lexical, ok := rootContent(data, "urn:integers", "unsignedShort")
+	lexical, _, ok := rootContent(data, "urn:integers", "unsignedShort")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -435,7 +435,7 @@ func AppendUnsignedShort(dst []byte, v UnsignedShort) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUnsignedByte(data []byte) (UnsignedByte, error) {
 	var zero UnsignedByte
-	lexical, ok := rootContent(data, "urn:integers", "unsignedByte")
+	lexical, _, ok := rootContent(data, "urn:integers", "unsignedByte")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -494,7 +494,7 @@ func AppendUnsignedByte(dst []byte, v UnsignedByte) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodePercent(data []byte) (Percent, error) {
 	var zero Percent
-	lexical, ok := rootContent(data, "urn:integers", "percent")
+	lexical, _, ok := rootContent(data, "urn:integers", "percent")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -553,7 +553,7 @@ func AppendPercent(dst []byte, v Percent) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeTenth(data []byte) (Tenth, error) {
 	var zero Tenth
-	lexical, ok := rootContent(data, "urn:integers", "tenth")
+	lexical, _, ok := rootContent(data, "urn:integers", "tenth")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -612,7 +612,7 @@ func AppendTenth(dst []byte, v Tenth) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeBelowHundred(data []byte) (BelowHundred, error) {
 	var zero BelowHundred
-	lexical, ok := rootContent(data, "urn:integers", "belowHundred")
+	lexical, _, ok := rootContent(data, "urn:integers", "belowHundred")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -674,7 +674,7 @@ func AppendBelowHundred(dst []byte, v BelowHundred) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeInside(data []byte) (Inside, error) {
 	var zero Inside
-	lexical, ok := rootContent(data, "urn:integers", "inside")
+	lexical, _, ok := rootContent(data, "urn:integers", "inside")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -739,7 +739,7 @@ func AppendInside(dst []byte, v Inside) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeInterior(data []byte) (Interior, error) {
 	var zero Interior
-	lexical, ok := rootContent(data, "urn:integers", "interior")
+	lexical, _, ok := rootContent(data, "urn:integers", "interior")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -804,7 +804,7 @@ func AppendInterior(dst []byte, v Interior) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeOneOrFive(data []byte) (OneOrFive, error) {
 	var zero OneOrFive
-	lexical, ok := rootContent(data, "urn:integers", "oneOrFive")
+	lexical, _, ok := rootContent(data, "urn:integers", "oneOrFive")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -869,7 +869,7 @@ func AppendOneOrFive(dst []byte, v OneOrFive) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeOneOrTwo(data []byte) (OneOrTwo, error) {
 	var zero OneOrTwo
-	lexical, ok := rootContent(data, "urn:integers", "oneOrTwo")
+	lexical, _, ok := rootContent(data, "urn:integers", "oneOrTwo")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -934,7 +934,7 @@ func AppendOneOrTwo(dst []byte, v OneOrTwo) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNarrowed(data []byte) (Narrowed, error) {
 	var zero Narrowed
-	lexical, ok := rootContent(data, "urn:integers", "narrowed")
+	lexical, _, ok := rootContent(data, "urn:integers", "narrowed")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -999,7 +999,7 @@ func AppendNarrowed(dst []byte, v Narrowed) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeTen(data []byte) (Ten, error) {
 	var zero Ten
-	lexical, ok := rootContent(data, "urn:integers", "ten")
+	lexical, _, ok := rootContent(data, "urn:integers", "ten")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1064,7 +1064,7 @@ func AppendTen(dst []byte, v Ten) ([]byte, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeThreeDigits(data []byte) (ThreeDigits, error) {
 	var zero ThreeDigits
-	lexical, ok := rootContent(data, "urn:integers", "threeDigits")
+	lexical, _, ok := rootContent(data, "urn:integers", "threeDigits")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1111,7 +1111,7 @@ func decodeThreeDigits(lexical []byte) (ThreeDigits, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeCapped(data []byte) (Capped, error) {
 	var zero Capped
-	lexical, ok := rootContent(data, "urn:integers", "capped")
+	lexical, _, ok := rootContent(data, "urn:integers", "capped")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1157,7 +1157,7 @@ func decodeCapped(lexical []byte) (Capped, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeCappedFirst(data []byte) (CappedFirst, error) {
 	var zero CappedFirst
-	lexical, ok := rootContent(data, "urn:integers", "cappedFirst")
+	lexical, _, ok := rootContent(data, "urn:integers", "cappedFirst")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1204,7 +1204,7 @@ func decodeCappedFirst(lexical []byte) (CappedFirst, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeTriple(data []byte) (Triple, error) {
 	var zero Triple
-	lexical, ok := rootContent(data, "urn:integers", "triple")
+	lexical, _, ok := rootContent(data, "urn:integers", "triple")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1251,7 +1251,7 @@ func decodeTriple(lexical []byte) (Triple, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeEndsTwo(data []byte) (EndsTwo, error) {
 	var zero EndsTwo
-	lexical, ok := rootContent(data, "urn:integers", "endsTwo")
+	lexical, _, ok := rootContent(data, "urn:integers", "endsTwo")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1301,7 +1301,7 @@ func decodeEndsTwo(lexical []byte) (EndsTwo, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDotted(data []byte) (Dotted, error) {
 	var zero Dotted
-	lexical, ok := rootContent(data, "urn:integers", "dotted")
+	lexical, _, ok := rootContent(data, "urn:integers", "dotted")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1850,27 +1850,28 @@ func appendEscaped(dst []byte, s string, attr bool) []byte {
 	return dst
 }
 
-// rootContent returns the character content of data's document element, ok
-// true, when data is a well-formed document whose document element has the
-// expanded name {space}local (cvc-elt clause 1), carries no attribute but
-// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil nor
-// xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
-// element (cvc-type clause 3.1.2); ok is false for any other data.
-func rootContent(data []byte, space, local string) (content []byte, ok bool) {
-	r := xmltree.NewReader("", bytes.NewReader(data))
+// rootContent returns the character content of data's document element, and
+// the Reader that read data to its end, ok true, when data is a well-formed
+// document whose document element has the expanded name {space}local (cvc-elt
+// clause 1), carries no attribute but xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation, so neither xsi:nil nor xsi:type (cvc-elt
+// clauses 3 and 4, cvc-type clause 3.1.1), and holds no element (cvc-type
+// clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string) (content []byte, r *xmltree.Reader, ok bool) {
+	r = xmltree.NewReader("", bytes.NewReader(data))
 	inRoot := false
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
-			return content, true
+			return content, r, true
 		}
 		if err != nil {
-			return nil, false
+			return nil, nil, false
 		}
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			if inRoot || !admitted(n, space, local) {
-				return nil, false
+				return nil, nil, false
 			}
 			inRoot = true
 		case *xmltree.CharData:
