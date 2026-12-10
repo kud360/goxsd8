@@ -94,7 +94,9 @@ type Listed interface {
 // DigitCounted is a value the totalDigits and fractionDigits facets constrain
 // (Datatypes §4.3.11–§4.3.12).
 type DigitCounted interface {
-	// TotalDigits returns the number of significant decimal digits.
+	// TotalDigits returns the least positive t at which the value is
+	// facet-valid against a totalDigits of t, under its datatype's
+	// cvc-totalDigits-valid.
 	TotalDigits() int
 	// FractionDigits returns the number of fractional decimal digits.
 	FractionDigits() int

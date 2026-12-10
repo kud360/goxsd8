@@ -291,16 +291,14 @@ func (d decimalVal) Eq(other value.Value) bool { return d.Cmp(other) == value.Eq
 // (rf-fractionDigits) — the normalized scale, so "010.20" reports 1, not 2.
 func (d decimalVal) FractionDigits() int { return d.scale }
 
-// TotalDigits is the count of significant decimal digits of the minimal value
-// (rf-totalDigits) — the digit count of the minimal unscaled coefficient, so
-// "010.20" reports 3, not 5. The zero value has no nonzero digits; XSD offers
-// no explicit rule for it, so we report 1 ("0" is one digit) to keep
-// totalDigits ≥ 1 for every value.
+// TotalDigits is the greater of the minimal coefficient's digit count and the
+// minimal scale (cvc-totalDigits-valid's |i| < 10^t and n ≤ t), and 1 for
+// zero: "010.20" reports 3, "0.012" reports 3.
 func (d decimalVal) TotalDigits() int {
 	if d.unscaled.Sign() == 0 {
 		return 1
 	}
-	return len(new(big.Int).Abs(d.unscaled).String())
+	return max(len(new(big.Int).Abs(d.unscaled).String()), d.scale)
 }
 
 // alignDecimals rescales a and b to a common scale and returns the two
