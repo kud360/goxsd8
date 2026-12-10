@@ -249,12 +249,12 @@ type contentRow struct {
 //     maxInclusive and the enumeration, which codec charges to the bound,
 //     ahead in {facets};
 //   - under cents, whose xs:decimal item has a fractionDigits facet and whose
-//     list a maxLength, "0012.500 -1.20" holds items whose lexicals have more
-//     fractional digits than the facet's {value} and whose values do not,
-//     which a count of the lexical's digits rejects, and "1.234 5 6" an item
-//     failing the item's fractionDigits and more items than the maxLength
-//     admits, which codec charges to the item, mapped before the list's
-//     facets are tested.
+//     list a maxLength, "0012.500 -1.20" holds the item 0012.500, whose
+//     lexical has more fractional digits than the facet's {value} and whose
+//     value does not, which a count of the lexical's digits rejects, and
+//     "1.234 5 6" an item failing the item's fractionDigits and more items
+//     than the maxLength admits, which codec charges to the item, mapped
+//     before the list's facets are tested.
 var contentRows = []contentRow{
 	{"bools", "", ""},
 	{"bools", "   ", ""},
