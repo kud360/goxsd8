@@ -2646,8 +2646,8 @@ func temporalFacets(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 // {primitive type definition} is, by identity, the schema's builtin
 // xs:string: goshape.AtomicType gives xs:anyURI and the special types
 // AtomicString too. It records the role identityRole finds on st's {base type
-// definition} chain, which the package doc's "# The Emitter seam" says what a
-// fast function does with, and declines nothing for it. Its one
+// definition} chain and declines nothing for it; the package doc's "# The
+// Emitter seam" states what a fast function does with the role. Its one
 // whiteSpace facet, which it requires, is its whiteSpace stage, preserve,
 // replace or collapse; each pattern facet, one per derivation step, one of
 // patterns, the regular expression patternOf compiles from its values, the

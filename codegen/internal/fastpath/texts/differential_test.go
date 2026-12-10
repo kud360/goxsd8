@@ -573,7 +573,7 @@ const (
 // an xs:IDREF child no xs:ID value matches, undecided, which a DecodeLinked
 // testing no IDREF decides; one an xs:ID child or the xs:ID attribute
 // matches, decided, which one charging every IDREF leaves undecided; two
-// xs:ID children of equal value, the second's before its whiteSpace collapse
+// xs:ID children of equal value, the first's before its whiteSpace collapse
 // among them, and an xs:ID attribute equal to an xs:ID child, decided, since
 // each binds the one document element (cvc-id clause 2), which one testing ID
 // values for duplicates leaves undecided; an xs:ENTITY child, attribute or
@@ -581,10 +581,10 @@ const (
 // clause 3 decides; each of them naming the unparsed entity the internal
 // subset declares, decided, the external subset named beside it among them,
 // which one reading no DOCTYPE, or punting a DTD not fully read, leaves
-// undecided; each naming an entity other than the one declared, or a parsed
-// entity of its own name, undecided, which one taking any declaration as the
-// value's decides; and entities' "a b" with only a declared, undecided, which
-// one testing only the first item decides.
+// undecided; each naming an entity other than the one declared, and the child
+// and the root naming a parsed entity, undecided, which one taking any entity
+// declaration as declaring the value decides; and entities' "a b" with only a
+// declared, undecided, which one testing only the first item decides.
 var identityRows = []struct {
 	el element
 	documentRow

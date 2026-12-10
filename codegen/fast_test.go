@@ -410,8 +410,7 @@ func elementOnlyDecl(attrs, particles, uses string) string {
 // value as it maps it; an xs:IDREF child or attribute is tested against each
 // xs:ID child and attribute by identified, in children and then uses order,
 // and against none, identified answering false, where the type has no xs:ID
-// leaf; and an xs:ID leaf beside no xs:IDREF one renders no test, nor does any
-// row compare two ID values.
+// leaf; and an xs:ID leaf beside no xs:IDREF one renders no test.
 func TestEmitFastIdentity(t *testing.T) {
 	const undecided = "return zero, errUndecided"
 	entity := "\t\tif !r.HasUnparsedEntity(s) {"
@@ -725,9 +724,10 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 // lexical AppendN would not test: codec.Append rejects 5 under [0-9]{3}. One
 // restating xs:integer's pattern, which adds no pattern stage, gets AppendI.
 // An xs:ENTITY root, and an element-only type whose child and attribute are of
-// xs:ID, xs:IDREF or xs:ENTITY, each get DecodeN and no AppendN:
-// codec.Append assesses an ID or IDREF value under cvc-id and declines every
-// declaration with an xs:ENTITY leaf.
+// xs:ID, xs:IDREF or xs:ENTITY, each get DecodeN and no AppendN: the root
+// carries no append function, as the xs:string root does not, and appendable
+// withholds AppendO for each leaf, whose chain has xs:NCName's pattern stages
+// and a whiteSpace collapse.
 func TestEmitFastAppendGates(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
