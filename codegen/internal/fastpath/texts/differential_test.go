@@ -95,16 +95,16 @@ func fastOutcome(err error) string {
 type element struct {
 	local string
 	// valid is a lexical codec.Decode[N] decodes, the content of the
-	// element's structuralRows; empty for record, notes, tagged and sized, which
-	// have none.
+	// element's structuralRows; empty for record, notes, tagged, sized,
+	// linked, entity and entities, which have none.
 	valid string
 	// check is checkEntry of DecodeN on doc.
 	check func(t testing.TB, schema *xsd.Schema, doc []byte) bool
 	// outcome is codecOutcome of codec.Decode[N]'s error on doc.
 	outcome func(schema *xsd.Schema, doc []byte) string
 	// decode is decodeN's value, nil where it returns an error, and
-	// fastOutcome of its error on lexical; nil for record, notes, tagged and
-	// sized.
+	// fastOutcome of its error on lexical; nil for record, notes, tagged,
+	// sized, linked, entity and entities.
 	decode func(lexical string) (any, string)
 	// decoded is codec.Decode[N]'s value on doc, nil where it returns none,
 	// and codecOutcome of its error.
@@ -148,8 +148,8 @@ func elementOf[N any](local, valid string, decode, entry func([]byte) (N, error)
 	return el
 }
 
-// elements are texts.xsd's simple-type top-level elements, in document
-// order: its atomic roots and then its lists.
+// elements are texts.xsd's simple-type top-level elements but entity and
+// entities, in document order: its atomic roots and then its lists.
 var elements = []element{
 	elementOf("string", "abc", decodeString, DecodeString),
 	elementOf("normalized", "abc", decodeNormalized, DecodeNormalized),
@@ -447,17 +447,18 @@ func checkEntry[N any](t testing.TB, schema *xsd.Schema, local string, entry fun
 	return true
 }
 
-// record, notes, tagged and sized are texts.xsd's complex-type elements: record's
-// leaves are an xs:token, an xs:normalizedString and a maxLength-restricted
-// xs:string child, a length-restricted xs:token attribute and an
-// xs:normalizedString one; notes', in order.xsd's AppendN shape, a
-// restriction of xs:string by no facet, a bare leaf, and an xs:string
-// attribute; tagged's, a restriction of xs:string by the pattern [a-z]+, an
-// xs:language and an xs:NMTOKEN child, a restriction of xs:string by the
-// pattern [0-9]+, whose chain differs from the first child's in its pattern
-// alone, and an xs:NCName attribute; and sized's, in order.xsd's AppendN
-// shape, a restriction of xs:token by an enumeration child and a restriction
-// of xs:normalizedString by an enumeration and then a maxLength attribute.
+// record, notes, tagged and sized are texts.xsd's complex-type elements but
+// linked: record's leaves are an xs:token, an xs:normalizedString and a
+// maxLength-restricted xs:string child, a length-restricted xs:token
+// attribute and an xs:normalizedString one; notes', in order.xsd's AppendN
+// shape, a restriction of xs:string by no facet, a bare leaf, and an
+// xs:string attribute; tagged's, a restriction of xs:string by the pattern
+// [a-z]+, an xs:language and an xs:NMTOKEN child, a restriction of xs:string
+// by the pattern [0-9]+, whose chain differs from the first child's in its
+// pattern alone, and an xs:NCName attribute; and sized's, in order.xsd's
+// AppendN shape, a restriction of xs:token by an enumeration child and a
+// restriction of xs:normalizedString by an enumeration and then a maxLength
+// attribute.
 var (
 	record = entryOf("record", DecodeRecord)
 	notes  = entryOf("notes", DecodeNotes)
