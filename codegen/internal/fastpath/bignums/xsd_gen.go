@@ -88,7 +88,16 @@ type DigitsFirst big.Rat
 // Hundreds is generated from element {urn:bignums}hundreds declared at bignums.xsd:187:3.
 type Hundreds big.Int
 
-// Measure is generated from element {urn:bignums}measure declared at bignums.xsd:194:3.
+// Unsigned is generated from element {urn:bignums}unsigned declared at bignums.xsd:194:3.
+type Unsigned big.Rat
+
+// Cents is generated from element {urn:bignums}cents declared at bignums.xsd:201:3.
+type Cents big.Rat
+
+// Triple is generated from element {urn:bignums}triple declared at bignums.xsd:209:3.
+type Triple big.Int
+
+// Measure is generated from element {urn:bignums}measure declared at bignums.xsd:216:3.
 type Measure struct {
 	Qty   []big.Int
 	Price *big.Rat

@@ -66,8 +66,8 @@ func DecodeHuge(data []byte) (Huge, error) {
 
 // decodeHuge is generated from element {urn:bignums}huge declared at bignums.xsd:6:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
-// xs:integer's pattern, maps it to a Huge, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// xs:integer's pattern, maps it to a Huge, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
 func decodeHuge(lexical []byte) (Huge, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Huge
@@ -109,8 +109,8 @@ func DecodeSmall(data []byte) (Small, error) {
 
 // decodeSmall is generated from element {urn:bignums}small declared at bignums.xsd:14:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
-// xs:integer's pattern, maps it to a Small, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// xs:integer's pattern, maps it to a Small, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
 func decodeSmall(lexical []byte) (Small, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Small
@@ -148,9 +148,9 @@ func DecodePositive(data []byte) (Positive, error) {
 }
 
 // decodePositive is generated from element {urn:bignums}positive declared at bignums.xsd:21:3.
-// It collapses the whiteSpace of a lexical of xs:positiveInteger, matches it against
-// xs:integer's pattern, maps it to a Positive, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of xs:positiveInteger, matches it
+// against xs:integer's pattern, maps it to a Positive, returning the mapping's
+// rejection, then compares it with the bounds of its type's {facets}.
 func decodePositive(lexical []byte) (Positive, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Positive
@@ -190,7 +190,7 @@ func DecodeHundred(data []byte) (Hundred, error) {
 // decodeHundred is generated from element {urn:bignums}hundred declared at bignums.xsd:22:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // xs:integer's pattern, maps it to a Hundred, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// rejection, then compares it with the bounds of its type's {facets}.
 func decodeHundred(lexical []byte) (Hundred, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Hundred
@@ -231,7 +231,8 @@ func DecodeDecimal(data []byte) (Decimal, error) {
 }
 
 // decodeDecimal is generated from element {urn:bignums}decimal declared at bignums.xsd:29:3.
-// It collapses the whiteSpace of a lexical of xs:decimal, then maps it to a Decimal.
+// It collapses the whiteSpace of a lexical of xs:decimal, then maps it to a
+// Decimal.
 func decodeDecimal(lexical []byte) (Decimal, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parseDecimal(normalized)
@@ -258,7 +259,7 @@ func DecodeUpTo(data []byte) (UpTo, error) {
 
 // decodeUpTo is generated from element {urn:bignums}upTo declared at bignums.xsd:30:3.
 // It collapses the whiteSpace of a lexical of (anonymous), maps it to a UpTo,
-// then compares that value with the bounds of its {facets}.
+// then compares that value with the bounds of its type's {facets}.
 func decodeUpTo(lexical []byte) (UpTo, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero UpTo
@@ -291,8 +292,8 @@ func DecodeNonNegative(data []byte) (NonNegative, error) {
 }
 
 // decodeNonNegative is generated from element {urn:bignums}nonNegative declared at bignums.xsd:37:3.
-// It collapses the whiteSpace of a lexical of (anonymous), maps it to a NonNegative,
-// then compares that value with the bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// NonNegative, then compares that value with the bounds of its type's {facets}.
 func decodeNonNegative(lexical []byte) (NonNegative, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero NonNegative
@@ -326,7 +327,7 @@ func DecodeBelow(data []byte) (Below, error) {
 
 // decodeBelow is generated from element {urn:bignums}below declared at bignums.xsd:44:3.
 // It collapses the whiteSpace of a lexical of (anonymous), maps it to a Below,
-// then compares that value with the bounds of its {facets}.
+// then compares that value with the bounds of its type's {facets}.
 func decodeBelow(lexical []byte) (Below, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Below
@@ -360,7 +361,7 @@ func DecodeHalf(data []byte) (Half, error) {
 
 // decodeHalf is generated from element {urn:bignums}half declared at bignums.xsd:51:3.
 // It collapses the whiteSpace of a lexical of (anonymous), maps it to a Half,
-// then compares that value with the bounds of its {facets}.
+// then compares that value with the bounds of its type's {facets}.
 func decodeHalf(lexical []byte) (Half, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Half
@@ -394,7 +395,7 @@ func DecodeTwo(data []byte) (Two, error) {
 
 // decodeTwo is generated from element {urn:bignums}two declared at bignums.xsd:58:3.
 // It collapses the whiteSpace of a lexical of (anonymous), maps it to a Two,
-// then compares that value with the bounds of its {facets}.
+// then compares that value with the bounds of its type's {facets}.
 func decodeTwo(lexical []byte) (Two, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Two
@@ -429,7 +430,7 @@ func DecodeUnderEleven(data []byte) (UnderEleven, error) {
 // decodeUnderEleven is generated from element {urn:bignums}underEleven declared at bignums.xsd:65:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // xs:integer's pattern, maps it to a UnderEleven, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// rejection, then compares it with the bounds of its type's {facets}.
 func decodeUnderEleven(lexical []byte) (UnderEleven, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero UnderEleven
@@ -469,7 +470,7 @@ func DecodePastHuge(data []byte) (PastHuge, error) {
 // decodePastHuge is generated from element {urn:bignums}pastHuge declared at bignums.xsd:72:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // xs:integer's pattern, maps it to a PastHuge, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// rejection, then compares it with the bounds of its type's {facets}.
 func decodePastHuge(lexical []byte) (PastHuge, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero PastHuge
@@ -510,8 +511,8 @@ func DecodeLessThan(data []byte) (LessThan, error) {
 }
 
 // decodeLessThan is generated from element {urn:bignums}lessThan declared at bignums.xsd:79:3.
-// It collapses the whiteSpace of a lexical of (anonymous), maps it to a LessThan,
-// then compares that value with the bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// LessThan, then compares that value with the bounds of its type's {facets}.
 func decodeLessThan(lexical []byte) (LessThan, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero LessThan
@@ -544,8 +545,8 @@ func DecodeMoreThan(data []byte) (MoreThan, error) {
 }
 
 // decodeMoreThan is generated from element {urn:bignums}moreThan declared at bignums.xsd:86:3.
-// It collapses the whiteSpace of a lexical of (anonymous), maps it to a MoreThan,
-// then compares that value with the bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// MoreThan, then compares that value with the bounds of its type's {facets}.
 func decodeMoreThan(lexical []byte) (MoreThan, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero MoreThan
@@ -651,7 +652,7 @@ func DecodeCounted(data []byte) (Counted, error) {
 // decodeCounted is generated from element {urn:bignums}counted declared at bignums.xsd:101:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // xs:integer's pattern, maps it to a Counted, returning the mapping's
-// rejection, then compares it with the enumeration of its {facets}.
+// rejection, then compares it with the enumeration of its type's {facets}.
 func decodeCounted(lexical []byte) (Counted, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Counted
@@ -692,7 +693,7 @@ func DecodeScaled(data []byte) (Scaled, error) {
 
 // decodeScaled is generated from element {urn:bignums}scaled declared at bignums.xsd:110:3.
 // It collapses the whiteSpace of a lexical of (anonymous), maps it to a Scaled,
-// then compares that value with the enumeration of its {facets}.
+// then compares that value with the enumeration of its type's {facets}.
 func decodeScaled(lexical []byte) (Scaled, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Scaled
@@ -799,7 +800,8 @@ func DecodeDigits(data []byte) (Digits, error) {
 
 // decodeDigits is generated from element {urn:bignums}digits declared at bignums.xsd:141:3.
 // It collapses the whiteSpace of a lexical of (anonymous), maps it to a Digits,
-// then compares that value with the totalDigits and fractionDigits of its {facets}.
+// then compares that value with the totalDigits and fractionDigits of its
+// type's {facets}.
 func decodeDigits(lexical []byte) (Digits, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Digits
@@ -835,8 +837,9 @@ func DecodeTwoDigits(data []byte) (TwoDigits, error) {
 }
 
 // decodeTwoDigits is generated from element {urn:bignums}twoDigits declared at bignums.xsd:149:3.
-// It collapses the whiteSpace of a lexical of (anonymous), maps it to a TwoDigits,
-// then compares that value with the totalDigits of its {facets}.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// TwoDigits, then compares that value with the totalDigits of its type's
+// {facets}.
 func decodeTwoDigits(lexical []byte) (TwoDigits, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero TwoDigits
@@ -870,7 +873,7 @@ func DecodeWhole(data []byte) (Whole, error) {
 
 // decodeWhole is generated from element {urn:bignums}whole declared at bignums.xsd:156:3.
 // It collapses the whiteSpace of a lexical of (anonymous), maps it to a Whole,
-// then compares that value with the fractionDigits of its {facets}.
+// then compares that value with the fractionDigits of its type's {facets}.
 func decodeWhole(lexical []byte) (Whole, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Whole
@@ -904,7 +907,8 @@ func DecodeSingle(data []byte) (Single, error) {
 
 // decodeSingle is generated from element {urn:bignums}single declared at bignums.xsd:163:3.
 // It collapses the whiteSpace of a lexical of (anonymous), maps it to a Single,
-// then compares that value with the totalDigits and fractionDigits of its {facets}.
+// then compares that value with the totalDigits and fractionDigits of its
+// type's {facets}.
 func decodeSingle(lexical []byte) (Single, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Single
@@ -940,8 +944,9 @@ func DecodeMaxFirst(data []byte) (MaxFirst, error) {
 }
 
 // decodeMaxFirst is generated from element {urn:bignums}maxFirst declared at bignums.xsd:171:3.
-// It collapses the whiteSpace of a lexical of (anonymous), maps it to a MaxFirst,
-// then compares that value with the bounds and totalDigits of its {facets}.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// MaxFirst, then compares that value with the bounds and totalDigits of its
+// type's {facets}.
 func decodeMaxFirst(lexical []byte) (MaxFirst, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero MaxFirst
@@ -977,8 +982,9 @@ func DecodeDigitsFirst(data []byte) (DigitsFirst, error) {
 }
 
 // decodeDigitsFirst is generated from element {urn:bignums}digitsFirst declared at bignums.xsd:179:3.
-// It collapses the whiteSpace of a lexical of (anonymous), maps it to a DigitsFirst,
-// then compares that value with the totalDigits and bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// DigitsFirst, then compares that value with the totalDigits and bounds of its
+// type's {facets}.
 func decodeDigitsFirst(lexical []byte) (DigitsFirst, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero DigitsFirst
@@ -1016,7 +1022,7 @@ func DecodeHundreds(data []byte) (Hundreds, error) {
 // decodeHundreds is generated from element {urn:bignums}hundreds declared at bignums.xsd:187:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // xs:integer's pattern, maps it to a Hundreds, returning the mapping's
-// rejection, then compares it with the totalDigits of its {facets}.
+// rejection, then compares it with the totalDigits of its type's {facets}.
 func decodeHundreds(lexical []byte) (Hundreds, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Hundreds
@@ -1035,7 +1041,111 @@ func decodeHundreds(lexical []byte) (Hundreds, error) {
 	return Hundreds(v), err
 }
 
-// DecodeMeasure is generated from element {urn:bignums}measure declared at bignums.xsd:194:3.
+// DecodeUnsigned is generated from element {urn:bignums}unsigned declared at bignums.xsd:194:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeUnsigned(data []byte) (Unsigned, error) {
+	var zero Unsigned
+	lexical, ok := rootContent(data, "urn:bignums", "unsigned")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeUnsigned(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeUnsigned is generated from element {urn:bignums}unsigned declared at bignums.xsd:194:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its type's pattern facets, then maps it to a Unsigned.
+func decodeUnsigned(lexical []byte) (Unsigned, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Unsigned
+	if !patternUnsigned.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseDecimal(normalized)
+	return Unsigned(v), err
+}
+
+// DecodeCents is generated from element {urn:bignums}cents declared at bignums.xsd:201:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeCents(data []byte) (Cents, error) {
+	var zero Cents
+	lexical, ok := rootContent(data, "urn:bignums", "cents")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeCents(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeCents is generated from element {urn:bignums}cents declared at bignums.xsd:201:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its type's pattern facets, maps it to a Cents, then compares that value with
+// the bounds of its type's {facets}.
+func decodeCents(lexical []byte) (Cents, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Cents
+	if !patternCents.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseDecimal(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if compareDecimal(normalized, "10") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 10, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return Cents(v), nil
+}
+
+// DecodeTriple is generated from element {urn:bignums}triple declared at bignums.xsd:209:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTriple(data []byte) (Triple, error) {
+	var zero Triple
+	lexical, ok := rootContent(data, "urn:bignums", "triple")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeTriple(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeTriple is generated from element {urn:bignums}triple declared at bignums.xsd:209:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern and its type's other pattern facets, then maps it to a
+// Triple.
+func decodeTriple(lexical []byte) (Triple, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Triple
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	if !patternTriple.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseInteger(normalized)
+	return Triple(v), err
+}
+
+// DecodeMeasure is generated from element {urn:bignums}measure declared at bignums.xsd:216:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1250,9 +1360,21 @@ func decodeTallyQty(lexical []byte) (big.Int, error) {
 	return big.Int(v), err
 }
 
-// decodeMeasurePrice collapses the whiteSpace of a lexical, maps it to a value of
-// type big.Rat, then compares that value with the fractionDigits of its type's
-// {facets}.
+// patternUnsigned is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternUnsigned = regexp.MustCompile("(?:\\A(?:[0-9]+)\\z)")
+
+// patternCents is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternCents = regexp.MustCompile("(?:\\A(?:[0-9]+\\.[0-9]{2})\\z)")
+
+// patternTriple is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternTriple = regexp.MustCompile("(?:\\A(?:[0-9]{3})\\z)")
+
+// decodeMeasurePrice collapses the whiteSpace of a lexical, maps it to a value
+// of type big.Rat, then compares that value with the fractionDigits of its
+// type's {facets}.
 func decodeMeasurePrice(lexical []byte) (big.Rat, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero big.Rat

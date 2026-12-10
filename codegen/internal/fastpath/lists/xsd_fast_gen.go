@@ -1326,6 +1326,39 @@ func decodeCents(lexical []byte) (Cents, error) {
 	return v, nil
 }
 
+// DecodeTriples is generated from element {urn:lists}triples declared at lists.xsd:257:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTriples(data []byte) (Triples, error) {
+	var zero Triples
+	lexical, ok := rootContent(data, "urn:lists", "triples")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeTriples(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeTriples is generated from element {urn:lists}triples declared at lists.xsd:257:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Triples.
+func decodeTriples(lexical []byte) (Triples, error) {
+	v := make(Triples, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeTriplesItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
 // parseBools is the function an Emitter writes for bool.
 func parseBools(lexical []byte) (bool, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -1399,8 +1432,7 @@ func parseInts(lexical []byte) (int32, error) {
 
 // decodeIntsItem collapses the whiteSpace of a lexical, matches it against
 // xs:integer's pattern, maps it to a value of type int32, returning the
-// mapping's rejection, then compares it with the bounds of its type's
-// {facets}.
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodeIntsItem(lexical []byte) (int32, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero int32
@@ -1486,8 +1518,7 @@ func parseAtLeast(lexical []byte) (uint8, error) {
 
 // decodeAtLeastItem collapses the whiteSpace of a lexical, matches it against
 // xs:integer's pattern, maps it to a value of type uint8, returning the
-// mapping's rejection, then compares it with the bounds of its type's
-// {facets}.
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodeAtLeastItem(lexical []byte) (uint8, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero uint8
@@ -1511,8 +1542,7 @@ func decodeAtLeastItem(lexical []byte) (uint8, error) {
 
 // decodePercentsItem collapses the whiteSpace of a lexical, matches it against
 // xs:integer's pattern, maps it to a value of type int32, returning the
-// mapping's rejection, then compares it with the bounds of its type's
-// {facets}.
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodePercentsItem(lexical []byte) (int32, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero int32
@@ -1586,8 +1616,7 @@ func parseSmalls(lexical []byte) (int8, error) {
 
 // decodeSmallsItem collapses the whiteSpace of a lexical, matches it against
 // xs:integer's pattern, maps it to a value of type int8, returning the
-// mapping's rejection, then compares it with the bounds of its type's
-// {facets}.
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodeSmallsItem(lexical []byte) (int8, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero int8
@@ -1713,8 +1742,8 @@ func decodeDecimalsItem(lexical []byte) (big.Rat, error) {
 
 // decodePicksItem collapses the whiteSpace of a lexical, matches it against
 // xs:integer's pattern, maps it to a value of type int8, returning the
-// mapping's rejection, then compares it with the bounds and enumeration of its type's
-// {facets}.
+// mapping's rejection, then compares it with the bounds and enumeration of its
+// type's {facets}.
 func decodePicksItem(lexical []byte) (int8, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero int8
@@ -1755,6 +1784,38 @@ func decodeCentsItem(lexical []byte) (big.Rat, error) {
 		return zero, xsderr.New(ruleFractionDigitsValid, xsderr.Loc{}, "%q has %d fraction digits, more than the fractionDigits facet's {value} 2, but cvc-fractionDigits-valid requires at most that many", normalized, n)
 	}
 	return big.Rat(v), nil
+}
+
+// patternTriplesItem is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternTriplesItem = regexp.MustCompile("(?:\\A(?:[0-9]{3})\\z)")
+
+// decodeTriplesItem collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern and its type's other pattern facets, maps it to a value
+// of type int32, returning the mapping's rejection, then compares it with the
+// bounds of its type's {facets}.
+func decodeTriplesItem(lexical []byte) (int32, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero int32
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	if !patternTriplesItem.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseInts(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return int32(v), err
 }
 
 // errUndecided is the error of each Decode function on a document it does

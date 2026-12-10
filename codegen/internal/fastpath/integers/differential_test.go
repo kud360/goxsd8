@@ -23,8 +23,9 @@ import (
 // codec.Decode on: each element's bounds and each bound ±1, the warden's probe
 // P1 lexicals ("42", "+0", "1.5", "x", "2147483648"), whiteSpace variants, "",
 // signs, leading zeros, magnitudes past every bound, decimal lexicals
-// xs:integer's pattern rejects, and U+00A0, which whiteSpace does not
-// normalise. TestDifferential holds them distinct.
+// xs:integer's pattern rejects, the lexicals of the pattern guards and their
+// neighbours, and U+00A0, which whiteSpace does not normalise.
+// TestDifferential holds them distinct.
 var seeds = []string{
 	// xs:long, and interior's exclusive bounds
 	"-9223372036854775809", "-9223372036854775808", "-9223372036854775807",
@@ -60,6 +61,11 @@ var seeds = []string{
 	// neighbours, the greatest and least counts of 3 and 4 digits, and a value
 	// past xs:int's range that fails both totalDigits and maxInclusive
 	"-123", "-1234", "+0123", "499", "500", "501", "999", "1000", "3000000000",
+	// triple, endsTwo and dotted: a lexical of 3 digits in white space and
+	// without, one of 3 digits past triple's maxInclusive and one of 4, which
+	// fails its pattern and that bound, and a value each step of endsTwo's
+	// matches, and ones only one step matches
+	"123", " 123 ", "600", "5000", "12", "21", "22",
 	// magnitudes past every bound
 	"99999999999999999999999", "-99999999999999999999999",
 	// decimal lexicals the pattern rejects
@@ -67,7 +73,7 @@ var seeds = []string{
 }
 
 // seedCount is len(seeds), the figure TestDifferential quotes.
-const seedCount = 95
+const seedCount = 102
 
 // typeRule is cvc-type (Structures §3.3.4.4), the rule codec.Decode charges a
 // rejected lexical to, its cause the rule the lexical failed (clause 3.1.3).
@@ -230,6 +236,9 @@ var elements = []element{
 	elementOf[ThreeDigits]("threeDigits", "", "10", decodeThreeDigits, DecodeThreeDigits, nil),
 	elementOf[Capped]("capped", "", "10", decodeCapped, DecodeCapped, nil),
 	elementOf[CappedFirst]("cappedFirst", "", "10", decodeCappedFirst, DecodeCappedFirst, nil),
+	elementOf[Triple]("triple", "", "123", decodeTriple, DecodeTriple, nil),
+	elementOf[EndsTwo]("endsTwo", "", "12", decodeEndsTwo, DecodeEndsTwo, nil),
+	elementOf[Dotted]("dotted", "", "10", decodeDotted, DecodeDotted, nil),
 }
 
 // disagreements counts, for lexical on el, a value disagreement where one
@@ -273,8 +282,8 @@ func TestDifferential(t *testing.T) {
 	t.Logf("%d seeds on %d elements: %d value disagreements, %d rule disagreements", len(seeds), len(elements), values, rules)
 }
 
-// guardRow is one lexical of an enumerated element and the outcome both its
-// decodeN and codec.Decode[N] give it: accepted, or rejected under rule.
+// guardRow is one lexical of an element and the outcome both its decodeN and
+// codec.Decode[N] give it: accepted, or rejected under rule.
 type guardRow struct {
 	local, lexical string
 	rule           xsderr.Rule
@@ -291,7 +300,14 @@ type guardRow struct {
 // zero counted rejects +0123; capped's 3000000000, past xs:int's range, is
 // charged totalDigits, ahead of maxInclusive in {facets}, only by a chain
 // that holds the conversion fault through its digits stage and counts the
-// lexical; and cappedFirst's, maxInclusive, ahead of totalDigits.
+// lexical; and cappedFirst's, maxInclusive, ahead of totalDigits. Then the
+// pattern guards issue #4598's acceptance names: a pattern matched before
+// whiteSpace collapse rejects triple's " 123 "; triple's 5000, which fails
+// its pattern and its maxInclusive, ahead of the pattern in {facets}, is
+// charged the pattern, the stage codec's runtime path runs before every value
+// stage; only the nearest step's pattern tested admits endsTwo's 22, which
+// its base's pattern 1.* rejects; and the author's pattern replacing
+// xs:integer's admits dotted's 1.0, which [0-9.]+ matches.
 var guardRows = []guardRow{
 	{"oneOrFive", "01", ""},
 	{"oneOrFive", "1", ""},
@@ -310,6 +326,15 @@ var guardRows = []guardRow{
 	{"capped", "3000000000", "cvc-totalDigits-valid"},
 	{"capped", "501", "cvc-maxInclusive-valid"},
 	{"cappedFirst", "3000000000", "cvc-maxInclusive-valid"},
+	{"triple", " 123 ", ""},
+	{"triple", "5", "cvc-pattern-valid"},
+	{"triple", "5000", "cvc-pattern-valid"},
+	{"triple", "600", "cvc-maxInclusive-valid"},
+	{"endsTwo", "12", ""},
+	{"endsTwo", "22", "cvc-pattern-valid"},
+	{"endsTwo", "21", "cvc-pattern-valid"},
+	{"dotted", "10", ""},
+	{"dotted", "1.0", "cvc-pattern-valid"},
 }
 
 // TestGuards holds each guardRow's element's decodeN and codec.Decode[N] to
@@ -320,7 +345,7 @@ func TestGuards(t *testing.T) {
 		i := slices.IndexFunc(elements, func(el element) bool { return el.local == row.local })
 		want := outcome{accepted: row.rule == "", rule: row.rule}
 		if want.accepted {
-			want.value = strings.TrimLeft(row.lexical, "+0")
+			want.value = strings.TrimLeft(strings.TrimSpace(row.lexical), "+0")
 		}
 		if got := elements[i].fast(row.lexical); got != want {
 			t.Errorf("%s %q: decode answers %+v, want %+v", row.local, row.lexical, got, want)
@@ -540,7 +565,7 @@ func documentRows(t testing.TB, el element, last bool) []documentRow {
 // validRows and invalidRows are the counts of the documentRows of every
 // element its codec.Decode decodes and does not, the figures TestDecode
 // quotes.
-const validRows, invalidRows = 965, 1486
+const validRows, invalidRows = 1149, 1829
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
@@ -733,7 +758,7 @@ func checkAppend[N any](t testing.TB, schema *xsd.Schema, name xsd.QName, entry 
 
 // The (element, seed) pairs TestAppend compares on: appendWritten values
 // codec.Append writes and appendUnwritten ones it does not.
-const appendWritten, appendUnwritten = 506, 333
+const appendWritten, appendUnwritten = 566, 369
 
 // TestAppend holds each element's AppendN to codec.Append on strict's
 // backend over the value of each seed integerOf reads, the bounds of every

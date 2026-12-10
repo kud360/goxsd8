@@ -162,6 +162,9 @@ var elements = []element{
 	elementOf("maxFirst", "1", decodeMaxFirst, DecodeMaxFirst),
 	elementOf("digitsFirst", "1", decodeDigitsFirst, DecodeDigitsFirst),
 	elementOf("hundreds", "1", decodeHundreds, DecodeHundreds),
+	elementOf("unsigned", "12", decodeUnsigned, DecodeUnsigned),
+	elementOf("cents", "1.50", decodeCents, DecodeCents),
+	elementOf("triple", "123", decodeTriple, DecodeTriple),
 }
 
 // elementNamed is the element of elements whose local name is local.
@@ -226,8 +229,16 @@ var undecidable = []string{"", "+", ".", "-", "1e3", "1E3", "1/2", "0x10", "0b1"
 // single decides -0.000 and +000.0, which a sign or the lexical's digits
 // counted rejects, and 0, a regression row a count of 0 for zero still
 // passes; maxFirst's 12 is charged maxInclusive and digitsFirst's 12
-// totalDigits, each the facet ahead in {facets}; and the lexicals of
-// undecidable stay undecided under every decimal element.
+// totalDigits, each the facet ahead in {facets}; then #4598's pattern rows:
+// unsigned, a decimal of no value stage, decides 007 and " 12 ", its pattern
+// matched after the collapse, and leaves undecided 1.5, a decimal only its
+// pattern rejects; cents charges 100.5, past its maxInclusive, ahead of its
+// pattern in {facets}, to the pattern, which codec's runtime path tests
+// before every value stage; and triple, over big.Int, decides " 007 " and
+// leaves 1.0 undecided under xs:integer's pattern, which its own [0-9]{3}
+// joins rather than replaces; and the lexicals of undecidable stay undecided
+// under every decimal element, charged cvc-datatype-valid, and under unsigned
+// and cents, charged their pattern, the stage ahead of the Emitter's function.
 func contentRows() []contentRow {
 	rows := []contentRow{
 		{"integer", "99999999999999999999999", ""},
@@ -363,10 +374,33 @@ func contentRows() []contentRow {
 		{"hundreds", "+0123", ""},
 		{"hundreds", "1000", totalDigits},
 		{"hundreds", "1.0", patternValid},
+		{"unsigned", "007", ""},
+		{"unsigned", " 12 ", ""},
+		{"unsigned", "1.5", patternValid},
+		{"unsigned", "1.0", patternValid},
+		{"unsigned", "-1", patternValid},
+		{"cents", "9.99", ""},
+		{"cents", " 10.00 ", ""},
+		{"cents", "10.01", maxInclusive},
+		{"cents", "100.00", maxInclusive},
+		{"cents", "100.5", patternValid},
+		{"cents", "1.5", patternValid},
+		{"cents", "11", patternValid},
+		{"triple", "123", ""},
+		{"triple", " 007 ", ""},
+		{"triple", "5", patternValid},
+		{"triple", "-12", patternValid},
+		{"triple", "1000", patternValid},
+		{"triple", "1.0", patternValid},
 	}
 	for _, local := range []string{"decimal", "upTo", "nonNegative", "below", "half", "two", "lessThan", "moreThan", "scaled", "digits", "twoDigits", "whole", "single", "maxFirst", "digitsFirst"} {
 		for _, lexical := range undecidable {
 			rows = append(rows, contentRow{local, lexical, datatypeValid})
+		}
+	}
+	for _, local := range []string{"unsigned", "cents"} {
+		for _, lexical := range undecidable {
+			rows = append(rows, contentRow{local, lexical, patternValid})
 		}
 	}
 	return rows
@@ -540,7 +574,7 @@ func allRows(t testing.TB) []elementRow {
 
 // validRows and invalidRows are allRows' documents codec.Decode decodes and
 // does not, the figures TestDecode quotes.
-const validRows, invalidRows = 173, 486
+const validRows, invalidRows = 191, 551
 
 // TestDecode holds each element's DecodeN, line's, tally's and measure's
 // among them, to codec.Decode[N] on strict's backend over allRows, distinct
@@ -621,8 +655,8 @@ func disagreements(t testing.TB, schema *xsd.Schema, el element, lexical string)
 // seeds are the lexicals TestDifferential holds every element's decodeN to
 // codec.Decode on: each element's bound and its neighbours, zero in every
 // spelling, magnitudes past int64's range, decimal lexicals xs:integer's
-// pattern rejects, white space, the digits guards and their neighbours, and
-// undecidable.
+// pattern rejects, white space, the digits guards and their neighbours, the
+// pattern rows' lexicals and their neighbours, and undecidable.
 var seeds = slices.Concat([]string{
 	"-99999999999999999999", "99999999999999999999", "100000000000000000000", "-100000000000000000000",
 	"9223372036854775807", "9223372036854775808", "-9223372036854775809",
@@ -634,6 +668,7 @@ var seeds = slices.Concat([]string{
 	"0.0000000000000000000000000000001", "-12345678901234567890.123456789",
 	"0012.50", "0012.55", "1.25", "123.4", "0.12", "-0.000", "+000.0",
 	"-123", "+0123", "1000", "5.0", "7", "12.000",
+	"123", "9.99", "10.00", "10.01", "100.00", "100.5", "-12",
 	// GAP(datatypes): cvc-totalDigits-valid — each of these, and
 	// 0.0000000000000000000000000000001 above, has more fraction digits than
 	// its coefficient has digits, so the rule rejects 0.012 and 0.0012 at

@@ -167,8 +167,7 @@ func parseToggles(lexical []byte) (int8, error) {
 
 // decodeTogglesLevel collapses the whiteSpace of a lexical, matches it against
 // xs:integer's pattern, maps it to a value of type int8, returning the
-// mapping's rejection, then compares it with the bounds of its type's
-// {facets}.
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodeTogglesLevel(lexical []byte) (int8, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero int8
