@@ -270,7 +270,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"string pattern RE2 rejects", restrict("xs:string", `<xs:pattern value="((\d{100}){100}){100}"/>`), strict.New()},
 		{"string pattern Translate refuses", `<xs:element name="i"><xs:simpleType>` + refusedString + `</xs:simpleType></xs:element>`, strict.New()},
 		{"NCName pattern Translate refuses", restrict("xs:NCName", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
-		{"token enumeration", restrict("xs:token", `<xs:enumeration value="a"/>`), strict.New()},
+		{"string enumeration member refused", restrict("xs:string", `<xs:enumeration value="a"/>`), value.Override(strict.New(), editedBackend{"string", refusing("a")})},
 		{"string assertion", restrict("xs:string", `<xs:assertion test="true()"/>`), strict.New()},
 		{"string length overflows", restrict("xs:string", `<xs:maxLength value="99999999999999999999"/>`), strict.New()},
 		{"anyURI under string's Emitter", `<xs:element name="u" type="xs:anyURI"/>`, value.Override(strict.New(), emitterBackend{"anyURI", stringEmitter(t)})},
@@ -650,12 +650,13 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 // function, gets no AppendS; of the element-only string rows under strict's
 // backend, a restriction of xs:string by no facet but its whiteSpace
 // preserve, a bare leaf, gets AppendO, and an xs:token child, a
-// maxLength-restricted xs:string attribute, or a pattern-restricted xs:string
-// child or attribute, whose stages AppendO would not test, none: codec.Append
-// rejects a value its pattern does not match, "b" against pattern "a". A
-// sized integer root or attribute leaf carrying totalDigits, whose digits
-// stage has no appendTest capability, gets no AppendI and no AppendO, and
-// neither does one carrying a pattern but xs:integer's, whose canonical
+// maxLength-restricted xs:string attribute, a pattern-restricted xs:string
+// child or attribute, or an enumeration-restricted xs:string child, whose
+// stages AppendO would not test, none: codec.Append rejects a value its
+// pattern does not match, "b" against pattern "a", or its enumeration does not
+// list. A sized integer root or attribute leaf carrying totalDigits, whose
+// digits stage has no appendTest capability, gets no AppendI and no AppendO,
+// and neither does one carrying a pattern but xs:integer's, whose canonical
 // lexical AppendN would not test: codec.Append rejects 5 under [0-9]{3}. One
 // restating xs:integer's pattern, which adds no pattern stage, gets AppendI.
 func TestEmitFastAppendGates(t *testing.T) {
@@ -688,6 +689,7 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"maxLength attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:string"><xs:maxLength value="2"/></xs:restriction>`)), "O", strict.New(), false},
 		{"pattern child", readmeLayout, elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"><xs:pattern value="a"/></xs:restriction>`), attribute), "O", strict.New(), false},
 		{"pattern attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:string"><xs:pattern value="a"/></xs:restriction>`)), "O", strict.New(), false},
+		{"enumeration child", readmeLayout, elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"><xs:enumeration value="a"/></xs:restriction>`), attribute), "O", strict.New(), false},
 		{"totalDigits root", readmeLayout, restrictInt(`<xs:totalDigits value="3"/>`), "I", strict.New(), false},
 		{"totalDigits attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:byte"><xs:totalDigits value="2"/></xs:restriction>`)), "O", strict.New(), false},
 		{"pattern int root", readmeLayout, restrictInt(`<xs:pattern value="[0-9]{3}"/>`), "I", strict.New(), false},
@@ -762,10 +764,11 @@ func TestAppendableBounds(t *testing.T) {
 // the builder was given: elementOnlyDecl with child and attribute, its
 // xs:string replaced by a primitive of the row's facets, gets a fast file
 // exactly where those facets are one whiteSpace facet, preserve, replace or
-// collapse, length facets whose {value} an int holds and pattern facets
-// patternOf compiles: never for no whiteSpace facet, an unknown whiteSpace
-// {value}, a pattern regex.Translate refuses, or a pattern of no values,
-// which patternOf declines.
+// collapse, length facets whose {value} an int holds, pattern facets
+// patternOf compiles and an enumeration of a member strict's xs:string maps:
+// never for no whiteSpace facet, an unknown whiteSpace {value}, a pattern
+// regex.Translate refuses, or a pattern of no values, which patternOf
+// declines.
 func TestEmitFastBuiltString(t *testing.T) {
 	ws := func(value string) xsd.Facet { return xsd.NewFacet(xsd.FacetWhiteSpace, []string{value}, false) }
 	for _, tc := range []struct {
@@ -783,6 +786,7 @@ func TestEmitFastBuiltString(t *testing.T) {
 		{"preserve and pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, []string{"a"}, false)}, true},
 		{"preserve and refused pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, []string{`\d{0,2000}`}, false)}, false},
 		{"preserve and empty pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, nil, false)}, false},
+		{"preserve and enumeration", []xsd.Facet{ws("preserve"), xsd.NewEnumerationFacet([]xsd.EnumerationMember{xsd.NewEnumerationMember("a", nil, nil)})}, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			parsed := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+elementOnlyDecl("", child, attribute)+`</xs:schema>`)
@@ -795,6 +799,23 @@ func TestEmitFastBuiltString(t *testing.T) {
 				t.Errorf("Generate writes xsd_fast_gen.go: %v, want %v:\n%s", src != nil, tc.fast, src)
 			}
 		})
+	}
+}
+
+// TestEmitFastBuiltUnspacedBase pins foldMembers' decline of an enumeration
+// whose declaring type's {base type definition} has no whiteSpace in force,
+// built through the xsd constructors: a restriction of xs:string by a
+// whiteSpace collapse and an enumeration, its xs:string replaced by a
+// primitive of no facet, gets no fast file and fails no Generate, where codec
+// normalizes the member under no whiteSpace.
+func TestEmitFastBuiltUnspacedBase(t *testing.T) {
+	parsed := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrict("xs:string", `<xs:whiteSpace value="collapse"/><xs:enumeration value="a"/>`)+`</xs:schema>`)
+	str, err := xsd.NewPrimitiveType(xsderr.Loc{}, xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if src := fastSource(t, replacedSchema(t, parsed, str), strict.New()); src != nil {
+		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
 	}
 }
 
@@ -891,25 +912,31 @@ func restrictList(item, facets string) string {
 	return `<xs:element name="l"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="` + item + `"/></xs:simpleType>` + facets + `</xs:restriction></xs:simpleType></xs:element>`
 }
 
-// TestEmitFastCountImport pins the imports a length stage brings: each row's
-// declaration, restricted by maxLength, under a backend whose Emitter's
-// function for its leaf imports nothing, gets a fast file charging
-// cvc-maxLength-valid that type-checks with xsd_gen.go, so it imports xsderr
-// for a list's count stage, and xsderr and unicode/utf8 for a string's
-// character stage, alone.
+// TestEmitFastCountImport pins the imports a length or a string's enumeration
+// stage brings: each row's declaration, restricted by maxLength or by an
+// enumeration, under a backend whose Emitter's function for its leaf imports
+// nothing, gets a fast file charging the row's rule that type-checks with
+// xsd_gen.go, so it imports xsderr for a list's count stage, xsderr and
+// unicode/utf8 for a string's character stage, and xsderr alone, no
+// unicode/utf8, for a string's enumeration stage.
 func TestEmitFastCountImport(t *testing.T) {
+	const (
+		maxLength = "\tconst ruleMaxLengthValid xsderr.Rule = \"cvc-maxLength-valid\""
+		str       = "func(lexical []byte) (string, error) {\n\treturn string(lexical), nil\n}"
+	)
 	for _, tc := range []struct {
-		name, body, local, fn, n string
+		name, body, local, fn, n, rule string
 	}{
-		{"list of boolean", restrictList("xs:boolean", `<xs:maxLength value="2"/>`), "boolean", "func(lexical []byte) (bool, error) {\n\treturn string(lexical) == \"true\", nil\n}", "L"},
-		{"string", restrict("xs:string", `<xs:maxLength value="2"/>`), "string", "func(lexical []byte) (string, error) {\n\treturn string(lexical), nil\n}", "I"},
+		{"list of boolean", restrictList("xs:boolean", `<xs:maxLength value="2"/>`), "boolean", "func(lexical []byte) (bool, error) {\n\treturn string(lexical) == \"true\", nil\n}", "L", maxLength},
+		{"string", restrict("xs:string", `<xs:maxLength value="2"/>`), "string", str, "I", maxLength},
+		{"string enumeration", restrict("xs:string", `<xs:enumeration value="a"/>`), "string", str, "I", "\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
 			dir := filepath.Join(moduleTempDir(t), "p")
 			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: value.Override(strict.New(), emitterBackend{tc.local, fixedEmitter{tc.fn, nil}})}))
 			fast := read(t, filepath.Join(dir, fastFileName))
-			assertLines(t, fastFileName, fast, []string{"func Decode" + tc.n + "(data []byte) (" + tc.n + ", error) {", "\tconst ruleMaxLengthValid xsderr.Rule = \"cvc-maxLength-valid\""}, nil)
+			assertLines(t, fastFileName, fast, []string{"func Decode" + tc.n + "(data []byte) (" + tc.n + ", error) {", tc.rule}, nil)
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
 	}
@@ -1151,17 +1178,20 @@ func TestEmitFastExclusiveBounds(t *testing.T) {
 	}
 }
 
-// TestEmitFastEnumerations pins the enumeration stage integerStagesOf and
-// decimalStagesOf admit, the rows TestEmitFastNone held declined before it:
-// each row's declaration, in readmeLayout under strict's backend, an atomic
-// root over a sized integer, big.Int or big.Rat, a complex type's child or
-// attribute leaf, or a list's item, gets a fast file holding its function and
-// the stage comparing the normalized lexical with each member folded to its
-// canonical form, 010 to 10 and 1.50 to 1.5, and, where the row's declaration
-// gets an AppendN, the test that v equals a member beside its bound tests, and
-// type-checks with xsd_gen.go. The last row's list has an enumeration of its
-// own beside its item's, each stage declaring its rule constant in its own
-// function, decodeL and decodeLItem, so neither name is declared twice.
+// TestEmitFastEnumerations pins the enumeration stage integerStagesOf,
+// decimalStagesOf and stringStagesOf admit, the rows TestEmitFastNone held
+// declined before it: each row's declaration, in readmeLayout under strict's
+// backend, an atomic root over a sized integer, big.Int, big.Rat or string, a
+// complex type's child or attribute leaf, or a list's item, gets a fast file
+// holding its function and the stage comparing the normalized lexical with
+// each member folded to its canonical form, 010 to 10 and 1.50 to 1.5, or, for
+// a string, the string the Emitter's function returned, after that function,
+// with each member as its Go string literal, " a " kept under xs:string's
+// preserve; and, where the row's declaration gets an AppendN, the test that v
+// equals a member beside its bound tests, and type-checks with xsd_gen.go. The
+// last row's list has an enumeration of its own beside its item's, each stage
+// declaring its rule constant in its own function, decodeL and decodeLItem, so
+// neither name is declared twice.
 func TestEmitFastEnumerations(t *testing.T) {
 	const rule = "\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\""
 	for _, tc := range []struct {
@@ -1196,6 +1226,23 @@ func TestEmitFastEnumerations(t *testing.T) {
 		{"list of integer enumeration", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:integer"><xs:enumeration value="1"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, []string{
 			"func decodeLItem(lexical []byte) (big.Int, error) {", rule,
 			`	if compareInteger(normalized, "1") != 0 {`,
+		}},
+		{"token enumeration", restrict("xs:token", `<xs:enumeration value="a"/>`), []string{
+			"func decodeI(lexical []byte) (I, error) {", rule,
+			"\tv, err := parseI(normalized)\n\tif err != nil {\n\t\treturn zero, err\n\t}\n\t// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).",
+			"\tif v != \"a\" {",
+		}},
+		{"child string enumeration", elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"><xs:enumeration value=" a "/><xs:enumeration value="b"/></xs:restriction>`), attribute), []string{
+			"func decodeOI(lexical []byte) (string, error) {", rule,
+			"\tif v != \" a \" && v != \"b\" {",
+		}},
+		{"attribute normalizedString enumeration", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:normalizedString"><xs:enumeration value="a"/></xs:restriction>`)), []string{
+			"func decodeOK(lexical []byte) (string, error) {", rule,
+			"\tif v != \"a\" {",
+		}},
+		{"list of token enumeration", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:token"><xs:enumeration value="a"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, []string{
+			"func decodeLItem(lexical []byte) (string, error) {", rule,
+			"\tif v != \"a\" {",
 		}},
 		{"enumerated list of int enumeration", `<xs:element name="l"><xs:simpleType><xs:restriction><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:int"><xs:enumeration value="1"/><xs:enumeration value="2"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType><xs:enumeration value="1 2"/></xs:restriction></xs:simpleType></xs:element>`, []string{
 			"func decodeLItem(lexical []byte) (int32, error) {",
@@ -1410,7 +1457,7 @@ func TestFoldMembersDeclaringMapping(t *testing.T) {
 		}
 		i := slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetEnumeration })
 		b := value.Override(strict.New(), plusBackend{name: xsd.QName{Local: tc.mapped}})
-		if members, ok, err := foldMembers(schema, b, st, eff[i], canonicalInteger); ok != tc.ok || err != nil || !slices.Equal(members, tc.want) {
+		if members, ok, err := foldMembers(schema, b, st, eff[i], canonicalInteger.MatchString); ok != tc.ok || err != nil || !slices.Equal(members, tc.want) {
 			t.Errorf("foldMembers(%s's enumeration) = (%q, %v, %v), want (%q, %v, nil)", tc.declaring, members, ok, err, tc.want, tc.ok)
 		}
 	}

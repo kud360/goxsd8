@@ -59,7 +59,31 @@ type Nmtoken string
 // Lang is generated from element {urn:texts}lang declared at texts.xsd:103:3.
 type Lang string
 
-// Record is generated from element {urn:texts}record declared at texts.xsd:104:3.
+// Spaced is generated from element {urn:texts}spaced declared at texts.xsd:104:3.
+type Spaced string
+
+// Unreplaced is generated from element {urn:texts}unreplaced declared at texts.xsd:112:3.
+type Unreplaced string
+
+// Declared is generated from element {urn:texts}declared declared at texts.xsd:119:3.
+type Declared string
+
+// Retrimmed is generated from element {urn:texts}retrimmed declared at texts.xsd:134:3.
+type Retrimmed string
+
+// EnumFirst is generated from element {urn:texts}enumFirst declared at texts.xsd:141:3.
+type EnumFirst string
+
+// LengthFirst is generated from element {urn:texts}lengthFirst declared at texts.xsd:149:3.
+type LengthFirst string
+
+// Lettered is generated from element {urn:texts}lettered declared at texts.xsd:157:3.
+type Lettered string
+
+// Narrowed is generated from element {urn:texts}narrowed declared at texts.xsd:173:3.
+type Narrowed string
+
+// Record is generated from element {urn:texts}record declared at texts.xsd:181:3.
 type Record struct {
 	Name  string
 	Note  *string
@@ -68,13 +92,13 @@ type Record struct {
 	Label *string
 }
 
-// Notes is generated from element {urn:texts}notes declared at texts.xsd:127:3.
+// Notes is generated from element {urn:texts}notes declared at texts.xsd:204:3.
 type Notes struct {
 	Note []string
 	By   *string
 }
 
-// Tagged is generated from element {urn:texts}tagged declared at texts.xsd:139:3.
+// Tagged is generated from element {urn:texts}tagged declared at texts.xsd:216:3.
 type Tagged struct {
 	Tag   []string
 	Lang  *string
@@ -83,20 +107,29 @@ type Tagged struct {
 	Ref   *string
 }
 
-// Tokens is generated from element {urn:texts}tokens declared at texts.xsd:162:3.
+// Sized is generated from element {urn:texts}sized declared at texts.xsd:239:3.
+type Sized struct {
+	Size []string
+	Tone *string
+}
+
+// Tokens is generated from element {urn:texts}tokens declared at texts.xsd:262:3.
 type Tokens []string
 
-// Pair is generated from element {urn:texts}pair declared at texts.xsd:167:3.
+// Pair is generated from element {urn:texts}pair declared at texts.xsd:267:3.
 type Pair []string
 
-// Shorts is generated from element {urn:texts}shorts declared at texts.xsd:177:3.
+// Shorts is generated from element {urn:texts}shorts declared at texts.xsd:277:3.
 type Shorts []string
 
-// Names is generated from element {urn:texts}names declared at texts.xsd:188:3.
+// Names is generated from element {urn:texts}names declared at texts.xsd:288:3.
 type Names []string
 
-// Nmtokens is generated from element {urn:texts}nmtokens declared at texts.xsd:193:3.
+// Nmtokens is generated from element {urn:texts}nmtokens declared at texts.xsd:293:3.
 type Nmtokens []string
 
-// Codes is generated from element {urn:texts}codes declared at texts.xsd:194:3.
+// Codes is generated from element {urn:texts}codes declared at texts.xsd:294:3.
 type Codes []string
+
+// Sizes is generated from element {urn:texts}sizes declared at texts.xsd:305:3.
+type Sizes []string

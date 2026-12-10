@@ -101,6 +101,83 @@
   <xs:element name="ncname" type="xs:NCName"/>
   <xs:element name="nmtoken" type="xs:NMTOKEN"/>
   <xs:element name="lang" type="xs:language"/>
+  <xs:element name="spaced">
+    <xs:simpleType>
+      <xs:restriction base="xs:token">
+        <xs:enumeration value="a b"/>
+        <xs:enumeration value="ab"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="unreplaced">
+    <xs:simpleType>
+      <xs:restriction base="xs:normalizedString">
+        <xs:enumeration value="a b"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="declared">
+    <xs:simpleType>
+      <xs:restriction base="xs:string">
+        <xs:whiteSpace value="collapse"/>
+        <xs:enumeration value=" a "/>
+        <xs:enumeration value="ab"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:simpleType name="padded">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value=" a "/>
+      <xs:enumeration value="ab"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="retrimmed">
+    <xs:simpleType>
+      <xs:restriction base="t:padded">
+        <xs:whiteSpace value="collapse"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="enumFirst">
+    <xs:simpleType>
+      <xs:restriction base="xs:string">
+        <xs:enumeration value="a"/>
+        <xs:length value="1"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="lengthFirst">
+    <xs:simpleType>
+      <xs:restriction base="xs:string">
+        <xs:length value="1"/>
+        <xs:enumeration value="a"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="lettered">
+    <xs:simpleType>
+      <xs:restriction base="xs:string">
+        <xs:enumeration value="A"/>
+        <xs:enumeration value="a"/>
+        <xs:pattern value="[a-z]"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:simpleType name="letters">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="a"/>
+      <xs:enumeration value="b"/>
+      <xs:enumeration value="ab"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="narrowed">
+    <xs:simpleType>
+      <xs:restriction base="t:letters">
+        <xs:enumeration value="a"/>
+        <xs:enumeration value="ab"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
   <xs:element name="record">
     <xs:complexType>
       <xs:sequence>
@@ -159,6 +236,29 @@
       <xs:attribute name="ref" type="xs:NCName"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="sized">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="size" maxOccurs="unbounded">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="a"/>
+              <xs:enumeration value="a b"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="tone">
+        <xs:simpleType>
+          <xs:restriction base="xs:normalizedString">
+            <xs:enumeration value="a b"/>
+            <xs:enumeration value="abcd"/>
+            <xs:maxLength value="3"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="tokens">
     <xs:simpleType>
       <xs:list itemType="xs:token"/>
@@ -197,6 +297,18 @@
         <xs:simpleType>
           <xs:restriction base="xs:token">
             <xs:pattern value="[a-c]+"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:list>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="sizes">
+    <xs:simpleType>
+      <xs:list>
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="a"/>
+            <xs:enumeration value="ab"/>
           </xs:restriction>
         </xs:simpleType>
       </xs:list>
