@@ -224,22 +224,22 @@ var undecidable = []string{"", "+", ".", "-", "1e3", "1E3", "1/2", "0x10", "0b1"
 // would admit; then #4597's digits rows, each a guard its acceptance names:
 // digits decides 0012.50, of 3 total digits and 1 fraction digit, which
 // lexical digits counted reject, and whole and twoDigits leave it undecided,
-// which a count of the coefficient's digits as written decides; hundreds
-// decides -123 and +0123, which a sign or a leading zero counted rejects;
-// single decides -0.000 and +000.0, which a sign or the lexical's digits
-// counted rejects, and 0, a regression row a count of 0 for zero still
-// passes; maxFirst's 12 is charged maxInclusive and digitsFirst's 12
+// which a count of the coefficient's digits as written decides; twoDigits
+// leaves 0.012 undecided, which a count of the coefficient's digits alone
+// decides (cvc-totalDigits-valid's n ≤ t); hundreds decides -123 and +0123, which a
+// sign or a leading zero counted rejects; single decides -0.000 and +000.0, which a
+// sign or the lexical's digits counted rejects, and 0, a regression row a count of 0
+// for zero still passes; maxFirst's 12 is charged maxInclusive and digitsFirst's 12
 // totalDigits, each the facet ahead in {facets}; then #4598's pattern rows:
-// unsigned, a decimal of no value stage, decides 007 and " 12 ", its pattern
-// matched after the collapse, and leaves undecided 1.5, a decimal only its
-// pattern rejects; cents charges 100.5, past its maxInclusive, ahead of its
-// pattern in {facets}, to the pattern, which codec's runtime path tests
-// before every value stage; and triple, over big.Int, decides " 007 " and
-// leaves undecided 1.0, which its own [0-9.]{3} matches and xs:integer's
-// pattern does not, which a pattern replacing xs:integer's admits; and the
-// lexicals of undecidable stay undecided under every decimal element, charged
-// cvc-datatype-valid, and under unsigned and cents, charged their pattern, the stage
-// ahead of the Emitter's function.
+// unsigned, a decimal of no value stage, decides 007 and " 12 ", its pattern matched
+// after the collapse, and leaves undecided 1.5, a decimal only its pattern rejects;
+// cents charges 100.5, past its maxInclusive, ahead of its pattern in {facets}, to
+// the pattern, which codec's runtime path tests before every value stage; and
+// triple, over big.Int, decides " 007 " and leaves undecided 1.0, which its own
+// [0-9.]{3} matches and xs:integer's pattern does not, which a pattern replacing
+// xs:integer's admits; and the lexicals of undecidable stay undecided under every
+// decimal element, charged cvc-datatype-valid, and under unsigned and cents, charged
+// their pattern, the stage ahead of the Emitter's function.
 func contentRows() []contentRow {
 	rows := []contentRow{
 		{"integer", "99999999999999999999999", ""},
@@ -353,12 +353,7 @@ func contentRows() []contentRow {
 		{"digits", "1.25", fractionDigits},
 		{"twoDigits", "0.12", ""},
 		{"twoDigits", "0012.50", totalDigits},
-		// GAP(datatypes): cvc-totalDigits-valid — 0.012 = 12/10^3 needs a
-		// totalDigits of 3 or more (n ≤ t), so the rule rejects it at 2;
-		// codec.Decode accepts it, counting the coefficient's digits alone, and
-		// decodeTwoDigits, held equal to it, accepts it too. This row pins that
-		// incomplete behaviour (#4615).
-		{"twoDigits", "0.012", ""},
+		{"twoDigits", "0.012", totalDigits},
 		{"whole", "12.000", ""},
 		{"whole", "-7", ""},
 		{"whole", "0012.50", fractionDigits},
@@ -575,7 +570,7 @@ func allRows(t testing.TB) []elementRow {
 
 // validRows and invalidRows are allRows' documents codec.Decode decodes and
 // does not, the figures TestDecode quotes.
-const validRows, invalidRows = 191, 551
+const validRows, invalidRows = 190, 552
 
 // TestDecode holds each element's DecodeN, line's, tally's and measure's
 // among them, to codec.Decode[N] on strict's backend over allRows, distinct
@@ -670,14 +665,6 @@ var seeds = slices.Concat([]string{
 	"0012.50", "0012.55", "1.25", "123.4", "0.12", "-0.000", "+000.0",
 	"-123", "+0123", "1000", "5.0", "7", "12.000",
 	"123", "9.99", "10.00", "10.01", "100.00", "100.5", "-12",
-	// GAP(datatypes): cvc-totalDigits-valid — each of these, and
-	// 0.0000000000000000000000000000001 above, has more fraction digits than
-	// its coefficient has digits, so the rule rejects 0.012 and 0.0012 at
-	// twoDigits' totalDigits 2, 0.05 at maxFirst's and digitsFirst's 1, and
-	// 0.0000000000000000000000000000001 at all three; codec.Decode accepts
-	// each, counting the coefficient's digits alone, and decodeTwoDigits,
-	// decodeMaxFirst and decodeDigitsFirst agreeing with it are this table's
-	// pin of that incomplete behaviour (#4615).
 	"0.012", "0.05", "0.0012",
 }, undecidable)
 

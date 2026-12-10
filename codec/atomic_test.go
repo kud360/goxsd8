@@ -6,6 +6,7 @@ import (
 	"math"
 	"math/big"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin/strict"
@@ -194,6 +195,51 @@ func TestDecodeAtomicRootsAndChoice(t *testing.T) {
 		got, err := Decode[atomicC](schema, strict.New(), data, atomicCBranches)
 		if err != nil || !reflect.DeepEqual(*got, row.want) {
 			t.Errorf("Decode[atomicC](%s) = %v, %v; want %#v", row.body, got, err, row.want)
+		}
+	}
+}
+
+// TestDecodeDecimalTotalDigits pins strict's decimal totalDigits count on a
+// simple root of an anonymous xs:decimal restriction: a value i/10^n is
+// facet-valid against totalDigits t only where |i| < 10^t and n ≤ t
+// (Datatypes §4.3.11.3 cvc-totalDigits-valid), so a value whose minimal scale
+// exceeds t decodes to no value, its cvc-type violation (Structures §3.3.4.3,
+// clause 3.1.3) caused by a cvc-totalDigits-valid error stating the count,
+// and one at n = t, or whose lexical carries zeros its value does not,
+// decodes.
+func TestDecodeDecimalTotalDigits(t *testing.T) {
+	rows := []struct {
+		lexical, facets string
+		want            *big.Rat
+		message         string
+	}{
+		{"0.012", `<xs:totalDigits value="2"/>`, nil, `"0.012" has 3 totalDigits`},
+		{"0.05", `<xs:totalDigits value="1"/>`, nil, `"0.05" has 2 totalDigits`},
+		{"0.0012", `<xs:totalDigits value="3"/>`, nil, `"0.0012" has 4 totalDigits`},
+		{"0.12", `<xs:totalDigits value="2"/>`, big.NewRat(3, 25), ""},
+		{"0.05", `<xs:totalDigits value="2"/>`, big.NewRat(1, 20), ""},
+		{"12", `<xs:totalDigits value="3"/><xs:fractionDigits value="1"/>`, big.NewRat(12, 1), ""},
+		{"0012.50", `<xs:totalDigits value="3"/><xs:fractionDigits value="1"/>`, big.NewRat(25, 2), ""},
+		{"-0.000", `<xs:totalDigits value="1"/>`, new(big.Rat), ""},
+	}
+	for _, row := range rows {
+		schema := schemaOf(t, `<xs:element name="r"><xs:simpleType><xs:restriction base="xs:decimal">`+row.facets+`</xs:restriction></xs:simpleType></xs:element>`)
+		data := instanceOf("", row.lexical)
+		got, err := Decode[big.Rat](schema, strict.New(), data)
+		if row.want != nil {
+			mustAccept(t, schema, data)
+			if err != nil || got.Cmp(row.want) != 0 {
+				t.Errorf("%s under %s: Decode = %v, %v; want %v", row.lexical, row.facets, got, err, row.want)
+			}
+			continue
+		}
+		vs := ViolationsOf(err)
+		var cause *xsderr.Error
+		if got != nil || len(vs) == 0 || vs[0].Rule != "cvc-type" || !errors.As(vs[0].Err, &cause) {
+			t.Fatalf("%s under %s: Decode = %v, %v; want no value and a cvc-type violation with an *xsderr.Error cause", row.lexical, row.facets, got, err)
+		}
+		if cause.Rule != "cvc-totalDigits-valid" || !strings.HasPrefix(cause.Msg, row.message) {
+			t.Errorf("%s under %s: the cvc-type violation's cause is %v, want cvc-totalDigits-valid opening %s", row.lexical, row.facets, cause, row.message)
 		}
 	}
 }
