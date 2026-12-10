@@ -5,9 +5,11 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"math/big"
 	"reflect"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/codec"
@@ -88,8 +90,8 @@ func fastOutcome(err error) string {
 	return err.Error()
 }
 
-// element is one simple-type top-level element of temporals.xsd, or window,
-// whose decode is nil.
+// element is one simple-type top-level element of temporals.xsd, or window or
+// schedule, whose decode is nil.
 type element struct {
 	local string
 	// check is checkEntry of DecodeN on doc.
@@ -105,7 +107,7 @@ type element struct {
 }
 
 // elementOf is the element local, whose type is N, whose DecodeN is entry and
-// whose decodeN is decode, nil for window.
+// whose decodeN is decode, nil for window and schedule.
 func elementOf[N any](local string, decode, entry func([]byte) (N, error)) element {
 	el := element{
 		local: local,
@@ -138,9 +140,9 @@ func elementOf[N any](local string, decode, entry func([]byte) (N, error)) eleme
 }
 
 // elements are temporals.xsd's simple-type top-level elements of a date or
-// time type, in document order: time, of xs:string, is the schema's only to
-// claim the name Time ahead of xs:time's datatype struct, which the walk
-// names Time2.
+// time type, in document order, those of a bound among them: time, of
+// xs:string, is the schema's only to claim the name Time ahead of xs:time's
+// datatype struct, which the walk names Time2.
 var elements = []element{
 	elementOf("date", decodeDate2, DecodeDate2),
 	elementOf("instant", decodeInstant, DecodeInstant),
@@ -153,11 +155,34 @@ var elements = []element{
 	elementOf("zoned", decodeZoned, DecodeZoned),
 	elementOf("dates", decodeDates, DecodeDates),
 	elementOf("years", decodeYears, DecodeYears),
+	elementOf("noonMinInclusive", decodeNoonMinInclusive, DecodeNoonMinInclusive),
+	elementOf("noonMinExclusive", decodeNoonMinExclusive, DecodeNoonMinExclusive),
+	elementOf("noonMaxInclusive", decodeNoonMaxInclusive, DecodeNoonMaxInclusive),
+	elementOf("noonMaxExclusive", decodeNoonMaxExclusive, DecodeNoonMaxExclusive),
+	elementOf("localMinInclusive", decodeLocalMinInclusive, DecodeLocalMinInclusive),
+	elementOf("localMinExclusive", decodeLocalMinExclusive, DecodeLocalMinExclusive),
+	elementOf("localMaxInclusive", decodeLocalMaxInclusive, DecodeLocalMaxInclusive),
+	elementOf("localMaxExclusive", decodeLocalMaxExclusive, DecodeLocalMaxExclusive),
+	elementOf("farPast", decodeFarPast, DecodeFarPast),
+	elementOf("sinceMillennium", decodeSinceMillennium, DecodeSinceMillennium),
+	elementOf("sinceYearZero", decodeSinceYearZero, DecodeSinceYearZero),
+	elementOf("untilMillennium", decodeUntilMillennium, DecodeUntilMillennium),
+	elementOf("office", decodeOffice, DecodeOffice),
+	elementOf("quarter", decodeQuarter, DecodeQuarter),
+	elementOf("century", decodeCentury, DecodeCentury),
+	elementOf("spring", decodeSpring, DecodeSpring),
+	elementOf("payday", decodePayday, DecodePayday),
+	elementOf("winter", decodeWinter, DecodeWinter),
+	elementOf("deadlines", decodeDeadlines, DecodeDeadlines),
 }
 
 // window is the element window, of a complex type whose leaves are of the
 // datatype structs DateTime, Time2, GYearMonth, Date and GDay.
 var window = elementOf[Window]("window", nil, DecodeWindow)
+
+// schedule is the element schedule, of a complex type whose child leaf is of
+// modernDate and whose attribute leaf is of afterNoon, each a type of a bound.
+var schedule = elementOf[Schedule]("schedule", nil, DecodeSchedule)
 
 // elementNamed is the element of elements whose local name is local.
 func elementNamed(t testing.TB, local string) element {
@@ -269,8 +294,122 @@ var windowRows = []struct{ doc, codec string }{
 	{windowOpen + `><opens>2000-01-01T00:00:00</opens></window>`, "cvc-complex-content"},
 }
 
-// TestDecode holds each contentRow's element's DecodeN and decodeN, and
-// window's DecodeWindow on windowRows, to codec.Decode[N] on strict's
+// boundRow is a contentRow of an element whose type has a bound, and the
+// misreading of the order of Datatypes §D.2.1 its outcome fails under,
+// regression where it guards against none.
+type boundRow struct {
+	contentRow
+	guard string
+}
+
+// The misreadings boundRows guard against.
+const (
+	// absentAsZone reads an absent timezoneOffset as Z, or as the local time
+	// the other value shows, ordering every pair by its timelines.
+	absentAsZone = "absent offset read as Z or as local time"
+	// openWindow takes the values incomparable with a bound to lie strictly
+	// inside the 28-hour window, so a value 14 hours from it is ordered.
+	openWindow = "incomparable strictly inside the window"
+	// mismatchIncomparable takes every pair of which exactly one carries a
+	// timezoneOffset to be incomparable.
+	mismatchIncomparable = "any timezone mismatch incomparable"
+	// truncatedYear reads a year through int64, truncating one past its
+	// range.
+	truncatedYear = "year truncated to int64"
+	// int64Timeline computes timeOnTimeline in int64 seconds, which wrap.
+	int64Timeline = "timeOnTimeline in int64"
+	// localFields compares two timezoned values' local fields, not their
+	// timelines.
+	localFields = "compare local fields"
+	// regression guards against no misreading.
+	regression = "regression"
+)
+
+// boundRows are issue #4604's guard rows and their regression neighbours,
+// the bound of each noon element 2000-01-01T12:00:00Z and of each local one
+// 2000-01-01T12:00:00, each with codec.Decode's outcome: a value incomparable
+// with its bound, within 14 hours of it, the edge included, under each bound
+// and in both polarities, rejected; a timezone-less value more than 14 hours
+// from a timezoned bound that its order satisfies, accepted; dates whose
+// years lie past int64's range, or whose timeline does, decided as codec
+// decides them; and a value equal to its bound across the timezone divide,
+// rejected by the exclusive bounds and accepted by the inclusive ones. The
+// order-rejected rows outside the window, the neighbours of the window's
+// edge and each other bounded type's rows are regression rows.
+var boundRows = []boundRow{
+	{contentRow{"noonMaxInclusive", "2000-01-01T11:00:00", "cvc-type: cvc-maxInclusive-valid"}, absentAsZone},
+	{contentRow{"noonMaxExclusive", "2000-01-01T11:00:00", "cvc-type: cvc-maxExclusive-valid"}, absentAsZone},
+	{contentRow{"noonMinInclusive", "2000-01-01T13:00:00", "cvc-type: cvc-minInclusive-valid"}, absentAsZone},
+	{contentRow{"noonMinExclusive", "2000-01-01T13:00:00", "cvc-type: cvc-minExclusive-valid"}, absentAsZone},
+	{contentRow{"localMaxInclusive", "2000-01-01T11:00:00Z", "cvc-type: cvc-maxInclusive-valid"}, absentAsZone},
+	{contentRow{"localMaxExclusive", "2000-01-01T11:00:00Z", "cvc-type: cvc-maxExclusive-valid"}, absentAsZone},
+	{contentRow{"localMinInclusive", "2000-01-01T13:00:00Z", "cvc-type: cvc-minInclusive-valid"}, absentAsZone},
+	{contentRow{"localMinExclusive", "2000-01-01T13:00:00Z", "cvc-type: cvc-minExclusive-valid"}, absentAsZone},
+	{contentRow{"noonMaxInclusive", "1999-12-31T22:00:00", "cvc-type: cvc-maxInclusive-valid"}, openWindow},
+	{contentRow{"noonMaxExclusive", "1999-12-31T22:00:00", "cvc-type: cvc-maxExclusive-valid"}, openWindow},
+	{contentRow{"noonMinInclusive", "2000-01-02T02:00:00", "cvc-type: cvc-minInclusive-valid"}, openWindow},
+	{contentRow{"noonMinExclusive", "2000-01-02T02:00:00", "cvc-type: cvc-minExclusive-valid"}, openWindow},
+	{contentRow{"noonMaxInclusive", "1999-12-31T21:59:59", ""}, regression},
+	{contentRow{"noonMinInclusive", "2000-01-02T02:00:01", ""}, regression},
+	{contentRow{"noonMaxInclusive", "1999-12-31T12:00:00", ""}, mismatchIncomparable},
+	{contentRow{"noonMaxExclusive", "1999-12-31T12:00:00", ""}, mismatchIncomparable},
+	{contentRow{"noonMinInclusive", "2000-01-02T12:00:00", ""}, mismatchIncomparable},
+	{contentRow{"noonMinExclusive", "2000-01-02T12:00:00", ""}, mismatchIncomparable},
+	{contentRow{"noonMaxInclusive", "2000-01-02T12:00:00", "cvc-type: cvc-maxInclusive-valid"}, regression},
+	{contentRow{"noonMinInclusive", "1999-12-31T12:00:00", "cvc-type: cvc-minInclusive-valid"}, regression},
+	{contentRow{"farPast", "-99999999999999999999-01-01", ""}, truncatedYear},
+	{contentRow{"sinceMillennium", "18446744073709551617-01-01", ""}, truncatedYear},
+	{contentRow{"sinceYearZero", "-18446744073709551615-01-01", "cvc-type: cvc-minInclusive-valid"}, truncatedYear},
+	{contentRow{"untilMillennium", "1000000000000-01-01", "cvc-type: cvc-maxInclusive-valid"}, int64Timeline},
+	{contentRow{"noonMinExclusive", "2000-01-01T07:00:00-05:00", "cvc-type: cvc-minExclusive-valid"}, regression},
+	{contentRow{"noonMaxExclusive", "2000-01-01T07:00:00-05:00", "cvc-type: cvc-maxExclusive-valid"}, localFields},
+	{contentRow{"noonMinInclusive", "2000-01-01T07:00:00-05:00", ""}, localFields},
+	{contentRow{"noonMaxInclusive", "2000-01-01T07:00:00-05:00", ""}, regression},
+	{contentRow{"office", "09:00:00", ""}, regression},
+	{contentRow{"office", "08:59:59", "cvc-type: cvc-minInclusive-valid"}, regression},
+	{contentRow{"office", "16:59:59", ""}, regression},
+	{contentRow{"office", "17:00:00", "cvc-type: cvc-maxExclusive-valid"}, regression},
+	{contentRow{"office", "15:59:59Z", "cvc-type: cvc-minInclusive-valid"}, regression},
+	{contentRow{"office", "24:00:00", "cvc-type: cvc-minInclusive-valid"}, regression},
+	{contentRow{"quarter", "2000-01", ""}, regression},
+	{contentRow{"quarter", "1999-12", "cvc-type: cvc-minExclusive-valid"}, regression},
+	{contentRow{"quarter", "2000-02", ""}, regression},
+	{contentRow{"quarter", "2000-03", "cvc-type: cvc-maxInclusive-valid"}, regression},
+	{contentRow{"century", "1901", ""}, regression},
+	{contentRow{"century", "1900", "cvc-type: cvc-minInclusive-valid"}, regression},
+	{contentRow{"century", "2001", "cvc-type: cvc-maxInclusive-valid"}, regression},
+	{contentRow{"spring", "--03-20", ""}, regression},
+	{contentRow{"spring", "--06-21", "cvc-type: cvc-maxExclusive-valid"}, regression},
+	{contentRow{"spring", "--06-20Z", ""}, regression},
+	{contentRow{"payday", "---28", ""}, regression},
+	{contentRow{"payday", "---29", "cvc-type: cvc-maxInclusive-valid"}, regression},
+	{contentRow{"winter", "--02", ""}, regression},
+	{contentRow{"winter", "--03", "cvc-type: cvc-maxInclusive-valid"}, regression},
+	{contentRow{"winter", "--02Z", "cvc-type: cvc-maxInclusive-valid"}, regression},
+	{contentRow{"deadlines", "1900-01-01Z 2000-01-01", ""}, regression},
+	{contentRow{"deadlines", "2000-01-01 1899-12-31Z", "cvc-type: cvc-minInclusive-valid"}, regression},
+	{contentRow{"deadlines", "1900-01-01", "cvc-type: cvc-minInclusive-valid"}, regression},
+}
+
+// scheduleOpen opens schedule's document element in no prefix.
+const scheduleOpen = `<schedule xmlns="urn:temporals"`
+
+// scheduleRows are schedule's documents, as codecOutcome names codec.Decode's
+// outcome on each: its attribute and child leaves within their bounds
+// decided, and an attribute or a child that fails its bound, or is
+// incomparable with it, charged.
+var scheduleRows = []struct{ doc, codec string }{
+	{scheduleOpen + ` opens="2000-01-01T13:00:00Z"><due>1950-01-01</due><due>1900-01-01Z</due></schedule>`, ""},
+	{scheduleOpen + `><due> 2000-01-01Z </due></schedule>`, ""},
+	{scheduleOpen + ` opens="2000-01-01T12:00:00Z"><due>1950-01-01</due></schedule>`, "cvc-attribute"},
+	{scheduleOpen + ` opens="2000-01-01T13:00:00"><due>1950-01-01</due></schedule>`, "cvc-attribute"},
+	{scheduleOpen + `><due>1899-12-31Z</due></schedule>`, "cvc-type: cvc-minInclusive-valid"},
+	{scheduleOpen + `><due>1900-01-01</due></schedule>`, "cvc-type: cvc-minInclusive-valid"},
+}
+
+// TestDecode holds each contentRow's and boundRow's element's DecodeN and
+// decodeN, and window's DecodeWindow on windowRows and schedule's
+// DecodeSchedule on scheduleRows, to codec.Decode[N] on strict's
 // backend: codec.Decode's outcome on each document is the row's, a document
 // codec decodes is decided and one it does not is undecided, and decodeN
 // answers each lexical as codec.Decode answers its document, a value
@@ -292,9 +431,69 @@ func TestDecode(t *testing.T) {
 		check(el, document(t, row.local, row.lexical), row.codec)
 		disagreements(t, schema, el, row.lexical)
 	}
+	for _, row := range boundRows {
+		el := elementNamed(t, row.local)
+		check(el, document(t, row.local, row.lexical), row.codec)
+		disagreements(t, schema, el, row.lexical)
+	}
 	for _, row := range windowRows {
 		check(window, []byte(row.doc), row.codec)
 	}
+	for _, row := range scheduleRows {
+		check(schedule, []byte(row.doc), row.codec)
+	}
+}
+
+// TestInstant holds the fast file's instant, timeOnTimeline (Datatypes
+// §E.3.4), to package time's Unix seconds, both in the proleptic Gregorian
+// calendar with a year 0: for every day from -0801-01-01 through 0801-12-31,
+// and of each year from 1599 through 2401, at 00:00:00 and at
+// 23:59:59.5+14:00; and with each property absent in turn, filled from
+// 1972-12-31T00:00:00, an absent day the last of its (year, month), of each
+// month of each year from -0401 through 0401, of each year of these ranges, of
+// each month of 1972 and of each of its days of December.
+func TestInstant(t *testing.T) {
+	half := big.NewRat(1, 2)
+	want := func(at time.Time) *big.Rat {
+		return new(big.Rat).SetInt64(at.Unix())
+	}
+	check := func(got, want *big.Rat, what string) {
+		t.Helper()
+		if got.Cmp(want) != 0 {
+			t.Fatalf("instant(%s) = %s, want %s", what, got.RatString(), want.RatString())
+		}
+	}
+	days := func(from, through int, each func(time.Time)) {
+		for at := time.Date(from, 1, 1, 0, 0, 0, 0, time.UTC); at.Year() <= through; at = at.AddDate(0, 0, 1) {
+			each(at)
+		}
+	}
+	whole := func(at time.Time) {
+		y := big.NewInt(int64(at.Year()))
+		m, d := uint8(at.Month()), uint8(at.Day())
+		check(instant(y, &m, &d, nil, nil, nil, nil), want(at), at.Format("2006-01-02"))
+		h, mi := uint8(23), uint8(59)
+		offset := int16(14 * 60)
+		got := instant(y, &m, &d, &h, &mi, new(big.Rat).Add(big.NewRat(59, 1), half), &offset)
+		check(got, new(big.Rat).Add(want(at.Add(23*time.Hour+59*time.Minute+59*time.Second-14*time.Hour)), half), at.Format("2006-01-02")+"T23:59:59.5+14:00")
+	}
+	days(-801, 801, whole)
+	days(1599, 2401, whole)
+	for year := -401; year <= 401; year++ {
+		y := big.NewInt(int64(year))
+		for month := uint8(1); month <= 12; month++ {
+			last := time.Date(year, time.Month(month)+1, 0, 0, 0, 0, 0, time.UTC)
+			check(instant(y, &month, nil, nil, nil, nil, nil), want(last), fmt.Sprintf("%d-%02d", year, month))
+		}
+		check(instant(y, nil, nil, nil, nil, nil, nil), want(time.Date(year, 12, 31, 0, 0, 0, 0, time.UTC)), fmt.Sprint(year))
+	}
+	for month := uint8(1); month <= 12; month++ {
+		check(instant(nil, &month, nil, nil, nil, nil, nil), want(time.Date(1972, time.Month(month)+1, 0, 0, 0, 0, 0, time.UTC)), fmt.Sprintf("--%02d", month))
+	}
+	for day := uint8(1); day <= 31; day++ {
+		check(instant(nil, nil, &day, nil, nil, nil, nil), want(time.Date(1972, 12, int(day), 0, 0, 0, 0, time.UTC)), fmt.Sprintf("---%02d", day))
+	}
+	check(instant(nil, nil, nil, nil, nil, nil, nil), want(time.Date(1972, 12, 31, 0, 0, 0, 0, time.UTC)), "no property")
 }
 
 // TestParseDateLeapDay is the leaf row of xs:date's Emitter function alone:
@@ -332,7 +531,9 @@ func disagreements(t testing.TB, schema *xsd.Schema, el element, lexical string)
 // four, five and more digits, signed and zero, a leading zero past four, each
 // month's last day and the day after in leap and common years, endOfDayFrag
 // in every spelling, seconds with and without fractional digits, each
-// timezoneFrag bound, and white space and stray bytes.
+// timezoneFrag bound, white space and stray bytes, and values at, beside and
+// 14 hours from the bounded elements' bounds, with and without a
+// timezoneOffset, and dates past int64's range.
 var seeds = []string{
 	"", " ", "Z", "-", "--", "---", "T", ":", ".", "+",
 	"2000", "-2000", "0000", "-0000", "0999", "12345", "-12345", "01234", "200", "99999999999999999999", "-99999999999999999999",
@@ -350,6 +551,11 @@ var seeds = []string{
 	"--01", "--12", "--13", "--00", "--1", "--01Z", "--01-01", "--02-29", "--02-30", "--04-31", "--12-31-14:00", "--12--",
 	"---01", "---31", "---32", "---00", "---1", "---15+05:30",
 	"\u00a02000", "2000\u00a0", "２０００",
+	"2000-01-01T12:00:00", "2000-01-01T12:00:00Z", "2000-01-01T12:00:00+14:00", "2000-01-01T12:00:00-14:00", "2000-01-01T02:00:00+00:00",
+	"1999-12-31T22:00:00", "1999-12-31T21:59:59.999", "2000-01-02T02:00:00", "2000-01-02T02:00:00.001", "2000-01-01T07:00:00-05:00",
+	"09:00:00", "08:59:59.9", "16:00:00Z", "17:00:00+01:00", "1999-12", "2000-02", "2000-02-29Z", "1901", "1900Z", "2001",
+	"--03-20", "--06-21Z", "--06-20+14:00", "---28", "---29", "--02Z", "1900-01-01Z", "1899-12-31+14:00",
+	"-9000000000000000000-01-01", "-9000000000000000001-12-31Z", "18446744073709551617-01-01", "-18446744073709551615-01-01", "1000000000000-01-01",
 }
 
 // TestDifferential holds each element's decodeN to codec.Decode[N] on
@@ -366,13 +572,16 @@ func TestDifferential(t *testing.T) {
 }
 
 // FuzzDifferential runs TestDifferential's comparison on fuzzed lexicals from
-// seeds and contentRows', skipping one whose document codec.Decode does not
+// seeds, contentRows' and boundRows', skipping one whose document codec.Decode does not
 // assess (no XML character, or not UTF-8).
 func FuzzDifferential(f *testing.F) {
 	for _, lexical := range seeds {
 		f.Add(lexical)
 	}
 	for _, row := range contentRows {
+		f.Add(row.lexical)
+	}
+	for _, row := range boundRows {
 		f.Add(row.lexical)
 	}
 	schema := parseSchema(f)
@@ -386,18 +595,25 @@ func FuzzDifferential(f *testing.F) {
 	})
 }
 
-// FuzzDecode runs window's checkEntry, and each element's, on fuzzed
-// documents from windowRows' and contentRows'.
+// FuzzDecode runs window's and schedule's checkEntry, and each element's, on
+// fuzzed documents from windowRows', scheduleRows', contentRows' and
+// boundRows'.
 func FuzzDecode(f *testing.F) {
 	for _, row := range windowRows {
+		f.Add([]byte(row.doc))
+	}
+	for _, row := range scheduleRows {
 		f.Add([]byte(row.doc))
 	}
 	for _, row := range contentRows {
 		f.Add(document(f, row.local, row.lexical))
 	}
+	for _, row := range boundRows {
+		f.Add(document(f, row.local, row.lexical))
+	}
 	schema := parseSchema(f)
 	f.Fuzz(func(t *testing.T, doc []byte) {
-		for _, el := range append(slices.Clone(elements), window) {
+		for _, el := range append(slices.Clone(elements), window, schedule) {
 			el.check(t, schema, doc)
 		}
 	})
