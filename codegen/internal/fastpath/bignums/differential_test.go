@@ -543,12 +543,11 @@ func allRows(t testing.TB) []elementRow {
 const validRows, invalidRows = 173, 486
 
 // TestDecode holds each element's DecodeN, line's, tally's and measure's
-// among them, to
-// codec.Decode[N] on strict's backend over allRows, distinct documents: each
-// valid row is decided, validRows of them in all, and each invalid one
-// undecided, invalidRows of them in all, codec.Decode[N]'s outcome on each
-// being the row's. It also holds each contentRow's decodeN to
-// codec.Decode[N] on the row's document: a value reflect.DeepEqual to
+// among them, to codec.Decode[N] on strict's backend over allRows, distinct
+// documents: each valid row is decided, validRows of them in all, and each
+// invalid one undecided, invalidRows of them in all, codec.Decode[N]'s
+// outcome on each being the row's. It also holds each contentRow's decodeN
+// to codec.Decode[N] on the row's document: a value reflect.DeepEqual to
 // codec's where codec decodes it, and, where codec rejects it, an error of
 // the rule codec's cvc-type violation is caused by.
 func TestDecode(t *testing.T) {

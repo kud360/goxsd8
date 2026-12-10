@@ -1290,9 +1290,9 @@
 // when each of its leaf types, the simple type itself for a simple type, is
 // either a type whose {primitive type definition} is xs:string and which has
 // no facet but a whiteSpace preserve, or a type over bool or a sized integer
-// whose governing mapping's Emitter emits, by EmitAppend, a function literal
-// for that type's Go type, importing nothing beyond the standard library and
-// xsderr, which has no totalDigits facet, and each of whose bounds, and each
+// that has no totalDigits facet, whose governing mapping's Emitter emits, by
+// EmitAppend, a function literal for that type's Go type, importing nothing
+// beyond the standard library and xsderr, and each of whose bounds, and each
 // member of whose enumeration, that Go type holds; and unless xsd_gen.go
 // declares a type named AppendN. Each entry is withheld for its own name alone,
 // so a declared DecodeN withholds no AppendN, and a declaration of a complex

@@ -789,9 +789,8 @@ const appendAllocs = 0
 
 // TestAppendAllocs pins the allocations of each element's AppendN, where the
 // fast file gives it one, on its valid value, into a dst of capacity 4096, at
-// appendAllocs, below codec.Append's on
-// the same value and dst, the dst made and the schema and backend built
-// outside the measurement.
+// appendAllocs, below codec.Append's on the same value and dst, the dst made
+// and the schema and backend built outside the measurement.
 func TestAppendAllocs(t *testing.T) {
 	schema := parseSchema(t)
 	dst := make([]byte, 0, 4096)
