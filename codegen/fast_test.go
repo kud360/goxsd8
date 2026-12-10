@@ -229,9 +229,8 @@ func (b namedBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 
 // userDate is a value.Backend mapping the user type u alone, with strict's
 // xs:date Parse, canonical as its Canonical, and an Emitter whose Emit answers
-// the date struct with strict's function for it, Parse's alone being what
-// that function is bound to, and whose EmitAppend answers none; every other
-// type it maps as strict does.
+// the date struct with strict's function for it and whose EmitAppend answers
+// none; every other type it maps as strict does.
 func userDate(t *testing.T, canonical func(value.Value) (string, error)) value.Backend {
 	t.Helper()
 	m, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "date"})
