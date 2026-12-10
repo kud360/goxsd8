@@ -1080,9 +1080,8 @@ func (temporalStages) isChainStages() {}
 // Emitter's function, each testing the octets it returned. Only facetStages
 // constructs one, so stages is never empty.
 type binaryStages struct {
-	// stages are the stages binaryStagesOf admits, in {facets} order: each
-	// an octetLimit or a mappedEnumeration.
-	stages []mappedStage
+	// stages are the stages binaryStagesOf admits, in {facets} order.
+	stages []binaryStage
 }
 
 func (binaryStages) isChainStages() {}
@@ -1093,12 +1092,41 @@ func (binaryStages) isChainStages() {}
 // space, as the package doc's "# The Emitter seam" states. Only facetStages
 // constructs one, so stages is never empty.
 type floatStages struct {
-	// stages are the stages floatStagesOf admits, in {facets} order: each a
-	// floatBound or a mappedEnumeration.
-	stages []mappedStage
+	// stages are the stages floatStagesOf admits, in {facets} order.
+	stages []floatStage
 }
 
 func (floatStages) isChainStages() {}
+
+// binaryStage is one stage of a binaryStages: an octetLimit or a
+// mappedEnumeration.
+type binaryStage interface {
+	mappedStage
+	isBinaryStage()
+}
+
+func (octetLimit) isBinaryStage()        {}
+func (mappedEnumeration) isBinaryStage() {}
+
+// floatStage is one stage of a floatStages: a floatBound or a
+// mappedEnumeration.
+type floatStage interface {
+	mappedStage
+	isFloatStage()
+}
+
+func (floatBound) isFloatStage()        {}
+func (mappedEnumeration) isFloatStage() {}
+
+// stagesOf returns stages, a binary or float chain's, as the mappedStages
+// renderFast's mapped renders the variables of.
+func stagesOf[S mappedStage](stages []S) []mappedStage {
+	out := make([]mappedStage, len(stages))
+	for i, ms := range stages {
+		out[i] = ms
+	}
+	return out
+}
 
 // mappedStage is one stage a binary or float chain runs on v, the value the
 // Emitter's function returned, at its {facets} position among the others:
@@ -1643,10 +1671,13 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 				variables = append(variables, name)
 			}
 		case binaryStages:
-			variables = mapped(s.stages, parse, ls.leaf.target, suffix)
+			variables = mapped(stagesOf(s.stages), parse, ls.leaf.target, suffix)
 		case floatStages:
-			variables = mapped(s.stages, parse, ls.leaf.target, suffix)
-			floatBounded = floatBounded || slices.Contains(facetKinds(s.stages), "bounds")
+			variables = mapped(stagesOf(s.stages), parse, ls.leaf.target, suffix)
+			floatBounded = floatBounded || slices.ContainsFunc(s.stages, func(fs floatStage) bool {
+				_, ok := fs.(floatBound)
+				return ok
+			})
 		case integerStages:
 			pattern = s.pattern
 			integerCompared = integerCompared || slices.ContainsFunc(s.stages, compares)
@@ -2324,7 +2355,7 @@ func stagesSource(ls leafStages, parse, result string, patterns, variables []str
 // then each of stages on the value of target it returned, a stage reading a
 // variable against the one variables names at its position, the names chain
 // gave them, and then that value converted to result.
-func mappedBody(b *strings.Builder, call, result string, stages []mappedStage, variables []string, target reflect.Type) {
+func mappedBody[S mappedStage](b *strings.Builder, call, result string, stages []S, variables []string, target reflect.Type) {
 	fmt.Fprintf(b, "%s\tif err != nil {\n\t\treturn zero, err\n\t}\n", call)
 	for i, ms := range stages {
 		test, _ := ms.mappedStage(variables[i], target)
@@ -3180,7 +3211,7 @@ func parsedBy(m value.Mapping) func(form string) bool {
 // parsedBy, of st's governing mapping, the one whose Emitter writes the
 // chain's function, accepts each form; and any other facet, an assertion
 // among them, declines st.
-func binaryStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]mappedStage, []*regexp.Regexp, bool, error) {
+func binaryStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]binaryStage, []*regexp.Regexp, bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
 		return nil, nil, false, err
@@ -3189,7 +3220,7 @@ func binaryStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]
 	if err != nil || !ok {
 		return nil, nil, false, err
 	}
-	var stages []mappedStage
+	var stages []binaryStage
 	var patterns []*regexp.Regexp
 	for _, ef := range eff {
 		switch ef.Facet().Kind() {
@@ -3240,7 +3271,7 @@ func binaryStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]
 // shares, in the facets it admits: the bounds, which xs:hexBinary and
 // xs:base64Binary are not ordered for, where that one admits the length
 // facets, which do not apply to a float (cos-applicable-facets).
-func floatStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]mappedStage, []*regexp.Regexp, bool, error) {
+func floatStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]floatStage, []*regexp.Regexp, bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
 		return nil, nil, false, err
@@ -3249,7 +3280,7 @@ func floatStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]m
 	if err != nil || !ok {
 		return nil, nil, false, err
 	}
-	var stages []mappedStage
+	var stages []floatStage
 	var patterns []*regexp.Regexp
 	for _, ef := range eff {
 		switch kind := ef.Facet().Kind(); kind {

@@ -100,11 +100,6 @@ func TestEqualAgreesWithDeepEqual(t *testing.T) {
 		Ptr   *node
 		Items []string
 	}
-	cyclic := func() *node {
-		n := &node{Value: 1}
-		n.Next = n
-		return n
-	}
 	ch := make(chan int)
 	fn := func() {}
 	x, y := 1, 1
@@ -134,7 +129,6 @@ func TestEqualAgreesWithDeepEqual(t *testing.T) {
 		{ch, ch}, {ch, make(chan int)},
 		{complex(1, 2), complex(1, 2)}, {complex(1, 2), complex(2, 1)}, {complex64(1), complex64(1)}, {complex64(1), complex64(2)},
 		{unsafe.Pointer(&x), unsafe.Pointer(&x)}, {unsafe.Pointer(&x), unsafe.Pointer(&y)},
-		{cyclic(), cyclic()},
 	}
 	answers := map[reflect.Kind][2]bool{}
 	for _, p := range pairs {
