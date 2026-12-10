@@ -35,8 +35,8 @@ func DecodeLong(data []byte) (Long, error) {
 
 // decodeLong is generated from element {urn:integers}long declared at integers.xsd:4:3.
 // It collapses the whiteSpace of a lexical of xs:long, matches it against
-// xs:integer's pattern, maps it to a Long, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// xs:integer's pattern, maps it to a Long, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
 func decodeLong(lexical []byte) (Long, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Long
@@ -94,8 +94,8 @@ func DecodeInt(data []byte) (Int, error) {
 
 // decodeInt is generated from element {urn:integers}int declared at integers.xsd:5:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
-// xs:integer's pattern, maps it to a Int, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// xs:integer's pattern, maps it to a Int, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
 func decodeInt(lexical []byte) (Int, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Int
@@ -153,8 +153,8 @@ func DecodeShort(data []byte) (Short, error) {
 
 // decodeShort is generated from element {urn:integers}short declared at integers.xsd:6:3.
 // It collapses the whiteSpace of a lexical of xs:short, matches it against
-// xs:integer's pattern, maps it to a Short, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// xs:integer's pattern, maps it to a Short, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
 func decodeShort(lexical []byte) (Short, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Short
@@ -212,8 +212,8 @@ func DecodeByte(data []byte) (Byte, error) {
 
 // decodeByte is generated from element {urn:integers}byte declared at integers.xsd:7:3.
 // It collapses the whiteSpace of a lexical of xs:byte, matches it against
-// xs:integer's pattern, maps it to a Byte, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// xs:integer's pattern, maps it to a Byte, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
 func decodeByte(lexical []byte) (Byte, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Byte
@@ -270,9 +270,9 @@ func DecodeUnsignedLong(data []byte) (UnsignedLong, error) {
 }
 
 // decodeUnsignedLong is generated from element {urn:integers}unsignedLong declared at integers.xsd:8:3.
-// It collapses the whiteSpace of a lexical of xs:unsignedLong, matches it against
-// xs:integer's pattern, maps it to a UnsignedLong, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of xs:unsignedLong, matches it
+// against xs:integer's pattern, maps it to a UnsignedLong, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodeUnsignedLong(lexical []byte) (UnsignedLong, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero UnsignedLong
@@ -329,9 +329,9 @@ func DecodeUnsignedInt(data []byte) (UnsignedInt, error) {
 }
 
 // decodeUnsignedInt is generated from element {urn:integers}unsignedInt declared at integers.xsd:9:3.
-// It collapses the whiteSpace of a lexical of xs:unsignedInt, matches it against
-// xs:integer's pattern, maps it to a UnsignedInt, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of xs:unsignedInt, matches it
+// against xs:integer's pattern, maps it to a UnsignedInt, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodeUnsignedInt(lexical []byte) (UnsignedInt, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero UnsignedInt
@@ -388,9 +388,9 @@ func DecodeUnsignedShort(data []byte) (UnsignedShort, error) {
 }
 
 // decodeUnsignedShort is generated from element {urn:integers}unsignedShort declared at integers.xsd:10:3.
-// It collapses the whiteSpace of a lexical of xs:unsignedShort, matches it against
-// xs:integer's pattern, maps it to a UnsignedShort, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of xs:unsignedShort, matches it
+// against xs:integer's pattern, maps it to a UnsignedShort, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodeUnsignedShort(lexical []byte) (UnsignedShort, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero UnsignedShort
@@ -447,9 +447,9 @@ func DecodeUnsignedByte(data []byte) (UnsignedByte, error) {
 }
 
 // decodeUnsignedByte is generated from element {urn:integers}unsignedByte declared at integers.xsd:11:3.
-// It collapses the whiteSpace of a lexical of xs:unsignedByte, matches it against
-// xs:integer's pattern, maps it to a UnsignedByte, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of xs:unsignedByte, matches it
+// against xs:integer's pattern, maps it to a UnsignedByte, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodeUnsignedByte(lexical []byte) (UnsignedByte, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero UnsignedByte
@@ -506,9 +506,9 @@ func DecodePercent(data []byte) (Percent, error) {
 }
 
 // decodePercent is generated from element {urn:integers}percent declared at integers.xsd:12:3.
-// It collapses the whiteSpace of a lexical of {urn:integers}percent, matches it against
-// xs:integer's pattern, maps it to a Percent, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// It collapses the whiteSpace of a lexical of {urn:integers}percent, matches it
+// against xs:integer's pattern, maps it to a Percent, returning the mapping's
+// rejection, then compares it with the bounds of its type's {facets}.
 func decodePercent(lexical []byte) (Percent, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Percent
@@ -566,8 +566,8 @@ func DecodeTenth(data []byte) (Tenth, error) {
 
 // decodeTenth is generated from element {urn:integers}tenth declared at integers.xsd:13:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
-// xs:integer's pattern, maps it to a Tenth, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// xs:integer's pattern, maps it to a Tenth, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
 func decodeTenth(lexical []byte) (Tenth, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Tenth
@@ -626,7 +626,7 @@ func DecodeBelowHundred(data []byte) (BelowHundred, error) {
 // decodeBelowHundred is generated from element {urn:integers}belowHundred declared at integers.xsd:20:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // xs:integer's pattern, maps it to a BelowHundred, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// rejection, then compares it with the bounds of its type's {facets}.
 func decodeBelowHundred(lexical []byte) (BelowHundred, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero BelowHundred
@@ -687,8 +687,8 @@ func DecodeInside(data []byte) (Inside, error) {
 
 // decodeInside is generated from element {urn:integers}inside declared at integers.xsd:27:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
-// xs:integer's pattern, maps it to a Inside, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// xs:integer's pattern, maps it to a Inside, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
 func decodeInside(lexical []byte) (Inside, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Inside
@@ -753,7 +753,7 @@ func DecodeInterior(data []byte) (Interior, error) {
 // decodeInterior is generated from element {urn:integers}interior declared at integers.xsd:35:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // xs:integer's pattern, maps it to a Interior, returning the mapping's
-// rejection, then compares it with the bounds of its {facets}.
+// rejection, then compares it with the bounds of its type's {facets}.
 func decodeInterior(lexical []byte) (Interior, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Interior
@@ -818,7 +818,8 @@ func DecodeOneOrFive(data []byte) (OneOrFive, error) {
 // decodeOneOrFive is generated from element {urn:integers}oneOrFive declared at integers.xsd:43:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // xs:integer's pattern, maps it to a OneOrFive, returning the mapping's
-// rejection, then compares it with the bounds and enumeration of its {facets}.
+// rejection, then compares it with the bounds and enumeration of its type's
+// {facets}.
 func decodeOneOrFive(lexical []byte) (OneOrFive, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero OneOrFive
@@ -882,7 +883,8 @@ func DecodeOneOrTwo(data []byte) (OneOrTwo, error) {
 // decodeOneOrTwo is generated from element {urn:integers}oneOrTwo declared at integers.xsd:50:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // xs:integer's pattern, maps it to a OneOrTwo, returning the mapping's
-// rejection, then compares it with the bounds and enumeration of its {facets}.
+// rejection, then compares it with the bounds and enumeration of its type's
+// {facets}.
 func decodeOneOrTwo(lexical []byte) (OneOrTwo, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero OneOrTwo
@@ -946,7 +948,8 @@ func DecodeNarrowed(data []byte) (Narrowed, error) {
 // decodeNarrowed is generated from element {urn:integers}narrowed declared at integers.xsd:58:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // xs:integer's pattern, maps it to a Narrowed, returning the mapping's
-// rejection, then compares it with the bounds and enumeration of its {facets}.
+// rejection, then compares it with the bounds and enumeration of its type's
+// {facets}.
 func decodeNarrowed(lexical []byte) (Narrowed, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Narrowed
@@ -1008,9 +1011,10 @@ func DecodeTen(data []byte) (Ten, error) {
 }
 
 // decodeTen is generated from element {urn:integers}ten declared at integers.xsd:66:3.
-// It collapses the whiteSpace of a lexical of {urn:integers}ten, matches it against
-// xs:integer's pattern, maps it to a Ten, returning the mapping's
-// rejection, then compares it with the bounds and enumeration of its {facets}.
+// It collapses the whiteSpace of a lexical of {urn:integers}ten, matches it
+// against xs:integer's pattern, maps it to a Ten, returning the mapping's
+// rejection, then compares it with the bounds and enumeration of its type's
+// {facets}.
 func decodeTen(lexical []byte) (Ten, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Ten
@@ -1074,7 +1078,8 @@ func DecodeThreeDigits(data []byte) (ThreeDigits, error) {
 // decodeThreeDigits is generated from element {urn:integers}threeDigits declared at integers.xsd:67:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // xs:integer's pattern, maps it to a ThreeDigits, returning the mapping's
-// rejection, then compares it with the bounds and totalDigits of its {facets}.
+// rejection, then compares it with the bounds and totalDigits of its type's
+// {facets}.
 func decodeThreeDigits(lexical []byte) (ThreeDigits, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero ThreeDigits
@@ -1119,8 +1124,8 @@ func DecodeCapped(data []byte) (Capped, error) {
 
 // decodeCapped is generated from element {urn:integers}capped declared at integers.xsd:74:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
-// xs:integer's pattern, maps it to a Capped, returning the mapping's
-// rejection, then compares it with the bounds and totalDigits of its {facets}.
+// xs:integer's pattern, maps it to a Capped, returning the mapping's rejection,
+// then compares it with the bounds and totalDigits of its type's {facets}.
 func decodeCapped(lexical []byte) (Capped, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Capped
@@ -1166,7 +1171,8 @@ func DecodeCappedFirst(data []byte) (CappedFirst, error) {
 // decodeCappedFirst is generated from element {urn:integers}cappedFirst declared at integers.xsd:82:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // xs:integer's pattern, maps it to a CappedFirst, returning the mapping's
-// rejection, then compares it with the bounds and totalDigits of its {facets}.
+// rejection, then compares it with the bounds and totalDigits of its type's
+// {facets}.
 func decodeCappedFirst(lexical []byte) (CappedFirst, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero CappedFirst
@@ -1189,6 +1195,150 @@ func decodeCappedFirst(lexical []byte) (CappedFirst, error) {
 		return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 3, but cvc-totalDigits-valid requires at most that many", normalized, n)
 	}
 	return CappedFirst(v), err
+}
+
+// DecodeTriple is generated from element {urn:integers}triple declared at integers.xsd:90:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTriple(data []byte) (Triple, error) {
+	var zero Triple
+	lexical, ok := rootContent(data, "urn:integers", "triple")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeTriple(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeTriple is generated from element {urn:integers}triple declared at integers.xsd:90:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern and its type's other pattern facets, maps it to a
+// Triple, returning the mapping's rejection, then compares it with the bounds
+// of its type's {facets}.
+func decodeTriple(lexical []byte) (Triple, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Triple
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	if !patternTriple.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseInt(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "500") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 500, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return Triple(v), err
+}
+
+// DecodeEndsTwo is generated from element {urn:integers}endsTwo declared at integers.xsd:98:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEndsTwo(data []byte) (EndsTwo, error) {
+	var zero EndsTwo
+	lexical, ok := rootContent(data, "urn:integers", "endsTwo")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeEndsTwo(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeEndsTwo is generated from element {urn:integers}endsTwo declared at integers.xsd:98:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern and its type's other pattern facets, maps it to a
+// EndsTwo, returning the mapping's rejection, then compares it with the bounds
+// of its type's {facets}.
+func decodeEndsTwo(lexical []byte) (EndsTwo, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero EndsTwo
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	if !patternEndsTwo.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	if !patternEndsTwo2.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseInt(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return EndsTwo(v), err
+}
+
+// DecodeDotted is generated from element {urn:integers}dotted declared at integers.xsd:105:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDotted(data []byte) (Dotted, error) {
+	var zero Dotted
+	lexical, ok := rootContent(data, "urn:integers", "dotted")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeDotted(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeDotted is generated from element {urn:integers}dotted declared at integers.xsd:105:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern and its type's other pattern facets, maps it to a
+// Dotted, returning the mapping's rejection, then compares it with the bounds
+// of its type's {facets}.
+func decodeDotted(lexical []byte) (Dotted, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Dotted
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	if !patternDotted.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseInt(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return Dotted(v), err
 }
 
 // parseLong is the function an Emitter writes for int64.
@@ -1618,6 +1768,22 @@ func parseUnsignedByte(lexical []byte) (uint8, error) {
 func canonicalUnsignedByte(dst []byte, v uint8) []byte {
 	return strconv.AppendUint(dst, uint64(v), 10)
 }
+
+// patternTriple is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternTriple = regexp.MustCompile("(?:\\A(?:[0-9]{3})\\z)")
+
+// patternEndsTwo is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternEndsTwo = regexp.MustCompile("(?:\\A(?:1[^\\n\\r]*)\\z)")
+
+// patternEndsTwo2 is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternEndsTwo2 = regexp.MustCompile("(?:\\A(?:[^\\n\\r]*2)\\z)")
+
+// patternDotted is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternDotted = regexp.MustCompile("(?:\\A(?:[.0-9]+)\\z)")
 
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the

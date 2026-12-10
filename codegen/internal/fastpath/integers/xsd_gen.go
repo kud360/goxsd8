@@ -61,3 +61,12 @@ type Capped int32
 
 // CappedFirst is generated from element {urn:integers}cappedFirst declared at integers.xsd:82:3.
 type CappedFirst int32
+
+// Triple is generated from element {urn:integers}triple declared at integers.xsd:90:3.
+type Triple int32
+
+// EndsTwo is generated from element {urn:integers}endsTwo declared at integers.xsd:98:3.
+type EndsTwo int32
+
+// Dotted is generated from element {urn:integers}dotted declared at integers.xsd:105:3.
+type Dotted int32

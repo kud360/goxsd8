@@ -169,8 +169,8 @@ func parseScores(lexical []byte) (uint8, error) {
 
 // decodeScoresCap collapses the whiteSpace of a lexical, matches it against
 // xs:integer's pattern, maps it to a value of type uint8, returning the
-// mapping's rejection, then compares it with the bounds and enumeration of its type's
-// {facets}.
+// mapping's rejection, then compares it with the bounds and enumeration of its
+// type's {facets}.
 func decodeScoresCap(lexical []byte) (uint8, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero uint8
@@ -255,8 +255,7 @@ func parseScores2(lexical []byte) (int16, error) {
 
 // decodeScoresScore collapses the whiteSpace of a lexical, matches it against
 // xs:integer's pattern, maps it to a value of type int16, returning the
-// mapping's rejection, then compares it with the bounds of its type's
-// {facets}.
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
 func decodeScoresScore(lexical []byte) (int16, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero int16
