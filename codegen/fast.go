@@ -809,8 +809,8 @@ type decimalStages struct {
 func (decimalStages) isChainStages() {}
 
 // valueStage is one stage an integer or decimal chain runs on the lexical the
-// Emitter's function accepted, at its facet's position in {facets}, the order
-// codec's runtime path tests the facets in: a bound or an enumeration.
+// Emitter's function accepted, at the position the package doc's "# The
+// Emitter seam" orders it at: a bound or an enumeration.
 type valueStage interface {
 	// stage renders the stage: compare, the fast file's compareInteger or
 	// compareDecimal, of the normalized lexical with the facet's canonical
@@ -2607,11 +2607,10 @@ func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.E
 // compareInteger or compareDecimal compares with, as codec's runtime path
 // parses it: collapsed by value.ApplyWhiteSpace on st, every integer and
 // decimal type's whiteSpace being collapse, then parsed, with no facet tested,
-// by the governing mapping of the type that declares ef, the type nearest st
-// on its {base type definition} chain, st included, whose {name} is ef's
-// Declaring, as [value.BoundFacetValue] reads a bound's, and folded by that
-// mapping's Canonical. ok is false where no type on the chain carries that
-// {name}, where its governing mapping is absent, has no Canonical or refuses
+// by the governing mapping of ef's declaring type, found on st's chain as
+// [value.BoundFacetValue]'s doc finds a bound's, and folded by that mapping's
+// Canonical. ok is false where no type on st's chain is ef's declaring type,
+// where its governing mapping is absent, has no Canonical or refuses
 // a member, where Canonical refuses its value, or where canonical,
 // canonicalInteger or canonicalDecimal, does not match its form: that
 // declines the fast function, never fails Generate, since codec.Decode, not
