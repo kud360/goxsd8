@@ -1254,6 +1254,39 @@ func decodePatEnum(lexical []byte) (PatEnum, error) {
 	return v, nil
 }
 
+// DecodePicks is generated from element {urn:lists}picks declared at lists.xsd:228:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodePicks(data []byte) (Picks, error) {
+	var zero Picks
+	lexical, ok := rootContent(data, "urn:lists", "picks")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodePicks(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodePicks is generated from element {urn:lists}picks declared at lists.xsd:228:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Picks.
+func decodePicks(lexical []byte) (Picks, error) {
+	v := make(Picks, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodePicksItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
 // parseBools is the function an Emitter writes for bool.
 func parseBools(lexical []byte) (bool, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -1637,6 +1670,36 @@ func decodeDecimalsItem(lexical []byte) (big.Rat, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parseDecimals(normalized)
 	return big.Rat(v), err
+}
+
+// decodePicksItem collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern, maps it to a value of type int8, returning the
+// mapping's rejection, then compares it with the bounds and enumeration of its type's
+// {facets}.
+func decodePicksItem(lexical []byte) (int8, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero int8
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseSmalls(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "127") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 127, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-128") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -128, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if compareInteger(normalized, "1") != 0 && compareInteger(normalized, "5") != 0 && compareInteger(normalized, "-5") != 0 {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return int8(v), err
 }
 
 // errUndecided is the error of each Decode function on a document it does

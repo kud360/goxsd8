@@ -18,6 +18,9 @@
           <xs:restriction base="xs:unsignedByte">
             <xs:minExclusive value="0"/>
             <xs:maxExclusive value="11"/>
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="5"/>
+            <xs:enumeration value="10"/>
           </xs:restriction>
         </xs:simpleType>
       </xs:attribute>

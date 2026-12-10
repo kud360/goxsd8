@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin/strict"
@@ -47,6 +48,10 @@ var seeds = []string{
 	"99", "100", "101", "9", "10", "11",
 	// P1 beyond the bounds above
 	"42", "+0", "1.5", "x",
+	// oneOrFive, oneOrTwo, narrowed and ten: each member, the values one
+	// facet admits and an earlier or later one rejects, a member spelled with
+	// a leading zero or a sign, and 8, which 010 is as an octal literal
+	"2", "3", "5", "7", "8", "-3", "01", "010", "+010", "-03",
 	// whiteSpace, signs and leading zeros
 	" 42 ", "\t42\n", "\r\n-7\t", "  +8  ", "4 ", "1 2", " ", "", "\u00a042",
 	"-0", "+", "-", "+-1", "--1", "007", "+050", "-00", "-0010", "0000000000000000000000000000000127",
@@ -57,7 +62,7 @@ var seeds = []string{
 }
 
 // seedCount is len(seeds), the figure TestDifferential quotes.
-const seedCount = 76
+const seedCount = 86
 
 // typeRule is cvc-type (Structures §3.3.4.4), the rule codec.Decode charges a
 // rejected lexical to, its cause the rule the lexical failed (clause 3.1.3).
@@ -112,6 +117,9 @@ func outcomeOf[T any](v T, err error) outcome {
 // runtime path.
 type element struct {
 	local string
+	// valid is a lexical codec.Decode[N] decodes, the content of the
+	// element's structuralRows and the value TestAppendAllocs writes.
+	valid string
 	// fast is decodeN's outcome for lexical.
 	fast func(lexical string) outcome
 	// runtime is codec.Decode[N]'s outcome on lexical's document: its
@@ -136,12 +144,14 @@ type element struct {
 	appendAllocs func(schema *xsd.Schema, dst []byte, lexical string) (fast, runtime float64)
 }
 
-// elementOf is the element local, whose type is N, named xsiType, and whose
-// fast function and entries are decode, entry and appendEntry.
-func elementOf[N comparable](local, xsiType string, decode, entry func([]byte) (N, error), appendEntry func([]byte, N) ([]byte, error)) element {
+// elementOf is the element local, whose type is N, named xsiType, whose
+// structuralRows hold valid, and whose fast function and entries are decode,
+// entry and appendEntry.
+func elementOf[N comparable](local, xsiType, valid string, decode, entry func([]byte) (N, error), appendEntry func([]byte, N) ([]byte, error)) element {
 	name := xsd.QName{Space: "urn:integers", Local: local}
 	return element{
 		local:   local,
+		valid:   valid,
 		xsiType: xsiType,
 		write: func(t testing.TB, schema *xsd.Schema, lexical string) (held, written, codecWrites bool) {
 			t.Helper()
@@ -189,19 +199,23 @@ func elementOf[N comparable](local, xsiType string, decode, entry func([]byte) (
 
 // elements are integers.xsd's top-level elements, in document order.
 var elements = []element{
-	elementOf("long", "xs:long", decodeLong, DecodeLong, AppendLong),
-	elementOf("int", "xs:int", decodeInt, DecodeInt, AppendInt),
-	elementOf("short", "xs:short", decodeShort, DecodeShort, AppendShort),
-	elementOf("byte", "xs:byte", decodeByte, DecodeByte, AppendByte),
-	elementOf("unsignedLong", "xs:unsignedLong", decodeUnsignedLong, DecodeUnsignedLong, AppendUnsignedLong),
-	elementOf("unsignedInt", "xs:unsignedInt", decodeUnsignedInt, DecodeUnsignedInt, AppendUnsignedInt),
-	elementOf("unsignedShort", "xs:unsignedShort", decodeUnsignedShort, DecodeUnsignedShort, AppendUnsignedShort),
-	elementOf("unsignedByte", "xs:unsignedByte", decodeUnsignedByte, DecodeUnsignedByte, AppendUnsignedByte),
-	elementOf("percent", "i:percent", decodePercent, DecodePercent, AppendPercent),
-	elementOf("tenth", "", decodeTenth, DecodeTenth, AppendTenth),
-	elementOf("belowHundred", "", decodeBelowHundred, DecodeBelowHundred, AppendBelowHundred),
-	elementOf("inside", "", decodeInside, DecodeInside, AppendInside),
-	elementOf("interior", "", decodeInterior, DecodeInterior, AppendInterior),
+	elementOf("long", "xs:long", "10", decodeLong, DecodeLong, AppendLong),
+	elementOf("int", "xs:int", "10", decodeInt, DecodeInt, AppendInt),
+	elementOf("short", "xs:short", "10", decodeShort, DecodeShort, AppendShort),
+	elementOf("byte", "xs:byte", "10", decodeByte, DecodeByte, AppendByte),
+	elementOf("unsignedLong", "xs:unsignedLong", "10", decodeUnsignedLong, DecodeUnsignedLong, AppendUnsignedLong),
+	elementOf("unsignedInt", "xs:unsignedInt", "10", decodeUnsignedInt, DecodeUnsignedInt, AppendUnsignedInt),
+	elementOf("unsignedShort", "xs:unsignedShort", "10", decodeUnsignedShort, DecodeUnsignedShort, AppendUnsignedShort),
+	elementOf("unsignedByte", "xs:unsignedByte", "10", decodeUnsignedByte, DecodeUnsignedByte, AppendUnsignedByte),
+	elementOf("percent", "i:percent", "10", decodePercent, DecodePercent, AppendPercent),
+	elementOf("tenth", "", "10", decodeTenth, DecodeTenth, AppendTenth),
+	elementOf("belowHundred", "", "10", decodeBelowHundred, DecodeBelowHundred, AppendBelowHundred),
+	elementOf("inside", "", "10", decodeInside, DecodeInside, AppendInside),
+	elementOf("interior", "", "10", decodeInterior, DecodeInterior, AppendInterior),
+	elementOf("oneOrFive", "", "1", decodeOneOrFive, DecodeOneOrFive, AppendOneOrFive),
+	elementOf("oneOrTwo", "", "2", decodeOneOrTwo, DecodeOneOrTwo, AppendOneOrTwo),
+	elementOf("narrowed", "", "1", decodeNarrowed, DecodeNarrowed, AppendNarrowed),
+	elementOf("ten", "i:ten", "10", decodeTen, DecodeTen, AppendTen),
 }
 
 // disagreements counts, for lexical on el, a value disagreement where one
@@ -243,6 +257,53 @@ func TestDifferential(t *testing.T) {
 		}
 	}
 	t.Logf("%d seeds on %d elements: %d value disagreements, %d rule disagreements", len(seeds), len(elements), values, rules)
+}
+
+// guardRow is one lexical of an enumerated element and the outcome both its
+// decodeN and codec.Decode[N] give it: accepted, or rejected under rule.
+type guardRow struct {
+	local, lexical string
+	rule           xsderr.Rule
+}
+
+// guardRows are the enumeration guards issue #4596's acceptance names, each
+// the row a misreading of the enumeration stage fails: a member compared as
+// a lexical rejects oneOrFive's 01; a base's enumeration read in place of
+// the derived one admits narrowed's 3; the enumeration stage run after every
+// bound charges oneOrFive's 7 to maxInclusive, and run before every bound
+// charges oneOrTwo's 7 to enumeration; and ten's member 010 left unfolded
+// rejects 10 and +010.
+var guardRows = []guardRow{
+	{"oneOrFive", "01", ""},
+	{"oneOrFive", "1", ""},
+	{"narrowed", "3", "cvc-enumeration-valid"},
+	{"narrowed", "2", ""},
+	{"oneOrFive", "7", "cvc-enumeration-valid"},
+	{"oneOrFive", "5", "cvc-maxInclusive-valid"},
+	{"oneOrTwo", "7", "cvc-maxInclusive-valid"},
+	{"oneOrTwo", "3", "cvc-enumeration-valid"},
+	{"ten", "10", ""},
+	{"ten", "+010", ""},
+	{"ten", "8", "cvc-enumeration-valid"},
+}
+
+// TestEnumerationGuards holds each guardRow's element's decodeN and
+// codec.Decode[N] to the row's outcome.
+func TestEnumerationGuards(t *testing.T) {
+	schema := parseSchema(t)
+	for _, row := range guardRows {
+		i := slices.IndexFunc(elements, func(el element) bool { return el.local == row.local })
+		want := outcome{accepted: row.rule == "", rule: row.rule}
+		if want.accepted {
+			want.value = strings.TrimLeft(row.lexical, "+0")
+		}
+		if got := elements[i].fast(row.lexical); got != want {
+			t.Errorf("%s %q: decode answers %+v, want %+v", row.local, row.lexical, got, want)
+		}
+		if got := elements[i].runtime(t, schema, row.lexical); got != want {
+			t.Errorf("%s %q: codec.Decode answers %+v, want %+v", row.local, row.lexical, got, want)
+		}
+	}
 }
 
 // parseFunction is one function an Emitter wrote into the fast file, of
@@ -382,49 +443,50 @@ type documentRow struct {
 }
 
 // structuralRows are TestDecode's documents of el beyond each seed's: the
-// valid ones (codec "") vary the document around the content "10", in range
-// for every element, and the invalid ones reach each structural outcome
-// codec.Decode gives el: a wrong root, an element child, an undeclared
-// attribute, xsi:nil, xsi:type, an ill-formed document and, where an xsi:type
-// can name el's own type, the decline.
+// valid ones (codec "") vary the document around el's valid content, and the
+// invalid ones reach each structural outcome codec.Decode gives el: a wrong
+// root, an element child, an undeclared attribute, xsi:nil, xsi:type, an
+// ill-formed document and, where an xsi:type can name el's own type, the
+// decline.
 func structuralRows(el element) []documentRow {
 	open, end := `<`+el.local+` xmlns="urn:integers">`, `</`+el.local+`>`
 	x := xsiTag(el.local)
+	v := el.valid
 	rows := []documentRow{
-		{x + ` xsi:schemaLocation="urn:integers integers.xsd">10` + end, ""},
-		{x + ` xsi:schemaLocation="a">10` + end, ""},
-		{x + ` xsi:noNamespaceSchemaLocation="integers.xsd">10` + end, ""},
-		{open + `1<!-- x -->0` + end, ""},
-		{open + `<![CDATA[10]]>` + end, ""},
-		{open + `<?pi?>10` + end, ""},
-		{`<?xml version="1.0"?><!-- c --><?pi x?> <p:` + el.local + ` xmlns:p="urn:integers">&#x31;0</p:` + el.local + `><!-- t --> `, ""},
-		{`<?xml version="1.1"?>` + open + `10` + end, ""},
-		{"\xef\xbb\xbf" + open + `10` + end, ""},
-		{`<!DOCTYPE ` + el.local + ` [<!ENTITY t "10">]>` + open + `&t;` + end, ""},
-		{`<!DOCTYPE ` + el.local + ` SYSTEM "x.dtd">` + open + `10` + end, ""},
+		{x + ` xsi:schemaLocation="urn:integers integers.xsd">` + v + end, ""},
+		{x + ` xsi:schemaLocation="a">` + v + end, ""},
+		{x + ` xsi:noNamespaceSchemaLocation="integers.xsd">` + v + end, ""},
+		{open + v[:1] + `<!-- x -->` + v[1:] + end, ""},
+		{open + `<![CDATA[` + v + `]]>` + end, ""},
+		{open + `<?pi?>` + v + end, ""},
+		{`<?xml version="1.0"?><!-- c --><?pi x?> <p:` + el.local + ` xmlns:p="urn:integers">` + fmt.Sprintf("&#x%x;", v[0]) + v[1:] + `</p:` + el.local + `><!-- t --> `, ""},
+		{`<?xml version="1.1"?>` + open + v + end, ""},
+		{"\xef\xbb\xbf" + open + v + end, ""},
+		{`<!DOCTYPE ` + el.local + ` [<!ENTITY t "` + v + `">]>` + open + `&t;` + end, ""},
+		{`<!DOCTYPE ` + el.local + ` SYSTEM "x.dtd">` + open + v + end, ""},
 		// GAP(xml): the Reader applies no attribute default (package
 		// parser/xmltree's doc), so this document decodes, and the entry
 		// decides it, where a validating read supplies foo and charges
 		// cvc-type (#2073).
-		{`<!DOCTYPE ` + el.local + ` [<!ATTLIST ` + el.local + ` foo CDATA "x">]>` + open + `10` + end, ""},
-		{`<other xmlns="urn:integers">10</other>`, "cvc-assess-elt"},
-		{`<` + el.local + `>10` + end, "cvc-assess-elt"},
-		{open + `<int/>10` + end, "cvc-type"},
-		{open + `10<int/>` + end, "cvc-type"},
-		{`<` + el.local + ` xmlns="urn:integers" schemaLocation="integers.xsd">10` + end, "cvc-type"},
-		{`<` + el.local + ` xmlns="urn:integers" foo="1">10` + end, "cvc-type"},
-		{`<` + el.local + ` xmlns="urn:integers" xml:lang="en">10` + end, "cvc-type"},
-		{x + ` xsi:foo="1">10` + end, "cvc-type"},
+		{`<!DOCTYPE ` + el.local + ` [<!ATTLIST ` + el.local + ` foo CDATA "x">]>` + open + v + end, ""},
+		{`<other xmlns="urn:integers">` + v + `</other>`, "cvc-assess-elt"},
+		{`<` + el.local + `>` + v + end, "cvc-assess-elt"},
+		{open + `<int/>` + v + end, "cvc-type"},
+		{open + v + `<int/>` + end, "cvc-type"},
+		{`<` + el.local + ` xmlns="urn:integers" schemaLocation="integers.xsd">` + v + end, "cvc-type"},
+		{`<` + el.local + ` xmlns="urn:integers" foo="1">` + v + end, "cvc-type"},
+		{`<` + el.local + ` xmlns="urn:integers" xml:lang="en">` + v + end, "cvc-type"},
+		{x + ` xsi:foo="1">` + v + end, "cvc-type"},
 		{x + ` xsi:nil="true"/>`, "cvc-elt"},
-		{x + ` xsi:nil="false">10` + end, "cvc-elt"},
-		{x + ` xsi:type="xs:string">10` + end, "cvc-elt"},
+		{x + ` xsi:nil="false">` + v + end, "cvc-elt"},
+		{x + ` xsi:type="xs:string">` + v + end, "cvc-elt"},
 		{`<` + el.local + ` xmlns="urn:integers"/>`, "cvc-type"},
-		{open + `10`, "xml-wf"},
-		{open + `10` + end + `<c/>`, "xml-wf"},
+		{open + v, "xml-wf"},
+		{open + v + end + `<c/>`, "xml-wf"},
 		{open + `&undefined;` + end, "xml-wf"},
 	}
 	if el.xsiType != "" {
-		rows = append(rows, documentRow{x + ` xsi:type="` + el.xsiType + `">10` + end, "decline"})
+		rows = append(rows, documentRow{x + ` xsi:type="` + el.xsiType + `">` + v + end, "decline"})
 	}
 	return rows
 }
@@ -453,7 +515,7 @@ func documentRows(t testing.TB, el element, last bool) []documentRow {
 // validRows and invalidRows are the counts of the documentRows of every
 // element its codec.Decode decodes and does not, the figures TestDecode
 // quotes.
-const validRows, invalidRows = 559, 790
+const validRows, invalidRows = 734, 1198
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
@@ -635,7 +697,7 @@ func checkAppend[N any](t testing.TB, schema *xsd.Schema, name xsd.QName, entry 
 
 // The (element, seed) pairs TestAppend compares on: appendWritten values
 // codec.Append writes and appendUnwritten ones it does not.
-const appendWritten, appendUnwritten = 331, 88
+const appendWritten, appendUnwritten = 453, 277
 
 // TestAppend holds each element's AppendN to codec.Append on strict's
 // backend over the value of each seed integerOf reads, the bounds of every
@@ -686,21 +748,21 @@ func FuzzAppend(f *testing.F) {
 }
 
 // appendAllocs is the testing.AllocsPerRun figure of each element's AppendN
-// on 10, into a dst of capacity 4096.
+// on its valid value, into a dst of capacity 4096.
 const appendAllocs = 0
 
-// TestAppendAllocs pins each element's AppendN's allocations on 10, in range
-// for every element, into a dst of capacity 4096, at appendAllocs, below
-// codec.Append's on the same value and dst, the dst made and the schema and
-// backend built outside the measurement.
+// TestAppendAllocs pins each element's AppendN's allocations on its valid
+// value, into a dst of capacity 4096, at appendAllocs, below codec.Append's on
+// the same value and dst, the dst made and the schema and backend built
+// outside the measurement.
 func TestAppendAllocs(t *testing.T) {
 	schema := parseSchema(t)
 	dst := make([]byte, 0, 4096)
 	for _, el := range elements {
-		fast, runtime := el.appendAllocs(schema, dst, "10")
+		fast, runtime := el.appendAllocs(schema, dst, el.valid)
 		if fast != appendAllocs || fast >= runtime {
 			t.Errorf("%s: AppendN %v allocs/run, want %d, below codec.Append's %v", el.local, fast, appendAllocs, runtime)
 		}
-		t.Logf("%s 10: AppendN %v allocs/run, codec.Append %v", el.local, fast, runtime)
+		t.Logf("%s %s: AppendN %v allocs/run, codec.Append %v", el.local, el.valid, fast, runtime)
 	}
 }

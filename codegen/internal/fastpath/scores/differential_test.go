@@ -40,11 +40,12 @@ type documentRow struct {
 // documentRows are the valid documents (codec ""), then one invalid document
 // per bound and position, then the structural outcomes the narrower leaves
 // do not change. The valid ones hold each of score's inclusive bounds and,
-// for cap, the values one unit inside its exclusive bounds; the invalid ones
-// each of score's bounds ±1, charged cvc-minInclusive-valid or
-// cvc-maxInclusive-valid, each of cap's bounds' own values, charged
-// cvc-minExclusive-valid or cvc-maxExclusive-valid, and a value past each Go
-// type, which codec reports under cvc-type and cvc-attribute.
+// for cap, the values one unit inside its exclusive bounds, each a member of
+// its enumeration; the invalid ones each of score's bounds ±1, charged
+// cvc-minInclusive-valid or cvc-maxInclusive-valid, each of cap's bounds' own
+// values, charged cvc-minExclusive-valid or cvc-maxExclusive-valid, cap's 2,
+// inside its bounds and charged cvc-enumeration-valid, and a value past each
+// Go type, which codec reports under cvc-type and cvc-attribute.
 var documentRows = []documentRow{
 	{o + ` cap="1"><score>-5</score><score>100</score></scores>`, ""},
 	{o + ` cap=" 10 "><score> 0 </score></scores>`, ""},
@@ -54,13 +55,14 @@ var documentRows = []documentRow{
 	{o + `><score>32768</score></scores>`, "cvc-type"},
 	{o + ` cap="0"><score>1</score></scores>`, "cvc-attribute"},
 	{o + ` cap="11"><score>1</score></scores>`, "cvc-attribute"},
+	{o + ` cap="2"><score>1</score></scores>`, "cvc-attribute"},
 	{o + ` cap="256"><score>1</score></scores>`, "cvc-attribute"},
 	{o + `></scores>`, "cvc-complex-content"},
 }
 
 // validRows and invalidRows are documentRows' valid and invalid documents,
 // the figures TestDecodeScores quotes.
-const validRows, invalidRows = 3, 7
+const validRows, invalidRows = 3, 8
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
@@ -284,8 +286,9 @@ type valueRow struct {
 // restriction, which is narrower than its Go type, each written, and each
 // bound ±1 within the Go type and the Go type's bounds outside the
 // restriction, each unwritten; then, in cap's position, the value one unit
-// inside each exclusive bound of its restriction, each written, each bound's
-// own value and its Go type's upper bound, each unwritten; each beside an
+// inside each exclusive bound of its restriction, each a member of its
+// enumeration and written, each bound's own value, its Go type's upper bound
+// and 2, inside its bounds and a member of none, each unwritten; each beside an
 // in-range value in the other position; then a nil Score and an empty one,
 // each unwritten.
 var valueRows = []valueRow{
@@ -303,13 +306,16 @@ var valueRows = []valueRow{
 	{Scores{Score: []int16{1}, Cap: capOf(0)}, false},
 	{Scores{Score: []int16{1}, Cap: capOf(11)}, false},
 	{Scores{Score: []int16{1}, Cap: capOf(255)}, false},
+	// cap's 2, which its bound tests admit: AppendScores writes it where
+	// appendable leaves cap's enumeration untested.
+	{Scores{Score: []int16{1}, Cap: capOf(2)}, false},
 	{Scores{}, false},
 	{Scores{Score: []int16{}, Cap: capOf(5)}, false},
 }
 
 // valueWritten and valueUnwritten are valueRows' written and unwritten
 // values, the figures TestAppendScores quotes.
-const valueWritten, valueUnwritten = 4, 10
+const valueWritten, valueUnwritten = 4, 11
 
 // checkAppend fails unless AppendScores keeps on v both arms of the entry
 // contract package codegen's doc states under "The Emitter seam", a dst
