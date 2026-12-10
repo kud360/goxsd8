@@ -146,14 +146,16 @@ func (b editedBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	return b.edit(m), true
 }
 
-// refusing is an edit of a Mapping whose Parse refuses lexical and parses
-// every other lexical as before.
+// refusing is an edit of a Mapping whose Parse refuses lexical, returning
+// with its error the value it gives 0, so a caller that reads that value past
+// the error folds it, and parses every other lexical as before.
 func refusing(lexical string) func(value.Mapping) value.Mapping {
 	return func(m value.Mapping) value.Mapping {
 		parse := m.Parse
 		m.Parse = func(l string, ctx value.Context) (value.Value, error) {
 			if l == lexical {
-				return nil, errors.New("refused")
+				v, _ := parse("0", ctx)
+				return v, errors.New("refused")
 			}
 			return parse(l, ctx)
 		}
