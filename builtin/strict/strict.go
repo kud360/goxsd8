@@ -74,6 +74,7 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     §4.3.1.3 clause 1.2 — measured in octets of binary data, never lexical
 //     characters) and [value.Canonical]. They are deliberately NOT [value.Ordered]
 //     (ordered=false, §3.3.15/§3.3.16), so no bound facet applies to them.
+//     Each one's Mapping carries a [value.Emitter] of its own for []byte.
 //   - xs:duration — [value.Ordered] (PARTIAL order, §3.3.6.1: the
 //     four-reference-dateTime algorithm, so e.g. P1M and P30D are incomparable),
 //     [value.Eq] and [value.Identical] (both structural over the (·months·,
@@ -157,9 +158,9 @@ func (backend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	case "double":
 		return value.Mapping{Parse: parseDouble, Canonical: canonicalDouble}, true
 	case "hexBinary":
-		return value.Mapping{Parse: parseHexBinary, Canonical: canonicalHexBinary}, true
+		return value.Mapping{Parse: parseHexBinary, Canonical: canonicalHexBinary, Emitter: hexBinaryEmitter{}}, true
 	case "base64Binary":
-		return value.Mapping{Parse: parseBase64Binary, Canonical: canonicalBase64Binary}, true
+		return value.Mapping{Parse: parseBase64Binary, Canonical: canonicalBase64Binary, Emitter: base64BinaryEmitter{}}, true
 	case "duration":
 		return value.Mapping{Parse: parseDuration, Canonical: canonicalDuration}, true
 	// yearMonthDuration (§3.4.26) and dayTimeDuration (§3.4.27) are restrictions
