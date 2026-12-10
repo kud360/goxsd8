@@ -1182,20 +1182,19 @@
 // element breaks cvc-id clause 1 (Structures §3.3.4.5, §3.17.5.2): an ID binds the document
 // element's parent, outside the validation root, and an IDREF finds no ID. A complex type's leaf
 // types may be or derive from either, and its DecodeN decides cvc-id (cvc-elt clause 7) as codec's
-// runtime path does: each ID value, an attribute's or a child's, binds the document element, the
-// one element carrying an attribute or child an admitted document allows, so no binding holds two
-// elements (clause 2) and two equal ID values break nothing; and each value of an xs:IDREF leaf must
-// equal the value of some xs:ID leaf in the document (clause 1), a document holding one that equals
-// none being undecided. A leaf type, a simple type or a list's {item type definition} may be or
-// derive from xs:ENTITY, xs:ENTITIES among them, and each of its values must be a name the
-// HasUnparsedEntity of the Reader of package github.com/kud360/goxsd8/parser/xmltree that read the
-// document reports true for, the Reader codec's runtime path reads [unparsedEntities] from
-// (cvc-simple-type clause 3), a document holding one it reports false for being undecided. A
-// simple type over bool must have no facet but a whiteSpace collapse, and one over a date or time
-// datatype struct none but a whiteSpace collapse and an explicitTimezone optional, neither of which
-// fails a value (Datatypes §4.3.6, §4.3.14.3 clause 3), so a bound facet, an enumeration, a pattern
-// and an explicitTimezone required or prohibited each decline it. One over a sized integer must have
-// no facet but a whiteSpace collapse, a pattern, fractionDigits 0, totalDigits, minExclusive,
+// runtime path does: each ID value, an attribute's or a child's, binds the document element, so no
+// binding holds two elements (clause 2) and two equal ID values break nothing; and each value of an
+// xs:IDREF leaf must equal the value of some xs:ID leaf in the document (clause 1), a document
+// holding one that equals none being undecided. A leaf type, a simple type or a list's {item type
+// definition} may be or derive from xs:ENTITY, xs:ENTITIES among them, and each of its values must be
+// a name the HasUnparsedEntity of the Reader of package github.com/kud360/goxsd8/parser/xmltree that
+// read the document reports true for, the Reader codec's runtime path reads [unparsedEntities] from
+// (cvc-simple-type clause 3), a document holding one it reports false for being undecided. A simple
+// type over bool must have no facet but a whiteSpace collapse, and one over a date or time datatype
+// struct none but a whiteSpace collapse and an explicitTimezone optional, neither of which fails a
+// value (Datatypes §4.3.6, §4.3.14.3 clause 3), so a bound facet, an enumeration, a pattern and an
+// explicitTimezone required or prohibited each decline it. One over a sized integer must have no
+// facet but a whiteSpace collapse, a pattern, fractionDigits 0, totalDigits, minExclusive,
 // maxExclusive and an enumeration, and at least one minInclusive and one maxInclusive, an exclusive
 // bound counting toward neither; one over big.Int the same facets but for the inclusive bounds, of
 // which it needs none, since big.Int holds every integer and no Go range needs guarding. One over
