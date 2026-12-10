@@ -893,11 +893,11 @@ type digits struct {
 // digitsOf is the digits stage of f, a totalDigits or fractionDigits facet,
 // ok false where its {value} is not one decimal integer from 0 to
 // math.MaxInt32, which a rendered int constant holds on every GOARCH, or is a
-// totalDigits of 0, which the parser refuses as no xs:positiveInteger and
-// xsd.SchemaBuilder.Finalize admits: that declines the fast function, never
-// fails Generate, since codec.Decode, not Generate, answers for the type. Past
-// that decline every totalDigits limit is 1 or more, under which countDigits'
-// count of 1 for zero and a count of 0 decide alike.
+// totalDigits of 0, which the parser refuses as no xs:positiveInteger: that
+// declines the fast function, never fails Generate, since codec.Decode, not
+// Generate, answers for the type. Past that decline every totalDigits limit
+// is 1 or more, under which countDigits' count of 1 for zero and a count of 0
+// decide alike.
 //
 // GAP(xsd): totalDigits {value} 0 — xsd.SchemaBuilder.Finalize admits it,
 // reading the {value} as an xs:nonNegativeInteger where Datatypes §4.3.11.1

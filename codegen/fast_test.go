@@ -1252,8 +1252,9 @@ func TestEmitFastDigits(t *testing.T) {
 // TestDigitsOf pins digitsOf's reading of a totalDigits or fractionDigits
 // facet's {value}: one decimal integer from 0 to math.MaxInt32 is the limit,
 // and none, two, one past math.MaxInt32, a negative one, one that is no
-// integer and a totalDigits of 0, which xsd.SchemaBuilder.Finalize admits,
-// each decline.
+// integer and a totalDigits of 0 each decline. GAP(xsd): the totalDigits 0
+// row pins a decline of a schema xsd.SchemaBuilder.Finalize admits and the
+// spec forbids (#4616).
 func TestDigitsOf(t *testing.T) {
 	for _, tc := range []struct {
 		kind   xsd.FacetKind
