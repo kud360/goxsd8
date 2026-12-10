@@ -458,6 +458,836 @@ func DecodeWindow(data []byte) (Window, error) {
 	return v, nil
 }
 
+// DecodeNoonMinInclusive is generated from element {urn:temporals}noonMinInclusive declared at temporals.xsd:47:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNoonMinInclusive(data []byte) (NoonMinInclusive, error) {
+	var zero NoonMinInclusive
+	lexical, _, ok := rootContent(data, "urn:temporals", "noonMinInclusive")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeNoonMinInclusive(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeNoonMinInclusive is generated from element {urn:temporals}noonMinInclusive declared at temporals.xsd:47:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// NoonMinInclusive, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeNoonMinInclusive(lexical []byte) (NoonMinInclusive, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero NoonMinInclusive
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundNoonMinInclusive.at, v.TimezoneOffset != nil, boundNoonMinInclusive.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T12:00:00Z, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 2000-01-01T12:00:00Z, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return NoonMinInclusive(v), nil
+}
+
+// DecodeNoonMinExclusive is generated from element {urn:temporals}noonMinExclusive declared at temporals.xsd:54:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNoonMinExclusive(data []byte) (NoonMinExclusive, error) {
+	var zero NoonMinExclusive
+	lexical, _, ok := rootContent(data, "urn:temporals", "noonMinExclusive")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeNoonMinExclusive(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeNoonMinExclusive is generated from element {urn:temporals}noonMinExclusive declared at temporals.xsd:54:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// NoonMinExclusive, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeNoonMinExclusive(lexical []byte) (NoonMinExclusive, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero NoonMinExclusive
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundNoonMinInclusive.at, v.TimezoneOffset != nil, boundNoonMinInclusive.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T12:00:00Z, the {value} of the minExclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	case order <= 0:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is 2000-01-01T12:00:00Z, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	return NoonMinExclusive(v), nil
+}
+
+// DecodeNoonMaxInclusive is generated from element {urn:temporals}noonMaxInclusive declared at temporals.xsd:61:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNoonMaxInclusive(data []byte) (NoonMaxInclusive, error) {
+	var zero NoonMaxInclusive
+	lexical, _, ok := rootContent(data, "urn:temporals", "noonMaxInclusive")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeNoonMaxInclusive(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeNoonMaxInclusive is generated from element {urn:temporals}noonMaxInclusive declared at temporals.xsd:61:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// NoonMaxInclusive, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeNoonMaxInclusive(lexical []byte) (NoonMaxInclusive, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero NoonMaxInclusive
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundNoonMinInclusive.at, v.TimezoneOffset != nil, boundNoonMinInclusive.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T12:00:00Z, the {value} of the maxInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2000-01-01T12:00:00Z, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return NoonMaxInclusive(v), nil
+}
+
+// DecodeNoonMaxExclusive is generated from element {urn:temporals}noonMaxExclusive declared at temporals.xsd:68:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNoonMaxExclusive(data []byte) (NoonMaxExclusive, error) {
+	var zero NoonMaxExclusive
+	lexical, _, ok := rootContent(data, "urn:temporals", "noonMaxExclusive")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeNoonMaxExclusive(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeNoonMaxExclusive is generated from element {urn:temporals}noonMaxExclusive declared at temporals.xsd:68:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// NoonMaxExclusive, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeNoonMaxExclusive(lexical []byte) (NoonMaxExclusive, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero NoonMaxExclusive
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundNoonMinInclusive.at, v.TimezoneOffset != nil, boundNoonMinInclusive.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T12:00:00Z, the {value} of the maxExclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	case order >= 0:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 2000-01-01T12:00:00Z, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	return NoonMaxExclusive(v), nil
+}
+
+// DecodeLocalMinInclusive is generated from element {urn:temporals}localMinInclusive declared at temporals.xsd:75:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLocalMinInclusive(data []byte) (LocalMinInclusive, error) {
+	var zero LocalMinInclusive
+	lexical, _, ok := rootContent(data, "urn:temporals", "localMinInclusive")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeLocalMinInclusive(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeLocalMinInclusive is generated from element {urn:temporals}localMinInclusive declared at temporals.xsd:75:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// LocalMinInclusive, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeLocalMinInclusive(lexical []byte) (LocalMinInclusive, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero LocalMinInclusive
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundLocalMinInclusive.at, v.TimezoneOffset != nil, boundLocalMinInclusive.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T12:00:00, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 2000-01-01T12:00:00, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return LocalMinInclusive(v), nil
+}
+
+// DecodeLocalMinExclusive is generated from element {urn:temporals}localMinExclusive declared at temporals.xsd:82:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLocalMinExclusive(data []byte) (LocalMinExclusive, error) {
+	var zero LocalMinExclusive
+	lexical, _, ok := rootContent(data, "urn:temporals", "localMinExclusive")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeLocalMinExclusive(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeLocalMinExclusive is generated from element {urn:temporals}localMinExclusive declared at temporals.xsd:82:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// LocalMinExclusive, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeLocalMinExclusive(lexical []byte) (LocalMinExclusive, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero LocalMinExclusive
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundLocalMinInclusive.at, v.TimezoneOffset != nil, boundLocalMinInclusive.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T12:00:00, the {value} of the minExclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	case order <= 0:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is 2000-01-01T12:00:00, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	return LocalMinExclusive(v), nil
+}
+
+// DecodeLocalMaxInclusive is generated from element {urn:temporals}localMaxInclusive declared at temporals.xsd:89:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLocalMaxInclusive(data []byte) (LocalMaxInclusive, error) {
+	var zero LocalMaxInclusive
+	lexical, _, ok := rootContent(data, "urn:temporals", "localMaxInclusive")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeLocalMaxInclusive(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeLocalMaxInclusive is generated from element {urn:temporals}localMaxInclusive declared at temporals.xsd:89:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// LocalMaxInclusive, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeLocalMaxInclusive(lexical []byte) (LocalMaxInclusive, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero LocalMaxInclusive
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundLocalMinInclusive.at, v.TimezoneOffset != nil, boundLocalMinInclusive.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T12:00:00, the {value} of the maxInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2000-01-01T12:00:00, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return LocalMaxInclusive(v), nil
+}
+
+// DecodeLocalMaxExclusive is generated from element {urn:temporals}localMaxExclusive declared at temporals.xsd:96:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLocalMaxExclusive(data []byte) (LocalMaxExclusive, error) {
+	var zero LocalMaxExclusive
+	lexical, _, ok := rootContent(data, "urn:temporals", "localMaxExclusive")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeLocalMaxExclusive(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeLocalMaxExclusive is generated from element {urn:temporals}localMaxExclusive declared at temporals.xsd:96:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// LocalMaxExclusive, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeLocalMaxExclusive(lexical []byte) (LocalMaxExclusive, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero LocalMaxExclusive
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundLocalMinInclusive.at, v.TimezoneOffset != nil, boundLocalMinInclusive.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T12:00:00, the {value} of the maxExclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	case order >= 0:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 2000-01-01T12:00:00, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	return LocalMaxExclusive(v), nil
+}
+
+// DecodeFarPast is generated from element {urn:temporals}farPast declared at temporals.xsd:103:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeFarPast(data []byte) (FarPast, error) {
+	var zero FarPast
+	lexical, _, ok := rootContent(data, "urn:temporals", "farPast")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeFarPast(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeFarPast is generated from element {urn:temporals}farPast declared at temporals.xsd:103:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// FarPast, then compares that value with the bounds of its type's {facets} in
+// the order of Datatypes §D.2.1.
+func decodeFarPast(lexical []byte) (FarPast, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero FarPast
+	v, err := parseDate2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundFarPast.at, v.TimezoneOffset != nil, boundFarPast.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with -9000000000000000000-01-01, the {value} of the maxInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is -9000000000000000000-01-01, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return FarPast(v), nil
+}
+
+// DecodeSinceMillennium is generated from element {urn:temporals}sinceMillennium declared at temporals.xsd:110:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSinceMillennium(data []byte) (SinceMillennium, error) {
+	var zero SinceMillennium
+	lexical, _, ok := rootContent(data, "urn:temporals", "sinceMillennium")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeSinceMillennium(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeSinceMillennium is generated from element {urn:temporals}sinceMillennium declared at temporals.xsd:110:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// SinceMillennium, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeSinceMillennium(lexical []byte) (SinceMillennium, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero SinceMillennium
+	v, err := parseDate2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundSinceMillennium.at, v.TimezoneOffset != nil, boundSinceMillennium.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 2000-01-01, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return SinceMillennium(v), nil
+}
+
+// DecodeSinceYearZero is generated from element {urn:temporals}sinceYearZero declared at temporals.xsd:117:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSinceYearZero(data []byte) (SinceYearZero, error) {
+	var zero SinceYearZero
+	lexical, _, ok := rootContent(data, "urn:temporals", "sinceYearZero")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeSinceYearZero(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeSinceYearZero is generated from element {urn:temporals}sinceYearZero declared at temporals.xsd:117:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// SinceYearZero, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeSinceYearZero(lexical []byte) (SinceYearZero, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero SinceYearZero
+	v, err := parseDate2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundSinceYearZero.at, v.TimezoneOffset != nil, boundSinceYearZero.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 0000-01-01, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 0000-01-01, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return SinceYearZero(v), nil
+}
+
+// DecodeUntilMillennium is generated from element {urn:temporals}untilMillennium declared at temporals.xsd:124:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeUntilMillennium(data []byte) (UntilMillennium, error) {
+	var zero UntilMillennium
+	lexical, _, ok := rootContent(data, "urn:temporals", "untilMillennium")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeUntilMillennium(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeUntilMillennium is generated from element {urn:temporals}untilMillennium declared at temporals.xsd:124:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// UntilMillennium, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeUntilMillennium(lexical []byte) (UntilMillennium, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero UntilMillennium
+	v, err := parseDate2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundSinceMillennium.at, v.TimezoneOffset != nil, boundSinceMillennium.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01, the {value} of the maxInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2000-01-01, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return UntilMillennium(v), nil
+}
+
+// DecodeOffice is generated from element {urn:temporals}office declared at temporals.xsd:131:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOffice(data []byte) (Office, error) {
+	var zero Office
+	lexical, _, ok := rootContent(data, "urn:temporals", "office")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeOffice(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeOffice is generated from element {urn:temporals}office declared at temporals.xsd:131:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Office,
+// then compares that value with the bounds of its type's {facets} in the order
+// of Datatypes §D.2.1.
+func decodeOffice(lexical []byte) (Office, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Office
+	v, err := parseClock(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(nil, nil, nil, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundOffice.at, v.TimezoneOffset != nil, boundOffice.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 09:00:00, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 09:00:00, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	switch order, ok := compareInstant(at, boundOffice2.at, v.TimezoneOffset != nil, boundOffice2.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q is incomparable with 17:00:00, the {value} of the maxExclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	case order >= 0:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 17:00:00, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	return Office(v), nil
+}
+
+// DecodeQuarter is generated from element {urn:temporals}quarter declared at temporals.xsd:139:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeQuarter(data []byte) (Quarter, error) {
+	var zero Quarter
+	lexical, _, ok := rootContent(data, "urn:temporals", "quarter")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeQuarter(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeQuarter is generated from element {urn:temporals}quarter declared at temporals.xsd:139:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// Quarter, then compares that value with the bounds of its type's {facets} in
+// the order of Datatypes §D.2.1.
+func decodeQuarter(lexical []byte) (Quarter, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Quarter
+	v, err := parseYearMonth(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, nil, nil, nil, nil, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundQuarter.at, v.TimezoneOffset != nil, boundQuarter.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q is incomparable with 1999-12, the {value} of the minExclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	case order <= 0:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is 1999-12, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	switch order, ok := compareInstant(at, boundQuarter2.at, v.TimezoneOffset != nil, boundQuarter2.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-02, the {value} of the maxInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2000-02, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return Quarter(v), nil
+}
+
+// DecodeCentury is generated from element {urn:temporals}century declared at temporals.xsd:147:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeCentury(data []byte) (Century, error) {
+	var zero Century
+	lexical, _, ok := rootContent(data, "urn:temporals", "century")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeCentury(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeCentury is generated from element {urn:temporals}century declared at temporals.xsd:147:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// Century, then compares that value with the bounds of its type's {facets} in
+// the order of Datatypes §D.2.1.
+func decodeCentury(lexical []byte) (Century, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Century
+	v, err := parseYear(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundCentury.at, v.TimezoneOffset != nil, boundCentury.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 1901, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 1901, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	switch order, ok := compareInstant(at, boundCentury2.at, v.TimezoneOffset != nil, boundCentury2.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000, the {value} of the maxInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2000, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return Century(v), nil
+}
+
+// DecodeSpring is generated from element {urn:temporals}spring declared at temporals.xsd:154:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSpring(data []byte) (Spring, error) {
+	var zero Spring
+	lexical, _, ok := rootContent(data, "urn:temporals", "spring")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeSpring(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeSpring is generated from element {urn:temporals}spring declared at temporals.xsd:154:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Spring,
+// then compares that value with the bounds of its type's {facets} in the order
+// of Datatypes §D.2.1.
+func decodeSpring(lexical []byte) (Spring, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Spring
+	v, err := parseMonthDay(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(nil, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundSpring.at, v.TimezoneOffset != nil, boundSpring.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with --03-20, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is --03-20, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	switch order, ok := compareInstant(at, boundSpring2.at, v.TimezoneOffset != nil, boundSpring2.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q is incomparable with --06-21Z, the {value} of the maxExclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	case order >= 0:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is --06-21Z, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	return Spring(v), nil
+}
+
+// DecodePayday is generated from element {urn:temporals}payday declared at temporals.xsd:162:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodePayday(data []byte) (Payday, error) {
+	var zero Payday
+	lexical, _, ok := rootContent(data, "urn:temporals", "payday")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodePayday(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodePayday is generated from element {urn:temporals}payday declared at temporals.xsd:162:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Payday,
+// then compares that value with the bounds of its type's {facets} in the order
+// of Datatypes §D.2.1.
+func decodePayday(lexical []byte) (Payday, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Payday
+	v, err := parseDay(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(nil, nil, &v.Day, nil, nil, nil, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundPayday.at, v.TimezoneOffset != nil, boundPayday.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with ---28, the {value} of the maxInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is ---28, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return Payday(v), nil
+}
+
+// DecodeWinter is generated from element {urn:temporals}winter declared at temporals.xsd:169:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeWinter(data []byte) (Winter, error) {
+	var zero Winter
+	lexical, _, ok := rootContent(data, "urn:temporals", "winter")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeWinter(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeWinter is generated from element {urn:temporals}winter declared at temporals.xsd:169:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Winter,
+// then compares that value with the bounds of its type's {facets} in the order
+// of Datatypes §D.2.1.
+func decodeWinter(lexical []byte) (Winter, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Winter
+	v, err := parseMonth(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(nil, &v.Month, nil, nil, nil, nil, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundWinter.at, v.TimezoneOffset != nil, boundWinter.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with --02, the {value} of the maxInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is --02, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return Winter(v), nil
+}
+
+// DecodeDeadlines is generated from element {urn:temporals}deadlines declared at temporals.xsd:176:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDeadlines(data []byte) (Deadlines, error) {
+	var zero Deadlines
+	lexical, _, ok := rootContent(data, "urn:temporals", "deadlines")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeDeadlines(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeDeadlines is generated from element {urn:temporals}deadlines declared at temporals.xsd:176:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Deadlines.
+func decodeDeadlines(lexical []byte) (Deadlines, error) {
+	v := make(Deadlines, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeDeadlinesItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeSchedule is generated from element {urn:temporals}schedule declared at temporals.xsd:181:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSchedule(data []byte) (Schedule, error) {
+	var zero, v Schedule
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:temporals", "schedule", [2]string{"", "opens"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "opens"}:
+						s, err := decodeScheduleOpens([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Opens = &s
+					}
+				}
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:temporals", "due"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeDeadlinesItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Due = append(v.Due, s)
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseTime is the function an Emitter writes for string.
 func parseTime(lexical []byte) (string, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -1311,6 +2141,206 @@ func decodeWindowMonths(lexical []byte) (GYearMonth, error) {
 	return GYearMonth(v), err
 }
 
+// boundNoonMinInclusive is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseInstant at package initialization.
+var boundNoonMinInclusive = func() temporalBound {
+	v, err := parseInstant([]byte("2000-01-01T12:00:00Z"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundLocalMinInclusive is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseInstant at package initialization.
+var boundLocalMinInclusive = func() temporalBound {
+	v, err := parseInstant([]byte("2000-01-01T12:00:00"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundFarPast is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseDate2 at package initialization.
+var boundFarPast = func() temporalBound {
+	v, err := parseDate2([]byte("-9000000000000000000-01-01"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundSinceMillennium is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseDate2 at package initialization.
+var boundSinceMillennium = func() temporalBound {
+	v, err := parseDate2([]byte("2000-01-01"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundSinceYearZero is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseDate2 at package initialization.
+var boundSinceYearZero = func() temporalBound {
+	v, err := parseDate2([]byte("0000-01-01"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundOffice is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseClock at package initialization.
+var boundOffice = func() temporalBound {
+	v, err := parseClock([]byte("09:00:00"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(nil, nil, nil, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundOffice2 is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseClock at package initialization.
+var boundOffice2 = func() temporalBound {
+	v, err := parseClock([]byte("17:00:00"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(nil, nil, nil, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundQuarter is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseYearMonth at package initialization.
+var boundQuarter = func() temporalBound {
+	v, err := parseYearMonth([]byte("1999-12"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(&v.Year, &v.Month, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundQuarter2 is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseYearMonth at package initialization.
+var boundQuarter2 = func() temporalBound {
+	v, err := parseYearMonth([]byte("2000-02"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(&v.Year, &v.Month, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundCentury is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseYear at package initialization.
+var boundCentury = func() temporalBound {
+	v, err := parseYear([]byte("1901"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundCentury2 is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseYear at package initialization.
+var boundCentury2 = func() temporalBound {
+	v, err := parseYear([]byte("2000"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundSpring is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseMonthDay at package initialization.
+var boundSpring = func() temporalBound {
+	v, err := parseMonthDay([]byte("--03-20"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(nil, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundSpring2 is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseMonthDay at package initialization.
+var boundSpring2 = func() temporalBound {
+	v, err := parseMonthDay([]byte("--06-21Z"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(nil, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundPayday is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseDay at package initialization.
+var boundPayday = func() temporalBound {
+	v, err := parseDay([]byte("---28"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(nil, nil, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundWinter is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseMonth at package initialization.
+var boundWinter = func() temporalBound {
+	v, err := parseMonth([]byte("--02"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(nil, &v.Month, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// boundDeadlinesItem is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseDate2 at package initialization.
+var boundDeadlinesItem = func() temporalBound {
+	v, err := parseDate2([]byte("1900-01-01Z"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalBound{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// decodeDeadlinesItem collapses the whiteSpace of a lexical, maps it to a value
+// of type Date, then compares that value with the bounds of its type's {facets}
+// in the order of Datatypes §D.2.1.
+func decodeDeadlinesItem(lexical []byte) (Date, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Date
+	v, err := parseDate2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundDeadlinesItem.at, v.TimezoneOffset != nil, boundDeadlinesItem.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 1900-01-01Z, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 1900-01-01Z, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return Date(v), nil
+}
+
+// decodeScheduleOpens collapses the whiteSpace of a lexical, maps it to a value
+// of type DateTime, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeScheduleOpens(lexical []byte) (DateTime, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero DateTime
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundNoonMinInclusive.at, v.TimezoneOffset != nil, boundNoonMinInclusive.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T12:00:00Z, the {value} of the minExclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	case order <= 0:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is 2000-01-01T12:00:00Z, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	return DateTime(v), nil
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -1409,6 +2439,105 @@ func countItems(lexical []byte) int {
 		n++
 	}
 	return n
+}
+
+// ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
+const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"
+
+// ruleMinExclusiveValid is minExclusive Valid (Datatypes §4.3.9.3).
+const ruleMinExclusiveValid xsderr.Rule = "cvc-minExclusive-valid"
+
+// ruleMaxInclusiveValid is maxInclusive Valid (Datatypes §4.3.7.3).
+const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
+
+// ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
+const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
+
+// temporalBound is the {value} of a minInclusive, minExclusive, maxInclusive
+// or maxExclusive facet of a date or time type: its timeOnTimeline, as
+// instant answers it, and whether it carries a timezoneOffset.
+type temporalBound struct {
+	at    *big.Rat
+	zoned bool
+}
+
+// instant answers timeOnTimeline (vp-dt-timeOnTimeline, Datatypes §E.3.4) of
+// the value whose properties are given, a nil pointer being an absent one, as
+// seconds from 1970-01-01T00:00:00Z: each absent property filled from
+// 1972-12-31T00:00:00, an absent day being the last of the (year, month) it
+// fills, and the timezoneOffset, in minutes, subtracted where present. The
+// year and the seconds are exact, so no year overflows.
+func instant(year *big.Int, month, day, hour, minute *uint8, second *big.Rat, offset *int16) *big.Rat {
+	y := big.NewInt(1972)
+	if year != nil {
+		y = year
+	}
+	m := int64(12)
+	if month != nil {
+		m = int64(*month)
+	}
+	divides := func(n int64) bool { return new(big.Int).Rem(y, big.NewInt(n)).Sign() == 0 }
+	d := int64(31)
+	switch {
+	case day != nil:
+		d = int64(*day)
+	case m == 4 || m == 6 || m == 9 || m == 11:
+		d = 30
+	case m == 2 && divides(4) && (!divides(100) || divides(400)):
+		d = 29
+	case m == 2:
+		d = 28
+	}
+	// The day count runs from 1970-01-01 in the proleptic Gregorian
+	// calendar, its years taken from March so that a leap day ends one, each
+	// era of 400 years holding 146097 days.
+	shifted := new(big.Int).Set(y)
+	march := m - 3
+	if m <= 2 {
+		shifted.Sub(shifted, big.NewInt(1))
+		march = m + 9
+	}
+	era, rem := new(big.Int).DivMod(shifted, big.NewInt(400), new(big.Int))
+	yoe := rem.Int64()
+	doe := yoe*365 + yoe/4 - yoe/100 + (153*march+2)/5 + d - 1
+	days := new(big.Int).Mul(era, big.NewInt(146097))
+	days.Add(days, big.NewInt(doe-719468))
+	at := new(big.Rat).SetInt(days.Mul(days, big.NewInt(86400)))
+	if hour != nil {
+		at.Add(at, big.NewRat(int64(*hour)*3600, 1))
+	}
+	if minute != nil {
+		at.Add(at, big.NewRat(int64(*minute)*60, 1))
+	}
+	if second != nil {
+		at.Add(at, second)
+	}
+	if offset != nil {
+		at.Sub(at, big.NewRat(int64(*offset)*60, 1))
+	}
+	return at
+}
+
+// compareInstant answers -1, 0 or +1, ok true, as the value whose
+// timeOnTimeline is v is less than, equal to or greater than the bound whose
+// timeOnTimeline is bound, in the order of Datatypes §D.2.1, vZoned and
+// boundZoned stating which of the two carries a timezoneOffset. Where both or
+// neither do, it is their timelines' order. Where one does, the other is
+// imputed +14:00 and -14:00, each of which moves v 14 hours against bound one
+// way or the other, and the order is the one both imputations give; ok is
+// false, the two incomparable, where they give different ones, one of them
+// equal among them.
+func compareInstant(v, bound *big.Rat, vZoned, boundZoned bool) (order int, ok bool) {
+	if vZoned == boundZoned {
+		return v.Cmp(bound), true
+	}
+	window := big.NewRat(14*60*60, 1)
+	early := new(big.Rat).Sub(v, window).Cmp(bound)
+	late := new(big.Rat).Add(v, window).Cmp(bound)
+	if early != late {
+		return 0, false
+	}
+	return early, true
 }
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,

@@ -44,4 +44,161 @@
   <xs:simpleType name="dateList">
     <xs:list itemType="xs:date"/>
   </xs:simpleType>
+  <xs:element name="noonMinInclusive">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:minInclusive value="2000-01-01T12:00:00Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="noonMinExclusive">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:minExclusive value="2000-01-01T12:00:00Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="noonMaxInclusive">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:maxInclusive value="2000-01-01T12:00:00Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="noonMaxExclusive">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:maxExclusive value="2000-01-01T12:00:00Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="localMinInclusive">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:minInclusive value="2000-01-01T12:00:00"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="localMinExclusive">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:minExclusive value="2000-01-01T12:00:00"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="localMaxInclusive">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:maxInclusive value="2000-01-01T12:00:00"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="localMaxExclusive">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:maxExclusive value="2000-01-01T12:00:00"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="farPast">
+    <xs:simpleType>
+      <xs:restriction base="xs:date">
+        <xs:maxInclusive value="-9000000000000000000-01-01"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="sinceMillennium">
+    <xs:simpleType>
+      <xs:restriction base="xs:date">
+        <xs:minInclusive value="2000-01-01"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="sinceYearZero">
+    <xs:simpleType>
+      <xs:restriction base="xs:date">
+        <xs:minInclusive value="0000-01-01"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="untilMillennium">
+    <xs:simpleType>
+      <xs:restriction base="xs:date">
+        <xs:maxInclusive value="2000-01-01"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="office">
+    <xs:simpleType>
+      <xs:restriction base="xs:time">
+        <xs:minInclusive value="09:00:00"/>
+        <xs:maxExclusive value="17:00:00"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="quarter">
+    <xs:simpleType>
+      <xs:restriction base="xs:gYearMonth">
+        <xs:minExclusive value="1999-12"/>
+        <xs:maxInclusive value="2000-02"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="century">
+    <xs:simpleType>
+      <xs:restriction base="modernYear">
+        <xs:maxInclusive value="2000"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="spring">
+    <xs:simpleType>
+      <xs:restriction base="xs:gMonthDay">
+        <xs:minInclusive value="--03-20"/>
+        <xs:maxExclusive value="--06-21Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="payday">
+    <xs:simpleType>
+      <xs:restriction base="xs:gDay">
+        <xs:maxInclusive value="---28"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="winter">
+    <xs:simpleType>
+      <xs:restriction base="xs:gMonth">
+        <xs:maxInclusive value="--02"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="deadlines">
+    <xs:simpleType>
+      <xs:list itemType="modernDate"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="schedule">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="due" type="modernDate" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="opens" type="afterNoon"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:simpleType name="modernYear">
+    <xs:restriction base="xs:gYear">
+      <xs:minInclusive value="1901"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="modernDate">
+    <xs:restriction base="xs:date">
+      <xs:minInclusive value="1900-01-01Z"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="afterNoon">
+    <xs:restriction base="xs:dateTime">
+      <xs:minExclusive value="2000-01-01T12:00:00Z"/>
+    </xs:restriction>
+  </xs:simpleType>
 </xs:schema>
