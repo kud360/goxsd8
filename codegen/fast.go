@@ -1509,31 +1509,33 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 // function calls, its stages and that function, once, as its own staged
 // function; each distinct pattern of a rendered chain, once, as a variable of
 // its own; and each distinct bound of a rendered chain's temporal or float
-// stages, and each distinct member list of its binary or float stages, once,
-// as a variable of its own. One allocator names the last four kinds: it
+// stages, and each distinct member list of its binary or float stages,
+// once, as a variable of its own. One allocator names the last four kinds: it
 // first reserves each simpleRoot's and listRoot's decodeN, then names an Emit
 // function parseN, an EmitAppend function canonicalN, a staged function
-// decodeNF, a pattern variable patternN, a bound variable boundN and a
-// member list variable membersN, of a simpleRoot's chain, or patternNF,
-// boundNF and membersNF, of a staged function's, N the type of the first fast function
-// that calls it and F the field of the first member whose leaf it maps, or Item where
-// that is a listRoot's item, unless a function or variable of other source holds that
-// name, in which case it appends the least integer from 2 that frees it. The helpers
-// the rendered functions call follow: entrySource's where a DecodeN is rendered,
-// appendSource's and escapeSource's where an AppendN is, nonCharSource's where an
-// AppendN writes a leaf of target string, rootContent where a simpleRoot's or a
-// listRoot's DecodeN is, whiteSpaceOnly where an elementOnly's is, nextItem and
-// countItems where a listRoot's decodeN is, the pattern rule where a rendered chain
-// has integer stages or a rendered listRoot or chain has patterns, integerPattern
-// where a rendered chain has integer stages, the bound rules where an integer or
-// decimal chain has a bound or an enumeration stage, a chain has temporal stages or a
-// float chain a bound, compareInteger where an integer chain has one and
-// compareDecimal where a decimal chain does, temporalBound, instant and compareInstant
-// where a chain has temporal stages, countDigits and the digits rules where a rendered
-// chain has a digits stage, collapseWhiteSpace where a rendered chain's whiteSpace is
-// collapse or the decodeN of a listRoot that has patterns is rendered,
-// replaceWhiteSpace where a rendered chain's whiteSpace is replace, and isWhiteSpace
-// where an elementOnly's DecodeN, a listRoot's decodeN, collapseWhiteSpace or
+// decodeNF, a pattern variable patternN, a bound variable boundN
+// and a member list variable membersN, of a simpleRoot's chain, or
+// patternNF, boundNF and membersNF, of a staged function's, N the
+// type of the first fast function that calls it and F the field of the first
+// member whose leaf it maps, or Item where that is a listRoot's item, unless a
+// function or variable of other source holds that name, in which case it
+// appends the least integer from 2 that frees it. The helpers the rendered
+// functions call follow: entrySource's where a DecodeN is rendered,
+// appendSource's and escapeSource's where an AppendN is, nonCharSource's where
+// an AppendN writes a leaf of target string, rootContent where a simpleRoot's
+// or a listRoot's DecodeN is, whiteSpaceOnly where an elementOnly's is,
+// nextItem and countItems where a listRoot's decodeN is, the pattern rule where
+// a rendered chain has integer stages or a rendered listRoot or chain has
+// patterns, integerPattern where a rendered chain has integer stages, the bound
+// rules where an integer or decimal chain has a bound or an enumeration stage,
+// a chain has temporal stages or a float chain a bound, compareInteger where an
+// integer chain has one and compareDecimal where a decimal chain does,
+// temporalBound, instant and compareInstant where a chain has temporal stages,
+// countDigits and the digits rules where a rendered chain has a digits stage,
+// collapseWhiteSpace where a rendered chain's whiteSpace is collapse or the
+// decodeN of a listRoot that has patterns is rendered, replaceWhiteSpace where
+// a rendered chain's whiteSpace is replace, and isWhiteSpace where an
+// elementOnly's DecodeN, a listRoot's decodeN, collapseWhiteSpace or
 // replaceWhiteSpace is. Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
