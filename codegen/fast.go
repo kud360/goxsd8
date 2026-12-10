@@ -852,14 +852,15 @@ func (decimalStages) isChainStages() {}
 // Emitter's function accepted, at the position the package doc's "# The
 // Emitter seam" orders it at: a bound, an enumeration or a digits stage.
 type valueStage interface {
-	// stage renders the stage, which tests the normalized lexical with
-	// helper(compare) and returns the zero value and an error charging the
-	// facet's rule where it fails.
+	// stage renders the stage, which tests the normalized lexical with the
+	// fast file's countDigits where counts reports true and with compare, its
+	// compareInteger or compareDecimal, where it reports false, and returns
+	// the zero value and an error charging the facet's rule where it fails.
 	stage(compare string) string
-	// helper names the fast file's function the stage calls: compare, the
-	// fast file's compareInteger or compareDecimal, for a bound and an
-	// enumeration, and countDigits for a digits stage.
-	helper(compare string) string
+	// counts reports whether the stage calls countDigits rather than its
+	// chain's comparison: true for a digits stage, false for a bound and an
+	// enumeration.
+	counts() bool
 	// facet names what a doc comment says the stage compares a value with:
 	// "bounds" for a bound, "enumeration" for an enumeration, and
 	// "totalDigits" or "fractionDigits" for a digits stage.
@@ -923,7 +924,7 @@ func (d digits) stage(string) string {
 	return fmt.Sprintf("\tif %s := countDigits(normalized); n > %d {\n\t\treturn zero, xsderr.New(%s, xsderr.Loc{}, %q, normalized, n)\n\t}\n", count, d.limit, rule, message)
 }
 
-func (digits) helper(string) string { return "countDigits" }
+func (digits) counts() bool { return true }
 
 func (d digits) facet() string {
 	if d.fraction {
@@ -970,7 +971,7 @@ func (e enumeration) holds(target reflect.Type) bool {
 	return !slices.ContainsFunc(e.members, func(m string) bool { return !holds(target, m) })
 }
 
-func (enumeration) helper(compare string) string { return compare }
+func (enumeration) counts() bool { return false }
 
 func (enumeration) facet() string { return "enumeration" }
 
@@ -1032,7 +1033,7 @@ func (bd bound) holds(target reflect.Type) bool {
 	return holds(target, bd.canonical)
 }
 
-func (bound) helper(compare string) string { return compare }
+func (bound) counts() bool { return false }
 
 func (bound) facet() string { return "bounds" }
 
@@ -1156,10 +1157,14 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	// source of xs:integer's pattern once a rendered chain has integer
 	// stages, every integer chain's stages holding that one pattern;
 	// patterned is true once a rendered listRoot or string chain has
-	// patterns; and helpers holds the helper of each value stage of a
-	// rendered chain, compareInteger, compareDecimal or countDigits, once.
+	// patterns; integerCompared is true once a rendered integer chain has a
+	// value stage that calls compareInteger, and decimalCompared once a
+	// rendered decimal chain has one that calls compareDecimal; and counted
+	// is true once a rendered chain has a value stage that calls countDigits.
 	collapsed, replaced, pattern, patterned := false, false, "", false
-	var helpers []string
+	integerCompared, decimalCompared, counted := false, false, false
+	// compares reports whether vs calls its chain's comparison.
+	compares := func(vs valueStage) bool { return !vs.counts() }
 	// chain renders ls's stages around the Emitter's function parse, as the
 	// body of a function returning result. Each of a string chain's patterns
 	// is a variable of its own, named by allocate from candidate and keyed by
@@ -1171,21 +1176,14 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		collapsed = collapsed || ls.whiteSpace() == collapseWS
 		replaced = replaced || ls.whiteSpace() == replaceWS
 		var names []string
-		// note adds the helper of each of stages, whose comparison is
-		// compare, to helpers.
-		note := func(stages []valueStage, compare string) {
-			for _, vs := range stages {
-				if h := vs.helper(compare); !slices.Contains(helpers, h) {
-					helpers = append(helpers, h)
-				}
-			}
-		}
 		switch s := ls.stages.(type) {
 		case integerStages:
 			pattern = s.pattern
-			note(s.stages, "compareInteger")
+			integerCompared = integerCompared || slices.ContainsFunc(s.stages, compares)
+			counted = counted || slices.ContainsFunc(s.stages, valueStage.counts)
 		case decimalStages:
-			note(s.stages, "compareDecimal")
+			decimalCompared = decimalCompared || slices.ContainsFunc(s.stages, compares)
+			counted = counted || slices.ContainsFunc(s.stages, valueStage.counts)
 		case stringStages:
 			if len(s.lengths) > 0 {
 				imports = append(imports, "unicode/utf8", xsderrPath)
@@ -1312,7 +1310,6 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	if pattern != "" {
 		stages += fmt.Sprintf(integerPatternSource, pattern)
 	}
-	integerCompared, decimalCompared := slices.Contains(helpers, "compareInteger"), slices.Contains(helpers, "compareDecimal")
 	if integerCompared || decimalCompared {
 		imports = append(imports, "cmp", xsderrPath)
 		stages += boundRulesSource
@@ -1323,7 +1320,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	if decimalCompared {
 		stages += compareDecimalSource
 	}
-	if slices.Contains(helpers, "countDigits") {
+	if counted {
 		imports = append(imports, xsderrPath)
 		stages += countDigitsSource
 	}
