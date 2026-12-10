@@ -21,7 +21,7 @@ import (
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeString(data []byte) (String, error) {
 	var zero String
-	lexical, ok := rootContent(data, "urn:texts", "string")
+	lexical, _, ok := rootContent(data, "urn:texts", "string")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -46,7 +46,7 @@ func decodeString(lexical []byte) (String, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNormalized(data []byte) (Normalized, error) {
 	var zero Normalized
-	lexical, ok := rootContent(data, "urn:texts", "normalized")
+	lexical, _, ok := rootContent(data, "urn:texts", "normalized")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -73,7 +73,7 @@ func decodeNormalized(lexical []byte) (Normalized, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeToken(data []byte) (Token, error) {
 	var zero Token
-	lexical, ok := rootContent(data, "urn:texts", "token")
+	lexical, _, ok := rootContent(data, "urn:texts", "token")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -100,7 +100,7 @@ func decodeToken(lexical []byte) (Token, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeExact(data []byte) (Exact, error) {
 	var zero Exact
-	lexical, ok := rootContent(data, "urn:texts", "exact")
+	lexical, _, ok := rootContent(data, "urn:texts", "exact")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -135,7 +135,7 @@ func decodeExact(lexical []byte) (Exact, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeAtLeast(data []byte) (AtLeast, error) {
 	var zero AtLeast
-	lexical, ok := rootContent(data, "urn:texts", "atLeast")
+	lexical, _, ok := rootContent(data, "urn:texts", "atLeast")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -171,7 +171,7 @@ func decodeAtLeast(lexical []byte) (AtLeast, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeAtMost(data []byte) (AtMost, error) {
 	var zero AtMost
-	lexical, ok := rootContent(data, "urn:texts", "atMost")
+	lexical, _, ok := rootContent(data, "urn:texts", "atMost")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -207,7 +207,7 @@ func decodeAtMost(lexical []byte) (AtMost, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeBetween(data []byte) (Between, error) {
 	var zero Between
-	lexical, ok := rootContent(data, "urn:texts", "between")
+	lexical, _, ok := rootContent(data, "urn:texts", "between")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -247,7 +247,7 @@ func decodeBetween(lexical []byte) (Between, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodePreserved(data []byte) (Preserved, error) {
 	var zero Preserved
-	lexical, ok := rootContent(data, "urn:texts", "preserved")
+	lexical, _, ok := rootContent(data, "urn:texts", "preserved")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -272,7 +272,7 @@ func decodePreserved(lexical []byte) (Preserved, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeReplaced(data []byte) (Replaced, error) {
 	var zero Replaced
-	lexical, ok := rootContent(data, "urn:texts", "replaced")
+	lexical, _, ok := rootContent(data, "urn:texts", "replaced")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -299,7 +299,7 @@ func decodeReplaced(lexical []byte) (Replaced, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeCollapsed(data []byte) (Collapsed, error) {
 	var zero Collapsed
-	lexical, ok := rootContent(data, "urn:texts", "collapsed")
+	lexical, _, ok := rootContent(data, "urn:texts", "collapsed")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -335,7 +335,7 @@ func decodeCollapsed(lexical []byte) (Collapsed, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStepped(data []byte) (Stepped, error) {
 	var zero Stepped
-	lexical, ok := rootContent(data, "urn:texts", "stepped")
+	lexical, _, ok := rootContent(data, "urn:texts", "stepped")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -368,7 +368,7 @@ func decodeStepped(lexical []byte) (Stepped, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeEither(data []byte) (Either, error) {
 	var zero Either
-	lexical, ok := rootContent(data, "urn:texts", "either")
+	lexical, _, ok := rootContent(data, "urn:texts", "either")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -398,7 +398,7 @@ func decodeEither(lexical []byte) (Either, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeTrimmed(data []byte) (Trimmed, error) {
 	var zero Trimmed
-	lexical, ok := rootContent(data, "urn:texts", "trimmed")
+	lexical, _, ok := rootContent(data, "urn:texts", "trimmed")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -429,7 +429,7 @@ func decodeTrimmed(lexical []byte) (Trimmed, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeColonFree(data []byte) (ColonFree, error) {
 	var zero ColonFree
-	lexical, ok := rootContent(data, "urn:texts", "colonFree")
+	lexical, _, ok := rootContent(data, "urn:texts", "colonFree")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -466,7 +466,7 @@ func decodeColonFree(lexical []byte) (ColonFree, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeCapped(data []byte) (Capped, error) {
 	var zero Capped
-	lexical, ok := rootContent(data, "urn:texts", "capped")
+	lexical, _, ok := rootContent(data, "urn:texts", "capped")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -504,7 +504,7 @@ func decodeCapped(lexical []byte) (Capped, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNamed(data []byte) (Named, error) {
 	var zero Named
-	lexical, ok := rootContent(data, "urn:texts", "named")
+	lexical, _, ok := rootContent(data, "urn:texts", "named")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -535,7 +535,7 @@ func decodeNamed(lexical []byte) (Named, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNcname(data []byte) (Ncname, error) {
 	var zero Ncname
-	lexical, ok := rootContent(data, "urn:texts", "ncname")
+	lexical, _, ok := rootContent(data, "urn:texts", "ncname")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -569,7 +569,7 @@ func decodeNcname(lexical []byte) (Ncname, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNmtoken(data []byte) (Nmtoken, error) {
 	var zero Nmtoken
-	lexical, ok := rootContent(data, "urn:texts", "nmtoken")
+	lexical, _, ok := rootContent(data, "urn:texts", "nmtoken")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -600,7 +600,7 @@ func decodeNmtoken(lexical []byte) (Nmtoken, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLang(data []byte) (Lang, error) {
 	var zero Lang
-	lexical, ok := rootContent(data, "urn:texts", "lang")
+	lexical, _, ok := rootContent(data, "urn:texts", "lang")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -631,7 +631,7 @@ func decodeLang(lexical []byte) (Lang, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeSpaced(data []byte) (Spaced, error) {
 	var zero Spaced
-	lexical, ok := rootContent(data, "urn:texts", "spaced")
+	lexical, _, ok := rootContent(data, "urn:texts", "spaced")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -667,7 +667,7 @@ func decodeSpaced(lexical []byte) (Spaced, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUnreplaced(data []byte) (Unreplaced, error) {
 	var zero Unreplaced
-	lexical, ok := rootContent(data, "urn:texts", "unreplaced")
+	lexical, _, ok := rootContent(data, "urn:texts", "unreplaced")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -704,7 +704,7 @@ func decodeUnreplaced(lexical []byte) (Unreplaced, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDeclared(data []byte) (Declared, error) {
 	var zero Declared
-	lexical, ok := rootContent(data, "urn:texts", "declared")
+	lexical, _, ok := rootContent(data, "urn:texts", "declared")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -740,7 +740,7 @@ func decodeDeclared(lexical []byte) (Declared, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeRetrimmed(data []byte) (Retrimmed, error) {
 	var zero Retrimmed
-	lexical, ok := rootContent(data, "urn:texts", "retrimmed")
+	lexical, _, ok := rootContent(data, "urn:texts", "retrimmed")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -776,7 +776,7 @@ func decodeRetrimmed(lexical []byte) (Retrimmed, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeEnumFirst(data []byte) (EnumFirst, error) {
 	var zero EnumFirst
-	lexical, ok := rootContent(data, "urn:texts", "enumFirst")
+	lexical, _, ok := rootContent(data, "urn:texts", "enumFirst")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -816,7 +816,7 @@ func decodeEnumFirst(lexical []byte) (EnumFirst, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLengthFirst(data []byte) (LengthFirst, error) {
 	var zero LengthFirst
-	lexical, ok := rootContent(data, "urn:texts", "lengthFirst")
+	lexical, _, ok := rootContent(data, "urn:texts", "lengthFirst")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -856,7 +856,7 @@ func decodeLengthFirst(lexical []byte) (LengthFirst, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLettered(data []byte) (Lettered, error) {
 	var zero Lettered
-	lexical, ok := rootContent(data, "urn:texts", "lettered")
+	lexical, _, ok := rootContent(data, "urn:texts", "lettered")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -894,7 +894,7 @@ func decodeLettered(lexical []byte) (Lettered, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNarrowed(data []byte) (Narrowed, error) {
 	var zero Narrowed
-	lexical, ok := rootContent(data, "urn:texts", "narrowed")
+	lexical, _, ok := rootContent(data, "urn:texts", "narrowed")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1292,14 +1292,199 @@ func DecodeSized(data []byte) (Sized, error) {
 	return v, nil
 }
 
-// DecodeTokens is generated from element {urn:texts}tokens declared at texts.xsd:262:3.
+// DecodeLinked is generated from element {urn:texts}linked declared at texts.xsd:262:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLinked(data []byte) (Linked, error) {
+	var zero, v Linked
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:texts", "linked", [2]string{"", "key"}, [2]string{"", "file"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "key"}:
+						s, err := decodeTaggedRef([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Key = &s
+					case [2]string{"", "file"}:
+						s, err := decodeTaggedRef([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						if !r.HasUnparsedEntity(s) {
+							return zero, errUndecided
+						}
+						v.File = &s
+					}
+				}
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:texts", "id"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:texts", "ref"):
+				particle = 1
+			case depth == 1 && particle <= 1 && admitted(n, "urn:texts", "ent"):
+				particle = 2
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeTaggedRef(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Id = append(v.Id, s)
+			case 1:
+				s, err := decodeTaggedRef(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Ref = &s
+			case 2:
+				s, err := decodeTaggedRef(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				if !r.HasUnparsedEntity(s) {
+					return zero, errUndecided
+				}
+				v.Ent = &s
+			}
+		}
+	}
+	// identified reports whether a field of an xs:ID leaf holds id.
+	identified := func(id string) bool {
+		return slices.Contains(v.Id, id) ||
+			v.Key != nil && *v.Key == id
+	}
+	if v.Ref != nil && !identified(*v.Ref) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeEntity is generated from element {urn:texts}entity declared at texts.xsd:273:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEntity(data []byte) (Entity, error) {
+	var zero Entity
+	lexical, r, ok := rootContent(data, "urn:texts", "entity")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeEntity(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	if !r.HasUnparsedEntity(string(v)) {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeEntity is generated from element {urn:texts}entity declared at texts.xsd:273:3.
+// It collapses the whiteSpace of a lexical of xs:ENTITY, matches it against its
+// type's pattern facets, then maps it to a Entity.
+func decodeEntity(lexical []byte) (Entity, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Entity
+	if !patternColonFree.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	if !patternColonFree2.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseString(normalized)
+	return Entity(v), err
+}
+
+// DecodeEntities is generated from element {urn:texts}entities declared at texts.xsd:274:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEntities(data []byte) (Entities, error) {
+	var zero Entities
+	lexical, r, ok := rootContent(data, "urn:texts", "entities")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeEntities(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	for _, item := range v {
+		if !r.HasUnparsedEntity(item) {
+			return zero, errUndecided
+		}
+	}
+	return v, nil
+}
+
+// decodeEntities is generated from element {urn:texts}entities declared at texts.xsd:274:3.
+// It splits a lexical of xs:ENTITIES into its items at each run of white space,
+// maps each to an element of a Entities, then tests the list against its
+// minLength facet.
+func decodeEntities(lexical []byte) (Entities, error) {
+	v := make(Entities, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeTaggedRef(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleMinLengthValid is minLength Valid (Datatypes §4.3.2.3).
+	const ruleMinLengthValid xsderr.Rule = "cvc-minLength-valid"
+	if len(v) < 1 {
+		return nil, xsderr.New(ruleMinLengthValid, xsderr.Loc{}, "the list %q holds %d items, but cvc-minLength-valid clause 2 requires at least 1", lexical, len(v))
+	}
+	return v, nil
+}
+
+// DecodeTokens is generated from element {urn:texts}tokens declared at texts.xsd:275:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeTokens(data []byte) (Tokens, error) {
 	var zero Tokens
-	lexical, ok := rootContent(data, "urn:texts", "tokens")
+	lexical, _, ok := rootContent(data, "urn:texts", "tokens")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1310,7 +1495,7 @@ func DecodeTokens(data []byte) (Tokens, error) {
 	return v, nil
 }
 
-// decodeTokens is generated from element {urn:texts}tokens declared at texts.xsd:262:3.
+// decodeTokens is generated from element {urn:texts}tokens declared at texts.xsd:275:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // then maps each to an element of a Tokens.
 func decodeTokens(lexical []byte) (Tokens, error) {
@@ -1325,14 +1510,14 @@ func decodeTokens(lexical []byte) (Tokens, error) {
 	return v, nil
 }
 
-// DecodePair is generated from element {urn:texts}pair declared at texts.xsd:267:3.
+// DecodePair is generated from element {urn:texts}pair declared at texts.xsd:280:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodePair(data []byte) (Pair, error) {
 	var zero Pair
-	lexical, ok := rootContent(data, "urn:texts", "pair")
+	lexical, _, ok := rootContent(data, "urn:texts", "pair")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1343,7 +1528,7 @@ func DecodePair(data []byte) (Pair, error) {
 	return v, nil
 }
 
-// decodePair is generated from element {urn:texts}pair declared at texts.xsd:267:3.
+// decodePair is generated from element {urn:texts}pair declared at texts.xsd:280:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a Pair, then tests the list against its maxLength
 // facet.
@@ -1364,14 +1549,14 @@ func decodePair(lexical []byte) (Pair, error) {
 	return v, nil
 }
 
-// DecodeShorts is generated from element {urn:texts}shorts declared at texts.xsd:277:3.
+// DecodeShorts is generated from element {urn:texts}shorts declared at texts.xsd:290:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeShorts(data []byte) (Shorts, error) {
 	var zero Shorts
-	lexical, ok := rootContent(data, "urn:texts", "shorts")
+	lexical, _, ok := rootContent(data, "urn:texts", "shorts")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1382,7 +1567,7 @@ func DecodeShorts(data []byte) (Shorts, error) {
 	return v, nil
 }
 
-// decodeShorts is generated from element {urn:texts}shorts declared at texts.xsd:277:3.
+// decodeShorts is generated from element {urn:texts}shorts declared at texts.xsd:290:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // then maps each to an element of a Shorts.
 func decodeShorts(lexical []byte) (Shorts, error) {
@@ -1397,14 +1582,14 @@ func decodeShorts(lexical []byte) (Shorts, error) {
 	return v, nil
 }
 
-// DecodeNames is generated from element {urn:texts}names declared at texts.xsd:288:3.
+// DecodeNames is generated from element {urn:texts}names declared at texts.xsd:301:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNames(data []byte) (Names, error) {
 	var zero Names
-	lexical, ok := rootContent(data, "urn:texts", "names")
+	lexical, _, ok := rootContent(data, "urn:texts", "names")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1415,7 +1600,7 @@ func DecodeNames(data []byte) (Names, error) {
 	return v, nil
 }
 
-// decodeNames is generated from element {urn:texts}names declared at texts.xsd:288:3.
+// decodeNames is generated from element {urn:texts}names declared at texts.xsd:301:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // then maps each to an element of a Names.
 func decodeNames(lexical []byte) (Names, error) {
@@ -1430,14 +1615,14 @@ func decodeNames(lexical []byte) (Names, error) {
 	return v, nil
 }
 
-// DecodeNmtokens is generated from element {urn:texts}nmtokens declared at texts.xsd:293:3.
+// DecodeNmtokens is generated from element {urn:texts}nmtokens declared at texts.xsd:306:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNmtokens(data []byte) (Nmtokens, error) {
 	var zero Nmtokens
-	lexical, ok := rootContent(data, "urn:texts", "nmtokens")
+	lexical, _, ok := rootContent(data, "urn:texts", "nmtokens")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1448,7 +1633,7 @@ func DecodeNmtokens(data []byte) (Nmtokens, error) {
 	return v, nil
 }
 
-// decodeNmtokens is generated from element {urn:texts}nmtokens declared at texts.xsd:293:3.
+// decodeNmtokens is generated from element {urn:texts}nmtokens declared at texts.xsd:306:3.
 // It splits a lexical of xs:NMTOKENS into its items at each run of white space,
 // maps each to an element of a Nmtokens, then tests the list against its
 // minLength facet.
@@ -1469,14 +1654,14 @@ func decodeNmtokens(lexical []byte) (Nmtokens, error) {
 	return v, nil
 }
 
-// DecodeCodes is generated from element {urn:texts}codes declared at texts.xsd:294:3.
+// DecodeCodes is generated from element {urn:texts}codes declared at texts.xsd:307:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeCodes(data []byte) (Codes, error) {
 	var zero Codes
-	lexical, ok := rootContent(data, "urn:texts", "codes")
+	lexical, _, ok := rootContent(data, "urn:texts", "codes")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1487,7 +1672,7 @@ func DecodeCodes(data []byte) (Codes, error) {
 	return v, nil
 }
 
-// decodeCodes is generated from element {urn:texts}codes declared at texts.xsd:294:3.
+// decodeCodes is generated from element {urn:texts}codes declared at texts.xsd:307:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // then maps each to an element of a Codes.
 func decodeCodes(lexical []byte) (Codes, error) {
@@ -1502,14 +1687,14 @@ func decodeCodes(lexical []byte) (Codes, error) {
 	return v, nil
 }
 
-// DecodeSizes is generated from element {urn:texts}sizes declared at texts.xsd:305:3.
+// DecodeSizes is generated from element {urn:texts}sizes declared at texts.xsd:318:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeSizes(data []byte) (Sizes, error) {
 	var zero Sizes
-	lexical, ok := rootContent(data, "urn:texts", "sizes")
+	lexical, _, ok := rootContent(data, "urn:texts", "sizes")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1520,7 +1705,7 @@ func DecodeSizes(data []byte) (Sizes, error) {
 	return v, nil
 }
 
-// decodeSizes is generated from element {urn:texts}sizes declared at texts.xsd:305:3.
+// decodeSizes is generated from element {urn:texts}sizes declared at texts.xsd:318:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // then maps each to an element of a Sizes.
 func decodeSizes(lexical []byte) (Sizes, error) {
@@ -1898,27 +2083,28 @@ func appendEscaped(dst []byte, s string, attr bool) []byte {
 	return dst
 }
 
-// rootContent returns the character content of data's document element, ok
-// true, when data is a well-formed document whose document element has the
-// expanded name {space}local (cvc-elt clause 1), carries no attribute but
-// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil nor
-// xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
-// element (cvc-type clause 3.1.2); ok is false for any other data.
-func rootContent(data []byte, space, local string) (content []byte, ok bool) {
-	r := xmltree.NewReader("", bytes.NewReader(data))
+// rootContent returns the character content of data's document element, and
+// the Reader that read data to its end, ok true, when data is a well-formed
+// document whose document element has the expanded name {space}local (cvc-elt
+// clause 1), carries no attribute but xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation, so neither xsi:nil nor xsi:type (cvc-elt
+// clauses 3 and 4, cvc-type clause 3.1.1), and holds no element (cvc-type
+// clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string) (content []byte, r *xmltree.Reader, ok bool) {
+	r = xmltree.NewReader("", bytes.NewReader(data))
 	inRoot := false
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
-			return content, true
+			return content, r, true
 		}
 		if err != nil {
-			return nil, false
+			return nil, nil, false
 		}
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			if inRoot || !admitted(n, space, local) {
-				return nil, false
+				return nil, nil, false
 			}
 			inRoot = true
 		case *xmltree.CharData:

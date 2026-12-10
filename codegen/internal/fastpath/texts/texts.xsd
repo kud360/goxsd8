@@ -259,6 +259,19 @@
       </xs:attribute>
     </xs:complexType>
   </xs:element>
+  <xs:element name="linked">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="id" type="xs:ID" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="ref" type="xs:IDREF" minOccurs="0"/>
+        <xs:element name="ent" type="xs:ENTITY" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="key" type="xs:ID"/>
+      <xs:attribute name="file" type="xs:ENTITY"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="entity" type="xs:ENTITY"/>
+  <xs:element name="entities" type="xs:ENTITIES"/>
   <xs:element name="tokens">
     <xs:simpleType>
       <xs:list itemType="xs:token"/>
