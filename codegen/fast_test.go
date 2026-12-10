@@ -768,28 +768,38 @@ func TestAppendableBounds(t *testing.T) {
 // patternOf compiles and an enumeration of a member strict's xs:string maps:
 // never for no whiteSpace facet, an unknown whiteSpace {value}, a pattern
 // regex.Translate refuses, or a pattern of no values, which patternOf
-// declines.
+// declines. The last row's body, a restriction of xs:string by a whiteSpace
+// collapse and an enumeration, its xs:string replaced by a primitive of no
+// facet, pins foldMembers' decline of an enumeration whose declaring type's
+// {base type definition} has no whiteSpace in force, where codec normalizes
+// the member under none: no fast file, and no Generate error.
 func TestEmitFastBuiltString(t *testing.T) {
 	ws := func(value string) xsd.Facet { return xsd.NewFacet(xsd.FacetWhiteSpace, []string{value}, false) }
 	for _, tc := range []struct {
 		name   string
 		facets []xsd.Facet
 		fast   bool
+		body   string
 	}{
-		{"preserve", []xsd.Facet{ws("preserve")}, true},
-		{"preserve and maxLength", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetMaxLength, []string{"1"}, false)}, true},
-		{"replace", []xsd.Facet{ws("replace")}, true},
-		{"collapse", []xsd.Facet{ws("collapse")}, true},
-		{"no whiteSpace", nil, false},
-		{"maxLength alone", []xsd.Facet{xsd.NewFacet(xsd.FacetMaxLength, []string{"1"}, false)}, false},
-		{"unknown whiteSpace", []xsd.Facet{ws("trim")}, false},
-		{"preserve and pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, []string{"a"}, false)}, true},
-		{"preserve and refused pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, []string{`\d{0,2000}`}, false)}, false},
-		{"preserve and empty pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, nil, false)}, false},
-		{"preserve and enumeration", []xsd.Facet{ws("preserve"), xsd.NewEnumerationFacet([]xsd.EnumerationMember{xsd.NewEnumerationMember("a", nil, nil)})}, true},
+		{"preserve", []xsd.Facet{ws("preserve")}, true, ""},
+		{"preserve and maxLength", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetMaxLength, []string{"1"}, false)}, true, ""},
+		{"replace", []xsd.Facet{ws("replace")}, true, ""},
+		{"collapse", []xsd.Facet{ws("collapse")}, true, ""},
+		{"no whiteSpace", nil, false, ""},
+		{"maxLength alone", []xsd.Facet{xsd.NewFacet(xsd.FacetMaxLength, []string{"1"}, false)}, false, ""},
+		{"unknown whiteSpace", []xsd.Facet{ws("trim")}, false, ""},
+		{"preserve and pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, []string{"a"}, false)}, true, ""},
+		{"preserve and refused pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, []string{`\d{0,2000}`}, false)}, false, ""},
+		{"preserve and empty pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, nil, false)}, false, ""},
+		{"preserve and enumeration", []xsd.Facet{ws("preserve"), xsd.NewEnumerationFacet([]xsd.EnumerationMember{xsd.NewEnumerationMember("a", nil, nil)})}, true, ""},
+		{"enumeration over no whiteSpace", nil, false, restrict("xs:string", `<xs:whiteSpace value="collapse"/><xs:enumeration value="a"/>`)},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			parsed := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+elementOnlyDecl("", child, attribute)+`</xs:schema>`)
+			body := tc.body
+			if body == "" {
+				body = elementOnlyDecl("", child, attribute)
+			}
+			parsed := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+body+`</xs:schema>`)
 			str, err := xsd.NewPrimitiveType(xsderr.Loc{}, xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"}, tc.facets, nil)
 			if err != nil {
 				t.Fatal(err)
@@ -799,23 +809,6 @@ func TestEmitFastBuiltString(t *testing.T) {
 				t.Errorf("Generate writes xsd_fast_gen.go: %v, want %v:\n%s", src != nil, tc.fast, src)
 			}
 		})
-	}
-}
-
-// TestEmitFastBuiltUnspacedBase pins foldMembers' decline of an enumeration
-// whose declaring type's {base type definition} has no whiteSpace in force,
-// built through the xsd constructors: a restriction of xs:string by a
-// whiteSpace collapse and an enumeration, its xs:string replaced by a
-// primitive of no facet, gets no fast file and fails no Generate, where codec
-// normalizes the member under no whiteSpace.
-func TestEmitFastBuiltUnspacedBase(t *testing.T) {
-	parsed := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrict("xs:string", `<xs:whiteSpace value="collapse"/><xs:enumeration value="a"/>`)+`</xs:schema>`)
-	str, err := xsd.NewPrimitiveType(xsderr.Loc{}, xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"}, nil, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if src := fastSource(t, replacedSchema(t, parsed, str), strict.New()); src != nil {
-		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
 	}
 }
 
