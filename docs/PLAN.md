@@ -906,8 +906,9 @@ codec need no change. Its chain: #4511 (backendtest integer vectors, and
 Run skips an unmapped derived type; landed `57e3f2f8`) → #4512
 (`native.New`, the first exporting slice; landed `90f0ef79`) → #4513 (the
 unbounded integer family under Datatypes §5.4, an arm decided first).
-#4512's follow-ups are #4568 (the rule a lexical beyond int64 is charged),
-#4573 and #4574 (pinning rows), #4545 (whether `backendtest` certifies
+#4512's follow-ups are #4568 (the rule a lexical beyond int64 is charged:
+the `cvc-datatype-valid` umbrella ruled permanent, landed `b0c496da`), #4573
+and #4574 (pinning rows), #4545 (whether `backendtest` certifies
 emissions) and #4584 (`Len`'s unit). The other `native/doc.go` families
 each wait on their own representation ruling.
 
