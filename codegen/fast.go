@@ -144,8 +144,8 @@ const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
 const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
 `
 
-// compareIntegerSource is the comparison an integer chain's bound stages
-// make of a lexical with a bound's canonical integer.
+// compareIntegerSource is the comparison an integer chain's value stages
+// make of a lexical with a bound's or a member's canonical integer.
 const compareIntegerSource = `
 // compareInteger answers -1, 0 or +1 as the value of lexical, which matches
 // integerPattern, is less than, equal to or greater than bound, a canonical
@@ -186,9 +186,9 @@ func compareInteger(lexical []byte, bound string) int {
 }
 `
 
-// compareDecimalSource is the comparison a decimal chain's bound stages make,
+// compareDecimalSource is the comparison a decimal chain's value stages make,
 // in xs:decimal's value space, of a lexical the Emitter's function accepted
-// with a bound's canonical decimal.
+// with a bound's or a member's canonical decimal.
 const compareDecimalSource = `
 // compareDecimal answers -1, 0 or +1 as the value of lexical, which is in
 // xs:decimal's lexical space, is less than, equal to or greater than bound, a
@@ -685,7 +685,8 @@ type member struct {
 // leafStages is what atomicLeaf gives a simple type: the leaf mapping a
 // lexical of it, and stages, the stages chained around that leaf, nil for a
 // chain that is its whiteSpace stage collapse alone: bool's, a date or time
-// datatype struct's, and big.Rat's where its type has no bound.
+// datatype struct's, and big.Rat's where its type has neither a bound nor an
+// enumeration.
 type leafStages struct {
 	leaf   leaf
 	stages chainStages
@@ -782,30 +783,98 @@ type stringStages struct {
 
 func (stringStages) isChainStages() {}
 
-// integerStages is the pattern and bound stages integerStagesOf admits, in
+// integerStages is the pattern and value stages integerStagesOf admits, in
 // the order stagesSource renders them around the Emitter's function.
 type integerStages struct {
 	// pattern is the RE2 source of xs:integer's pattern.
 	pattern string
-	// bounds are the minInclusive, minExclusive, maxInclusive and
-	// maxExclusive facets, in {facets} order, each folded to a canonical
-	// integer.
-	bounds []bound
+	// stages are the minInclusive, minExclusive, maxInclusive, maxExclusive
+	// and enumeration facets, in {facets} order, each {value} folded to a
+	// canonical integer.
+	stages []valueStage
 }
 
 func (integerStages) isChainStages() {}
 
-// decimalStages is the bound stages decimalStagesOf admits, which follow the
-// Emitter's function. Only facetStages constructs one, so bounds is never
+// decimalStages is the value stages decimalStagesOf admits, which follow the
+// Emitter's function. Only facetStages constructs one, so stages is never
 // empty.
 type decimalStages struct {
-	// bounds are the minInclusive, minExclusive, maxInclusive and
-	// maxExclusive facets, in {facets} order, each folded to a canonical
-	// decimal.
-	bounds []bound
+	// stages are the minInclusive, minExclusive, maxInclusive, maxExclusive
+	// and enumeration facets, in {facets} order, each {value} folded to a
+	// canonical decimal.
+	stages []valueStage
 }
 
 func (decimalStages) isChainStages() {}
+
+// valueStage is one stage an integer or decimal chain runs on the lexical the
+// Emitter's function accepted, at its facet's position in {facets}, the order
+// codec's runtime path tests the facets in: a bound or an enumeration.
+type valueStage interface {
+	// stage renders the stage: compare, the fast file's compareInteger or
+	// compareDecimal, of the normalized lexical with the facet's canonical
+	// forms, which returns the zero value and an error charging the facet's
+	// rule where it fails.
+	stage(compare string) string
+	// fails renders the test that expr, a value of a sized Go integer, fails
+	// the facet, which an Append function makes before it writes a byte.
+	fails(expr string) string
+	// holds reports whether each canonical form of the facet is a value of
+	// target, a sized Go integer, as fails needs of its literals.
+	holds(target reflect.Type) bool
+	// facet names what a doc comment says the stage compares a value with:
+	// "bounds" for a bound and "enumeration" for an enumeration.
+	facet() string
+}
+
+// enumeration is the stage of an enumeration facet (cvc-enumeration-valid) of
+// an integer or decimal chain: members are the canonical forms of its
+// {value}'s members, in order, as foldMembers folds them. It is the stage
+// however many members it holds, none among them, under which every value
+// fails it, as codec's runtime path fails it.
+type enumeration struct {
+	members []string
+}
+
+// stage renders e's stage: the normalized lexical fails it unless compare
+// answers 0 for it and some member (Datatypes §2.2.2), returning the zero
+// value and an error charging cvc-enumeration-valid. Its rule constant is
+// declared in the stage, as an enumStage's test declares its own, so the one
+// function that holds it declares it once.
+func (e enumeration) stage(compare string) string {
+	tests := make([]string, len(e.members))
+	for i, m := range e.members {
+		tests[i] = fmt.Sprintf("%s(normalized, %q) != 0", compare, m)
+	}
+	message := "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one"
+	return fmt.Sprintf("\t// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).\n\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\"\n\tif %s {\n\t\treturn zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, %q, normalized)\n\t}\n", conjunction(tests), message)
+}
+
+// fails renders the test that expr differs from every member, each written as
+// its canonical integer, which no leading zero makes an octal literal.
+func (e enumeration) fails(expr string) string {
+	tests := make([]string, len(e.members))
+	for i, m := range e.members {
+		tests[i] = expr + " != " + m
+	}
+	return "(" + conjunction(tests) + ")"
+}
+
+// holds reports whether each member is a value of target.
+func (e enumeration) holds(target reflect.Type) bool {
+	return !slices.ContainsFunc(e.members, func(m string) bool { return !holds(target, m) })
+}
+
+func (enumeration) facet() string { return "enumeration" }
+
+// conjunction joins tests by &&, true where there is none.
+func conjunction(tests []string) string {
+	if len(tests) == 0 {
+		return "true"
+	}
+	return strings.Join(tests, " && ")
+}
 
 // bound is one minInclusive, minExclusive, maxInclusive or maxExclusive
 // facet, its {value} folded to the canonical form its stage compares a
@@ -845,6 +914,19 @@ func (bd bound) failing() string {
 	}
 	return "<"
 }
+
+// fails renders the test that expr fails bd: expr under the operator failing
+// gives bd, so an exclusive bound's test fails its canonical form itself.
+func (bd bound) fails(expr string) string {
+	return expr + " " + bd.failing() + " " + bd.canonical
+}
+
+// holds reports whether bd's canonical form is a value of target.
+func (bd bound) holds(target reflect.Type) bool {
+	return holds(target, bd.canonical)
+}
+
+func (bound) facet() string { return "bounds" }
 
 // fastFunctions returns the fast function fastFunction gives each top-level
 // element declaration of schema, in document order, the backend b supplying
@@ -900,7 +982,7 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 // listRoot's decodeN is, the pattern rule where a rendered chain has integer
 // stages or a rendered listRoot or string chain has patterns, integerPattern
 // where a rendered chain has integer stages, the bound rules where one has a
-// bound stage, compareInteger where an integer chain has one and compareDecimal
+// value stage, compareInteger where an integer chain has one and compareDecimal
 // where a decimal chain does, collapseWhiteSpace where a rendered chain's
 // whiteSpace is collapse or the decodeN of a listRoot that has patterns is
 // rendered, replaceWhiteSpace where a rendered chain's whiteSpace is replace,
@@ -964,9 +1046,9 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	// source of xs:integer's pattern once a rendered chain has integer
 	// stages, every integer chain's stages holding that one pattern;
 	// patterned is true once a rendered listRoot or string chain has
-	// patterns; and integerBound and decimalBound are true once a rendered
-	// integer chain, or decimal chain, has a bound stage.
-	collapsed, replaced, pattern, patterned, integerBound, decimalBound := false, false, "", false, false, false
+	// patterns; and integerValued and decimalValued are true once a rendered
+	// integer chain, or decimal chain, has a value stage.
+	collapsed, replaced, pattern, patterned, integerValued, decimalValued := false, false, "", false, false, false
 	// chain renders ls's stages around the Emitter's function parse, as the
 	// body of a function returning result. Each of a string chain's patterns
 	// is a variable of its own, named by allocate from candidate and keyed by
@@ -981,9 +1063,9 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		switch s := ls.stages.(type) {
 		case integerStages:
 			pattern = s.pattern
-			integerBound = integerBound || len(s.bounds) > 0
+			integerValued = integerValued || len(s.stages) > 0
 		case decimalStages:
-			decimalBound = true
+			decimalValued = true
 		case stringStages:
 			if len(s.lengths) > 0 {
 				imports = append(imports, "unicode/utf8", xsderrPath)
@@ -1049,14 +1131,14 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 				roots = true
 			}
 			fmt.Fprintf(&decodes, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n%s", c.header, f.name, chain(c.leafStages, parse(c.leaf, f.name), f.name, "pattern"+f.name))
-			bounds, ok := appendable(c.leafStages)
+			stages, ok := appendable(c.leafStages)
 			// canonical renders the leaf's append function, which a leaf of
 			// target string, written as itself, never carries.
 			if !ok || c.leaf.appends == nil || f.element.Space == "" || slices.Contains(declared, "Append"+f.name) {
 				continue
 			}
 			startAppend()
-			decodes.WriteString(f.rootAppend(bounds, canonical(c.leaf, f.name), c.leaf.target))
+			decodes.WriteString(f.rootAppend(stages, canonical(c.leaf, f.name), c.leaf.target))
 		case listRoot:
 			if entry {
 				decodes.WriteString(f.rootEntry())
@@ -1099,8 +1181,8 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	// stages is the source of the helpers the rendered chains and listRoots
 	// call: the pattern rule where an integer chain, or a listRoot or string
 	// chain with patterns, is rendered, integerPattern where an integer chain
-	// is, the bound rules where any chain with a bound stage is, and each
-	// comparison where a chain whose bound stages make it is.
+	// is, the bound rules where any chain with a value stage is, and each
+	// comparison where a chain whose value stages make it is.
 	var stages string
 	if pattern != "" || patterned {
 		imports = append(imports, "regexp", xsderrPath)
@@ -1109,14 +1191,14 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	if pattern != "" {
 		stages += fmt.Sprintf(integerPatternSource, pattern)
 	}
-	if integerBound || decimalBound {
+	if integerValued || decimalValued {
 		imports = append(imports, "cmp", xsderrPath)
 		stages += boundRulesSource
 	}
-	if integerBound {
+	if integerValued {
 		stages += compareIntegerSource
 	}
-	if decimalBound {
+	if decimalValued {
 		stages += compareDecimalSource
 	}
 	var src strings.Builder
@@ -1387,18 +1469,19 @@ func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 // seam" states, and answering dst and errUnwritten for every other value: one
 // whose field of child is empty, one holding a string indexNonChar or that
 // leaf's Emitter's function rejects, or one holding an integer that fails a
-// bound appendable gives its leaf. The bound tests precede the first byte
-// written; a string's tests precede that string's bytes.
+// value stage appendable gives its leaf, a bound or an enumeration. The value
+// stage tests precede the first byte written; a string's tests precede that
+// string's bytes.
 func (f fastFunc) appendEntry(child, attr member, callAttr, callChild string) string {
 	str := reflect.TypeFor[string]()
 	var bounded, attrBody, childBody string
-	attrBounds, _ := appendable(attr.leafStages)
-	if len(attrBounds) > 0 {
-		bounded = fmt.Sprintf("\tif s := v.%s; s != nil && (%s) {\n\t\treturn dst, errUnwritten\n\t}\n", attr.field, boundTest("*s", attrBounds))
+	attrStages, _ := appendable(attr.leafStages)
+	if len(attrStages) > 0 {
+		bounded = fmt.Sprintf("\tif s := v.%s; s != nil && (%s) {\n\t\treturn dst, errUnwritten\n\t}\n", attr.field, stageTest("*s", attrStages))
 	}
-	childBounds, _ := appendable(child.leafStages)
-	if len(childBounds) > 0 {
-		bounded += fmt.Sprintf("\tfor _, s := range v.%s {\n\t\tif %s {\n\t\t\treturn dst, errUnwritten\n\t\t}\n\t}\n", child.field, boundTest("s", childBounds))
+	childStages, _ := appendable(child.leafStages)
+	if len(childStages) > 0 {
+		bounded += fmt.Sprintf("\tfor _, s := range v.%s {\n\t\tif %s {\n\t\t\treturn dst, errUnwritten\n\t\t}\n\t}\n", child.field, stageTest("s", childStages))
 	}
 	attrBody = fmt.Sprintf("\t\tout = append(out, %q...)\n\t\tout = %s(out, *s)\n\t\tout = append(out, '\"')\n", " "+attr.name.Local+`="`, callAttr)
 	if attr.leaf.target == str {
@@ -1452,12 +1535,12 @@ func (f fastFunc) appendEntry(child, attr member, callAttr, callChild string) st
 // rootAppend renders the AppendN of f, a simpleRoot whose leaf's target is
 // target and whose append function is call, writing the bytes the package
 // doc's "# The Emitter seam" states, and answering dst and errUnwritten for a
-// value failing one of bounds, as appendable gives them, before it writes a
+// value failing one of stages, as appendable gives them, before it writes a
 // byte.
-func (f fastFunc) rootAppend(bounds []bound, call string, target reflect.Type) string {
+func (f fastFunc) rootAppend(stages []valueStage, call string, target reflect.Type) string {
 	var bounded string
-	if len(bounds) > 0 {
-		bounded = fmt.Sprintf("\tif %s {\n\t\treturn dst, errUnwritten\n\t}\n", boundTest("v", bounds))
+	if len(stages) > 0 {
+		bounded = fmt.Sprintf("\tif %s {\n\t\treturn dst, errUnwritten\n\t}\n", stageTest("v", stages))
 	}
 	return fmt.Sprintf(`
 %[1]sfunc Append%[2]s(dst []byte, v %[2]s) ([]byte, error) {
@@ -1475,16 +1558,16 @@ func (f fastFunc) rootAppend(bounds []bound, call string, target reflect.Type) s
 // decodeN and a staged function alike. The body chains ls's whiteSpace stage,
 // collapseWhiteSpace, replaceWhiteSpace or none for preserve. For integer
 // stages it then runs the pattern stage, then parse, the function the Emitter
-// wrote, returning at once an *xsderr.Error it gives, then each bound stage,
+// wrote, returning at once an *xsderr.Error it gives, then each value stage,
 // and then returns parse's value converted to result, or its other error. For
 // string stages it then runs a pattern stage per variable of patterns, the
 // names chain gave the stages' patterns, in order, each matching the whole
 // normalized value. For decimal stages, and for string stages that have a
-// length stage, it then calls parse, returning its error, and then each bound
+// length stage, it then calls parse, returning its error, and then each value
 // or length stage on what parse accepted; for string stages that have none,
 // and for an ls of no stages, it calls parse and returns its value converted
 // to result, or its error. The package doc's "# The Emitter seam" states why
-// an integer chain's other error waits for its bound stages. Each stage
+// an integer chain's other error waits for its value stages. Each stage
 // failing returns result's zero value. chainStages is a closed sum, so its
 // switch is STYLE T2's sealed-sum exception.
 func stagesSource(ls leafStages, parse, result string, patterns []string) string {
@@ -1506,18 +1589,18 @@ func stagesSource(ls leafStages, parse, result string, patterns []string) string
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 `, result)
-		if len(s.bounds) > 0 {
+		if len(s.stages) > 0 {
 			fmt.Fprintf(&b, "%s\tif err != nil {\n\t\tif _, rejected := xsderr.RuleOf(err); rejected {\n\t\t\treturn zero, err\n\t\t}\n\t}\n", call)
-			for _, bd := range s.bounds {
-				b.WriteString(bd.stage("compareInteger"))
+			for _, vs := range s.stages {
+				b.WriteString(vs.stage("compareInteger"))
 			}
 			fmt.Fprintf(&b, "\treturn %s(v), err\n}\n", result)
 			return b.String()
 		}
 	case decimalStages:
 		fmt.Fprintf(&b, "\tvar zero %s\n%s\tif err != nil {\n\t\treturn zero, err\n\t}\n", result, call)
-		for _, bd := range s.bounds {
-			b.WriteString(bd.stage("compareDecimal"))
+		for _, vs := range s.stages {
+			b.WriteString(vs.stage("compareDecimal"))
 		}
 		fmt.Fprintf(&b, "\treturn %s(v), nil\n}\n", result)
 		return b.String()
@@ -1618,8 +1701,9 @@ func (bd bound) stage(compare string) string {
 // maps the leaf of a member or of a listRoot's item to its target through
 // ls's stages: for string stages, the steps stringSteps states; for any
 // other, the collapse, then, for integer stages, the pattern stage before the
-// mapping and, where they have one, the bound stages after it, and, for
-// decimal stages, the bound stages after it. It names no declaration: the
+// mapping and, where they have one, the value stages after it, and, for
+// decimal stages, the value stages after it, named by facetKinds: the bounds,
+// the enumeration, or both in their first order. It names no declaration: the
 // members and items of more than one declaration share it. chainStages is a
 // closed sum, so its switch is STYLE T2's sealed-sum exception.
 func stagedHeader(name string, ls leafStages) string {
@@ -1629,11 +1713,11 @@ func stagedHeader(name string, ls leafStages) string {
 		return commentLines(name + " " + stringSteps(s, "a lexical", "a value of type "+ls.leaf.declared) + ".")
 	case integerStages:
 		steps = "// %s collapses the whiteSpace of a lexical, matches it against\n// xs:integer's pattern, then maps it to a value of type %s.\n"
-		if len(s.bounds) > 0 {
-			steps = "// %s collapses the whiteSpace of a lexical, matches it against\n// xs:integer's pattern, maps it to a value of type %s, returning the\n// mapping's rejection, then compares it with the bounds of its type's\n// {facets}.\n"
+		if len(s.stages) > 0 {
+			steps = "// %s collapses the whiteSpace of a lexical, matches it against\n// xs:integer's pattern, maps it to a value of type %s, returning the\n// mapping's rejection, then compares it with the " + strings.Join(facetKinds(s.stages), " and ") + " of its type's\n// {facets}.\n"
 		}
 	case decimalStages:
-		steps = "// %s collapses the whiteSpace of a lexical, maps it to a value of\n// type %s, then compares that value with the bounds of its type's\n// {facets}.\n"
+		steps = "// %s collapses the whiteSpace of a lexical, maps it to a value of\n// type %s, then compares that value with the " + strings.Join(facetKinds(s.stages), " and ") + " of its type's\n// {facets}.\n"
 	}
 	return fmt.Sprintf(steps, name, ls.leaf.declared)
 }
@@ -1728,11 +1812,11 @@ func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, 
 		return simpleRoot{header: header, leafStages: ls}, true, nil
 	case integerStages:
 		steps = "collapses the whiteSpace of a lexical of %[3]s, matches it against\n// xs:integer's pattern, then maps it to a %[4]s"
-		if len(s.bounds) > 0 {
-			steps = "collapses the whiteSpace of a lexical of %[3]s, matches it against\n// xs:integer's pattern, maps it to a %[4]s, returning the mapping's\n// rejection, then compares it with the bounds of its {facets}"
+		if len(s.stages) > 0 {
+			steps = "collapses the whiteSpace of a lexical of %[3]s, matches it against\n// xs:integer's pattern, maps it to a %[4]s, returning the mapping's\n// rejection, then compares it with the " + strings.Join(facetKinds(s.stages), " and ") + " of its {facets}"
 		}
 	case decimalStages:
-		steps = "collapses the whiteSpace of a lexical of %[3]s, maps it to a %[4]s,\n// then compares that value with the bounds of its {facets}"
+		steps = "collapses the whiteSpace of a lexical of %[3]s, maps it to a %[4]s,\n// then compares that value with the " + strings.Join(facetKinds(s.stages), " and ") + " of its {facets}"
 	}
 	header := fmt.Sprintf("// decode%[4]s is generated from element %[1]s declared at %[2]s.\n// It "+steps+".\n", decl.Name().String(), headerLoc(base, decl.Loc()), typeName(st), name)
 	return simpleRoot{header: header, leafStages: ls}, true, nil
@@ -1840,13 +1924,7 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 	}
 	steps = append(steps, "maps each to an element of a "+name)
 	if len(checks) > 0 {
-		var kinds []string
-		for _, c := range checks {
-			if !slices.Contains(kinds, c.facet()) {
-				kinds = append(kinds, c.facet())
-			}
-		}
-		against := "tests the list against its " + strings.Join(kinds, " and ") + " facet"
+		against := "tests the list against its " + strings.Join(facetKinds(checks), " and ") + " facet"
 		if len(checks) > 1 {
 			against += "s in {facets} order"
 		}
@@ -1856,6 +1934,19 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 	steps[last] = "then " + steps[last]
 	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(base, decl.Loc()), commentLines("It "+strings.Join(steps, ", ")+"."))
 	return listRoot{header: header, item: ls, checks: checks, patterns: patterns}, true, nil
+}
+
+// facetKinds returns the facet of each of stages, a listRoot's checks or a
+// chain's value stages, once, in the order of its first stage: what a header
+// says the stages test.
+func facetKinds[S interface{ facet() string }](stages []S) []string {
+	var kinds []string
+	for _, s := range stages {
+		if !slices.Contains(kinds, s.facet()) {
+			kinds = append(kinds, s.facet())
+		}
+	}
+	return kinds
 }
 
 // commentLines renders text as the lines of a // comment, each but a lone
@@ -2119,17 +2210,18 @@ func emitted(literal string, imports []string, ok bool) bool {
 	return ok && strings.HasPrefix(literal, "func(") && !slices.ContainsFunc(imports, foreignImport)
 }
 
-// appendable returns the bounds of ls's leaf that an Append function compares
-// a value of it with before writing it, ok true, where the package doc's "#
-// The Emitter seam" gives ls an append: none for a bare ls of target string,
-// which is written as itself, and, for a leaf of any other target, the bounds
-// of its integer stages, none for bool, where the leaf carries an append
-// function and each bound's canonical form is a value of its target. ok is
+// appendable returns the value stages of ls's leaf that an Append function
+// tests a value of it against before writing it, ok true, where the package
+// doc's "# The Emitter seam" gives ls an append: none for a bare ls of target
+// string, which is written as itself, and, for a leaf of any other target, the
+// value stages of its integer stages, its bounds and its enumeration, none for
+// bool, where the leaf carries an append function and each stage holds its
+// target, each bound's canonical form and each member's a value of it. ok is
 // false for every other ls, a string chain with a whiteSpace, pattern or
 // length stage among them, whose stages an Append function does not test.
 // chainStages is a closed sum, so its switch is STYLE T2's sealed-sum
 // exception.
-func appendable(ls leafStages) ([]bound, bool) {
+func appendable(ls leafStages) ([]valueStage, bool) {
 	l := ls.leaf
 	if l.target == reflect.TypeFor[string]() {
 		return nil, ls.bare()
@@ -2139,12 +2231,12 @@ func appendable(ls leafStages) ([]bound, bool) {
 	}
 	switch s := ls.stages.(type) {
 	case integerStages:
-		for _, bd := range s.bounds {
-			if !holds(l.target, bd.canonical) {
+		for _, vs := range s.stages {
+			if !vs.holds(l.target) {
 				return nil, false
 			}
 		}
-		return s.bounds, true
+		return s.stages, true
 	case decimalStages:
 		return nil, false
 	}
@@ -2163,14 +2255,12 @@ func holds(target reflect.Type, canonical string) bool {
 	return err == nil
 }
 
-// boundTest renders the test that the value expr, of a sized Go integer, fails
-// one of bounds: a comparison per bound, in bounds' order, joined by ||, each
-// under the operator failing gives it, so an exclusive bound's test fails its
-// canonical form itself.
-func boundTest(expr string, bounds []bound) string {
-	tests := make([]string, len(bounds))
-	for i, bd := range bounds {
-		tests[i] = expr + " " + bd.failing() + " " + bd.canonical
+// stageTest renders the test that the value expr, of a sized Go integer, fails
+// one of stages: each stage's fails, in stages' order, joined by ||.
+func stageTest(expr string, stages []valueStage) string {
+	tests := make([]string, len(stages))
+	for i, vs := range stages {
+		tests[i] = vs.fails(expr)
 	}
 	return strings.Join(tests, " || ")
 }
@@ -2179,10 +2269,10 @@ func boundTest(expr string, bounds []bound) string {
 // and returns the stages it admits: whiteSpaceAlone collapse for AtomicBool,
 // nil, the collapse alone; stringStagesOf for AtomicString, its string
 // stages; decimalStagesOf for AtomicBigRat, the collapse alone where st has no
-// bound and its decimal stages otherwise; temporalFacets for an a of a
-// datatype struct, fastTarget's of fastDatatypes, nil, the collapse alone;
-// and integerStagesOf for an integer, sized or AtomicBigInt, its integer
-// stages.
+// bound and no enumeration and its decimal stages otherwise; temporalFacets
+// for an a of a datatype struct, fastTarget's of fastDatatypes, nil, the
+// collapse alone; and integerStagesOf for an integer, sized or AtomicBigInt,
+// its integer stages.
 func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (chainStages, bool, error) {
 	if a == goshape.AtomicBool {
 		ok, err := whiteSpaceAlone(schema, st)
@@ -2200,11 +2290,11 @@ func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a gosh
 		return stages, true, nil
 	}
 	if a == goshape.AtomicBigRat {
-		bounds, ok, err := decimalStagesOf(schema, b, st)
-		if err != nil || !ok || len(bounds) == 0 {
+		stages, ok, err := decimalStagesOf(schema, b, st)
+		if err != nil || !ok || len(stages) == 0 {
 			return nil, ok, err
 		}
-		return decimalStages{bounds: bounds}, true, nil
+		return decimalStages{stages: stages}, true, nil
 	}
 	stages, ok, err := integerStagesOf(schema, b, st, a)
 	if err != nil || !ok {
@@ -2355,9 +2445,11 @@ func identityRole(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 // pattern facets accumulate and are ANDed and each holds xs:integer's
 // {value}, read from the schema's builtin; its fractionDigits facet emits
 // nothing, since no lexical integerPattern matches has a fractional digit;
-// and each minInclusive, minExclusive, maxInclusive and maxExclusive facet is
-// a bound stage whose {value} foldBound folds to a canonical integer, an
-// exclusive one compared strictly with that {value} itself. Which bounds it
+// each minInclusive, minExclusive, maxInclusive and maxExclusive facet is a
+// bound stage whose {value} foldBound folds to a canonical integer, an
+// exclusive one compared strictly with that {value} itself; and its
+// enumeration facet is an enumeration stage whose members foldMembers folds to
+// canonical integers, at its position among the bound stages. Which bounds it
 // needs, a sized a's or AtomicBigInt's, is that section's; only a minInclusive
 // or a maxInclusive counts toward a sized a's.
 func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (integerStages, bool, error) {
@@ -2370,7 +2462,7 @@ func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a 
 		return integerStages{}, false, err
 	}
 	patterns, mins, maxes := 0, 0, 0
-	var bounds []bound
+	var stages []valueStage
 	for _, ef := range eff {
 		values := ef.Facet().Values()
 		switch kind := ef.Facet().Kind(); kind {
@@ -2392,13 +2484,19 @@ func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a 
 			if err != nil || !ok {
 				return integerStages{}, false, err
 			}
-			bounds = append(bounds, boundOf(kind, canonical))
+			stages = append(stages, boundOf(kind, canonical))
 			if kind == xsd.FacetMinInclusive {
 				mins++
 			}
 			if kind == xsd.FacetMaxInclusive {
 				maxes++
 			}
+		case xsd.FacetEnumeration:
+			members, ok, err := foldMembers(schema, b, st, ef, canonicalInteger)
+			if err != nil || !ok {
+				return integerStages{}, false, err
+			}
+			stages = append(stages, enumeration{members: members})
 		default:
 			return integerStages{}, false, nil
 		}
@@ -2415,24 +2513,25 @@ func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a 
 		//nolint:nilerr // a pattern RE2 does not compile declines the fast function: the runtime path still decides the type.
 		return integerStages{}, false, nil
 	}
-	return integerStages{pattern: pattern, bounds: bounds}, true, nil
+	return integerStages{pattern: pattern, stages: stages}, true, nil
 }
 
 // decimalStagesOf classifies the effective facets of st, whose Go type is
-// big.Rat, by kind, answering the bounds the fast file's stages compare after
-// an Emitter's function, empty where st has no bound, or ok false where the
-// package doc's "# The Emitter seam" says st gets no fast function. Its
-// whiteSpace facet is collapseWhiteSpace, and each minInclusive,
+// big.Rat, by kind, answering the value stages the fast file runs after an
+// Emitter's function, empty where st has no bound and no enumeration, or ok
+// false where the package doc's "# The Emitter seam" says st gets no fast
+// function. Its whiteSpace facet is collapseWhiteSpace; each minInclusive,
 // minExclusive, maxInclusive and maxExclusive facet a bound whose {value}
 // foldBound folds to a canonical decimal, an exclusive one compared strictly;
-// any other facet, every fractionDigits and totalDigits among them, declines
-// st.
-func decimalStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]bound, bool, error) {
+// its enumeration facet an enumeration stage whose members foldMembers folds
+// to canonical decimals, at its position among the bounds; and any other
+// facet, every fractionDigits and totalDigits among them, declines st.
+func decimalStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]valueStage, bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
 		return nil, false, err
 	}
-	var bounds []bound
+	var stages []valueStage
 	for _, ef := range eff {
 		switch kind := ef.Facet().Kind(); kind {
 		case xsd.FacetWhiteSpace:
@@ -2444,12 +2543,18 @@ func decimalStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([
 			if err != nil || !ok {
 				return nil, false, err
 			}
-			bounds = append(bounds, boundOf(kind, canonical))
+			stages = append(stages, boundOf(kind, canonical))
+		case xsd.FacetEnumeration:
+			members, ok, err := foldMembers(schema, b, st, ef, canonicalDecimal)
+			if err != nil || !ok {
+				return nil, false, err
+			}
+			stages = append(stages, enumeration{members: members})
 		default:
 			return nil, false, nil
 		}
 	}
-	return bounds, true, nil
+	return stages, true, nil
 }
 
 // integerPatternValues returns the {value} of the pattern facet the schema's
@@ -2495,6 +2600,58 @@ func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.E
 		return "", false, err
 	}
 	return form, canonical.MatchString(form), nil
+}
+
+// foldMembers folds each member of the {value} of ef, the enumeration facet in
+// st's {facets}, in order, to the canonical form, an integer's or a decimal's,
+// compareInteger or compareDecimal compares with, as codec's runtime path
+// parses it: collapsed by value.ApplyWhiteSpace on st, every integer and
+// decimal type's whiteSpace being collapse, then parsed, with no facet tested,
+// by the governing mapping of the type that declares ef, the type nearest st
+// on its {base type definition} chain, st included, whose {name} is ef's
+// Declaring, as [value.BoundFacetValue] reads a bound's, and folded by that
+// mapping's Canonical. ok is false where no type on the chain carries that
+// {name}, where its governing mapping is absent, has no Canonical or refuses
+// a member, where Canonical refuses its value, or where canonical,
+// canonicalInteger or canonicalDecimal, does not match its form: that
+// declines the fast function, never fails Generate, since codec.Decode, not
+// Generate, answers for the type. Its error is a fault reading st's chain.
+func foldMembers(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.EffectiveFacet, canonical *regexp.Regexp) ([]string, bool, error) {
+	declaring := st
+	for declaring != nil && declaring.Name() != ef.Declaring() {
+		base, err := declaring.Base(schema)
+		if err != nil {
+			return nil, false, err
+		}
+		declaring = base
+	}
+	if declaring == nil {
+		return nil, false, nil
+	}
+	m, ok, err := value.GoverningMapping(b, schema, declaring)
+	if err != nil || !ok || m.Canonical == nil {
+		return nil, false, err
+	}
+	members, _ := ef.Facet().EnumerationMembers()
+	forms := make([]string, len(members))
+	for i, member := range members {
+		collapsed, err := value.ApplyWhiteSpace(schema, st, member.Lexical())
+		if err != nil {
+			return nil, false, err
+		}
+		v, err := m.Parse(collapsed, nil)
+		if err != nil {
+			//nolint:nilerr // an enumeration member the declaring type's mapping refuses declines the fast function: the runtime path still decides the type.
+			return nil, false, nil
+		}
+		form, err := m.Canonical(v)
+		if err != nil || !canonical.MatchString(form) {
+			//nolint:nilerr // a member of no canonical form the stage compares with declines the fast function: the runtime path still decides the type.
+			return nil, false, nil
+		}
+		forms[i] = form
+	}
+	return forms, true, nil
 }
 
 // fastTarget returns the target fastFunction asks an Emitter for when a type is

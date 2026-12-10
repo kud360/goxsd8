@@ -175,6 +175,25 @@ func canonicalOf(form string) func(value.Mapping) value.Mapping {
 	return canonicalBy(func(value.Value) (string, error) { return form, nil })
 }
 
+// leadingZero is an edit of strict's xs:decimal Mapping whose Canonical
+// writes a 0 before the canonical forms 1 and 1.5, which neither
+// canonicalInteger nor canonicalDecimal matches, and writes every other value
+// as strict does.
+func leadingZero(t *testing.T) func(value.Mapping) value.Mapping {
+	t.Helper()
+	decimal, ok := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
+	if !ok {
+		t.Fatal("strict maps no xs:decimal")
+	}
+	return canonicalBy(func(v value.Value) (string, error) {
+		form, err := decimal.Canonical(v)
+		if form == "1" || form == "1.5" {
+			return "0" + form, err
+		}
+		return form, err
+	})
+}
+
 // fixedEmitter's Emit answers every target with fn and imports, ok exactly
 // when fn is not empty, and its EmitAppend answers ok false for every target.
 type fixedEmitter struct {
@@ -258,7 +277,11 @@ func TestEmitFastNone(t *testing.T) {
 		{"Emit declines", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{}})},
 		{"foreign import", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, []string{"example.com/x"}}})},
 		{"no function literal", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{"parseB", nil}})},
-		{"int enumeration", restrictInt(`<xs:enumeration value="1"/>`), strict.New()},
+		{"int enumeration member refused", restrictInt(`<xs:enumeration value="1"/>`), value.Override(strict.New(), editedBackend{"decimal", refusing("1")})},
+		{"int enumeration member form", restrictInt(`<xs:enumeration value="1"/>`), value.Override(strict.New(), editedBackend{"decimal", leadingZero(t)})},
+		{"decimal enumeration member form", restrict("xs:decimal", `<xs:enumeration value="1.5"/>`), value.Override(strict.New(), editedBackend{"decimal", leadingZero(t)})},
+		{"decimal enumeration no Canonical", restrict("xs:decimal", `<xs:enumeration value="1.5"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalBy(nil)})},
+		{"decimal enumeration Canonical fails", restrict("xs:decimal", `<xs:enumeration value="1.5"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalBy(func(value.Value) (string, error) { return "1.5", errors.New("no canonical form") })})},
 		{"int totalDigits", restrictInt(`<xs:totalDigits value="3"/>`), strict.New()},
 		{"int assertion", restrictInt(`<xs:assertion test="$value gt 0"/>`), strict.New()},
 		{"int pattern", restrictInt(`<xs:pattern value="[0-9]+"/>`), strict.New()},
@@ -303,16 +326,12 @@ func TestEmitFastNone(t *testing.T) {
 		{"attribute pattern Translate refuses", elementOnlyDecl("", child, attributeOf(refusedString)), strict.New()},
 		{"child boolean pattern", elementOnlyDecl("", childOf(`<xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute boolean pattern", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction>`)), strict.New()},
-		{"child int enumeration", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:enumeration value="1"/></xs:restriction>`), attribute), strict.New()},
-		{"attribute int enumeration", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:enumeration value="1"/></xs:restriction>`)), strict.New()},
 		{"child int totalDigits", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:totalDigits value="3"/></xs:restriction>`), attribute), strict.New()},
 		{"child int assertion", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:assertion test="$value gt 0"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute int pattern", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:pattern value="[0-9]+"/></xs:restriction>`)), strict.New()},
-		{"integer enumeration", restrict("xs:integer", `<xs:enumeration value="1"/>`), strict.New()},
 		{"integer totalDigits", restrict("xs:integer", `<xs:totalDigits value="3"/>`), strict.New()},
 		{"integer assertion", restrict("xs:integer", `<xs:assertion test="$value gt 0"/>`), strict.New()},
 		{"integer pattern", restrict("xs:integer", `<xs:pattern value="[0-9]+"/>`), strict.New()},
-		{"decimal enumeration", restrict("xs:decimal", `<xs:enumeration value="1.5"/>`), strict.New()},
 		{"decimal totalDigits", restrict("xs:decimal", `<xs:totalDigits value="3"/>`), strict.New()},
 		{"decimal assertion", restrict("xs:decimal", `<xs:assertion test="$value gt 0"/>`), strict.New()},
 		{"decimal pattern", restrict("xs:decimal", `<xs:pattern value="[0-9]+(\.[0-9]+)?"/>`), strict.New()},
@@ -322,7 +341,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"child decimal fractionDigits 0", elementOnlyDecl("", childOf(`<xs:restriction base="xs:decimal"><xs:fractionDigits value="0"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute decimal totalDigits", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:decimal"><xs:totalDigits value="3"/></xs:restriction>`)), strict.New()},
 		{"list of decimal fractionDigits 2", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:decimal"><xs:fractionDigits value="2"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
-		{"list of integer enumeration", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:integer"><xs:enumeration value="1"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
 		{"child list", elementOnlyDecl("", childOf(`<xs:list itemType="xs:boolean"/>`), attribute), strict.New()},
 		{"attribute list", elementOnlyDecl("", child, attributeOf(`<xs:list itemType="xs:boolean"/>`)), strict.New()},
 		{"list of gYear enumeration", restrictList("xs:gYear", `<xs:enumeration value="2000"/>`), strict.New()},
@@ -685,19 +703,21 @@ func TestEmitFastAppendGates(t *testing.T) {
 	}
 }
 
-// TestAppendableBounds pins appendable's bound test: a bound of a sized
+// TestAppendableBounds pins appendable's value stage test: a bound of a sized
 // integer leaf's integer stages that its target holds admits the leaf, with
 // that bound, and one it does not hold declines it, past either end of a
 // signed and an unsigned target, an exclusive bound alike past a signed
 // target's upper end; a leaf carrying no append function is
-// declined whatever its bounds.
+// declined whatever its bounds. An enumeration is admitted, with that
+// enumeration, where its target holds each member, none among them, and
+// declined where one member lies past either end of it.
 func TestAppendableBounds(t *testing.T) {
 	int8Leaf := leaf{target: reflect.TypeFor[int8](), appends: &function{literal: "func(dst []byte, v int8) []byte { return dst }"}}
 	uint8Leaf := leaf{target: reflect.TypeFor[uint8](), appends: &function{literal: "func(dst []byte, v uint8) []byte { return dst }"}}
 	for _, tc := range []struct {
 		name string
 		l    leaf
-		b    bound
+		s    valueStage
 		ok   bool
 	}{
 		{"int8 127", int8Leaf, bound{upper: true, canonical: "127"}, true},
@@ -711,10 +731,14 @@ func TestAppendableBounds(t *testing.T) {
 		{"int8 127 exclusive", int8Leaf, bound{upper: true, strict: true, canonical: "127"}, true},
 		{"int8 128 exclusive", int8Leaf, bound{upper: true, strict: true, canonical: "128"}, false},
 		{"no append function", leaf{target: reflect.TypeFor[int8]()}, bound{canonical: "0"}, false},
+		{"int8 enumeration", int8Leaf, enumeration{members: []string{"-128", "0", "127"}}, true},
+		{"int8 empty enumeration", int8Leaf, enumeration{}, true},
+		{"int8 enumeration 128", int8Leaf, enumeration{members: []string{"0", "128"}}, false},
+		{"uint8 enumeration -1", uint8Leaf, enumeration{members: []string{"-1", "0"}}, false},
 	} {
-		bounds, ok := appendable(leafStages{leaf: tc.l, stages: integerStages{bounds: []bound{tc.b}}})
-		if ok != tc.ok || ok && !slices.Equal(bounds, []bound{tc.b}) {
-			t.Errorf("%s: appendable = (%v, %v), want ok %v", tc.name, bounds, ok, tc.ok)
+		stages, ok := appendable(leafStages{leaf: tc.l, stages: integerStages{stages: []valueStage{tc.s}}})
+		if ok != tc.ok || ok && !reflect.DeepEqual(stages, []valueStage{tc.s}) {
+			t.Errorf("%s: appendable = (%v, %v), want ok %v", tc.name, stages, ok, tc.ok)
 		}
 	}
 }
@@ -1000,36 +1024,47 @@ func TestEmitFastListEnumerationEmpty(t *testing.T) {
 // restriction of xs:int by them.
 func constructedIntList(t *testing.T, facet xsd.Facet, itemFacets ...xsd.Facet) *xsd.Schema {
 	t.Helper()
+	return constructed(t, xsd.QName{Local: "l"}, func(item *xsd.SimpleType) *xsd.SimpleType {
+		var err error
+		if len(itemFacets) > 0 {
+			item, err = xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{}, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: item}, itemFacets, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		list, err := xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{}, xsd.ListDerivation{Item: xsd.OwnedSimpleType{Definition: item}},
+			xsd.OwnedSimpleType{Definition: xsd.AnySimpleType()}, []xsd.Facet{xsd.NewFacet(xsd.FacetWhiteSpace, []string{"collapse"}, true)}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return list
+	}, facet)
+}
+
+// constructed builds through the xsd constructors, on strict's seeded
+// builtins, a schema whose one element l has the type R restricting by facet
+// the type base returns given xs:int.
+func constructed(t *testing.T, element xsd.QName, base func(integer *xsd.SimpleType) *xsd.SimpleType, facet xsd.Facet) *xsd.Schema {
+	t.Helper()
 	seeded, err := builtin.Seed(strict.New())
 	if err != nil {
 		t.Fatal(err)
 	}
 	b := xsd.NewSchemaBuilder()
-	var item *xsd.SimpleType
+	var integer *xsd.SimpleType
 	for _, st := range seeded {
 		b.AddType(st)
 		if st.Name() == (xsd.QName{Space: xsd.XMLSchemaNS, Local: "int"}) {
-			item = st
+			integer = st
 		}
-	}
-	if len(itemFacets) > 0 {
-		item, err = xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{}, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: item}, itemFacets, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
-	list, err := xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{}, xsd.ListDerivation{Item: xsd.OwnedSimpleType{Definition: item}},
-		xsd.OwnedSimpleType{Definition: xsd.AnySimpleType()}, []xsd.Facet{xsd.NewFacet(xsd.FacetWhiteSpace, []string{"collapse"}, true)}, nil)
-	if err != nil {
-		t.Fatal(err)
 	}
 	name := xsd.QName{Local: "R"}
-	r, err := xsd.NewSimpleType(xsderr.Loc{}, name, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: list},
+	r, err := xsd.NewSimpleType(xsderr.Loc{}, name, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: base(integer)},
 		[]xsd.Facet{facet}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	e, err := xsd.NewElementDeclaration(xsderr.Loc{}, xsd.QName{Local: "l"}, xsd.TypeDefinitionRef{Name: name}, nil, xsd.NewGlobalScope(), nil, false, nil, nil, nil, false, nil)
+	e, err := xsd.NewElementDeclaration(xsderr.Loc{}, element, xsd.TypeDefinitionRef{Name: name}, nil, xsd.NewGlobalScope(), nil, false, nil, nil, nil, false, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1099,6 +1134,116 @@ func TestEmitFastExclusiveBounds(t *testing.T) {
 				t.Errorf("xsd_fast_gen.go holds no stage\n%s\n:\n%s", stage, src)
 			}
 		})
+	}
+}
+
+// TestEmitFastEnumerations pins the enumeration stage integerStagesOf and
+// decimalStagesOf admit, the rows TestEmitFastNone held declined before it:
+// each row's declaration, in readmeLayout under strict's backend, an atomic
+// root over a sized integer, big.Int or big.Rat, a complex type's child or
+// attribute leaf, or a list's item, gets a fast file holding its function and
+// the stage comparing the normalized lexical with each member folded to its
+// canonical form, 010 to 10 and 1.50 to 1.5, and, where the row's declaration
+// gets an AppendN, the test that v equals a member beside its bound tests, and
+// type-checks with xsd_gen.go.
+func TestEmitFastEnumerations(t *testing.T) {
+	const rule = "\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\""
+	for _, tc := range []struct {
+		name, body string
+		present    []string
+	}{
+		{"int enumeration", restrictInt(`<xs:enumeration value="1"/><xs:enumeration value="010"/>`), []string{
+			"func decodeI(lexical []byte) (I, error) {", rule,
+			`	if compareInteger(normalized, "1") != 0 && compareInteger(normalized, "10") != 0 {`,
+			"\tif v > 2147483647 || v < -2147483648 || (v != 1 && v != 10) {",
+		}},
+		{"child int enumeration", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:enumeration value="1"/></xs:restriction>`), attribute), []string{
+			"func decodeOI(lexical []byte) (int32, error) {", rule,
+			`	if compareInteger(normalized, "1") != 0 {`,
+			"\t\tif s > 2147483647 || s < -2147483648 || (s != 1) {",
+		}},
+		{"attribute int enumeration", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:enumeration value="1"/></xs:restriction>`)), []string{
+			"func decodeOK(lexical []byte) (int32, error) {", rule,
+			`	if compareInteger(normalized, "1") != 0 {`,
+			"\tif s := v.K; s != nil && (*s > 2147483647 || *s < -2147483648 || (*s != 1)) {",
+		}},
+		{"integer enumeration", restrict("xs:integer", `<xs:enumeration value="1"/>`), []string{
+			"func decodeI(lexical []byte) (I, error) {", rule,
+			`	if compareInteger(normalized, "1") != 0 {`,
+			"func compareInteger(lexical []byte, bound string) int {",
+		}},
+		{"decimal enumeration", restrict("xs:decimal", `<xs:enumeration value="1.50"/>`), []string{
+			"func decodeI(lexical []byte) (I, error) {", rule,
+			`	if compareDecimal(normalized, "1.5") != 0 {`,
+			"func compareDecimal(lexical []byte, bound string) int {",
+		}},
+		{"list of integer enumeration", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:integer"><xs:enumeration value="1"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, []string{
+			"func decodeLItem(lexical []byte) (big.Int, error) {", rule,
+			`	if compareInteger(normalized, "1") != 0 {`,
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, readmeLayout+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, tc.present, nil)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
+	}
+}
+
+// TestEmitFastEnumerationEmpty pins the enumeration stage of an atomic type's
+// enumeration facet of no members, which xsd.NewEnumerationFacet builds, so the
+// schema is built through the constructors: a restriction of xs:int by one, under
+// which codec.Decode charges cvc-enumeration-valid on every value, gets a fast
+// file holding the stage no value passes, and AppendL, its element l having the
+// namespace name urn:t, whose test no value passes, and type-checks with
+// xsd_gen.go.
+func TestEmitFastEnumerationEmpty(t *testing.T) {
+	schema := constructed(t, xsd.QName{Space: "urn:t", Local: "l"}, func(integer *xsd.SimpleType) *xsd.SimpleType { return integer }, xsd.NewEnumerationFacet(nil))
+	for _, lexical := range []string{"0", "1", "-5"} {
+		_, err := codec.Decode[int32](schema, strict.New(), []byte(`<l xmlns="urn:t">`+lexical+"</l>"))
+		if err == nil || !strings.Contains(err.Error(), "[cvc-enumeration-valid]") {
+			t.Errorf("codec.Decode on %s: %v, want cvc-enumeration-valid charged", lexical, err)
+		}
+	}
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, fastFileName, fast, []string{"func decodeL(lexical []byte) (L, error) {", "\tif true {", "\tif v > 2147483647 || v < -2147483648 || (true) {"}, nil)
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+}
+
+// TestFoldMembersDeclaringMapping pins foldMembers' widest-space rule: the
+// enumeration t inherits from u is folded by u's governing mapping, strict's
+// xs:decimal, never by t's own, which plusBackend maps, and its member 010
+// folds to 10; u's own enumeration, read from u, which plusBackend maps,
+// folds to no canonical integer, answering ok false.
+func TestFoldMembersDeclaringMapping(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:simpleType name="u"><xs:restriction base="xs:int"><xs:enumeration value="010"/><xs:enumeration value="-3"/></xs:restriction></xs:simpleType><xs:simpleType name="t"><xs:restriction base="u"><xs:maxInclusive value="100"/></xs:restriction></xs:simpleType></xs:schema>`)
+	for _, tc := range []struct {
+		declaring, mapped string
+		want              []string
+		ok                bool
+	}{
+		{"t", "t", []string{"10", "-3"}, true},
+		{"u", "u", nil, false},
+	} {
+		td, _ := schema.Type(xsd.QName{Local: tc.declaring})
+		st, isSimple := td.(*xsd.SimpleType)
+		if !isSimple {
+			t.Fatalf("the schema holds no simple type %s", tc.declaring)
+		}
+		eff, err := st.EffectiveFacets(schema)
+		if err != nil {
+			t.Fatal(err)
+		}
+		i := slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetEnumeration })
+		b := value.Override(strict.New(), plusBackend{name: xsd.QName{Local: tc.mapped}})
+		if members, ok, err := foldMembers(schema, b, st, eff[i], canonicalInteger); ok != tc.ok || err != nil || !slices.Equal(members, tc.want) {
+			t.Errorf("foldMembers(%s's enumeration) = (%q, %v, %v), want (%q, %v, nil)", tc.declaring, members, ok, err, tc.want, tc.ok)
+		}
 	}
 }
 
@@ -1177,7 +1322,7 @@ func TestFacetStagesSizedBounds(t *testing.T) {
 		t.Errorf("facetStages(t, AtomicInt64) = (%+v, %v, %v), want ok false", stage, ok, err)
 	}
 	stage, ok, err := facetStages(schema, strict.New(), st, goshape.AtomicBigInt)
-	if s, isInteger := stage.(integerStages); !ok || err != nil || !isInteger || len(s.bounds) != 0 {
+	if s, isInteger := stage.(integerStages); !ok || err != nil || !isInteger || len(s.stages) != 0 {
 		t.Errorf("facetStages(xs:integer, AtomicBigInt) = (%+v, %v, %v), want integer stages of no bound, true", stage, ok, err)
 	}
 	if stage, ok, err := facetStages(schema, strict.New(), st, goshape.AtomicInt64); ok || err != nil {
