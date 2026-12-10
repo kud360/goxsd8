@@ -227,10 +227,11 @@ func TestDecodeDecimalTotalDigits(t *testing.T) {
 		data := instanceOf("", row.lexical)
 		got, err := Decode[big.Rat](schema, strict.New(), data)
 		if row.want != nil {
-			mustAccept(t, schema, data)
 			if err != nil || got.Cmp(row.want) != 0 {
 				t.Errorf("%s under %s: Decode = %v, %v; want %v", row.lexical, row.facets, got, err, row.want)
+				continue
 			}
+			mustAccept(t, schema, data)
 			continue
 		}
 		vs := ViolationsOf(err)
