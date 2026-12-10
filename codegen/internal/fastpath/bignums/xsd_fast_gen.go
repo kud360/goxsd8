@@ -630,6 +630,155 @@ func DecodeLine(data []byte) (Line, error) {
 	return v, nil
 }
 
+// DecodeCounted is generated from element {urn:bignums}counted declared at bignums.xsd:101:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeCounted(data []byte) (Counted, error) {
+	var zero Counted
+	lexical, ok := rootContent(data, "urn:bignums", "counted")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeCounted(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeCounted is generated from element {urn:bignums}counted declared at bignums.xsd:101:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern, maps it to a Counted, returning the mapping's
+// rejection, then compares it with the enumeration of its {facets}.
+func decodeCounted(lexical []byte) (Counted, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Counted
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInteger(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if compareInteger(normalized, "1") != 0 && compareInteger(normalized, "0") != 0 && compareInteger(normalized, "-99999999999999999999999") != 0 {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Counted(v), err
+}
+
+// DecodeScaled is generated from element {urn:bignums}scaled declared at bignums.xsd:110:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeScaled(data []byte) (Scaled, error) {
+	var zero Scaled
+	lexical, ok := rootContent(data, "urn:bignums", "scaled")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeScaled(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeScaled is generated from element {urn:bignums}scaled declared at bignums.xsd:110:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Scaled,
+// then compares that value with the enumeration of its {facets}.
+func decodeScaled(lexical []byte) (Scaled, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Scaled
+	v, err := parseDecimal(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if compareDecimal(normalized, "1.5") != 0 && compareDecimal(normalized, "-0.25") != 0 && compareDecimal(normalized, "100") != 0 {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Scaled(v), nil
+}
+
+// DecodeTally is generated from element {urn:bignums}tally declared at bignums.xsd:119:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTally(data []byte) (Tally, error) {
+	var zero, v Tally
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:bignums", "tally", [2]string{"", "price"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "price"}:
+						s, err := decodeTallyPrice([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Price = &s
+					}
+				}
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:bignums", "qty"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeTallyQty(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Qty = append(v.Qty, s)
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseInteger is the function an Emitter writes for big.Int.
 func parseInteger(lexical []byte) (big.Int, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -729,6 +878,48 @@ func decodeLineQty(lexical []byte) (big.Int, error) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
 	v, err := parseInteger(normalized)
+	return big.Int(v), err
+}
+
+// decodeTallyPrice collapses the whiteSpace of a lexical, maps it to a value of
+// type big.Rat, then compares that value with the enumeration of its type's
+// {facets}.
+func decodeTallyPrice(lexical []byte) (big.Rat, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero big.Rat
+	v, err := parseDecimal(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if compareDecimal(normalized, "1.5") != 0 && compareDecimal(normalized, "2.25") != 0 {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return big.Rat(v), nil
+}
+
+// decodeTallyQty collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern, maps it to a value of type big.Int, returning the
+// mapping's rejection, then compares it with the enumeration of its type's
+// {facets}.
+func decodeTallyQty(lexical []byte) (big.Int, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero big.Int
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInteger(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if compareInteger(normalized, "1") != 0 && compareInteger(normalized, "2") != 0 {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
 	return big.Int(v), err
 }
 

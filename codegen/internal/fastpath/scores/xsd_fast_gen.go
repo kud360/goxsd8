@@ -95,7 +95,7 @@ func AppendScores(dst []byte, v Scores) ([]byte, error) {
 	if len(v.Score) == 0 {
 		return dst, errUnwritten
 	}
-	if s := v.Cap; s != nil && (*s > 255 || *s < 0 || *s <= 0 || *s >= 11) {
+	if s := v.Cap; s != nil && (*s > 255 || *s < 0 || *s <= 0 || *s >= 11 || (*s != 1 && *s != 5 && *s != 10)) {
 		return dst, errUnwritten
 	}
 	for _, s := range v.Score {
@@ -169,7 +169,7 @@ func parseScores(lexical []byte) (uint8, error) {
 
 // decodeScoresCap collapses the whiteSpace of a lexical, matches it against
 // xs:integer's pattern, maps it to a value of type uint8, returning the
-// mapping's rejection, then compares it with the bounds of its type's
+// mapping's rejection, then compares it with the bounds and enumeration of its type's
 // {facets}.
 func decodeScoresCap(lexical []byte) (uint8, error) {
 	normalized := collapseWhiteSpace(lexical)
@@ -194,6 +194,11 @@ func decodeScoresCap(lexical []byte) (uint8, error) {
 	}
 	if compareInteger(normalized, "11") >= 0 {
 		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 11, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if compareInteger(normalized, "1") != 0 && compareInteger(normalized, "5") != 0 && compareInteger(normalized, "10") != 0 {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
 	}
 	return uint8(v), err
 }

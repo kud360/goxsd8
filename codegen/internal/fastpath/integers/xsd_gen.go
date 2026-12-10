@@ -40,3 +40,15 @@ type Inside uint8
 
 // Interior is generated from element {urn:integers}interior declared at integers.xsd:35:3.
 type Interior int64
+
+// OneOrFive is generated from element {urn:integers}oneOrFive declared at integers.xsd:43:3.
+type OneOrFive int32
+
+// OneOrTwo is generated from element {urn:integers}oneOrTwo declared at integers.xsd:50:3.
+type OneOrTwo int32
+
+// Narrowed is generated from element {urn:integers}narrowed declared at integers.xsd:58:3.
+type Narrowed int32
+
+// Ten is generated from element {urn:integers}ten declared at integers.xsd:66:3.
+type Ten int32

@@ -40,6 +40,54 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+  <xs:element name="oneOrFive">
+    <xs:simpleType>
+      <xs:restriction base="oneFive">
+        <xs:maxInclusive value="3"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="oneOrTwo">
+    <xs:simpleType>
+      <xs:restriction base="toThree">
+        <xs:enumeration value="1"/>
+        <xs:enumeration value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="narrowed">
+    <xs:simpleType>
+      <xs:restriction base="oneToThree">
+        <xs:enumeration value="1"/>
+        <xs:enumeration value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="ten" type="ten"/>
+  <xs:simpleType name="oneFive">
+    <xs:restriction base="xs:int">
+      <xs:enumeration value="1"/>
+      <xs:enumeration value="5"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="toThree">
+    <xs:restriction base="xs:int">
+      <xs:maxInclusive value="3"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="oneToThree">
+    <xs:restriction base="xs:int">
+      <xs:enumeration value="1"/>
+      <xs:enumeration value="2"/>
+      <xs:enumeration value="3"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="ten">
+    <xs:restriction base="xs:int">
+      <xs:enumeration value="010"/>
+      <xs:enumeration value="-3"/>
+    </xs:restriction>
+  </xs:simpleType>
   <xs:simpleType name="percent">
     <xs:restriction base="xs:int">
       <xs:minInclusive value="0"/>

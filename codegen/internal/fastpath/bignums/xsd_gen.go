@@ -54,3 +54,15 @@ type Line struct {
 	Qty   []big.Int
 	Price *big.Rat
 }
+
+// Counted is generated from element {urn:bignums}counted declared at bignums.xsd:101:3.
+type Counted big.Int
+
+// Scaled is generated from element {urn:bignums}scaled declared at bignums.xsd:110:3.
+type Scaled big.Rat
+
+// Tally is generated from element {urn:bignums}tally declared at bignums.xsd:119:3.
+type Tally struct {
+	Qty   []big.Int
+	Price *big.Rat
+}

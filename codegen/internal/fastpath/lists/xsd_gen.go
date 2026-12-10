@@ -90,3 +90,6 @@ type BaseEnum []int32
 
 // PatEnum is generated from element {urn:lists}patEnum declared at lists.xsd:219:3.
 type PatEnum []int32
+
+// Picks is generated from element {urn:lists}picks declared at lists.xsd:228:3.
+type Picks []int8

@@ -98,4 +98,44 @@
       <xs:attribute name="price" type="xs:decimal"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="counted">
+    <xs:simpleType>
+      <xs:restriction base="xs:integer">
+        <xs:enumeration value="1"/>
+        <xs:enumeration value="-0"/>
+        <xs:enumeration value="-99999999999999999999999"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="scaled">
+    <xs:simpleType>
+      <xs:restriction base="xs:decimal">
+        <xs:enumeration value="1.50"/>
+        <xs:enumeration value="-.25"/>
+        <xs:enumeration value="100"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="tally">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="qty" maxOccurs="unbounded">
+          <xs:simpleType>
+            <xs:restriction base="xs:integer">
+              <xs:enumeration value="1"/>
+              <xs:enumeration value="2"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="price">
+        <xs:simpleType>
+          <xs:restriction base="xs:decimal">
+            <xs:enumeration value="1.5"/>
+            <xs:enumeration value="2.25"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

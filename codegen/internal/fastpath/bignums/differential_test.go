@@ -153,6 +153,8 @@ var elements = []element{
 	elementOf("pastHuge", "100000000000000000001", decodePastHuge, DecodePastHuge),
 	elementOf("lessThan", "1.5", decodeLessThan, DecodeLessThan),
 	elementOf("moreThan", "1.5", decodeMoreThan, DecodeMoreThan),
+	elementOf("counted", "1", decodeCounted, DecodeCounted),
+	elementOf("scaled", "1.5", decodeScaled, DecodeScaled),
 }
 
 // elementNamed is the element of elements whose local name is local.
@@ -180,6 +182,7 @@ const (
 	maxInclusive  = "cvc-type: cvc-maxInclusive-valid"
 	minExclusive  = "cvc-type: cvc-minExclusive-valid"
 	maxExclusive  = "cvc-type: cvc-maxExclusive-valid"
+	enumerated    = "cvc-type: cvc-enumeration-valid"
 )
 
 // undecidable are lexicals outside xs:decimal's lexical space, some of which
@@ -200,8 +203,14 @@ var undecidable = []string{"", "+", ".", "-", "1e3", "1E3", "1/2", "0x10", "0b1"
 // for a decimal, trailing fractional zeros, and decides the values just inside it,
 // for a decimal one with a fractional part, which a ±1 fold of the bound would leave
 // undecided; pastHuge's "0" is charged its minExclusive and "-1"
-// xs:nonNegativeInteger's minInclusive, which precedes it in {facets}; and the
-// lexicals of undecidable stay undecided under every decimal element.
+// xs:nonNegativeInteger's minInclusive, which precedes it in {facets}; then
+// #4596's enumeration rows: counted decides each member in other spellings, its
+// member -0 as 0 and +000, and leaves the values next to a member undecided,
+// and scaled, the Decimal scale guard, decides its member 1.50 as 1.5 and 1.50
+// and -.25 and 100 in other precisions, and leaves undecided a value past a
+// member in its last digit, which a member compared as a lexical or rounded
+// would admit; and the lexicals of undecidable stay undecided under every
+// decimal element.
 func contentRows() []contentRow {
 	rows := []contentRow{
 		{"integer", "99999999999999999999999", ""},
@@ -290,8 +299,26 @@ func contentRows() []contentRow {
 		{"moreThan", "-1.50", minExclusive},
 		{"moreThan", "-01.5", minExclusive},
 		{"moreThan", "-1.5000001", minExclusive},
+		{"counted", "+01", ""},
+		{"counted", "0", ""},
+		{"counted", "+000", ""},
+		{"counted", "-099999999999999999999999", ""},
+		{"counted", "2", enumerated},
+		{"counted", "-1", enumerated},
+		{"counted", "-99999999999999999999998", enumerated},
+		{"counted", "1.0", patternValid},
+		{"scaled", "1.50", ""},
+		{"scaled", "+01.5000", ""},
+		{"scaled", "-0.25", ""},
+		{"scaled", "-.250", ""},
+		{"scaled", "100.0", ""},
+		{"scaled", "1.5000001", enumerated},
+		{"scaled", "1.49", enumerated},
+		{"scaled", "0.25", enumerated},
+		{"scaled", "10", enumerated},
+		{"scaled", "1", enumerated},
 	}
-	for _, local := range []string{"decimal", "upTo", "nonNegative", "below", "half", "two", "lessThan", "moreThan"} {
+	for _, local := range []string{"decimal", "upTo", "nonNegative", "below", "half", "two", "lessThan", "moreThan", "scaled"} {
 		for _, lexical := range undecidable {
 			rows = append(rows, contentRow{local, lexical, datatypeValid})
 		}
@@ -357,18 +384,40 @@ func checkEntry[N any](t testing.TB, schema *xsd.Schema, local string, entry fun
 	return true
 }
 
-// line is the element line, of order.xsd's shape: its entry DecodeLine,
-// held to codec.Decode[Line] by checkEntry.
-var line = element{
-	local: "line",
-	check: func(t testing.TB, schema *xsd.Schema, doc []byte) bool {
-		t.Helper()
-		return checkEntry(t, schema, "line", DecodeLine, doc)
-	},
-	outcome: func(schema *xsd.Schema, doc []byte) string {
-		_, err := codec.Decode[Line](schema, strict.New(), doc)
-		return codecOutcome(err)
-	},
+// complexOf is the element local, of order.xsd's shape, whose type is N: its
+// entry, held to codec.Decode[N] by checkEntry.
+func complexOf[N any](local string, entry func([]byte) (N, error)) element {
+	return element{
+		local: local,
+		check: func(t testing.TB, schema *xsd.Schema, doc []byte) bool {
+			t.Helper()
+			return checkEntry(t, schema, local, entry, doc)
+		},
+		outcome: func(schema *xsd.Schema, doc []byte) string {
+			_, err := codec.Decode[N](schema, strict.New(), doc)
+			return codecOutcome(err)
+		},
+	}
+}
+
+// line and tally are the elements line and tally, of order.xsd's shape.
+var line, tally = complexOf("line", DecodeLine), complexOf("tally", DecodeTally)
+
+// tallyOpen opens tally's document element in no prefix.
+const tallyOpen = `<tally xmlns="urn:bignums"`
+
+// tallyRows are tally's documents, whose qty child's xs:integer and price
+// attribute's xs:decimal each have an enumeration: each member, in other
+// spellings, decided; and a value equal to no member, in either position,
+// undecided.
+var tallyRows = []documentRow{
+	{tallyOpen + `><qty>1</qty></tally>`, ""},
+	{tallyOpen + ` price="1.50"><qty>+02</qty><qty> 1 </qty></tally>`, ""},
+	{tallyOpen + ` price="2.250"><qty>2</qty></tally>`, ""},
+	{tallyOpen + `><qty>3</qty></tally>`, enumerated},
+	{tallyOpen + `><qty>1</qty><qty>0</qty></tally>`, enumerated},
+	{tallyOpen + ` price="1.25"><qty>1</qty></tally>`, "cvc-attribute"},
+	{tallyOpen + ` price="2.2500001"><qty>1</qty></tally>`, "cvc-attribute"},
 }
 
 // lineOpen opens line's document element in no prefix.
@@ -403,7 +452,7 @@ type elementRow struct {
 }
 
 // allRows are contentRows' documents, then each element's structuralRows,
-// then lineRows.
+// then lineRows, then tallyRows.
 func allRows(t testing.TB) []elementRow {
 	var rows []elementRow
 	for _, row := range contentRows() {
@@ -418,14 +467,17 @@ func allRows(t testing.TB) []elementRow {
 	for _, row := range lineRows {
 		rows = append(rows, elementRow{line, row})
 	}
+	for _, row := range tallyRows {
+		rows = append(rows, elementRow{tally, row})
+	}
 	return rows
 }
 
 // validRows and invalidRows are allRows' documents codec.Decode decodes and
 // does not, the figures TestDecode quotes.
-const validRows, invalidRows = 111, 283
+const validRows, invalidRows = 131, 326
 
-// TestDecode holds each element's DecodeN, line's among them, to
+// TestDecode holds each element's DecodeN, line's and tally's among them, to
 // codec.Decode[N] on strict's backend over allRows, distinct documents: each
 // valid row is decided, validRows of them in all, and each invalid one
 // undecided, invalidRows of them in all, codec.Decode[N]'s outcome on each
@@ -469,10 +521,10 @@ func TestDecode(t *testing.T) {
 	if valid != validRows || invalid != invalidRows {
 		t.Errorf("%d valid and %d invalid rows, want %d and %d", valid, invalid, validRows, invalidRows)
 	}
-	t.Logf("%d elements and line: %d valid rows, %d decided; %d invalid rows, %d undecided", len(elements), valid, decided, invalid, undecided)
+	t.Logf("%d elements, line and tally: %d valid rows, %d decided; %d invalid rows, %d undecided", len(elements), valid, decided, invalid, undecided)
 }
 
-// FuzzDecode runs each element's checkEntry, line's among them, on fuzzed
+// FuzzDecode runs each element's checkEntry, line's and tally's among them, on fuzzed
 // documents from allRows'.
 func FuzzDecode(f *testing.F) {
 	for _, row := range allRows(f) {
@@ -480,7 +532,7 @@ func FuzzDecode(f *testing.F) {
 	}
 	schema := parseSchema(f)
 	f.Fuzz(func(t *testing.T, doc []byte) {
-		for _, el := range append(slices.Clone(elements), line) {
+		for _, el := range append(slices.Clone(elements), line, tally) {
 			el.check(t, schema, doc)
 		}
 	})

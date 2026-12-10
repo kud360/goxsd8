@@ -225,6 +225,19 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+  <xs:element name="picks">
+    <xs:simpleType>
+      <xs:list>
+        <xs:simpleType>
+          <xs:restriction base="xs:byte">
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="05"/>
+            <xs:enumeration value="-5"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:list>
+    </xs:simpleType>
+  </xs:element>
   <xs:simpleType name="intList">
     <xs:list itemType="xs:int"/>
   </xs:simpleType>
