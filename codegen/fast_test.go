@@ -51,6 +51,7 @@ var fastGoldens = []struct {
 	{"nativeints", filepath.Join("internal", "fastpath", "nativeints"), native.New()},
 	{"texts", filepath.Join("internal", "fastpath", "texts"), strict.New()},
 	{"temporals", filepath.Join("internal", "fastpath", "temporals"), strict.New()},
+	{"binaries", filepath.Join("internal", "fastpath", "binaries"), strict.New()},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -378,6 +379,14 @@ func TestEmitFastNone(t *testing.T) {
 		{"date bound no governing Canonical", inheritedDateBound, userDate(t, nil)},
 		{"date pattern", restrict("xs:date", `<xs:pattern value="2.*"/>`), strict.New()},
 		{"date assertion", restrict("xs:date", `<xs:assertion test="true()"/>`), strict.New()},
+		{"hexBinary assertion", restrict("xs:hexBinary", `<xs:assertion test="true()"/>`), strict.New()},
+		{"base64Binary pattern Translate refuses", restrict("xs:base64Binary", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
+		{"hexBinary pattern RE2 rejects", restrict("xs:hexBinary", `<xs:pattern value="((\d{100}){100}){100}"/>`), strict.New()},
+		{"hexBinary length overflows", restrict("xs:hexBinary", `<xs:maxLength value="99999999999999999999"/>`), strict.New()},
+		{"hexBinary enumeration canonical form refused", restrict("xs:hexBinary", `<xs:enumeration value="0a"/>`), value.Override(strict.New(), editedBackend{"hexBinary", refusing("0A")})},
+		{"hexBinary enumeration no Canonical", restrict("xs:hexBinary", `<xs:enumeration value="0a"/>`), value.Override(strict.New(), editedBackend{"hexBinary", canonicalBy(nil)})},
+		{"list of hexBinary enumeration canonical form refused", restrictList("xs:hexBinary", `<xs:enumeration value="0a"/>`), value.Override(strict.New(), editedBackend{"hexBinary", refusing("0A")})},
+		{"base64Binary nil Emitter", `<xs:element name="s" type="xs:base64Binary"/>`, emitterBackend{local: "base64Binary"}},
 		{"dateTimeStamp", `<xs:element name="s" type="xs:dateTimeStamp"/>`, strict.New()},
 		{"duration", `<xs:element name="s" type="xs:duration"/>`, strict.New()},
 		{"dayTimeDuration", `<xs:element name="s" type="xs:dayTimeDuration"/>`, strict.New()},
@@ -1686,18 +1695,20 @@ func TestFoldMembersDeclaringMapping(t *testing.T) {
 }
 
 // TestFastTarget pins fastTarget over every goshape.Atomic value, 0 to 255:
-// it admits exactly the twelve of scalars, string, bool, big.Rat, big.Int and
-// the eight sized integers, each with the Go type Scalar gives it, and the
-// eight of datatypes, the date and time datatype structs, each with the
-// unnamed struct Struct gives it, and strict's Emitter of its datatype emits
-// a function for that struct; and it declines every other value, the floats,
-// dateTimeStamp's, the durations', QName's and precisionDecimal's datatype
-// structs, []byte and every value no constant names among them.
+// it admits exactly the fourteen of scalars, string, bool, big.Rat, big.Int,
+// the eight sized integers and hexBinary's and base64Binary's []byte, each
+// with the Go type Scalar gives it, and the eight of datatypes, the date and
+// time datatype structs, each with the unnamed struct Struct gives it, and
+// strict's Emitter of its datatype emits a function for that struct; and it
+// declines every other value, the floats, dateTimeStamp's, the durations',
+// QName's and precisionDecimal's datatype structs and every value no
+// constant names among them.
 func TestFastTarget(t *testing.T) {
 	scalars := []goshape.Atomic{
 		goshape.AtomicString, goshape.AtomicBool, goshape.AtomicBigRat, goshape.AtomicBigInt,
 		goshape.AtomicInt8, goshape.AtomicInt16, goshape.AtomicInt32, goshape.AtomicInt64,
 		goshape.AtomicUint8, goshape.AtomicUint16, goshape.AtomicUint32, goshape.AtomicUint64,
+		goshape.AtomicHexBinary, goshape.AtomicBase64Binary,
 	}
 	datatypes := []goshape.Atomic{
 		goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,

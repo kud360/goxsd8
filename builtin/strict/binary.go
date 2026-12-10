@@ -165,14 +165,11 @@ func (hexBinaryEmitter) Emit(target reflect.Type) (fn string, imports []string, 
 	return fmt.Sprintf(`func(lexical []byte) ([]byte, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
 	const ruleDatatypeValid xsderr.Rule = %q
-	// hex.Decode reads [0-9a-fA-F] in pairs and would decode the pairs ahead
-	// of an odd length's last digit, so an odd length is rejected first.
-	if len(lexical)%%2 != 0 {
-		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %q, lexical)
-	}
 	v := make([]byte, len(lexical)/2)
+	// hex.Decode reads exactly [0-9a-fA-F] in pairs, and fails a lexical of
+	// odd length after decoding the pairs ahead of its last digit.
 	if _, err := hex.Decode(v, lexical); err != nil {
-		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %[2]q, lexical)
+		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %q, lexical)
 	}
 	return v, nil
 }`, ruleDatatypeValid, hexBinaryRejection), []string{"encoding/hex", "github.com/kud360/goxsd8/xsderr"}, true

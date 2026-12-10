@@ -202,8 +202,8 @@ func TestStringEmitTargets(t *testing.T) {
 // TestBinaryEmitTargets pins hexBinaryEmitter's and base64BinaryEmitter's
 // docs: each Emit answers ok only for target []byte, a function to it with
 // the imports its source uses, the two functions distinct, and answers
-// false, without panicking, for a defined []byte type, string and nil; and
-// each EmitAppend answers false for []byte.
+// false, without panicking, for a defined []byte type, string and nil.
+// TestEmitAppendTargets pins their EmitAppend.
 func TestBinaryEmitTargets(t *testing.T) {
 	type definedBytes []byte
 	var functions []string
@@ -224,9 +224,6 @@ func TestBinaryEmitTargets(t *testing.T) {
 			if fn, imports, ok := e.Emit(target); ok || fn != "" || imports != nil {
 				t.Errorf("xs:%s Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", tc.local, target, fn, imports, ok)
 			}
-		}
-		if fn, imports, ok := e.EmitAppend(reflect.TypeFor[[]byte]()); ok || fn != "" || imports != nil {
-			t.Errorf("xs:%s EmitAppend([]byte) = (%q, %q, %v), want (\"\", nil, false)", tc.local, fn, imports, ok)
 		}
 	}
 	if functions[0] == functions[1] {
@@ -269,7 +266,8 @@ func TestDecimalEmitTargets(t *testing.T) {
 // only for target bool and decimalEmitter's for each sized Go integer, each
 // with a function literal over target importing strconv alone, and every
 // other target, big.Int and big.Rat among them, and every target of
-// stringEmitter's answers ("", nil, false) without panicking.
+// stringEmitter's, hexBinaryEmitter's and base64BinaryEmitter's, []byte
+// among them, answers ("", nil, false) without panicking.
 func TestEmitAppendTargets(t *testing.T) {
 	type definedBool bool
 	type definedInt32 int32
@@ -288,6 +286,8 @@ func TestEmitAppendTargets(t *testing.T) {
 		{"boolean", []reflect.Type{reflect.TypeFor[bool]()}, slices.Concat(sized, others)},
 		{"decimal", sized, append([]reflect.Type{reflect.TypeFor[bool]()}, others...)},
 		{"string", nil, slices.Concat([]reflect.Type{reflect.TypeFor[bool]()}, sized, others)},
+		{"hexBinary", nil, slices.Concat([]reflect.Type{reflect.TypeFor[bool](), reflect.TypeFor[[]byte]()}, sized, others)},
+		{"base64Binary", nil, slices.Concat([]reflect.Type{reflect.TypeFor[bool](), reflect.TypeFor[[]byte]()}, sized, others)},
 	} {
 		e := mappingFor(t, tc.local).Emitter
 		for _, target := range tc.emits {
