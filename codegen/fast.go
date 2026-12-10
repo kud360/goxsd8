@@ -130,7 +130,7 @@ var integerPattern = regexp.MustCompile(%q)
 
 // boundRulesSource is the rules of the fast file's minInclusive,
 // minExclusive, maxInclusive and maxExclusive stages, an integer chain's, a
-// decimal chain's and a date or time chain's alike.
+// decimal chain's, a date or time chain's and a float chain's alike.
 const boundRulesSource = `
 // ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
 const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"

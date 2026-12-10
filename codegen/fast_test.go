@@ -628,7 +628,12 @@ func TestEmitFastElementOnly(t *testing.T) {
 // members gets one Emitter's function, one staged function and one append
 // function, and the oI and oI list rows' root, of an int and of a list of
 // int, takes decodeOI, so the child's staged function is decodeOI2; the oI
-// row's root also gets AppendOI, and the oI list row's none.
+// row's root also gets AppendOI, and the oI list row's none. The bounded
+// float child row, whose only float stage is a bound, holds the bound rules,
+// and the enumerated double attribute row, whose only float stage is an
+// enumeration, holds none: each fails where renderFast's test for a float
+// chain's bound stage answers by a mappedEnumeration, and the second where it
+// answers true for every float chain.
 func TestEmitFastMemberLeaves(t *testing.T) {
 	collapse := "func collapseWhiteSpace(lexical []byte) []byte {"
 	integer := []string{collapse, `var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")`, "func compareInteger(lexical []byte, bound string) int {"}
@@ -744,6 +749,14 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 			"func decodeOIItem(lexical []byte) (int32, error) {",
 			"func nextItem(lexical []byte) (item, rest []byte) {",
 		}), []string{"\t\tout = canonicalO2(out, s)"}, []string{"func AppendOI(", nonChar}},
+		{"bounded float child", elementOnlyDecl("", childOf(`<xs:restriction base="xs:float"><xs:minInclusive value="0"/></xs:restriction>`), attribute), []string{
+			"func decodeOI(lexical []byte) (float32, error) {",
+			`const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"`,
+		}, nil, nil},
+		{"enumerated double attribute", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:double"><xs:enumeration value="NaN"/></xs:restriction>`)), []string{
+			"func decodeOK(lexical []byte) (float64, error) {",
+			"\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\"",
+		}, nil, []string{"const ruleMinInclusiveValid"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, readmeLayout+tc.body+`</xs:schema>`)
