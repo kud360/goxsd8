@@ -236,7 +236,8 @@ func TestDecodeDecimalTotalDigits(t *testing.T) {
 		vs := ViolationsOf(err)
 		var cause *xsderr.Error
 		if got != nil || len(vs) == 0 || vs[0].Rule != "cvc-type" || !errors.As(vs[0].Err, &cause) {
-			t.Fatalf("%s under %s: Decode = %v, %v; want no value and a cvc-type violation with an *xsderr.Error cause", row.lexical, row.facets, got, err)
+			t.Errorf("%s under %s: Decode = %v, %v; want no value and a cvc-type violation with an *xsderr.Error cause", row.lexical, row.facets, got, err)
+			continue
 		}
 		if cause.Rule != "cvc-totalDigits-valid" || !strings.HasPrefix(cause.Msg, row.message) {
 			t.Errorf("%s under %s: the cvc-type violation's cause is %v, want cvc-totalDigits-valid opening %s", row.lexical, row.facets, cause, row.message)
