@@ -1147,7 +1147,9 @@ func TestEmitFastExclusiveBounds(t *testing.T) {
 // the stage comparing the normalized lexical with each member folded to its
 // canonical form, 010 to 10 and 1.50 to 1.5, and, where the row's declaration
 // gets an AppendN, the test that v equals a member beside its bound tests, and
-// type-checks with xsd_gen.go.
+// type-checks with xsd_gen.go. The last row's list has an enumeration of its
+// own beside its item's, each stage declaring its rule constant in its own
+// function, decodeL and decodeLItem, so neither name is declared twice.
 func TestEmitFastEnumerations(t *testing.T) {
 	const rule = "\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\""
 	for _, tc := range []struct {
@@ -1182,6 +1184,12 @@ func TestEmitFastEnumerations(t *testing.T) {
 		{"list of integer enumeration", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:integer"><xs:enumeration value="1"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, []string{
 			"func decodeLItem(lexical []byte) (big.Int, error) {", rule,
 			`	if compareInteger(normalized, "1") != 0 {`,
+		}},
+		{"enumerated list of int enumeration", `<xs:element name="l"><xs:simpleType><xs:restriction><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:int"><xs:enumeration value="1"/><xs:enumeration value="2"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType><xs:enumeration value="1 2"/></xs:restriction></xs:simpleType></xs:element>`, []string{
+			"func decodeLItem(lexical []byte) (int32, error) {",
+			`	if compareInteger(normalized, "1") != 0 && compareInteger(normalized, "2") != 0 {`,
+			"var enumerationL = []L{",
+			"\tif !slices.ContainsFunc(enumerationL, func(m L) bool { return slices.Equal(v, m) }) {",
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
