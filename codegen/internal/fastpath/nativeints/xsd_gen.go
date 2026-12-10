@@ -31,3 +31,9 @@ type Percent int32
 
 // Tenth is generated from element {urn:nativeints}tenth declared at nativeints.xsd:13:3.
 type Tenth int32
+
+// Ten is generated from element {urn:nativeints}ten declared at nativeints.xsd:20:3.
+type Ten int32
+
+// JustTen is generated from element {urn:nativeints}justTen declared at nativeints.xsd:21:3.
+type JustTen int32

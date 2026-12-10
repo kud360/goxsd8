@@ -26,6 +26,7 @@ import (
 // under native and codec.Decode under strict on: each element's bounds and
 // each bound ±1, int64's among them, whiteSpace variants, "", signs, leading
 // zeros, the zero-padded bounds and signed zeros native's vectors hold,
+// ten's and justTen's members spelled with a leading zero or a sign,
 // magnitudes past every bound, decimal lexicals xs:integer's pattern rejects,
 // and U+00A0, which whiteSpace does not normalise. TestDifferential holds them
 // distinct.
@@ -49,6 +50,9 @@ var seeds = []string{
 	"-1", "0", "1", "254", "255", "256",
 	// percent and tenth
 	"99", "100", "101", "9", "10", "11",
+	// ten and justTen: each member, spelled with a leading zero or a sign,
+	// and 8, which 010 is as an octal literal
+	"-3", "-03", "010", "+010", "+0010", "8",
 	// zero-padded bounds and signed zeros
 	"-09223372036854775808", "09223372036854775807", "04294967295", "+0", "-0", "00", "-00", "+0042",
 	// whiteSpace, signs and leading zeros
@@ -61,7 +65,7 @@ var seeds = []string{
 }
 
 // seedCount is len(seeds), the figure TestDifferential quotes.
-const seedCount = 79
+const seedCount = 85
 
 // typeRule is cvc-type (Structures §3.3.4.4), the rule codec.Decode charges a
 // rejected lexical to, its cause the rule the lexical failed (clause 3.1.3).
@@ -113,6 +117,9 @@ func outcomeOf[T any](v T, err error) outcome {
 // its runtime path.
 type element struct {
 	local string
+	// valid is a lexical codec.Decode[N] decodes, the content of the
+	// element's structuralRows and the value TestAppendAllocs writes.
+	valid string
 	// fast is decodeN's outcome for lexical.
 	fast func(lexical string) outcome
 	// runtime is codec.Decode[N]'s outcome on lexical's document under b: its
@@ -121,22 +128,34 @@ type element struct {
 	runtime func(t testing.TB, schema *xsd.Schema, b value.Backend, lexical string) outcome
 	// allocs is testing.AllocsPerRun of decodeN on lexical.
 	allocs func(lexical string) float64
-	// entry is DecodeN's outcome on lexical's document, undecided false
-	// where it decides none.
-	entry func(t testing.TB, lexical string) (o outcome, decided bool)
+	// xsiType is a QName an xsi:type attribute names the element's own type
+	// by, under xsiTag's bindings, empty for an anonymous type.
+	xsiType string
+	// check is checkEntry of DecodeN on doc.
+	check func(t testing.TB, schema *xsd.Schema, doc []byte) bool
+	// outcome is codecOutcome of codec.Decode[N]'s error on doc under
+	// native.
+	outcome func(schema *xsd.Schema, doc []byte) string
 	// write is, for the value N's integerOf reads lexical as, held false
-	// where it reads none, AppendN's bytes and error on it and codec.Append's
-	// under native.
-	write func(t testing.TB, schema *xsd.Schema, lexical string) (held bool, fast []byte, ferr error, runtime []byte, rerr error)
+	// where it reads none, checkAppend of AppendN on it and whether
+	// codec.Append writes it under native.
+	write func(t testing.TB, schema *xsd.Schema, lexical string) (held, written, codecWrites bool)
+	// appendAllocs is testing.AllocsPerRun of AppendN on the value N's
+	// integerOf reads lexical as, into dst, and of codec.Append on it under
+	// native.
+	appendAllocs func(schema *xsd.Schema, dst []byte, lexical string) (fast, runtime float64)
 }
 
-// elementOf is the element local, whose type is N, and whose fast function
-// and entries are decode, entry and appendEntry.
-func elementOf[N comparable](local string, decode, entry func([]byte) (N, error), appendEntry func([]byte, N) ([]byte, error)) element {
+// elementOf is the element local, whose type is N, named xsiType, whose
+// structuralRows hold valid, and whose fast function and entries are decode,
+// entry and appendEntry.
+func elementOf[N comparable](local, xsiType, valid string, decode, entry func([]byte) (N, error), appendEntry func([]byte, N) ([]byte, error)) element {
 	name := xsd.QName{Space: "urn:nativeints", Local: local}
 	return element{
-		local: local,
-		fast:  func(lexical string) outcome { return outcomeOf(decode([]byte(lexical))) },
+		local:   local,
+		valid:   valid,
+		xsiType: xsiType,
+		fast:    func(lexical string) outcome { return outcomeOf(decode([]byte(lexical))) },
 		runtime: func(t testing.TB, schema *xsd.Schema, b value.Backend, lexical string) outcome {
 			v, err := codec.Decode[N](schema, b, document(t, local, lexical))
 			if err == nil {
@@ -153,40 +172,47 @@ func elementOf[N comparable](local string, decode, entry func([]byte) (N, error)
 			b := []byte(lexical)
 			return testing.AllocsPerRun(1000, func() { _, _ = decode(b) })
 		},
-		entry: func(t testing.TB, lexical string) (outcome, bool) {
-			v, err := entry(document(t, local, lexical))
-			if err != nil {
-				if !errors.Is(err, errors.ErrUnsupported) || v != *new(N) {
-					t.Errorf("%s %q: Decode = (%v, %v), want the zero value and an error wrapping errors.ErrUnsupported", local, lexical, v, err)
-				}
-				return outcome{}, false
-			}
-			return outcome{accepted: true, value: fmt.Sprint(v)}, true
+		check: func(t testing.TB, schema *xsd.Schema, doc []byte) bool {
+			t.Helper()
+			return checkEntry(t, schema, local, entry, doc)
 		},
-		write: func(t testing.TB, schema *xsd.Schema, lexical string) (bool, []byte, error, []byte, error) {
+		outcome: func(schema *xsd.Schema, doc []byte) string {
+			_, err := codec.Decode[N](schema, native.New(), doc)
+			return codecOutcome(err)
+		},
+		write: func(t testing.TB, schema *xsd.Schema, lexical string) (held, written, codecWrites bool) {
+			t.Helper()
 			v, held := integerOf[N](lexical)
 			if !held {
-				return false, nil, nil, nil, nil
+				return false, false, false
 			}
-			fast, ferr := appendEntry(nil, v)
-			runtime, rerr := codec.Append(nil, schema, native.New(), name, v)
-			return true, fast, ferr, runtime, rerr
+			_, cerr := codec.Append(nil, schema, native.New(), name, v)
+			return true, checkAppend(t, schema, name, appendEntry, v), cerr == nil
+		},
+		appendAllocs: func(schema *xsd.Schema, dst []byte, lexical string) (fast, runtime float64) {
+			v, _ := integerOf[N](lexical)
+			backend := native.New()
+			fast = testing.AllocsPerRun(1000, func() { _, _ = appendEntry(dst, v) })
+			runtime = testing.AllocsPerRun(1000, func() { _, _ = codec.Append(dst, schema, backend, name, v) })
+			return fast, runtime
 		},
 	}
 }
 
 // elements are nativeints.xsd's top-level elements, in document order.
 var elements = []element{
-	elementOf("long", decodeLong, DecodeLong, AppendLong),
-	elementOf("int", decodeInt, DecodeInt, AppendInt),
-	elementOf("short", decodeShort, DecodeShort, AppendShort),
-	elementOf("byte", decodeByte, DecodeByte, AppendByte),
-	elementOf("unsignedLong", decodeUnsignedLong, DecodeUnsignedLong, AppendUnsignedLong),
-	elementOf("unsignedInt", decodeUnsignedInt, DecodeUnsignedInt, AppendUnsignedInt),
-	elementOf("unsignedShort", decodeUnsignedShort, DecodeUnsignedShort, AppendUnsignedShort),
-	elementOf("unsignedByte", decodeUnsignedByte, DecodeUnsignedByte, AppendUnsignedByte),
-	elementOf("percent", decodePercent, DecodePercent, AppendPercent),
-	elementOf("tenth", decodeTenth, DecodeTenth, AppendTenth),
+	elementOf("long", "xs:long", "10", decodeLong, DecodeLong, AppendLong),
+	elementOf("int", "xs:int", "10", decodeInt, DecodeInt, AppendInt),
+	elementOf("short", "xs:short", "10", decodeShort, DecodeShort, AppendShort),
+	elementOf("byte", "xs:byte", "10", decodeByte, DecodeByte, AppendByte),
+	elementOf("unsignedLong", "xs:unsignedLong", "10", decodeUnsignedLong, DecodeUnsignedLong, AppendUnsignedLong),
+	elementOf("unsignedInt", "xs:unsignedInt", "10", decodeUnsignedInt, DecodeUnsignedInt, AppendUnsignedInt),
+	elementOf("unsignedShort", "xs:unsignedShort", "10", decodeUnsignedShort, DecodeUnsignedShort, AppendUnsignedShort),
+	elementOf("unsignedByte", "xs:unsignedByte", "10", decodeUnsignedByte, DecodeUnsignedByte, AppendUnsignedByte),
+	elementOf("percent", "n:percent", "10", decodePercent, DecodePercent, AppendPercent),
+	elementOf("tenth", "", "10", decodeTenth, DecodeTenth, AppendTenth),
+	elementOf("ten", "n:ten", "-3", decodeTen, DecodeTen, AppendTen),
+	elementOf("justTen", "", "10", decodeJustTen, DecodeJustTen, AppendJustTen),
 }
 
 // TestDifferential holds each decodeN to codec.Decode[N] on native's backend
@@ -221,7 +247,7 @@ func beyondInt64(lexical string) bool {
 // deviations is the count of (element, seed) pairs on which codec.Decode
 // charges a different rule under native than under strict, each one an
 // instance of the first deviation builtin/native's package doc states.
-const deviations = 63
+const deviations = 77
 
 // TestDecodeAgreement holds codec.Decode[N] under native to codec.Decode[N]
 // under strict on every seed and element: both accept with one value, or both
@@ -254,22 +280,215 @@ func TestDecodeAgreement(t *testing.T) {
 	}
 }
 
-// TestDecodeEntries holds each DecodeN to codec.Decode[N] on native's backend
-// over each seed's document: every document DecodeN decides, codec.Decode
-// decodes to the same value, and every one codec.Decode decodes, DecodeN
-// decides.
-func TestDecodeEntries(t *testing.T) {
+// xsiTag opens a start tag of the element local binding the prefix xsi to the
+// XML Schema Instance namespace, xs to the XML Schema namespace and n to
+// urn:nativeints.
+func xsiTag(local string) string {
+	return `<` + local + ` xmlns="urn:nativeints" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:n="urn:nativeints"`
+}
+
+// documentRow is one document TestDecode compares an element's DecodeN and
+// codec.Decode on, and codec.Decode[N]'s outcome on it under native, as
+// codecOutcome names it.
+type documentRow struct {
+	doc, codec string
+}
+
+// structuralRows are TestDecode's documents of el beyond each seed's: the
+// valid ones (codec "") vary the document around el's valid content, and the
+// invalid ones reach each structural outcome codec.Decode gives el: a wrong
+// root, an element child, an undeclared attribute, xsi:nil, xsi:type, an
+// ill-formed document and, where an xsi:type can name el's own type, the
+// decline.
+func structuralRows(el element) []documentRow {
+	open, end := `<`+el.local+` xmlns="urn:nativeints">`, `</`+el.local+`>`
+	x := xsiTag(el.local)
+	v := el.valid
+	rows := []documentRow{
+		{x + ` xsi:schemaLocation="urn:nativeints nativeints.xsd">` + v + end, ""},
+		{x + ` xsi:schemaLocation="a">` + v + end, ""},
+		{x + ` xsi:noNamespaceSchemaLocation="nativeints.xsd">` + v + end, ""},
+		{open + v[:1] + `<!-- x -->` + v[1:] + end, ""},
+		{open + `<![CDATA[` + v + `]]>` + end, ""},
+		{open + `<?pi?>` + v + end, ""},
+		{`<?xml version="1.0"?><!-- c --><?pi x?> <p:` + el.local + ` xmlns:p="urn:nativeints">` + fmt.Sprintf("&#x%x;", v[0]) + v[1:] + `</p:` + el.local + `><!-- t --> `, ""},
+		{`<?xml version="1.1"?>` + open + v + end, ""},
+		{"\xef\xbb\xbf" + open + v + end, ""},
+		{`<!DOCTYPE ` + el.local + ` [<!ENTITY t "` + v + `">]>` + open + `&t;` + end, ""},
+		{`<!DOCTYPE ` + el.local + ` SYSTEM "x.dtd">` + open + v + end, ""},
+		// GAP(xml): the Reader applies no attribute default (package
+		// parser/xmltree's doc), so this document decodes, and the entry
+		// decides it, where a validating read supplies foo and charges
+		// cvc-type (#2073).
+		{`<!DOCTYPE ` + el.local + ` [<!ATTLIST ` + el.local + ` foo CDATA "x">]>` + open + v + end, ""},
+		{`<other xmlns="urn:nativeints">` + v + `</other>`, "cvc-assess-elt"},
+		{`<` + el.local + `>` + v + end, "cvc-assess-elt"},
+		{open + `<int/>` + v + end, "cvc-type"},
+		{open + v + `<int/>` + end, "cvc-type"},
+		{`<` + el.local + ` xmlns="urn:nativeints" schemaLocation="nativeints.xsd">` + v + end, "cvc-type"},
+		{`<` + el.local + ` xmlns="urn:nativeints" foo="1">` + v + end, "cvc-type"},
+		{`<` + el.local + ` xmlns="urn:nativeints" xml:lang="en">` + v + end, "cvc-type"},
+		{x + ` xsi:foo="1">` + v + end, "cvc-type"},
+		{x + ` xsi:nil="true"/>`, "cvc-elt"},
+		{x + ` xsi:nil="false">` + v + end, "cvc-elt"},
+		{x + ` xsi:type="xs:string">` + v + end, "cvc-elt"},
+		{`<` + el.local + ` xmlns="urn:nativeints"/>`, "cvc-type"},
+		{open + v, "xml-wf"},
+		{open + v + end + `<c/>`, "xml-wf"},
+		{open + `&undefined;` + end, "xml-wf"},
+	}
+	if el.xsiType != "" {
+		rows = append(rows, documentRow{x + ` xsi:type="` + el.xsiType + `">` + v + end, "decline"})
+	}
+	return rows
+}
+
+// documentRows are one row per seed for el, its document, valid where el's
+// decodeN accepts the seed and otherwise charged cvc-type, the rule
+// codec.Decode charges a rejected lexical to, then structuralRows. The empty
+// document, charged xml-wf, is the one row all elements share, and is el's
+// only where last is true.
+func documentRows(t testing.TB, el element, last bool) []documentRow {
+	rows := make([]documentRow, 0, len(seeds)+30)
+	for _, lexical := range seeds {
+		row := documentRow{doc: string(document(t, el.local, lexical))}
+		if !el.fast(lexical).accepted {
+			row.codec = string(typeRule)
+		}
+		rows = append(rows, row)
+	}
+	rows = append(rows, structuralRows(el)...)
+	if last {
+		rows = append(rows, documentRow{"", "xml-wf"})
+	}
+	return rows
+}
+
+// validRows and invalidRows are the counts of the documentRows of every
+// element its codec.Decode decodes under native and does not, the figures
+// TestDecode quotes.
+const validRows, invalidRows = 526, 829
+
+// codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
+// *codec.DeclineError, the Rule of its first violation for a charged
+// instance, the Rule of an *xsderr.Error for a source fault, and the text of
+// any other error.
+func codecOutcome(err error) string {
+	var decline *codec.DeclineError
+	var source *xsderr.Error
+	switch violations := codec.ViolationsOf(err); {
+	case err == nil:
+		return ""
+	case errors.As(err, &decline):
+		return "decline"
+	case len(violations) > 0:
+		return string(violations[0].Rule)
+	case errors.As(err, &source):
+		return string(source.Rule)
+	}
+	return err.Error()
+}
+
+// checkEntry fails unless entry, the DecodeN of the element local, keeps on
+// doc both arms of the entry contract package codegen's doc states under "The
+// Emitter seam", against codec.Decode[N] under native, and reports whether
+// entry decided doc.
+func checkEntry[N comparable](t testing.TB, schema *xsd.Schema, local string, entry func([]byte) (N, error), doc []byte) bool {
+	t.Helper()
+	got, err := entry(doc)
+	if err != nil {
+		if !errors.Is(err, errors.ErrUnsupported) || got != *new(N) {
+			t.Errorf("%s %q: Decode = (%v, %v), want the zero value and an error wrapping errors.ErrUnsupported", local, doc, got, err)
+		}
+		return false
+	}
+	want, cerr := codec.Decode[N](schema, native.New(), doc)
+	if cerr != nil || !reflect.DeepEqual(got, *want) {
+		t.Errorf("%s %q: Decode decides %v, codec.Decode gives (%v, %v)", local, doc, got, want, cerr)
+	}
+	return true
+}
+
+// TestDecode holds each element's DecodeN to codec.Decode[N] on native's
+// backend over its documentRows, distinct documents: each valid row is
+// decided, validRows of them in all, and each invalid one undecided,
+// invalidRows of them in all, codec.Decode[N]'s outcome on each being the
+// row's.
+func TestDecode(t *testing.T) {
 	schema := parseSchema(t, native.New())
-	b := native.New()
-	for _, el := range elements {
-		for _, lexical := range seeds {
-			got, decided := el.entry(t, lexical)
-			want := el.runtime(t, schema, b, lexical)
-			if decided != want.accepted || (decided && got != want) {
-				t.Errorf("%s %q: Decode gives %+v (decided %v), codec.Decode %+v", el.local, lexical, got, decided, want)
+	var valid, invalid, decided, undecided int
+	for i, el := range elements {
+		rows := documentRows(t, el, i == len(elements)-1)
+		docs := make([]string, len(rows))
+		for i, row := range rows {
+			docs[i] = row.doc
+		}
+		if distinct := len(slices.Compact(slices.Sorted(slices.Values(docs)))); distinct != len(rows) {
+			t.Fatalf("%s: %d distinct documents among %d rows", el.local, distinct, len(rows))
+		}
+		for _, row := range rows {
+			if got := el.outcome(schema, []byte(row.doc)); got != row.codec {
+				t.Errorf("%s %q: codec.Decode's outcome is %q, the row says %q", el.local, row.doc, got, row.codec)
+			}
+			isDecided := el.check(t, schema, []byte(row.doc))
+			switch {
+			case row.codec == "" && isDecided:
+				valid++
+				decided++
+			case row.codec == "":
+				valid++
+				t.Errorf("%s %q: Decode does not decide a document codec.Decode decodes", el.local, row.doc)
+			case !isDecided:
+				invalid++
+				undecided++
+			default:
+				invalid++
 			}
 		}
 	}
+	if valid != validRows || invalid != invalidRows {
+		t.Errorf("%d valid and %d invalid rows, want %d and %d", valid, invalid, validRows, invalidRows)
+	}
+	t.Logf("%d elements: %d valid rows, %d decided; %d invalid rows, %d undecided", len(elements), valid, decided, invalid, undecided)
+}
+
+// FuzzDecode runs each element's checkEntry on fuzzed documents from its
+// documentRows'.
+func FuzzDecode(f *testing.F) {
+	for i, el := range elements {
+		for _, row := range documentRows(f, el, i == len(elements)-1) {
+			f.Add([]byte(row.doc))
+		}
+	}
+	schema := parseSchema(f, native.New())
+	f.Fuzz(func(t *testing.T, doc []byte) {
+		for _, el := range elements {
+			el.check(t, schema, doc)
+		}
+	})
+}
+
+// entryAllocs is the testing.AllocsPerRun figure of DecodeInt on
+// allocsDocument.
+const entryAllocs = 36
+
+// allocsDocument is the document TestDecodeAllocs measures DecodeInt and
+// codec.Decode[Int] on.
+const allocsDocument = `<int xmlns="urn:nativeints">42</int>`
+
+// TestDecodeAllocs pins DecodeInt's allocations on allocsDocument at
+// entryAllocs, below codec.Decode[Int]'s on it under native, the schema and
+// backend built outside the measurement.
+func TestDecodeAllocs(t *testing.T) {
+	backend := native.New()
+	schema := parseSchema(t, backend)
+	data := []byte(allocsDocument)
+	fast := testing.AllocsPerRun(1000, func() { _, _ = DecodeInt(data) })
+	runtime := testing.AllocsPerRun(1000, func() { _, _ = codec.Decode[Int](schema, backend, data) })
+	if fast != entryAllocs || fast >= runtime {
+		t.Errorf("DecodeInt: %v allocs/run, want %d, below codec.Decode[Int]'s %v", fast, entryAllocs, runtime)
+	}
+	t.Logf("%s: DecodeInt %v allocs/run, codec.Decode[Int] %v", allocsDocument, fast, runtime)
 }
 
 // parseFunction is one function an Emitter wrote into the fast file, of
@@ -422,29 +641,60 @@ func integerOf[N any](lexical string) (N, bool) {
 	return v, true
 }
 
+// prefix is what each dst checkAppend passes holds, with spare capacity
+// after it.
+const prefix = "PRE"
+
+// checkAppend fails unless entry, the AppendN of the element name, keeps on v
+// both arms of the entry contract package codegen's doc states under "The
+// Emitter seam", against codec.Append under native, a dst holding prefix
+// passed, and reports whether entry wrote v.
+func checkAppend[N any](t testing.TB, schema *xsd.Schema, name xsd.QName, entry func([]byte, N) ([]byte, error), v N) bool {
+	t.Helper()
+	dst := append(make([]byte, 0, 64), prefix...)
+	got, err := entry(dst, v)
+	if err != nil {
+		if !errors.Is(err, errors.ErrUnsupported) || string(got) != prefix {
+			t.Errorf("%s %v: Append = (%q, %v), want dst unextended and an error wrapping errors.ErrUnsupported", name.Local, v, got, err)
+		}
+		return false
+	}
+	want, cerr := codec.Append(nil, schema, native.New(), name, v)
+	if cerr != nil || string(got) != prefix+string(want) {
+		t.Errorf("%s %v: Append gives %q, a dst holding %q passed; codec.Append gives (%q, %v)", name.Local, v, got, prefix, want, cerr)
+	}
+	return true
+}
+
 // The (element, seed) pairs TestAppend compares on: appendWritten values
 // codec.Append writes and appendUnwritten ones it does not.
-const appendWritten, appendUnwritten = 266, 56
+const appendWritten, appendUnwritten = 316, 140
 
 // TestAppend holds each element's AppendN to codec.Append on native's backend
-// over the value of each seed integerOf reads: AppendN writes exactly where
-// codec.Append does, the same bytes, and otherwise an error wrapping
-// errors.ErrUnsupported; appendWritten and appendUnwritten are the counts of
+// over the value of each seed integerOf reads, the bounds of every element
+// and each bound ±1 within its Go type among them: codec.Append writes it
+// exactly where decodeN accepts the seed, AppendN writes it exactly where
+// codec.Append does, and appendWritten and appendUnwritten are the counts of
 // each.
 func TestAppend(t *testing.T) {
 	schema := parseSchema(t, native.New())
 	var written, unwritten int
 	for _, el := range elements {
 		for _, lexical := range seeds {
-			held, fast, ferr, runtime, rerr := el.write(t, schema, lexical)
+			held, isWritten, codecWrites := el.write(t, schema, lexical)
+			if !held {
+				continue
+			}
+			if codecWrites != el.fast(lexical).accepted {
+				t.Errorf("%s %q: codec.Append writes %v, decode accepts %v", el.local, lexical, codecWrites, el.fast(lexical).accepted)
+			}
 			switch {
-			case !held:
-			case rerr == nil && ferr == nil && bytes.Equal(fast, runtime):
+			case codecWrites && isWritten:
 				written++
-			case rerr != nil && errors.Is(ferr, errors.ErrUnsupported):
+			case codecWrites:
+				t.Errorf("%s %q: AppendN does not write a value codec.Append writes", el.local, lexical)
+			case !isWritten:
 				unwritten++
-			default:
-				t.Errorf("%s %q: AppendN gives (%q, %v), codec.Append (%q, %v)", el.local, lexical, fast, ferr, runtime, rerr)
 			}
 		}
 	}
@@ -452,4 +702,38 @@ func TestAppend(t *testing.T) {
 		t.Errorf("%d values written and %d unwritten, want %d and %d", written, unwritten, appendWritten, appendUnwritten)
 	}
 	t.Logf("%d elements: %d values written, %d unwritten, each as codec.Append", len(elements), written, unwritten)
+}
+
+// FuzzAppend runs each element's checkAppend on the value of each fuzzed
+// lexical integerOf reads, from seeds.
+func FuzzAppend(f *testing.F) {
+	for _, lexical := range seeds {
+		f.Add(lexical)
+	}
+	schema := parseSchema(f, native.New())
+	f.Fuzz(func(t *testing.T, lexical string) {
+		for _, el := range elements {
+			el.write(t, schema, lexical)
+		}
+	})
+}
+
+// appendAllocs is the testing.AllocsPerRun figure of each AppendN on its
+// element's valid value, into a dst of capacity 4096.
+const appendAllocs = 0
+
+// TestAppendAllocs pins the allocations of each element's AppendN on its
+// valid value, into a dst of capacity 4096, at appendAllocs, below
+// codec.Append's under native on the same value and dst, the dst made and the
+// schema and backend built outside the measurement.
+func TestAppendAllocs(t *testing.T) {
+	schema := parseSchema(t, native.New())
+	dst := make([]byte, 0, 4096)
+	for _, el := range elements {
+		fast, runtime := el.appendAllocs(schema, dst, el.valid)
+		if fast != appendAllocs || fast >= runtime {
+			t.Errorf("%s: AppendN %v allocs/run, want %d, below codec.Append's %v", el.local, fast, appendAllocs, runtime)
+		}
+		t.Logf("%s %s: AppendN %v allocs/run, codec.Append %v", el.local, el.valid, fast, runtime)
+	}
 }
