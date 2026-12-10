@@ -624,9 +624,10 @@ func DecodeTen(data []byte) (Ten, error) {
 }
 
 // decodeTen is generated from element {urn:nativeints}ten declared at nativeints.xsd:20:3.
-// It collapses the whiteSpace of a lexical of {urn:nativeints}ten, matches it against
-// xs:integer's pattern, maps it to a Ten, returning the mapping's
-// rejection, then compares it with the bounds and enumeration of its {facets}.
+// It collapses the whiteSpace of a lexical of {urn:nativeints}ten, matches it
+// against xs:integer's pattern, maps it to a Ten, returning the mapping's
+// rejection, then compares it with the bounds and enumeration of its type's
+// {facets}.
 func decodeTen(lexical []byte) (Ten, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero Ten
@@ -690,7 +691,8 @@ func DecodeJustTen(data []byte) (JustTen, error) {
 // decodeJustTen is generated from element {urn:nativeints}justTen declared at nativeints.xsd:21:3.
 // It collapses the whiteSpace of a lexical of (anonymous), matches it against
 // xs:integer's pattern, maps it to a JustTen, returning the mapping's
-// rejection, then compares it with the bounds and enumeration of its {facets}.
+// rejection, then compares it with the bounds and enumeration of its type's
+// {facets}.
 func decodeJustTen(lexical []byte) (JustTen, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero JustTen
