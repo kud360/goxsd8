@@ -227,13 +227,12 @@ func (b namedBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	return b.mapping, true
 }
 
-// beyondCapacity is a value.Backend mapping the user type u alone, with
-// strict's xs:date Parse, a Canonical answering every value with the plain
-// error the value.Mapping doc gives a valid value whose canonical form lies
-// beyond the backend's capacity (Datatypes §5.4), and an Emitter whose Emit
-// answers the date struct with strict's function for it, Parse's alone being
-// what that function is bound to, and whose EmitAppend answers none.
-func beyondCapacity(t *testing.T) value.Backend {
+// userDate is a value.Backend mapping the user type u alone, with strict's
+// xs:date Parse, canonical as its Canonical, and an Emitter whose Emit answers
+// the date struct with strict's function for it, Parse's alone being what
+// that function is bound to, and whose EmitAppend answers none; every other
+// type it maps as strict does.
+func userDate(t *testing.T, canonical func(value.Value) (string, error)) value.Backend {
 	t.Helper()
 	m, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "date"})
 	target, ok := goshape.AtomicDate.Struct()
@@ -244,9 +243,7 @@ func beyondCapacity(t *testing.T) value.Backend {
 	if !ok {
 		t.Fatal("strict's xs:date Emitter emits nothing for its struct")
 	}
-	m = canonicalBy(func(value.Value) (string, error) {
-		return "", errors.New("canonical form beyond capacity")
-	})(m)
+	m = canonicalBy(canonical)(m)
 	m.Emitter = fixedEmitter{fn, nil}
 	return value.Override(strict.New(), namedBackend{xsd.QName{Local: "u"}, m})
 }
@@ -378,7 +375,8 @@ func TestEmitFastNone(t *testing.T) {
 		{"date explicitTimezone prohibited", restrict("xs:date", `<xs:explicitTimezone value="prohibited"/>`), strict.New()},
 		{"date enumeration", restrict("xs:date", `<xs:enumeration value="2000-01-01"/>`), strict.New()},
 		{"date bound canonical form refused", restrict("xs:date", `<xs:maxInclusive value="2000-01-01-00:00"/>`), value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01Z")})},
-		{"date bound beyond the governing Canonical", `<xs:simpleType name="d"><xs:restriction base="xs:date"><xs:maxInclusive value="2000-01-01"/></xs:restriction></xs:simpleType><xs:simpleType name="u"><xs:restriction base="d"/></xs:simpleType><xs:element name="e" type="u"/>`, beyondCapacity(t)},
+		{"date bound beyond the governing Canonical", inheritedDateBound, userDate(t, func(value.Value) (string, error) { return "", errors.New("canonical form beyond capacity") })},
+		{"date bound no governing Canonical", inheritedDateBound, userDate(t, nil)},
 		{"date pattern", restrict("xs:date", `<xs:pattern value="2.*"/>`), strict.New()},
 		{"date assertion", restrict("xs:date", `<xs:assertion test="true()"/>`), strict.New()},
 		{"dateTimeStamp", `<xs:element name="s" type="xs:dateTimeStamp"/>`, strict.New()},
@@ -402,6 +400,25 @@ func TestEmitFastNone(t *testing.T) {
 // refuses, its repetition count past RE2's limit, which stringStagesOf's
 // pattern arm declines.
 const refusedString = `<xs:restriction base="xs:string"><xs:pattern value="\d{0,2000}"/></xs:restriction>`
+
+// TestEmitFastUserDateBound is the admission row TestEmitFastNone's two
+// inheritedDateBound rows decline against: under userDate with strict's
+// xs:date Canonical, Generate writes a fast file, so those rows decline on
+// u's Canonical alone.
+func TestEmitFastUserDateBound(t *testing.T) {
+	m, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "date"})
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+inheritedDateBound+`</xs:schema>`)
+	if fastSource(t, schema, userDate(t, m.Canonical)) == nil {
+		t.Error("Generate writes no xsd_fast_gen.go, want one")
+	}
+}
+
+// inheritedDateBound declares the element e of the type u, which restricts d,
+// which restricts xs:date by a maxInclusive: under userDate, the bound is
+// folded by d's governing mapping, strict's xs:date one, and the chain's
+// function is written by u's, userDate's, so only u's Canonical decides
+// whether temporalFacets admits the bound.
+const inheritedDateBound = `<xs:simpleType name="d"><xs:restriction base="xs:date"><xs:maxInclusive value="2000-01-01"/></xs:restriction></xs:simpleType><xs:simpleType name="u"><xs:restriction base="d"/></xs:simpleType><xs:element name="e" type="u"/>`
 
 // child and attribute are the particle and attribute use of order.xsd's
 // shape, and second a particle that may follow child in a sequence
