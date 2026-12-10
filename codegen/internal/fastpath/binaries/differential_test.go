@@ -13,6 +13,7 @@ import (
 	"github.com/kud360/goxsd8/codec"
 	"github.com/kud360/goxsd8/loader"
 	"github.com/kud360/goxsd8/parser"
+	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
 )
@@ -390,13 +391,15 @@ func disagreements(t testing.TB, schema *xsd.Schema, el element, lexical string)
 }
 
 // seeds are the lexicals TestDifferential holds every element's decodeN to
-// codec.Decode on: hex digits of both cases in pairs and odd counts, stray
+// codec.Decode on, and TestParseDifferential parseHex and parseBase64 to
+// strict's Parse: hex digits of both cases in pairs and odd counts, stray
 // bytes and interior white space; base64 quads unpadded, padded once and
 // twice, with discarded bits zero and not, #x20 between any two characters,
 // two of them, leading and trailing, '=' out of place and too many; and the
 // enumeration members, pattern edges and length edges of the bounded
 // elements, as lists of items too.
 var seeds = []string{
+	"QUJD ", "QUI= ",
 	"", " ", "  ", "\t", "0", "00", "000", "0000", "0a", "0A", "0b", "aB", "ff", "FF", "ff00", "FF00", "FF0", "0g", "g0", "0x00",
 	"abc", "a", "ab", "abcd", "ABCD", "abcdef", "0102", "0103", "4142", " 4142 ", "41 42", "0F B7", "0F\nB7", "0a 0B", "0a 0b ff",
 	"AAAA", "AA AA", "A AAA", "AAA A", "AAAA ", " AAAA", "AA  AA", "QUI=", "QU I=", "QUI =", "Q UI=", "QU\nI=", "QQ==", "QQ= =",
@@ -416,6 +419,52 @@ func TestDifferential(t *testing.T) {
 		}
 	}
 	t.Logf("%d seeds on %d elements: %d disagreements", len(seeds), len(elements), n)
+}
+
+// TestParseDifferential holds parseHex and parseBase64, the functions the
+// xs:hexBinary and xs:base64Binary Emitters write, to the Parse of strict's
+// Mapping for each datatype over seeds, each lexical given as it is, no
+// whiteSpace collapse ahead of it: the function accepts a lexical Parse
+// accepts, giving a non-nil slice of the octets Parse's value holds, and
+// rejects one Parse rejects, with the same Rule and error text. 0
+// disagreements.
+func TestParseDifferential(t *testing.T) {
+	backend := strict.New()
+	n := 0
+	for _, datatype := range []struct {
+		local string
+		parse func(lexical []byte) ([]byte, error)
+	}{{"hexBinary", parseHex}, {"base64Binary", parseBase64}} {
+		m, ok := backend.Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: datatype.local})
+		if !ok {
+			t.Fatalf("strict.New() has no Mapping for xs:%s", datatype.local)
+		}
+		for _, lexical := range seeds {
+			got, err := datatype.parse([]byte(lexical))
+			want, werr := m.Parse(lexical, nil)
+			if agree(got, err, want, werr) {
+				continue
+			}
+			n++
+			t.Errorf("xs:%s %q: the emitted function answers (%#v, %v), Parse (%#v, %v)", datatype.local, lexical, got, err, want, werr)
+		}
+	}
+	t.Logf("%d seeds on 2 datatypes: %d disagreements", len(seeds), n)
+}
+
+// agree reports whether got and err, an emitted function's answer, are
+// want and werr, its Mapping's Parse's: both errors *xsderr.Error of one Rule
+// and one text, or neither an error and got a non-nil slice of the octets
+// want holds.
+func agree(got []byte, err error, want value.Value, werr error) bool {
+	var e, we *xsderr.Error
+	switch {
+	case err != nil && werr != nil:
+		return errors.As(err, &e) && errors.As(werr, &we) && e.Rule == we.Rule && err.Error() == werr.Error()
+	case err != nil || werr != nil:
+		return false
+	}
+	return got != nil && bytes.Equal(got, reflect.ValueOf(want).Bytes())
 }
 
 // FuzzDifferential runs TestDifferential's comparison on fuzzed lexicals from

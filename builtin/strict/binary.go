@@ -189,7 +189,7 @@ type base64BinaryEmitter struct{}
 // Emit answers ok only for target []byte. The function it emits reads the
 // lexical by base64BinaryLexical's grammar (§3.3.16.2), byte by byte, without
 // a regular expression: base64 characters and '=', each followed by at most
-// one #x20, none leading and none after the last '='; a count of them that
+// one #x20, none leading and none trailing; a count of them that
 // four divides; at most two '=', and none followed by a base64 character; and
 // zero bits where the padding discards them, which is the B16char
 // restriction under one '=' and the B04char one under two. It rejects every
@@ -244,9 +244,10 @@ func (base64BinaryEmitter) Emit(target reflect.Type) (fn string, imports []strin
 			acc &= 1<<bits - 1
 		}
 	}
-	// Without padding, four characters are 24 bits and leave none; under
-	// padding the bits left are the ones it discards.
-	if n%%4 != 0 || pads > 2 || pads > 0 && (spaced || acc != 0) {
+	// A #x20 may not trail the last character. Without padding, four
+	// characters are 24 bits and leave none; under padding the bits left are
+	// the ones it discards.
+	if n%%4 != 0 || pads > 2 || n > 0 && spaced || pads > 0 && acc != 0 {
 		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %[2]q, lexical)
 	}
 	return v, nil

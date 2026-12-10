@@ -734,9 +734,10 @@ func parseBase64(lexical []byte) ([]byte, error) {
 			acc &= 1<<bits - 1
 		}
 	}
-	// Without padding, four characters are 24 bits and leave none; under
-	// padding the bits left are the ones it discards.
-	if n%4 != 0 || pads > 2 || pads > 0 && (spaced || acc != 0) {
+	// A #x20 may not trail the last character. Without padding, four
+	// characters are 24 bits and leave none; under padding the bits left are
+	// the ones it discards.
+	if n%4 != 0 || pads > 2 || n > 0 && spaced || pads > 0 && acc != 0 {
 		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:base64Binary, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
 	}
 	return v, nil
