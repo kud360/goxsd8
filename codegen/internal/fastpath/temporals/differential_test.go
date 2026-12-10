@@ -90,8 +90,8 @@ func fastOutcome(err error) string {
 	return err.Error()
 }
 
-// element is one simple-type top-level element of temporals.xsd, or window,
-// whose decode is nil.
+// element is one simple-type top-level element of temporals.xsd, or window or
+// schedule, whose decode is nil.
 type element struct {
 	local string
 	// check is checkEntry of DecodeN on doc.
@@ -107,7 +107,7 @@ type element struct {
 }
 
 // elementOf is the element local, whose type is N, whose DecodeN is entry and
-// whose decodeN is decode, nil for window.
+// whose decodeN is decode, nil for window and schedule.
 func elementOf[N any](local string, decode, entry func([]byte) (N, error)) element {
 	el := element{
 		local: local,
@@ -531,7 +531,9 @@ func disagreements(t testing.TB, schema *xsd.Schema, el element, lexical string)
 // four, five and more digits, signed and zero, a leading zero past four, each
 // month's last day and the day after in leap and common years, endOfDayFrag
 // in every spelling, seconds with and without fractional digits, each
-// timezoneFrag bound, and white space and stray bytes.
+// timezoneFrag bound, white space and stray bytes, and values at, beside and
+// 14 hours from the bounded elements' bounds, with and without a
+// timezoneOffset, and dates past int64's range.
 var seeds = []string{
 	"", " ", "Z", "-", "--", "---", "T", ":", ".", "+",
 	"2000", "-2000", "0000", "-0000", "0999", "12345", "-12345", "01234", "200", "99999999999999999999", "-99999999999999999999",
@@ -570,7 +572,7 @@ func TestDifferential(t *testing.T) {
 }
 
 // FuzzDifferential runs TestDifferential's comparison on fuzzed lexicals from
-// seeds and contentRows', skipping one whose document codec.Decode does not
+// seeds, contentRows' and boundRows', skipping one whose document codec.Decode does not
 // assess (no XML character, or not UTF-8).
 func FuzzDifferential(f *testing.F) {
 	for _, lexical := range seeds {
@@ -593,8 +595,9 @@ func FuzzDifferential(f *testing.F) {
 	})
 }
 
-// FuzzDecode runs window's checkEntry, and each element's, on fuzzed
-// documents from windowRows' and contentRows'.
+// FuzzDecode runs window's and schedule's checkEntry, and each element's, on
+// fuzzed documents from windowRows', scheduleRows', contentRows' and
+// boundRows'.
 func FuzzDecode(f *testing.F) {
 	for _, row := range windowRows {
 		f.Add([]byte(row.doc))

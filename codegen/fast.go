@@ -1214,9 +1214,10 @@ func boundOf(kind xsd.FacetKind, canonical string) bound {
 }
 
 // failing is the Go order operator under which a value, or compareInteger's
-// or compareDecimal's answer for its lexical, fails bd when it stands left of
-// bd's canonical form, or of 0: < for minInclusive, <= for minExclusive, > for
-// maxInclusive and >= for maxExclusive.
+// or compareDecimal's answer for its lexical, or compareInstant's order for
+// its timeline, fails bd when it stands left of bd's canonical form, or of 0:
+// < for minInclusive, <= for minExclusive, > for maxInclusive and >= for
+// maxExclusive.
 func (bd bound) failing() string {
 	switch {
 	case bd.upper && bd.strict:
