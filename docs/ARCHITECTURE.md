@@ -100,7 +100,11 @@ Value implementations, parsing, validation, and generation live above them.
                                     message display spellings (xs:/xsi: for
                                     those two namespaces), which xsd's
                                     QName.String/Display and parser/xmltree's
-                                    well-formedness messages render through.)
+                                    well-formedness messages render through.
+                                  - internal/deepequal, reflect.DeepEqual but
+                                    for a float compared by its bits with every
+                                    NaN one, which the codec census's fast and
+                                    encode drivers compare by.)
                  internal/goshape (the component → Go shape decisions codegen
                                   emits and codec binds against; imports xsd and xsderr)
                  internal/declared (the clause naming a schema's top-level element
@@ -293,7 +297,7 @@ them;
 
 Only `xsderr`, `xsd`, `internal/schemaloc`, `internal/xmldecl`,
 `internal/xmlenc`, `internal/xmlname`, `internal/xmlchar`,
-`internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/goshape`, `internal/declared`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `builtin/native`, `loader`,
+`internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/deepequal`, `internal/goshape`, `internal/declared`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `builtin/native`, `loader`,
 `parser`, `parser/xmltree`, `xpath`, `icpath`, `validate`,
 `validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codegen/internal/fastpath/nativeints`, `codegen/internal/fastpath/texts`, `codegen/internal/fastpath/temporals`, `codegen/internal/fastpath/binaries`, `codec`, `conformance` and `cmd/goxsd8` carry
 code today.

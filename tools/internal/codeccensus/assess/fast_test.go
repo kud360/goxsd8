@@ -3,6 +3,7 @@ package assess
 import (
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -41,7 +42,7 @@ const aShape = "complex type, element-only content, sequence of 1 particle, no a
 // Every Decode<N> is injected: the census's own test runs a generated one.
 // Each row of a class fails with that class's arm of DriveFast's switch
 // removed. The row of a nil slice against an empty one fails with the
-// comparison made by same in place of reflect.DeepEqual; the punt beside a
+// comparison made by same in place of deepequal.Equal; the punt beside a
 // value fails with fastOutcomeOf's zero test removed; the panic fails, by
 // panicking the test, with callFast's recover removed; and each row outside
 // fails with roundTripped's test of it removed.
@@ -175,6 +176,37 @@ func TestShapeKeysEachPart(t *testing.T) {
 		got, err := Shape(schema, decl)
 		if err != nil || got != tc.want {
 			t.Errorf("Shape(%s) = %q, %v, want %q", tc.local, got, err, tc.want)
+		}
+	}
+}
+
+// TestFastOutcomeOfFloats pins fastOutcomeOf's equality and isZero on
+// floats, where deepequal.Equal and reflect.DeepEqual part: a NaN equals
+// codec's NaN of another payload, -0 is unequal to codec's 0, and a punt
+// beside -0, which is no zero N, fails, as does a punt beside a NaN. The NaN
+// row fails with the comparison made by reflect.DeepEqual, the -0 row with
+// it made by ==, and the -0 punt with isZero reading reflect.Value.IsZero.
+func TestFastOutcomeOfFloats(t *testing.T) {
+	negZero := float32(math.Copysign(0, -1))
+	returning := func(v float32, err error) Codec {
+		return Codec{fast: func([]byte) (any, error) { return v, err }}
+	}
+	codecs := func(v float32) *float32 { return &v }
+	for _, tc := range []struct {
+		name  string
+		k     Codec
+		codec float32
+		want  fastOutcome
+	}{
+		{"NaN of two payloads", returning(float32(math.NaN()), nil), math.Float32frombits(0x7f800001), fastEqual},
+		{"-0 and 0", returning(negZero, nil), 0, fastUnequal},
+		{"0 and 0", returning(0, nil), 0, fastEqual},
+		{"a punt beside -0", returning(negZero, errors.ErrUnsupported), 0, fastFailed},
+		{"a punt beside 0", returning(0, errors.ErrUnsupported), 0, fastPunted},
+		{"a punt beside NaN", returning(float32(math.NaN()), errors.ErrUnsupported), 0, fastFailed},
+	} {
+		if got := fastOutcomeOf(tc.k, nil, codecs(tc.codec)); got != tc.want {
+			t.Errorf("%s: fastOutcomeOf = %v, want %v", tc.name, got, tc.want)
 		}
 	}
 }
