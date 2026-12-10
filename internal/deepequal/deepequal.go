@@ -40,19 +40,16 @@ func equal(a, b reflect.Value, visited map[visit]bool) bool {
 	if a.Type() != b.Type() {
 		return false
 	}
-	switch a.Kind() {
-	case reflect.Pointer, reflect.Map, reflect.Slice:
-		if !a.IsNil() && !b.IsNil() {
-			pa, pb := a.UnsafePointer(), b.UnsafePointer()
-			if uintptr(pa) > uintptr(pb) {
-				pa, pb = pb, pa
-			}
-			v := visit{pa, pb, a.Type()}
-			if visited[v] {
-				return true
-			}
-			visited[v] = true
+	if hard := a.Kind() == reflect.Pointer || a.Kind() == reflect.Map || a.Kind() == reflect.Slice; hard && !a.IsNil() && !b.IsNil() {
+		pa, pb := a.UnsafePointer(), b.UnsafePointer()
+		if uintptr(pa) > uintptr(pb) {
+			pa, pb = pb, pa
 		}
+		v := visit{pa, pb, a.Type()}
+		if visited[v] {
+			return true
+		}
+		visited[v] = true
 	}
 	switch a.Kind() {
 	case reflect.Float32, reflect.Float64:
@@ -100,8 +97,10 @@ func equal(a, b reflect.Value, visited map[visit]bool) bool {
 		return a.Complex() == b.Complex()
 	case reflect.Chan, reflect.UnsafePointer:
 		return a.Pointer() == b.Pointer()
+	default:
+		// reflect.Invalid, which the validity test above has answered.
+		return false
 	}
-	return false
 }
 
 // elements reports whether a and b, two arrays or two slices of one length,

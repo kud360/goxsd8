@@ -1,6 +1,7 @@
-// Package deepequal is the one equality the fast census compares a
-// generated Decode<N>'s value with codec.Decode's by, and the float identity
-// the encode census's round trip compares by.
+// Package deepequal is the one equality the fast census and the floats
+// fast-path golden's differential compare a generated Decode<N>'s value with
+// codec.Decode's by, and the float identity the encode census's round trip
+// compares by.
 //
 // # Contract
 //
@@ -9,9 +10,8 @@
 //
 // Floats reports whether x and y are the same float: the same bits, or both
 // NaN, which is xs:float's and xs:double's identity (Datatypes §3.3.4.1,
-// §3.3.5.1: 0 and -0 are not identical, and NaN is identical to itself) and
-// neither Go's == nor reflect.DeepEqual. A float32 widens to a float64
-// exactly, so Floats decides a pair of float32 values as well.
+// §3.3.5.1) and neither Go's == nor reflect.DeepEqual. A float32 widens to a
+// float64 exactly, so Floats decides a pair of float32 values as well.
 //
 // Equal answers as reflect.DeepEqual does, x and y of one type and every
 // pointer, interface, struct field, slice and array element, and map value

@@ -113,10 +113,8 @@ const (
 
 // fastOutcomeOf classifies k's Decode<N> on data against v, the *T k's
 // decode returned for data. The equality is deepequal.Equal of the N
-// Decode<N> returns and *v, reflect.DeepEqual as #4319's ruling has it, a
-// nil and an empty slice unequal, but for a float compared by its bits with
-// every NaN one, so a NaN equals a NaN and -0 differs from 0; it is not the
-// round trip's same. It differs from a fast golden's differential
+// Decode<N> returns and *v, as its package doc states it, and not the round
+// trip's same. It differs from a fast golden's differential
 // (checkEntry) in that v comes from codec.Decode under k's bound options and
 // codec.WithURI, where checkEntry calls codec.Decode with no option, as
 // codegen's doc "# The Emitter seam" states the entry's agreement. A punt is
@@ -155,9 +153,9 @@ func callFast(fast func([]byte) (any, error), data []byte) (v any, err error, pa
 	return v, err, false
 }
 
-// isZero reports whether v, an N boxed as an any, is N's zero value, which
-// deepequal.Equal reports it equal to, so a float -0 is not the zero 0; an
-// N that is an interface type boxes its zero value as nil.
+// isZero reports whether v, an N boxed as an any, is N's zero value, as
+// deepequal.Equal compares them; an N that is an interface type boxes its
+// zero value as nil.
 func isZero(v any) bool {
 	rv := reflect.ValueOf(v)
 	return !rv.IsValid() || deepequal.Equal(v, reflect.Zero(rv.Type()).Interface())

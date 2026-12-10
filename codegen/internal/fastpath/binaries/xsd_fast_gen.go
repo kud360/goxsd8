@@ -743,9 +743,8 @@ func parseBase64(lexical []byte) ([]byte, error) {
 	return v, nil
 }
 
-// membersHexChoice is the {value} of an enumeration facet of a hexBinary or
-// base64Binary type, each member's canonical form mapped by parseHex at
-// package initialization.
+// membersHexChoice is the {value} of an enumeration facet, each member's
+// canonical form mapped by parseHex at package initialization.
 var membersHexChoice = func() [][]byte {
 	member := func(form string) []byte {
 		v, err := parseHex([]byte(form))
@@ -757,9 +756,8 @@ var membersHexChoice = func() [][]byte {
 	return [][]byte{member("0A"), member("FF00"), member("")}
 }()
 
-// membersBase64Choice is the {value} of an enumeration facet of a hexBinary or
-// base64Binary type, each member's canonical form mapped by parseBase64 at
-// package initialization.
+// membersBase64Choice is the {value} of an enumeration facet, each member's
+// canonical form mapped by parseBase64 at package initialization.
 var membersBase64Choice = func() [][]byte {
 	member := func(form string) []byte {
 		v, err := parseBase64([]byte(form))
@@ -779,9 +777,8 @@ var patternHexLower = regexp.MustCompile("(?:\\A(?:[0-9a-f]*)\\z)")
 // values translated to RE2 at code generation time as the branches of one.
 var patternBase64Upper = regexp.MustCompile("(?:\\A(?:[=A-Z]*)\\z)")
 
-// membersHexPairChoice is the {value} of an enumeration facet of a hexBinary or
-// base64Binary type, each member's canonical form mapped by parseHex at
-// package initialization.
+// membersHexPairChoice is the {value} of an enumeration facet, each member's
+// canonical form mapped by parseHex at package initialization.
 var membersHexPairChoice = func() [][]byte {
 	member := func(form string) []byte {
 		v, err := parseHex([]byte(form))
