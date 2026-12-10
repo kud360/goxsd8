@@ -1053,6 +1053,144 @@ func AppendTen(dst []byte, v Ten) ([]byte, error) {
 	return append(out, "</ten>"...), nil
 }
 
+// DecodeThreeDigits is generated from element {urn:integers}threeDigits declared at integers.xsd:67:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeThreeDigits(data []byte) (ThreeDigits, error) {
+	var zero ThreeDigits
+	lexical, ok := rootContent(data, "urn:integers", "threeDigits")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeThreeDigits(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeThreeDigits is generated from element {urn:integers}threeDigits declared at integers.xsd:67:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern, maps it to a ThreeDigits, returning the mapping's
+// rejection, then compares it with the bounds and totalDigits of its {facets}.
+func decodeThreeDigits(lexical []byte) (ThreeDigits, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ThreeDigits
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInt(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	if n, _ := countDigits(normalized); n > 3 {
+		return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 3, but cvc-totalDigits-valid requires at most that many", normalized, n)
+	}
+	return ThreeDigits(v), err
+}
+
+// DecodeCapped is generated from element {urn:integers}capped declared at integers.xsd:74:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeCapped(data []byte) (Capped, error) {
+	var zero Capped
+	lexical, ok := rootContent(data, "urn:integers", "capped")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeCapped(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeCapped is generated from element {urn:integers}capped declared at integers.xsd:74:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern, maps it to a Capped, returning the mapping's
+// rejection, then compares it with the bounds and totalDigits of its {facets}.
+func decodeCapped(lexical []byte) (Capped, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Capped
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInt(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	if n, _ := countDigits(normalized); n > 3 {
+		return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 3, but cvc-totalDigits-valid requires at most that many", normalized, n)
+	}
+	if compareInteger(normalized, "500") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 500, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return Capped(v), err
+}
+
+// DecodeCappedFirst is generated from element {urn:integers}cappedFirst declared at integers.xsd:82:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeCappedFirst(data []byte) (CappedFirst, error) {
+	var zero CappedFirst
+	lexical, ok := rootContent(data, "urn:integers", "cappedFirst")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeCappedFirst(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeCappedFirst is generated from element {urn:integers}cappedFirst declared at integers.xsd:82:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// xs:integer's pattern, maps it to a CappedFirst, returning the mapping's
+// rejection, then compares it with the bounds and totalDigits of its {facets}.
+func decodeCappedFirst(lexical []byte) (CappedFirst, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero CappedFirst
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseInt(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "500") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 500, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if n, _ := countDigits(normalized); n > 3 {
+		return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 3, but cvc-totalDigits-valid requires at most that many", normalized, n)
+	}
+	return CappedFirst(v), err
+}
+
 // parseLong is the function an Emitter writes for int64.
 func parseLong(lexical []byte) (int64, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -1634,6 +1772,46 @@ func compareInteger(lexical []byte, bound string) int {
 		}
 	}
 	return 0
+}
+
+// ruleTotalDigitsValid is totalDigits Valid (Datatypes §4.3.11.3).
+const ruleTotalDigitsValid xsderr.Rule = "cvc-totalDigits-valid"
+
+// ruleFractionDigitsValid is fractionDigits Valid (Datatypes §4.3.12.3).
+const ruleFractionDigitsValid xsderr.Rule = "cvc-fractionDigits-valid"
+
+// countDigits answers the total and fraction digits codec's runtime path
+// counts for the value of lexical, which is in xs:decimal's lexical space. It
+// reads sign, integer digits and fractional digits and converts none: leading
+// integer zeros and trailing fractional zeros stripped, total is the digits
+// left less the fraction's leading zeros where no integer digit is left, and 1
+// for zero, and fraction the fractional digits left.
+func countDigits(lexical []byte) (total, fraction int) {
+	if lexical[0] == '-' || lexical[0] == '+' {
+		lexical = lexical[1:]
+	}
+	whole, frac := lexical, lexical[len(lexical):]
+	for i, c := range lexical {
+		if c == '.' {
+			whole, frac = lexical[:i], lexical[i+1:]
+		}
+	}
+	for len(frac) > 0 && frac[len(frac)-1] == '0' {
+		frac = frac[:len(frac)-1]
+	}
+	for len(whole) > 0 && whole[0] == '0' {
+		whole = whole[1:]
+	}
+	total = len(whole) + len(frac)
+	if len(whole) == 0 {
+		for i := 0; i < len(frac) && frac[i] == '0'; i++ {
+			total--
+		}
+	}
+	if total == 0 {
+		total = 1
+	}
+	return total, len(frac)
 }
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,

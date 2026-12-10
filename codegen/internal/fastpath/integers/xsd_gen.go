@@ -52,3 +52,12 @@ type Narrowed int32
 
 // Ten is generated from element {urn:integers}ten declared at integers.xsd:66:3.
 type Ten int32
+
+// ThreeDigits is generated from element {urn:integers}threeDigits declared at integers.xsd:67:3.
+type ThreeDigits int32
+
+// Capped is generated from element {urn:integers}capped declared at integers.xsd:74:3.
+type Capped int32
+
+// CappedFirst is generated from element {urn:integers}cappedFirst declared at integers.xsd:82:3.
+type CappedFirst int32

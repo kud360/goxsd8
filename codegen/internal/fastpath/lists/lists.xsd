@@ -238,6 +238,22 @@
       </xs:list>
     </xs:simpleType>
   </xs:element>
+  <xs:element name="cents">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list>
+            <xs:simpleType>
+              <xs:restriction base="xs:decimal">
+                <xs:fractionDigits value="2"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:list>
+        </xs:simpleType>
+        <xs:maxLength value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
   <xs:simpleType name="intList">
     <xs:list itemType="xs:int"/>
   </xs:simpleType>

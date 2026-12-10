@@ -168,6 +168,7 @@ var elements = []element{
 	elementOf("baseEnum", "1 2", decodeBaseEnum, DecodeBaseEnum),
 	elementOf("patEnum", "1 2", decodePatEnum, DecodePatEnum),
 	elementOf("picks", "1 5", decodePicks, DecodePicks),
+	elementOf("cents", "1.25", decodeCents, DecodeCents),
 }
 
 // elementNamed is the element of elements whose local name is local.
@@ -246,7 +247,14 @@ type contentRow struct {
 //     comparison of the item's lexical with a member's rejects, "1 2" holds an
 //     item equal to no member, and "1 128" an item failing both xs:byte's
 //     maxInclusive and the enumeration, which codec charges to the bound,
-//     ahead in {facets}.
+//     ahead in {facets};
+//   - under cents, whose xs:decimal item has a fractionDigits facet and whose
+//     list a maxLength, "0012.500 -1.20" holds the item 0012.500, whose
+//     lexical has more fractional digits than the facet's {value} and whose
+//     value does not, which a count of the lexical's digits rejects, and
+//     "1.234 5 6" an item failing the item's fractionDigits and more items
+//     than the maxLength admits, which codec charges to the item, mapped
+//     before the list's facets are tested.
 var contentRows = []contentRow{
 	{"bools", "", ""},
 	{"bools", "   ", ""},
@@ -398,6 +406,11 @@ var contentRows = []contentRow{
 	{"picks", "+01 5 -05", ""},
 	{"picks", "1 2", "cvc-type: cvc-enumeration-valid"},
 	{"picks", "1 128", "cvc-type: cvc-maxInclusive-valid"},
+	{"cents", "", ""},
+	{"cents", "0012.500 -1.20", ""},
+	{"cents", "1.234 5 6", "cvc-type: cvc-fractionDigits-valid"},
+	{"cents", "1.234", "cvc-type: cvc-fractionDigits-valid"},
+	{"cents", "1 2 3", "cvc-type: cvc-maxLength-valid"},
 }
 
 // xsiTag opens a start tag of the element local binding the prefix xsi to the
@@ -525,7 +538,7 @@ func allRows(t testing.TB) []elementRow {
 
 // validRows and invalidRows are allRows' documents codec.Decode decodes and
 // does not, the figures TestDecodeLists quotes.
-const validRows, invalidRows = 204, 305
+const validRows, invalidRows = 210, 315
 
 // TestDecodeLists holds each element's DecodeN to codec.Decode[N] on strict's
 // backend over allRows, distinct documents: each valid row is decided,
@@ -655,6 +668,7 @@ var itemFunctions = []itemFunction{
 	itemFunctionOf[Integers]("decodeIntegersItem", "integers", 1, decodeIntegersItem),
 	itemFunctionOf[Decimals]("decodeDecimalsItem", "decimals", 1, decodeDecimalsItem),
 	itemFunctionOf[Picks]("decodePicksItem", "picks", 1, decodePicksItem),
+	itemFunctionOf[Cents]("decodeCentsItem", "cents", 1, decodeCentsItem),
 }
 
 // TestLeafParity holds each item function to codec.Decode[N] on strict's

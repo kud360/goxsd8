@@ -1287,6 +1287,45 @@ func decodePicks(lexical []byte) (Picks, error) {
 	return v, nil
 }
 
+// DecodeCents is generated from element {urn:lists}cents declared at lists.xsd:241:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeCents(data []byte) (Cents, error) {
+	var zero Cents
+	lexical, ok := rootContent(data, "urn:lists", "cents")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeCents(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeCents is generated from element {urn:lists}cents declared at lists.xsd:241:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a Cents, then tests the list against its maxLength
+// facet.
+func decodeCents(lexical []byte) (Cents, error) {
+	v := make(Cents, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeCentsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleMaxLengthValid is maxLength Valid (Datatypes §4.3.3.3).
+	const ruleMaxLengthValid xsderr.Rule = "cvc-maxLength-valid"
+	if len(v) > 2 {
+		return nil, xsderr.New(ruleMaxLengthValid, xsderr.Loc{}, "the list %q holds %d items, but cvc-maxLength-valid clause 2 requires at most 2", lexical, len(v))
+	}
+	return v, nil
+}
+
 // parseBools is the function an Emitter writes for bool.
 func parseBools(lexical []byte) (bool, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -1702,6 +1741,22 @@ func decodePicksItem(lexical []byte) (int8, error) {
 	return int8(v), err
 }
 
+// decodeCentsItem collapses the whiteSpace of a lexical, maps it to a value of
+// type big.Rat, then compares that value with the fractionDigits of its type's
+// {facets}.
+func decodeCentsItem(lexical []byte) (big.Rat, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero big.Rat
+	v, err := parseDecimals(normalized)
+	if err != nil {
+		return zero, err
+	}
+	if _, n := countDigits(normalized); n > 2 {
+		return zero, xsderr.New(ruleFractionDigitsValid, xsderr.Loc{}, "%q has %d fraction digits, more than the fractionDigits facet's {value} 2, but cvc-fractionDigits-valid requires at most that many", normalized, n)
+	}
+	return big.Rat(v), nil
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -1845,6 +1900,46 @@ func compareInteger(lexical []byte, bound string) int {
 		}
 	}
 	return 0
+}
+
+// ruleTotalDigitsValid is totalDigits Valid (Datatypes §4.3.11.3).
+const ruleTotalDigitsValid xsderr.Rule = "cvc-totalDigits-valid"
+
+// ruleFractionDigitsValid is fractionDigits Valid (Datatypes §4.3.12.3).
+const ruleFractionDigitsValid xsderr.Rule = "cvc-fractionDigits-valid"
+
+// countDigits answers the total and fraction digits codec's runtime path
+// counts for the value of lexical, which is in xs:decimal's lexical space. It
+// reads sign, integer digits and fractional digits and converts none: leading
+// integer zeros and trailing fractional zeros stripped, total is the digits
+// left less the fraction's leading zeros where no integer digit is left, and 1
+// for zero, and fraction the fractional digits left.
+func countDigits(lexical []byte) (total, fraction int) {
+	if lexical[0] == '-' || lexical[0] == '+' {
+		lexical = lexical[1:]
+	}
+	whole, frac := lexical, lexical[len(lexical):]
+	for i, c := range lexical {
+		if c == '.' {
+			whole, frac = lexical[:i], lexical[i+1:]
+		}
+	}
+	for len(frac) > 0 && frac[len(frac)-1] == '0' {
+		frac = frac[:len(frac)-1]
+	}
+	for len(whole) > 0 && whole[0] == '0' {
+		whole = whole[1:]
+	}
+	total = len(whole) + len(frac)
+	if len(whole) == 0 {
+		for i := 0; i < len(frac) && frac[i] == '0'; i++ {
+			total--
+		}
+	}
+	if total == 0 {
+		total = 1
+	}
+	return total, len(frac)
 }
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,

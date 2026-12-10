@@ -66,3 +66,30 @@ type Tally struct {
 	Qty   []big.Int
 	Price *big.Rat
 }
+
+// Digits is generated from element {urn:bignums}digits declared at bignums.xsd:141:3.
+type Digits big.Rat
+
+// TwoDigits is generated from element {urn:bignums}twoDigits declared at bignums.xsd:149:3.
+type TwoDigits big.Rat
+
+// Whole is generated from element {urn:bignums}whole declared at bignums.xsd:156:3.
+type Whole big.Rat
+
+// Single is generated from element {urn:bignums}single declared at bignums.xsd:163:3.
+type Single big.Rat
+
+// MaxFirst is generated from element {urn:bignums}maxFirst declared at bignums.xsd:171:3.
+type MaxFirst big.Rat
+
+// DigitsFirst is generated from element {urn:bignums}digitsFirst declared at bignums.xsd:179:3.
+type DigitsFirst big.Rat
+
+// Hundreds is generated from element {urn:bignums}hundreds declared at bignums.xsd:187:3.
+type Hundreds big.Int
+
+// Measure is generated from element {urn:bignums}measure declared at bignums.xsd:194:3.
+type Measure struct {
+	Qty   []big.Int
+	Price *big.Rat
+}
