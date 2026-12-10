@@ -1402,11 +1402,16 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		case temporalStages:
 			timed = true
 			for _, bd := range s.bounds {
-				// The panic is unreachable: temporalFacets admits bd only
-				// where the governing mapping parse was written for accepts
-				// its canonical form, which the Emitter's function then maps
-				// to that value's conversion, which codec makes of a date or
-				// time value without fault.
+				// The panic is reached only by a backend that breaks the
+				// value.Mapping or value.Emitter contract: temporalFacets
+				// admits bd only where the governing mapping parse was
+				// written for accepts its canonical form and its Canonical
+				// renders the value with a nil error, and value.Emitter's doc
+				// binds the function to codec's conversion of that value,
+				// which reads the canonical form Canonical rendered, a form of
+				// the type's lexical grammar denoting a value of its value
+				// space, which codec's convertTemporal rejects only outside
+				// that grammar or that space.
 				initializer := fmt.Sprintf("func() temporalBound {\n\tv, err := %s([]byte(%q))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn temporalBound{%s, v.TimezoneOffset != nil}\n}()", parse, bd.canonical, instantCall(ls.leaf.target, "v"))
 				name, fresh := allocate(initializer, "bound"+suffix)
 				if fresh {
@@ -2818,7 +2823,9 @@ func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 // minExclusive, maxInclusive and maxExclusive facet is a bound whose {value}
 // foldBound folds to its canonical form, admitted only where st's governing
 // mapping, the one whose Emitter writes the chain's function, parses that
-// form, which that function then maps at package initialization; and any
+// form and its Canonical renders the value parsed with a nil error, a value
+// beyond that mapping's capacity (Datatypes §5.4) declining st, and that
+// function then maps the form at package initialization; and any
 // other facet, an enumeration, a pattern and an explicitTimezone required or
 // prohibited among them, declines st.
 func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]bound, bool, error) {
@@ -2831,9 +2838,16 @@ func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]
 		return nil, false, err
 	}
 	// parses reports whether m's Parse accepts form, a bound's canonical
-	// form, so that the function m's Emitter writes maps it.
+	// form, and m's Canonical renders the value it gives with a nil error, so
+	// that the function m's Emitter writes maps it to codec's conversion of a
+	// form m renders. A nil Canonical declines: m renders no form for codec to
+	// convert.
 	parses := func(form string) bool {
-		_, err := m.Parse(form, nil)
+		v, err := m.Parse(form, nil)
+		if err != nil || m.Canonical == nil {
+			return false
+		}
+		_, err = m.Canonical(v)
 		return err == nil
 	}
 	var bounds []bound
@@ -3162,9 +3176,10 @@ func anyForm(string) bool { return true }
 // canonical form of a date or time type's value that a temporalBound maps.
 // canonical is the forms the stage can compare with: canonicalInteger's or
 // canonicalDecimal's MatchString, or, for a date or time type, temporalFacets'
-// test that the chain's governing mapping parses the form. ok is false where
-// [value.BoundFacetValue] answers ok false, where its Mapping has no
-// Canonical, or where canonical rejects the canonical form.
+// test that the chain's governing mapping parses the form and renders the
+// value parsed with a nil error. ok is false where [value.BoundFacetValue]
+// answers ok false, where its Mapping has no Canonical, or where canonical
+// rejects the canonical form.
 func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.EffectiveFacet, canonical func(form string) bool) (string, bool, error) {
 	v, m, ok, err := value.BoundFacetValue(b, schema, st, ef)
 	if err != nil || !ok || m.Canonical == nil {

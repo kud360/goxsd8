@@ -212,6 +212,45 @@ func (fixedEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 	return "", nil, false
 }
 
+// namedBackend is a value.Backend mapping name alone, with mapping. It
+// differs from plusBackend, which also maps a name alone, in taking the
+// Mapping whole rather than building one from strict's xs:decimal.
+type namedBackend struct {
+	name    xsd.QName
+	mapping value.Mapping
+}
+
+func (b namedBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
+	if typ != b.name {
+		return value.Mapping{}, false
+	}
+	return b.mapping, true
+}
+
+// beyondCapacity is a value.Backend mapping the user type u alone, with
+// strict's xs:date Parse, a Canonical answering every value with the plain
+// error the value.Mapping doc gives a valid value whose canonical form lies
+// beyond the backend's capacity (Datatypes §5.4), and an Emitter whose Emit
+// answers the date struct with strict's function for it, Parse's alone being
+// what that function is bound to, and whose EmitAppend answers none.
+func beyondCapacity(t *testing.T) value.Backend {
+	t.Helper()
+	m, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "date"})
+	target, ok := goshape.AtomicDate.Struct()
+	if !ok {
+		t.Fatal("goshape gives xs:date no datatype struct")
+	}
+	fn, _, ok := m.Emitter.Emit(target)
+	if !ok {
+		t.Fatal("strict's xs:date Emitter emits nothing for its struct")
+	}
+	m = canonicalBy(func(value.Value) (string, error) {
+		return "", errors.New("canonical form beyond capacity")
+	})(m)
+	m.Emitter = fixedEmitter{fn, nil}
+	return value.Override(strict.New(), namedBackend{xsd.QName{Local: "u"}, m})
+}
+
 // boolFunction is the function strict's xs:boolean Emitter emits for bool.
 func boolFunction(t *testing.T) string {
 	t.Helper()
@@ -339,6 +378,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"date explicitTimezone prohibited", restrict("xs:date", `<xs:explicitTimezone value="prohibited"/>`), strict.New()},
 		{"date enumeration", restrict("xs:date", `<xs:enumeration value="2000-01-01"/>`), strict.New()},
 		{"date bound canonical form refused", restrict("xs:date", `<xs:maxInclusive value="2000-01-01-00:00"/>`), value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01Z")})},
+		{"date bound beyond the governing Canonical", `<xs:simpleType name="d"><xs:restriction base="xs:date"><xs:maxInclusive value="2000-01-01"/></xs:restriction></xs:simpleType><xs:simpleType name="u"><xs:restriction base="d"/></xs:simpleType><xs:element name="e" type="u"/>`, beyondCapacity(t)},
 		{"date pattern", restrict("xs:date", `<xs:pattern value="2.*"/>`), strict.New()},
 		{"date assertion", restrict("xs:date", `<xs:assertion test="true()"/>`), strict.New()},
 		{"dateTimeStamp", `<xs:element name="s" type="xs:dateTimeStamp"/>`, strict.New()},

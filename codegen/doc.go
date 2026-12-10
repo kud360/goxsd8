@@ -1194,7 +1194,9 @@
 // struct none but a whiteSpace collapse and an explicitTimezone optional, neither of which fails a
 // value (Datatypes §4.3.6, §4.3.14.3 clause 3), and a minInclusive, minExclusive, maxInclusive and
 // maxExclusive whose {value}, folded by the Canonical of the governing mapping value.Backend's doc
-// names for the facet, the type's own governing mapping parses, so an enumeration, a pattern and an
+// names for the facet, the type's own governing mapping parses and renders back by its own Canonical
+// with no error, a value beyond that mapping's capacity (Datatypes §5.4, value.Mapping) declining the
+// type as a form that mapping's Parse rejects does, so an enumeration, a pattern and an
 // explicitTimezone required or prohibited each decline it. One over a sized integer must have no
 // facet but a whiteSpace collapse, a pattern, fractionDigits 0, totalDigits, minExclusive,
 // maxExclusive and an enumeration, and at least one minInclusive and one maxInclusive, an exclusive
