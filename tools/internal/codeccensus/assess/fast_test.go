@@ -184,8 +184,9 @@ func TestShapeKeysEachPart(t *testing.T) {
 // floats, where deepequal.Equal and reflect.DeepEqual part: a NaN equals
 // codec's NaN of another payload, -0 is unequal to codec's 0, and a punt
 // beside -0, which is no zero N, fails, as does a punt beside a NaN. The NaN
-// row fails with the comparison made by reflect.DeepEqual, the -0 row with
-// it made by ==, and the -0 punt with isZero reading reflect.Value.IsZero.
+// row and the -0 row each fail with the comparison made by
+// reflect.DeepEqual, and the -0 punt with isZero reading
+// reflect.Value.IsZero.
 func TestFastOutcomeOfFloats(t *testing.T) {
 	negZero := float32(math.Copysign(0, -1))
 	returning := func(v float32, err error) Codec {
