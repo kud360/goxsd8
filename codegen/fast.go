@@ -2821,12 +2821,11 @@ func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 // optional fail no value (Datatypes §4.3.6, §4.3.14.3 clause 3), so the fast
 // file emits no stage but the collapse for them; each minInclusive,
 // minExclusive, maxInclusive and maxExclusive facet is a bound whose {value}
-// foldBound folds to its canonical form, admitted only where st's governing
-// mapping, the one whose Emitter writes the chain's function, parses that
-// form and its Canonical renders the value parsed with a nil error, a value
-// beyond that mapping's capacity (Datatypes §5.4) declining st, and that
-// function then maps the form at package initialization; and any
-// other facet, an enumeration, a pattern and an explicitTimezone required or
+// foldBound folds to its canonical form, admitted only where parses, below,
+// accepts that form, the test the package doc's "# The Emitter seam" states
+// of st's governing mapping, the one whose Emitter writes the chain's
+// function, which then maps the form at package initialization; and any other
+// facet, an enumeration, a pattern and an explicitTimezone required or
 // prohibited among them, declines st.
 func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]bound, bool, error) {
 	eff, err := st.EffectiveFacets(schema)
@@ -3176,10 +3175,8 @@ func anyForm(string) bool { return true }
 // canonical form of a date or time type's value that a temporalBound maps.
 // canonical is the forms the stage can compare with: canonicalInteger's or
 // canonicalDecimal's MatchString, or, for a date or time type, temporalFacets'
-// test that the chain's governing mapping parses the form and renders the
-// value parsed with a nil error. ok is false where [value.BoundFacetValue]
-// answers ok false, where its Mapping has no Canonical, or where canonical
-// rejects the canonical form.
+// parses. ok is false where [value.BoundFacetValue] answers ok false, where
+// its Mapping has no Canonical, or where canonical rejects the canonical form.
 func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.EffectiveFacet, canonical func(form string) bool) (string, bool, error) {
 	v, m, ok, err := value.BoundFacetValue(b, schema, st, ef)
 	if err != nil || !ok || m.Canonical == nil {
