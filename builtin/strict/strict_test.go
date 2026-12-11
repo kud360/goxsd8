@@ -145,12 +145,12 @@ func TestBooleanReject(t *testing.T) {
 
 // TestEmitterCarriers pins New's doc: of every builtin type strict maps,
 // xs:boolean's, xs:decimal's, xs:string's, xs:anyURI's, xs:float's,
-// xs:double's, xs:hexBinary's and xs:base64Binary's Mappings, the eight date
-// and time datatypes' of temporalTargets, and xs:dateTimeStamp's, dateTime's
-// aliased, alone carry a value.Emitter.
+// xs:double's, xs:hexBinary's, xs:base64Binary's and xs:duration's Mappings,
+// the eight date and time datatypes' of temporalTargets, and
+// xs:dateTimeStamp's, dateTime's aliased, alone carry a value.Emitter.
 func TestEmitterCarriers(t *testing.T) {
 	backend := strict.New()
-	carriers := []string{"boolean", "decimal", "string", "anyURI", "float", "double", "hexBinary", "base64Binary", "dateTimeStamp"}
+	carriers := []string{"boolean", "decimal", "string", "anyURI", "float", "double", "hexBinary", "base64Binary", "duration", "dateTimeStamp"}
 	for _, tc := range temporalTargets {
 		carriers = append(carriers, tc.local)
 	}

@@ -50,9 +50,9 @@ var temporalTargets = []struct {
 // importing xsderr, and math/big where the struct holds a big.Int or a
 // big.Rat; and false, without panicking, for every other one's target, a
 // named struct of its own fields, xs:dateTimeStamp's struct, whose
-// TimezoneOffset is an int16, and nil. xs:dateTimeStamp's Mapping, dateTime's
-// aliased, answers as dateTime's does. EmitAppend answers false for every
-// target.
+// TimezoneOffset is an int16, durationTarget and nil. xs:dateTimeStamp's
+// Mapping, dateTime's aliased, answers as dateTime's does. EmitAppend answers
+// false for every target.
 func TestTemporalEmitTargets(t *testing.T) {
 	type namedDate struct {
 		Year           big.Int
@@ -61,7 +61,7 @@ func TestTemporalEmitTargets(t *testing.T) {
 		TimezoneOffset *int16
 	}
 	stamp := structOf([]string{"Year", "Month", "Day", "Hour", "Minute", "Second", "TimezoneOffset"}, yearType, byteType, byteType, byteType, byteType, secondType, reflect.TypeFor[int16]())
-	others := []reflect.Type{reflect.TypeFor[namedDate](), stamp, reflect.TypeFor[string](), nil}
+	others := []reflect.Type{reflect.TypeFor[namedDate](), stamp, durationTarget, reflect.TypeFor[string](), nil}
 	for _, tc := range temporalTargets {
 		locals := []string{tc.local}
 		if tc.local == "dateTime" {
@@ -94,6 +94,52 @@ func TestTemporalEmitTargets(t *testing.T) {
 					t.Errorf("xs:%s Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", local, target, fn, imports, ok)
 				}
 			}
+		}
+	}
+}
+
+// durationTarget is the one target xs:duration's Emitter answers for: the
+// unnamed struct of its ·months· and ·seconds· (§3.3.6.1), each of the Go type
+// codec's conversion gives.
+var durationTarget = structOf([]string{"Months", "Seconds"}, yearType, secondType)
+
+// TestDurationEmitTargets pins the xs:duration Emitter's doc: Emit answers ok
+// for durationTarget alone, a function to it importing xsderr and math/big,
+// and false, without panicking, for a named struct of its fields, a struct of
+// its field names whose Months is an int64, xs:dayTimeDuration's and
+// xs:yearMonthDuration's structs, each temporal's target and nil; and
+// EmitAppend answers false for every target.
+func TestDurationEmitTargets(t *testing.T) {
+	type namedDuration struct {
+		Months  big.Int
+		Seconds big.Rat
+	}
+	e := mappingFor(t, "duration").Emitter
+	if e == nil {
+		t.Fatal("xs:duration's Mapping carries no Emitter")
+	}
+	wantImports := []string{"github.com/kud360/goxsd8/xsderr", "math/big"}
+	if fn, imports, ok := e.Emit(durationTarget); !ok || !strings.HasPrefix(fn, "func(lexical []byte) ("+durationTarget.String()+", error) {") || !slices.Equal(imports, wantImports) {
+		t.Errorf("xs:duration Emit(%v) = (%q, %q, %v), want a function to it, %q, true", durationTarget, fn, imports, ok, wantImports)
+	}
+	others := []reflect.Type{
+		reflect.TypeFor[namedDuration](),
+		structOf([]string{"Months", "Seconds"}, reflect.TypeFor[int64](), secondType),
+		structOf([]string{"Seconds"}, secondType),
+		structOf([]string{"Months"}, yearType),
+		nil,
+	}
+	for _, tc := range temporalTargets {
+		others = append(others, tc.target)
+	}
+	for _, target := range others {
+		if fn, imports, ok := e.Emit(target); ok || fn != "" || imports != nil {
+			t.Errorf("xs:duration Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", target, fn, imports, ok)
+		}
+	}
+	for _, target := range append(others, durationTarget) {
+		if fn, imports, ok := e.EmitAppend(target); ok || fn != "" || imports != nil {
+			t.Errorf("xs:duration EmitAppend(%v) = (%q, %q, %v), want (\"\", nil, false)", target, fn, imports, ok)
 		}
 	}
 }

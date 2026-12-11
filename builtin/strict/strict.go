@@ -84,6 +84,10 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     ·seconds·) tuple) and [value.Canonical]. Deliberately NOT [value.Lengthed]/
 //     [value.DigitCounted]/[value.Scaled]/[value.TimezoneAware]: no
 //     duration-applicable facet needs them (cos-applicable-facets §4.1.5).
+//     Its Mapping carries a [value.Emitter] for the unnamed struct of the
+//     fields of its datatype struct, as package
+//     github.com/kud360/goxsd8/codegen's doc gives them under "Simple types",
+//     and for no other target.
 //   - xs:dateTime — the seven-property temporal model (§3.3.7.1/§D.2.1).
 //     [value.Ordered] (PARTIAL order, §D.2.1: instants compare over
 //     ·timeOnTimeline·, but a timezone-less value is Incomparable to a
@@ -165,7 +169,7 @@ func (backend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	case "base64Binary":
 		return value.Mapping{Parse: parseBase64Binary, Canonical: canonicalBase64Binary, Emitter: base64BinaryEmitter{}}, true
 	case "duration":
-		return value.Mapping{Parse: parseDuration, Canonical: canonicalDuration}, true
+		return value.Mapping{Parse: parseDuration, Canonical: canonicalDuration, Emitter: durationEmitter{}}, true
 	// yearMonthDuration (§3.4.26) and dayTimeDuration (§3.4.27) are restrictions
 	// of duration to its year-month / day-time half. They do NOT alias
 	// parseDuration/canonicalDuration: per value.Mapping's contract Parse must gate
