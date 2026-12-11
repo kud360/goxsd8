@@ -31,9 +31,9 @@
 //  4. Leave the Mapping's Emitter nil unless you emit code ([Emitter]).
 //  5. Compose a backend that maps only some types over one that maps the rest
 //     with [Override].
-//  6. Certify it with package value/backendtest's Run, whose doc states how to
-//     certify a partial backend. Run checks that a rejection's error chain
-//     holds an *xsderr.Error, not which rule that error carries.
+//  6. Certify it with package value/backendtest's Run. Its doc states how to
+//     certify a partial backend, and what Run checks of a rejection, which is
+//     not the rule step 2 names.
 //
 // # Backends
 //

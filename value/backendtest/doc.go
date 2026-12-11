@@ -48,9 +48,9 @@
 //     must reject. (#4645)
 //
 // Run iterates the vectors, so a type the vectors carry no row for is never
-// checked, and never reported unmapped: of the 20 primitives, anyURI, QName,
-// NOTATION and precisionDecimal have no row. [Run]'s doc states which unmapped
-// types it reports, and [Absent]'s how to certify a partial backend.
+// checked: of the 20 primitives, anyURI, QName, NOTATION and precisionDecimal
+// have no row. [Run]'s doc states which unmapped types it reports, and
+// [Absent]'s how to certify a partial backend.
 //
 // Vectors are spec-derived — generated from examples and function
 // definitions in docs/specs/md (PRINCIPLES 26) — and identical for every
