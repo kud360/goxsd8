@@ -1168,34 +1168,46 @@
 //     number, each have no effective value constraint and a declaration
 //     outside the XML Schema Instance namespace whose type is a leaf type,
 //
-// a leaf type being a simple type the first bullet admits, and only when the governing mapping of each such type but a list, and of a list's {item
-// type definition}, carries an Emitter that emits a function literal for that type's Go type, string for a type whose {primitive type definition}
-// is xs:string or xs:anyURI and, for a datatype struct, the unnamed struct of its fields, which the struct xsd_gen.go declares converts from,
-// importing nothing beyond the standard library and xsderr. A simple type whose {primitive type definition} is xs:string or xs:anyURI, compared by
-// identity with the schema's builtins, so not a special type, must have one whiteSpace facet, of {value} preserve, replace or collapse, and no
-// other facet but a length, minLength and maxLength whose {value} a Go int holds, a pattern each of whose values regex.Translate translates and
-// whose translations, joined, the standard-library regexp compiles, the builtin ones of xs:Name, xs:NCName, xs:NMTOKEN and xs:language among them,
-// and an enumeration. A declaration whose type, or whose list type's {item type definition}, is or derives from xs:ID or xs:IDREF, xs:IDREFS among
-// them, gets no fast function, since each such value of a document element breaks cvc-id clause 1 (Structures §3.3.4.5, §3.17.5.2): an ID binds
-// the document element's parent, outside the validation root, and an IDREF finds no ID. A complex type's leaf types may be or derive from either,
-// and its DecodeN decides cvc-id (cvc-elt clause 7) as codec's runtime path does: each ID value, an attribute's or a child's, binds the document
-// element, so no binding holds two elements (clause 2) and two equal ID values break nothing; and each value of an xs:IDREF leaf must equal the
-// value of some xs:ID leaf in the document (clause 1), a document holding one that equals none being undecided. A leaf type, a simple type or a
-// list's {item type definition} may be or derive from xs:ENTITY, xs:ENTITIES among them, and each of its values must be a name the
-// HasUnparsedEntity of the Reader of package github.com/kud360/goxsd8/parser/xmltree that read the document reports true for, the Reader codec's
-// runtime path reads [unparsedEntities] from (cvc-simple-type clause 3), a document holding one it reports false for being undecided. A simple
-// type over bool or xs:duration's datatype struct must have no facet but a whiteSpace collapse and a pattern each of whose values regex.Translate
-// translates and whose translations, joined, the standard-library regexp compiles, and one over a date or time datatype struct none but a
-// whiteSpace collapse and an explicitTimezone optional, neither of which fails a value (Datatypes §4.3.6, §4.3.14.3 clause 3), such a pattern, and
-// a minInclusive, minExclusive, maxInclusive and maxExclusive whose {value}, folded by the Canonical of the governing mapping value.Backend's doc
-// names for the facet, the type's own governing mapping parses and renders back by its own Canonical with no error, a value beyond that mapping's
-// capacity (Datatypes §5.4, value.Mapping) declining the type as a form that mapping's Parse rejects does, so an enumeration and an
-// explicitTimezone required or prohibited each decline it. One over a sized integer must have no facet but a whiteSpace collapse, a pattern,
-// fractionDigits 0, totalDigits, minExclusive, maxExclusive and an enumeration, and at least one minInclusive and one maxInclusive, an exclusive
-// bound counting toward neither; one over big.Int the same facets but for the inclusive bounds, of which it needs none, since big.Int holds every
-// integer and no Go range needs guarding. One over big.Rat must have no facet but a whiteSpace collapse, a pattern, totalDigits, fractionDigits,
-// minInclusive, minExclusive, maxInclusive, maxExclusive and an enumeration. A totalDigits of one of these three must have a {value} from 1, and a
-// fractionDigits one from 0, to
+// a leaf type being a simple type the first bullet admits, and only when the governing mapping
+// of each such type but a list, and of a list's {item type definition}, carries an Emitter that
+// emits a function literal for that type's Go type, string for a type whose {primitive type definition}
+// is xs:string or xs:anyURI and, for a datatype struct, the unnamed struct of its fields, which the
+// struct xsd_gen.go declares converts from, importing nothing beyond the standard library and xsderr.
+// A simple type whose {primitive type definition} is xs:string or xs:anyURI, compared by identity
+// with the schema's builtins, so not a special type, must have one whiteSpace facet, of {value}
+// preserve, replace or collapse, and no other facet but a length, minLength and maxLength whose
+// {value} a Go int holds, a pattern each of whose values regex.Translate translates and whose
+// translations, joined, the standard-library regexp compiles, the builtin ones of xs:Name, xs:NCName,
+// xs:NMTOKEN and xs:language among them, and an enumeration. A declaration whose type, or whose list
+// type's {item type definition}, is or derives from xs:ID or xs:IDREF, xs:IDREFS among them, gets no
+// fast function, since each such value of a document element breaks cvc-id clause 1 (Structures
+// §3.3.4.5, §3.17.5.2): an ID binds the document element's parent, outside the validation root, and an
+// IDREF finds no ID. A complex type's leaf types may be or derive from either, and its DecodeN decides
+// cvc-id (cvc-elt clause 7) as codec's runtime path does: each ID value, an attribute's or a child's,
+// binds the document element, so no binding holds two elements (clause 2) and two equal ID values break
+// nothing; and each value of an xs:IDREF leaf must equal the value of some xs:ID leaf in the document
+// (clause 1), a document holding one that equals none being undecided. A leaf type, a simple type or a
+// list's {item type definition} may be or derive from xs:ENTITY, xs:ENTITIES among them, and each of its
+// values must be a name the HasUnparsedEntity of the Reader of package
+// github.com/kud360/goxsd8/parser/xmltree that read the document reports true for, the Reader codec's
+// runtime path reads [unparsedEntities] from (cvc-simple-type clause 3), a document holding one it
+// reports false for being undecided. A simple type over bool or xs:duration's datatype struct must have
+// no facet but a whiteSpace collapse and a pattern each of whose values regex.Translate
+// translates and whose translations, joined, the standard-library regexp compiles, and one over a
+// date or time datatype struct none but a whiteSpace collapse and an explicitTimezone optional,
+// neither of which fails a value (Datatypes §4.3.6, §4.3.14.3 clause 3), such a pattern, and a
+// minInclusive, minExclusive, maxInclusive and maxExclusive whose {value}, folded by the
+// Canonical of the governing mapping value.Backend's doc names for the facet, the type's own
+// governing mapping parses and renders back by its own Canonical with no error, a value beyond that
+// mapping's capacity (Datatypes §5.4, value.Mapping) declining the type as a form that mapping's Parse
+// rejects does, so an enumeration and an explicitTimezone required or prohibited each decline
+// it. One over a sized integer must have no facet but a whiteSpace collapse, a pattern, fractionDigits
+// 0, totalDigits, minExclusive, maxExclusive and an enumeration, and at least one minInclusive and one
+// maxInclusive, an exclusive bound counting toward neither; one over big.Int the same facets but for the
+// inclusive bounds, of which it needs none, since big.Int holds every integer and no Go range needs
+// guarding. One over big.Rat must have no facet but a whiteSpace collapse, a pattern, totalDigits,
+// fractionDigits, minInclusive, minExclusive, maxInclusive, maxExclusive and an enumeration. A
+// totalDigits of one of these three must have a {value} from 1, and a fractionDigits one from 0, to
 // 2147483647. One over []byte, the Go type "Simple types" gives xs:hexBinary and xs:base64Binary, must
 // have no facet but a whiteSpace collapse, a length, minLength and maxLength whose {value} a Go int
 // holds, a pattern each of whose values regex.Translate translates and whose translations, joined, the
