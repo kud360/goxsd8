@@ -99,3 +99,11 @@ func exactPartial() oneType {
 func TestRunCallerOwnedPartial(t *testing.T) {
 	backendtest.Run(t, value.Override(strict.New(), exactPartial()))
 }
+
+// TestExactCanonicalForeignValue holds exactPartial's Canonical to an error,
+// not a panic, on a value its Parse did not produce.
+func TestExactCanonicalForeignValue(t *testing.T) {
+	if c, err := exactPartial().mapping.Canonical("10"); err == nil {
+		t.Errorf("Canonical(%q) = %q, nil; want an error for a value that is not an exact", "10", c)
+	}
+}
