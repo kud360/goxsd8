@@ -3,10 +3,10 @@ package assess
 import (
 	"errors"
 	"io"
-	"math"
 	"reflect"
 
 	"github.com/kud360/goxsd8/codec"
+	"github.com/kud360/goxsd8/internal/deepequal"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 )
@@ -160,9 +160,7 @@ func tallyRoundTrip(sum *EncodeSummary, index map[codec.Construct]int, id string
 
 // same reports whether b, the value a re-decode of what codec.Append wrote
 // for a returns, holds the same value as a, the round trip's equality: of one
-// type, each float by its bits with every NaN one, which is xs:double's
-// identity (Datatypes §3.3.5.1: 0 and −0 are not identical, and NaN is
-// identical to itself) and neither Go's == nor reflect.DeepEqual; each
+// type, each float by deepequal.Floats, xs:double's identity; each
 // pointer and interface nil in both or holding the same value; each struct
 // field by field, but for the Namespaces field of a struct of codegen's
 // AnyType shape (namespacesField), compared by bindingsKept; each slice and
@@ -178,8 +176,7 @@ func same(a, b reflect.Value) bool {
 	}
 	switch a.Kind() {
 	case reflect.Float32, reflect.Float64:
-		x, y := a.Float(), b.Float()
-		return math.Float64bits(x) == math.Float64bits(y) || math.IsNaN(x) && math.IsNaN(y)
+		return deepequal.Floats(a.Float(), b.Float())
 	case reflect.Pointer, reflect.Interface:
 		if a.IsNil() || b.IsNil() {
 			return a.IsNil() && b.IsNil()

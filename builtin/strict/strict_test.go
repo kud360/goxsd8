@@ -144,13 +144,13 @@ func TestBooleanReject(t *testing.T) {
 }
 
 // TestEmitterCarriers pins New's doc: of every builtin type strict maps,
-// xs:boolean's, xs:decimal's, xs:string's, xs:hexBinary's and
-// xs:base64Binary's Mappings, the eight date and time datatypes' of
-// temporalTargets, and xs:dateTimeStamp's, dateTime's aliased, alone carry a
-// value.Emitter.
+// xs:boolean's, xs:decimal's, xs:string's, xs:float's, xs:double's,
+// xs:hexBinary's and xs:base64Binary's Mappings, the eight date and time
+// datatypes' of temporalTargets, and xs:dateTimeStamp's, dateTime's aliased,
+// alone carry a value.Emitter.
 func TestEmitterCarriers(t *testing.T) {
 	backend := strict.New()
-	carriers := []string{"boolean", "decimal", "string", "hexBinary", "base64Binary", "dateTimeStamp"}
+	carriers := []string{"boolean", "decimal", "string", "float", "double", "hexBinary", "base64Binary", "dateTimeStamp"}
 	for _, tc := range temporalTargets {
 		carriers = append(carriers, tc.local)
 	}
@@ -231,6 +231,38 @@ func TestBinaryEmitTargets(t *testing.T) {
 	}
 }
 
+// TestFloatEmitTargets pins floatEmitter's and doubleEmitter's docs: each
+// Emit answers ok only for its own target, float32 for xs:float and float64
+// for xs:double, a function to it with the imports its source uses, and
+// answers false, without panicking, for the other's target, a defined type
+// over its own, float's and double's being ParseFloat at 32 and 64 bits
+// apart, and nil. TestEmitAppendTargets pins their EmitAppend.
+func TestFloatEmitTargets(t *testing.T) {
+	type definedFloat32 float32
+	type definedFloat64 float64
+	imports := []string{"github.com/kud360/goxsd8/xsderr", "math", "strconv"}
+	for _, tc := range []struct {
+		local  string
+		target reflect.Type
+		bits   string
+		not    []reflect.Type
+	}{
+		{"float", reflect.TypeFor[float32](), "32)", []reflect.Type{reflect.TypeFor[float64](), reflect.TypeFor[definedFloat32](), reflect.TypeFor[int32](), nil}},
+		{"double", reflect.TypeFor[float64](), "64)", []reflect.Type{reflect.TypeFor[float32](), reflect.TypeFor[definedFloat64](), reflect.TypeFor[int64](), nil}},
+	} {
+		e := mappingFor(t, tc.local).Emitter
+		fn, got, ok := e.Emit(tc.target)
+		if !ok || !strings.HasPrefix(fn, "func(lexical []byte) ("+tc.target.String()+", error) {") || !strings.Contains(fn, "strconv.ParseFloat(string(lexical), "+tc.bits) || !slices.Equal(got, imports) {
+			t.Errorf("xs:%s Emit(%v) = (%q, %q, %v), want a function to %v reading ParseFloat at %s bits, %q, true", tc.local, tc.target, fn, got, ok, tc.target, strings.TrimSuffix(tc.bits, ")"), imports)
+		}
+		for _, target := range tc.not {
+			if fn, imports, ok := e.Emit(target); ok || fn != "" || imports != nil {
+				t.Errorf("xs:%s Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", tc.local, target, fn, imports, ok)
+			}
+		}
+	}
+}
+
 // TestDecimalEmitTargets pins decimalEmitter's doc: Emit answers ok for each
 // sized Go integer, big.Int and big.Rat, with the imports its source uses,
 // and false, without panicking, for a defined integer type, a defined type
@@ -266,8 +298,9 @@ func TestDecimalEmitTargets(t *testing.T) {
 // only for target bool and decimalEmitter's for each sized Go integer, each
 // with a function literal over target importing strconv alone, and every
 // other target, big.Int and big.Rat among them, and every target of
-// stringEmitter's, hexBinaryEmitter's and base64BinaryEmitter's, []byte
-// among them, answers ("", nil, false) without panicking.
+// stringEmitter's, hexBinaryEmitter's, base64BinaryEmitter's,
+// floatEmitter's and doubleEmitter's, []byte, float32 and float64 among
+// them, answers ("", nil, false) without panicking.
 func TestEmitAppendTargets(t *testing.T) {
 	type definedBool bool
 	type definedInt32 int32
@@ -288,6 +321,8 @@ func TestEmitAppendTargets(t *testing.T) {
 		{"string", nil, slices.Concat([]reflect.Type{reflect.TypeFor[bool]()}, sized, others)},
 		{"hexBinary", nil, slices.Concat([]reflect.Type{reflect.TypeFor[bool](), reflect.TypeFor[[]byte]()}, sized, others)},
 		{"base64Binary", nil, slices.Concat([]reflect.Type{reflect.TypeFor[bool](), reflect.TypeFor[[]byte]()}, sized, others)},
+		{"float", nil, slices.Concat([]reflect.Type{reflect.TypeFor[bool](), reflect.TypeFor[float32](), reflect.TypeFor[float64]()}, sized, others)},
+		{"double", nil, slices.Concat([]reflect.Type{reflect.TypeFor[bool](), reflect.TypeFor[float32](), reflect.TypeFor[float64]()}, sized, others)},
 	} {
 		e := mappingFor(t, tc.local).Emitter
 		for _, target := range tc.emits {
