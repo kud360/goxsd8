@@ -868,8 +868,9 @@ type leafStages struct {
 	// step's values, each matched against the whole normalized value ahead of
 	// the Emitter's function; nil where the type has none but xs:integer's,
 	// which an integerStages renders as integerPattern. Only the
-	// stringStagesOf, integerStagesOf, decimalStagesOf, binaryStagesOf and
-	// floatStagesOf facetStages calls give it any.
+	// stringStagesOf, integerStagesOf, decimalStagesOf, binaryStagesOf,
+	// floatStagesOf, patternsAlone and temporalFacets facetStages calls give
+	// it any.
 	patterns []*regexp.Regexp
 	stages   chainStages
 }
@@ -3052,32 +3053,32 @@ func stageTest(expr string, stages []appendTest) string {
 
 // facetStages dispatches the facet test on a, the atomic st is declared over,
 // and returns the stages it admits and the patterns of leafStages:
-// whiteSpaceAlone collapse for AtomicBool and AtomicDuration, nil, the
-// collapse alone, and no patterns; stringStagesOf for AtomicString, its
-// string stages and patterns; decimalStagesOf for AtomicBigRat, its patterns
-// and, where st has a value stage, its decimal stages, nil, the collapse and
-// those patterns alone, where it has none; temporalFacets for an a of any
-// other datatype struct, fastTarget's of fastDatatypes, no patterns and,
-// where st has a bound, its temporal stages, nil, the collapse alone, where
-// it has none; binaryStagesOf for AtomicHexBinary and AtomicBase64Binary, its
-// patterns and, where st has a length or enumeration stage, its binary
-// stages, nil, the collapse and those patterns alone, where it has none;
-// floatStagesOf for AtomicFloat32 and AtomicFloat64, its patterns and, where
-// st has a bound or an enumeration stage, its float stages, nil, the collapse
-// and those patterns alone, where it has none; and integerStagesOf for every
-// other a fastTarget admits, an integer, sized or AtomicBigInt, its integer
-// stages and patterns.
+// patternsAlone for AtomicBool and AtomicDuration, nil, the collapse and its
+// patterns alone; stringStagesOf for AtomicString, its string stages and
+// patterns; decimalStagesOf for AtomicBigRat, its patterns and, where st has
+// a value stage, its decimal stages, nil, the collapse and those patterns
+// alone, where it has none; temporalFacets for an a of any other datatype
+// struct, fastTarget's of fastDatatypes, its patterns and, where st has a
+// bound, its temporal stages, nil, the collapse and those patterns alone,
+// where it has none; binaryStagesOf for AtomicHexBinary and
+// AtomicBase64Binary, its patterns and, where st has a length or enumeration
+// stage, its binary stages, nil, the collapse and those patterns alone, where
+// it has none; floatStagesOf for AtomicFloat32 and AtomicFloat64, its
+// patterns and, where st has a bound or an enumeration stage, its float
+// stages, nil, the collapse and those patterns alone, where it has none; and
+// integerStagesOf for every other a fastTarget admits, an integer, sized or
+// AtomicBigInt, its integer stages and patterns.
 func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (chainStages, []*regexp.Regexp, bool, error) {
 	if a == goshape.AtomicBool || a == goshape.AtomicDuration {
-		ok, err := whiteSpaceAlone(schema, st)
-		return nil, nil, ok, err
+		patterns, ok, err := patternsAlone(schema, st)
+		return nil, patterns, ok, err
 	}
 	if _, isStruct := a.Datatype(); isStruct {
-		bounds, ok, err := temporalFacets(schema, b, st)
+		bounds, patterns, ok, err := temporalFacets(schema, b, st)
 		if err != nil || !ok || len(bounds) == 0 {
-			return nil, nil, ok, err
+			return nil, patterns, ok, err
 		}
-		return temporalStages{bounds: bounds}, nil, true, nil
+		return temporalStages{bounds: bounds}, patterns, true, nil
 	}
 	if a == goshape.AtomicString {
 		stages, patterns, ok, err := stringStagesOf(schema, b, st)
@@ -3114,68 +3115,99 @@ func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a gosh
 	return stages, patterns, true, nil
 }
 
-// whiteSpaceAlone reports whether the effective facets of st are exactly one
-// whiteSpace facet whose {value} is collapse: for bool and xs:duration's
-// datatype struct, the one stage the fast file emits ahead of an Emitter's
-// function for either.
-func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
+// patternsAlone classifies the effective facets of st, whose Go type is bool
+// or xs:duration's datatype struct, by kind, answering the patterns the fast
+// file runs ahead of an Emitter's function, or ok false where the package
+// doc's "# The Emitter seam" says st gets no fast function. A whiteSpace
+// facet whose {value} is collapse, the {value} xs:boolean and xs:duration
+// fix, emits no stage but the collapse; each pattern facet, one per
+// derivation step, is one of patterns, the regular expression patternOf
+// compiles from its values, any patternOf refuses declining st; and any other
+// facet, an enumeration, a bound and an assertion among them, declines st. It
+// differs from binaryStagesOf, whose loop it shares, in answering no stage
+// after the Emitter's function, so it reads no governing mapping.
+func patternsAlone(schema *xsd.Schema, st *xsd.SimpleType) ([]*regexp.Regexp, bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
-		return false, err
+		return nil, false, err
 	}
-	if len(eff) != 1 || eff[0].Facet().Kind() != xsd.FacetWhiteSpace {
-		return false, nil
+	var patterns []*regexp.Regexp
+	for _, ef := range eff {
+		switch ef.Facet().Kind() {
+		case xsd.FacetWhiteSpace:
+			if !slices.Equal(ef.Facet().Values(), []string{"collapse"}) {
+				return nil, false, nil
+			}
+		case xsd.FacetPattern:
+			re, ok := patternOf(ef.Facet().Values())
+			if !ok {
+				return nil, false, nil
+			}
+			patterns = append(patterns, re)
+		default:
+			return nil, false, nil
+		}
 	}
-	return slices.Equal(eff[0].Facet().Values(), []string{"collapse"}), nil
+	return patterns, true, nil
 }
 
 // temporalFacets classifies the effective facets of st, whose Go type is a
 // date or time datatype struct, by kind, answering the bound stages the fast
 // file runs after an Emitter's function, in {facets} order, none where st has
-// no bound, or ok false where the package doc's "# The Emitter seam" says st
-// gets no fast function. A whiteSpace facet whose {value} is collapse, the
-// {value} its primitive fixes, and an explicitTimezone facet whose {value} is
-// optional fail no value (Datatypes §4.3.6, §4.3.14.3 clause 3), so the fast
-// file emits no stage but the collapse for them; each minInclusive,
+// no bound, and the patterns it runs ahead of that function, or ok false
+// where the package doc's "# The Emitter seam" says st gets no fast function.
+// A whiteSpace facet whose {value} is collapse, the {value} its primitive
+// fixes, and an explicitTimezone facet whose {value} is optional fail no
+// value (Datatypes §4.3.6, §4.3.14.3 clause 3), so the fast file emits no
+// stage but the collapse for them; each pattern facet, one per derivation
+// step, is one of patterns, the regular expression patternOf compiles from
+// its values, any patternOf refuses declining st; each minInclusive,
 // minExclusive, maxInclusive and maxExclusive facet is a bound whose {value}
 // foldBound folds to its canonical form, admitted only where parsedBy, of
 // st's governing mapping, the one whose Emitter writes the chain's function,
 // accepts that form, the test the package doc's "# The Emitter seam" states,
-// which then maps the form at package initialization; and any other facet,
-// an enumeration, a pattern and an explicitTimezone required or prohibited
-// among them, declines st.
-func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]bound, bool, error) {
+// which then maps the form at package initialization; and any other facet, an
+// enumeration and an explicitTimezone required or prohibited among them,
+// declines st.
+func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]bound, []*regexp.Regexp, bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
-		return nil, false, err
+		return nil, nil, false, err
 	}
 	m, ok, err := value.GoverningMapping(b, schema, st)
 	if err != nil || !ok {
-		return nil, false, err
+		return nil, nil, false, err
 	}
 	var bounds []bound
+	var patterns []*regexp.Regexp
 	for _, ef := range eff {
 		values := ef.Facet().Values()
 		switch kind := ef.Facet().Kind(); kind {
 		case xsd.FacetWhiteSpace:
 			if !slices.Equal(values, []string{"collapse"}) {
-				return nil, false, nil
+				return nil, nil, false, nil
 			}
 		case xsd.FacetExplicitTimezone:
 			if !slices.Equal(values, []string{"optional"}) {
-				return nil, false, nil
+				return nil, nil, false, nil
 			}
+		case xsd.FacetPattern:
+			re, ok := patternOf(values)
+			if !ok {
+				return nil, nil, false, nil
+			}
+			patterns = append(patterns, re)
 		case xsd.FacetMinInclusive, xsd.FacetMinExclusive, xsd.FacetMaxInclusive, xsd.FacetMaxExclusive:
 			canonical, ok, err := foldBound(schema, b, st, ef, parsedBy(m))
 			if err != nil || !ok {
-				return nil, false, err
+				return nil, nil, false, err
 			}
 			bounds = append(bounds, boundOf(kind, canonical))
 		default:
-			return nil, false, nil
+			return nil, nil, false, nil
 		}
 	}
-	return bounds, true, nil
+	return bounds, patterns, true, nil
 }
 
 // parsedBy returns the test that m's Parse accepts form, a facet's canonical
