@@ -1,0 +1,126 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="urn:floats" targetNamespace="urn:floats"
+           elementFormDefault="qualified">
+  <xs:element name="float" type="xs:float"/>
+  <xs:element name="double" type="xs:double"/>
+  <xs:element name="floatAtLeast">
+    <xs:simpleType>
+      <xs:restriction base="xs:float">
+        <xs:minInclusive value="1.1"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="doubleAbove">
+    <xs:simpleType>
+      <xs:restriction base="xs:double">
+        <xs:minExclusive value="0"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="floatAtMostNaN">
+    <xs:simpleType>
+      <xs:restriction base="xs:float">
+        <xs:maxInclusive value="NaN"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="floatAtMostHuge">
+    <xs:simpleType>
+      <xs:restriction base="xs:float">
+        <xs:maxInclusive value="1e39"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="doubleBelow">
+    <xs:simpleType>
+      <xs:restriction base="xs:double">
+        <xs:maxExclusive value="-0"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="floatChoice">
+    <xs:simpleType>
+      <xs:restriction base="xs:float">
+        <xs:enumeration value="NaN"/>
+        <xs:enumeration value="0"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="doubleChoice">
+    <xs:simpleType>
+      <xs:restriction base="xs:double">
+        <xs:enumeration value="-0"/>
+        <xs:enumeration value="INF"/>
+        <xs:enumeration value="1.5"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="floatDigits">
+    <xs:simpleType>
+      <xs:restriction base="xs:float">
+        <xs:pattern value="[0-9]+"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="doubleNarrow" type="doubleNarrow"/>
+  <xs:element name="floats">
+    <xs:simpleType>
+      <xs:list itemType="xs:float"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="doubles">
+    <xs:simpleType>
+      <xs:list itemType="xs:double"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="floatPairs">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:float"/>
+        </xs:simpleType>
+        <xs:enumeration value="NaN 0"/>
+        <xs:enumeration value="1 0"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="narrows">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="doubleNarrow"/>
+        </xs:simpleType>
+        <xs:enumeration value="1 2"/>
+        <xs:enumeration value=" 5 "/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="record">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="float" type="xs:float"/>
+        <xs:element name="double" type="xs:double"/>
+        <xs:element name="narrow" type="doubleNarrow" minOccurs="0"/>
+        <xs:element name="sample" type="xs:float" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="weight" type="xs:double"/>
+      <xs:attribute name="scale" type="xs:float" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:simpleType name="doublePositive">
+    <xs:restriction base="xs:double">
+      <xs:minExclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="doubleNarrow">
+    <xs:restriction base="doublePositive">
+      <xs:pattern value="[^e]*"/>
+      <xs:maxInclusive value="100"/>
+      <xs:enumeration value="1"/>
+      <xs:enumeration value="2.0"/>
+      <xs:enumeration value="5"/>
+      <xs:enumeration value="500"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

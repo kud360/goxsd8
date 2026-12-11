@@ -52,6 +52,7 @@ var fastGoldens = []struct {
 	{"texts", filepath.Join("internal", "fastpath", "texts"), strict.New()},
 	{"temporals", filepath.Join("internal", "fastpath", "temporals"), strict.New()},
 	{"binaries", filepath.Join("internal", "fastpath", "binaries"), strict.New()},
+	{"floats", filepath.Join("internal", "fastpath", "floats"), strict.New()},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -309,7 +310,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"anyURI under string's Emitter", `<xs:element name="u" type="xs:anyURI"/>`, value.Override(strict.New(), emitterBackend{"anyURI", stringEmitter(t)})},
 		{"pattern", `<xs:element name="p"><xs:simpleType><xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction></xs:simpleType></xs:element>`, strict.New()},
 		{"assertion", `<xs:element name="a"><xs:simpleType><xs:restriction base="xs:boolean"><xs:assertion test="$value"/></xs:restriction></xs:simpleType></xs:element>`, strict.New()},
-		{"target", `<xs:element name="k" type="xs:float"/>`, value.Override(strict.New(), emitterBackend{"float", fixedEmitter{fn, nil}})},
+		{"target", `<xs:element name="k" type="xs:duration"/>`, value.Override(strict.New(), emitterBackend{"duration", fixedEmitter{fn, nil}})},
 		{"Emit declines", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{}})},
 		{"foreign import", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, []string{"example.com/x"}}})},
 		{"no function literal", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{"parseB", nil}})},
@@ -387,6 +388,13 @@ func TestEmitFastNone(t *testing.T) {
 		{"hexBinary enumeration no Canonical", restrict("xs:hexBinary", `<xs:enumeration value="0a"/>`), value.Override(strict.New(), editedBackend{"hexBinary", canonicalBy(nil)})},
 		{"list of hexBinary enumeration canonical form refused", restrictList("xs:hexBinary", `<xs:enumeration value="0a"/>`), value.Override(strict.New(), editedBackend{"hexBinary", refusing("0A")})},
 		{"base64Binary nil Emitter", `<xs:element name="s" type="xs:base64Binary"/>`, emitterBackend{local: "base64Binary"}},
+		{"float assertion", restrict("xs:float", `<xs:assertion test="true()"/>`), strict.New()},
+		{"double pattern Translate refuses", restrict("xs:double", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
+		{"float bound canonical form refused", restrict("xs:float", `<xs:minInclusive value="1.5"/>`), value.Override(strict.New(), editedBackend{"float", refusing("1.5E0")})},
+		{"double bound no Canonical", restrict("xs:double", `<xs:maxExclusive value="1"/>`), value.Override(strict.New(), editedBackend{"double", canonicalBy(nil)})},
+		{"double enumeration canonical form refused", restrict("xs:double", `<xs:enumeration value="1.50"/>`), value.Override(strict.New(), editedBackend{"double", refusing("1.5E0")})},
+		{"list of float enumeration canonical form refused", restrictList("xs:float", `<xs:enumeration value="1 +INF"/>`), value.Override(strict.New(), editedBackend{"float", refusing("INF")})},
+		{"float nil Emitter", `<xs:element name="s" type="xs:float"/>`, emitterBackend{local: "float"}},
 		{"dateTimeStamp", `<xs:element name="s" type="xs:dateTimeStamp"/>`, strict.New()},
 		{"duration", `<xs:element name="s" type="xs:duration"/>`, strict.New()},
 		{"dayTimeDuration", `<xs:element name="s" type="xs:dayTimeDuration"/>`, strict.New()},
@@ -620,7 +628,12 @@ func TestEmitFastElementOnly(t *testing.T) {
 // members gets one Emitter's function, one staged function and one append
 // function, and the oI and oI list rows' root, of an int and of a list of
 // int, takes decodeOI, so the child's staged function is decodeOI2; the oI
-// row's root also gets AppendOI, and the oI list row's none.
+// row's root also gets AppendOI, and the oI list row's none. The bounded
+// float child row, whose only float stage is a bound, holds the bound rules,
+// and the enumerated double attribute row, whose only float stage is an
+// enumeration, holds none: each fails where renderFast's test for a float
+// chain's bound stage answers by a mappedEnumeration, and the second where it
+// answers true for every float chain.
 func TestEmitFastMemberLeaves(t *testing.T) {
 	collapse := "func collapseWhiteSpace(lexical []byte) []byte {"
 	integer := []string{collapse, `var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")`, "func compareInteger(lexical []byte, bound string) int {"}
@@ -736,6 +749,14 @@ func TestEmitFastMemberLeaves(t *testing.T) {
 			"func decodeOIItem(lexical []byte) (int32, error) {",
 			"func nextItem(lexical []byte) (item, rest []byte) {",
 		}), []string{"\t\tout = canonicalO2(out, s)"}, []string{"func AppendOI(", nonChar}},
+		{"bounded float child", elementOnlyDecl("", childOf(`<xs:restriction base="xs:float"><xs:minInclusive value="0"/></xs:restriction>`), attribute), []string{
+			"func decodeOI(lexical []byte) (float32, error) {",
+			`const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"`,
+		}, nil, nil},
+		{"enumerated double attribute", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:double"><xs:enumeration value="NaN"/></xs:restriction>`)), []string{
+			"func decodeOK(lexical []byte) (float64, error) {",
+			"\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\"",
+		}, nil, []string{"const ruleMinInclusiveValid"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, readmeLayout+tc.body+`</xs:schema>`)
@@ -1695,20 +1716,20 @@ func TestFoldMembersDeclaringMapping(t *testing.T) {
 }
 
 // TestFastTarget pins fastTarget over every goshape.Atomic value, 0 to 255:
-// it admits exactly the fourteen of scalars, string, bool, big.Rat, big.Int,
-// the eight sized integers and hexBinary's and base64Binary's []byte, each
-// with the Go type Scalar gives it, and the eight of datatypes, the date and
-// time datatype structs, each with the unnamed struct Struct gives it, and
-// strict's Emitter of its datatype emits a function for that struct; and it
-// declines every other value, the floats, dateTimeStamp's, the durations',
-// QName's and precisionDecimal's datatype structs and every value no
-// constant names among them.
+// it admits exactly the sixteen of scalars, string, bool, big.Rat, big.Int,
+// the eight sized integers, hexBinary's and base64Binary's []byte and
+// float's float32 and double's float64, each with the Go type Scalar gives
+// it, and the eight of datatypes, the date and time datatype structs, each
+// with the unnamed struct Struct gives it, and strict's Emitter of its
+// datatype emits a function for that struct; and it declines every other
+// value, dateTimeStamp's, the durations', QName's and precisionDecimal's
+// datatype structs and every value no constant names among them.
 func TestFastTarget(t *testing.T) {
 	scalars := []goshape.Atomic{
 		goshape.AtomicString, goshape.AtomicBool, goshape.AtomicBigRat, goshape.AtomicBigInt,
 		goshape.AtomicInt8, goshape.AtomicInt16, goshape.AtomicInt32, goshape.AtomicInt64,
 		goshape.AtomicUint8, goshape.AtomicUint16, goshape.AtomicUint32, goshape.AtomicUint64,
-		goshape.AtomicHexBinary, goshape.AtomicBase64Binary,
+		goshape.AtomicHexBinary, goshape.AtomicBase64Binary, goshape.AtomicFloat32, goshape.AtomicFloat64,
 	}
 	datatypes := []goshape.Atomic{
 		goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,

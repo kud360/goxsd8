@@ -2,7 +2,9 @@ package strict
 
 import (
 	"errors"
+	"fmt"
 	"math"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
@@ -21,6 +23,15 @@ import (
 // accepted. Anchored whole-string; whiteSpace is a pre-lexical pipeline stage,
 // so Parse rejects any stray whitespace here (mirrors decimalLexical).
 var floatingLexical = regexp.MustCompile(`^((\+|-)?([0-9]+(\.[0-9]*)?|\.[0-9]+)([Ee](\+|-)?[0-9]+)?|(\+|-)?INF|NaN)$`)
+
+// floatRejection is the message parseFloat and floatEmitter's function give
+// a lexical outside xs:float's lexical space, formatted with that lexical.
+const floatRejection = "%q is not in the lexical space of xs:float, which cvc-datatype-valid clause 2.1 requires it to be in"
+
+// doubleRejection is the message parseDouble and doubleEmitter's function
+// give a lexical outside xs:double's lexical space, formatted with that
+// lexical.
+const doubleRejection = "%q is not in the lexical space of xs:double, which cvc-datatype-valid clause 2.1 requires it to be in"
 
 // floatVal is an xs:float value (§3.3.4): IEEE 754 binary32, so a Go float32 is
 // the exact underlying representation — it natively holds the whole value space
@@ -41,7 +52,7 @@ type doubleVal float64
 // binary32 round-to-nearest-ties-to-even, which strconv.ParseFloat with bitSize
 // 32 performs (it is IEEE 754-conformant, so an acceptable floatingPointRound).
 func parseFloat(lexical string, _ value.Context) (value.Value, error) {
-	f, err := parseFloating(lexical, 32, "xs:float")
+	f, err := parseFloating(lexical, 32, floatRejection)
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +62,7 @@ func parseFloat(lexical string, _ value.Context) (value.Value, error) {
 // parseDouble maps a double lexical to its value (f-doubleLexmap, §3.3.5.2):
 // binary64 round-to-nearest-ties-to-even via strconv.ParseFloat bitSize 64.
 func parseDouble(lexical string, _ value.Context) (value.Value, error) {
-	f, err := parseFloating(lexical, 64, "xs:double")
+	f, err := parseFloating(lexical, 64, doubleRejection)
 	if err != nil {
 		return nil, err
 	}
@@ -63,10 +74,11 @@ func parseDouble(lexical string, _ value.Context) (value.Value, error) {
 // special literals per specialRepValue (f-specRepVal), then rounds numerals to
 // the target precision. It returns the value as a float64 (a binary32 result is
 // a float64 that is exactly representable as a float32); the caller narrows.
-func parseFloating(lexical string, bitSize int, name string) (float64, error) {
+// rejection is the datatype's message for a lexical outside its lexical space,
+// floatRejection or doubleRejection.
+func parseFloating(lexical string, bitSize int, rejection string) (float64, error) {
 	if !floatingLexical.MatchString(lexical) {
-		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q is not in the lexical space of %s, which cvc-datatype-valid clause 2.1 requires it to be in", lexical, name)
+		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, rejection, lexical)
 	}
 
 	// specialRepValue (f-specRepVal): INF/+INF → +∞, -INF → −∞, NaN → NaN.
@@ -92,8 +104,7 @@ func parseFloating(lexical string, bitSize int, name string) (float64, error) {
 		if errors.Is(err, strconv.ErrRange) {
 			return f, nil
 		}
-		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q is not in the lexical space of %s, which cvc-datatype-valid clause 2.1 requires it to be in", lexical, name)
+		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, rejection, lexical)
 	}
 	return f, nil
 }
@@ -261,4 +272,109 @@ func floatingIdentical(a, b float64) bool {
 		return true
 	}
 	return math.Float64bits(a) == math.Float64bits(b)
+}
+
+// floatEmitter is the [value.Emitter] of xs:float's Mapping: the function it
+// emits is parseFloat over a float32.
+type floatEmitter struct{}
+
+// doubleEmitter is the [value.Emitter] of xs:double's Mapping: the function
+// it emits is parseDouble over a float64.
+type doubleEmitter struct{}
+
+// Emit answers ok only for target float32, with the function floatingSource
+// writes for it, rounding to binary32 under floatRejection.
+func (floatEmitter) Emit(target reflect.Type) (fn string, imports []string, ok bool) {
+	if target != reflect.TypeFor[float32]() {
+		return "", nil, false
+	}
+	return floatingSource("float32", 32, floatRejection), floatingImports(), true
+}
+
+// EmitAppend answers ok false for every target: package codegen asks none
+// for float32.
+func (floatEmitter) EmitAppend(reflect.Type) (fn string, imports []string, ok bool) {
+	return "", nil, false
+}
+
+// Emit answers ok only for target float64, with the function floatingSource
+// writes for it, rounding to binary64 under doubleRejection.
+func (doubleEmitter) Emit(target reflect.Type) (fn string, imports []string, ok bool) {
+	if target != reflect.TypeFor[float64]() {
+		return "", nil, false
+	}
+	return floatingSource("float64", 64, doubleRejection), floatingImports(), true
+}
+
+// EmitAppend answers ok false for every target: package codegen asks none
+// for float64.
+func (doubleEmitter) EmitAppend(reflect.Type) (fn string, imports []string, ok bool) {
+	return "", nil, false
+}
+
+// floatingImports returns the import paths floatingSource's function uses,
+// a new slice each call, so no caller can edit another's.
+func floatingImports() []string {
+	return []string{"github.com/kud360/goxsd8/xsderr", "math", "strconv"}
+}
+
+// floatingSource writes the function of floatEmitter and doubleEmitter, a
+// function literal returning target, float32 or float64, which decides as
+// parseFloating does at bitSize, 32 or 64, without a regular expression. It
+// maps INF and +INF to +Inf, -INF to -Inf and NaN to NaN before it reads any
+// numeral (f-specRepVal), so that strconv.ParseFloat's own spellings of
+// them, Inf, inf, Infinity and nan among them, never widen the lexical
+// space; it accepts every other lexical floatingLexical matches, a sign,
+// digits with at most one point, at least one of them a digit, then an
+// optional exponent of E or e, a sign and at least one digit, and rejects
+// every other one under ruleDatatypeValid and rejection, the datatype's
+// message; and it maps a numeral it accepts by one strconv.ParseFloat at
+// bitSize, never a float64 narrowed, which rounds the exact decimal once to
+// the nearest value, ties to even (f-floatLexmap, f-doubleLexmap), keeping
+// the ±Inf or signed zero it returns beside strconv.ErrRange, the one error
+// a numeral of that grammar draws.
+func floatingSource(target string, bitSize int, rejection string) string {
+	return fmt.Sprintf(`func(lexical []byte) (%[1]s, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = %[2]q
+	switch string(lexical) {
+	case "INF", "+INF":
+		return %[1]s(math.Inf(1)), nil
+	case "-INF":
+		return %[1]s(math.Inf(-1)), nil
+	case "NaN":
+		return %[1]s(math.NaN()), nil
+	}
+	// i is the index of the byte read next and digits counts the mantissa's
+	// digits; exponent counts the exponent's, and is 1 where there is none.
+	i, digits, exponent := 0, 0, 1
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		i++
+	}
+	for ; i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9'; i++ {
+		digits++
+	}
+	if i < len(lexical) && lexical[i] == '.' {
+		for i++; i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9'; i++ {
+			digits++
+		}
+	}
+	if i < len(lexical) && (lexical[i] == 'E' || lexical[i] == 'e') {
+		i, exponent = i+1, 0
+		if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+			i++
+		}
+		for ; i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9'; i++ {
+			exponent++
+		}
+	}
+	if digits == 0 || exponent == 0 || i < len(lexical) {
+		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %[3]q, lexical)
+	}
+	// strconv.ParseFloat reads every numeral the bytes above admit, so its
+	// one error is strconv.ErrRange, beside the ±Inf or signed zero a
+	// magnitude beyond the range rounds to.
+	v, _ := strconv.ParseFloat(string(lexical), %[4]d)
+	return %[1]s(v), nil
+}`, target, ruleDatatypeValid, rejection, bitSize)
 }

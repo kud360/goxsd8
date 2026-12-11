@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/kud360/goxsd8/codec"
+	"github.com/kud360/goxsd8/internal/deepequal"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 )
@@ -20,7 +21,7 @@ import (
 // for the JSON the census reads.
 type FastSummary struct {
 	// Equal counts the cases whose generated Decode<N> returned no error and
-	// a value reflect.DeepEqual to the one codec.Decode returned.
+	// a value deepequal.Equal to the one codec.Decode returned.
 	Equal int
 	// NoEntry holds one Tally per declaration shape ([Shape]) of the cases
 	// whose type's package declares no Decode<N> for it, in the order the
@@ -32,7 +33,7 @@ type FastSummary struct {
 	// met each.
 	Punted []Tally
 	// Unequal holds the cases whose Decode<N> returned no error and a value
-	// reflect.DeepEqual does not report equal to codec.Decode's.
+	// deepequal.Equal does not report equal to codec.Decode's.
 	Unequal []string
 	// Failed holds the cases whose Decode<N> panicked, or returned an error
 	// errors.Is does not report as errors.ErrUnsupported, or one it does
@@ -111,14 +112,14 @@ const (
 )
 
 // fastOutcomeOf classifies k's Decode<N> on data against v, the *T k's
-// decode returned for data. The equality is reflect.DeepEqual of the N
-// Decode<N> returns and *v, the one #4319's ruling makes each fast golden's
-// differential (checkEntry) use, and not the round trip's same; it differs
-// from checkEntry in that v comes from codec.Decode under k's bound options
-// and codec.WithURI, where checkEntry calls codec.Decode with no option, as
+// decode returned for data. The equality is deepequal.Equal of the N
+// Decode<N> returns and *v, as its package doc states it, and not the round
+// trip's same. It differs from a fast golden's differential
+// (checkEntry) in that v comes from codec.Decode under k's bound options and
+// codec.WithURI, where checkEntry calls codec.Decode with no option, as
 // codegen's doc "# The Emitter seam" states the entry's agreement. A punt is
-// checked to come with the zero N, as that section requires; that its error
-// wraps errors.ErrUnsupported "and nothing else" is not checked.
+// checked to come with the zero N, by isZero, as that section requires; that
+// its error wraps errors.ErrUnsupported "and nothing else" is not checked.
 func fastOutcomeOf(k Codec, data []byte, v any) fastOutcome {
 	if k.fast == nil {
 		return fastNoEntry
@@ -133,7 +134,7 @@ func fastOutcomeOf(k Codec, data []byte, v any) fastOutcome {
 		}
 		return fastPunted
 	}
-	if !reflect.DeepEqual(got, reflect.ValueOf(v).Elem().Interface()) {
+	if !deepequal.Equal(got, reflect.ValueOf(v).Elem().Interface()) {
 		return fastUnequal
 	}
 	return fastEqual
@@ -152,11 +153,12 @@ func callFast(fast func([]byte) (any, error), data []byte) (v any, err error, pa
 	return v, err, false
 }
 
-// isZero reports whether v, an N boxed as an any, is N's zero value; an N
-// that is an interface type boxes its zero value as nil.
+// isZero reports whether v, an N boxed as an any, is N's zero value, as
+// deepequal.Equal compares them; an N that is an interface type boxes its
+// zero value as nil.
 func isZero(v any) bool {
 	rv := reflect.ValueOf(v)
-	return !rv.IsValid() || rv.IsZero()
+	return !rv.IsValid() || deepequal.Equal(v, reflect.Zero(rv.Type()).Interface())
 }
 
 // documentShape returns the [Shape] of the top-level element declaration of
