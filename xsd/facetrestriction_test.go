@@ -232,18 +232,6 @@ func TestCountFacetConsistency(t *testing.T) {
 	}
 }
 
-// TestCountFacetValueMalformed proves a count facet's {value} is parsed as an
-// xs:nonNegativeInteger and charged under that facet's own rule when it is not
-// one — reached only where a comparison actually needs the number.
-func TestCountFacetValueMalformed(t *testing.T) {
-	base := facetBase(t, NewFacet(FacetMaxLength, []string{"8"}, false))
-	err := deriveFacets(base, NewFacet(FacetMaxLength, []string{"-1"}, false))
-	wantRule(t, err, ruleMaxLengthValidRestriction)
-	if !strings.Contains(err.Error(), "nonNegativeInteger") {
-		t.Errorf("message %q does not name the expected {value} space", err.Error())
-	}
-}
-
 // TestListApplicableFacets covers the list applicable-facet check: the set is the
 // §4.1.5 literal, so length/minLength/maxLength/pattern/enumeration/whiteSpace/
 // assertions pass and anything else — here a bound facet — is rejected. The

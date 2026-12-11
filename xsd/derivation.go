@@ -181,6 +181,13 @@ const (
 //     consistency SCCs minLength ≤ maxLength and fractionDigits ≤ totalDigits).
 //     These are the part of cos-st-restricts clause 1.3.2 / 2.2.2.5 / 3.2.2.5
 //     decidable without a value space.
+//   - the same clauses' demand that each own count or scale facet's {value} lie
+//     in its value type — xs:positiveInteger for totalDigits (Datatypes
+//     §4.3.11.1), xs:nonNegativeInteger for length, minLength, maxLength and
+//     fractionDigits, xs:integer for maxScale and minScale — whether or not the
+//     base carries that kind. GAP(xsd): a {value} outside its value type is
+//     charged under the facet's own valid-restriction rule, not under
+//     cos-st-restricts; owned by #1851.
 //   - maxInclusive-maxExclusive (§4.3.8.4) and minInclusive-minExclusive
 //     (§4.3.9.4), which forbid specifying both bounds of one side at one
 //     derivation step. They read which facets t's own step specifies and no
@@ -239,17 +246,18 @@ func (t *SimpleType) CheckDerivation(r TypeResolver) error {
 	// checkAtomicGraph; 2.2.1.2 and 3.2.1.2 in checkListGraph and
 	// checkUnionGraph, the former deferred until builtin.Seed modeled the
 	// anonymous intermediate list); the scale facets in checkScaleFacets; the
-	// count- and token-valued SCCs in checkFacetRestrictions, the same-step
-	// bound pairs in its checkSameStepBoundPairs, length-minLength-maxLength
-	// 1.1/2.1 in checkLengthCoexistence and 1.2/2.2 in
-	// checkLengthDerivationHistory, whose GAP marker carries the readings and
-	// the consumer list (1.2/2.2 waited on #319's anonymous intermediate list);
-	// the list/union applicable sets in checkVarietyApplicableFacets. The
-	// absent-{variety} rejection is #480's. The once-only charge and the
-	// verbatim src-resolve error the doc states are STYLE E2's. The method is
-	// exported because one implementation serving both callers keeps the rule
-	// single (STYLE T5/T4); the conformance datatypes lane is the second
-	// Schema-less caller.
+	// count- and token-valued SCCs in checkFacetRestrictions; the own count and
+	// scale {value} reads in checkCountRestriction and checkScaleValueRestriction,
+	// through countValue and scaleValue; the same-step bound pairs in its
+	// checkSameStepBoundPairs, length-minLength-maxLength 1.1/2.1 in
+	// checkLengthCoexistence and 1.2/2.2 in checkLengthDerivationHistory, whose
+	// GAP marker carries the readings and the consumer list (1.2/2.2 waited on
+	// #319's anonymous intermediate list); the list/union applicable sets in
+	// checkVarietyApplicableFacets. The absent-{variety} rejection is #480's. The
+	// once-only charge and the verbatim src-resolve error the doc states are STYLE
+	// E2's. The method is exported because one implementation serving both callers
+	// keeps the rule single (STYLE T5/T4); the conformance datatypes lane is the
+	// second Schema-less caller.
 	//
 	// Ordering: Schema.checkSimpleBaseAcyclic charges st-props-correct clause 2
 	// in finalize's Phase B, and Schema.checkUnionMembershipAcyclic charges
@@ -779,15 +787,18 @@ func checkScaleFacets(r TypeResolver, t, base *SimpleType) error {
 // checkScaleValueRestriction charges maxScale-valid-restriction (§4.2.4) or
 // minScale-valid-restriction (§4.3.4): a restriction's own scale facet {value}
 // may not relax the base's effective same-kind {value}. maxScale may only move
-// down (own > base is the violation), minScale only up (own < base). Both are
-// vacuous when the base has no effective facet of this kind, or when t declares
-// no own facet of this kind (an inherited-only facet equals the base's effective
-// value and cannot cross it).
+// down (own > base is the violation), minScale only up (own < base). Both
+// comparisons are vacuous when t declares no own facet of this kind (an
+// inherited-only facet equals the base's effective value and cannot cross it),
+// or when the base has no effective facet of this kind. It reads t's own
+// {value} through scaleValue before it looks at the base, so an own {value}
+// outside xs:integer is charged whether or not the base carries the kind: the
+// value-type demand CheckDerivation's doc states.
+//
+// GAP(xsd): that out-of-space own {value} is charged under rule, which states
+// only the comparison with the base's {value}; which rule it takes is owned by
+// #1851.
 func checkScaleValueRestriction(loc xsderr.Loc, t *SimpleType, baseEff []EffectiveFacet, kind FacetKind, rule xsderr.Rule) error {
-	baseF, ok := findEffectiveFacet(baseEff, kind)
-	if !ok {
-		return nil
-	}
 	ownF, ok := findFacet(t.ownFacets, kind)
 	if !ok {
 		return nil
@@ -795,6 +806,10 @@ func checkScaleValueRestriction(loc xsderr.Loc, t *SimpleType, baseEff []Effecti
 	ownV, err := scaleValue(ownF, loc, rule)
 	if err != nil {
 		return err
+	}
+	baseF, ok := findEffectiveFacet(baseEff, kind)
+	if !ok {
+		return nil
 	}
 	baseV, err := scaleValue(baseF, loc, rule)
 	if err != nil {
@@ -978,14 +993,17 @@ func checkSameStepBoundPair(t *SimpleType, inclusive, exclusive FacetKind, rule 
 // checkCountRestriction charges one of the five count-valued "<facet> valid
 // restriction" SCCs (§4.3.1.4, §4.3.2.4, §4.3.3.4, §4.3.11.4, §4.3.12.4): a
 // restriction's own {value} for kind may not relax the base's effective
-// same-kind {value}, where "relax" is per-kind (countRelaxes). Vacuous when the
-// base has no effective facet of this kind, or when t declares no own facet of
-// this kind.
+// same-kind {value}, where "relax" is per-kind (countRelaxes). The comparison is
+// vacuous when t declares no own facet of this kind, or when the base has no
+// effective facet of this kind. It reads t's own {value} through countValue
+// before it looks at the base, so an own {value} outside its facet's value type
+// is charged whether or not the base carries the kind: the value-type demand
+// CheckDerivation's doc states.
+//
+// GAP(xsd): that out-of-space own {value}, a totalDigits of 0 among them, is
+// charged under rule, which states only the comparison with the base's {value};
+// which rule it takes is owned by #1851.
 func checkCountRestriction(loc xsderr.Loc, t *SimpleType, baseEff []EffectiveFacet, kind FacetKind, rule xsderr.Rule) error {
-	baseF, ok := findEffectiveFacet(baseEff, kind)
-	if !ok {
-		return nil
-	}
 	ownF, ok := findFacet(t.ownFacets, kind)
 	if !ok {
 		return nil
@@ -993,6 +1011,10 @@ func checkCountRestriction(loc xsderr.Loc, t *SimpleType, baseEff []EffectiveFac
 	ownV, err := countValue(ownF, loc, rule)
 	if err != nil {
 		return err
+	}
+	baseF, ok := findEffectiveFacet(baseEff, kind)
+	if !ok {
+		return nil
 	}
 	baseV, err := countValue(baseF, loc, rule)
 	if err != nil {
@@ -1502,25 +1524,28 @@ func singleValue(f Facet) (string, bool) {
 	return f.values[0], true
 }
 
-// countValue reads a count facet's single xs:nonNegativeInteger {value} (length,
-// minLength, maxLength, totalDigits, fractionDigits). xs:nonNegativeInteger is
-// unbounded (Datatypes §3.4.20), so a literal past math.MaxInt is a valid
-// {value} and is returned whole, never charged. Like scaleValue it treats a
-// wrong value count, or a literal that is not an integer or is negative, as a
-// real validity rejection charged under rule as an *xsderr.Error — that {value}
-// is user-supplied schema lexical data reachable through the public
-// NewFacet/NewSimpleType API — mirroring value/facets.go's facetCount, which
-// reads the identical {value}s at instance-validation time.
+// countValue reads a count facet's single {value} against its value type, the
+// one CheckDerivation's doc names for each count kind. Both value types are
+// unbounded (Datatypes §3.4.20, §3.4.25), so a literal past math.MaxInt is a
+// valid {value} and is returned whole, never charged. Like scaleValue it treats
+// a wrong value count, or a literal that is not an integer or is below its
+// type's least value, as a real validity rejection charged under rule as an
+// *xsderr.Error — that {value} is user-supplied schema lexical data reachable
+// through the public NewFacet/NewSimpleType API.
 func countValue(f Facet, loc xsderr.Loc, rule xsderr.Rule) (integerLiteral, error) {
 	v, ok := singleValue(f)
 	if !ok {
 		return "", xsderr.New(rule, loc,
 			"%s facet must carry exactly one value, has %d", f.kind, len(f.values))
 	}
+	valueType, least := "nonNegativeInteger", int64(0)
+	if f.kind == FacetTotalDigits {
+		valueType, least = "positiveInteger", 1
+	}
 	n, ok := new(big.Int).SetString(v, 10)
-	if !ok || n.Sign() < 0 {
+	if !ok || n.Cmp(big.NewInt(least)) < 0 {
 		return "", xsderr.New(rule, loc,
-			"%s facet value %q is not a nonNegativeInteger", f.kind, v)
+			"the %s facet's {value} %q is not a %s, so %s cannot be decided against it", f.kind, v, valueType, rule)
 	}
 	return integerLiteral(v), nil
 }
