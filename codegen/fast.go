@@ -1294,18 +1294,12 @@ type digits struct {
 
 // digitsOf is the digits stage of f, a totalDigits or fractionDigits facet,
 // ok false where its {value} is not one decimal integer from 0 to
-// math.MaxInt32, which a rendered int constant holds on every GOARCH, or is a
-// totalDigits of 0, which the parser refuses as no xs:positiveInteger: that
+// math.MaxInt32, which a rendered int constant holds on every GOARCH: that
 // declines the fast function, never fails Generate, since codec.Decode, not
-// Generate, answers for the type. Past that decline every totalDigits limit
-// is 1 or more, under which countDigits' count of 1 for zero and a count of 0
-// decide alike.
-//
-// GAP(xsd): totalDigits {value} 0 — xsd.SchemaBuilder.Finalize admits it,
-// reading the {value} as an xs:nonNegativeInteger where Datatypes §4.3.11.1
-// makes it an xs:positiveInteger, so digitsOf declines it rather than render
-// a stage for a schema the spec forbids; TestDigitsOf pins the decline
-// (#4616).
+// Generate, answers for the type. Every totalDigits limit a finalized schema
+// hands it is 1 or more, since xsd.SchemaBuilder.Finalize refuses a totalDigits
+// {value} outside xs:positiveInteger (Datatypes §4.3.11.1), and under such a
+// limit countDigits' count of 1 for zero and a count of 0 decide alike.
 func digitsOf(f xsd.Facet) (digits, bool) {
 	values := f.Values()
 	if len(values) != 1 {
@@ -1313,7 +1307,7 @@ func digitsOf(f xsd.Facet) (digits, bool) {
 	}
 	fraction := f.Kind() == xsd.FacetFractionDigits
 	limit, err := strconv.ParseInt(values[0], 10, 32)
-	if err != nil || limit < 0 || limit == 0 && !fraction {
+	if err != nil || limit < 0 {
 		return digits{}, false
 	}
 	return digits{fraction: fraction, limit: int(limit)}, true

@@ -146,3 +146,98 @@ func TestIntegerFacetValuePastMaxInt(t *testing.T) {
 		})
 	}
 }
+
+// TestFacetValueOutsideValueType pins the read of each own count and scale
+// facet's {value} against the value type CheckDerivation's doc names for its
+// kind, through both CheckDerivation (newCheckedSimpleType) and
+// SchemaBuilder.Finalize. msg, when set, is the charge's whole Msg.
+//
+// GAP(xsd): the rejecting rows pin the facet's own valid-restriction rule, the
+// interim charge for a {value} outside its value type; which rule it takes is
+// owned by #1851.
+func TestFacetValueOutsideValueType(t *testing.T) {
+	str := mustPrim(t, "string")
+	dec := mustPrim(t, "decimal")
+	pdec := mustPrim(t, "precisionDecimal")
+	f := func(kind FacetKind, value string) Facet { return NewFacet(kind, []string{value}, false) }
+	notCount := func(kind FacetKind, value, valueType string, rule xsderr.Rule) string {
+		return "the " + kind.String() + " facet's {value} \"" + value + "\" is not a " + valueType + ", so " + string(rule) + " cannot be decided against it"
+	}
+
+	cases := []struct {
+		name string
+		prim *SimpleType
+		base []Facet // nil: own restricts prim directly
+		own  []Facet
+		rule xsderr.Rule // "" means accepted
+		msg  string
+	}{
+		// --- totalDigits: a positiveInteger, so 0 is outside it ---
+		{name: "totalDigits 0 lone", prim: dec, own: []Facet{f(FacetTotalDigits, "0")},
+			rule: ruleTotalDigitsValidRestriction, msg: notCount(FacetTotalDigits, "0", "positiveInteger", ruleTotalDigitsValidRestriction)},
+		{name: "totalDigits 0 narrowing totalDigits 5", prim: dec, base: []Facet{f(FacetTotalDigits, "5")}, own: []Facet{f(FacetTotalDigits, "0")},
+			rule: ruleTotalDigitsValidRestriction, msg: notCount(FacetTotalDigits, "0", "positiveInteger", ruleTotalDigitsValidRestriction)},
+		{name: "totalDigits -1 under totalDigits 5", prim: dec, base: []Facet{f(FacetTotalDigits, "5")}, own: []Facet{f(FacetTotalDigits, "-1")},
+			rule: ruleTotalDigitsValidRestriction, msg: notCount(FacetTotalDigits, "-1", "positiveInteger", ruleTotalDigitsValidRestriction)},
+		{name: "totalDigits abc lone", prim: dec, own: []Facet{f(FacetTotalDigits, "abc")},
+			rule: ruleTotalDigitsValidRestriction, msg: notCount(FacetTotalDigits, "abc", "positiveInteger", ruleTotalDigitsValidRestriction)},
+		{name: "totalDigits 1 lone", prim: dec, own: []Facet{f(FacetTotalDigits, "1")}},
+
+		// --- the other count facets: a nonNegativeInteger, so 0 is inside it ---
+		{name: "fractionDigits 0 lone", prim: dec, own: []Facet{f(FacetFractionDigits, "0")}},
+		{name: "fractionDigits -1 lone", prim: dec, own: []Facet{f(FacetFractionDigits, "-1")},
+			rule: ruleFractionDigitsValidRestriction, msg: notCount(FacetFractionDigits, "-1", "nonNegativeInteger", ruleFractionDigitsValidRestriction)},
+		{name: "length -1 lone", prim: str, own: []Facet{f(FacetLength, "-1")},
+			rule: ruleLengthValidRestriction, msg: notCount(FacetLength, "-1", "nonNegativeInteger", ruleLengthValidRestriction)},
+		{name: "minLength -1 lone", prim: str, own: []Facet{f(FacetMinLength, "-1")},
+			rule: ruleMinLengthValidRestriction, msg: notCount(FacetMinLength, "-1", "nonNegativeInteger", ruleMinLengthValidRestriction)},
+		{name: "maxLength abc lone", prim: str, own: []Facet{f(FacetMaxLength, "abc")},
+			rule: ruleMaxLengthValidRestriction, msg: notCount(FacetMaxLength, "abc", "nonNegativeInteger", ruleMaxLengthValidRestriction)},
+		{name: "maxLength -1 under maxLength 8", prim: str, base: []Facet{f(FacetMaxLength, "8")}, own: []Facet{f(FacetMaxLength, "-1")},
+			rule: ruleMaxLengthValidRestriction, msg: notCount(FacetMaxLength, "-1", "nonNegativeInteger", ruleMaxLengthValidRestriction)},
+
+		// --- the scale facets: an integer ---
+		{name: "maxScale abc lone", prim: pdec, own: []Facet{f(FacetMaxScale, "abc")},
+			rule: ruleMaxScaleValidRestriction, msg: `maxScale facet value "abc" is not an integer`},
+		{name: "minScale abc lone", prim: pdec, own: []Facet{f(FacetMinScale, "abc")},
+			rule: ruleMinScaleValidRestriction, msg: `minScale facet value "abc" is not an integer`},
+		{name: "minScale -1 lone", prim: pdec, own: []Facet{f(FacetMinScale, "-1")}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			base := c.prim
+			if c.base != nil {
+				var err error
+				base, err = newCheckedSimpleType(xsderr.Loc{}, QName{Space: "urn:test", Local: "base"},
+					RestrictionDerivation{}, c.prim, c.base, nil)
+				if err != nil {
+					t.Fatalf("build base: %v", err)
+				}
+			}
+			name := QName{Space: "urn:test", Local: "derived"}
+			_, checkErr := newCheckedSimpleType(xsderr.Loc{}, name, RestrictionDerivation{}, base, c.own, nil)
+			derived, err := NewSimpleType(xsderr.Loc{}, name, RestrictionDerivation{}, OwnedSimpleType{Definition: base}, c.own, nil)
+			if err != nil {
+				t.Fatalf("NewSimpleType: %v", err)
+			}
+			b := NewSchemaBuilder()
+			b.AddType(derived)
+			_, finalizeErr := b.Finalize()
+			for _, got := range []struct {
+				via string
+				err error
+			}{{"CheckDerivation", checkErr}, {"Finalize", finalizeErr}} {
+				if c.rule == "" {
+					if got.err != nil {
+						t.Errorf("%s rejected the restriction: %v", got.via, got.err)
+					}
+					continue
+				}
+				var xe *xsderr.Error
+				if !errors.As(got.err, &xe) || xe.Rule != c.rule || xe.Msg != c.msg {
+					t.Errorf("%s = %v, want [%s] %s", got.via, got.err, c.rule, c.msg)
+				}
+			}
+		})
+	}
+}

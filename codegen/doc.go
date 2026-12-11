@@ -1207,52 +1207,50 @@
 // inclusive bounds, of which it needs none, since big.Int holds every integer and no Go range needs
 // guarding. One over big.Rat must have no facet but a whiteSpace collapse, a pattern, totalDigits,
 // fractionDigits, minInclusive, minExclusive, maxInclusive, maxExclusive and an enumeration. A
-// totalDigits of one of these three must have a {value} from 1, and a fractionDigits one from 0, to
-// 2147483647. One over []byte, the Go type "Simple types" gives xs:hexBinary and xs:base64Binary, must
-// have no facet but a whiteSpace collapse, a length, minLength and maxLength whose {value} a Go int
-// holds, a pattern each of whose values regex.Translate translates and whose translations, joined, the
-// standard-library regexp compiles, and an enumeration. One over float32 or float64, the Go types
-// "Simple types" gives xs:float and xs:double, must have no facet but a whiteSpace collapse, a pattern
-// each of whose values regex.Translate translates and whose translations, joined, the standard-library
-// regexp compiles, a minInclusive, minExclusive, maxInclusive and maxExclusive whose {value}, folded by
-// the Canonical of the governing mapping value.Backend's doc names for the facet, the type's own
-// governing mapping parses and renders back by its own Canonical with no error, and an enumeration. An
-// enumeration of one of these five, or of a type whose {primitive type definition} is xs:string or
-// xs:anyURI, must have each member, normalized under the whiteSpace in force on the {base type
-// definition} of the type declaring the facet, map, under the governing mapping value.Backend's doc
-// names for the facet, to a value that mapping's Canonical folds to a canonical integer, over big.Rat to
-// a canonical decimal, over []byte, float32 and float64 to a form the type's own governing mapping
-// parses and renders back by its own Canonical with no error, and over string to any string. A
-// declaration whose type, one of whose complex type's leaf types, or whose list's {item type
-// definition}, has an enumeration over a Go type the sentences above admit none for, a totalDigits of
-// {value} 0, a totalDigits or fractionDigits whose {value} exceeds 2147483647, an assertion, or a
-// pattern that regex.Translate or regexp refuses, therefore gets no fast function, and neither does one
-// whose list type has an assertion, a pattern that regex.Translate or regexp refuses, or an enumeration
-// the list bullet above does not admit. GAP(xsd): xsd.SchemaBuilder.Finalize builds a schema holding a
-// totalDigits of {value} 0, which Datatypes §4.3.11.1 forbids by making that {value} an
-// xs:positiveInteger, and Generate declines its fast function rather than refuse it (#4616). The fast
-// function of an atomic simple type whose {primitive type definition} is xs:string or xs:anyURI chains
-// the whiteSpace stage of its facet's {value}, none for preserve, each #x9, #xA and #xD made #x20 for
-// replace, and that and then each run of #x20 made one and none leading or trailing for collapse
-// (rf-whiteSpace, Datatypes §4.3.6), then a pattern stage per derivation step that has pattern facets,
-// in {facets} order, each matching the whole normalized value against one regexp compiled at generation
-// time from its step's values, translated by regex.Translate, as the branches of one, so a value must
-// match one of each step's values (cvc-datatype-valid clause 1, cvc-pattern-valid), then the Emitter's
-// function, and then a stage per length, minLength, maxLength and enumeration: a length stage measures
-// the string that function returns in characters, Unicode code points and not bytes (cvc-length-valid,
-// cvc-minLength-valid and cvc-maxLength-valid, clause 1.1 each), and an enumeration stage compares that
-// string with each member, folded at generation time, by Go's ==, which decides as codec's runtime path
-// does where the backend's string values are equal exactly when their Canonical forms are, as strict's
-// are. That of any other atomic simple type chains the whiteSpace stage collapse; then, for an integer,
-// the pattern stage of xs:integer's pattern, compiled at generation time from regex.Translate's output
-// into a standard-library regexp; then, for an integer, big.Rat, []byte, float32, float64, bool or a
-// datatype struct, a pattern stage per other derivation step that has pattern facets, in {facets} order,
-// each compiled from its step's values as a string's is, so a value must match one of each step's
-// values, and an integer xs:integer's pattern too (cvc-pattern-valid), and is charged a pattern it fails
-// before the Emitter's function and every other stage, as codec's runtime path charges it; then, for an
-// integer, the Emitter's function, a stage per bound facet, comparing sign and digits with the bound's
-// {value} folded to a canonical integer, a stage per enumeration, comparing as the bound stages do with
-// each member folded at generation time to a canonical integer, and a stage per totalDigits; and, for
+// totalDigits or fractionDigits of one of these three must have a {value} to 2147483647, which
+// xsd.SchemaBuilder.Finalize admits from 1 for a totalDigits and from 0 for a fractionDigits. One over
+// []byte, the Go type "Simple types" gives xs:hexBinary and xs:base64Binary, must have no facet but a
+// whiteSpace collapse, a length, minLength and maxLength whose {value} a Go int holds, a pattern each of
+// whose values regex.Translate translates and whose translations, joined, the standard-library regexp
+// compiles, and an enumeration. One over float32 or float64, the Go types "Simple types" gives xs:float
+// and xs:double, must have no facet but a whiteSpace collapse, a pattern each of whose values
+// regex.Translate translates and whose translations, joined, the standard-library regexp compiles, a
+// minInclusive, minExclusive, maxInclusive and maxExclusive whose {value}, folded by the Canonical of
+// the governing mapping value.Backend's doc names for the facet, the type's own governing mapping parses
+// and renders back by its own Canonical with no error, and an enumeration. An enumeration of one of
+// these five, or of a type whose {primitive type definition} is xs:string or xs:anyURI, must have each
+// member, normalized under the whiteSpace in force on the {base type definition} of the type declaring
+// the facet, map, under the governing mapping value.Backend's doc names for the facet, to a value that
+// mapping's Canonical folds to a canonical integer, over big.Rat to a canonical decimal, over []byte,
+// float32 and float64 to a form the type's own governing mapping parses and renders back by its own
+// Canonical with no error, and over string to any string. A declaration whose type, one of whose complex
+// type's leaf types, or whose list's {item type definition}, has an enumeration over a Go type the
+// sentences above admit none for, a totalDigits or fractionDigits whose {value} exceeds 2147483647, an
+// assertion, or a pattern that regex.Translate or regexp refuses, therefore gets no fast function, and
+// neither does one whose list type has an assertion, a pattern that regex.Translate or regexp refuses,
+// or an enumeration the list bullet above does not admit. The fast function of an atomic simple type
+// whose {primitive type definition} is xs:string or xs:anyURI chains the whiteSpace stage of its facet's
+// {value}, none for preserve, each #x9, #xA and #xD made #x20 for replace, and that and then each run of
+// #x20 made one and none leading or trailing for collapse (rf-whiteSpace, Datatypes §4.3.6), then a
+// pattern stage per derivation step that has pattern facets, in {facets} order, each matching the whole
+// normalized value against one regexp compiled at generation time from its step's values, translated by
+// regex.Translate, as the branches of one, so a value must match one of each step's values
+// (cvc-datatype-valid clause 1, cvc-pattern-valid), then the Emitter's function, and then a stage per
+// length, minLength, maxLength and enumeration: a length stage measures the string that function returns
+// in characters, Unicode code points and not bytes (cvc-length-valid, cvc-minLength-valid and
+// cvc-maxLength-valid, clause 1.1 each), and an enumeration stage compares that string with each member,
+// folded at generation time, by Go's ==, which decides as codec's runtime path does where the backend's
+// string values are equal exactly when their Canonical forms are, as strict's are. That of any other
+// atomic simple type chains the whiteSpace stage collapse; then, for an integer, the pattern stage of
+// xs:integer's pattern, compiled at generation time from regex.Translate's output into a
+// standard-library regexp; then, for an integer, big.Rat, []byte, float32, float64, bool or a datatype
+// struct, a pattern stage per other derivation step that has pattern facets, in {facets} order, each
+// compiled from its step's values as a string's is, so a value must match one of each step's values, and
+// an integer xs:integer's pattern too (cvc-pattern-valid), and is charged a pattern it fails before the
+// Emitter's function and every other stage, as codec's runtime path charges it; then, for an integer,
+// the Emitter's function, a stage per bound facet, comparing sign and digits with the bound's {value}
+// folded to a canonical integer, a stage per enumeration, comparing as the bound stages do with each
+// member folded at generation time to a canonical integer, and a stage per totalDigits; and, for
 // big.Rat, the Emitter's function and then a stage per bound facet and per enumeration, comparing in
 // xs:decimal's value space the sign, integer digits and fractional digits of the lexical that function
 // accepted with the bound's {value}, or each member, folded to a canonical decimal, and a stage per
