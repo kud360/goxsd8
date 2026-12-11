@@ -3319,8 +3319,10 @@ func floatStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]f
 // string, by kind, answering the stages the fast file emits around an
 // Emitter's function, or ok false where the package doc's "# The Emitter
 // seam" says st gets no fast function. It first declines st unless its
-// {primitive type definition} is, by identity, the schema's builtin
-// xs:string: goshape.AtomicType gives xs:anyURI and the special types
+// {primitive type definition} is, by identity, the schema's builtin xs:string
+// or its builtin xs:anyURI, the two primitives whose length
+// cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid clause 1.1
+// measure in characters: goshape.AtomicType gives the special types
 // AtomicString too. It records the role identityRole finds on st's {base type
 // definition} chain and declines nothing for it; the package doc's "# The
 // Emitter seam" states what a fast function does with the role. Its one
@@ -3334,9 +3336,10 @@ func floatStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]f
 // form; each length and enumeration stage at its {facets} position; and any
 // other facet, an assertion among them, declines st.
 func stringStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) (stringStages, []*regexp.Regexp, bool, error) {
-	builtin, _ := schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"})
+	str, _ := schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"})
+	uri, _ := schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "anyURI"})
 	primitive, err := st.Primitive(schema)
-	if err != nil || primitive == nil || xsd.TypeDefinition(primitive) != builtin {
+	if err != nil || primitive == nil || xsd.TypeDefinition(primitive) != str && xsd.TypeDefinition(primitive) != uri {
 		return stringStages{}, nil, false, err
 	}
 	role, err := identityRole(schema, st)
@@ -3699,8 +3702,8 @@ func foldMembers(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd
 // their Kind, which would admit any string, struct, slice or float Scalar.
 // []byte is AtomicHexBinary's and AtomicBase64Binary's, float32
 // AtomicFloat32's and float64 AtomicFloat64's. string is AtomicString's, which
-// goshape also gives xs:anyURI and the special types, so stringStagesOf, not
-// fastTarget, admits only xs:string's derivations.
+// goshape also gives the special types, so stringStagesOf, not fastTarget,
+// admits only xs:string's and xs:anyURI's derivations.
 func fastTarget(a goshape.Atomic) (reflect.Type, bool) {
 	if slices.Contains(fastDatatypes, a) {
 		return a.Struct()
