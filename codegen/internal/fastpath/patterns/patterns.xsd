@@ -1,0 +1,111 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="urn:patterns" targetNamespace="urn:patterns"
+           elementFormDefault="qualified">
+  <xs:element name="flag" type="word"/>
+  <xs:element name="yes">
+    <xs:simpleType>
+      <xs:restriction base="word">
+        <xs:pattern value="t.*"/>
+        <xs:pattern value="1"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="day">
+    <xs:simpleType>
+      <xs:restriction base="xs:date">
+        <xs:pattern value="2\d{3}-.*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="noon">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:pattern value=".*T12:.*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="clock">
+    <xs:simpleType>
+      <xs:restriction base="xs:time">
+        <xs:pattern value="([01]\d|2[0-3]):\d\d:\d\d"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="firstHalf">
+    <xs:simpleType>
+      <xs:restriction base="xs:gYearMonth">
+        <xs:pattern value="\d{4}-0[1-6]"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="modern">
+    <xs:simpleType>
+      <xs:restriction base="xs:gYear">
+        <xs:pattern value="19\d\d"/>
+        <xs:pattern value="20\d\d"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="december">
+    <xs:simpleType>
+      <xs:restriction base="xs:gMonthDay">
+        <xs:pattern value="--12-\d\d.*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="early">
+    <xs:simpleType>
+      <xs:restriction base="xs:gDay">
+        <xs:pattern value="---0\d"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="spring">
+    <xs:simpleType>
+      <xs:restriction base="xs:gMonth">
+        <xs:pattern value="--0[3-5]"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="newYear">
+    <xs:simpleType>
+      <xs:restriction base="xs:date">
+        <xs:pattern value="\d{4}-01-01"/>
+        <xs:maxInclusive value="2030-01-01"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="utc">
+    <xs:simpleType>
+      <xs:restriction base="zoned">
+        <xs:pattern value=".*Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="log">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="at" type="stamp" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="done" type="word"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:simpleType name="word">
+    <xs:restriction base="xs:boolean">
+      <xs:pattern value="true|false"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="zoned">
+    <xs:restriction base="xs:date">
+      <xs:whiteSpace value="collapse"/>
+      <xs:explicitTimezone value="optional"/>
+      <xs:pattern value="2.*"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="stamp">
+    <xs:restriction base="xs:dateTime">
+      <xs:pattern value="\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

@@ -10,6 +10,7 @@ import (
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
 	"math/big"
+	"regexp"
 	"slices"
 )
 
@@ -67,7 +68,38 @@ func decodeCollapsed(lexical []byte) (Collapsed, error) {
 	return Collapsed(v), err
 }
 
-// DecodeDurations is generated from element {urn:durations}durations declared at durations.xsd:12:3.
+// DecodeYearly is generated from element {urn:durations}yearly declared at durations.xsd:12:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeYearly(data []byte) (Yearly, error) {
+	var zero Yearly
+	lexical, _, ok := rootContent(data, "urn:durations", "yearly")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeYearly(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeYearly is generated from element {urn:durations}yearly declared at durations.xsd:12:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its type's pattern facets, then maps it to a Yearly.
+func decodeYearly(lexical []byte) (Yearly, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Yearly
+	if !patternYearly.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parsePeriod(normalized)
+	return Yearly(v), err
+}
+
+// DecodeDurations is generated from element {urn:durations}durations declared at durations.xsd:19:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -85,7 +117,7 @@ func DecodeDurations(data []byte) (Durations, error) {
 	return v, nil
 }
 
-// decodeDurations is generated from element {urn:durations}durations declared at durations.xsd:12:3.
+// decodeDurations is generated from element {urn:durations}durations declared at durations.xsd:19:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // then maps each to an element of a Durations.
 func decodeDurations(lexical []byte) (Durations, error) {
@@ -100,7 +132,7 @@ func decodeDurations(lexical []byte) (Durations, error) {
 	return v, nil
 }
 
-// DecodeSpan is generated from element {urn:durations}span declared at durations.xsd:17:3.
+// DecodeSpan is generated from element {urn:durations}span declared at durations.xsd:24:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -285,6 +317,10 @@ func parsePeriod(lexical []byte) (struct {
 	return v, nil
 }
 
+// patternYearly is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternYearly = regexp.MustCompile("(?:\\A(?:P\\p{Nd}+Y|PT[^\\n\\r]*)\\z)")
+
 // decodeDurationsItem collapses the whiteSpace of a lexical, then maps it to a
 // value of type Duration.
 func decodeDurationsItem(lexical []byte) (Duration, error) {
@@ -392,6 +428,9 @@ func countItems(lexical []byte) int {
 	}
 	return n
 }
+
+// rulePatternValid is pattern Valid (Datatypes §4.3.4.4).
+const rulePatternValid xsderr.Rule = "cvc-pattern-valid"
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,
 // Datatypes §4.3.6): each #x9, #xA and #xD is #x20, each run of #x20 is one,

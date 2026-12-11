@@ -10,10 +10,13 @@ type Period Duration
 // Collapsed is generated from element {urn:durations}collapsed declared at durations.xsd:5:3.
 type Collapsed Duration
 
-// Durations is generated from element {urn:durations}durations declared at durations.xsd:12:3.
+// Yearly is generated from element {urn:durations}yearly declared at durations.xsd:12:3.
+type Yearly Duration
+
+// Durations is generated from element {urn:durations}durations declared at durations.xsd:19:3.
 type Durations []Duration
 
-// Span is generated from element {urn:durations}span declared at durations.xsd:17:3.
+// Span is generated from element {urn:durations}span declared at durations.xsd:24:3.
 type Span struct {
 	Length Duration
 	Pause  []Duration
