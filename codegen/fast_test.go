@@ -53,6 +53,7 @@ var fastGoldens = []struct {
 	{"temporals", filepath.Join("internal", "fastpath", "temporals"), strict.New()},
 	{"binaries", filepath.Join("internal", "fastpath", "binaries"), strict.New()},
 	{"floats", filepath.Join("internal", "fastpath", "floats"), strict.New()},
+	{"uris", filepath.Join("internal", "fastpath", "uris"), strict.New()},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -307,7 +308,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"string enumeration member refused", restrict("xs:string", `<xs:enumeration value="a"/>`), value.Override(strict.New(), editedBackend{"string", refusing("a")})},
 		{"string assertion", restrict("xs:string", `<xs:assertion test="true()"/>`), strict.New()},
 		{"string length overflows", restrict("xs:string", `<xs:maxLength value="99999999999999999999"/>`), strict.New()},
-		{"anyURI under string's Emitter", `<xs:element name="u" type="xs:anyURI"/>`, value.Override(strict.New(), emitterBackend{"anyURI", stringEmitter(t)})},
 		{"pattern", `<xs:element name="p"><xs:simpleType><xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction></xs:simpleType></xs:element>`, strict.New()},
 		{"assertion", `<xs:element name="a"><xs:simpleType><xs:restriction base="xs:boolean"><xs:assertion test="$value"/></xs:restriction></xs:simpleType></xs:element>`, strict.New()},
 		{"target", `<xs:element name="k" type="xs:duration"/>`, value.Override(strict.New(), emitterBackend{"duration", fixedEmitter{fn, nil}})},
@@ -969,6 +969,38 @@ func TestEmitFastBuiltString(t *testing.T) {
 			src := fastSource(t, replacedSchema(t, parsed, str), strict.New())
 			if (src != nil) != tc.fast {
 				t.Errorf("Generate writes xsd_fast_gen.go: %v, want %v:\n%s", src != nil, tc.fast, src)
+			}
+		})
+	}
+}
+
+// TestEmitFastPrimitiveTwin pins stringStagesOf's decline of a primitive that
+// is not, by identity, the schema's builtin xs:string or xs:anyURI, built
+// through the xsd constructors: the type T of element t, a restriction of
+// the row's builtin, is first given a fast file, then, replaced by a
+// restriction of an owned primitive minted with that builtin's name and
+// whiteSpace, the builtin left in the schema, gets none, though goshape gives
+// it string and strict's Mapping of that name carries an Emitter.
+func TestEmitFastPrimitiveTwin(t *testing.T) {
+	for _, tc := range []struct{ local, whiteSpace string }{
+		{"string", "preserve"},
+		{"anyURI", "collapse"},
+	} {
+		t.Run(tc.local, func(t *testing.T) {
+			parsed := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="t" type="T"/><xs:simpleType name="T"><xs:restriction base="xs:`+tc.local+`"/></xs:simpleType></xs:schema>`)
+			if fastSource(t, parsed, strict.New()) == nil {
+				t.Fatalf("Generate writes no xsd_fast_gen.go for a restriction of the builtin xs:%s", tc.local)
+			}
+			twin, err := xsd.NewPrimitiveType(xsderr.Loc{}, xsd.QName{Space: xsd.XMLSchemaNS, Local: tc.local}, []xsd.Facet{xsd.NewFacet(xsd.FacetWhiteSpace, []string{tc.whiteSpace}, false)}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			restriction, err := xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{Local: "T"}, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: twin}, nil, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if src := fastSource(t, replacedSchema(t, parsed, restriction), strict.New()); src != nil {
+				t.Errorf("Generate writes xsd_fast_gen.go for a restriction of a twin of xs:%s, want none:\n%s", tc.local, src)
 			}
 		})
 	}

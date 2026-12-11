@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:u="urn:uris"
+           targetNamespace="urn:uris" elementFormDefault="qualified">
+  <xs:element name="uri" type="xs:anyURI"/>
+  <xs:element name="exact">
+    <xs:simpleType>
+      <xs:restriction base="xs:anyURI">
+        <xs:length value="3"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="atLeast">
+    <xs:simpleType>
+      <xs:restriction base="xs:anyURI">
+        <xs:minLength value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="atMost">
+    <xs:simpleType>
+      <xs:restriction base="xs:anyURI">
+        <xs:maxLength value="3"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="schemed">
+    <xs:simpleType>
+      <xs:restriction base="xs:anyURI">
+        <xs:pattern value="[a-z]+:.*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="spaced">
+    <xs:simpleType>
+      <xs:restriction base="xs:anyURI">
+        <xs:pattern value="a b"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="chosen">
+    <xs:simpleType>
+      <xs:restriction base="xs:anyURI">
+        <xs:enumeration value="  a  b "/>
+        <xs:enumeration value="http://example.com/"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:simpleType name="short">
+    <xs:restriction base="xs:anyURI">
+      <xs:maxLength value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="restated">
+    <xs:simpleType>
+      <xs:restriction base="u:short">
+        <xs:whiteSpace value="collapse"/>
+        <xs:minLength value="1"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="record">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="home" type="xs:anyURI"/>
+        <xs:element name="link" type="u:short" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="note" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="base" type="xs:anyURI"/>
+      <xs:attribute name="tag" type="u:short" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="uris">
+    <xs:simpleType>
+      <xs:list itemType="xs:anyURI"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="pair">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:anyURI"/>
+        </xs:simpleType>
+        <xs:length value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="shorts">
+    <xs:simpleType>
+      <xs:list itemType="u:short"/>
+    </xs:simpleType>
+  </xs:element>
+</xs:schema>
