@@ -3,6 +3,7 @@ package backendtest_test
 import (
 	"fmt"
 
+	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/value/backendtest"
 	"github.com/kud360/goxsd8/xsd"
@@ -72,4 +73,60 @@ func ExampleRun() {
 	fmt.Printf("boolean %q -> %s\n", "1", c)
 	// Output:
 	// boolean "1" -> true
+}
+
+// ExampleRun_capabilities reads a caller-owned xs:decimal value, exact, through
+// the value.Ordered and value.DigitCounted interfaces, from the composed
+// backend TestRunCallerOwnedPartial certifies: the output is what the caller's
+// own Cmp, Eq, TotalDigits and FractionDigits answer, and builtin/strict's
+// decimal value, not an exact, is Incomparable to one.
+func ExampleRun_capabilities() {
+	decimal := xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"}
+	m, ok := value.Override(strict.New(), exactPartial()).Mapping(decimal)
+	if !ok {
+		fmt.Println("xs:decimal is not mapped")
+		return
+	}
+	strictMapping, ok := strict.New().Mapping(decimal)
+	if !ok {
+		fmt.Println("builtin/strict does not map xs:decimal")
+		return
+	}
+	orderings := map[value.Ordering]string{value.Less: "Less", value.Equal: "Equal", value.Greater: "Greater", value.Incomparable: "Incomparable"}
+	parse := func(mapping value.Mapping, lexical string) value.Value {
+		v, err := mapping.Parse(lexical, nil)
+		if err != nil {
+			fmt.Println(err)
+		}
+		return v
+	}
+	compare := func(lexical, otherName string, other value.Value) {
+		o, ok := parse(m, lexical).(value.Ordered)
+		if !ok {
+			fmt.Printf("%s is not value.Ordered\n", lexical)
+			return
+		}
+		fmt.Printf("%s cmp %s: %s, eq: %t\n", lexical, otherName, orderings[o.Cmp(other)], o.Eq(other))
+	}
+
+	compare("2.5", "10", parse(m, "10"))
+	compare("10", "10.00", parse(m, "10.00"))
+	compare("10", "2.5", parse(m, "2.5"))
+	compare("10", "strict's 10", parse(strictMapping, "10"))
+	for _, lexical := range []string{"0.050", "-120", "0"} {
+		d, ok := parse(m, lexical).(value.DigitCounted)
+		if !ok {
+			fmt.Printf("%s is not value.DigitCounted\n", lexical)
+			continue
+		}
+		fmt.Printf("%s totalDigits: %d, fractionDigits: %d\n", lexical, d.TotalDigits(), d.FractionDigits())
+	}
+	// Output:
+	// 2.5 cmp 10: Less, eq: false
+	// 10 cmp 10.00: Equal, eq: true
+	// 10 cmp 2.5: Greater, eq: false
+	// 10 cmp strict's 10: Incomparable, eq: false
+	// 0.050 totalDigits: 2, fractionDigits: 2
+	// -120 totalDigits: 3, fractionDigits: 0
+	// 0 totalDigits: 1, fractionDigits: 0
 }

@@ -59,7 +59,15 @@ types for your schemas.
   `value/backendtest` certifies third-party backends. A backend is handed
   in through `parser.WithBackend`, `validate.New`'s backend argument, or
   `codegen.Target.Backend`; `value`'s package doc, "# Writing a backend",
-  is the path to writing one.
+  is the path to writing one. Certify your own backend `partial`, composed
+  over `builtin/strict` for the types it leaves unmapped, as
+  `value/backendtest/partial_test.go`'s `TestRunCallerOwnedPartial` does:
+
+  ```go
+  func TestMyBackend(t *testing.T) {
+  	backendtest.Run(t, value.Override(strict.New(), partial))
+  }
+  ```
 
 ## Quickstart
 
@@ -766,6 +774,7 @@ directly: `validate/jsonsrc/example_test.go` (`ExampleValidate`),
 `ExampleResult`),
 `value/example_test.go` (`ExampleOverride`, `ExampleValidateLexical`,
 `ExampleApplyWhiteSpace`, `ExampleAssertionEvaluator`),
+`value/backendtest/example_test.go` (`ExampleRun`, `ExampleRun_capabilities`),
 `builtin/example_test.go` (`ExampleSeed`, `ExampleSeed_missingPrimitive`),
 `builtin/strict/example_test.go` (`ExampleNew`),
 `codegen/example_test.go` (`ExampleGenerate`),
