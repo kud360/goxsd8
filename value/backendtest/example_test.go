@@ -3,6 +3,7 @@ package backendtest_test
 import (
 	"fmt"
 
+	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/value/backendtest"
 	"github.com/kud360/goxsd8/xsd"
@@ -72,4 +73,42 @@ func ExampleRun() {
 	fmt.Printf("boolean %q -> %s\n", "1", c)
 	// Output:
 	// boolean "1" -> true
+}
+
+// ExampleRun_capabilities reads a caller-owned xs:decimal value, exact, through
+// the value.Ordered and value.DigitCounted interfaces, from the composed
+// backend TestRunCallerOwnedPartial certifies: the output is what the caller's
+// own Cmp, Eq, TotalDigits and FractionDigits answer.
+func ExampleRun_capabilities() {
+	backend := value.Override(strict.New(), exactPartial())
+	m, ok := backend.Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
+	if !ok {
+		fmt.Println("xs:decimal is not mapped")
+		return
+	}
+	parse := func(lexical string) value.Value {
+		v, err := m.Parse(lexical, nil)
+		if err != nil {
+			fmt.Println(err)
+		}
+		return v
+	}
+	orderings := map[value.Ordering]string{value.Less: "Less", value.Equal: "Equal", value.Greater: "Greater", value.Incomparable: "Incomparable"}
+
+	low, high, same := parse("2.5"), parse("10"), parse("10.00")
+	if o, ok := low.(value.Ordered); ok {
+		fmt.Println("2.5 cmp 10:", orderings[o.Cmp(high)])
+	}
+	if o, ok := high.(value.Ordered); ok {
+		fmt.Println("10 cmp 10.00:", orderings[o.Cmp(same)])
+		fmt.Println("10 eq 10.00:", o.Eq(same))
+	}
+	if d, ok := parse("0.050").(value.DigitCounted); ok {
+		fmt.Println("0.050 totalDigits:", d.TotalDigits(), "fractionDigits:", d.FractionDigits())
+	}
+	// Output:
+	// 2.5 cmp 10: Less
+	// 10 cmp 10.00: Equal
+	// 10 eq 10.00: true
+	// 0.050 totalDigits: 2 fractionDigits: 2
 }
