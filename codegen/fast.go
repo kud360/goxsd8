@@ -855,11 +855,12 @@ type member struct {
 // leafStages is what atomicLeaf gives a simple type: the leaf mapping a
 // lexical of it, the pattern stages ahead of that leaf, and stages, the other
 // stages chained around it, nil for a chain that is its whiteSpace stage
-// collapse and its pattern stages alone: bool's, a date or time datatype
-// struct's where its type has no bound, big.Rat's where its type has no
-// bound, no enumeration and no digits facet, []byte's where its type has
-// no length, minLength, maxLength or enumeration facet, and float32's or
-// float64's where its type has no bound and no enumeration facet.
+// collapse and its pattern stages alone: bool's, xs:duration's datatype
+// struct's, a date or time datatype struct's where its type has no bound,
+// big.Rat's where its type has no bound, no enumeration and no digits facet,
+// []byte's where its type has no length, minLength, maxLength or enumeration
+// facet, and float32's or float64's where its type has no bound and no
+// enumeration facet.
 type leafStages struct {
 	leaf leaf
 	// patterns are the type's pattern facets, one regular expression per
@@ -3057,23 +3058,23 @@ func stageTest(expr string, stages []appendTest) string {
 
 // facetStages dispatches the facet test on a, the atomic st is declared over,
 // and returns the stages it admits and the patterns of leafStages:
-// whiteSpaceAlone collapse for AtomicBool, nil, the collapse alone, and no
-// patterns; stringStagesOf for AtomicString, its string stages and patterns;
-// decimalStagesOf for AtomicBigRat, its patterns and, where st has a value
-// stage, its decimal stages, nil, the collapse and those patterns alone,
-// where it has none; temporalFacets for an a of a datatype struct,
-// fastTarget's of fastDatatypes, no patterns and, where st has a bound, its
-// temporal stages, nil, the collapse alone, where it has none;
-// binaryStagesOf for AtomicHexBinary and AtomicBase64Binary, its patterns
-// and, where st has a length or enumeration stage, its binary stages, nil,
-// the collapse and those patterns alone, where it has none; floatStagesOf
-// for AtomicFloat32 and AtomicFloat64, its patterns and, where st has a
-// bound or an enumeration stage, its float stages, nil, the collapse and
-// those patterns alone, where it has none; and integerStagesOf for every
+// whiteSpaceAlone collapse for AtomicBool and AtomicDuration, nil, the
+// collapse alone, and no patterns; stringStagesOf for AtomicString, its
+// string stages and patterns; decimalStagesOf for AtomicBigRat, its patterns
+// and, where st has a value stage, its decimal stages, nil, the collapse and
+// those patterns alone, where it has none; temporalFacets for an a of any
+// other datatype struct, fastTarget's of fastDatatypes, no patterns and,
+// where st has a bound, its temporal stages, nil, the collapse alone, where
+// it has none; binaryStagesOf for AtomicHexBinary and AtomicBase64Binary, its
+// patterns and, where st has a length or enumeration stage, its binary
+// stages, nil, the collapse and those patterns alone, where it has none;
+// floatStagesOf for AtomicFloat32 and AtomicFloat64, its patterns and, where
+// st has a bound or an enumeration stage, its float stages, nil, the collapse
+// and those patterns alone, where it has none; and integerStagesOf for every
 // other a fastTarget admits, an integer, sized or AtomicBigInt, its integer
 // stages and patterns.
 func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (chainStages, []*regexp.Regexp, bool, error) {
-	if a == goshape.AtomicBool {
+	if a == goshape.AtomicBool || a == goshape.AtomicDuration {
 		ok, err := whiteSpaceAlone(schema, st)
 		return nil, nil, ok, err
 	}
@@ -3120,8 +3121,9 @@ func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a gosh
 }
 
 // whiteSpaceAlone reports whether the effective facets of st are exactly one
-// whiteSpace facet whose {value} is collapse: for bool, the one stage the
-// fast file emits ahead of an Emitter's function for it.
+// whiteSpace facet whose {value} is collapse: for bool and xs:duration's
+// datatype struct, the one stage the fast file emits ahead of an Emitter's
+// function for either.
 func whiteSpaceAlone(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
@@ -3719,11 +3721,12 @@ func fastTarget(a goshape.Atomic) (reflect.Type, bool) {
 }
 
 // fastDatatypes are the Atomics of the datatype structs fastTarget admits, the
-// eight date and time datatypes of the package doc's "# The Emitter seam":
-// xs:dateTime's, xs:time's, xs:date's, xs:gYearMonth's, xs:gYear's,
-// xs:gMonthDay's, xs:gDay's and xs:gMonth's (Datatypes §3.3.7–§3.3.14).
+// nine of the package doc's "# The Emitter seam": xs:duration's and the eight
+// date and time datatypes', xs:dateTime's, xs:time's, xs:date's,
+// xs:gYearMonth's, xs:gYear's, xs:gMonthDay's, xs:gDay's and xs:gMonth's
+// (Datatypes §3.3.6–§3.3.14).
 var fastDatatypes = []goshape.Atomic{
-	goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,
+	goshape.AtomicDuration, goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,
 	goshape.AtomicGYear, goshape.AtomicGMonthDay, goshape.AtomicGDay, goshape.AtomicGMonth,
 }
 

@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:d="urn:durations"
+           targetNamespace="urn:durations" elementFormDefault="qualified">
+  <xs:element name="period" type="xs:duration"/>
+  <xs:element name="collapsed">
+    <xs:simpleType>
+      <xs:restriction base="xs:duration">
+        <xs:whiteSpace value="collapse"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="durations">
+    <xs:simpleType>
+      <xs:list itemType="xs:duration"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="span">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="length" type="xs:duration"/>
+        <xs:element name="pause" type="xs:duration" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="grace" type="xs:duration"/>
+      <xs:attribute name="term" type="xs:duration" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

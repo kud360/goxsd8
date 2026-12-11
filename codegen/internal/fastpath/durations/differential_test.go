@@ -1,0 +1,455 @@
+package durations
+
+import (
+	"bytes"
+	"encoding/xml"
+	"errors"
+	"fmt"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+	"unicode/utf8"
+
+	"github.com/kud360/goxsd8/builtin/strict"
+	"github.com/kud360/goxsd8/codec"
+	"github.com/kud360/goxsd8/loader"
+	"github.com/kud360/goxsd8/parser"
+	"github.com/kud360/goxsd8/xsd"
+	"github.com/kud360/goxsd8/xsderr"
+)
+
+// typeRule is cvc-type (Structures §3.3.4.4), the rule codec.Decode charges a
+// rejected lexical to, its cause the rule the lexical failed (clause 3.1.3).
+const typeRule xsderr.Rule = "cvc-type"
+
+// parseSchema parses this package's durations.xsd on strict's backend.
+func parseSchema(t testing.TB) *xsd.Schema {
+	t.Helper()
+	schema, err := parser.Parse("durations.xsd", parser.WithResolver(loader.Dir(".")), parser.WithBackend(strict.New()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return schema
+}
+
+// document is the one-element document holding lexical as the content of the
+// element local, each character escaped, so that the element's character
+// content is lexical itself.
+func document(t testing.TB, local, lexical string) []byte {
+	t.Helper()
+	var b bytes.Buffer
+	fmt.Fprintf(&b, `<%s xmlns="urn:durations">`, local)
+	if err := xml.EscapeText(&b, []byte(lexical)); err != nil {
+		t.Fatal(err)
+	}
+	fmt.Fprintf(&b, `</%s>`, local)
+	return b.Bytes()
+}
+
+// codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
+// *codec.DeclineError, the Rule of its first violation for a charged
+// instance, followed by ": " and the Rule of that violation's cause where it
+// is cvc-type and its cause an *xsderr.Error, the Rule of an *xsderr.Error for
+// a source fault, and the text of any other error.
+func codecOutcome(err error) string {
+	var decline *codec.DeclineError
+	var source *xsderr.Error
+	switch violations := codec.ViolationsOf(err); {
+	case err == nil:
+		return ""
+	case errors.As(err, &decline):
+		return "decline"
+	case len(violations) > 0:
+		var inner *xsderr.Error
+		if violations[0].Rule == typeRule && errors.As(violations[0].Err, &inner) {
+			return string(typeRule) + ": " + string(inner.Rule)
+		}
+		return string(violations[0].Rule)
+	case errors.As(err, &source):
+		return string(source.Rule)
+	}
+	return err.Error()
+}
+
+// fastOutcome names err, a decodeN's error, as codecOutcome names
+// codec.Decode's for the lexical's document: "" for none, cvc-type followed
+// by ": " and the Rule of an *xsderr.Error, and the text of any other error.
+func fastOutcome(err error) string {
+	var xe *xsderr.Error
+	switch {
+	case err == nil:
+		return ""
+	case errors.As(err, &xe):
+		return string(typeRule) + ": " + string(xe.Rule)
+	}
+	return err.Error()
+}
+
+// element is one simple-type top-level element of durations.xsd, or span,
+// whose decode is nil.
+type element struct {
+	local string
+	// check is checkEntry of DecodeN on doc.
+	check func(t testing.TB, schema *xsd.Schema, doc []byte) bool
+	// outcome is codecOutcome of codec.Decode[N]'s error on doc.
+	outcome func(schema *xsd.Schema, doc []byte) string
+	// decode is decodeN's value, nil where it returns an error, and
+	// fastOutcome of its error on lexical.
+	decode func(lexical string) (any, string)
+	// decoded is codec.Decode[N]'s value on doc, nil where it returns none,
+	// and codecOutcome of its error.
+	decoded func(schema *xsd.Schema, doc []byte) (any, string)
+}
+
+// elementOf is the element local, whose type is N, whose DecodeN is entry and
+// whose decodeN is decode, nil for span.
+func elementOf[N any](local string, decode, entry func([]byte) (N, error)) element {
+	el := element{
+		local: local,
+		check: func(t testing.TB, schema *xsd.Schema, doc []byte) bool {
+			t.Helper()
+			return checkEntry(t, schema, local, entry, doc)
+		},
+		outcome: func(schema *xsd.Schema, doc []byte) string {
+			_, err := codec.Decode[N](schema, strict.New(), doc)
+			return codecOutcome(err)
+		},
+		decoded: func(schema *xsd.Schema, doc []byte) (any, string) {
+			v, err := codec.Decode[N](schema, strict.New(), doc)
+			if err != nil {
+				return nil, codecOutcome(err)
+			}
+			return *v, ""
+		},
+	}
+	if decode != nil {
+		el.decode = func(lexical string) (any, string) {
+			v, err := decode([]byte(lexical))
+			if err != nil {
+				return nil, fastOutcome(err)
+			}
+			return v, ""
+		}
+	}
+	return el
+}
+
+// elements are durations.xsd's simple-type top-level elements, in document
+// order.
+var elements = []element{
+	elementOf("period", decodePeriod, DecodePeriod),
+	elementOf("collapsed", decodeCollapsed, DecodeCollapsed),
+	elementOf("durations", decodeDurations, DecodeDurations),
+}
+
+// span is the element span, of a complex type whose leaves are of
+// xs:duration: a required child, a repeated child, an optional attribute and
+// a required one.
+var span = elementOf[Span]("span", nil, DecodeSpan)
+
+// elementNamed is the element of elements whose local name is local.
+func elementNamed(t testing.TB, local string) element {
+	t.Helper()
+	i := slices.IndexFunc(elements, func(el element) bool { return el.local == local })
+	if i < 0 {
+		t.Fatalf("no element %s", local)
+	}
+	return elements[i]
+}
+
+// checkEntry fails unless entry, the DecodeN of the element local, keeps on
+// doc both arms of the entry contract package codegen's doc states under "The
+// Emitter seam", a decided document's value compared with codec.Decode's by
+// reflect.DeepEqual, and reports whether entry decided doc.
+func checkEntry[N any](t testing.TB, schema *xsd.Schema, local string, entry func([]byte) (N, error), doc []byte) bool {
+	t.Helper()
+	got, err := entry(doc)
+	if err != nil {
+		if !errors.Is(err, errors.ErrUnsupported) || !reflect.DeepEqual(got, *new(N)) {
+			t.Errorf("%s %q: Decode = (%#v, %v), want the zero value and an error wrapping errors.ErrUnsupported", local, doc, got, err)
+		}
+		return false
+	}
+	want, cerr := codec.Decode[N](schema, strict.New(), doc)
+	if cerr != nil || !reflect.DeepEqual(got, *want) {
+		t.Errorf("%s %q: Decode decides %#v, codec.Decode gives (%#v, %v)", local, doc, got, want, cerr)
+	}
+	return true
+}
+
+// contentRow is one lexical TestDecode compares the element local's decodeN,
+// DecodeN and codec.Decode on, the lexical as its document's content, and
+// codec.Decode[N]'s outcome on that document, as codecOutcome names it, and
+// the misreading of xs:duration its outcome fails under, regression where it
+// guards against none.
+type contentRow struct {
+	local, lexical, codec, guard string
+}
+
+// The misreadings contentRows guard against.
+const (
+	// zeroSeconds leaves Seconds the zero big.Rat where no day, hour, minute
+	// or second field adds to it, which reflect.DeepEqual tells apart from
+	// codec's.
+	zeroSeconds = "Seconds left the zero big.Rat"
+	// clockHour bounds an hour field by 23, as dateTime's hourFrag is, not
+	// by duration's unbounded duHourFrag (Datatypes §3.3.6.2).
+	clockHour = "hour within 0 to 23"
+	// int64Fields reads a field by strconv into an int64, not by math/big.
+	int64Fields = "fields read as int64"
+	// oneSign negates one of ·months· and ·seconds· under a leading '-', not
+	// both (f-durationMap, §E.2).
+	oneSign = "sign negates one half"
+	// productions reads a seconds field by §3.3.6.2's productions [11] and
+	// [49], as codec's durationHalf does, not by its regular expressions.
+	productions = "seconds by productions [11] and [49]"
+	// noField admits a lexical of no field.
+	noField = "no field required"
+	// finalT admits a 'T' with no field after it.
+	finalT = "'T' final admitted"
+	// fieldOrder admits fields out of order or in the other half.
+	fieldOrder = "fields in any order or half"
+	// regression guards against no misreading.
+	regression = "regression"
+)
+
+// contentRows are issue #4605's acceptance rows: each of P1Y, PT1.50S,
+// -P1Y13M and " P1Y " decided equal as a document element's content and as a
+// list's item, and as a complex type's child and attribute in spanRows (r2);
+// a day-time half of 24 hours, a year field past int64, a '-' over both halves
+// (g2 to g4); lexicals of no field, of a final 'T' and of fields out of order
+// or half, charged cvc-datatype-valid (g6); and their regression neighbours.
+//
+// The rows charging PT.5S and PT1.S cvc-datatype-valid (g5) assert the regular
+// expressions' side of an open question: GAP(datatypes): duSecondFrag —
+// §3.3.6.2's productions [11] and [49] admit both, its regular expressions
+// reject both, the spec says not which wins, and #3477's ruling moves these
+// rows with strict's Emitter, Parse and codec's durationHalf.
+var contentRows = []contentRow{
+	{"period", "P1Y", "", zeroSeconds},
+	{"period", "PT1.50S", "", regression},
+	{"period", "-P1Y13M", "", oneSign},
+	{"period", " P1Y ", "", regression},
+	{"collapsed", " P1Y ", "", regression},
+	{"period", "P1DT24H", "", clockHour},
+	{"period", "PT99H", "", clockHour},
+	{"period", "P99999999999999999999Y", "", int64Fields},
+	{"period", "PT99999999999999999999.5S", "", int64Fields},
+	{"period", "-P1DT1S", "", oneSign},
+	{"period", "-PT0S", "", regression},
+	{"period", "P0Y", "", zeroSeconds},
+	{"period", "P0001Y00M", "", regression},
+	{"period", "P1Y1M1DT1H1M1.000S", "", regression},
+	{"period", "PT.5S", "cvc-type: cvc-datatype-valid", productions},
+	{"period", "PT1.S", "cvc-type: cvc-datatype-valid", productions},
+	{"period", "P", "cvc-type: cvc-datatype-valid", noField},
+	{"period", "-P", "cvc-type: cvc-datatype-valid", noField},
+	{"period", "PT", "cvc-type: cvc-datatype-valid", finalT},
+	{"period", "P1YT", "cvc-type: cvc-datatype-valid", finalT},
+	{"period", "P1M1Y", "cvc-type: cvc-datatype-valid", fieldOrder},
+	{"period", "PT1D", "cvc-type: cvc-datatype-valid", fieldOrder},
+	{"period", "P1H", "cvc-type: cvc-datatype-valid", fieldOrder},
+	{"period", "P1DT1H1H", "cvc-type: cvc-datatype-valid", fieldOrder},
+	{"period", "P1.5Y", "cvc-type: cvc-datatype-valid", regression},
+	{"period", "+P1Y", "cvc-type: cvc-datatype-valid", regression},
+	{"period", "", "cvc-type: cvc-datatype-valid", regression},
+	{"durations", "P1Y PT1.50S -P1Y13M", "", regression},
+	{"durations", " P1Y ", "", regression},
+	{"durations", "P1Y PT.5S", "cvc-type: cvc-datatype-valid", productions},
+}
+
+// spanOpen opens span's document element in no prefix, its required
+// attribute carried.
+const spanOpen = `<span xmlns="urn:durations" term=" P1Y "`
+
+// spanRows are span's documents, as codecOutcome names codec.Decode's outcome
+// on each: its optional attribute and repeated child absent and present, each
+// leaf one of r2's four lexicals, decided; and a leaf codec rejects and an
+// absent required attribute, undecided.
+var spanRows = []struct{ doc, codec string }{
+	{spanOpen + `><length>P1Y</length></span>`, ""},
+	{spanOpen + ` grace="-P1Y13M"><length>PT1.50S</length><pause> P1Y </pause><pause>-P1Y13M</pause></span>`, ""},
+	{`<span xmlns="urn:durations" term="PT1.50S"><length>-P1Y13M</length></span>`, ""},
+	{spanOpen + `><length>PT1.S</length></span>`, "cvc-type: cvc-datatype-valid"},
+	{`<span xmlns="urn:durations"><length>P1Y</length></span>`, "cvc-complex-type"},
+}
+
+// TestDecode holds each contentRow's element's DecodeN and decodeN, and span's
+// DecodeSpan on spanRows, to codec.Decode[N] on strict's backend:
+// codec.Decode's outcome on each document is the row's, a document codec
+// decodes is decided and one it does not is undecided, and decodeN answers
+// each lexical as codec.Decode answers its document, a value reflect.DeepEqual
+// to codec's or an error of the rule codec's cvc-type violation is caused by.
+func TestDecode(t *testing.T) {
+	schema := parseSchema(t)
+	check := func(el element, doc []byte, want string) {
+		t.Helper()
+		if got := el.outcome(schema, doc); got != want {
+			t.Errorf("%s %q: codec.Decode's outcome is %q, the row says %q", el.local, doc, got, want)
+		}
+		if decided := el.check(t, schema, doc); decided != (want == "") {
+			t.Errorf("%s %q: Decode decides it %v, codec's outcome is %q", el.local, doc, decided, want)
+		}
+	}
+	for _, row := range contentRows {
+		el := elementNamed(t, row.local)
+		check(el, document(t, row.local, row.lexical), row.codec)
+		disagreements(t, schema, el, row.lexical)
+	}
+	for _, row := range spanRows {
+		check(span, []byte(row.doc), row.codec)
+	}
+}
+
+// duration is the Duration of months months and seconds seconds, each read
+// by SetString.
+func duration(t *testing.T, months, seconds string) Duration {
+	t.Helper()
+	var d Duration
+	if _, ok := d.Months.SetString(months, 10); !ok {
+		t.Fatalf("big.Int does not read %q", months)
+	}
+	if _, ok := d.Seconds.SetString(seconds); !ok {
+		t.Fatalf("big.Rat does not read %q", seconds)
+	}
+	return d
+}
+
+// TestDecodeValues pins the values of the rows guarding against a misreading
+// both decodeN and codec.Decode could share: decodePeriod maps P1DT24H to
+// 172800 seconds, P99999999999999999999Y to 1199999999999999999988 months,
+// -P1Y13M to -25 months, -P1DT1S to -86401 seconds, PT1.50S to 3/2 seconds and
+// " P1Y " to 12 months; and DecodeSpan keeps each leaf's value.
+func TestDecodeValues(t *testing.T) {
+	for _, tc := range []struct{ lexical, months, seconds string }{
+		{"P1DT24H", "0", "172800"},
+		{"P99999999999999999999Y", "1199999999999999999988", "0"},
+		{"-P1Y13M", "-25", "0"},
+		{"-P1DT1S", "0", "-86401"},
+		{"PT1.50S", "0", "3/2"},
+		{" P1Y ", "12", "0"},
+	} {
+		got, err := decodePeriod([]byte(tc.lexical))
+		if want := duration(t, tc.months, tc.seconds); err != nil || got.Months.Cmp(&want.Months) != 0 || got.Seconds.Cmp(&want.Seconds) != 0 {
+			t.Errorf("decodePeriod(%q) = (%v months, %v seconds, %v), want (%v, %v, nil)", tc.lexical, &got.Months, &got.Seconds, err, &want.Months, &want.Seconds)
+		}
+	}
+	s, err := DecodeSpan([]byte(spanRows[1].doc))
+	if err != nil || s.Term.Months.Int64() != 12 || s.Grace == nil || s.Grace.Months.Int64() != -25 || s.Length.Seconds.RatString() != "3/2" || len(s.Pause) != 2 || s.Pause[0].Months.Int64() != 12 || s.Pause[1].Months.Int64() != -25 {
+		t.Errorf("DecodeSpan(%s) = (%#v, %v), want Term 12 months, Grace -25, Length 3/2 seconds and Pause [12 -25] months", spanRows[1].doc, s, err)
+	}
+}
+
+// disagreements fails, and counts one, where el's decodeN and codec.Decode
+// on lexical's document disagree: a value disagreement where one accepts it
+// and the other does not or both do with values reflect.DeepEqual tells
+// apart, and a rule disagreement where both reject it under different rules.
+func disagreements(t testing.TB, schema *xsd.Schema, el element, lexical string) int {
+	t.Helper()
+	got, outcome := el.decode(lexical)
+	want, wantOutcome := el.decoded(schema, document(t, el.local, lexical))
+	if outcome != wantOutcome || !reflect.DeepEqual(got, want) {
+		t.Errorf("%s %q: decode answers (%#v, %q), codec.Decode (%#v, %q)", el.local, lexical, got, outcome, want, wantOutcome)
+		return 1
+	}
+	return 0
+}
+
+// seeds are the lexicals TestDifferential holds every element's decodeN to
+// codec.Decode on, and TestParseDifferential parsePeriod to strict's Parse:
+// each field alone, every field, fields with leading zeros, of zero and past
+// int64, seconds with fractions, trailing zeros and none, signed and
+// unsigned; white space leading, trailing and between items; and lexicals
+// missing a field, ending in 'T', out of order, in the other half, with a
+// fraction off the second or with no digit on one side of its point, as lists
+// of items too.
+var seeds = []string{
+	"P1Y", "P1M", "P1D", "PT1H", "PT1M", "PT1S", "P1Y2M3DT4H5M6.7S", "-P1Y2M3DT4H5M6.7S", "P0Y", "PT0S", "-PT0S", "-P0M",
+	"P00Y", "P0001Y", "PT0.0S", "PT1.000S", "PT1.50S", "PT0.000000000000000000001S", "P99999999999999999999Y",
+	"P99999999999999999999M", "PT99999999999999999999S", "P1DT24H", "PT60M", "PT3600S", "PT25H61M61S", " P1Y ", " P1Y  PT1S ",
+	"P1Y PT1S", "\tP1D\n", "P", "-P", "PT", "P1YT", "P1M1Y", "PT1D", "P1H", "P1DT1H1H", "P1.5Y", "PT.5S", "PT1.S", "PT1.5.5S",
+	"+P1Y", "p1Y", "P1y", "", " ", "-", "--P1Y", "P-1Y", "P1Y-", "PT1S1M", "P1DT", "P T1S", "P1Y PT", "PTT1S", "P1Y1Y",
+}
+
+// TestDifferential holds each element's decodeN to codec.Decode[N] on
+// strict's backend over seeds: 0 disagreements.
+func TestDifferential(t *testing.T) {
+	schema := parseSchema(t)
+	n := 0
+	for _, el := range elements {
+		for _, lexical := range seeds {
+			n += disagreements(t, schema, el, lexical)
+		}
+	}
+	t.Logf("%d seeds on %d elements: %d disagreements", len(seeds), len(elements), n)
+}
+
+// TestParseDifferential holds parsePeriod, the function the xs:duration
+// Emitter writes, to the Parse of strict's xs:duration Mapping over seeds,
+// each lexical given as it is, no whiteSpace collapse ahead of it: the
+// function accepts a lexical Parse accepts, and rejects one Parse rejects,
+// with the same Rule and error text. The value it gives is held to codec's by
+// TestDifferential. 0 disagreements.
+func TestParseDifferential(t *testing.T) {
+	m, ok := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "duration"})
+	if !ok {
+		t.Fatal("strict.New() has no Mapping for xs:duration")
+	}
+	n := 0
+	for _, lexical := range seeds {
+		_, err := parsePeriod([]byte(lexical))
+		_, werr := m.Parse(lexical, nil)
+		var e, we *xsderr.Error
+		switch {
+		case err != nil && werr != nil && errors.As(err, &e) && errors.As(werr, &we) && e.Rule == we.Rule && err.Error() == werr.Error():
+			continue
+		case err == nil && werr == nil:
+			continue
+		}
+		n++
+		t.Errorf("xs:duration %q: the emitted function answers %v, Parse %v", lexical, err, werr)
+	}
+	t.Logf("%d lexicals: %d disagreements", len(seeds), n)
+}
+
+// FuzzDifferential runs TestDifferential's comparison on fuzzed lexicals from
+// seeds and contentRows', skipping one that is not UTF-8 or holds a character
+// outside XML 1.0's [2] Char, which xml.EscapeText writes as U+FFFD, so that
+// its document holds another lexical.
+func FuzzDifferential(f *testing.F) {
+	for _, lexical := range seeds {
+		f.Add(lexical)
+	}
+	for _, row := range contentRows {
+		f.Add(row.lexical)
+	}
+	schema := parseSchema(f)
+	f.Fuzz(func(t *testing.T, lexical string) {
+		if !utf8.ValidString(lexical) || strings.ContainsFunc(lexical, func(r rune) bool {
+			return r < 0x20 && r != 0x9 && r != 0xA && r != 0xD || r > 0xD7FF && r < 0xE000 || r == 0xFFFE || r == 0xFFFF
+		}) {
+			t.Skip("the document holds another lexical")
+		}
+		for _, el := range elements {
+			disagreements(t, schema, el, lexical)
+		}
+	})
+}
+
+// FuzzDecode runs span's checkEntry, and each element's, on fuzzed documents
+// from spanRows' and contentRows'.
+func FuzzDecode(f *testing.F) {
+	for _, row := range spanRows {
+		f.Add([]byte(row.doc))
+	}
+	for _, row := range contentRows {
+		f.Add(document(f, row.local, row.lexical))
+	}
+	schema := parseSchema(f)
+	f.Fuzz(func(t *testing.T, doc []byte) {
+		for _, el := range append(slices.Clone(elements), span) {
+			el.check(t, schema, doc)
+		}
+	})
+}

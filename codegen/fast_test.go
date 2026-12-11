@@ -54,6 +54,7 @@ var fastGoldens = []struct {
 	{"binaries", filepath.Join("internal", "fastpath", "binaries"), strict.New()},
 	{"floats", filepath.Join("internal", "fastpath", "floats"), strict.New()},
 	{"uris", filepath.Join("internal", "fastpath", "uris"), strict.New()},
+	{"durations", filepath.Join("internal", "fastpath", "durations"), strict.New()},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -310,7 +311,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"string length overflows", restrict("xs:string", `<xs:maxLength value="99999999999999999999"/>`), strict.New()},
 		{"pattern", `<xs:element name="p"><xs:simpleType><xs:restriction base="xs:boolean"><xs:pattern value="true"/></xs:restriction></xs:simpleType></xs:element>`, strict.New()},
 		{"assertion", `<xs:element name="a"><xs:simpleType><xs:restriction base="xs:boolean"><xs:assertion test="$value"/></xs:restriction></xs:simpleType></xs:element>`, strict.New()},
-		{"target", `<xs:element name="k" type="xs:duration"/>`, value.Override(strict.New(), emitterBackend{"duration", fixedEmitter{fn, nil}})},
+		{"target", `<xs:element name="k" type="xs:QName"/>`, value.Override(strict.New(), emitterBackend{"QName", fixedEmitter{fn, nil}})},
 		{"Emit declines", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{}})},
 		{"foreign import", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, []string{"example.com/x"}}})},
 		{"no function literal", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{"parseB", nil}})},
@@ -396,7 +397,13 @@ func TestEmitFastNone(t *testing.T) {
 		{"list of float enumeration canonical form refused", restrictList("xs:float", `<xs:enumeration value="1 +INF"/>`), value.Override(strict.New(), editedBackend{"float", refusing("INF")})},
 		{"float nil Emitter", `<xs:element name="s" type="xs:float"/>`, emitterBackend{local: "float"}},
 		{"dateTimeStamp", `<xs:element name="s" type="xs:dateTimeStamp"/>`, strict.New()},
-		{"duration", `<xs:element name="s" type="xs:duration"/>`, strict.New()},
+		{"duration maxInclusive", restrict("xs:duration", `<xs:maxInclusive value="P1Y"/>`), strict.New()},
+		{"duration minExclusive", restrict("xs:duration", `<xs:minExclusive value="P1Y"/>`), strict.New()},
+		{"duration enumeration", restrict("xs:duration", `<xs:enumeration value="P1Y"/>`), strict.New()},
+		{"duration pattern", restrict("xs:duration", `<xs:pattern value="P.*"/>`), strict.New()},
+		{"duration assertion", restrict("xs:duration", `<xs:assertion test="true()"/>`), strict.New()},
+		{"list of duration enumeration", restrictList("xs:duration", `<xs:enumeration value="P1Y"/>`), strict.New()},
+		{"child duration maxInclusive", elementOnlyDecl("", childOf(`<xs:restriction base="xs:duration"><xs:maxInclusive value="P1Y"/></xs:restriction>`), attribute), strict.New()},
 		{"dayTimeDuration", `<xs:element name="s" type="xs:dayTimeDuration"/>`, strict.New()},
 		{"yearMonthDuration", `<xs:element name="s" type="xs:yearMonthDuration"/>`, strict.New()},
 		{"attribute gDay explicitTimezone required", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:gDay"><xs:explicitTimezone value="required"/></xs:restriction>`)), strict.New()},
@@ -1751,11 +1758,12 @@ func TestFoldMembersDeclaringMapping(t *testing.T) {
 // it admits exactly the sixteen of scalars, string, bool, big.Rat, big.Int,
 // the eight sized integers, hexBinary's and base64Binary's []byte and
 // float's float32 and double's float64, each with the Go type Scalar gives
-// it, and the eight of datatypes, the date and time datatype structs, each
-// with the unnamed struct Struct gives it, and strict's Emitter of its
-// datatype emits a function for that struct; and it declines every other
-// value, dateTimeStamp's, the durations', QName's and precisionDecimal's
-// datatype structs and every value no constant names among them.
+// it, and the nine of datatypes, the duration and the date and time datatype
+// structs, each with the unnamed struct Struct gives it, and strict's Emitter
+// of its datatype emits a function for that struct; and it declines every
+// other value, dateTimeStamp's, dayTimeDuration's, yearMonthDuration's,
+// QName's and precisionDecimal's datatype structs and every value no constant
+// names among them.
 func TestFastTarget(t *testing.T) {
 	scalars := []goshape.Atomic{
 		goshape.AtomicString, goshape.AtomicBool, goshape.AtomicBigRat, goshape.AtomicBigInt,
@@ -1764,7 +1772,7 @@ func TestFastTarget(t *testing.T) {
 		goshape.AtomicHexBinary, goshape.AtomicBase64Binary, goshape.AtomicFloat32, goshape.AtomicFloat64,
 	}
 	datatypes := []goshape.Atomic{
-		goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,
+		goshape.AtomicDuration, goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,
 		goshape.AtomicGYear, goshape.AtomicGMonthDay, goshape.AtomicGDay, goshape.AtomicGMonth,
 	}
 	count := 0
