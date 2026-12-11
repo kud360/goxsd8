@@ -1,6 +1,8 @@
 package strict
 
 import (
+	"reflect"
+
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsderr"
 )
@@ -25,6 +27,27 @@ func parseAnyURI(lexical string, _ value.Context) (value.Value, error) {
 		return nil, err
 	}
 	return anyURIVal(lexical), nil
+}
+
+// anyURIEmitter is the [value.Emitter] of xs:anyURI's Mapping: the function it
+// emits is parseAnyURI over a []byte, returning the string its value holds.
+type anyURIEmitter struct{}
+
+// Emit answers ok only for target string, with the function charsSource
+// writes for xs:anyURI. It keeps [value.Emitter]'s promise for target string:
+// canonicalAnyURI is the identity.
+func (anyURIEmitter) Emit(target reflect.Type) (fn string, imports []string, ok bool) {
+	if target != reflect.TypeFor[string]() {
+		return "", nil, false
+	}
+	return charsSource("anyURI"), charsImports(), true
+}
+
+// EmitAppend answers ok false for every target: not every Go string is a
+// value of xs:anyURI (see [New]), so target string cannot keep
+// [value.Emitter]'s promise for ok true.
+func (anyURIEmitter) EmitAppend(reflect.Type) (fn string, imports []string, ok bool) {
+	return "", nil, false
 }
 
 // canonicalAnyURI is the Mapping.Canonical wrapper: it rejects a foreign value
