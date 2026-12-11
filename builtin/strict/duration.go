@@ -216,10 +216,9 @@ const durationFractionSource = `		fraction := i < len(lexical) && lexical[i] == 
 		}
 `
 
-// EmitAppend answers false for every target: durationTarget also holds struct
-// values no duration maps to, Months and Seconds of opposite signs among them
-// (§3.3.6.1), so no function to it can keep [value.Emitter]'s promise for ok
-// true that it cannot fail.
+// EmitAppend answers false for every target: a datatype struct also holds
+// struct values no value maps to (codegen/doc.go), so no function to it can
+// keep [value.Emitter]'s promise for ok true that it cannot fail.
 func (durationEmitter) EmitAppend(reflect.Type) (fn string, imports []string, ok bool) {
 	return "", nil, false
 }
