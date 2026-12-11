@@ -63,7 +63,8 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //   - xs:anyURI — [value.Eq], [value.Lengthed] (character count) and
 //     [value.Canonical]. It is deliberately NOT [value.Ordered]
 //     (ordered=false, §3.3.17.3). Its lexical space is Char* too (§3.3.17.2),
-//     read and enforced as xs:string's is; no URI syntax is checked.
+//     read and enforced as xs:string's is; no URI syntax is checked. Its
+//     Mapping carries a [value.Emitter] for string.
 //   - xs:float, xs:double — [value.Ordered] (PARTIAL order, §3.3.4.3/§3.3.5.3:
 //     NaN is incomparable with every value, itself included), [value.Eq],
 //     [value.Identical] and [value.Canonical]. Equality and identity genuinely
@@ -154,7 +155,7 @@ func (backend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	case "string":
 		return value.Mapping{Parse: parseString, Canonical: canonicalString, Emitter: stringEmitter{}}, true
 	case "anyURI":
-		return value.Mapping{Parse: parseAnyURI, Canonical: canonicalAnyURI}, true
+		return value.Mapping{Parse: parseAnyURI, Canonical: canonicalAnyURI, Emitter: anyURIEmitter{}}, true
 	case "float":
 		return value.Mapping{Parse: parseFloat, Canonical: canonicalFloat, Emitter: floatEmitter{}}, true
 	case "double":

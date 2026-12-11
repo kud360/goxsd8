@@ -144,13 +144,13 @@ func TestBooleanReject(t *testing.T) {
 }
 
 // TestEmitterCarriers pins New's doc: of every builtin type strict maps,
-// xs:boolean's, xs:decimal's, xs:string's, xs:float's, xs:double's,
-// xs:hexBinary's and xs:base64Binary's Mappings, the eight date and time
-// datatypes' of temporalTargets, and xs:dateTimeStamp's, dateTime's aliased,
-// alone carry a value.Emitter.
+// xs:boolean's, xs:decimal's, xs:string's, xs:anyURI's, xs:float's,
+// xs:double's, xs:hexBinary's and xs:base64Binary's Mappings, the eight date
+// and time datatypes' of temporalTargets, and xs:dateTimeStamp's, dateTime's
+// aliased, alone carry a value.Emitter.
 func TestEmitterCarriers(t *testing.T) {
 	backend := strict.New()
-	carriers := []string{"boolean", "decimal", "string", "float", "double", "hexBinary", "base64Binary", "dateTimeStamp"}
+	carriers := []string{"boolean", "decimal", "string", "anyURI", "float", "double", "hexBinary", "base64Binary", "dateTimeStamp"}
 	for _, tc := range temporalTargets {
 		carriers = append(carriers, tc.local)
 	}
@@ -182,19 +182,22 @@ func TestBooleanEmitTargets(t *testing.T) {
 	}
 }
 
-// TestStringEmitTargets pins stringEmitter's doc: Emit answers ok only for
-// target string, with the imports its source uses, and answers false,
+// TestStringEmitTargets pins stringEmitter's and anyURIEmitter's docs: each
+// Emit answers ok only for target string, a function to it with the imports
+// its source uses, naming its own type in its rejection, and answers false,
 // without panicking, for a defined string type, []byte, bool and nil.
 func TestStringEmitTargets(t *testing.T) {
 	type definedString string
-	e := mappingFor(t, "string").Emitter
-	fn, imports, ok := e.Emit(reflect.TypeFor[string]())
-	if !ok || !strings.HasPrefix(fn, "func(lexical []byte) (string, error) {") || !slices.Equal(imports, []string{"github.com/kud360/goxsd8/xsderr", "unicode/utf8"}) {
-		t.Errorf("Emit(string) = (%q, %q, %v), want a function to string, [github.com/kud360/goxsd8/xsderr unicode/utf8], true", fn, imports, ok)
-	}
-	for _, target := range []reflect.Type{reflect.TypeFor[definedString](), reflect.TypeFor[[]byte](), reflect.TypeFor[bool](), nil} {
-		if fn, imports, ok := e.Emit(target); ok || fn != "" || imports != nil {
-			t.Errorf("Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", target, fn, imports, ok)
+	for _, local := range []string{"string", "anyURI"} {
+		e := mappingFor(t, local).Emitter
+		fn, imports, ok := e.Emit(reflect.TypeFor[string]())
+		if !ok || !strings.HasPrefix(fn, "func(lexical []byte) (string, error) {") || !strings.Contains(fn, "lexical, i, \""+local+"\")") || !slices.Equal(imports, []string{"github.com/kud360/goxsd8/xsderr", "unicode/utf8"}) {
+			t.Errorf("xs:%s Emit(string) = (%q, %q, %v), want a function to string naming %q, [github.com/kud360/goxsd8/xsderr unicode/utf8], true", local, fn, imports, ok, local)
+		}
+		for _, target := range []reflect.Type{reflect.TypeFor[definedString](), reflect.TypeFor[[]byte](), reflect.TypeFor[bool](), nil} {
+			if fn, imports, ok := e.Emit(target); ok || fn != "" || imports != nil {
+				t.Errorf("xs:%s Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", local, target, fn, imports, ok)
+			}
 		}
 	}
 }
@@ -298,9 +301,9 @@ func TestDecimalEmitTargets(t *testing.T) {
 // only for target bool and decimalEmitter's for each sized Go integer, each
 // with a function literal over target importing strconv alone, and every
 // other target, big.Int and big.Rat among them, and every target of
-// stringEmitter's, hexBinaryEmitter's, base64BinaryEmitter's,
-// floatEmitter's and doubleEmitter's, []byte, float32 and float64 among
-// them, answers ("", nil, false) without panicking.
+// stringEmitter's, anyURIEmitter's, hexBinaryEmitter's,
+// base64BinaryEmitter's, floatEmitter's and doubleEmitter's, []byte, float32
+// and float64 among them, answers ("", nil, false) without panicking.
 func TestEmitAppendTargets(t *testing.T) {
 	type definedBool bool
 	type definedInt32 int32
@@ -319,6 +322,7 @@ func TestEmitAppendTargets(t *testing.T) {
 		{"boolean", []reflect.Type{reflect.TypeFor[bool]()}, slices.Concat(sized, others)},
 		{"decimal", sized, append([]reflect.Type{reflect.TypeFor[bool]()}, others...)},
 		{"string", nil, slices.Concat([]reflect.Type{reflect.TypeFor[bool]()}, sized, others)},
+		{"anyURI", nil, slices.Concat([]reflect.Type{reflect.TypeFor[bool]()}, sized, others)},
 		{"hexBinary", nil, slices.Concat([]reflect.Type{reflect.TypeFor[bool](), reflect.TypeFor[[]byte]()}, sized, others)},
 		{"base64Binary", nil, slices.Concat([]reflect.Type{reflect.TypeFor[bool](), reflect.TypeFor[[]byte]()}, sized, others)},
 		{"float", nil, slices.Concat([]reflect.Type{reflect.TypeFor[bool](), reflect.TypeFor[float32](), reflect.TypeFor[float64]()}, sized, others)},
