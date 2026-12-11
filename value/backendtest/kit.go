@@ -25,8 +25,9 @@ type typeVectors struct {
 	// narrowReject are lexicals a wider ancestor space accepts but a derived,
 	// narrow representation cannot hold; Parse must surface a mapping error,
 	// never a validity verdict (the widest-space discipline, value.Backend doc).
-	// It is empty for primitives, whose representation is the widest; the
-	// package doc states when the slot is exercised.
+	// It is empty for primitives, whose representation is the widest, and no
+	// generated row sets it yet: the package doc lists the widest-space
+	// discipline as uncertified.
 	narrowReject []string
 	// applicableFacets are the type's applicable constraining facets in spec
 	// order (cos-applicable-facets, §4.1.5). checkCapabilities asserts the value
@@ -65,6 +66,20 @@ type config struct {
 // Declaring a type Absent that the backend actually maps is a harmless no-op:
 // Run only consults the declaration when the mapping is missing, so a mapped
 // type is checked regardless — Absent can never mask a broken mapping.
+//
+// Certify a partial backend, one that maps only some primitives and relies on
+// composition for the rest, in either of two shapes:
+//
+//   - Run(t, value.Override(base, partial)) certifies the composed backend.
+//     Use it to certify what a caller will hand in, when partial ships
+//     composed over a known base.
+//   - Run(t, partial, backendtest.Absent(...)) certifies partial's own
+//     mappings, listing every primitive partial leaves to composition. Use it
+//     when partial is shipped on its own, to be composed over whatever base a
+//     caller chooses.
+//
+// Listing every such primitive is safe: Run never consults the declaration
+// for a type the vectors carry no row for.
 //
 // [Run]'s doc states which unmapped types it reports, and so which need
 // declaring; the package doc states how far coverage checking reaches.
@@ -165,15 +180,17 @@ const (
 )
 
 // requiredCapability classifies one applicable constraining facet by the value
-// capability its check requires (dv_vfacets, §4.1.4). ok is false for a facet
-// name the kit does not recognize — an unclassified facet is drift the kit must
-// catch loudly, never silently skip.
+// capability its check requires. ok is false for a facet name the kit does not
+// recognize — an unclassified facet is drift the kit must catch loudly, never
+// silently skip.
 //
-// This table is fixed, hand-written and spec-cited — NOT generated data
-// (PRINCIPLES 26, warden pre-flight): only each type's applicableFacets list is
-// spec-derived. whiteSpace, pattern and assertions map to capNone: §4.1.4
-// dv_vfacets is value-based and excludes them — whiteSpace and pattern act on
-// the normalized lexical (pre-value stages) and assertions are an XPath
+// This table is fixed and hand-written, this package's design rather than a
+// spec rule, so NOT generated data (PRINCIPLES 26, warden pre-flight); each
+// case cites the section defining its facets, and only each type's
+// applicableFacets list is spec-derived. The package doc prints the table.
+// whiteSpace, pattern and assertions map to capNone: §4.1.4 dv_vfacets is
+// value-based and excludes them — whiteSpace and pattern act on the
+// normalized lexical (pre-value stages) and assertions are an XPath
 // mechanism, so none constrains a produced value's capabilities.
 func requiredCapability(facet string) (capability, bool) {
 	switch facet {

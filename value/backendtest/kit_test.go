@@ -2,6 +2,9 @@ package backendtest
 
 import (
 	"fmt"
+	"go/doc/comment"
+	"go/parser"
+	"go/token"
 	"slices"
 	"strings"
 	"testing"
@@ -274,6 +277,63 @@ func TestRequiredCapabilityClassification(t *testing.T) {
 		gotCap, gotOK := requiredCapability(facet)
 		if gotCap != want.cap || gotOK != want.ok {
 			t.Errorf("requiredCapability(%q) = (%v,%v), want (%v,%v)", facet, gotCap, gotOK, want.cap, want.ok)
+		}
+	}
+}
+
+// TestPackageDocCapabilityTable pins the package doc's facet-to-capability
+// table to requiredCapability (STYLE D3): each row's facets classify as the
+// row's capability, no facet sits in two rows, and every facet a builtin.Types
+// row lists sits in one.
+func TestPackageDocCapabilityTable(t *testing.T) {
+	f, err := parser.ParseFile(token.NewFileSet(), "doc.go", nil, parser.ParseComments|parser.PackageClauseOnly)
+	if err != nil {
+		t.Fatalf("parse doc.go: %v", err)
+	}
+	content := new(comment.Parser).Parse(f.Doc.Text()).Content
+	var table *comment.Code
+	for i := 1; i < len(content) && table == nil; i++ {
+		lead := string(new(comment.Printer).Text(&comment.Doc{Content: content[i-1 : i]}))
+		code, ok := content[i].(*comment.Code)
+		if ok && strings.Contains(lead, "not a spec rule") {
+			table = code
+		}
+	}
+	if table == nil {
+		t.Fatal(`the package doc has no code block after a paragraph saying "not a spec rule"`)
+	}
+	rows := map[string]string{}
+	for _, line := range strings.Split(strings.TrimSuffix(table.Text, "\n"), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 2 {
+			t.Fatalf("table row %q names no facet and capability", line)
+		}
+		want := fields[len(fields)-1]
+		for _, facet := range fields[:len(fields)-1] {
+			facet = strings.TrimSuffix(facet, ",")
+			if prev, dup := rows[facet]; dup {
+				t.Errorf("facet %s sits in two rows, %s and %s", facet, prev, want)
+			}
+			rows[facet] = want
+			got, ok := requiredCapability(facet)
+			if !ok {
+				t.Errorf("table row facet %s is not classified by requiredCapability", facet)
+				continue
+			}
+			name := capabilityName(got)
+			if got == capNone {
+				name = "none" // the table's spelling of capNone
+			}
+			if name != want {
+				t.Errorf("table row says facet %s requires %s; requiredCapability says %s", facet, want, name)
+			}
+		}
+	}
+	for i := range builtin.Types {
+		for _, facet := range builtin.Types[i].Facets {
+			if _, ok := rows[string(facet.Name)]; !ok {
+				t.Errorf("builtin.Types row %s lists facet %s, which the table has no row for", builtin.Types[i].Name, facet.Name)
+			}
 		}
 	}
 }

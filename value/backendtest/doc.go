@@ -2,43 +2,55 @@
 // against any value.Backend — the shipped builtin/strict or your own — to
 // verify it implements the value contracts correctly.
 //
-// # Contract (core round-trip + capability checks implemented; derived-mapping discipline pending)
+// # Contract (uncertified: Emitter emissions, order and identity, derived-mapping discipline)
 //
 //	func Run(t *testing.T, b value.Backend, opts ...Option)
 //
-// Run drives, per builtin type the backend covers:
+// Run drives, per builtin type that has vectors and that the backend maps:
 //
 //   - lexical → value → canonical round-trips over spec-derived vectors
 //     (valid lexicals map; invalid lexicals error; canonical output is
-//     the spec's canonical mapping of the value);
+//     the spec's canonical mapping of the value). An invalid lexical's
+//     error chain must hold an *xsderr.Error; Run does not check which rule
+//     that error carries.
 //   - capability coverage: the value each mapping produces implements
-//     every capability interface the type's applicable facets require
-//     (value.Ordered for bounded types, value.DigitCounted for digit
-//     facets, value.Lengthed for length-faceted spaces, value.Scaled for
-//     scale facets, value.Eq for enumeration) — a missing capability or a
-//     facet the kit cannot classify is a loud failure. The applicable-facet
-//     lists are spec-derived (cos-applicable-facets); the facet→capability
-//     classification is a fixed, spec-cited table in this package.
+//     every capability interface the type's applicable facets require, per
+//     the table below — a missing capability or a facet the table does not
+//     classify is a loud failure.
 //   - length units: for every string, hexBinary and base64Binary vector,
 //     the value's value.Lengthed Len equals the vector's spec-derived length
 //     (Datatypes §4.3.1), so a Len counted in other units than
 //     value.Lengthed defines fails.
 //
-// Two contract areas named in the value package doc are not yet exercised,
-// because they need inputs no current backend can supply:
+// A type's applicable facets are its builtin.TypeSpec.Facets. Which
+// capability each facet's check requires is this package's design, not a
+// spec rule:
 //
-//   - order and identity cases (the partial-order edges — Incomparable
-//     across timezone-less/timezone-aware, NaN incomparable in order yet
-//     identical to itself) await the date/time and float families;
-//   - the widest-space discipline for DERIVED mappings awaits the
-//     derived-type facet model (#33): the narrowReject slot and the
-//     inherited-facet vectors are exercised once a backend maps a derived
-//     type to a representation narrower than that type's value space.
+//	minInclusive, maxInclusive, minExclusive, maxExclusive  value.Ordered
+//	totalDigits, fractionDigits                             value.DigitCounted
+//	length, minLength, maxLength                            value.Lengthed
+//	maxScale, minScale                                      value.Scaled
+//	enumeration                                             value.Eq
+//	explicitTimezone                                        value.TimezoneAware
+//	whiteSpace, pattern, assertions                         none
 //
-// Coverage checking is likewise partial: Run's doc states which unmapped types
-// it reports. Full primitive coverage (every builtin primitive mapped or
-// declared Absent via Option, absent ones supplied by value.Override) arrives
-// with the first backend that maps them all.
+// Run does not certify:
+//
+//   - a value.Emitter's emissions: Run never calls Emit or EmitAppend.
+//     GAP(backendtest): a backend's generated functions are not checked
+//     against its Parse and Canonical. (#4545)
+//   - order and identity edges — Cmp, Eq and Identical over value pairs,
+//     such as Incomparable between a timezone-less and a timezone-aware
+//     value, or NaN unequal to itself yet identical to itself — nor the
+//     widest-space discipline for derived mappings the value package doc
+//     states. GAP(backendtest): the vectors carry no value pair, and no
+//     lexical a wider ancestor space accepts that a narrow derived mapping
+//     must reject. (#4645)
+//
+// Run iterates the vectors, so a type the vectors carry no row for is never
+// checked, and never reported unmapped: of the 20 primitives, anyURI, QName,
+// NOTATION and precisionDecimal have no row. [Run]'s doc states which unmapped
+// types it reports, and [Absent]'s how to certify a partial backend.
 //
 // Vectors are spec-derived — generated from examples and function
 // definitions in docs/specs/md (PRINCIPLES 26) — and identical for every
