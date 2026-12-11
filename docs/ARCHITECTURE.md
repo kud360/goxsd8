@@ -422,8 +422,8 @@ represents it**:
 - **Primitives are the mandatory floor; derived mappings are optional.**
   Derived builtins (`unsignedShort`, `token`, …) are data by default —
   restrictions of a primitive plus facets from the table, inheriting
-  operations — so a minimal backend implements ~25 primitive mappings
-  (several share a value space; the Gregorian types ride the temporal
+  operations — so a minimal backend implements 20 primitive mappings, the
+  19 of Datatypes §3.3 plus precisionDecimal (several share a value space; the Gregorian types ride the temporal
   model). A backend may ALSO map derived builtins to give them narrower
   representations; each type's governing mapping resolves by walking up
   the base chain to the nearest mapped ancestor.
