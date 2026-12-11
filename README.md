@@ -56,7 +56,10 @@ types for your schemas.
   `xs:long` and `xs:unsignedInt` to `int64` over `builtin/strict`, and
   its `doc.go` states the deviations and its plan for the rest (M12).
   Backends are composable per type, and
-  `value/backendtest` certifies third-party backends.
+  `value/backendtest` certifies third-party backends. A backend is handed
+  in through `parser.WithBackend`, `validate.New`'s backend argument, or
+  `codegen.Target.Backend`; `value`'s package doc, "# Writing a backend",
+  is the path to writing one.
 
 ## Quickstart
 

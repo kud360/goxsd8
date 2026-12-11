@@ -14,6 +14,27 @@
 // [Canonical] for value → canonical lexical, and [Listed] for the items of
 // a list-variety value, which this package's own list mapping produces.
 //
+// # Writing a backend
+//
+// The path, each step owned by the doc it names:
+//
+//  1. Implement [Backend]'s Mapping. Builtin types are keyed by QName in the
+//     space xsd.XMLSchemaNS; the primitives a backend must cover ("# Backends")
+//     are the builtin.Types rows whose TypeSpec.IsPrimitive is true, the 19
+//     primitives of Datatypes §3.3 plus precisionDecimal, 20 in all.
+//  2. Make each [Mapping]'s Parse reject a lexical outside the type's lexical
+//     space (cvc-datatype-valid clause 2.1) with an *xsderr.Error, built as
+//     xsderr.New(xsderr.Rule("cvc-datatype-valid"), loc, format, args...):
+//     package xsderr exports no constant for that rule.
+//  3. Give each Mapping a Canonical, or leave it nil, as the [Mapping] doc
+//     states; that doc also states when a non-nil one returns a plain error.
+//  4. Leave the Mapping's Emitter nil unless you emit code ([Emitter]).
+//  5. Compose a backend that maps only some types over one that maps the rest
+//     with [Override].
+//  6. Certify it with package value/backendtest's Run. Its doc states how to
+//     certify a partial backend, and what Run checks of a rejection, which is
+//     not the rule step 2 names.
+//
 // # Backends
 //
 // A [Backend] supplies lexical↔value mappings for builtin types. It MUST cover
@@ -48,9 +69,8 @@
 //
 // Comparison and facet capabilities are NOT backend methods; they live on the
 // values a Mapping produces. A backend's values must implement the capabilities
-// its types' applicable facets require ([Ordered] for bounded types,
-// [DigitCounted] for digit facets, [Scaled] for precisionDecimal, …) —
-// value/backendtest verifies this mechanically.
+// its types' applicable facets require: package value/backendtest's doc states
+// which capability each facet requires, and its Run verifies it mechanically.
 //
 // # The facet pipeline
 //

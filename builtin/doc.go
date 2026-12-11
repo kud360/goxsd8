@@ -41,10 +41,11 @@
 //
 // Derived builtins are DATA BY DEFAULT — restrictions of a primitive
 // plus facets from the table, inheriting operations — so a minimal
-// backend implements only the ~25 primitives (several share a value
-// space — the Gregorian types ride one temporal model), and every list
-// builtin (NMTOKENS, IDREFS, ENTITIES) is handled generically by the
-// engine via its item type.
+// backend implements only the 20 primitives, the 19 of Datatypes §3.3
+// plus precisionDecimal (several share a value space — the Gregorian
+// types ride one temporal model), and every list builtin (NMTOKENS,
+// IDREFS, ENTITIES) is handled generically by the engine via its item
+// type.
 //
 // A backend MAY additionally map derived builtins to give them their
 // own, typically narrower, representation. Each builtin's governing
