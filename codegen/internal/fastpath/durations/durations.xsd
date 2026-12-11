@@ -9,6 +9,13 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+  <xs:element name="yearly">
+    <xs:simpleType>
+      <xs:restriction base="xs:duration">
+        <xs:pattern value="P\d+Y|PT.*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
   <xs:element name="durations">
     <xs:simpleType>
       <xs:list itemType="xs:duration"/>

@@ -140,6 +140,7 @@ func elementOf[N any](local string, decode, entry func([]byte) (N, error)) eleme
 var elements = []element{
 	elementOf("period", decodePeriod, DecodePeriod),
 	elementOf("collapsed", decodeCollapsed, DecodeCollapsed),
+	elementOf("yearly", decodeYearly, DecodeYearly),
 	elementOf("durations", decodeDurations, DecodeDurations),
 }
 
@@ -210,6 +211,18 @@ const (
 	finalT = "'T' final admitted"
 	// fieldOrder admits fields out of order or in the other half.
 	fieldOrder = "fields in any order or half"
+	// canonicalForm matches a pattern against the canonical form of the
+	// value the Emitter's function maps the lexical to, not against the
+	// lexical (Datatypes §4.3.4.4, Note).
+	canonicalForm = "pattern matched against the canonical form"
+	// rawLexical matches a pattern against the lexical as the document
+	// holds it, not against its whiteSpace-collapsed form (cvc-simple-type
+	// clauses 1 and 2).
+	rawLexical = "pattern matched against the raw lexical"
+	// afterFunction runs the pattern stage after the Emitter's function, so a
+	// lexical both reject is charged cvc-datatype-valid, not
+	// cvc-pattern-valid as codec.Decode charges it.
+	afterFunction = "pattern stage after the Emitter's function"
 	// regression guards against no misreading.
 	regression = "regression"
 )
@@ -219,7 +232,12 @@ const (
 // list's item, and as a complex type's child and attribute in spanRows (r2);
 // a day-time half of 24 hours, a year field past int64, a '-' over both halves
 // (g2 to g4); lexicals of no field, of a final 'T' and of fields out of order
-// or half, charged cvc-datatype-valid (g6); and their regression neighbours.
+// or half, charged cvc-datatype-valid (g6); issue #4654's rows, absorbed by
+// #4632, under yearly's pattern: a lexical it and the grammar accept, around
+// white space among them, decided, P12M, which only it rejects though it
+// accepts its value's canonical form P1Y, and one both reject, charged
+// cvc-pattern-valid, and one only the grammar rejects, charged
+// cvc-datatype-valid; and their regression neighbours.
 //
 // The rows charging PT.5S and PT1.S cvc-datatype-valid (g5) assert the regular
 // expressions' side of an open question: GAP(datatypes): duSecondFrag —
@@ -254,6 +272,13 @@ var contentRows = []contentRow{
 	{"period", "P1.5Y", "cvc-type: cvc-datatype-valid", regression},
 	{"period", "+P1Y", "cvc-type: cvc-datatype-valid", regression},
 	{"period", "", "cvc-type: cvc-datatype-valid", regression},
+	{"yearly", "P1Y", "", regression},
+	{"yearly", "PT1H", "", regression},
+	{"yearly", " P1Y ", "", rawLexical},
+	{"yearly", "P12M", "cvc-type: cvc-pattern-valid", canonicalForm},
+	{"yearly", "-P1Y", "cvc-type: cvc-pattern-valid", regression},
+	{"yearly", "Px", "cvc-type: cvc-pattern-valid", afterFunction},
+	{"yearly", "PT", "cvc-type: cvc-datatype-valid", regression},
 	{"durations", "P1Y PT1.50S -P1Y13M", "", regression},
 	{"durations", " P1Y ", "", regression},
 	{"durations", "P1Y PT.5S", "cvc-type: cvc-datatype-valid", productions},
