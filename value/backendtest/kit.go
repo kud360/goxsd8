@@ -185,9 +185,8 @@ const (
 // silently skip.
 //
 // This table is fixed and hand-written, this package's design rather than a
-// spec rule, so NOT generated data (PRINCIPLES 26, warden pre-flight); each
-// case cites the section defining its facets, and only each type's
-// applicableFacets list is spec-derived. The package doc prints the table.
+// spec rule, so NOT generated data (PRINCIPLES 26, warden pre-flight); only each
+// type's applicableFacets list is spec-derived. The package doc prints the table.
 // whiteSpace, pattern and assertions map to capNone: §4.1.4 dv_vfacets is
 // value-based and excludes them — whiteSpace and pattern act on the
 // normalized lexical (pre-value stages) and assertions are an XPath
