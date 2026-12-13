@@ -2,30 +2,41 @@
 
 package nested
 
-// ComplexTest is generated from element {urn:nested}complexTest declared at nested.xsd:9:3.
+// ComplexTest is generated from element {urn:nested}complexTest declared at nested.xsd:10:3.
 type ComplexTest struct {
 	CompFoo uint16
 }
 
-// SimpleTest is generated from element {urn:nested}simpleTest declared at nested.xsd:10:3.
+// SimpleTest is generated from element {urn:nested}simpleTest declared at nested.xsd:11:3.
 type SimpleTest uint16
 
-// Root is generated from element {urn:nested}root declared at nested.xsd:28:3.
+// Root is generated from element {urn:nested}root declared at nested.xsd:29:3.
 type Root struct {
 	ComplexTest ComplexTest
 	SimpleTest  SimpleTest
 }
 
-// Pairs is generated from element {urn:nested}pairs declared at nested.xsd:45:3.
+// Pairs is generated from element {urn:nested}pairs declared at nested.xsd:46:3.
 type Pairs struct {
 	First      *Pair
 	Rest       []Pair
 	SimpleTest *SimpleTest
 }
 
-// Pair is generated from complex type {urn:nested}pair declared at nested.xsd:37:3.
+// Pair is generated from complex type {urn:nested}pair declared at nested.xsd:38:3.
 type Pair struct {
 	A int32
 	B *string
 	K bool
+}
+
+// Head is generated from element {urn:nested}head declared at nested.xsd:58:3.
+type Head int32
+
+// M is generated from element {urn:nested}m declared at nested.xsd:59:3.
+type M int32
+
+// Heads is generated from element {urn:nested}heads declared at nested.xsd:61:3.
+type Heads struct {
+	Head []Head
 }

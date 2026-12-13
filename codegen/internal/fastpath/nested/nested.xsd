@@ -3,7 +3,8 @@
      ref> to complexTest, whose named type wraps one leaf child, here bounded
      by an author facet, and one to simpleTest, of a simple type. pairs holds
      local elements of a named complex type with a required attribute use,
-     optional and repeated, then an optional ref to simpleTest. -->
+     optional and repeated, then an optional ref to simpleTest. heads holds
+     refs to head, a substitution group head that blocks substitution. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:n="urn:nested"
            targetNamespace="urn:nested" elementFormDefault="qualified">
   <xs:element name="complexTest" type="n:complexfooType"/>
@@ -48,6 +49,19 @@
         <xs:element name="first" type="n:pair" minOccurs="0"/>
         <xs:element name="rest" type="n:pair" maxOccurs="unbounded"/>
         <xs:element ref="n:simpleTest" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- head blocks substitution, so heads holds a field of head's own type
+       and an instance's m in head's place is invalid. -->
+  <xs:element name="head" type="xs:int" block="substitution"/>
+  <xs:element name="m" type="xs:int" substitutionGroup="n:head"/>
+
+  <xs:element name="heads">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="n:head" maxOccurs="unbounded"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>

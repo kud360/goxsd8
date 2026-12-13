@@ -95,6 +95,23 @@ var pairsRows = []contentRow{
 // pairsValid and pairsInvalid are pairsRows' valid and invalid contents.
 const pairsValid, pairsInvalid = 3, 7
 
+// headsRows are heads' contents, head+, each a ref to head, of xs:int, whose
+// {disallowed substitutions} holds substitution, so its group's member m
+// substitutes for it nowhere (cos-equiv-derived-ok-rec clause 2.1).
+var headsRows = []contentRow{
+	{`<head>1</head>`, ""},
+	{`<head>1</head><head> -2 </head>`, ""},
+	// m in head's place: admitting the names of head's whole substitution
+	// group, the block unread, decides it.
+	{`<m>1</m>`, "cvc-complex-content"},
+	{`<head>1</head><m>2</m>`, "cvc-complex-content"},
+	{`<head>x</head>`, "cvc-type"},
+	{``, "cvc-complex-content"},
+}
+
+// headsValid and headsInvalid are headsRows' valid and invalid contents.
+const headsValid, headsInvalid = 2, 4
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -154,11 +171,12 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []content
 	}}
 }
 
-// entries are the two entries of element-only content, in nested.xsd's
+// entries are the three entries of element-only content, in nested.xsd's
 // order.
 var entries = []entry{
 	entryOf("root", DecodeRoot, rootRows, rootValid, rootInvalid),
 	entryOf("pairs", DecodePairs, pairsRows, pairsValid, pairsInvalid),
+	entryOf("heads", DecodeHeads, headsRows, headsValid, headsInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

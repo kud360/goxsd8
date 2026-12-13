@@ -16,7 +16,7 @@ import (
 	"unicode/utf8"
 )
 
-// DecodeComplexTest is generated from element {urn:nested}complexTest declared at nested.xsd:9:3.
+// DecodeComplexTest is generated from element {urn:nested}complexTest declared at nested.xsd:10:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -77,7 +77,7 @@ func DecodeComplexTest(data []byte) (ComplexTest, error) {
 	return v, nil
 }
 
-// DecodeSimpleTest is generated from element {urn:nested}simpleTest declared at nested.xsd:10:3.
+// DecodeSimpleTest is generated from element {urn:nested}simpleTest declared at nested.xsd:11:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -95,7 +95,7 @@ func DecodeSimpleTest(data []byte) (SimpleTest, error) {
 	return v, nil
 }
 
-// decodeSimpleTest is generated from element {urn:nested}simpleTest declared at nested.xsd:10:3.
+// decodeSimpleTest is generated from element {urn:nested}simpleTest declared at nested.xsd:11:3.
 // It collapses the whiteSpace of a lexical of {urn:nested}simplefooType,
 // matches it against xs:integer's pattern, maps it to a SimpleTest, returning
 // the mapping's rejection, then compares it with the bounds of its type's
@@ -121,7 +121,7 @@ func decodeSimpleTest(lexical []byte) (SimpleTest, error) {
 	return SimpleTest(v), err
 }
 
-// AppendSimpleTest is generated from element {urn:nested}simpleTest declared at nested.xsd:10:3.
+// AppendSimpleTest is generated from element {urn:nested}simpleTest declared at nested.xsd:11:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -137,7 +137,7 @@ func AppendSimpleTest(dst []byte, v SimpleTest) ([]byte, error) {
 	return append(out, "</simpleTest>"...), nil
 }
 
-// DecodeRoot is generated from element {urn:nested}root declared at nested.xsd:28:3.
+// DecodeRoot is generated from element {urn:nested}root declared at nested.xsd:29:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -206,7 +206,7 @@ func DecodeRoot(data []byte) (Root, error) {
 	return v, nil
 }
 
-// DecodePairs is generated from element {urn:nested}pairs declared at nested.xsd:45:3.
+// DecodePairs is generated from element {urn:nested}pairs declared at nested.xsd:46:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -279,6 +279,185 @@ func DecodePairs(data []byte) (Pairs, error) {
 		}
 	}
 	if particle < 1 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeHead is generated from element {urn:nested}head declared at nested.xsd:58:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHead(data []byte) (Head, error) {
+	var zero Head
+	lexical, _, ok := rootContent(data, "urn:nested", "head")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeHead(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeHead is generated from element {urn:nested}head declared at nested.xsd:58:3.
+// It collapses the whiteSpace of a lexical of xs:int, matches it against
+// xs:integer's pattern, maps it to a Head, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
+func decodeHead(lexical []byte) (Head, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Head
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parsePair(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return Head(v), err
+}
+
+// AppendHead is generated from element {urn:nested}head declared at nested.xsd:58:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendHead(dst []byte, v Head) ([]byte, error) {
+	if v > 2147483647 || v < -2147483648 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<head xmlns=\""...)
+	out = appendEscaped(out, "urn:nested", true)
+	out = append(out, "\">"...)
+	out = canonicalHead(out, int32(v))
+	return append(out, "</head>"...), nil
+}
+
+// DecodeM is generated from element {urn:nested}m declared at nested.xsd:59:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeM(data []byte) (M, error) {
+	var zero M
+	lexical, _, ok := rootContent(data, "urn:nested", "m")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeM(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeM is generated from element {urn:nested}m declared at nested.xsd:59:3.
+// It collapses the whiteSpace of a lexical of xs:int, matches it against
+// xs:integer's pattern, maps it to a M, returning the mapping's rejection, then
+// compares it with the bounds of its type's {facets}.
+func decodeM(lexical []byte) (M, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero M
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parsePair(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return M(v), err
+}
+
+// AppendM is generated from element {urn:nested}m declared at nested.xsd:59:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendM(dst []byte, v M) ([]byte, error) {
+	if v > 2147483647 || v < -2147483648 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<m xmlns=\""...)
+	out = appendEscaped(out, "urn:nested", true)
+	out = append(out, "\">"...)
+	out = canonicalHead(out, int32(v))
+	return append(out, "</m>"...), nil
+}
+
+// DecodeHeads is generated from element {urn:nested}heads declared at nested.xsd:61:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHeads(data []byte) (Heads, error) {
+	var zero, v Heads
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nested", "heads"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:nested", "head"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Head = append(v.Head, Head(s))
+			}
+		}
+	}
+	if particle != 0 {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -631,6 +810,11 @@ func decodePair(r *xmltree.Reader, n *xmltree.StartElement) (Pair, bool) {
 		return zero, false
 	}
 	return v, true
+}
+
+// canonicalHead is the function an Emitter's EmitAppend writes for int32.
+func canonicalHead(dst []byte, v int32) []byte {
+	return strconv.AppendInt(dst, int64(v), 10)
 }
 
 // errUndecided is the error of each Decode function on a document it does
