@@ -11,6 +11,7 @@ import (
 	"github.com/kud360/goxsd8/parser"
 	"github.com/kud360/goxsd8/validate"
 	"github.com/kud360/goxsd8/validate/xmlsrc"
+	"github.com/kud360/goxsd8/value"
 )
 
 // orderSmall is the namespace urn:t with small, xs:int at most 5, and the
@@ -284,11 +285,17 @@ func TestViolationsAreListedInWalkOrder(t *testing.T) {
 	}
 }
 
-// orderAssess assesses doc, read as uri, against schemaText, failing t unless
-// both read and the walk reached the document's end.
+// orderAssess assesses doc, read as uri, against schemaText under strict.New(),
+// failing t unless both read and the walk reached the document's end.
 func orderAssess(t *testing.T, uri, schemaText, doc string) *validate.Result {
 	t.Helper()
-	backend := strict.New()
+	return orderAssessWith(t, strict.New(), uri, schemaText, doc)
+}
+
+// orderAssessWith is orderAssess under backend, which both the parse and the
+// validator are built with.
+func orderAssessWith(t *testing.T, backend value.Backend, uri, schemaText, doc string) *validate.Result {
+	t.Helper()
 	schema, err := parser.Parse("order.xsd",
 		parser.WithBackend(backend),
 		parser.WithResolver(loader.Map(map[string]string{"order.xsd": schemaText})))
