@@ -57,6 +57,7 @@ var fastGoldens = []struct {
 	{"durations", filepath.Join("internal", "fastpath", "durations"), strict.New()},
 	{"patterns", filepath.Join("internal", "fastpath", "patterns"), strict.New()},
 	{"empties", filepath.Join("internal", "fastpath", "empties"), strict.New()},
+	{"nested", filepath.Join("internal", "fastpath", "nested"), strict.New()},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -423,6 +424,20 @@ func TestEmitFastNone(t *testing.T) {
 		{"attribute boolean nil Emitter", elementOnlyDecl("", child, boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		{"ref to ID", `<xs:element name="i" type="xs:ID"/>` + elementOnlyDecl("", `<xs:element ref="i"/>`, ""), strict.New()},
 		{"ref to IDREF", `<xs:element name="i" type="xs:IDREF"/>` + elementOnlyDecl("", `<xs:element ref="i" minOccurs="0"/>`, ""), strict.New()},
+		{"nested empty content", nestedDecl(attribute), strict.New()},
+		{"nested reaches itself, optional", recursiveType + `<xs:element name="o" type="T"/>`, strict.New()},
+		{"nested reaches itself, repeated", recursiveType + elementOnlyDecl("", `<xs:element name="r" type="T" maxOccurs="unbounded"/>`, ""), strict.New()},
+		{"nested depth 2", `<xs:complexType name="U"><xs:sequence>` + child + `</xs:sequence></xs:complexType>` + nestedDecl(`<xs:sequence><xs:element name="u" type="U"/></xs:sequence>`), strict.New()},
+		{"nested anonymous", elementOnlyDecl("", `<xs:element name="c"><xs:complexType><xs:sequence>`+child+`</xs:sequence></xs:complexType></xs:element>`, ""), strict.New()},
+		{"nested ID leaf", nestedDecl(`<xs:sequence><xs:element name="i" type="xs:ID"/></xs:sequence>`), strict.New()},
+		{"nested IDREF leaf", nestedDecl(`<xs:sequence><xs:element name="i" type="xs:IDREF" minOccurs="0"/></xs:sequence>`), strict.New()},
+		{"nested ID attribute", nestedDecl(`<xs:sequence>` + child + `</xs:sequence><xs:attribute name="k" type="xs:ID"/>`), strict.New()},
+		{"nested IDREF attribute", nestedDecl(`<xs:sequence>` + child + `</xs:sequence><xs:attribute name="k" type="xs:IDREF"/>`), strict.New()},
+		{"nested assertion", nestedDecl(`<xs:sequence>` + child + `</xs:sequence>` + attribute + `<xs:assert test="true()"/>`), strict.New()},
+		{"nested attribute wildcard", nestedDecl(`<xs:sequence>` + child + `</xs:sequence>` + attribute + `<xs:anyAttribute/>`), strict.New()},
+		{"nested choice", nestedDecl(`<xs:choice>` + child + `</xs:choice>`), strict.New()},
+		{"nested QName leaf", nestedDecl(`<xs:sequence><xs:element name="q" type="xs:QName"/></xs:sequence>`), strict.New()},
+		{"nested list leaf", nestedDecl(`<xs:sequence>` + childOf(`<xs:list itemType="xs:boolean"/>`) + `</xs:sequence>`), strict.New()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
@@ -437,6 +452,7 @@ func TestEmitFastNone(t *testing.T) {
 	for _, tc := range []struct{ name, body string }{
 		{"ref to substitution head", `<xs:element name="h" type="xs:boolean"/><xs:element name="m" type="xs:boolean" substitutionGroup="h"/>` + elementOnlyDecl("", `<xs:element ref="h"/>`, "")},
 		{"ref to abstract head", `<xs:element name="h" type="xs:boolean" abstract="true"/><xs:element name="m" type="xs:boolean" substitutionGroup="h"/>` + elementOnlyDecl("", `<xs:element ref="h"/>`, "")},
+		{"ref to complex substitution head", `<xs:complexType name="T"><xs:sequence>` + child + `</xs:sequence></xs:complexType><xs:element name="h" type="T"/><xs:element name="m" type="T" substitutionGroup="h"/>` + elementOnlyDecl("", `<xs:element ref="h"/>`, "")},
 		{"ref and local of one name", `<xs:element name="i" type="xs:string"/>` + elementOnlyDecl("", `<xs:element name="i" type="xs:string"/><xs:element ref="i" minOccurs="0"/>`, "")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -445,6 +461,17 @@ func TestEmitFastNone(t *testing.T) {
 		})
 	}
 }
+
+// nestedDecl is an element o whose anonymous complex type holds a sequence of
+// one particle, the element c of the named complex type T, which holds body.
+func nestedDecl(body string) string {
+	return `<xs:complexType name="T">` + body + `</xs:complexType>` + elementOnlyDecl("", `<xs:element name="c" type="T"/>`, "")
+}
+
+// recursiveType is the named complex type T, whose sequence holds the element
+// v of xs:int and the element c of T itself, optional, which Generate admits
+// as the field C *T.
+const recursiveType = `<xs:complexType name="T"><xs:sequence><xs:element name="v" type="xs:int"/><xs:element name="c" type="T" minOccurs="0"/></xs:sequence></xs:complexType>`
 
 // refusedString is a restriction of xs:string by a pattern regex.Translate
 // refuses, its repetition count past RE2's limit, which stringStagesOf's
@@ -1119,27 +1146,38 @@ func TestEmitFastElementOnlyWithheld(t *testing.T) {
 const refLayout = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:t" targetNamespace="urn:t" elementFormDefault="qualified">`
 
 // TestEmitFastElementRefs pins elementOnlyOf's admission of a particle whose
-// term is an <element ref> to a top-level element of a leaf type: in
-// refLayout, elementOnlyDecl whose first or second particle refers to the
-// element it names, under strict's backend, gets a fast file holding DecodeO,
-// which converts each value the leaf's function maps to the type the walk
-// emitted for that element, the field's own, as the row's line states, and
-// type-checks with xsd_gen.go. The child ref row is of order.xsd's shape but
-// for its ref, and gets no AppendO, since appends declines a converted child.
+// term is an <element ref> to a top-level element, and of a nested child, one
+// whose governing type is complex: in refLayout, elementOnlyDecl of the row's
+// particles, under strict's backend, gets a fast file holding DecodeO and the
+// row's lines, and type-checks with xsd_gen.go. A ref to an element of a leaf
+// type converts each value the leaf's function maps to the type the walk
+// emitted for that element, the field's own. A nested child, a ref to a
+// complex element or a local element of the named complex type T, which pins
+// nestedChildOf's read of e.emitted, is decoded by its type's decode function,
+// called on the Reader and the admitted start tag, named from that type, but
+// in the nested name taken row, where comp's entry, rendered first, names its
+// staged function of foo decodeCompFoo, so the decode function of the type
+// CompFoo is decodeCompFoo2. The child ref row is of order.xsd's shape but for
+// its ref, and gets no AppendO, since appends declines a converted child; no
+// row gets one.
 func TestEmitFastElementRefs(t *testing.T) {
 	for _, tc := range []struct {
-		name, body, line string
+		name, body string
+		lines      []string
 	}{
-		{"child ref", `<xs:element name="i" type="xs:string"/>` + elementOnlyDecl("", `<xs:element ref="t:i" maxOccurs="unbounded"/>`, attribute), "\t\t\t\tv.I = append(v.I, I(s))"},
-		{"second particle ref, optional", `<xs:element name="j" type="xs:int"/>` + elementOnlyDecl("", child+`<xs:element ref="t:j" minOccurs="0"/>`, attribute), "\t\t\t\tx := J(s)\n\t\t\t\tv.J = &x"},
-		{"datatype struct ref, once", `<xs:element name="d" type="xs:date"/>` + elementOnlyDecl("", `<xs:element ref="t:d"/>`, ""), "\t\t\t\tv.D = D(s)"},
+		{"child ref", `<xs:element name="i" type="xs:string"/>` + elementOnlyDecl("", `<xs:element ref="t:i" maxOccurs="unbounded"/>`, attribute), []string{"\t\t\t\tv.I = append(v.I, I(s))"}},
+		{"second particle ref, optional", `<xs:element name="j" type="xs:int"/>` + elementOnlyDecl("", child+`<xs:element ref="t:j" minOccurs="0"/>`, attribute), []string{"\t\t\t\tx := J(s)\n\t\t\t\tv.J = &x"}},
+		{"datatype struct ref, once", `<xs:element name="d" type="xs:date"/>` + elementOnlyDecl("", `<xs:element ref="t:d"/>`, ""), []string{"\t\t\t\tv.D = D(s)"}},
+		{"complex ref, optional", `<xs:element name="c"><xs:complexType><xs:sequence>` + child + `</xs:sequence></xs:complexType></xs:element>` + elementOnlyDecl("", `<xs:element ref="t:c" minOccurs="0"/>`, attribute), []string{"\t\t\t\ts, ok := decodeC(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.C = &s\n\t\t\t\tcontinue"}},
+		{"nested name taken", `<xs:element name="comp"><xs:complexType><xs:sequence><xs:element name="foo" type="xs:byte"/></xs:sequence></xs:complexType></xs:element><xs:complexType name="CompFoo"><xs:sequence>` + child + `</xs:sequence></xs:complexType>` + elementOnlyDecl("", `<xs:element name="x" type="t:CompFoo"/>`, ""), []string{"func decodeCompFoo(lexical []byte) (int8, error) {", "\t\t\t\ts, ok := decodeCompFoo2(r, n)"}},
+		{"local of named type, repeated", `<xs:complexType name="T"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType>` + elementOnlyDecl("", `<xs:element name="c" type="t:T" maxOccurs="unbounded"/>`, ""), []string{"\t\t\tcase depth == 1 && (particle == -1 || particle == 0) && admitted(n, \"urn:t\", \"c\", [2]string{\"\", \"k\"}):\n\t\t\t\tparticle = 0\n\t\t\t\ts, ok := decodeT(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.C = append(v.C, s)\n\t\t\t\tcontinue"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, refLayout+tc.body+`</xs:schema>`)
 			dir := filepath.Join(moduleTempDir(t), "p")
 			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
 			fast := read(t, filepath.Join(dir, fastFileName))
-			assertLines(t, fastFileName, fast, []string{"func DecodeO(data []byte) (O, error) {", tc.line}, []string{"func AppendO(dst []byte, v O) ([]byte, error) {"})
+			assertLines(t, fastFileName, fast, append([]string{"func DecodeO(data []byte) (O, error) {"}, tc.lines...), []string{"func AppendO(dst []byte, v O) ([]byte, error) {"})
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
 	}

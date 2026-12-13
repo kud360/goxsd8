@@ -1,0 +1,216 @@
+package nested
+
+import (
+	"errors"
+	"reflect"
+	"slices"
+	"testing"
+
+	"github.com/kud360/goxsd8/builtin/strict"
+	"github.com/kud360/goxsd8/codec"
+	"github.com/kud360/goxsd8/loader"
+	"github.com/kud360/goxsd8/parser"
+	"github.com/kud360/goxsd8/xsd"
+	"github.com/kud360/goxsd8/xsderr"
+)
+
+// parseSchema parses this package's nested.xsd on strict's backend.
+func parseSchema(t testing.TB) *xsd.Schema {
+	t.Helper()
+	schema, err := parser.Parse("nested.xsd", parser.WithResolver(loader.Dir(".")), parser.WithBackend(strict.New()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return schema
+}
+
+// contentRow is one content TestDecode compares an entry and codec.Decode
+// on, inside a document element of the entry's declaration, and
+// codec.Decode's outcome on that document, as codecOutcome names it: "" for
+// a valid one, and otherwise the rule of codec's first violation.
+type contentRow struct {
+	content, codec string
+}
+
+// document is the document whose element, local in urn:nested, holds
+// content, binding the prefix xsi.
+func document(local, content string) []byte {
+	return []byte(`<` + local + ` xmlns="urn:nested" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">` + content + `</` + local + `>`)
+}
+
+// rootRows are root's contents, complexTest simpleTest, both <element ref>
+// particles, complexTest's comp_foo an xs:unsignedShort of maxInclusive 100.
+// Each guard row's comment names the mutation of the committed
+// xsd_fast_gen.go it fails under.
+var rootRows = []contentRow{
+	// Skipping the nested decode, the complexTest case admitting the child as
+	// a leaf's and reading on, leaves it undecided.
+	{`<complexTest><comp_foo>7</comp_foo></complexTest><simpleTest>9</simpleTest>`, ""},
+	{"\n <complexTest>\n  <comp_foo> 100 </comp_foo>\n </complexTest>\n <simpleTest>0</simpleTest>\n", ""},
+	// The nested leaf breaking its facet, cvc-maxInclusive-valid, which codec
+	// charges under cvc-type clause 3.1.3 first: mapping comp_foo in
+	// decodeComplexTest by parseComplexTest, the Emitter's function alone, in
+	// place of its staged decodeComplexTestCompFoo, decides it.
+	{`<complexTest><comp_foo>101</comp_foo></complexTest><simpleTest>9</simpleTest>`, "cvc-type"},
+	// The nested child missing (cvc-complex-content in complexfooType's
+	// sequence): dropping decodeComplexTest's completeness test decides it.
+	{`<complexTest/><simpleTest>9</simpleTest>`, "cvc-complex-content"},
+	// The two refs swapped: reading root's sequence as an all group, each
+	// particle index test true and the completeness test dropped, decides
+	// it.
+	{`<simpleTest>9</simpleTest><complexTest><comp_foo>7</comp_foo></complexTest>`, "cvc-complex-content"},
+	// Character data in the nested child (cvc-complex-type clause 1.3):
+	// dropping decodeComplexTest's whiteSpaceOnly test decides it.
+	{`<complexTest>x<comp_foo>7</comp_foo></complexTest><simpleTest>9</simpleTest>`, "cvc-complex-type"},
+	{`<complexTest><comp_foo>7</comp_foo><comp_foo>8</comp_foo></complexTest><simpleTest>9</simpleTest>`, "cvc-complex-content"},
+	{`<complexTest><comp_foo><x/></comp_foo></complexTest><simpleTest>9</simpleTest>`, "cvc-type"},
+	{`<complexTest k="1"><comp_foo>7</comp_foo></complexTest><simpleTest>9</simpleTest>`, "cvc-complex-type"},
+	{`<complexTest xsi:nil="true"/><simpleTest>9</simpleTest>`, "cvc-elt"},
+	{`<complexTest><comp_foo>7</comp_foo></complexTest><simpleTest>70000</simpleTest>`, "cvc-type"},
+	{`<complexTest><comp_foo>7</comp_foo></complexTest>`, "cvc-complex-content"},
+	{`<complexTest><comp_foo>7</comp_foo></complexTest><simpleTest>9</simpleTest><complexTest/>`, "cvc-complex-content"},
+}
+
+// rootValid and rootInvalid are rootRows' valid and invalid contents.
+const rootValid, rootInvalid = 2, 11
+
+// pairsRows are pairs' contents, first? rest+ simpleTest?, first and rest of
+// the named type pair, a{1,1} b?, with the required attribute use k of
+// xs:boolean.
+var pairsRows = []contentRow{
+	{`<rest k="true"><a>1</a></rest>`, ""},
+	{`<first k="0"><a>1</a><b>x</b></first><rest k="1"><a>2</a></rest><rest k=" false "><a>3</a><b/></rest><simpleTest>5</simpleTest>`, ""},
+	{`<rest k="true"><a>-1</a></rest><simpleTest>5</simpleTest>`, ""},
+	{`<first k="true"><a>1</a></first>`, "cvc-complex-content"},
+	// k absent on a nested child (cvc-complex-type clause 3): reading k in
+	// decodePair as optional, with no presence test, decides it.
+	{`<rest><a>1</a></rest>`, "cvc-complex-type"},
+	{`<rest k="yes"><a>1</a></rest>`, "cvc-attribute"},
+	{`<rest k="true"><b/><a>1</a></rest>`, "cvc-complex-content"},
+	{`<rest k="true"><a>x</a></rest>`, "cvc-type"},
+	{`<simpleTest>5</simpleTest><rest k="true"><a>1</a></rest>`, "cvc-complex-content"},
+	{`<rest k="true" xsi:type="n:pair" xmlns:n="urn:nested"><a>1</a></rest>`, "decline"},
+}
+
+// pairsValid and pairsInvalid are pairsRows' valid and invalid contents.
+const pairsValid, pairsInvalid = 3, 7
+
+// codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
+// *codec.DeclineError, the Rule of its first violation for a charged
+// instance, the Rule of an *xsderr.Error for a source fault, and the text of
+// any other error.
+func codecOutcome(err error) string {
+	var decline *codec.DeclineError
+	var source *xsderr.Error
+	switch violations := codec.ViolationsOf(err); {
+	case err == nil:
+		return ""
+	case errors.As(err, &decline):
+		return "decline"
+	case len(violations) > 0:
+		return string(violations[0].Rule)
+	case errors.As(err, &source):
+		return string(source.Rule)
+	}
+	return err.Error()
+}
+
+// checkEntry fails unless decode, the entry DecodeT, keeps on doc both arms
+// of the entry contract package codegen's doc states under "The Emitter
+// seam", and reports whether decode decided doc.
+func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T, error), doc []byte) bool {
+	t.Helper()
+	got, err := decode(doc)
+	if err != nil {
+		var zero T
+		if !errors.Is(err, errors.ErrUnsupported) || !reflect.DeepEqual(got, zero) {
+			t.Errorf("%q: the entry of %T answers (%+v, %v), want the zero value and an error wrapping errors.ErrUnsupported", doc, got, got, err)
+		}
+		return false
+	}
+	want, cerr := codec.Decode[T](schema, strict.New(), doc)
+	if cerr != nil || !reflect.DeepEqual(got, *want) {
+		t.Errorf("%q: the entry of %T decides %+v, codec.Decode gives (%+v, %v)", doc, got, got, want, cerr)
+	}
+	return true
+}
+
+// entry is one declaration's entry under test: the local name of its
+// document element, its rows, the counts of their valid and invalid
+// contents, and check, which runs checkEntry on doc and names codec.Decode's
+// outcome on it.
+type entry struct {
+	local          string
+	rows           []contentRow
+	valid, invalid int
+	check          func(t testing.TB, schema *xsd.Schema, doc []byte) (decided bool, outcome string)
+}
+
+// entryOf is the entry of decode, the Decode function of T.
+func entryOf[T any](local string, decode func([]byte) (T, error), rows []contentRow, valid, invalid int) entry {
+	return entry{local, rows, valid, invalid, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
+		_, err := codec.Decode[T](schema, strict.New(), doc)
+		return checkEntry(t, schema, decode, doc), codecOutcome(err)
+	}}
+}
+
+// entries are the two entries of element-only content, in nested.xsd's
+// order.
+var entries = []entry{
+	entryOf("root", DecodeRoot, rootRows, rootValid, rootInvalid),
+	entryOf("pairs", DecodePairs, pairsRows, pairsValid, pairsInvalid),
+}
+
+// TestDecode holds each entry to codec.Decode on strict's backend over its
+// own rows, no content repeated among them: each row's codec outcome is
+// codec.Decode's, each valid document is decided to codec.Decode's value and
+// each invalid one undecided.
+func TestDecode(t *testing.T) {
+	schema := parseSchema(t)
+	for _, e := range entries {
+		contents := make([]string, len(e.rows))
+		for i, row := range e.rows {
+			contents[i] = row.content
+		}
+		if distinct := len(slices.Compact(slices.Sorted(slices.Values(contents)))); distinct != len(contents) {
+			t.Errorf("%s: %d distinct contents among %d rows", e.local, distinct, len(contents))
+		}
+		var decided, undecided int
+		for _, row := range e.rows {
+			doc := document(e.local, row.content)
+			isDecided, outcome := e.check(t, schema, doc)
+			if outcome != row.codec {
+				t.Errorf("%q: codec.Decode's outcome is %q, the row says %q", doc, outcome, row.codec)
+			}
+			switch {
+			case row.codec == "" && isDecided:
+				decided++
+			case row.codec == "":
+				t.Errorf("%q: %s's entry does not decide a document codec.Decode decodes", doc, e.local)
+			case !isDecided:
+				undecided++
+			}
+		}
+		if decided != e.valid || undecided != e.invalid || len(e.rows) != e.valid+e.invalid {
+			t.Errorf("%s: %d rows, %d valid decided and %d invalid undecided, want %d and %d", e.local, len(e.rows), decided, undecided, e.valid, e.invalid)
+		}
+		t.Logf("%s: %d valid rows decided of %d; %d invalid rows undecided of %d", e.local, decided, e.valid, undecided, e.invalid)
+	}
+}
+
+// FuzzDecode runs every entry's check on fuzzed documents from every entry's
+// rows; an entry leaves a document of another root undecided, which
+// checkEntry accepts.
+func FuzzDecode(f *testing.F) {
+	for _, e := range entries {
+		for _, row := range e.rows {
+			f.Add(document(e.local, row.content))
+		}
+	}
+	schema := parseSchema(f)
+	f.Fuzz(func(t *testing.T, doc []byte) {
+		for _, e := range entries {
+			e.check(t, schema, doc)
+		}
+	})
+}
