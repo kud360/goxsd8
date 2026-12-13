@@ -2645,10 +2645,11 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 	return fastFunc{name: name, element: decl.Name(), loc: headerLoc(base, decl.Loc()), content: content}, true, nil
 }
 
-// admissible returns the one governing type of the element declaration decl,
-// ok true, where decl meets the conditions the package doc's "# The Emitter
-// seam" sets a declaration, the top-level one and each particle's of a complex
-// type alike, and ok false for any other decl.
+// admissible returns the resolved {type definition} of the element
+// declaration decl, then its one governing type, ok true, where decl meets the
+// conditions the package doc's "# The Emitter seam" sets a declaration, the
+// top-level one and each particle's of a complex type alike, and ok false for
+// any other decl.
 func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, bool, error) {
 	if decl.Abstract() {
 		return nil, false, nil
@@ -2673,11 +2674,20 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, b
 	if len(decl.IdentityConstraints()) > 0 {
 		return nil, false, nil
 	}
-	branches, sum, err := e.governingTypes(decl)
-	if err != nil || sum {
-		return nil, false, err
+	// The package doc's "# The Emitter seam" states why a {type table} and a
+	// complex type with {abstract} true decline (key-selected-type, cvc-type
+	// clause 2).
+	if _, hasTable := decl.TypeTable(); hasTable {
+		return nil, false, nil
 	}
-	return branches[0].Type(), true, nil
+	td, ok := e.schema.ResolvedType(decl.TypeDefinition())
+	if !ok {
+		return nil, false, fmt.Errorf("element %s at %s: its {type definition} does not resolve", decl.Name().Display(), decl.Loc())
+	}
+	if ct, isComplex := td.(xsd.ComplexType); isComplex && ct.Abstract() {
+		return nil, false, nil
+	}
+	return td, true, nil
 }
 
 // simpleRootOf returns the simpleRoot of st, the governing type of the

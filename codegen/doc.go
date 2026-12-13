@@ -1135,9 +1135,12 @@
 // A backend's value.Mapping may carry a value.Emitter, whose doc states the
 // functions it writes. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds
 // a fast function only for a top-level element declaration that is not
-// abstract, is not nillable, has no {value constraint} and no
-// {identity-constraint definitions} and has one governing type, which is
-// either
+// abstract, is not nillable, has no {value constraint}, no
+// {identity-constraint definitions} and no {type table} (§3.3.4.1
+// key-selected-type), and whose {type definition}, its one governing type, is
+// not a complex type with {abstract} true (cvc-type clause 2), since a table
+// selects an instance's type by tests no DecodeN evaluates and a valid
+// instance of such a type names a member by xsi:type, and is either
 //
 //   - a simple type of {variety} atomic whose Go type is over bool, big.Int,
 //     big.Rat, []byte, float32, float64 or a sized integer, int8 to uint64,
