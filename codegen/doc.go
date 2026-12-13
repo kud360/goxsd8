@@ -1168,13 +1168,12 @@
 //     sequence holding one or more particles, README's order.xsd holding one:
 //     each particle with {min occurs} 0 or 1 and {max occurs} 1 or unbounded;
 //     each term an inline element declaration, or the top-level one an
-//     <element ref> names (§3.3.2.4 ref.elt.global) where the particle's
-//     field holds the type emitted for that declaration and not a head's
-//     sealed interface ("Substitution groups"), meeting the conditions above
-//     on a declaration, its one governing type a leaf type, which for an
-//     <element ref> neither is nor derives from xs:ID or xs:IDREF, or, for
-//     a particle of the declaration's own type, a nested type, no two of
-//     them sharing an expanded name,
+//     <element ref> names (§3.3.2.4 ref.elt.global) but a head whose ref's
+//     field "Substitution groups" makes a sealed interface, meeting the
+//     conditions above on a declaration, its one governing type a leaf type,
+//     which for an <element ref> neither is nor derives from xs:ID or
+//     xs:IDREF, or, for a particle of the declaration's own type, a nested
+//     type, no two of them sharing an expanded name,
 //
 // a leaf type being a simple type the first bullet admits, and only when the governing mapping
 // of each such type but a list, and of a list's {item type definition}, carries an Emitter that

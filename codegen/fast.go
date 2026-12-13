@@ -835,9 +835,9 @@ type elementOnly struct {
 // its element declaration: a leafChild, of a leaf type, or a nestedChild, of
 // a complex type, sealed by isElementChild, the sealed sum STYLE T2 allows a
 // schema-closed set. Only a document element's particles are elementChild
-// values: a nestedContent holds leafChild values alone, so a nested child's
-// own child is never complex, and a complex type that reaches itself, which
-// needs a complex child at the second level, is never admitted.
+// values: a nestedContent holds leafChild values alone, so this type, not a
+// depth counter, holds nesting to the one level the package doc's "# The
+// Emitter seam" states.
 type elementChild interface {
 	occurrence() particle
 	isElementChild()
