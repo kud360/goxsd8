@@ -390,11 +390,11 @@ func countDigits(lexical []byte) (total, fraction int) {
 // makes is a gate of the package doc's "# The Emitter seam": a document
 // failing one is undecided, never charged.
 //
-// GAP(xml): admitted, and an elementOnly's DecodeN after it, read the
-// attributes the Reader reports, which hold no attribute default (package
-// github.com/kud360/goxsd8/parser/xmltree's doc), so a Decode function decides
-// a document whose DOCTYPE defaults an attribute as codec.Decode decodes it,
-// as if the attribute were absent (#2073).
+// GAP(xml): admitted, and an elementOnly's or an emptyContent's DecodeN after
+// it, read the attributes the Reader reports, which hold no attribute default
+// (package github.com/kud360/goxsd8/parser/xmltree's doc), so a Decode
+// function decides a document whose DOCTYPE defaults an attribute as
+// codec.Decode decodes it, as if the attribute were absent (#2073).
 const entrySource = `
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
@@ -603,8 +603,8 @@ func (f fastFunc) entryHeader(prefix, verb string) string {
 
 // entryContent is the content of a fast function's document element by its
 // governing type's {variety} (§3.4.1, ct-content_type, and Datatypes §2.4.1):
-// a simpleRoot, a listRoot or an elementOnly, sealed by isEntryContent, the
-// sealed sum STYLE T2 allows a schema-closed set.
+// a simpleRoot, a listRoot, an emptyContent or an elementOnly, sealed by
+// isEntryContent, the sealed sum STYLE T2 allows a schema-closed set.
 type entryContent interface{ isEntryContent() }
 
 // simpleRoot is the content of a document element whose governing type is a
@@ -832,6 +832,16 @@ type elementOnly struct {
 
 func (elementOnly) isEntryContent() {}
 
+// emptyContent is the content of a document element whose governing type is a
+// complex type of empty content ({variety} empty, §3.4.1) in the shape the
+// package doc's "# The Emitter seam" admits: uses, its {attribute uses} in
+// that order, nil where it has none. Only emptyContentOf constructs one.
+type emptyContent struct {
+	uses []attributeUse
+}
+
+func (emptyContent) isEntryContent() {}
+
 // particle is one of an elementOnly's particles: the member of its element
 // declaration and its {min occurs} and {max occurs}, optional where {min
 // occurs} is 0 and repeated where {max occurs} is unbounded, the zero value
@@ -842,8 +852,9 @@ type particle struct {
 }
 
 // member is the element declaration of one of an elementOnly's particles, or
-// the attribute declaration of one of its attribute uses: its expanded name,
-// the field of N that holds its values, as the walk that wrote xsd_gen.go
+// the attribute declaration of one of an elementOnly's or
+// an emptyContent's attribute uses: its expanded name, the
+// field of N that holds its values, as the walk that wrote xsd_gen.go
 // named it, and the leaf and stages that map its character content or
 // normalized value.
 type member struct {
@@ -917,9 +928,10 @@ const (
 	collapseWS
 )
 
-// attributeUse is one of an elementOnly's attribute uses: the member of its
-// attribute declaration and its {required} (cvc-complex-type clause 3), which
-// also decides its field's Go type (goshape.AttributeShape).
+// attributeUse is one of an elementOnly's or an emptyContent's attribute
+// uses: the member of its attribute declaration and its {required}
+// (cvc-complex-type clause 3), which also decides its field's Go type
+// (goshape.AttributeShape).
 type attributeUse struct {
 	member
 	required bool
@@ -1501,10 +1513,11 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 // AppendN, unless declared holds AppendN; each distinct function an Emitter
 // writes for a leaf they call, its Emit function or its EmitAppend function,
 // once, as its own function; and, for each distinct leaf of an elementOnly's
-// member or of a listRoot's item that is not bare and that a rendered decode
-// function calls, its stages and that function, once, as its own staged
-// function; each distinct pattern of a rendered chain, once, as a variable of
-// its own; and each distinct bound of a rendered chain's temporal or float
+// or an emptyContent's member or of a listRoot's item that is
+// not bare and that a rendered decode function calls, its stages
+// and that function, once, as its own staged function; each distinct
+// pattern of a rendered chain, once, as a variable of its own;
+// and each distinct bound of a rendered chain's temporal or float
 // stages, and each distinct member list of its binary or float stages,
 // once, as a variable of its own. One allocator names the last four kinds: it
 // first reserves each simpleRoot's and listRoot's decodeN, then names an Emit
@@ -1707,6 +1720,15 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		}
 		return name
 	}
+	// useFunctions returns the name of the function mapping each of uses'
+	// leaves in the DecodeN of the fast function whose type is n, in order.
+	useFunctions := func(uses []attributeUse, n string) []string {
+		fns := make([]string, len(uses))
+		for j, u := range uses {
+			fns[j] = leafFunction(u.leafStages, n, "decode"+n+u.field)
+		}
+		return fns
+	}
 	var roots, listed, children, appended, nonChar bool
 	// startAppend notes that an AppendN is rendered, importing what every
 	// one's helpers use the first time.
@@ -1765,12 +1787,13 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 				collapsed, patterned = true, true
 			}
 			listed = true
+		case emptyContent:
+			if entry {
+				decodes.WriteString(f.emptyContentEntry(c, useFunctions(c.uses, f.name)))
+			}
 		case elementOnly:
 			if entry {
-				uses := make([]string, len(c.uses))
-				for j, u := range c.uses {
-					uses[j] = leafFunction(u.leafStages, f.name, "decode"+f.name+u.field)
-				}
+				uses := useFunctions(c.uses, f.name)
 				particles := make([]string, len(c.children))
 				for i, p := range c.children {
 					particles[i] = leafFunction(p.leafStages, f.name, "decode"+f.name+p.field)
@@ -1946,10 +1969,8 @@ func (c listRoot) decodeSource(n, item, parse string) (string, []string) {
 // not bare and the Emitter's function otherwise. It decides by
 // admitted and whiteSpaceOnly the documents the package doc's "# The Emitter
 // seam" states for a complex type, and every other document errUndecided with
-// N's zero value. The document element's start tag is admitted with every
-// use's expanded name; each attribute is matched to a use by expanded name;
-// and each required use has a bool of its own, set where an attribute matched
-// it and tested once the start tag's attributes are read. It tracks the
+// N's zero value. The document element's start tag is admitted and its
+// attributes read as startSource renders them. It tracks the
 // particle the last child matched by its index in {particles} order, -1 before
 // the first child: a child matches, by admitted with that particle's expanded
 // name, the particle at that index again where it is repeated, or a particle
@@ -1974,29 +1995,8 @@ func (c listRoot) decodeSource(n, item, parse string) (string, []string) {
 // the Reader as soon as it is mapped, and, once every child is matched, the
 // values of members of role idrefIdentity by idrefTest.
 func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) string {
-	var names, attributes, starts, ends strings.Builder
-	var present []string
-	for j, u := range c.uses {
-		fmt.Fprintf(&names, ", [2]string{%q, %q}", u.name.Space, u.name.Local)
-		value := "&s"
-		if u.required {
-			value = "s"
-		}
-		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n\t\t\t\t\t\ts, err := %s([]byte(a.Value()))\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t\t}\n%s\t\t\t\t\t\tv.%s = %s\n", u.name.Space, u.name.Local, uses[j], entityTest(u.leafStages, "s", 6), u.field, value)
-		if u.required {
-			fmt.Fprintf(&attributes, "\t\t\t\t\t\thas%s = true\n", u.field)
-			present = append(present, "has"+u.field)
-		}
-	}
-	var start string
-	if len(c.uses) > 0 {
-		var declare, test string
-		if len(present) > 0 {
-			declare = fmt.Sprintf("\t\t\t\t// hasF is true once an attribute matched the required use of the\n\t\t\t\t// field F (cvc-complex-type clause 3).\n\t\t\t\tvar %s bool\n", strings.Join(present, ", "))
-			test = fmt.Sprintf("\t\t\t\tif !%s {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n", strings.Join(present, " || !"))
-		}
-		start = fmt.Sprintf("%s\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tswitch [2]string{a.Name().Space(), a.Name().Local()} {\n%s\t\t\t\t\t}\n\t\t\t\t}\n%s", declare, attributes.String(), test)
-	}
+	var starts, ends strings.Builder
+	names, start := startSource(c.uses, uses)
 	// required is the index of the last particle before i that is not
 	// optional, -1 where there is none: the least index a child matching the
 	// particle at i may follow.
@@ -2077,17 +2077,106 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) stri
 %[9]s%[10]s	return v, nil
 }
 `, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local,
-		names.String(), start, starts.String(), ends.String(), complete, c.idrefTest())
+		names, start, starts.String(), ends.String(), complete, idrefTest(c.children, c.uses))
 }
 
-// idrefTest renders the test the DecodeN of c makes, once every child is
+// emptyContentEntry renders the DecodeN of c, an emptyContent whose j-th
+// attribute use's leaf is mapped by the function uses[j], the leaf's staged
+// function where it is not bare and the Emitter's function otherwise. It
+// decides the documents the package doc's "# The Emitter seam" states for a
+// complex type of empty content, and every other document errUndecided with
+// N's zero value: its document element's start tag is admitted and its
+// attributes read as startSource renders them, and a start tag inside the
+// document element, or character data of any length but zero in it, is
+// undecided. The Reader reports an empty CDATA section as character data of
+// length zero, and a comment or a processing instruction as none. A decided
+// document's value holds, in each use's field, what startSource sets it to,
+// and the values of uses of role idrefIdentity are tested by idrefTest once
+// the document is read.
+func (f fastFunc) emptyContentEntry(c emptyContent, uses []string) string {
+	names, start := startSource(c.uses, uses)
+	return fmt.Sprintf(`
+%[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
+	var zero, v %[2]s
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, %[3]q, %[4]q%[5]s):
+%[6]s			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+%[7]s	return v, nil
+}
+`, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local, names, start, idrefTest(nil, c.uses))
+}
+
+// startSource renders what the DecodeN of a complex type whose attribute uses
+// are uses, the j-th's leaf mapped by the function fns[j], makes of its
+// document element's start tag n: names, the arguments after the expanded
+// name that admitted is called with, one per use's expanded name; and start,
+// the statements run once admitted admits n, "" where there is no use, which
+// match each attribute to a use by expanded name, set that use's field to
+// the value its function maps the attribute's normalized value to, itself
+// where the use is required and a pointer to it otherwise, test that value
+// by entityTest, and, where a use is required, set a bool of its own and
+// test, once n's attributes are read, that every required use's is set
+// (cvc-complex-type clause 3); a value its function rejects, or a missing
+// required use, returns N's zero value and errUndecided.
+func startSource(uses []attributeUse, fns []string) (names, start string) {
+	var args, attributes strings.Builder
+	var present []string
+	for j, u := range uses {
+		fmt.Fprintf(&args, ", [2]string{%q, %q}", u.name.Space, u.name.Local)
+		value := "&s"
+		if u.required {
+			value = "s"
+		}
+		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n\t\t\t\t\t\ts, err := %s([]byte(a.Value()))\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t\t}\n%s\t\t\t\t\t\tv.%s = %s\n", u.name.Space, u.name.Local, fns[j], entityTest(u.leafStages, "s", 6), u.field, value)
+		if u.required {
+			fmt.Fprintf(&attributes, "\t\t\t\t\t\thas%s = true\n", u.field)
+			present = append(present, "has"+u.field)
+		}
+	}
+	if len(uses) > 0 {
+		var declare, test string
+		if len(present) > 0 {
+			declare = fmt.Sprintf("\t\t\t\t// hasF is true once an attribute matched the required use of the\n\t\t\t\t// field F (cvc-complex-type clause 3).\n\t\t\t\tvar %s bool\n", strings.Join(present, ", "))
+			test = fmt.Sprintf("\t\t\t\tif !%s {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n", strings.Join(present, " || !"))
+		}
+		start = fmt.Sprintf("%s\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tswitch [2]string{a.Name().Space(), a.Name().Local()} {\n%s\t\t\t\t\t}\n\t\t\t\t}\n%s", declare, attributes.String(), test)
+	}
+	return args.String(), start
+}
+
+// idrefTest renders the test the DecodeN of a complex type whose particles are
+// children and whose attribute uses are uses makes, once every child is
 // matched, of each value a member of identity role idrefIdentity holds, in
 // children and then uses order: that some member of role idIdentity holds an
 // equal value, by the closure identified, which tests those members in the
 // same order, a missing value failing it and returning N's zero value and
 // errUndecided (cvc-id clause 1). It tests no ID value against another. It is
-// "" where c has no member of role idrefIdentity.
-func (c elementOnly) idrefTest() string {
+// "" where no member of children or uses has role idrefIdentity.
+func idrefTest(children []particle, uses []attributeUse) string {
 	// holds are the expressions testing whether a member of role idIdentity
 	// holds id, and refs the statements testing each value a member of role
 	// idrefIdentity holds by identified; add renders the member whose leaf is
@@ -2111,10 +2200,10 @@ func (c elementOnly) idrefTest() string {
 			fmt.Fprintf(&refs, "\tif !identified(v.%s) {\n\t\treturn zero, errUndecided\n\t}\n", field)
 		}
 	}
-	for _, p := range c.children {
+	for _, p := range children {
 		add(p.leafStages, p.field, p.optional && !p.repeated, p.repeated)
 	}
-	for _, u := range c.uses {
+	for _, u := range uses {
 		add(u.leafStages, u.field, !u.required, false)
 	}
 	if refs.Len() == 0 {
@@ -2516,9 +2605,11 @@ func stagedHeader(name string, ls leafStages) string {
 // emits one where the package doc's "# The Emitter seam" says the fast file
 // holds one: admissible gives decl a governing type, and, under b, listRootOf
 // admits it as a simple type of {variety} list, simpleRootOf as any other
-// simple type, or elementOnlyOf as a complex one. Its loc is decl's Loc,
-// rendered against base. {variety} is a closed sum, so its switch is STYLE
-// T2's sealed-sum exception.
+// simple type, or, where it is a complex type with no {assertions} and no
+// {attribute wildcard}, emptyContentOf as one of {variety} empty and
+// elementOnlyOf as any other. Its loc is decl's Loc, rendered against base.
+// {variety} is a closed sum, so each switch on it is STYLE T2's sealed-sum
+// exception.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, base string) (f fastFunc, ok bool, err error) {
 	td, ok, err := e.admissible(decl)
 	if err != nil || !ok {
@@ -2540,7 +2631,16 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 			content, ok, err = e.simpleRootOf(decl, t, b, base, name)
 		}
 	case xsd.ComplexType:
-		content, ok, err = e.elementOnlyOf(t, b, name)
+		_, wildcard := t.AttributeWildcard()
+		if len(t.Assertions()) > 0 || wildcard {
+			return fastFunc{}, false, nil
+		}
+		switch t.ContentType().(type) {
+		case xsd.EmptyContent:
+			content, ok, err = e.emptyContentOf(t, b, name)
+		default:
+			content, ok, err = e.elementOnlyOf(t, b, name)
+		}
 	}
 	if err != nil || !ok {
 		return fastFunc{}, false, err
@@ -2548,9 +2648,10 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 	return fastFunc{name: name, element: decl.Name(), loc: headerLoc(base, decl.Loc()), content: content}, true, nil
 }
 
-// admissible returns the one governing type of the element declaration decl,
-// ok true, where decl meets the conditions the package doc's "# The Emitter
-// seam" sets a declaration, the top-level one and each particle's of a complex
+// admissible returns decl's resolved {type definition}, which
+// is then its one governing type, ok true, where decl meets
+// the conditions the package doc's "# The Emitter seam" sets
+// a declaration, the top-level one and each particle's of a complex
 // type alike, and ok false for any other decl.
 func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, bool, error) {
 	if decl.Abstract() {
@@ -2576,11 +2677,20 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, b
 	if len(decl.IdentityConstraints()) > 0 {
 		return nil, false, nil
 	}
-	branches, sum, err := e.governingTypes(decl)
-	if err != nil || sum {
-		return nil, false, err
+	// The package doc's "# The Emitter seam" states why a {type table} and a
+	// complex type with {abstract} true decline (key-selected-type, cvc-type
+	// clause 2).
+	if _, hasTable := decl.TypeTable(); hasTable {
+		return nil, false, nil
 	}
-	return branches[0].Type(), true, nil
+	td, ok := e.schema.ResolvedType(decl.TypeDefinition())
+	if !ok {
+		return nil, false, fmt.Errorf("element %s at %s: its {type definition} does not resolve", decl.Name().Display(), decl.Loc())
+	}
+	if ct, isComplex := td.(xsd.ComplexType); isComplex && ct.Abstract() {
+		return nil, false, nil
+	}
+	return td, true, nil
 }
 
 // simpleRootOf returns the simpleRoot of st, the governing type of the
@@ -2847,9 +2957,10 @@ func patternOf(values []string) (*regexp.Regexp, bool) {
 	return re, true
 }
 
-// memberLeaf returns the leafStages of td, the type of an elementOnly's member
-// or a listRoot's {item type definition}, where the package doc's "# The
-// Emitter seam" admits it: atomicLeaf's leaf and stages for a simple type.
+// memberLeaf returns the leafStages of td, the type of an elementOnly's or an
+// emptyContent's member or a listRoot's {item type definition}, where the
+// package doc's "# The Emitter seam" admits it: atomicLeaf's leaf and stages
+// for a simple type.
 func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages, bool, error) {
 	st, isSimple := td.(*xsd.SimpleType)
 	if !isSimple {
@@ -2858,7 +2969,28 @@ func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages
 	return e.atomicLeaf(st, b)
 }
 
-// elementOnlyOf returns the elementOnly of t, the governing type of the
+// emptyContentOf returns the emptyContent of t, a complex type of empty
+// content with no {assertions} and no {attribute wildcard} governing the
+// top-level element declaration whose type the walk named name, where
+// attributeUsesOf admits its {attribute uses} under b, each use's field the
+// one the walk claimed for it, in {attribute uses} order.
+func (e *emitter) emptyContentOf(t xsd.ComplexType, b value.Backend, name string) (emptyContent, bool, error) {
+	uses, want, ok, err := e.attributeUsesOf(t, b)
+	if err != nil || !ok {
+		return emptyContent{}, false, err
+	}
+	fields, err := e.declFields("empty-content", name, want)
+	if err != nil {
+		return emptyContent{}, false, err
+	}
+	for j := range uses {
+		uses[j].field = fields[j].name
+	}
+	return emptyContent{uses: uses}, true, nil
+}
+
+// elementOnlyOf returns the elementOnly of t, the governing
+// type, with no {assertions} and no {attribute wildcard}, of the
 // top-level element declaration whose type the walk named name, where t,
 // read from its finalized component, has the complex-type shape the package
 // doc's "# The Emitter seam" admits, each particle's declaration passing
@@ -2871,8 +3003,7 @@ func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages
 // goshape.AttributeShape gives the use.
 func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string) (elementOnly, bool, error) {
 	content, isElement := t.ContentType().(xsd.ElementContent)
-	_, wildcard := t.AttributeWildcard()
-	if len(t.Assertions()) > 0 || wildcard || !isElement || content.Mixed || content.OpenContent != nil || content.Particle.Occurs() != goshape.ExactlyOnce() {
+	if !isElement || content.Mixed || content.OpenContent != nil || content.Particle.Occurs() != goshape.ExactlyOnce() {
 		return elementOnly{}, false, nil
 	}
 	group, isGroup := inlineTerm(content.Particle).(xsd.ModelGroup)
@@ -2904,37 +3035,14 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 		want = append(want, shapedGoType(s, ls.leaf.declared))
 		children = append(children, particle{member: member{name: decl.Name(), leafStages: ls}, optional: occurs.Min() == 0, repeated: occurs.IsUnbounded()})
 	}
-	var uses []attributeUse
-	for _, u := range t.AttributeUses() {
-		// A use in the XML Schema Instance namespace gets no fast function:
-		// FieldAttributeUses gives an xsi:nil use no field, which want would
-		// count, and admitted reads the xsi names apart from the uses.
-		if u.DeclarationName().Space == xsd.XMLSchemaInstanceNS {
-			return elementOnly{}, false, nil
-		}
-		if _, constrained := e.schema.EffectiveValueConstraint(u); constrained {
-			return elementOnly{}, false, nil
-		}
-		attr, ok := e.schema.ResolvedAttributeDeclaration(u)
-		if !ok {
-			return elementOnly{}, false, fmt.Errorf("attribute %s at %s: its {attribute declaration} does not resolve", u.DeclarationName().Display(), t.Loc())
-		}
-		atd, ok := e.schema.ResolvedType(attr.TypeDefinition())
-		if !ok {
-			return elementOnly{}, false, fmt.Errorf("attribute %s at %s: its {type definition} does not resolve", attr.Name().Display(), attr.Loc())
-		}
-		ls, ok, err := e.memberLeaf(atd, b)
-		if err != nil || !ok {
-			return elementOnly{}, false, err
-		}
-		want = append(want, shapedGoType(goshape.AttributeShape(e.schema, u, false), ls.leaf.declared))
-		uses = append(uses, attributeUse{member: member{name: attr.Name(), leafStages: ls}, required: u.Required()})
+	uses, useTypes, ok, err := e.attributeUsesOf(t, b)
+	if err != nil || !ok {
+		return elementOnly{}, false, err
 	}
-	i := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == name })
-	if i < 0 || !slices.Equal(goTypes(e.decls[i].fields), want) {
-		return elementOnly{}, false, fmt.Errorf("element-only type %s: the walk emitted no struct of fields %s", name, strings.Join(want, ", "))
+	fields, err := e.declFields("element-only", name, append(want, useTypes...))
+	if err != nil {
+		return elementOnly{}, false, err
 	}
-	fields := e.decls[i].fields
 	for j := range children {
 		children[j].field = fields[j].name
 	}
@@ -2942,6 +3050,54 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 		uses[j].field = fields[len(children)+j].name
 	}
 	return elementOnly{children: children, uses: uses}, true, nil
+}
+
+// attributeUsesOf returns the attributeUse of each of t's {attribute uses},
+// in that order, its field unset, and want, the Go type
+// goshape.AttributeShape gives each use's field, ok true, where each use
+// passes the tests the package doc's "# The Emitter seam" sets a complex
+// type's {attribute uses}, its type's by memberLeaf under b; one use failing
+// one means ok false.
+func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) ([]attributeUse, []string, bool, error) {
+	var uses []attributeUse
+	var want []string
+	for _, u := range t.AttributeUses() {
+		// A use in the XML Schema Instance namespace gets no fast function:
+		// FieldAttributeUses gives an xsi:nil use no field, which want would
+		// count, and admitted reads the xsi names apart from the uses.
+		if u.DeclarationName().Space == xsd.XMLSchemaInstanceNS {
+			return nil, nil, false, nil
+		}
+		if _, constrained := e.schema.EffectiveValueConstraint(u); constrained {
+			return nil, nil, false, nil
+		}
+		attr, ok := e.schema.ResolvedAttributeDeclaration(u)
+		if !ok {
+			return nil, nil, false, fmt.Errorf("attribute %s at %s: its {attribute declaration} does not resolve", u.DeclarationName().Display(), t.Loc())
+		}
+		atd, ok := e.schema.ResolvedType(attr.TypeDefinition())
+		if !ok {
+			return nil, nil, false, fmt.Errorf("attribute %s at %s: its {type definition} does not resolve", attr.Name().Display(), attr.Loc())
+		}
+		ls, ok, err := e.memberLeaf(atd, b)
+		if err != nil || !ok {
+			return nil, nil, false, err
+		}
+		want = append(want, shapedGoType(goshape.AttributeShape(e.schema, u, false), ls.leaf.declared))
+		uses = append(uses, attributeUse{member: member{name: attr.Name(), leafStages: ls}, required: u.Required()})
+	}
+	return uses, want, true, nil
+}
+
+// declFields returns the fields of the struct the walk emitted for the type
+// it named name, a complex type whose content kind names, where their Go
+// types are want in order; any other fields are an internal error.
+func (e *emitter) declFields(kind, name string, want []string) ([]goField, error) {
+	i := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == name })
+	if i < 0 || !slices.Equal(goTypes(e.decls[i].fields), want) {
+		return nil, fmt.Errorf("%s type %s: the walk emitted no struct of fields %s", kind, name, strings.Join(want, ", "))
+	}
+	return e.decls[i].fields, nil
 }
 
 // goTypes returns the Go type of each of fields, in order.

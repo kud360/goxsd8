@@ -56,6 +56,7 @@ var fastGoldens = []struct {
 	{"uris", filepath.Join("internal", "fastpath", "uris"), strict.New()},
 	{"durations", filepath.Join("internal", "fastpath", "durations"), strict.New()},
 	{"patterns", filepath.Join("internal", "fastpath", "patterns"), strict.New()},
+	{"empties", filepath.Join("internal", "fastpath", "empties"), strict.New()},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -334,7 +335,16 @@ func TestEmitFastNone(t *testing.T) {
 		{"assertion on complex", elementOnlyDecl("", child, attribute+`<xs:assert test="true()"/>`), strict.New()},
 		{"attribute wildcard", elementOnlyDecl("", child, attribute+`<xs:anyAttribute/>`), strict.New()},
 		{"open content", `<xs:element name="o"><xs:complexType><xs:openContent><xs:any/></xs:openContent><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
-		{"empty content", `<xs:element name="o"><xs:complexType>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
+		{"type table error", `<xs:element name="b" type="xs:boolean"><xs:alternative test="true()" type="xs:error"/></xs:element>`, strict.New()},
+		{"abstract type one member", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType><xs:complexType name="M"><xs:complexContent><xs:restriction base="T"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:restriction></xs:complexContent></xs:complexType>`, strict.New()},
+		{"empty content abstract type one member", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true">` + attribute + `</xs:complexType><xs:complexType name="M"><xs:complexContent><xs:restriction base="T">` + attribute + `</xs:restriction></xs:complexContent></xs:complexType>`, strict.New()},
+		{"empty content assertion", emptyDecl(attribute + `<xs:assert test="true()"/>`), strict.New()},
+		{"empty content attribute wildcard", emptyDecl(attribute + `<xs:anyAttribute/>`), strict.New()},
+		{"empty content xsi:nil use", `<xs:import namespace="http://www.w3.org/2001/XMLSchema-instance"/>` + emptyDecl(attribute+`<xs:attribute xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ref="xsi:nil"/>`), strict.New()},
+		{"empty content attribute default", emptyDecl(`<xs:attribute name="k" type="xs:string" default="d"/>`), strict.New()},
+		{"empty content attribute fixed", emptyDecl(`<xs:attribute name="k" type="xs:string" fixed="d"/>`), strict.New()},
+		{"empty content attribute pattern Translate refuses", emptyDecl(attributeOf(refusedString)), strict.New()},
+		{"empty content attribute boolean nil Emitter", emptyDecl(boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		{"sequence occurs twice", `<xs:element name="o"><xs:complexType><xs:sequence maxOccurs="2">` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
 		{"choice", `<xs:element name="o"><xs:complexType><xs:choice>` + child + `</xs:choice>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
 		{"group ref", `<xs:group name="g"><xs:sequence>` + child + `</xs:sequence></xs:group><xs:element name="o"><xs:complexType><xs:group ref="g"/>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
@@ -472,6 +482,12 @@ func childOf(derivation string) string {
 // anonymous simple type holds derivation.
 func attributeOf(derivation string) string {
 	return `<xs:attribute name="k"><xs:simpleType>` + derivation + `</xs:simpleType></xs:attribute>`
+}
+
+// emptyDecl is an element o whose anonymous complex type has empty content
+// and holds uses.
+func emptyDecl(uses string) string {
+	return `<xs:element name="o"><xs:complexType>` + uses + `</xs:complexType></xs:element>`
 }
 
 // elementOnlyDecl is an element o whose anonymous complex type, its start tag
