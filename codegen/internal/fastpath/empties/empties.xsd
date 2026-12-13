@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:empties" elementFormDefault="qualified">
+  <xs:element name="none">
+    <xs:complexType/>
+  </xs:element>
+  <xs:element name="attrs">
+    <xs:complexType>
+      <xs:attribute name="r" type="xs:int" use="required"/>
+      <xs:attribute name="k" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ref">
+    <xs:complexType>
+      <xs:attribute name="id" type="xs:ID"/>
+      <xs:attribute name="to" type="xs:IDREF"/>
+      <xs:attribute name="file" type="xs:ENTITY"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
