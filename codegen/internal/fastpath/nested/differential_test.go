@@ -47,6 +47,9 @@ var rootRows = []contentRow{
 	// a leaf's and reading on, leaves it undecided.
 	{`<complexTest><comp_foo>7</comp_foo></complexTest><simpleTest>9</simpleTest>`, ""},
 	{"\n <complexTest>\n  <comp_foo> 100 </comp_foo>\n </complexTest>\n <simpleTest>0</simpleTest>\n", ""},
+	// xsi:schemaLocation on the nested child, which admitted admits at every
+	// depth.
+	{`<complexTest xsi:schemaLocation="urn:nested nested.xsd"><comp_foo>7</comp_foo></complexTest><simpleTest>9</simpleTest>`, ""},
 	// The nested leaf breaking its facet, cvc-maxInclusive-valid, which codec
 	// charges under cvc-type clause 3.1.3 first: mapping comp_foo in
 	// decodeComplexTest by parseComplexTest, the Emitter's function alone, in
@@ -72,7 +75,7 @@ var rootRows = []contentRow{
 }
 
 // rootValid and rootInvalid are rootRows' valid and invalid contents.
-const rootValid, rootInvalid = 2, 11
+const rootValid, rootInvalid = 3, 11
 
 // pairsRows are pairs' contents, first? rest+ simpleTest?, first and rest of
 // the named type pair, a{1,1} b?, with the required attribute use k of
