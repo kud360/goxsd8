@@ -421,12 +421,27 @@ func TestEmitFastNone(t *testing.T) {
 		{"attribute gDay explicitTimezone required", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:gDay"><xs:explicitTimezone value="required"/></xs:restriction>`)), strict.New()},
 		{"child boolean nil Emitter", elementOnlyDecl("", boolChild, attribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		{"attribute boolean nil Emitter", elementOnlyDecl("", child, boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
+		{"ref to ID", `<xs:element name="i" type="xs:ID"/>` + elementOnlyDecl("", `<xs:element ref="i"/>`, ""), strict.New()},
+		{"ref to IDREF", `<xs:element name="i" type="xs:IDREF"/>` + elementOnlyDecl("", `<xs:element ref="i" minOccurs="0"/>`, ""), strict.New()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
 			if src := fastSource(t, schema, tc.backend); src != nil {
 				t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
 			}
+		})
+	}
+	// The top-level declarations an <element ref> particle names here get
+	// fast functions of their own, so each of these rows, under strict's
+	// backend, asserts the fast file holds no DecodeO in place of none.
+	for _, tc := range []struct{ name, body string }{
+		{"ref to substitution head", `<xs:element name="h" type="xs:boolean"/><xs:element name="m" type="xs:boolean" substitutionGroup="h"/>` + elementOnlyDecl("", `<xs:element ref="h"/>`, "")},
+		{"ref to abstract head", `<xs:element name="h" type="xs:boolean" abstract="true"/><xs:element name="m" type="xs:boolean" substitutionGroup="h"/>` + elementOnlyDecl("", `<xs:element ref="h"/>`, "")},
+		{"ref and local of one name", `<xs:element name="i" type="xs:string"/>` + elementOnlyDecl("", `<xs:element name="i" type="xs:string"/><xs:element ref="i" minOccurs="0"/>`, "")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			assertLines(t, fastFileName, string(fastSource(t, schema, strict.New())), nil, []string{"func DecodeO(data []byte) (O, error) {"})
 		})
 	}
 }
@@ -1099,21 +1114,33 @@ func TestEmitFastElementOnlyWithheld(t *testing.T) {
 	}
 }
 
-// TestEmitFastElementRefs pins elementOnlyOf's decline of a particle whose
-// term is an <element ref>: elementOnlyDecl whose first or second particle
-// refers to the top-level element of xs:string it names, under strict's
-// backend, gets a fast file holding that element's DecodeN, an xs:string
-// root, and no DecodeO.
+// refLayout is readmeLayout binding the prefix t to its target namespace, so
+// that an <element ref> names a top-level element of urn:t.
+const refLayout = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:t" targetNamespace="urn:t" elementFormDefault="qualified">`
+
+// TestEmitFastElementRefs pins elementOnlyOf's admission of a particle whose
+// term is an <element ref> to a top-level element of a leaf type: in
+// refLayout, elementOnlyDecl whose first or second particle refers to the
+// element it names, under strict's backend, gets a fast file holding DecodeO,
+// which converts each value the leaf's function maps to the type the walk
+// emitted for that element, the field's own, as the row's line states, and
+// type-checks with xsd_gen.go. The child ref row is of order.xsd's shape but
+// for its ref, and gets no AppendO, since appends declines a converted child.
 func TestEmitFastElementRefs(t *testing.T) {
 	for _, tc := range []struct {
-		name, body, entry string
+		name, body, line string
 	}{
-		{"child ref", `<xs:element name="i" type="xs:string"/>` + elementOnlyDecl("", `<xs:element ref="i" maxOccurs="unbounded"/>`, attribute), "func DecodeI(data []byte) (I, error) {"},
-		{"second particle ref", `<xs:element name="j" type="xs:string"/>` + elementOnlyDecl("", child+`<xs:element ref="j" maxOccurs="unbounded"/>`, attribute), "func DecodeJ(data []byte) (J, error) {"},
+		{"child ref", `<xs:element name="i" type="xs:string"/>` + elementOnlyDecl("", `<xs:element ref="t:i" maxOccurs="unbounded"/>`, attribute), "\t\t\t\tv.I = append(v.I, I(s))"},
+		{"second particle ref, optional", `<xs:element name="j" type="xs:int"/>` + elementOnlyDecl("", child+`<xs:element ref="t:j" minOccurs="0"/>`, attribute), "\t\t\t\tx := J(s)\n\t\t\t\tv.J = &x"},
+		{"datatype struct ref, once", `<xs:element name="d" type="xs:date"/>` + elementOnlyDecl("", `<xs:element ref="t:d"/>`, ""), "\t\t\t\tv.D = D(s)"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
-			assertLines(t, fastFileName, string(fastSource(t, schema, strict.New())), []string{tc.entry}, []string{"func DecodeO("})
+			schema := parseString(t, refLayout+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, []string{"func DecodeO(data []byte) (O, error) {", tc.line}, []string{"func AppendO(dst []byte, v O) ([]byte, error) {"})
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
 	}
 }

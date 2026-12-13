@@ -843,12 +843,23 @@ type emptyContent struct {
 func (emptyContent) isEntryContent() {}
 
 // particle is one of an elementOnly's particles: the member of its element
-// declaration and its {min occurs} and {max occurs}, optional where {min
-// occurs} is 0 and repeated where {max occurs} is unbounded, the zero value
-// occurring exactly once.
+// declaration, its {min occurs} and {max occurs}, optional where {min occurs}
+// is 0 and repeated where {max occurs} is unbounded, the zero value occurring
+// exactly once, and goType, the Go type each value its field holds is of: the
+// leaf's declared type for an inline declaration, and the type the walk
+// emitted for the top-level declaration an <element ref> particle names
+// (§3.3.2.4 ref.elt.global), which its leaf's value converts to.
 type particle struct {
 	member
 	optional, repeated bool
+	goType             string
+}
+
+// converted reports whether p's field holds values of a type other than its
+// leaf's declared type, the type of an <element ref> particle's top-level
+// declaration, which a decode function converts each mapped value to.
+func (p particle) converted() bool {
+	return p.goType != p.leaf.declared
 }
 
 // member is the element declaration of one of an elementOnly's particles, or
@@ -1989,8 +2000,9 @@ func (c listRoot) decodeSource(n, item, parse string) (string, []string) {
 // it to, itself where the use is required and a pointer to it otherwise, where
 // the document element carries one, and, in each particle's field, the value
 // that particle's function maps the character content of each child it matched
-// to: appended in document order where the particle is repeated, a pointer to
-// it where it is optional and not repeated, and itself otherwise. A value a
+// to, converted to the particle's goType where it is converted: appended in
+// document order where the particle is repeated, a pointer to it where it is
+// optional and not repeated, and itself otherwise. A value a
 // member of identity role entityIdentity maps is tested by entityTest against
 // the Reader as soon as it is mapped, and, once every child is matched, the
 // values of members of role idrefIdentity by idrefTest.
@@ -2010,12 +2022,18 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) stri
 		if !p.optional {
 			required = i
 		}
-		assign := fmt.Sprintf("v.%s = append(v.%[1]s, s)", p.field)
+		value := "s"
+		if p.converted() {
+			value = p.goType + "(s)"
+		}
+		assign := fmt.Sprintf("v.%s = append(v.%[1]s, %s)", p.field, value)
 		switch {
+		case !p.repeated && p.optional && p.converted():
+			assign = fmt.Sprintf("x := %s\n\t\t\t\tv.%s = &x", value, p.field)
 		case !p.repeated && p.optional:
 			assign = fmt.Sprintf("v.%s = &s", p.field)
 		case !p.repeated:
-			assign = fmt.Sprintf("v.%s = s", p.field)
+			assign = fmt.Sprintf("v.%s = %s", p.field, value)
 		}
 		fmt.Fprintf(&starts, "\t\t\tcase depth == 1 && %s && admitted(n, %q, %q):\n\t\t\t\tparticle = %d\n", follows, p.name.Space, p.name.Local, i)
 		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n%s\t\t\t\t%s\n", i, particles[i], entityTest(p.leafStages, "s", 4), assign)
@@ -2236,9 +2254,11 @@ func indexWithin(first, last int) string {
 // true, where the package doc's "# The Emitter seam" gives f, whose content is
 // c, an AppendN, read from the expanded names, leaves, stages, occurrences and
 // {required} values fastFunction stored, appendable admitting each member's
-// leaf; and ok false for every other c.
+// leaf; and ok false for every other c, a c whose particle is converted
+// among them, since appendEntry passes each value of its field to a function
+// of its leaf's declared type.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
-	if len(c.children) != 1 || !c.children[0].repeated || c.children[0].optional || len(c.uses) != 1 || c.uses[0].required {
+	if len(c.children) != 1 || !c.children[0].repeated || c.children[0].optional || c.children[0].converted() || len(c.uses) != 1 || c.uses[0].required {
 		return member{}, member{}, false
 	}
 	child, attr = c.children[0].member, c.uses[0].member
@@ -2993,14 +3013,17 @@ func (e *emitter) emptyContentOf(t xsd.ComplexType, b value.Backend, name string
 // type, with no {assertions} and no {attribute wildcard}, of the
 // top-level element declaration whose type the walk named name, where t,
 // read from its finalized component, has the complex-type shape the package
-// doc's "# The Emitter seam" admits, each particle's declaration passing
-// admissible and its occurrence one that section admits; one attribute use
-// failing a test of that section's means no elementOnly. Each leaf is the one
-// memberLeaf gives under b, and each field the one body claimed for it: by
-// body's order, each particle's in {particles} order, its Go type the one
-// goshape.ParticleShape gives the particle's occurrence, and then each
-// attribute use's in {attribute uses} order, its Go type the one
-// goshape.AttributeShape gives the use.
+// doc's "# The Emitter seam" admits, each particle's declaration, which
+// particleDeclaration gives, passing admissible and its occurrence one that
+// section admits; one attribute use failing a test of that section's means no
+// elementOnly. Each leaf is the one memberLeaf gives under b, and each field
+// the one body claimed for it: by body's order, each particle's in {particles}
+// order, its Go type the one goshape.ParticleShape gives the particle's
+// occurrence over the particle's goType, and then each attribute use's in
+// {attribute uses} order, its Go type the one goshape.AttributeShape gives
+// the use. A converted particle whose leaf has role idIdentity or
+// idrefIdentity means no elementOnly, since idrefTest compares its field's
+// values with strings.
 func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string) (elementOnly, bool, error) {
 	content, isElement := t.ContentType().(xsd.ElementContent)
 	if !isElement || content.Mixed || content.OpenContent != nil || content.Particle.Occurs() != goshape.ExactlyOnce() {
@@ -3013,12 +3036,14 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 	var children []particle
 	var want []string
 	for _, p := range group.Particles() {
-		decl, isDecl := inlineTerm(p).(xsd.ElementDeclaration)
 		occurs := p.Occurs()
 		upper, bounded := occurs.Max()
-		fits := occurs.Min() <= 1 && (!bounded || upper == 1)
-		if !isDecl || !fits {
+		if occurs.Min() > 1 || bounded && upper != 1 {
 			return elementOnly{}, false, nil
+		}
+		decl, ref, ok, err := e.particleDeclaration(p)
+		if err != nil || !ok {
+			return elementOnly{}, false, err
 		}
 		if slices.ContainsFunc(children, func(c particle) bool { return c.name == decl.Name() }) {
 			return elementOnly{}, false, nil
@@ -3031,9 +3056,19 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 		if err != nil || !ok {
 			return elementOnly{}, false, err
 		}
+		goType := ls.leaf.declared
+		if ref {
+			goType = e.elements[decl.Name()].name
+		}
+		c := particle{member: member{name: decl.Name(), leafStages: ls}, optional: occurs.Min() == 0, repeated: occurs.IsUnbounded(), goType: goType}
+		// idrefTest compares an xs:ID or xs:IDREF field with a string, which
+		// a converted value is not.
+		if c.converted() && (ls.identity() == idIdentity || ls.identity() == idrefIdentity) {
+			return elementOnly{}, false, nil
+		}
 		s, _ := goshape.ParticleShape(occurs, false)
-		want = append(want, shapedGoType(s, ls.leaf.declared))
-		children = append(children, particle{member: member{name: decl.Name(), leafStages: ls}, optional: occurs.Min() == 0, repeated: occurs.IsUnbounded()})
+		want = append(want, shapedGoType(s, goType))
+		children = append(children, c)
 	}
 	uses, useTypes, ok, err := e.attributeUsesOf(t, b)
 	if err != nil || !ok {
@@ -3107,6 +3142,43 @@ func goTypes(fields []goField) []string {
 		types[i] = f.goType
 	}
 	return types
+}
+
+// particleDeclaration returns the element declaration that is the {term} of p,
+// a particle of a sequence elementOnlyOf reads, ok true, where the package
+// doc's "# The Emitter seam" admits that term: an inline element declaration,
+// ref false, or the top-level one an <element ref> particle names (§3.3.2.4
+// ref.elt.global), ref true, where goshape.SubstitutionSum, the walk's one
+// decider of a ref field's type (refType), answers no sum for it and the type
+// the walk emitted for it, which e.elements holds, is not a sealed interface;
+// ok is false for any other term, a wildcard, a model group and a <group ref>
+// among them. Its error is a ref that names no top-level declaration, or one
+// the walk emitted no type for, which the walk that emitted the particle's
+// field rules out. The term is a closed sum, so the switch is STYLE T2's
+// sealed-sum exception, as elementTerm's is.
+func (e *emitter) particleDeclaration(p xsd.Particle) (decl xsd.ElementDeclaration, ref, ok bool, err error) {
+	switch term := p.Term().(type) {
+	case xsd.ResolvedTerm:
+		decl, ok = term.Term.(xsd.ElementDeclaration)
+		return decl, false, ok, nil
+	case xsd.ElementDeclarationRef:
+		decl, ok = e.schema.Element(term.Name)
+		if !ok {
+			return xsd.ElementDeclaration{}, false, false, fmt.Errorf("<element ref> particle at %s: %s names no top-level element declaration", term.Loc, term.Name.Display())
+		}
+		if _, sum := goshape.SubstitutionSum(e.schema, decl); sum {
+			return xsd.ElementDeclaration{}, false, false, nil
+		}
+		typ, emitted := e.elements[decl.Name()]
+		if !emitted {
+			return xsd.ElementDeclaration{}, false, false, fmt.Errorf("<element ref> particle at %s: the walk emitted no type for %s", term.Loc, term.Name.Display())
+		}
+		if typ.sealed {
+			return xsd.ElementDeclaration{}, false, false, nil
+		}
+		return decl, true, true, nil
+	}
+	return xsd.ElementDeclaration{}, false, false, nil
 }
 
 // inlineTerm returns the {term} of p where it is inline (xsd.ResolvedTerm),

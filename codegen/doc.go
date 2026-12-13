@@ -1167,9 +1167,13 @@
 //     its content particle occurring exactly once and its term an inline
 //     sequence holding one or more particles, README's order.xsd holding one:
 //     each particle with {min occurs} 0 or 1 and {max occurs} 1 or unbounded;
-//     each term an inline element declaration meeting the conditions above on
-//     a declaration, its one governing type a leaf type, no two of them
-//     sharing an expanded name,
+//     each term an inline element declaration, or the top-level one an
+//     <element ref> names (§3.3.2.4 ref.elt.global) where the particle's
+//     field holds the type emitted for that declaration and not a head's
+//     sealed interface ("Substitution groups"), meeting the conditions above
+//     on a declaration, its one governing type a leaf type, which for an
+//     <element ref> neither is nor derives from xs:ID or xs:IDREF, no two of
+//     them sharing an expanded name,
 //
 // a leaf type being a simple type the first bullet admits, and only when the governing mapping
 // of each such type but a list, and of a list's {item type definition}, carries an Emitter that
@@ -1374,11 +1378,11 @@
 //
 // For each declaration given a fast function that has a namespace name and
 // whose type is either a simple type over bool or a sized integer, or a
-// complex type whose sequence holds one particle, occurring one or more times
-// without bound, and whose {attribute uses} are exactly one, optional, in
-// README's order.xsd namespace layout, the particle's element declaration
-// having the declaration's namespace name and the attribute declaration none,
-// the fast file also declares the entry
+// complex type whose sequence holds one particle, its term an inline element
+// declaration occurring one or more times without bound, and whose {attribute
+// uses} are exactly one, optional, in README's order.xsd namespace layout, the
+// particle's element declaration having the declaration's namespace name and
+// the attribute declaration none, the fast file also declares the entry
 //
 //	func AppendN(dst []byte, v N) ([]byte, error)
 //
