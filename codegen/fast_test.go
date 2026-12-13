@@ -1157,7 +1157,9 @@ const refLayout = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:
 // particles, under strict's backend, gets a fast file holding DecodeO and the
 // row's lines, and type-checks with xsd_gen.go. A ref to an element of a leaf
 // type converts each value the leaf's function maps to the type the walk
-// emitted for that element, the field's own. A nested child, a ref to a
+// emitted for that element, the field's own, a head that blocks substitution
+// or whose other member is abstract among them, for which
+// goshape.SubstitutionSum answers no sum. A nested child, a ref to a
 // complex element or a local element of the named complex type T, which pins
 // nestedChildOf's read of e.emitted, is decoded by its type's decode function,
 // called on the Reader and the admitted start tag, named from that type, but
@@ -1174,6 +1176,8 @@ func TestEmitFastElementRefs(t *testing.T) {
 		{"child ref", `<xs:element name="i" type="xs:string"/>` + elementOnlyDecl("", `<xs:element ref="t:i" maxOccurs="unbounded"/>`, attribute), []string{"\t\t\t\tv.I = append(v.I, I(s))"}},
 		{"second particle ref, optional", `<xs:element name="j" type="xs:int"/>` + elementOnlyDecl("", child+`<xs:element ref="t:j" minOccurs="0"/>`, attribute), []string{"\t\t\t\tx := J(s)\n\t\t\t\tv.J = &x"}},
 		{"datatype struct ref, once", `<xs:element name="d" type="xs:date"/>` + elementOnlyDecl("", `<xs:element ref="t:d"/>`, ""), []string{"\t\t\t\tv.D = D(s)"}},
+		{"ref to head blocking substitution", `<xs:element name="h" type="xs:int" block="substitution"/><xs:element name="m" type="xs:int" substitutionGroup="t:h"/>` + elementOnlyDecl("", `<xs:element ref="t:h"/>`, ""), []string{"\t\t\t\tv.H = H(s)"}},
+		{"ref to head of abstract members", `<xs:element name="h" type="xs:int"/><xs:element name="m" type="xs:int" substitutionGroup="t:h" abstract="true"/>` + elementOnlyDecl("", `<xs:element ref="t:h"/>`, ""), []string{"\t\t\t\tv.H = H(s)"}},
 		{"complex ref, optional", `<xs:element name="c"><xs:complexType><xs:sequence>` + child + `</xs:sequence></xs:complexType></xs:element>` + elementOnlyDecl("", `<xs:element ref="t:c" minOccurs="0"/>`, attribute), []string{"\t\t\t\ts, ok := decodeC(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.C = &s\n\t\t\t\tcontinue"}},
 		{"nested name taken", `<xs:element name="comp"><xs:complexType><xs:sequence><xs:element name="foo" type="xs:byte"/></xs:sequence></xs:complexType></xs:element><xs:complexType name="CompFoo"><xs:sequence>` + child + `</xs:sequence></xs:complexType>` + elementOnlyDecl("", `<xs:element name="x" type="t:CompFoo"/>`, ""), []string{"func decodeCompFoo(lexical []byte) (int8, error) {", "\t\t\t\ts, ok := decodeCompFoo2(r, n)"}},
 		{"local of named type, repeated", `<xs:complexType name="T"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType>` + elementOnlyDecl("", `<xs:element name="c" type="t:T" maxOccurs="unbounded"/>`, ""), []string{"\t\t\tcase depth == 1 && (particle == -1 || particle == 0) && admitted(n, \"urn:t\", \"c\", [2]string{\"\", \"k\"}):\n\t\t\t\tparticle = 0\n\t\t\t\ts, ok := decodeT(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.C = append(v.C, s)\n\t\t\t\tcontinue"}},
