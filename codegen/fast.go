@@ -2645,11 +2645,10 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 	return fastFunc{name: name, element: decl.Name(), loc: headerLoc(base, decl.Loc()), content: content}, true, nil
 }
 
-// admissible returns the resolved {type definition} of the element
-// declaration decl, then its one governing type, ok true, where decl meets the
-// conditions the package doc's "# The Emitter seam" sets a declaration, the
-// top-level one and each particle's of a complex type alike, and ok false for
-// any other decl.
+// admissible returns decl's resolved {type definition}, which is then its one
+// governing type, ok true, where decl meets the conditions the package doc's
+// "# The Emitter seam" sets a declaration, the top-level one and each
+// particle's of a complex type alike, and ok false for any other decl.
 func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, bool, error) {
 	if decl.Abstract() {
 		return nil, false, nil

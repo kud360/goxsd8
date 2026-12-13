@@ -1135,12 +1135,10 @@
 // A backend's value.Mapping may carry a value.Emitter, whose doc states the
 // functions it writes. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds
 // a fast function only for a top-level element declaration that is not
-// abstract, is not nillable, has no {value constraint}, no
-// {identity-constraint definitions} and no {type table} (§3.3.4.1
-// key-selected-type), and whose {type definition}, its one governing type, is
-// not a complex type with {abstract} true (cvc-type clause 2), since a table
-// selects an instance's type by tests no DecodeN evaluates and a valid
-// instance of such a type names a member by xsi:type, and is either
+// abstract, is not nillable, has no {value constraint}, no {identity-constraint
+// definitions} and no {type table} (§3.3.4.1 key-selected-type), and whose
+// {type definition}, then its one governing type, is not a complex type with
+// {abstract} true (cvc-type clause 2) and is either
 //
 //   - a simple type of {variety} atomic whose Go type is over bool, big.Int,
 //     big.Rat, []byte, float32, float64 or a sized integer, int8 to uint64,
@@ -1177,14 +1175,16 @@
 // emits a function literal for that type's Go type, string for a type whose {primitive type definition}
 // is xs:string or xs:anyURI and, for a datatype struct, the unnamed struct of its fields, which the
 // struct xsd_gen.go declares converts from, importing nothing beyond the standard library and xsderr.
-// A simple type whose {primitive type definition} is xs:string or xs:anyURI, compared by identity
-// with the schema's builtins, so not a special type, must have one whiteSpace facet, of {value}
-// preserve, replace or collapse, and no other facet but a length, minLength and maxLength whose
-// {value} a Go int holds, a pattern each of whose values regex.Translate translates and whose
-// translations, joined, the standard-library regexp compiles, the builtin ones of xs:Name, xs:NCName,
-// xs:NMTOKEN and xs:language among them, and an enumeration. A declaration whose type, or whose list
-// type's {item type definition}, is or derives from xs:ID or xs:IDREF, xs:IDREFS among them, gets no
-// fast function, since each such value of a document element breaks cvc-id clause 1 (Structures
+// No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every valid instance
+// of a declaration whose {type definition} has {abstract} true carries ("An element declaration's
+// governing types", cvc-elt clause 4). A simple type whose {primitive type definition} is xs:string or
+// xs:anyURI, compared by identity with the schema's builtins, so not a special type, must have one
+// whiteSpace facet, of {value} preserve, replace or collapse, and no other facet but a length, minLength
+// and maxLength whose {value} a Go int holds, a pattern each of whose values regex.Translate translates
+// and whose translations, joined, the standard-library regexp compiles, the builtin ones of xs:Name,
+// xs:NCName, xs:NMTOKEN and xs:language among them, and an enumeration. A declaration whose type, or
+// whose list type's {item type definition}, is or derives from xs:ID or xs:IDREF, xs:IDREFS among them,
+// gets no fast function, since each such value of a document element breaks cvc-id clause 1 (Structures
 // §3.3.4.5, §3.17.5.2): an ID binds the document element's parent, outside the validation root, and an
 // IDREF finds no ID. A complex type's leaf types may be or derive from either, and its DecodeN decides
 // cvc-id (cvc-elt clause 7) as codec's runtime path does: each ID value, an attribute's or a child's,
@@ -1196,26 +1196,25 @@
 // github.com/kud360/goxsd8/parser/xmltree that read the document reports true for, the Reader codec's
 // runtime path reads [unparsedEntities] from (cvc-simple-type clause 3), a document holding one it
 // reports false for being undecided. A simple type over bool or xs:duration's datatype struct must have
-// no facet but a whiteSpace collapse and a pattern each of whose values regex.Translate
-// translates and whose translations, joined, the standard-library regexp compiles, and one over a
-// date or time datatype struct none but a whiteSpace collapse and an explicitTimezone optional,
-// neither of which fails a value (Datatypes §4.3.6, §4.3.14.3 clause 3), such a pattern, and a
-// minInclusive, minExclusive, maxInclusive and maxExclusive whose {value}, folded by the
-// Canonical of the governing mapping value.Backend's doc names for the facet, the type's own
-// governing mapping parses and renders back by its own Canonical with no error, a value beyond that
-// mapping's capacity (Datatypes §5.4, value.Mapping) declining the type as a form that mapping's Parse
-// rejects does, so an enumeration and an explicitTimezone required or prohibited each decline
-// it. One over a sized integer must have no facet but a whiteSpace collapse, a pattern, fractionDigits
-// 0, totalDigits, minExclusive, maxExclusive and an enumeration, and at least one minInclusive and one
-// maxInclusive, an exclusive bound counting toward neither; one over big.Int the same facets but for the
-// inclusive bounds, of which it needs none, since big.Int holds every integer and no Go range needs
-// guarding. One over big.Rat must have no facet but a whiteSpace collapse, a pattern, totalDigits,
-// fractionDigits, minInclusive, minExclusive, maxInclusive, maxExclusive and an enumeration. A
-// totalDigits or fractionDigits of one of these three must have a {value} to 2147483647, which
-// xsd.SchemaBuilder.Finalize admits from 1 for a totalDigits and from 0 for a fractionDigits. One over
-// []byte, the Go type "Simple types" gives xs:hexBinary and xs:base64Binary, must have no facet but a
-// whiteSpace collapse, a length, minLength and maxLength whose {value} a Go int holds, a pattern each of
-// whose values regex.Translate translates and whose translations, joined, the standard-library regexp
+// no facet but a whiteSpace collapse and a pattern each of whose values regex.Translate translates and
+// whose translations, joined, the standard-library regexp compiles, and one over a date or time datatype
+// struct none but a whiteSpace collapse and an explicitTimezone optional, neither of which fails a value
+// (Datatypes §4.3.6, §4.3.14.3 clause 3), such a pattern, and a minInclusive, minExclusive, maxInclusive
+// and maxExclusive whose {value}, folded by the Canonical of the governing mapping value.Backend's doc
+// names for the facet, the type's own governing mapping parses and renders back by its own Canonical
+// with no error, a value beyond that mapping's capacity (Datatypes §5.4, value.Mapping) declining the
+// type as a form that mapping's Parse rejects does, so an enumeration and an explicitTimezone required
+// or prohibited each decline it. One over a sized integer must have no facet but a whiteSpace collapse,
+// a pattern, fractionDigits 0, totalDigits, minExclusive, maxExclusive and an enumeration, and at least
+// one minInclusive and one maxInclusive, an exclusive bound counting toward neither; one over big.Int
+// the same facets but for the inclusive bounds, of which it needs none, since big.Int holds every
+// integer and no Go range needs guarding. One over big.Rat must have no facet but a whiteSpace collapse,
+// a pattern, totalDigits, fractionDigits, minInclusive, minExclusive, maxInclusive, maxExclusive and an
+// enumeration. A totalDigits or fractionDigits of one of these three must have a {value} to 2147483647,
+// which xsd.SchemaBuilder.Finalize admits from 1 for a totalDigits and from 0 for a fractionDigits. One
+// over []byte, the Go type "Simple types" gives xs:hexBinary and xs:base64Binary, must have no facet but
+// a whiteSpace collapse, a length, minLength and maxLength whose {value} a Go int holds, a pattern each
+// of whose values regex.Translate translates and whose translations, joined, the standard-library regexp
 // compiles, and an enumeration. One over float32 or float64, the Go types "Simple types" gives xs:float
 // and xs:double, must have no facet but a whiteSpace collapse, a pattern each of whose values
 // regex.Translate translates and whose translations, joined, the standard-library regexp compiles, a
