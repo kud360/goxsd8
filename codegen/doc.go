@@ -1158,33 +1158,35 @@
 //     Parse accepts and its Canonical renders back with no error over
 //     []byte, float32 and float64, and to any string for a type whose
 //     {primitive type definition} is xs:string or xs:anyURI; or
-//   - a complex type with no {assertions} (cvc-complex-type clause 6) and no
-//     {attribute wildcard}, whose {attribute uses}, none or any number, each
-//     have no effective value constraint and a declaration outside the XML
-//     Schema Instance namespace whose type is a leaf type, and whose content
-//     is either empty ({variety} empty) or element-only with no {open
-//     content}, its content particle occurring exactly once and its term an
-//     inline sequence holding one or more particles, README's order.xsd
-//     holding one: each particle with {min occurs} 0 or 1 and {max occurs} 1
-//     or unbounded; each term an inline element declaration meeting the
-//     conditions above on a declaration, its one governing type a leaf type,
-//     no two of them sharing an expanded name,
+//   - a complex type with no {assertions} (cvc-complex-type clause 6)
+//     and no {attribute wildcard}, whose {attribute uses}, none or any
+//     number, each have no effective value constraint and a
+//     declaration outside the XML Schema Instance namespace
+//     whose type is a leaf type, and whose content is either
+//     empty ({variety} empty) or element-only with no {open content},
+//     its content particle occurring exactly once and its term an inline
+//     sequence holding one or more particles, README's order.xsd holding one:
+//     each particle with {min occurs} 0 or 1 and {max occurs} 1 or unbounded;
+//     each term an inline element declaration meeting the conditions above on
+//     a declaration, its one governing type a leaf type, no two of them
+//     sharing an expanded name,
 //
 // a leaf type being a simple type the first bullet admits, and only when the governing mapping
 // of each such type but a list, and of a list's {item type definition}, carries an Emitter that
 // emits a function literal for that type's Go type, string for a type whose {primitive type definition}
 // is xs:string or xs:anyURI and, for a datatype struct, the unnamed struct of its fields, which the
 // struct xsd_gen.go declares converts from, importing nothing beyond the standard library and xsderr.
-// No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every valid instance
-// of a declaration whose {type definition} has {abstract} true carries ("An element declaration's
-// governing types", cvc-elt clause 4). A simple type whose {primitive type definition} is xs:string or
-// xs:anyURI, compared by identity with the schema's builtins, so not a special type, must have one
-// whiteSpace facet, of {value} preserve, replace or collapse, and no other facet but a length, minLength
-// and maxLength whose {value} a Go int holds, a pattern each of whose values regex.Translate translates
-// and whose translations, joined, the standard-library regexp compiles, the builtin ones of xs:Name,
-// xs:NCName, xs:NMTOKEN and xs:language among them, and an enumeration. A declaration whose type, or
-// whose list type's {item type definition}, is or derives from xs:ID or xs:IDREF, xs:IDREFS among them,
-// gets no fast function, since each such value of a document element breaks cvc-id clause 1 (Structures
+// No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every
+// valid instance of a declaration with no {type table} whose {type definition} has {abstract}
+// true carries ("An element declaration's governing types", cvc-elt clause 4). A simple
+// type whose {primitive type definition} is xs:string or xs:anyURI, compared by identity
+// with the schema's builtins, so not a special type, must have one whiteSpace facet, of {value}
+// preserve, replace or collapse, and no other facet but a length, minLength and maxLength whose
+// {value} a Go int holds, a pattern each of whose values regex.Translate translates and whose
+// translations, joined, the standard-library regexp compiles, the builtin ones of xs:Name, xs:NCName,
+// xs:NMTOKEN and xs:language among them, and an enumeration. A declaration whose type, or whose list
+// type's {item type definition}, is or derives from xs:ID or xs:IDREF, xs:IDREFS among them, gets no
+// fast function, since each such value of a document element breaks cvc-id clause 1 (Structures
 // §3.3.4.5, §3.17.5.2): an ID binds the document element's parent, outside the validation root, and an
 // IDREF finds no ID. A complex type's leaf types may be or derive from either, and its DecodeN decides
 // cvc-id (cvc-elt clause 7) as codec's runtime path does: each ID value, an attribute's or a child's,
@@ -1196,25 +1198,26 @@
 // github.com/kud360/goxsd8/parser/xmltree that read the document reports true for, the Reader codec's
 // runtime path reads [unparsedEntities] from (cvc-simple-type clause 3), a document holding one it
 // reports false for being undecided. A simple type over bool or xs:duration's datatype struct must have
-// no facet but a whiteSpace collapse and a pattern each of whose values regex.Translate translates and
-// whose translations, joined, the standard-library regexp compiles, and one over a date or time datatype
-// struct none but a whiteSpace collapse and an explicitTimezone optional, neither of which fails a value
-// (Datatypes §4.3.6, §4.3.14.3 clause 3), such a pattern, and a minInclusive, minExclusive, maxInclusive
-// and maxExclusive whose {value}, folded by the Canonical of the governing mapping value.Backend's doc
-// names for the facet, the type's own governing mapping parses and renders back by its own Canonical
-// with no error, a value beyond that mapping's capacity (Datatypes §5.4, value.Mapping) declining the
-// type as a form that mapping's Parse rejects does, so an enumeration and an explicitTimezone required
-// or prohibited each decline it. One over a sized integer must have no facet but a whiteSpace collapse,
-// a pattern, fractionDigits 0, totalDigits, minExclusive, maxExclusive and an enumeration, and at least
-// one minInclusive and one maxInclusive, an exclusive bound counting toward neither; one over big.Int
-// the same facets but for the inclusive bounds, of which it needs none, since big.Int holds every
-// integer and no Go range needs guarding. One over big.Rat must have no facet but a whiteSpace collapse,
-// a pattern, totalDigits, fractionDigits, minInclusive, minExclusive, maxInclusive, maxExclusive and an
-// enumeration. A totalDigits or fractionDigits of one of these three must have a {value} to 2147483647,
-// which xsd.SchemaBuilder.Finalize admits from 1 for a totalDigits and from 0 for a fractionDigits. One
-// over []byte, the Go type "Simple types" gives xs:hexBinary and xs:base64Binary, must have no facet but
-// a whiteSpace collapse, a length, minLength and maxLength whose {value} a Go int holds, a pattern each
-// of whose values regex.Translate translates and whose translations, joined, the standard-library regexp
+// no facet but a whiteSpace collapse and a pattern each of whose values regex.Translate
+// translates and whose translations, joined, the standard-library regexp compiles, and one over a
+// date or time datatype struct none but a whiteSpace collapse and an explicitTimezone optional,
+// neither of which fails a value (Datatypes §4.3.6, §4.3.14.3 clause 3), such a pattern, and a
+// minInclusive, minExclusive, maxInclusive and maxExclusive whose {value}, folded by the
+// Canonical of the governing mapping value.Backend's doc names for the facet, the type's own
+// governing mapping parses and renders back by its own Canonical with no error, a value beyond that
+// mapping's capacity (Datatypes §5.4, value.Mapping) declining the type as a form that mapping's Parse
+// rejects does, so an enumeration and an explicitTimezone required or prohibited each decline
+// it. One over a sized integer must have no facet but a whiteSpace collapse, a pattern, fractionDigits
+// 0, totalDigits, minExclusive, maxExclusive and an enumeration, and at least one minInclusive and one
+// maxInclusive, an exclusive bound counting toward neither; one over big.Int the same facets but for the
+// inclusive bounds, of which it needs none, since big.Int holds every integer and no Go range needs
+// guarding. One over big.Rat must have no facet but a whiteSpace collapse, a pattern, totalDigits,
+// fractionDigits, minInclusive, minExclusive, maxInclusive, maxExclusive and an enumeration. A
+// totalDigits or fractionDigits of one of these three must have a {value} to 2147483647, which
+// xsd.SchemaBuilder.Finalize admits from 1 for a totalDigits and from 0 for a fractionDigits. One over
+// []byte, the Go type "Simple types" gives xs:hexBinary and xs:base64Binary, must have no facet but a
+// whiteSpace collapse, a length, minLength and maxLength whose {value} a Go int holds, a pattern each of
+// whose values regex.Translate translates and whose translations, joined, the standard-library regexp
 // compiles, and an enumeration. One over float32 or float64, the Go types "Simple types" gives xs:float
 // and xs:double, must have no facet but a whiteSpace collapse, a pattern each of whose values
 // regex.Translate translates and whose translations, joined, the standard-library regexp compiles, a
@@ -1350,23 +1353,24 @@
 // fast function must accept its character content. Of a complex type, the
 // document element must carry no attribute but a declared use's and those two
 // (cvc-complex-type clauses 2.1 and 2.2.1), and carry each required use's
-// (clause 3), and each leaf's stages and Emitter's function must accept each
-// attribute's normalized value and each child's character content. Of empty
-// content, the document element must hold no element and no character
-// information item, white space included (cvc-complex-type clause 1.1); a
-// comment, a processing instruction and an empty CDATA section are none. Of
-// element-only content, it must hold, for each particle in {particles} order,
-// consecutive children with the expanded name of its element declaration:
-// exactly one where its {min occurs} and {max occurs} are 1, at most one where
-// they are 0 and 1, any number where 0 and unbounded, and one or more where 1
-// and unbounded (cvc-accept clauses 2.1 and 2.2), and no other child
+// (clause 3), and each leaf's stages and Emitter's function must
+// accept each attribute's normalized value and each child's character
+// content. Of empty content, the document element must hold no
+// element and no character information item, white space included
+// (cvc-complex-type clause 1.1); a comment, a processing instruction
+// and an empty CDATA section are none. Of element-only content,
+// it must hold, for each particle in {particles} order, consecutive
+// children with the expanded name of its element declaration: exactly one
+// where its {min occurs} and {max occurs} are 1, at most one where they are 0
+// and 1, any number where 0 and unbounded, and one or more where 1 and
+// unbounded (cvc-accept clauses 2.1 and 2.2), and no other child
 // (cvc-complex-type clause 1.4, cvc-complex-content, Structures §3.8.4.1.1),
 // each carrying no attribute but those two and holding no element (cvc-type
-// clauses 3.1.1 and 3.1.2); and hold no character data outside its children but
-// XML 1.0's S (cvc-complex-type clause 1.3, read conservatively). Of a simple
-// or a complex type, each xs:IDREF and xs:ENTITY value must meet the cvc-id and
-// cvc-simple-type clause 3 conditions stated above. The error carries no
-// violation and no rule ID.
+// clauses 3.1.1 and 3.1.2); and hold no character data outside its children
+// but XML 1.0's S (cvc-complex-type clause 1.3, read conservatively).
+// Of a simple or a complex type, each xs:IDREF and xs:ENTITY value
+// must meet the cvc-id and cvc-simple-type clause 3 conditions
+// stated above. The error carries no violation and no rule ID.
 //
 // For each declaration given a fast function that has a namespace name and
 // whose type is either a simple type over bool or a sized integer, or a

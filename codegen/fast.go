@@ -852,10 +852,11 @@ type particle struct {
 }
 
 // member is the element declaration of one of an elementOnly's particles, or
-// the attribute declaration of one of an elementOnly's or an emptyContent's
-// attribute uses: its expanded name, the field of N that holds its values,
-// as the walk that wrote xsd_gen.go named it, and the leaf and stages that
-// map its character content or normalized value.
+// the attribute declaration of one of an elementOnly's or
+// an emptyContent's attribute uses: its expanded name, the
+// field of N that holds its values, as the walk that wrote xsd_gen.go
+// named it, and the leaf and stages that map its character content or
+// normalized value.
 type member struct {
 	name  xsd.QName
 	field string
@@ -1512,37 +1513,39 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 // AppendN, unless declared holds AppendN; each distinct function an Emitter
 // writes for a leaf they call, its Emit function or its EmitAppend function,
 // once, as its own function; and, for each distinct leaf of an elementOnly's
-// or an emptyContent's member or of a listRoot's item that is not bare and
-// that a rendered decode function calls, its stages and that function, once, as
-// its own staged function; each distinct pattern of a rendered chain, once, as
-// a variable of its own; and each distinct bound of a rendered chain's temporal
-// or float stages, and each distinct member list of its binary or float stages,
+// or an emptyContent's member or of a listRoot's item that is
+// not bare and that a rendered decode function calls, its stages
+// and that function, once, as its own staged function; each distinct
+// pattern of a rendered chain, once, as a variable of its own;
+// and each distinct bound of a rendered chain's temporal or float
+// stages, and each distinct member list of its binary or float stages,
 // once, as a variable of its own. One allocator names the last four kinds: it
 // first reserves each simpleRoot's and listRoot's decodeN, then names an Emit
 // function parseN, an EmitAppend function canonicalN, a staged function
-// decodeNF, a pattern variable patternN, a bound variable boundN and a member
-// list variable membersN, of a simpleRoot's chain, or patternNF, boundNF and
-// membersNF, of a staged function's, N the type of the first fast function that
-// calls it and F the field of the first member whose leaf it maps, or Item
-// where that is a listRoot's item, unless a function or variable of other
-// source holds that name, in which case it appends the least integer from 2
-// that frees it. The helpers the rendered functions call follow: entrySource's
-// where a DecodeN is rendered, appendSource's and escapeSource's where an
-// AppendN is, nonCharSource's where an AppendN writes a leaf of target string,
-// rootContent where a simpleRoot's or a listRoot's DecodeN is, whiteSpaceOnly
-// where an elementOnly's is, nextItem and countItems where a listRoot's decodeN
-// is, the pattern rule where a rendered chain has integer stages or a rendered
-// listRoot or chain has patterns, integerPattern where a rendered chain has
-// integer stages, the bound rules where an integer or decimal chain has a bound
-// or an enumeration stage, a chain has temporal stages or a float chain a
-// bound, compareInteger where an integer chain has one and compareDecimal where
-// a decimal chain does, temporalBound, instant and compareInstant where a chain
-// has temporal stages, countDigits and the digits rules where a rendered chain
-// has a digits stage, collapseWhiteSpace where a rendered chain's whiteSpace is
-// collapse or the decodeN of a listRoot that has patterns is rendered,
-// replaceWhiteSpace where a rendered chain's whiteSpace is replace, and
-// isWhiteSpace where an elementOnly's DecodeN, a listRoot's decodeN,
-// collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
+// decodeNF, a pattern variable patternN, a bound variable boundN
+// and a member list variable membersN, of a simpleRoot's chain, or
+// patternNF, boundNF and membersNF, of a staged function's, N the
+// type of the first fast function that calls it and F the field of the first
+// member whose leaf it maps, or Item where that is a listRoot's item, unless a
+// function or variable of other source holds that name, in which case it
+// appends the least integer from 2 that frees it. The helpers the rendered
+// functions call follow: entrySource's where a DecodeN is rendered,
+// appendSource's and escapeSource's where an AppendN is, nonCharSource's where
+// an AppendN writes a leaf of target string, rootContent where a simpleRoot's
+// or a listRoot's DecodeN is, whiteSpaceOnly where an elementOnly's is,
+// nextItem and countItems where a listRoot's decodeN is, the pattern rule where
+// a rendered chain has integer stages or a rendered listRoot or chain has
+// patterns, integerPattern where a rendered chain has integer stages, the bound
+// rules where an integer or decimal chain has a bound or an enumeration stage,
+// a chain has temporal stages or a float chain a bound, compareInteger where an
+// integer chain has one and compareDecimal where a decimal chain does,
+// temporalBound, instant and compareInstant where a chain has temporal stages,
+// countDigits and the digits rules where a rendered chain has a digits stage,
+// collapseWhiteSpace where a rendered chain's whiteSpace is collapse or the
+// decodeN of a listRoot that has patterns is rendered, replaceWhiteSpace where
+// a rendered chain's whiteSpace is replace, and isWhiteSpace where an
+// elementOnly's DecodeN, a listRoot's decodeN, collapseWhiteSpace or
+// replaceWhiteSpace is. Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	var imports []string
@@ -2645,10 +2648,11 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 	return fastFunc{name: name, element: decl.Name(), loc: headerLoc(base, decl.Loc()), content: content}, true, nil
 }
 
-// admissible returns decl's resolved {type definition}, which is then its one
-// governing type, ok true, where decl meets the conditions the package doc's
-// "# The Emitter seam" sets a declaration, the top-level one and each
-// particle's of a complex type alike, and ok false for any other decl.
+// admissible returns decl's resolved {type definition}, which
+// is then its one governing type, ok true, where decl meets
+// the conditions the package doc's "# The Emitter seam" sets
+// a declaration, the top-level one and each particle's of a complex
+// type alike, and ok false for any other decl.
 func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, bool, error) {
 	if decl.Abstract() {
 		return nil, false, nil
@@ -2985,18 +2989,18 @@ func (e *emitter) emptyContentOf(t xsd.ComplexType, b value.Backend, name string
 	return emptyContent{uses: uses}, true, nil
 }
 
-// elementOnlyOf returns the elementOnly of t, the governing type, with no
-// {assertions} and no {attribute wildcard}, of the top-level element
-// declaration whose type the walk named name, where t, read from its
-// finalized component, has the complex-type shape the package doc's "# The
-// Emitter seam" admits, each particle's declaration passing admissible and
-// its occurrence one that section admits; one attribute use failing a test of
-// that section's means no elementOnly. Each leaf is the one memberLeaf gives
-// under b, and each field the one body claimed for it: by body's order, each
-// particle's in {particles} order, its Go type the one goshape.ParticleShape
-// gives the particle's occurrence, and then each attribute use's in
-// {attribute uses} order, its Go type the one goshape.AttributeShape gives
-// the use.
+// elementOnlyOf returns the elementOnly of t, the governing
+// type, with no {assertions} and no {attribute wildcard}, of the
+// top-level element declaration whose type the walk named name, where t,
+// read from its finalized component, has the complex-type shape the package
+// doc's "# The Emitter seam" admits, each particle's declaration passing
+// admissible and its occurrence one that section admits; one attribute use
+// failing a test of that section's means no elementOnly. Each leaf is the one
+// memberLeaf gives under b, and each field the one body claimed for it: by
+// body's order, each particle's in {particles} order, its Go type the one
+// goshape.ParticleShape gives the particle's occurrence, and then each
+// attribute use's in {attribute uses} order, its Go type the one
+// goshape.AttributeShape gives the use.
 func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string) (elementOnly, bool, error) {
 	content, isElement := t.ContentType().(xsd.ElementContent)
 	if !isElement || content.Mixed || content.OpenContent != nil || content.Particle.Occurs() != goshape.ExactlyOnce() {
