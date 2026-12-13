@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/kud360/goxsd8/builtin"
+	"github.com/kud360/goxsd8/builtin/native"
 	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
@@ -69,16 +70,18 @@ func atNS(space, local, lexical string) ctaAttribute {
 }
 
 // seededTypes and seededBackend are the type knowledge and the value spaces
-// every test here compiles and evaluates against: the builtin datatypes
-// builtin.Seed produces, indexed by ·expanded name· exactly as a parsed
-// schema's {type definitions} index them. They are built ONCE and together —
-// Seed compiles each type's facets against the backend it is handed, so a
-// compile and the evaluation that follows it must see the same instance.
+// every test here compiles and evaluates against, save
+// TestEvaluateCrossTypeNumericComparisonAgreesAcrossBackends, which seeds its
+// own pair per backend: the builtin datatypes builtin.Seed produces, indexed
+// by ·expanded name· exactly as a parsed schema's {type definitions} index
+// them. They are built ONCE and together — Seed compiles each type's facets
+// against the backend it is handed, so a compile and the evaluation that
+// follows it must see the same instance.
 //
 // A failed Seed is a broken fixture rather than a failed assertion, and it
 // would break every test in the file identically, so it panics here instead of
 // reporting through a *testing.T none of these helpers holds.
-var seededTypes, seededBackend = seedBuiltins()
+var seededTypes, seededBackend = seedBuiltins(strict.New())
 
 // ctaTestTypes is the minimal [xsd.TypeResolver] the seeded builtins fill.
 type ctaTestTypes map[xsd.QName]xsd.TypeDefinition
@@ -88,8 +91,8 @@ func (t ctaTestTypes) Type(name xsd.QName) (xsd.TypeDefinition, bool) {
 	return td, declared
 }
 
-func seedBuiltins() (ctaTestTypes, value.Backend) {
-	b := strict.New()
+// seedBuiltins seeds the builtin datatypes under b and returns them with b.
+func seedBuiltins(b value.Backend) (ctaTestTypes, value.Backend) {
 	types, err := builtin.Seed(b)
 	if err != nil {
 		panic("builtin.Seed: " + err.Error())
@@ -1000,6 +1003,59 @@ func TestEvaluateNumericComparators(t *testing.T) {
 	} {
 		if got := compile(t, tc.expr).Evaluate(backend(), seededTypes, attrs); got != tc.want {
 			t.Errorf("Evaluate(%q) = %v, want %v", tc.expr, got, tc.want)
+		}
+	}
+}
+
+// TestEvaluateCrossTypeNumericComparisonAgreesAcrossBackends pins that a
+// general comparison between a value of a type native.New()'s own mapping
+// governs (xs:long, xs:int, xs:unsignedInt) and one of a type it leaves to
+// strict's (xs:integer, xs:decimal), or another of its own, decides as it does
+// under strict.New(). Both operands are cast, so they reach the comparison typed
+// (xmlschema11-1.md §3.12.4's Note), and the comparison type is xs:decimal by
+// subtype substitution, no promotion (xpath20.md §3.5.2, B.1): 5 and 05, or 5
+// and 5.0, are one value (xmlschema11-2.md §2.2.1, §2.2.2), so `=` holds and
+// the alternative is selected, and 5 and 6, or 5 and 5.5, are two, so it does
+// not and the default is; `<` orders 5 before 6.
+//
+// Every native true row pairing a type native's mapping governs with one it
+// does not is false under a ctaRepresents that answers true without checking
+// for a mapped type between the two: the native operand then reaches
+// holdsBetween as native's own int64 value, which no strict xs:decimal value
+// equals. The xs:long/xs:unsignedInt row, whose two types share native's one
+// mapping, every strict row and every false row keep their answers. The false
+// rows are regression rows: every row keeps its answer under a holdsBetween
+// answering true for any two values of different Go types, since no row passes
+// it such a pair.
+func TestEvaluateCrossTypeNumericComparisonAgreesAcrossBackends(t *testing.T) {
+	for _, b := range []struct {
+		name    string
+		backend value.Backend
+	}{
+		{"strict", strict.New()},
+		{"native", native.New()},
+	} {
+		types, bk := seedBuiltins(b.backend)
+		for _, tc := range []struct {
+			expr, a, b string
+			want       bool
+		}{
+			{"xs:long(@a) = xs:integer(@b)", "5", "05", true},
+			{"xs:integer(@a) = xs:long(@b)", "5", "05", true},
+			{"xs:unsignedInt(@a) = xs:decimal(@b)", "5", "5.0", true},
+			{"xs:int(@a) = xs:decimal(@b)", "5", "5.0", true},
+			{"xs:long(@a) = xs:unsignedInt(@b)", "5", "05", true},
+			{"xs:long(@a) < xs:integer(@b)", "5", "6", true},
+			{"xs:long(@a) = xs:integer(@b)", "5", "6", false},
+			{"xs:unsignedInt(@a) = xs:decimal(@b)", "5", "5.5", false},
+		} {
+			c, declined := CompileCTATest(ctaExprRecord(tc.expr, "", "xs", xsd.XMLSchemaNS), types)
+			if declined != nil {
+				t.Fatalf("%s: CompileCTATest(%q): declined because %s, want compiled", b.name, tc.expr, declined)
+			}
+			if got := c.Evaluate(bk, types, ctaAttrs(at("a", tc.a), at("b", tc.b))); got != tc.want {
+				t.Errorf("%s: Evaluate(%q) over a=%q b=%q = %v, want %v", b.name, tc.expr, tc.a, tc.b, got, tc.want)
+			}
 		}
 	}
 }
