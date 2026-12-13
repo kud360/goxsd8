@@ -29,9 +29,10 @@ func agreeKeyref(keyType, refType string) string {
 }
 
 // agreeBackends are the two backends the rows below must decide alike under:
-// native.New() maps xs:long, xs:int, xs:unsignedInt and their derivations to Go
-// integers whose values answer a strict value Incomparable, where strict.New()
-// maps every xs:decimal-derived type into xs:decimal's own value space.
+// native.New()'s own mapping governs xs:long, xs:unsignedInt and the types
+// derived from them, xs:int among them, with an int64 value no strict value is
+// equal to, where strict.New() reads every xs:decimal-derived type in
+// xs:decimal's own value space.
 var agreeBackends = []struct {
 	name    string
 	backend func() value.Backend

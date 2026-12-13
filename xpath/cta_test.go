@@ -72,11 +72,11 @@ func atNS(space, local, lexical string) ctaAttribute {
 // seededTypes and seededBackend are the type knowledge and the value spaces
 // every test here compiles and evaluates against, save
 // TestEvaluateCrossTypeNumericComparisonAgreesAcrossBackends, which seeds its
-// own pair per backend: the builtin datatypes
-// builtin.Seed produces, indexed by ·expanded name· exactly as a parsed
-// schema's {type definitions} index them. They are built ONCE and together —
-// Seed compiles each type's facets against the backend it is handed, so a
-// compile and the evaluation that follows it must see the same instance.
+// own pair per backend: the builtin datatypes builtin.Seed produces, indexed
+// by ·expanded name· exactly as a parsed schema's {type definitions} index
+// them. They are built ONCE and together — Seed compiles each type's facets
+// against the backend it is handed, so a compile and the evaluation that
+// follows it must see the same instance.
 //
 // A failed Seed is a broken fixture rather than a failed assertion, and it
 // would break every test in the file identically, so it panics here instead of
@@ -1008,22 +1008,25 @@ func TestEvaluateNumericComparators(t *testing.T) {
 }
 
 // TestEvaluateCrossTypeNumericComparisonAgreesAcrossBackends pins that a
-// general comparison between a value of a type native.New() maps (xs:long,
-// xs:int, xs:unsignedInt) and one of a type it leaves to strict (xs:integer,
-// xs:decimal) decides as it does under strict.New(). Both operands are cast, so
-// they reach the comparison typed (xmlschema11-1.md §3.12.4's Note), and the
-// comparison type is xs:decimal by subtype substitution, no promotion
-// (xpath20.md §3.5.2, B.1): 5 and 05 are one value (xmlschema11-2.md §2.2.1,
-// §2.2.2), so the {test} is true and the alternative is selected; 5 and 6, or
-// 5 and 5.5, are two, and it is false.
+// general comparison between a value of a type native.New()'s own mapping
+// governs (xs:long, xs:int, xs:unsignedInt) and one of a type it leaves to
+// strict's (xs:integer, xs:decimal), or another of its own, decides as it does
+// under strict.New(). Both operands are cast, so they reach the comparison typed
+// (xmlschema11-1.md §3.12.4's Note), and the comparison type is xs:decimal by
+// subtype substitution, no promotion (xpath20.md §3.5.2, B.1): 5 and 05, or 5
+// and 5.0, are one value (xmlschema11-2.md §2.2.1, §2.2.2), so `=` holds and
+// the alternative is selected, and 5 and 6, or 5 and 5.5, are two, so it does
+// not and the default is; `<` orders 5 before 6.
 //
-// Every native true row is false under a ctaRepresents that answers true
-// without checking for a mapped type between the two: the xs:long value then
-// reaches holdsBetween as native's own, which no strict xs:decimal value
-// equals. Every strict row, and every false row, keeps its answer. The false
-// rows are regression rows: they keep their answer under a holdsBetween
-// answering every pair of differently represented values equal, since no such
-// pair reaches it.
+// Every native true row pairing a type native's mapping governs with one it
+// does not is false under a ctaRepresents that answers true without checking
+// for a mapped type between the two: the native operand then reaches
+// holdsBetween as native's own int64 value, which no strict xs:decimal value
+// equals. The xs:long/xs:unsignedInt row, whose two types share native's one
+// mapping, every strict row and every false row keep their answers. The false
+// rows are regression rows: every row keeps its answer under a holdsBetween
+// answering true for any two values of different Go types, since no row passes
+// it such a pair.
 func TestEvaluateCrossTypeNumericComparisonAgreesAcrossBackends(t *testing.T) {
 	for _, b := range []struct {
 		name    string
