@@ -1946,10 +1946,8 @@ func (c listRoot) decodeSource(n, item, parse string) (string, []string) {
 // not bare and the Emitter's function otherwise. It decides by
 // admitted and whiteSpaceOnly the documents the package doc's "# The Emitter
 // seam" states for a complex type, and every other document errUndecided with
-// N's zero value. The document element's start tag is admitted with every
-// use's expanded name; each attribute is matched to a use by expanded name;
-// and each required use has a bool of its own, set where an attribute matched
-// it and tested once the start tag's attributes are read. It tracks the
+// N's zero value. The document element's start tag is admitted and its
+// attributes read as startSource renders them. It tracks the
 // particle the last child matched by its index in {particles} order, -1 before
 // the first child: a child matches, by admitted with that particle's expanded
 // name, the particle at that index again where it is repeated, or a particle
@@ -1974,29 +1972,8 @@ func (c listRoot) decodeSource(n, item, parse string) (string, []string) {
 // the Reader as soon as it is mapped, and, once every child is matched, the
 // values of members of role idrefIdentity by idrefTest.
 func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) string {
-	var names, attributes, starts, ends strings.Builder
-	var present []string
-	for j, u := range c.uses {
-		fmt.Fprintf(&names, ", [2]string{%q, %q}", u.name.Space, u.name.Local)
-		value := "&s"
-		if u.required {
-			value = "s"
-		}
-		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n\t\t\t\t\t\ts, err := %s([]byte(a.Value()))\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t\t}\n%s\t\t\t\t\t\tv.%s = %s\n", u.name.Space, u.name.Local, uses[j], entityTest(u.leafStages, "s", 6), u.field, value)
-		if u.required {
-			fmt.Fprintf(&attributes, "\t\t\t\t\t\thas%s = true\n", u.field)
-			present = append(present, "has"+u.field)
-		}
-	}
-	var start string
-	if len(c.uses) > 0 {
-		var declare, test string
-		if len(present) > 0 {
-			declare = fmt.Sprintf("\t\t\t\t// hasF is true once an attribute matched the required use of the\n\t\t\t\t// field F (cvc-complex-type clause 3).\n\t\t\t\tvar %s bool\n", strings.Join(present, ", "))
-			test = fmt.Sprintf("\t\t\t\tif !%s {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n", strings.Join(present, " || !"))
-		}
-		start = fmt.Sprintf("%s\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tswitch [2]string{a.Name().Space(), a.Name().Local()} {\n%s\t\t\t\t\t}\n\t\t\t\t}\n%s", declare, attributes.String(), test)
-	}
+	var starts, ends strings.Builder
+	names, start := startSource(c.uses, uses)
 	// required is the index of the last particle before i that is not
 	// optional, -1 where there is none: the least index a child matching the
 	// particle at i may follow.
@@ -2077,17 +2054,56 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) stri
 %[9]s%[10]s	return v, nil
 }
 `, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local,
-		names.String(), start, starts.String(), ends.String(), complete, c.idrefTest())
+		names, start, starts.String(), ends.String(), complete, idrefTest(c.children, c.uses))
 }
 
-// idrefTest renders the test the DecodeN of c makes, once every child is
+// startSource renders what the DecodeN of a complex type whose attribute uses
+// are uses, the j-th's leaf mapped by the function fns[j], makes of its
+// document element's start tag n: names, the arguments after the expanded
+// name that admitted is called with, one per use's expanded name; and start,
+// the statements run once admitted admits n, "" where there is no use, which
+// match each attribute to a use by expanded name, set that use's field to
+// the value its function maps the attribute's normalized value to, itself
+// where the use is required and a pointer to it otherwise, test that value
+// by entityTest, and, where a use is required, set a bool of its own and
+// test, once n's attributes are read, that every required use's is set
+// (cvc-complex-type clause 3); a value its function rejects, or a missing
+// required use, returns N's zero value and errUndecided.
+func startSource(uses []attributeUse, fns []string) (names, start string) {
+	var args, attributes strings.Builder
+	var present []string
+	for j, u := range uses {
+		fmt.Fprintf(&args, ", [2]string{%q, %q}", u.name.Space, u.name.Local)
+		value := "&s"
+		if u.required {
+			value = "s"
+		}
+		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n\t\t\t\t\t\ts, err := %s([]byte(a.Value()))\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t\t}\n%s\t\t\t\t\t\tv.%s = %s\n", u.name.Space, u.name.Local, fns[j], entityTest(u.leafStages, "s", 6), u.field, value)
+		if u.required {
+			fmt.Fprintf(&attributes, "\t\t\t\t\t\thas%s = true\n", u.field)
+			present = append(present, "has"+u.field)
+		}
+	}
+	if len(uses) > 0 {
+		var declare, test string
+		if len(present) > 0 {
+			declare = fmt.Sprintf("\t\t\t\t// hasF is true once an attribute matched the required use of the\n\t\t\t\t// field F (cvc-complex-type clause 3).\n\t\t\t\tvar %s bool\n", strings.Join(present, ", "))
+			test = fmt.Sprintf("\t\t\t\tif !%s {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n", strings.Join(present, " || !"))
+		}
+		start = fmt.Sprintf("%s\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tswitch [2]string{a.Name().Space(), a.Name().Local()} {\n%s\t\t\t\t\t}\n\t\t\t\t}\n%s", declare, attributes.String(), test)
+	}
+	return args.String(), start
+}
+
+// idrefTest renders the test the DecodeN of a complex type whose particles are
+// children and whose attribute uses are uses makes, once every child is
 // matched, of each value a member of identity role idrefIdentity holds, in
 // children and then uses order: that some member of role idIdentity holds an
 // equal value, by the closure identified, which tests those members in the
 // same order, a missing value failing it and returning N's zero value and
 // errUndecided (cvc-id clause 1). It tests no ID value against another. It is
-// "" where c has no member of role idrefIdentity.
-func (c elementOnly) idrefTest() string {
+// "" where no member of children or uses has role idrefIdentity.
+func idrefTest(children []particle, uses []attributeUse) string {
 	// holds are the expressions testing whether a member of role idIdentity
 	// holds id, and refs the statements testing each value a member of role
 	// idrefIdentity holds by identified; add renders the member whose leaf is
@@ -2111,10 +2127,10 @@ func (c elementOnly) idrefTest() string {
 			fmt.Fprintf(&refs, "\tif !identified(v.%s) {\n\t\treturn zero, errUndecided\n\t}\n", field)
 		}
 	}
-	for _, p := range c.children {
+	for _, p := range children {
 		add(p.leafStages, p.field, p.optional && !p.repeated, p.repeated)
 	}
-	for _, u := range c.uses {
+	for _, u := range uses {
 		add(u.leafStages, u.field, !u.required, false)
 	}
 	if refs.Len() == 0 {
@@ -2904,37 +2920,14 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 		want = append(want, shapedGoType(s, ls.leaf.declared))
 		children = append(children, particle{member: member{name: decl.Name(), leafStages: ls}, optional: occurs.Min() == 0, repeated: occurs.IsUnbounded()})
 	}
-	var uses []attributeUse
-	for _, u := range t.AttributeUses() {
-		// A use in the XML Schema Instance namespace gets no fast function:
-		// FieldAttributeUses gives an xsi:nil use no field, which want would
-		// count, and admitted reads the xsi names apart from the uses.
-		if u.DeclarationName().Space == xsd.XMLSchemaInstanceNS {
-			return elementOnly{}, false, nil
-		}
-		if _, constrained := e.schema.EffectiveValueConstraint(u); constrained {
-			return elementOnly{}, false, nil
-		}
-		attr, ok := e.schema.ResolvedAttributeDeclaration(u)
-		if !ok {
-			return elementOnly{}, false, fmt.Errorf("attribute %s at %s: its {attribute declaration} does not resolve", u.DeclarationName().Display(), t.Loc())
-		}
-		atd, ok := e.schema.ResolvedType(attr.TypeDefinition())
-		if !ok {
-			return elementOnly{}, false, fmt.Errorf("attribute %s at %s: its {type definition} does not resolve", attr.Name().Display(), attr.Loc())
-		}
-		ls, ok, err := e.memberLeaf(atd, b)
-		if err != nil || !ok {
-			return elementOnly{}, false, err
-		}
-		want = append(want, shapedGoType(goshape.AttributeShape(e.schema, u, false), ls.leaf.declared))
-		uses = append(uses, attributeUse{member: member{name: attr.Name(), leafStages: ls}, required: u.Required()})
+	uses, useTypes, ok, err := e.attributeUsesOf(t, b)
+	if err != nil || !ok {
+		return elementOnly{}, false, err
 	}
-	i := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == name })
-	if i < 0 || !slices.Equal(goTypes(e.decls[i].fields), want) {
-		return elementOnly{}, false, fmt.Errorf("element-only type %s: the walk emitted no struct of fields %s", name, strings.Join(want, ", "))
+	fields, err := e.declFields("element-only", name, append(want, useTypes...))
+	if err != nil {
+		return elementOnly{}, false, err
 	}
-	fields := e.decls[i].fields
 	for j := range children {
 		children[j].field = fields[j].name
 	}
@@ -2942,6 +2935,55 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 		uses[j].field = fields[len(children)+j].name
 	}
 	return elementOnly{children: children, uses: uses}, true, nil
+}
+
+// attributeUsesOf returns the attributeUse of each of t's {attribute uses},
+// in that order, its field unset, and want, the Go type
+// goshape.AttributeShape gives each use's field, ok true, where each use
+// passes the tests the package doc's "# The Emitter seam" sets a complex
+// type's {attribute uses}: no effective value constraint, a declaration
+// outside the XML Schema Instance namespace, and a type memberLeaf admits
+// under b; one use failing one means ok false.
+func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) ([]attributeUse, []string, bool, error) {
+	var uses []attributeUse
+	var want []string
+	for _, u := range t.AttributeUses() {
+		// A use in the XML Schema Instance namespace gets no fast function:
+		// FieldAttributeUses gives an xsi:nil use no field, which want would
+		// count, and admitted reads the xsi names apart from the uses.
+		if u.DeclarationName().Space == xsd.XMLSchemaInstanceNS {
+			return nil, nil, false, nil
+		}
+		if _, constrained := e.schema.EffectiveValueConstraint(u); constrained {
+			return nil, nil, false, nil
+		}
+		attr, ok := e.schema.ResolvedAttributeDeclaration(u)
+		if !ok {
+			return nil, nil, false, fmt.Errorf("attribute %s at %s: its {attribute declaration} does not resolve", u.DeclarationName().Display(), t.Loc())
+		}
+		atd, ok := e.schema.ResolvedType(attr.TypeDefinition())
+		if !ok {
+			return nil, nil, false, fmt.Errorf("attribute %s at %s: its {type definition} does not resolve", attr.Name().Display(), attr.Loc())
+		}
+		ls, ok, err := e.memberLeaf(atd, b)
+		if err != nil || !ok {
+			return nil, nil, false, err
+		}
+		want = append(want, shapedGoType(goshape.AttributeShape(e.schema, u, false), ls.leaf.declared))
+		uses = append(uses, attributeUse{member: member{name: attr.Name(), leafStages: ls}, required: u.Required()})
+	}
+	return uses, want, true, nil
+}
+
+// declFields returns the fields of the struct the walk emitted for the type
+// it named name, a complex type whose content kind names, where their Go
+// types are want in order; any other fields are an internal error.
+func (e *emitter) declFields(kind, name string, want []string) ([]goField, error) {
+	i := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == name })
+	if i < 0 || !slices.Equal(goTypes(e.decls[i].fields), want) {
+		return nil, fmt.Errorf("%s type %s: the walk emitted no struct of fields %s", kind, name, strings.Join(want, ", "))
+	}
+	return e.decls[i].fields, nil
 }
 
 // goTypes returns the Go type of each of fields, in order.
