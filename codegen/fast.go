@@ -356,10 +356,9 @@ func compareInstant(v, bound *big.Rat, vZoned, boundZoned bool) (order int, ok b
 `
 
 // compareDurationSource is the order a duration chain's bound stages compare
-// a value and a bound's {value} in, xs:duration's partial order (Datatypes
-// §3.3.6.1), deciding as strict's durationVal.Cmp does: each of the two added
-// to each of the four reference dateTimes and placed on the timeline by
-// instantSource's instant.
+// a value and a bound's {value} in, the one the package doc's "# The Emitter
+// seam" states, deciding as strict's durationVal.Cmp does, on the timeline
+// instantSource's instant answers.
 const compareDurationSource = `
 // compareDuration answers -1, 0 or +1, ok true, as the duration of months
 // and seconds is less than, equal to or greater than the bound of boundMonths
