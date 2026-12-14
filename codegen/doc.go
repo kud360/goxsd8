@@ -1184,13 +1184,13 @@
 // is xs:string or xs:anyURI and, for a datatype struct, the unnamed struct of its fields, which the
 // struct xsd_gen.go declares converts from, importing nothing beyond the standard library and xsderr.
 //
-// A nested type is a complex type the third bullet admits with element-only content, each of whose
-// particles' governing type is a leaf type, so nesting goes one level deep and a complex type that
-// reaches itself is never one, no leaf of whose particles or attribute uses is or derives from xs:ID
-// or xs:IDREF, and which is the type of the top-level declaration an <element ref> names or a named
-// type: the anonymous complex type of an inline declaration is never one, and neither is one of empty
-// content. A DecodeN decodes each child of a nested type by that type's own function, which the fast
-// file holds once however many DecodeN entries call it.
+// A nested type is a complex type the third bullet admits with empty content, or with element-only
+// content each of whose particles' governing type is a leaf type, so nesting goes one level deep and
+// a complex type that reaches itself is never one, no leaf of whose particles or attribute uses is or
+// derives from xs:ID or xs:IDREF, and which is the type of the top-level declaration an <element ref>
+// names or a named type: the anonymous complex type of an inline declaration is never one. A DecodeN
+// decodes each child of a nested type by that type's own function, which the fast file holds once
+// however many DecodeN entries call it.
 //
 // A wildcard wrapper is a complex type of element-only content, not mixed, with no {open content}
 // and no attribute use, its content particle occurring exactly once and its term an inline sequence
@@ -1422,7 +1422,8 @@
 // each child of a leaf type carrying no attribute but those two and holding no
 // element (cvc-type clauses 3.1.1 and 3.1.2), and each child of a nested type
 // meeting, as an element of that type, the conditions this paragraph sets the
-// document element of a complex type of element-only content (cvc-elt clause
+// document element of a complex type of the same content, empty (white space
+// included) or element-only, whichever the nested type's is (cvc-elt clause
 // 5.2.1, cvc-type clause 3.2); and hold no character data outside its children
 // but XML 1.0's S (cvc-complex-type clause 1.3, read conservatively). Of a
 // wildcard wrapper, it must hold exactly one child (cvc-accept clauses 1.1 and

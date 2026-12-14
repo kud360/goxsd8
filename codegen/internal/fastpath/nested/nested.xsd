@@ -65,4 +65,50 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+
+  <!-- regexes holds children of empty content: elem, of
+       msData/regex/p11.xsd's Regex, repeated, then optional ones of req,
+       with a required attribute use, of an <element ref> to mark, whose
+       anonymous type has an optional xs:int use, and of flag, with no
+       attribute use. -->
+  <xs:simpleType name="myEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="1"/>
+      <xs:enumeration value="2"/>
+      <xs:enumeration value="3"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="Regex">
+    <xs:attribute name="att">
+      <xs:simpleType>
+        <xs:restriction base="n:myEnum">
+          <xs:pattern value="[13]"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="Req">
+    <xs:attribute name="k" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="Flag"/>
+
+  <xs:element name="mark">
+    <xs:complexType>
+      <xs:attribute name="n" type="xs:int"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="regexes">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="elem" type="n:Regex" maxOccurs="unbounded"/>
+        <xs:element name="req" type="n:Req" minOccurs="0"/>
+        <xs:element ref="n:mark" minOccurs="0"/>
+        <xs:element name="flag" type="n:Flag" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

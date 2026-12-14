@@ -115,6 +115,66 @@ var headsRows = []contentRow{
 // headsValid and headsInvalid are headsRows' valid and invalid contents.
 const headsValid, headsInvalid = 2, 4
 
+// regexesRows are regexes' contents, elem+ req? mark? flag?, each a child of
+// empty content (cvc-complex-type clause 1.1, reached through cvc-elt clause
+// 5.2.1 and cvc-type clause 3.2): elem of msData/regex/p11.xsd's Regex, its
+// optional use att an xs:string enumeration {1, 2, 3} restricted by the
+// pattern [13]; req of Req, its use k required; mark, an <element ref> to a
+// top-level declaration, its optional use n of xs:int; and flag of Flag, with
+// no attribute use, the struct{} type. Each guard row's comment names the
+// mutation of the committed xsd_fast_gen.go it fails under.
+var regexesRows = []contentRow{
+	// att present: dropping decodeRegex's v.Att assignment decides this row
+	// and the third to values codec.Decode's differ from.
+	{`<elem att="1"/>`, ""},
+	// att absent: reading att in decodeRegex as required, with a presence
+	// test, leaves this row undecided, and the third to sixth.
+	{`<elem/>`, ""},
+	{`<elem att="3"></elem><elem/><req k="x"/><mark n=" 5 "/><flag/>`, ""},
+	// A regression row, not a guard: the Reader reports a comment and a
+	// processing instruction as no token, so no mutation of decodeRegex's
+	// tests of what elem holds fails it.
+	{`<elem><!-- c --><?pi x?></elem>`, ""},
+	// An empty CDATA section, which the Reader reports as character data of
+	// length zero and which is no character information item: undeciding
+	// every character data in decodeRegex leaves it undecided.
+	{`<elem><![CDATA[]]></elem>`, ""},
+	{`<elem/><mark/><flag></flag>`, ""},
+	// att breaking its pattern facet, which codec charges under cvc-attribute
+	// (via cvc-pattern-valid): mapping att in decodeRegex by parsePair2, the
+	// Emitter's function alone, in place of its staged decodeRegexAtt,
+	// decides it.
+	{`<elem att="2"/>`, "cvc-attribute"},
+	{`<elem/><mark n="x"/>`, "cvc-attribute"},
+	// k absent (cvc-complex-type clause 3): dropping decodeReq's presence
+	// test decides it.
+	{`<elem/><req/>`, "cvc-complex-type"},
+	// An undeclared attribute (clause 2.2.1): admitting elem with a use of
+	// x's name in DecodeRegexes decides it.
+	{`<elem x="1"/>`, "cvc-complex-type"},
+	// An element in the child (clause 1.1): ignoring a start tag in
+	// decodeRegex, in place of returning ok false, decides it.
+	{`<elem><a/></elem>`, "cvc-complex-type"},
+	// White space alone, which clause 1.1 rejects as any character data and
+	// an element-only child's clause 1.3 admits: testing it in decodeRegex
+	// by whiteSpaceOnly decides the first two, and rendering every
+	// nestedEmpty's decode function as a nestedContent's of no particle,
+	// through childSwitch, decides all three.
+	{`<elem> </elem>`, "cvc-complex-type"},
+	{"<elem>\n</elem>", "cvc-complex-type"},
+	{`<elem/><flag> </flag>`, "cvc-complex-type"},
+	// Character data (clause 1.1): dropping decodeRegex's character data
+	// test decides it and the first two white-space rows above.
+	{`<elem>x</elem>`, "cvc-complex-type"},
+	{`<elem xsi:nil="true"/>`, "cvc-elt"},
+	{`<elem xsi:type="n:Regex" xmlns:n="urn:nested"/>`, "decline"},
+	{`<req k="x"/>`, "cvc-complex-content"},
+}
+
+// regexesValid and regexesInvalid are regexesRows' valid and invalid
+// contents.
+const regexesValid, regexesInvalid = 6, 12
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -174,12 +234,13 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []content
 	}}
 }
 
-// entries are the three entries of element-only content, in nested.xsd's
+// entries are the four entries of element-only content, in nested.xsd's
 // order.
 var entries = []entry{
 	entryOf("root", DecodeRoot, rootRows, rootValid, rootInvalid),
 	entryOf("pairs", DecodePairs, pairsRows, pairsValid, pairsInvalid),
 	entryOf("heads", DecodeHeads, headsRows, headsValid, headsInvalid),
+	entryOf("regexes", DecodeRegexes, regexesRows, regexesValid, regexesInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
