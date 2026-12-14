@@ -151,10 +151,16 @@ func withCaveats(head string, rep report) string {
 }
 
 // TestCensusCounts runs the whole command over censusSuite, a driver built
-// and run included, without and with -paths, and compares each whole report.
-// The equal and no-entry rows run codegen's Decode<N> and codec end to end;
-// the punted row and the two defect rows, which no fixture of a correct fast
-// path fills, are package assess's TestDriveFastCountsEachRow and
+// and run included, without and with -paths, compares each whole report, and
+// finds the leaf datatype caveat's overlapCaveat in it. The xs:QName row
+// holds an atomic, a list and a complex declaration's cases, and qcomplex,
+// of two xs:QName leaves, once: each run fails with merge's leaf table
+// dropped, with a case tallied under its first leaf alone (twoleaves leaves
+// the xs:QName row), and with a key added once per leaf (qcomplex twice). The
+// caveat's check fails with its overlap clause reworded. The equal and
+// no-entry rows run codegen's Decode<N> and codec end to end; the punted row
+// and the two defect rows, which no fixture of a correct fast path fills, are
+// package assess's TestDriveFastCountsEachRow and
 // TestReportPrintsEachMergedCount's.
 func TestCensusCounts(t *testing.T) {
 	root := writeTree(t, censusSuite)

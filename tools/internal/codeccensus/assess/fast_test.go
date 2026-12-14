@@ -265,7 +265,14 @@ const leafSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 </xs:schema>`
 
 // TestLeavesReadsEachPart pins Leaves over leafSchema, one row per part of
-// what it reads.
+// what it reads. Keyed by the {primitive type definition}, the atomic,
+// simple, complex and recursive rows fail; with the list arm removed, the
+// list row; with all but the first member read, the union row; with simple
+// content unread, the simple row; with attribute uses unread, the simple and
+// complex rows; with no contained declaration of complex type read, the
+// complex row; with every one read at any depth, the recursive row
+// overflows the stack; and with a key added once per leaf, the complex and
+// recursive rows.
 func TestLeavesReadsEachPart(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "s.xsd"), []byte(leafSchema), 0o644); err != nil {

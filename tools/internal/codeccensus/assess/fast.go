@@ -186,14 +186,13 @@ func documentDeclaration(schema *xsd.Schema, data []byte, uri string) (xsd.Eleme
 	return decl, nil
 }
 
-// NoLeaf is the key [FastSummary.NoEntryLeaves] tallies a case under whose
-// declaration reaches no leaf ([Leaves] returns none).
+// NoLeaf is the key of the Tally of cases with no leaf that the doc of
+// [FastSummary.NoEntryLeaves] names.
 const NoLeaf = "no leaf"
 
 // tallyLeaves adds the case id, of the declaration decl of schema, to
-// sum.NoEntryLeaves under each key [Leaves] returns for decl, or under
-// [NoLeaf] where it returns none, index mapping a key to its Tally's
-// position.
+// sum.NoEntryLeaves as that field's doc states, index mapping a key to its
+// Tally's position.
 func tallyLeaves(sum *FastSummary, index map[string]int, schema *xsd.Schema, decl xsd.ElementDeclaration, id string) error {
 	keys, err := Leaves(schema, decl)
 	if err != nil {
