@@ -2211,17 +2211,25 @@ func TestEmitFastAliasedEntry(t *testing.T) {
 // structs W's field holds are a's. Beside its own y of xs:int, c either
 // declares no AnyElement or, its z of xs:anyType needing one, declares its
 // own; rendering c a DecodeW leaves the first undefined and the second
-// unassignable, and both fail the type check.
+// unassignable, and both fail the type check. The matches of a DecodeW c
+// does not render reserve no name there, so c's staged function for its own
+// o's child q takes decodeOQ, though oQ, an xs:ID whose root fastFunction
+// declines, is W's match: reserving it gives decodeOQ2.
 func TestEmitFastAliasedWildcard(t *testing.T) {
-	for _, tc := range []struct{ name, z string }{
-		{"no raw-content structs", ""},
-		{"raw-content structs of its own", `<xs:element name="z" type="xs:anyType"/>`},
+	const q = `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`
+	for _, tc := range []struct {
+		name, shared, c string
+		lines           []string
+	}{
+		{"no raw-content structs", "", "", nil},
+		{"raw-content structs of its own", "", `<xs:element name="z" type="xs:anyType"/>`, nil},
+		{"match name unreserved", `<xs:element name="oQ" type="xs:ID"/>`, elementOnlyDecl("", q, ""), []string{"func decodeOQ(lexical []byte) (int32, error) {"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			docs := []schemaDoc{
-				{location: "shared.xsd", targetNamespace: "urn:s", body: `<xs:element name="id" type="xs:ID"/><xs:element name="w"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`},
+				{location: "shared.xsd", targetNamespace: "urn:s", body: `<xs:element name="id" type="xs:ID"/>` + tc.shared + `<xs:element name="w"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`},
 				{location: "a.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="x" type="xs:string"/>`},
-				{location: "c.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="y" type="xs:int"/>` + tc.z},
+				{location: "c.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="y" type="xs:int"/>` + tc.c},
 			}
 			root := moduleTempDir(t)
 			targets := []Target{
@@ -2232,7 +2240,7 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 			fast := []string{read(t, filepath.Join(targets[0].Dir, fastFileName)), read(t, filepath.Join(targets[1].Dir, fastFileName))}
 			assertLines(t, "c's file", srcs[1], []string{"type W = a.W"}, nil)
 			assertLines(t, "a's fast file", fast[0], []string{"func DecodeW(data []byte) (W, error) {"}, nil)
-			assertLines(t, "c's fast file", fast[1], []string{"func DecodeY(data []byte) (Y, error) {"}, []string{"func DecodeW(", "func rawElement("})
+			assertLines(t, "c's fast file", fast[1], append([]string{"func DecodeY(data []byte) (Y, error) {"}, tc.lines...), []string{"func DecodeW(", "func rawElement("})
 			checkPackages(t, []string{"example.com/m/a", "example.com/m/c"}, [][]string{{srcs[0], fast[0]}, {srcs[1], fast[1]}})
 		})
 	}
