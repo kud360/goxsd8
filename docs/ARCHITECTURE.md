@@ -262,8 +262,8 @@ Value implementations, parsing, validation, and generation live above them.
                                   package: generated code importing the standard
                                   library, xsderr and parser/xmltree only,
                                   whose test also imports codec, parser,
-                                  loader, xsd and builtin/strict; nothing
-                                  imports it)
+                                  loader, xsd, value and builtin/strict;
+                                  nothing imports it)
                  codegen/internal/fastpath/patterns (codegen's golden fast-path
                                   package: generated code importing the standard
                                   library, xsderr and parser/xmltree only,

@@ -21,6 +21,81 @@
       <xs:list itemType="xs:duration"/>
     </xs:simpleType>
   </xs:element>
+  <xs:simpleType name="month">
+    <xs:restriction base="xs:duration">
+      <xs:maxInclusive value="P30D"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="beyondMonth">
+    <xs:restriction base="xs:duration">
+      <xs:minInclusive value="P30D"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="capped" type="d:month"/>
+  <xs:element name="floored" type="d:beyondMonth"/>
+  <xs:element name="atMost">
+    <xs:simpleType>
+      <xs:restriction base="xs:duration">
+        <xs:maxInclusive value="P23M"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="under">
+    <xs:simpleType>
+      <xs:restriction base="xs:duration">
+        <xs:maxExclusive value="P23M"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="over">
+    <xs:simpleType>
+      <xs:restriction base="xs:duration">
+        <xs:minExclusive value="P12M"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="ranged">
+    <xs:simpleType>
+      <xs:restriction base="d:month">
+        <xs:minExclusive value="-PT1H"/>
+        <xs:pattern value="[^Y]*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="chosen">
+    <xs:simpleType>
+      <xs:restriction base="xs:duration">
+        <xs:enumeration value="P12M"/>
+        <xs:enumeration value="PT24H"/>
+        <xs:enumeration value="P23M"/>
+        <xs:enumeration value="P30D"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="chosenSpans">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:duration"/>
+        </xs:simpleType>
+        <xs:enumeration value="P1Y P1D"/>
+        <xs:enumeration value="P23M"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="months">
+    <xs:simpleType>
+      <xs:list itemType="d:month"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="window">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="limit" type="d:month"/>
+      </xs:sequence>
+      <xs:attribute name="after" type="d:beyondMonth" use="required"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="span">
     <xs:complexType>
       <xs:sequence>
