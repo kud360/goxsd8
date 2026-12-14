@@ -1174,7 +1174,8 @@
 //     conditions above on a declaration, its one governing type a leaf type,
 //     which for an <element ref> neither is nor derives from xs:ID or
 //     xs:IDREF, or, for a particle of the declaration's own type, a nested
-//     type, no two of them sharing an expanded name,
+//     type, no two of them sharing an expanded name, or, for a type with no
+//     attribute use, the one wildcard of a wildcard wrapper (below),
 //
 // a leaf type being a simple type the first bullet admits, and only when the governing mapping
 // of each such type but a list, and of a list's {item type definition}, carries an Emitter that
@@ -1189,6 +1190,27 @@
 // type: the anonymous complex type of an inline declaration is never one, and neither is one of empty
 // content. A DecodeN decodes each child of a nested type by that type's own function, which the fast
 // file holds once however many DecodeN entries call it.
+//
+// A wildcard wrapper is a complex type of element-only content, not mixed, with no {open content}
+// and no attribute use, its content particle occurring exactly once and its term an inline sequence
+// holding one particle alone, occurring exactly once, whose term is a wildcard of {process
+// contents} strict (§3.10.1), whatever its {namespace constraint}: a lax or a skip wildcard, or one
+// beside another particle, makes no wildcard wrapper, and no nested type holds a wildcard. Its
+// matches are the top-level element declarations whose expanded name the wildcard admits, as
+// xsd.Schema.ContentMatcher attributes the name, cvc-wildcard in full (§3.10.4.1), which meet the
+// conditions above on a declaration and whose one governing type is a leaf type, or a list the
+// second bullet admits, that neither is nor derives from xs:IDREF or xs:ENTITY, nor has an {item
+// type definition} that does; at least one must be. A match is the governing declaration of a child
+// naming it (key-governing-ed clause 3, cvc-resolve-instance), against which the child is strictly
+// assessed (cvc-assess-elt clause 1), and an xs:ID value of it binds the document element, the
+// validation root (§3.17.5.2 sic-id), and an xs:ID item of a list binds nothing (key-eas clause 3),
+// so neither breaks a cvc-id clause and the decline of xs:ID at a document element below does not
+// apply to a match. A DecodeN maps the character content of the child as the fast function of its
+// match's governing type maps a document element's, in a function the fast file holds once however
+// many DecodeN entries call it, that declaration's own among them; a child naming a declaration
+// that is no match, a complex type's among them, or naming none, is undecided, whether codec.Decode
+// decodes it or charges it. A package that imports the wrapper's declaration from an earlier target
+// holds no DecodeN of it; the earlier target's package does.
 //
 // No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every
 // valid instance of a declaration with no {type table} whose {type definition} has {abstract}
@@ -1356,46 +1378,51 @@
 //
 //	func DecodeN(data []byte) (N, error)
 //
-// unless xsd_gen.go declares a type named DecodeN. A nil error means
-// codec.Decode[N], called with the target's Schema and Backend and no option,
-// returns a pointer to a value equal to the one DecodeN returns: of a list
-// type, an N holding no item where the content holds none, and a []byte an
-// empty lexical maps to, each empty and not nil, as codec.Decode's
-// are, and each float32 and float64 of the same bits, any NaN
-// standing for any other, so -0 is not 0. Any other error wraps
-// errors.ErrUnsupported and nothing else, comes with the zero N and
-// is no verdict on data: DecodeN returns it for every document it
-// does not decide, valid, invalid, ill-formed or one codec declines alike, and
-// codec.Decode gives the verdict. DecodeN reads data through the Reader of
-// package github.com/kud360/goxsd8/parser/xmltree and decides a document only
-// when it is well-formed, its document element has the declaration's expanded
-// name (cvc-elt clause 1), and no element in it carries xsi:nil or xsi:type
+// unless xsd_gen.go declares a type named DecodeN or the wildcard wrapper
+// paragraph above withholds it. A nil error means codec.Decode[N], called with
+// the target's Schema and Backend and no option, returns a pointer to a value
+// equal to the one DecodeN returns: of a list type, an N holding no item where
+// the content holds none, and a []byte an empty lexical maps to, each empty
+// and not nil, as codec.Decode's are, and each float32 and float64 of the same
+// bits, any NaN standing for any other, so -0 is not 0. Any other error wraps
+// errors.ErrUnsupported and nothing else, comes with the zero N and is no
+// verdict on data: DecodeN returns it for every document it does not decide,
+// valid, invalid, ill-formed or one codec declines alike, and codec.Decode
+// gives the verdict. DecodeN reads data through the Reader of package
+// github.com/kud360/goxsd8/parser/xmltree and decides a document only when it
+// is well-formed, its document element has the declaration's expanded name
+// (cvc-elt clause 1), and no element in it carries xsi:nil or xsi:type
 // (cvc-elt clauses 3 and 4). Of a simple type, the document element must carry
 // no attribute but xsi:schemaLocation and xsi:noNamespaceSchemaLocation
 // (cvc-type clause 3.1.1) and hold no element (cvc-type clause 3.1.2), and the
 // fast function must accept its character content. Of a complex type, the
 // document element must carry no attribute but a declared use's and those two
 // (cvc-complex-type clauses 2.1 and 2.2.1), and carry each required use's
-// (clause 3), and each leaf's stages and Emitter's function must
-// accept each attribute's normalized value and each child's character
-// content. Of empty content, the document element must hold no
-// element and no character information item, white space included
-// (cvc-complex-type clause 1.1); a comment, a processing instruction
-// and an empty CDATA section are none. Of element-only content,
-// it must hold, for each particle in {particles} order, consecutive
-// children with the expanded name of its element declaration: exactly one
-// where its {min occurs} and {max occurs} are 1, at most one where they are 0
-// and 1, any number where 0 and unbounded, and one or more where 1 and
-// unbounded (cvc-accept clauses 2.1 and 2.2), and no other child
+// (clause 3), and each leaf's stages and Emitter's function must accept each
+// attribute's normalized value and each child's character content. Of empty
+// content, the document element must hold no element and no character
+// information item, white space included (cvc-complex-type clause 1.1); a
+// comment, a processing instruction and an empty CDATA section are none. Of
+// element-only content, it must hold, for each particle in {particles} order,
+// consecutive children with the expanded name of its element declaration:
+// exactly one where its {min occurs} and {max occurs} are 1, at most one where
+// they are 0 and 1, any number where 0 and unbounded, and one or more where 1
+// and unbounded (cvc-accept clauses 2.1 and 2.2), and no other child
 // (cvc-complex-type clause 1.4, cvc-complex-content, Structures §3.8.4.1.1),
-// each child of a leaf type carrying no attribute but those two and holding
-// no element (cvc-type clauses 3.1.1 and 3.1.2), and each child of a nested
-// type meeting, as an element of that type, the conditions this paragraph
-// sets the document element of a complex type of element-only content (cvc-elt
-// clause 5.2.1, cvc-type clause 3.2); and hold no character data outside its
-// children but XML 1.0's S (cvc-complex-type clause 1.3, read conservatively).
-// Of a simple or a complex type, each xs:IDREF and xs:ENTITY value
-// must meet the cvc-id and cvc-simple-type clause 3 conditions
+// each child of a leaf type carrying no attribute but those two and holding no
+// element (cvc-type clauses 3.1.1 and 3.1.2), and each child of a nested type
+// meeting, as an element of that type, the conditions this paragraph sets the
+// document element of a complex type of element-only content (cvc-elt clause
+// 5.2.1, cvc-type clause 3.2); and hold no character data outside its children
+// but XML 1.0's S (cvc-complex-type clause 1.3, read conservatively). Of a
+// wildcard wrapper, it must hold exactly one child (cvc-accept clauses 1.1 and
+// 1.2), with the expanded name of one of the wildcard's matches, carrying no
+// attribute but those two, holding no element (cvc-type clauses 3.1.1 and
+// 3.1.2) and holding character content its match's mapping accepts, and no
+// character data outside it but XML 1.0's S; the wildcard's field then holds
+// the child raw, as codec.Decode holds a wildcard's match, which "#
+// xs:anyType" states. Of a simple or a complex type, each xs:IDREF and
+// xs:ENTITY value must meet the cvc-id and cvc-simple-type clause 3 conditions
 // stated above. The error carries no violation and no rule ID.
 //
 // For each declaration given a fast function that has a namespace name and
