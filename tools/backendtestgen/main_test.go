@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/kud360/goxsd8/tools/hfnextract/builtins"
 	"github.com/kud360/goxsd8/value"
@@ -783,5 +784,36 @@ func TestPairGuards(t *testing.T) {
 	unbounded.ApplicableFacets = append(unbounded.ApplicableFacets, "maxExclusive")
 	if err := checkPairFacets(unbounded); err != nil {
 		t.Errorf("checkPairFacets with maxExclusive = %v, want no error", err)
+	}
+}
+
+// TestTimeOnTimeline pins timeOnTimeline against Go's proleptic Gregorian
+// calendar: each lexical's position minus 0001-01-01T00:00:00Z's equals the
+// seconds package time counts between the same instants, across century and
+// leap-year boundaries and under a nonzero offset.
+func TestTimeOnTimeline(t *testing.T) {
+	origin := time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC)
+	zero, err := dateTimeValueOf("0001-01-01T00:00:00Z")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, lex := range []string{
+		"1899-12-31T23:59:59Z", "1900-03-01T00:00:00Z", "2000-02-29T12:00:00Z",
+		"2000-12-31T23:00:00Z", "2001-01-01T01:00:00Z", "2004-03-01T00:00:00Z",
+		"2000-01-01T14:00:00+02:00", "2400-03-01T00:00:00-05:30",
+	} {
+		v, err := dateTimeValueOf(lex)
+		if err != nil {
+			t.Fatalf("dateTimeValueOf(%q): %v", lex, err)
+		}
+		at, err := time.Parse(time.RFC3339, lex)
+		if err != nil {
+			t.Fatalf("time.Parse(%q): %v", lex, err)
+		}
+		got := new(big.Rat).Sub(timeOnTimeline(v, v.tz), timeOnTimeline(zero, zero.tz))
+		want := new(big.Rat).SetInt64(at.Unix() - origin.Unix())
+		if got.Cmp(want) != 0 {
+			t.Errorf("%s: timeOnTimeline offset %s s, want %s s", lex, got.FloatString(0), want.FloatString(0))
+		}
 	}
 }
