@@ -21,7 +21,7 @@
   <xs:element name="skipped">
     <xs:complexType>
       <xs:attribute name="u" type="xs:int"/>
-      <xs:anyAttribute processContents="skip"/>
+      <xs:anyAttribute processContents="skip" notQName="u"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="other">

@@ -138,8 +138,11 @@ const refValid, refInvalid = 3, 2
 
 // skippedRows are skipped's documents, whose type has empty content, an
 // optional use u of xs:int and an {attribute wildcard} of {namespace
-// constraint} any and {process contents} skip, whose field codec.Decode fills
-// with each attribute it holds, in document order, nil where it holds none.
+// constraint} any, notQName u and {process contents} skip, whose field
+// codec.Decode fills with each attribute it holds, in document order, nil
+// where it holds none. The use claims u ahead of the wildcard (clause 2.1),
+// so the notQName refuses no attribute, and attributeWildcardOf lists no
+// refused name for it.
 var skippedRows = []documentRow{
 	// No attribute: initialising the field to an empty slice fails this row,
 	// which codec.Decode leaves nil.
