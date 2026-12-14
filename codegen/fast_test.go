@@ -341,7 +341,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"abstract type one member", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType><xs:complexType name="M"><xs:complexContent><xs:restriction base="T"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:restriction></xs:complexContent></xs:complexType>`, strict.New()},
 		{"empty content abstract type one member", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true">` + attribute + `</xs:complexType><xs:complexType name="M"><xs:complexContent><xs:restriction base="T">` + attribute + `</xs:restriction></xs:complexContent></xs:complexType>`, strict.New()},
 		{"empty content assertion", emptyDecl(attribute + `<xs:assert test="true()"/>`), strict.New()},
-		{"empty content attribute wildcard", emptyDecl(attribute + `<xs:anyAttribute/>`), strict.New()},
 		{"empty content xsi:nil use", `<xs:import namespace="http://www.w3.org/2001/XMLSchema-instance"/>` + emptyDecl(attribute+`<xs:attribute xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ref="xsi:nil"/>`), strict.New()},
 		{"empty content attribute default", emptyDecl(`<xs:attribute name="k" type="xs:string" default="d"/>`), strict.New()},
 		{"empty content attribute fixed", emptyDecl(`<xs:attribute name="k" type="xs:string" fixed="d"/>`), strict.New()},
@@ -2216,12 +2215,14 @@ func TestEmitFastImportNames(t *testing.T) {
 }
 
 // TestEmitFastAliasedEntry pins the fast file of a target importing a
-// document: c imports shared.xsd from a, aliasing B = a.B, and its fast file
-// still declares DecodeB and decodeB over the alias, beside DecodeY of its own
-// y; a's and c's files type-check together.
+// document: c imports shared.xsd from a, aliasing B = a.B and E = a.E, and its
+// fast file still declares DecodeB and decodeB over the alias, and DecodeE of
+// e, of empty content with no {attribute wildcard}, whose DecodeN only an
+// {attribute wildcard} withholds, beside DecodeY of its own y; a's and c's
+// files type-check together.
 func TestEmitFastAliasedEntry(t *testing.T) {
 	docs := []schemaDoc{
-		{location: "shared.xsd", targetNamespace: "urn:s", body: `<xs:element name="b" type="xs:boolean"/>`},
+		{location: "shared.xsd", targetNamespace: "urn:s", body: `<xs:element name="b" type="xs:boolean"/><xs:element name="e"><xs:complexType/></xs:element>`},
 		{location: "a.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="x" type="xs:string"/>`},
 		{location: "c.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="y" type="xs:int"/>`},
 	}
@@ -2232,38 +2233,42 @@ func TestEmitFastAliasedEntry(t *testing.T) {
 	}
 	srcs := generateAll(t, targets)
 	fast := []string{read(t, filepath.Join(targets[0].Dir, fastFileName)), read(t, filepath.Join(targets[1].Dir, fastFileName))}
-	assertLines(t, "c's file", srcs[1], []string{"type B = a.B"}, nil)
+	assertLines(t, "c's file", srcs[1], []string{"type B = a.B", "type E = a.E"}, nil)
 	assertLines(t, "c's fast file", fast[1], []string{
 		"func DecodeB(data []byte) (B, error) {",
 		"func decodeB(lexical []byte) (B, error) {",
+		"func DecodeE(data []byte) (E, error) {",
 		"func DecodeY(data []byte) (Y, error) {",
 	}, nil)
 	checkPackages(t, []string{"example.com/m/a", "example.com/m/c"}, [][]string{{srcs[0], fast[0]}, {srcs[1], fast[1]}})
 }
 
 // TestEmitFastAliasedWildcard pins the wildcard wrapper paragraph's import
-// sentence: of a wrapper w both targets take from shared.xsd, a's package
-// holds DecodeW and c's, aliasing W, holds none, since the raw-content
-// structs W's field holds are a's. Beside its own y of xs:int, c either
-// declares no AnyElement or, its z of xs:anyType needing one, declares its
-// own; rendering c a DecodeW leaves the first undefined and the second
-// unassignable, and both fail the type check. The matches of a DecodeW c
-// does not render reserve no name there, so c's staged function for its own
-// o's child q takes decodeOQ, though oQ, an xs:ID whose root fastFunction
-// declines, is W's match: reserving it gives decodeOQ2.
+// sentence: of a w both targets take from shared.xsd, a wrapper or a type of
+// empty content with an {attribute wildcard}, a's package holds DecodeW and
+// c's, aliasing W, holds none, since the raw-content structs W's field holds are a's.
+// Beside its own y of xs:int, c either declares no AnyElement and AnyAttribute or,
+// its z of xs:anyType needing them, declares its own; rendering c a DecodeW leaves
+// the first undefined and the second unassignable, and both fail the type check. The
+// matches of a DecodeW c does not render reserve no name there, so c's staged
+// function for its own o's child q takes decodeOQ, though oQ, an xs:ID whose root
+// fastFunction declines, is W's match: reserving it gives decodeOQ2.
 func TestEmitFastAliasedWildcard(t *testing.T) {
 	const q = `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`
+	const wrapper, anyAttribute = `<xs:sequence>` + strictAny + `</xs:sequence>`, `<xs:anyAttribute processContents="skip"/>`
 	for _, tc := range []struct {
-		name, shared, c string
-		lines           []string
+		name, w, shared, c string
+		lines              []string
 	}{
-		{"no raw-content structs", "", "", nil},
-		{"raw-content structs of its own", "", `<xs:element name="z" type="xs:anyType"/>`, nil},
-		{"match name unreserved", `<xs:element name="oQ" type="xs:ID"/>`, elementOnlyDecl("", q, ""), []string{"func decodeOQ(lexical []byte) (int32, error) {"}},
+		{"no raw-content structs", wrapper, "", "", nil},
+		{"raw-content structs of its own", wrapper, "", `<xs:element name="z" type="xs:anyType"/>`, nil},
+		{"match name unreserved", wrapper, `<xs:element name="oQ" type="xs:ID"/>`, elementOnlyDecl("", q, ""), []string{"func decodeOQ(lexical []byte) (int32, error) {"}},
+		{"attribute wildcard, no raw-content structs", anyAttribute, "", "", nil},
+		{"attribute wildcard, raw-content structs of its own", anyAttribute, "", `<xs:element name="z" type="xs:anyType"/>`, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			docs := []schemaDoc{
-				{location: "shared.xsd", targetNamespace: "urn:s", body: `<xs:element name="id" type="xs:ID"/>` + tc.shared + `<xs:element name="w"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`},
+				{location: "shared.xsd", targetNamespace: "urn:s", body: `<xs:element name="id" type="xs:ID"/>` + tc.shared + `<xs:element name="w"><xs:complexType>` + tc.w + `</xs:complexType></xs:element>`},
 				{location: "a.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="x" type="xs:string"/>`},
 				{location: "c.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="y" type="xs:int"/>` + tc.c},
 			}

@@ -122,11 +122,11 @@ func (n Namespace) URI() (string, bool) {
 // the constructor.
 //
 // AllowsNamespace (cvc-wildcard-namespace §3.10.4.3) and AllowsName
-// (cvc-wildcard-name §3.10.4.2) are the sanctioned interrogation path. Variety
-// and Namespaces are exposed for inspection and diagnostics, but callers MUST
-// NOT reimplement the allowance algorithm by switching on Variety — the
-// any/enumeration/not semantics (especially the not-plus-absent interaction)
-// live in AllowsNamespace alone.
+// (cvc-wildcard-name §3.10.4.2) are the sanctioned interrogation path. Variety,
+// Namespaces and DisallowedNames are exposed for inspection, diagnostics and
+// generation-time enumeration, but callers MUST NOT reimplement the allowance
+// algorithm by switching on Variety — the any/enumeration/not semantics
+// (especially the not-plus-absent interaction) live in AllowsNamespace alone.
 type NamespaceConstraint struct {
 	variety NamespaceConstraintVariety
 	// namespaces is the {namespaces} set in document order, deduplicated by
@@ -232,6 +232,23 @@ func (c NamespaceConstraint) Namespaces() []Namespace {
 		return nil
 	}
 	return append([]Namespace(nil), c.namespaces...)
+}
+
+// DisallowedNames returns the literal xs:QName half of {disallowed names} in
+// document order: the finite set of expanded names cvc-wildcard-name
+// (§3.10.4.2) clause 2 refuses beyond the namespace test. It returns a copy:
+// mutating the result does not affect c. A constraint with no QName member
+// yields nil. The defined/sibling keyword half is not returned; ask
+// Schema.AllowsAttributeWildcardName or Schema.ContentMatcher for what it
+// refuses.
+//
+// It lets a code generator that cannot call AllowsName at decode time list,
+// at generation time, every name AllowsName answers apart from AllowsNamespace.
+func (c NamespaceConstraint) DisallowedNames() []QName {
+	if len(c.disallowedNames) == 0 {
+		return nil
+	}
+	return append([]QName(nil), c.disallowedNames...)
 }
 
 // AllowsNamespace reports whether the namespace name v is ·valid· with respect
