@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <!-- The shape of nistData/atomic/ID's NISTSchema-SV-IV-atomic-ID-enumeration
      schemas: id, of an xs:ID restricted by an enumeration, which gets no root
-     entry, and wrap, a wrapper holding a sequence of one strict wildcard
-     (bug 9922). -->
+     entry, ids, a list of xs:ID, the shape of nistData/list/ID's, and wrap,
+     a wrapper holding a sequence of one strict wildcard (bug 9922). -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:w="urn:wildcards"
            targetNamespace="urn:wildcards">
   <xs:element name="id" type="w:idEnum"/>
@@ -14,6 +14,12 @@
       <xs:enumeration value="hdocuments-impact"/>
     </xs:restriction>
   </xs:simpleType>
+
+  <xs:element name="ids">
+    <xs:simpleType>
+      <xs:list itemType="xs:ID"/>
+    </xs:simpleType>
+  </xs:element>
 
   <xs:element name="wrap">
     <xs:complexType>

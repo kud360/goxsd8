@@ -39,7 +39,7 @@ type documentRow struct {
 }
 
 // outRows are out's documents, whose type's sequence holds one strict ##any
-// wildcard, matching before, after and id: the valid ones (codec ""), then
+// wildcard, matching before, after, nums, id and ids: the valid ones (codec ""), then
 // the invalid ones, each holding codec's first violation rule. Each guard
 // row's comment names the mutation of the committed xsd_fast_gen.go it fails
 // under.
@@ -61,6 +61,9 @@ var outRows = []documentRow{
 	{`<out` + xsiBinding + `><before xsi:schemaLocation="urn:x x.xsd">x</before></out>`, ""},
 	{`<out><before>a<!--c-->b<?pi x?></before></out>`, ""},
 	{`<out><before/></out>`, ""},
+	// A list match, which DecodeOut decides before nums' root entry, whose
+	// decodeNums it shares.
+	{`<out><nums> 1  -2 </nums></out>`, ""},
 	// No child (cvc-accept clause 1.1, under cvc-complex-content): dropping
 	// the match == -1 test after the loop decides it.
 	{`<out/>`, "cvc-complex-content"},
@@ -78,6 +81,12 @@ var outRows = []documentRow{
 	// An xs:IDREF child naming no ID (cvc-id clause 1): ref is no match, so
 	// admitting it as one, decodeRef its function, decides it.
 	{`<out><ref>a</ref></out>`, "cvc-id"},
+	// A list of xs:IDREF naming no ID (cvc-id clause 1): refs is no match,
+	// so admitting a list whose item is xs:IDREF as one decides it.
+	{`<out><refs>a</refs></out>`, "cvc-id"},
+	// An item breaking the list's item type (cvc-type clause 3.1.3):
+	// ignoring decodeNums' error decides it.
+	{`<out><nums>1 x</nums></out>`, "cvc-type"},
 	{`<out>x<before>x</before></out>`, "cvc-complex-type"},
 	{`<out><before><b/></before></out>`, "cvc-type"},
 	{`<out k="1"><before>x</before></out>`, "cvc-complex-type"},
@@ -85,7 +94,7 @@ var outRows = []documentRow{
 }
 
 // outValid and outInvalid are outRows' valid and invalid documents.
-const outValid, outInvalid = 6, 10
+const outValid, outInvalid = 7, 12
 
 // pickyRows are picky's documents, whose wildcard's {disallowed names} holds
 // before, so that its matches are after and id.
@@ -107,6 +116,14 @@ var wrapRows = []documentRow{
 	// applied to the match, id then no match, leaves it undecided.
 	{wrapTag + xsiBinding + ` xsi:schemaLocation="urn:wildcards ids.xsd">` + "\n   <id>_manufacturers_information.world_th</id>\n</wrap>", ""},
 	{wrapTag + `><id> horganiz </id></wrap>`, ""},
+	// nistData/list/ID's shape: a list of xs:ID, whose items bind nothing
+	// (§3.17.5.2 key-eas clause 3), so two equal ones break no cvc-id
+	// clause. Declining a list match, ids then no match, leaves each
+	// undecided.
+	{wrapTag + `><ids>a b</ids></wrap>`, ""},
+	{wrapTag + `><ids> a  a </ids></wrap>`, ""},
+	{wrapTag + `><ids/></wrap>`, ""},
+	{wrapTag + `><ids>a 1b</ids></wrap>`, "cvc-type"},
 	{wrapTag + `><id>nope</id></wrap>`, "cvc-type"},
 	{wrapTag + `><id>horganiz</id><id>horganiz</id></wrap>`, "cvc-complex-content"},
 	{wrapTag + `/>`, "cvc-complex-content"},
@@ -114,13 +131,14 @@ var wrapRows = []documentRow{
 }
 
 // wrapValid and wrapInvalid are wrapRows' valid and invalid documents.
-const wrapValid, wrapInvalid = 2, 4
+const wrapValid, wrapInvalid = 5, 5
 
-// beforeRows and afterRows are the documents of the root entries of before
-// and after, each of xs:string.
+// beforeRows, afterRows and numsRows are the documents of the root entries
+// of before and after, each of xs:string, and nums, a list of xs:int.
 var (
 	beforeRows = []documentRow{{`<before>x</before>`, ""}, {`<before><a/></before>`, "cvc-type"}}
 	afterRows  = []documentRow{{`<after/>`, ""}, {`<after k="1"/>`, "cvc-type"}}
+	numsRows   = []documentRow{{`<nums>1 2</nums>`, ""}, {`<nums>a</nums>`, "cvc-type"}}
 )
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
@@ -181,12 +199,13 @@ func entryOf[T any](name string, decode func([]byte) (T, error), rows []document
 	}}
 }
 
-// entries are the five entries, in the schema's declaration order.
+// entries are the six entries, in the schema's declaration order.
 var entries = []entry{
 	entryOf("before", DecodeBefore, beforeRows, 1, 1),
 	entryOf("out", DecodeOut, outRows, outValid, outInvalid),
 	entryOf("picky", DecodePicky, pickyRows, pickyValid, pickyInvalid),
 	entryOf("after", DecodeAfter, afterRows, 1, 1),
+	entryOf("nums", DecodeNums, numsRows, 1, 1),
 	entryOf("wrap", DecodeWrap, wrapRows, wrapValid, wrapInvalid),
 }
 

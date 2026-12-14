@@ -1198,16 +1198,18 @@
 // beside another particle, makes no wildcard wrapper, and no nested type holds a wildcard. Its
 // matches are the top-level element declarations whose expanded name the wildcard admits, as
 // xsd.Schema.ContentMatcher attributes the name, cvc-wildcard in full (§3.10.4.1), which meet the
-// conditions above on a declaration and whose one governing type is a leaf type that neither is nor
-// derives from xs:IDREF or xs:ENTITY; at least one must be. A match is the governing declaration of
-// a child naming it (key-governing-ed clause 3, cvc-resolve-instance), against which the child is
-// strictly assessed (cvc-assess-elt clause 1), and an xs:ID value of it binds the document element,
-// the validation root (§3.17.5.2 sic-id), so it breaks no cvc-id clause and the decline of xs:ID at
-// a document element below does not apply to a match. A DecodeN maps the character content of the
-// child as the fast function of its match's governing type maps a document element's, in a function
-// the fast file holds once however many DecodeN entries call it, that declaration's own among them;
-// a child naming a declaration that is no match, a complex type's among them, or naming none, is
-// undecided, whether codec.Decode decodes it or charges it.
+// conditions above on a declaration and whose one governing type is a leaf type, or a list the
+// second bullet admits, that neither is nor derives from xs:IDREF or xs:ENTITY, nor has an {item
+// type definition} that does; at least one must be. A match is the governing declaration of a child
+// naming it (key-governing-ed clause 3, cvc-resolve-instance), against which the child is strictly
+// assessed (cvc-assess-elt clause 1), and an xs:ID value of it binds the document element, the
+// validation root (§3.17.5.2 sic-id), and an xs:ID item of a list binds nothing (key-eas clause 3),
+// so neither breaks a cvc-id clause and the decline of xs:ID at a document element below does not
+// apply to a match. A DecodeN maps the character content of the child as the fast function of its
+// match's governing type maps a document element's, in a function the fast file holds once however
+// many DecodeN entries call it, that declaration's own among them; a child naming a declaration
+// that is no match, a complex type's among them, or naming none, is undecided, whether codec.Decode
+// decodes it or charges it.
 //
 // No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every
 // valid instance of a declaration with no {type table} whose {type definition} has {abstract}

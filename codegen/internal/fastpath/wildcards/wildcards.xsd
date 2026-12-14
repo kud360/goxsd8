@@ -3,8 +3,9 @@
      all. out and picky each hold a sequence of one strict wildcard, the
      shape of the NIST wrapper ids.xsd's wrap copies. before and after, of
      xs:string, get root entries of their own and are matches of out, before
-     ahead of out and after behind it; ref, of xs:IDREF, is a declaration
-     out's wildcard admits but no match. picky's wildcard admits every name
+     ahead of out and after behind it, and so is nums, a list of xs:int,
+     behind it; ref, of xs:IDREF, and refs, of xs:IDREFS, are declarations
+     out's wildcard admits but no matches. picky's wildcard admits every name
      out's does but before's. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:import namespace="urn:wildcards" schemaLocation="ids.xsd"/>
@@ -29,5 +30,13 @@
 
   <xs:element name="ref" type="xs:IDREF"/>
 
+  <xs:element name="refs" type="xs:IDREFS"/>
+
   <xs:element name="after" type="xs:string"/>
+
+  <xs:element name="nums">
+    <xs:simpleType>
+      <xs:list itemType="xs:int"/>
+    </xs:simpleType>
+  </xs:element>
 </xs:schema>

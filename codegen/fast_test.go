@@ -380,7 +380,9 @@ func TestEmitFastNone(t *testing.T) {
 		{"wildcard match abstract alone", `<xs:element name="i" type="xs:ID" abstract="true"/>` + elementOnlyDecl("", strictAny, ""), strict.New()},
 		{"wildcard match nillable alone", `<xs:element name="i" type="xs:ID" nillable="true"/>` + elementOnlyDecl("", strictAny, ""), strict.New()},
 		{"wildcard match union alone", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:ID"/></xs:simpleType></xs:element>` + elementOnlyDecl("", strictAny, ""), strict.New()},
-		{"wildcard match list alone", restrictList("xs:ID", "") + elementOnlyDecl("", strictAny, ""), strict.New()},
+		{"wildcard match list of IDREF alone", restrictList("xs:IDREF", "") + elementOnlyDecl("", strictAny, ""), strict.New()},
+		{"wildcard match IDREFS alone", `<xs:element name="l" type="xs:IDREFS"/>` + elementOnlyDecl("", strictAny, ""), strict.New()},
+		{"wildcard match list of union alone", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:ID"/></xs:simpleType></xs:list></xs:simpleType></xs:element>` + elementOnlyDecl("", strictAny, ""), strict.New()},
 		{"child string pattern Translate refuses", elementOnlyDecl("", childOf(refusedString), attribute), strict.New()},
 		{"child nillable", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
 		{"child default", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
@@ -483,6 +485,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"ref and local of one name", `<xs:element name="i" type="xs:string"/>` + elementOnlyDecl("", `<xs:element name="i" type="xs:string"/><xs:element ref="i" minOccurs="0"/>`, "")},
 		{"wildcard match ENTITY alone", `<xs:element name="i" type="xs:ENTITY"/>` + elementOnlyDecl("", strictAny, "")},
 		{"wildcard match default alone", `<xs:element name="i" type="xs:string" default="d"/>` + elementOnlyDecl("", strictAny, "")},
+		{"wildcard match ENTITIES alone", `<xs:element name="l" type="xs:ENTITIES"/>` + elementOnlyDecl("", strictAny, "")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
@@ -2218,9 +2221,10 @@ func TestEmitFastImports(t *testing.T) {
 // gets its DecodeO, holding the row's lines and none of its absent ones,
 // type-checking with xsd_gen.go. A match is a top-level declaration the
 // Matcher attributes to the wildcard, so the notQName row holds no case for
-// s; a match's decodeN is rendered once however many entries reach it, so
-// the rows whose string declaration gets a root entry as well, ahead of o
-// and behind it, or which a second wrapper matches too, hold it once, the
+// s; a list of xs:ID is a match, its decodeN a listRoot's; and a match's
+// decodeN is rendered once however many entries reach it, so the rows whose
+// string or list declaration gets a root entry as well, ahead of o and
+// behind it, or which a second wrapper matches too, hold it once, the
 // duplicate failing the type check.
 func TestEmitFastWildcard(t *testing.T) {
 	const (
@@ -2240,6 +2244,8 @@ func TestEmitFastWildcard(t *testing.T) {
 		{"ID match", idDecl + wrapper("o"), []string{decode, raw, matchI, endI, "func decodeI(lexical []byte) (I, error) {"}, []string{"func DecodeI(", `admitted(n, "", "o"):` + "\n\t\t\t\tmatch"}, nil},
 		{"notQName", `<xs:element name="s" type="xs:string"/>` + idDecl + `<xs:element name="o"><xs:complexType><xs:sequence><xs:any processContents="strict" notQName="s"/></xs:sequence></xs:complexType></xs:element>`, []string{decode, matchI, endI, "func DecodeS(data []byte) (S, error) {"}, []string{`match == -1 && admitted(n, "", "s")`}, nil},
 		{"root before and after", `<xs:element name="a" type="xs:string"/>` + wrapper("o") + `<xs:element name="z" type="xs:string"/>`, []string{decode, "func DecodeA(data []byte) (A, error) {", "func DecodeZ(data []byte) (Z, error) {"}, nil, []string{"func decodeA(", "func decodeZ("}},
+		{"list of ID match", restrictList("xs:ID", "") + wrapper("o"), []string{decode, "\t\t\tcase depth == 1 && match == -1 && admitted(n, \"\", \"l\"):\n\t\t\t\tmatch = 0\n\t\t\t\tv.Any = rawElement(n)", "func decodeL(lexical []byte) (L, error) {", "func nextItem(lexical []byte) (item, rest []byte) {"}, []string{"func DecodeL("}, nil},
+		{"list root after", wrapper("o") + restrictList("xs:int", ""), []string{decode, "func DecodeL(data []byte) (L, error) {"}, nil, []string{"func decodeL("}},
 		{"two wrappers", idDecl + wrapper("o") + wrapper("p"), []string{decode, "func DecodeP(data []byte) (P, error) {"}, nil, []string{"func decodeI(", "func rawElement("}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -4,6 +4,7 @@ package wildcards
 
 import (
 	"bytes"
+	"cmp"
 	"errors"
 	"fmt"
 	"github.com/kud360/goxsd8/parser/xmltree"
@@ -14,7 +15,7 @@ import (
 	"unicode/utf8"
 )
 
-// DecodeBefore is generated from element before declared at wildcards.xsd:12:3.
+// DecodeBefore is generated from element before declared at wildcards.xsd:13:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -32,14 +33,14 @@ func DecodeBefore(data []byte) (Before, error) {
 	return v, nil
 }
 
-// decodeBefore is generated from element before declared at wildcards.xsd:12:3.
+// decodeBefore is generated from element before declared at wildcards.xsd:13:3.
 // It maps a lexical of xs:string to a Before.
 func decodeBefore(lexical []byte) (Before, error) {
 	v, err := parseBefore(lexical)
 	return Before(v), err
 }
 
-// DecodeOut is generated from element out declared at wildcards.xsd:14:3.
+// DecodeOut is generated from element out declared at wildcards.xsd:15:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -71,8 +72,14 @@ func DecodeOut(data []byte) (Out, error) {
 			case depth == 1 && match == -1 && admitted(n, "", "after"):
 				match = 1
 				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
+			case depth == 1 && match == -1 && admitted(n, "", "nums"):
 				match = 2
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
+				match = 3
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
+				match = 4
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -103,7 +110,17 @@ func DecodeOut(data []byte) (Out, error) {
 				}
 				v.Any.Content.Text = string(content)
 			case 2:
+				if _, err := decodeNums(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 3:
 				if _, err := decodeId(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 4:
+				if _, err := decodeIds(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
@@ -116,11 +133,26 @@ func DecodeOut(data []byte) (Out, error) {
 	return v, nil
 }
 
-// decodeAfter is generated from element after declared at wildcards.xsd:32:3.
+// decodeAfter is generated from element after declared at wildcards.xsd:35:3.
 // It maps a lexical of xs:string to a After.
 func decodeAfter(lexical []byte) (After, error) {
 	v, err := parseBefore(lexical)
 	return After(v), err
+}
+
+// decodeNums is generated from element nums declared at wildcards.xsd:37:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Nums.
+func decodeNums(lexical []byte) (Nums, error) {
+	v := make(Nums, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeNumsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
 }
 
 // decodeId is generated from element {urn:wildcards}id declared at ids.xsd:8:3.
@@ -148,7 +180,22 @@ func decodeId(lexical []byte) (Id, error) {
 	return Id(v), nil
 }
 
-// DecodePicky is generated from element picky declared at wildcards.xsd:22:3.
+// decodeIds is generated from element {urn:wildcards}ids declared at ids.xsd:18:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Ids.
+func decodeIds(lexical []byte) (Ids, error) {
+	v := make(Ids, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIdsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodePicky is generated from element picky declared at wildcards.xsd:23:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -177,8 +224,14 @@ func DecodePicky(data []byte) (Picky, error) {
 			case depth == 1 && match == -1 && admitted(n, "", "after"):
 				match = 0
 				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
+			case depth == 1 && match == -1 && admitted(n, "", "nums"):
 				match = 1
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
+				match = 2
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
+				match = 3
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -204,7 +257,17 @@ func DecodePicky(data []byte) (Picky, error) {
 				}
 				v.Any.Content.Text = string(content)
 			case 1:
+				if _, err := decodeNums(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 2:
 				if _, err := decodeId(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 3:
+				if _, err := decodeIds(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
@@ -217,7 +280,7 @@ func DecodePicky(data []byte) (Picky, error) {
 	return v, nil
 }
 
-// DecodeAfter is generated from element after declared at wildcards.xsd:32:3.
+// DecodeAfter is generated from element after declared at wildcards.xsd:35:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -235,7 +298,25 @@ func DecodeAfter(data []byte) (After, error) {
 	return v, nil
 }
 
-// DecodeWrap is generated from element {urn:wildcards}wrap declared at ids.xsd:18:3.
+// DecodeNums is generated from element nums declared at wildcards.xsd:37:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNums(data []byte) (Nums, error) {
+	var zero Nums
+	lexical, _, ok := rootContent(data, "", "nums")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeNums(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeWrap is generated from element {urn:wildcards}wrap declared at ids.xsd:24:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -267,8 +348,14 @@ func DecodeWrap(data []byte) (Wrap, error) {
 			case depth == 1 && match == -1 && admitted(n, "", "after"):
 				match = 1
 				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
+			case depth == 1 && match == -1 && admitted(n, "", "nums"):
 				match = 2
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
+				match = 3
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
+				match = 4
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -299,7 +386,17 @@ func DecodeWrap(data []byte) (Wrap, error) {
 				}
 				v.Any.Content.Text = string(content)
 			case 2:
+				if _, err := decodeNums(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 3:
 				if _, err := decodeId(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 4:
+				if _, err := decodeIds(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
@@ -327,6 +424,80 @@ func parseBefore(lexical []byte) (string, error) {
 	return string(lexical), nil
 }
 
+// parseNums is the function an Emitter writes for int32.
+func parseNums(lexical []byte) (int32, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
+	// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
+	i, negative := 0, false
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		negative = lexical[i] == '-'
+		i++
+	}
+	start := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	digits, fraction := lexical[start:i], lexical[i:i]
+	if i < len(lexical) && lexical[i] == '.' {
+		i++
+		point := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		fraction = lexical[point:i]
+	}
+	if i != len(lexical) || len(digits)+len(fraction) == 0 {
+		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	for _, c := range fraction {
+		if c != '0' {
+			return 0, fmt.Errorf("%q has a nonzero fractional digit, so no int32 holds its value", lexical)
+		}
+	}
+	limit := uint64(2147483647)
+	if negative {
+		limit = 2147483648
+	}
+	var magnitude uint64
+	for _, c := range digits {
+		d := uint64(c - '0')
+		if d > limit || magnitude > (limit-d)/10 {
+			return 0, fmt.Errorf("%q is outside the range of int32", lexical)
+		}
+		magnitude = magnitude*10 + d
+	}
+	if negative {
+		return int32(-int64(magnitude)), nil
+	}
+	return int32(magnitude), nil
+}
+
+// decodeNumsItem collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern, maps it to a value of type int32, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
+func decodeNumsItem(lexical []byte) (int32, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero int32
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseNums(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return int32(v), err
+}
+
 // patternId is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternId = regexp.MustCompile("(?:\\A(?:[:A-Z_a-z\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{2ff}\\x{370}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}][\\x{2d}-.0-:A-Z_a-z\\x{b7}\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{203f}-\\x{2040}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}]*)\\z)")
@@ -334,6 +505,21 @@ var patternId = regexp.MustCompile("(?:\\A(?:[:A-Z_a-z\\x{c0}-\\x{d6}\\x{d8}-\\x
 // patternId2 is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternId2 = regexp.MustCompile("(?:\\A(?:[A-Z_a-z\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{2ff}\\x{370}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}][\\x{2d}-.0-9A-Z_a-z\\x{b7}\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{203f}-\\x{2040}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}]*)\\z)")
+
+// decodeIdsItem collapses the whiteSpace of a lexical, matches it against its
+// type's pattern facets, then maps it to a value of type string.
+func decodeIdsItem(lexical []byte) (string, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero string
+	if !patternId.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	if !patternId2.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseBefore(normalized)
+	return string(v), err
+}
 
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
@@ -429,8 +615,89 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 	return e
 }
 
+// nextItem returns the first item of lexical, a list's lexical, and the bytes
+// after it: the run of bytes up to the first of XML 1.0's [3] S after any S
+// leading lexical, empty where nothing but S remains. A list's items are
+// separated at white space (Datatypes §2.4.1.2) after the list's whiteSpace
+// collapse (rf-whiteSpace, Datatypes §4.3.6), so the items nextItem finds are
+// those the collapsed lexical holds between its #x20s.
+func nextItem(lexical []byte) (item, rest []byte) {
+	start := 0
+	for start < len(lexical) && isWhiteSpace(lexical[start]) {
+		start++
+	}
+	end := start
+	for end < len(lexical) && !isWhiteSpace(lexical[end]) {
+		end++
+	}
+	return lexical[start:end], lexical[end:]
+}
+
+// countItems returns the number of items nextItem finds in lexical.
+func countItems(lexical []byte) int {
+	n := 0
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		n++
+	}
+	return n
+}
+
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).
 const rulePatternValid xsderr.Rule = "cvc-pattern-valid"
+
+// integerPattern is xs:integer's pattern facet, translated to RE2 at code
+// generation time.
+var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")
+
+// ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
+const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"
+
+// ruleMinExclusiveValid is minExclusive Valid (Datatypes §4.3.9.3).
+const ruleMinExclusiveValid xsderr.Rule = "cvc-minExclusive-valid"
+
+// ruleMaxInclusiveValid is maxInclusive Valid (Datatypes §4.3.7.3).
+const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
+
+// ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
+const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
+
+// compareInteger answers -1, 0 or +1 as the value of lexical, which matches
+// integerPattern, is less than, equal to or greater than bound, a canonical
+// integer. It reads sign and digits and converts neither, so no magnitude
+// overflows: a longer magnitude, leading zeros stripped, is the greater one,
+// and zero has no sign.
+func compareInteger(lexical []byte, bound string) int {
+	negative := lexical[0] == '-'
+	if negative || lexical[0] == '+' {
+		lexical = lexical[1:]
+	}
+	for len(lexical) > 1 && lexical[0] == '0' {
+		lexical = lexical[1:]
+	}
+	if len(lexical) == 1 && lexical[0] == '0' {
+		negative = false
+	}
+	boundNegative := bound[0] == '-'
+	if boundNegative {
+		bound = bound[1:]
+	}
+	sign := 1
+	if negative {
+		sign = -1
+	}
+	if negative != boundNegative {
+		return sign
+	}
+	if len(lexical) != len(bound) {
+		return sign * cmp.Compare(len(lexical), len(bound))
+	}
+	for i := range len(lexical) {
+		if lexical[i] != bound[i] {
+			return sign * cmp.Compare(lexical[i], bound[i])
+		}
+	}
+	return 0
+}
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,
 // Datatypes §4.3.6): each #x9, #xA and #xD is #x20, each run of #x20 is one,
