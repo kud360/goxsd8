@@ -61,6 +61,9 @@ var outRows = []documentRow{
 	{`<out` + xsiBinding + `><before xsi:schemaLocation="urn:x x.xsd">x</before></out>`, ""},
 	{`<out><before>a<!--c-->b<?pi x?></before></out>`, ""},
 	{`<out><before/></out>`, ""},
+	// A DOCTYPE defaulting an attribute of the child, which the Reader does
+	// not apply (#2073): codec.Decode and rawElement alike hold none.
+	{`<!DOCTYPE out [<!ATTLIST before k CDATA "d">]><out><before>x</before></out>`, ""},
 	// A list match, which DecodeOut decides before nums' root entry, whose
 	// decodeNums it shares.
 	{`<out><nums> 1  -2 </nums></out>`, ""},
@@ -94,7 +97,7 @@ var outRows = []documentRow{
 }
 
 // outValid and outInvalid are outRows' valid and invalid documents.
-const outValid, outInvalid = 7, 12
+const outValid, outInvalid = 8, 12
 
 // pickyRows are picky's documents, whose wildcard's {disallowed names} holds
 // before, so that its matches are after and id.

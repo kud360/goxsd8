@@ -391,11 +391,12 @@ func countDigits(lexical []byte) (total, fraction int) {
 // makes is a gate of the package doc's "# The Emitter seam": a document
 // failing one is undecided, never charged.
 //
-// GAP(xml): admitted, and an elementOnly's or an emptyContent's DecodeN after
-// it, read the attributes the Reader reports, which hold no attribute default
-// (package github.com/kud360/goxsd8/parser/xmltree's doc), so a Decode
-// function decides a document whose DOCTYPE defaults an attribute as
-// codec.Decode decodes it, as if the attribute were absent (#2073).
+// GAP(xml): admitted, an elementOnly's or an emptyContent's DecodeN after it,
+// and the rawElement a wildcardContent's DecodeN holds its child by, read the
+// attributes the Reader reports, which hold no attribute default (package
+// github.com/kud360/goxsd8/parser/xmltree's doc), so a Decode function decides
+// a document whose DOCTYPE defaults an attribute as codec.Decode decodes it,
+// as if the attribute were absent (#2073).
 const entrySource = `
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
