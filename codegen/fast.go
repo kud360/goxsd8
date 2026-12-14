@@ -1004,15 +1004,14 @@ func (emptyContent) isEntryContent() {}
 // is a complex type of element-only content in the shape the package doc's "#
 // The Emitter seam" admits for a wildcard particle: field, the one field of
 // the struct the walk emitted for the type, which holds the wildcard's match
-// raw as a value of raw.element; raw, the names the walk claimed for the
-// raw-content structs; and matches, the top-level element declarations the
+// raw as a value of the raw-content struct the walk named for an element; and
+// matches, the top-level element declarations the
 // wildcard admits whose child the DecodeN decides, in the schema's
 // declaration order, never empty. Only wildcardContentOf constructs one, so
 // the wildcard is strict and occurs exactly once and the type has no
 // attribute use.
 type wildcardContent struct {
 	field   string
-	raw     rawNames
 	matches []wildcardMatch
 }
 
@@ -1770,26 +1769,26 @@ func (bound) facet() string { return "bounds" }
 // fastFunctions returns the fast function fastFunction gives each top-level
 // element declaration of schema, in document order, the backend b supplying
 // the governing mappings and base the directory each header renders its Loc
-// against. Its error is named's first decline or failure.
-func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc, error) {
+// against, and raw, the names the walk claimed for the raw-content structs.
+// Its error is named's first decline or failure.
+func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fastFunc, raw rawNames, err error) {
 	e, declines, err := named(schema)
 	if err != nil {
-		return nil, err
+		return nil, rawNames{}, err
 	}
 	if len(declines) > 0 {
-		return nil, declines[0]
+		return nil, rawNames{}, declines[0]
 	}
-	var funcs []fastFunc
 	for _, decl := range schema.Elements() {
 		f, ok, err := e.fastFunction(decl, b, base)
 		if err != nil {
-			return nil, err
+			return nil, rawNames{}, err
 		}
 		if ok {
 			funcs = append(funcs, f)
 		}
 	}
-	return funcs, nil
+	return funcs, e.raw, nil
 }
 
 // renderFast returns the source of the fast file of the package pkg holding
@@ -1829,8 +1828,8 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 // where an AppendN is, nonCharSource's where an AppendN writes a leaf of target
 // string, rootContent where a simpleRoot's or a listRoot's DecodeN is,
 // whiteSpaceOnly where an elementOnly's or a wildcardContent's is,
-// rawElement, formatted with the raw-content structs' names, where a
-// wildcardContent's is, nextItem and countItems where a listRoot's decodeN is,
+// rawElement, formatted with raw, the names the walk claimed for the
+// raw-content structs, where a wildcardContent's is, nextItem and countItems where a listRoot's decodeN is,
 // the pattern rule where a rendered chain has integer stages or a rendered
 // listRoot or chain has patterns, integerPattern where a rendered chain has
 // integer stages, the bound rules where an integer or decimal chain has a bound
@@ -1844,7 +1843,7 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 // rendered chain's whiteSpace is replace, and isWhiteSpace where an
 // elementOnly's or a wildcardContent's DecodeN, a listRoot's decodeN,
 // collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
-func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error) {
+func renderFast(pkg string, funcs []fastFunc, declared []string, raw rawNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	var imports []string
 	// named holds each function and pattern variable the allocator named, in
@@ -2075,10 +2074,6 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 		}
 		listed = true
 	}
-	// rawNames is the names the walk claimed for the raw-content structs,
-	// which rawElement is formatted with: every wildcardContent's, which one
-	// walk claimed.
-	var raw rawNames
 	// startAppend notes that an AppendN is rendered, importing what every
 	// one's helpers use the first time.
 	startAppend := func() {
@@ -2146,7 +2141,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 					decodeList(mc.list, m.typ)
 				}
 			}
-			children, wildcards, raw = true, true, c.raw
+			children, wildcards = true, true
 		case elementOnly:
 			if entry {
 				uses := useFunctions(c.uses, f.name)
@@ -3557,7 +3552,7 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, na
 	if len(matches) == 0 {
 		return wildcardContent{}, false, nil
 	}
-	return wildcardContent{field: fields[0].name, raw: e.raw, matches: matches}, true, nil
+	return wildcardContent{field: fields[0].name, matches: matches}, true, nil
 }
 
 // matchContentOf returns the matchContent of st, the governing type of d, a

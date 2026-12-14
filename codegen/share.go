@@ -19,14 +19,17 @@ import (
 // absolute, the directory of the nearest go.mod at or above that Dir
 // (importPath), its import path (Target.Dir), its declarations in emission order
 // with what each one's code names (refs, parallel to decls), the documents it
-// imports from earlier targets (Generate's doc), its fast functions, and the
-// source of its xsd_gen.go and of its fast file, nil when it holds none.
+// imports from earlier targets (Generate's doc), its fast functions, the names
+// the walk claimed for the raw-content structs, which its fast file's
+// rawElement is formatted with, and the source of its xsd_gen.go and of its
+// fast file, nil when it holds none.
 type unit struct {
 	pkg, base, mod, path string
 	decls                []declaration
 	refs                 []analysis
 	imports              []imported
 	fast                 []fastFunc
+	raw                  rawNames
 	src, fastSrc         []byte
 }
 
@@ -49,14 +52,15 @@ type imported struct {
 
 // newUnit returns the unit of the package pkg whose Dir made absolute is base,
 // whose nearest go.mod lies in mod, whose import path is path, whose
-// declarations are decls and whose fast functions are fast, its sources the
+// declarations are decls and whose fast functions are fast, raw the names the
+// walk that gave them claimed for the raw-content structs, its sources the
 // files Generate writes for it when it imports nothing.
-func newUnit(pkg, base, mod, path string, decls []declaration, fast []fastFunc) (*unit, error) {
+func newUnit(pkg, base, mod, path string, decls []declaration, fast []fastFunc, raw rawNames) (*unit, error) {
 	refs, err := analyze(decls)
 	if err != nil {
 		return nil, err
 	}
-	u := &unit{pkg: pkg, base: base, mod: mod, path: path, decls: decls, refs: refs, fast: fast}
+	u := &unit{pkg: pkg, base: base, mod: mod, path: path, decls: decls, refs: refs, fast: fast, raw: raw}
 	u.src, u.fastSrc, err = u.render(nil)
 	if err != nil {
 		return nil, err
@@ -375,7 +379,7 @@ func (u *unit) render(units []*unit) (src, fastSrc []byte, err error) {
 			declared = append(declared, d.name)
 		}
 	}
-	fastSrc, err = renderFast(u.pkg, u.fast, declared)
+	fastSrc, err = renderFast(u.pkg, u.fast, declared, u.raw)
 	if err != nil {
 		return nil, nil, err
 	}
