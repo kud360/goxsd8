@@ -12,12 +12,10 @@ import (
 	"github.com/kud360/goxsd8/value"
 )
 
-// pair is the generator's view of one order-and-identity row, the twin of
-// value/backendtest's pair: two lexicals of one type, the order the spec gives
-// A's value against B's (Datatypes §2.2.3, Incomparable included), and whether
-// the two values are identical (§2.2.1). It stores no equality answer: §2.2.3
-// defines incomparable as "neither equal, less-than, nor greater-than", so the
-// values are equal exactly when Order is value.Equal.
+// pair is the generator's view of one order-and-identity row. It mirrors the
+// (unexported) pair in value/backendtest, whose doc states its fields; the
+// generator cannot import that private type, so it carries its own copy and
+// emits the literal.
 type pair struct {
 	A, B      string
 	Order     value.Ordering

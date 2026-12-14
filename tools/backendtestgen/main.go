@@ -18,7 +18,7 @@
 // float, double, decimal, dateTime, long and unsignedInt also carry
 // order-and-identity pairs: sampled lexical pairs whose order and identity the
 // generator's own per-type oracle answers from the spec (pairs.go), never a
-// backend. build refuses pairs on a type to which no bound facet applies.
+// backend.
 package main
 
 import (
