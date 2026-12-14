@@ -206,7 +206,7 @@ func (d durationEmitter) Emit(target reflect.Type) (fn string, imports []string,
 		b.WriteString("\tvar seconds big.Rat\n")
 	}
 	if !s.months || !s.seconds {
-		fmt.Fprintf(&b, "\t// foreign is whether a field of the half xs:%s's values do not hold\n\t// has been read.\n\tforeign := false\n", s.local)
+		fmt.Fprintf(&b, "\t// foreign is whether a field has been read of the half\n\t// xs:%s's values do not hold.\n\tforeign := false\n", s.local)
 	}
 	if !s.months {
 		monthsStep = "\t\t\tforeign = true\n"

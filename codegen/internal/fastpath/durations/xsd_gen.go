@@ -57,9 +57,45 @@ type Span struct {
 	Term   Duration
 }
 
+// Notice is generated from element {urn:durations}notice declared at durations.xsd:109:3.
+type Notice DayTimeDuration
+
+// Tenure is generated from element {urn:durations}tenure declared at durations.xsd:110:3.
+type Tenure YearMonthDuration
+
+// Notices is generated from element {urn:durations}notices declared at durations.xsd:111:3.
+type Notices []DayTimeDuration
+
+// Tenures is generated from element {urn:durations}tenures declared at durations.xsd:116:3.
+type Tenures []YearMonthDuration
+
+// Dayless is generated from element {urn:durations}dayless declared at durations.xsd:121:3.
+type Dayless DayTimeDuration
+
+// YearsOnly is generated from element {urn:durations}yearsOnly declared at durations.xsd:128:3.
+type YearsOnly YearMonthDuration
+
+// Lease is generated from element {urn:durations}lease declared at durations.xsd:135:3.
+type Lease struct {
+	Notice DayTimeDuration
+	Tenure []YearMonthDuration
+	Grace  *DayTimeDuration
+	Term   YearMonthDuration
+}
+
 // Duration is generated from datatype {http://www.w3.org/2001/XMLSchema}duration.
 // Months and Seconds share one sign.
 type Duration struct {
 	Months  big.Int
 	Seconds big.Rat
+}
+
+// DayTimeDuration is generated from datatype {http://www.w3.org/2001/XMLSchema}dayTimeDuration.
+type DayTimeDuration struct {
+	Seconds big.Rat
+}
+
+// YearMonthDuration is generated from datatype {http://www.w3.org/2001/XMLSchema}yearMonthDuration.
+type YearMonthDuration struct {
+	Months big.Int
 }

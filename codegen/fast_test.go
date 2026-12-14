@@ -440,8 +440,14 @@ func TestEmitFastNone(t *testing.T) {
 		{"duration pattern RE2 rejects", restrict("xs:duration", `<xs:pattern value="((\d{100}){100}){100}"/>`), strict.New()},
 		{"duration assertion", restrict("xs:duration", `<xs:assertion test="true()"/>`), strict.New()},
 		{"list of duration enumeration canonical form refused", restrictList("xs:duration", `<xs:enumeration value="P12M"/>`), value.Override(strict.New(), editedBackend{"duration", refusing("P1Y")})},
-		{"dayTimeDuration", `<xs:element name="s" type="xs:dayTimeDuration"/>`, strict.New()},
-		{"yearMonthDuration", `<xs:element name="s" type="xs:yearMonthDuration"/>`, strict.New()},
+		{"dayTimeDuration enumeration", restrict("xs:dayTimeDuration", `<xs:enumeration value="PT1S"/>`), strict.New()},
+		{"dayTimeDuration minInclusive", restrict("xs:dayTimeDuration", `<xs:minInclusive value="PT1S"/>`), strict.New()},
+		{"dayTimeDuration maxExclusive", restrict("xs:dayTimeDuration", `<xs:maxExclusive value="PT1S"/>`), strict.New()},
+		{"list of dayTimeDuration enumeration", restrictList("xs:dayTimeDuration", `<xs:enumeration value="PT1S"/>`), strict.New()},
+		{"yearMonthDuration enumeration", restrict("xs:yearMonthDuration", `<xs:enumeration value="P1Y"/>`), strict.New()},
+		{"yearMonthDuration minInclusive", restrict("xs:yearMonthDuration", `<xs:minInclusive value="P1Y"/>`), strict.New()},
+		{"yearMonthDuration maxExclusive", restrict("xs:yearMonthDuration", `<xs:maxExclusive value="P1Y"/>`), strict.New()},
+		{"list of yearMonthDuration enumeration", restrictList("xs:yearMonthDuration", `<xs:enumeration value="P1Y"/>`), strict.New()},
 		{"attribute gDay explicitTimezone required", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:gDay"><xs:explicitTimezone value="required"/></xs:restriction>`)), strict.New()},
 		{"child boolean nil Emitter", elementOnlyDecl("", boolChild, attribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		{"attribute boolean nil Emitter", elementOnlyDecl("", child, boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
@@ -1952,12 +1958,12 @@ func TestFoldMembersDeclaringMapping(t *testing.T) {
 // it admits exactly the sixteen of scalars, string, bool, big.Rat, big.Int,
 // the eight sized integers, hexBinary's and base64Binary's []byte and
 // float's float32 and double's float64, each with the Go type Scalar gives
-// it, and the nine of datatypes, the duration and the date and time datatype
-// structs, each with the unnamed struct Struct gives it, and strict's Emitter
-// of its datatype emits a function for that struct; and it declines every
-// other value, dateTimeStamp's, dayTimeDuration's, yearMonthDuration's,
-// QName's and precisionDecimal's datatype structs and every value no constant
-// names among them.
+// it, and the eleven of datatypes, the three duration and the date and time
+// datatype structs, each with the unnamed struct Struct gives it, and
+// strict's Emitter of its datatype emits a function for that struct; and it
+// declines every other value, dateTimeStamp's, QName's and
+// precisionDecimal's datatype structs and every value no constant names
+// among them.
 func TestFastTarget(t *testing.T) {
 	scalars := []goshape.Atomic{
 		goshape.AtomicString, goshape.AtomicBool, goshape.AtomicBigRat, goshape.AtomicBigInt,
@@ -1966,7 +1972,7 @@ func TestFastTarget(t *testing.T) {
 		goshape.AtomicHexBinary, goshape.AtomicBase64Binary, goshape.AtomicFloat32, goshape.AtomicFloat64,
 	}
 	datatypes := []goshape.Atomic{
-		goshape.AtomicDuration, goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,
+		goshape.AtomicDuration, goshape.AtomicDayTimeDuration, goshape.AtomicYearMonthDuration, goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,
 		goshape.AtomicGYear, goshape.AtomicGMonthDay, goshape.AtomicGDay, goshape.AtomicGMonth,
 	}
 	count := 0
