@@ -3686,9 +3686,8 @@ func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages
 }
 
 // emptyContentOf returns the emptyContent of t, a complex type of empty
-// content governing the top-level element declaration, or of a nestedChild's
-// governing type, whose type the walk named name, where claimedUses admits
-// its {attribute uses} under b.
+// content governing the top-level element declaration whose type the walk
+// named name, where claimedUses admits its {attribute uses} under b.
 func (e *emitter) emptyContentOf(t xsd.ComplexType, b value.Backend, name string) (emptyContent, bool, error) {
 	uses, _, ok, err := e.claimedUses(t, b, "empty-content", name, nil)
 	if err != nil || !ok {
@@ -3867,23 +3866,23 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 // walk's own record, e.elements for an <element ref> particle's top-level
 // declaration and e.emitted at structScope's key for a named t of an inline
 // declaration; a nestedEmpty where t's content is empty ({variety} empty) and
-// emptyContentOf admits it, and otherwise a nestedContent where sequenceOf
-// admits t's content, each of its particles a leafChild leafChildOf admits,
-// and claimedUses admits its {attribute uses} under b; and, of either, no
-// member of role idIdentity or idrefIdentity, the uses tested once after
-// either arm, since idrefTest reads a document element's fields alone. A
-// complex type as a particle of t is no leafChild, so a nestedEmpty is never
-// nested inside a nestedContent. {content type} is a closed sum, so the
-// switch on it is STYLE T2's sealed-sum exception. ok is false for any other
-// s, one whose inline declaration's t is anonymous among them, since the walk
-// keys that struct by its root-scoped path, which it keeps out of e.emitted,
-// and one whose t is xs:anyType, whose raw-content struct the walk names by
-// anyTypeType outside e.emitted, and whose content sequenceOf declines. Its
-// error is any other named t of an inline declaration that e.emitted holds no
-// struct for, which the walk that emitted the particle's field rules out.
-// Every lookup is by key, never a range (STYLE D2). A sealed interface, which
-// e.emitted holds for a t whose content is a choice (goshape.ChoiceRoot),
-// sequenceOf declines.
+// claimedUses admits its {attribute uses} under b, and otherwise a
+// nestedContent where sequenceOf admits t's content, each of its particles a
+// leafChild leafChildOf admits, and claimedUses admits its {attribute uses}
+// under b; and, of either, no member of role idIdentity or idrefIdentity, the
+// uses tested once after either arm, since idrefTest reads a document
+// element's fields alone. A complex type as a particle of t is no leafChild,
+// so a nestedEmpty is never nested inside a nestedContent. {content type} is a
+// closed sum, so the switch on it is STYLE T2's sealed-sum exception. ok is
+// false for any other s, one whose inline declaration's t is anonymous among
+// them, since the walk keys that struct by its root-scoped path, which it
+// keeps out of e.emitted, and one whose t is xs:anyType, whose raw-content
+// struct the walk names by anyTypeType outside e.emitted, and whose content
+// sequenceOf declines. Its error is any other named t of an inline declaration
+// that e.emitted holds no struct for, which the walk that emitted the
+// particle's field rules out. Every lookup is by key, never a range (STYLE
+// D2). A sealed interface, which e.emitted holds for a t whose content is a
+// choice (goshape.ChoiceRoot), sequenceOf declines.
 func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backend) (nestedChild, bool, error) {
 	var typ emittedType
 	switch {
@@ -3901,11 +3900,11 @@ func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backe
 	var nested nestedVariety
 	switch t.ContentType().(type) {
 	case xsd.EmptyContent:
-		c, ok, err := e.emptyContentOf(t, b, typ.name)
+		uses, _, ok, err := e.claimedUses(t, b, "empty-content", typ.name, nil)
 		if err != nil || !ok {
 			return nestedChild{}, false, err
 		}
-		nested = nestedEmpty{name: typ.name, uses: c.uses}
+		nested = nestedEmpty{name: typ.name, uses: uses}
 	default:
 		terms, ok, err := e.sequenceOf(t)
 		if err != nil || !ok {
