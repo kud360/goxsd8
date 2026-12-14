@@ -77,8 +77,10 @@ func booleanInvalids(t *testing.T) []string {
 }
 
 // TestCertifyEmissions drives run over doctored Emitters and pins every
-// failure each reports, message for message. Each row passes a Run that
-// never calls Emit or EmitAppend.
+// failure each reports, message for message. Every row but the last fails
+// with certifyEmissions' call removed from run, which then never calls Emit
+// or EmitAppend; the last fails with emissionFile's import de-duplication
+// removed.
 func TestCertifyEmissions(t *testing.T) {
 	boolT := reflect.TypeFor[bool]()
 	xsderrPath := reflect.TypeFor[xsderr.Error]().PkgPath()
@@ -264,7 +266,9 @@ func TestCertifyEmissionsStageFailures(t *testing.T) {
 
 // TestCertifyEmissionsWithoutGo pins row (f): with PATH empty, a backend
 // owing an emission reports the missing toolchain once, and a backend whose
-// Emitter is nil, or answers ok false for every target, reports nothing.
+// Emitter is nil, or answers ok false for every target, reports nothing. The
+// second half fails with certifyEmissions looking for go before it checks
+// that an emission is owed.
 func TestCertifyEmissionsWithoutGo(t *testing.T) {
 	t.Setenv("PATH", "")
 	r := recordT{dir: t.TempDir()}
