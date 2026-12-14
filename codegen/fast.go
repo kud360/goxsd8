@@ -256,18 +256,10 @@ func compareDecimal(lexical []byte, bound string) int {
 `
 
 // instantSource is the timeline a date or time chain's bound and enumeration
-// stages, and a list's enumeration stage over such an item, compare a value
-// and a bound's {value} or a member on, and the order they compare them in
-// (Datatypes §D.2.1, §E.3.4), deciding as strict's cmpInstants does.
+// stages, a list's enumeration stage over such an item, and compareDuration
+// place a value on (Datatypes §E.3.4), which compareInstantSource's
+// compareInstant and compareDurationSource's compareDuration order.
 const instantSource = `
-// temporalValue is a value of a date or time type as compareInstant compares
-// it: its timeOnTimeline, as instant answers it, and whether it carries a
-// timezoneOffset.
-type temporalValue struct {
-	at    *big.Rat
-	zoned bool
-}
-
 // instant answers timeOnTimeline (vp-dt-timeOnTimeline, Datatypes §E.3.4) of
 // the value whose properties are given, a nil pointer being an absent one, as
 // seconds from 1970-01-01T00:00:00Z: each absent property filled from
@@ -324,6 +316,21 @@ func instant(year *big.Int, month, day, hour, minute *uint8, second *big.Rat, of
 	}
 	return at
 }
+`
+
+// compareInstantSource is the order a date or time chain's bound and
+// enumeration stages, and a list's enumeration stage over such an item,
+// compare a value and a bound's {value} or a member in, on the timeline
+// instantSource's instant answers (Datatypes §D.2.1), deciding as strict's
+// cmpInstants does.
+const compareInstantSource = `
+// temporalValue is a value of a date or time type as compareInstant compares
+// it: its timeOnTimeline, as instant answers it, and whether it carries a
+// timezoneOffset.
+type temporalValue struct {
+	at    *big.Rat
+	zoned bool
+}
 
 // compareInstant answers -1, 0 or +1, ok true, as the value whose
 // timeOnTimeline is v is less than, equal to or greater than the bound or
@@ -345,6 +352,40 @@ func compareInstant(v, bound *big.Rat, vZoned, boundZoned bool) (order int, ok b
 		return 0, false
 	}
 	return early, true
+}
+`
+
+// compareDurationSource is the order a duration chain's bound stages compare
+// a value and a bound's {value} in, xs:duration's partial order (Datatypes
+// §3.3.6.1), deciding as strict's durationVal.Cmp does: each of the two added
+// to each of the four reference dateTimes and placed on the timeline by
+// instantSource's instant.
+const compareDurationSource = `
+// compareDuration answers -1, 0 or +1, ok true, as the duration of months
+// and seconds is less than, equal to or greater than the bound of boundMonths
+// and boundSeconds in the order of Datatypes §3.3.6.1: each added to
+// 1696-09-01, 1697-02-01, 1903-03-01 and 1903-07-01, its months to the year
+// and month, which day 1 of every month keeps, and its seconds to the
+// timeline instant answers for that day, the order being the one all four
+// give; ok is false, the two incomparable, where two of them give different
+// ones. The years and the seconds are exact, so no field overflows.
+func compareDuration(months *big.Int, seconds *big.Rat, boundMonths *big.Int, boundSeconds *big.Rat) (order int, ok bool) {
+	// at is the timeline of the reference year, month added months and
+	// seconds, its month counted from 0 for January.
+	at := func(year, month int64, months *big.Int, seconds *big.Rat) *big.Rat {
+		index := new(big.Int).Add(big.NewInt(year*12+month), months)
+		y, m := new(big.Int).DivMod(index, big.NewInt(12), new(big.Int))
+		month1, day := uint8(m.Int64()+1), uint8(1)
+		return new(big.Rat).Add(instant(y, &month1, &day, nil, nil, nil, nil), seconds)
+	}
+	for i, ref := range [...][2]int64{{1696, 8}, {1697, 1}, {1903, 2}, {1903, 6}} {
+		got := at(ref[0], ref[1], months, seconds).Cmp(at(ref[0], ref[1], boundMonths, boundSeconds))
+		if i > 0 && got != order {
+			return 0, false
+		}
+		order = got
+	}
+	return order, true
 }
 `
 
@@ -683,12 +724,13 @@ type listCheck interface {
 	// names it.
 	facet() string
 	// source renders the stage in the decodeN of a list of type n whose items
-	// are of the Go type target and are mapped, facets aside, by parse, their
-	// Emitter's function: decl, the package-level declaration its statements
-	// read, "" where they read none; test, the statements decodeN runs to test
-	// v, the list of its items, which return nil and an error charging the
+	// are mapped by item, an element of n being of the Go type item.declared,
+	// and, facets aside, by parse, their Emitter's function, returning
+	// item.target: decl, the package-level declaration its statements read,
+	// "" where they read none; test, the statements decodeN runs to test v,
+	// the list of its items, which return nil and an error charging the
 	// facet's rule where v fails it; and imports, the paths they use.
-	source(n, parse string, target reflect.Type) (decl, test string, imports []string)
+	source(n, parse string, item leaf) (decl, test string, imports []string)
 }
 
 // lengthLimit is one length, minLength or maxLength facet, as lengthLimitOf
@@ -743,7 +785,7 @@ func (l lengthLimit) facet() string {
 	return strings.TrimSuffix(strings.TrimPrefix(l.rule, "cvc-"), "-valid")
 }
 
-func (s countStage) source(string, string, reflect.Type) (decl, test string, imports []string) {
+func (s countStage) source(string, string, leaf) (decl, test string, imports []string) {
 	message := fmt.Sprintf("the list %%q holds %%d items, but %s clause 2 requires %s %d", s.rule, s.requirement, s.limit)
 	test = fmt.Sprintf("\t// %s is %s (Datatypes §%s).\n\tconst %[1]s xsderr.Rule = %[4]q\n\tif len(v) %[5]s %[6]d {\n\t\treturn nil, xsderr.New(%[1]s, xsderr.Loc{}, %[7]q, lexical, len(v))\n\t}\n", s.constant, s.title, s.section, s.rule, s.fails, s.limit, message)
 	return "", test, []string{xsderrPath}
@@ -784,9 +826,10 @@ func (enumStage) facet() string { return "enumeration" }
 // reject a canonical form. N's {facets} holds at most one enumeration facet
 // (xsd.SimpleType.EffectiveFacets supersedes a base's, and st-props-correct
 // admits one per step), so the one name is never declared twice.
-func (s enumStage) source(n, parse string, target reflect.Type) (decl, test string, imports []string) {
+func (s enumStage) source(n, parse string, item leaf) (decl, test string, imports []string) {
 	var b strings.Builder
-	mapped := target == reflect.TypeFor[[]byte]() || target == reflect.TypeFor[float32]() || target == reflect.TypeFor[float64]()
+	target := item.target
+	mapped := target == reflect.TypeFor[[]byte]() || target == reflect.TypeFor[float32]() || target == reflect.TypeFor[float64]() || durationStruct(target)
 	// member is the Go type of one member of enumerationN, and items the
 	// statements ahead of the test that compute what it compares with them.
 	member, items := n, ""
@@ -834,6 +877,10 @@ func (s enumStage) source(n, parse string, target reflect.Type) (decl, test stri
 		if target == reflect.TypeFor[[]byte]() {
 			equal = "slices.EqualFunc(v, m, bytes.Equal)"
 			imports = append(imports, "bytes")
+			break
+		}
+		if durationStruct(target) {
+			equal = fmt.Sprintf("slices.EqualFunc(v, m, func(a, b %s) bool { return a.Months.Cmp(&b.Months) == 0 && a.Seconds.Cmp(&b.Seconds) == 0 })", item.declared)
 			break
 		}
 		bits := "math.Float64bits"
@@ -1288,6 +1335,19 @@ type temporalStages struct {
 
 func (temporalStages) isChainStages() {}
 
+// durationStages is the bound and enumeration stages durationFacets admits for
+// xs:duration's datatype struct, which follow the Emitter's function, each
+// comparing the value it returned with one bound's {value} in the order of
+// Datatypes §3.3.6.1 or with an enumeration's members by identity, as the
+// package doc's "# The Emitter seam" states. Only facetStages constructs one,
+// so stages is never empty.
+type durationStages struct {
+	// stages are the stages durationFacets admits, in {facets} order.
+	stages []durationStage
+}
+
+func (durationStages) isChainStages() {}
+
 // binaryStages is the length and enumeration stages binaryStagesOf admits for
 // a type over []byte, xs:hexBinary's or xs:base64Binary's, which follow the
 // Emitter's function, each testing the octets it returned. Only facetStages
@@ -1340,6 +1400,16 @@ type temporalStage interface {
 
 func (instantBound) isTemporalStage()       {}
 func (instantEnumeration) isTemporalStage() {}
+
+// durationStage is one stage of a durationStages: a durationBound or a
+// mappedEnumeration.
+type durationStage interface {
+	mappedStage
+	isDurationStage()
+}
+
+func (durationBound) isDurationStage()     {}
+func (mappedEnumeration) isDurationStage() {}
 
 // stagesOf returns stages, a binary, float or temporal chain's, as the mappedStages
 // renderFast's mapped renders the variables of.
@@ -1419,7 +1489,7 @@ func (bd floatBound) variable(parse string, target reflect.Type) (initializer, c
 // false where either side is a NaN, so a NaN value, and every value against
 // a NaN {value}, fails the bound, and -0 compares equal to 0.
 func (bd floatBound) mappedStage(name string, _ reflect.Type) (test string, imports []string) {
-	rule, violated, _ := bd.rule()
+	rule, violated, _ := bd.rule("")
 	return fmt.Sprintf("\tif !(v %s %s) {\n\t\treturn zero, xsderr.New(%s, xsderr.Loc{}, %q, normalized)\n\t}\n", bd.passing(), name, rule, violated), []string{xsderrPath}
 }
 
@@ -1453,8 +1523,39 @@ func (bd instantBound) variable(parse string, target reflect.Type) (initializer,
 // incomparable with bd's {value} or where its order fails bd, each with a
 // message of its own, as codec's runtime path gives them.
 func (bd instantBound) mappedStage(name string, _ reflect.Type) (test string, imports []string) {
-	rule, violated, incomparable := bd.rule()
+	rule, violated, incomparable := bd.rule("one of the two carrying a timezoneOffset and the other none")
 	return fmt.Sprintf("\tswitch order, ok := compareInstant(at, %[1]s.at, v.TimezoneOffset != nil, %[1]s.zoned); {\n\tcase !ok:\n\t\treturn zero, xsderr.New(%[2]s, xsderr.Loc{}, %[3]q, normalized)\n\tcase order %[4]s 0:\n\t\treturn zero, xsderr.New(%[2]s, xsderr.Loc{}, %[5]q, normalized)\n\t}\n", name, rule, incomparable, bd.failing(), violated), []string{xsderrPath}
+}
+
+// durationBound is the stage of a minInclusive, minExclusive, maxInclusive or
+// maxExclusive facet of a type over xs:duration's datatype struct, its
+// {value} folded to a canonical form the governing mapping's Parse accepts,
+// which chain maps by the Emitter's function at package initialization and
+// its stage compares v with in the order of Datatypes §3.3.6.1, as the
+// package doc's "# The Emitter seam" states.
+type durationBound struct {
+	bound
+}
+
+// variable renders the initializer of bd's {value}, its canonical form
+// mapped by parse to a value of target. Its panic is reached only by a
+// backend that breaks the value.Mapping or value.Emitter contract, as
+// floatBound's variable states of its own.
+func (bd durationBound) variable(parse string, target reflect.Type) (initializer, candidate, holds string) {
+	initializer = fmt.Sprintf("func() %s {\n\tv, err := %s([]byte(%q))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn v\n}()", goSource(target), parse, bd.canonical)
+	return initializer, "bound", "the {value} of a bound facet of a duration type, its canonical form"
+}
+
+// mappedStage renders bd's stage: the fast file's compareDuration of v with
+// the variable name, which returns the zero value and an error charging the
+// rule codec charges where v is incomparable with bd's {value}, so that an
+// incomparable value fails every bound, or where its order fails bd, each
+// with a message of its own. A value compareDuration orders 0 with bd's
+// {value}, identical to it or not, passes an inclusive bound and fails an
+// exclusive one.
+func (bd durationBound) mappedStage(name string, _ reflect.Type) (test string, imports []string) {
+	rule, violated, incomparable := bd.rule("adding each to the four reference dateTimes of xs:duration's order not ordering the two alike")
+	return fmt.Sprintf("\tswitch order, ok := compareDuration(&v.Months, &v.Seconds, &%[1]s.Months, &%[1]s.Seconds); {\n\tcase !ok:\n\t\treturn zero, xsderr.New(%[2]s, xsderr.Loc{}, %[3]q, normalized)\n\tcase order %[4]s 0:\n\t\treturn zero, xsderr.New(%[2]s, xsderr.Loc{}, %[5]q, normalized)\n\t}\n", name, rule, incomparable, bd.failing(), violated), []string{xsderrPath}
 }
 
 // instantEnumeration is the stage of a date or time type's enumeration facet
@@ -1541,6 +1642,10 @@ func (mappedEnumeration) mappedStage(name string, target reflect.Type) (test str
 	if target == reflect.TypeFor[[]byte]() {
 		fails := fmt.Sprintf("!slices.ContainsFunc(%s, func(m []byte) bool { return bytes.Equal(v, m) })", name)
 		return enumerationStage(fails, "normalized"), []string{"bytes", "slices", xsderrPath}
+	}
+	if durationStruct(target) {
+		fails := fmt.Sprintf("!slices.ContainsFunc(%s, func(m %s) bool { return v.Months.Cmp(&m.Months) == 0 && v.Seconds.Cmp(&m.Seconds) == 0 })", name, goSource(target))
+		return enumerationStage(fails, "normalized"), []string{"slices", xsderrPath}
 	}
 	fails := fmt.Sprintf("!slices.ContainsFunc(%s, func(m %s) bool { return v == m || v != v && m != m })", name, target)
 	return enumerationStage(fails, "normalized"), []string{"slices", xsderrPath}
@@ -1915,10 +2020,12 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// chain has one that calls compareDecimal; and counted is true once a
 	// rendered chain has a value stage that calls countDigits; timed is
 	// true once a rendered chain has temporal stages, or a rendered listRoot
-	// whose item is a date or time datatype struct an enumeration; and bounded once a
-	// rendered float or temporal chain has a bound stage.
+	// whose item is a date or time datatype struct an enumeration;
+	// durationCompared once a rendered duration chain has a bound stage; and
+	// bounded once a rendered float, temporal or duration chain has a bound
+	// stage.
 	collapsed, replaced, pattern, patterned := false, false, "", false
-	integerCompared, decimalCompared, counted, timed, bounded := false, false, false, false, false
+	integerCompared, decimalCompared, counted, timed, durationCompared, bounded := false, false, false, false, false, false
 	// compares reports whether vs calls its chain's comparison.
 	compares := func(vs valueStage) bool { return !vs.counts() }
 	// mapped renders the variable each of stages, a binary, float or temporal
@@ -1973,6 +2080,13 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 				_, ok := ts.(instantBound)
 				return ok
 			})
+		case durationStages:
+			variables = mapped(stagesOf(s.stages), parse, ls.leaf.target, suffix)
+			durationCompared = durationCompared || slices.ContainsFunc(s.stages, func(ds durationStage) bool {
+				_, ok := ds.(durationBound)
+				return ok
+			})
+			bounded = bounded || durationCompared
 		case binaryStages:
 			variables = mapped(stagesOf(s.stages), parse, ls.leaf.target, suffix)
 		case floatStages:
@@ -2188,9 +2302,15 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		imports = append(imports, xsderrPath)
 		stages += boundRulesSource
 	}
-	if timed {
+	if timed || durationCompared {
 		imports = append(imports, "math/big")
 		stages += instantSource
+	}
+	if timed {
+		stages += compareInstantSource
+	}
+	if durationCompared {
+		stages += compareDurationSource
 	}
 	if integerCompared {
 		stages += compareIntegerSource
@@ -2302,7 +2422,7 @@ func (c listRoot) decodeSource(n, item, parse string) (string, []string) {
 	var checks strings.Builder
 	var imports []string
 	for _, s := range c.checks {
-		decl, test, paths := s.source(n, parse, c.item.leaf.target)
+		decl, test, paths := s.source(n, parse, c.item.leaf)
 		patterns.WriteString(decl)
 		checks.WriteString(test)
 		imports = append(imports, paths...)
@@ -2868,7 +2988,7 @@ func stagesSource(ls leafStages, parse, result string, patterns, variables []str
 	}
 	zero := len(patterns) > 0
 	switch s := ls.stages.(type) {
-	case integerStages, decimalStages, temporalStages, binaryStages, floatStages:
+	case integerStages, decimalStages, temporalStages, durationStages, binaryStages, floatStages:
 		zero = true
 	case stringStages:
 		zero = zero || len(s.stages) > 0
@@ -2902,6 +3022,9 @@ func stagesSource(ls leafStages, parse, result string, patterns, variables []str
 		return b.String()
 	case temporalStages:
 		mappedBody(&b, call, "\tat := "+instantCall(ls.leaf.target, "v")+"\n", result, s.stages, variables, ls.leaf.target)
+		return b.String()
+	case durationStages:
+		mappedBody(&b, call, "", result, s.stages, variables, ls.leaf.target)
 		return b.String()
 	case binaryStages:
 		mappedBody(&b, call, "", result, s.stages, variables, ls.leaf.target)
@@ -2992,6 +3115,15 @@ func chainSteps(ls leafStages, subject, target string) string {
 		steps = append(steps, "compares that value with the "+strings.Join(facetKinds(s.stages), " and ")+" of its type's {facets} in the float value space")
 	case temporalStages:
 		steps = append(steps, "compares that value with the "+strings.Join(facetKinds(s.stages), " and ")+" of its type's {facets} in the order of Datatypes §D.2.1")
+	case durationStages:
+		kinds := facetKinds(s.stages)
+		for i, kind := range kinds {
+			kinds[i] = "the members of its type's enumeration facet by identity"
+			if kind == "bounds" {
+				kinds[i] = "the bounds of its type's {facets} in the order of Datatypes §3.3.6.1"
+			}
+		}
+		steps = append(steps, "compares that value with "+strings.Join(kinds, " and "))
 	case stringStages:
 		steps = append(steps, testsAgainst(facetKinds(s.stages))...)
 	case binaryStages:
@@ -3024,7 +3156,7 @@ func testsAgainst(kinds []string) []string {
 // cvc-maxInclusive-valid or cvc-maxExclusive-valid, its message naming that
 // rule's relation.
 func (bd bound) stage(compare string) string {
-	rule, violated, _ := bd.rule()
+	rule, violated, _ := bd.rule("")
 	return fmt.Sprintf("\tif %s(normalized, %q) %s 0 {\n\t\treturn zero, xsderr.New(%s, xsderr.Loc{}, %q, normalized)\n\t}\n", compare, bd.canonical, bd.failing(), rule, violated)
 }
 
@@ -3033,8 +3165,9 @@ func (bd bound) stage(compare string) string {
 // or cvc-maxExclusive-valid, and the messages of its stage, each naming that
 // rule's relation and quoting the value: violated, where the value's order
 // fails bd, and incomparable, where the value is incomparable with bd's
-// {value}, which only an instantBound renders.
-func (bd bound) rule() (constant, violated, incomparable string) {
+// {value}, cause stating why, which only an instantBound and a durationBound
+// render, the stages of the two partial orders.
+func (bd bound) rule(cause string) (constant, violated, incomparable string) {
 	kind, constant, id, relation := xsd.FacetMinInclusive, "ruleMinInclusiveValid", "cvc-minInclusive-valid", "greater than or equal to"
 	switch {
 	case bd.upper && bd.strict:
@@ -3045,7 +3178,7 @@ func (bd bound) rule() (constant, violated, incomparable string) {
 		kind, constant, id, relation = xsd.FacetMinExclusive, "ruleMinExclusiveValid", "cvc-minExclusive-valid", "greater than"
 	}
 	violated = fmt.Sprintf("%%q violates the %s facet, whose {value} is %s, but %s requires a value %s it", kind, bd.canonical, id, relation)
-	incomparable = fmt.Sprintf("%%q is incomparable with %s, the {value} of the %s facet, one of the two carrying a timezoneOffset and the other none, but %s requires a value %s it", bd.canonical, kind, id, relation)
+	incomparable = fmt.Sprintf("%%q is incomparable with %s, the {value} of the %s facet, %s, but %s requires a value %s it", bd.canonical, kind, cause, id, relation)
 	return constant, violated, incomparable
 }
 
@@ -3402,7 +3535,7 @@ func memberForm(target reflect.Type, canonical string, parses func(form string) 
 	switch {
 	case target == reflect.TypeFor[string]():
 		return true
-	case target == reflect.TypeFor[[]byte](), target == reflect.TypeFor[float32](), target == reflect.TypeFor[float64](), temporal(target):
+	case target == reflect.TypeFor[[]byte](), target == reflect.TypeFor[float32](), target == reflect.TypeFor[float64](), temporal(target), durationStruct(target):
 		return parses(canonical)
 	case target == reflect.TypeFor[bool]():
 		return canonical == "true" || canonical == "false"
@@ -3965,7 +4098,7 @@ func appendable(ls leafStages) ([]appendTest, bool) {
 			tests[i] = test
 		}
 		return tests, true
-	case decimalStages, temporalStages, binaryStages, floatStages:
+	case decimalStages, temporalStages, durationStages, binaryStages, floatStages:
 		return nil, false
 	}
 	return nil, true
@@ -4011,9 +4144,16 @@ func stageTest(expr string, stages []appendTest) string {
 // integerStagesOf for every other a fastTarget admits, an integer, sized or
 // AtomicBigInt, its integer stages and patterns.
 func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (chainStages, []*regexp.Regexp, bool, error) {
-	if a == goshape.AtomicBool || a == goshape.AtomicDuration {
+	if a == goshape.AtomicBool {
 		patterns, ok, err := patternsAlone(schema, st)
 		return nil, patterns, ok, err
+	}
+	if a == goshape.AtomicDuration {
+		stages, patterns, ok, err := boundedStagesOf(schema, b, st, func(bd bound) durationStage { return durationBound{bd} }, func(e mappedEnumeration) durationStage { return e })
+		if err != nil || !ok || len(stages) == 0 {
+			return nil, patterns, ok, err
+		}
+		return durationStages{stages: stages}, patterns, true, nil
 	}
 	if _, isStruct := a.Datatype(); isStruct {
 		stages, patterns, ok, err := temporalFacets(schema, b, st)
@@ -4044,7 +4184,7 @@ func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a gosh
 		return binaryStages{stages: stages}, patterns, true, nil
 	}
 	if a == goshape.AtomicFloat32 || a == goshape.AtomicFloat64 {
-		stages, patterns, ok, err := floatStagesOf(schema, b, st)
+		stages, patterns, ok, err := boundedStagesOf(schema, b, st, func(bd bound) floatStage { return floatBound{bd} }, func(e mappedEnumeration) floatStage { return e })
 		if err != nil || !ok || len(stages) == 0 {
 			return nil, patterns, ok, err
 		}
@@ -4250,7 +4390,7 @@ func binaryStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]
 // shares, in the facets it admits: the bounds, which xs:hexBinary and
 // xs:base64Binary are not ordered for, where that one admits the length
 // facets, which do not apply to a float (cos-applicable-facets).
-func floatStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]floatStage, []*regexp.Regexp, bool, error) {
+func boundedStagesOf[S mappedStage](schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, bounded func(bound) S, enumerated func(mappedEnumeration) S) ([]S, []*regexp.Regexp, bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
 		return nil, nil, false, err
@@ -4259,7 +4399,7 @@ func floatStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]f
 	if err != nil || !ok {
 		return nil, nil, false, err
 	}
-	var stages []floatStage
+	var stages []S
 	var patterns []*regexp.Regexp
 	for _, ef := range eff {
 		switch kind := ef.Facet().Kind(); kind {
@@ -4278,13 +4418,13 @@ func floatStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]f
 			if err != nil || !ok {
 				return nil, nil, false, err
 			}
-			stages = append(stages, floatBound{boundOf(kind, canonical)})
+			stages = append(stages, bounded(boundOf(kind, canonical)))
 		case xsd.FacetEnumeration:
 			members, ok, err := foldMembers(schema, b, st, ef, parsedBy(m))
 			if err != nil || !ok {
 				return nil, nil, false, err
 			}
-			stages = append(stages, mappedEnumeration{members: members})
+			stages = append(stages, enumerated(mappedEnumeration{members: members}))
 		default:
 			return nil, nil, false, nil
 		}
@@ -4718,6 +4858,14 @@ func temporal(target reflect.Type) bool {
 		t, ok := a.Struct()
 		return ok && t == target
 	})
+}
+
+// durationStruct reports whether target is xs:duration's datatype struct,
+// decided by identity with goshape.AtomicDuration's Struct, as temporal
+// decides its own, never by its Kind or its fields.
+func durationStruct(target reflect.Type) bool {
+	t, ok := goshape.AtomicDuration.Struct()
+	return ok && t == target
 }
 
 // sizedOrBool reports whether t is of kind bool or a sized integer, int8 to

@@ -132,7 +132,457 @@ func decodeDurations(lexical []byte) (Durations, error) {
 	return v, nil
 }
 
-// DecodeSpan is generated from element {urn:durations}span declared at durations.xsd:24:3.
+// DecodeCapped is generated from element {urn:durations}capped declared at durations.xsd:34:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeCapped(data []byte) (Capped, error) {
+	var zero Capped
+	lexical, _, ok := rootContent(data, "urn:durations", "capped")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeCapped(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeCapped is generated from element {urn:durations}capped declared at durations.xsd:34:3.
+// It collapses the whiteSpace of a lexical of {urn:durations}month, maps it to
+// a Capped, then compares that value with the bounds of its type's {facets} in
+// the order of Datatypes §3.3.6.1.
+func decodeCapped(lexical []byte) (Capped, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Capped
+	v, err := parsePeriod(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundCapped.Months, &boundCapped.Seconds); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the maxInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is P30D, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return Capped(v), nil
+}
+
+// DecodeFloored is generated from element {urn:durations}floored declared at durations.xsd:35:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeFloored(data []byte) (Floored, error) {
+	var zero Floored
+	lexical, _, ok := rootContent(data, "urn:durations", "floored")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeFloored(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeFloored is generated from element {urn:durations}floored declared at durations.xsd:35:3.
+// It collapses the whiteSpace of a lexical of {urn:durations}beyondMonth, maps
+// it to a Floored, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §3.3.6.1.
+func decodeFloored(lexical []byte) (Floored, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Floored
+	v, err := parsePeriod(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundCapped.Months, &boundCapped.Seconds); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the minInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is P30D, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return Floored(v), nil
+}
+
+// DecodeAtMost is generated from element {urn:durations}atMost declared at durations.xsd:36:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAtMost(data []byte) (AtMost, error) {
+	var zero AtMost
+	lexical, _, ok := rootContent(data, "urn:durations", "atMost")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeAtMost(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeAtMost is generated from element {urn:durations}atMost declared at durations.xsd:36:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a AtMost,
+// then compares that value with the bounds of its type's {facets} in the order
+// of Datatypes §3.3.6.1.
+func decodeAtMost(lexical []byte) (AtMost, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero AtMost
+	v, err := parsePeriod(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundAtMost.Months, &boundAtMost.Seconds); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with P1Y11M, the {value} of the maxInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is P1Y11M, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return AtMost(v), nil
+}
+
+// DecodeUnder is generated from element {urn:durations}under declared at durations.xsd:43:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeUnder(data []byte) (Under, error) {
+	var zero Under
+	lexical, _, ok := rootContent(data, "urn:durations", "under")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeUnder(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeUnder is generated from element {urn:durations}under declared at durations.xsd:43:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Under,
+// then compares that value with the bounds of its type's {facets} in the order
+// of Datatypes §3.3.6.1.
+func decodeUnder(lexical []byte) (Under, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Under
+	v, err := parsePeriod(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundAtMost.Months, &boundAtMost.Seconds); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q is incomparable with P1Y11M, the {value} of the maxExclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	case order >= 0:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is P1Y11M, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	return Under(v), nil
+}
+
+// DecodeOver is generated from element {urn:durations}over declared at durations.xsd:50:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOver(data []byte) (Over, error) {
+	var zero Over
+	lexical, _, ok := rootContent(data, "urn:durations", "over")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeOver(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeOver is generated from element {urn:durations}over declared at durations.xsd:50:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Over,
+// then compares that value with the bounds of its type's {facets} in the order
+// of Datatypes §3.3.6.1.
+func decodeOver(lexical []byte) (Over, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Over
+	v, err := parsePeriod(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundOver.Months, &boundOver.Seconds); {
+	case !ok:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q is incomparable with P1Y, the {value} of the minExclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	case order <= 0:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is P1Y, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	return Over(v), nil
+}
+
+// DecodeRanged is generated from element {urn:durations}ranged declared at durations.xsd:57:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeRanged(data []byte) (Ranged, error) {
+	var zero Ranged
+	lexical, _, ok := rootContent(data, "urn:durations", "ranged")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeRanged(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeRanged is generated from element {urn:durations}ranged declared at durations.xsd:57:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its type's pattern facets, maps it to a Ranged, then compares that value with
+// the bounds of its type's {facets} in the order of Datatypes §3.3.6.1.
+func decodeRanged(lexical []byte) (Ranged, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Ranged
+	if !patternRanged.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parsePeriod(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundCapped.Months, &boundCapped.Seconds); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the maxInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is P30D, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundRanged.Months, &boundRanged.Seconds); {
+	case !ok:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q is incomparable with -PT1H, the {value} of the minExclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	case order <= 0:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is -PT1H, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	return Ranged(v), nil
+}
+
+// DecodeChosen is generated from element {urn:durations}chosen declared at durations.xsd:65:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeChosen(data []byte) (Chosen, error) {
+	var zero Chosen
+	lexical, _, ok := rootContent(data, "urn:durations", "chosen")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeChosen(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeChosen is generated from element {urn:durations}chosen declared at durations.xsd:65:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Chosen,
+// then compares that value with the members of its type's enumeration facet by
+// identity.
+func decodeChosen(lexical []byte) (Chosen, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Chosen
+	v, err := parsePeriod(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersChosen, func(m struct {
+		Months  big.Int
+		Seconds big.Rat
+	}) bool {
+		return v.Months.Cmp(&m.Months) == 0 && v.Seconds.Cmp(&m.Seconds) == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Chosen(v), nil
+}
+
+// DecodeChosenSpans is generated from element {urn:durations}chosenSpans declared at durations.xsd:75:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeChosenSpans(data []byte) (ChosenSpans, error) {
+	var zero ChosenSpans
+	lexical, _, ok := rootContent(data, "urn:durations", "chosenSpans")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeChosenSpans(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationChosenSpans holds the members of the enumeration facet of decodeChosenSpans's
+// list type, each mapped to a ChosenSpans at package initialization.
+var enumerationChosenSpans = func() []ChosenSpans {
+	item := func(form string) struct {
+		Months  big.Int
+		Seconds big.Rat
+	} {
+		v, err := parsePeriod([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []ChosenSpans{
+		{item("P1Y"), item("P1D")},
+		{item("P1Y11M")},
+	}
+}()
+
+// decodeChosenSpans is generated from element {urn:durations}chosenSpans declared at durations.xsd:75:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a ChosenSpans, then tests the list against its
+// enumeration facet.
+func decodeChosenSpans(lexical []byte) (ChosenSpans, error) {
+	v := make(ChosenSpans, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeDurationsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationChosenSpans, func(m ChosenSpans) bool {
+		return slices.EqualFunc(v, m, func(a, b Duration) bool { return a.Months.Cmp(&b.Months) == 0 && a.Seconds.Cmp(&b.Seconds) == 0 })
+	}) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodeMonths is generated from element {urn:durations}months declared at durations.xsd:86:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMonths(data []byte) (Months, error) {
+	var zero Months
+	lexical, _, ok := rootContent(data, "urn:durations", "months")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeMonths(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeMonths is generated from element {urn:durations}months declared at durations.xsd:86:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Months.
+func decodeMonths(lexical []byte) (Months, error) {
+	v := make(Months, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeMonthsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeWindow is generated from element {urn:durations}window declared at durations.xsd:91:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeWindow(data []byte) (Window, error) {
+	var zero, v Window
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:durations", "window", [2]string{"", "after"}):
+				// hasF is true once an attribute matched the required use of the
+				// field F (cvc-complex-type clause 3).
+				var hasAfter bool
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "after"}:
+						s, err := decodeWindowAfter([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.After = s
+						hasAfter = true
+					}
+				}
+				if !hasAfter {
+					return zero, errUndecided
+				}
+			case depth == 1 && particle == -1 && admitted(n, "urn:durations", "limit"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeMonthsItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Limit = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeSpan is generated from element {urn:durations}span declared at durations.xsd:99:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -329,6 +779,122 @@ func decodeDurationsItem(lexical []byte) (Duration, error) {
 	return Duration(v), err
 }
 
+// boundCapped is the {value} of a bound facet of a duration type, its canonical
+// form mapped by parsePeriod at package initialization.
+var boundCapped = func() struct {
+	Months  big.Int
+	Seconds big.Rat
+} {
+	v, err := parsePeriod([]byte("P30D"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// boundAtMost is the {value} of a bound facet of a duration type, its canonical
+// form mapped by parsePeriod at package initialization.
+var boundAtMost = func() struct {
+	Months  big.Int
+	Seconds big.Rat
+} {
+	v, err := parsePeriod([]byte("P1Y11M"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// boundOver is the {value} of a bound facet of a duration type, its canonical
+// form mapped by parsePeriod at package initialization.
+var boundOver = func() struct {
+	Months  big.Int
+	Seconds big.Rat
+} {
+	v, err := parsePeriod([]byte("P1Y"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// patternRanged is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternRanged = regexp.MustCompile("(?:\\A(?:[^Y]*)\\z)")
+
+// boundRanged is the {value} of a bound facet of a duration type, its canonical
+// form mapped by parsePeriod at package initialization.
+var boundRanged = func() struct {
+	Months  big.Int
+	Seconds big.Rat
+} {
+	v, err := parsePeriod([]byte("-PT1H"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// membersChosen is the {value} of an enumeration facet, each member's canonical
+// form mapped by parsePeriod at package initialization.
+var membersChosen = func() []struct {
+	Months  big.Int
+	Seconds big.Rat
+} {
+	member := func(form string) struct {
+		Months  big.Int
+		Seconds big.Rat
+	} {
+		v, err := parsePeriod([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Months  big.Int
+		Seconds big.Rat
+	}{member("P1Y"), member("P1D"), member("P1Y11M"), member("P30D")}
+}()
+
+// decodeMonthsItem collapses the whiteSpace of a lexical, maps it to a value of
+// type Duration, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §3.3.6.1.
+func decodeMonthsItem(lexical []byte) (Duration, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Duration
+	v, err := parsePeriod(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundCapped.Months, &boundCapped.Seconds); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the maxInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is P30D, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return Duration(v), nil
+}
+
+// decodeWindowAfter collapses the whiteSpace of a lexical, maps it to a value
+// of type Duration, then compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §3.3.6.1.
+func decodeWindowAfter(lexical []byte) (Duration, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Duration
+	v, err := parsePeriod(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundCapped.Months, &boundCapped.Seconds); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the minInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is P30D, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return Duration(v), nil
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -431,6 +997,102 @@ func countItems(lexical []byte) int {
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).
 const rulePatternValid xsderr.Rule = "cvc-pattern-valid"
+
+// ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
+const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"
+
+// ruleMinExclusiveValid is minExclusive Valid (Datatypes §4.3.9.3).
+const ruleMinExclusiveValid xsderr.Rule = "cvc-minExclusive-valid"
+
+// ruleMaxInclusiveValid is maxInclusive Valid (Datatypes §4.3.7.3).
+const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
+
+// ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
+const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
+
+// instant answers timeOnTimeline (vp-dt-timeOnTimeline, Datatypes §E.3.4) of
+// the value whose properties are given, a nil pointer being an absent one, as
+// seconds from 1970-01-01T00:00:00Z: each absent property filled from
+// 1972-12-31T00:00:00, an absent day being the last of the (year, month) it
+// fills, and the timezoneOffset, in minutes, subtracted where present. The
+// year and the seconds are exact, so no year overflows.
+func instant(year *big.Int, month, day, hour, minute *uint8, second *big.Rat, offset *int16) *big.Rat {
+	y := big.NewInt(1972)
+	if year != nil {
+		y = year
+	}
+	m := int64(12)
+	if month != nil {
+		m = int64(*month)
+	}
+	divides := func(n int64) bool { return new(big.Int).Rem(y, big.NewInt(n)).Sign() == 0 }
+	d := int64(31)
+	switch {
+	case day != nil:
+		d = int64(*day)
+	case m == 4 || m == 6 || m == 9 || m == 11:
+		d = 30
+	case m == 2 && divides(4) && (!divides(100) || divides(400)):
+		d = 29
+	case m == 2:
+		d = 28
+	}
+	// The day count runs from 1970-01-01 in the proleptic Gregorian
+	// calendar, its years taken from March so that a leap day ends one, each
+	// era of 400 years holding 146097 days.
+	shifted := new(big.Int).Set(y)
+	march := m - 3
+	if m <= 2 {
+		shifted.Sub(shifted, big.NewInt(1))
+		march = m + 9
+	}
+	era, rem := new(big.Int).DivMod(shifted, big.NewInt(400), new(big.Int))
+	yoe := rem.Int64()
+	doe := yoe*365 + yoe/4 - yoe/100 + (153*march+2)/5 + d - 1
+	days := new(big.Int).Mul(era, big.NewInt(146097))
+	days.Add(days, big.NewInt(doe-719468))
+	at := new(big.Rat).SetInt(days.Mul(days, big.NewInt(86400)))
+	if hour != nil {
+		at.Add(at, big.NewRat(int64(*hour)*3600, 1))
+	}
+	if minute != nil {
+		at.Add(at, big.NewRat(int64(*minute)*60, 1))
+	}
+	if second != nil {
+		at.Add(at, second)
+	}
+	if offset != nil {
+		at.Sub(at, big.NewRat(int64(*offset)*60, 1))
+	}
+	return at
+}
+
+// compareDuration answers -1, 0 or +1, ok true, as the duration of months
+// and seconds is less than, equal to or greater than the bound of boundMonths
+// and boundSeconds in the order of Datatypes §3.3.6.1: each added to
+// 1696-09-01, 1697-02-01, 1903-03-01 and 1903-07-01, its months to the year
+// and month, which day 1 of every month keeps, and its seconds to the
+// timeline instant answers for that day, the order being the one all four
+// give; ok is false, the two incomparable, where two of them give different
+// ones. The years and the seconds are exact, so no field overflows.
+func compareDuration(months *big.Int, seconds *big.Rat, boundMonths *big.Int, boundSeconds *big.Rat) (order int, ok bool) {
+	// at is the timeline of the reference year, month added months and
+	// seconds, its month counted from 0 for January.
+	at := func(year, month int64, months *big.Int, seconds *big.Rat) *big.Rat {
+		index := new(big.Int).Add(big.NewInt(year*12+month), months)
+		y, m := new(big.Int).DivMod(index, big.NewInt(12), new(big.Int))
+		month1, day := uint8(m.Int64()+1), uint8(1)
+		return new(big.Rat).Add(instant(y, &month1, &day, nil, nil, nil, nil), seconds)
+	}
+	for i, ref := range [...][2]int64{{1696, 8}, {1697, 1}, {1903, 2}, {1903, 6}} {
+		got := at(ref[0], ref[1], months, seconds).Cmp(at(ref[0], ref[1], boundMonths, boundSeconds))
+		if i > 0 && got != order {
+			return 0, false
+		}
+		order = got
+	}
+	return order, true
+}
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,
 // Datatypes §4.3.6): each #x9, #xA and #xD is #x20, each run of #x20 is one,
