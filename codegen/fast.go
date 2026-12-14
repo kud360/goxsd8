@@ -1834,8 +1834,11 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// reservation of a wildcardContent's matches and every arm's entry read.
 	// entryContent is a sealed sum, so the assertion is STYLE T2's exception.
 	rendered := func(f fastFunc) bool {
+		if slices.Contains(declared, "Decode"+f.name) {
+			return false
+		}
 		_, wildcard := f.content.(wildcardContent)
-		return !slices.Contains(declared, "Decode"+f.name) && !(wildcard && slices.Contains(aliases, f.name))
+		return !wildcard || !slices.Contains(aliases, f.name)
 	}
 	var imports []string
 	// named holds each function and pattern variable the allocator named, in
