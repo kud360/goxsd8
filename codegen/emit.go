@@ -469,8 +469,8 @@ func walk(schema *xsd.Schema, types typeNamer) (*emitter, []*DeclineError, error
 // package must declare with it that its code does not name: Nillable for the
 // type of a nillable top-level declaration, whose nilled value it is (topLevel).
 // fields holds, for a struct body declares, its fields in order as
-// claimFields names them, which elementOnlyOf reads; it is nil for every
-// other declaration.
+// claimFields names them, which declFields reads; it is nil for every other
+// declaration.
 type declaration struct {
 	name          string
 	before, after string

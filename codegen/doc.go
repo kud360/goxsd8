@@ -1167,15 +1167,28 @@
 //     its content particle occurring exactly once and its term an inline
 //     sequence holding one or more particles, README's order.xsd holding one:
 //     each particle with {min occurs} 0 or 1 and {max occurs} 1 or unbounded;
-//     each term an inline element declaration meeting the conditions above on
-//     a declaration, its one governing type a leaf type, no two of them
-//     sharing an expanded name,
+//     each term an inline element declaration, or the top-level one an
+//     <element ref> names (§3.3.2.4 ref.elt.global) but a head whose ref's
+//     field "Substitution groups" makes a sealed interface, meeting the
+//     conditions above on a declaration, its one governing type a leaf type,
+//     which for an <element ref> neither is nor derives from xs:ID or
+//     xs:IDREF, or, for a particle of the declaration's own type, a nested
+//     type, no two of them sharing an expanded name,
 //
 // a leaf type being a simple type the first bullet admits, and only when the governing mapping
 // of each such type but a list, and of a list's {item type definition}, carries an Emitter that
 // emits a function literal for that type's Go type, string for a type whose {primitive type definition}
 // is xs:string or xs:anyURI and, for a datatype struct, the unnamed struct of its fields, which the
 // struct xsd_gen.go declares converts from, importing nothing beyond the standard library and xsderr.
+//
+// A nested type is a complex type the third bullet admits with element-only content, each of whose
+// particles' governing type is a leaf type, so nesting goes one level deep and a complex type that
+// reaches itself is never one, no leaf of whose particles or attribute uses is or derives from xs:ID
+// or xs:IDREF, and which is the type of the top-level declaration an <element ref> names or a named
+// type: the anonymous complex type of an inline declaration is never one, and neither is one of empty
+// content. A DecodeN decodes each child of a nested type by that type's own function, which the fast
+// file holds once however many DecodeN entries call it.
+//
 // No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every
 // valid instance of a declaration with no {type table} whose {type definition} has {abstract}
 // true carries ("An element declaration's governing types", cvc-elt clause 4). A simple
@@ -1365,20 +1378,23 @@
 // and 1, any number where 0 and unbounded, and one or more where 1 and
 // unbounded (cvc-accept clauses 2.1 and 2.2), and no other child
 // (cvc-complex-type clause 1.4, cvc-complex-content, Structures §3.8.4.1.1),
-// each carrying no attribute but those two and holding no element (cvc-type
-// clauses 3.1.1 and 3.1.2); and hold no character data outside its children
-// but XML 1.0's S (cvc-complex-type clause 1.3, read conservatively).
+// each child of a leaf type carrying no attribute but those two and holding
+// no element (cvc-type clauses 3.1.1 and 3.1.2), and each child of a nested
+// type meeting, as an element of that type, the conditions this paragraph
+// sets the document element of a complex type of element-only content (cvc-elt
+// clause 5.2.1, cvc-type clause 3.2); and hold no character data outside its
+// children but XML 1.0's S (cvc-complex-type clause 1.3, read conservatively).
 // Of a simple or a complex type, each xs:IDREF and xs:ENTITY value
 // must meet the cvc-id and cvc-simple-type clause 3 conditions
 // stated above. The error carries no violation and no rule ID.
 //
 // For each declaration given a fast function that has a namespace name and
 // whose type is either a simple type over bool or a sized integer, or a
-// complex type whose sequence holds one particle, occurring one or more times
-// without bound, and whose {attribute uses} are exactly one, optional, in
-// README's order.xsd namespace layout, the particle's element declaration
-// having the declaration's namespace name and the attribute declaration none,
-// the fast file also declares the entry
+// complex type whose sequence holds one particle, its term an inline element
+// declaration occurring one or more times without bound, and whose {attribute
+// uses} are exactly one, optional, in README's order.xsd namespace layout, the
+// particle's element declaration having the declaration's namespace name and
+// the attribute declaration none, the fast file also declares the entry
 //
 //	func AppendN(dst []byte, v N) ([]byte, error)
 //
