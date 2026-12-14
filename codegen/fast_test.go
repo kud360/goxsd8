@@ -2244,17 +2244,15 @@ func TestEmitFastAliasedEntry(t *testing.T) {
 }
 
 // TestEmitFastAliasedWildcard pins the wildcard wrapper paragraph's import
-// sentence, and the complex-type bullet's for an {attribute wildcard}: of a
-// w both targets take from shared.xsd, a wrapper or a type of empty content
-// with an {attribute wildcard}, a's package holds DecodeW and c's, aliasing
-// W, holds none, since the raw-content structs W's field holds are a's.
-// Beside its own y of xs:int, c either declares no AnyElement and
-// AnyAttribute or, its z of xs:anyType needing them, declares its own;
-// rendering c a DecodeW leaves the first undefined and the second
-// unassignable, and both fail the type check. The matches of a DecodeW c
-// does not render reserve no name there, so c's staged function for its own
-// o's child q takes decodeOQ, though oQ, an xs:ID whose root fastFunction
-// declines, is W's match: reserving it gives decodeOQ2.
+// sentence: of a w both targets take from shared.xsd, a wrapper or a type of
+// empty content with an {attribute wildcard}, a's package holds DecodeW and
+// c's, aliasing W, holds none, since the raw-content structs W's field holds are a's.
+// Beside its own y of xs:int, c either declares no AnyElement and AnyAttribute or,
+// its z of xs:anyType needing them, declares its own; rendering c a DecodeW leaves
+// the first undefined and the second unassignable, and both fail the type check. The
+// matches of a DecodeW c does not render reserve no name there, so c's staged
+// function for its own o's child q takes decodeOQ, though oQ, an xs:ID whose root
+// fastFunction declines, is W's match: reserving it gives decodeOQ2.
 func TestEmitFastAliasedWildcard(t *testing.T) {
 	const q = `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`
 	const wrapper, anyAttribute = `<xs:sequence>` + strictAny + `</xs:sequence>`, `<xs:anyAttribute processContents="skip"/>`

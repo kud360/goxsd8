@@ -1210,8 +1210,9 @@
 // child as the fast function of its match's governing type maps a document element's, in a function
 // the fast file holds once however many DecodeN entries call it, that declaration's own among them;
 // a child naming a declaration that is no match, a complex type's among them, or naming none, is
-// undecided, whether codec.Decode decodes it or charges it. A package that imports the wrapper's
-// declaration from an earlier target holds no DecodeN of it; the earlier target's package does.
+// undecided, whether codec.Decode decodes it or charges it. A package that imports the declaration
+// of a wildcard wrapper, or of a type the next paragraph admits an {attribute wildcard} on, from an
+// earlier target holds no DecodeN of it; the earlier target's package does.
 //
 // An {attribute wildcard} is admitted on a document element's complex type of empty content alone,
 // whatever its {process contents} and {namespace constraint} (§3.10.1). A DecodeN decides an
@@ -1224,9 +1225,7 @@
 // admit, is undecided, and so, of a lax or strict wildcard, is each one a top-level attribute
 // declaration names, which such a wildcard assesses (cvc-assess-attr) and a DecodeN does not; any
 // other attribute is decided by its namespace name alone, so a match of a lax or strict wildcard no
-// top-level declaration names is held raw, as codec.Decode decodes it, uncharged. A package that
-// imports the type's declaration from an earlier target holds no DecodeN of it; the earlier
-// target's package does.
+// top-level declaration names is held raw, as codec.Decode decodes it, uncharged.
 //
 // No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every
 // valid instance of a declaration with no {type table} whose {type definition} has {abstract}
