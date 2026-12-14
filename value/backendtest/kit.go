@@ -115,6 +115,7 @@ func Absent(types ...xsd.QName) Option {
 type reporter interface {
 	Errorf(format string, args ...any)
 	Helper()
+	TempDir() string
 }
 
 // Run drives b through the spec-derived vectors, reporting a test failure for
@@ -128,6 +129,17 @@ type reporter interface {
 //
 // Run exercises the checks the package doc's Contract lists; that section also
 // names the contract areas Run does not yet exercise.
+//
+// Run builds and runs the functions b's Emitters return by executing the go
+// command, which must be on PATH: it writes one package, holding every
+// function and a driver, under t.TempDir() and nowhere else (the go command
+// keeps its own build cache), and builds it with one `go build -overlay` run
+// from the test's working directory, which places the package in a directory
+// there that does not exist on disk. The test's working directory must
+// therefore lie in a module that resolves every import path an Emitter
+// returns. Run looks for go only where some Emitter owes a function; with go
+// not on PATH it then fails, and does not skip, so a backend whose Emitters
+// are nil or answer ok false for every candidate target never needs it.
 func Run(t *testing.T, b value.Backend, opts ...Option) {
 	t.Helper()
 	run(t, b, opts)
@@ -140,6 +152,8 @@ func run(r reporter, b value.Backend, opts []Option) {
 	for _, opt := range opts {
 		opt(&cfg)
 	}
+	targets := candidateTargets()
+	var emissions []emission
 	for _, tv := range vectors {
 		m, ok := b.Mapping(tv.typ)
 		if !ok {
@@ -150,7 +164,9 @@ func run(r reporter, b value.Backend, opts []Option) {
 			continue
 		}
 		checkType(r, tv, m)
+		emissions = append(emissions, emissionsOf(tv, m, targets)...)
 	}
+	certifyEmissions(r, emissions)
 }
 
 // mappingOptional reports whether builtin.Types holds typ as a non-primitive

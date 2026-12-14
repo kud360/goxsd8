@@ -107,13 +107,16 @@ Value implementations, parsing, validation, and generation live above them.
                                     differential and the codec census's fast
                                     and encode drivers compare by.)
                  internal/goshape (the component → Go shape decisions codegen
-                                  emits and codec binds against; imports xsd and xsderr)
+                                  emits, codec binds against and value/backendtest
+                                  certifies Emitters over; imports xsd and xsderr)
                  internal/declared (the clause naming a schema's top-level element
                                   declarations that validate's undeclared-root charge and
                                   codec's undeclared-name refusal carry; imports xsd)
                  value           (value-space contracts, facet pipeline; imports xsd, xsderr, regex,
                                   and internal/xmlqname for the prefix xml's binding)
-                 value/backendtest (conformance kit for any backend; imports value, xsd, xsderr and builtin)
+                 value/backendtest (conformance kit for any backend; imports value, xsd, xsderr, builtin
+                                  and internal/goshape, whose Atomics' Scalar and Struct types
+                                  are the Emit targets Run certifies)
                  builtin         (the generated TypeSpec table and Seed; imports value, xsd, xsderr)
    builtin/strict  builtin/native  <user backends>   (implement value contracts; builtin/strict
                                   also imports builtin and regex, to compile xs:NCName's
@@ -982,9 +985,10 @@ present tense because it is a design contract; read it as "will", not
   `codegen/doc.go` "# Naming" owns the
   naming rule, anonymous types' included, and which generated declarations'
   header comments record their schema origin; do not restate either here.
-- **One shape home**: `internal/goshape`, which `codegen` renders from and
-  `codec` binds against. `codegen/doc.go`'s sections own the shape rules; do
-  not restate them here.
+- **One shape home**: `internal/goshape`, which `codegen` renders from,
+  `codec` binds against, and `value/backendtest` reads the Emit targets it
+  certifies from. `codegen/doc.go`'s sections own the shape rules; do not
+  restate them here.
 - `codec` is the dataset serializer/deserializer: schema-directed decode of
   instance documents into generated (or reflective) Go values and canonical
   encode back out, for the slices `codec/doc.go`'s "What decodes" and "What
