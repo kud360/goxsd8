@@ -410,19 +410,20 @@ var boundRows = []contentRow{
 // halfRows are issue #4651's rows, under xs:dayTimeDuration, notice's, and
 // xs:yearMonthDuration, tenure's, and their lists, notices' and tenures', and
 // their restrictions by an author's pattern, dayless' [^D]* and yearsOnly's
-// -?P\d+Y, each with codec.Decode's outcome and the misreadings above whose
-// mutation of the fast file it fails under, as run, regression where it
-// failed under none of them: a lexical of the type's half decided, the zero
-// yearMonthDuration P0Y and -P0Y among them; P1Y as a dayTimeDuration and
-// PT1S as a yearMonthDuration, and " PT1S " collapsed first, charged
-// cvc-pattern-valid, the built-in pattern matched ahead of the Emitter's
-// function, as codec.Decode charges them; lexicals outside xs:duration's
-// grammar charged cvc-datatype-valid; and an author's pattern matched beside
-// the built-in one.
+// -?P\d+Y, each with codec.Decode's outcome and the misreadings of
+// afterFunction, builtinDropped, rawLexical, canonicalForm, noField, finalT
+// and fieldOrder whose mutation of the fast file it fails under, as run,
+// regression where it failed under none of those: a lexical of the type's
+// half decided, the zero yearMonthDuration P0Y and -P0Y among them; P1Y as a
+// dayTimeDuration and PT1S as a yearMonthDuration, and " PT1S " collapsed
+// first, charged cvc-pattern-valid, the built-in pattern matched ahead of the
+// Emitter's function, as codec.Decode charges them; lexicals outside
+// xs:duration's grammar charged cvc-datatype-valid; and an author's pattern
+// matched beside the built-in one.
 var halfRows = []contentRow{
 	{"notice", "PT1S", "", regression},
-	{"notice", "P1DT1H1M1.5S", "", regression},
-	{"notice", "PT1M", "", regression},
+	{"notice", "P1DT1H1M1.5S", "", fieldOrder},
+	{"notice", "PT1M", "", fieldOrder},
 	{"notice", "-PT0S", "", regression},
 	{"notice", " P1D ", "", regression},
 	{"notice", "P1Y", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
@@ -432,7 +433,7 @@ var halfRows = []contentRow{
 	{"notice", "PT", "cvc-type: cvc-datatype-valid", finalT},
 	{"notice", "P1DT", "cvc-type: cvc-datatype-valid", finalT},
 	{"notice", "x", "cvc-type: cvc-datatype-valid", regression},
-	{"tenure", "P1Y", "", zeroSeconds},
+	{"tenure", "P1Y", "", regression},
 	{"tenure", "P1Y2M", "", regression},
 	{"tenure", "P0Y", "", regression},
 	{"tenure", "-P0Y", "", regression},
@@ -447,13 +448,13 @@ var halfRows = []contentRow{
 	{"notices", "PT1S P1Y", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
 	{"tenures", "P1Y -P0Y", "", regression},
 	{"tenures", "P1Y PT1S", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
-	{"dayless", "PT25H", "", regression},
+	{"dayless", "PT25H", "", canonicalForm},
 	{"dayless", "P1D", "cvc-type: cvc-pattern-valid", regression},
 	{"dayless", "P1Y", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
 	{"yearsOnly", "P2Y", "", regression},
 	{"yearsOnly", " -P2Y ", "", rawLexical},
 	{"yearsOnly", "P24M", "cvc-type: cvc-pattern-valid", canonicalForm},
-	{"yearsOnly", "PT1S", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
+	{"yearsOnly", "PT1S", "cvc-type: cvc-pattern-valid", afterFunction},
 }
 
 // leaseOpen opens lease's document element in no prefix, its required
@@ -504,11 +505,12 @@ var spanRows = []struct{ doc, codec string }{
 
 // TestDecode holds each contentRow's, boundRow's and halfRow's element's
 // DecodeN and decodeN, span's DecodeSpan on spanRows, window's DecodeWindow
-// on windowRows and lease's DecodeLease on leaseRows, to codec.Decode[N] on strict's backend: codec.Decode's outcome
-// on each document is the row's, a document codec decodes is decided and one
-// it does not is undecided, and decodeN answers each lexical as codec.Decode
-// answers its document, a value reflect.DeepEqual to codec's or an error of
-// the rule codec's cvc-type violation is caused by.
+// on windowRows and lease's DecodeLease on leaseRows, to codec.Decode[N] on
+// strict's backend: codec.Decode's outcome on each document is the row's, a
+// document codec decodes is decided and one it does not is undecided, and
+// decodeN answers each lexical as codec.Decode answers its document, a value
+// reflect.DeepEqual to codec's or an error of the rule codec's cvc-type
+// violation is caused by.
 func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
 	check := func(el element, doc []byte, want string) {
