@@ -17,4 +17,41 @@
       <xs:attribute name="file" type="xs:ENTITY"/>
     </xs:complexType>
   </xs:element>
+  <xs:attribute name="g" type="xs:int"/>
+  <xs:element name="skipped">
+    <xs:complexType>
+      <xs:attribute name="u" type="xs:int"/>
+      <xs:anyAttribute processContents="skip"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="other">
+    <xs:complexType>
+      <xs:anyAttribute namespace="##other" processContents="skip"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="listed">
+    <xs:complexType>
+      <xs:anyAttribute namespace="urn:a urn:b" processContents="skip"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="notq">
+    <xs:complexType>
+      <xs:anyAttribute processContents="skip" notQName="w"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="defined">
+    <xs:complexType>
+      <xs:anyAttribute processContents="skip" notQName="##defined"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="strict">
+    <xs:complexType>
+      <xs:anyAttribute namespace="##targetNamespace" processContents="strict"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lax">
+    <xs:complexType>
+      <xs:anyAttribute processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

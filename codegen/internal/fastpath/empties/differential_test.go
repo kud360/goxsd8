@@ -33,6 +33,22 @@ const (
 	noneTag  = `<none xmlns="urn:empties"`
 	attrsTag = `<attrs xmlns="urn:empties"`
 	refTag   = `<ref xmlns="urn:empties"`
+	skipTag  = `<skipped xmlns="urn:empties"`
+	otherTag = `<other xmlns="urn:empties"`
+	listTag  = `<listed xmlns="urn:empties"`
+	notqTag  = `<notq xmlns="urn:empties"`
+	defTag   = `<defined xmlns="urn:empties"`
+	strTag   = `<strict xmlns="urn:empties"`
+	laxTag   = `<lax xmlns="urn:empties"`
+)
+
+// The prefix bindings the wildcard rows' attributes are qualified by: e for
+// urn:empties, the target namespace, and a, b and c for three others.
+const (
+	eBinding = ` xmlns:e="urn:empties"`
+	aBinding = ` xmlns:a="urn:a"`
+	bBinding = ` xmlns:b="urn:b"`
+	cBinding = ` xmlns:c="urn:c"`
 )
 
 // entityDTD declares the notation n and the unparsed entity a, for refRows'
@@ -120,6 +136,119 @@ var refRows = []documentRow{
 // refValid and refInvalid are refRows' valid and invalid documents.
 const refValid, refInvalid = 3, 2
 
+// skippedRows are skipped's documents, whose type has empty content, an
+// optional use u of xs:int and an {attribute wildcard} of {namespace
+// constraint} any and {process contents} skip, whose field codec.Decode fills
+// with each attribute it holds, in document order, nil where it holds none.
+var skippedRows = []documentRow{
+	// No attribute: initialising the field to an empty slice fails this row,
+	// which codec.Decode leaves nil.
+	{skipTag + `/>`, ""},
+	{skipTag + ` x="1"/>`, ""},
+	// Two attributes: appending in reverse document order fails this row.
+	{skipTag + ` y="2"` + cBinding + ` c:z=" 3 "/>`, ""},
+	// The guard row: u, beside a wildcard match, is attributed to the use
+	// (cvc-complex-type clause 2.1), so its field holds 4 and the slice x
+	// alone; testing the wildcard ahead of the use's case fails it.
+	{skipTag + ` u="4" x="1"/>`, ""},
+	// e:g, which a top-level declaration of xs:int names, held raw by a skip
+	// wildcard that never assesses it: refusing every listed name under skip
+	// fails it.
+	{skipTag + eBinding + ` e:g="x"/>`, ""},
+	// xsi:schemaLocation passed over, xsi:other held: dropping the
+	// schemaLocation case fails it.
+	{skipTag + xsiBindings + ` xsi:schemaLocation="urn:empties empties.xsd" xsi:other="o"/>`, ""},
+	// u's value breaks xs:int (cvc-attribute): the use's case decides it
+	// first, so its function refusing leaves it undecided.
+	{skipTag + ` u="x"/>`, "cvc-attribute"},
+	// xsi:type and xsi:nil, which cvc-complex-type clause 2 sets apart from
+	// the wildcard: deleting their case holds each in the slice.
+	{skipTag + xsiBindings + ` xsi:type="xs:anyType"/>`, "cvc-elt"},
+	{skipTag + xsiBindings + ` xsi:nil="false"/>`, "cvc-elt"},
+}
+
+// skippedValid and skippedInvalid are skippedRows' valid and invalid
+// documents.
+const skippedValid, skippedInvalid = 6, 3
+
+// otherRows are other's documents, whose {attribute wildcard} is ##other, so
+// {variety} not over ·absent· and urn:empties: an unqualified or
+// urn:empties attribute is outside it (cvc-complex-type clause 2.2.2), a
+// third namespace's in it. Inverting the namespace test's default answer
+// fails the valid row; dropping either exception fails its invalid row.
+var otherRows = []documentRow{
+	{otherTag + cBinding + ` c:x="1"/>`, ""},
+	{otherTag + ` x="1"/>`, "cvc-complex-type"},
+	{otherTag + eBinding + ` e:x="1"/>`, "cvc-complex-type"},
+}
+
+// otherValid and otherInvalid are otherRows' valid and invalid documents.
+const otherValid, otherInvalid = 1, 2
+
+// listedRows are listed's documents, whose {attribute wildcard} is the list
+// urn:a urn:b, so {variety} enumeration: a member's attribute is in it, a
+// non-member's and an unqualified one outside it. Dropping either member
+// from the namespace test fails that member's row.
+var listedRows = []documentRow{
+	{listTag + aBinding + ` a:x="1"/>`, ""},
+	{listTag + bBinding + ` b:x="1"/>`, ""},
+	{listTag + cBinding + ` c:x="1"/>`, "cvc-complex-type"},
+	{listTag + ` x="1"/>`, "cvc-complex-type"},
+}
+
+// listedValid and listedInvalid are listedRows' valid and invalid documents.
+const listedValid, listedInvalid = 2, 2
+
+// notqRows are notq's documents, whose {attribute wildcard} is any with
+// notQName w: w is in {disallowed names} (cvc-wildcard-name clause 2), v is
+// not. Leaving DisallowedNames out of the refused names fails the w row.
+var notqRows = []documentRow{
+	{notqTag + ` v="1"/>`, ""},
+	{notqTag + ` w="1"/>`, "cvc-complex-type"},
+}
+
+// notqValid and notqInvalid are notqRows' valid and invalid documents.
+const notqValid, notqInvalid = 1, 1
+
+// definedRows are defined's documents, whose {attribute wildcard} is any
+// with notQName ##defined: e:g, which a top-level declaration names, is
+// outside it (cvc-wildcard clause 2.2), v is not. Leaving
+// Schema.Attributes() out of the refused names fails the e:g row.
+var definedRows = []documentRow{
+	{defTag + ` v="1"/>`, ""},
+	{defTag + eBinding + ` e:g="1"/>`, "cvc-complex-type"},
+}
+
+// definedValid and definedInvalid are definedRows' valid and invalid
+// documents.
+const definedValid, definedInvalid = 1, 1
+
+// strictRows are strict's documents, whose {attribute wildcard} is
+// ##targetNamespace with {process contents} strict. e:h, which no top-level
+// declaration names, is decided and held raw, as codec.Decode decodes it
+// uncharged; e:g, which one of xs:int names, is left undecided, so its value
+// breaking xs:int is too (cvc-attribute), and sending a declared match to the
+// namespace test fails that row. A valid e:g is undecided as well, so it is
+// no row: every valid row here is decided.
+var strictRows = []documentRow{
+	{strTag + eBinding + ` e:h="1"/>`, ""},
+	{strTag + eBinding + ` e:g="x"/>`, "cvc-attribute"},
+	{strTag + ` h="1"/>`, "cvc-complex-type"},
+}
+
+// strictValid and strictInvalid are strictRows' valid and invalid documents.
+const strictValid, strictInvalid = 1, 2
+
+// laxRows are lax's documents, whose {attribute wildcard} is any with
+// {process contents} lax, decided as strictRows' are.
+var laxRows = []documentRow{
+	{laxTag + ` h="1"/>`, ""},
+	{laxTag + eBinding + ` e:g="x"/>`, "cvc-attribute"},
+}
+
+// laxValid and laxInvalid are laxRows' valid and invalid documents.
+const laxValid, laxInvalid = 1, 1
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -178,11 +307,18 @@ func entryOf[T any](name string, decode func([]byte) (T, error), rows []document
 	}}
 }
 
-// entries are the three entries, in empties.xsd's order.
+// entries are the ten entries, in empties.xsd's order.
 var entries = []entry{
 	entryOf("none", DecodeNone, noneRows, noneValid, noneInvalid),
 	entryOf("attrs", DecodeAttrs, attrsRows, attrsValid, attrsInvalid),
 	entryOf("ref", DecodeRef, refRows, refValid, refInvalid),
+	entryOf("skipped", DecodeSkipped, skippedRows, skippedValid, skippedInvalid),
+	entryOf("other", DecodeOther, otherRows, otherValid, otherInvalid),
+	entryOf("listed", DecodeListed, listedRows, listedValid, listedInvalid),
+	entryOf("notq", DecodeNotq, notqRows, notqValid, notqInvalid),
+	entryOf("defined", DecodeDefined, definedRows, definedValid, definedInvalid),
+	entryOf("strict", DecodeStrict, strictRows, strictValid, strictInvalid),
+	entryOf("lax", DecodeLax, laxRows, laxValid, laxInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
