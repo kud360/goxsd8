@@ -171,9 +171,9 @@ var span = elementOf[Span]("span", nil, DecodeSpan)
 var window = elementOf[Window]("window", nil, DecodeWindow)
 
 // lease is the element lease, of a complex type whose leaves are of
-// xs:dayTimeDuration and xs:yearMonthDuration: a required child of each, the
-// second repeated, an optional attribute of the first and a required one of
-// the second.
+// xs:dayTimeDuration and xs:yearMonthDuration: a required child of the first
+// and a repeated one of the second, an optional attribute of the first and a
+// required one of the second.
 var lease = elementOf[Lease]("lease", nil, DecodeLease)
 
 // elementNamed is the element of elements whose local name is local.
