@@ -80,45 +80,100 @@ func parseDuration(lexical string, _ value.Context) (value.Value, error) {
 	return durationVal{negative: negative, months: months, seconds: seconds}, nil
 }
 
-// durationRejection is the message parseDuration and durationEmitter's
+// durationRejection is the message parseDuration and durationFull's
 // function give a lexical outside xs:duration's lexical space, formatted with
 // that lexical.
 const durationRejection = "%q is not in the lexical space of xs:duration, which cvc-datatype-valid clause 2.1 requires it to be in"
 
-// durationEmitter is the [value.Emitter] of xs:duration's Mapping: the
-// function it emits is parseDuration over the unnamed struct of xs:duration's
-// datatype struct's fields, returning the ·months· and ·seconds· its value
-// holds.
-type durationEmitter struct{}
+// durationEmitter is a duration datatype whose Mapping carries it as its
+// [value.Emitter], each one [New]'s doc names as carrying one, one constant
+// per datatype (Datatypes §3.3.6, §3.4.26, §3.4.27). The zero value is
+// invalid (STYLE T1).
+type durationEmitter uint8
 
-// durationTarget is the one type durationEmitter's Emit answers for: the
-// unnamed struct of the fields package codegen's doc gives xs:duration's
-// datatype struct under "Simple types", which package codec's conversion
-// decodes into.
-var durationTarget = reflect.StructOf([]reflect.StructField{
-	{Name: "Months", Type: reflect.TypeFor[big.Int]()},
-	{Name: "Seconds", Type: reflect.TypeFor[big.Rat]()},
-})
+// The durationEmitters.
+const (
+	durationFull durationEmitter = iota + 1
+	durationYearMonth
+	durationDayTime
+)
 
-// Emit answers ok only for durationTarget, and false for every other target,
-// a named struct of its fields and xs:dayTimeDuration's and
-// xs:yearMonthDuration's structs among them. The function it emits reads the
-// lexical by durationLexical's grammar (§3.3.6.2), byte by byte, without a
-// regular expression: an optional '-', 'P', then fields, each a run of digits
-// and a designator, Y, M and D, then, after a 'T', H, M and S, each at most
-// once and in that order, a fraction on S's alone; at least one field, and at
-// least one after a 'T'. It rejects every other lexical under parseDuration's
-// Rule and message, and maps one it accepts as ·durationMap· does
-// (f-durationMap, §E.2): Months is 12 per year plus the months, and Seconds
-// 86400 per day, 3600 per hour and 60 per minute plus the seconds, each of
-// any length, and a leading '-' negates both. Seconds is read by SetString
-// into a zero value from RatString's form, so that reflect.DeepEqual holds it
-// equal to the one codec reads from Canonical's form.
-func (durationEmitter) Emit(target reflect.Type) (fn string, imports []string, ok bool) {
-	if target != durationTarget {
+// durationShape is a durationEmitter's datatype: its local name, which of
+// ·months· and ·seconds· its values hold, and the messages its Parse gives a
+// lexical outside xs:duration's lexical space and, for a restriction, a
+// duration lexical its built-in pattern facet rejects, each formatted with
+// that lexical.
+type durationShape struct {
+	local                       string
+	months, seconds             bool
+	rejection, patternRejection string
+}
+
+// durationShapes holds, indexed by durationEmitter, its shape; index 0, the
+// invalid durationEmitter, holds none.
+var durationShapes = [...]durationShape{
+	durationFull:      {local: "duration", months: true, seconds: true, rejection: durationRejection},                                                         // §3.3.6
+	durationYearMonth: {local: "yearMonthDuration", months: true, rejection: yearMonthDurationRejection, patternRejection: yearMonthDurationPatternRejection}, // §3.4.26
+	durationDayTime:   {local: "dayTimeDuration", seconds: true, rejection: dayTimeDurationRejection, patternRejection: dayTimeDurationPatternRejection},      // §3.4.27
+}
+
+// shape returns d's durationShape. An invalid d is an internal bug, which
+// panics.
+func (d durationEmitter) shape() durationShape {
+	if d == 0 || int(d) >= len(durationShapes) {
+		panic(fmt.Sprintf("strict: invalid durationEmitter %d", d))
+	}
+	return durationShapes[d]
+}
+
+// target returns the one type d's Emit answers for: the unnamed struct of
+// the fields package codegen's doc gives d's datatype struct under "Simple
+// types", Months where its values hold ·months· and Seconds where they hold
+// ·seconds·, which package codec's conversion decodes into.
+func (d durationEmitter) target() reflect.Type {
+	s := d.shape()
+	var fields []reflect.StructField
+	if s.months {
+		fields = append(fields, reflect.StructField{Name: "Months", Type: reflect.TypeFor[big.Int]()})
+	}
+	if s.seconds {
+		fields = append(fields, reflect.StructField{Name: "Seconds", Type: reflect.TypeFor[big.Rat]()})
+	}
+	return reflect.StructOf(fields)
+}
+
+// Emit answers ok only for target, and false for every other target, a
+// named struct of its fields and the other two durationEmitters' targets
+// among them. The function it emits reads the lexical by durationLexical's
+// grammar (§3.3.6.2), byte by byte, without a regular expression: an optional
+// '-', 'P', then fields, each a run of digits and a designator, Y, M and D,
+// then, after a 'T', H, M and S, each at most once and in that order, a
+// fraction on S's alone; at least one field, and at least one after a 'T'.
+// It rejects every other lexical under d's Parse's Rule and its message for a
+// lexical outside xs:duration's lexical space (cvc-datatype-valid clause
+// 2.1); then, for a restriction, a lexical holding a field of the half its
+// values do not hold, a day-time field for xs:yearMonthDuration and a year
+// or a month ahead of the 'T' for xs:dayTimeDuration, under Parse's message
+// for its built-in pattern facet (clause 1), as Parse checks the two in that
+// order. It maps one it accepts as ·durationMap· does (f-durationMap, §E.2):
+// Months is 12 per year plus the months, and Seconds 86400 per day, 3600 per
+// hour and 60 per minute plus the seconds, each of any length, and a leading
+// '-' negates both; it never consults Canonical, so xs:yearMonthDuration's
+// P0Y, which has none, maps to Months 0. Seconds is read by SetString into a
+// zero value from RatString's form, so that reflect.DeepEqual holds it equal
+// to the one codec reads from Canonical's form.
+func (d durationEmitter) Emit(target reflect.Type) (fn string, imports []string, ok bool) {
+	if target != d.target() {
 		return "", nil, false
 	}
-	return fmt.Sprintf(`func(lexical []byte) (%[1]s, error) {
+	s := d.shape()
+	// monthsStep and secondsStep are the steps adding a field of the
+	// year-month and of the day-time half, each foreign's where the values do
+	// not hold that half.
+	monthsStep := "\t\t\tv.Months.Add(&v.Months, new(big.Int).Mul(r.Num(), big.NewInt(weights[k])))\n"
+	secondsStep := "\t\tseconds.Add(&seconds, r.Mul(&r, new(big.Rat).SetInt64(weights[k])))\n"
+	var b strings.Builder
+	fmt.Fprintf(&b, `func(lexical []byte) (%[1]s, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
 	const ruleDatatypeValid xsderr.Rule = %[2]q
 	var v, zero %[1]s
@@ -144,8 +199,20 @@ func (durationEmitter) Emit(target reflect.Type) (fn string, imports []string, o
 	// carry, fields counts the fields read since 'P' or since 'T', and afterT
 	// is whether a 'T' has been read.
 	next, fields, afterT := 0, 0, false
-	var seconds big.Rat
-	for i < len(lexical) {
+`, target, ruleDatatypeValid, s.rejection)
+	if s.seconds {
+		b.WriteString("\tvar seconds big.Rat\n")
+	}
+	if !s.months || !s.seconds {
+		fmt.Fprintf(&b, "\t// foreign is whether a field has been read of the half\n\t// xs:%s's values do not hold.\n\tforeign := false\n", s.local)
+	}
+	if !s.months {
+		monthsStep = "\t\t\tforeign = true\n"
+	}
+	if !s.seconds {
+		secondsStep = "\t\tforeign = true\n"
+	}
+	fmt.Fprintf(&b, `	for i < len(lexical) {
 		if lexical[i] == 'T' && !afterT {
 			i, next, fields, afterT = i+1, 3, 0, true
 			continue
@@ -157,7 +224,7 @@ func (durationEmitter) Emit(target reflect.Type) (fn string, imports []string, o
 		if i == start {
 			return zero, reject()
 		}
-%[4]s		if i == len(lexical) {
+%[1]s		if i == len(lexical) {
 			return zero, reject()
 		}
 		k := next
@@ -175,26 +242,40 @@ func (durationEmitter) Emit(target reflect.Type) (fn string, imports []string, o
 		r.SetString(string(lexical[start:i]))
 		i, next, fields = i+1, k+1, fields+1
 		if k < 2 {
-			v.Months.Add(&v.Months, new(big.Int).Mul(r.Num(), big.NewInt(weights[k])))
-			continue
+%[2]s			continue
 		}
-		seconds.Add(&seconds, r.Mul(&r, new(big.Rat).SetInt64(weights[k])))
-	}
+%[3]s	}
 	if fields == 0 {
 		return zero, reject()
 	}
-	if negative {
-		v.Months.Neg(&v.Months)
-		seconds.Neg(&seconds)
+`, durationFractionSource, monthsStep, secondsStep)
+	if !s.months || !s.seconds {
+		fmt.Fprintf(&b, `	// A field of that half fails xs:%[1]s's built-in pattern facet
+	// (cvc-datatype-valid clause 1), which Parse checks after the grammar.
+	if foreign {
+		return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %[2]q, lexical)
 	}
-	// Seconds is read by SetString into a zero value from RatString's form,
+`, s.local, s.patternRejection)
+	}
+	b.WriteString("\tif negative {\n")
+	if s.months {
+		b.WriteString("\t\tv.Months.Neg(&v.Months)\n")
+	}
+	if s.seconds {
+		b.WriteString("\t\tseconds.Neg(&seconds)\n")
+	}
+	b.WriteString("\t}\n")
+	if s.seconds {
+		b.WriteString(`	// Seconds is read by SetString into a zero value from RatString's form,
 	// whose every form SetString reads, so its ok is not read.
 	v.Seconds.SetString(seconds.RatString())
-	return v, nil
-}`, durationTarget, ruleDatatypeValid, durationRejection, durationFractionSource), []string{"github.com/kud360/goxsd8/xsderr", "math/big"}, true
+`)
+	}
+	b.WriteString("\treturn v, nil\n}")
+	return b.String(), []string{"github.com/kud360/goxsd8/xsderr", "math/big"}, true
 }
 
-// durationFractionSource is the source of the step of durationEmitter's
+// durationFractionSource is the source of the step of a durationEmitter's
 // function that reads a field's fraction, after its run of digits: a '.' and
 // one or more digits, fraction reporting whether it was read; the field's
 // designator step rejects it on any field but the second.

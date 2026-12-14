@@ -106,4 +106,40 @@
       <xs:attribute name="term" type="xs:duration" use="required"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="notice" type="xs:dayTimeDuration"/>
+  <xs:element name="tenure" type="xs:yearMonthDuration"/>
+  <xs:element name="notices">
+    <xs:simpleType>
+      <xs:list itemType="xs:dayTimeDuration"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="tenures">
+    <xs:simpleType>
+      <xs:list itemType="xs:yearMonthDuration"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="dayless">
+    <xs:simpleType>
+      <xs:restriction base="xs:dayTimeDuration">
+        <xs:pattern value="[^D]*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="yearsOnly">
+    <xs:simpleType>
+      <xs:restriction base="xs:yearMonthDuration">
+        <xs:pattern value="-?P\d+Y"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="lease">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="notice" type="xs:dayTimeDuration"/>
+        <xs:element name="tenure" type="xs:yearMonthDuration" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="grace" type="xs:dayTimeDuration"/>
+      <xs:attribute name="term" type="xs:yearMonthDuration" use="required"/>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

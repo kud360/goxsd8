@@ -4145,7 +4145,8 @@ func stageTest(expr string, stages []appendTest) string {
 
 // facetStages dispatches the facet test on a, the atomic st is declared over,
 // and returns the stages it admits and the patterns of leafStages:
-// patternsAlone for AtomicBool, nil, the collapse and its patterns alone;
+// patternsAlone for AtomicBool, AtomicDayTimeDuration and
+// AtomicYearMonthDuration, nil, the collapse and its patterns alone;
 // boundedStagesOf for AtomicDuration, its patterns and, where st has a bound
 // or an enumeration, its duration stages, nil, the collapse and those
 // patterns alone, where it has none; stringStagesOf for AtomicString, its
@@ -4163,7 +4164,7 @@ func stageTest(expr string, stages []appendTest) string {
 // it has none; and integerStagesOf for every other a fastTarget admits, an
 // integer, sized or AtomicBigInt, its integer stages and patterns.
 func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (chainStages, []*regexp.Regexp, bool, error) {
-	if a == goshape.AtomicBool {
+	if a == goshape.AtomicBool || a == goshape.AtomicDayTimeDuration || a == goshape.AtomicYearMonthDuration {
 		patterns, ok, err := patternsAlone(schema, st)
 		return nil, patterns, ok, err
 	}
@@ -4216,16 +4217,18 @@ func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a gosh
 	return stages, patterns, true, nil
 }
 
-// patternsAlone classifies the effective facets of st, whose Go type is bool,
-// by kind, answering the patterns the fast file runs ahead of an Emitter's
-// function, or ok false where the package doc's "# The Emitter seam" says st
-// gets no fast function. A whiteSpace facet whose {value} is collapse, the
-// {value} xs:boolean fixes, emits no stage but the collapse; each pattern facet, one per
-// derivation step, is one of patterns, the regular expression patternOf
-// compiles from its values, any patternOf refuses declining st; and any other
-// facet, an enumeration, a bound and an assertion among them, declines st. It
-// differs from binaryStagesOf, whose loop it shares, in answering no stage
-// after the Emitter's function, so it reads no governing mapping.
+// patternsAlone classifies the effective facets of st, whose Go type is bool
+// or xs:dayTimeDuration's or xs:yearMonthDuration's datatype struct, by kind,
+// answering the patterns the fast file runs ahead of an Emitter's function,
+// or ok false where the package doc's "# The Emitter seam" says st gets no
+// fast function. A whiteSpace facet whose {value} is collapse, the {value}
+// each of their primitives fixes, emits no stage but the collapse; each
+// pattern facet, one per derivation step, is one of patterns, the regular
+// expression patternOf compiles from its values, any patternOf refuses
+// declining st; and any other facet, an enumeration, a bound and an assertion
+// among them, declines st. It differs from binaryStagesOf, whose loop it
+// shares, in answering no stage after the Emitter's function, so it reads no
+// governing mapping.
 func patternsAlone(schema *xsd.Schema, st *xsd.SimpleType) ([]*regexp.Regexp, bool, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
@@ -4860,9 +4863,10 @@ func fastTarget(a goshape.Atomic) (reflect.Type, bool) {
 }
 
 // fastDatatypes are the Atomics of the datatype structs fastTarget admits, the
-// nine of the package doc's "# The Emitter seam": xs:duration's (Datatypes
-// §3.3.6) and temporalDatatypes.
-var fastDatatypes = append([]goshape.Atomic{goshape.AtomicDuration}, temporalDatatypes...)
+// eleven of the package doc's "# The Emitter seam": xs:duration's,
+// xs:dayTimeDuration's and xs:yearMonthDuration's (Datatypes §3.3.6, §3.4.26,
+// §3.4.27) and temporalDatatypes.
+var fastDatatypes = append([]goshape.Atomic{goshape.AtomicDuration, goshape.AtomicDayTimeDuration, goshape.AtomicYearMonthDuration}, temporalDatatypes...)
 
 // temporalDatatypes are the Atomics of the eight date and time datatypes,
 // xs:dateTime's, xs:time's, xs:date's, xs:gYearMonth's, xs:gYear's,

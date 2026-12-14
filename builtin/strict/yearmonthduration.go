@@ -36,12 +36,10 @@ var errNoYearMonthCanonical = errors.New("yearMonthDuration: zero value has no c
 // yearMonthDurationLexical carries a D or T, so it is the pattern it fails.
 func parseYearMonthDuration(lexical string, _ value.Context) (value.Value, error) {
 	if !durationLexical.MatchString(lexical) {
-		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q is not in the lexical space of xs:duration, the primitive of xs:yearMonthDuration, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, yearMonthDurationRejection, lexical)
 	}
 	if !yearMonthDurationLexical.MatchString(lexical) {
-		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q has a day or time field, so it does not match yearMonthDuration's pattern facet [^DT]*, which cvc-datatype-valid clause 1 requires it to match", lexical)
+		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, yearMonthDurationPatternRejection, lexical)
 	}
 	f := durationFields.FindStringSubmatch(lexical)
 	// f[1]=sign, f[2]=years, f[3]=months; the day/time groups are always empty
@@ -62,6 +60,16 @@ func parseYearMonthDuration(lexical string, _ value.Context) (value.Value, error
 	}
 	return durationVal{negative: negative, months: months, seconds: seconds}, nil
 }
+
+// yearMonthDurationRejection is the message parseYearMonthDuration and
+// durationYearMonth's function give a lexical outside xs:duration's lexical
+// space, formatted with that lexical.
+const yearMonthDurationRejection = "%q is not in the lexical space of xs:duration, the primitive of xs:yearMonthDuration, which cvc-datatype-valid clause 2.1 requires it to be in"
+
+// yearMonthDurationPatternRejection is the message parseYearMonthDuration and
+// durationYearMonth's function give a duration lexical holding a day or time
+// field, formatted with that lexical.
+const yearMonthDurationPatternRejection = "%q has a day or time field, so it does not match yearMonthDuration's pattern facet [^DT]*, which cvc-datatype-valid clause 1 requires it to match"
 
 // canonicalYearMonthDuration is the Mapping.Canonical wrapper
 // (·yearMonthDurationCanonicalMap·, f-yearMonthDurationCanMap, §3.4.26.1/§E.2): a

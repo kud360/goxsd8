@@ -152,6 +152,12 @@ var elements = []element{
 	elementOf("chosen", decodeChosen, DecodeChosen),
 	elementOf("chosenSpans", decodeChosenSpans, DecodeChosenSpans),
 	elementOf("months", decodeMonths, DecodeMonths),
+	elementOf("notice", decodeNotice, DecodeNotice),
+	elementOf("tenure", decodeTenure, DecodeTenure),
+	elementOf("notices", decodeNotices, DecodeNotices),
+	elementOf("tenures", decodeTenures, DecodeTenures),
+	elementOf("dayless", decodeDayless, DecodeDayless),
+	elementOf("yearsOnly", decodeYearsOnly, DecodeYearsOnly),
 }
 
 // span is the element span, of a complex type whose leaves are of
@@ -163,6 +169,12 @@ var span = elementOf[Span]("span", nil, DecodeSpan)
 // month, maxInclusive P30D, and whose required attribute leaf is of
 // beyondMonth, minInclusive P30D.
 var window = elementOf[Window]("window", nil, DecodeWindow)
+
+// lease is the element lease, of a complex type whose leaves are of
+// xs:dayTimeDuration and xs:yearMonthDuration: a required child of the first
+// and a repeated one of the second, an optional attribute of the first and a
+// required one of the second.
+var lease = elementOf[Lease]("lease", nil, DecodeLease)
 
 // elementNamed is the element of elements whose local name is local.
 func elementNamed(t testing.TB, local string) element {
@@ -266,6 +278,11 @@ const (
 	// lexicalForms compares a value's normalized lexical with each member's
 	// canonical form, not its value with each member's.
 	lexicalForms = "compare lexical forms"
+	// builtinDropped runs no stage of xs:dayTimeDuration's or
+	// xs:yearMonthDuration's built-in pattern facet, so a lexical of the
+	// other half, which the Emitter's function rejects too, is charged
+	// cvc-datatype-valid, not cvc-pattern-valid as codec.Decode charges it.
+	builtinDropped = "built-in pattern stage dropped"
 	// regression guards against no misreading.
 	regression = "regression"
 )
@@ -390,6 +407,72 @@ var boundRows = []contentRow{
 	{"months", "P1D P1M", "cvc-type: cvc-maxInclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference + "; " + withoutOk},
 }
 
+// halfRows are issue #4651's rows, under xs:dayTimeDuration, notice's, and
+// xs:yearMonthDuration, tenure's, and their lists, notices' and tenures', and
+// their restrictions by an author's pattern, dayless' [^D]* and yearsOnly's
+// -?P\d+Y, each with codec.Decode's outcome and the misreadings of
+// afterFunction, builtinDropped, rawLexical, canonicalForm, noField, finalT
+// and fieldOrder whose mutation of the fast file it fails under, as run,
+// regression where it failed under none of those: a lexical of the type's
+// half decided, the zero yearMonthDuration P0Y and -P0Y among them; P1Y as a
+// dayTimeDuration and PT1S as a yearMonthDuration, and " PT1S " collapsed
+// first, charged cvc-pattern-valid, the built-in pattern matched ahead of the
+// Emitter's function, as codec.Decode charges them; lexicals outside
+// xs:duration's grammar charged cvc-datatype-valid; and an author's pattern
+// matched beside the built-in one.
+var halfRows = []contentRow{
+	{"notice", "PT1S", "", regression},
+	{"notice", "P1DT1H1M1.5S", "", fieldOrder},
+	{"notice", "PT1M", "", fieldOrder},
+	{"notice", "-PT0S", "", regression},
+	{"notice", " P1D ", "", regression},
+	{"notice", "P1Y", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
+	{"notice", "P1M", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
+	{"notice", "P0Y", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
+	{"notice", "P", "cvc-type: cvc-datatype-valid", noField},
+	{"notice", "PT", "cvc-type: cvc-datatype-valid", finalT},
+	{"notice", "P1DT", "cvc-type: cvc-datatype-valid", finalT},
+	{"notice", "x", "cvc-type: cvc-datatype-valid", regression},
+	{"tenure", "P1Y", "", regression},
+	{"tenure", "P1Y2M", "", regression},
+	{"tenure", "P0Y", "", regression},
+	{"tenure", "-P0Y", "", regression},
+	{"tenure", "-P13M", "", regression},
+	{"tenure", "PT1S", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
+	{"tenure", " PT1S ", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
+	{"tenure", "P1D", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
+	{"tenure", "-PT0S", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
+	{"tenure", "P", "cvc-type: cvc-datatype-valid", noField},
+	{"tenure", "P1M1Y", "cvc-type: cvc-datatype-valid", fieldOrder},
+	{"notices", "PT1S P1D", "", regression},
+	{"notices", "PT1S P1Y", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
+	{"tenures", "P1Y -P0Y", "", regression},
+	{"tenures", "P1Y PT1S", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
+	{"dayless", "PT25H", "", canonicalForm},
+	{"dayless", "P1D", "cvc-type: cvc-pattern-valid", regression},
+	{"dayless", "P1Y", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
+	{"yearsOnly", "P2Y", "", regression},
+	{"yearsOnly", " -P2Y ", "", rawLexical},
+	{"yearsOnly", "P24M", "cvc-type: cvc-pattern-valid", canonicalForm},
+	{"yearsOnly", "PT1S", "cvc-type: cvc-pattern-valid", afterFunction},
+}
+
+// leaseOpen opens lease's document element in no prefix, its required
+// attribute carried.
+const leaseOpen = `<lease xmlns="urn:durations" term=" P1Y "`
+
+// leaseRows are lease's documents, as codecOutcome names codec.Decode's
+// outcome on each: its optional attribute and repeated child absent and
+// present, the zero yearMonthDuration among its leaves, decided; and a leaf
+// of the other half and an absent required attribute, undecided.
+var leaseRows = []struct{ doc, codec string }{
+	{leaseOpen + `><notice>PT1S</notice></lease>`, ""},
+	{leaseOpen + ` grace="-P1DT1H"><notice> P1D </notice><tenure>P0Y</tenure><tenure>-P13M</tenure></lease>`, ""},
+	{leaseOpen + `><notice>P1Y</notice></lease>`, "cvc-type: cvc-pattern-valid"},
+	{`<lease xmlns="urn:durations" term="PT1S"><notice>PT1S</notice></lease>`, "cvc-attribute"},
+	{`<lease xmlns="urn:durations"><notice>PT1S</notice></lease>`, "cvc-complex-type"},
+}
+
 // windowOpen opens window's document element in no prefix, its required
 // attribute carried on the bound.
 const windowOpen = `<window xmlns="urn:durations" after="PT720H"`
@@ -420,13 +503,14 @@ var spanRows = []struct{ doc, codec string }{
 	{`<span xmlns="urn:durations"><length>P1Y</length></span>`, "cvc-complex-type"},
 }
 
-// TestDecode holds each contentRow's and boundRow's element's DecodeN and
-// decodeN, span's DecodeSpan on spanRows and window's DecodeWindow on
-// windowRows, to codec.Decode[N] on strict's backend: codec.Decode's outcome
-// on each document is the row's, a document codec decodes is decided and one
-// it does not is undecided, and decodeN answers each lexical as codec.Decode
-// answers its document, a value reflect.DeepEqual to codec's or an error of
-// the rule codec's cvc-type violation is caused by.
+// TestDecode holds each contentRow's, boundRow's and halfRow's element's
+// DecodeN and decodeN, span's DecodeSpan on spanRows, window's DecodeWindow
+// on windowRows and lease's DecodeLease on leaseRows, to codec.Decode[N] on
+// strict's backend: codec.Decode's outcome on each document is the row's, a
+// document codec decodes is decided and one it does not is undecided, and
+// decodeN answers each lexical as codec.Decode answers its document, a value
+// reflect.DeepEqual to codec's or an error of the rule codec's cvc-type
+// violation is caused by.
 func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
 	check := func(el element, doc []byte, want string) {
@@ -448,11 +532,19 @@ func TestDecode(t *testing.T) {
 		check(el, document(t, row.local, row.lexical), row.codec)
 		disagreements(t, schema, el, row.lexical)
 	}
+	for _, row := range halfRows {
+		el := elementNamed(t, row.local)
+		check(el, document(t, row.local, row.lexical), row.codec)
+		disagreements(t, schema, el, row.lexical)
+	}
 	for _, row := range spanRows {
 		check(span, []byte(row.doc), row.codec)
 	}
 	for _, row := range windowRows {
 		check(window, []byte(row.doc), row.codec)
+	}
+	for _, row := range leaseRows {
+		check(lease, []byte(row.doc), row.codec)
 	}
 }
 
@@ -527,6 +619,7 @@ var seeds = []string{
 	"+P1Y", "p1Y", "P1y", "", " ", "-", "--P1Y", "P-1Y", "P1Y-", "PT1S1M", "P1DT", "P T1S", "P1Y PT", "PTT1S", "P1Y1Y",
 	"P28D", "P29D", "P30D", "P31D", "PT720H", "PT2592000S", "P23M", "P22M31D", "P22M30D", "P22M32D", "P1Y11M", "P365D", "P366D",
 	"-P1M", "-P30D", "-PT1H", "-PT59M59.999S", "P1M P30D", "P12M PT24H", "P1Y P1D",
+	"P1Y2M", "-P0Y", "PT1.5S", "-P1DT1H", " PT1S ", "P0D", "P1DT1M", "PT1H1M",
 }
 
 // TestDifferential holds each element's decodeN to codec.Decode[N] on
@@ -568,6 +661,43 @@ func TestParseDifferential(t *testing.T) {
 		t.Errorf("xs:duration %q: the emitted function answers %v, Parse %v", lexical, err, werr)
 	}
 	t.Logf("%d lexicals: %d disagreements", len(seeds), n)
+}
+
+// TestParseHalfDifferential holds parseNotice and parseTenure, the functions
+// the xs:dayTimeDuration and xs:yearMonthDuration Emitters write, to the
+// Parse of strict's Mapping of each over seeds, as TestParseDifferential
+// holds parsePeriod to xs:duration's: the same Rule and error text on every
+// lexical Parse rejects, P1Y as a dayTimeDuration and PT1S, P1D and P0D as a
+// yearMonthDuration among them, and P1YT and P1DT charged as Parse charges
+// them, the grammar ahead of the half. 0 disagreements.
+func TestParseHalfDifferential(t *testing.T) {
+	for _, tc := range []struct {
+		local string
+		parse func([]byte) error
+	}{
+		{"dayTimeDuration", func(lexical []byte) error { _, err := parseNotice(lexical); return err }},
+		{"yearMonthDuration", func(lexical []byte) error { _, err := parseTenure(lexical); return err }},
+	} {
+		m, ok := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: tc.local})
+		if !ok {
+			t.Fatalf("strict.New() has no Mapping for xs:%s", tc.local)
+		}
+		n := 0
+		for _, lexical := range seeds {
+			err := tc.parse([]byte(lexical))
+			_, werr := m.Parse(lexical, nil)
+			var e, we *xsderr.Error
+			switch {
+			case err != nil && werr != nil && errors.As(err, &e) && errors.As(werr, &we) && e.Rule == we.Rule && err.Error() == werr.Error():
+				continue
+			case err == nil && werr == nil:
+				continue
+			}
+			n++
+			t.Errorf("xs:%s %q: the emitted function answers %v, Parse %v", tc.local, lexical, err, werr)
+		}
+		t.Logf("xs:%s, %d lexicals: %d disagreements", tc.local, len(seeds), n)
+	}
 }
 
 // TestCompareDuration holds compareDuration, the order the fast file's
@@ -651,7 +781,7 @@ func FuzzDifferential(f *testing.F) {
 	for _, lexical := range seeds {
 		f.Add(lexical)
 	}
-	for _, row := range slices.Concat(contentRows, boundRows) {
+	for _, row := range slices.Concat(contentRows, boundRows, halfRows) {
 		f.Add(row.lexical)
 	}
 	schema := parseSchema(f)
@@ -667,18 +797,19 @@ func FuzzDifferential(f *testing.F) {
 	})
 }
 
-// FuzzDecode runs span's and window's checkEntry, and each element's, on
-// fuzzed documents from spanRows', windowRows', contentRows' and boundRows'.
+// FuzzDecode runs span's, window's and lease's checkEntry, and each
+// element's, on fuzzed documents from spanRows', windowRows', leaseRows',
+// contentRows', boundRows' and halfRows'.
 func FuzzDecode(f *testing.F) {
-	for _, row := range slices.Concat(spanRows, windowRows) {
+	for _, row := range slices.Concat(spanRows, windowRows, leaseRows) {
 		f.Add([]byte(row.doc))
 	}
-	for _, row := range slices.Concat(contentRows, boundRows) {
+	for _, row := range slices.Concat(contentRows, boundRows, halfRows) {
 		f.Add(document(f, row.local, row.lexical))
 	}
 	schema := parseSchema(f)
 	f.Fuzz(func(t *testing.T, doc []byte) {
-		for _, el := range append(slices.Clone(elements), span, window) {
+		for _, el := range append(slices.Clone(elements), span, window, lease) {
 			el.check(t, schema, doc)
 		}
 	})
