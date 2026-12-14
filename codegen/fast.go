@@ -4112,33 +4112,32 @@ func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, kind, name str
 	}
 	var wildcard *attributeWildcard
 	if hasWildcard {
-		wildcard = e.attributeWildcardOf(w, uses)
-		wildcard.field = fields[len(fields)-1].name
+		wildcard = e.attributeWildcardOf(w, uses, fields[len(fields)-1].name)
 	}
 	return uses, wildcard, fields[:len(want)], true, nil
 }
 
 // attributeWildcardOf returns the attributeWildcard of w, the {attribute
-// wildcard} of a complex type whose attribute uses are uses, its field unset,
-// so that the DecodeN of a document element of that type decides an
-// attribute no use claims as the package doc's "# The Emitter seam" states
-// for an {attribute wildcard}: as e.schema.AllowsAttributeWildcardName
-// answers for w and the attribute's expanded name, or undecided. Its refused
-// names are listed from the names whose answer is not the namespace test's
-// alone: each of w's DisallowedNames, then each of e.schema.Attributes(),
-// whose names cvc-wildcard clause 2.2's defined reads, first occurrence kept
-// (STYLE D2), less each use's name and the four xsi: names cvc-complex-type
-// clause 2 sets apart, which the DecodeN tests ahead of the wildcard. A
-// listed name is refused where w's {process contents} is lax or strict, since
-// a top-level declaration names it or none admits it, and the DecodeN leaves
-// a match a declaration names undecided rather than assess it
-// (cvc-assess-attr); and, where w is skip, where AllowsAttributeWildcardName
-// answers false. Any other name's answer is AllowsNamespace's for its
-// namespace name, which answers by membership in Namespaces() alone, so
-// others is its answer for a namespace name neither ·absent· nor a member and
-// except the members, ·absent· first as "", whose answer differs; the
-// record's {variety} is never read.
-func (e *emitter) attributeWildcardOf(w xsd.Wildcard, uses []attributeUse) *attributeWildcard {
+// wildcard} of a complex type whose attribute uses are uses, its field the
+// struct field named field, so that the DecodeN of a document element of that
+// type decides an attribute no use claims as the package doc's "# The Emitter
+// seam" states for an {attribute wildcard}: as
+// e.schema.AllowsAttributeWildcardName answers for w and the attribute's
+// expanded name, or undecided. Its refused names are listed from the names
+// whose answer is not the namespace test's alone: each of w's
+// DisallowedNames, then each of e.schema.Attributes(), whose names
+// cvc-wildcard clause 2.2's defined reads, first occurrence kept (STYLE D2),
+// less each use's name and the four xsi: names cvc-complex-type clause 2 sets
+// apart, which the DecodeN tests ahead of the wildcard. A listed name is
+// refused where w's {process contents} is lax or strict, since a top-level
+// declaration names it or none admits it, and the DecodeN leaves a match a
+// declaration names undecided rather than assess it (cvc-assess-attr); and,
+// where w is skip, where AllowsAttributeWildcardName answers false. Any other
+// name's answer is AllowsNamespace's for its namespace name, which answers by
+// membership in Namespaces() alone, so others is its answer for a namespace
+// name neither ·absent· nor a member and except the members, ·absent· first
+// as "", whose answer differs; the record's {variety} is never read.
+func (e *emitter) attributeWildcardOf(w xsd.Wildcard, uses []attributeUse, field string) *attributeWildcard {
 	c := w.NamespaceConstraint()
 	listed := c.DisallowedNames()
 	for _, d := range e.schema.Attributes() {
@@ -4146,7 +4145,7 @@ func (e *emitter) attributeWildcardOf(w xsd.Wildcard, uses []attributeUse) *attr
 			listed = append(listed, d.Name())
 		}
 	}
-	a := &attributeWildcard{}
+	a := &attributeWildcard{field: field}
 	for _, n := range listed {
 		builtin := n.Space == xsd.XMLSchemaInstanceNS && slices.Contains([]string{"type", "nil", "schemaLocation", "noNamespaceSchemaLocation"}, n.Local)
 		if builtin || slices.ContainsFunc(uses, func(u attributeUse) bool { return u.name == n }) {
