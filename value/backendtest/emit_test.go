@@ -351,10 +351,10 @@ func TestCandidateTargets(t *testing.T) {
 	}
 }
 
-// TestDriverNamesReserved pins Run's doc's promise that the driver's own
-// package-level names other than main begin with backendtest: it parses every
-// file driverFiles writes for strict.New()'s emissions, one with an append
-// function among them, and checks each top-level name.
+// TestDriverNamesReserved pins Run's doc's sentence on the driver's
+// package-level names: it parses every file driverFiles writes for
+// strict.New()'s emissions, one with an append function among them, and
+// checks each top-level name against it.
 func TestDriverNamesReserved(t *testing.T) {
 	b := strict.New()
 	targets := candidateTargets()
