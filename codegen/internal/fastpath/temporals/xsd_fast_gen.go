@@ -387,7 +387,7 @@ func DecodeWindow(data []byte) (Window, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						v.Since = &s
+						pointTo(&v.Since, s)
 					case [2]string{"", "every"}:
 						s, err := decodeWindowEvery([]byte(a.Value()))
 						if err != nil {
@@ -437,7 +437,7 @@ func DecodeWindow(data []byte) (Window, error) {
 				if err != nil {
 					return zero, errUndecided
 				}
-				v.At = &s
+				pointTo(&v.At, s)
 			case 2:
 				s, err := decodeWindowMonths(content)
 				if err != nil {
@@ -1251,7 +1251,7 @@ func DecodeSchedule(data []byte) (Schedule, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						v.Opens = &s
+						pointTo(&v.Opens, s)
 					}
 				}
 			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:temporals", "due"):
@@ -1933,7 +1933,7 @@ func DecodeAgenda(data []byte) (Agenda, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						v.Day = &s
+						pointTo(&v.Day, s)
 					}
 				}
 			case depth == 1 && particle == -1 && admitted(n, "urn:temporals", "when"):
@@ -2776,52 +2776,108 @@ func parseMonth(lexical []byte) (struct {
 	return v, nil
 }
 
-// decodeDatesItem collapses the whiteSpace of a lexical, then maps it to a
-// value of type Date.
-func decodeDatesItem(lexical []byte) (Date, error) {
+// decodeDatesItem collapses the whiteSpace of a lexical, then maps it to the
+// unnamed struct of Date's fields.
+func decodeDatesItem(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parseDate2(normalized)
-	return Date(v), err
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}(v), err
 }
 
-// decodeYearsItem collapses the whiteSpace of a lexical, then maps it to a
-// value of type GYear.
-func decodeYearsItem(lexical []byte) (GYear, error) {
+// decodeYearsItem collapses the whiteSpace of a lexical, then maps it to the
+// unnamed struct of GYear's fields.
+func decodeYearsItem(lexical []byte) (struct {
+	Year           big.Int
+	TimezoneOffset *int16
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parseYear(normalized)
-	return GYear(v), err
+	return struct {
+		Year           big.Int
+		TimezoneOffset *int16
+	}(v), err
 }
 
-// decodeWindowEvery collapses the whiteSpace of a lexical, then maps it to a
-// value of type GDay.
-func decodeWindowEvery(lexical []byte) (GDay, error) {
+// decodeWindowEvery collapses the whiteSpace of a lexical, then maps it to the
+// unnamed struct of GDay's fields.
+func decodeWindowEvery(lexical []byte) (struct {
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parseDay(normalized)
-	return GDay(v), err
+	return struct {
+		Day            uint8
+		TimezoneOffset *int16
+	}(v), err
 }
 
-// decodeWindowOpens collapses the whiteSpace of a lexical, then maps it to a
-// value of type DateTime.
-func decodeWindowOpens(lexical []byte) (DateTime, error) {
+// decodeWindowOpens collapses the whiteSpace of a lexical, then maps it to the
+// unnamed struct of DateTime's fields.
+func decodeWindowOpens(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset *int16
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parseInstant(normalized)
-	return DateTime(v), err
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}(v), err
 }
 
-// decodeWindowAt collapses the whiteSpace of a lexical, then maps it to a value
-// of type Time2.
-func decodeWindowAt(lexical []byte) (Time2, error) {
+// decodeWindowAt collapses the whiteSpace of a lexical, then maps it to the
+// unnamed struct of Time2's fields.
+func decodeWindowAt(lexical []byte) (struct {
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset *int16
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parseClock(normalized)
-	return Time2(v), err
+	return struct {
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}(v), err
 }
 
-// decodeWindowMonths collapses the whiteSpace of a lexical, then maps it to a
-// value of type GYearMonth.
-func decodeWindowMonths(lexical []byte) (GYearMonth, error) {
+// decodeWindowMonths collapses the whiteSpace of a lexical, then maps it to the
+// unnamed struct of GYearMonth's fields.
+func decodeWindowMonths(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	TimezoneOffset *int16
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parseYearMonth(normalized)
-	return GYearMonth(v), err
+	return struct {
+		Year           big.Int
+		Month          uint8
+		TimezoneOffset *int16
+	}(v), err
 }
 
 // boundNoonMinInclusive is the {value} of a bound facet of a date or time type,
@@ -2984,12 +3040,22 @@ var boundDeadlinesItem = func() temporalValue {
 	return temporalValue{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
-// decodeDeadlinesItem collapses the whiteSpace of a lexical, maps it to a value
-// of type Date, then compares that value with the bounds of its type's {facets}
-// in the order of Datatypes §D.2.1.
-func decodeDeadlinesItem(lexical []byte) (Date, error) {
+// decodeDeadlinesItem collapses the whiteSpace of a lexical, maps it to the
+// unnamed struct of Date's fields, then compares that value with the bounds of
+// its type's {facets} in the order of Datatypes §D.2.1.
+func decodeDeadlinesItem(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
-	var zero Date
+	var zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}
 	v, err := parseDate2(normalized)
 	if err != nil {
 		return zero, err
@@ -3001,15 +3067,36 @@ func decodeDeadlinesItem(lexical []byte) (Date, error) {
 	case order < 0:
 		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 1900-01-01Z, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
-	return Date(v), nil
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}(v), nil
 }
 
-// decodeScheduleOpens collapses the whiteSpace of a lexical, maps it to a value
-// of type DateTime, then compares that value with the bounds of its type's
-// {facets} in the order of Datatypes §D.2.1.
-func decodeScheduleOpens(lexical []byte) (DateTime, error) {
+// decodeScheduleOpens collapses the whiteSpace of a lexical, maps it to the
+// unnamed struct of DateTime's fields, then compares that value with the bounds
+// of its type's {facets} in the order of Datatypes §D.2.1.
+func decodeScheduleOpens(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset *int16
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
-	var zero DateTime
+	var zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}
 	v, err := parseInstant(normalized)
 	if err != nil {
 		return zero, err
@@ -3021,7 +3108,15 @@ func decodeScheduleOpens(lexical []byte) (DateTime, error) {
 	case order <= 0:
 		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is 2000-01-01T12:00:00Z, but cvc-minExclusive-valid requires a value greater than it", normalized)
 	}
-	return DateTime(v), nil
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}(v), nil
 }
 
 // membersNoonEnumeration is the {value} of an enumeration facet of a date or
@@ -3178,15 +3273,31 @@ var membersLocalNewYear = func() []temporalValue {
 var patternPlainDaysItem = regexp.MustCompile("(?:\\A(?:\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}(?:-00:00)?)\\z)")
 
 // decodePlainDaysItem collapses the whiteSpace of a lexical, matches it against
-// its type's pattern facets, then maps it to a value of type Date.
-func decodePlainDaysItem(lexical []byte) (Date, error) {
+// its type's pattern facets, then maps it to the unnamed struct of Date's
+// fields.
+func decodePlainDaysItem(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
-	var zero Date
+	var zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}
 	if !patternPlainDaysItem.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
 	}
 	v, err := parseDate2(normalized)
-	return Date(v), err
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}(v), err
 }
 
 // membersAgendaDay is the {value} of an enumeration facet of a date or time
@@ -3203,12 +3314,18 @@ var membersAgendaDay = func() []temporalValue {
 	return []temporalValue{member("---01")}
 }()
 
-// decodeAgendaDay collapses the whiteSpace of a lexical, maps it to a value of
-// type GDay, then compares that value with the enumeration of its type's
-// {facets} in the order of Datatypes §D.2.1.
-func decodeAgendaDay(lexical []byte) (GDay, error) {
+// decodeAgendaDay collapses the whiteSpace of a lexical, maps it to the unnamed
+// struct of GDay's fields, then compares that value with the enumeration of its
+// type's {facets} in the order of Datatypes §D.2.1.
+func decodeAgendaDay(lexical []byte) (struct {
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
-	var zero GDay
+	var zero struct {
+		Day            uint8
+		TimezoneOffset *int16
+	}
 	v, err := parseDay(normalized)
 	if err != nil {
 		return zero, err
@@ -3222,7 +3339,10 @@ func decodeAgendaDay(lexical []byte) (GDay, error) {
 	}) {
 		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
 	}
-	return GDay(v), nil
+	return struct {
+		Day            uint8
+		TimezoneOffset *int16
+	}(v), nil
 }
 
 // membersAgendaWhen is the {value} of an enumeration facet of a date or time
@@ -3239,12 +3359,22 @@ var membersAgendaWhen = func() []temporalValue {
 	return []temporalValue{member("09:00:00Z")}
 }()
 
-// decodeAgendaWhen collapses the whiteSpace of a lexical, maps it to a value of
-// type Time2, then compares that value with the enumeration of its type's
-// {facets} in the order of Datatypes §D.2.1.
-func decodeAgendaWhen(lexical []byte) (Time2, error) {
+// decodeAgendaWhen collapses the whiteSpace of a lexical, maps it to the
+// unnamed struct of Time2's fields, then compares that value with the
+// enumeration of its type's {facets} in the order of Datatypes §D.2.1.
+func decodeAgendaWhen(lexical []byte) (struct {
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset *int16
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
-	var zero Time2
+	var zero struct {
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}
 	v, err := parseClock(normalized)
 	if err != nil {
 		return zero, err
@@ -3258,7 +3388,12 @@ func decodeAgendaWhen(lexical []byte) (Time2, error) {
 	}) {
 		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
 	}
-	return Time2(v), nil
+	return struct {
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}(v), nil
 }
 
 // errUndecided is the error of each Decode function on a document it does
@@ -3332,6 +3467,14 @@ func whiteSpaceOnly(data string) bool {
 		}
 	}
 	return true
+}
+
+// pointTo sets *p to the address of s. A staged function over a datatype
+// struct returns the unnamed struct of its fields, which no &s turns into a
+// pointer to the field's named struct; pointTo infers that struct, the one
+// the field holds, from p, whichever package declares it.
+func pointTo[T any](p **T, s T) {
+	*p = &s
 }
 
 // nextItem returns the first item of lexical, a list's lexical, and the bytes

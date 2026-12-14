@@ -1595,18 +1595,28 @@ func TestEmitFastTemporalBounds(t *testing.T) {
 			violated("ruleMaxInclusiveValid", "17:00:00Z", "maxInclusive", "cvc-maxInclusive-valid", "less than or equal to"),
 		}, nil},
 		{"child gYearMonth maxInclusive", elementOnlyDecl("", childOf(`<xs:restriction base="xs:gYearMonth"><xs:maxInclusive value="2000-02"/></xs:restriction>`), attribute), []string{
-			"func decodeOI(lexical []byte) (GYearMonth, error) {",
+			"func decodeOI(lexical []byte) (struct {",
+			"	Year           big.Int",
+			"	Month          uint8",
+			"	TimezoneOffset *int16",
+			"}, error) {",
 			"\tat := instant(&v.Year, &v.Month, nil, nil, nil, nil, v.TimezoneOffset)",
 			"\tswitch order, ok := compareInstant(at, boundOI.at, v.TimezoneOffset != nil, boundOI.zoned); {",
 			violated("ruleMaxInclusiveValid", "2000-02", "maxInclusive", "cvc-maxInclusive-valid", "less than or equal to"),
 		}, nil},
 		{"attribute gDay minInclusive", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:gDay"><xs:minInclusive value="---15"/></xs:restriction>`)), []string{
-			"func decodeOK(lexical []byte) (GDay, error) {",
+			"func decodeOK(lexical []byte) (struct {",
+			"	Day            uint8",
+			"	TimezoneOffset *int16",
+			"}, error) {",
 			"\tat := instant(nil, nil, &v.Day, nil, nil, nil, v.TimezoneOffset)",
 			violated("ruleMinInclusiveValid", "---15", "minInclusive", "cvc-minInclusive-valid", "greater than or equal to"),
 		}, nil},
 		{"list of gYear inherited bounds", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction><xs:simpleType><xs:restriction base="xs:gYear"><xs:minInclusive value="1900"/></xs:restriction></xs:simpleType><xs:maxExclusive value="2000"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, []string{
-			"func decodeLItem(lexical []byte) (GYear, error) {",
+			"func decodeLItem(lexical []byte) (struct {",
+			"	Year           big.Int",
+			"	TimezoneOffset *int16",
+			"}, error) {",
 			"\tat := instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset)",
 			"\tswitch order, ok := compareInstant(at, boundLItem.at, v.TimezoneOffset != nil, boundLItem.zoned); {",
 			violated("ruleMinInclusiveValid", "1900", "minInclusive", "cvc-minInclusive-valid", "greater than or equal to"),
@@ -2241,6 +2251,97 @@ func TestEmitFastAliasedEntry(t *testing.T) {
 		"func DecodeY(data []byte) (Y, error) {",
 	}, nil)
 	checkPackages(t, []string{"example.com/m/a", "example.com/m/c"}, [][]string{{srcs[0], fast[0]}, {srcs[1], fast[1]}})
+}
+
+// TestEmitFastAliasedDatatypes pins the staged function over a datatype
+// struct, which returns the unnamed struct of its fields and never the struct
+// xsd_gen.go declares: c imports shared.xsd's e from a, aliasing E = a.E, and
+// its fast file still declares DecodeE over the alias, and a's and c's files
+// type-check together, where e reaches a datatype struct through a child, an
+// attribute use or a list item, c declaring no such struct of its own or,
+// its own z, o or o's k reaching one, its own, and where c's own o reaches e
+// by <element ref>. Each of the rows from "child xs:date" to "named type"
+// fails the type check when the staged function returns the declared struct,
+// with undefined: Date or cannot use Date as a.Date; the "guard" rows
+// type-check either way, and a withholding of every aliased DecodeE fails
+// each row's DecodeE line. The single-target rows pin pointTo: an optional
+// child or attribute use of a datatype struct stores through it, and one of
+// int32 by &s, pointTo then unrendered.
+func TestEmitFastAliasedDatatypes(t *testing.T) {
+	child := func(d string) string {
+		return `<xs:element name="e"><xs:complexType><xs:sequence>` + d + `</xs:sequence></xs:complexType></xs:element>`
+	}
+	of := func(typ string) string { return child(`<xs:element name="d" type="` + typ + `"/>`) }
+	const z = `<xs:element name="z" type="xs:date"/>`
+	const ref = `<xs:element name="o" xmlns:s="urn:s"><xs:complexType><xs:sequence><xs:element ref="s:e"/></xs:sequence></xs:complexType></xs:element>`
+	const list = `<xs:element name="e"><xs:simpleType><xs:list itemType="xs:date"/></xs:simpleType></xs:element>`
+	type row struct {
+		name, e, c string
+		lines      []string
+	}
+	rows := []row{
+		{"child xs:date", of("xs:date"), "", nil},
+		{"child xs:duration", of("xs:duration"), "", nil},
+		{"child restricted date", child(`<xs:element name="d"><xs:simpleType><xs:restriction base="xs:date"><xs:minInclusive value="2000-01-01"/></xs:restriction></xs:simpleType></xs:element>`), "", nil},
+		{"optional child date", child(`<xs:element name="d" type="xs:date" minOccurs="0"/>`), "", []string{"\t\t\t\tpointTo(&v.D, s)"}},
+		{"repeated child date", child(`<xs:element name="d" type="xs:date" maxOccurs="unbounded"/>`), "", []string{"\t\t\t\tv.D = append(v.D, s)"}},
+		{"child date, own z", of("xs:date"), z, []string{"func DecodeZ(data []byte) (Z, error) {"}},
+		{"child date, own o's k", of("xs:date"), elementOnlyDecl("", `<xs:element name="k" type="xs:date"/>`, ""), []string{"func DecodeO(data []byte) (O, error) {"}},
+		{"child date, own o's ref", of("xs:date"), ref, []string{"func DecodeO(data []byte) (O, error) {"}},
+		{"simple date, own o's ref", `<xs:element name="e" type="xs:date"/>`, ref, []string{"func DecodeO(data []byte) (O, error) {"}},
+		{"list of date", list, "", nil},
+		{"list of date, own z", list, z, []string{"func DecodeZ(data []byte) (Z, error) {"}},
+		{"list of duration enumeration", `<xs:element name="e"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="xs:duration"/></xs:simpleType><xs:enumeration value="P1D P1M"/></xs:restriction></xs:simpleType></xs:element>`, "", nil},
+		{"empty content optional attribute date", `<xs:element name="e"><xs:complexType><xs:attribute name="d" type="xs:date"/></xs:complexType></xs:element>`, "", []string{"\t\t\t\t\t\tpointTo(&v.D, s)"}},
+		{"empty content required attribute date", `<xs:element name="e"><xs:complexType><xs:attribute name="d" type="xs:date" use="required"/></xs:complexType></xs:element>`, "", []string{"\t\t\t\t\t\tv.D = s"}},
+		{"element-only attribute date", `<xs:element name="e"><xs:complexType><xs:sequence><xs:element name="x" type="xs:int"/></xs:sequence><xs:attribute name="d" type="xs:date"/></xs:complexType></xs:element>`, "", []string{"\t\t\t\t\t\tpointTo(&v.D, s)"}},
+		{"named type", `<xs:complexType name="T"><xs:sequence><xs:element name="d" type="xs:date"/></xs:sequence></xs:complexType><xs:element name="e" type="T"/>`, "", nil},
+		{"guard: child xs:integer", of("xs:integer"), "", nil},
+		{"guard: simple date", `<xs:element name="e" type="xs:date"/>`, "", nil},
+		{"guard: restricted simple date", `<xs:element name="e"><xs:simpleType><xs:restriction base="xs:date"><xs:minInclusive value="2000-01-01"/></xs:restriction></xs:simpleType></xs:element>`, "", nil},
+		{"guard: child xs:integer, own o's ref", of("xs:integer"), ref, []string{"func DecodeO(data []byte) (O, error) {"}},
+	}
+	for _, typ := range []string{"xs:dateTime", "xs:time", "xs:gYearMonth", "xs:gYear", "xs:gMonthDay", "xs:gDay", "xs:gMonth", "xs:dayTimeDuration", "xs:yearMonthDuration"} {
+		rows = append(rows, row{"child " + typ, of(typ), "", nil})
+	}
+	for _, tc := range rows {
+		t.Run(tc.name, func(t *testing.T) {
+			docs := []schemaDoc{
+				{location: "shared.xsd", targetNamespace: "urn:s", body: tc.e},
+				{location: "a.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="x" type="xs:string"/>`},
+				{location: "c.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="y" type="xs:int"/>` + tc.c},
+			}
+			root := moduleTempDir(t)
+			targets := []Target{
+				{Schema: parseDocs(t, "a.xsd", docs), Dir: filepath.Join(root, "a"), Package: "a", Backend: strict.New()},
+				{Schema: parseDocs(t, "c.xsd", docs), Dir: filepath.Join(root, "c"), Package: "c", Backend: strict.New()},
+			}
+			srcs := generateAll(t, targets)
+			fast := []string{read(t, filepath.Join(targets[0].Dir, fastFileName)), read(t, filepath.Join(targets[1].Dir, fastFileName))}
+			assertLines(t, "c's file", srcs[1], []string{"type E = a.E"}, nil)
+			assertLines(t, "a's fast file", fast[0], []string{"func DecodeE(data []byte) (E, error) {"}, nil)
+			assertLines(t, "c's fast file", fast[1], append([]string{"func DecodeE(data []byte) (E, error) {", "func DecodeY(data []byte) (Y, error) {"}, tc.lines...), nil)
+			checkPackages(t, []string{"example.com/m/a", "example.com/m/c"}, [][]string{{srcs[0], fast[0]}, {srcs[1], fast[1]}})
+		})
+	}
+	for _, tc := range []struct {
+		name, body    string
+		lines, absent []string
+	}{
+		{"single target: optional child date", elementOnlyDecl("", `<xs:element name="d" type="xs:date" minOccurs="0"/>`, ""), []string{"\t\t\t\tpointTo(&v.D, s)", "func pointTo[T any](p **T, s T) {"}, []string{"v.D = &s"}},
+		{"single target: optional attribute date", emptyDecl(`<xs:attribute name="d" type="xs:date"/>`), []string{"\t\t\t\t\t\tpointTo(&v.D, s)", "func pointTo[T any](p **T, s T) {"}, []string{"v.D = &s"}},
+		{"single target: optional child int", elementOnlyDecl("", `<xs:element name="d" type="xs:int" minOccurs="0"/>`, ""), []string{"\t\t\t\tv.D = &s"}, []string{"pointTo"}},
+		{"single target: optional attribute int", emptyDecl(`<xs:attribute name="d" type="xs:int"/>`), []string{"\t\t\t\t\t\tv.D = &s"}, []string{"pointTo"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, readmeLayout+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, append([]string{"func DecodeO(data []byte) (O, error) {"}, tc.lines...), tc.absent)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
+	}
 }
 
 // TestEmitFastAliasedWildcard pins the wildcard wrapper paragraph's import
