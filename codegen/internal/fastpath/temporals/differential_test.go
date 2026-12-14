@@ -313,8 +313,9 @@ var windowRows = []struct{ doc, codec string }{
 }
 
 // boundRow is a contentRow of an element whose type has a bound or an
-// enumeration, and the misreading of the order or the equality of Datatypes
-// §D.2.1 its outcome fails under, regression where it guards against none.
+// enumeration, and a misreading of Datatypes' order or equality whose
+// mutation of the fast file its outcome fails under, regression where it
+// fails under none of the misreadings below.
 type boundRow struct {
 	contentRow
 	guard string
@@ -353,7 +354,7 @@ const (
 	regression = "regression"
 )
 
-// boundRows are issue #4604's guard rows and their regression neighbours,
+// boundRows are issue #4604's guard rows and their neighbours,
 // the bound of each noon element 2000-01-01T12:00:00Z and of each local one
 // 2000-01-01T12:00:00, each with codec.Decode's outcome: a value incomparable
 // with its bound, within 14 hours of it, the edge included, under each bound
@@ -361,9 +362,7 @@ const (
 // from a timezoned bound that its order satisfies, accepted; dates whose
 // years lie past int64's range, or whose timeline does, decided as codec
 // decides them; and a value equal to its bound across the timezone divide,
-// rejected by the exclusive bounds and accepted by the inclusive ones. The
-// order-rejected rows outside the window, the neighbours of the window's
-// edge and each other bounded type's rows are regression rows.
+// rejected by the exclusive bounds and accepted by the inclusive ones.
 var boundRows = []boundRow{
 	{contentRow{"noonMaxInclusive", "2000-01-01T11:00:00", "cvc-type: cvc-maxInclusive-valid"}, absentAsZone},
 	{contentRow{"noonMaxExclusive", "2000-01-01T11:00:00", "cvc-type: cvc-maxExclusive-valid"}, absentAsZone},
@@ -377,8 +376,8 @@ var boundRows = []boundRow{
 	{contentRow{"noonMaxExclusive", "1999-12-31T22:00:00", "cvc-type: cvc-maxExclusive-valid"}, openWindow},
 	{contentRow{"noonMinInclusive", "2000-01-02T02:00:00", "cvc-type: cvc-minInclusive-valid"}, openWindow},
 	{contentRow{"noonMinExclusive", "2000-01-02T02:00:00", "cvc-type: cvc-minExclusive-valid"}, openWindow},
-	{contentRow{"noonMaxInclusive", "1999-12-31T21:59:59", ""}, regression},
-	{contentRow{"noonMinInclusive", "2000-01-02T02:00:01", ""}, regression},
+	{contentRow{"noonMaxInclusive", "1999-12-31T21:59:59", ""}, mismatchIncomparable},
+	{contentRow{"noonMinInclusive", "2000-01-02T02:00:01", ""}, mismatchIncomparable},
 	{contentRow{"noonMaxInclusive", "1999-12-31T12:00:00", ""}, mismatchIncomparable},
 	{contentRow{"noonMaxExclusive", "1999-12-31T12:00:00", ""}, mismatchIncomparable},
 	{contentRow{"noonMinInclusive", "2000-01-02T12:00:00", ""}, mismatchIncomparable},
@@ -397,7 +396,7 @@ var boundRows = []boundRow{
 	{contentRow{"office", "08:59:59", "cvc-type: cvc-minInclusive-valid"}, regression},
 	{contentRow{"office", "16:59:59", ""}, regression},
 	{contentRow{"office", "17:00:00", "cvc-type: cvc-maxExclusive-valid"}, regression},
-	{contentRow{"office", "15:59:59Z", "cvc-type: cvc-minInclusive-valid"}, regression},
+	{contentRow{"office", "15:59:59Z", "cvc-type: cvc-minInclusive-valid"}, absentAsZone},
 	{contentRow{"office", "24:00:00", "cvc-type: cvc-minInclusive-valid"}, regression},
 	{contentRow{"quarter", "2000-01", ""}, regression},
 	{contentRow{"quarter", "1999-12", "cvc-type: cvc-minExclusive-valid"}, regression},
@@ -406,25 +405,25 @@ var boundRows = []boundRow{
 	{contentRow{"century", "1901", ""}, regression},
 	{contentRow{"century", "1900", "cvc-type: cvc-minInclusive-valid"}, regression},
 	{contentRow{"century", "2001", "cvc-type: cvc-maxInclusive-valid"}, regression},
-	{contentRow{"spring", "--03-20", ""}, regression},
+	{contentRow{"spring", "--03-20", ""}, mismatchIncomparable},
 	{contentRow{"spring", "--06-21", "cvc-type: cvc-maxExclusive-valid"}, regression},
-	{contentRow{"spring", "--06-20Z", ""}, regression},
+	{contentRow{"spring", "--06-20Z", ""}, mismatchIncomparable},
 	{contentRow{"payday", "---28", ""}, regression},
 	{contentRow{"payday", "---29", "cvc-type: cvc-maxInclusive-valid"}, regression},
 	{contentRow{"winter", "--02", ""}, regression},
 	{contentRow{"winter", "--03", "cvc-type: cvc-maxInclusive-valid"}, regression},
-	{contentRow{"winter", "--02Z", "cvc-type: cvc-maxInclusive-valid"}, regression},
-	{contentRow{"deadlines", "1900-01-01Z 2000-01-01", ""}, regression},
+	{contentRow{"winter", "--02Z", "cvc-type: cvc-maxInclusive-valid"}, absentAsZone},
+	{contentRow{"deadlines", "1900-01-01Z 2000-01-01", ""}, mismatchIncomparable},
 	{contentRow{"deadlines", "2000-01-01 1899-12-31Z", "cvc-type: cvc-minInclusive-valid"}, regression},
-	{contentRow{"deadlines", "1900-01-01", "cvc-type: cvc-minInclusive-valid"}, regression},
+	{contentRow{"deadlines", "1900-01-01", "cvc-type: cvc-minInclusive-valid"}, absentAsZone},
 }
 
-// enumerationRows are issue #4633's guard rows and their regression
-// neighbours, each with codec.Decode's outcome: a value equal to a member it
-// is not identical to, its offset differing, accepted; a timezone-less value
-// against a timezoned member whose timeline it shares with the absent offset
-// read as Z, and a timezoned value against such a timezone-less member,
-// rejected, as is a value 14 hours from a member of the other zoning, which
+// enumerationRows are issue #4633's guard rows and their neighbours, each
+// with codec.Decode's outcome: a value equal to a member it is not identical
+// to, its offset differing, accepted; a timezone-less value against a
+// timezoned member whose timeline it shares with the absent offset read as
+// Z, and a timezoned value against such a timezone-less member, rejected, as
+// is a value 14 hours from a member of the other zoning, which
 // compareInstant answers order 0 with ok false; a list equal to a member
 // only where each item equals the member's item at its position, so a
 // member's items reordered, or repeated, are rejected; endOfDayFrag members
@@ -432,11 +431,9 @@ var boundRows = []boundRow{
 // enumeration beside a bound and beside a pattern, and a list whose item's
 // pattern rejects the canonical form of a member's item, which the
 // enumeration variable maps by the item's Emitter function, never by its
-// pattern stage. Each row's guard is a misreading its outcome was run
-// against, as a mutation of the emitted stage, and failed under; a year
-// truncated to int64 maps both sides of a comparison alike, so only a value
-// whose year differs from a member's by 2^64, -81553255926290448383 against
-// -99999999999999999999, guards against it.
+// pattern stage. A year truncated to int64 maps both sides of a comparison
+// alike, so only a value whose year differs from a member's by 2^64,
+// -81553255926290448383 against -99999999999999999999, guards against it.
 var enumerationRows = []boundRow{
 	{contentRow{"noonEnumeration", "2000-01-01T12:00:00Z", ""}, lexicalForms},
 	{contentRow{"noonEnumeration", "2000-01-01T07:00:00-05:00", ""}, localFields},
@@ -445,15 +442,15 @@ var enumerationRows = []boundRow{
 	{contentRow{"noonEnumeration", "2000-01-01T24:00:00", ""}, lexicalForms},
 	{contentRow{"noonEnumeration", "2000-01-02T00:00:00Z", "cvc-type: cvc-enumeration-valid"}, absentAsZone},
 	{contentRow{"noonEnumeration", "2000-01-01T00:00:00Z", ""}, regression},
-	{contentRow{"noonEnumeration", "2000-01-01T00:00:00+00:00", ""}, regression},
+	{contentRow{"noonEnumeration", "2000-01-01T00:00:00+00:00", ""}, lexicalForms},
 	{contentRow{"noonEnumeration", "-99999999999999999999-01-01T00:00:00", ""}, regression},
-	{contentRow{"noonEnumeration", "-99999999999999999999-01-01T00:00:00Z", "cvc-type: cvc-enumeration-valid"}, regression},
-	{contentRow{"noonEnumeration", "2000-01-01T12:00:01Z", "cvc-type: cvc-enumeration-valid"}, regression},
+	{contentRow{"noonEnumeration", "-99999999999999999999-01-01T00:00:00Z", "cvc-type: cvc-enumeration-valid"}, absentAsZone},
+	{contentRow{"noonEnumeration", "2000-01-01T12:00:01Z", "cvc-type: cvc-enumeration-valid"}, equalWithoutOk},
 	{contentRow{"zuluNoon", "2000-01-01T12:00:00", "cvc-type: cvc-enumeration-valid"}, absentAsZone},
 	{contentRow{"zuluNoon", "1999-12-31T22:00:00", "cvc-type: cvc-enumeration-valid"}, equalWithoutOk},
 	{contentRow{"zuluNoon", "2000-01-02T02:00:00", "cvc-type: cvc-enumeration-valid"}, equalWithoutOk},
 	{contentRow{"zuluNoon", "1999-12-31T21:59:59", "cvc-type: cvc-enumeration-valid"}, regression},
-	{contentRow{"zuluNoon", "2000-01-01T15:00:00", "cvc-type: cvc-enumeration-valid"}, regression},
+	{contentRow{"zuluNoon", "2000-01-01T15:00:00", "cvc-type: cvc-enumeration-valid"}, equalWithoutOk},
 	{contentRow{"zuluNoon", "2000-01-01T11:00:00-01:00", ""}, localFields},
 	{contentRow{"holiday", "2000-12-25", ""}, regression},
 	{contentRow{"holiday", "2000-12-25Z", "cvc-type: cvc-enumeration-valid"}, absentAsZone},
@@ -462,13 +459,13 @@ var enumerationRows = []boundRow{
 	{contentRow{"bell", "00:00:00", ""}, regression},
 	{contentRow{"bell", "24:00:00", ""}, lexicalForms},
 	{contentRow{"bell", "17:30:00Z", ""}, localFields},
-	{contentRow{"bell", "12:30:00", "cvc-type: cvc-enumeration-valid"}, regression},
+	{contentRow{"bell", "12:30:00", "cvc-type: cvc-enumeration-valid"}, equalWithoutOk},
 	{contentRow{"term", "2000-09", ""}, regression},
 	{contentRow{"term", "2000-09Z", "cvc-type: cvc-enumeration-valid"}, absentAsZone},
 	{contentRow{"term", "2000-10", "cvc-type: cvc-enumeration-valid"}, regression},
 	{contentRow{"era", "-99999999999999999999", ""}, regression},
-	{contentRow{"era", "18446744073709551617Z", ""}, regression},
-	{contentRow{"era", "0001", "cvc-type: cvc-enumeration-valid"}, regression},
+	{contentRow{"era", "18446744073709551617Z", ""}, int64Timeline},
+	{contentRow{"era", "0001", "cvc-type: cvc-enumeration-valid"}, int64Timeline},
 	{contentRow{"era", "-81553255926290448383", "cvc-type: cvc-enumeration-valid"}, truncatedYear},
 	{contentRow{"era", "18446744073709551617", "cvc-type: cvc-enumeration-valid"}, absentAsZone},
 	{contentRow{"era", "-100000000000000000000", "cvc-type: cvc-minInclusive-valid"}, regression},
@@ -477,7 +474,7 @@ var enumerationRows = []boundRow{
 	{contentRow{"ides", "---15Z", ""}, regression},
 	{contentRow{"ides", "---15+00:00", ""}, lexicalForms},
 	{contentRow{"ides", "---15", "cvc-type: cvc-enumeration-valid"}, absentAsZone},
-	{contentRow{"ides", "---15-00:00", ""}, regression},
+	{contentRow{"ides", "---15-00:00", ""}, lexicalForms},
 	{contentRow{"harvest", " --10 ", ""}, regression},
 	{contentRow{"harvest", "--11", "cvc-type: cvc-enumeration-valid"}, regression},
 	{contentRow{"harvest", "--09Z", "cvc-type: cvc-pattern-valid"}, regression},
@@ -489,13 +486,13 @@ var enumerationRows = []boundRow{
 	{contentRow{"meetings", "2000-01-01T12:00:00Z 2000-01-01T12:00:00Z", "cvc-type: cvc-enumeration-valid"}, anyMemberItem},
 	{contentRow{"meetings", "2000-01-01T12:00:00", "cvc-type: cvc-enumeration-valid"}, absentAsZone},
 	{contentRow{"meetings", "1999-12-31T22:00:00", "cvc-type: cvc-enumeration-valid"}, equalWithoutOk},
-	{contentRow{"meetings", "2000-01-01T13:00:00+01:00", ""}, regression},
+	{contentRow{"meetings", "2000-01-01T13:00:00+01:00", ""}, localFields},
 	{contentRow{"meetings", "", ""}, regression},
 	{contentRow{"eras", "-99999999999999999999 2000", ""}, regression},
 	{contentRow{"eras", "-81553255926290448383 2000", "cvc-type: cvc-enumeration-valid"}, truncatedYear},
-	{contentRow{"eras", "-99999999999999999999 2000Z", "cvc-type: cvc-enumeration-valid"}, regression},
+	{contentRow{"eras", "-99999999999999999999 2000Z", "cvc-type: cvc-enumeration-valid"}, absentAsZone},
 	{contentRow{"eras", "2000 -99999999999999999999", "cvc-type: cvc-enumeration-valid"}, anyMemberItem},
-	{contentRow{"plainDays", "2000-01-01-00:00 2000-01-02", ""}, regression},
+	{contentRow{"plainDays", "2000-01-01-00:00 2000-01-02", ""}, lexicalForms},
 	{contentRow{"plainDays", "2000-01-01+00:00 2000-01-02", "cvc-type: cvc-pattern-valid"}, regression},
 	{contentRow{"plainDays", "2000-01-02 2000-01-01-00:00", "cvc-type: cvc-enumeration-valid"}, anyMemberItem},
 }
