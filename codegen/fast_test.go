@@ -382,8 +382,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"decimal fractionDigits past int32", restrict("xs:decimal", `<xs:fractionDigits value="2147483648"/>`), strict.New()},
 		{"child list", elementOnlyDecl("", childOf(`<xs:list itemType="xs:boolean"/>`), attribute), strict.New()},
 		{"attribute list", elementOnlyDecl("", child, attributeOf(`<xs:list itemType="xs:boolean"/>`)), strict.New()},
-		{"list of gYear enumeration", restrictList("xs:gYear", `<xs:enumeration value="2000"/>`), strict.New()},
-		{"list of date enumeration", restrictList("xs:date", `<xs:enumeration value="2000-01-01"/>`), strict.New()},
+		{"list of date enumeration canonical form refused", restrictList("xs:date", `<xs:enumeration value="2000-01-01-00:00"/>`), value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01Z")})},
 		{"date explicitTimezone required", restrict("xs:date", `<xs:explicitTimezone value="required"/>`), strict.New()},
 		{"date explicitTimezone prohibited", restrict("xs:date", `<xs:explicitTimezone value="prohibited"/>`), strict.New()},
 		{"date enumeration canonical form refused", restrict("xs:date", `<xs:enumeration value="2000-01-01-00:00"/>`), value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01Z")})},
@@ -1524,7 +1523,13 @@ func TestEmitFastTemporalBounds(t *testing.T) {
 // equals a member beside its bound tests, and type-checks with xsd_gen.go. The
 // last row's list has an enumeration of its own beside its item's, each stage
 // declaring its rule constant in its own function, decodeL and decodeLItem, so
-// neither name is declared twice.
+// neither name is declared twice. Its list of gYear and list of date rows, the
+// rows TestEmitFastNone held declined before them, get the enumeration
+// variable mapping each member's items through the item's Emitter function to
+// temporalValues at package initialization, one member of no items among
+// them, and the temporalValue of each of v's items computed ahead of the
+// members, with instant and compareInstant rendered for a list whose item has
+// no bound: the gYear row fails to type-check without them.
 func TestEmitFastEnumerations(t *testing.T) {
 	const rule = "\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\""
 	for _, tc := range []struct {
@@ -1576,6 +1581,22 @@ func TestEmitFastEnumerations(t *testing.T) {
 		{"list of token enumeration", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:token"><xs:enumeration value="a"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType></xs:element>`, []string{
 			"func decodeLItem(lexical []byte) (string, error) {", rule,
 			"\tif v != \"a\" {",
+		}},
+		{"list of gYear enumeration", restrictList("xs:gYear", `<xs:enumeration value="2000 2001Z"/><xs:enumeration value=""/>`), []string{
+			"var enumerationL = func() [][]temporalValue {",
+			"\t\tv, err := parseL([]byte(form))",
+			"\t\treturn temporalValue{instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}",
+			"\t\t{item(\"2000\"), item(\"2001Z\")},",
+			"\t\t{},",
+			"func decodeL(lexical []byte) (L, error) {", rule,
+			"\titems := make([]temporalValue, len(v))",
+			"\t\titems[i] = temporalValue{instant(&v[i].Year, nil, nil, nil, nil, nil, v[i].TimezoneOffset), v[i].TimezoneOffset != nil}",
+			"func compareInstant(v, bound *big.Rat, vZoned, boundZoned bool) (order int, ok bool) {",
+		}},
+		{"list of date enumeration", restrictList("xs:date", `<xs:enumeration value="2000-01-01-00:00"/>`), []string{
+			"\t\treturn temporalValue{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}",
+			"\t\t{item(\"2000-01-01Z\")},",
+			"\t\titems[i] = temporalValue{instant(&v[i].Year, &v[i].Month, &v[i].Day, nil, nil, nil, v[i].TimezoneOffset), v[i].TimezoneOffset != nil}",
 		}},
 		{"enumerated list of int enumeration", `<xs:element name="l"><xs:simpleType><xs:restriction><xs:simpleType><xs:list><xs:simpleType><xs:restriction base="xs:int"><xs:enumeration value="1"/><xs:enumeration value="2"/></xs:restriction></xs:simpleType></xs:list></xs:simpleType><xs:enumeration value="1 2"/></xs:restriction></xs:simpleType></xs:element>`, []string{
 			"func decodeLItem(lexical []byte) (int32, error) {",

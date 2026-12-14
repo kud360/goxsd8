@@ -724,9 +724,11 @@ func (s countStage) source(string, string, reflect.Type) (decl, test string, imp
 // Cmp for big.Int and big.Rat, by bytes.Equal for []byte, octets compared
 // as octets, and for float32 and float64, whose equality and identity part
 // at NaN and -0, every item by == or every item by identity, its bits with
-// every NaN one, never a mix. It is the stage however many members it holds,
-// none among them, under which every list fails it, as codec's runtime path
-// fails it.
+// every NaN one, never a mix, and for a date or time datatype struct, whose
+// identity implies its equality, by compareInstant's order 0 with ok true,
+// position by position against one member. It is the stage however many
+// members it holds, none among them, under which every list fails it, as
+// codec's runtime path fails it.
 type enumStage struct {
 	members [][]string
 }
@@ -734,12 +736,16 @@ type enumStage struct {
 func (enumStage) facet() string { return "enumeration" }
 
 // source renders the variable enumerationN, which holds the members as values
-// of N, and the test that v equals one of them. Of a big.Int or big.Rat item,
+// of N, or, of a date or time datatype struct's item, as lists of the
+// temporalValue each item maps to, and the test that v equals one of them,
+// which, of such an item, first computes the temporalValue of each of v's
+// items once, ahead of every member. Of a big.Int or big.Rat item,
 // whose value no literal spells, the variable's initializer builds each item
 // once by SetString from its canonical form; its imports leave out math/big,
 // which the item's function, returning that type, imports already. Of a
-// []byte, float32 or float64 item, the initializer maps each item's
-// canonical form to its value by parse, the item's Emitter function, never
+// []byte, float32, float64 or date or time datatype struct item, the
+// initializer maps each item's canonical form to its value, or to that
+// value's temporalValue, by parse, the item's Emitter function, never
 // by its staged function, whose pattern stages read the lexical and may
 // reject a canonical form. N's {facets} holds at most one enumeration facet
 // (xsd.SimpleType.EffectiveFacets supersedes a base's, and st-props-correct
@@ -747,14 +753,35 @@ func (enumStage) facet() string { return "enumeration" }
 func (s enumStage) source(n, parse string, target reflect.Type) (decl, test string, imports []string) {
 	var b strings.Builder
 	mapped := target == reflect.TypeFor[[]byte]() || target == reflect.TypeFor[float32]() || target == reflect.TypeFor[float64]()
+	// member is the Go type of one member of enumerationN, and items the
+	// statements ahead of the test that compute what it compares with them.
+	member, items := n, ""
+	if temporal(target) {
+		member = "[]temporalValue"
+	}
 	when := "code generation time"
-	if mapped {
+	if mapped || temporal(target) {
 		when = "package initialization"
 	}
-	fmt.Fprintf(&b, "\n// enumeration%s holds the members of the enumeration facet of decode%[1]s's\n// list type, each mapped to a %[1]s at %s.\n", n, when)
+	fmt.Fprintf(&b, "\n// enumeration%s holds the members of the enumeration facet of decode%[1]s's\n// list type, each mapped to a %s at %s.\n", n, member, when)
 	equal := "slices.Equal(v, m)"
 	imports = []string{xsderrPath, "slices"}
 	switch {
+	case temporal(target):
+		// The panic is reached only by a backend that breaks the
+		// value.Mapping or value.Emitter contract, as the mapped branch's
+		// comment states of its own.
+		fmt.Fprintf(&b, "var enumeration%s = func() [][]temporalValue {\n\titem := func(form string) temporalValue {\n\t\tv, err := %s([]byte(form))\n\t\tif err != nil {\n\t\t\tpanic(err)\n\t\t}\n\t\treturn temporalValue{%s, v.TimezoneOffset != nil}\n\t}\n\treturn [][]temporalValue{\n", n, parse, instantCall(target, "v"))
+		for _, list := range s.members {
+			forms := make([]string, len(list))
+			for j, form := range list {
+				forms[j] = fmt.Sprintf("item(%q)", form)
+			}
+			fmt.Fprintf(&b, "\t\t{%s},\n", strings.Join(forms, ", "))
+		}
+		b.WriteString("\t}\n}()\n")
+		items = fmt.Sprintf("\titems := make([]temporalValue, len(v))\n\tfor i := range v {\n\t\titems[i] = temporalValue{%s, v[i].TimezoneOffset != nil}\n\t}\n", instantCall(target, "v[i]"))
+		equal = "slices.EqualFunc(items, m, func(a, b temporalValue) bool { order, ok := compareInstant(a.at, b.at, a.zoned, b.zoned); return ok && order == 0 })"
 	case mapped:
 		// The panic is reached only by a backend that breaks the value.Mapping
 		// or value.Emitter contract: memberForm admits each form only where
@@ -816,7 +843,7 @@ func (s enumStage) source(n, parse string, target reflect.Type) (decl, test stri
 		b.WriteString("}\n")
 	}
 	message := "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one"
-	test = fmt.Sprintf("\t// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).\n\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\"\n\tif !slices.ContainsFunc(enumeration%s, func(m %[1]s) bool { return %s }) {\n\t\treturn nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, %q, lexical)\n\t}\n", n, equal, message)
+	test = fmt.Sprintf("\t// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).\n\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\"\n%s\tif !slices.ContainsFunc(enumeration%s, func(m %s) bool { return %s }) {\n\t\treturn nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, %q, lexical)\n\t}\n", items, n, member, equal, message)
 	return b.String(), test, imports
 }
 
@@ -1628,7 +1655,8 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) ([]fastFunc
 // rules where an integer or decimal chain has a bound or an enumeration stage,
 // or a float or temporal chain a bound, compareInteger where an
 // integer chain has one and compareDecimal where a decimal chain does,
-// temporalValue, instant and compareInstant where a chain has temporal stages,
+// temporalValue, instant and compareInstant where a chain has temporal stages
+// or a listRoot whose item is a date or time datatype struct an enumeration,
 // countDigits and the digits rules where a rendered chain has a digits stage,
 // collapseWhiteSpace where a rendered chain's whiteSpace is collapse or the
 // decodeN of a listRoot that has patterns is rendered, replaceWhiteSpace where
@@ -1697,7 +1725,8 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	// that calls compareInteger, and decimalCompared once a rendered decimal
 	// chain has one that calls compareDecimal; and counted is true once a
 	// rendered chain has a value stage that calls countDigits; timed is
-	// true once a rendered chain has temporal stages; and bounded once a
+	// true once a rendered chain has temporal stages, or a rendered listRoot
+	// whose item is a date or time datatype struct an enumeration; and bounded once a
 	// rendered float or temporal chain has a bound stage.
 	collapsed, replaced, pattern, patterned := false, false, "", false
 	integerCompared, decimalCompared, counted, timed, bounded := false, false, false, false, false
@@ -1854,6 +1883,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 				roots = true
 			}
 			item := leafFunction(c.item, f.name, "decode"+f.name+"Item")
+			timed = timed || temporal(c.item.leaf.target) && slices.ContainsFunc(c.checks, func(lc listCheck) bool { return lc.facet() == "enumeration" })
 			src, paths := c.decodeSource(f.name, item, parse(c.item.leaf, f.name))
 			decodes.WriteString(src)
 			imports = append(imports, paths...)
@@ -1894,8 +1924,8 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 	// with patterns, is rendered, integerPattern where an integer chain
 	// is, the bound rules where a chain's value stage calls a comparison or
 	// a float or temporal chain has a bound stage, each comparison where
-	// one does, instant and compareInstant where a chain has temporal
-	// stages, and countDigits and its rules where one calls it.
+	// one does, instant and compareInstant where timed holds, and
+	// countDigits and its rules where one calls it.
 	var stages string
 	if pattern != "" || patterned {
 		imports = append(imports, "regexp", xsderrPath)
@@ -2960,18 +2990,19 @@ func (e *emitter) enumStageOf(st, item *xsd.SimpleType, f xsd.Facet, b value.Bac
 // memberForm reports whether canonical, the canonical form of an item of an
 // enumeration member, is one the package doc's "# The Emitter seam" admits for
 // an item of the Go type target, which fastTarget gives, and so
-// one enumStage's source can spell as a value of target: for []byte, float32
-// and float64, one parses, parsedBy's test of the item's governing mapping,
-// accepts, which enumStage's source maps to a value of target by that
-// mapping's Emitter's function; never for a datatype struct's target, whose
-// value no literal spells. holds, which reads a sized integer's width, is
+// one enumStage's source can spell as a value of target: for []byte, float32,
+// float64 and a date or time datatype struct, temporal's, one parses,
+// parsedBy's test of the item's governing mapping, accepts, which enumStage's
+// source maps to a value of target, or to its temporalValue, by that
+// mapping's Emitter's function; never for xs:duration's datatype struct,
+// whose value no literal spells. holds, which reads a sized integer's width, is
 // asked about a sized integer's target alone, since a datatype struct's
 // canonical form can match canonicalInteger, as xs:gYear's 2000 does.
 func memberForm(target reflect.Type, canonical string, parses func(form string) bool) bool {
 	switch {
 	case target == reflect.TypeFor[string]():
 		return true
-	case target == reflect.TypeFor[[]byte](), target == reflect.TypeFor[float32](), target == reflect.TypeFor[float64]():
+	case target == reflect.TypeFor[[]byte](), target == reflect.TypeFor[float32](), target == reflect.TypeFor[float64](), temporal(target):
 		return parses(canonical)
 	case target == reflect.TypeFor[bool]():
 		return canonical == "true" || canonical == "false"
@@ -3968,13 +3999,28 @@ func fastTarget(a goshape.Atomic) (reflect.Type, bool) {
 }
 
 // fastDatatypes are the Atomics of the datatype structs fastTarget admits, the
-// nine of the package doc's "# The Emitter seam": xs:duration's and the eight
-// date and time datatypes', xs:dateTime's, xs:time's, xs:date's,
-// xs:gYearMonth's, xs:gYear's, xs:gMonthDay's, xs:gDay's and xs:gMonth's
-// (Datatypes §3.3.6–§3.3.14).
-var fastDatatypes = []goshape.Atomic{
-	goshape.AtomicDuration, goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,
+// nine of the package doc's "# The Emitter seam": xs:duration's (Datatypes
+// §3.3.6) and temporalDatatypes.
+var fastDatatypes = append([]goshape.Atomic{goshape.AtomicDuration}, temporalDatatypes...)
+
+// temporalDatatypes are the Atomics of the eight date and time datatypes,
+// xs:dateTime's, xs:time's, xs:date's, xs:gYearMonth's, xs:gYear's,
+// xs:gMonthDay's, xs:gDay's and xs:gMonth's (Datatypes §3.3.7–§3.3.14), whose
+// values compareInstant orders.
+var temporalDatatypes = []goshape.Atomic{
+	goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,
 	goshape.AtomicGYear, goshape.AtomicGMonthDay, goshape.AtomicGDay, goshape.AtomicGMonth,
+}
+
+// temporal reports whether target is the datatype struct of one of
+// temporalDatatypes, decided by identity with each one's goshape.Atomic.Struct,
+// never by its Kind or its fields, which xs:duration's struct shares the Kind
+// of.
+func temporal(target reflect.Type) bool {
+	return slices.ContainsFunc(temporalDatatypes, func(a goshape.Atomic) bool {
+		t, ok := a.Struct()
+		return ok && t == target
+	})
 }
 
 // sizedOrBool reports whether t is of kind bool or a sized integer, int8 to
