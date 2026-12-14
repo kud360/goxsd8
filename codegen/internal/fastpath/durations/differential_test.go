@@ -260,7 +260,8 @@ const (
 	// order 0, so P22M31D, not identical to the member P23M, matches it.
 	tieEnumeration = "member equality by the four-reference tie"
 	// withoutOk takes compareDuration's order 0 whatever its ok, so a value
-	// incomparable with a bound's {value} satisfies an inclusive bound.
+	// incomparable with a bound's {value} satisfies an inclusive bound, and
+	// one incomparable with a member matches it.
 	withoutOk = "order 0 without ok"
 	// lexicalForms compares a value's normalized lexical with each member's
 	// canonical form, not its value with each member's.
@@ -326,55 +327,57 @@ var contentRows = []contentRow{
 	{"durations", "P1Y PT.5S", "cvc-type: cvc-datatype-valid", productions},
 }
 
-// boundRows are issue #4653's rows, each with codec.Decode's outcome: under
-// maxInclusive P30D, capped's, P1M rejected and under minInclusive P30D,
-// floored's, P1M rejected, the pair the misreadings of the order split
-// between them; each bound's {value} accepted by an inclusive bound and
-// rejected by an exclusive one, spelled as written and otherwise, P1Y as
-// P12M and P30D as PT720H; P22M31D, which every reference dateTime ties
-// with P23M, accepted by maxInclusive P23M and rejected by maxExclusive P23M
-// and by an enumeration whose member is P23M; P365D and P366D, each
-// incomparable with P1Y, rejected by minExclusive P12M; an inherited bound
-// beside the type's own and a pattern, and an enumeration's members
-// matched by value, a list's at their positions.
+// boundRows are issue #4653's rows, each with codec.Decode's outcome and
+// the misreadings above, monthsFirst to lexicalForms, whose mutation of the
+// fast file it fails under, as run, regression where it failed under none
+// of them: under maxInclusive P30D, capped's, P1M rejected and under
+// minInclusive P30D, floored's, P1M rejected, the pair the misreadings of
+// the order split between them; each bound's {value} accepted by an
+// inclusive bound and rejected by an exclusive one, spelled as written and
+// otherwise, P1Y as P12M and P30D as PT720H; P22M31D, which every reference
+// dateTime ties with P23M, accepted by maxInclusive P23M and rejected by
+// maxExclusive P23M and by an enumeration whose member is P23M; P365D and
+// P366D, each incomparable with P1Y, rejected by minExclusive P12M; an
+// inherited bound beside the type's own and a pattern, and an enumeration's
+// members matched by value, a list's at their positions.
 var boundRows = []contentRow{
-	{"capped", "P1M", "cvc-type: cvc-maxInclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference},
+	{"capped", "P1M", "cvc-type: cvc-maxInclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference + "; " + withoutOk},
 	{"capped", "P30D", "", regression},
 	{"capped", "PT720H", "", regression},
 	{"capped", "P29D", "", regression},
 	{"capped", "P31D", "cvc-type: cvc-maxInclusive-valid", regression},
 	{"capped", "-P1M", "", regression},
-	{"floored", "P1M", "cvc-type: cvc-minInclusive-valid", monthsFirst + "; " + thirtyDays + "; " + oneReference},
+	{"floored", "P1M", "cvc-type: cvc-minInclusive-valid", monthsFirst + "; " + thirtyDays + "; " + oneReference + "; " + withoutOk},
 	{"floored", "P30D", "", regression},
 	{"floored", "PT720H", "", regression},
 	{"floored", "P31D", "", regression},
-	{"floored", "P2M", "", regression},
+	{"floored", "P2M", "", secondsOnly},
 	{"floored", "P29D", "cvc-type: cvc-minInclusive-valid", regression},
-	{"atMost", "P22M31D", "", identityTie},
+	{"atMost", "P22M31D", "", identityTie + "; " + secondsOnly + "; " + thirtyDays},
 	{"atMost", "P1Y11M", "", regression},
 	{"atMost", "P23M", "", regression},
 	{"atMost", "P23M1D", "cvc-type: cvc-maxInclusive-valid", regression},
-	{"atMost", "P2Y", "cvc-type: cvc-maxInclusive-valid", regression},
-	{"under", "P22M31D", "cvc-type: cvc-maxExclusive-valid", regression},
-	{"under", "P22M", "", regression},
+	{"atMost", "P2Y", "cvc-type: cvc-maxInclusive-valid", secondsOnly},
+	{"under", "P22M31D", "cvc-type: cvc-maxExclusive-valid", monthsFirst},
+	{"under", "P22M", "", secondsOnly},
 	{"under", "P23M", "cvc-type: cvc-maxExclusive-valid", regression},
 	{"over", "P1Y", "cvc-type: cvc-minExclusive-valid", regression},
 	{"over", "P12M", "cvc-type: cvc-minExclusive-valid", regression},
 	{"over", "P365D", "cvc-type: cvc-minExclusive-valid", secondsOnly + "; " + thirtyDays},
-	{"over", "P366D", "cvc-type: cvc-minExclusive-valid", withoutOk},
-	{"over", "P367D", "", regression},
+	{"over", "P366D", "cvc-type: cvc-minExclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference},
+	{"over", "P367D", "", monthsFirst},
 	{"over", "P1Y1D", "", regression},
 	{"ranged", "-PT30M", "", regression},
 	{"ranged", "-PT1H", "cvc-type: cvc-minExclusive-valid", regression},
 	{"ranged", "P1Y", "cvc-type: cvc-pattern-valid", regression},
 	{"ranged", "P31D", "cvc-type: cvc-maxInclusive-valid", regression},
-	{"ranged", "P1M", "cvc-type: cvc-maxInclusive-valid", regression},
+	{"ranged", "P1M", "cvc-type: cvc-maxInclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference + "; " + withoutOk},
 	{"chosen", "P12M", "", lexicalForms},
 	{"chosen", "P1Y", "", regression},
 	{"chosen", "PT24H", "", lexicalForms},
 	{"chosen", "PT86400S", "", lexicalForms},
 	{"chosen", "P1Y11M", "", regression},
-	{"chosen", "P22M31D", "cvc-type: cvc-enumeration-valid", tieEnumeration},
+	{"chosen", "P22M31D", "cvc-type: cvc-enumeration-valid", tieEnumeration + "; " + withoutOk},
 	{"chosen", "P1M", "cvc-type: cvc-enumeration-valid", withoutOk},
 	{"chosen", "P2D", "cvc-type: cvc-enumeration-valid", regression},
 	{"chosenSpans", "P12M PT24H", "", lexicalForms},
@@ -384,7 +387,7 @@ var boundRows = []contentRow{
 	{"chosenSpans", "P1Y P1D P1D", "cvc-type: cvc-enumeration-valid", regression},
 	{"chosenSpans", "P22M31D", "cvc-type: cvc-enumeration-valid", tieEnumeration},
 	{"months", "P30D PT1H", "", regression},
-	{"months", "P1D P1M", "cvc-type: cvc-maxInclusive-valid", regression},
+	{"months", "P1D P1M", "cvc-type: cvc-maxInclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference + "; " + withoutOk},
 }
 
 // windowOpen opens window's document element in no prefix, its required
