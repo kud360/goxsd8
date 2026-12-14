@@ -85,12 +85,10 @@ func parseDuration(lexical string, _ value.Context) (value.Value, error) {
 // that lexical.
 const durationRejection = "%q is not in the lexical space of xs:duration, which cvc-datatype-valid clause 2.1 requires it to be in"
 
-// durationEmitter is the [value.Emitter] of xs:duration's Mapping and of
-// its two built-in restrictions', xs:yearMonthDuration's and
-// xs:dayTimeDuration's, one constant per datatype (Datatypes §3.3.6, §3.4.26,
-// §3.4.27): the function it emits is the datatype's Parse over the unnamed
-// struct of its datatype struct's fields, returning the ·months· and
-// ·seconds· its value holds. The zero value is invalid (STYLE T1).
+// durationEmitter is a duration datatype whose Mapping carries it as its
+// [value.Emitter], each one [New]'s doc names as carrying one, one constant
+// per datatype (Datatypes §3.3.6, §3.4.26, §3.4.27). The zero value is
+// invalid (STYLE T1).
 type durationEmitter uint8
 
 // The durationEmitters.
