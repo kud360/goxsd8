@@ -1175,7 +1175,7 @@
 //     which for an <element ref> neither is nor derives from xs:ID or
 //     xs:IDREF, or, for a particle of the declaration's own type, a nested
 //     type, no two of them sharing an expanded name, or, for a type with no
-//     attribute use, a wildcard wrapper's one wildcard particle,
+//     attribute use, the one wildcard of a wildcard wrapper (below),
 //
 // a leaf type being a simple type the first bullet admits, and only when the governing mapping
 // of each such type but a list, and of a list's {item type definition}, carries an Emitter that
