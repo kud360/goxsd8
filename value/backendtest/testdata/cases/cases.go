@@ -1,6 +1,6 @@
-// Package cases is a package whose name a package-level name of Run's
-// driver would collide with, imported by TestCertifyEmissions' doctored
-// Emitter.
+// Package cases is named as the driver's case table once was: the doctored
+// Emitter of TestCertifyEmissions' row importing it builds only while the
+// driver declares no package-level name cases.
 package cases
 
 // True reports whether lexical is "true" or "1".

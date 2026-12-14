@@ -83,7 +83,8 @@ func booleanInvalids(t *testing.T) []string {
 // failure each reports, message for message. Every row but the last fails
 // with certifyEmissions' call removed from run, which then never calls Emit
 // or EmitAppend; the last fails with emissionFile's import de-duplication
-// removed.
+// removed. The row importing package cases also fails with the driver's
+// backendtestCases named cases, which that import then collides with.
 func TestCertifyEmissions(t *testing.T) {
 	boolT := reflect.TypeFor[bool]()
 	xsderrPath := reflect.TypeFor[xsderr.Error]().PkgPath()
@@ -114,7 +115,7 @@ func TestCertifyEmissions(t *testing.T) {
 			want: rejectEach(func(string) string { return "a nil error" }),
 		},
 		{
-			name: "an imported package named like a word of the driver",
+			name: "an imported package named cases",
 			typ:  booleanQName(),
 			em: literalEmitter{target: boolT, emit: source{fn: `func(lexical []byte) (bool, error) {
 	return cases.True(lexical), nil
