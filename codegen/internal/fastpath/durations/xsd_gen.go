@@ -16,7 +16,40 @@ type Yearly Duration
 // Durations is generated from element {urn:durations}durations declared at durations.xsd:19:3.
 type Durations []Duration
 
-// Span is generated from element {urn:durations}span declared at durations.xsd:24:3.
+// Capped is generated from element {urn:durations}capped declared at durations.xsd:34:3.
+type Capped Duration
+
+// Floored is generated from element {urn:durations}floored declared at durations.xsd:35:3.
+type Floored Duration
+
+// AtMost is generated from element {urn:durations}atMost declared at durations.xsd:36:3.
+type AtMost Duration
+
+// Under is generated from element {urn:durations}under declared at durations.xsd:43:3.
+type Under Duration
+
+// Over is generated from element {urn:durations}over declared at durations.xsd:50:3.
+type Over Duration
+
+// Ranged is generated from element {urn:durations}ranged declared at durations.xsd:57:3.
+type Ranged Duration
+
+// Chosen is generated from element {urn:durations}chosen declared at durations.xsd:65:3.
+type Chosen Duration
+
+// ChosenSpans is generated from element {urn:durations}chosenSpans declared at durations.xsd:75:3.
+type ChosenSpans []Duration
+
+// Months is generated from element {urn:durations}months declared at durations.xsd:86:3.
+type Months []Duration
+
+// Window is generated from element {urn:durations}window declared at durations.xsd:91:3.
+type Window struct {
+	Limit Duration
+	After Duration
+}
+
+// Span is generated from element {urn:durations}span declared at durations.xsd:99:3.
 type Span struct {
 	Length Duration
 	Pause  []Duration

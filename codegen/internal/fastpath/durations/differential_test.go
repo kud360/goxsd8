@@ -15,6 +15,7 @@ import (
 	"github.com/kud360/goxsd8/codec"
 	"github.com/kud360/goxsd8/loader"
 	"github.com/kud360/goxsd8/parser"
+	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
 )
@@ -142,12 +143,26 @@ var elements = []element{
 	elementOf("collapsed", decodeCollapsed, DecodeCollapsed),
 	elementOf("yearly", decodeYearly, DecodeYearly),
 	elementOf("durations", decodeDurations, DecodeDurations),
+	elementOf("capped", decodeCapped, DecodeCapped),
+	elementOf("floored", decodeFloored, DecodeFloored),
+	elementOf("atMost", decodeAtMost, DecodeAtMost),
+	elementOf("under", decodeUnder, DecodeUnder),
+	elementOf("over", decodeOver, DecodeOver),
+	elementOf("ranged", decodeRanged, DecodeRanged),
+	elementOf("chosen", decodeChosen, DecodeChosen),
+	elementOf("chosenSpans", decodeChosenSpans, DecodeChosenSpans),
+	elementOf("months", decodeMonths, DecodeMonths),
 }
 
 // span is the element span, of a complex type whose leaves are of
 // xs:duration: a required child, a repeated child, an optional attribute and
 // a required one.
 var span = elementOf[Span]("span", nil, DecodeSpan)
+
+// window is the element window, of a complex type whose child leaf is of
+// month, maxInclusive P30D, and whose required attribute leaf is of
+// beyondMonth, minInclusive P30D.
+var window = elementOf[Window]("window", nil, DecodeWindow)
 
 // elementNamed is the element of elements whose local name is local.
 func elementNamed(t testing.TB, local string) element {
@@ -223,6 +238,34 @@ const (
 	// lexical both reject is charged cvc-datatype-valid, not
 	// cvc-pattern-valid as codec.Decode charges it.
 	afterFunction = "pattern stage after the Emitter's function"
+	// monthsFirst orders durations totally, by ·months· and then by
+	// ·seconds·, so P1M is greater than P30D, not incomparable with it.
+	monthsFirst = "total order, months first"
+	// secondsOnly orders durations by ·seconds· alone, so P1M, of none, is
+	// less than P30D.
+	secondsOnly = "seconds alone"
+	// thirtyDays counts a month as 30 days, so P1M equals P30D and P1Y is
+	// less than P365D.
+	thirtyDays = "a month as 30 days"
+	// oneReference adds both durations to one of Datatypes §3.3.6.1's four
+	// reference dateTimes alone: at 1696-09-01 P1M equals P30D, at
+	// 1697-02-01 it is less, and at 1903-03-01 and 1903-07-01 greater, so
+	// each reference admits P1M under one of maxInclusive P30D and
+	// minInclusive P30D.
+	oneReference = "one reference dateTime"
+	// identityTie takes a bound's order 0 from identity alone, so P22M31D,
+	// which every reference ties with P23M, is incomparable with it.
+	identityTie = "bound's equality by identity"
+	// tieEnumeration matches an enumeration member by compareDuration's
+	// order 0, so P22M31D, not identical to the member P23M, matches it.
+	tieEnumeration = "member equality by the four-reference tie"
+	// withoutOk takes compareDuration's order 0 whatever its ok, so a value
+	// incomparable with a bound's {value} satisfies an inclusive bound, and
+	// one incomparable with a member matches it.
+	withoutOk = "order 0 without ok"
+	// lexicalForms compares a value's normalized lexical with each member's
+	// canonical form, not its value with each member's.
+	lexicalForms = "compare lexical forms"
 	// regression guards against no misreading.
 	regression = "regression"
 )
@@ -284,6 +327,83 @@ var contentRows = []contentRow{
 	{"durations", "P1Y PT.5S", "cvc-type: cvc-datatype-valid", productions},
 }
 
+// boundRows are issue #4653's rows, each with codec.Decode's outcome and
+// the misreadings above, monthsFirst to lexicalForms, whose mutation of the
+// fast file it fails under, as run, regression where it failed under none
+// of them: under maxInclusive P30D, capped's, P1M rejected and under
+// minInclusive P30D, floored's, P1M rejected, the pair the misreadings of
+// the order split between them; each bound's {value} accepted by an
+// inclusive bound and rejected by an exclusive one, spelled as written and
+// otherwise, P1Y as P12M and P30D as PT720H; P22M31D, which every reference
+// dateTime ties with P23M, accepted by maxInclusive P23M and rejected by
+// maxExclusive P23M and by an enumeration whose member is P23M; P365D and
+// P366D, each incomparable with P1Y, rejected by minExclusive P12M; an
+// inherited bound beside the type's own and a pattern, and an enumeration's
+// members matched by value, a list's at their positions.
+var boundRows = []contentRow{
+	{"capped", "P1M", "cvc-type: cvc-maxInclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference + "; " + withoutOk},
+	{"capped", "P30D", "", regression},
+	{"capped", "PT720H", "", regression},
+	{"capped", "P29D", "", regression},
+	{"capped", "P31D", "cvc-type: cvc-maxInclusive-valid", regression},
+	{"capped", "-P1M", "", regression},
+	{"floored", "P1M", "cvc-type: cvc-minInclusive-valid", monthsFirst + "; " + thirtyDays + "; " + oneReference + "; " + withoutOk},
+	{"floored", "P30D", "", regression},
+	{"floored", "PT720H", "", regression},
+	{"floored", "P31D", "", regression},
+	{"floored", "P2M", "", secondsOnly},
+	{"floored", "P29D", "cvc-type: cvc-minInclusive-valid", regression},
+	{"atMost", "P22M31D", "", identityTie + "; " + secondsOnly + "; " + thirtyDays},
+	{"atMost", "P1Y11M", "", regression},
+	{"atMost", "P23M", "", regression},
+	{"atMost", "P23M1D", "cvc-type: cvc-maxInclusive-valid", regression},
+	{"atMost", "P2Y", "cvc-type: cvc-maxInclusive-valid", secondsOnly},
+	{"under", "P22M31D", "cvc-type: cvc-maxExclusive-valid", monthsFirst},
+	{"under", "P22M", "", secondsOnly},
+	{"under", "P23M", "cvc-type: cvc-maxExclusive-valid", regression},
+	{"over", "P1Y", "cvc-type: cvc-minExclusive-valid", regression},
+	{"over", "P12M", "cvc-type: cvc-minExclusive-valid", regression},
+	{"over", "P365D", "cvc-type: cvc-minExclusive-valid", secondsOnly + "; " + thirtyDays},
+	{"over", "P366D", "cvc-type: cvc-minExclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference},
+	{"over", "P367D", "", monthsFirst},
+	{"over", "P1Y1D", "", regression},
+	{"ranged", "-PT30M", "", regression},
+	{"ranged", "-PT1H", "cvc-type: cvc-minExclusive-valid", regression},
+	{"ranged", "P1Y", "cvc-type: cvc-pattern-valid", regression},
+	{"ranged", "P31D", "cvc-type: cvc-maxInclusive-valid", regression},
+	{"ranged", "P1M", "cvc-type: cvc-maxInclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference + "; " + withoutOk},
+	{"chosen", "P12M", "", lexicalForms},
+	{"chosen", "P1Y", "", regression},
+	{"chosen", "PT24H", "", lexicalForms},
+	{"chosen", "PT86400S", "", lexicalForms},
+	{"chosen", "P1Y11M", "", regression},
+	{"chosen", "P22M31D", "cvc-type: cvc-enumeration-valid", tieEnumeration + "; " + withoutOk},
+	{"chosen", "P1M", "cvc-type: cvc-enumeration-valid", withoutOk},
+	{"chosen", "P2D", "cvc-type: cvc-enumeration-valid", regression},
+	{"chosenSpans", "P12M PT24H", "", lexicalForms},
+	{"chosenSpans", "P1Y11M", "", regression},
+	{"chosenSpans", "P1D P1Y", "cvc-type: cvc-enumeration-valid", regression},
+	{"chosenSpans", "P1Y", "cvc-type: cvc-enumeration-valid", regression},
+	{"chosenSpans", "P1Y P1D P1D", "cvc-type: cvc-enumeration-valid", regression},
+	{"chosenSpans", "P22M31D", "cvc-type: cvc-enumeration-valid", tieEnumeration},
+	{"months", "P30D PT1H", "", regression},
+	{"months", "P1D P1M", "cvc-type: cvc-maxInclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference + "; " + withoutOk},
+}
+
+// windowOpen opens window's document element in no prefix, its required
+// attribute carried on the bound.
+const windowOpen = `<window xmlns="urn:durations" after="PT720H"`
+
+// windowRows are window's documents, as codecOutcome names codec.Decode's
+// outcome on each: its leaves on and inside their bounds, decided; and P1M
+// in either, undecided.
+var windowRows = []struct{ doc, codec string }{
+	{windowOpen + `><limit>P30D</limit></window>`, ""},
+	{`<window xmlns="urn:durations" after="P1Y"><limit>-P1Y</limit></window>`, ""},
+	{windowOpen + `><limit>P1M</limit></window>`, "cvc-type: cvc-maxInclusive-valid"},
+	{`<window xmlns="urn:durations" after="P1M"><limit>P30D</limit></window>`, "cvc-attribute"},
+}
+
 // spanOpen opens span's document element in no prefix, its required
 // attribute carried.
 const spanOpen = `<span xmlns="urn:durations" term=" P1Y "`
@@ -300,12 +420,13 @@ var spanRows = []struct{ doc, codec string }{
 	{`<span xmlns="urn:durations"><length>P1Y</length></span>`, "cvc-complex-type"},
 }
 
-// TestDecode holds each contentRow's element's DecodeN and decodeN, and span's
-// DecodeSpan on spanRows, to codec.Decode[N] on strict's backend:
-// codec.Decode's outcome on each document is the row's, a document codec
-// decodes is decided and one it does not is undecided, and decodeN answers
-// each lexical as codec.Decode answers its document, a value reflect.DeepEqual
-// to codec's or an error of the rule codec's cvc-type violation is caused by.
+// TestDecode holds each contentRow's and boundRow's element's DecodeN and
+// decodeN, span's DecodeSpan on spanRows and window's DecodeWindow on
+// windowRows, to codec.Decode[N] on strict's backend: codec.Decode's outcome
+// on each document is the row's, a document codec decodes is decided and one
+// it does not is undecided, and decodeN answers each lexical as codec.Decode
+// answers its document, a value reflect.DeepEqual to codec's or an error of
+// the rule codec's cvc-type violation is caused by.
 func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
 	check := func(el element, doc []byte, want string) {
@@ -322,8 +443,16 @@ func TestDecode(t *testing.T) {
 		check(el, document(t, row.local, row.lexical), row.codec)
 		disagreements(t, schema, el, row.lexical)
 	}
+	for _, row := range boundRows {
+		el := elementNamed(t, row.local)
+		check(el, document(t, row.local, row.lexical), row.codec)
+		disagreements(t, schema, el, row.lexical)
+	}
 	for _, row := range spanRows {
 		check(span, []byte(row.doc), row.codec)
+	}
+	for _, row := range windowRows {
+		check(window, []byte(row.doc), row.codec)
 	}
 }
 
@@ -385,16 +514,19 @@ func disagreements(t testing.TB, schema *xsd.Schema, el element, lexical string)
 // codec.Decode on, and TestParseDifferential parsePeriod to strict's Parse:
 // each field alone, every field, fields with leading zeros, of zero and past
 // int64, seconds with fractions, trailing zeros and none, signed and
-// unsigned; white space leading, trailing and between items; and lexicals
+// unsigned; white space leading, trailing and between items; lexicals
 // missing a field, ending in 'T', out of order, in the other half, with a
 // fraction off the second or with no digit on one side of its point, as lists
-// of items too.
+// of items too; and durations on, near and incomparable with the bounds and
+// members of durations.xsd's facets.
 var seeds = []string{
 	"P1Y", "P1M", "P1D", "PT1H", "PT1M", "PT1S", "P1Y2M3DT4H5M6.7S", "-P1Y2M3DT4H5M6.7S", "P0Y", "PT0S", "-PT0S", "-P0M",
 	"P00Y", "P0001Y", "PT0.0S", "PT1.000S", "PT1.50S", "PT0.000000000000000000001S", "P99999999999999999999Y",
 	"P99999999999999999999M", "PT99999999999999999999S", "P1DT24H", "PT60M", "PT3600S", "PT25H61M61S", " P1Y ", " P1Y  PT1S ",
 	"P1Y PT1S", "\tP1D\n", "P", "-P", "PT", "P1YT", "P1M1Y", "PT1D", "P1H", "P1DT1H1H", "P1.5Y", "PT.5S", "PT1.S", "PT1.5.5S",
 	"+P1Y", "p1Y", "P1y", "", " ", "-", "--P1Y", "P-1Y", "P1Y-", "PT1S1M", "P1DT", "P T1S", "P1Y PT", "PTT1S", "P1Y1Y",
+	"P28D", "P29D", "P30D", "P31D", "PT720H", "PT2592000S", "P23M", "P22M31D", "P22M30D", "P22M32D", "P1Y11M", "P365D", "P366D",
+	"-P1M", "-P30D", "-PT1H", "-PT59M59.999S", "P1M P30D", "P12M PT24H", "P1Y P1D",
 }
 
 // TestDifferential holds each element's decodeN to codec.Decode[N] on
@@ -438,6 +570,79 @@ func TestParseDifferential(t *testing.T) {
 	t.Logf("%d lexicals: %d disagreements", len(seeds), n)
 }
 
+// TestCompareDuration holds compareDuration, the order the fast file's
+// bound stages compare durations in, to the Cmp of strict's xs:duration
+// values (Datatypes §3.3.6.1): on every ordered pair of the seeds
+// parsePeriod accepts, and, for each count of months k from -25 to 25, on k
+// months against every count of days from 27k to 32k, each way round, the
+// pairs on which a reading of the order by one reference dateTime, by
+// months first or by seconds alone departs from it; compareDuration's ok
+// false answering Incomparable, its order then 0, and its order -1, 0 and +1
+// Less, Equal and Greater. 0 disagreements.
+func TestCompareDuration(t *testing.T) {
+	m, ok := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "duration"})
+	if !ok {
+		t.Fatal("strict.New() has no Mapping for xs:duration")
+	}
+	var comparands []string
+	for _, lexical := range seeds {
+		if _, err := parsePeriod([]byte(lexical)); err == nil {
+			comparands = append(comparands, lexical)
+		}
+	}
+	var pairs [][2]string
+	for _, a := range comparands {
+		for _, b := range comparands {
+			pairs = append(pairs, [2]string{a, b})
+		}
+	}
+	for k := -25; k <= 25; k++ {
+		sign, n := "", k
+		if k < 0 {
+			sign, n = "-", -k
+		}
+		months := fmt.Sprintf("%sP%dM", sign, n)
+		for days := 27 * n; days <= 32*n; days++ {
+			pairs = append(pairs, [2]string{months, fmt.Sprintf("%sP%dD", sign, days)}, [2]string{fmt.Sprintf("%sP%dD", sign, days), months})
+		}
+	}
+	orderings := map[int]value.Ordering{-1: value.Less, 0: value.Equal, 1: value.Greater}
+	n, incomparable := 0, 0
+	for _, pair := range pairs {
+		a, b := pair[0], pair[1]
+		va, err := parsePeriod([]byte(a))
+		if err != nil {
+			t.Fatal(err)
+		}
+		vb, err := parsePeriod([]byte(b))
+		if err != nil {
+			t.Fatal(err)
+		}
+		sa, err := m.Parse(a, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sb, err := m.Parse(b, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := sa.(value.Ordered).Cmp(sb)
+		order, ok := compareDuration(&va.Months, &va.Seconds, &vb.Months, &vb.Seconds)
+		got := value.Incomparable
+		if ok {
+			got = orderings[order]
+		}
+		if !ok {
+			incomparable++
+		}
+		if got != want || !ok && order != 0 {
+			n++
+			t.Errorf("%s against %s: compareDuration answers (%d, %v), strict's Cmp %v", a, b, order, ok, want)
+		}
+	}
+	t.Logf("%d pairs, %d incomparable: %d disagreements", len(pairs), incomparable, n)
+}
+
 // FuzzDifferential runs TestDifferential's comparison on fuzzed lexicals from
 // seeds and contentRows', skipping one that is not UTF-8 or holds a character
 // outside XML 1.0's [2] Char, which xml.EscapeText writes as U+FFFD, so that
@@ -446,7 +651,7 @@ func FuzzDifferential(f *testing.F) {
 	for _, lexical := range seeds {
 		f.Add(lexical)
 	}
-	for _, row := range contentRows {
+	for _, row := range slices.Concat(contentRows, boundRows) {
 		f.Add(row.lexical)
 	}
 	schema := parseSchema(f)
@@ -462,18 +667,18 @@ func FuzzDifferential(f *testing.F) {
 	})
 }
 
-// FuzzDecode runs span's checkEntry, and each element's, on fuzzed documents
-// from spanRows' and contentRows'.
+// FuzzDecode runs span's and window's checkEntry, and each element's, on
+// fuzzed documents from spanRows', windowRows', contentRows' and boundRows'.
 func FuzzDecode(f *testing.F) {
-	for _, row := range spanRows {
+	for _, row := range slices.Concat(spanRows, windowRows) {
 		f.Add([]byte(row.doc))
 	}
-	for _, row := range contentRows {
+	for _, row := range slices.Concat(contentRows, boundRows) {
 		f.Add(document(f, row.local, row.lexical))
 	}
 	schema := parseSchema(f)
 	f.Fuzz(func(t *testing.T, doc []byte) {
-		for _, el := range append(slices.Clone(elements), span) {
+		for _, el := range append(slices.Clone(elements), span, window) {
 			el.check(t, schema, doc)
 		}
 	})

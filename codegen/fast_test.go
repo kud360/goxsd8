@@ -434,13 +434,12 @@ func TestEmitFastNone(t *testing.T) {
 		{"list of float enumeration canonical form refused", restrictList("xs:float", `<xs:enumeration value="1 +INF"/>`), value.Override(strict.New(), editedBackend{"float", refusing("INF")})},
 		{"float nil Emitter", `<xs:element name="s" type="xs:float"/>`, emitterBackend{local: "float"}},
 		{"dateTimeStamp", `<xs:element name="s" type="xs:dateTimeStamp"/>`, strict.New()},
-		{"duration maxInclusive", restrict("xs:duration", `<xs:maxInclusive value="P1Y"/>`), strict.New()},
-		{"duration minExclusive", restrict("xs:duration", `<xs:minExclusive value="P1Y"/>`), strict.New()},
-		{"duration enumeration", restrict("xs:duration", `<xs:enumeration value="P1Y"/>`), strict.New()},
+		{"duration bound canonical form refused", restrict("xs:duration", `<xs:minExclusive value="P12M"/>`), value.Override(strict.New(), editedBackend{"duration", refusing("P1Y")})},
+		{"duration bound no Canonical", restrict("xs:duration", `<xs:maxInclusive value="P1Y"/>`), value.Override(strict.New(), editedBackend{"duration", canonicalBy(nil)})},
+		{"duration enumeration canonical form refused", restrict("xs:duration", `<xs:enumeration value="P12M"/>`), value.Override(strict.New(), editedBackend{"duration", refusing("P1Y")})},
 		{"duration pattern RE2 rejects", restrict("xs:duration", `<xs:pattern value="((\d{100}){100}){100}"/>`), strict.New()},
 		{"duration assertion", restrict("xs:duration", `<xs:assertion test="true()"/>`), strict.New()},
-		{"list of duration enumeration", restrictList("xs:duration", `<xs:enumeration value="P1Y"/>`), strict.New()},
-		{"child duration maxInclusive", elementOnlyDecl("", childOf(`<xs:restriction base="xs:duration"><xs:maxInclusive value="P1Y"/></xs:restriction>`), attribute), strict.New()},
+		{"list of duration enumeration canonical form refused", restrictList("xs:duration", `<xs:enumeration value="P12M"/>`), value.Override(strict.New(), editedBackend{"duration", refusing("P1Y")})},
 		{"dayTimeDuration", `<xs:element name="s" type="xs:dayTimeDuration"/>`, strict.New()},
 		{"yearMonthDuration", `<xs:element name="s" type="xs:yearMonthDuration"/>`, strict.New()},
 		{"attribute gDay explicitTimezone required", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:gDay"><xs:explicitTimezone value="required"/></xs:restriction>`)), strict.New()},
@@ -986,8 +985,8 @@ func TestEmitFastAppendGates(t *testing.T) {
 // enumeration, where its target holds each member, none among them, and
 // declined where one member lies past either end of it. A digits stage, which
 // has no appendTest capability, declines the leaf, and so does a pattern
-// beside a bound its target holds, and so do temporal stages beside an
-// append function.
+// beside a bound its target holds, and so do temporal stages and duration
+// stages beside an append function.
 func TestAppendableBounds(t *testing.T) {
 	int8Leaf := leaf{target: reflect.TypeFor[int8](), appends: &function{literal: "func(dst []byte, v int8) []byte { return dst }"}}
 	uint8Leaf := leaf{target: reflect.TypeFor[uint8](), appends: &function{literal: "func(dst []byte, v uint8) []byte { return dst }"}}
@@ -1026,6 +1025,10 @@ func TestAppendableBounds(t *testing.T) {
 	timed := leafStages{leaf: int8Leaf, stages: temporalStages{stages: []temporalStage{instantBound{bound{upper: true, canonical: "2000-01-01"}}}}}
 	if stages, ok := appendable(timed); ok {
 		t.Errorf("temporal stages: appendable = (%v, %v), want ok false", stages, ok)
+	}
+	durational := leafStages{leaf: int8Leaf, stages: durationStages{stages: []durationStage{durationBound{bound{upper: true, canonical: "P1Y"}}}}}
+	if stages, ok := appendable(durational); ok {
+		t.Errorf("duration stages: appendable = (%v, %v), want ok false", stages, ok)
 	}
 }
 
