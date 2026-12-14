@@ -1032,6 +1032,25 @@ func TestAppendableBounds(t *testing.T) {
 	}
 }
 
+// TestChainStepsDurations pins chainSteps' clause for duration stages that
+// mix an enumeration and bounds, a shape no golden's schema holds: each clause
+// once, in its first stage's order, the enumeration's identity clause first
+// where an enumeration stage comes first.
+func TestChainStepsDurations(t *testing.T) {
+	stages := []durationStage{
+		mappedEnumeration{members: []string{"P1Y"}},
+		durationBound{bound{upper: true, canonical: "P2Y"}},
+		mappedEnumeration{members: []string{"P1M"}},
+		durationBound{bound{canonical: "P1D"}},
+	}
+	ls := leafStages{leaf: leaf{target: reflect.TypeFor[int8]()}, stages: durationStages{stages: stages}}
+	got := chainSteps(ls, "the value", "a Span")
+	want := "then compares that value with the members of its type's enumeration facet by identity and the bounds of its type's {facets} in the order of Datatypes §3.3.6.1"
+	if !strings.HasSuffix(got, want) {
+		t.Errorf("chainSteps = %q, want it to end %q", got, want)
+	}
+}
+
 // TestEmitFastBuiltString pins stringStagesOf's facet test on a schema built
 // through the xsd constructors, where xs:string is whatever type of that name
 // the builder was given: elementOnlyDecl with child and attribute, its
