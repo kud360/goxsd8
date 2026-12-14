@@ -595,10 +595,10 @@ var errUnwritten = fmt.Errorf("the generated fast path does not write this value
 // non-repeated field, which a decode function makes where leafChild.pointed or
 // attributeUse.pointed holds.
 const pointToSource = `
-// pointTo sets *p to the address of s. A staged function over a datatype
-// struct returns the unnamed struct of its fields, which no &s turns into a
-// pointer to the field's named struct; pointTo infers that struct, the one
-// the field holds, from p, whichever package declares it.
+// pointTo sets *p to the address of s, taking T from p, the field the
+// pointer goes to, whichever package declares T. What s is, the value a
+// staged function returns, is as package github.com/kud360/goxsd8/codegen's
+// doc states under "The Emitter seam".
 func pointTo[T any](p **T, s T) {
 	*p = &s
 }
@@ -1021,9 +1021,8 @@ func (c leafChild) converted() bool {
 }
 
 // pointed reports whether c's field holds a pointer to its leaf's declared
-// type and its leaf is a datatype struct, so that pointTo stores s, the
-// unnamed struct its staged function returns: c optional, not repeated and
-// not converted.
+// type and its leaf is a datatype struct: c optional, not repeated and not
+// converted.
 func (c leafChild) pointed() bool {
 	return c.optional && !c.repeated && !c.converted() && c.leaf.datatypeStruct()
 }
@@ -1264,8 +1263,7 @@ type attributeUse struct {
 }
 
 // pointed reports whether u's field holds a pointer to its leaf's declared
-// type and its leaf is a datatype struct, so that pointTo stores the
-// unnamed struct its staged function returns: u not required.
+// type and its leaf is a datatype struct: u not required.
 func (u attributeUse) pointed() bool {
 	return !u.required && u.leaf.datatypeStruct()
 }
@@ -2215,8 +2213,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	}
 	// leafFunction returns the name of the function mapping ls's leaf in a
 	// decode function of the fast function whose type is n: the Emitter's
-	// function for a bare leaf, and otherwise the staged function, which
-	// returns the leaf's target, as the Emitter's function does, and which it
+	// function for a bare leaf, and otherwise the staged function, which it
 	// renders the first time a decode function calls it.
 	leafFunction := func(ls leafStages, n, staged string) string {
 		p := parse(ls.leaf, n)

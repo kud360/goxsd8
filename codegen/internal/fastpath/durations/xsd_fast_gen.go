@@ -1528,10 +1528,10 @@ func whiteSpaceOnly(data string) bool {
 	return true
 }
 
-// pointTo sets *p to the address of s. A staged function over a datatype
-// struct returns the unnamed struct of its fields, which no &s turns into a
-// pointer to the field's named struct; pointTo infers that struct, the one
-// the field holds, from p, whichever package declares it.
+// pointTo sets *p to the address of s, taking T from p, the field the
+// pointer goes to, whichever package declares T. What s is, the value a
+// staged function returns, is as package github.com/kud360/goxsd8/codegen's
+// doc states under "The Emitter seam".
 func pointTo[T any](p **T, s T) {
 	*p = &s
 }
