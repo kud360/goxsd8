@@ -419,11 +419,11 @@ var spanRows = []struct{ doc, codec string }{
 
 // TestDecode holds each contentRow's and boundRow's element's DecodeN and
 // decodeN, span's DecodeSpan on spanRows and window's DecodeWindow on
-// windowRows, to codec.Decode[N] on strict's backend:
-// codec.Decode's outcome on each document is the row's, a document codec
-// decodes is decided and one it does not is undecided, and decodeN answers
-// each lexical as codec.Decode answers its document, a value reflect.DeepEqual
-// to codec's or an error of the rule codec's cvc-type violation is caused by.
+// windowRows, to codec.Decode[N] on strict's backend: codec.Decode's outcome
+// on each document is the row's, a document codec decodes is decided and one
+// it does not is undecided, and decodeN answers each lexical as codec.Decode
+// answers its document, a value reflect.DeepEqual to codec's or an error of
+// the rule codec's cvc-type violation is caused by.
 func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
 	check := func(el element, doc []byte, want string) {

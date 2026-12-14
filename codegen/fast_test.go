@@ -985,8 +985,8 @@ func TestEmitFastAppendGates(t *testing.T) {
 // enumeration, where its target holds each member, none among them, and
 // declined where one member lies past either end of it. A digits stage, which
 // has no appendTest capability, declines the leaf, and so does a pattern
-// beside a bound its target holds, and so do temporal stages beside an
-// append function.
+// beside a bound its target holds, and so do temporal stages and duration
+// stages beside an append function.
 func TestAppendableBounds(t *testing.T) {
 	int8Leaf := leaf{target: reflect.TypeFor[int8](), appends: &function{literal: "func(dst []byte, v int8) []byte { return dst }"}}
 	uint8Leaf := leaf{target: reflect.TypeFor[uint8](), appends: &function{literal: "func(dst []byte, v uint8) []byte { return dst }"}}
@@ -1025,6 +1025,10 @@ func TestAppendableBounds(t *testing.T) {
 	timed := leafStages{leaf: int8Leaf, stages: temporalStages{stages: []temporalStage{instantBound{bound{upper: true, canonical: "2000-01-01"}}}}}
 	if stages, ok := appendable(timed); ok {
 		t.Errorf("temporal stages: appendable = (%v, %v), want ok false", stages, ok)
+	}
+	durational := leafStages{leaf: int8Leaf, stages: durationStages{stages: []durationStage{durationBound{bound{upper: true, canonical: "P1Y"}}}}}
+	if stages, ok := appendable(durational); ok {
+		t.Errorf("duration stages: appendable = (%v, %v), want ok false", stages, ok)
 	}
 }
 
