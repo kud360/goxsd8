@@ -143,3 +143,55 @@ func TestDurationEmitTargets(t *testing.T) {
 		}
 	}
 }
+
+// halfTargets are xs:dayTimeDuration and xs:yearMonthDuration, whose
+// Mappings carry Emitters of their own, each with the one target it answers
+// for: the unnamed struct of the one of ·months· and ·seconds· its values
+// hold (§3.4.26, §3.4.27), of the Go type codec's conversion gives.
+var halfTargets = []struct {
+	local  string
+	target reflect.Type
+}{
+	{"dayTimeDuration", structOf([]string{"Seconds"}, secondType)},
+	{"yearMonthDuration", structOf([]string{"Months"}, yearType)},
+}
+
+// TestDurationHalfEmitTargets pins New's doc for xs:dayTimeDuration's and
+// xs:yearMonthDuration's Emitters: each one's Emit answers ok for its own
+// target alone, a function to it importing xsderr and math/big, and false,
+// without panicking, for a named struct of its field, durationTarget, the
+// other one's target, each temporal's target and nil; and EmitAppend answers
+// false for every target.
+func TestDurationHalfEmitTargets(t *testing.T) {
+	type namedSeconds struct{ Seconds big.Rat }
+	type namedMonths struct{ Months big.Int }
+	wantImports := []string{"github.com/kud360/goxsd8/xsderr", "math/big"}
+	for _, tc := range halfTargets {
+		e := mappingFor(t, tc.local).Emitter
+		if e == nil {
+			t.Fatalf("xs:%s's Mapping carries no Emitter", tc.local)
+		}
+		if fn, imports, ok := e.Emit(tc.target); !ok || !strings.HasPrefix(fn, "func(lexical []byte) ("+tc.target.String()+", error) {") || !slices.Equal(imports, wantImports) {
+			t.Errorf("xs:%s Emit(%v) = (%q, %q, %v), want a function to it, %q, true", tc.local, tc.target, fn, imports, ok, wantImports)
+		}
+		others := []reflect.Type{reflect.TypeFor[namedSeconds](), reflect.TypeFor[namedMonths](), durationTarget, nil}
+		for _, other := range halfTargets {
+			if other.local != tc.local {
+				others = append(others, other.target)
+			}
+		}
+		for _, other := range temporalTargets {
+			others = append(others, other.target)
+		}
+		for _, target := range others {
+			if fn, imports, ok := e.Emit(target); ok || fn != "" || imports != nil {
+				t.Errorf("xs:%s Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", tc.local, target, fn, imports, ok)
+			}
+		}
+		for _, target := range append(others, tc.target) {
+			if fn, imports, ok := e.EmitAppend(target); ok || fn != "" || imports != nil {
+				t.Errorf("xs:%s EmitAppend(%v) = (%q, %q, %v), want (\"\", nil, false)", tc.local, target, fn, imports, ok)
+			}
+		}
+	}
+}

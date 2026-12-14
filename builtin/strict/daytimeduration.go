@@ -30,12 +30,10 @@ var dayTimeDurationLexical = regexp.MustCompile(`^-?P((([0-9]+D)(T(([0-9]+H)([0-
 // fails.
 func parseDayTimeDuration(lexical string, _ value.Context) (value.Value, error) {
 	if !durationLexical.MatchString(lexical) {
-		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q is not in the lexical space of xs:duration, the primitive of xs:dayTimeDuration, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, dayTimeDurationRejection, lexical)
 	}
 	if !dayTimeDurationLexical.MatchString(lexical) {
-		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q has a year or month field, so it does not match dayTimeDuration's pattern facet [^YM]*(T.*)?, which cvc-datatype-valid clause 1 requires it to match", lexical)
+		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, dayTimeDurationPatternRejection, lexical)
 	}
 	f := durationFields.FindStringSubmatch(lexical)
 	// f[1]=sign, f[4]=days, f[5]=hours, f[6]=minutes, f[7]=seconds; the
@@ -59,6 +57,16 @@ func parseDayTimeDuration(lexical string, _ value.Context) (value.Value, error) 
 	}
 	return durationVal{negative: negative, months: months, seconds: seconds}, nil
 }
+
+// dayTimeDurationRejection is the message parseDayTimeDuration and
+// durationDayTime's function give a lexical outside xs:duration's lexical
+// space, formatted with that lexical.
+const dayTimeDurationRejection = "%q is not in the lexical space of xs:duration, the primitive of xs:dayTimeDuration, which cvc-datatype-valid clause 2.1 requires it to be in"
+
+// dayTimeDurationPatternRejection is the message parseDayTimeDuration and
+// durationDayTime's function give a duration lexical holding a year or month
+// field, formatted with that lexical.
+const dayTimeDurationPatternRejection = "%q has a year or month field, so it does not match dayTimeDuration's pattern facet [^YM]*(T.*)?, which cvc-datatype-valid clause 1 requires it to match"
 
 // canonicalDayTimeDuration is the Mapping.Canonical wrapper
 // (·dayTimeDurationCanonicalMap·, f-dayTimeDurationCanMap, §3.4.27.1/§E.2): a

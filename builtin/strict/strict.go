@@ -87,7 +87,9 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     Its Mapping carries a [value.Emitter] for the unnamed struct of the
 //     fields of its datatype struct, as package
 //     github.com/kud360/goxsd8/codegen's doc gives them under "Simple types",
-//     and for no other target.
+//     and for no other target. xs:dayTimeDuration's and xs:yearMonthDuration's
+//     Mappings each carry one of their own, for the unnamed struct of their
+//     own datatype struct's fields alone.
 //   - xs:dateTime — the seven-property temporal model (§3.3.7.1/§D.2.1).
 //     [value.Ordered] (PARTIAL order, §D.2.1: instants compare over
 //     ·timeOnTimeline·, but a timezone-less value is Incomparable to a
@@ -169,7 +171,7 @@ func (backend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	case "base64Binary":
 		return value.Mapping{Parse: parseBase64Binary, Canonical: canonicalBase64Binary, Emitter: base64BinaryEmitter{}}, true
 	case "duration":
-		return value.Mapping{Parse: parseDuration, Canonical: canonicalDuration, Emitter: durationEmitter{}}, true
+		return value.Mapping{Parse: parseDuration, Canonical: canonicalDuration, Emitter: durationFull}, true
 	// yearMonthDuration (§3.4.26) and dayTimeDuration (§3.4.27) are restrictions
 	// of duration to its year-month / day-time half. They do NOT alias
 	// parseDuration/canonicalDuration: per value.Mapping's contract Parse must gate
@@ -179,9 +181,9 @@ func (backend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	// representation ("PT0S" is outside its [^DT]* space, §3.4.26.1 Note), which
 	// durationVal.Canonical cannot express. Each carries its own Parse/Canonical.
 	case "yearMonthDuration":
-		return value.Mapping{Parse: parseYearMonthDuration, Canonical: canonicalYearMonthDuration}, true
+		return value.Mapping{Parse: parseYearMonthDuration, Canonical: canonicalYearMonthDuration, Emitter: durationYearMonth}, true
 	case "dayTimeDuration":
-		return value.Mapping{Parse: parseDayTimeDuration, Canonical: canonicalDayTimeDuration}, true
+		return value.Mapping{Parse: parseDayTimeDuration, Canonical: canonicalDayTimeDuration, Emitter: durationDayTime}, true
 	case "dateTime":
 		return value.Mapping{Parse: parseDateTime, Canonical: canonicalDateTime, Emitter: temporalDateTime}, true
 	case "dateTimeStamp":
