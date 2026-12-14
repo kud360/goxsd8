@@ -3,6 +3,7 @@ package xsd_test
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/kud360/goxsd8/xsd"
@@ -207,6 +208,30 @@ func TestNamespacesAccessorIsDefensiveCopy(t *testing.T) {
 	got[0] = xsd.NamespaceName("http://mutated.example")
 	if again := c.Namespaces(); again[0] != target {
 		t.Errorf("mutating the accessor result leaked into the constraint: %+v", again[0])
+	}
+}
+
+// TestDisallowedNamesAccessor pins DisallowedNames: the QName half only, in
+// document order with a repeat collapsed, a copy, and nil for none.
+func TestDisallowedNamesAccessor(t *testing.T) {
+	s := xsd.QName{Space: "http://example.com/t", Local: "s"}
+	r := xsd.QName{Local: "r"}
+	c, err := xsd.NewNamespaceConstraint(xsderr.Loc{}, xsd.NamespaceConstraintAny, nil,
+		[]xsd.QName{s, r, s}, []xsd.DisallowedNameKeyword{xsd.DisallowedNameDefined})
+	if err != nil {
+		t.Fatalf("NewNamespaceConstraint: %v", err)
+	}
+	got := c.DisallowedNames()
+	if !slices.Equal(got, []xsd.QName{s, r}) {
+		t.Fatalf("DisallowedNames() = %+v, want [%+v %+v]", got, s, r)
+	}
+	got[0] = xsd.QName{Local: "mutated"}
+	if again := c.DisallowedNames(); again[0] != s {
+		t.Errorf("mutating the accessor result leaked into the constraint: %+v", again[0])
+	}
+	none := mustConstraint(t, xsd.NamespaceConstraintAny, nil, nil)
+	if got := none.DisallowedNames(); got != nil {
+		t.Errorf("DisallowedNames() with no QName member = %#v, want nil", got)
 	}
 }
 

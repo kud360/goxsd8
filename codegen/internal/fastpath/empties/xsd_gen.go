@@ -17,3 +17,72 @@ type Ref struct {
 	To   *string
 	File *string
 }
+
+// Skipped is generated from element {urn:empties}skipped declared at empties.xsd:21:3.
+type Skipped struct {
+	U            *int32
+	AnyAttribute []AnyAttribute
+}
+
+// Other is generated from element {urn:empties}other declared at empties.xsd:27:3.
+type Other struct {
+	AnyAttribute []AnyAttribute
+}
+
+// Listed is generated from element {urn:empties}listed declared at empties.xsd:32:3.
+type Listed struct {
+	AnyAttribute []AnyAttribute
+}
+
+// Notq is generated from element {urn:empties}notq declared at empties.xsd:37:3.
+type Notq struct {
+	AnyAttribute []AnyAttribute
+}
+
+// Defined is generated from element {urn:empties}defined declared at empties.xsd:42:3.
+type Defined struct {
+	AnyAttribute []AnyAttribute
+}
+
+// Strict is generated from element {urn:empties}strict declared at empties.xsd:47:3.
+type Strict struct {
+	AnyAttribute []AnyAttribute
+}
+
+// Lax is generated from element {urn:empties}lax declared at empties.xsd:52:3.
+type Lax struct {
+	AnyAttribute []AnyAttribute
+}
+
+// AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+// Text is the characters before the first of Children, "" for none.
+type AnyType struct {
+	Attributes []AnyAttribute
+	Namespaces []AnyNamespace
+	Text       string
+	Children   []AnyChild
+}
+
+// AnyAttribute is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+type AnyAttribute struct {
+	Space, Local, Value string
+}
+
+// AnyChild is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+// Tail is the characters after Element, before the next child or the end.
+type AnyChild struct {
+	Element AnyElement
+	Tail    string
+}
+
+// AnyElement is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+type AnyElement struct {
+	Space, Local string
+	Content      AnyType
+}
+
+// AnyNamespace is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+// Prefix is "" for the default namespace; Space is the namespace name.
+type AnyNamespace struct {
+	Prefix, Space string
+}
