@@ -10,6 +10,7 @@ import (
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
 	"math/big"
+	"regexp"
 	"slices"
 	"unicode/utf8"
 )
@@ -1288,6 +1289,688 @@ func DecodeSchedule(data []byte) (Schedule, error) {
 	return v, nil
 }
 
+// DecodeNoonEnumeration is generated from element {urn:temporals}noonEnumeration declared at temporals.xsd:204:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNoonEnumeration(data []byte) (NoonEnumeration, error) {
+	var zero NoonEnumeration
+	lexical, _, ok := rootContent(data, "urn:temporals", "noonEnumeration")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeNoonEnumeration(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeNoonEnumeration is generated from element {urn:temporals}noonEnumeration declared at temporals.xsd:204:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// NoonEnumeration, then compares that value with the enumeration of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeNoonEnumeration(lexical []byte) (NoonEnumeration, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero NoonEnumeration
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersNoonEnumeration, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return NoonEnumeration(v), nil
+}
+
+// DecodeZuluNoon is generated from element {urn:temporals}zuluNoon declared at temporals.xsd:214:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZuluNoon(data []byte) (ZuluNoon, error) {
+	var zero ZuluNoon
+	lexical, _, ok := rootContent(data, "urn:temporals", "zuluNoon")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZuluNoon(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZuluNoon is generated from element {urn:temporals}zuluNoon declared at temporals.xsd:214:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZuluNoon, then compares that value with the enumeration of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeZuluNoon(lexical []byte) (ZuluNoon, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZuluNoon
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersZuluNoon, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return ZuluNoon(v), nil
+}
+
+// DecodeHoliday is generated from element {urn:temporals}holiday declared at temporals.xsd:221:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHoliday(data []byte) (Holiday, error) {
+	var zero Holiday
+	lexical, _, ok := rootContent(data, "urn:temporals", "holiday")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeHoliday(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeHoliday is generated from element {urn:temporals}holiday declared at temporals.xsd:221:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// Holiday, then compares that value with the enumeration of its type's {facets}
+// in the order of Datatypes §D.2.1.
+func decodeHoliday(lexical []byte) (Holiday, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Holiday
+	v, err := parseDate2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset)
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersHoliday, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Holiday(v), nil
+}
+
+// DecodeBell is generated from element {urn:temporals}bell declared at temporals.xsd:229:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBell(data []byte) (Bell, error) {
+	var zero Bell
+	lexical, _, ok := rootContent(data, "urn:temporals", "bell")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeBell(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeBell is generated from element {urn:temporals}bell declared at temporals.xsd:229:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Bell,
+// then compares that value with the enumeration of its type's {facets} in the
+// order of Datatypes §D.2.1.
+func decodeBell(lexical []byte) (Bell, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Bell
+	v, err := parseClock(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(nil, nil, nil, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersBell, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Bell(v), nil
+}
+
+// DecodeTerm is generated from element {urn:temporals}term declared at temporals.xsd:237:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTerm(data []byte) (Term, error) {
+	var zero Term
+	lexical, _, ok := rootContent(data, "urn:temporals", "term")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeTerm(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeTerm is generated from element {urn:temporals}term declared at temporals.xsd:237:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Term,
+// then compares that value with the enumeration of its type's {facets} in the
+// order of Datatypes §D.2.1.
+func decodeTerm(lexical []byte) (Term, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Term
+	v, err := parseYearMonth(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, nil, nil, nil, nil, v.TimezoneOffset)
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersTerm, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Term(v), nil
+}
+
+// DecodeEra is generated from element {urn:temporals}era declared at temporals.xsd:244:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEra(data []byte) (Era, error) {
+	var zero Era
+	lexical, _, ok := rootContent(data, "urn:temporals", "era")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeEra(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeEra is generated from element {urn:temporals}era declared at temporals.xsd:244:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Era,
+// then compares that value with the bounds and enumeration of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeEra(lexical []byte) (Era, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Era
+	v, err := parseYear(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundEra.at, v.TimezoneOffset != nil, boundEra.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with -99999999999999999999, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -99999999999999999999, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersEra, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Era(v), nil
+}
+
+// DecodeBirthday is generated from element {urn:temporals}birthday declared at temporals.xsd:253:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBirthday(data []byte) (Birthday, error) {
+	var zero Birthday
+	lexical, _, ok := rootContent(data, "urn:temporals", "birthday")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeBirthday(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeBirthday is generated from element {urn:temporals}birthday declared at temporals.xsd:253:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// Birthday, then compares that value with the enumeration of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeBirthday(lexical []byte) (Birthday, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Birthday
+	v, err := parseMonthDay(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(nil, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset)
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersBirthday, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Birthday(v), nil
+}
+
+// DecodeIdes is generated from element {urn:temporals}ides declared at temporals.xsd:260:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIdes(data []byte) (Ides, error) {
+	var zero Ides
+	lexical, _, ok := rootContent(data, "urn:temporals", "ides")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeIdes(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeIdes is generated from element {urn:temporals}ides declared at temporals.xsd:260:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Ides,
+// then compares that value with the enumeration of its type's {facets} in the
+// order of Datatypes §D.2.1.
+func decodeIdes(lexical []byte) (Ides, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Ides
+	v, err := parseDay(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(nil, nil, &v.Day, nil, nil, nil, v.TimezoneOffset)
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersIdes, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Ides(v), nil
+}
+
+// DecodeHarvest is generated from element {urn:temporals}harvest declared at temporals.xsd:267:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHarvest(data []byte) (Harvest, error) {
+	var zero Harvest
+	lexical, _, ok := rootContent(data, "urn:temporals", "harvest")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeHarvest(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeHarvest is generated from element {urn:temporals}harvest declared at temporals.xsd:267:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its type's pattern facets, maps it to a Harvest, then compares that value
+// with the enumeration of its type's {facets} in the order of Datatypes
+// §D.2.1.
+func decodeHarvest(lexical []byte) (Harvest, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Harvest
+	if !patternHarvest.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseMonth(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(nil, &v.Month, nil, nil, nil, nil, v.TimezoneOffset)
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersHarvest, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Harvest(v), nil
+}
+
+// DecodeLocalNewYear is generated from element {urn:temporals}localNewYear declared at temporals.xsd:276:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLocalNewYear(data []byte) (LocalNewYear, error) {
+	var zero LocalNewYear
+	lexical, _, ok := rootContent(data, "urn:temporals", "localNewYear")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeLocalNewYear(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeLocalNewYear is generated from element {urn:temporals}localNewYear declared at temporals.xsd:276:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// LocalNewYear, then compares that value with the enumeration of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeLocalNewYear(lexical []byte) (LocalNewYear, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero LocalNewYear
+	v, err := parseDate2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset)
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersLocalNewYear, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return LocalNewYear(v), nil
+}
+
+// DecodeMeetings is generated from element {urn:temporals}meetings declared at temporals.xsd:283:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMeetings(data []byte) (Meetings, error) {
+	var zero Meetings
+	lexical, _, ok := rootContent(data, "urn:temporals", "meetings")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeMeetings(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationMeetings holds the members of the enumeration facet of decodeMeetings's
+// list type, each mapped to a []temporalValue at package initialization.
+var enumerationMeetings = func() [][]temporalValue {
+	item := func(form string) temporalValue {
+		v, err := parseInstant([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return [][]temporalValue{
+		{item("2000-01-01T13:00:00+01:00"), item("2000-01-02T00:00:00Z")},
+		{item("2000-01-01T12:00:00Z")},
+		{},
+	}
+}()
+
+// decodeMeetings is generated from element {urn:temporals}meetings declared at temporals.xsd:283:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a Meetings, then tests the list against its
+// enumeration facet.
+func decodeMeetings(lexical []byte) (Meetings, error) {
+	v := make(Meetings, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeWindowOpens(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	items := make([]temporalValue, len(v))
+	for i := range v {
+		items[i] = temporalValue{instant(&v[i].Year, &v[i].Month, &v[i].Day, &v[i].Hour, &v[i].Minute, &v[i].Second, v[i].TimezoneOffset), v[i].TimezoneOffset != nil}
+	}
+	if !slices.ContainsFunc(enumerationMeetings, func(m []temporalValue) bool {
+		return slices.EqualFunc(items, m, func(a, b temporalValue) bool {
+			order, ok := compareInstant(a.at, b.at, a.zoned, b.zoned)
+			return ok && order == 0
+		})
+	}) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodeEras is generated from element {urn:temporals}eras declared at temporals.xsd:295:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEras(data []byte) (Eras, error) {
+	var zero Eras
+	lexical, _, ok := rootContent(data, "urn:temporals", "eras")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeEras(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationEras holds the members of the enumeration facet of decodeEras's
+// list type, each mapped to a []temporalValue at package initialization.
+var enumerationEras = func() [][]temporalValue {
+	item := func(form string) temporalValue {
+		v, err := parseYear([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return [][]temporalValue{
+		{item("-99999999999999999999"), item("2000")},
+	}
+}()
+
+// decodeEras is generated from element {urn:temporals}eras declared at temporals.xsd:295:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a Eras, then tests the list against its
+// enumeration facet.
+func decodeEras(lexical []byte) (Eras, error) {
+	v := make(Eras, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeYearsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	items := make([]temporalValue, len(v))
+	for i := range v {
+		items[i] = temporalValue{instant(&v[i].Year, nil, nil, nil, nil, nil, v[i].TimezoneOffset), v[i].TimezoneOffset != nil}
+	}
+	if !slices.ContainsFunc(enumerationEras, func(m []temporalValue) bool {
+		return slices.EqualFunc(items, m, func(a, b temporalValue) bool {
+			order, ok := compareInstant(a.at, b.at, a.zoned, b.zoned)
+			return ok && order == 0
+		})
+	}) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodePlainDays is generated from element {urn:temporals}plainDays declared at temporals.xsd:305:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodePlainDays(data []byte) (PlainDays, error) {
+	var zero PlainDays
+	lexical, _, ok := rootContent(data, "urn:temporals", "plainDays")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodePlainDays(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationPlainDays holds the members of the enumeration facet of decodePlainDays's
+// list type, each mapped to a []temporalValue at package initialization.
+var enumerationPlainDays = func() [][]temporalValue {
+	item := func(form string) temporalValue {
+		v, err := parseDate2([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return [][]temporalValue{
+		{item("2000-01-01Z"), item("2000-01-02")},
+	}
+}()
+
+// decodePlainDays is generated from element {urn:temporals}plainDays declared at temporals.xsd:305:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a PlainDays, then tests the list against its
+// enumeration facet.
+func decodePlainDays(lexical []byte) (PlainDays, error) {
+	v := make(PlainDays, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodePlainDaysItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	items := make([]temporalValue, len(v))
+	for i := range v {
+		items[i] = temporalValue{instant(&v[i].Year, &v[i].Month, &v[i].Day, nil, nil, nil, v[i].TimezoneOffset), v[i].TimezoneOffset != nil}
+	}
+	if !slices.ContainsFunc(enumerationPlainDays, func(m []temporalValue) bool {
+		return slices.EqualFunc(items, m, func(a, b temporalValue) bool {
+			order, ok := compareInstant(a.at, b.at, a.zoned, b.zoned)
+			return ok && order == 0
+		})
+	}) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodeAgenda is generated from element {urn:temporals}agenda declared at temporals.xsd:315:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAgenda(data []byte) (Agenda, error) {
+	var zero, v Agenda
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:temporals", "agenda", [2]string{"", "day"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "day"}:
+						s, err := decodeAgendaDay([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Day = &s
+					}
+				}
+			case depth == 1 && particle == -1 && admitted(n, "urn:temporals", "when"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeAgendaWhen(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.When = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseTime is the function an Emitter writes for string.
 func parseTime(lexical []byte) (string, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -2341,6 +3024,243 @@ func decodeScheduleOpens(lexical []byte) (DateTime, error) {
 	return DateTime(v), nil
 }
 
+// membersNoonEnumeration is the {value} of an enumeration facet of a date or
+// time type, each member's canonical form mapped by parseInstant at package
+// initialization.
+var membersNoonEnumeration = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseInstant([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("2000-01-01T13:00:00+01:00"), member("2000-01-02T00:00:00"), member("2000-01-01T00:00:00Z"), member("-99999999999999999999-01-01T00:00:00")}
+}()
+
+// membersZuluNoon is the {value} of an enumeration facet of a date or time
+// type, each member's canonical form mapped by parseInstant at package
+// initialization.
+var membersZuluNoon = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseInstant([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("2000-01-01T12:00:00Z")}
+}()
+
+// membersHoliday is the {value} of an enumeration facet of a date or time type,
+// each member's canonical form mapped by parseDate2 at package initialization.
+var membersHoliday = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseDate2([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("2000-12-25"), member("2001-01-01+14:00")}
+}()
+
+// membersBell is the {value} of an enumeration facet of a date or time type,
+// each member's canonical form mapped by parseClock at package initialization.
+var membersBell = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseClock([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(nil, nil, nil, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("00:00:00"), member("12:30:00-05:00")}
+}()
+
+// membersTerm is the {value} of an enumeration facet of a date or time type,
+// each member's canonical form mapped by parseYearMonth at package
+// initialization.
+var membersTerm = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseYearMonth([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, &v.Month, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("2000-09")}
+}()
+
+// boundEra is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseYear at package initialization.
+var boundEra = func() temporalValue {
+	v, err := parseYear([]byte("-99999999999999999999"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalValue{instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// membersEra is the {value} of an enumeration facet of a date or time type,
+// each member's canonical form mapped by parseYear at package initialization.
+var membersEra = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseYear([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("-99999999999999999999"), member("18446744073709551617Z")}
+}()
+
+// membersBirthday is the {value} of an enumeration facet of a date or time
+// type, each member's canonical form mapped by parseMonthDay at package
+// initialization.
+var membersBirthday = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseMonthDay([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(nil, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("--02-29")}
+}()
+
+// membersIdes is the {value} of an enumeration facet of a date or time type,
+// each member's canonical form mapped by parseDay at package initialization.
+var membersIdes = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseDay([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(nil, nil, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("---15Z")}
+}()
+
+// patternHarvest is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternHarvest = regexp.MustCompile("(?:\\A(?:--\\p{Nd}\\p{Nd})\\z)")
+
+// membersHarvest is the {value} of an enumeration facet of a date or time type,
+// each member's canonical form mapped by parseMonth at package initialization.
+var membersHarvest = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseMonth([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(nil, &v.Month, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("--09"), member("--10")}
+}()
+
+// membersLocalNewYear is the {value} of an enumeration facet of a date or time
+// type, each member's canonical form mapped by parseDate2 at package
+// initialization.
+var membersLocalNewYear = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseDate2([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("2000-01-01")}
+}()
+
+// patternPlainDaysItem is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternPlainDaysItem = regexp.MustCompile("(?:\\A(?:\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}(?:-00:00)?)\\z)")
+
+// decodePlainDaysItem collapses the whiteSpace of a lexical, matches it against
+// its type's pattern facets, then maps it to a value of type Date.
+func decodePlainDaysItem(lexical []byte) (Date, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Date
+	if !patternPlainDaysItem.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseDate2(normalized)
+	return Date(v), err
+}
+
+// membersAgendaDay is the {value} of an enumeration facet of a date or time
+// type, each member's canonical form mapped by parseDay at package
+// initialization.
+var membersAgendaDay = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseDay([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(nil, nil, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("---01")}
+}()
+
+// decodeAgendaDay collapses the whiteSpace of a lexical, maps it to a value of
+// type GDay, then compares that value with the enumeration of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeAgendaDay(lexical []byte) (GDay, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero GDay
+	v, err := parseDay(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(nil, nil, &v.Day, nil, nil, nil, v.TimezoneOffset)
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersAgendaDay, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return GDay(v), nil
+}
+
+// membersAgendaWhen is the {value} of an enumeration facet of a date or time
+// type, each member's canonical form mapped by parseClock at package
+// initialization.
+var membersAgendaWhen = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseClock([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(nil, nil, nil, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("09:00:00Z")}
+}()
+
+// decodeAgendaWhen collapses the whiteSpace of a lexical, maps it to a value of
+// type Time2, then compares that value with the enumeration of its type's
+// {facets} in the order of Datatypes §D.2.1.
+func decodeAgendaWhen(lexical []byte) (Time2, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Time2
+	v, err := parseClock(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(nil, nil, nil, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersAgendaWhen, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Time2(v), nil
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -2440,6 +3360,9 @@ func countItems(lexical []byte) int {
 	}
 	return n
 }
+
+// rulePatternValid is pattern Valid (Datatypes §4.3.4.4).
+const rulePatternValid xsderr.Rule = "cvc-pattern-valid"
 
 // ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
 const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"
