@@ -124,16 +124,16 @@ const headsValid, headsInvalid = 2, 4
 // no attribute use, the struct{} type. Each guard row's comment names the
 // mutation of the committed xsd_fast_gen.go it fails under.
 var regexesRows = []contentRow{
-	// att present: dropping decodeRegex's v.Att assignment decides it to a
-	// value codec.Decode's differs from.
+	// att present: dropping decodeRegex's v.Att assignment decides this row
+	// and the third to values codec.Decode's differ from.
 	{`<elem att="1"/>`, ""},
 	// att absent: reading att in decodeRegex as required, with a presence
-	// test, leaves it undecided.
+	// test, leaves this row undecided, and the third to sixth.
 	{`<elem/>`, ""},
 	{`<elem att="3"></elem><elem/><req k="x"/><mark n=" 5 "/><flag/>`, ""},
 	// A regression row, not a guard: the Reader reports a comment and a
-	// processing instruction as no token, so no mutation of a decode
-	// function fails it.
+	// processing instruction as no token, so no mutation of decodeRegex's
+	// tests of what elem holds fails it.
 	{`<elem><!-- c --><?pi x?></elem>`, ""},
 	// An empty CDATA section, which the Reader reports as character data of
 	// length zero and which is no character information item: undeciding
@@ -157,13 +157,14 @@ var regexesRows = []contentRow{
 	{`<elem><a/></elem>`, "cvc-complex-type"},
 	// White space alone, which clause 1.1 rejects as any character data and
 	// an element-only child's clause 1.3 admits: testing it in decodeRegex
-	// by whiteSpaceOnly, as childSwitch tests the character data of a
-	// nestedContent's element, decides these three.
+	// by whiteSpaceOnly decides the first two, and rendering every
+	// nestedEmpty's decode function as a nestedContent's of no particle,
+	// through childSwitch, decides all three.
 	{`<elem> </elem>`, "cvc-complex-type"},
 	{"<elem>\n</elem>", "cvc-complex-type"},
 	{`<elem/><flag> </flag>`, "cvc-complex-type"},
 	// Character data (clause 1.1): dropping decodeRegex's character data
-	// test decides it and the three white-space rows above.
+	// test decides it and the first two white-space rows above.
 	{`<elem>x</elem>`, "cvc-complex-type"},
 	{`<elem xsi:nil="true"/>`, "cvc-elt"},
 	{`<elem xsi:type="n:Regex" xmlns:n="urn:nested"/>`, "decline"},
