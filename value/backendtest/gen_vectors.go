@@ -2,12 +2,16 @@
 
 package backendtest
 
-import "github.com/kud360/goxsd8/xsd"
+import (
+	"github.com/kud360/goxsd8/value"
+	"github.com/kud360/goxsd8/xsd"
+)
 
 // vectors is the spec-derived conformance corpus value/backendtest.Run
 // drives every value.Backend through (PRINCIPLES 26). Each row is one
 // builtin type's lexical/canonical vectors, each with its value's length
-// (rf-length) for string, hexBinary and base64Binary, plus its applicable
+// (rf-length) for string, hexBinary and base64Binary, its order-and-identity
+// pairs where the generator samples them, plus its applicable
 // constraining facets in spec order (cos-applicable-facets). The cohort
 // covers boolean, decimal, string, float, double, hexBinary, base64Binary,
 // duration, dateTime and the seven-property siblings time, date, gYearMonth,
@@ -49,6 +53,10 @@ var vectors = []typeVectors{
 			"+",
 			".",
 			"",
+		},
+		pairs: []pair{
+			{a: "1.5", b: "2", order: value.Less, identical: false},
+			{a: "2.0", b: "2.00", order: value.Equal, identical: true},
 		},
 		applicableFacets: []string{
 			"whiteSpace",
@@ -108,6 +116,11 @@ var vectors = []typeVectors{
 			"1.0.0",
 			"",
 		},
+		pairs: []pair{
+			{a: "NaN", b: "NaN", order: value.Incomparable, identical: true},
+			{a: "0", b: "-0", order: value.Equal, identical: false},
+			{a: "INF", b: "-INF", order: value.Greater, identical: false},
+		},
 		applicableFacets: []string{
 			"whiteSpace",
 			"pattern",
@@ -145,6 +158,11 @@ var vectors = []typeVectors{
 			"++1",
 			"1.0.0",
 			"",
+		},
+		pairs: []pair{
+			{a: "NaN", b: "NaN", order: value.Incomparable, identical: true},
+			{a: "0", b: "-0", order: value.Equal, identical: false},
+			{a: "INF", b: "-INF", order: value.Greater, identical: false},
 		},
 		applicableFacets: []string{
 			"whiteSpace",
@@ -263,6 +281,11 @@ var vectors = []typeVectors{
 			"2023-01-0100:00:00",
 			"2023-01-01T00:00:00+15:00",
 			"2023-1-01T00:00:00",
+		},
+		pairs: []pair{
+			{a: "2000-01-01T12:00:00", b: "2000-01-01T12:00:00Z", order: value.Incomparable, identical: false},
+			{a: "2000-01-01T00:00:00", b: "2000-01-03T00:00:00Z", order: value.Less, identical: false},
+			{a: "2000-01-01T12:00:00Z", b: "2000-01-01T14:00:00+02:00", order: value.Equal, identical: false},
 		},
 		applicableFacets: []string{
 			"whiteSpace",
@@ -506,6 +529,10 @@ var vectors = []typeVectors{
 			"+",
 			"",
 		},
+		pairs: []pair{
+			{a: "-9223372036854775808", b: "9223372036854775807", order: value.Less, identical: false},
+			{a: "9223372036854775807", b: "09223372036854775807", order: value.Equal, identical: true},
+		},
 		applicableFacets: []string{
 			"fractionDigits",
 			"whiteSpace",
@@ -539,6 +566,10 @@ var vectors = []typeVectors{
 			"+-1",
 			"+",
 			"",
+		},
+		pairs: []pair{
+			{a: "0", b: "4294967295", order: value.Less, identical: false},
+			{a: "4294967295", b: "04294967295", order: value.Equal, identical: true},
 		},
 		applicableFacets: []string{
 			"fractionDigits",

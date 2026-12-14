@@ -7,8 +7,10 @@ import (
 	"regexp"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/kud360/goxsd8/tools/hfnextract/builtins"
+	"github.com/kud360/goxsd8/value"
 )
 
 const (
@@ -683,5 +685,135 @@ func TestCommittedUpToDate(t *testing.T) {
 	}
 	if string(generate(t)) != string(want) {
 		t.Fatalf("%s is stale; run `go generate ./...`", testCommitted)
+	}
+}
+
+// TestPairs pins each type's order-and-identity pairs to the answers the
+// grounding of #4645 reads from the spec: float and double NaN/NaN
+// Incomparable yet identical, 0/-0 Equal yet not identical, INF/-INF Greater
+// (§3.3.4.1, §3.3.5.1); decimal 1.5/2 Less and 2.0/2.00 Equal and identical
+// (§3.3.3); a timezone-less dateTime against a timezone-aware one Incomparable
+// where the imputed ±14:00 offsets disagree and Less where they agree, and one
+// instant under two offsets Equal yet not identical (vp-dt-timeOnTimeline,
+// §3.3.7); long's and unsignedInt's bounds Less and a zero-padded spelling
+// Equal and identical.
+func TestPairs(t *testing.T) {
+	spec := readSpec(t)
+	rows := readRows(t)
+	parsers := map[string]func() (typeVectors, error){
+		"float":       func() (typeVectors, error) { return parseFloating(spec, "float", 32) },
+		"double":      func() (typeVectors, error) { return parseFloating(spec, "double", 64) },
+		"decimal":     func() (typeVectors, error) { return parseDecimal(spec) },
+		"dateTime":    func() (typeVectors, error) { return parseDateTime(spec) },
+		"long":        func() (typeVectors, error) { return parseInteger(spec, rows["long"]) },
+		"unsignedInt": func() (typeVectors, error) { return parseInteger(spec, rows["unsignedInt"]) },
+	}
+	floating := []pair{
+		{"NaN", "NaN", value.Incomparable, true},
+		{"0", "-0", value.Equal, false},
+		{"INF", "-INF", value.Greater, false},
+	}
+	cases := []struct {
+		local string
+		want  []pair
+	}{
+		{"float", floating},
+		{"double", floating},
+		{"decimal", []pair{{"1.5", "2", value.Less, false}, {"2.0", "2.00", value.Equal, true}}},
+		{"dateTime", []pair{
+			{"2000-01-01T12:00:00", "2000-01-01T12:00:00Z", value.Incomparable, false},
+			{"2000-01-01T00:00:00", "2000-01-03T00:00:00Z", value.Less, false},
+			{"2000-01-01T12:00:00Z", "2000-01-01T14:00:00+02:00", value.Equal, false},
+		}},
+		{"long", []pair{
+			{"-9223372036854775808", "9223372036854775807", value.Less, false},
+			{"9223372036854775807", "09223372036854775807", value.Equal, true},
+		}},
+		{"unsignedInt", []pair{
+			{"0", "4294967295", value.Less, false},
+			{"4294967295", "04294967295", value.Equal, true},
+		}},
+	}
+	for _, c := range cases {
+		tv, err := parsers[c.local]()
+		if err != nil {
+			t.Fatalf("%s: %v", c.local, err)
+		}
+		if !slices.Equal(tv.Pairs, c.want) {
+			t.Errorf("%s pairs: got %v, want %v", c.local, tv.Pairs, c.want)
+		}
+	}
+}
+
+// TestPairGuards pins the refusals the spec never trips: newPair on an
+// identical pair ordered Less or Greater, dateTimePairs on a pair the imputed
+// +14:00 offset places Equal (2000-01-01T12:00:00 against
+// 1999-12-31T22:00:00Z, exactly 14 hours apart under the 840-minute limit
+// timezoneLimit reads), and checkPairFacets on a type carrying pairs with no
+// bound facet.
+func TestPairGuards(t *testing.T) {
+	for _, o := range []value.Ordering{value.Less, value.Greater} {
+		if _, err := newPair("1", "2", o, true); err == nil {
+			t.Errorf("newPair(identical, %s) = nil error, want a refusal", orderingIdent(o))
+		}
+	}
+	for _, o := range []value.Ordering{value.Equal, value.Incomparable} {
+		if _, err := newPair("1", "2", o, true); err != nil {
+			t.Errorf("newPair(identical, %s) = %v, want no error", orderingIdent(o), err)
+		}
+	}
+	spec := readSpec(t)
+	limit, err := timezoneLimit(spec)
+	if err != nil || limit != 840 {
+		t.Fatalf("timezoneLimit = %d, %v; want 840", limit, err)
+	}
+	re, err := dateTimeLexicalRegex(spec)
+	if err != nil {
+		t.Fatalf("dateTimeLexicalRegex: %v", err)
+	}
+	if _, err := dateTimePairs(re, limit, [][2]string{{"2000-01-01T12:00:00", "2000-01-01T22:00:00+10:00"}}); err != nil {
+		t.Errorf("dateTimePairs 10h inside the limit = %v, want no error", err)
+	}
+	if _, err := dateTimePairs(re, limit, [][2]string{{"2000-01-01T12:00:00", "1999-12-31T22:00:00Z"}}); err == nil {
+		t.Error("dateTimePairs on a pair exactly 14h apart = nil error, want the boundary refusal")
+	}
+	unbounded := typeVectors{Local: "string", Pairs: []pair{{A: "a", B: "a", Order: value.Equal, Identical: true}}, ApplicableFacets: []string{"length", "whiteSpace"}}
+	if err := checkPairFacets(unbounded); err == nil {
+		t.Error("checkPairFacets on pairs with no bound facet = nil error, want a refusal")
+	}
+	unbounded.ApplicableFacets = append(unbounded.ApplicableFacets, "maxExclusive")
+	if err := checkPairFacets(unbounded); err != nil {
+		t.Errorf("checkPairFacets with maxExclusive = %v, want no error", err)
+	}
+}
+
+// TestTimeOnTimeline pins timeOnTimeline against Go's proleptic Gregorian
+// calendar: each lexical's position minus 0001-01-01T00:00:00Z's equals the
+// seconds package time counts between the same instants, across century and
+// leap-year boundaries and under a nonzero offset.
+func TestTimeOnTimeline(t *testing.T) {
+	origin := time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC)
+	zero, err := dateTimeValueOf("0001-01-01T00:00:00Z")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, lex := range []string{
+		"1899-12-31T23:59:59Z", "1900-03-01T00:00:00Z", "2000-02-29T12:00:00Z",
+		"2000-12-31T23:00:00Z", "2001-01-01T01:00:00Z", "2004-03-01T00:00:00Z",
+		"2000-01-01T14:00:00+02:00", "2400-03-01T00:00:00-05:30",
+	} {
+		v, err := dateTimeValueOf(lex)
+		if err != nil {
+			t.Fatalf("dateTimeValueOf(%q): %v", lex, err)
+		}
+		at, err := time.Parse(time.RFC3339, lex)
+		if err != nil {
+			t.Fatalf("time.Parse(%q): %v", lex, err)
+		}
+		got := new(big.Rat).Sub(timeOnTimeline(v, v.tz), timeOnTimeline(zero, zero.tz))
+		want := new(big.Rat).SetInt64(at.Unix() - origin.Unix())
+		if got.Cmp(want) != 0 {
+			t.Errorf("%s: timeOnTimeline offset %s s, want %s s", lex, got.FloatString(0), want.FloatString(0))
+		}
 	}
 }

@@ -14,6 +14,11 @@
 // as their mapping definitions are wired in; the integer-derived long and
 // unsignedInt also read their pattern and bound facet values from that parser
 // (parseInteger).
+//
+// float, double, decimal, dateTime, long and unsignedInt also carry
+// order-and-identity pairs: sampled lexical pairs whose order and identity the
+// generator's own per-type oracle answers from the spec (pairs.go), never a
+// backend.
 package main
 
 import (
@@ -139,6 +144,9 @@ func build(datatypesPath, precisionPath string) ([]byte, error) {
 			return nil, fmt.Errorf("applicable facets: builtin %q not found in the spec parser output", types[i].Local)
 		}
 		types[i].ApplicableFacets = facetNames(row)
+		if err := checkPairFacets(types[i]); err != nil {
+			return nil, err
+		}
 	}
 	return emit(types)
 }

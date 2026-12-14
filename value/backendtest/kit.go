@@ -1,6 +1,7 @@
 package backendtest
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin"
@@ -29,6 +30,9 @@ type typeVectors struct {
 	// generated row sets it yet: the package doc lists the widest-space
 	// discipline as uncertified.
 	narrowReject []string
+	// pairs are the type's order-and-identity rows: checkPair asserts each
+	// value's Cmp, Eq and identity against the other's.
+	pairs []pair
 	// applicableFacets are the type's applicable constraining facets in spec
 	// order (cos-applicable-facets, §4.1.5). checkCapabilities asserts the value
 	// the mapping produces carries the capability each facet's check requires.
@@ -45,6 +49,21 @@ type roundtrip struct {
 	// length is the Len the value must report, in the units value.Lengthed
 	// defines (Datatypes §4.3.1); nil where the vectors pin none.
 	length *int
+}
+
+// pair is one order-and-identity row: two lexicals of the type, the order the
+// spec gives a's value against b's (Datatypes §2.2.3, Incomparable included),
+// and whether the two values are identical (§2.2.1). It stores no equality
+// answer: §2.2.3 defines incomparable as "neither equal, less-than, nor
+// greater-than", so the values are equal exactly when order is value.Equal.
+type pair struct {
+	// a and b are lexicals of the type; neither need be among its valid
+	// round-trips.
+	a, b string
+	// order is a's value against b's; b's against a's is its reverse.
+	order value.Ordering
+	// identical is whether the two values are identical, in either orientation.
+	identical bool
 }
 
 // Option configures a [Run]. Options are constructed with the exported option
@@ -160,6 +179,9 @@ func checkType(r reporter, tv typeVectors, m value.Mapping) {
 	}
 	for _, lex := range tv.narrowReject {
 		checkRejected(r, tv.typ, m, lex, "a wide-valid lexical the narrow representation cannot hold")
+	}
+	for _, p := range tv.pairs {
+		checkPair(r, tv.typ, m, p)
 	}
 	checkCapabilities(r, tv, m)
 }
@@ -342,4 +364,87 @@ func checkRejected(r reporter, typ xsd.QName, m value.Mapping, lex, why string) 
 	if _, ok := xsderr.RuleOf(err); !ok {
 		r.Errorf("%s: Parse(%q) rejected with a non-xsderr error %T; want an *xsderr.Error", typ.Display(), lex, err)
 	}
+}
+
+// checkPair runs the package doc's order-and-identity check on one pair: both
+// lexicals must parse, and each value's answers against the other's must be
+// the pair's, the reverse orientation's derived by reversed. A Parse error is
+// reported once and skips the pair's comparisons.
+func checkPair(r reporter, typ xsd.QName, m value.Mapping, p pair) {
+	r.Helper()
+	a, err := m.Parse(p.a, nil)
+	if err != nil {
+		r.Errorf("%s: Parse(%q) = error %v; want it to map (order-and-identity pair %q/%q)", typ.Display(), p.a, err, p.a, p.b)
+		return
+	}
+	b, err := m.Parse(p.b, nil)
+	if err != nil {
+		r.Errorf("%s: Parse(%q) = error %v; want it to map (order-and-identity pair %q/%q)", typ.Display(), p.b, err, p.a, p.b)
+		return
+	}
+	checkOrientation(r, typ, p.a, a, p.b, b, p.order, p.identical)
+	checkOrientation(r, typ, p.b, b, p.a, a, reversed(p.order), p.identical)
+}
+
+// checkOrientation asserts x, the value of lexical xl, answers against y, the
+// value of yl: Cmp yields want, Eq answers whether want is value.Equal, and
+// x's identity to y is identical. The identity answer is x's value.Identical
+// when x carries it, else x's Eq: a value carrying Eq alone has identity equal
+// to equality (value.Identical's doc), so a missing value.Identical is charged
+// only through a wrong answer, never as missing.
+func checkOrientation(r reporter, typ xsd.QName, xl string, x value.Value, yl string, y value.Value, want value.Ordering, identical bool) {
+	r.Helper()
+	o, ok := x.(value.Ordered)
+	if !ok {
+		r.Errorf("%s: value of %q lacks value.Ordered; want its Cmp against %q to be %s", typ.Display(), xl, yl, orderingName(want))
+		return
+	}
+	if got := o.Cmp(y); got != want {
+		r.Errorf("%s: value of %q Cmp value of %q = %s; want %s", typ.Display(), xl, yl, orderingName(got), orderingName(want))
+	}
+	if got := o.Eq(y); got != (want == value.Equal) {
+		r.Errorf("%s: value of %q Eq value of %q = %t; want %t", typ.Display(), xl, yl, got, want == value.Equal)
+	}
+	if got := identity(o, y); got != identical {
+		r.Errorf("%s: value of %q identical to value of %q = %t; want %t", typ.Display(), xl, yl, got, identical)
+	}
+}
+
+// identity is x's identity answer against y: x's value.Identical when x
+// carries it, else its Eq (value.Identical's doc). It restates the value
+// package's unexported identical for a value already known to carry Eq.
+func identity(x value.Eq, y value.Value) bool {
+	if id, ok := x.(value.Identical); ok {
+		return id.Identical(y)
+	}
+	return x.Eq(y)
+}
+
+// reversed is the order of b against a when a against b is o: Less and
+// Greater swap, Equal and Incomparable are symmetric.
+func reversed(o value.Ordering) value.Ordering {
+	switch o {
+	case value.Less:
+		return value.Greater
+	case value.Greater:
+		return value.Less
+	case value.Equal, value.Incomparable:
+		return o
+	}
+	return o
+}
+
+// orderingName is the diagnostic name of o for failure messages.
+func orderingName(o value.Ordering) string {
+	switch o {
+	case value.Less:
+		return "Less"
+	case value.Equal:
+		return "Equal"
+	case value.Greater:
+		return "Greater"
+	case value.Incomparable:
+		return "Incomparable"
+	}
+	return fmt.Sprintf("Ordering(%d)", int(o))
 }

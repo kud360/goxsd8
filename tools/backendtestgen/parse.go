@@ -24,6 +24,9 @@ type typeVectors struct {
 	Valid        []roundtrip
 	Invalid      []string
 	NarrowReject []string
+	// Pairs are the type's order-and-identity rows, each answered by the
+	// generator's own oracle for the type (pairs.go).
+	Pairs []pair
 	// ApplicableFacets are the type's applicable constraining facets in spec
 	// order (cos-applicable-facets, §4.1.5), read from the shared builtin parser.
 	ApplicableFacets []string
@@ -225,7 +228,9 @@ func parseString(spec string) (typeVectors, error) {
 //     rejects (an exponent form, which the prose explicitly excludes; a bare
 //     sign; a bare point; the empty string), each verified against the extracted
 //     regex so a spec change widening the space would drop it rather than let a
-//     now-valid lexical masquerade as invalid.
+//     now-valid lexical masquerade as invalid;
+//   - the pairs are a sample of two, 1.5/2 and 2.0/2.00, each lexical matched
+//     against the same regex and answered by rationalPairs.
 func parseDecimal(spec string) (typeVectors, error) {
 	sec, err := section(spec, `id="decimal-lexical-representation"`, `id="decimal-facets"`)
 	if err != nil {
@@ -248,10 +253,21 @@ func parseDecimal(spec string) (typeVectors, error) {
 		valid = append(valid, roundtrip{Lexical: lex, Canonical: decimalCanonical(lex)})
 	}
 
+	pairs, err := rationalPairs(func(lex string) error {
+		if !re.MatchString(lex) {
+			return fmt.Errorf("does not match the decimal production regex")
+		}
+		return nil
+	}, [][2]string{{"1.5", "2"}, {"2.0", "2.00"}})
+	if err != nil {
+		return typeVectors{}, fmt.Errorf("decimal: %w", err)
+	}
+
 	return typeVectors{
 		Local:   "decimal",
 		Valid:   valid,
 		Invalid: decimalInvalids(re, lexicals),
+		Pairs:   pairs,
 	}, nil
 }
 
@@ -346,7 +362,10 @@ func decimalInvalids(re *regexp.Regexp, lexicals []string) []string {
 //   - invalid holds the near-misses integerInvalids builds that the pattern
 //     rejects, so cvc-datatype-valid charges each; at least one must be a lexical
 //     the decimal production accepts, or the vectors could not tell an integer
-//     mapping from a decimal one.
+//     mapping from a decimal one;
+//   - the pairs are the lower bound against the upper, and the upper bound
+//     against its zero-padded spelling, each lexical one of valid's and
+//     answered by rationalPairs.
 //
 // A lexical the pattern accepts outside the bounds is in neither list:
 // cvc-maxInclusive-valid/cvc-minInclusive-valid charge it, not the lexical
@@ -404,7 +423,16 @@ func parseInteger(spec string, row builtins.Builtin) (typeVectors, error) {
 	if !slices.ContainsFunc(invalid, decimalRE.MatchString) {
 		return typeVectors{}, fmt.Errorf("no invalid lexical %q is one the decimal production accepts", invalid)
 	}
-	return typeVectors{Local: row.Name, Valid: valid, Invalid: invalid}, nil
+	pairs, err := rationalPairs(func(lex string) error {
+		if !seen[lex] {
+			return fmt.Errorf("is not one of the type's valid lexicals")
+		}
+		return nil
+	}, [][2]string{{lo.String(), hi.String()}, {hi.String(), zeroPadded(hi.String())}})
+	if err != nil {
+		return typeVectors{}, err
+	}
+	return typeVectors{Local: row.Name, Valid: valid, Invalid: invalid, Pairs: pairs}, nil
 }
 
 // integerFacets reads row's own pattern facet, anchored (^…$: XSD regular
@@ -485,7 +513,10 @@ func integerInvalids(re *regexp.Regexp, seed string) []string {
 // sign) — each canonicalised by floatingCanonicalOf, an INDEPENDENT oracle
 // implementing scientificCanonicalMap (f-sciCanFragMap), never an echo of the
 // backend. Invalid near-misses are verified against the extracted regex so a
-// spec change widening the space drops them rather than mislabelling them.
+// spec change widening the space drops them rather than mislabelling them. The
+// pairs sample NaN/NaN, 0/-0 and INF/-INF, the edges where float and double
+// equality departs from identity and from a total order, answered by
+// floatingPairs.
 func parseFloating(spec, local string, bitSize int) (typeVectors, error) {
 	sec, err := section(spec, `id="sec-lex-`+local+`"`, `id="`+local+`-facets"`)
 	if err != nil {
@@ -515,10 +546,16 @@ func parseFloating(spec, local string, bitSize int) (typeVectors, error) {
 		valid = append(valid, roundtrip{Lexical: lex, Canonical: canon})
 	}
 
+	pairs, err := floatingPairs(re, bitSize, [][2]string{{"NaN", "NaN"}, {"0", "-0"}, {"INF", "-INF"}})
+	if err != nil {
+		return typeVectors{}, fmt.Errorf("%s: %w", local, err)
+	}
+
 	return typeVectors{
 		Local:   local,
 		Valid:   valid,
 		Invalid: floatingInvalids(re),
+		Pairs:   pairs,
 	}, nil
 }
 
@@ -1056,7 +1093,10 @@ func durRatDivMod(r *big.Rat, w int64) (*big.Int, *big.Rat) {
 // dateTimeInvalids (not binaryInvalids): the day-of-month constraint
 // con-dateTime-dayValue (§3.3.7.1) is BEYOND the grammar regex, so validity is
 // decided by the full oracle, letting bad-day cases like 2023-02-30 count as
-// invalid even though the pure regex accepts them.
+// invalid even though the pure regex accepts them. The pairs sample a
+// timezone-less value against a timezone-aware one where the two imputed
+// offsets disagree and where they agree, and one instant under two offsets,
+// answered by dateTimePairs with the timezoneOffset limit timezoneLimit reads.
 func parseDateTime(spec string) (typeVectors, error) {
 	re, err := dateTimeLexicalRegex(spec)
 	if err != nil {
@@ -1086,6 +1126,19 @@ func parseDateTime(spec string) (typeVectors, error) {
 		valid = append(valid, roundtrip{Lexical: lex, Canonical: canon})
 	}
 
+	limit, err := timezoneLimit(spec)
+	if err != nil {
+		return typeVectors{}, fmt.Errorf("dateTime: %w", err)
+	}
+	pairs, err := dateTimePairs(re, limit, [][2]string{
+		{"2000-01-01T12:00:00", "2000-01-01T12:00:00Z"},       // the imputations disagree: Incomparable
+		{"2000-01-01T00:00:00", "2000-01-03T00:00:00Z"},       // both imputations agree: Less
+		{"2000-01-01T12:00:00Z", "2000-01-01T14:00:00+02:00"}, // one instant, two offsets
+	})
+	if err != nil {
+		return typeVectors{}, fmt.Errorf("dateTime: %w", err)
+	}
+
 	return typeVectors{
 		Local: "dateTime",
 		Valid: valid,
@@ -1099,6 +1152,7 @@ func parseDateTime(spec string) (typeVectors, error) {
 			"2023-01-01T00:00:00+15:00", // timezone offset beyond ±14:00
 			"2023-1-01T00:00:00",        // month not two digits
 		}),
+		Pairs: pairs,
 	}, nil
 }
 
@@ -1149,15 +1203,43 @@ var dateTimeFieldRE = regexp.MustCompile(
 // not in the value space — a regex mismatch OR a day-of-month value violation
 // (con-dateTime-dayValue) — so dateTimeInvalids can decide validity through it.
 func dateTimeCanonicalOf(lex string) (string, error) {
+	v, err := dateTimeValueOf(lex)
+	if err != nil {
+		return "", err
+	}
+	var b strings.Builder
+	b.WriteString(dtYearCanon(v.year))
+	fmt.Fprintf(&b, "-%02d-%02dT%02d:%02d:", v.month, v.day, v.hour, v.minute)
+	b.WriteString(dtSecondCanon(v.second))
+	if v.tz != nil {
+		b.WriteString(dtTzCanon(*v.tz))
+	}
+	return b.String(), nil
+}
+
+// dtValue is a dateTime seven-property value (§D.2.1): year, month, day, hour,
+// minute and second, and timezoneOffset in minutes, nil where it is absent.
+type dtValue struct {
+	year                     *big.Int
+	month, day, hour, minute int
+	second                   *big.Rat
+	tz                       *int
+}
+
+// dateTimeValueOf is dateTimeLexicalMap (vp-dateTimeLexRep): lex's
+// seven-property value, an endOfDayFrag carried into the next day. It returns
+// an error when lex is not in the value space — a regex mismatch OR a
+// day-of-month value violation (con-dateTime-dayValue).
+func dateTimeValueOf(lex string) (dtValue, error) {
 	m := dateTimeFieldRE.FindStringSubmatch(lex)
 	if m == nil {
-		return "", fmt.Errorf("%q does not match dateTimeLexicalRep", lex)
+		return dtValue{}, fmt.Errorf("%q does not match dateTimeLexicalRep", lex)
 	}
 	year, _ := new(big.Int).SetString(m[1], 10)
 	month, _ := strconv.Atoi(m[2])
 	day, _ := strconv.Atoi(m[3])
 	if day > dtDaysInMonth(year, month) {
-		return "", fmt.Errorf("%q has day %d out of range for month %d", lex, day, month)
+		return dtValue{}, fmt.Errorf("%q has day %d out of range for month %d", lex, day, month)
 	}
 
 	var tz *int
@@ -1175,15 +1257,7 @@ func dateTimeCanonicalOf(lex string) (string, error) {
 		minute, _ = strconv.Atoi(m[5])
 		second, _ = new(big.Rat).SetString(m[6] + m[7])
 	}
-
-	var b strings.Builder
-	b.WriteString(dtYearCanon(year))
-	fmt.Fprintf(&b, "-%02d-%02dT%02d:%02d:", month, day, hour, minute)
-	b.WriteString(dtSecondCanon(second))
-	if tz != nil {
-		b.WriteString(dtTzCanon(*tz))
-	}
-	return b.String(), nil
+	return dtValue{year: year, month: month, day: day, hour: hour, minute: minute, second: second, tz: tz}, nil
 }
 
 // dateTimeInvalids keeps the near-miss candidates the oracle rejects,
