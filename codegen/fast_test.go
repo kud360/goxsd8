@@ -58,6 +58,7 @@ var fastGoldens = []struct {
 	{"patterns", filepath.Join("internal", "fastpath", "patterns"), strict.New()},
 	{"empties", filepath.Join("internal", "fastpath", "empties"), strict.New()},
 	{"nested", filepath.Join("internal", "fastpath", "nested"), strict.New()},
+	{"wildcards", filepath.Join("internal", "fastpath", "wildcards"), strict.New()},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -358,7 +359,28 @@ func TestEmitFastNone(t *testing.T) {
 		{"repeated name", elementOnlyDecl("", child+second+child, attribute), strict.New()},
 		{"child min 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" minOccurs="2" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"child max 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="2"/>`, attribute), strict.New()},
-		{"child wildcard", elementOnlyDecl("", `<xs:any maxOccurs="unbounded"/>`, attribute), strict.New()},
+		{"wildcard beside a particle", idDecl + elementOnlyDecl("", strictAny+child, ""), strict.New()},
+		{"wildcard minOccurs 0", idDecl + elementOnlyDecl("", `<xs:any processContents="strict" minOccurs="0"/>`, ""), strict.New()},
+		{"wildcard maxOccurs 2", idDecl + elementOnlyDecl("", `<xs:any processContents="strict" maxOccurs="2"/>`, ""), strict.New()},
+		{"wildcard maxOccurs unbounded", idDecl + elementOnlyDecl("", `<xs:any processContents="strict" maxOccurs="unbounded"/>`, ""), strict.New()},
+		{"wildcard lax", idDecl + elementOnlyDecl("", `<xs:any processContents="lax"/>`, ""), strict.New()},
+		{"wildcard skip", idDecl + elementOnlyDecl("", `<xs:any processContents="skip"/>`, ""), strict.New()},
+		{"wildcard attribute use", idDecl + elementOnlyDecl("", strictAny, attribute), strict.New()},
+		{"wildcard attribute wildcard", idDecl + elementOnlyDecl("", strictAny, `<xs:anyAttribute/>`), strict.New()},
+		{"wildcard assertion", idDecl + elementOnlyDecl("", strictAny, `<xs:assert test="true()"/>`), strict.New()},
+		{"wildcard mixed", idDecl + elementOnlyDecl(` mixed="true"`, strictAny, ""), strict.New()},
+		{"wildcard open content", idDecl + `<xs:element name="o"><xs:complexType><xs:openContent><xs:any/></xs:openContent><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`, strict.New()},
+		{"wildcard sequence occurs twice", idDecl + `<xs:element name="o"><xs:complexType><xs:sequence maxOccurs="2">` + strictAny + `</xs:sequence></xs:complexType></xs:element>`, strict.New()},
+		{"wildcard choice", idDecl + `<xs:element name="o"><xs:complexType><xs:choice>` + strictAny + `</xs:choice></xs:complexType></xs:element>`, strict.New()},
+		{"wildcard nested", idDecl + nestedDecl(`<xs:sequence>`+strictAny+`</xs:sequence>`), strict.New()},
+		{"wildcard notQName defined", idDecl + elementOnlyDecl("", `<xs:any processContents="strict" notQName="##defined"/>`, ""), strict.New()},
+		{"wildcard other", idDecl + elementOnlyDecl("", `<xs:any processContents="strict" namespace="##other"/>`, ""), strict.New()},
+		{"wildcard match complex alone", elementOnlyDecl("", strictAny, ""), strict.New()},
+		{"wildcard match IDREF alone", `<xs:element name="i" type="xs:IDREF"/>` + elementOnlyDecl("", strictAny, ""), strict.New()},
+		{"wildcard match abstract alone", `<xs:element name="i" type="xs:ID" abstract="true"/>` + elementOnlyDecl("", strictAny, ""), strict.New()},
+		{"wildcard match nillable alone", `<xs:element name="i" type="xs:ID" nillable="true"/>` + elementOnlyDecl("", strictAny, ""), strict.New()},
+		{"wildcard match union alone", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:ID"/></xs:simpleType></xs:element>` + elementOnlyDecl("", strictAny, ""), strict.New()},
+		{"wildcard match list alone", restrictList("xs:ID", "") + elementOnlyDecl("", strictAny, ""), strict.New()},
 		{"child string pattern Translate refuses", elementOnlyDecl("", childOf(refusedString), attribute), strict.New()},
 		{"child nillable", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
 		{"child default", elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
@@ -459,6 +481,8 @@ func TestEmitFastNone(t *testing.T) {
 		{"ref to abstract head", `<xs:element name="h" type="xs:boolean" abstract="true"/><xs:element name="m" type="xs:boolean" substitutionGroup="h"/>` + elementOnlyDecl("", `<xs:element ref="h"/>`, "")},
 		{"ref to complex substitution head", `<xs:complexType name="T"><xs:sequence>` + child + `</xs:sequence></xs:complexType><xs:element name="h" type="T"/><xs:element name="m" type="T" substitutionGroup="h"/>` + elementOnlyDecl("", `<xs:element ref="h"/>`, "")},
 		{"ref and local of one name", `<xs:element name="i" type="xs:string"/>` + elementOnlyDecl("", `<xs:element name="i" type="xs:string"/><xs:element ref="i" minOccurs="0"/>`, "")},
+		{"wildcard match ENTITY alone", `<xs:element name="i" type="xs:ENTITY"/>` + elementOnlyDecl("", strictAny, "")},
+		{"wildcard match default alone", `<xs:element name="i" type="xs:string" default="d"/>` + elementOnlyDecl("", strictAny, "")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
@@ -501,6 +525,14 @@ func TestEmitFastUserDateBound(t *testing.T) {
 // function is written by u's, userDate's, so only u's Canonical decides
 // whether temporalFacets admits the bound.
 const inheritedDateBound = `<xs:simpleType name="d"><xs:restriction base="xs:date"><xs:maxInclusive value="2000-01-01"/></xs:restriction></xs:simpleType><xs:simpleType name="u"><xs:restriction base="d"/></xs:simpleType><xs:element name="e" type="u"/>`
+
+// idDecl is a top-level element declaration of xs:ID, which gets no fast
+// function of its own and which a strict wildcard admitting its name matches,
+// and strictAny a strict wildcard admitting every name, once.
+const (
+	idDecl    = `<xs:element name="i" type="xs:ID"/>`
+	strictAny = `<xs:any processContents="strict"/>`
+)
 
 // child and attribute are the particle and attribute use of order.xsd's
 // shape, and second a particle that may follow child in a sequence
@@ -2177,5 +2209,51 @@ func TestEmitFastImports(t *testing.T) {
 	src := fastSource(t, schema, value.Override(strict.New(), emitterBackend{"boolean", emitter}))
 	if want := []byte("import (\n\t\"bytes\"\n\t\"errors\"\n\t\"fmt\"\n\t\"github.com/kud360/goxsd8/parser/xmltree\"\n\t\"github.com/kud360/goxsd8/xsderr\"\n\t\"io\"\n\t\"slices\"\n\t\"unicode/utf8\"\n)\n"); !bytes.Contains(src, want) {
 		t.Errorf("xsd_fast_gen.go holds no import block\n%s\nin:\n%s", want, src)
+	}
+}
+
+// TestEmitFastWildcard pins the wildcardContent fastFunction admits, the
+// admission TestEmitFastNone's wildcard rows each break one condition of:
+// each row's o, a sequence of one strict wildcard, under strict's backend
+// gets its DecodeO, holding the row's lines and none of its absent ones,
+// type-checking with xsd_gen.go. A match is a top-level declaration the
+// Matcher attributes to the wildcard, so the notQName row holds no case for
+// s; a match's decodeN is rendered once however many entries reach it, so
+// the rows whose string declaration gets a root entry as well, ahead of o
+// and behind it, or which a second wrapper matches too, hold it once, the
+// duplicate failing the type check.
+func TestEmitFastWildcard(t *testing.T) {
+	const (
+		decode = "func DecodeO(data []byte) (O, error) {"
+		raw    = "func rawElement(n *xmltree.StartElement) AnyElement {"
+		matchI = "\t\t\tcase depth == 1 && match == -1 && admitted(n, \"\", \"i\"):\n\t\t\t\tmatch = 0\n\t\t\t\tv.Any = rawElement(n)"
+		endI   = "\t\t\tcase 0:\n\t\t\t\tif _, err := decodeI(content); err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.Any.Content.Text = string(content)"
+	)
+	wrapper := func(name string) string {
+		return `<xs:element name="` + name + `"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`
+	}
+	for _, tc := range []struct {
+		name, body    string
+		lines, absent []string
+		once          []string
+	}{
+		{"ID match", idDecl + wrapper("o"), []string{decode, raw, matchI, endI, "func decodeI(lexical []byte) (I, error) {"}, []string{"func DecodeI(", `admitted(n, "", "o"):` + "\n\t\t\t\tmatch"}, nil},
+		{"notQName", `<xs:element name="s" type="xs:string"/>` + idDecl + `<xs:element name="o"><xs:complexType><xs:sequence><xs:any processContents="strict" notQName="s"/></xs:sequence></xs:complexType></xs:element>`, []string{decode, matchI, endI, "func DecodeS(data []byte) (S, error) {"}, []string{`match == -1 && admitted(n, "", "s")`}, nil},
+		{"root before and after", `<xs:element name="a" type="xs:string"/>` + wrapper("o") + `<xs:element name="z" type="xs:string"/>`, []string{decode, "func DecodeA(data []byte) (A, error) {", "func DecodeZ(data []byte) (Z, error) {"}, nil, []string{"func decodeA(", "func decodeZ("}},
+		{"two wrappers", idDecl + wrapper("o") + wrapper("p"), []string{decode, "func DecodeP(data []byte) (P, error) {"}, nil, []string{"func decodeI(", "func rawElement("}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, tc.lines, tc.absent)
+			for _, fn := range tc.once {
+				if n := strings.Count(fast, fn); n != 1 {
+					t.Errorf("%s holds %q %d times, want once:\n%s", fastFileName, fn, n, fast)
+				}
+			}
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
 	}
 }
