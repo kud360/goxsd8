@@ -3,6 +3,9 @@ package backendtest
 import (
 	"errors"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"math"
 	"reflect"
 	"slices"
@@ -345,4 +348,56 @@ func TestCandidateTargets(t *testing.T) {
 	if len(got) != 28 {
 		t.Errorf("candidateTargets() holds %d targets; want 28", len(got))
 	}
+}
+
+// TestDriverNamesReserved pins Run's doc's promise that the driver's own
+// package-level names other than main begin with backendtest: it parses every
+// file driverFiles writes for strict.New()'s emissions, one with an append
+// function among them, and checks each top-level name.
+func TestDriverNamesReserved(t *testing.T) {
+	b := strict.New()
+	targets := candidateTargets()
+	var emissions []emission
+	for _, tv := range vectors {
+		if m, ok := b.Mapping(tv.typ); ok {
+			emissions = append(emissions, emissionsOf(tv, m, targets)...)
+		}
+	}
+	if !slices.ContainsFunc(emissions, func(e emission) bool { return e.appends != nil }) {
+		t.Fatal("strict.New() owes no emission with an append function")
+	}
+	for _, f := range driverFiles(emissions, emitCases(emissions)) {
+		file, err := parser.ParseFile(token.NewFileSet(), f.name, f.body, parser.SkipObjectResolution)
+		if err != nil {
+			t.Fatalf("parsing %s: %v", f.name, err)
+		}
+		for _, name := range topLevelNames(file) {
+			if name != "main" && !strings.HasPrefix(name, "backendtest") {
+				t.Errorf("%s declares %s at package level; want a name beginning with backendtest", f.name, name)
+			}
+		}
+	}
+}
+
+// topLevelNames returns the names file declares at package level, in
+// document order.
+func topLevelNames(file *ast.File) []string {
+	var names []string
+	for _, decl := range file.Decls {
+		if fn, ok := decl.(*ast.FuncDecl); ok {
+			names = append(names, fn.Name.Name)
+			continue
+		}
+		for _, spec := range decl.(*ast.GenDecl).Specs {
+			switch s := spec.(type) {
+			case *ast.ValueSpec:
+				for _, n := range s.Names {
+					names = append(names, n.Name)
+				}
+			case *ast.TypeSpec:
+				names = append(names, s.Name.Name)
+			}
+		}
+	}
+	return names
 }
