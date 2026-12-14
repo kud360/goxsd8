@@ -2,7 +2,7 @@
 // against any value.Backend — the shipped builtin/strict or your own — to
 // verify it implements the value contracts correctly.
 //
-// # Contract (uncertified: Emitter emissions, derived-mapping discipline)
+// # Contract (uncertified: Emitter values, derived-mapping discipline)
 //
 //	func Run(t *testing.T, b value.Backend, opts ...Option)
 //
@@ -27,6 +27,18 @@
 //     included. Identity is read through value.Identical, or through Eq on
 //     a value that lacks it, as value.Identical's doc states. A pair
 //     lexical Parse rejects is a failure.
+//   - Emitter functions: for each candidate target, a Go type
+//     internal/goshape's Atomic.Scalar or Atomic.Struct gives (every target
+//     codegen asks an Emitter for; no precisionDecimal one is among them),
+//     that the Mapping's value.Emitter answers Emit ok for, Run builds Emit's
+//     function, and EmitAppend's where that answers ok, and feeds Emit's
+//     function every round-trip and invalid lexical. Where Parse rejects the
+//     lexical with an *xsderr.Error, the function must return an
+//     *xsderr.Error of the same Rule; where Parse accepts it, a nil or plain
+//     error, the lexical itself for target string, and, on a round-trip
+//     lexical it returns a nil error for, a value EmitAppend's function
+//     writes as the vector's canonical. [Run]'s doc states what building them
+//     needs.
 //
 // A type's applicable facets are its builtin.TypeSpec.Facets. Which
 // capability each facet's check requires is this package's design, not a
@@ -42,9 +54,11 @@
 //
 // Run does not certify:
 //
-//   - a value.Emitter's emissions: Run never calls Emit or EmitAppend.
-//     GAP(backendtest): a backend's generated functions are not checked
-//     against its Parse and Canonical. (#4545)
+//   - the value Emit's function returns, beyond target string's and what
+//     EmitAppend's function writes for it: for a target EmitAppend answers ok
+//     false for, Run checks only the function's error. GAP(backendtest):
+//     Emit's value is not compared with codec's conversion of Parse's value
+//     to the target. (#4686)
 //   - the widest-space discipline for derived mappings the value package
 //     doc states. GAP(backendtest): the vectors carry no lexical a wider
 //     ancestor space accepts that a narrow derived mapping must reject.

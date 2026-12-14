@@ -35,8 +35,7 @@ func dateTimeQName() xsd.QName {
 }
 
 // gregorianQNames are the seven-property date/time siblings (issue #109), a
-// separate group so othersAbsent and the all-primitives Absent list stay one
-// source.
+// separate group of the all-primitives Absent list.
 func gregorianQNames() []xsd.QName {
 	locals := []string{"time", "date", "gYearMonth", "gYear", "gMonthDay", "gDay", "gMonth"}
 	out := make([]xsd.QName, len(locals))
@@ -46,13 +45,17 @@ func gregorianQNames() []xsd.QName {
 	return out
 }
 
-// othersAbsent declares the vectored primitives other than boolean absent, so
-// the boolean-only test backends below are checked purely on boolean without
-// Run reporting the (intentionally) unmapped decimal/string/float/double/
-// hexBinary/base64Binary/duration/dateTime and seven-property sibling vectors;
-// Run skips the unmapped non-primitives (long, unsignedInt) itself.
-func othersAbsent() []Option {
-	absent := append([]xsd.QName{decimalQName(), stringQName(), floatQName(), doubleQName(), hexBinaryQName(), base64BinaryQName(), durationQName(), dateTimeQName()}, gregorianQNames()...)
+// othersAbsent declares every type the vectors carry but keep absent, so a
+// test backend mapping keep alone is checked purely on keep without Run
+// reporting the (intentionally) unmapped primitives; declaring a
+// non-primitive is a no-op, since Run skips an unmapped one itself.
+func othersAbsent(keep xsd.QName) []Option {
+	var absent []xsd.QName
+	for _, tv := range vectors {
+		if tv.typ != keep {
+			absent = append(absent, tv.typ)
+		}
+	}
 	return []Option{Absent(absent...)}
 }
 
@@ -101,25 +104,36 @@ func buggyBoolean() value.Mapping {
 
 // recordT is a recording reporter: it keeps each failure's formatted text, so
 // tests can assert on what run reported, or how many failures (len(msgs)),
-// without failing the enclosing test.
-type recordT struct{ msgs []string }
+// without failing the enclosing test. dir is the directory TempDir answers;
+// a recordT run builds emissions with must set it (TempDir panics without
+// one, so no run writes outside a test's temp dir).
+type recordT struct {
+	msgs []string
+	dir  string
+}
 
 func (r *recordT) Errorf(format string, args ...any) {
 	r.msgs = append(r.msgs, fmt.Sprintf(format, args...))
 }
 func (r *recordT) Helper() {}
+func (r *recordT) TempDir() string {
+	if r.dir == "" {
+		panic("recordT: TempDir called on a recordT with no dir; construct it as recordT{dir: t.TempDir()}")
+	}
+	return r.dir
+}
 
 func TestRunCatchesBackends(t *testing.T) {
 	good := mapBackend{booleanQName(): correctBoolean()}
 	var rg recordT
-	run(&rg, good, othersAbsent())
+	run(&rg, good, othersAbsent(booleanQName()))
 	if len(rg.msgs) != 0 {
 		t.Fatalf("correct backend: run reported %d failures, want 0", len(rg.msgs))
 	}
 
 	bad := mapBackend{booleanQName(): buggyBoolean()}
 	var rb recordT
-	run(&rb, bad, othersAbsent())
+	run(&rb, bad, othersAbsent(booleanQName()))
 	if len(rb.msgs) == 0 {
 		t.Fatal("buggy backend: run reported 0 failures, want > 0")
 	}
@@ -162,7 +176,7 @@ func TestRunSkipsUnmappedDerived(t *testing.T) {
 	if _, ok := strict.New().Mapping(longQName()); ok {
 		t.Fatal("strict.New() maps xs:long; the row needs a backend that does not")
 	}
-	var r recordT
+	r := recordT{dir: t.TempDir()}
 	run(&r, strict.New(), nil)
 	if len(r.msgs) != 0 {
 		t.Fatalf("run over strict.New() reported %q, want nothing", r.msgs)
@@ -187,7 +201,7 @@ func TestRunChecksMappedDerived(t *testing.T) {
 		t.Fatal(`xs:long's vectors do not hold the invalid lexical "1.0"`)
 	}
 	b := value.Override(strict.New(), mapBackend{longQName(): dec})
-	var r recordT
+	r := recordT{dir: t.TempDir()}
 	run(&r, b, nil)
 	want := `xs:long: Parse("1.0") accepted an invalid lexical (cvc-datatype-valid); want a mapping error`
 	if !slices.Contains(r.msgs, want) {
@@ -242,7 +256,7 @@ func TestVectorTypesAreBuiltins(t *testing.T) {
 // TestRunPublic exercises the exported Run against a *testing.T with a correct
 // backend: the public entry point must run the generated vectors and pass.
 func TestRunPublic(t *testing.T) {
-	Run(t, mapBackend{booleanQName(): correctBoolean()}, othersAbsent()...)
+	Run(t, mapBackend{booleanQName(): correctBoolean()}, othersAbsent(booleanQName())...)
 }
 
 // orderedVal implements value.Ordered (hence value.Eq) so a synthetic mapping
@@ -428,7 +442,7 @@ func byteLenStringMapping(t *testing.T) value.Mapping {
 // is "", whose byte and character counts agree).
 func TestRunCatchesLenUnit(t *testing.T) {
 	b := value.Override(strict.New(), mapBackend{stringQName(): byteLenStringMapping(t)})
-	var r recordT
+	r := recordT{dir: t.TempDir()}
 	run(&r, b, nil)
 	want := []string{
 		`xs:string: value of "café" has Len 5; want 4 (rf-length)`,
@@ -701,7 +715,7 @@ func TestRunCatchesOrderAndIdentity(t *testing.T) {
 			if len(green.msgs) != 0 {
 				t.Errorf("checkType without pairs reported %q, want nothing", green.msgs)
 			}
-			var red recordT
+			red := recordT{dir: t.TempDir()}
 			run(&red, value.Override(strict.New(), mapBackend{c.typ: m}), nil)
 			if !slices.Equal(red.msgs, c.want) {
 				t.Errorf("run reported %q, want %q", red.msgs, c.want)

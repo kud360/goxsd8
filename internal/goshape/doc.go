@@ -1,8 +1,9 @@
 // Package goshape holds the one code answering the decisions that map an XSD
 // component to the shape of the Go declaration codegen emits for it, for
 // every library package that must reach the same answer: codegen, which
-// renders its declarations from it, and codec, which binds and checks a
-// caller's T against it.
+// renders its declarations from it; codec, which binds and checks a caller's
+// T against it; and value/backendtest, which certifies a backend's Emitter
+// over every Go type an Atomic's Scalar or Struct gives.
 //
 // # Contract
 //
