@@ -432,6 +432,7 @@ func countDigits(lexical []byte) (total, fraction int) {
 // failing one is undecided, never charged.
 //
 // GAP(xml): admitted, an elementOnly's or an emptyContent's DecodeN after it,
+// the decode function of each nestedVariety an elementOnly's DecodeN calls,
 // and the rawElement a wildcardContent's DecodeN holds its child by, read the
 // attributes the Reader reports, which hold no attribute default (package
 // github.com/kud360/goxsd8/parser/xmltree's doc), so a Decode function decides
@@ -945,9 +946,9 @@ type elementOnly struct {
 // its element declaration: a leafChild, of a leaf type, or a nestedChild, of
 // a complex type, sealed by isElementChild, the sealed sum STYLE T2 allows a
 // schema-closed set. Only a document element's particles are elementChild
-// values: a nestedContent holds leafChild values alone, so this type, not a
-// depth counter, holds nesting to the one level the package doc's "# The
-// Emitter seam" states.
+// values: a nestedContent holds leafChild values alone and a nestedEmpty
+// none, so these types, not a depth counter, hold nesting to the one level the
+// package doc's "# The Emitter seam" states.
 type elementChild interface {
 	occurrence() particle
 	isElementChild()
@@ -1020,10 +1021,22 @@ func (c leafChild) assign() string {
 // function decodes.
 type nestedChild struct {
 	particle
-	nested nestedContent
+	nested nestedVariety
 }
 
 func (nestedChild) isElementChild() {}
+
+// nestedVariety is the content of a nestedChild's governing type by its
+// {content type}'s {variety} (§3.4.1): a nestedContent, element-only, or a
+// nestedEmpty, empty, sealed by isNestedVariety, the sealed sum STYLE T2
+// allows a schema-closed set. structName is the Go type the walk emitted for
+// the type, and attributeUses its {attribute uses} in that order, nil where it
+// has none.
+type nestedVariety interface {
+	structName() string
+	attributeUses() []attributeUse
+	isNestedVariety()
+}
 
 // nestedContent is the content of a nestedChild's governing type, a complex
 // type of element-only content in the shape the package doc's "# The Emitter
@@ -1036,6 +1049,26 @@ type nestedContent struct {
 	children []leafChild
 	uses     []attributeUse
 }
+
+func (c nestedContent) structName() string            { return c.name }
+func (c nestedContent) attributeUses() []attributeUse { return c.uses }
+func (nestedContent) isNestedVariety()                {}
+
+// nestedEmpty is the content of a nestedChild's governing type, a complex
+// type of empty content ({variety} empty, §3.4.1) in the shape the package
+// doc's "# The Emitter seam" admits for a nested child: name, the Go type the
+// walk emitted for it, and uses, its {attribute uses} in that order, nil where
+// it has none. Only nestedChildOf constructs one. It holds its uses as a field
+// and embeds no emptyContent, whose isEntryContent would make it a document
+// element's content.
+type nestedEmpty struct {
+	name string
+	uses []attributeUse
+}
+
+func (c nestedEmpty) structName() string            { return c.name }
+func (c nestedEmpty) attributeUses() []attributeUse { return c.uses }
+func (nestedEmpty) isNestedVariety()                {}
 
 func (elementOnly) isEntryContent() {}
 
@@ -1100,7 +1133,7 @@ type listMatch struct {
 func (listMatch) isMatchContent() {}
 
 // member is the attribute declaration of one of an elementOnly's, a
-// nestedContent's or an emptyContent's attribute uses, or the element
+// nestedVariety's or an emptyContent's attribute uses, or the element
 // declaration of the leafChild appends reads: its expanded name, the field of
 // the struct that holds its values, as the walk that wrote xsd_gen.go named
 // it, and the leaf and stages that map its normalized value or character
@@ -1910,18 +1943,18 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fa
 // and, for a simpleRoot whose leaf appendable admits and carries an append function and whose declaration has a
 // namespace name, or an elementOnly that appends admits, the exported entry AppendN, unless declared holds
 // AppendN; each distinct function an Emitter writes for a leaf they call, its Emit function or its EmitAppend
-// function, once, as its own function; for each distinct nestedContent of an elementOnly's nestedChild whose
+// function, once, as its own function; for each distinct nestedVariety of an elementOnly's nestedChild whose
 // DecodeN is rendered, its decode function, once, as its own function; and, for each distinct leaf of an
-// elementOnly's, a nestedContent's or an emptyContent's member or of a listRoot's item that is not bare and
+// elementOnly's, a nestedVariety's or an emptyContent's member or of a listRoot's item that is not bare and
 // that a rendered decode function calls, its stages and that function, once, as its own staged function; each
 // distinct pattern of a rendered chain, once, as a variable of its own; and each distinct bound of a rendered
 // chain's temporal, float or duration stages, and each distinct member list of its binary, float, temporal or
 // duration stages, once, as a variable of its own. One allocator names the last five kinds: it first reserves
 // each simpleRoot's and listRoot's decodeN, and each decodeN of a match of a wildcardContent whose DecodeN is
-// rendered, then names a nestedContent's decode function decodeT, T its type, an Emit function parseN, an
+// rendered, then names a nestedVariety's decode function decodeT, T its type, an Emit function parseN, an
 // EmitAppend function canonicalN, a staged function decodeNF, a pattern variable patternN, a bound variable
 // boundN and a member list variable membersN, of a simpleRoot's chain, or patternNF, boundNF and membersNF, of
-// a staged function's, N the type of the first fast function or nestedContent that calls it and F the field of
+// a staged function's, N the type of the first fast function or nestedVariety that calls it and F the field of
 // the first member whose leaf it maps, or Item where that is a listRoot's item, unless a function or variable
 // of other source holds that name, in which case it appends the least integer from 2 that frees it. The helpers
 // the rendered functions call follow: entrySource's where a DecodeN is rendered, appendSource's and
@@ -2145,16 +2178,23 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// nestedFunction returns the name of the decode function of c, a
 	// nestedChild's content, which it renders the first time a DecodeN calls
 	// it, its leaves' functions named from c's type as a DecodeN's are from
-	// N, so that its source is the same from every caller.
-	nestedFunction := func(c nestedContent) string {
-		particles := make([]string, len(c.children))
-		for i, p := range c.children {
-			particles[i] = leafFunction(p.leafStages, c.name, "decode"+c.name+p.field)
+	// N, so that its source is the same from every caller. nestedVariety is a
+	// sealed sum, so the switch is STYLE T2's exception.
+	nestedFunction := func(c nestedVariety) string {
+		var body string
+		switch c := c.(type) {
+		case nestedContent:
+			particles := make([]string, len(c.children))
+			for i, p := range c.children {
+				particles[i] = leafFunction(p.leafStages, c.name, "decode"+c.name+p.field)
+			}
+			body = c.source(useFunctions(c.uses, c.name), particles)
+		case nestedEmpty:
+			body = c.source(useFunctions(c.uses, c.name))
 		}
-		body := c.source(useFunctions(c.uses, c.name), particles)
-		name, fresh := allocate(body, "decode"+c.name)
+		name, fresh := allocate(body, "decode"+c.structName())
 		if fresh {
-			fmt.Fprintf(&parses, "\n%sfunc %s%s", c.header(name), name, body)
+			fmt.Fprintf(&parses, "\n%sfunc %s%s", nestedHeader(name, c.structName()), name, body)
 		}
 		return name
 	}
@@ -2385,7 +2425,7 @@ func (f fastFunc) rootEntry(entity string) string {
 
 // entryUndecided and nestedUndecided are the results a decode function returns
 // for what it does not decide: an entry DecodeN its N's zero value and
-// errUndecided, and a nestedContent's decode function its type's zero value
+// errUndecided, and a nestedVariety's decode function its type's zero value
 // and ok false.
 const (
 	entryUndecided  = "zero, errUndecided"
@@ -2455,7 +2495,7 @@ func (c listRoot) decodeSource(n, item, parse string) (string, []string) {
 // attribute use's leaf is mapped by the function uses[j] and whose i-th
 // particle by particles[i]: a leafChild's leaf by its staged function where it
 // is not bare and the Emitter's function otherwise, and a nestedChild by its
-// nestedContent's decode function. It decides by admitted and whiteSpaceOnly
+// nestedVariety's decode function. It decides by admitted and whiteSpaceOnly
 // the documents the package doc's "# The Emitter seam" states for a complex
 // type, and every other document errUndecided with N's zero value. The
 // document element's start tag is admitted and its attributes read as
@@ -2517,7 +2557,7 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) stri
 // character content of each child it matched to, converted to goType where
 // the leafChild is converted, a value of role entityIdentity tested by
 // entityTest as soon as it is mapped; a nestedChild's holds what its
-// nestedContent's decode function, called on the Reader r and n as soon as n
+// nestedVariety's decode function, called on the Reader r and n as soon as n
 // is admitted, returns, that function reading through the child's end tag, so
 // the switch on particle never meets its index: each appended in document
 // order where the particle is repeated, a pointer to it where it is optional
@@ -2543,7 +2583,7 @@ func particleSource(children []elementChild, fns []string, undecided string) (st
 			fmt.Fprintf(&s, "\t\t\tcase depth == 1 && %s && admitted(n, %q, %q):\n\t\t\t\tparticle = %d\n", follows, p.name.Space, p.name.Local, i)
 			fmt.Fprintf(&e, "\t\t\tcase %d:\n\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n%s\t\t\t\t%s\n", i, fns[i], undecided, entityTest(c.leafStages, "s", undecided, 4), c.assign())
 		case nestedChild:
-			fmt.Fprintf(&s, "\t\t\tcase depth == 1 && %s && admitted(n, %q, %q%s):\n\t\t\t\tparticle = %d\n\t\t\t\ts, ok := %s(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n\t\t\t\tcontinue\n", follows, p.name.Space, p.name.Local, useNames(c.nested.uses), i, fns[i], undecided, p.assign("s"))
+			fmt.Fprintf(&s, "\t\t\tcase depth == 1 && %s && admitted(n, %q, %q%s):\n\t\t\t\tparticle = %d\n\t\t\t\ts, ok := %s(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n\t\t\t\tcontinue\n", follows, p.name.Space, p.name.Local, useNames(c.nested.attributeUses()), i, fns[i], undecided, p.assign("s"))
 		}
 	}
 	// complete is written != where the last particle that is not optional is
@@ -2630,10 +2670,47 @@ func (c nestedContent) source(uses, particles []string) string {
 `, c.name, startSource(c.uses, uses, nestedUndecided), childSwitch("particle", starts, ends, nestedUndecided), complete)
 }
 
-// header renders the doc comment of name, c's decode function, which source
-// renders.
-func (c nestedContent) header(name string) string {
-	return commentLines(name + " decodes, from the start tag n the Reader r has just read through its end tag, an element of type " + c.name + " nested in a document element, as package github.com/kud360/goxsd8/codegen's doc states under \"The Emitter seam\". It answers ok false, and the zero " + c.name + ", for an element it does not decide, its caller then reading r no further.")
+// source renders the parameters, results and body of the decode function of
+// c, a nestedChild's content, whose j-th attribute use's leaf is mapped by
+// uses[j], as emptyContentEntry's are. Called with the Reader r and the start
+// tag n r has just read, which its caller's admitted admits with c's
+// attribute uses, it reads n's attributes as startSource renders them, then r
+// through n's end tag, testing what n holds as emptyContentEntry tests what
+// its document element holds, and returns ok true with the value startSource
+// sets where it decides the element as the package doc's "# The Emitter seam"
+// states for a nested child, and c's zero value and ok false for every other
+// element, a fault of r's among them; its caller then reads r no further. No
+// start tag is admitted inside n, so the first end tag r reads is n's own. Its
+// source names no declaration and no caller, so it is the same from every
+// caller.
+func (c nestedEmpty) source(uses []string) string {
+	return fmt.Sprintf(`(r *xmltree.Reader, n *xmltree.StartElement) (%[1]s, bool) {
+	var zero, v %[1]s
+%[2]s	for {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			if n.Data() != "" {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			return v, true
+		}
+	}
+}
+`, c.name, startSource(c.uses, uses, nestedUndecided))
+}
+
+// nestedHeader renders the doc comment of name, the decode function of a
+// nestedChild's content whose type the walk named typ, which its source
+// method renders.
+func nestedHeader(name, typ string) string {
+	return commentLines(name + " decodes, from the start tag n the Reader r has just read through its end tag, an element of type " + typ + " nested in a document element, as package github.com/kud360/goxsd8/codegen's doc states under \"The Emitter seam\". It answers ok false, and the zero " + typ + ", for an element it does not decide, its caller then reading r no further.")
 }
 
 // emptyContentEntry renders the DecodeN of c, an emptyContent whose j-th
@@ -2785,7 +2862,7 @@ func startSource(uses []attributeUse, fns []string, undecided string) string {
 // same order, a missing value failing it and returning N's zero value and
 // errUndecided (cvc-id clause 1). It tests no ID value against another. It is
 // "" where no member of children or uses has role idrefIdentity. It reads
-// each leafChild of children and no nestedChild, whose nestedContent
+// each leafChild of children and no nestedChild, whose nestedVariety
 // nestedChildOf admits with no member of either role. children is a closed
 // sum, so the assertion is STYLE T2's sealed-sum exception.
 func idrefTest(children []elementChild, uses []attributeUse) string {
@@ -3597,7 +3674,7 @@ func patternOf(values []string) (*regexp.Regexp, bool) {
 }
 
 // memberLeaf returns the leafStages of td, the type of an elementOnly's, a
-// nestedContent's or an emptyContent's member or a listRoot's {item type
+// nestedVariety's or an emptyContent's member or a listRoot's {item type
 // definition}, where the package doc's "# The Emitter seam" admits it:
 // atomicLeaf's leaf and stages for a simple type.
 func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages, bool, error) {
@@ -3609,8 +3686,9 @@ func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages
 }
 
 // emptyContentOf returns the emptyContent of t, a complex type of empty
-// content governing the top-level element declaration whose type the walk
-// named name, where claimedUses admits its {attribute uses} under b.
+// content governing the top-level element declaration, or of a nestedChild's
+// governing type, whose type the walk named name, where claimedUses admits
+// its {attribute uses} under b.
 func (e *emitter) emptyContentOf(t xsd.ComplexType, b value.Backend, name string) (emptyContent, bool, error) {
 	uses, _, ok, err := e.claimedUses(t, b, "empty-content", name, nil)
 	if err != nil || !ok {
@@ -3739,7 +3817,7 @@ func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b
 // leafChildOf admits it, and a nestedChild where that type is complex and
 // nestedChildOf admits it, each field the one body claimed for it, its Go type
 // the one goshape.ParticleShape gives the particle's occurrence over its
-// leafChild's goType or its nestedContent's type. One particle or attribute
+// leafChild's goType or its nestedVariety's structName. One particle or attribute
 // use declined means no elementOnly. children is a closed sum, so the switch
 // is STYLE T2's sealed-sum exception.
 func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string) (elementOnly, bool, error) {
@@ -3756,7 +3834,7 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 				return elementOnly{}, false, err
 			}
 			children = append(children, nested)
-			want = append(want, s.shaped(nested.nested.name))
+			want = append(want, s.shaped(nested.nested.structName()))
 			continue
 		}
 		leaf, ok, err := e.leafChildOf(s, b)
@@ -3788,10 +3866,15 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 // The Emitter seam" admits t for a nested child: its type's name read from the
 // walk's own record, e.elements for an <element ref> particle's top-level
 // declaration and e.emitted at structScope's key for a named t of an inline
-// declaration, sequenceOf admits t's content, each of its particles a
-// leafChild leafChildOf admits, and claimedUses admits its {attribute uses}
-// under b, no member of either of role idIdentity or idrefIdentity, since
-// idrefTest reads a document element's fields alone. ok is false for any other
+// declaration; a nestedEmpty where t's content is empty ({variety} empty) and
+// emptyContentOf admits it, and otherwise a nestedContent where sequenceOf
+// admits t's content, each of its particles a leafChild leafChildOf admits,
+// and claimedUses admits its {attribute uses} under b; and, of either, no
+// member of role idIdentity or idrefIdentity, the uses tested once after
+// either arm, since idrefTest reads a document element's fields alone. A
+// complex type as a particle of t is no leafChild, so a nestedEmpty is never
+// nested inside a nestedContent. {content type} is a closed sum, so the
+// switch on it is STYLE T2's sealed-sum exception. ok is false for any other
 // s, one whose inline declaration's t is anonymous among them, since the walk
 // keys that struct by its root-scoped path, which it keeps out of e.emitted,
 // and one whose t is xs:anyType, whose raw-content struct the walk names by
@@ -3815,28 +3898,42 @@ func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backe
 			return nestedChild{}, false, fmt.Errorf("element %s at %s: the walk stored no struct for its complex type %s", s.decl.Name().Display(), s.decl.Loc(), typeName(t))
 		}
 	}
-	terms, ok, err := e.sequenceOf(t)
-	if err != nil || !ok {
-		return nestedChild{}, false, err
-	}
-	children := make([]leafChild, 0, len(terms))
-	want := make([]string, 0, len(terms))
-	for _, ns := range terms {
-		c, ok, err := e.leafChildOf(ns, b)
-		if err != nil || !ok || c.identity() == idIdentity || c.identity() == idrefIdentity {
+	var nested nestedVariety
+	switch t.ContentType().(type) {
+	case xsd.EmptyContent:
+		c, ok, err := e.emptyContentOf(t, b, typ.name)
+		if err != nil || !ok {
 			return nestedChild{}, false, err
 		}
-		children = append(children, c)
-		want = append(want, ns.shaped(c.goType))
+		nested = nestedEmpty{name: typ.name, uses: c.uses}
+	default:
+		terms, ok, err := e.sequenceOf(t)
+		if err != nil || !ok {
+			return nestedChild{}, false, err
+		}
+		children := make([]leafChild, 0, len(terms))
+		want := make([]string, 0, len(terms))
+		for _, ns := range terms {
+			c, ok, err := e.leafChildOf(ns, b)
+			if err != nil || !ok || c.identity() == idIdentity || c.identity() == idrefIdentity {
+				return nestedChild{}, false, err
+			}
+			children = append(children, c)
+			want = append(want, ns.shaped(c.goType))
+		}
+		uses, fields, ok, err := e.claimedUses(t, b, "element-only", typ.name, want)
+		if err != nil || !ok {
+			return nestedChild{}, false, err
+		}
+		for j := range children {
+			children[j].field = fields[j].name
+		}
+		nested = nestedContent{name: typ.name, children: children, uses: uses}
 	}
-	uses, fields, ok, err := e.claimedUses(t, b, "element-only", typ.name, want)
-	if err != nil || !ok || slices.ContainsFunc(uses, func(u attributeUse) bool { return u.identity() == idIdentity || u.identity() == idrefIdentity }) {
-		return nestedChild{}, false, err
+	if slices.ContainsFunc(nested.attributeUses(), func(u attributeUse) bool { return u.identity() == idIdentity || u.identity() == idrefIdentity }) {
+		return nestedChild{}, false, nil
 	}
-	for j := range children {
-		children[j].field = fields[j].name
-	}
-	return nestedChild{particle: s.placed(), nested: nestedContent{name: typ.name, children: children, uses: uses}}, true, nil
+	return nestedChild{particle: s.placed(), nested: nested}, true, nil
 }
 
 // leafChildOf returns the leafChild of s, its field unset, ok true, where

@@ -40,3 +40,29 @@ type M int32
 type Heads struct {
 	Head []Head
 }
+
+// Mark is generated from element {urn:nested}mark declared at nested.xsd:98:3.
+type Mark struct {
+	N *int32
+}
+
+// Regexes is generated from element {urn:nested}regexes declared at nested.xsd:104:3.
+type Regexes struct {
+	Elem []Regex
+	Req  *Req
+	Mark *Mark
+	Flag *Flag
+}
+
+// Regex is generated from complex type {urn:nested}Regex declared at nested.xsd:82:3.
+type Regex struct {
+	Att *string
+}
+
+// Req is generated from complex type {urn:nested}Req declared at nested.xsd:92:3.
+type Req struct {
+	K string
+}
+
+// Flag is generated from complex type {urn:nested}Flag declared at nested.xsd:96:3.
+type Flag struct{}

@@ -458,7 +458,12 @@ func TestEmitFastNone(t *testing.T) {
 		{"ref to union element", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean xs:int"/></xs:simpleType></xs:element>` + elementOnlyDecl("", `<xs:element ref="u"/>`, ""), strict.New()},
 		{"ref to nillable element", `<xs:element name="b" type="xs:boolean" nillable="true"/>` + elementOnlyDecl("", `<xs:element ref="b"/>`, ""), strict.New()},
 		{"ref to choice element", `<xs:element name="c"><xs:complexType><xs:choice>` + child + `</xs:choice></xs:complexType></xs:element>` + elementOnlyDecl("", `<xs:element ref="c"/>`, ""), strict.New()},
-		{"nested empty content", nestedDecl(attribute), strict.New()},
+		{"nested empty anonymous", elementOnlyDecl("", `<xs:element name="c"><xs:complexType>`+attribute+`</xs:complexType></xs:element>`, ""), strict.New()},
+		{"nested empty ID attribute", nestedDecl(`<xs:attribute name="k" type="xs:ID"/>`), strict.New()},
+		{"nested empty IDREF attribute", nestedDecl(`<xs:attribute name="k" type="xs:IDREF"/>`), strict.New()},
+		{"nested empty assertion", nestedDecl(attribute + `<xs:assert test="true()"/>`), strict.New()},
+		{"nested empty attribute wildcard", nestedDecl(attribute + `<xs:anyAttribute/>`), strict.New()},
+		{"nested empty depth 2", `<xs:complexType name="U">` + attribute + `</xs:complexType>` + nestedDecl(`<xs:sequence><xs:element name="u" type="U"/></xs:sequence>`), strict.New()},
 		{"nested reaches itself, optional", recursiveType + `<xs:element name="o" type="T"/>`, strict.New()},
 		{"nested reaches itself, repeated", recursiveType + elementOnlyDecl("", `<xs:element name="r" type="T" maxOccurs="unbounded"/>`, ""), strict.New()},
 		{"nested depth 2", `<xs:complexType name="U"><xs:sequence>` + child + `</xs:sequence></xs:complexType>` + nestedDecl(`<xs:sequence><xs:element name="u" type="U"/></xs:sequence>`), strict.New()},
@@ -1224,7 +1229,8 @@ const refLayout = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:
 // or whose other member is abstract among them, for which
 // goshape.SubstitutionSum answers no sum. A nested child, a ref to a
 // complex element or a local element of the named complex type T, which pins
-// nestedChildOf's read of e.emitted, is decoded by its type's decode function,
+// nestedChildOf's read of e.emitted, of element-only content or, in the empty
+// rows, of empty content, is decoded by its type's decode function,
 // called on the Reader and the admitted start tag, named from that type, but
 // in the nested name taken row, where comp's entry, rendered first, names its
 // staged function of foo decodeCompFoo, so the decode function of the type
@@ -1243,6 +1249,8 @@ func TestEmitFastElementRefs(t *testing.T) {
 		{"ref to head of abstract members", `<xs:element name="h" type="xs:int"/><xs:element name="m" type="xs:int" substitutionGroup="t:h" abstract="true"/>` + elementOnlyDecl("", `<xs:element ref="t:h"/>`, ""), []string{"\t\t\t\tv.H = H(s)"}},
 		{"complex ref, optional", `<xs:element name="c"><xs:complexType><xs:sequence>` + child + `</xs:sequence></xs:complexType></xs:element>` + elementOnlyDecl("", `<xs:element ref="t:c" minOccurs="0"/>`, attribute), []string{"\t\t\t\ts, ok := decodeC(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.C = &s\n\t\t\t\tcontinue"}},
 		{"nested name taken", `<xs:element name="comp"><xs:complexType><xs:sequence><xs:element name="foo" type="xs:byte"/></xs:sequence></xs:complexType></xs:element><xs:complexType name="CompFoo"><xs:sequence>` + child + `</xs:sequence></xs:complexType>` + elementOnlyDecl("", `<xs:element name="x" type="t:CompFoo"/>`, ""), []string{"func decodeCompFoo(lexical []byte) (int8, error) {", "\t\t\t\ts, ok := decodeCompFoo2(r, n)"}},
+		{"local of named empty type", `<xs:complexType name="T">` + attribute + `</xs:complexType>` + elementOnlyDecl("", `<xs:element name="c" type="t:T"/>`, ""), []string{"\t\t\t\ts, ok := decodeT(r, n)", "func decodeT(r *xmltree.Reader, n *xmltree.StartElement) (T, bool) {"}},
+		{"empty ref", `<xs:element name="e"><xs:complexType>` + attribute + `</xs:complexType></xs:element>` + elementOnlyDecl("", `<xs:element ref="t:e"/>`, ""), []string{"\t\t\t\ts, ok := decodeE(r, n)", "func decodeE(r *xmltree.Reader, n *xmltree.StartElement) (E, bool) {"}},
 		{"local of named type, repeated", `<xs:complexType name="T"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType>` + elementOnlyDecl("", `<xs:element name="c" type="t:T" maxOccurs="unbounded"/>`, ""), []string{"\t\t\tcase depth == 1 && (particle == -1 || particle == 0) && admitted(n, \"urn:t\", \"c\", [2]string{\"\", \"k\"}):\n\t\t\t\tparticle = 0\n\t\t\t\ts, ok := decodeT(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.C = append(v.C, s)\n\t\t\t\tcontinue"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

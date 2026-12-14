@@ -463,6 +463,138 @@ func DecodeHeads(data []byte) (Heads, error) {
 	return v, nil
 }
 
+// DecodeMark is generated from element {urn:nested}mark declared at nested.xsd:98:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMark(data []byte) (Mark, error) {
+	var zero, v Mark
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nested", "mark", [2]string{"", "n"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "n"}:
+						s, err := decodePairA([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.N = &s
+					}
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeRegexes is generated from element {urn:nested}regexes declared at nested.xsd:104:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeRegexes(data []byte) (Regexes, error) {
+	var zero, v Regexes
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nested", "regexes"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:nested", "elem", [2]string{"", "att"}):
+				particle = 0
+				s, ok := decodeRegex(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Elem = append(v.Elem, s)
+				continue
+			case depth == 1 && particle == 0 && admitted(n, "urn:nested", "req", [2]string{"", "k"}):
+				particle = 1
+				s, ok := decodeReq(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Req = &s
+				continue
+			case depth == 1 && (particle == 0 || particle == 1) && admitted(n, "urn:nested", "mark", [2]string{"", "n"}):
+				particle = 2
+				s, ok := decodeMark(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Mark = &s
+				continue
+			case depth == 1 && (particle >= 0 && particle <= 2) && admitted(n, "urn:nested", "flag"):
+				particle = 3
+				s, ok := decodeFlag(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Flag = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseComplexTest is the function an Emitter writes for uint16.
 func parseComplexTest(lexical []byte) (uint16, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -815,6 +947,167 @@ func decodePair(r *xmltree.Reader, n *xmltree.StartElement) (Pair, bool) {
 // canonicalHead is the function an Emitter's EmitAppend writes for int32.
 func canonicalHead(dst []byte, v int32) []byte {
 	return strconv.AppendInt(dst, int64(v), 10)
+}
+
+// patternRegexAtt is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternRegexAtt = regexp.MustCompile("(?:\\A(?:[13])\\z)")
+
+// decodeRegexAtt matches a lexical against its type's pattern facets, maps it
+// to a value of type string, then tests that value against its type's
+// enumeration facet.
+func decodeRegexAtt(lexical []byte) (string, error) {
+	var zero string
+	if !patternRegexAtt.Match(lexical) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", lexical)
+	}
+	v, err := parsePair2(lexical)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v != "1" && v != "2" && v != "3" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", v)
+	}
+	return string(v), nil
+}
+
+// decodeRegex decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Regex nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Regex, for an element it does not
+// decide, its caller then reading r no further.
+func decodeRegex(r *xmltree.Reader, n *xmltree.StartElement) (Regex, bool) {
+	var zero, v Regex
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "att"}:
+			s, err := decodeRegexAtt([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Att = &s
+		}
+	}
+	for {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			if n.Data() != "" {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			return v, true
+		}
+	}
+}
+
+// decodeReq decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Req nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Req, for an element it does not decide, its
+// caller then reading r no further.
+func decodeReq(r *xmltree.Reader, n *xmltree.StartElement) (Req, bool) {
+	var zero, v Req
+	// hasF is true once an attribute matched the required use of the
+	// field F (cvc-complex-type clause 3).
+	var hasK bool
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "k"}:
+			s, err := parsePair2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.K = s
+			hasK = true
+		}
+	}
+	if !hasK {
+		return zero, false
+	}
+	for {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			if n.Data() != "" {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			return v, true
+		}
+	}
+}
+
+// decodeMark decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Mark nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Mark, for an element it does not decide, its
+// caller then reading r no further.
+func decodeMark(r *xmltree.Reader, n *xmltree.StartElement) (Mark, bool) {
+	var zero, v Mark
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "n"}:
+			s, err := decodePairA([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.N = &s
+		}
+	}
+	for {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			if n.Data() != "" {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			return v, true
+		}
+	}
+}
+
+// decodeFlag decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Flag nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Flag, for an element it does not decide, its
+// caller then reading r no further.
+func decodeFlag(r *xmltree.Reader, n *xmltree.StartElement) (Flag, bool) {
+	var zero, v Flag
+	for {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			if n.Data() != "" {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			return v, true
+		}
+	}
 }
 
 // errUndecided is the error of each Decode function on a document it does
