@@ -3127,14 +3127,20 @@ func chainSteps(ls leafStages, subject, target string) string {
 	case temporalStages:
 		steps = append(steps, "compares that value with the "+strings.Join(facetKinds(s.stages), " and ")+" of its type's {facets} in the order of Datatypes §D.2.1")
 	case durationStages:
-		kinds := facetKinds(s.stages)
-		for i, kind := range kinds {
-			kinds[i] = "the members of its type's enumeration facet by identity"
-			if kind == "bounds" {
-				kinds[i] = "the bounds of its type's {facets} in the order of Datatypes §3.3.6.1"
+		var clauses []string
+		for _, ds := range s.stages {
+			var clause string
+			switch ds.(type) {
+			case durationBound:
+				clause = "the bounds of its type's {facets} in the order of Datatypes §3.3.6.1"
+			case mappedEnumeration:
+				clause = "the members of its type's enumeration facet by identity"
+			}
+			if !slices.Contains(clauses, clause) {
+				clauses = append(clauses, clause)
 			}
 		}
-		steps = append(steps, "compares that value with "+strings.Join(kinds, " and "))
+		steps = append(steps, "compares that value with "+strings.Join(clauses, " and "))
 	case stringStages:
 		steps = append(steps, testsAgainst(facetKinds(s.stages))...)
 	case binaryStages:
