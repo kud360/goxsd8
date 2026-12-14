@@ -940,7 +940,7 @@ func TestAppendableBounds(t *testing.T) {
 	if stages, ok := appendable(patterned); ok {
 		t.Errorf("int8 127 patterned: appendable = (%v, %v), want ok false", stages, ok)
 	}
-	timed := leafStages{leaf: int8Leaf, stages: temporalStages{bounds: []bound{{upper: true, canonical: "2000-01-01"}}}}
+	timed := leafStages{leaf: int8Leaf, stages: temporalStages{stages: []temporalStage{instantBound{bound{upper: true, canonical: "2000-01-01"}}}}}
 	if stages, ok := appendable(timed); ok {
 		t.Errorf("temporal stages: appendable = (%v, %v), want ok false", stages, ok)
 	}

@@ -2141,8 +2141,8 @@ func decodeWindowMonths(lexical []byte) (GYearMonth, error) {
 	return GYearMonth(v), err
 }
 
-// boundNoonMinInclusive is the {value} of a bound facet of a date or time type, its
-// canonical form mapped by parseInstant at package initialization.
+// boundNoonMinInclusive is the {value} of a bound facet of a date or time type,
+// its canonical form mapped by parseInstant at package initialization.
 var boundNoonMinInclusive = func() temporalBound {
 	v, err := parseInstant([]byte("2000-01-01T12:00:00Z"))
 	if err != nil {
@@ -2151,8 +2151,8 @@ var boundNoonMinInclusive = func() temporalBound {
 	return temporalBound{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
-// boundLocalMinInclusive is the {value} of a bound facet of a date or time type, its
-// canonical form mapped by parseInstant at package initialization.
+// boundLocalMinInclusive is the {value} of a bound facet of a date or time
+// type, its canonical form mapped by parseInstant at package initialization.
 var boundLocalMinInclusive = func() temporalBound {
 	v, err := parseInstant([]byte("2000-01-01T12:00:00"))
 	if err != nil {
@@ -2171,8 +2171,8 @@ var boundFarPast = func() temporalBound {
 	return temporalBound{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
-// boundSinceMillennium is the {value} of a bound facet of a date or time type, its
-// canonical form mapped by parseDate2 at package initialization.
+// boundSinceMillennium is the {value} of a bound facet of a date or time type,
+// its canonical form mapped by parseDate2 at package initialization.
 var boundSinceMillennium = func() temporalBound {
 	v, err := parseDate2([]byte("2000-01-01"))
 	if err != nil {
@@ -2181,8 +2181,8 @@ var boundSinceMillennium = func() temporalBound {
 	return temporalBound{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
-// boundSinceYearZero is the {value} of a bound facet of a date or time type, its
-// canonical form mapped by parseDate2 at package initialization.
+// boundSinceYearZero is the {value} of a bound facet of a date or time type,
+// its canonical form mapped by parseDate2 at package initialization.
 var boundSinceYearZero = func() temporalBound {
 	v, err := parseDate2([]byte("0000-01-01"))
 	if err != nil {
@@ -2291,8 +2291,8 @@ var boundWinter = func() temporalBound {
 	return temporalBound{instant(nil, &v.Month, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
-// boundDeadlinesItem is the {value} of a bound facet of a date or time type, its
-// canonical form mapped by parseDate2 at package initialization.
+// boundDeadlinesItem is the {value} of a bound facet of a date or time type,
+// its canonical form mapped by parseDate2 at package initialization.
 var boundDeadlinesItem = func() temporalBound {
 	v, err := parseDate2([]byte("1900-01-01Z"))
 	if err != nil {
