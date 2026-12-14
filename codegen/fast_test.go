@@ -380,6 +380,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"wildcard match abstract alone", `<xs:element name="i" type="xs:ID" abstract="true"/>` + elementOnlyDecl("", strictAny, ""), strict.New()},
 		{"wildcard match nillable alone", `<xs:element name="i" type="xs:ID" nillable="true"/>` + elementOnlyDecl("", strictAny, ""), strict.New()},
 		{"wildcard match union alone", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:ID"/></xs:simpleType></xs:element>` + elementOnlyDecl("", strictAny, ""), strict.New()},
+		{"wildcard entry withheld", idDecl + elementOnlyDecl("", strictAny, "") + `<xs:element name="decodeO"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>`, strict.New()},
 		{"wildcard match list of IDREF alone", restrictList("xs:IDREF", "") + elementOnlyDecl("", strictAny, ""), strict.New()},
 		{"wildcard match IDREFS alone", `<xs:element name="l" type="xs:IDREFS"/>` + elementOnlyDecl("", strictAny, ""), strict.New()},
 		{"wildcard match list of union alone", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:ID"/></xs:simpleType></xs:list></xs:simpleType></xs:element>` + elementOnlyDecl("", strictAny, ""), strict.New()},
@@ -2221,7 +2222,9 @@ func TestEmitFastImports(t *testing.T) {
 // gets its DecodeO, holding the row's lines and none of its absent ones,
 // type-checking with xsd_gen.go. A match is a top-level declaration the
 // Matcher attributes to the wildcard, so the notQName row holds no case for
-// s; a list of xs:ID is a match, its decodeN a listRoot's; and a match's
+// s; a list of xs:ID is a match, its decodeN a listRoot's; a match's
+// decodeN is reserved ahead of every staged function, so o's staged
+// function for q, whose candidate is decodeOQ, is decodeOQ2; and a match's
 // decodeN is rendered once however many entries reach it, so the rows whose
 // string or list declaration gets a root entry as well, ahead of o and
 // behind it, or which a second wrapper matches too, hold it once, the
@@ -2246,6 +2249,7 @@ func TestEmitFastWildcard(t *testing.T) {
 		{"root before and after", `<xs:element name="a" type="xs:string"/>` + wrapper("o") + `<xs:element name="z" type="xs:string"/>`, []string{decode, "func DecodeA(data []byte) (A, error) {", "func DecodeZ(data []byte) (Z, error) {"}, nil, []string{"func decodeA(", "func decodeZ("}},
 		{"list of ID match", restrictList("xs:ID", "") + wrapper("o"), []string{decode, "\t\t\tcase depth == 1 && match == -1 && admitted(n, \"\", \"l\"):\n\t\t\t\tmatch = 0\n\t\t\t\tv.Any = rawElement(n)", "func decodeL(lexical []byte) (L, error) {", "func nextItem(lexical []byte) (item, rest []byte) {"}, []string{"func DecodeL("}, nil},
 		{"list root after", wrapper("o") + restrictList("xs:int", ""), []string{decode, "func DecodeL(data []byte) (L, error) {"}, nil, []string{"func decodeL("}},
+		{"match name reserved", elementOnlyDecl("", `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`, "") + `<xs:element name="oQ" type="xs:ID"/>` + wrapper("w"), []string{"func DecodeW(data []byte) (W, error) {", "func decodeOQ(lexical []byte) (OQ, error) {", "func decodeOQ2(lexical []byte) (int32, error) {"}, nil, []string{"func decodeOQ("}},
 		{"two wrappers", idDecl + wrapper("o") + wrapper("p"), []string{decode, "func DecodeP(data []byte) (P, error) {"}, nil, []string{"func decodeI(", "func rawElement("}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
