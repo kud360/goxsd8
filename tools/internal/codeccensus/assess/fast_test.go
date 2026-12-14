@@ -56,7 +56,8 @@ func TestDriveFastCountsEachRow(t *testing.T) {
 	}{
 		{"equal", []Codec{entry(a{B: "x"}, nil)}, Case{"S/g/instance/e", "valid.xml", 0}, FastSummary{Equal: 1}},
 		{"no entry", []Codec{CodecFor[a]()}, Case{"S/g/instance/n", "valid.xml", 0},
-			FastSummary{NoEntry: []Tally{{Construct: aShape, Cases: []string{"S/g/instance/n"}}}}},
+			FastSummary{NoEntry: []Tally{{Construct: aShape, Cases: []string{"S/g/instance/n"}}},
+				NoEntryLeaves: []Tally{{Construct: "xs:string", Cases: []string{"S/g/instance/n"}}}}},
 		{"punted", []Codec{entry(a{}, fmt.Errorf("undecided: %w", errors.ErrUnsupported))}, Case{"S/g/instance/p", "valid.xml", 0},
 			FastSummary{Punted: []Tally{{Construct: aShape, Cases: []string{"S/g/instance/p"}}}}},
 		{"unequal", []Codec{unequal}, Case{"S/g/instance/u", "valid.xml", 0}, FastSummary{Unequal: []string{"S/g/instance/u"}}},
@@ -90,16 +91,20 @@ func decodingX(*xsd.Schema, value.Backend, []byte, ...codec.Option) (any, error)
 	return &a{B: "x"}, nil
 }
 
-// TestDriveFastTalliesByShape pins the two tables' key: two cases of one
-// declaration, without an entry, are one Tally listing both IDs in the order
-// DriveFast met them, and a case of another declaration is a Tally of its
-// own shape.
+// TestDriveFastTalliesByShape pins the two tables' key, and the leaf
+// datatype table's: two cases of one declaration, without an entry, are one
+// Tally listing both IDs in the order DriveFast met them, in the shape table
+// and in its leaf's, and a case of another declaration, which reaches no
+// leaf, is a Tally of its own shape and one keyed NoLeaf.
 func TestDriveFastTalliesByShape(t *testing.T) {
 	got := driveFast(t, []Codec{CodecFor[a](), CodecFor[e]()}, Case{"S/g/instance/z", "valid.xml", 0}, Case{"S/g/instance/d", "empty.xml", 1},
 		Case{"S/g/instance/a", "valid.xml", 0})
 	want := FastSummary{NoEntry: []Tally{
 		{Construct: aShape, Cases: []string{"S/g/instance/z", "S/g/instance/a"}},
 		{Construct: "complex type, empty content, no attribute use", Cases: []string{"S/g/instance/d"}},
+	}, NoEntryLeaves: []Tally{
+		{Construct: "xs:string", Cases: []string{"S/g/instance/z", "S/g/instance/a"}},
+		{Construct: NoLeaf, Cases: []string{"S/g/instance/d"}},
 	}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("FastSummary = %+v, want %+v", got, want)
@@ -223,5 +228,74 @@ func TestFastOutcomeOfAnInterfaceN(t *testing.T) {
 	var v p = pq{}
 	if got := fastOutcomeOf(k, nil, &v); got != fastPunted {
 		t.Errorf("fastOutcomeOf = %v, want fastPunted", got)
+	}
+}
+
+// leafSchema declares one element per part of what Leaves reads: an atomic
+// type restricting xs:yearMonthDuration, a restriction of a named list of
+// xs:duration, a union, simple content with an attribute reference, a
+// complex type whose attribute use, children, <group ref>, <element ref> to
+// an xs:anySimpleType head and that head's substitution-group member are
+// each read, with a child of a named complex type read one level further and
+// no deeper, a recursive content model, and empty content and a type table,
+// which reach no leaf.
+const leafSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="ymd"><xs:restriction base="xs:yearMonthDuration"><xs:minInclusive value="P1M"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="durs"><xs:list itemType="xs:duration"/></xs:simpleType>
+  <xs:simpleType name="fewDurs"><xs:restriction base="durs"><xs:maxLength value="2"/></xs:restriction></xs:simpleType>
+  <xs:simpleType name="dateOrDay"><xs:union memberTypes="xs:date xs:gDay"/></xs:simpleType>
+  <xs:complexType name="inner"><xs:sequence><xs:element name="i" type="xs:int"/><xs:element name="deep" type="deep"/></xs:sequence>
+    <xs:attribute name="ia" type="xs:anyURI"/></xs:complexType>
+  <xs:complexType name="deep"><xs:sequence><xs:element name="d" type="xs:hexBinary"/></xs:sequence></xs:complexType>
+  <xs:complexType name="self"><xs:sequence><xs:element name="s" type="xs:token"/><xs:element name="again" type="self" minOccurs="0"/></xs:sequence></xs:complexType>
+  <xs:group name="g"><xs:sequence><xs:element name="gq" type="xs:QName"/></xs:sequence></xs:group>
+  <xs:attribute name="ga" type="xs:language"/>
+  <xs:element name="head" type="xs:anySimpleType"/>
+  <xs:element name="member" type="xs:double" substitutionGroup="head"/>
+  <xs:element name="atomic" type="ymd"/>
+  <xs:element name="list" type="fewDurs"/>
+  <xs:element name="union" type="dateOrDay"/>
+  <xs:element name="simple"><xs:complexType><xs:simpleContent><xs:extension base="xs:float"><xs:attribute ref="ga"/></xs:extension></xs:simpleContent></xs:complexType></xs:element>
+  <xs:element name="complex"><xs:complexType><xs:sequence><xs:element name="c1" type="xs:boolean"/><xs:element name="c2" type="xs:QName"/>
+    <xs:element name="c3" type="xs:boolean"/><xs:group ref="g"/><xs:element ref="head"/><xs:element name="nest" type="inner"/></xs:sequence>
+    <xs:attribute name="ca" type="xs:decimal"/></xs:complexType></xs:element>
+  <xs:element name="recursive" type="self"/>
+  <xs:element name="empty"><xs:complexType/></xs:element>
+  <xs:element name="tabled" type="xs:anyType"><xs:alternative test="@k" type="xs:string"/></xs:element>
+</xs:schema>`
+
+// TestLeavesReadsEachPart pins Leaves over leafSchema, one row per part of
+// what it reads.
+func TestLeavesReadsEachPart(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "s.xsd"), []byte(leafSchema), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	schema, err := parser.Parse("s.xsd", parser.WithResolver(loader.Dir(root)))
+	if err != nil {
+		t.Fatalf("parsing: %v", err)
+	}
+	cases := []struct {
+		local string
+		want  []string
+	}{
+		{"atomic", []string{"xs:yearMonthDuration"}},
+		{"list", []string{"xs:duration"}},
+		{"union", []string{"xs:date", "xs:gDay"}},
+		{"simple", []string{"xs:float", "xs:language"}},
+		{"complex", []string{"xs:decimal", "xs:boolean", "xs:QName", "xs:anySimpleType", "xs:anyURI", "xs:int", "xs:double"}},
+		{"recursive", []string{"xs:token"}},
+		{"empty", nil},
+		{"tabled", nil},
+	}
+	for _, tc := range cases {
+		decl, ok := schema.Element(xsd.QName{Local: tc.local})
+		if !ok {
+			t.Fatalf("no element %s", tc.local)
+		}
+		got, err := Leaves(schema, decl)
+		if err != nil || !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("Leaves(%s) = %q, %v, want %q", tc.local, got, err, tc.want)
+		}
 	}
 }
