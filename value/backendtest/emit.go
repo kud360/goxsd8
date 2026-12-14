@@ -43,45 +43,58 @@ type source struct {
 }
 
 // emitCase is one lexical the driver feeds one emission's function: a
-// round-trip lexical, rt non-nil, or an invalid one.
+// round-trip lexical, canonical non-nil, or an invalid one.
 type emitCase struct {
 	// e indexes the emission whose function the case drives.
 	e int
 	// lexical is the lexical fed to the function.
 	lexical string
-	// rt is the round-trip vector lexical comes from; nil for an invalid
-	// lexical.
-	rt *roundtrip
+	// canonical is the canonical form of the round-trip vector lexical comes
+	// from; nil for an invalid lexical.
+	canonical *string
 }
 
 // emitResult is the driver's answer for one emitCase, decoded from the JSON
 // the driver prints. Its fields are exported for encoding/json only.
 type emitResult struct {
-	// Err is the function's error text; empty where HasErr is false.
-	Err string
-	// HasErr is whether the function returned a non-nil error.
-	HasErr bool
-	// Rule is the rule of the *xsderr.Error the error's chain holds; empty
-	// where HasRule is false.
-	Rule string
-	// HasRule is whether the error's chain holds an *xsderr.Error.
-	HasRule bool
-	// Value is the function's result, for target string only.
-	Value string
+	// Err is the function's error; nil where it returned a nil error.
+	Err *emitErr
+	// Value is the function's result where the target is string; nil for
+	// any other target.
+	Value *string
 	// Appended is what the emission's append function wrote for the
-	// function's result; nil where the emission has none or HasErr is true.
+	// function's result; nil where the emission has none or Err is non-nil.
 	Appended *string
+}
+
+// emitErr is a non-nil error an Emit function returned. Its fields are
+// exported for encoding/json only.
+type emitErr struct {
+	// Text is the error's message.
+	Text string
+	// Rule is the rule of the *xsderr.Error the error's chain holds; nil
+	// where the chain holds none.
+	Rule *string
 }
 
 // describe renders r's error answer for a failure message.
 func (r emitResult) describe() string {
-	if !r.HasErr {
+	if r.Err == nil {
 		return "a nil error"
 	}
-	if r.HasRule {
-		return fmt.Sprintf("an *xsderr.Error of rule %s (%s)", r.Rule, r.Err)
+	if r.Err.Rule != nil {
+		return fmt.Sprintf("an *xsderr.Error of rule %s (%s)", *r.Err.Rule, r.Err.Text)
 	}
-	return fmt.Sprintf("a plain error (%s)", r.Err)
+	return fmt.Sprintf("a plain error (%s)", r.Err.Text)
+}
+
+// rule returns r's Rule, ok true, where its error's chain holds an
+// *xsderr.Error.
+func (r emitResult) rule() (string, bool) {
+	if r.Err == nil || r.Err.Rule == nil {
+		return "", false
+	}
+	return *r.Err.Rule, true
 }
 
 // candidateTargets returns the Emit targets Run certifies: for every Atomic
@@ -163,7 +176,7 @@ func emitCases(emissions []emission) []emitCase {
 	var cases []emitCase
 	for i, e := range emissions {
 		for j := range e.tv.valid {
-			cases = append(cases, emitCase{e: i, lexical: e.tv.valid[j].lexical, rt: &e.tv.valid[j]})
+			cases = append(cases, emitCase{e: i, lexical: e.tv.valid[j].lexical, canonical: &e.tv.valid[j].canonical})
 		}
 		for _, lex := range e.tv.invalid {
 			cases = append(cases, emitCase{e: i, lexical: lex})
@@ -231,8 +244,9 @@ type driverFile struct {
 }
 
 // driverFiles returns the driver package's files: e<N>.go per emission N,
-// holding its functions and drive<N>, then main.go, which runs every case in
-// order and prints the answers as one JSON array of emitResult.
+// holding its imports and its functions alone, then main.go, which runs every
+// case in order and prints the answers as one JSON array of emitResult. The
+// package-level names it declares are those [Run]'s doc reserves.
 func driverFiles(emissions []emission, cases []emitCase) []driverFile {
 	files := make([]driverFile, 0, len(emissions)+1)
 	for i, e := range emissions {
@@ -240,15 +254,26 @@ func driverFiles(emissions []emission, cases []emitCase) []driverFile {
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, driverMain, reflect.TypeFor[xsderr.Error]().PkgPath())
+	b.WriteString("\nvar backendtestDrives = []func(string) backendtestResult{\n")
+	for i, e := range emissions {
+		appends := "nil"
+		if e.appends != nil {
+			appends = fmt.Sprintf("backendtestAppend%d", i)
+		}
+		fmt.Fprintf(&b, "\tbackendtestDrive(backendtestEmit%d, %s),\n", i, appends)
+	}
+	b.WriteString("}\n\nvar backendtestCases = []struct {\n\tdrive   int\n\tlexical string\n}{\n")
 	for _, c := range cases {
-		fmt.Fprintf(&b, "\t{drive%d, %s},\n", c.e, strconv.Quote(c.lexical))
+		fmt.Fprintf(&b, "\t{%d, %s},\n", c.e, strconv.Quote(c.lexical))
 	}
 	b.WriteString("}\n")
 	return append(files, driverFile{name: "main.go", body: b.String()})
 }
 
-// driverMain is main.go up to its cases' elements, formatted with the import
-// path of package xsderr.
+// driverMain is main.go up to its tables, formatted with the import path of
+// package xsderr. backendtestDrive feeds a lexical to an Emit function and
+// records its answer, the result itself for target string, and the append
+// function's output, where there is one, for a nil error.
 const driverMain = `package main
 
 import (
@@ -258,43 +283,57 @@ import (
 	"%s"
 )
 
-type result struct {
-	Err      string
-	HasErr   bool
-	Rule     string
-	HasRule  bool
-	Value    string
+type backendtestResult struct {
+	Err      *backendtestErr
+	Value    *string
 	Appended *string
 }
 
-func verdict(err error) result {
+type backendtestErr struct {
+	Text string
+	Rule *string
+}
+
+func backendtestVerdict(err error) backendtestResult {
 	if err == nil {
-		return result{}
+		return backendtestResult{}
 	}
-	rule, ok := xsderr.RuleOf(err)
-	return result{Err: err.Error(), HasErr: true, Rule: string(rule), HasRule: ok}
+	e := &backendtestErr{Text: err.Error()}
+	if rule, ok := xsderr.RuleOf(err); ok {
+		s := string(rule)
+		e.Rule = &s
+	}
+	return backendtestResult{Err: e}
+}
+
+func backendtestDrive[T any](emit func([]byte) (T, error), appends func([]byte, T) []byte) func(string) backendtestResult {
+	return func(lexical string) backendtestResult {
+		v, err := emit([]byte(lexical))
+		r := backendtestVerdict(err)
+		if s, ok := any(v).(string); ok {
+			r.Value = &s
+		}
+		if appends != nil && err == nil {
+			s := string(appends(nil, v))
+			r.Appended = &s
+		}
+		return r
+	}
 }
 
 func main() {
-	out := make([]result, len(cases))
-	for i, c := range cases {
-		out[i] = c.drive(c.lexical)
+	out := make([]backendtestResult, len(backendtestCases))
+	for i, c := range backendtestCases {
+		out[i] = backendtestDrives[c.drive](c.lexical)
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(out); err != nil {
 		panic(err)
 	}
 }
-
-var cases = []struct {
-	drive   func(string) result
-	lexical string
-}{
 `
 
-// emissionFile returns e<i>.go: e's functions as emit<i> and append<i>, and
-// drive<i>, which feeds a lexical to emit<i> and records its answer, the
-// result itself for target string, and append<i>'s output where emit<i>
-// returned a nil error.
+// emissionFile returns e<i>.go: the imports e's functions use, and the
+// functions as backendtestEmit<i> and backendtestAppend<i>.
 func emissionFile(i int, e emission) string {
 	var b strings.Builder
 	b.WriteString("package main\n\n")
@@ -308,18 +347,10 @@ func emissionFile(i int, e emission) string {
 		}
 		fmt.Fprintf(&b, "import %s\n", strconv.Quote(path))
 	}
-	fmt.Fprintf(&b, "\nvar emit%d = %s\n", i, e.emit.fn)
+	fmt.Fprintf(&b, "\nvar backendtestEmit%d = %s\n", i, e.emit.fn)
 	if e.appends != nil {
-		fmt.Fprintf(&b, "\nvar append%d = %s\n", i, e.appends.fn)
+		fmt.Fprintf(&b, "\nvar backendtestAppend%d = %s\n", i, e.appends.fn)
 	}
-	fmt.Fprintf(&b, "\nfunc drive%d(lexical string) result {\n\tv, err := emit%d([]byte(lexical))\n\tr := verdict(err)\n\t_ = v\n", i, i)
-	if e.target == reflect.TypeFor[string]() {
-		b.WriteString("\tr.Value = v\n")
-	}
-	if e.appends != nil {
-		fmt.Fprintf(&b, "\tif err == nil {\n\t\ts := string(append%d(nil, v))\n\t\tr.Appended = &s\n\t}\n", i)
-	}
-	b.WriteString("\treturn r\n}\n")
 	return b.String()
 }
 
@@ -332,21 +363,21 @@ func checkEmitted(r reporter, e emission, c emitCase, got emitResult) {
 	_, perr := e.m.Parse(c.lexical, nil)
 	if perr != nil {
 		rule, ok := xsderr.RuleOf(perr)
-		if !ok || (got.HasRule && got.Rule == string(rule)) {
+		if gotRule, gotOK := got.rule(); !ok || (gotOK && gotRule == string(rule)) {
 			return
 		}
 		r.Errorf("%s: Emit's function for %s returns %s on %q; want an *xsderr.Error of rule %s, the rule Parse rejects it with, which value.Emitter's Emit requires", typ, e.target, got.describe(), c.lexical, rule)
 		return
 	}
-	if got.HasRule {
+	if _, ok := got.rule(); ok {
 		r.Errorf("%s: Emit's function for %s returns %s on %q, which Parse accepts; want a nil or plain error, which value.Emitter's Emit requires", typ, e.target, got.describe(), c.lexical)
 		return
 	}
-	if e.target == reflect.TypeFor[string]() && got.Value != c.lexical {
-		r.Errorf("%s: Emit's function for string returns %q on %q; want the lexical itself, which value.Emitter's Emit requires for target string", typ, got.Value, c.lexical)
+	if got.Value != nil && *got.Value != c.lexical {
+		r.Errorf("%s: Emit's function for string returns %q on %q; want the lexical itself, which value.Emitter's Emit requires for target string", typ, *got.Value, c.lexical)
 	}
-	if c.rt == nil || got.Appended == nil || *got.Appended == c.rt.canonical {
+	if c.canonical == nil || got.Appended == nil || *got.Appended == *c.canonical {
 		return
 	}
-	r.Errorf("%s: EmitAppend's function for %s writes %q for the value of %q; want %q, its canonical form, which value.Emitter's EmitAppend requires", typ, e.target, *got.Appended, c.lexical, c.rt.canonical)
+	r.Errorf("%s: EmitAppend's function for %s writes %q for the value of %q; want %q, its canonical form, which value.Emitter's EmitAppend requires", typ, e.target, *got.Appended, c.lexical, *c.canonical)
 }

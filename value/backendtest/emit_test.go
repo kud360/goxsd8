@@ -84,6 +84,7 @@ func booleanInvalids(t *testing.T) []string {
 func TestCertifyEmissions(t *testing.T) {
 	boolT := reflect.TypeFor[bool]()
 	xsderrPath := reflect.TypeFor[xsderr.Error]().PkgPath()
+	casesPath := reflect.TypeFor[recordT]().PkgPath() + "/testdata/cases"
 	strictBoolEmit := strictSource(t, booleanQName(), boolT, false)
 	const parityTail = "; want an *xsderr.Error of rule cvc-datatype-valid, the rule Parse rejects it with, which value.Emitter's Emit requires"
 	// rejectEach is one parity message per invalid boolean lexical, the
@@ -107,6 +108,14 @@ func TestCertifyEmissions(t *testing.T) {
 			em: literalEmitter{target: boolT, emit: source{fn: `func(lexical []byte) (bool, error) {
 	return string(lexical) == "true" || string(lexical) == "1", nil
 }`}},
+			want: rejectEach(func(string) string { return "a nil error" }),
+		},
+		{
+			name: "an imported package named like a word of the driver",
+			typ:  booleanQName(),
+			em: literalEmitter{target: boolT, emit: source{fn: `func(lexical []byte) (bool, error) {
+	return cases.True(lexical), nil
+}`, imports: []string{casesPath}}},
 			want: rejectEach(func(string) string { return "a nil error" }),
 		},
 		{

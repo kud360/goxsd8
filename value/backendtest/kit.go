@@ -137,9 +137,11 @@ type reporter interface {
 // from the test's working directory, which places the package in a directory
 // there that does not exist on disk. The test's working directory must
 // therefore lie in a module that resolves every import path an Emitter
-// returns. Run looks for go only where some Emitter owes a function; with go
-// not on PATH it then fails, and does not skip, so a backend whose Emitters
-// are nil or answer ok false for every candidate target never needs it.
+// returns. The driver's own package-level names other than main begin with
+// backendtest, so an imported package's name must not. Run looks for go only
+// where some Emitter owes a function; with go not on PATH it then fails, and
+// does not skip, so a backend whose Emitters are nil or answer ok false for
+// every candidate target never needs it.
 func Run(t *testing.T, b value.Backend, opts ...Option) {
 	t.Helper()
 	run(t, b, opts)

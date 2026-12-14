@@ -56,10 +56,9 @@
 //
 //   - the value Emit's function returns, beyond target string's and what
 //     EmitAppend's function writes for it: for a target EmitAppend answers ok
-//     false for (strict's float32, float64, []byte, big.Int, big.Rat and
-//     unnamed-struct targets), Run checks only the function's error.
-//     GAP(backendtest): Emit's value is not compared with codec's conversion
-//     of Parse's value to the target. (#4686)
+//     false for, Run checks only the function's error. GAP(backendtest):
+//     Emit's value is not compared with codec's conversion of Parse's value
+//     to the target. (#4686)
 //   - the widest-space discipline for derived mappings the value package
 //     doc states. GAP(backendtest): the vectors carry no lexical a wider
 //     ancestor space accepts that a narrow derived mapping must reject.
