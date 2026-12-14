@@ -1356,15 +1356,40 @@ func decodeLogDone(lexical []byte) (bool, error) {
 var patternLogAt = regexp.MustCompile("(?:\\A(?:\\p{Nd}{4}-\\p{Nd}\\p{Nd}-\\p{Nd}\\p{Nd}T\\p{Nd}\\p{Nd}:\\p{Nd}\\p{Nd}:\\p{Nd}\\p{Nd}Z)\\z)")
 
 // decodeLogAt collapses the whiteSpace of a lexical, matches it against its
-// type's pattern facets, then maps it to a value of type DateTime.
-func decodeLogAt(lexical []byte) (DateTime, error) {
+// type's pattern facets, then maps it to the unnamed struct of DateTime's
+// fields.
+func decodeLogAt(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset *int16
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
-	var zero DateTime
+	var zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}
 	if !patternLogAt.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
 	}
 	v, err := parseNoon(normalized)
-	return DateTime(v), err
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}(v), err
 }
 
 // errUndecided is the error of each Decode function on a document it does

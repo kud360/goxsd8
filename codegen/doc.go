@@ -1314,14 +1314,16 @@
 // digits and fractional digits of the lexical that function accepted with the bound's {value}, or each
 // member, folded to a canonical decimal, and a stage per totalDigits and per fractionDigits; and, for a
 // datatype struct, the Emitter's function, whose value, the unnamed struct of its fields, the chain
-// converts to the struct xsd_gen.go declares, and then, for a date or time datatype struct, a stage per
-// minInclusive, minExclusive, maxInclusive, maxExclusive and enumeration, in {facets} order, comparing
-// that value with the bound's {value}, or with each member, mapped from its canonical form by the same
-// function when the package initializes, in the order of Datatypes §D.2.1 on their timeOnTimeline
-// (§E.3.4), exact for any year, so that where exactly one of the two has a timezoneOffset, the order is
-// the one imputing both +14:00 and -14:00 to the other gives, and where the two imputations give
-// different orders the value is incomparable with the {value} or the member, fails the bound, charged
-// its rule (cvc-minInclusive-valid, cvc-minExclusive-valid, cvc-maxInclusive-valid,
+// converts to the type xsd_gen.go declares for an element whose governing type it is, and returns as it
+// is for a complex type's child or attribute and for a list's item, whose field or list takes it by
+// assignment whichever package declares the struct, and then, for a date or time datatype struct, a
+// stage per minInclusive, minExclusive, maxInclusive, maxExclusive and enumeration, in {facets} order,
+// comparing that value with the bound's {value}, or with each member, mapped from its canonical form by
+// the same function when the package initializes, in the order of Datatypes §D.2.1 on their
+// timeOnTimeline (§E.3.4), exact for any year, so that where exactly one of the two has a
+// timezoneOffset, the order is the one imputing both +14:00 and -14:00 to the other gives, and where the
+// two imputations give different orders the value is incomparable with the {value} or the member, fails
+// the bound, charged its rule (cvc-minInclusive-valid, cvc-minExclusive-valid, cvc-maxInclusive-valid,
 // cvc-maxExclusive-valid), and is equal to no member it is incomparable with, so a timezone-less value
 // equals no timezoned member, while a value equals a member of another timezoneOffset on the same
 // timeline, which decides as codec's runtime path does wherever the backend's values of the type are

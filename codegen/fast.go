@@ -591,6 +591,19 @@ const appendSource = `
 var errUnwritten = fmt.Errorf("the generated fast path does not write this value, codec.Append does: %w", errors.ErrUnsupported)
 `
 
+// pointToSource is the store of a datatype struct's value at an optional,
+// non-repeated field, which a decode function makes where leafChild.pointed or
+// attributeUse.pointed holds.
+const pointToSource = `
+// pointTo sets *p to the address of s, taking T from p, the field the
+// pointer goes to, whichever package declares T. What s is, the value a
+// staged function returns, is as package github.com/kud360/goxsd8/codegen's
+// doc states under "The Emitter seam".
+func pointTo[T any](p **T, s T) {
+	*p = &s
+}
+`
+
 // nonCharSource is the check codec.Append makes of each string it writes,
 // which an Append function writing a leaf of target string makes.
 const nonCharSource = `
@@ -883,7 +896,10 @@ func (s enumStage) source(n, parse string, item leaf) (decl, test string, import
 			break
 		}
 		if durationStruct(target) {
-			equal = fmt.Sprintf("slices.EqualFunc(v, m, func(a, b %s) bool { return a.Months.Cmp(&b.Months) == 0 && a.Seconds.Cmp(&b.Seconds) == 0 })", item.declared)
+			// An index loop, not slices.EqualFunc, whose comparison would
+			// name the item's declared type, which an aliased list's package
+			// need not declare.
+			equal = "func() bool {\nif len(v) != len(m) {\nreturn false\n}\nfor i := range v {\nif v[i].Months.Cmp(&m[i].Months) != 0 || v[i].Seconds.Cmp(&m[i].Seconds) != 0 {\nreturn false\n}\n}\nreturn true\n}()"
 			break
 		}
 		bits := "math.Float64bits"
@@ -1004,10 +1020,20 @@ func (c leafChild) converted() bool {
 	return c.goType != c.leaf.declared
 }
 
+// pointed reports whether c's field holds a pointer to its leaf's declared
+// type and its leaf is a datatype struct: c optional, not repeated and not
+// converted.
+func (c leafChild) pointed() bool {
+	return c.optional && !c.repeated && !c.converted() && c.leaf.datatypeStruct()
+}
+
 // assign renders the statement setting c's field of v to s, the value its
-// leaf's function mapped, converted to goType where c is converted.
+// leaf's function mapped, through pointTo where c is pointed, and converted
+// to goType where c is converted.
 func (c leafChild) assign() string {
 	switch {
+	case c.pointed():
+		return fmt.Sprintf("pointTo(&v.%s, s)", c.field)
 	case !c.converted():
 		return c.particle.assign("s")
 	case c.optional && !c.repeated:
@@ -1236,6 +1262,12 @@ type attributeUse struct {
 	required bool
 }
 
+// pointed reports whether u's field holds a pointer to its leaf's declared
+// type and its leaf is a datatype struct: u not required.
+func (u attributeUse) pointed() bool {
+	return !u.required && u.leaf.datatypeStruct()
+}
+
 // function is the source of a function literal an Emitter writes, and the
 // import paths it uses.
 type function struct {
@@ -1250,14 +1282,21 @@ type leaf struct {
 	// target is the Go type that function returns.
 	target reflect.Type
 	// declared is the Go source of the type the walk declared for target,
-	// which a staged function returns and a field of an elementOnly's struct
-	// holds: for a datatype struct the name the walk claimed for it, which
-	// target, the unnamed struct it converts from, does not spell; for every
-	// other target goSource's spelling of it.
+	// which a field of an elementOnly's struct holds: for a datatype struct
+	// the name the walk claimed for it, which target, the unnamed struct it
+	// converts from, does not spell; for every other target goSource's
+	// spelling of it. A staged function returns target, never declared, as
+	// the package doc's "# The Emitter seam" states.
 	declared string
 	// appends is the Emitter's EmitAppend function for target, nil where
 	// emittedLeaf asked for none or the Emitter emits none it admits.
 	appends *function
+}
+
+// datatypeStruct reports whether l's target is a datatype struct: the one
+// target whose declared type goSource does not spell.
+func (l leaf) datatypeStruct() bool {
+	return l.declared != goSource(l.target)
 }
 
 // chainStages is the stages a leafStages chains around its leaf: an
@@ -1978,7 +2017,8 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fa
 // appends the least integer from 2 that frees it. The helpers the rendered functions call follow: entrySource's
 // where a DecodeN is rendered, appendSource's and escapeSource's where an AppendN is, nonCharSource's where an
 // AppendN writes a leaf of target string, rootContent where a simpleRoot's or a listRoot's DecodeN is,
-// whiteSpaceOnly where an elementOnly's or a wildcardContent's is, rawElement, formatted with raw, the names
+// whiteSpaceOnly where an elementOnly's or a wildcardContent's is, pointTo where a rendered decode function
+// stores a pointed leafChild's or attributeUse's value, rawElement, formatted with raw, the names
 // the walk claimed for the raw-content structs, where a wildcardContent's is, nextItem and countItems where a
 // listRoot's decodeN is, the pattern rule where a rendered chain has integer stages or a rendered listRoot or
 // chain has patterns, integerPattern where a rendered chain has integer stages, the bound rules where an
@@ -2180,19 +2220,24 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		if ls.bare() {
 			return p
 		}
-		body := chain(ls, p, ls.leaf.declared, strings.TrimPrefix(staged, "decode"))
+		result := goSource(ls.leaf.target)
+		body := chain(ls, p, result, strings.TrimPrefix(staged, "decode"))
 		name, fresh := allocate(body, staged)
 		if fresh {
-			fmt.Fprintf(&parses, "\n%sfunc %s(lexical []byte) (%s, error) {\n%s", stagedHeader(name, ls), name, ls.leaf.declared, body)
+			fmt.Fprintf(&parses, "\n%sfunc %s(lexical []byte) (%s, error) {\n%s", stagedHeader(name, ls), name, result, body)
 		}
 		return name
 	}
+	// pointers is true once a rendered decode function stores a pointed
+	// leafChild's or attributeUse's value through pointTo.
+	var pointers bool
 	// useFunctions returns the name of the function mapping each of uses'
 	// leaves in the DecodeN of the fast function whose type is n, in order.
 	useFunctions := func(uses []attributeUse, n string) []string {
 		fns := make([]string, len(uses))
 		for j, u := range uses {
 			fns[j] = leafFunction(u.leafStages, n, "decode"+n+u.field)
+			pointers = pointers || u.pointed()
 		}
 		return fns
 	}
@@ -2208,6 +2253,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			particles := make([]string, len(c.children))
 			for i, p := range c.children {
 				particles[i] = leafFunction(p.leafStages, c.name, "decode"+c.name+p.field)
+				pointers = pointers || p.pointed()
 			}
 			body = c.source(useFunctions(c.uses, c.name), particles)
 		case nestedEmpty:
@@ -2327,6 +2373,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 					switch p := p.(type) {
 					case leafChild:
 						particles[i] = leafFunction(p.leafStages, f.name, "decode"+f.name+p.field)
+						pointers = pointers || p.pointed()
 					case nestedChild:
 						particles[i] = nestedFunction(p.nested)
 					}
@@ -2406,7 +2453,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	for _, s := range []struct {
 		emit   bool
 		source string
-	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {wildcards, fmt.Sprintf(rawElementSource, raw.element, raw.attribute, raw.namespace)}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {replaced, replaceSource}, {collapsed || replaced || children || listed, whiteSpaceSource}} {
+	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {pointers, pointToSource}, {wildcards, fmt.Sprintf(rawElementSource, raw.element, raw.attribute, raw.namespace)}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {replaced, replaceSource}, {collapsed || replaced || children || listed, whiteSpaceSource}} {
 		if s.emit {
 			src.WriteString(s.source)
 		}
@@ -2855,13 +2902,13 @@ func useNames(uses []attributeUse) string {
 // declaration's expanded name, "" where there is no use and wildcard is "":
 // they match each attribute to a use by expanded name, set that use's field
 // to the value its function maps the attribute's normalized value to, itself
-// where the use is required and a pointer to it otherwise, test that value by
-// entityTest, and, where a use is required, set a bool of its own and test,
-// once n's attributes are read, that every required use's is set
-// (cvc-complex-type clause 3); a value its function rejects, or a missing
-// required use, returns undecided. wildcard, the cases wildcardCases renders,
-// follows the uses' cases, so a use takes an attribute ahead of the
-// {attribute wildcard} (cvc-complex-type clause 2.1).
+// where the use is required and a pointer to it otherwise, by pointTo where
+// the use is pointed, test that value by entityTest, and, where a use is
+// required, set a bool of its own and test, once n's attributes are read,
+// that every required use's is set (cvc-complex-type clause 3); a value its
+// function rejects, or a missing required use, returns undecided. wildcard,
+// the cases wildcardCases renders, follows the uses' cases, so a use takes an
+// attribute ahead of the {attribute wildcard} (cvc-complex-type clause 2.1).
 func startSource(uses []attributeUse, fns []string, wildcard, undecided string) string {
 	if len(uses) == 0 && wildcard == "" {
 		return ""
@@ -2869,11 +2916,14 @@ func startSource(uses []attributeUse, fns []string, wildcard, undecided string) 
 	var attributes strings.Builder
 	var present []string
 	for j, u := range uses {
-		value := "&s"
-		if u.required {
-			value = "s"
+		store := fmt.Sprintf("v.%s = &s", u.field)
+		switch {
+		case u.required:
+			store = fmt.Sprintf("v.%s = s", u.field)
+		case u.pointed():
+			store = fmt.Sprintf("pointTo(&v.%s, s)", u.field)
 		}
-		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n\t\t\t\t\t\ts, err := %s([]byte(a.Value()))\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn %s\n\t\t\t\t\t\t}\n%s\t\t\t\t\t\tv.%s = %s\n", u.name.Space, u.name.Local, fns[j], undecided, entityTest(u.leafStages, "s", undecided, 6), u.field, value)
+		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n\t\t\t\t\t\ts, err := %s([]byte(a.Value()))\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn %s\n\t\t\t\t\t\t}\n%s\t\t\t\t\t\t%s\n", u.name.Space, u.name.Local, fns[j], undecided, entityTest(u.leafStages, "s", undecided, 6), store)
 		if u.required {
 			fmt.Fprintf(&attributes, "\t\t\t\t\t\thas%s = true\n", u.field)
 			present = append(present, "has"+u.field)
@@ -3362,7 +3412,11 @@ func instantCall(target reflect.Type, x string) string {
 // ls's stages, the steps chainSteps states. It names no declaration: the
 // members and items of more than one declaration share it.
 func stagedHeader(name string, ls leafStages) string {
-	return commentLines(name + " " + chainSteps(ls, "a lexical", "a value of type "+ls.leaf.declared) + ".")
+	target := "a value of type " + ls.leaf.declared
+	if ls.leaf.datatypeStruct() {
+		target = "the unnamed struct of " + ls.leaf.declared + "'s fields"
+	}
+	return commentLines(name + " " + chainSteps(ls, "a lexical", target) + ".")
 }
 
 // fastFunction returns the fast function of the top-level element declaration

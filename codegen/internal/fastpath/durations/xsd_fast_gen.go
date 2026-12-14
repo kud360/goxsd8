@@ -464,7 +464,17 @@ func decodeChosenSpans(lexical []byte) (ChosenSpans, error) {
 	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
 	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
 	if !slices.ContainsFunc(enumerationChosenSpans, func(m ChosenSpans) bool {
-		return slices.EqualFunc(v, m, func(a, b Duration) bool { return a.Months.Cmp(&b.Months) == 0 && a.Seconds.Cmp(&b.Seconds) == 0 })
+		return func() bool {
+			if len(v) != len(m) {
+				return false
+			}
+			for i := range v {
+				if v[i].Months.Cmp(&m[i].Months) != 0 || v[i].Seconds.Cmp(&m[i].Seconds) != 0 {
+					return false
+				}
+			}
+			return true
+		}()
 	}) {
 		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
 	}
@@ -618,7 +628,7 @@ func DecodeSpan(data []byte) (Span, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						v.Grace = &s
+						pointTo(&v.Grace, s)
 					case [2]string{"", "term"}:
 						s, err := decodeDurationsItem([]byte(a.Value()))
 						if err != nil {
@@ -906,7 +916,7 @@ func DecodeLease(data []byte) (Lease, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						v.Grace = &s
+						pointTo(&v.Grace, s)
 					case [2]string{"", "term"}:
 						s, err := decodeTenuresItem([]byte(a.Value()))
 						if err != nil {
@@ -1059,12 +1069,18 @@ func parsePeriod(lexical []byte) (struct {
 // values translated to RE2 at code generation time as the branches of one.
 var patternYearly = regexp.MustCompile("(?:\\A(?:P\\p{Nd}+Y|PT[^\\n\\r]*)\\z)")
 
-// decodeDurationsItem collapses the whiteSpace of a lexical, then maps it to a
-// value of type Duration.
-func decodeDurationsItem(lexical []byte) (Duration, error) {
+// decodeDurationsItem collapses the whiteSpace of a lexical, then maps it to
+// the unnamed struct of Duration's fields.
+func decodeDurationsItem(lexical []byte) (struct {
+	Months  big.Int
+	Seconds big.Rat
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
 	v, err := parsePeriod(normalized)
-	return Duration(v), err
+	return struct {
+		Months  big.Int
+		Seconds big.Rat
+	}(v), err
 }
 
 // boundCapped is the {value} of a bound facet of a duration type, its canonical
@@ -1145,12 +1161,18 @@ var membersChosen = func() []struct {
 	}{member("P1Y"), member("P1D"), member("P1Y11M"), member("P30D")}
 }()
 
-// decodeMonthsItem collapses the whiteSpace of a lexical, maps it to a value of
-// type Duration, then compares that value with the bounds of its type's
-// {facets} in the order of Datatypes §3.3.6.1.
-func decodeMonthsItem(lexical []byte) (Duration, error) {
+// decodeMonthsItem collapses the whiteSpace of a lexical, maps it to the
+// unnamed struct of Duration's fields, then compares that value with the bounds
+// of its type's {facets} in the order of Datatypes §3.3.6.1.
+func decodeMonthsItem(lexical []byte) (struct {
+	Months  big.Int
+	Seconds big.Rat
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
-	var zero Duration
+	var zero struct {
+		Months  big.Int
+		Seconds big.Rat
+	}
 	v, err := parsePeriod(normalized)
 	if err != nil {
 		return zero, err
@@ -1161,15 +1183,24 @@ func decodeMonthsItem(lexical []byte) (Duration, error) {
 	case order > 0:
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is P30D, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
-	return Duration(v), nil
+	return struct {
+		Months  big.Int
+		Seconds big.Rat
+	}(v), nil
 }
 
-// decodeWindowAfter collapses the whiteSpace of a lexical, maps it to a value
-// of type Duration, then compares that value with the bounds of its type's
-// {facets} in the order of Datatypes §3.3.6.1.
-func decodeWindowAfter(lexical []byte) (Duration, error) {
+// decodeWindowAfter collapses the whiteSpace of a lexical, maps it to the
+// unnamed struct of Duration's fields, then compares that value with the bounds
+// of its type's {facets} in the order of Datatypes §3.3.6.1.
+func decodeWindowAfter(lexical []byte) (struct {
+	Months  big.Int
+	Seconds big.Rat
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
-	var zero Duration
+	var zero struct {
+		Months  big.Int
+		Seconds big.Rat
+	}
 	v, err := parsePeriod(normalized)
 	if err != nil {
 		return zero, err
@@ -1180,7 +1211,10 @@ func decodeWindowAfter(lexical []byte) (Duration, error) {
 	case order < 0:
 		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is P30D, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
-	return Duration(v), nil
+	return struct {
+		Months  big.Int
+		Seconds big.Rat
+	}(v), nil
 }
 
 // parseNotice is the function an Emitter writes for struct { Seconds big.Rat }.
@@ -1376,27 +1410,41 @@ func parseTenure(lexical []byte) (struct{ Months big.Int }, error) {
 var patternTenure = regexp.MustCompile("(?:\\A(?:[^DT]*)\\z)")
 
 // decodeNoticesItem collapses the whiteSpace of a lexical, matches it against
-// its type's pattern facets, then maps it to a value of type DayTimeDuration.
-func decodeNoticesItem(lexical []byte) (DayTimeDuration, error) {
+// its type's pattern facets, then maps it to the unnamed struct of
+// DayTimeDuration's fields.
+func decodeNoticesItem(lexical []byte) (struct {
+	Seconds big.Rat
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
-	var zero DayTimeDuration
+	var zero struct {
+		Seconds big.Rat
+	}
 	if !patternNotice.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
 	}
 	v, err := parseNotice(normalized)
-	return DayTimeDuration(v), err
+	return struct {
+		Seconds big.Rat
+	}(v), err
 }
 
 // decodeTenuresItem collapses the whiteSpace of a lexical, matches it against
-// its type's pattern facets, then maps it to a value of type YearMonthDuration.
-func decodeTenuresItem(lexical []byte) (YearMonthDuration, error) {
+// its type's pattern facets, then maps it to the unnamed struct of
+// YearMonthDuration's fields.
+func decodeTenuresItem(lexical []byte) (struct {
+	Months big.Int
+}, error) {
 	normalized := collapseWhiteSpace(lexical)
-	var zero YearMonthDuration
+	var zero struct {
+		Months big.Int
+	}
 	if !patternTenure.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
 	}
 	v, err := parseTenure(normalized)
-	return YearMonthDuration(v), err
+	return struct {
+		Months big.Int
+	}(v), err
 }
 
 // patternDayless is the pattern facet of one derivation step of a simple type, its
@@ -1478,6 +1526,14 @@ func whiteSpaceOnly(data string) bool {
 		}
 	}
 	return true
+}
+
+// pointTo sets *p to the address of s, taking T from p, the field the
+// pointer goes to, whichever package declares T. What s is, the value a
+// staged function returns, is as package github.com/kud360/goxsd8/codegen's
+// doc states under "The Emitter seam".
+func pointTo[T any](p **T, s T) {
+	*p = &s
 }
 
 // nextItem returns the first item of lexical, a list's lexical, and the bytes
