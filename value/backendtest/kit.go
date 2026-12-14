@@ -29,6 +29,9 @@ type typeVectors struct {
 	// generated row sets it yet: the package doc lists the widest-space
 	// discipline as uncertified.
 	narrowReject []string
+	// pairs are the type's order-and-identity rows: checkPair asserts each
+	// value's Cmp, Eq and identity against the other's.
+	pairs []pair
 	// applicableFacets are the type's applicable constraining facets in spec
 	// order (cos-applicable-facets, §4.1.5). checkCapabilities asserts the value
 	// the mapping produces carries the capability each facet's check requires.
@@ -45,6 +48,21 @@ type roundtrip struct {
 	// length is the Len the value must report, in the units value.Lengthed
 	// defines (Datatypes §4.3.1); nil where the vectors pin none.
 	length *int
+}
+
+// pair is one order-and-identity row: two lexicals of the type, the order the
+// spec gives a's value against b's (Datatypes §2.2.3, Incomparable included),
+// and whether the two values are identical (§2.2.1). It stores no equality
+// answer: §2.2.3 defines incomparable as "neither equal, less-than, nor
+// greater-than", so the values are equal exactly when order is value.Equal.
+type pair struct {
+	// a and b are lexicals of the type; neither need be among its valid
+	// round-trips.
+	a, b string
+	// order is a's value against b's; b's against a's is its reverse.
+	order value.Ordering
+	// identical is whether the two values are identical, in either orientation.
+	identical bool
 }
 
 // Option configures a [Run]. Options are constructed with the exported option
