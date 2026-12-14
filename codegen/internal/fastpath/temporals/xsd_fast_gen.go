@@ -2143,162 +2143,162 @@ func decodeWindowMonths(lexical []byte) (GYearMonth, error) {
 
 // boundNoonMinInclusive is the {value} of a bound facet of a date or time type,
 // its canonical form mapped by parseInstant at package initialization.
-var boundNoonMinInclusive = func() temporalBound {
+var boundNoonMinInclusive = func() temporalValue {
 	v, err := parseInstant([]byte("2000-01-01T12:00:00Z"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundLocalMinInclusive is the {value} of a bound facet of a date or time
 // type, its canonical form mapped by parseInstant at package initialization.
-var boundLocalMinInclusive = func() temporalBound {
+var boundLocalMinInclusive = func() temporalValue {
 	v, err := parseInstant([]byte("2000-01-01T12:00:00"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundFarPast is the {value} of a bound facet of a date or time type, its
 // canonical form mapped by parseDate2 at package initialization.
-var boundFarPast = func() temporalBound {
+var boundFarPast = func() temporalValue {
 	v, err := parseDate2([]byte("-9000000000000000000-01-01"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundSinceMillennium is the {value} of a bound facet of a date or time type,
 // its canonical form mapped by parseDate2 at package initialization.
-var boundSinceMillennium = func() temporalBound {
+var boundSinceMillennium = func() temporalValue {
 	v, err := parseDate2([]byte("2000-01-01"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundSinceYearZero is the {value} of a bound facet of a date or time type,
 // its canonical form mapped by parseDate2 at package initialization.
-var boundSinceYearZero = func() temporalBound {
+var boundSinceYearZero = func() temporalValue {
 	v, err := parseDate2([]byte("0000-01-01"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundOffice is the {value} of a bound facet of a date or time type, its
 // canonical form mapped by parseClock at package initialization.
-var boundOffice = func() temporalBound {
+var boundOffice = func() temporalValue {
 	v, err := parseClock([]byte("09:00:00"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(nil, nil, nil, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(nil, nil, nil, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundOffice2 is the {value} of a bound facet of a date or time type, its
 // canonical form mapped by parseClock at package initialization.
-var boundOffice2 = func() temporalBound {
+var boundOffice2 = func() temporalValue {
 	v, err := parseClock([]byte("17:00:00"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(nil, nil, nil, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(nil, nil, nil, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundQuarter is the {value} of a bound facet of a date or time type, its
 // canonical form mapped by parseYearMonth at package initialization.
-var boundQuarter = func() temporalBound {
+var boundQuarter = func() temporalValue {
 	v, err := parseYearMonth([]byte("1999-12"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(&v.Year, &v.Month, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(&v.Year, &v.Month, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundQuarter2 is the {value} of a bound facet of a date or time type, its
 // canonical form mapped by parseYearMonth at package initialization.
-var boundQuarter2 = func() temporalBound {
+var boundQuarter2 = func() temporalValue {
 	v, err := parseYearMonth([]byte("2000-02"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(&v.Year, &v.Month, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(&v.Year, &v.Month, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundCentury is the {value} of a bound facet of a date or time type, its
 // canonical form mapped by parseYear at package initialization.
-var boundCentury = func() temporalBound {
+var boundCentury = func() temporalValue {
 	v, err := parseYear([]byte("1901"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundCentury2 is the {value} of a bound facet of a date or time type, its
 // canonical form mapped by parseYear at package initialization.
-var boundCentury2 = func() temporalBound {
+var boundCentury2 = func() temporalValue {
 	v, err := parseYear([]byte("2000"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundSpring is the {value} of a bound facet of a date or time type, its
 // canonical form mapped by parseMonthDay at package initialization.
-var boundSpring = func() temporalBound {
+var boundSpring = func() temporalValue {
 	v, err := parseMonthDay([]byte("--03-20"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(nil, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(nil, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundSpring2 is the {value} of a bound facet of a date or time type, its
 // canonical form mapped by parseMonthDay at package initialization.
-var boundSpring2 = func() temporalBound {
+var boundSpring2 = func() temporalValue {
 	v, err := parseMonthDay([]byte("--06-21Z"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(nil, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(nil, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundPayday is the {value} of a bound facet of a date or time type, its
 // canonical form mapped by parseDay at package initialization.
-var boundPayday = func() temporalBound {
+var boundPayday = func() temporalValue {
 	v, err := parseDay([]byte("---28"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(nil, nil, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(nil, nil, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundWinter is the {value} of a bound facet of a date or time type, its
 // canonical form mapped by parseMonth at package initialization.
-var boundWinter = func() temporalBound {
+var boundWinter = func() temporalValue {
 	v, err := parseMonth([]byte("--02"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(nil, &v.Month, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(nil, &v.Month, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // boundDeadlinesItem is the {value} of a bound facet of a date or time type,
 // its canonical form mapped by parseDate2 at package initialization.
-var boundDeadlinesItem = func() temporalBound {
+var boundDeadlinesItem = func() temporalValue {
 	v, err := parseDate2([]byte("1900-01-01Z"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // decodeDeadlinesItem collapses the whiteSpace of a lexical, maps it to a value
@@ -2453,10 +2453,10 @@ const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
 // ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
 const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
 
-// temporalBound is the {value} of a minInclusive, minExclusive, maxInclusive
-// or maxExclusive facet of a date or time type: its timeOnTimeline, as
-// instant answers it, and whether it carries a timezoneOffset.
-type temporalBound struct {
+// temporalValue is a value of a date or time type as compareInstant compares
+// it: its timeOnTimeline, as instant answers it, and whether it carries a
+// timezoneOffset.
+type temporalValue struct {
 	at    *big.Rat
 	zoned bool
 }
@@ -2519,8 +2519,8 @@ func instant(year *big.Int, month, day, hour, minute *uint8, second *big.Rat, of
 }
 
 // compareInstant answers -1, 0 or +1, ok true, as the value whose
-// timeOnTimeline is v is less than, equal to or greater than the bound whose
-// timeOnTimeline is bound, in the order of Datatypes §D.2.1, vZoned and
+// timeOnTimeline is v is less than, equal to or greater than the bound or
+// member whose timeOnTimeline is bound, in the order of Datatypes §D.2.1, vZoned and
 // boundZoned stating which of the two carries a timezoneOffset. Where both or
 // neither do, it is their timelines' order. Where one does, the other is
 // imputed +14:00 and -14:00, each of which moves v 14 hours against bound one
