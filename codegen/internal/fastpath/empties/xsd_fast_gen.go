@@ -310,7 +310,7 @@ func DecodeListed(data []byte) (Listed, error) {
 					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}:
 						return zero, errUndecided
 					default:
-						if !slices.Contains([]string{"urn:a", "urn:b"}, a.Name().Space()) {
+						if !slices.Contains([]string{"urn:goxsd8:other", "urn:b"}, a.Name().Space()) {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -356,7 +356,7 @@ func DecodeNotq(data []byte) (Notq, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"", "w"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"", "w"}, [2]string{"urn:empties", "g"}:
 						return zero, errUndecided
 					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})

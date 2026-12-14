@@ -46,7 +46,7 @@ const (
 // urn:empties, the target namespace, and a, b and c for three others.
 const (
 	eBinding = ` xmlns:e="urn:empties"`
-	aBinding = ` xmlns:a="urn:a"`
+	aBinding = ` xmlns:a="urn:goxsd8:other"`
 	bBinding = ` xmlns:b="urn:b"`
 	cBinding = ` xmlns:c="urn:c"`
 )
@@ -165,11 +165,16 @@ var skippedRows = []documentRow{
 	// the wildcard: deleting their case holds each in the slice.
 	{skipTag + xsiBindings + ` xsi:type="xs:anyType"/>`, "cvc-elt"},
 	{skipTag + xsiBindings + ` xsi:nil="false"/>`, "cvc-elt"},
+	// A document element of an expanded name no declaration has
+	// (cvc-assess-elt): dropping the start tag's namespace name test decides
+	// the first, its local name test the second.
+	{`<skipped/>`, "cvc-assess-elt"},
+	{`<skip xmlns="urn:empties"/>`, "cvc-assess-elt"},
 }
 
 // skippedValid and skippedInvalid are skippedRows' valid and invalid
 // documents.
-const skippedValid, skippedInvalid = 6, 3
+const skippedValid, skippedInvalid = 6, 5
 
 // otherRows are other's documents, whose {attribute wildcard} is ##other, so
 // {variety} not over ·absent· and urn:empties: an unqualified or
@@ -186,9 +191,12 @@ var otherRows = []documentRow{
 const otherValid, otherInvalid = 1, 2
 
 // listedRows are listed's documents, whose {attribute wildcard} is the list
-// urn:a urn:b, so {variety} enumeration: a member's attribute is in it, a
-// non-member's and an unqualified one outside it. Dropping either member
-// from the namespace test fails that member's row.
+// urn:goxsd8:other urn:b, so {variety} enumeration: a member's attribute is
+// in it, a non-member's and an unqualified one outside it. Dropping either
+// member from the namespace test fails that member's row. urn:goxsd8:other
+// is the first namespace attributeWildcardOf tries as one in neither
+// {namespaces} nor ·absent·: taking it without the membership test answers
+// the enumeration's default as a member's, true, and decides the c row.
 var listedRows = []documentRow{
 	{listTag + aBinding + ` a:x="1"/>`, ""},
 	{listTag + bBinding + ` b:x="1"/>`, ""},
@@ -200,15 +208,18 @@ var listedRows = []documentRow{
 const listedValid, listedInvalid = 2, 2
 
 // notqRows are notq's documents, whose {attribute wildcard} is any with
-// notQName w: w is in {disallowed names} (cvc-wildcard-name clause 2), v is
-// not. Leaving DisallowedNames out of the refused names fails the w row.
+// notQName w e:g: w and e:g are in {disallowed names} (cvc-wildcard-name
+// clause 2), v is not. Leaving DisallowedNames out of the refused names
+// fails the w row; e:g, which a top-level declaration names too, is refused
+// once whichever list names it.
 var notqRows = []documentRow{
 	{notqTag + ` v="1"/>`, ""},
 	{notqTag + ` w="1"/>`, "cvc-complex-type"},
+	{notqTag + eBinding + ` e:g="1"/>`, "cvc-complex-type"},
 }
 
 // notqValid and notqInvalid are notqRows' valid and invalid documents.
-const notqValid, notqInvalid = 1, 1
+const notqValid, notqInvalid = 1, 2
 
 // definedRows are defined's documents, whose {attribute wildcard} is any
 // with notQName ##defined: e:g, which a top-level declaration names, is

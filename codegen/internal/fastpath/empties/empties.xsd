@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:e="urn:empties"
            targetNamespace="urn:empties" elementFormDefault="qualified">
   <xs:element name="none">
     <xs:complexType/>
@@ -31,12 +31,12 @@
   </xs:element>
   <xs:element name="listed">
     <xs:complexType>
-      <xs:anyAttribute namespace="urn:a urn:b" processContents="skip"/>
+      <xs:anyAttribute namespace="urn:goxsd8:other urn:b" processContents="skip"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="notq">
     <xs:complexType>
-      <xs:anyAttribute processContents="skip" notQName="w"/>
+      <xs:anyAttribute processContents="skip" notQName="w e:g"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="defined">
