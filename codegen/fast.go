@@ -1344,7 +1344,7 @@ func (bd floatBound) mappedStage(name string, _ reflect.Type) (test string, impo
 // minExclusive, maxInclusive or maxExclusive facet, its {value} folded to a
 // canonical form the governing mapping's Parse accepts, which chain maps by
 // the Emitter's function at package initialization to the temporalValue its
-// stage compares at, the timeline of v, with in the order of Datatypes
+// stage compares at, the timeline of v, with, in the order of Datatypes
 // §D.2.1, as the package doc's "# The Emitter seam" states.
 type instantBound struct {
 	bound
@@ -1990,7 +1990,10 @@ func renderFast(pkg string, funcs []fastFunc, declared []string) ([]byte, error)
 				roots = true
 			}
 			item := leafFunction(c.item, f.name, "decode"+f.name+"Item")
-			timed = timed || temporal(c.item.leaf.target) && slices.ContainsFunc(c.checks, func(lc listCheck) bool { return lc.facet() == "enumeration" })
+			timed = timed || temporal(c.item.leaf.target) && slices.ContainsFunc(c.checks, func(lc listCheck) bool {
+				_, ok := lc.(enumStage)
+				return ok
+			})
 			src, paths := c.decodeSource(f.name, item, parse(c.item.leaf, f.name))
 			decodes.WriteString(src)
 			imports = append(imports, paths...)
@@ -3198,9 +3201,10 @@ func (e *emitter) enumStageOf(st, item *xsd.SimpleType, f xsd.Facet, b value.Bac
 // parsedBy's test of the item's governing mapping, accepts, which enumStage's
 // source maps to a value of target, or to its temporalValue, by that
 // mapping's Emitter's function; never for xs:duration's datatype struct,
-// whose value no literal spells. holds, which reads a sized integer's width, is
-// asked about a sized integer's target alone, since a datatype struct's
-// canonical form can match canonicalInteger, as xs:gYear's 2000 does.
+// whose equality no stage the fast file renders decides (#4653). holds, which
+// reads a sized integer's width, is asked about a sized integer's target
+// alone, since a datatype struct's canonical form can match canonicalInteger,
+// as xs:gYear's 2000 does.
 func memberForm(target reflect.Type, canonical string, parses func(form string) bool) bool {
 	switch {
 	case target == reflect.TypeFor[string]():
