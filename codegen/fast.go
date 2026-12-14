@@ -1005,11 +1005,10 @@ func (emptyContent) isEntryContent() {}
 // The Emitter seam" admits for a wildcard particle: field, the one field of
 // the struct the walk emitted for the type, which holds the wildcard's match
 // raw as a value of the raw-content struct the walk named for an element; and
-// matches, the top-level element declarations the
-// wildcard admits whose child the DecodeN decides, in the schema's
-// declaration order, never empty. Only wildcardContentOf constructs one, so
-// the wildcard is strict and occurs exactly once and the type has no
-// attribute use.
+// matches, the top-level element declarations the wildcard admits whose child
+// the DecodeN decides, in the schema's declaration order, never empty. Only
+// wildcardContentOf constructs one, so the wildcard is strict and occurs
+// exactly once and the type has no attribute use.
 type wildcardContent struct {
 	field   string
 	matches []wildcardMatch
@@ -1791,60 +1790,53 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fa
 	return funcs, e.raw, nil
 }
 
-// renderFast returns the source of the fast file of the package pkg holding
-// funcs, or nil when it renders no function: for each, in order, the exported
-// entry DecodeN, unless declared, the names of the package's declarations in
-// xsd_gen.go, holds DecodeN, then, for a simpleRoot or a listRoot, the
-// unexported decodeN, rendered either way, for a wildcardContent whose
-// DecodeN is rendered, the decodeN of each of its matches, N the type the
-// walk named for the match's declaration, each decodeN rendered once however
-// many entries reach it, a root's own included, and, for a simpleRoot whose leaf
-// appendable admits and carries an append function and whose declaration has
-// a namespace name, or an elementOnly that appends admits, the exported entry
-// AppendN, unless declared holds AppendN; each distinct function an Emitter
-// writes for a leaf they call, its Emit function or its EmitAppend function,
-// once, as its own function; for each distinct nestedContent of an
-// elementOnly's nestedChild whose DecodeN is rendered, its decode function,
-// once, as its own function; and, for each distinct leaf of an elementOnly's,
-// a nestedContent's or an emptyContent's member or of a listRoot's item that
-// is not bare and that a rendered decode function calls, its stages and that
-// function, once, as its own staged function; each distinct pattern of a
-// rendered chain, once, as a variable of its own; and each distinct bound of
-// a rendered chain's temporal or float stages, and each distinct member list
-// of its binary, float or temporal stages, once, as a variable of its own. One
-// allocator names the last five kinds: it first reserves each simpleRoot's
-// and listRoot's decodeN, and each decodeN of a match of a wildcardContent
-// whose DecodeN is rendered, then names a nestedContent's decode function
-// decodeT, T its type, an Emit function parseN, an EmitAppend function
-// canonicalN, a staged function decodeNF, a pattern variable patternN, a
-// bound variable boundN and a member list variable membersN, of a
-// simpleRoot's chain, or patternNF, boundNF and membersNF, of a staged
-// function's, N the type of the first fast function or nestedContent that
-// calls it and F the field of the first member whose leaf it maps, or Item
-// where that is a listRoot's item, unless a function or variable of other
-// source holds that name, in which case it appends the least integer from 2
-// that frees it. The helpers the rendered functions call follow:
-// entrySource's where a DecodeN is rendered, appendSource's and escapeSource's
-// where an AppendN is, nonCharSource's where an AppendN writes a leaf of target
-// string, rootContent where a simpleRoot's or a listRoot's DecodeN is,
-// whiteSpaceOnly where an elementOnly's or a wildcardContent's is,
-// rawElement, formatted with raw, the names the walk claimed for the
-// raw-content structs, where a wildcardContent's is, nextItem and countItems where a listRoot's decodeN is,
-// the pattern rule where a rendered chain has integer stages or a rendered
-// listRoot or chain has patterns, integerPattern where a rendered chain has
-// integer stages, the bound rules where an integer or decimal chain has a bound
-// or an enumeration stage, or a float or temporal chain a bound, compareInteger
-// where an integer chain has one and compareDecimal where a decimal chain does,
-// temporalValue, instant and compareInstant where a chain has temporal stages or
-// a listRoot whose item is a date or time datatype struct an enumeration,
-// countDigits and the digits rules where a rendered chain has a digits stage,
-// collapseWhiteSpace where a rendered chain's whiteSpace is collapse or the
-// decodeN of a listRoot that has patterns is rendered, replaceWhiteSpace where a
-// rendered chain's whiteSpace is replace, and isWhiteSpace where an
-// elementOnly's or a wildcardContent's DecodeN, a listRoot's decodeN,
+// renderFast returns the source of the fast file of the package pkg holding funcs, or nil when it renders no
+// function: for each, in order, the exported entry DecodeN, unless declared, the names of the package's
+// declarations in xsd_gen.go, holds DecodeN or, for a wildcardContent, aliases, the names of those declarations
+// it aliases from an earlier target's package, holds N, since the raw-content structs its DecodeN fills are
+// that package's, then, for a simpleRoot or a listRoot, the unexported decodeN, rendered either way, for a
+// wildcardContent whose DecodeN is rendered, the decodeN of each of its matches, N the type the walk named for
+// the match's declaration, each decodeN rendered once however many entries reach it, a root's own included,
+// and, for a simpleRoot whose leaf appendable admits and carries an append function and whose declaration has a
+// namespace name, or an elementOnly that appends admits, the exported entry AppendN, unless declared holds
+// AppendN; each distinct function an Emitter writes for a leaf they call, its Emit function or its EmitAppend
+// function, once, as its own function; for each distinct nestedContent of an elementOnly's nestedChild whose
+// DecodeN is rendered, its decode function, once, as its own function; and, for each distinct leaf of an
+// elementOnly's, a nestedContent's or an emptyContent's member or of a listRoot's item that is not bare and
+// that a rendered decode function calls, its stages and that function, once, as its own staged function; each
+// distinct pattern of a rendered chain, once, as a variable of its own; and each distinct bound of a rendered
+// chain's temporal or float stages, and each distinct member list of its binary, float or temporal stages,
+// once, as a variable of its own. One allocator names the last five kinds: it first reserves each simpleRoot's
+// and listRoot's decodeN, and each decodeN of a match of a wildcardContent whose DecodeN is rendered, then
+// names a nestedContent's decode function decodeT, T its type, an Emit function parseN, an EmitAppend function
+// canonicalN, a staged function decodeNF, a pattern variable patternN, a bound variable boundN and a member
+// list variable membersN, of a simpleRoot's chain, or patternNF, boundNF and membersNF, of a staged function's,
+// N the type of the first fast function or nestedContent that calls it and F the field of the first member
+// whose leaf it maps, or Item where that is a listRoot's item, unless a function or variable of other source
+// holds that name, in which case it appends the least integer from 2 that frees it. The helpers the rendered
+// functions call follow: entrySource's where a DecodeN is rendered, appendSource's and escapeSource's where an
+// AppendN is, nonCharSource's where an AppendN writes a leaf of target string, rootContent where a simpleRoot's
+// or a listRoot's DecodeN is, whiteSpaceOnly where an elementOnly's or a wildcardContent's is, rawElement,
+// formatted with raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is,
+// nextItem and countItems where a listRoot's decodeN is, the pattern rule where a rendered chain has integer
+// stages or a rendered listRoot or chain has patterns, integerPattern where a rendered chain has integer
+// stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float or
+// temporal chain a bound, compareInteger where an integer chain has one and compareDecimal where a decimal
+// chain does, temporalValue, instant and compareInstant where a chain has temporal stages or a listRoot whose
+// item is a date or time datatype struct an enumeration, countDigits and the digits rules where a rendered
+// chain has a digits stage, collapseWhiteSpace where a rendered chain's whiteSpace is collapse or the decodeN
+// of a listRoot that has patterns is rendered, replaceWhiteSpace where a rendered chain's whiteSpace is
+// replace, and isWhiteSpace where an elementOnly's or a wildcardContent's DecodeN, a listRoot's decodeN,
 // collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
-func renderFast(pkg string, funcs []fastFunc, declared []string, raw rawNames) ([]byte, error) {
+func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw rawNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
+	// rendered reports whether f's DecodeN is rendered, the one test the
+	// reservation of a wildcardContent's matches and every arm's entry read.
+	// entryContent is a sealed sum, so the assertion is STYLE T2's exception.
+	rendered := func(f fastFunc) bool {
+		_, wildcard := f.content.(wildcardContent)
+		return !slices.Contains(declared, "Decode"+f.name) && !(wildcard && slices.Contains(aliases, f.name))
+	}
 	var imports []string
 	// named holds each function and pattern variable the allocator named, in
 	// the order it named them: the source it renders, which is the literal
@@ -1864,7 +1856,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string, raw rawNames) (
 		case simpleRoot, listRoot:
 			reserve(f.name)
 		case wildcardContent:
-			if slices.Contains(declared, "Decode"+f.name) {
+			if !rendered(f) {
 				continue
 			}
 			for _, m := range c.matches {
@@ -2094,7 +2086,7 @@ func renderFast(pkg string, funcs []fastFunc, declared []string, raw rawNames) (
 		return canonical(m.leaf, n)
 	}
 	for _, f := range funcs {
-		entry := !slices.Contains(declared, "Decode"+f.name)
+		entry := rendered(f)
 		if entry && entries.Len() == 0 {
 			imports = append(imports, "bytes", "errors", "fmt", "io", "slices", xmltreePath)
 			fmt.Fprintf(&entries, entrySource, xsd.XMLSchemaInstanceNS)

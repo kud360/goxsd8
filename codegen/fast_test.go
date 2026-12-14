@@ -2205,6 +2205,39 @@ func TestEmitFastAliasedEntry(t *testing.T) {
 	checkPackages(t, []string{"example.com/m/a", "example.com/m/c"}, [][]string{{srcs[0], fast[0]}, {srcs[1], fast[1]}})
 }
 
+// TestEmitFastAliasedWildcard pins the wildcard wrapper paragraph's import
+// sentence: of a wrapper w both targets take from shared.xsd, a's package
+// holds DecodeW and c's, aliasing W, holds none, since the raw-content
+// structs W's field holds are a's. Beside its own y of xs:int, c either
+// declares no AnyElement or, its z of xs:anyType needing one, declares its
+// own; rendering c a DecodeW leaves the first undefined and the second
+// unassignable, and both fail the type check.
+func TestEmitFastAliasedWildcard(t *testing.T) {
+	for _, tc := range []struct{ name, z string }{
+		{"no raw-content structs", ""},
+		{"raw-content structs of its own", `<xs:element name="z" type="xs:anyType"/>`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			docs := []schemaDoc{
+				{location: "shared.xsd", targetNamespace: "urn:s", body: `<xs:element name="id" type="xs:ID"/><xs:element name="w"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`},
+				{location: "a.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="x" type="xs:string"/>`},
+				{location: "c.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="y" type="xs:int"/>` + tc.z},
+			}
+			root := moduleTempDir(t)
+			targets := []Target{
+				{Schema: parseDocs(t, "a.xsd", docs), Dir: filepath.Join(root, "a"), Package: "a", Backend: strict.New()},
+				{Schema: parseDocs(t, "c.xsd", docs), Dir: filepath.Join(root, "c"), Package: "c", Backend: strict.New()},
+			}
+			srcs := generateAll(t, targets)
+			fast := []string{read(t, filepath.Join(targets[0].Dir, fastFileName)), read(t, filepath.Join(targets[1].Dir, fastFileName))}
+			assertLines(t, "c's file", srcs[1], []string{"type W = a.W"}, nil)
+			assertLines(t, "a's fast file", fast[0], []string{"func DecodeW(data []byte) (W, error) {"}, nil)
+			assertLines(t, "c's fast file", fast[1], []string{"func DecodeY(data []byte) (Y, error) {"}, []string{"func DecodeW(", "func rawElement("})
+			checkPackages(t, []string{"example.com/m/a", "example.com/m/c"}, [][]string{{srcs[0], fast[0]}, {srcs[1], fast[1]}})
+		})
+	}
+}
+
 // TestEmitFastImports pins the import gate's other side: a function importing
 // the standard library and xsderr is emitted, each path once and sorted.
 func TestEmitFastImports(t *testing.T) {

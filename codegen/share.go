@@ -373,13 +373,16 @@ func (u *unit) render(units []*unit) (src, fastSrc []byte, err error) {
 			}
 		}
 	}
-	var declared []string
+	var declared, aliases []string
 	for i, d := range u.decls {
 		if kept[i] {
 			declared = append(declared, d.name)
 		}
+		if aliased[i] {
+			aliases = append(aliases, d.name)
+		}
 	}
-	fastSrc, err = renderFast(u.pkg, u.fast, declared, u.raw)
+	fastSrc, err = renderFast(u.pkg, u.fast, declared, aliases, u.raw)
 	if err != nil {
 		return nil, nil, err
 	}
