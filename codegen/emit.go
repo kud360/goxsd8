@@ -1018,12 +1018,24 @@ func writeFields(b *strings.Builder, fields []goshape.DatatypeField) {
 // goSource spells t as Go source: as reflect's String spells it, which spells
 // math/big's types big.Int and big.Rat as "# Simple types" names them, but
 // for a slice of bytes, which String spells []uint8 and "# Simple types"
-// []byte.
+// []byte, and for an unnamed struct, which String spells on one line and
+// goSource with one field per line, as writeFields writes them: format.Source
+// joins onto one line the body of a function literal whose result type is a
+// one-line struct.
 func goSource(t reflect.Type) string {
 	if t == reflect.TypeFor[[]byte]() {
 		return "[]byte"
 	}
-	return t.String()
+	if t.Kind() != reflect.Struct || t.Name() != "" {
+		return t.String()
+	}
+	var b strings.Builder
+	b.WriteString("struct {\n")
+	for f := range t.Fields() {
+		fmt.Fprintf(&b, "\t%s %s\n", f.Name, goSource(f.Type))
+	}
+	b.WriteString("}")
+	return b.String()
 }
 
 // precisionDecimalType returns the name of the struct PrecisionDecimal, which

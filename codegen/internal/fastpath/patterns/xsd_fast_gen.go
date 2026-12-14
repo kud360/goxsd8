@@ -1455,14 +1455,6 @@ const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
 // ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
 const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
 
-// temporalValue is a value of a date or time type as compareInstant compares
-// it: its timeOnTimeline, as instant answers it, and whether it carries a
-// timezoneOffset.
-type temporalValue struct {
-	at    *big.Rat
-	zoned bool
-}
-
 // instant answers timeOnTimeline (vp-dt-timeOnTimeline, Datatypes §E.3.4) of
 // the value whose properties are given, a nil pointer being an absent one, as
 // seconds from 1970-01-01T00:00:00Z: each absent property filled from
@@ -1518,6 +1510,14 @@ func instant(year *big.Int, month, day, hour, minute *uint8, second *big.Rat, of
 		at.Sub(at, big.NewRat(int64(*offset)*60, 1))
 	}
 	return at
+}
+
+// temporalValue is a value of a date or time type as compareInstant compares
+// it: its timeOnTimeline, as instant answers it, and whether it carries a
+// timezoneOffset.
+type temporalValue struct {
+	at    *big.Rat
+	zoned bool
 }
 
 // compareInstant answers -1, 0 or +1, ok true, as the value whose
