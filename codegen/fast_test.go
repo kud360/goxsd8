@@ -2253,20 +2253,19 @@ func TestEmitFastAliasedEntry(t *testing.T) {
 	checkPackages(t, []string{"example.com/m/a", "example.com/m/c"}, [][]string{{srcs[0], fast[0]}, {srcs[1], fast[1]}})
 }
 
-// TestEmitFastAliasedDatatypes pins the staged function over a datatype
-// struct, which returns the unnamed struct of its fields and never the struct
-// xsd_gen.go declares: c imports shared.xsd's e from a, aliasing E = a.E, and
-// its fast file still declares DecodeE over the alias, and a's and c's files
-// type-check together, where e reaches a datatype struct through a child, an
-// attribute use or a list item, c declaring no such struct of its own or,
-// its own z, o or o's k reaching one, its own, and where c's own o reaches e
-// by <element ref>. Each of the rows from "child xs:date" to "named type"
-// fails the type check when the staged function returns the declared struct,
-// with undefined: Date or cannot use Date as a.Date; the "guard" rows
-// type-check either way, and a withholding of every aliased DecodeE fails
-// each row's DecodeE line. The single-target rows pin pointTo: an optional
-// child or attribute use of a datatype struct stores through it, and one of
-// int32 by &s, pointTo then unrendered.
+// TestEmitFastAliasedDatatypes pins the package doc's "# The Emitter seam"
+// sentence on a datatype struct's chain for a child, an attribute and a list's
+// item: c imports shared.xsd's e from a, aliasing E = a.E, and its fast file still
+// declares DecodeE over the alias, and a's and c's files type-check together, where e
+// reaches a datatype struct through a child, an attribute use or a list item, c
+// declaring no such struct of its own or, its own z, o or o's k reaching one, its
+// own, and where c's own o reaches e by <element ref>. Each two-target row but the
+// "guard" ones fails c's type check when the staged function returns the declared
+// struct, with an undefined datatype struct or cannot use Date as a.Date; the "guard"
+// rows type-check either way, and a withholding of every aliased DecodeE fails each
+// two-target row's DecodeE line. The single-target rows pin pointTo: an optional
+// child or attribute use of a datatype struct stores through it, and one of int32 by
+// &s, pointTo then unrendered.
 func TestEmitFastAliasedDatatypes(t *testing.T) {
 	child := func(d string) string {
 		return `<xs:element name="e"><xs:complexType><xs:sequence>` + d + `</xs:sequence></xs:complexType></xs:element>`

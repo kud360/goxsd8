@@ -1287,9 +1287,8 @@ type leaf struct {
 	// which a field of an elementOnly's struct holds: for a datatype struct
 	// the name the walk claimed for it, which target, the unnamed struct it
 	// converts from, does not spell; for every other target goSource's
-	// spelling of it. A staged function returns target, never declared, so
-	// that the field takes its value by assignment whichever package
-	// declares the field's struct.
+	// spelling of it. A staged function returns target, never declared, as
+	// the package doc's "# The Emitter seam" states.
 	declared string
 	// appends is the Emitter's EmitAppend function for target, nil where
 	// emittedLeaf asked for none or the Emitter emits none it admits.
