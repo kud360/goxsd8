@@ -2117,35 +2117,12 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, particles []string) stri
 		if err != nil {
 			return zero, errUndecided
 		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			switch {
-			case depth == 0 && admitted(n, %[3]q, %[4]q%[5]s):
-%[6]s%[7]s			default:
-				return zero, errUndecided
-			}
-			content = content[:0]
-			depth++
-		case *xmltree.CharData:
-			if depth == 1 && !whiteSpaceOnly(n.Data()) {
-				return zero, errUndecided
-			}
-			if depth == 2 {
-				content = append(content, n.Data()...)
-			}
-		case *xmltree.EndElement:
-			depth--
-			if depth != 1 {
-				continue
-			}
-			switch particle {
-%[8]s			}
-		}
-	}
-%[9]s%[10]s	return v, nil
+%[3]s	}
+%[4]s%[5]s	return v, nil
 }
-`, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local,
-		useNames(c.uses), startSource(c.uses, uses, entryUndecided), starts, ends, complete, idrefTest(c.children, c.uses))
+`, f.entryHeader("Decode", "decodes"), f.name,
+		childSwitch(fmt.Sprintf("\t\t\tcase depth == 0 && admitted(n, %q, %q%s):\n%s", f.element.Space, f.element.Local, useNames(c.uses), startSource(c.uses, uses, entryUndecided))+starts, ends, entryUndecided),
+		complete, idrefTest(c.children, c.uses))
 }
 
 // particleSource renders how a decode function of an element whose element-only
@@ -2213,6 +2190,41 @@ func particleSource(children []elementChild, fns []string, undecided string) (st
 	return s.String(), e.String(), complete
 }
 
+// childSwitch renders the switch on the token n that the loop of a decode
+// function reading an element's content runs, each undecided token returning
+// undecided: starts, the cases of its switch on a start tag, as particleSource
+// renders them and preceded, in a DecodeN, by the document element's own;
+// character data at depth 1 that whiteSpaceOnly rejects undecided
+// (cvc-complex-type clause 1.3); the character data of a child at depth 2
+// gathered into content; and ends, the cases of its switch on particle once a
+// child's end tag returns depth to 1.
+func childSwitch(starts, ends, undecided string) string {
+	return fmt.Sprintf(`		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+%[1]s			default:
+				return %[3]s
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return %[3]s
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+%[2]s			}
+		}
+`, starts, ends, undecided)
+}
+
 // source renders the parameters, results and body of the decode function of
 // c, a nestedChild's content, whose j-th attribute use's leaf is mapped by
 // uses[j] and whose i-th particle's by particles[i], as elementOnlyEntry's
@@ -2244,33 +2256,10 @@ func (c nestedContent) source(uses, particles []string) string {
 		if err != nil {
 			return zero, false
 		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			switch {
-%[3]s			default:
-				return zero, false
-			}
-			content = content[:0]
-			depth++
-		case *xmltree.CharData:
-			if depth == 1 && !whiteSpaceOnly(n.Data()) {
-				return zero, false
-			}
-			if depth == 2 {
-				content = append(content, n.Data()...)
-			}
-		case *xmltree.EndElement:
-			depth--
-			if depth != 1 {
-				continue
-			}
-			switch particle {
-%[4]s			}
-		}
-	}
-%[5]s	return v, true
+%[3]s	}
+%[4]s	return v, true
 }
-`, c.name, startSource(c.uses, uses, nestedUndecided), starts, ends, complete)
+`, c.name, startSource(c.uses, uses, nestedUndecided), childSwitch(starts, ends, nestedUndecided), complete)
 }
 
 // header renders the doc comment of name, c's decode function, which source
