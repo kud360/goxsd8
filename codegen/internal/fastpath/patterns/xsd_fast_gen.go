@@ -1323,12 +1323,12 @@ var patternNewYear = regexp.MustCompile("(?:\\A(?:\\p{Nd}{4}-01-01)\\z)")
 
 // boundNewYear is the {value} of a bound facet of a date or time type, its
 // canonical form mapped by parseDay at package initialization.
-var boundNewYear = func() temporalBound {
+var boundNewYear = func() temporalValue {
 	v, err := parseDay([]byte("2030-01-01"))
 	if err != nil {
 		panic(err)
 	}
-	return temporalBound{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	return temporalValue{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
 }()
 
 // patternUtc is the pattern facet of one derivation step of a simple type, its
@@ -1455,10 +1455,10 @@ const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
 // ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
 const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
 
-// temporalBound is the {value} of a minInclusive, minExclusive, maxInclusive
-// or maxExclusive facet of a date or time type: its timeOnTimeline, as
-// instant answers it, and whether it carries a timezoneOffset.
-type temporalBound struct {
+// temporalValue is a value of a date or time type as compareInstant compares
+// it: its timeOnTimeline, as instant answers it, and whether it carries a
+// timezoneOffset.
+type temporalValue struct {
 	at    *big.Rat
 	zoned bool
 }
@@ -1521,8 +1521,8 @@ func instant(year *big.Int, month, day, hour, minute *uint8, second *big.Rat, of
 }
 
 // compareInstant answers -1, 0 or +1, ok true, as the value whose
-// timeOnTimeline is v is less than, equal to or greater than the bound whose
-// timeOnTimeline is bound, in the order of Datatypes §D.2.1, vZoned and
+// timeOnTimeline is v is less than, equal to or greater than the bound or
+// member whose timeOnTimeline is bound, in the order of Datatypes §D.2.1, vZoned and
 // boundZoned stating which of the two carries a timezoneOffset. Where both or
 // neither do, it is their timelines' order. Where one does, the other is
 // imputed +14:00 and -14:00, each of which moves v 14 hours against bound one

@@ -201,4 +201,140 @@
       <xs:minExclusive value="2000-01-01T12:00:00Z"/>
     </xs:restriction>
   </xs:simpleType>
+  <xs:element name="noonEnumeration">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:enumeration value="2000-01-01T13:00:00+01:00"/>
+        <xs:enumeration value="2000-01-02T00:00:00"/>
+        <xs:enumeration value="1999-12-31T24:00:00Z"/>
+        <xs:enumeration value="-99999999999999999999-01-01T00:00:00"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zuluNoon">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:enumeration value="2000-01-01T12:00:00Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="holiday">
+    <xs:simpleType>
+      <xs:restriction base="xs:date">
+        <xs:enumeration value="2000-12-25"/>
+        <xs:enumeration value="2001-01-01+14:00"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="bell">
+    <xs:simpleType>
+      <xs:restriction base="xs:time">
+        <xs:enumeration value="24:00:00"/>
+        <xs:enumeration value="12:30:00-05:00"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="term">
+    <xs:simpleType>
+      <xs:restriction base="xs:gYearMonth">
+        <xs:enumeration value="2000-09"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="era">
+    <xs:simpleType>
+      <xs:restriction base="xs:gYear">
+        <xs:minInclusive value="-99999999999999999999"/>
+        <xs:enumeration value="-99999999999999999999"/>
+        <xs:enumeration value="18446744073709551617Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="birthday">
+    <xs:simpleType>
+      <xs:restriction base="xs:gMonthDay">
+        <xs:enumeration value="--02-29"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="ides">
+    <xs:simpleType>
+      <xs:restriction base="xs:gDay">
+        <xs:enumeration value="---15Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="harvest">
+    <xs:simpleType>
+      <xs:restriction base="xs:gMonth">
+        <xs:pattern value="--\d\d"/>
+        <xs:enumeration value="--09"/>
+        <xs:enumeration value="--10"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="localNewYear">
+    <xs:simpleType>
+      <xs:restriction base="xs:date">
+        <xs:enumeration value="2000-01-01"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="meetings">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:dateTime"/>
+        </xs:simpleType>
+        <xs:enumeration value="2000-01-01T13:00:00+01:00 2000-01-02T00:00:00Z"/>
+        <xs:enumeration value="2000-01-01T12:00:00Z"/>
+        <xs:enumeration value=""/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="eras">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:gYear"/>
+        </xs:simpleType>
+        <xs:enumeration value="-99999999999999999999 2000"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="plainDays">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="plainDate"/>
+        </xs:simpleType>
+        <xs:enumeration value="2000-01-01-00:00 2000-01-02"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="agenda">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="when">
+          <xs:simpleType>
+            <xs:restriction base="xs:time">
+              <xs:enumeration value="09:00:00Z"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="day">
+        <xs:simpleType>
+          <xs:restriction base="xs:gDay">
+            <xs:enumeration value="---01"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:simpleType name="plainDate">
+    <xs:restriction base="xs:date">
+      <xs:pattern value="\d{4}-\d{2}-\d{2}(-00:00)?"/>
+    </xs:restriction>
+  </xs:simpleType>
 </xs:schema>

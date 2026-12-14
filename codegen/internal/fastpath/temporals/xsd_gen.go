@@ -113,6 +113,51 @@ type Schedule struct {
 	Opens *DateTime
 }
 
+// NoonEnumeration is generated from element {urn:temporals}noonEnumeration declared at temporals.xsd:204:3.
+type NoonEnumeration DateTime
+
+// ZuluNoon is generated from element {urn:temporals}zuluNoon declared at temporals.xsd:214:3.
+type ZuluNoon DateTime
+
+// Holiday is generated from element {urn:temporals}holiday declared at temporals.xsd:221:3.
+type Holiday Date
+
+// Bell is generated from element {urn:temporals}bell declared at temporals.xsd:229:3.
+type Bell Time2
+
+// Term is generated from element {urn:temporals}term declared at temporals.xsd:237:3.
+type Term GYearMonth
+
+// Era is generated from element {urn:temporals}era declared at temporals.xsd:244:3.
+type Era GYear
+
+// Birthday is generated from element {urn:temporals}birthday declared at temporals.xsd:253:3.
+type Birthday GMonthDay
+
+// Ides is generated from element {urn:temporals}ides declared at temporals.xsd:260:3.
+type Ides GDay
+
+// Harvest is generated from element {urn:temporals}harvest declared at temporals.xsd:267:3.
+type Harvest GMonth
+
+// LocalNewYear is generated from element {urn:temporals}localNewYear declared at temporals.xsd:276:3.
+type LocalNewYear Date
+
+// Meetings is generated from element {urn:temporals}meetings declared at temporals.xsd:283:3.
+type Meetings []DateTime
+
+// Eras is generated from element {urn:temporals}eras declared at temporals.xsd:295:3.
+type Eras []GYear
+
+// PlainDays is generated from element {urn:temporals}plainDays declared at temporals.xsd:305:3.
+type PlainDays []Date
+
+// Agenda is generated from element {urn:temporals}agenda declared at temporals.xsd:315:3.
+type Agenda struct {
+	When Time2
+	Day  *GDay
+}
+
 // Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
 // TimezoneOffset is in minutes from UTC, nil when absent.
 type Date struct {
