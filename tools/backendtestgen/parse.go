@@ -193,10 +193,10 @@ func booleanInvalids(lexicals []string) []string {
 // empty and the kit pins no string rejection. string's space is unbounded, so
 // unlike boolean/decimal there is no finite spec production to enumerate: the
 // valid sample is a small deterministic set of representative literals — the
-// empty string, ASCII, a multi-byte (combining) codepoint and an astral
-// codepoint — each round-tripping to itself under the identity canonical
-// mapping with its Length in characters (identityRoundtrips). The spec anchors
-// are consulted only to fail loud if the identity mappings move.
+// empty string, ASCII, a multi-byte codepoint and an astral codepoint — each
+// round-tripping to itself under the identity canonical mapping with its Length
+// in characters (identityRoundtrips). The spec anchors are consulted only to
+// fail loud if the identity mappings move.
 func parseString(spec string) (typeVectors, error) {
 	for _, anchor := range []string{`id="f-stringLexmap"`, `id="f-stringCanmap"`} {
 		if !strings.Contains(spec, anchor) {
@@ -231,8 +231,8 @@ func identityRoundtrips(sample []string) ([]roundtrip, error) {
 // as for string (parseString), the valid sample is a small fixed set of
 // literals — the empty string, ASCII, a multi-byte codepoint, an astral
 // codepoint and an IRI holding both — each its own canonical (dt-canonical-mapping)
-// with its Length in characters (rf-length and cvc-length-valid 1.1: "as for
-// string"), and the Invalid slot is left empty for parseString's reason.
+// with its Length in characters (rf-length: "as for string"; cvc-length-valid
+// 1.1), and the Invalid slot is left empty for parseString's reason.
 // anyURI's whiteSpace is fixed collapse (§3.3.17.3), and Run hands the backend's
 // Parse the raw lexical, so each sample must be a whiteSpace-collapse fixed
 // point or the vector would exercise whitespace processing rather than the
