@@ -90,8 +90,8 @@ func fastOutcome(err error) string {
 	return err.Error()
 }
 
-// element is one simple-type top-level element of temporals.xsd, or window or
-// schedule, whose decode is nil.
+// element is one simple-type top-level element of temporals.xsd, or window,
+// schedule, agenda or stamped, whose decode is nil.
 type element struct {
 	local string
 	// check is checkEntry of DecodeN on doc.
@@ -107,7 +107,7 @@ type element struct {
 }
 
 // elementOf is the element local, whose type is N, whose DecodeN is entry and
-// whose decodeN is decode, nil for window and schedule.
+// whose decodeN is decode, nil for window, schedule, agenda and stamped.
 func elementOf[N any](local string, decode, entry func([]byte) (N, error)) element {
 	el := element{
 		local: local,
@@ -140,9 +140,10 @@ func elementOf[N any](local string, decode, entry func([]byte) (N, error)) eleme
 }
 
 // elements are temporals.xsd's simple-type top-level elements of a date or
-// time type, in document order, those of a bound or an enumeration among
-// them: time, of xs:string, is the schema's only to claim the name Time
-// ahead of xs:time's datatype struct, which the walk names Time2.
+// time type, in document order, those of a bound or an enumeration, and
+// stamp's and stamps', of xs:dateTimeStamp, among them: time, of
+// xs:string, is the schema's only to claim the name Time ahead of
+// xs:time's datatype struct, which the walk names Time2.
 var elements = []element{
 	elementOf("date", decodeDate2, DecodeDate2),
 	elementOf("instant", decodeInstant, DecodeInstant),
@@ -187,6 +188,8 @@ var elements = []element{
 	elementOf("meetings", decodeMeetings, DecodeMeetings),
 	elementOf("eras", decodeEras, DecodeEras),
 	elementOf("plainDays", decodePlainDays, DecodePlainDays),
+	elementOf("stamp", decodeStamp, DecodeStamp),
+	elementOf("stamps", decodeStamps, DecodeStamps),
 }
 
 // window is the element window, of a complex type whose leaves are of the
@@ -201,6 +204,10 @@ var schedule = elementOf[Schedule]("schedule", nil, DecodeSchedule)
 // xs:time and whose attribute leaf restricts xs:gDay, each by an enumeration
 // alone.
 var agenda = elementOf[Agenda]("agenda", nil, DecodeAgenda)
+
+// stamped is the element stamped, of a complex type whose child leaf and
+// optional attribute leaf are of xs:dateTimeStamp.
+var stamped = elementOf[Stamped]("stamped", nil, DecodeStamped)
 
 // elementNamed is the element of elements whose local name is local.
 func elementNamed(t testing.TB, local string) element {
@@ -312,16 +319,17 @@ var windowRows = []struct{ doc, codec string }{
 	{windowOpen + `><opens>2000-01-01T00:00:00</opens></window>`, "cvc-complex-content"},
 }
 
-// boundRow is a contentRow of an element whose type has a bound or an
-// enumeration, and a misreading of Datatypes' order or equality whose
-// mutation of the fast file its outcome fails under, regression where it
-// fails under none of the misreadings below.
+// boundRow is a contentRow of an element whose type has a bound, an
+// enumeration or an explicitTimezone required, and a misreading of
+// Datatypes' order, equality or explicitTimezone whose mutation of the fast
+// file its outcome fails under, regression where it fails under none of the
+// misreadings below.
 type boundRow struct {
 	contentRow
 	guard string
 }
 
-// The misreadings boundRows and enumerationRows guard against.
+// The misreadings boundRows, enumerationRows and stampRows guard against.
 const (
 	// absentAsZone reads an absent timezoneOffset as Z, or as the local time
 	// the other value shows, ordering every pair by its timelines.
@@ -350,6 +358,17 @@ const (
 	// items equals some item of some member, not each member's item at its
 	// position.
 	anyMemberItem = "each item against any member's items"
+	// noZoneStage drops the stage charging cvc-explicitTimezone-valid, so a
+	// timezone-less dateTimeStamp reaches the narrowing's dereference of its
+	// absent timezoneOffset.
+	noZoneStage = "explicitTimezone stage dropped"
+	// zoneFirst tests the lexical for a timezone ahead of the Emitter's
+	// function, charging cvc-explicitTimezone-valid to a lexical outside
+	// xs:dateTime's lexical space.
+	zoneFirst = "explicitTimezone stage ahead of the function"
+	// fieldMiscopied narrows xs:dateTime's value to xs:dateTimeStamp's
+	// struct with one field dropped or taken from another.
+	fieldMiscopied = "a field mis-copied in the narrowing"
 	// regression guards against no misreading.
 	regression = "regression"
 )
@@ -497,6 +516,45 @@ var enumerationRows = []boundRow{
 	{contentRow{"plainDays", "2000-01-02 2000-01-01-00:00", "cvc-type: cvc-enumeration-valid"}, anyMemberItem},
 }
 
+// stampRows are issue #4652's guard rows and their neighbours, each with
+// codec.Decode's outcome, at stamp, of xs:dateTimeStamp, and at stamps, a
+// list of it: a timezone-less value charged cvc-explicitTimezone-valid,
+// endOfDayFrag among them, a value outside xs:dateTime's lexical space
+// charged cvc-datatype-valid ahead of its missing timezone, and values of
+// the offset -00:00, of white space to collapse, of endOfDayFrag carried
+// into the next day and of seven distinct fields decided equal.
+var stampRows = []boundRow{
+	{contentRow{"stamp", "2000-01-01T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"stamp", "2000-13-01T00:00:00", datatypeValid}, zoneFirst},
+	{contentRow{"stamp", "2000-01-01T24:00:00", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"stamp", "2000-01-01T00:00:00-00:00", ""}, fieldMiscopied},
+	{contentRow{"stamp", " 2000-01-01T00:00:00+01:00 ", ""}, fieldMiscopied},
+	{contentRow{"stamp", "1999-12-31T24:00:00Z", ""}, fieldMiscopied},
+	{contentRow{"stamp", "2001-02-03T04:05:06.7-08:00", ""}, fieldMiscopied},
+	{contentRow{"stamps", "2000-01-01T00:00:00Z 2000-01-01T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"stamps", "2000-13-01T00:00:00", datatypeValid}, zoneFirst},
+	{contentRow{"stamps", "2000-01-01T24:00:00", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"stamps", " 1999-12-31T24:00:00Z  2000-01-01T00:00:00-00:00 ", ""}, fieldMiscopied},
+}
+
+// stampedOpen opens stamped's document element in no prefix.
+const stampedOpen = `<stamped xmlns="urn:temporals"`
+
+// stampedRows are stamped's documents, as codecOutcome names codec.Decode's
+// outcome on each: its child and attribute leaves zoned, endOfDayFrag
+// carried among them, decided, and a timezone-less leaf, endOfDayFrag among
+// them, and one outside xs:dateTime's lexical space, charged.
+var stampedRows = []struct{ doc, codec string }{
+	{stampedOpen + ` since="1999-12-31T24:00:00Z"><at>2000-01-01T00:00:00-00:00</at></stamped>`, ""},
+	{stampedOpen + `><at> 2000-01-01T00:00:00+01:00 </at></stamped>`, ""},
+	{stampedOpen + `><at>2000-01-01T00:00:00</at></stamped>`, "cvc-type: cvc-explicitTimezone-valid"},
+	{stampedOpen + `><at>2000-01-01T24:00:00</at></stamped>`, "cvc-type: cvc-explicitTimezone-valid"},
+	{stampedOpen + `><at>2000-13-01T00:00:00</at></stamped>`, datatypeValid},
+	{stampedOpen + ` since="2000-01-01T00:00:00"><at>2000-01-01T00:00:00Z</at></stamped>`, "cvc-attribute"},
+	{stampedOpen + ` since="2000-01-01T24:00:00"><at>2000-01-01T00:00:00Z</at></stamped>`, "cvc-attribute"},
+	{stampedOpen + ` since="2000-13-01T00:00:00Z"><at>2000-01-01T00:00:00Z</at></stamped>`, "cvc-attribute"},
+}
+
 // agendaOpen opens agenda's document element in no prefix.
 const agendaOpen = `<agenda xmlns="urn:temporals"`
 
@@ -529,15 +587,15 @@ var scheduleRows = []struct{ doc, codec string }{
 	{scheduleOpen + `><due>1900-01-01</due></schedule>`, "cvc-type: cvc-minInclusive-valid"},
 }
 
-// TestDecode holds each contentRow's, boundRow's and enumerationRow's
-// element's DecodeN and decodeN, and window's DecodeWindow on windowRows,
-// schedule's DecodeSchedule on scheduleRows and agenda's DecodeAgenda on
-// agendaRows, to codec.Decode[N] on strict's backend: codec.Decode's
-// outcome on each document is the row's, a document codec decodes is
-// decided and one it does not is undecided, and decodeN answers each
-// lexical as codec.Decode answers its document, a value reflect.DeepEqual
-// to codec's or an error of the rule codec's cvc-type violation is caused
-// by.
+// TestDecode holds each contentRow's, boundRow's, enumerationRow's and
+// stampRow's element's DecodeN and decodeN, and window's DecodeWindow on
+// windowRows, schedule's DecodeSchedule on scheduleRows, agenda's
+// DecodeAgenda on agendaRows and stamped's DecodeStamped on stampedRows, to
+// codec.Decode[N] on strict's backend: codec.Decode's outcome on each
+// document is the row's, a document codec decodes is decided and one it
+// does not is undecided, and decodeN answers each lexical as codec.Decode
+// answers its document, a value reflect.DeepEqual to codec's or an error of
+// the rule codec's cvc-type violation is caused by.
 func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
 	check := func(el element, doc []byte, want string) {
@@ -554,7 +612,7 @@ func TestDecode(t *testing.T) {
 		check(el, document(t, row.local, row.lexical), row.codec)
 		disagreements(t, schema, el, row.lexical)
 	}
-	for _, row := range slices.Concat(boundRows, enumerationRows) {
+	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows) {
 		el := elementNamed(t, row.local)
 		check(el, document(t, row.local, row.lexical), row.codec)
 		disagreements(t, schema, el, row.lexical)
@@ -567,6 +625,9 @@ func TestDecode(t *testing.T) {
 	}
 	for _, row := range agendaRows {
 		check(agenda, []byte(row.doc), row.codec)
+	}
+	for _, row := range stampedRows {
+		check(stamped, []byte(row.doc), row.codec)
 	}
 }
 
@@ -703,7 +764,7 @@ func TestDifferential(t *testing.T) {
 }
 
 // FuzzDifferential runs TestDifferential's comparison on fuzzed lexicals from
-// seeds, contentRows', boundRows' and enumerationRows', skipping one whose
+// seeds, contentRows', boundRows', enumerationRows' and stampRows', skipping one whose
 // document codec.Decode does not assess (no XML character, or not UTF-8).
 func FuzzDifferential(f *testing.F) {
 	for _, lexical := range seeds {
@@ -712,7 +773,7 @@ func FuzzDifferential(f *testing.F) {
 	for _, row := range contentRows {
 		f.Add(row.lexical)
 	}
-	for _, row := range slices.Concat(boundRows, enumerationRows) {
+	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows) {
 		f.Add(row.lexical)
 	}
 	schema := parseSchema(f)
@@ -726,25 +787,26 @@ func FuzzDifferential(f *testing.F) {
 	})
 }
 
-// FuzzDecode runs window's, schedule's and agenda's checkEntry, and each
-// element's, on fuzzed documents from windowRows', scheduleRows',
-// agendaRows', contentRows', boundRows' and enumerationRows'.
+// FuzzDecode runs window's, schedule's, agenda's and stamped's checkEntry,
+// and each element's, on fuzzed documents from windowRows', scheduleRows',
+// agendaRows', stampedRows', contentRows', boundRows', enumerationRows' and
+// stampRows'.
 func FuzzDecode(f *testing.F) {
 	for _, row := range windowRows {
 		f.Add([]byte(row.doc))
 	}
-	for _, row := range slices.Concat(scheduleRows, agendaRows) {
+	for _, row := range slices.Concat(scheduleRows, agendaRows, stampedRows) {
 		f.Add([]byte(row.doc))
 	}
 	for _, row := range contentRows {
 		f.Add(document(f, row.local, row.lexical))
 	}
-	for _, row := range slices.Concat(boundRows, enumerationRows) {
+	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows) {
 		f.Add(document(f, row.local, row.lexical))
 	}
 	schema := parseSchema(f)
 	f.Fuzz(func(t *testing.T, doc []byte) {
-		for _, el := range append(slices.Clone(elements), window, schedule, agenda) {
+		for _, el := range append(slices.Clone(elements), window, schedule, agenda, stamped) {
 			el.check(t, schema, doc)
 		}
 	})

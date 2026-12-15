@@ -2,6 +2,8 @@
 
 package wildcards
 
+import "math/big"
+
 // Before is generated from element before declared at wildcards.xsd:18:3.
 type Before string
 
@@ -27,17 +29,20 @@ type After string
 // Nums is generated from element nums declared at wildcards.xsd:42:3.
 type Nums []int32
 
-// Lax is generated from element lax declared at wildcards.xsd:48:3.
+// Stamp is generated from element stamp declared at wildcards.xsd:48:3.
+type Stamp DateTimeStamp
+
+// Lax is generated from element lax declared at wildcards.xsd:50:3.
 type Lax struct {
 	Any AnyElement
 }
 
-// Skip is generated from element skip declared at wildcards.xsd:56:3.
+// Skip is generated from element skip declared at wildcards.xsd:58:3.
 type Skip struct {
 	Any AnyElement
 }
 
-// Undeclared is generated from element undeclared declared at wildcards.xsd:64:3.
+// Undeclared is generated from element undeclared declared at wildcards.xsd:66:3.
 type Undeclared struct {
 	Any AnyElement
 }
@@ -84,4 +89,16 @@ type AnyElement struct {
 // Prefix is "" for the default namespace; Space is the namespace name.
 type AnyNamespace struct {
 	Prefix, Space string
+}
+
+// DateTimeStamp is generated from datatype {http://www.w3.org/2001/XMLSchema}dateTimeStamp.
+// TimezoneOffset is in minutes from UTC.
+type DateTimeStamp struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset int16
 }
