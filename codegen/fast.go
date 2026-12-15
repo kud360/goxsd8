@@ -1224,7 +1224,7 @@ type namespaceTest struct {
 // whose child the DecodeN decides by its decodeN, in the schema's declaration
 // order, nil for a skipWildcard. Only wildcardContentOf constructs one.
 type wildcardContent interface {
-	isEntryContent()
+	entryContent
 	holder() string
 	matchList() []wildcardMatch
 	isWildcardContent()
@@ -1239,10 +1239,11 @@ type matchWildcard struct {
 	matches []wildcardMatch
 }
 
-func (matchWildcard) isEntryContent()              {}
-func (c matchWildcard) holder() string             { return c.field }
-func (c matchWildcard) matchList() []wildcardMatch { return c.matches }
-func (matchWildcard) isWildcardContent()           {}
+func (matchWildcard) isEntryContent()               {}
+func (c matchWildcard) holder() string              { return c.field }
+func (c matchWildcard) matchList() []wildcardMatch  { return c.matches }
+func (matchWildcard) isWildcardContent()            {}
+func (c matchWildcard) reached(fastFunc) []function { return matchFunctions(c) }
 
 // laxWildcard is the wildcardContent of a lax wildcard anyTypeBased reports,
 // whose DecodeN holds a child no match takes raw as the package doc's "#
@@ -1257,10 +1258,11 @@ type laxWildcard struct {
 	attributes []xsd.QName
 }
 
-func (laxWildcard) isEntryContent()              {}
-func (c laxWildcard) holder() string             { return c.field }
-func (c laxWildcard) matchList() []wildcardMatch { return c.matches }
-func (laxWildcard) isWildcardContent()           {}
+func (laxWildcard) isEntryContent()               {}
+func (c laxWildcard) holder() string              { return c.field }
+func (c laxWildcard) matchList() []wildcardMatch  { return c.matches }
+func (laxWildcard) isWildcardContent()            {}
+func (c laxWildcard) reached(fastFunc) []function { return matchFunctions(c) }
 
 // skipWildcard is the wildcardContent of a skip wildcard, whose DecodeN holds
 // its child raw as the package doc's "# The Emitter seam" states: field, the
@@ -1270,10 +1272,11 @@ type skipWildcard struct {
 	raw   rawChild
 }
 
-func (skipWildcard) isEntryContent()            {}
-func (c skipWildcard) holder() string           { return c.field }
-func (skipWildcard) matchList() []wildcardMatch { return nil }
-func (skipWildcard) isWildcardContent()         {}
+func (skipWildcard) isEntryContent()               {}
+func (c skipWildcard) holder() string              { return c.field }
+func (skipWildcard) matchList() []wildcardMatch    { return nil }
+func (skipWildcard) isWildcardContent()            {}
+func (c skipWildcard) reached(fastFunc) []function { return matchFunctions(c) }
 
 // rawChild is the name test a laxWildcard's or a skipWildcard's DecodeN makes
 // of a child it holds raw: refused, the expanded names it leaves undecided
@@ -1284,12 +1287,14 @@ type rawChild struct {
 	namespaces namespaceTest
 }
 
-// reached returns the Emit function of each of c's matches' leaves, a list's
-// item's, in match order. matchContent is a closed sum, so the switch is
-// STYLE T2's sealed-sum exception.
-func (c wildcardContent) reached(fastFunc) []function {
-	fns := make([]function, 0, len(c.matches))
-	for _, m := range c.matches {
+// matchFunctions returns, for each arm's reached, the Emit function of each
+// of c's matchList's leaves, a list's item's, in match order: the matches
+// renderFast renders a decodeN for, none for a skipWildcard. matchContent is
+// a closed sum, so the switch is STYLE T2's sealed-sum exception.
+func matchFunctions(c wildcardContent) []function {
+	matches := c.matchList()
+	fns := make([]function, 0, len(matches))
+	for _, m := range matches {
 		switch mc := m.content.(type) {
 		case atomicMatch:
 			fns = append(fns, mc.atomic.leaf.function)
