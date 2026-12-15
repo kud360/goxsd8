@@ -692,7 +692,24 @@ func (f fastFunc) entryHeader(prefix, verb string) string {
 // a simpleRoot, a listRoot, an emptyContent, an elementOnly or a
 // wildcardContent, sealed by isEntryContent, the sealed sum STYLE T2 allows a
 // schema-closed set.
-type entryContent interface{ isEntryContent() }
+type entryContent interface {
+	// reached returns the Emitter functions renderFast renders for f, whose
+	// content it is, in the order it first renders them, counting DecodeN
+	// and a wildcardContent's matches as rendered and AppendN as rendered
+	// wherever the package doc's "# The Emitter seam" gives f one but for the
+	// names xsd_gen.go declares, which fastFunctions does not know.
+	reached(f fastFunc) []function
+	isEntryContent()
+}
+
+// usesFunctions returns the Emit function of each of uses' leaves, in order.
+func usesFunctions(uses []attributeUse) []function {
+	fns := make([]function, len(uses))
+	for i, u := range uses {
+		fns[i] = u.leaf.function
+	}
+	return fns
+}
 
 // simpleRoot is the content of a document element whose governing type is a
 // simple type of {variety} other than list, or of a wildcardContent's child
@@ -705,6 +722,25 @@ type simpleRoot struct {
 }
 
 func (simpleRoot) isEntryContent() {}
+
+// reached returns c's leaf's Emit function, then its EmitAppend function where
+// rootAppends gives f an AppendN.
+func (c simpleRoot) reached(f fastFunc) []function {
+	if _, ok := f.rootAppends(c); ok {
+		return []function{c.leaf.function, *c.leaf.appends}
+	}
+	return []function{c.leaf.function}
+}
+
+// rootAppends returns the value stages appendable gives c's leaf, ok true,
+// where the package doc's "# The Emitter seam" gives f, whose content is c,
+// an AppendN but for the name xsd_gen.go may declare: appendable admits the
+// leaf, it carries an append function, which a leaf of target string, written
+// as itself, never does, and f's declaration has a namespace name.
+func (f fastFunc) rootAppends(c simpleRoot) ([]appendTest, bool) {
+	stages, ok := appendable(c.leafStages)
+	return stages, ok && c.leaf.appends != nil && f.element.Space != ""
+}
 
 // listRoot is the content of a document element whose governing type is a
 // simple type of {variety} list (Datatypes §2.4.1.2), or of a
@@ -728,6 +764,11 @@ type listRoot struct {
 }
 
 func (listRoot) isEntryContent() {}
+
+// reached returns c's item's Emit function.
+func (c listRoot) reached(fastFunc) []function {
+	return []function{c.item.leaf.function}
+}
 
 // listCheck is one of a listRoot's stages after its items: a stage testing
 // the list its items mapped to against one facet, which renders its own
@@ -1098,6 +1139,40 @@ func (nestedEmpty) isNestedVariety()                {}
 
 func (elementOnly) isEntryContent() {}
 
+// reached returns, as DecodeN calls them, the Emit function of each of c's
+// uses' leaves, then of each particle's, a nestedContent's particles' before
+// its uses', and then, where appends gives f an AppendN, the EmitAppend
+// function of its attribute use's leaf and then of its particle's, each where
+// it carries one: a leaf of target string carries none, and AppendN calls its
+// Emit function, reached already. elementChild and nestedVariety are closed
+// sums, so the switches are STYLE T2's sealed-sum exception.
+func (c elementOnly) reached(f fastFunc) []function {
+	fns := usesFunctions(c.uses)
+	for _, p := range c.children {
+		switch p := p.(type) {
+		case leafChild:
+			fns = append(fns, p.leaf.function)
+		case nestedChild:
+			if n, isContent := p.nested.(nestedContent); isContent {
+				for _, nc := range n.children {
+					fns = append(fns, nc.leaf.function)
+				}
+			}
+			fns = append(fns, usesFunctions(p.nested.attributeUses())...)
+		}
+	}
+	child, attr, ok := f.appends(c)
+	if !ok {
+		return fns
+	}
+	for _, m := range []member{attr, child} {
+		if m.leaf.appends != nil {
+			fns = append(fns, *m.leaf.appends)
+		}
+	}
+	return fns
+}
+
 // emptyContent is the content of a document element whose governing type is a
 // complex type of empty content ({variety} empty, §3.4.1) in the shape the
 // package doc's "# The Emitter seam" admits: uses, its {attribute uses} in
@@ -1109,6 +1184,11 @@ type emptyContent struct {
 }
 
 func (emptyContent) isEntryContent() {}
+
+// reached returns the Emit function of each of c's uses' leaves.
+func (c emptyContent) reached(fastFunc) []function {
+	return usesFunctions(c.uses)
+}
 
 // attributeWildcard is an emptyContent's {attribute wildcard} (§3.4.1) as its
 // DecodeN decides an attribute no attribute use claims: field, the last field
@@ -1141,6 +1221,22 @@ type wildcardContent struct {
 }
 
 func (wildcardContent) isEntryContent() {}
+
+// reached returns the Emit function of each of c's matches' leaves, a list's
+// item's, in match order. matchContent is a closed sum, so the switch is
+// STYLE T2's sealed-sum exception.
+func (c wildcardContent) reached(fastFunc) []function {
+	fns := make([]function, 0, len(c.matches))
+	for _, m := range c.matches {
+		switch mc := m.content.(type) {
+		case atomicMatch:
+			fns = append(fns, mc.atomic.leaf.function)
+		case listMatch:
+			fns = append(fns, mc.list.item.leaf.function)
+		}
+	}
+	return fns
+}
 
 // wildcardMatch is one of a wildcardContent's matches: name, the top-level
 // element declaration's expanded name, which the child must have; typ, the
@@ -1965,7 +2061,7 @@ func (bound) counts() bool { return false }
 
 func (bound) facet() string { return "bounds" }
 
-// fastFunctions returns the fast function fastFunction gives each top-level
+// fastFunctions returns the fast function admitted gives each top-level
 // element declaration of schema, in document order, the backend b supplying
 // the governing mappings and base the directory each header renders its Loc
 // against, and raw, the names the walk claimed for the raw-content structs.
@@ -1978,8 +2074,11 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fa
 	if len(declines) > 0 {
 		return nil, rawNames{}, declines[0]
 	}
+	// reached holds the Emitter functions the fast functions admitted so far
+	// reach (entryContent.reached), one per literal.
+	var reached []function
 	for _, decl := range schema.Elements() {
-		f, ok, err := e.fastFunction(decl, b, base)
+		f, ok, err := e.admitted(decl, b, base, &reached)
 		if err != nil {
 			return nil, rawNames{}, err
 		}
@@ -1988,6 +2087,107 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fa
 		}
 	}
 	return funcs, e.raw, nil
+}
+
+// admitted returns the fast function fastFunction gives decl under b, ok
+// true, once each Emitter function that imports a path of a package name
+// another path holds counts as one its Emitter does not emit, as the package
+// doc's "# The Emitter seam" states; *reached holds the functions the fast
+// functions admitted before decl reach, and admitted extends it by decl's.
+// It asks fastFunction again, under a backend whose Emitters withhold one
+// more such function, until the fast function it gives reaches none or it
+// gives none, so each consequence is the one that Emitter answering ok false
+// for the function has: an Emit function declines its leaf, and with it its
+// declaration, its complex type or its wildcard match, and an EmitAppend
+// function withholds the AppendN that calls it.
+func (e *emitter) admitted(decl xsd.ElementDeclaration, b value.Backend, base string, reached *[]function) (fastFunc, bool, error) {
+	under := b
+	var withheld []string
+	for {
+		f, ok, err := e.fastFunction(decl, under, base)
+		if err != nil || !ok {
+			return fastFunc{}, false, err
+		}
+		grown, clash, collides := admit(*reached, f.content.reached(f))
+		if !collides {
+			*reached = grown
+			return f, true, nil
+		}
+		withheld = append(withheld, clash)
+		under = withholding{backend: b, literals: withheld}
+	}
+}
+
+// admit returns reached extended by each of fns whose literal no function
+// before it holds, renderFast rendering a literal once, and collides false,
+// where none of them imports a path that shares its package name
+// (importName) with a different path it or a function before it, of reached
+// or of fns, imports; and otherwise reached and the literal of the first
+// that does, collides true.
+func admit(reached, fns []function) (grown []function, clash string, collides bool) {
+	grown = slices.Clip(reached)
+	for _, fn := range fns {
+		if slices.ContainsFunc(grown, func(r function) bool { return r.literal == fn.literal }) {
+			continue
+		}
+		for j, path := range fn.imports {
+			other := func(q string) bool { return q != path && importName(q) == importName(path) }
+			if slices.ContainsFunc(fn.imports[:j], other) || slices.ContainsFunc(grown, func(r function) bool { return slices.ContainsFunc(r.imports, other) }) {
+				return reached, fn.literal, true
+			}
+		}
+		grown = append(grown, fn)
+	}
+	return grown, "", false
+}
+
+// importName returns the package name the package doc's "# The Emitter seam"
+// reads from path, one foreignImport admits: its last element or, where that
+// is v followed by digits, the element before it, as each standard-library
+// package's clause and xsderr's name it (TestImportName).
+func importName(path string) string {
+	elements := strings.Split(path, "/")
+	last := elements[len(elements)-1]
+	digits, versioned := strings.CutPrefix(last, "v")
+	if versioned && digits != "" && strings.Trim(digits, "0123456789") == "" && len(elements) > 1 {
+		return elements[len(elements)-2]
+	}
+	return last
+}
+
+// withholding is a value.Backend answering backend's mappings, each Emitter
+// among them wrapped by withheldEmitter over literals.
+type withholding struct {
+	backend  value.Backend
+	literals []string
+}
+
+func (w withholding) Mapping(typ xsd.QName) (value.Mapping, bool) {
+	m, ok := w.backend.Mapping(typ)
+	if m.Emitter != nil {
+		m.Emitter = withheldEmitter{emitter: m.Emitter, literals: w.literals}
+	}
+	return m, ok
+}
+
+// withheldEmitter is emitter answering ok false for every function whose
+// literal literals holds, and as emitter answers otherwise.
+type withheldEmitter struct {
+	emitter  value.Emitter
+	literals []string
+}
+
+func (w withheldEmitter) Emit(target reflect.Type) (string, []string, bool) {
+	return w.withhold(w.emitter.Emit(target))
+}
+
+func (w withheldEmitter) EmitAppend(target reflect.Type) (string, []string, bool) {
+	return w.withhold(w.emitter.EmitAppend(target))
+}
+
+// withhold returns fn, imports and ok, ok false where literals holds fn.
+func (w withheldEmitter) withhold(fn string, imports []string, ok bool) (string, []string, bool) {
+	return fn, imports, ok && !slices.Contains(w.literals, fn)
 }
 
 // renderFast returns the source of the fast file of the package pkg holding funcs, or nil when it renders no
@@ -2329,10 +2529,8 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 				roots = true
 			}
 			decodeAtomic(c, f.name)
-			stages, ok := appendable(c.leafStages)
-			// canonical renders the leaf's append function, which a leaf of
-			// target string, written as itself, never carries.
-			if !ok || c.leaf.appends == nil || f.element.Space == "" || slices.Contains(declared, "Append"+f.name) {
+			stages, ok := f.rootAppends(c)
+			if !ok || slices.Contains(declared, "Append"+f.name) {
 				continue
 			}
 			startAppend()

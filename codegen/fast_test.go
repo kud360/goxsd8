@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -984,6 +985,107 @@ func TestEmitFastAppendGates(t *testing.T) {
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
 	}
+}
+
+// importingEmitter is Emitter but for Emit, whose function, where Emitter's
+// answers ok, first evaluates use, a name of the package at path, which its
+// imports then add.
+type importingEmitter struct {
+	value.Emitter
+	path, use string
+}
+
+func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
+	fn, imports, ok := e.Emitter.Emit(target)
+	if !ok {
+		return fn, imports, false
+	}
+	signature, body, _ := strings.Cut(fn, "{\n")
+	return signature + "{\n\t_ = " + e.use + "\n" + body, append(slices.Clone(imports), e.path), true
+}
+
+// TestEmitFastEmitterImportNames pins the seam's decline of an Emitter's function
+// importing a path whose package name another path holds: each row's file
+// holds its present lines and none of its absent ones and type-checks with
+// xsd_gen.go. xs:boolean's Emit imports math/rand, or math/rand/v2, and its
+// EmitAppend crypto/rand, and xs:string's Emit crypto/rand. With a namespace
+// name, xs:boolean's two functions withhold AppendB at a root, and AppendO
+// in an element-only type whose attribute is strict's xs:string, and keep
+// the DecodeN; with none, no AppendB calls the EmitAppend function and DecodeB
+// is written whole. An element-only type whose particle is xs:boolean and
+// whose attribute is xs:string declines whole, and a later xs:boolean root,
+// whose Emit function nothing admitted reaches first, keeps DecodeB. Across
+// declarations the earlier keeps the name: xs:boolean's root, reached first
+// directly, through a nested type or through a wildcard wrapper's match,
+// keeps rand, and xs:string's declaration gets no DecodeS, and the wrapper no
+// match s.
+func TestEmitFastEmitterImportNames(t *testing.T) {
+	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
+	const appendFn = "func(dst []byte, v bool) []byte {\n\t_ = rand.Reader\n\treturn strconv.AppendBool(dst, v)\n}"
+	randBool := func(path string) value.Backend {
+		return emitterBackend{"boolean", appendingEmitter{importingEmitter{boolean.Emitter, path, "rand.Int"}, appendFn, []string{"crypto/rand", "strconv"}}}
+	}
+	randString := emitterBackend{"string", importingEmitter{stringEmitter(t), "crypto/rand", "rand.Reader"}}
+	both := func(path string) value.Backend {
+		return value.Override(value.Override(strict.New(), randBool(path)), randString)
+	}
+	const (
+		none = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`
+		b    = `<xs:element name="b" type="xs:boolean"/>`
+		s    = `<xs:element name="s" type="xs:string"/>`
+		w    = `<xs:element name="w"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`
+	)
+	decode := func(n string) string { return "func Decode" + n + "(data []byte) (" + n + ", error) {" }
+	appendB := "func AppendB(dst []byte, v B) ([]byte, error) {"
+	for _, tc := range []struct {
+		name, layout, body string
+		backend            value.Backend
+		present, absent    []string
+	}{
+		{"root, Emit and EmitAppend", readmeLayout, b, both("math/rand"), []string{decode("B")}, []string{appendB, "func canonical"}},
+		{"element-only, Emit and EmitAppend", readmeLayout, elementOnlyDecl("", boolChild, attribute), value.Override(strict.New(), randBool("math/rand")), []string{decode("O")}, []string{"func AppendO(", "func canonical"}},
+		{"element-only, two Emits, then a root", none, elementOnlyDecl("", boolChild, attribute) + b, both("math/rand"), []string{decode("B")}, []string{decode("O"), "func parseO"}},
+		{"no namespace, Emit and EmitAppend", none, b, both("math/rand"), []string{decode("B"), "func parseB(lexical []byte) (bool, error) {"}, nil},
+		{"two roots", none, b + s, both("math/rand"), []string{decode("B")}, []string{decode("S"), "func parseS("}},
+		{"two roots, math/rand/v2", none, b + s, both("math/rand/v2"), []string{decode("B")}, []string{decode("S"), "func parseS("}},
+		{"nested type, then a root", none, nestedDecl(`<xs:sequence><xs:element name="v" type="xs:boolean"/></xs:sequence>`) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		{"wildcard matches", none, w + b + s, both("math/rand"), []string{decode("W"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, tc.layout+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: tc.backend}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, tc.present, tc.absent)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
+	}
+}
+
+// TestImportName pins importName against the toolchain: for every
+// standard-library package outside internal and vendor trees, which
+// foreignImport admits beside xsderr, and for xsderr, importName of its path
+// is the name its package clause declares, as go list reports it.
+func TestImportName(t *testing.T) {
+	out, err := exec.Command("go", "list", "-f", "{{.ImportPath}} {{.Name}}", "std", xsderrPath).Output()
+	if err != nil {
+		t.Fatalf("go list: %v", err)
+	}
+	checked := 0
+	for line := range strings.Lines(string(out)) {
+		path, name, _ := strings.Cut(strings.TrimSpace(line), " ")
+		if slices.Contains(strings.Split(path, "/"), "internal") || slices.Contains(strings.Split(path, "/"), "vendor") {
+			continue
+		}
+		checked++
+		if got := importName(path); got != name {
+			t.Errorf("importName(%q) = %q; want %q, its package clause's", path, got, name)
+		}
+	}
+	if !slices.Contains(strings.Fields(string(out)), "math/rand/v2") {
+		t.Errorf("go list std lists no math/rand/v2, the one path whose name is not its last element")
+	}
+	t.Logf("checked %d paths", checked)
 }
 
 // TestAppendableBounds pins appendable's value stage test: a bound of a sized
