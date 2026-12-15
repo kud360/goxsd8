@@ -1122,23 +1122,50 @@ func (e freshEmitter) Emit(target reflect.Type) (string, []string, bool) {
 // TestEmitFastEmitterImportNamesBound pins admitted's bound on asking
 // fastFunction again: xs:boolean's root b keeps rand, its Emit importing
 // math/rand, and xs:string's Emit, importing crypto/rand, returns a new
-// literal on each call, so each answer for s reaches a function admit has not
-// withheld. s's first answer reaches one function, so s gets no DecodeS once
-// two answers asked again reach such a function, Emit called three times;
-// limit, past which the Emitter answers ok false, keeps the test from hanging
-// where the bound is absent, the call count then failing it.
+// literal on each call, so each answer reaching it reaches a function admit
+// has not withheld. Each row's file holds its present lines and none of its
+// absent ones and type-checks with xsd_gen.go, and xs:string's Emit is called
+// calls times. s's first answer reaches one function, so s gets no DecodeS
+// once two answers asked again reach such a function. A strict wildcard
+// wrapper w's first answer reaches three functions, the Emit functions of its
+// matches b, c, xs:decimal's, importing crypto/rand, and s, so w gets no
+// DecodeW once four answers asked again reach such a function, though each of
+// them, c's match dropped, reaches two; c, colliding with b, gets no DecodeC,
+// and s is asked three times as in the first row. limit, past which the Emitter
+// answers ok false, keeps the test from hanging where the bound is absent,
+// the call count then failing it.
 func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
-	calls := 0
-	backend := value.Override(value.Override(strict.New(), emitterBackend{"boolean", importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}}), emitterBackend{"string", freshEmitter{importingEmitter{stringEmitter(t), "crypto/rand", "rand.Reader"}, &calls, 100}})
-	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"/><xs:element name="s" type="xs:string"/></xs:schema>`)
-	dir := filepath.Join(moduleTempDir(t), "p")
-	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: backend}))
-	fast := read(t, filepath.Join(dir, fastFileName))
-	assertLines(t, fastFileName, fast, []string{"func DecodeB(data []byte) (B, error) {"}, []string{"func DecodeS(", "func parseS(", "// call"})
-	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
-	if calls != 3 {
-		t.Errorf("xs:string's Emit called %d times; want 3", calls)
+	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
+	const (
+		b = `<xs:element name="b" type="xs:boolean"/>`
+		c = `<xs:element name="c" type="xs:decimal"/>`
+		s = `<xs:element name="s" type="xs:string"/>`
+		w = `<xs:element name="w"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`
+	)
+	decode := func(n string) string { return "func Decode" + n + "(data []byte) (" + n + ", error) {" }
+	for _, tc := range []struct {
+		name            string
+		body            string
+		present, absent []string
+		calls           int
+	}{
+		{"two roots", b + s, []string{decode("B")}, []string{"func DecodeS(", "func parseS(", "// call"}, 3},
+		{"wildcard matches, then a root", b + w + c + s, []string{decode("B")}, []string{"func DecodeW(", "func DecodeC(", "func DecodeS(", "// call"}, 8},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			calls := 0
+			backend := value.Override(value.Override(value.Override(strict.New(), emitterBackend{"boolean", importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}}), emitterBackend{"decimal", importingEmitter{decimal.Emitter, "crypto/rand", "rand.Reader"}}), emitterBackend{"string", freshEmitter{importingEmitter{stringEmitter(t), "crypto/rand", "rand.Reader"}, &calls, 100}})
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: backend}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, tc.present, tc.absent)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+			if calls != tc.calls {
+				t.Errorf("xs:string's Emit called %d times; want %d", calls, tc.calls)
+			}
+		})
 	}
 }
 
