@@ -42,17 +42,19 @@ func instanceTest(name, doc string) string {
 // sequence of one particle occurring at most twice, f.xml, an xs:QName
 // root, whose Mapping strict gives no Emitter, n.xml, a nillable
 // xs:boolean one, ql.xml, a list of xs:QName, qc.xml, a sequence of two
-// xs:QName children, and bq.xml, a sequence of an xs:boolean child and an
-// xs:QName one); and lie outside the population: bad.xml, which
-// does not decode, and u.xml, whose document element no declaration names,
-// which decodes into the placeholder.
+// xs:QName children, bq.xml, a sequence of an xs:boolean child and an
+// xs:QName one, and nv.xml, a nillable xs:boolean root with a {value
+// constraint}, which codegen declines on its {nillable} first); and lie
+// outside the population: bad.xml, which does not decode, and u.xml, whose
+// document element no declaration names, which decodes into the
+// placeholder.
 var censusSuite = map[string]string{
 	"suite.xml": `<testSuite xmlns:xlink="http://www.w3.org/1999/xlink"><testSetRef xlink:href="sets/s.testSet"/></testSuite>`,
 	"sets/s.testSet": `<testSet name="S" xmlns:xlink="http://www.w3.org/1999/xlink">
   <testGroup name="g"><schemaTest name="s"><schemaDocument xlink:href="../d/s.xsd"/><expected validity="valid"/></schemaTest>` +
 		instanceTest("equal", "b.xml") + instanceTest("xmlns", "ns.xml") + instanceTest("entity", "ent.xml") + instanceTest("cdata", "cd.xml") +
 		instanceTest("pi", "pi.xml") + instanceTest("seq", "a.xml") + instanceTest("qname", "f.xml") + instanceTest("nil", "n.xml") +
-		instanceTest("qlist", "ql.xml") + instanceTest("qcomplex", "qc.xml") + instanceTest("twoleaves", "bq.xml") +
+		instanceTest("qlist", "ql.xml") + instanceTest("qcomplex", "qc.xml") + instanceTest("twoleaves", "bq.xml") + instanceTest("nilfixed", "nv.xml") +
 		instanceTest("invalid", "bad.xml") + instanceTest("undeclared", "u.xml") + `</testGroup>
 </testSet>`,
 	"d/s.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
@@ -62,6 +64,7 @@ var censusSuite = map[string]string{
   <xs:element name="n" type="xs:boolean" nillable="true"/>
   <xs:element name="ql"><xs:simpleType><xs:list itemType="xs:QName"/></xs:simpleType></xs:element>
   <xs:element name="qc"><xs:complexType><xs:sequence><xs:element name="q" type="xs:QName"/><xs:element name="r" type="xs:QName"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="nv" type="xs:boolean" nillable="true" default="true"/>
   <xs:element name="bq"><xs:complexType><xs:sequence><xs:element name="b" type="xs:boolean"/><xs:element name="q" type="xs:QName"/></xs:sequence></xs:complexType></xs:element>
 </xs:schema>`,
 	"d/b.xml":   `<b>true</b>`,
@@ -75,32 +78,39 @@ var censusSuite = map[string]string{
 	"d/ql.xml":  `<ql>q r</ql>`,
 	"d/qc.xml":  `<qc><q>q</q><r>r</r></qc>`,
 	"d/bq.xml":  `<bq><b>true</b><q>q</q></bq>`,
+	"d/nv.xml":  `<nv>true</nv>`,
 	"d/bad.xml": `<b>maybe</b>`,
 	"d/u.xml":   `<u/>`,
 }
 
 // wantCounts is the report's head over censusSuite: every count, and its
 // table's rows.
-const wantCounts = `fastcensus: 13 instance case(s) under %ROOT%
-  schema generates: 13
-  decoded: 11
+const wantCounts = `fastcensus: 14 instance case(s) under %ROOT%
+  schema generates: 14
+  decoded: 12
   fast-decoded equal: 5
   punted: 0
-  no Decode<N>: 6
+  no Decode<N>: 7
   fast-decoded unequal: 0
   fast error, codec decodes: 0
 
-=== First punt, by declaration shape: 5 row(s) ===
+=== First punt, by declaration shape: 6 row(s) ===
        2  complex type, element-only content, sequence of 2 or more particles, no attribute use
        1  complex type, element-only content, sequence of 1 particle, no attribute use
        1  simple type, atomic, from xs:QName
        1  simple type, atomic, from xs:boolean; nillable
+       1  simple type, atomic, from xs:boolean; nillable; a value constraint
        1  simple type, list
 
 === No Decode<N>, by leaf datatype: 3 row(s) ===
        4  xs:QName
-       2  xs:boolean
+       3  xs:boolean
        1  xs:string
+
+=== No Decode<N>, by declining condition: 3 row(s) ===
+       4  atomicLeaf: a governing mapping with no Emitter
+       2  admissible: {nillable} true
+       1  particleTerms: a bounded {max occurs} other than 1
 
 === Caveats ===
 `
@@ -117,6 +127,8 @@ simple type, atomic, from xs:QName (1):
   S/g/instance/qname
 simple type, atomic, from xs:boolean; nillable (1):
   S/g/instance/nil
+simple type, atomic, from xs:boolean; nillable; a value constraint (1):
+  S/g/instance/nilfixed
 simple type, list (1):
   S/g/instance/qlist
 
@@ -126,10 +138,23 @@ xs:QName (4):
   S/g/instance/qlist
   S/g/instance/qname
   S/g/instance/twoleaves
-xs:boolean (2):
+xs:boolean (3):
   S/g/instance/nil
+  S/g/instance/nilfixed
   S/g/instance/twoleaves
 xs:string (1):
+  S/g/instance/seq
+
+=== Cases, by declining condition ===
+atomicLeaf: a governing mapping with no Emitter (4):
+  S/g/instance/qcomplex
+  S/g/instance/qlist
+  S/g/instance/qname
+  S/g/instance/twoleaves
+admissible: {nillable} true (2):
+  S/g/instance/nil
+  S/g/instance/nilfixed
+particleTerms: a bounded {max occurs} other than 1 (1):
   S/g/instance/seq
 
 === Cases, by defect count ===
@@ -158,7 +183,17 @@ func withCaveats(head string, rep report) string {
 // dropped, with a case tallied under its first leaf alone (twoleaves leaves
 // the xs:QName row), and with a key added once per leaf (qcomplex twice). The
 // caveat's check fails with its overlap clause reworded. The equal and
-// no-entry rows run codegen's Decode<N> and codec end to end; the punted row
+// no-entry rows run codegen's Decode<N> and codec end to end. The condition
+// table counts each no-entry case under its own declaration's first decline:
+// seq under particleTerms' {max occurs}, though it shares its shape family
+// with qcomplex and twoleaves, counted under atomicLeaf's Emitter test with
+// qname and qlist; nil and nilfixed under admissible's {nillable}, nilfixed's
+// {value constraint} tested after it and counted nowhere. Each run fails with
+// conditionOf reading the first Decline of a schema in place of the case's
+// declaration's, with particleTerms' {max occurs} decline naming its
+// {min occurs} constant, with atomicLeaf's no-Emitter decline naming its
+// no-mapping constant, and, nilfixed alone moving, with admissible's
+// {nillable} and {value constraint} tests swapped. The punted row
 // and the two defect rows, which no fixture of a correct fast path fills, are
 // package assess's TestDriveFastCountsEachRow and
 // TestReportPrintsEachMergedCount's.
@@ -195,28 +230,31 @@ const overlapCaveat = `so its rows overlap and do not sum to "no Decode<N>"`
 
 // TestReportPrintsEachMergedCount merges two drivers' summaries, every row
 // of each non-empty, one shape in both tables and in both summaries, and
-// each defect count's cases split across both, and one leaf datatype in
-// both summaries' leaf tables, and compares the whole report printReport
-// renders with -paths: each count is the sum of the two, decoded the sum of
-// every shape row and no leaf row, a punted row set apart from the no-entry row of its
-// shape, and each case ID printed under its own heading, in byte order where
-// the merge met them in reverse, so a count or list merge or printReport
-// drops, or prints under another label or unsorted, fails here.
+// each defect count's cases split across both, one leaf datatype in
+// both summaries' leaf tables, and one declining condition in both summaries'
+// condition tables, and compares the whole report printReport renders with -paths:
+// each count is the sum of the two, decoded the sum of every shape row and no leaf
+// row, a punted row set apart from the no-entry row of its shape, and each case ID
+// printed under its own heading, in byte order where the merge met them in reverse, so
+// a count or list merge or printReport drops, or prints under another label or
+// unsorted, fails here.
 func TestReportPrintsEachMergedCount(t *testing.T) {
 	rep := report{Population: codeccensus.Population{Root: "r", Considered: 40, Generates: 30, Placeholder: 9}}
 	rep.merge(assess.FastSummary{Equal: 1,
-		NoEntry: []assess.Tally{{Construct: "x", Cases: []string{"S/x/instance/1"}}, {Construct: "y", Cases: []string{"S/y/instance/3"}}},
+		NoEntry:           []assess.Tally{{Construct: "x", Cases: []string{"S/x/instance/1"}}, {Construct: "y", Cases: []string{"S/y/instance/3"}}},
+		NoEntryConditions: []assess.Tally{{Construct: "c:p", Cases: []string{"S/x/instance/1", "S/y/instance/3"}}},
 		NoEntryLeaves: []assess.Tally{{Construct: "xs:a", Cases: []string{"S/y/instance/3", "S/x/instance/1"}},
 			{Construct: "xs:b", Cases: []string{"S/y/instance/3"}}},
 		Punted:  []assess.Tally{{Construct: "x", Cases: []string{"S/p/instance/2"}}},
 		Unequal: []string{"S/u/instance/2"},
 		Failed:  []string{"S/f/instance/3", "S/f/instance/2"}})
 	rep.merge(assess.FastSummary{Equal: 10,
-		NoEntry:       []assess.Tally{{Construct: "y", Cases: []string{"S/y/instance/2", "S/y/instance/1"}}},
-		NoEntryLeaves: []assess.Tally{{Construct: "xs:b", Cases: []string{"S/y/instance/2", "S/y/instance/1"}}},
-		Punted:        []assess.Tally{{Construct: "x", Cases: []string{"S/p/instance/1"}}},
-		Unequal:       []string{"S/u/instance/1"},
-		Failed:        []string{"S/f/instance/1"}})
+		NoEntry:           []assess.Tally{{Construct: "y", Cases: []string{"S/y/instance/2", "S/y/instance/1"}}},
+		NoEntryConditions: []assess.Tally{{Construct: "c:q", Cases: []string{"S/y/instance/2"}}, {Construct: "c:p", Cases: []string{"S/y/instance/1"}}},
+		NoEntryLeaves:     []assess.Tally{{Construct: "xs:b", Cases: []string{"S/y/instance/2", "S/y/instance/1"}}},
+		Punted:            []assess.Tally{{Construct: "x", Cases: []string{"S/p/instance/1"}}},
+		Unequal:           []string{"S/u/instance/1"},
+		Failed:            []string{"S/f/instance/1"}})
 	var out bytes.Buffer
 	if err := printReport(&out, rep, true); err != nil {
 		t.Fatalf("printReport: %v", err)
@@ -239,6 +277,10 @@ func TestReportPrintsEachMergedCount(t *testing.T) {
        3  xs:b
        2  xs:a
 
+=== No Decode<N>, by declining condition: 2 row(s) ===
+       3  c:p
+       1  c:q
+
 === Caveats ===
 `, rep) + `
 === Cases, by declaration shape ===
@@ -260,6 +302,14 @@ xs:b (3):
 xs:a (2):
   S/x/instance/1
   S/y/instance/3
+
+=== Cases, by declining condition ===
+c:p (3):
+  S/x/instance/1
+  S/y/instance/1
+  S/y/instance/3
+c:q (1):
+  S/y/instance/2
 
 === Cases, by defect count ===
 fast-decoded unequal (2):

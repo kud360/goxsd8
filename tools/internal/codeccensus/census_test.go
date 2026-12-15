@@ -10,6 +10,7 @@ import (
 
 	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/codegen"
+	"github.com/kud360/goxsd8/internal/fastdecline"
 	"github.com/kud360/goxsd8/loader"
 	"github.com/kud360/goxsd8/parser"
 	"github.com/kud360/goxsd8/tools/internal/codeccensus/assess"
@@ -148,8 +149,9 @@ func TestOwnTypeRendersAnAbsoluteLoc(t *testing.T) {
 // driver source declaring one WithBranches per other non-generic interface
 // and one WithPrecisionDecimalArms of the arms in file order for the Value
 // interface, in file order, bound to each codec of that package alone, each
-// codec whose package declares its Decode<N> made by FastCodecFor of it, and
-// a main calling the entry driverSource is given with those codecs.
+// codec whose package declares its Decode<N> made by FastCodecFor of it and
+// every other by DeclinedCodecFor of its decline, quoted, and a main calling
+// the entry driverSource is given with those codecs.
 func TestDriverSourceBindsBranches(t *testing.T) {
 	const src = `package p0
 
@@ -217,13 +219,13 @@ func (DQ) isD() {}
 	if !reflect.DeepEqual(sealed, want) {
 		t.Errorf("sealedInterfaces = %+v, want %+v", sealed, want)
 	}
-	codecs := []codecDecl{{typ: "p0.R"}, {typ: "p1.S"}, {typ: "p0.X"}, {typ: "p1.F", fast: true}, {typ: "p0.G", fast: true}}
+	codecs := []codecDecl{{typ: "p0.R", decline: "r"}, {typ: "p1.S", decline: `s "q"`}, {typ: "p0.X", decline: "x"}, {typ: "p1.F"}, {typ: "p0.G"}}
 	got := string(driverSource(batch{packages: []genPackage{{name: "p0", sealed: sealed}, {name: "p1"}}, codecs: codecs}, "DriveEncode"))
 	for _, line := range []string{
 		"\t\"github.com/kud360/goxsd8/codec\"\n",
 		"var p0Branches = []codec.Option{\n\tcodec.WithBranches[p0.R](*new(p0.RA), *new(p0.RB)),\n\tcodec.WithBranches[p0.U](*new(p0.UInt)),\n" +
 			"\tcodec.WithPrecisionDecimalArms[p0.D](*new(p0.DN), *new(p0.DP), *new(p0.DM), *new(p0.DQ)),\n}\n",
-		"\tassess.CodecFor[p0.R](p0Branches...),\n\tassess.CodecFor[p1.S](),\n\tassess.CodecFor[p0.X](p0Branches...),\n" +
+		"\tassess.DeclinedCodecFor[p0.R](\"r\", p0Branches...),\n\tassess.DeclinedCodecFor[p1.S](\"s \\\"q\\\"\"),\n\tassess.DeclinedCodecFor[p0.X](\"x\", p0Branches...),\n" +
 			"\tassess.FastCodecFor(p1.DecodeF),\n\tassess.FastCodecFor(p0.DecodeG, p0Branches...),\n",
 		"\tif err := assess.DriveEncode(os.Stdin, os.Stdout, codecs); err != nil {\n",
 	} {
@@ -296,6 +298,42 @@ func TestHasEntryMatchesTheDeclarationsEntry(t *testing.T) {
 	for _, tc := range cases {
 		if got := hasEntry(tc.fast, schema, xsd.QName{Local: tc.local}, tc.typ, dir); got != tc.want {
 			t.Errorf("%s: hasEntry(%s, %s) = %v, want %v", tc.name, tc.local, tc.typ, got, tc.want)
+		}
+	}
+}
+
+// TestDeclinesHookIsLinked holds the census to the hook it reads every
+// group's declines through: fastdecline.Declines, nil in a binary that does
+// not link codegen, is set where this package is, so an unlinked call fails
+// here and not as a census panic.
+func TestDeclinesHookIsLinked(t *testing.T) {
+	if fastdecline.Declines == nil {
+		t.Fatal("fastdecline.Declines is nil where codeccensus links codegen")
+	}
+}
+
+// TestConditionOfLabelsEachCase pins conditionOf's four answers: an entry the
+// fast file declares and declines does not hold is "", a declaration declines
+// holds is its Condition's label, one it does not hold without an entry is
+// NoCondition, and one it holds with an entry is an error. The a, b and u
+// rows each fail with their own arm of conditionOf's switch removed, u's by an
+// index panic.
+func TestConditionOfLabelsEachCase(t *testing.T) {
+	declines := []fastdecline.Decline{{Element: xsd.QName{Local: "a"}, Condition: fastdecline.ParticleMaxOccurs}, {Element: xsd.QName{Local: "n"}, Condition: fastdecline.Nillable}}
+	for _, tc := range []struct {
+		name  string
+		entry bool
+		want  string
+		fails bool
+	}{
+		{"b", true, "", false},
+		{"n", false, fastdecline.Nillable.String(), false},
+		{"u", false, NoCondition, false},
+		{"a", true, "", true},
+	} {
+		got, err := conditionOf(declines, xsd.QName{Local: tc.name}, tc.entry)
+		if got != tc.want || (err != nil) != tc.fails {
+			t.Errorf("conditionOf(%s, entry %v) = %q, %v, want %q, error %v", tc.name, tc.entry, got, err, tc.want, tc.fails)
 		}
 	}
 }
