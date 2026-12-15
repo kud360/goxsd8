@@ -242,51 +242,57 @@ var definedRows = []documentRow{
 // documents.
 const definedValid, definedInvalid = 1, 1
 
+// The mutations of codegen's attributeWildcardOf, attributeMatchOf and
+// wildcardCases the guard rows below name, each by its word: "held" holds
+// a match's mapped value, what its function returns, in place of the raw
+// value; "refused" refuses every declared match; "unchecked" drops a match's
+// value check, holding it unchecked; "base" checks it against its type's
+// nearest builtin ancestor in place of its own type; "local" admits only the
+// declarations of the schema's target namespace; "ungated" drops
+// AllowsAttributeWildcardName's answer; "namespace" admits a declared match
+// by AllowsNamespace alone; "constrained" refuses a declaration with any
+// {value constraint}; and "defaulted" holds a default declaration's default
+// in place of the value. Each row names those it fails under.
+
 // strictRows are strict's documents, whose {attribute wildcard} is
 // ##targetNamespace with {process contents} strict and notQName e:n. e:h,
 // which no top-level declaration names, is decided and held raw, as
 // codec.Decode decodes it uncharged. e:g, e:small, e:d and e:def are declared
 // matches, each decided where its value is valid against its declaration's
 // type (cvc-attribute clause 3) and held raw, and undecided where it is not;
-// the declarations strictHeld and laxHeld name stay undecided whatever their
-// value. Each guard row's comment names the mutation it fails under.
+// the declarations strictHeld names stay undecided whatever their value.
 var strictRows = []documentRow{
 	{strTag + eBinding + ` e:h="1"/>`, ""},
-	// A declared match held raw: holding the value a match's function maps
-	// it to, 5, fails it, and so does refusing every declared match.
+	// Fails under held and refused.
 	{strTag + eBinding + ` e:g=" 5"/>`, ""},
+	// Fails under refused.
 	{strTag + eBinding + ` e:small="10"/>`, ""},
-	// An xs:date match, of a datatype struct dated's use claims: holding the
-	// mapped value fails it, and so does refusing every declared match.
+	// An xs:date match, of the datatype struct dated's use claims: fails
+	// under held and refused.
 	{strTag + eBinding + ` e:d=" 2020-01-02"/>`, ""},
 	// e:def, whose declaration has a default {value constraint}, 3, which
-	// package codegen's doc admits under "The Emitter seam": holding the
-	// default in place of the value fails it, and so does refusing a
-	// declaration with any {value constraint}.
+	// package codegen's doc admits under "The Emitter seam": fails under
+	// refused, constrained and defaulted.
 	{strTag + eBinding + ` e:def="7"/>`, ""},
-	// A value its declaration's type rejects (cvc-attribute clause 3):
-	// dropping the match's value check, so that it is held unchecked, decides
-	// these three.
+	// A value its declaration's type rejects (cvc-attribute clause 3): each
+	// of these three fails under unchecked.
 	{strTag + eBinding + ` e:g="x"/>`, "cvc-attribute"},
 	{strTag + eBinding + ` e:d="2020-13-01"/>`, "cvc-attribute"},
 	{strTag + eBinding + ` e:def="x"/>`, "cvc-attribute"},
-	// 11 against e:small's maxInclusive 10: checking the value against its
-	// type's {base type definition}, xs:int, in place of its own type
-	// decides it.
+	// 11 against e:small's maxInclusive 10: fails under unchecked and base.
 	{strTag + eBinding + ` e:small="11"/>`, "cvc-attribute"},
 	{strTag + ` h="1"/>`, "cvc-complex-type"},
 	// i:x, declared in urn:i, which ##targetNamespace does not allow
-	// (cvc-complex-type clause 2.2.2): admitting a declared match without
-	// AllowsAttributeWildcardName's answer decides it.
+	// (cvc-complex-type clause 2.2.2): fails under ungated.
 	{strTag + iBinding + ` i:x="1"/>`, "cvc-complex-type"},
-	// e:n, a {disallowed names} member (cvc-wildcard-name clause 2):
-	// admitting a declared match by AllowsNamespace alone decides it.
+	// e:n, a {disallowed names} member (cvc-wildcard-name clause 2): fails
+	// under ungated and namespace.
 	{strTag + eBinding + ` e:n="1"/>`, "cvc-complex-type"},
-	// An xs:IDREF match no ID matches (cvc-id clause 1), and an xs:ENTITY
-	// match no unparsed entity names (cvc-simple-type clause 3, under
-	// cvc-attribute): admitting the ID family, so that the DecodeN tests
-	// neither, decides these two.
+	// An xs:IDREF match no ID matches (cvc-id clause 1): fails where xs:IDREF
+	// is admitted, so that the DecodeN does not test it.
 	{strTag + eBinding + ` e:idr="b"/>`, "cvc-id"},
+	// An xs:ENTITY match no unparsed entity names (cvc-simple-type clause 3,
+	// under cvc-attribute): fails where xs:ENTITY is admitted.
 	{strTag + eBinding + ` e:ent="b"/>`, "cvc-attribute"},
 }
 
@@ -297,13 +303,14 @@ const strictValid, strictInvalid = 5, 9
 // leaves undecided, as laxHeld are lax's: one valid match each of a
 // declaration whose type is a list (e:ints), a union (e:either),
 // xs:anySimpleType (e:any) or xs:QName (e:qn), each no leaf type, which
-// admitting every declared name decides; of xs:ID (e:id), which admitting
-// the ID family decides; of a fixed {value constraint} (e:fix, " 05" equal to
-// 5 in value space, cvc-attribute clause 4), which admitting a fixed
-// declaration decides; and of xs:gYear (e:yr), a datatype struct no field
-// claims, so that the walk names none, which admitting it fails Generate on.
-// Every name among them stays undecided without declining the type, which
-// would leave this package without DecodeStrict.
+// fail where a declaration of no leaf type is admitted, checked as
+// xs:string; of xs:ID (e:id), which fails where xs:ID is admitted; of a
+// fixed {value constraint} (e:fix, " 05" equal to 5 in value space,
+// cvc-attribute clause 4), which fails where a fixed declaration is
+// admitted; and of xs:gYear (e:yr), a datatype struct no field claims, so
+// that the walk names none, which admitting fails Generate on. Every name
+// among them stays undecided without declining the type, which would leave
+// this package without DecodeStrict.
 var strictHeld = []string{
 	strTag + eBinding + ` e:ints="1 2"/>`,
 	strTag + eBinding + ` e:either="true"/>`,
@@ -316,20 +323,21 @@ var strictHeld = []string{
 
 // laxRows are lax's documents, whose {attribute wildcard} is any with
 // {process contents} lax and notQName e:n, decided as strictRows' are, each
-// guard row failing the mutation its strictRows twin names, and i:x, a
-// declared match in urn:i, which any allows: admitting only the declarations
-// of the target namespace fails its valid row.
+// row failing under the mutations its strictRows twin names, and i:x, a
+// declared match in urn:i, which any allows.
 var laxRows = []documentRow{
 	{laxTag + ` h="1"/>`, ""},
 	{laxTag + eBinding + ` e:g=" 5"/>`, ""},
 	{laxTag + eBinding + ` e:small="10"/>`, ""},
 	{laxTag + eBinding + ` e:d=" 2020-01-02"/>`, ""},
 	{laxTag + eBinding + ` e:def="7"/>`, ""},
+	// Fails under held, refused and local.
 	{laxTag + iBinding + ` i:x=" 5"/>`, ""},
 	{laxTag + eBinding + ` e:g="x"/>`, "cvc-attribute"},
 	{laxTag + eBinding + ` e:d="2020-13-01"/>`, "cvc-attribute"},
 	{laxTag + eBinding + ` e:def="x"/>`, "cvc-attribute"},
 	{laxTag + eBinding + ` e:small="11"/>`, "cvc-attribute"},
+	// Fails under unchecked.
 	{laxTag + iBinding + ` i:x="x"/>`, "cvc-attribute"},
 	{laxTag + eBinding + ` e:n="1"/>`, "cvc-complex-type"},
 	{laxTag + eBinding + ` e:idr="b"/>`, "cvc-id"},
@@ -353,13 +361,14 @@ var laxHeld = []string{
 
 // strictOtherRows are strictOther's documents, whose {attribute wildcard} is
 // ##other with {process contents} strict: i:x, a declared match in urn:i, is
-// decided where its value is valid, and admitting only the declarations of
-// the target namespace fails that row; e:g, a declaration ##other does not
-// allow (cvc-complex-type clause 2.2.2), is undecided, and admitting a
-// declared match without AllowsAttributeWildcardName's answer decides it.
+// decided where its value is valid, and e:g, a declaration ##other does not
+// allow (cvc-complex-type clause 2.2.2), is undecided.
 var strictOtherRows = []documentRow{
+	// Fails under held, refused and local.
 	{sotTag + iBinding + ` i:x=" 5"/>`, ""},
+	// Fails under unchecked.
 	{sotTag + iBinding + ` i:x="x"/>`, "cvc-attribute"},
+	// Fails under ungated.
 	{sotTag + eBinding + ` e:g="1"/>`, "cvc-complex-type"},
 }
 
@@ -369,11 +378,11 @@ const strictOtherValid, strictOtherInvalid = 1, 2
 
 // laxTargetRows are laxTarget's documents, whose {attribute wildcard} is
 // ##targetNamespace with {process contents} lax: e:g is a declared match, and
-// i:x, a declaration ##targetNamespace does not allow, is undecided, which
-// admitting a declared match without AllowsAttributeWildcardName's answer
-// decides.
+// i:x, a declaration ##targetNamespace does not allow, is undecided.
 var laxTargetRows = []documentRow{
+	// Fails under refused.
 	{ltTag + eBinding + ` e:g="1"/>`, ""},
+	// Fails under ungated.
 	{ltTag + iBinding + ` i:x="1"/>`, "cvc-complex-type"},
 }
 
