@@ -362,8 +362,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"wildcard minOccurs 0", idDecl + elementOnlyDecl("", `<xs:any processContents="strict" minOccurs="0"/>`, ""), strict.New()},
 		{"wildcard maxOccurs 2", idDecl + elementOnlyDecl("", `<xs:any processContents="strict" maxOccurs="2"/>`, ""), strict.New()},
 		{"wildcard maxOccurs unbounded", idDecl + elementOnlyDecl("", `<xs:any processContents="strict" maxOccurs="unbounded"/>`, ""), strict.New()},
-		{"wildcard lax", idDecl + elementOnlyDecl("", `<xs:any processContents="lax"/>`, ""), strict.New()},
-		{"wildcard skip", idDecl + elementOnlyDecl("", `<xs:any processContents="skip"/>`, ""), strict.New()},
+		{"wildcard lax named base", laxBase + `<xs:element name="o">` + laxRestriction + `</xs:element>`, strict.New()},
 		{"wildcard attribute use", idDecl + elementOnlyDecl("", strictAny, attribute), strict.New()},
 		{"wildcard attribute wildcard", idDecl + elementOnlyDecl("", strictAny, `<xs:anyAttribute/>`), strict.New()},
 		{"wildcard assertion", idDecl + elementOnlyDecl("", strictAny, `<xs:assert test="true()"/>`), strict.New()},
@@ -538,6 +537,16 @@ func TestEmitFastUserDateBound(t *testing.T) {
 // function is written by u's, userDate's, so only u's Canonical decides
 // whether temporalFacets admits the bound.
 const inheritedDateBound = `<xs:simpleType name="d"><xs:restriction base="xs:date"><xs:maxInclusive value="2000-01-01"/></xs:restriction></xs:simpleType><xs:simpleType name="u"><xs:restriction base="d"/></xs:simpleType><xs:element name="e" type="u"/>`
+
+// laxAny is a lax wildcard admitting every name, once; laxBase the named
+// complex type T holding a sequence of laxAny; and laxRestriction an
+// anonymous complex type restricting T to that same sequence, whose {base
+// type definition} is T, not xs:anyType.
+const (
+	laxAny         = `<xs:any processContents="lax"/>`
+	laxBase        = `<xs:complexType name="T"><xs:sequence>` + laxAny + `</xs:sequence></xs:complexType>`
+	laxRestriction = `<xs:complexType><xs:complexContent><xs:restriction base="T"><xs:sequence>` + laxAny + `</xs:sequence></xs:restriction></xs:complexContent></xs:complexType>`
+)
 
 // idDecl is a top-level element declaration of xs:ID, which gets no fast
 // function of its own and which a strict wildcard admitting its name matches,
@@ -2400,23 +2409,28 @@ func TestEmitFastImports(t *testing.T) {
 
 // TestEmitFastWildcard pins the wildcardContent fastFunction admits, the
 // admission TestEmitFastNone's wildcard rows each break one condition of:
-// each row's o, a sequence of one strict wildcard, under strict's backend
-// gets its DecodeO, holding the row's lines and none of its absent ones,
-// type-checking with xsd_gen.go. A match is a top-level declaration the
-// Matcher attributes to the wildcard, so the notQName row holds no case for
-// s; a list of xs:ID is a match, its decodeN a listRoot's; a match's
-// decodeN is reserved ahead of every staged function, so o's staged
+// each row's o, a sequence of one strict wildcard but in the last four rows,
+// under strict's backend gets its DecodeO, holding the row's lines and none
+// of its absent ones, type-checking with xsd_gen.go. A lax wildcard holds a
+// child no match names raw, refusing every top-level declaration's name, with
+// a match or none; on a named base it is decided as a strict one, its matches
+// alone; and a skip wildcard holds every child raw, with no match and no
+// refused name where its Matcher attributes every one. A match is a top-level
+// declaration the Matcher attributes to the wildcard, so the notQName row
+// holds no case for s; a list of xs:ID is a match, its decodeN a listRoot's;
+// a match's decodeN is reserved ahead of every staged function, so o's staged
 // function for q, whose candidate is decodeOQ, is decodeOQ2; and a match's
 // decodeN is rendered once however many entries reach it, so the rows whose
-// string or list declaration gets a root entry as well, ahead of o and
-// behind it, or which a second wrapper matches too, hold it once, the
-// duplicate failing the type check.
+// string or list declaration gets a root entry as well, ahead of o and behind
+// it, or which a second wrapper matches too, hold it once, the duplicate
+// failing the type check.
 func TestEmitFastWildcard(t *testing.T) {
 	const (
 		decode = "func DecodeO(data []byte) (O, error) {"
 		raw    = "func rawElement(n *xmltree.StartElement) AnyElement {"
 		matchI = "\t\t\tcase depth == 1 && match == -1 && admitted(n, \"\", \"i\"):\n\t\t\t\tmatch = 0\n\t\t\t\tv.Any = rawElement(n)"
 		endI   = "\t\t\tcase 0:\n\t\t\t\tif _, err := decodeI(content); err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.Any.Content.Text = string(content)"
+		laxRaw = "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif slices.Contains([][2]string{{\"\", \"i\"}, {\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tname := [2]string{a.Name().Space(), a.Name().Local()}\n\t\t\t\t\tif name[0] == xsiNamespace && name[1] != \"schemaLocation\" && name[1] != \"noNamespaceSchemaLocation\" {\n\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tmatch = 1\n\t\t\t\tv.Any = rawElement(n)"
 	)
 	wrapper := func(name string) string {
 		return `<xs:element name="` + name + `"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`
@@ -2433,6 +2447,10 @@ func TestEmitFastWildcard(t *testing.T) {
 		{"list root after", wrapper("o") + restrictList("xs:int", ""), []string{decode, "func DecodeL(data []byte) (L, error) {"}, nil, []string{"func decodeL("}},
 		{"match name reserved", elementOnlyDecl("", `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`, "") + `<xs:element name="oQ" type="xs:ID"/>` + wrapper("w"), []string{"func DecodeW(data []byte) (W, error) {", "func decodeOQ(lexical []byte) (OQ, error) {", "func decodeOQ2(lexical []byte) (int32, error) {"}, nil, []string{"func decodeOQ("}},
 		{"two wrappers", idDecl + wrapper("o") + wrapper("p"), []string{decode, "func DecodeP(data []byte) (P, error) {"}, nil, []string{"func decodeI(", "func rawElement("}},
+		{"lax", idDecl + elementOnlyDecl("", laxAny, ""), []string{decode, matchI, endI, laxRaw, "\t\t\tcase 1:\n\t\t\t\tv.Any.Content.Text = string(content)"}, nil, nil},
+		{"lax no match", elementOnlyDecl("", laxAny, ""), []string{decode, "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif slices.Contains([][2]string{{\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {"}, []string{"func decodeI("}, nil},
+		{"lax named base", idDecl + laxBase + `<xs:element name="o">` + laxRestriction + `</xs:element>`, []string{decode, matchI, endI}, []string{"case depth == 1 && match == -1:\n"}, nil},
+		{"skip", idDecl + elementOnlyDecl("", `<xs:any processContents="skip"/>`, ""), []string{decode, "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tmatch = 0\n\t\t\t\tv.Any = rawElement(n)", "\t\t\tcase 0:\n\t\t\t\tv.Any.Content.Text = string(content)"}, []string{"func decodeI(", `admitted(n, "", "i")`}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)

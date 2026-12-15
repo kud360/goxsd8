@@ -2,30 +2,45 @@
 
 package wildcards
 
-// Before is generated from element before declared at wildcards.xsd:13:3.
+// Before is generated from element before declared at wildcards.xsd:18:3.
 type Before string
 
-// Out is generated from element out declared at wildcards.xsd:15:3.
+// Out is generated from element out declared at wildcards.xsd:20:3.
 type Out struct {
 	Any AnyElement
 }
 
-// Picky is generated from element picky declared at wildcards.xsd:23:3.
+// Picky is generated from element picky declared at wildcards.xsd:28:3.
 type Picky struct {
 	Any AnyElement
 }
 
-// Ref is generated from element ref declared at wildcards.xsd:31:3.
+// Ref is generated from element ref declared at wildcards.xsd:36:3.
 type Ref string
 
-// Refs is generated from element refs declared at wildcards.xsd:33:3.
+// Refs is generated from element refs declared at wildcards.xsd:38:3.
 type Refs []string
 
-// After is generated from element after declared at wildcards.xsd:35:3.
+// After is generated from element after declared at wildcards.xsd:40:3.
 type After string
 
-// Nums is generated from element nums declared at wildcards.xsd:37:3.
+// Nums is generated from element nums declared at wildcards.xsd:42:3.
 type Nums []int32
+
+// Lax is generated from element lax declared at wildcards.xsd:48:3.
+type Lax struct {
+	Any AnyElement
+}
+
+// Skip is generated from element skip declared at wildcards.xsd:56:3.
+type Skip struct {
+	Any AnyElement
+}
+
+// Undeclared is generated from element undeclared declared at wildcards.xsd:64:3.
+type Undeclared struct {
+	Any AnyElement
+}
 
 // Id is generated from element {urn:wildcards}id declared at ids.xsd:8:3.
 type Id string
