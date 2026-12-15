@@ -48,6 +48,8 @@ var pickRows = []contentRow{
 	{`<a>x</a>`, ""},
 	{`<b>y</b>`, ""},
 	{`<n>1</n>`, ""},
+	// Two children of the repeated n: testing n's start case as a once
+	// alternative's, particle == -1 alone, leaves it undecided.
 	{"\n <n> 1 </n>\n <n>2</n>\n", ""},
 	// No child of a choice no alternative of which is emptiable
 	// (cos-choice-range): dropping DecodePick's particle == -1 test after the
@@ -63,6 +65,8 @@ var pickRows = []contentRow{
 	{`<a>x</a><a>y</a>`, "cvc-complex-content"},
 	{`<n>x</n>`, "cvc-type"},
 	{`<a><z/></a>`, "cvc-type"},
+	// Character data beside the child (cvc-complex-type clause 1.3): dropping
+	// DecodePick's whiteSpaceOnly test decides it.
 	{`x<a>x</a>`, "cvc-complex-type"},
 	{`<c/>`, "cvc-complex-content"},
 	{`<pickA>true</pickA>`, "cvc-complex-content"},
@@ -78,7 +82,7 @@ var optRows = []contentRow{
 	// loop, as DecodePick does, leaves it undecided.
 	{``, ""},
 	// One a, empty: OptChoiceA{A: ""}, never the empty match's nil, which
-	// dropping DecodeOpt's case 0 store gives.
+	// dropping DecodeOpt's case 0 store gives to it and to the next row.
 	{`<a/>`, ""},
 	{`<a>x</a>`, ""},
 	{`<b> 3 </b>`, ""},
@@ -125,8 +129,8 @@ const linkedValid, linkedInvalid = 1, 0
 
 // linkedUnboundRows are linked's contents under a to that no ID binds.
 var linkedUnboundRows = []contentRow{
-	// cvc-id clause 1: calling idrefTest in DecodeLinked with no use, which
-	// renders no test, decides it.
+	// cvc-id clause 1: testing v.Id in place of v.To in DecodeLinked's IDREF
+	// test decides it.
 	{`<a/>`, "cvc-id"},
 }
 
@@ -140,12 +144,16 @@ const linkedUnboundValid, linkedUnboundInvalid = 0, 1
 // of xs:string.
 var nestRows = []contentRow{
 	{`<elem att="1"/>`, ""},
+	// Two children of the repeated elem: testing elem's start case as a once
+	// alternative's leaves it undecided.
 	{`<elem/><elem att="3"></elem>`, ""},
 	{`<pair><x>1</x></pair>`, ""},
 	{`<pair><x>1</x><y>s</y></pair>`, ""},
 	// att breaking its pattern: mapping att in decodeRegex by the Emitter's
 	// function alone, in place of its staged function, decides it.
 	{`<elem att="2"/>`, "cvc-attribute"},
+	// Two alternatives' children, and below two of the once alternative pair:
+	// testing pair's start case true in place of particle == -1 decides both.
 	{`<elem/><pair><x>1</x></pair>`, "cvc-complex-content"},
 	{`<pair><x>1</x></pair><pair><x>2</x></pair>`, "cvc-complex-content"},
 	{`<pair/>`, "cvc-complex-content"},

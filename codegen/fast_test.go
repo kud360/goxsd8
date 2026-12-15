@@ -350,6 +350,22 @@ func TestEmitFastNone(t *testing.T) {
 		{"empty content attribute pattern Translate refuses", emptyDecl(attributeOf(refusedString)), strict.New()},
 		{"empty content attribute boolean nil Emitter", emptyDecl(boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		{"sequence occurs twice", `<xs:element name="o"><xs:complexType><xs:sequence maxOccurs="2">` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
+		// The choice rows fail each under its own mutation: choice twice and
+		// optional choice under dropping choiceOf's occurrence test, empty
+		// choice its {particles} test, choice mixed its mixed test, choice open
+		// content its {open content} test; choice attribute wildcard under
+		// keeping a held choice's {attribute wildcard}; choice assertion under
+		// ignoring a bare choice's attributeUsesOf decline, and it and held
+		// choice assertion under dropping attributeUsesOf's {assertions} test;
+		// choice of ID and choice of IDREF under dropping choiceContentOf's
+		// test of that role; choice child min 2 under dropping particleTerms'
+		// occurrence test; choice child nillable under dropping admissible's
+		// nillable test; choice nested ID leaf under dropping nestedChildOf's
+		// xs:ID leaf test; choice of sequence and choice in sequence under
+		// particleTerms skipping a term particleDeclaration declines; choice
+		// group ref under choiceGroup following a <group ref>
+		// (goshape.ModelGroupTerm); and nested choice under sequenceOf
+		// admitting a choice.
 		{"choice twice", choiceDecl(` maxOccurs="2"`, child, attribute), strict.New()},
 		{"optional choice", choiceDecl(` minOccurs="0"`, child, attribute), strict.New()},
 		{"empty choice", choiceDecl("", "", ""), strict.New()},
@@ -1057,10 +1073,10 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 // whose Emit function nothing admitted reaches first, keeps DecodeB. Across
 // declarations the earlier keeps the name: xs:boolean's root, reached first
 // directly, through an empty or element-only type's attribute use or
-// particle, a nested type's particle or attribute use, a list's item, a
-// strict wildcard wrapper's atomic or list match or a lax one's atomic or
-// list match, keeps rand, and xs:string's declaration gets no DecodeS, and
-// the wrapper no match s. An Emit function importing both math/rand and
+// particle, a choice's alternative, a nested type's particle or attribute use, a
+// list's item, a strict wildcard wrapper's atomic or list match or a lax one's
+// atomic or list match, keeps rand, and xs:string's declaration gets no DecodeS,
+// and the wrapper no match s. An Emit function importing both math/rand and
 // crypto/rand declines its root alone. A literal reached again, a restriction u
 // of xs:boolean whose Emitter returns xs:boolean's literal with crypto/rand
 // added, is not judged again, since the fast file renders it once under the
@@ -1100,6 +1116,7 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		{"no namespace, Emit and EmitAppend", none, b, both("math/rand"), []string{decode("B"), "func parseB(lexical []byte) (bool, error) {"}, nil},
 		{"two roots", none, b + s, both("math/rand"), []string{decode("B")}, []string{decode("S"), "func parseS("}},
 		{"two roots, math/rand/v2", none, b + s, both("math/rand/v2"), []string{decode("B")}, []string{decode("S"), "func parseS("}},
+		{"choice, then a root", none, choiceDecl("", `<xs:element name="v" type="xs:boolean"/>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"nested type, then a root", none, nestedDecl(`<xs:sequence><xs:element name="v" type="xs:boolean"/></xs:sequence>`) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"wildcard matches", none, w + b + s, both("math/rand"), []string{decode("W"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
 		{"wildcard list match", none, w + restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("W"), decode("L")}, []string{decode("S"), "func decodeS("}},
