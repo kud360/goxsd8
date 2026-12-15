@@ -1359,12 +1359,12 @@
 // with each member, mapped from its canonical form by the same function when the package initializes:
 // with a bound in the order of Datatypes §3.3.6.1, exactly, both added to each of its four reference
 // dateTimes, so that a value those four order differently against the {value}, P1M against P30D among
-// them, is incomparable with it and fails the bound, charged its rule, and one all four order equal to
-// it, identical or not, as P22M31D is to P23M, passes an inclusive bound and fails an exclusive one; and
-// with a member by identity, its Months and its Seconds each equal to the member's, which §3.3.6.1 makes
-// its equality, so P12M equals the member P1Y and P22M31D not the member P23M; which decides as codec's
-// runtime path does wherever the backend's durations are ordered as §3.3.6.1 orders them and equal only
-// where identical, as strict's are; and, for []byte, the Emitter's function and then a stage per length,
+// them, is incomparable with it and fails the bound, charged its rule, and so is one all four order
+// equal to it but not identical to it, as P22M31D is to P23M, which fails every bound; and with a member
+// by identity, its Months and its Seconds each equal to the member's, which §3.3.6.1 makes its equality,
+// so P12M equals the member P1Y and P22M31D not the member P23M; which decides as codec's runtime path
+// does wherever the backend's durations are ordered as §3.3.6.1 orders them and equal only where
+// identical, as strict's are; and, for []byte, the Emitter's function and then a stage per length,
 // minLength, maxLength and enumeration: a length stage measures the octets that function returns, never
 // the lexical's characters (cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid, clause 1.2
 // each), and an enumeration stage compares those octets, as octets, by bytes.Equal with each member,
@@ -1430,11 +1430,11 @@
 // nested types', attribute uses' and wildcard matches' included, in the order its decode functions call
 // them, then each EmitAppend function the AppendN below calls; each is reached whether or not a type
 // xsd_gen.go declares, or the wildcard wrapper paragraph above, withholds the entry calling it, and one
-// reached before is not reached again. An Emit function that counts so declines its leaf
-// type, as an Emit answering ok false does, and an EmitAppend function withholds AppendN alone. A
-// declaration whose fast function, asked again, reaches such a function more times than its first answer
-// reached functions gets no fast function. The agreement each fast function keeps with codec's runtime
-// path is the one package codec's doc states in "# Runtime and generated paths".
+// reached before is not reached again. An Emit function that counts so declines its leaf type, as an
+// Emit answering ok false does, and an EmitAppend function withholds AppendN alone. A declaration whose
+// fast function, asked again, reaches such a function more times than its first answer reached functions
+// gets no fast function. The agreement each fast function keeps with codec's runtime path is the one
+// package codec's doc states in "# Runtime and generated paths".
 //
 // For each declaration given a fast function, whose type is N, the fast file
 // also declares the entry

@@ -350,21 +350,89 @@ func TestSameStepBoundPairsFullCheck(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			st := idx["decimal"]
-			var err error
-			for i, own := range c.steps {
-				st, err = newCheckedSimpleType(xsderr.Loc{}, xsd.QName{Space: "urn:test", Local: "step" + strconv.Itoa(i)},
-					xsd.RestrictionDerivation{}, st, own, nil)
-				if err == nil {
-					err = checker.CheckRestriction(noSchema{}, st)
-				}
-				if err != nil && i < len(c.steps)-1 {
-					t.Fatalf("ancestor step %d rejected: %v", i, err)
-				}
-			}
+			err := restrictSteps(t, checker, idx["decimal"], c.steps)
 			if c.wantRule == "" {
 				if err != nil {
 					t.Fatalf("pair split across derivation steps rejected: %v", err)
+				}
+				return
+			}
+			rule, ok := xsderr.RuleOf(err)
+			if !ok || rule != c.wantRule {
+				t.Fatalf("rule = %q (ok=%v), want %q; err=%v", rule, ok, c.wantRule, err)
+			}
+		})
+	}
+}
+
+// restrictSteps derives a restriction of base per element of steps, each
+// carrying that element's own facets, and runs CheckDerivation and then
+// checker on each, as a finalized schema does. It fails t where a step
+// before the last is rejected, and returns the last step's error.
+func restrictSteps(t *testing.T, checker xsd.SimpleTypeRestrictionChecker, base *xsd.SimpleType, steps [][]xsd.Facet) error {
+	t.Helper()
+	st := base
+	var err error
+	for i, own := range steps {
+		st, err = newCheckedSimpleType(xsderr.Loc{}, xsd.QName{Space: "urn:test", Local: "step" + strconv.Itoa(i)},
+			xsd.RestrictionDerivation{}, st, own, nil)
+		if err == nil {
+			err = checker.CheckRestriction(noSchema{}, st)
+		}
+		if err != nil && i < len(steps)-1 {
+			t.Fatalf("ancestor step %d rejected: %v", i, err)
+		}
+	}
+	return err
+}
+
+// TestDurationTieBounds runs the bound SCCs over xs:duration through
+// restrictSteps on the pair §3.3.6.1's four reference dateTimes order equal
+// but which is not identical, P22M31D and P23M: strict's Cmp answers it
+// Incomparable, never Less nor Equal, so neither a same-step opposite-bound
+// SCC nor a valid-restriction SCC is violated. The same-step rows are
+// rightly accepted. The identical pair P1Y and P12M, which Cmp answers
+// Equal, is rejected under the same SCCs.
+//
+// GAP(value): the three inherited-bound P22M31D rows are accepted wrongly.
+// Each P23M base bound excludes P22M31D from the base's value space, and
+// §4.3.7.2 (own maxInclusive) and §4.3.10.2 (own minInclusive) require the
+// own {value} to be in it; checkBoundAgainstBase does not test that. Those
+// rows flip to a rejection when the membership check lands. (#4729)
+func TestDurationTieBounds(t *testing.T) {
+	idx, backend := seededIndex(t)
+	checker := builtin.NewRestrictionChecker(backend)
+	f := func(kind xsd.FacetKind, v string) xsd.Facet { return xsd.NewFacet(kind, []string{v}, false) }
+	cases := []struct {
+		name     string
+		steps    [][]xsd.Facet // own facets per derivation step over xs:duration
+		wantRule xsderr.Rule
+	}{
+		{"minExclusive P22M31D and maxInclusive P23M at one step",
+			[][]xsd.Facet{{f(xsd.FacetMinExclusive, "P22M31D"), f(xsd.FacetMaxInclusive, "P23M")}}, ""},
+		{"minInclusive P22M31D and maxExclusive P23M at one step",
+			[][]xsd.Facet{{f(xsd.FacetMinInclusive, "P22M31D"), f(xsd.FacetMaxExclusive, "P23M")}}, ""},
+		{"inherited maxExclusive P23M, own maxInclusive P22M31D",
+			[][]xsd.Facet{{f(xsd.FacetMaxExclusive, "P23M")}, {f(xsd.FacetMaxInclusive, "P22M31D")}}, ""},
+		{"inherited maxExclusive P23M, own minInclusive P22M31D",
+			[][]xsd.Facet{{f(xsd.FacetMaxExclusive, "P23M")}, {f(xsd.FacetMinInclusive, "P22M31D")}}, ""},
+		{"inherited minExclusive P23M, own maxInclusive P22M31D",
+			[][]xsd.Facet{{f(xsd.FacetMinExclusive, "P23M")}, {f(xsd.FacetMaxInclusive, "P22M31D")}}, ""},
+		{"minExclusive P1Y and maxInclusive P12M at one step",
+			[][]xsd.Facet{{f(xsd.FacetMinExclusive, "P1Y"), f(xsd.FacetMaxInclusive, "P12M")}}, "minExclusive-less-than-maxInclusive"},
+		{"minInclusive P1Y and maxExclusive P12M at one step",
+			[][]xsd.Facet{{f(xsd.FacetMinInclusive, "P1Y"), f(xsd.FacetMaxExclusive, "P12M")}}, "minInclusive-less-than-maxExclusive"},
+		{"inherited maxExclusive P1Y, own maxInclusive P12M",
+			[][]xsd.Facet{{f(xsd.FacetMaxExclusive, "P1Y")}, {f(xsd.FacetMaxInclusive, "P12M")}}, "maxInclusive-valid-restriction"},
+		{"inherited maxExclusive P1Y, own minInclusive P12M",
+			[][]xsd.Facet{{f(xsd.FacetMaxExclusive, "P1Y")}, {f(xsd.FacetMinInclusive, "P12M")}}, "minInclusive-valid-restriction"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			err := restrictSteps(t, checker, idx["duration"], c.steps)
+			if c.wantRule == "" {
+				if err != nil {
+					t.Fatalf("a pair Cmp answers Incomparable rejected: %v", err)
 				}
 				return
 			}

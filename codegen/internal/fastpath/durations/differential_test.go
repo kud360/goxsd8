@@ -260,16 +260,19 @@ const (
 	// less than P365D.
 	thirtyDays = "a month as 30 days"
 	// oneReference adds both durations to one of Datatypes §3.3.6.1's four
-	// reference dateTimes alone: at 1696-09-01 P1M equals P30D, at
-	// 1697-02-01 it is less, and at 1903-03-01 and 1903-07-01 greater, so
-	// each reference admits P1M under one of maxInclusive P30D and
-	// minInclusive P30D.
+	// reference dateTimes alone, keeping compareDuration's identity test: at
+	// 1697-02-01 P1M is less than P30D, and at 1903-03-01 and 1903-07-01
+	// greater, so each of those admits P1M under one of maxInclusive P30D
+	// and minInclusive P30D, and at 1696-09-01 P366D is greater than P1Y,
+	// not incomparable with it.
 	oneReference = "one reference dateTime"
-	// identityTie takes a bound's order 0 from identity alone, so P22M31D,
-	// which every reference ties with P23M, is incomparable with it.
-	identityTie = "bound's equality by identity"
-	// tieEnumeration matches an enumeration member by compareDuration's
-	// order 0, so P22M31D, not identical to the member P23M, matches it.
+	// tieBound takes a bound's order 0 from the four reference dateTimes
+	// alone, identical or not, so P22M31D, which every reference ties with
+	// P23M, satisfies maxInclusive P23M.
+	tieBound = "bound's equality by the four-reference tie"
+	// tieEnumeration matches an enumeration member by the four reference
+	// dateTimes' order 0 alone, identical or not, so P22M31D, not identical
+	// to the member P23M, matches it.
 	tieEnumeration = "member equality by the four-reference tie"
 	// withoutOk takes compareDuration's order 0 whatever its ok, so a value
 	// incomparable with a bound's {value} satisfies an inclusive bound, and
@@ -349,14 +352,16 @@ var contentRows = []contentRow{
 // fast file it fails under, as run, regression where it failed under none
 // of them: under maxInclusive P30D, capped's, P1M rejected and under
 // minInclusive P30D, floored's, P1M rejected, the pair the misreadings of
-// the order split between them; each bound's {value} accepted by an
-// inclusive bound and rejected by an exclusive one, spelled as written and
-// otherwise, P1Y as P12M and P30D as PT720H; P22M31D, which every reference
-// dateTime ties with P23M, accepted by maxInclusive P23M and rejected by
-// maxExclusive P23M and by an enumeration whose member is P23M; P365D and
-// P366D, each incomparable with P1Y, rejected by minExclusive P12M; an
-// inherited bound beside the type's own and a pattern, and an enumeration's
-// members matched by value, a list's at their positions.
+// the order split between them, all but oneReference at 1696-09-01, where
+// P1M ties P30D; each bound's {value} accepted by an inclusive bound and
+// rejected by an exclusive one, spelled as written and otherwise, P1Y as
+// P12M and P30D as PT720H; P22M31D, which every reference dateTime ties with
+// P23M but which is not identical to it, rejected by maxInclusive P23M
+// (issue #4692), by maxExclusive P23M and by an enumeration whose member is
+// P23M; P365D and P366D, each incomparable with P1Y, rejected by
+// minExclusive P12M; an inherited bound beside the type's own and a pattern,
+// and an enumeration's members matched by value, a list's at their
+// positions.
 var boundRows = []contentRow{
 	{"capped", "P1M", "cvc-type: cvc-maxInclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference + "; " + withoutOk},
 	{"capped", "P30D", "", regression},
@@ -370,7 +375,7 @@ var boundRows = []contentRow{
 	{"floored", "P31D", "", regression},
 	{"floored", "P2M", "", secondsOnly},
 	{"floored", "P29D", "cvc-type: cvc-minInclusive-valid", regression},
-	{"atMost", "P22M31D", "", identityTie + "; " + secondsOnly + "; " + thirtyDays},
+	{"atMost", "P22M31D", "cvc-type: cvc-maxInclusive-valid", monthsFirst + "; " + tieBound + "; " + withoutOk},
 	{"atMost", "P1Y11M", "", regression},
 	{"atMost", "P23M", "", regression},
 	{"atMost", "P23M1D", "cvc-type: cvc-maxInclusive-valid", regression},
