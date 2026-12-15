@@ -521,8 +521,8 @@ var enumerationRows = []boundRow{
 // list of it: a timezone-less value charged cvc-explicitTimezone-valid,
 // endOfDayFrag among them, a value outside xs:dateTime's lexical space
 // charged cvc-datatype-valid ahead of its missing timezone, and values of
-// the offset -00:00, of white space to collapse and of endOfDayFrag carried
-// into the next day decided equal.
+// the offset -00:00, of white space to collapse, of endOfDayFrag carried
+// into the next day and of seven distinct fields decided equal.
 var stampRows = []boundRow{
 	{contentRow{"stamp", "2000-01-01T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
 	{contentRow{"stamp", "2000-13-01T00:00:00", datatypeValid}, zoneFirst},
@@ -530,6 +530,7 @@ var stampRows = []boundRow{
 	{contentRow{"stamp", "2000-01-01T00:00:00-00:00", ""}, fieldMiscopied},
 	{contentRow{"stamp", " 2000-01-01T00:00:00+01:00 ", ""}, fieldMiscopied},
 	{contentRow{"stamp", "1999-12-31T24:00:00Z", ""}, fieldMiscopied},
+	{contentRow{"stamp", "2001-02-03T04:05:06.7-08:00", ""}, fieldMiscopied},
 	{contentRow{"stamps", "2000-01-01T00:00:00Z 2000-01-01T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
 	{contentRow{"stamps", "2000-13-01T00:00:00", datatypeValid}, zoneFirst},
 	{contentRow{"stamps", "2000-01-01T24:00:00", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
