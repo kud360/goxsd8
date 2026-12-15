@@ -10,13 +10,9 @@ import (
 // vectors is the spec-derived conformance corpus value/backendtest.Run
 // drives every value.Backend through (PRINCIPLES 26). Each row is one
 // builtin type's lexical/canonical vectors, each with its value's length
-// (rf-length) for string, hexBinary and base64Binary, its order-and-identity
-// pairs where the generator samples them, plus its applicable
-// constraining facets in spec order (cos-applicable-facets). The cohort
-// covers boolean, decimal, string, float, double, hexBinary, base64Binary,
-// duration, dateTime and the seven-property siblings time, date, gYearMonth,
-// gYear, gMonthDay, gDay and gMonth, then the integer-derived long and
-// unsignedInt.
+// (rf-length) where the row pins one, its order-and-identity pairs where
+// the generator samples them, plus its applicable constraining facets in
+// spec order (cos-applicable-facets).
 var vectors = []typeVectors{
 	{
 		typ: xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"},
@@ -581,6 +577,25 @@ var vectors = []typeVectors{
 			"enumeration",
 			"maxExclusive",
 			"minExclusive",
+			"assertions",
+		},
+	},
+	{
+		typ: xsd.QName{Space: xsd.XMLSchemaNS, Local: "anyURI"},
+		valid: []roundtrip{
+			{lexical: "", canonical: "", length: new(0)},
+			{lexical: "abc", canonical: "abc", length: new(3)},
+			{lexical: "café", canonical: "café", length: new(4)},
+			{lexical: "𝔘nicode", canonical: "𝔘nicode", length: new(7)},
+			{lexical: "http://example.org/über#𝔘", canonical: "http://example.org/über#𝔘", length: new(25)},
+		},
+		applicableFacets: []string{
+			"whiteSpace",
+			"length",
+			"minLength",
+			"maxLength",
+			"pattern",
+			"enumeration",
 			"assertions",
 		},
 	},

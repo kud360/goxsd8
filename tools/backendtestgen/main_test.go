@@ -6,6 +6,7 @@ import (
 	"os"
 	"regexp"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -128,6 +129,42 @@ func TestStringVectors(t *testing.T) {
 	}
 	if len(s.Invalid) != 0 {
 		t.Errorf("invalid: got %q, want none (parseString derives no non-Char lexical)", s.Invalid)
+	}
+}
+
+// TestAnyURIVectors pins the anyURI corpus: representative round-trips under the
+// identity mapping (§3.3.17.2), each with its Length in characters (rf-length,
+// "as for string": "http://example.org/über#𝔘" is 25, not its 29 UTF-8 bytes),
+// and no invalid lexicals, which parseAnyURI's doc says why it does not derive.
+func TestAnyURIVectors(t *testing.T) {
+	u, err := parseAnyURI(readSpec(t))
+	if err != nil {
+		t.Fatalf("parseAnyURI: %v", err)
+	}
+	wantValid := []roundtrip{
+		{"", "", new(0)}, {"abc", "abc", new(3)}, {"café", "café", new(4)}, {"𝔘nicode", "𝔘nicode", new(7)},
+		{"http://example.org/über#𝔘", "http://example.org/über#𝔘", new(25)},
+	}
+	if len(u.Valid) != len(wantValid) {
+		t.Fatalf("valid: got %v, want %v", u.Valid, wantValid)
+	}
+	for i, w := range wantValid {
+		if !sameRoundtrip(u.Valid[i], w) {
+			t.Errorf("valid[%d]: got %v, want %v", i, u.Valid[i], w)
+		}
+	}
+	if len(u.Invalid) != 0 {
+		t.Errorf("invalid: got %q, want none (parseAnyURI derives no non-Char lexical)", u.Invalid)
+	}
+}
+
+// TestParseAnyURIAnchor pins that parseAnyURI fails loud when the §3.3.17.2
+// identity-mapping sentence is absent from its section.
+func TestParseAnyURIAnchor(t *testing.T) {
+	const sentence = "The [·lexical mapping·](#dt-lexical-mapping) for [anyURI](#anyURI) is the identity mapping."
+	spec := strings.ReplaceAll(readSpec(t), sentence, "")
+	if _, err := parseAnyURI(spec); err == nil || !strings.Contains(err.Error(), "anyURI identity mapping anchor") {
+		t.Errorf("parseAnyURI with the anchor removed: err = %v, want the anchor error", err)
 	}
 }
 
@@ -331,8 +368,8 @@ func TestDateTimeVectors(t *testing.T) {
 
 // sameRoundtrip reports whether a and b hold the same lexical, canonical and
 // Length, comparing Length by the length it points to, both nil included. Each
-// type's pin test compares its Valid rows through it, so each pins Length too:
-// nil for each type but string, hexBinary and base64Binary.
+// type's pin test compares its Valid rows through it, so each pins Length too,
+// nil for a type whose rows pin none.
 func sameRoundtrip(a, b roundtrip) bool {
 	if a.Lexical != b.Lexical || a.Canonical != b.Canonical || (a.Length == nil) != (b.Length == nil) {
 		return false
@@ -653,6 +690,7 @@ func TestApplicableFacets(t *testing.T) {
 		"gMonth":       {"whiteSpace", "explicitTimezone", "pattern", "enumeration", "maxInclusive", "maxExclusive", "minInclusive", "minExclusive", "assertions"},
 		"long":         {"fractionDigits", "whiteSpace", "pattern", "maxInclusive", "minInclusive", "totalDigits", "enumeration", "maxExclusive", "minExclusive", "assertions"},
 		"unsignedInt":  {"fractionDigits", "whiteSpace", "pattern", "maxInclusive", "minInclusive", "totalDigits", "enumeration", "maxExclusive", "minExclusive", "assertions"},
+		"anyURI":       {"whiteSpace", "length", "minLength", "maxLength", "pattern", "enumeration", "assertions"},
 	}
 	for name, w := range want {
 		got := facetNames(rows[name])

@@ -33,6 +33,9 @@ func durationQName() xsd.QName {
 func dateTimeQName() xsd.QName {
 	return xsd.QName{Space: xsd.XMLSchemaNS, Local: "dateTime"}
 }
+func anyURIQName() xsd.QName {
+	return xsd.QName{Space: xsd.XMLSchemaNS, Local: "anyURI"}
+}
 
 // gregorianQNames are the seven-property date/time siblings (issue #109), a
 // separate group of the all-primitives Absent list.
@@ -160,7 +163,7 @@ func TestRunAbsentSkipsUnmapped(t *testing.T) {
 	}
 
 	var r2 recordT
-	allPrimitives := append([]xsd.QName{booleanQName(), decimalQName(), stringQName(), floatQName(), doubleQName(), hexBinaryQName(), base64BinaryQName(), durationQName(), dateTimeQName()}, gregorianQNames()...)
+	allPrimitives := append([]xsd.QName{booleanQName(), decimalQName(), stringQName(), floatQName(), doubleQName(), hexBinaryQName(), base64BinaryQName(), durationQName(), dateTimeQName(), anyURIQName()}, gregorianQNames()...)
 	run(&r2, empty, []Option{Absent(allPrimitives...)})
 	if len(r2.msgs) != 0 {
 		t.Fatalf("Absent(every vectored primitive): run reported %d failures, want 0", len(r2.msgs))
@@ -394,62 +397,75 @@ func TestCheckCapabilitiesUnclassifiedFacet(t *testing.T) {
 	}
 }
 
-// byteLenString wraps a strict xs:string value, delegating value.Eq to it (so
-// capability coverage still passes) while its Len counts UTF-8 bytes, not the
-// characters rf-length measures string in (Datatypes §4.3.1).
-type byteLenString struct {
+// byteLenValue wraps a strict xs:string or xs:anyURI value, delegating value.Eq
+// to it (so capability coverage still passes) while its Len counts UTF-8 bytes,
+// not the characters rf-length measures string and anyURI in (Datatypes §4.3.1).
+type byteLenValue struct {
 	inner value.Eq
 	bytes int
 }
 
-func (s byteLenString) Eq(other value.Value) bool {
-	o, ok := other.(byteLenString)
+func (s byteLenValue) Eq(other value.Value) bool {
+	o, ok := other.(byteLenValue)
 	return ok && s.inner.Eq(o.inner)
 }
 
-func (s byteLenString) Len() int { return s.bytes }
+func (s byteLenValue) Len() int { return s.bytes }
 
-// byteLenStringMapping is strict's xs:string mapping with each value wrapped in
-// byteLenString.
-func byteLenStringMapping(t *testing.T) value.Mapping {
+// byteLenMapping is strict's mapping for typ with each value wrapped in
+// byteLenValue.
+func byteLenMapping(t *testing.T, typ xsd.QName) value.Mapping {
 	t.Helper()
-	str, ok := strict.New().Mapping(stringQName())
+	m, ok := strict.New().Mapping(typ)
 	if !ok {
-		t.Fatal("strict.New() does not map xs:string")
+		t.Fatalf("strict.New() does not map %s", typ)
 	}
 	return value.Mapping{
 		Parse: func(lexical string, ctx value.Context) (value.Value, error) {
-			v, err := str.Parse(lexical, ctx)
+			v, err := m.Parse(lexical, ctx)
 			if err != nil {
 				return nil, err
 			}
 			eq, ok := v.(value.Eq)
 			if !ok {
-				return nil, fmt.Errorf("strict's xs:string value %T is not value.Eq", v)
+				return nil, fmt.Errorf("strict's %s value %T is not value.Eq", typ, v)
 			}
-			return byteLenString{inner: eq, bytes: len(lexical)}, nil
+			return byteLenValue{inner: eq, bytes: len(lexical)}, nil
 		},
 		Canonical: func(v value.Value) (string, error) {
-			return str.Canonical(v.(byteLenString).inner)
+			return m.Canonical(v.(byteLenValue).inner)
 		},
 	}
 }
 
-// TestRunCatchesLenUnit pins that run fails a backend whose xs:string Len counts
-// bytes: exactly the two vectors whose byte count differs from their character
-// count are reported. It fails with checkLength's call removed from
-// checkRoundtrip, and with the check run on each type's valid[0] alone (xs:string's
-// is "", whose byte and character counts agree).
+// TestRunCatchesLenUnit pins that run fails a backend whose xs:string or
+// xs:anyURI Len counts bytes: exactly the vectors whose byte count differs from
+// their character count are reported. It fails with checkLength's call removed
+// from checkRoundtrip, with the check run on each type's valid[0] alone (each
+// type's is "", whose byte and character counts agree), and, on its anyURI row,
+// with the anyURI row removed from tools/backendtestgen's build.
 func TestRunCatchesLenUnit(t *testing.T) {
-	b := value.Override(strict.New(), mapBackend{stringQName(): byteLenStringMapping(t)})
-	r := recordT{dir: t.TempDir()}
-	run(&r, b, nil)
-	want := []string{
-		`xs:string: value of "café" has Len 5; want 4 (rf-length)`,
-		`xs:string: value of "𝔘nicode" has Len 10; want 7 (rf-length)`,
+	tests := []struct {
+		typ  xsd.QName
+		want []string
+	}{
+		{stringQName(), []string{
+			`xs:string: value of "café" has Len 5; want 4 (rf-length)`,
+			`xs:string: value of "𝔘nicode" has Len 10; want 7 (rf-length)`,
+		}},
+		{anyURIQName(), []string{
+			`xs:anyURI: value of "café" has Len 5; want 4 (rf-length)`,
+			`xs:anyURI: value of "𝔘nicode" has Len 10; want 7 (rf-length)`,
+			`xs:anyURI: value of "http://example.org/über#𝔘" has Len 29; want 25 (rf-length)`,
+		}},
 	}
-	if !slices.Equal(r.msgs, want) {
-		t.Errorf("run reported %q, want %q", r.msgs, want)
+	for _, tc := range tests {
+		b := value.Override(strict.New(), mapBackend{tc.typ: byteLenMapping(t, tc.typ)})
+		r := recordT{dir: t.TempDir()}
+		run(&r, b, nil)
+		if !slices.Equal(r.msgs, tc.want) {
+			t.Errorf("%s: run reported %q, want %q", tc.typ.Local, r.msgs, tc.want)
+		}
 	}
 }
 
@@ -461,8 +477,8 @@ func TestCheckLength(t *testing.T) {
 	typ := xsd.QName{Space: xsd.XMLSchemaNS, Local: "synthetic"}
 	var r recordT
 	checkLength(&r, typ, roundtrip{lexical: "x", canonical: "x", length: new(1)}, orderedVal{})
-	checkLength(&r, typ, roundtrip{lexical: "under", canonical: "under", length: new(4)}, byteLenString{bytes: 3})
-	checkLength(&r, typ, roundtrip{lexical: "equal", canonical: "equal", length: new(4)}, byteLenString{bytes: 4})
+	checkLength(&r, typ, roundtrip{lexical: "under", canonical: "under", length: new(4)}, byteLenValue{bytes: 3})
+	checkLength(&r, typ, roundtrip{lexical: "equal", canonical: "equal", length: new(4)}, byteLenValue{bytes: 4})
 	checkLength(&r, typ, roundtrip{lexical: "y", canonical: "y"}, orderedVal{})
 	want := []string{
 		`xs:synthetic: value of "x" lacks value.Lengthed; want Len 1 (rf-length)`,

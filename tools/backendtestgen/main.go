@@ -137,7 +137,12 @@ func build(datatypesPath, precisionPath string) ([]byte, error) {
 		return nil, fmt.Errorf("parsing %s: unsignedInt: %w", datatypesPath, err)
 	}
 
-	types := []typeVectors{boolean, decimal, str, flt, dbl, hexBin, b64Bin, dur, dt, tm, da, gym, gy, gmd, gd, gm, lng, unsignedInt}
+	uri, err := parseAnyURI(spec)
+	if err != nil {
+		return nil, fmt.Errorf("parsing %s: anyURI: %w", datatypesPath, err)
+	}
+
+	types := []typeVectors{boolean, decimal, str, flt, dbl, hexBin, b64Bin, dur, dt, tm, da, gym, gy, gmd, gd, gm, lng, unsignedInt, uri}
 	for i := range types {
 		row, ok := rows[types[i].Local]
 		if !ok {
