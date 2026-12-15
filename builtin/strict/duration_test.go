@@ -89,7 +89,7 @@ func TestDurationEqIdentical(t *testing.T) {
 		return v
 	}
 
-	same := [][2]string{{"P1Y", "P12M"}, {"PT60S", "PT1M"}, {"P0M", "PT0S"}, {"-P0D", "P0Y"}}
+	same := [][2]string{{"P1Y", "P12M"}, {"PT60S", "PT1M"}, {"P0M", "PT0S"}, {"-P0D", "P0Y"}, {"P1D", "PT24H"}}
 	for _, pair := range same {
 		a, b := parse(pair[0]), parse(pair[1])
 		if eq, ok := a.(value.Eq); !ok || !eq.Eq(b) {
@@ -100,7 +100,7 @@ func TestDurationEqIdentical(t *testing.T) {
 		}
 	}
 
-	diff := [][2]string{{"P1M", "P30D"}, {"P1Y", "P1Y1D"}, {"PT1S", "-PT1S"}, {"P1D", "PT23H"}}
+	diff := [][2]string{{"P1M", "P30D"}, {"P1Y", "P1Y1D"}, {"PT1S", "-PT1S"}, {"P1D", "PT23H"}, {"P22M31D", "P23M"}}
 	for _, pair := range diff {
 		a, b := parse(pair[0]), parse(pair[1])
 		if a.(value.Eq).Eq(b) {
@@ -122,7 +122,9 @@ func TestDurationEqIdentical(t *testing.T) {
 
 // TestDurationOrder pins the four-reference-dateTime partial order (§3.3.6.1):
 // comparable pairs order correctly, the two spec-given incomparable pairs (P1M
-// vs P30D and P1M vs P31D) are Incomparable, equal values compare Equal, and a
+// vs P30D and P1M vs P31D) are Incomparable, equal values compare Equal, a pair
+// all four references order equal that is not identical (P22M31D vs P23M) is
+// Incomparable, since two durations are equal only where identical, and a
 // foreign argument is Incomparable (rf-ordered).
 func TestDurationOrder(t *testing.T) {
 	m := mappingFor(t, "duration")
@@ -152,6 +154,9 @@ func TestDurationOrder(t *testing.T) {
 		{"P1M", "P27D", value.Greater},      // a month exceeds 27 days at every reference
 		{"P1M", "P30D", value.Incomparable}, // §3.3.6.1's own incomparable example
 		{"P1M", "P31D", value.Incomparable}, // §2.2.3's second incomparable example
+		{"P1D", "PT24H", value.Equal},
+		{"P22M31D", "P23M", value.Incomparable}, // a four-reference tie, not identical
+		{"P23M", "P22M31D", value.Incomparable},
 	} {
 		if got := parse(c.a).Cmp(parse(c.b)); got != c.want {
 			t.Errorf("Cmp(%q, %q) = %v, want %v", c.a, c.b, got, c.want)

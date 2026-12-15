@@ -473,10 +473,11 @@ func terminatingDecimal(r *big.Rat) string {
 // durationEqual is the structural (·months·, ·seconds·) equality the value space
 // defines (§3.3.6.1: "two duration values are equal if and only if they are
 // identical"). Magnitudes are normalized (nonnegative, decimal-scale-collapsed
-// by big.Rat, zero-signless), so tuple equality is exactly value equality. Both
-// Eq and Identical read it: duration has no Eq/Identical divergence (unlike
-// float's NaN/±0), but Identical is implemented so enumeration matching
-// (cvc-enumeration-valid, §4.3.5.4) never falls back to the partial order's Cmp.
+// by big.Rat, zero-signless), so tuple equality is exactly value equality. Eq
+// and Identical read it, and so does Cmp, after its vote: duration has no
+// Eq/Identical divergence (unlike float's NaN/±0), but Identical is implemented
+// so enumeration matching (cvc-enumeration-valid, §4.3.5.4) never falls back to
+// the partial order's Cmp.
 func durationEqual(a, b durationVal) bool {
 	return a.negative == b.negative &&
 		a.months.Cmp(b.months) == 0 &&
@@ -515,11 +516,14 @@ var durationRefs = [...]durationRef{{1696, 9}, {1697, 2}, {1903, 3}, {1903, 7}}
 
 // Cmp is the PARTIAL order on duration (§3.3.6.1): add each duration to the four
 // reference dateTimes and compare the resulting instants; when all four agree
-// the pair is ordered that way, otherwise it is Incomparable. A non-duration
-// argument is Incomparable (rf-ordered). This yields the spec's canonical
-// incomparable pairs (P1M vs P30D, P1M vs P31D). Incomparable is a definite
-// verdict here, not a fail-open: a bound facet against an incomparable value
-// genuinely fails (§2.2.3), it is not an unsupported construct.
+// the pair is ordered that way, otherwise it is Incomparable. An all-four
+// Equal between two values durationEqual tells apart, as P22M31D and P23M,
+// is Incomparable too, the order New's doc states for xs:duration (§3.3.6.1,
+// §2.2.3). A non-duration argument is Incomparable (rf-ordered). This yields the
+// spec's canonical incomparable pairs (P1M vs P30D, P1M vs P31D). Incomparable
+// is a definite verdict here, not a fail-open: a bound facet against an
+// incomparable value genuinely fails (§2.2.3), it is not an unsupported
+// construct.
 func (d durationVal) Cmp(other value.Value) value.Ordering {
 	o, ok := other.(durationVal)
 	if !ok {
@@ -535,6 +539,9 @@ func (d durationVal) Cmp(other value.Value) value.Ordering {
 		if got != agreed {
 			return value.Incomparable
 		}
+	}
+	if agreed == value.Equal && !durationEqual(d, o) {
+		return value.Incomparable
 	}
 	return agreed
 }

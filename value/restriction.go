@@ -336,6 +336,18 @@ func (rc restrictionCheck) checkBoundRestrictions(r xsd.TypeResolver) error {
 // is a minExclusive-valid-restriction problem wherever it is noticed; reporting
 // it as, say, maxInclusive-valid-restriction would name a constraint that has
 // nothing to say about it (STYLE E2).
+//
+// GAP(value): §4.3.7.2, §4.3.8.2, §4.3.9.2 and §4.3.10.2 require the derived
+// {value} to be in the value space of the {base type definition}, and nothing
+// here tests that past the primitive membership boundLimit parses for. A
+// derived {value} Incomparable with a base bound is one the base's own bound
+// excludes (cvc-maxInclusive-valid and its three siblings admit only an
+// ordered value), yet boundRestrictionViolates has no arm for Incomparable, so
+// this returns nil for it. Under xs:duration that accepts any of the four
+// bound kinds at P1M over any inherited bound of P30D, and at P22M31D over any
+// inherited bound of P23M; TestDurationTieBounds pins three of the latter,
+// own maxInclusive or minInclusive over maxExclusive P23M and own maxInclusive
+// over minExclusive P23M. (#4729)
 func (rc restrictionCheck) checkBoundAgainstBase(r xsd.TypeResolver, own xsd.Facet, rule xsderr.Rule, ownV Ordered) error {
 	baseEff, err := rc.base.EffectiveFacets(r)
 	if err != nil {

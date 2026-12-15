@@ -163,7 +163,7 @@ func decodeCapped(lexical []byte) (Capped, error) {
 	}
 	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundCapped.Months, &boundCapped.Seconds); {
 	case !ok:
-		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the maxInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the maxInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, or ordering them equal where they are not identical, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	case order > 0:
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is P30D, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
@@ -201,7 +201,7 @@ func decodeFloored(lexical []byte) (Floored, error) {
 	}
 	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundCapped.Months, &boundCapped.Seconds); {
 	case !ok:
-		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the minInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the minInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, or ordering them equal where they are not identical, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	case order < 0:
 		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is P30D, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
@@ -239,7 +239,7 @@ func decodeAtMost(lexical []byte) (AtMost, error) {
 	}
 	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundAtMost.Months, &boundAtMost.Seconds); {
 	case !ok:
-		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with P1Y11M, the {value} of the maxInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with P1Y11M, the {value} of the maxInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, or ordering them equal where they are not identical, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	case order > 0:
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is P1Y11M, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
@@ -277,7 +277,7 @@ func decodeUnder(lexical []byte) (Under, error) {
 	}
 	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundAtMost.Months, &boundAtMost.Seconds); {
 	case !ok:
-		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q is incomparable with P1Y11M, the {value} of the maxExclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-maxExclusive-valid requires a value less than it", normalized)
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q is incomparable with P1Y11M, the {value} of the maxExclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, or ordering them equal where they are not identical, but cvc-maxExclusive-valid requires a value less than it", normalized)
 	case order >= 0:
 		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is P1Y11M, but cvc-maxExclusive-valid requires a value less than it", normalized)
 	}
@@ -315,7 +315,7 @@ func decodeOver(lexical []byte) (Over, error) {
 	}
 	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundOver.Months, &boundOver.Seconds); {
 	case !ok:
-		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q is incomparable with P1Y, the {value} of the minExclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-minExclusive-valid requires a value greater than it", normalized)
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q is incomparable with P1Y, the {value} of the minExclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, or ordering them equal where they are not identical, but cvc-minExclusive-valid requires a value greater than it", normalized)
 	case order <= 0:
 		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is P1Y, but cvc-minExclusive-valid requires a value greater than it", normalized)
 	}
@@ -356,13 +356,13 @@ func decodeRanged(lexical []byte) (Ranged, error) {
 	}
 	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundCapped.Months, &boundCapped.Seconds); {
 	case !ok:
-		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the maxInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the maxInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, or ordering them equal where they are not identical, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	case order > 0:
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is P30D, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
 	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundRanged.Months, &boundRanged.Seconds); {
 	case !ok:
-		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q is incomparable with -PT1H, the {value} of the minExclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-minExclusive-valid requires a value greater than it", normalized)
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q is incomparable with -PT1H, the {value} of the minExclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, or ordering them equal where they are not identical, but cvc-minExclusive-valid requires a value greater than it", normalized)
 	case order <= 0:
 		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is -PT1H, but cvc-minExclusive-valid requires a value greater than it", normalized)
 	}
@@ -1179,7 +1179,7 @@ func decodeMonthsItem(lexical []byte) (struct {
 	}
 	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundCapped.Months, &boundCapped.Seconds); {
 	case !ok:
-		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the maxInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the maxInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, or ordering them equal where they are not identical, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	case order > 0:
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is P30D, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
@@ -1207,7 +1207,7 @@ func decodeWindowAfter(lexical []byte) (struct {
 	}
 	switch order, ok := compareDuration(&v.Months, &v.Seconds, &boundCapped.Months, &boundCapped.Seconds); {
 	case !ok:
-		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the minInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with P30D, the {value} of the minInclusive facet, adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, or ordering them equal where they are not identical, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	case order < 0:
 		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is P30D, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
@@ -1642,7 +1642,10 @@ func instant(year *big.Int, month, day, hour, minute *uint8, second *big.Rat, of
 // and month, which day 1 of every month keeps, and its seconds to the
 // timeline instant answers for that day, the order being the one all four
 // give; ok is false, the two incomparable, where two of them give different
-// ones. The years and the seconds are exact, so no field overflows.
+// ones, or where all four give 0 and the two are not identical, their Months
+// or their Seconds differing, as §3.3.6.1 makes two durations equal only
+// where they are identical. The years and the seconds are exact, so no field
+// overflows.
 func compareDuration(months *big.Int, seconds *big.Rat, boundMonths *big.Int, boundSeconds *big.Rat) (order int, ok bool) {
 	// at is the timeline of the reference year, month added months and
 	// seconds, its month counted from 0 for January.
@@ -1658,6 +1661,9 @@ func compareDuration(months *big.Int, seconds *big.Rat, boundMonths *big.Int, bo
 			return 0, false
 		}
 		order = got
+	}
+	if order == 0 && (months.Cmp(boundMonths) != 0 || seconds.Cmp(boundSeconds) != 0) {
+		return 0, false
 	}
 	return order, true
 }
