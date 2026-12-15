@@ -41,6 +41,11 @@ const (
 // +0 and -0 are equal but not identical — see [Identical].
 type Eq interface {
 	// Eq reports whether the receiver equals other in their value space.
+	//
+	// other may be any Value, one another Mapping produced included. Eq
+	// answers it without panicking, and answers false where it cannot relate
+	// other's representation to its own; for two values of one primitive's
+	// value space that false is not the space's equality (Datatypes §2.2.1).
 	Eq(other Value) bool
 }
 
@@ -70,14 +75,19 @@ type Ordered interface {
 // clause 3 (Structures §3.5.6), which tests strict identity alone.
 type Identical interface {
 	// Identical reports whether the receiver is the identical value to other.
+	// An other this value cannot relate is answered as [Eq] states.
 	Identical(other Value) bool
 }
 
 // Lengthed is a value whose length the length/minLength/maxLength facets
 // measure (Datatypes §4.3.1–§4.3.3).
 type Lengthed interface {
-	// Len returns the value's length in the units its primitive defines
-	// (characters, list items, or octets).
+	// Len returns the value's length in its primitive's unit (Datatypes
+	// §4.3.1): characters for string and anyURI, one per Unicode code point
+	// (a Go rune, not a byte); octets of the binary data for hexBinary and
+	// base64Binary; items for a list value, which this package's list mapping
+	// produces. The length facets accept every QName and NOTATION value
+	// whatever Len answers.
 	Len() int
 }
 
