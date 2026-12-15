@@ -812,8 +812,8 @@ func yearlessDuration(t *testing.T) value.Backend {
 // TestRunDeviatingBackend pins the deviating-backend shape Absent's doc
 // states: the yearless duration fails run as given and with xs:duration
 // declared Absent alone, and passes withheld and declared Absent. The second
-// run fails if Absent skips a mapped type; the third if run checks a type the
-// backend handed it does not map.
+// run fails if Absent skips a mapped type; the third if run reports a withheld
+// type declared Absent, or if withhold leaks the mapping it withholds.
 func TestRunDeviatingBackend(t *testing.T) {
 	dev := yearlessDuration(t)
 	for _, tc := range []struct {
