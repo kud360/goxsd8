@@ -12,17 +12,20 @@ import (
 // (Datatypes §3.3.18/§3.3.19, xmlschema11-2.md — prose-only, with no Appendix E
 // hfn), which is why [Mapping.Parse] receives one (PRINCIPLES 19).
 //
-// A nil Context binds nothing, the empty prefix included: by repository
-// policy, a host with no XML namespace context of its own supplies the
-// bindings it means, so every QName and NOTATION lexical is rejected under
-// cvc-datatype-valid clause 2.1. It is safe for every other type.
+// A nil Context binds nothing, the empty prefix included. Parse must accept
+// nil without calling it, and rejects every QName and NOTATION lexical under
+// cvc-datatype-valid clause 2.1; value/backendtest's Run passes nil to every
+// Parse. A host with no XML namespace context of its own supplies the bindings
+// it means.
 type Context interface {
 	// LookupNamespace resolves prefix against the namespace bindings in scope.
 	// The empty prefix yields the default namespace with ok true: namespace is
 	// "" where none is in scope or `xmlns=""` undeclares it. Any other prefix
 	// yields its namespace name with ok true where it is bound, and ("",
 	// false) where it is unbound; "xml" is always bound. Whether "xmlns" is
-	// bound is the implementer's.
+	// bound is the implementer's; a QName or NOTATION Parse looks it up like
+	// any other prefix, so a lexical with that prefix maps or is rejected as
+	// the Context answers.
 	//
 	// The QName and NOTATION mappings reject a lexical whose prefix answers ok
 	// false (cvc-datatype-valid clause 2.1), so a Context that answers ("",
@@ -32,12 +35,13 @@ type Context interface {
 
 // Mapping is a type's lexical↔value mapping.
 //
-// Parse turns a normalized lexical form into a [Value], using ctx for the
-// context-dependent types. A lexical that the wider-space facet checks accept
-// but a narrow derived representation cannot hold is a mapping error on the
-// derived type — Parse returns it as an *xsderr.Error (the concrete rule ID is
-// chosen by the concrete backend that produces the value, and that backend's
-// package doc names it), never a false validity verdict.
+// Parse turns a lexical form into a [Value], using ctx for the
+// context-dependent types; its field doc states which lexical it receives. A
+// lexical that the wider-space facet checks accept but a narrow derived
+// representation cannot hold is a mapping error on the derived type — Parse
+// returns it as an *xsderr.Error (the concrete rule ID is chosen by the
+// concrete backend that produces the value, and that backend's package doc
+// names it), never a false validity verdict.
 //
 // Canonical renders a value back to its canonical lexical form. It MAY be nil:
 // some types have no canonical mapping at all (QName's is context-dependent and
@@ -64,9 +68,16 @@ type Context interface {
 // precisionDecimal zero of a huge ·scale·, whose canonical form pads ·scale· − 1
 // zeros.
 type Mapping struct {
-	// Parse maps a normalized lexical form to a value, or returns an
-	// *xsderr.Error describing why the lexical is not in the type's space.
-	// Parse MUST be non-nil: a Mapping is meaningless without it.
+	// Parse maps a lexical form to a value, or returns an *xsderr.Error
+	// describing why the lexical is not in the type's space. Parse MUST be
+	// non-nil: a Mapping is meaningless without it.
+	//
+	// [ValidateLexical] hands Parse the lexical after the whiteSpace facet in
+	// force on the type being validated has been applied, and that type may
+	// derive from the one this Mapping maps. Other callers, value/backendtest's
+	// Run among them, may hand it a lexical no whiteSpace facet has normalized,
+	// so Parse applies none itself and rejects a lexical outside the lexical
+	// space it maps, surrounding whitespace included.
 	Parse func(lexical string, ctx Context) (Value, error)
 	// Canonical maps a value back to its canonical lexical form. It is nil for
 	// types that have no canonical mapping (whole-type case); when non-nil it may
@@ -87,20 +98,25 @@ type Mapping struct {
 // of a [Mapping]'s Parse and Canonical: Emit's maps a whiteSpace-normalized
 // lexical straight to a Go value, and EmitAppend's appends a Go value's
 // canonical lexical. Package codegen owns where that source is emitted, and
-// whether codegen.Generate reaches it.
+// whether codegen.Generate reaches it; its doc's "The Emitter seam
+// (value.Emitter)" states how an Emitter's imports narrow what it emits.
+// Package value/backendtest's Run builds and checks an Emitter's functions as
+// its package doc's Contract states, and Run's doc states what building them
+// needs.
 type Emitter interface {
 	// Emit returns the source of a Go function literal of type
 	// func(lexical []byte) (T, error), T being target, and the import paths
 	// that source uses; ok is false where it emits none for target. target
 	// is never a type the generated package declares: codegen passes the
-	// type its declared type converts from, bool for xs:boolean. On a
-	// lexical Parse rejects, the function returns an *xsderr.Error of the
-	// same Rule; on any other it returns the value package codec's
-	// conversion of Parse's value to target gives, and a conversion fault is
-	// a plain error. For target string, ok true also states that Canonical
-	// renders the value Parse maps any lexical it accepts as that lexical. The
-	// function receives no [Context], so the Mapping of a context-dependent
-	// type (QName, NOTATION) carries no Emitter.
+	// type package codegen's doc names under "The Emitter seam", bool for
+	// xs:boolean. On a lexical Parse rejects, the function returns an
+	// *xsderr.Error of the same Rule; on any other it returns the value
+	// package codec's conversion of Parse's value to target gives, and a
+	// conversion fault is a plain error. For target string, ok true also
+	// states that Canonical renders the value Parse maps any lexical it
+	// accepts as that lexical. The function receives no [Context], so the
+	// Mapping of a context-dependent type (QName, NOTATION) carries no
+	// Emitter.
 	Emit(target reflect.Type) (fn string, imports []string, ok bool)
 	// EmitAppend is Emit for a function literal of type func(dst []byte, v T)
 	// []byte. The function appends to dst the lexical Canonical renders for

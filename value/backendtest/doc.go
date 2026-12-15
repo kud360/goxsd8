@@ -10,9 +10,11 @@
 //
 //   - lexical → value → canonical round-trips over spec-derived vectors
 //     (valid lexicals map; invalid lexicals error; canonical output is
-//     the spec's canonical mapping of the value). An invalid lexical's
-//     error chain must hold an *xsderr.Error; Run does not check which rule
-//     that error carries.
+//     the spec's canonical mapping of the value). The canonical output Run
+//     checks is the one value.Mapping's Canonical returns; a nil Canonical
+//     skips that check, and Run does not check a value's value.Canonical
+//     capability. An invalid lexical's error chain must hold an
+//     *xsderr.Error; Run does not check which rule that error carries.
 //   - capability coverage: the value each mapping produces implements
 //     every capability interface the type's applicable facets require, per
 //     the table below — a missing capability or a facet the table does not

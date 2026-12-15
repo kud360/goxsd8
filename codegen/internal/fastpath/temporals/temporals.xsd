@@ -337,4 +337,18 @@
       <xs:pattern value="\d{4}-\d{2}-\d{2}(-00:00)?"/>
     </xs:restriction>
   </xs:simpleType>
+  <xs:element name="stamp" type="xs:dateTimeStamp"/>
+  <xs:element name="stamps">
+    <xs:simpleType>
+      <xs:list itemType="xs:dateTimeStamp"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="stamped">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="at" type="xs:dateTimeStamp"/>
+      </xs:sequence>
+      <xs:attribute name="since" type="xs:dateTimeStamp"/>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>
