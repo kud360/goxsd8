@@ -2123,7 +2123,7 @@ func (e *emitter) admitted(decl xsd.ElementDeclaration, b value.Backend, base st
 // or of fns, imports; and otherwise reached and the literal of the first
 // that does, collides true.
 func admit(reached, fns []function) (grown []function, clash string, collides bool) {
-	grown = slices.Clip(reached)
+	grown = reached
 	for _, fn := range fns {
 		if slices.ContainsFunc(grown, func(r function) bool { return r.literal == fn.literal }) {
 			continue

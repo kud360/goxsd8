@@ -1106,7 +1106,7 @@ func TestImportName(t *testing.T) {
 		}
 	}
 	if !slices.Contains(strings.Fields(string(out)), "math/rand/v2") {
-		t.Errorf("go list std lists no math/rand/v2, the one path whose name is not its last element")
+		t.Errorf("go list std lists no math/rand/v2, whose name is not its last element")
 	}
 	t.Logf("checked %d paths", checked)
 }
