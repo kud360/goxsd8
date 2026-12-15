@@ -158,13 +158,19 @@ func TestAnyURIVectors(t *testing.T) {
 	}
 }
 
-// TestParseAnyURIAnchor pins that parseAnyURI fails loud when the §3.3.17.2
-// identity-mapping sentence is absent from its section.
+// TestParseAnyURIAnchor pins that parseAnyURI fails loud unless the §3.3.17.2
+// identity-mapping sentence occurs exactly once in its section: removed, and
+// doubled.
 func TestParseAnyURIAnchor(t *testing.T) {
 	const sentence = "The [·lexical mapping·](#dt-lexical-mapping) for [anyURI](#anyURI) is the identity mapping."
-	spec := strings.ReplaceAll(readSpec(t), sentence, "")
-	if _, err := parseAnyURI(spec); err == nil || !strings.Contains(err.Error(), "anyURI identity mapping anchor") {
-		t.Errorf("parseAnyURI with the anchor removed: err = %v, want the anchor error", err)
+	spec := readSpec(t)
+	for _, tc := range []struct{ name, spec string }{
+		{"removed", strings.ReplaceAll(spec, sentence, "")},
+		{"doubled", strings.ReplaceAll(spec, sentence, sentence+" "+sentence)},
+	} {
+		if _, err := parseAnyURI(tc.spec); err == nil || !strings.Contains(err.Error(), "anyURI identity mapping anchor") {
+			t.Errorf("parseAnyURI with the anchor %s: err = %v, want the anchor error", tc.name, err)
+		}
 	}
 }
 
