@@ -988,8 +988,8 @@ func TestEmitFastAppendGates(t *testing.T) {
 }
 
 // importingEmitter is Emitter but for Emit, whose function, where Emitter's
-// answers ok, first evaluates use, a name of the package at path, which its
-// imports then add.
+// answers ok, imports path too and first evaluates use, a name of that
+// package, where use is not empty.
 type importingEmitter struct {
 	value.Emitter
 	path, use string
@@ -1000,8 +1000,12 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 	if !ok {
 		return fn, imports, false
 	}
+	imports = append(slices.Clone(imports), e.path)
+	if e.use == "" {
+		return fn, imports, true
+	}
 	signature, body, _ := strings.Cut(fn, "{\n")
-	return signature + "{\n\t_ = " + e.use + "\n" + body, append(slices.Clone(imports), e.path), true
+	return signature + "{\n\t_ = " + e.use + "\n" + body, imports, true
 }
 
 // TestEmitFastEmitterImportNames pins the seam's decline of an Emitter's function
@@ -1016,9 +1020,15 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 // whose attribute is xs:string declines whole, and a later xs:boolean root,
 // whose Emit function nothing admitted reaches first, keeps DecodeB. Across
 // declarations the earlier keeps the name: xs:boolean's root, reached first
-// directly, through a nested type or through a wildcard wrapper's match,
-// keeps rand, and xs:string's declaration gets no DecodeS, and the wrapper no
-// match s.
+// directly, through an empty or element-only type's attribute use or
+// particle, a nested type's particle or attribute use, a list's item or a
+// wildcard wrapper's atomic or list match, keeps rand, and xs:string's
+// declaration gets no DecodeS, and the wrapper no match s. An Emit function
+// importing both math/rand and crypto/rand declines its root alone. A
+// literal reached again, a restriction u of xs:boolean whose Emitter returns
+// xs:boolean's literal with crypto/rand added, is not judged again, since the
+// fast file renders it once under the imports it was first reached with, so
+// DecodeE stays.
 func TestEmitFastEmitterImportNames(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	const appendFn = "func(dst []byte, v bool) []byte {\n\t_ = rand.Reader\n\treturn strconv.AppendBool(dst, v)\n}"
@@ -1026,6 +1036,8 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		return emitterBackend{"boolean", appendingEmitter{importingEmitter{boolean.Emitter, path, "rand.Int"}, appendFn, []string{"crypto/rand", "strconv"}}}
 	}
 	randString := emitterBackend{"string", importingEmitter{stringEmitter(t), "crypto/rand", "rand.Reader"}}
+	uBoolean := boolean
+	uBoolean.Emitter = importingEmitter{importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}, "crypto/rand", ""}
 	both := func(path string) value.Backend {
 		return value.Override(value.Override(strict.New(), randBool(path)), randString)
 	}
@@ -1050,6 +1062,12 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		{"two roots, math/rand/v2", none, b + s, both("math/rand/v2"), []string{decode("B")}, []string{decode("S"), "func parseS("}},
 		{"nested type, then a root", none, nestedDecl(`<xs:sequence><xs:element name="v" type="xs:boolean"/></xs:sequence>`) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"wildcard matches", none, w + b + s, both("math/rand"), []string{decode("W"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
+		{"wildcard list match", none, w + restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("W"), decode("L")}, []string{decode("S"), "func decodeS("}},
+		{"list, then a root", none, restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("L")}, []string{decode("S"), "func parseS("}},
+		{"empty content, then a root", none, emptyDecl(boolAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		{"nested empty type's use, then a root", none, nestedDecl(boolAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		{"one function, both paths", none, b + s, value.Override(strict.New(), emitterBackend{"boolean", importingEmitter{importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}, "crypto/rand", ""}}), []string{decode("S")}, []string{decode("B"), "func parseB("}},
+		{"one literal reached twice", none, b + `<xs:simpleType name="u"><xs:restriction base="xs:boolean"/></xs:simpleType><xs:element name="e" type="u"/>`, value.Override(value.Override(strict.New(), randBool("math/rand")), namedBackend{xsd.QName{Local: "u"}, uBoolean}), []string{decode("B"), decode("E")}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, tc.layout+tc.body+`</xs:schema>`)
