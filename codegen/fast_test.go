@@ -6,10 +6,12 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -996,6 +998,204 @@ func TestEmitFastAppendGates(t *testing.T) {
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
 	}
+}
+
+// importingEmitter is Emitter but for Emit, whose function, where Emitter's
+// answers ok, imports path too and first evaluates use, a name of that
+// package, where use is not empty.
+type importingEmitter struct {
+	value.Emitter
+	path, use string
+}
+
+func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
+	fn, imports, ok := e.Emitter.Emit(target)
+	if !ok {
+		return fn, imports, false
+	}
+	imports = append(slices.Clone(imports), e.path)
+	if e.use == "" {
+		return fn, imports, true
+	}
+	signature, body, _ := strings.Cut(fn, "{\n")
+	return signature + "{\n\t_ = " + e.use + "\n" + body, imports, true
+}
+
+// TestEmitFastEmitterImportNames pins the seam's decline of an Emitter's function
+// importing a path whose package name another path holds: each row's file
+// holds its present lines and none of its absent ones and type-checks with
+// xsd_gen.go. xs:boolean's Emit imports math/rand, or math/rand/v2, and its
+// EmitAppend crypto/rand, and xs:string's Emit crypto/rand. With a namespace
+// name, xs:boolean's two functions withhold AppendB at a root, and AppendO
+// in an element-only type whose attribute is strict's xs:string, and keep
+// the DecodeN; with none, no AppendB calls the EmitAppend function and DecodeB
+// is written whole. An element-only type whose particle is xs:boolean and
+// whose attribute is xs:string declines whole, and a later xs:boolean root,
+// whose Emit function nothing admitted reaches first, keeps DecodeB. Across
+// declarations the earlier keeps the name: xs:boolean's root, reached first
+// directly, through an empty or element-only type's attribute use or
+// particle, a nested type's particle or attribute use, a list's item, a
+// strict wildcard wrapper's atomic or list match or a lax one's atomic or
+// list match, keeps rand, and xs:string's declaration gets no DecodeS, and
+// the wrapper no match s. An Emit function importing both math/rand and
+// crypto/rand declines its root alone. A literal reached again, a restriction u
+// of xs:boolean whose Emitter returns xs:boolean's literal with crypto/rand
+// added, is not judged again, since the fast file renders it once under the
+// imports it was first reached with, so DecodeE stays. An EmitAppend function no
+// AppendN calls is not reached: with no namespace name, xs:boolean's, importing
+// crypto/rand, leaves a later xs:string root importing math/rand its DecodeS.
+func TestEmitFastEmitterImportNames(t *testing.T) {
+	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
+	const appendFn = "func(dst []byte, v bool) []byte {\n\t_ = rand.Reader\n\treturn strconv.AppendBool(dst, v)\n}"
+	randBool := func(path string) value.Backend {
+		return emitterBackend{"boolean", appendingEmitter{importingEmitter{boolean.Emitter, path, "rand.Int"}, appendFn, []string{"crypto/rand", "strconv"}}}
+	}
+	randString := emitterBackend{"string", importingEmitter{stringEmitter(t), "crypto/rand", "rand.Reader"}}
+	appendOnly := value.Override(value.Override(strict.New(), emitterBackend{"boolean", appendingEmitter{boolean.Emitter, appendFn, []string{"crypto/rand", "strconv"}}}), emitterBackend{"string", importingEmitter{stringEmitter(t), "math/rand", "rand.Int"}})
+	uBoolean := boolean
+	uBoolean.Emitter = importingEmitter{importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}, "crypto/rand", ""}
+	both := func(path string) value.Backend {
+		return value.Override(value.Override(strict.New(), randBool(path)), randString)
+	}
+	const (
+		none = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`
+		b    = `<xs:element name="b" type="xs:boolean"/>`
+		s    = `<xs:element name="s" type="xs:string"/>`
+		w    = `<xs:element name="w"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`
+		lax  = `<xs:element name="w"><xs:complexType><xs:sequence>` + laxAny + `</xs:sequence></xs:complexType></xs:element>`
+	)
+	decode := func(n string) string { return "func Decode" + n + "(data []byte) (" + n + ", error) {" }
+	appendB := "func AppendB(dst []byte, v B) ([]byte, error) {"
+	for _, tc := range []struct {
+		name, layout, body string
+		backend            value.Backend
+		present, absent    []string
+	}{
+		{"root, Emit and EmitAppend", readmeLayout, b, both("math/rand"), []string{decode("B")}, []string{appendB, "func canonical"}},
+		{"element-only, Emit and EmitAppend", readmeLayout, elementOnlyDecl("", boolChild, attribute), value.Override(strict.New(), randBool("math/rand")), []string{decode("O")}, []string{"func AppendO(", "func canonical"}},
+		{"element-only, two Emits, then a root", none, elementOnlyDecl("", boolChild, attribute) + b, both("math/rand"), []string{decode("B")}, []string{decode("O"), "func parseO"}},
+		{"no namespace, Emit and EmitAppend", none, b, both("math/rand"), []string{decode("B"), "func parseB(lexical []byte) (bool, error) {"}, nil},
+		{"two roots", none, b + s, both("math/rand"), []string{decode("B")}, []string{decode("S"), "func parseS("}},
+		{"two roots, math/rand/v2", none, b + s, both("math/rand/v2"), []string{decode("B")}, []string{decode("S"), "func parseS("}},
+		{"nested type, then a root", none, nestedDecl(`<xs:sequence><xs:element name="v" type="xs:boolean"/></xs:sequence>`) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		{"wildcard matches", none, w + b + s, both("math/rand"), []string{decode("W"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
+		{"wildcard list match", none, w + restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("W"), decode("L")}, []string{decode("S"), "func decodeS("}},
+		{"lax wildcard matches", none, lax + b + s, both("math/rand"), []string{decode("W"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
+		{"lax wildcard list match", none, lax + restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("W"), decode("L")}, []string{decode("S"), "func decodeS("}},
+		{"list, then a root", none, restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("L")}, []string{decode("S"), "func parseS("}},
+		{"empty content, then a root", none, emptyDecl(boolAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		{"nested empty type's use, then a root", none, nestedDecl(boolAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		{"one function, both paths", none, b + s, value.Override(strict.New(), emitterBackend{"boolean", importingEmitter{importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}, "crypto/rand", ""}}), []string{decode("S")}, []string{decode("B"), "func parseB("}},
+		{"root without AppendB, then a root", none, b + s, appendOnly, []string{decode("B"), decode("S")}, nil},
+		{"element-only without AppendO, then a root", none, elementOnlyDecl("", boolChild, boolAttribute) + s, appendOnly, []string{decode("O"), decode("S")}, nil},
+		{"one literal reached twice", none, b + `<xs:simpleType name="u"><xs:restriction base="xs:boolean"/></xs:simpleType><xs:element name="e" type="u"/>`, value.Override(value.Override(strict.New(), randBool("math/rand")), namedBackend{xsd.QName{Local: "u"}, uBoolean}), []string{decode("B"), decode("E")}, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, tc.layout+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: tc.backend}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, tc.present, tc.absent)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
+	}
+}
+
+// freshEmitter is Emitter but for Emit, whose function, where Emitter's
+// answers ok, opens with a comment counting the calls *calls holds, so each
+// call returns a new literal, and which answers ok false from the call past
+// limit on. It differs from importingEmitter, whose answer is a function of
+// its target alone, in holding state across calls.
+type freshEmitter struct {
+	value.Emitter
+	calls *int
+	limit int
+}
+
+func (e freshEmitter) Emit(target reflect.Type) (string, []string, bool) {
+	*e.calls++
+	fn, imports, ok := e.Emitter.Emit(target)
+	if !ok || *e.calls > e.limit {
+		return "", nil, false
+	}
+	signature, body, _ := strings.Cut(fn, "{\n")
+	return signature + "{\n\t// call " + strconv.Itoa(*e.calls) + "\n" + body, imports, true
+}
+
+// TestEmitFastEmitterImportNamesBound pins admitted's bound on asking
+// fastFunction again: xs:boolean's root b keeps rand, its Emit importing
+// math/rand, and xs:string's Emit, importing crypto/rand, returns a new
+// literal on each call, so each answer reaching it reaches a function admit
+// has not withheld. Each row's file holds its present lines and none of its
+// absent ones and type-checks with xsd_gen.go, and xs:string's Emit is called
+// calls times. s's first answer reaches one function, so s gets no DecodeS
+// once two answers asked again reach such a function. A strict wildcard
+// wrapper w's first answer reaches three functions, the Emit functions of its
+// matches b, c, xs:decimal's, importing crypto/rand, and s, so w gets no
+// DecodeW once four answers asked again reach such a function, though each of
+// them, c's match dropped, reaches two; c, colliding with b, gets no DecodeC,
+// and s is asked three times as in the first row. limit, past which the Emitter
+// answers ok false, keeps the test from hanging where the bound is absent,
+// the call count then failing it.
+func TestEmitFastEmitterImportNamesBound(t *testing.T) {
+	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
+	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
+	const (
+		b = `<xs:element name="b" type="xs:boolean"/>`
+		c = `<xs:element name="c" type="xs:decimal"/>`
+		s = `<xs:element name="s" type="xs:string"/>`
+		w = `<xs:element name="w"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`
+	)
+	decode := func(n string) string { return "func Decode" + n + "(data []byte) (" + n + ", error) {" }
+	for _, tc := range []struct {
+		name            string
+		body            string
+		present, absent []string
+		calls           int
+	}{
+		{"two roots", b + s, []string{decode("B")}, []string{"func DecodeS(", "func parseS(", "// call"}, 3},
+		{"wildcard matches, then a root", b + w + c + s, []string{decode("B")}, []string{"func DecodeW(", "func DecodeC(", "func DecodeS(", "// call"}, 8},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			calls := 0
+			backend := value.Override(value.Override(value.Override(strict.New(), emitterBackend{"boolean", importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}}), emitterBackend{"decimal", importingEmitter{decimal.Emitter, "crypto/rand", "rand.Reader"}}), emitterBackend{"string", freshEmitter{importingEmitter{stringEmitter(t), "crypto/rand", "rand.Reader"}, &calls, 100}})
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: backend}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, tc.present, tc.absent)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+			if calls != tc.calls {
+				t.Errorf("xs:string's Emit called %d times; want %d", calls, tc.calls)
+			}
+		})
+	}
+}
+
+// TestImportName pins importName against the toolchain: for every
+// standard-library package outside internal and vendor trees, which
+// foreignImport admits beside xsderr, and for xsderr, importName of its path
+// is the name its package clause declares, as go list reports it.
+func TestImportName(t *testing.T) {
+	out, err := exec.Command("go", "list", "-f", "{{.ImportPath}} {{.Name}}", "std", xsderrPath).Output()
+	if err != nil {
+		t.Fatalf("go list: %v", err)
+	}
+	checked := 0
+	for line := range strings.Lines(string(out)) {
+		path, name, _ := strings.Cut(strings.TrimSpace(line), " ")
+		if slices.Contains(strings.Split(path, "/"), "internal") || slices.Contains(strings.Split(path, "/"), "vendor") {
+			continue
+		}
+		checked++
+		if got := importName(path); got != name {
+			t.Errorf("importName(%q) = %q; want %q, its package clause's", path, got, name)
+		}
+	}
+	if !slices.Contains(strings.Fields(string(out)), "math/rand/v2") {
+		t.Errorf("go list std lists no math/rand/v2, whose name is not its last element")
+	}
+	t.Logf("checked %d paths", checked)
 }
 
 // TestAppendableBounds pins appendable's value stage test: a bound of a sized

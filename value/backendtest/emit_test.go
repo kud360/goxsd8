@@ -80,11 +80,13 @@ func booleanInvalids(t *testing.T) []string {
 }
 
 // TestCertifyEmissions drives run over doctored Emitters and pins every
-// failure each reports, message for message. Every row but the last fails
+// failure each reports, message for message. Every row but the last two fails
 // with certifyEmissions' call removed from run, which then never calls Emit
-// or EmitAppend; the last fails with emissionFile's import de-duplication
-// removed. The row importing package cases also fails with the driver's
-// backendtestCases named cases, which that import then collides with.
+// or EmitAppend; the second to last fails with functionFile's import
+// de-duplication removed, and the last with an emission's two functions
+// written to one file. The row importing package cases also fails with the
+// driver's backendtestCases named cases, which that import then collides
+// with.
 func TestCertifyEmissions(t *testing.T) {
 	boolT := reflect.TypeFor[bool]()
 	xsderrPath := reflect.TypeFor[xsderr.Error]().PkgPath()
@@ -199,7 +201,7 @@ func TestCertifyEmissions(t *testing.T) {
 			},
 		},
 		{
-			name: "one import both functions name is written once",
+			name: "one import named twice is written once",
 			typ:  booleanQName(),
 			em: literalEmitter{target: boolT, emit: source{fn: `func(lexical []byte) (bool, error) {
 	switch string(lexical) {
@@ -209,9 +211,30 @@ func TestCertifyEmissions(t *testing.T) {
 		return false, nil
 	}
 	return false, xsderr.New("cvc-datatype-valid", xsderr.Loc{}, "%s", strconv.Quote(string(lexical)))
-}`, imports: []string{"strconv", xsderrPath}}, appends: source{fn: `func(dst []byte, v bool) []byte {
+}`, imports: []string{"strconv", "strconv", xsderrPath}}, appends: source{fn: `func(dst []byte, v bool) []byte {
 	return strconv.AppendBool(dst, v)
 }`, imports: []string{"strconv"}}},
+			want: nil,
+		},
+		{
+			name: "two paths of package name rand, one per function",
+			typ:  booleanQName(),
+			em: literalEmitter{target: boolT, emit: source{fn: `func(lexical []byte) (bool, error) {
+	switch string(lexical) {
+	case "true", "1":
+		return true, nil
+	case "false", "0":
+		return false, nil
+	}
+	_ = rand.Int
+	return false, xsderr.New("cvc-datatype-valid", xsderr.Loc{}, "%q", lexical)
+}`, imports: []string{"math/rand", xsderrPath}}, appends: source{fn: `func(dst []byte, v bool) []byte {
+	_ = rand.Reader
+	if v {
+		return append(dst, "true"...)
+	}
+	return append(dst, "false"...)
+}`, imports: []string{"crypto/rand"}}},
 			want: nil,
 		},
 	}
