@@ -102,6 +102,14 @@ type config struct {
 // Listing every such primitive is safe: Run never consults the declaration
 // for a type the vectors carry no row for.
 //
+// Certify a backend whose mapping of some type departs from the vectors by
+// design, such as one holding xs:duration in a time.Duration, which has no
+// year or month, by withholding that mapping: hand Run a Backend that answers
+// ok false for each such type and delegates every other type to the backend,
+// and declare the withheld types Absent. Run checks nothing of a withheld
+// type, neither its vectors nor its Emitter's functions, and no weaker form
+// of them, so the backend's own tests own each withheld mapping.
+//
 // [Run]'s doc states which unmapped types it reports, and so which need
 // declaring; the package doc states how far coverage checking reaches.
 func Absent(types ...xsd.QName) Option {
@@ -128,7 +136,7 @@ type reporter interface {
 // A primitive with vectors that b does not map is a failure unless declared
 // [Absent]. A non-primitive builtin with vectors that b does not map is skipped,
 // because a backend need not map one directly ([value.Backend]). [Absent]'s
-// doc states how to certify a partial backend.
+// doc states how to certify a partial backend, or one that deviates by design.
 //
 // Run exercises the checks the package doc's Contract lists; that section also
 // names the contract areas Run does not yet exercise.

@@ -778,3 +778,58 @@ func TestCheckPairParseAndCapability(t *testing.T) {
 		})
 	}
 }
+
+// withhold is a test value.Backend answering ok false for the types in hidden
+// and delegating every other type to b: the withholding view Absent's doc
+// tells a deviating backend to hand Run.
+type withhold struct {
+	b      value.Backend
+	hidden []xsd.QName
+}
+
+func (w withhold) Mapping(typ xsd.QName) (value.Mapping, bool) {
+	if slices.Contains(w.hidden, typ) {
+		return value.Mapping{}, false
+	}
+	return w.b.Mapping(typ)
+}
+
+// yearlessDuration is strict.New() with xs:duration's mapping rejecting any
+// year or month component, as a time.Duration-backed mapping would: a
+// deviation the duration vectors catch.
+func yearlessDuration(t *testing.T) value.Backend {
+	t.Helper()
+	m := mutantMapping(t, durationQName(), func(_ value.Mapping, lex string, v value.Value) (value.Value, error) {
+		date, _, _ := strings.Cut(lex, "T")
+		if strings.ContainsAny(date, "YM") {
+			return nil, xsderr.New("cvc-datatype-valid", xsderr.Loc{}, "duration %q has a year or month component", lex)
+		}
+		return v, nil
+	})
+	return value.Override(strict.New(), mapBackend{durationQName(): m})
+}
+
+// TestRunDeviatingBackend pins the deviating-backend shape Absent's doc
+// states: the yearless duration fails run as given and with xs:duration
+// declared Absent alone, and passes withheld and declared Absent. The second
+// run fails if Absent skips a mapped type; the third if run checks a type the
+// backend handed it does not map.
+func TestRunDeviatingBackend(t *testing.T) {
+	dev := yearlessDuration(t)
+	for _, tc := range []struct {
+		name  string
+		b     value.Backend
+		opts  []Option
+		fails bool
+	}{
+		{"as given", dev, nil, true},
+		{"Absent alone", dev, []Option{Absent(durationQName())}, true},
+		{"withheld and Absent", withhold{dev, []xsd.QName{durationQName()}}, []Option{Absent(durationQName())}, false},
+	} {
+		r := recordT{dir: t.TempDir()}
+		run(&r, tc.b, tc.opts)
+		if got := len(r.msgs) > 0; got != tc.fails {
+			t.Errorf("%s: run reported %q, want failures: %t", tc.name, r.msgs, tc.fails)
+		}
+	}
+}
