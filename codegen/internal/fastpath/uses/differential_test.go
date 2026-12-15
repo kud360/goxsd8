@@ -142,8 +142,9 @@ var wildRows = []documentRow{
 	// c:x, outside the {namespace constraint} (cvc-complex-type clause
 	// 2.2.2): dropping the namespace test decides it.
 	{wildTag + ` xmlns:c="urn:c" c:x="1"><a/></wild>`, "cvc-complex-type"},
-	// xsi:type, which cvc-complex-type clause 2 sets apart from the wildcard:
-	// deleting its case holds it in the slice.
+	// xsi:type, which cvc-complex-type clause 2 sets apart from the wildcard.
+	// Its namespace is outside the {namespace constraint} too, so deleting its
+	// case leaves it undecided here; empties' skippedRows fail under that.
 	{wildTag + xsiBindings + ` xsi:type="xs:anyType"><a/></wild>`, "cvc-elt"},
 	{wildTag + ` x="1"></wild>`, "cvc-complex-content"},
 }
