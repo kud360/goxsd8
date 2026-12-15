@@ -60,8 +60,12 @@ types for your schemas.
   in through `parser.WithBackend`, `validate.New`'s backend argument, or
   `codegen.Target.Backend`; `value`'s package doc, "# Writing a backend",
   is the path to writing one. Certify your own backend `partial`, composed
-  over `builtin/strict` for the types it leaves unmapped, as
-  `value/backendtest/partial_test.go`'s `TestRunCallerOwnedPartial` does:
+  over `builtin/strict` for the types it leaves unmapped, with the call
+  below. `backendtest.Absent`'s doc states how to certify a partial
+  backend, and pkg.go.dev's Run (capabilities) example in
+  `value/backendtest`
+  (`go test -run '^ExampleRun_capabilities$' ./value/backendtest`) defines
+  a `partial` that passes it:
 
   ```go
   func TestMyBackend(t *testing.T) {
