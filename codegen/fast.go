@@ -526,11 +526,11 @@ func whiteSpaceOnly(data string) bool {
 // rawElementSource is the start of the raw hold the DecodeN of each
 // wildcardContent makes of its child, formatted with the names the walk
 // claimed for AnyElement, AnyAttribute and AnyNamespace, in that order: the
-// fields codec.Decode fills from a wildcard's match's start tag, read as
+// fields codec.Decode fills from the start tag of a wildcard's child, read as
 // codec's rawShape.readContent and rawNamespaces read them.
 const rawElementSource = `
 // rawElement returns the %[1]s holding the start tag n raw, as codec.Decode
-// holds a wildcard's match and package github.com/kud360/goxsd8/codegen's doc
+// holds a wildcard's child and package github.com/kud360/goxsd8/codegen's doc
 // states under "xs:anyType": its expanded name, attributes and in-scope
 // namespace bindings, its Text and Children left empty.
 func rawElement(n *xmltree.StartElement) %[1]s {
@@ -1195,32 +1195,94 @@ func (c emptyContent) reached(fastFunc) []function {
 // of the struct the walk emitted for the type, a slice of the raw-content
 // struct the walk named for an attribute; refused, the expanded names the
 // DecodeN leaves undecided whatever their namespace, in the order
-// attributeWildcardOf lists them; and the namespace test, which admits an
-// attribute whose namespace name, "" for an unqualified one, is in except
-// where others is false and not in except where others is true. Only
-// attributeWildcardOf constructs one.
+// attributeWildcardOf lists them; and namespaces, the test of every other
+// name. Only attributeWildcardOf constructs one.
 type attributeWildcard struct {
-	field   string
-	refused []xsd.QName
-	others  bool
-	except  []string
+	field      string
+	refused    []xsd.QName
+	namespaces namespaceTest
+}
+
+// namespaceTest is the test a DecodeN makes, at generation time's answer, of
+// the namespace name of a name a wildcard's {namespace constraint} decides by
+// AllowsNamespace alone: it admits a namespace name, "" for an unqualified
+// name, that is in except where others is false and not in except where
+// others is true. Only namespaceTestOf constructs one.
+type namespaceTest struct {
+	others bool
+	except []string
 }
 
 // wildcardContent is the content of a document element whose governing type
 // is a complex type of element-only content in the shape the package doc's "#
-// The Emitter seam" admits for a wildcard particle: field, the one field of
-// the struct the walk emitted for the type, which holds the wildcard's match
-// raw as a value of the raw-content struct the walk named for an element; and
-// matches, the top-level element declarations the wildcard admits whose child
-// the DecodeN decides, in the schema's declaration order, never empty. Only
-// wildcardContentOf constructs one, so the wildcard is strict and occurs
-// exactly once and the type has no attribute use.
-type wildcardContent struct {
+// The Emitter seam" admits for a wildcard wrapper, by how its DecodeN decides
+// the wrapper's one child: a matchWildcard, a laxWildcard or a skipWildcard,
+// sealed by isWildcardContent, the sealed sum STYLE T2 allows a schema-closed
+// set. holder is the one field of the struct the walk emitted for the type,
+// which holds the child raw as a value of the raw-content struct the walk
+// named for an element, and matchList the top-level element declarations
+// whose child the DecodeN decides by its decodeN, in the schema's declaration
+// order, nil for a skipWildcard. Only wildcardContentOf constructs one.
+type wildcardContent interface {
+	isEntryContent()
+	holder() string
+	matchList() []wildcardMatch
+	isWildcardContent()
+}
+
+// matchWildcard is the wildcardContent whose DecodeN decides a child by its
+// matches alone, as the package doc's "# The Emitter seam" states of a strict
+// wildcard and of a lax one anyTypeBased does not report: field, the holder;
+// and matches, never empty.
+type matchWildcard struct {
 	field   string
 	matches []wildcardMatch
 }
 
-func (wildcardContent) isEntryContent() {}
+func (matchWildcard) isEntryContent()              {}
+func (c matchWildcard) holder() string             { return c.field }
+func (c matchWildcard) matchList() []wildcardMatch { return c.matches }
+func (matchWildcard) isWildcardContent()           {}
+
+// laxWildcard is the wildcardContent of a lax wildcard anyTypeBased reports,
+// whose DecodeN holds a child no match takes raw as the package doc's "#
+// The Emitter seam" states: field, the holder; matches, empty or not; raw,
+// that child's name test; and attributes, the expanded names
+// laxAttributeTest refuses on that child beside the XML Schema Instance
+// namespace's, in the order wildcardContentOf lists them.
+type laxWildcard struct {
+	field      string
+	matches    []wildcardMatch
+	raw        rawChild
+	attributes []xsd.QName
+}
+
+func (laxWildcard) isEntryContent()              {}
+func (c laxWildcard) holder() string             { return c.field }
+func (c laxWildcard) matchList() []wildcardMatch { return c.matches }
+func (laxWildcard) isWildcardContent()           {}
+
+// skipWildcard is the wildcardContent of a skip wildcard, whose DecodeN holds
+// its child raw as the package doc's "# The Emitter seam" states: field, the
+// holder; and raw, the child's name test.
+type skipWildcard struct {
+	field string
+	raw   rawChild
+}
+
+func (skipWildcard) isEntryContent()            {}
+func (c skipWildcard) holder() string           { return c.field }
+func (skipWildcard) matchList() []wildcardMatch { return nil }
+func (skipWildcard) isWildcardContent()         {}
+
+// rawChild is the name test a laxWildcard's or a skipWildcard's DecodeN makes
+// of a child it holds raw: refused, the expanded names it leaves undecided
+// whatever their namespace, in the order wildcardContentOf lists them; and
+// namespaces, the test of every other name.
+type rawChild struct {
+	refused    []xsd.QName
+	namespaces namespaceTest
+}
 
 // reached returns the Emit function of each of c's matches' leaves, a list's
 // item's, in match order. matchContent is a closed sum, so the switch is
@@ -2231,7 +2293,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			if !rendered(f) {
 				continue
 			}
-			for _, m := range c.matches {
+			for _, m := range c.matchList() {
 				reserve(m.typ)
 			}
 		}
@@ -2518,7 +2580,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 				continue
 			}
 			decodes.WriteString(f.wildcardEntry(c))
-			for _, m := range c.matches {
+			for _, m := range c.matchList() {
 				switch mc := m.content.(type) {
 				case atomicMatch:
 					decodeAtomic(mc.atomic, m.typ)
@@ -3002,21 +3064,36 @@ func (f fastFunc) emptyContentEntry(c emptyContent, uses []string, attribute str
 
 // wildcardEntry renders the DecodeN of c, a wildcardContent. It decides the
 // documents the package doc's "# The Emitter seam" states for a wildcard
-// particle, and every other document errUndecided with N's zero value: its
+// wrapper, and every other document errUndecided with N's zero value: its
 // document element's start tag is admitted with no attribute use, and its
 // child matched by its expanded name, through admitted, to one of c's matches,
-// the index match tracking which, -1 before the child; a second child, a
-// child of no match's name, an element in the child, character data outside
-// it but XML 1.0's S, or no child at all is undecided (cvc-accept clauses 1.2
-// and 1.1 for the count). As soon as the child is admitted, the field holds
-// what rawElement makes of its start tag; once its end tag is read, the
-// match's decodeN must accept its character content, which the field's Text
-// then holds as read, the value decodeN returns discarded.
+// or, failing that, of a laxWildcard or a skipWildcard, taken by rawCase, the
+// index match tracking which, -1 before the child and the number of matches
+// for a raw child; a second child, a child neither takes, an element in the
+// child, character data outside it but XML 1.0's S, or no child at all is
+// undecided (cvc-accept clauses 1.2 and 1.1 for the count). As soon as the
+// child is taken, the field holds what rawElement makes of its start tag; once
+// its end tag is read, a match's decodeN must accept its character content,
+// the value decodeN returns discarded, and the field's Text holds that
+// content as read. wildcardContent is a sealed sum, so the switch is STYLE
+// T2's sealed-sum exception.
 func (f fastFunc) wildcardEntry(c wildcardContent) string {
 	var starts, ends strings.Builder
-	for i, m := range c.matches {
-		fmt.Fprintf(&starts, "\t\t\tcase depth == 1 && match == -1 && admitted(n, %q, %q):\n\t\t\t\tmatch = %d\n\t\t\t\tv.%s = rawElement(n)\n", m.name.Space, m.name.Local, i, c.field)
-		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tif _, err := decode%s(content); err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.%s.Content.Text = string(content)\n", i, m.typ, c.field)
+	matches := c.matchList()
+	for i, m := range matches {
+		fmt.Fprintf(&starts, "\t\t\tcase depth == 1 && match == -1 && admitted(n, %q, %q):\n\t\t\t\tmatch = %d\n\t\t\t\tv.%s = rawElement(n)\n", m.name.Space, m.name.Local, i, c.holder())
+		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tif _, err := decode%s(content); err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.%s.Content.Text = string(content)\n", i, m.typ, c.holder())
+	}
+	held := ""
+	switch c := c.(type) {
+	case laxWildcard:
+		held = " and the number of\n\t// matches for a child held raw"
+		starts.WriteString(rawCase(c.raw, laxAttributeTest(c.attributes), len(matches), c.field))
+		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tv.%s.Content.Text = string(content)\n", len(matches), c.field)
+	case skipWildcard:
+		held = " and the number of\n\t// matches for a child held raw"
+		starts.WriteString(rawCase(c.raw, "", len(matches), c.field))
+		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tv.%s.Content.Text = string(content)\n", len(matches), c.field)
 	}
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
@@ -3025,7 +3102,7 @@ func (f fastFunc) wildcardEntry(c wildcardContent) string {
 	// depth is 0 outside the document element, 1 in it and 2 in its child.
 	depth := 0
 	// match is the index, in the order of the wildcard's matches, of the
-	// declaration the child matched, -1 before the child.
+	// declaration the child matched, -1 before the child%[4]s.
 	match := -1
 	var content []byte
 	for {
@@ -3043,7 +3120,54 @@ func (f fastFunc) wildcardEntry(c wildcardContent) string {
 	return v, nil
 }
 `, f.entryHeader("Decode", "decodes"), f.name,
-		childSwitch("match", fmt.Sprintf("\t\t\tcase depth == 0 && admitted(n, %q, %q):\n", f.element.Space, f.element.Local)+starts.String(), ends.String(), entryUndecided))
+		childSwitch("match", fmt.Sprintf("\t\t\tcase depth == 0 && admitted(n, %q, %q):\n", f.element.Space, f.element.Local)+starts.String(), ends.String(), entryUndecided), held)
+}
+
+// rawCase renders the case a laxWildcard's or a skipWildcard's DecodeN takes
+// for the child no match's case took, the index match then set to index and
+// the field holding what rawElement makes of its start tag: a child whose
+// expanded name raw refuses, or whose namespace name raw's namespace test
+// does not admit, returns undecided, and then attributeTest, the statements
+// laxAttributeTest renders or none, runs.
+func rawCase(raw rawChild, attributeTest string, index int, field string) string {
+	var tests []string
+	if len(raw.refused) > 0 {
+		tests = append(tests, "slices.Contains([][2]string{"+quotedNames(raw.refused)+"}, [2]string{n.Name().Space(), n.Name().Local()})")
+	}
+	if refuses := raw.namespaces.refuses("n.Name().Space()"); refuses != "" {
+		tests = append(tests, refuses)
+	}
+	var s strings.Builder
+	s.WriteString("\t\t\tcase depth == 1 && match == -1:\n")
+	if len(tests) > 0 {
+		fmt.Fprintf(&s, "\t\t\t\tif %s {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n", strings.Join(tests, " || "))
+	}
+	s.WriteString(attributeTest)
+	fmt.Fprintf(&s, "\t\t\t\tmatch = %d\n\t\t\t\tv.%s = rawElement(n)\n", index, field)
+	return s.String()
+}
+
+// laxAttributeTest renders the statements a laxWildcard's raw case runs on
+// the child it holds raw: one carrying an attribute in the XML Schema
+// Instance namespace but xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation, or one whose expanded name attributes
+// lists, returns undecided.
+func laxAttributeTest(attributes []xsd.QName) string {
+	listed := ""
+	if len(attributes) > 0 {
+		listed = " || slices.Contains([][2]string{" + quotedNames(attributes) + "}, name)"
+	}
+	return fmt.Sprintf("\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tname := [2]string{a.Name().Space(), a.Name().Local()}\n\t\t\t\t\tif name[0] == xsiNamespace && name[1] != \"schemaLocation\" && name[1] != \"noNamespaceSchemaLocation\"%s {\n\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t}\n\t\t\t\t}\n", listed)
+}
+
+// quotedNames renders names as the elements of a [][2]string literal, each
+// a namespace name and a local name, in order.
+func quotedNames(names []xsd.QName) string {
+	quoted := make([]string, len(names))
+	for i, n := range names {
+		quoted[i] = fmt.Sprintf("{%q, %q}", n.Space, n.Local)
+	}
+	return strings.Join(quoted, ", ")
 }
 
 // useNames renders the arguments after the expanded name that admitted is
@@ -3113,16 +3237,8 @@ func wildcardCases(w *attributeWildcard, attribute, undecided string) string {
 		fmt.Fprintf(&refused, ", [2]string{%q, %q}", n.Space, n.Local)
 	}
 	var test string
-	if !w.others || len(w.except) > 0 {
-		quoted := make([]string, len(w.except))
-		for i, u := range w.except {
-			quoted[i] = strconv.Quote(u)
-		}
-		not := "!"
-		if w.others {
-			not = ""
-		}
-		test = fmt.Sprintf("\t\t\t\t\t\tif %sslices.Contains([]string{%s}, a.Name().Space()) {\n\t\t\t\t\t\t\treturn %s\n\t\t\t\t\t\t}\n", not, strings.Join(quoted, ", "), undecided)
+	if refuses := w.namespaces.refuses("a.Name().Space()"); refuses != "" {
+		test = fmt.Sprintf("\t\t\t\t\t\tif %s {\n\t\t\t\t\t\t\treturn %s\n\t\t\t\t\t\t}\n", refuses, undecided)
 	}
 	return fmt.Sprintf("\t\t\t\t\tcase [2]string{xsiNamespace, \"schemaLocation\"}, [2]string{xsiNamespace, \"noNamespaceSchemaLocation\"}:\n\t\t\t\t\tcase [2]string{xsiNamespace, \"type\"}, [2]string{xsiNamespace, \"nil\"}%s:\n\t\t\t\t\t\treturn %s\n\t\t\t\t\tdefault:\n%s\t\t\t\t\t\tv.%s = append(v.%s, %s{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})\n", refused.String(), undecided, test, w.field, w.field, attribute)
 }
@@ -3998,46 +4114,56 @@ func soleWildcard(t xsd.ComplexType) (xsd.Particle, xsd.Wildcard, bool) {
 
 // wildcardContentOf returns the wildcardContent of t, the governing type of
 // the top-level element declaration whose type the walk named name, where the
-// package doc's "# The Emitter seam" admits it: t, of soleWildcard's shape, is
-// not mixed and has no {open content}, its content particle and its one
-// particle each occur exactly once, that particle's wildcard has {process
-// contents} strict, claimedUses admits its {attribute uses} under b and finds
-// none and no {attribute wildcard}, and at least one top-level element
-// declaration is a match. A declaration is a match where t's Matcher, fresh, attributes
-// its expanded name to the wildcard (cvc-wildcard in full, §3.10.4.1, whatever the
-// wildcard's {namespace constraint}; key-governing-ed's strict-wildcard item then makes
-// it the child's governing declaration, cvc-assess-elt clause 1), admissible admits it
-// and its governing type is a simple type matchContentOf admits, an idIdentity one
-// among them: an ID binds the document element, the validation root, so the decline
-// fastFunction makes of it at a document element does not apply, and an ID item of a
-// list binds nothing (§3.17.5.2 key-eas clause 3). Every other declaration is no match,
-// and a child naming it is undecided. Matches follow e.schema.Elements()' order (STYLE
-// D2). Attribution is a closed sum, so the assertion is STYLE T2's sealed-sum
-// exception.
+// package doc's "# The Emitter seam" admits it as a wildcard wrapper: t, of
+// soleWildcard's shape, is not mixed and has no {open content}, its content
+// particle and its one particle each occur exactly once, and claimedUses
+// admits its {attribute uses} under b and finds none and no {attribute
+// wildcard}. By that particle's wildcard's {process contents}, it is a
+// skipWildcard where skip, a laxWildcard where lax and anyTypeBased reports
+// t, and otherwise a matchWildcard, which needs a match. A declaration is a
+// match of a strict or a lax wildcard where t's Matcher, fresh, attributes its
+// expanded name to the wildcard, admissible admits it and matchContentOf
+// admits its governing type, a simple type, under b, its header rendered
+// against base; an idIdentity one among them, as that section states. A raw
+// child's refused names are listed from e.schema.Elements(), each
+// declaration's name where the wildcard is lax and, where skip, each the
+// Matcher does not attribute, then each of the wildcard's DisallowedNames,
+// first occurrence kept; namespaceTestOf tests any other name. A
+// laxWildcard's attributes are each of e.schema.Attributes()' names outside
+// the XML Schema Instance namespace, which laxAttributeTest tests apart.
+// Matches and names follow the schema's declaration order (STYLE D2).
+// Attribution and {process contents} are closed sums, so the assertion and
+// the switch are STYLE T2's sealed-sum exception.
 func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, name string) (wildcardContent, bool, error) {
 	p, w, ok := soleWildcard(t)
 	content, _ := t.ContentType().(xsd.ElementContent)
-	if !ok || content.Mixed || content.OpenContent != nil || content.Particle.Occurs() != goshape.ExactlyOnce() || p.Occurs() != goshape.ExactlyOnce() || w.ProcessContents() != xsd.ProcessStrict {
-		return wildcardContent{}, false, nil
+	if !ok || content.Mixed || content.OpenContent != nil || content.Particle.Occurs() != goshape.ExactlyOnce() || p.Occurs() != goshape.ExactlyOnce() {
+		return nil, false, nil
 	}
 	uses, wildcard, fields, ok, err := e.claimedUses(t, b, "element-only", name, []string{e.raw.element})
 	if err != nil || !ok || len(uses) > 0 || wildcard != nil {
-		return wildcardContent{}, false, err
+		return nil, false, err
 	}
+	process := w.ProcessContents()
 	var matches []wildcardMatch
+	var refused []xsd.QName
 	for _, d := range e.schema.Elements() {
 		m, ok := e.schema.ContentMatcher(t)
 		if !ok {
-			return wildcardContent{}, false, nil
+			return nil, false, nil
 		}
 		a, ok := m.Next(d.Name())
 		_, wildcard := a.(xsd.Wildcard)
-		if !ok || !wildcard {
+		attributed := ok && wildcard
+		if !attributed || process == xsd.ProcessLax {
+			refused = append(refused, d.Name())
+		}
+		if !attributed || process == xsd.ProcessSkip {
 			continue
 		}
 		td, ok, err := e.admissible(d)
 		if err != nil {
-			return wildcardContent{}, false, err
+			return nil, false, err
 		}
 		st, isSimple := td.(*xsd.SimpleType)
 		if !ok || !isSimple {
@@ -4045,16 +4171,42 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, na
 		}
 		mc, ok, err := e.matchContentOf(d, st, b, base)
 		if err != nil {
-			return wildcardContent{}, false, err
+			return nil, false, err
 		}
 		if ok {
 			matches = append(matches, wildcardMatch{name: d.Name(), typ: e.elements[d.Name()].name, content: mc})
 		}
 	}
-	if len(matches) == 0 {
-		return wildcardContent{}, false, nil
+	for _, n := range w.NamespaceConstraint().DisallowedNames() {
+		if !slices.Contains(refused, n) {
+			refused = append(refused, n)
+		}
 	}
-	return wildcardContent{field: fields[0].name, matches: matches}, true, nil
+	raw := rawChild{refused: refused, namespaces: namespaceTestOf(w.NamespaceConstraint())}
+	field := fields[0].name
+	switch {
+	case process == xsd.ProcessSkip:
+		return skipWildcard{field: field, raw: raw}, true, nil
+	case process == xsd.ProcessLax && anyTypeBased(t):
+		var attributes []xsd.QName
+		for _, d := range e.schema.Attributes() {
+			if d.Name().Space != xsd.XMLSchemaInstanceNS {
+				attributes = append(attributes, d.Name())
+			}
+		}
+		return laxWildcard{field: field, matches: matches, raw: raw, attributes: attributes}, true, nil
+	case len(matches) == 0:
+		return nil, false, nil
+	}
+	return matchWildcard{field: field, matches: matches}, true, nil
+}
+
+// anyTypeBased reports whether t's {base type definition} is xs:anyType, the
+// condition the package doc's "# The Emitter seam" sets a lax wildcard whose
+// DecodeN holds a child raw.
+func anyTypeBased(t xsd.ComplexType) bool {
+	ref, isRef := t.Base().(xsd.TypeDefinitionRef)
+	return isRef && ref.Name == anyTypeName
 }
 
 // matchContentOf returns the matchContent of st, the governing type of d, a
@@ -4349,10 +4501,8 @@ func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, kind, name str
 // declaration names it or none admits it, and the DecodeN leaves a match a
 // declaration names undecided rather than assess it (cvc-assess-attr); and,
 // where w is skip, where AllowsAttributeWildcardName answers false. Any other
-// name's answer is AllowsNamespace's for its namespace name, which answers by
-// membership in Namespaces() alone, so others is its answer for a namespace
-// name neither ·absent· nor a member and except the members, ·absent· first
-// as "", whose answer differs; the record's {variety} is never read.
+// name's answer is AllowsNamespace's for its namespace name, namespaceTestOf's
+// test.
 func (e *emitter) attributeWildcardOf(w xsd.Wildcard, uses []attributeUse, field string) *attributeWildcard {
 	c := w.NamespaceConstraint()
 	listed := c.DisallowedNames()
@@ -4361,7 +4511,7 @@ func (e *emitter) attributeWildcardOf(w xsd.Wildcard, uses []attributeUse, field
 			listed = append(listed, d.Name())
 		}
 	}
-	a := &attributeWildcard{field: field}
+	a := &attributeWildcard{field: field, namespaces: namespaceTestOf(c)}
 	for _, n := range listed {
 		builtin := n.Space == xsd.XMLSchemaInstanceNS && slices.Contains([]string{"type", "nil", "schemaLocation", "noNamespaceSchemaLocation"}, n.Local)
 		if builtin || slices.ContainsFunc(uses, func(u attributeUse) bool { return u.name == n }) {
@@ -4372,19 +4522,46 @@ func (e *emitter) attributeWildcardOf(w xsd.Wildcard, uses []attributeUse, field
 		}
 		a.refused = append(a.refused, n)
 	}
+	return a
+}
+
+// namespaceTestOf returns the namespaceTest of c, AllowsNamespace's answer for
+// every namespace name. AllowsNamespace answers by membership in Namespaces()
+// alone, so others is its answer for a namespace name neither ·absent· nor a
+// member and except the members, ·absent· first as "", whose answer differs;
+// the record's {variety} is never read.
+func namespaceTestOf(c xsd.NamespaceConstraint) namespaceTest {
 	members := append([]xsd.Namespace{xsd.NamespaceName("")}, c.Namespaces()...)
 	other := "urn:goxsd8:other"
 	for slices.Contains(members, xsd.NamespaceName(other)) {
 		other += "x"
 	}
-	a.others = c.AllowsNamespace(xsd.NamespaceName(other))
+	t := namespaceTest{others: c.AllowsNamespace(xsd.NamespaceName(other))}
 	for _, m := range members {
 		uri, _ := m.URI()
-		if c.AllowsNamespace(m) != a.others && !slices.Contains(a.except, uri) {
-			a.except = append(a.except, uri)
+		if c.AllowsNamespace(m) != t.others && !slices.Contains(t.except, uri) {
+			t.except = append(t.except, uri)
 		}
 	}
-	return a
+	return t
+}
+
+// refuses renders the Go boolean expression, over space, a namespace name, ""
+// for an unqualified name, true where t does not admit space, "" where t
+// admits every namespace name.
+func (t namespaceTest) refuses(space string) string {
+	if t.others && len(t.except) == 0 {
+		return ""
+	}
+	quoted := make([]string, len(t.except))
+	for i, u := range t.except {
+		quoted[i] = strconv.Quote(u)
+	}
+	not := "!"
+	if t.others {
+		not = ""
+	}
+	return fmt.Sprintf("%sslices.Contains([]string{%s}, %s)", not, strings.Join(quoted, ", "), space)
 }
 
 // attributeUsesOf returns the attributeUse of each of t's {attribute uses},

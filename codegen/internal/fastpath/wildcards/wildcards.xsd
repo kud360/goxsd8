@@ -6,8 +6,13 @@
      ahead of out and after behind it, and so is nums, a list of xs:int,
      behind it; ref, of xs:IDREF, and refs, of xs:IDREFS, are declarations
      out's wildcard admits but no matches. picky's wildcard admits every name
-     out's does but before's. -->
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+     out's does but before's. lax holds a sequence of one lax wildcard,
+     matching before, after, nums, id and ids; skip one of one skip wildcard
+     admitting every name in a namespace but w:id and w:nope, and undeclared
+     one of one skip wildcard admitting every name no top-level declaration
+     has. n is the top-level attribute declaration a child lax holds raw is
+     tested against. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:w="urn:wildcards">
   <xs:import namespace="urn:wildcards" schemaLocation="ids.xsd"/>
 
   <xs:element name="before" type="xs:string"/>
@@ -39,4 +44,30 @@
       <xs:list itemType="xs:int"/>
     </xs:simpleType>
   </xs:element>
+
+  <xs:element name="lax">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any processContents="lax"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="skip">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any processContents="skip" namespace="##other" notQName="w:id w:nope"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="undeclared">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any processContents="skip" notQName="##defined"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:attribute name="n" type="xs:int"/>
 </xs:schema>
