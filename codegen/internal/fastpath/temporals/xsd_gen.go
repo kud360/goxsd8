@@ -158,6 +158,18 @@ type Agenda struct {
 	Day  *GDay
 }
 
+// Stamp is generated from element {urn:temporals}stamp declared at temporals.xsd:340:3.
+type Stamp DateTimeStamp
+
+// Stamps is generated from element {urn:temporals}stamps declared at temporals.xsd:341:3.
+type Stamps []DateTimeStamp
+
+// Stamped is generated from element {urn:temporals}stamped declared at temporals.xsd:346:3.
+type Stamped struct {
+	At    DateTimeStamp
+	Since *DateTimeStamp
+}
+
 // Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
 // TimezoneOffset is in minutes from UTC, nil when absent.
 type Date struct {
@@ -223,4 +235,16 @@ type GDay struct {
 type GMonth struct {
 	Month          uint8
 	TimezoneOffset *int16
+}
+
+// DateTimeStamp is generated from datatype {http://www.w3.org/2001/XMLSchema}dateTimeStamp.
+// TimezoneOffset is in minutes from UTC.
+type DateTimeStamp struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset int16
 }

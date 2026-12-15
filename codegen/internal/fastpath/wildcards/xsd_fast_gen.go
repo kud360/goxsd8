@@ -10,6 +10,7 @@ import (
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
+	"math/big"
 	"regexp"
 	"slices"
 	"unicode/utf8"
@@ -75,11 +76,14 @@ func DecodeOut(data []byte) (Out, error) {
 			case depth == 1 && match == -1 && admitted(n, "", "nums"):
 				match = 2
 				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
+			case depth == 1 && match == -1 && admitted(n, "", "stamp"):
 				match = 3
 				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
+			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
 				match = 4
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
+				match = 5
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -115,11 +119,16 @@ func DecodeOut(data []byte) (Out, error) {
 				}
 				v.Any.Content.Text = string(content)
 			case 3:
-				if _, err := decodeId(content); err != nil {
+				if _, err := decodeStamp(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
 			case 4:
+				if _, err := decodeId(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 5:
 				if _, err := decodeIds(content); err != nil {
 					return zero, errUndecided
 				}
@@ -153,6 +162,25 @@ func decodeNums(lexical []byte) (Nums, error) {
 		v = append(v, s)
 	}
 	return v, nil
+}
+
+// decodeStamp is generated from element stamp declared at wildcards.xsd:48:3.
+// It collapses the whiteSpace of a lexical of xs:dateTimeStamp, maps it to the
+// unnamed struct of xs:dateTime's fields, tests that value against its type's
+// explicitTimezone facet, then copies its fields to a Stamp.
+func decodeStamp(lexical []byte) (Stamp, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Stamp
+	v, err := parseStamp(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "the dateTime %q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return Stamp{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
 }
 
 // decodeId is generated from element {urn:wildcards}id declared at ids.xsd:8:3.
@@ -227,11 +255,14 @@ func DecodePicky(data []byte) (Picky, error) {
 			case depth == 1 && match == -1 && admitted(n, "", "nums"):
 				match = 1
 				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
+			case depth == 1 && match == -1 && admitted(n, "", "stamp"):
 				match = 2
 				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
+			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
 				match = 3
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
+				match = 4
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -262,11 +293,16 @@ func DecodePicky(data []byte) (Picky, error) {
 				}
 				v.Any.Content.Text = string(content)
 			case 2:
-				if _, err := decodeId(content); err != nil {
+				if _, err := decodeStamp(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
 			case 3:
+				if _, err := decodeId(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 4:
 				if _, err := decodeIds(content); err != nil {
 					return zero, errUndecided
 				}
@@ -316,7 +352,25 @@ func DecodeNums(data []byte) (Nums, error) {
 	return v, nil
 }
 
-// DecodeLax is generated from element lax declared at wildcards.xsd:48:3.
+// DecodeStamp is generated from element stamp declared at wildcards.xsd:48:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeStamp(data []byte) (Stamp, error) {
+	var zero Stamp
+	lexical, _, ok := rootContent(data, "", "stamp")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeStamp(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeLax is generated from element lax declared at wildcards.xsd:50:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -352,14 +406,17 @@ func DecodeLax(data []byte) (Lax, error) {
 			case depth == 1 && match == -1 && admitted(n, "", "nums"):
 				match = 2
 				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
+			case depth == 1 && match == -1 && admitted(n, "", "stamp"):
 				match = 3
 				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
+			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
 				match = 4
 				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
+				match = 5
+				v.Any = rawElement(n)
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
 				}
 				for _, a := range n.Attributes() {
@@ -368,7 +425,7 @@ func DecodeLax(data []byte) (Lax, error) {
 						return zero, errUndecided
 					}
 				}
-				match = 5
+				match = 6
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -404,16 +461,21 @@ func DecodeLax(data []byte) (Lax, error) {
 				}
 				v.Any.Content.Text = string(content)
 			case 3:
-				if _, err := decodeId(content); err != nil {
+				if _, err := decodeStamp(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
 			case 4:
-				if _, err := decodeIds(content); err != nil {
+				if _, err := decodeId(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
 			case 5:
+				if _, err := decodeIds(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 6:
 				v.Any.Content.Text = string(content)
 			}
 		}
@@ -424,7 +486,7 @@ func DecodeLax(data []byte) (Lax, error) {
 	return v, nil
 }
 
-// DecodeSkip is generated from element skip declared at wildcards.xsd:56:3.
+// DecodeSkip is generated from element skip declared at wildcards.xsd:58:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -452,7 +514,7 @@ func DecodeSkip(data []byte) (Skip, error) {
 			switch {
 			case depth == 0 && admitted(n, "", "skip"):
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"urn:wildcards", "id"}, {"urn:wildcards", "nope"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space()) {
+				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"urn:wildcards", "id"}, {"urn:wildcards", "nope"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space()) {
 					return zero, errUndecided
 				}
 				match = 0
@@ -486,7 +548,7 @@ func DecodeSkip(data []byte) (Skip, error) {
 	return v, nil
 }
 
-// DecodeUndeclared is generated from element undeclared declared at wildcards.xsd:64:3.
+// DecodeUndeclared is generated from element undeclared declared at wildcards.xsd:66:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -514,7 +576,7 @@ func DecodeUndeclared(data []byte) (Undeclared, error) {
 			switch {
 			case depth == 0 && admitted(n, "", "undeclared"):
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
 				}
 				match = 0
@@ -583,11 +645,14 @@ func DecodeWrap(data []byte) (Wrap, error) {
 			case depth == 1 && match == -1 && admitted(n, "", "nums"):
 				match = 2
 				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
+			case depth == 1 && match == -1 && admitted(n, "", "stamp"):
 				match = 3
 				v.Any = rawElement(n)
-			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
+			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "id"):
 				match = 4
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:wildcards", "ids"):
+				match = 5
 				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
@@ -623,11 +688,16 @@ func DecodeWrap(data []byte) (Wrap, error) {
 				}
 				v.Any.Content.Text = string(content)
 			case 3:
-				if _, err := decodeId(content); err != nil {
+				if _, err := decodeStamp(content); err != nil {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
 			case 4:
+				if _, err := decodeId(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 5:
 				if _, err := decodeIds(content); err != nil {
 					return zero, errUndecided
 				}
@@ -728,6 +798,185 @@ func decodeNumsItem(lexical []byte) (int32, error) {
 		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
 	}
 	return int32(v), err
+}
+
+// parseStamp is the function an Emitter writes for struct { Year big.Int; Month uint8; Day uint8; Hour uint8; Minute uint8; Second big.Rat; TimezoneOffset *int16 }.
+func parseStamp(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset *int16
+}, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}
+	// reject is the rejection of a lexical outside xs:dateTime's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:dateTime, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	// lit consumes c where it is the next byte, and reports whether it was.
+	lit := func(c byte) bool {
+		if i < len(lexical) && lexical[i] == c {
+			i++
+			return true
+		}
+		return false
+	}
+	// two consumes two digits and returns their value, ok false where the
+	// next two bytes are not both digits.
+	two := func() (uint8, bool) {
+		if len(lexical)-i < 2 || lexical[i] < '0' || lexical[i] > '9' || lexical[i+1] < '0' || lexical[i+1] > '9' {
+			return 0, false
+		}
+		i += 2
+		return (lexical[i-2]-'0')*10 + lexical[i-1] - '0', true
+	}
+	year := i
+	lit('-')
+	digits := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	if n := i - digits; n < 4 || n > 4 && lexical[digits] == '0' {
+		return zero, reject()
+	}
+	// SetString reads every run of digits, so its ok is not read; -0000 reads
+	// as 0000 does.
+	v.Year.SetString(string(lexical[year:i]), 10)
+	// leap is whether the year is a leap year (con-dateTime-dayValue): 400
+	// divides 10000, so its last four digits decide it, whatever its length
+	// and sign.
+	last := int(lexical[i-4]-'0')*1000 + int(lexical[i-3]-'0')*100 + int(lexical[i-2]-'0')*10 + int(lexical[i-1]-'0')
+	leap := last%4 == 0 && (last%100 != 0 || last%400 == 0)
+	if !lit('-') {
+		return zero, reject()
+	}
+	month, ok := two()
+	if !ok || month < 1 || month > 12 {
+		return zero, reject()
+	}
+	v.Month = month
+	if !lit('-') {
+		return zero, reject()
+	}
+	day, ok := two()
+	if !ok || day < 1 || day > 31 {
+		return zero, reject()
+	}
+	// daysIn returns the last day of month.
+	daysIn := func(month uint8) uint8 {
+		switch month {
+		case 4, 6, 9, 11:
+			return 30
+		case 2:
+			if leap {
+				return 29
+			}
+			return 28
+		}
+		return 31
+	}
+	if day > daysIn(v.Month) {
+		return zero, reject()
+	}
+	v.Day = day
+	if !lit('T') {
+		return zero, reject()
+	}
+	hour, ok := two()
+	if !ok || hour > 24 || !lit(':') {
+		return zero, reject()
+	}
+	minute, ok := two()
+	if !ok || minute > 59 || !lit(':') {
+		return zero, reject()
+	}
+	second := i
+	if s, ok := two(); !ok || s > 59 {
+		return zero, reject()
+	}
+	end := i
+	if lit('.') {
+		fraction := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		if i == fraction {
+			return zero, reject()
+		}
+		end = i
+		for lexical[end-1] == '0' {
+			end--
+		}
+		if lexical[end-1] == '.' {
+			end--
+		}
+	}
+	// An endOfDayFrag is 24:00:00 with no nonzero fractional digit.
+	if hour == 24 && (minute != 0 || end != second+2 || lexical[second] != '0' || lexical[second+1] != '0') {
+		return zero, reject()
+	}
+	// SetString reads every secondFrag, so its ok is not read.
+	v.Second.SetString(string(lexical[second:end]))
+	v.Minute = minute
+	if hour < 24 {
+		v.Hour = hour
+	}
+	if hour == 24 {
+		switch {
+		case v.Day < daysIn(v.Month):
+			v.Day++
+		case v.Month < 12:
+			v.Month, v.Day = v.Month+1, 1
+		default:
+			// The next year is read by SetString into a zero big.Int from the
+			// form Canonical renders it in, as the year itself is.
+			var next big.Int
+			next.Add(&v.Year, big.NewInt(1))
+			v.Year = big.Int{}
+			v.Year.SetString(next.String(), 10)
+			v.Month, v.Day = 1, 1
+		}
+	}
+	if i < len(lexical) {
+		var offset int16
+		switch {
+		case lit('Z'):
+		case lit('+'), lit('-'):
+			negative := lexical[i-1] == '-'
+			hours, ok := two()
+			if !ok || hours > 14 || !lit(':') {
+				return zero, reject()
+			}
+			minutes, ok := two()
+			if !ok || minutes > 59 || hours == 14 && minutes != 0 {
+				return zero, reject()
+			}
+			offset = int16(hours)*60 + int16(minutes)
+			if negative {
+				offset = -offset
+			}
+		default:
+			return zero, reject()
+		}
+		v.TimezoneOffset = &offset
+	}
+	if i != len(lexical) {
+		return zero, reject()
+	}
+	return v, nil
 }
 
 // patternId is the pattern facet of one derivation step of a simple type, its

@@ -431,7 +431,10 @@ func TestEmitFastNone(t *testing.T) {
 		{"double enumeration canonical form refused", restrict("xs:double", `<xs:enumeration value="1.50"/>`), value.Override(strict.New(), editedBackend{"double", refusing("1.5E0")})},
 		{"list of float enumeration canonical form refused", restrictList("xs:float", `<xs:enumeration value="1 +INF"/>`), value.Override(strict.New(), editedBackend{"float", refusing("INF")})},
 		{"float nil Emitter", `<xs:element name="s" type="xs:float"/>`, emitterBackend{local: "float"}},
-		{"dateTimeStamp", `<xs:element name="s" type="xs:dateTimeStamp"/>`, strict.New()},
+		{"dateTimeStamp pattern", restrict("xs:dateTimeStamp", `<xs:pattern value=".*Z"/>`), strict.New()},
+		{"dateTimeStamp bound", restrict("xs:dateTimeStamp", `<xs:minInclusive value="2000-01-01T00:00:00Z"/>`), strict.New()},
+		{"dateTimeStamp enumeration", restrict("xs:dateTimeStamp", `<xs:enumeration value="2000-01-01T00:00:00Z"/>`), strict.New()},
+		{"list of dateTimeStamp enumeration", restrictList("xs:dateTimeStamp", `<xs:enumeration value="2000-01-01T00:00:00Z"/>`), strict.New()},
 		{"duration bound canonical form refused", restrict("xs:duration", `<xs:minExclusive value="P12M"/>`), value.Override(strict.New(), editedBackend{"duration", refusing("P1Y")})},
 		{"duration bound no Canonical", restrict("xs:duration", `<xs:maxInclusive value="P1Y"/>`), value.Override(strict.New(), editedBackend{"duration", canonicalBy(nil)})},
 		{"duration enumeration canonical form refused", restrict("xs:duration", `<xs:enumeration value="P12M"/>`), value.Override(strict.New(), editedBackend{"duration", refusing("P1Y")})},
@@ -1984,12 +1987,12 @@ func TestFoldMembersDeclaringMapping(t *testing.T) {
 // it admits exactly the sixteen of scalars, string, bool, big.Rat, big.Int,
 // the eight sized integers, hexBinary's and base64Binary's []byte and
 // float's float32 and double's float64, each with the Go type Scalar gives
-// it, and the eleven of datatypes, the three duration and the date and time
+// it, and the twelve of datatypes, the three duration and the date and time
 // datatype structs, each with the unnamed struct Struct gives it, and
-// strict's Emitter of its datatype emits a function for that struct; and it
-// declines every other value, dateTimeStamp's, QName's and
-// precisionDecimal's datatype structs and every value no constant names
-// among them.
+// dateTimeStamp's, with dateTime's, and strict's Emitter of its datatype
+// emits a function for that struct; and it declines every other value,
+// QName's and precisionDecimal's datatype structs and every value no
+// constant names among them.
 func TestFastTarget(t *testing.T) {
 	scalars := []goshape.Atomic{
 		goshape.AtomicString, goshape.AtomicBool, goshape.AtomicBigRat, goshape.AtomicBigInt,
@@ -1999,7 +2002,7 @@ func TestFastTarget(t *testing.T) {
 	}
 	datatypes := []goshape.Atomic{
 		goshape.AtomicDuration, goshape.AtomicDayTimeDuration, goshape.AtomicYearMonthDuration, goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,
-		goshape.AtomicGYear, goshape.AtomicGMonthDay, goshape.AtomicGDay, goshape.AtomicGMonth,
+		goshape.AtomicGYear, goshape.AtomicGMonthDay, goshape.AtomicGDay, goshape.AtomicGMonth, goshape.AtomicDateTimeStamp,
 	}
 	count := 0
 	for i := range 256 {
@@ -2008,6 +2011,9 @@ func TestFastTarget(t *testing.T) {
 		want, wanted := a.Scalar()
 		if slices.Contains(datatypes, a) {
 			want, wanted = a.Struct()
+		}
+		if a == goshape.AtomicDateTimeStamp {
+			want, wanted = goshape.AtomicDateTime.Struct()
 		}
 		if !slices.Contains(scalars, a) && !slices.Contains(datatypes, a) {
 			wanted = false
@@ -2309,7 +2315,7 @@ func TestEmitFastAliasedDatatypes(t *testing.T) {
 		{"guard: restricted simple date", `<xs:element name="e"><xs:simpleType><xs:restriction base="xs:date"><xs:minInclusive value="2000-01-01"/></xs:restriction></xs:simpleType></xs:element>`, "", nil},
 		{"guard: child xs:integer, own o's ref", of("xs:integer"), ref, []string{"func DecodeO(data []byte) (O, error) {"}},
 	}
-	for _, typ := range []string{"xs:dateTime", "xs:time", "xs:gYearMonth", "xs:gYear", "xs:gMonthDay", "xs:gDay", "xs:gMonth", "xs:dayTimeDuration", "xs:yearMonthDuration"} {
+	for _, typ := range []string{"xs:dateTime", "xs:time", "xs:gYearMonth", "xs:gYear", "xs:gMonthDay", "xs:gDay", "xs:gMonth", "xs:dayTimeDuration", "xs:yearMonthDuration", "xs:dateTimeStamp"} {
 		rows = append(rows, row{"child " + typ, of(typ), "", nil})
 	}
 	for _, tc := range rows {

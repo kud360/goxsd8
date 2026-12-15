@@ -1143,9 +1143,10 @@
 //   - a simple type of {variety} atomic whose Go type is over bool, big.Int,
 //     big.Rat, []byte, float32, float64 or a sized integer, int8 to uint64,
 //     or is the datatype struct of xs:duration, xs:dayTimeDuration,
-//     xs:yearMonthDuration, xs:dateTime, xs:time, xs:date, xs:gYearMonth,
-//     xs:gYear, xs:gMonthDay, xs:gDay or xs:gMonth, or whose {primitive type
-//     definition} is xs:string or xs:anyURI;
+//     xs:yearMonthDuration or xs:dateTimeStamp, or a date or time datatype
+//     struct, xs:dateTime's, xs:time's, xs:date's, xs:gYearMonth's,
+//     xs:gYear's, xs:gMonthDay's, xs:gDay's or xs:gMonth's, or whose
+//     {primitive type definition} is xs:string or xs:anyURI;
 //   - a simple type of {variety} list whose {item type definition} is a leaf
 //     type and whose facets are none but a whiteSpace collapse, a pattern
 //     each of whose values regex.Translate translates and whose translations,
@@ -1157,8 +1158,8 @@
 //     over big.Int, to a canonical integer the Go type holds over a sized
 //     integer, to a canonical decimal over big.Rat, to a form that mapping's
 //     Parse accepts and its Canonical renders back with no error over
-//     []byte, float32, float64 and the datatype struct of xs:duration or of
-//     a date or time type, and to any string for a type whose {primitive
+//     []byte, float32, float64, xs:duration's datatype struct and a date or
+//     time datatype struct, and to any string for a type whose {primitive
 //     type definition} is xs:string or xs:anyURI; or
 //   - a complex type with no {assertions} (cvc-complex-type clause 6),
 //     whose {attribute uses}, none or any number, each have no effective
@@ -1182,7 +1183,9 @@
 // of each such type but a list, and of a list's {item type definition}, carries an Emitter that
 // emits a function literal for that type's Go type, string for a type whose {primitive type definition}
 // is xs:string or xs:anyURI and, for a datatype struct, the unnamed struct of its fields, which the
-// struct xsd_gen.go declares converts from, importing nothing beyond the standard library and xsderr.
+// struct xsd_gen.go declares converts from, but for xs:dateTimeStamp's the unnamed struct of
+// xs:dateTime's fields, which its chain narrows to xs:dateTimeStamp's (below), importing nothing
+// beyond the standard library and xsderr.
 //
 // A nested type is a complex type the third bullet admits with empty content and no {attribute
 // wildcard}, or with element-only content each of whose particles' governing type is a leaf type, so
@@ -1273,7 +1276,10 @@
 // beyond that mapping's capacity (Datatypes §5.4, value.Mapping) declining the type as a form that
 // mapping's Parse rejects does; and one over a date or time datatype struct none but those and an
 // explicitTimezone optional, which, as a whiteSpace collapse does, fails no value (Datatypes §4.3.6,
-// §4.3.14.3 clause 3), so an explicitTimezone required or prohibited declines it. One over a sized
+// §4.3.14.3 clause 3), so an explicitTimezone required or prohibited declines it; and one over
+// xs:dateTimeStamp's datatype struct none but a whiteSpace collapse and an explicitTimezone required,
+// the two Datatypes §3.4.28.2 fixes and timezone-valid-restriction (§4.3.14.4) keeps on every type
+// derived from it, so a pattern, a bound and an enumeration decline it. One over a sized
 // integer must have no facet but a whiteSpace collapse, a pattern, fractionDigits 0, totalDigits,
 // minExclusive, maxExclusive and an enumeration, and at least one minInclusive and one maxInclusive, an
 // exclusive bound counting toward neither; one over big.Int the same facets but for the inclusive
@@ -1331,11 +1337,16 @@
 // datatype struct, the Emitter's function, whose value, the unnamed struct of its fields, the chain
 // converts to the type xsd_gen.go declares for an element whose governing type it is, and returns as it
 // is for a complex type's child or attribute and for a list's item, whose field or list takes it by
-// assignment whichever package declares the struct, and then, for a date or time datatype struct, a
-// stage per minInclusive, minExclusive, maxInclusive, maxExclusive and enumeration, in {facets} order,
-// comparing that value with the bound's {value}, or with each member, mapped from its canonical form by
-// the same function when the package initializes, in the order of Datatypes §D.2.1 on their
-// timeOnTimeline (§E.3.4), exact for any year, so that where exactly one of the two has a
+// assignment whichever package declares the struct, but, for xs:dateTimeStamp's, that function
+// returns the unnamed struct of xs:dateTime's fields, a stage then charges cvc-explicitTimezone-valid
+// (Datatypes §4.3.14.3 clause 1) where that value has no timezoneOffset, after the function's own
+// cvc-datatype-valid, as codec's runtime path charges both, and the chain then builds the unnamed
+// struct of xs:dateTimeStamp's fields from its fields, the timezoneOffset its pointer's value, which
+// it converts or returns as it would the function's value, and then, for a date or time datatype
+// struct, a stage per minInclusive, minExclusive, maxInclusive, maxExclusive and enumeration, in
+// {facets} order, comparing that value with the bound's {value}, or with each member, mapped from its
+// canonical form by the same function when the package initializes, in the order of Datatypes §D.2.1 on
+// their timeOnTimeline (§E.3.4), exact for any year, so that where exactly one of the two has a
 // timezoneOffset, the order is the one imputing both +14:00 and -14:00 to the other gives, and where the
 // two imputations give different orders the value is incomparable with the {value} or the member, fails
 // the bound, charged its rule (cvc-minInclusive-valid, cvc-minExclusive-valid, cvc-maxInclusive-valid,
