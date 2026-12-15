@@ -1033,14 +1033,13 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 // particle, a nested type's particle or attribute use, a list's item, a
 // strict wildcard wrapper's atomic or list match or a lax one's atomic or
 // list match, keeps rand, and xs:string's declaration gets no DecodeS, and
-// the wrapper no match s. An Emit function
-// importing both math/rand and crypto/rand declines its root alone. A
-// literal reached again, a restriction u of xs:boolean whose Emitter returns
-// xs:boolean's literal with crypto/rand added, is not judged again, since the
-// fast file renders it once under the imports it was first reached with, so
-// DecodeE stays. An EmitAppend function no AppendN calls is not reached: with
-// no namespace name, xs:boolean's, importing crypto/rand, leaves a later
-// xs:string root importing math/rand its DecodeS.
+// the wrapper no match s. An Emit function importing both math/rand and
+// crypto/rand declines its root alone. A literal reached again, a restriction u
+// of xs:boolean whose Emitter returns xs:boolean's literal with crypto/rand
+// added, is not judged again, since the fast file renders it once under the
+// imports it was first reached with, so DecodeE stays. An EmitAppend function no
+// AppendN calls is not reached: with no namespace name, xs:boolean's, importing
+// crypto/rand, leaves a later xs:string root importing math/rand its DecodeS.
 func TestEmitFastEmitterImportNames(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	const appendFn = "func(dst []byte, v bool) []byte {\n\t_ = rand.Reader\n\treturn strconv.AppendBool(dst, v)\n}"
