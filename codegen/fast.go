@@ -4519,9 +4519,10 @@ func patternOf(values []string) (*regexp.Regexp, fastdecline.Condition) {
 }
 
 // memberLeaf returns the leafStages of td, the type of an elementOnly's, a
-// choiceContent's, a nestedVariety's or an emptyContent's member or a
-// listRoot's {item type definition}, where the package doc's "# The
-// Emitter seam" admits it: atomicLeaf's leaf and stages for a simple type.
+// choiceContent's, a nestedVariety's or an emptyContent's member, an
+// attributeWildcard's match or a listRoot's {item type definition}, where
+// the package doc's "# The Emitter seam" admits it: atomicLeaf's leaf and
+// stages for a simple type.
 func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages, fastdecline.Condition, error) {
 	st, isSimple := td.(*xsd.SimpleType)
 	if !isSimple {
@@ -5199,13 +5200,14 @@ func (e *emitter) attributeWildcardOf(w xsd.Wildcard, uses []attributeUse, field
 // attributeMatchOf returns the attributeMatch of n, a name listed for w, a
 // lax or strict {attribute wildcard}, matched true, where n is a declared
 // match the package doc's "# The Emitter seam" admits for an {attribute
-// wildcard}, its conditions tested in this order: AllowsAttributeWildcardName
-// for w and n, e.schema.Attribute for n, the declaration's ValueConstraint,
-// and memberLeaf under b, whose Condition must be zero and whose leaf's
-// identity role noIdentity; matched is false for any other n, and where
-// atomicLeaf's error wraps errUnclaimed, so a name it refuses never declines
-// the type. Its error is a declaration whose {type definition} does not
-// resolve, or any other memberLeaf error.
+// wildcard}, its conditions tested in this order: e.schema.Attribute for n,
+// AllowsAttributeWildcardName for w and n, the declaration's
+// ValueConstraint, ResolvedType of its {type definition}, and memberLeaf
+// under b, whose Condition must be zero and whose leaf's identity role
+// noIdentity; matched is false for any other n, and where atomicLeaf's error
+// wraps errUnclaimed, so a name it refuses never declines the type. Its error
+// is a declaration whose {type definition} does not resolve, or any other
+// memberLeaf error.
 func (e *emitter) attributeMatchOf(w xsd.Wildcard, n xsd.QName, b value.Backend) (m attributeMatch, matched bool, err error) {
 	d, declared := e.schema.Attribute(n)
 	if !declared || !e.schema.AllowsAttributeWildcardName(w, n) {
