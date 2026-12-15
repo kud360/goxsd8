@@ -339,7 +339,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"abstract type", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType>`, strict.New()},
 		{"mixed", elementOnlyDecl(` mixed="true"`, child, attribute), strict.New()},
 		{"assertion on complex", elementOnlyDecl("", child, attribute+`<xs:assert test="true()"/>`), strict.New()},
-		{"attribute wildcard", elementOnlyDecl("", child, attribute+`<xs:anyAttribute/>`), strict.New()},
 		{"open content", `<xs:element name="o"><xs:complexType><xs:openContent><xs:any/></xs:openContent><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
 		{"type table error", `<xs:element name="b" type="xs:boolean"><xs:alternative test="true()" type="xs:error"/></xs:element>`, strict.New()},
 		{"abstract type one member", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType><xs:complexType name="M"><xs:complexContent><xs:restriction base="T"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:restriction></xs:complexContent></xs:complexType>`, strict.New()},
@@ -753,8 +752,10 @@ var appendLines = []string{
 // child and then second, and the row's uses, under strict's backend, gets the
 // entry DecodeO in each namespace layout, and the entry AppendO in
 // readmeLayout of child and attribute alone, never of no use, two uses, a
-// required one or a particle occurring other than 1..unbounded; the
-// whitespace stage is not written, since no function calls it.
+// required one, an {attribute wildcard} beside them or a particle occurring
+// other than 1..unbounded; the whitespace stage is not written, since no
+// function calls it. The attribute wildcard row fails under the mutation that
+// drops appends' wildcard test.
 func TestEmitFastElementOnly(t *testing.T) {
 	decode := []string{"func DecodeO(data []byte) (O, error) {", "func parseO(lexical []byte) (string, error) {", "func whiteSpaceOnly(data string) bool {"}
 	for _, tc := range []struct {
@@ -767,6 +768,7 @@ func TestEmitFastElementOnly(t *testing.T) {
 		{"README, no attribute", readmeLayout, child, "", false},
 		{"README, two attributes", readmeLayout, child, attribute + `<xs:attribute name="l" type="xs:string"/>`, false},
 		{"README, required attribute", readmeLayout, child, `<xs:attribute name="k" type="xs:string" use="required"/>`, false},
+		{"README, attribute wildcard", readmeLayout, child, attribute + `<xs:anyAttribute/>`, false},
 		{"README, child 0..1", readmeLayout, `<xs:element name="i" type="xs:string" minOccurs="0"/>`, attribute, false},
 		{"README, child 1..1", readmeLayout, `<xs:element name="i" type="xs:string"/>`, attribute, false},
 		{"README, child 0..unbounded", readmeLayout, `<xs:element name="i" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>`, attribute, false},
@@ -1248,7 +1250,6 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="mx"><xs:complexType mixed="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="two"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="min"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean" minOccurs="2" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="aw"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:anyAttribute/></xs:complexType></xs:element>
   <xs:element name="as"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element>
 </xs:schema>`
 
@@ -1278,7 +1279,6 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "mx"}, Condition: fastdecline.SequenceMixed},
 		{Element: xsd.QName{Local: "two"}, Condition: fastdecline.ParticleMaxOccurs},
 		{Element: xsd.QName{Local: "min"}, Condition: fastdecline.ParticleMinOccurs},
-		{Element: xsd.QName{Local: "aw"}, Condition: fastdecline.ElementOnlyAttributeWildcard},
 		{Element: xsd.QName{Local: "as"}, Condition: fastdecline.Assertions},
 	}
 	if !slices.Equal(got, want) {
@@ -2686,7 +2686,7 @@ func TestEmitFastAliasedDatatypes(t *testing.T) {
 
 // TestEmitFastAliasedWildcard pins the wildcard wrapper paragraph's import
 // sentence: of a w both targets take from shared.xsd, a wrapper or a type of
-// empty content with an {attribute wildcard}, a's package holds DecodeW and
+// empty or element-only content with an {attribute wildcard}, a's package holds DecodeW and
 // c's, aliasing W, holds none, since the raw-content structs W's field holds are a's.
 // Beside its own y of xs:int, c either declares no AnyElement and AnyAttribute or,
 // its z of xs:anyType needing them, declares its own; rendering c a DecodeW leaves
@@ -2697,6 +2697,7 @@ func TestEmitFastAliasedDatatypes(t *testing.T) {
 func TestEmitFastAliasedWildcard(t *testing.T) {
 	const q = `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`
 	const wrapper, anyAttribute = `<xs:sequence>` + strictAny + `</xs:sequence>`, `<xs:anyAttribute processContents="skip"/>`
+	const elementOnly = `<xs:sequence><xs:element name="e" type="xs:boolean"/></xs:sequence>`
 	for _, tc := range []struct {
 		name, w, shared, c string
 		lines              []string
@@ -2706,6 +2707,10 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 		{"match name unreserved", wrapper, `<xs:element name="oQ" type="xs:ID"/>`, elementOnlyDecl("", q, ""), []string{"func decodeOQ(lexical []byte) (int32, error) {"}},
 		{"attribute wildcard, no raw-content structs", anyAttribute, "", "", nil},
 		{"attribute wildcard, raw-content structs of its own", anyAttribute, "", `<xs:element name="z" type="xs:anyType"/>`, nil},
+		// The element-only rows fail under the mutation of renderFast's
+		// rendered that tests an emptyContent's attributeWildcard alone.
+		{"element-only attribute wildcard, no raw-content structs", elementOnly + anyAttribute, "", "", nil},
+		{"element-only attribute wildcard, raw-content structs of its own", elementOnly + anyAttribute, "", `<xs:element name="z" type="xs:anyType"/>`, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			docs := []schemaDoc{

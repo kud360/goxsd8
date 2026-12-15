@@ -66,7 +66,6 @@ const (
 	WildcardNoMatch
 	MatchIDREF
 	MatchENTITY
-	ElementOnlyAttributeWildcard
 	NestedAnonymous
 	NestedAnyType
 	NestedEmptyAttributeWildcard
@@ -214,7 +213,6 @@ var labels = [...]string{
 	WildcardNoMatch:              "wildcardContentOf: a strict or lax wildcard with no match",
 	MatchIDREF:                   "matchContentOf: a match of role xs:IDREF",
 	MatchENTITY:                  "matchContentOf: a match of role xs:ENTITY",
-	ElementOnlyAttributeWildcard: "elementOnlyOf: an {attribute wildcard}",
 	NestedAnonymous:              "nestedChildOf: an anonymous complex type of an inline declaration",
 	NestedAnyType:                "nestedChildOf: xs:anyType itself",
 	NestedEmptyAttributeWildcard: "nestedChildOf: empty content with an {attribute wildcard}",

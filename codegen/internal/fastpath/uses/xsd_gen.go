@@ -27,3 +27,43 @@ type Reqs struct {
 	R string
 	S string
 }
+
+// Wild is generated from element {urn:uses}wild declared at uses.xsd:38:3.
+type Wild struct {
+	A            []string
+	K            *string
+	AnyAttribute []AnyAttribute
+}
+
+// AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+// Text is the characters before the first of Children, "" for none.
+type AnyType struct {
+	Attributes []AnyAttribute
+	Namespaces []AnyNamespace
+	Text       string
+	Children   []AnyChild
+}
+
+// AnyAttribute is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+type AnyAttribute struct {
+	Space, Local, Value string
+}
+
+// AnyChild is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+// Tail is the characters after Element, before the next child or the end.
+type AnyChild struct {
+	Element AnyElement
+	Tail    string
+}
+
+// AnyElement is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+type AnyElement struct {
+	Space, Local string
+	Content      AnyType
+}
+
+// AnyNamespace is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+// Prefix is "" for the default namespace; Space is the namespace name.
+type AnyNamespace struct {
+	Prefix, Space string
+}
