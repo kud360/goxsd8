@@ -1216,18 +1216,18 @@
 // it or charges it. Of a lax wildcard on a type whose {base type definition} is xs:anyType, a child
 // naming a top-level declaration that is no match is undecided, and a child naming none is laxly
 // assessed against xs:anyType (cvc-assess-elt clause 3.3, key-lva) and held raw where the wildcard
-// admits its expanded name and it carries no attribute a top-level attribute declaration names and
-// none in the XML Schema Instance namespace but xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation, any of which would be assessed (cvc-assess-attr,
-// key-governing-type-elem clause 8), and undecided otherwise. Of a skip wildcard, which has no
-// match, a child the wildcard admits is not assessed (cvc-assess-elt clause 2, key-governing-ed
-// clause 4.1), its attributes and xsi:type included (key-governing-type-elem clause 5), and is held
-// raw, and any other is undecided. The answer to whether a wildcard admits a name is fixed at
-// generation time: xsd.Schema.ContentMatcher's for a name a top-level element declaration has, and,
-// for any other, whether the name is no {disallowed names} member and its namespace name is one the
-// {namespace constraint} allows. A package that imports the declaration of a wildcard wrapper, or
-// of a type the next paragraph admits an {attribute wildcard} on, from an earlier target holds no
-// DecodeN of it; the earlier target's package does.
+// admits its expanded name and, xsi:schemaLocation and xsi:noNamespaceSchemaLocation aside, it
+// carries no attribute a top-level attribute declaration names, xsi:nil among them
+// (cvc-assess-attr), no xsi:type (key-governing-type-elem clause 8) and, conservatively, no other
+// attribute in the XML Schema Instance namespace, and undecided otherwise. Of a skip wildcard,
+// which has no match, a child the wildcard admits is not assessed (cvc-assess-elt clause 2,
+// key-governing-ed clause 4.1), its attributes and xsi:type included (key-governing-type-elem
+// clause 5), and is held raw, and any other is undecided. The answer to whether a wildcard admits a
+// name is fixed at generation time: xsd.Schema.ContentMatcher's for a name a top-level element
+// declaration has, and, for any other, whether the name is no {disallowed names} member and its
+// namespace name is one the {namespace constraint} allows. A package that imports the declaration
+// of a wildcard wrapper, or of a type the next paragraph admits an {attribute wildcard} on, from an
+// earlier target holds no DecodeN of it; the earlier target's package does.
 //
 // An {attribute wildcard} is admitted on a document element's complex type of empty content alone,
 // whatever its {process contents} and {namespace constraint} (§3.10.1). A DecodeN decides an
