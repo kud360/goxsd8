@@ -1028,7 +1028,9 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 // literal reached again, a restriction u of xs:boolean whose Emitter returns
 // xs:boolean's literal with crypto/rand added, is not judged again, since the
 // fast file renders it once under the imports it was first reached with, so
-// DecodeE stays.
+// DecodeE stays. An EmitAppend function no AppendN calls is not reached: with
+// no namespace name, xs:boolean's, importing crypto/rand, leaves a later
+// xs:string root importing math/rand its DecodeS.
 func TestEmitFastEmitterImportNames(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	const appendFn = "func(dst []byte, v bool) []byte {\n\t_ = rand.Reader\n\treturn strconv.AppendBool(dst, v)\n}"
@@ -1036,6 +1038,7 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		return emitterBackend{"boolean", appendingEmitter{importingEmitter{boolean.Emitter, path, "rand.Int"}, appendFn, []string{"crypto/rand", "strconv"}}}
 	}
 	randString := emitterBackend{"string", importingEmitter{stringEmitter(t), "crypto/rand", "rand.Reader"}}
+	appendOnly := value.Override(value.Override(strict.New(), emitterBackend{"boolean", appendingEmitter{boolean.Emitter, appendFn, []string{"crypto/rand", "strconv"}}}), emitterBackend{"string", importingEmitter{stringEmitter(t), "math/rand", "rand.Int"}})
 	uBoolean := boolean
 	uBoolean.Emitter = importingEmitter{importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}, "crypto/rand", ""}
 	both := func(path string) value.Backend {
@@ -1067,6 +1070,8 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		{"empty content, then a root", none, emptyDecl(boolAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"nested empty type's use, then a root", none, nestedDecl(boolAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"one function, both paths", none, b + s, value.Override(strict.New(), emitterBackend{"boolean", importingEmitter{importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}, "crypto/rand", ""}}), []string{decode("S")}, []string{decode("B"), "func parseB("}},
+		{"root without AppendB, then a root", none, b + s, appendOnly, []string{decode("B"), decode("S")}, nil},
+		{"element-only without AppendO, then a root", none, elementOnlyDecl("", boolChild, boolAttribute) + s, appendOnly, []string{decode("O"), decode("S")}, nil},
 		{"one literal reached twice", none, b + `<xs:simpleType name="u"><xs:restriction base="xs:boolean"/></xs:simpleType><xs:element name="e" type="u"/>`, value.Override(value.Override(strict.New(), randBool("math/rand")), namedBackend{xsd.QName{Local: "u"}, uBoolean}), []string{decode("B"), decode("E")}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
