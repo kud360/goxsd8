@@ -7,11 +7,11 @@
      behind it; ref, of xs:IDREF, and refs, of xs:IDREFS, are declarations
      out's wildcard admits but no matches. picky's wildcard admits every name
      out's does but before's. lax holds a sequence of one lax wildcard,
-     matching before, after, nums and id; skip one of one skip wildcard
-     admitting every name in a namespace but w:id and w:nope, and undeclared one of one
-     skip wildcard admitting every name no top-level declaration has. n is the
-     top-level attribute declaration a child lax holds raw is tested
-     against. -->
+     matching before, after, nums, id and ids; skip one of one skip wildcard
+     admitting every name in a namespace but w:id and w:nope, and undeclared
+     one of one skip wildcard admitting every name no top-level declaration
+     has. n is the top-level attribute declaration a child lax holds raw is
+     tested against. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:w="urn:wildcards">
   <xs:import namespace="urn:wildcards" schemaLocation="ids.xsd"/>
 

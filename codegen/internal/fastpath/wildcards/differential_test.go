@@ -147,8 +147,9 @@ var laxRows = []documentRow{
 	// A child naming no declaration, laxly assessed against xs:anyType
 	// (cvc-assess-elt clause 3.3, key-lva), held raw with its Text.
 	{`<lax><zzz>t</zzz></lax>`, ""},
-	// Its attributes and bindings, neither named by a top-level attribute
-	// declaration nor in the XML Schema Instance namespace, held raw.
+	// Its attributes and bindings held raw: k and p:k, which no top-level
+	// attribute declaration names, and xsi:schemaLocation, which the raw
+	// case passes over.
 	{`<lax` + xsiBinding + `><p:zzz xmlns:p="urn:p" k="1" p:k="2" xsi:schemaLocation="urn:p p.xsd"/></lax>`, ""},
 	// A top-level attribute declaration's name, its value invalid
 	// (cvc-attribute): dropping the attribute list from DecodeLax's raw
