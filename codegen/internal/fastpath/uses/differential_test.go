@@ -36,6 +36,7 @@ const (
 	reqTag  = `<req xmlns="urn:uses"`
 	reqsTag = `<reqs xmlns="urn:uses"`
 	wildTag = `<wild xmlns="urn:uses"`
+	laxTag  = `<laxWild xmlns="urn:uses"`
 )
 
 // documentRow is one document TestDecode compares an entry and codec.Decode
@@ -152,6 +153,24 @@ var wildRows = []documentRow{
 // wildValid and wildInvalid are wildRows' valid and invalid documents.
 const wildValid, wildInvalid = 5, 3
 
+// laxWildRows are laxWild's documents, whose type has no attribute use and
+// an {attribute wildcard} of {namespace constraint} any and {process
+// contents} lax, so that u:g, which the top-level declaration of xs:int
+// names, is a declared match its DecodeN checks against xs:int (cvc-attribute
+// clause 3) and holds raw, as an emptyContent's does.
+var laxWildRows = []documentRow{
+	{laxTag + ` h="1"><a/></laxWild>`, ""},
+	// A declared match held raw: deciding declared matches on the empty arm
+	// alone, or holding the value its function maps it to, 5, fails it.
+	{laxTag + ` xmlns:u="urn:uses" u:g=" 5"><a/></laxWild>`, ""},
+	// A value xs:int rejects: dropping the match's value check decides it.
+	{laxTag + ` xmlns:u="urn:uses" u:g="x"><a/></laxWild>`, "cvc-attribute"},
+}
+
+// laxWildValid and laxWildInvalid are laxWildRows' valid and invalid
+// documents.
+const laxWildValid, laxWildInvalid = 2, 1
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -210,13 +229,14 @@ func entryOf[T any](name string, decode func([]byte) (T, error), rows []document
 	}}
 }
 
-// entries are the five entries, in uses.xsd's order.
+// entries are the six entries, in uses.xsd's order.
 var entries = []entry{
 	entryOf("zero", DecodeZero, zeroRows, zeroValid, zeroInvalid),
 	entryOf("two", DecodeTwo, twoRows, twoValid, twoInvalid),
 	entryOf("req", DecodeReq, reqRows, reqValid, reqInvalid),
 	entryOf("reqs", DecodeReqs, reqsRows, reqsValid, reqsInvalid),
 	entryOf("wild", DecodeWild, wildRows, wildValid, wildInvalid),
+	entryOf("laxWild", DecodeLaxWild, laxWildRows, laxWildValid, laxWildInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
@@ -368,6 +388,7 @@ func TestDecodeAllocs(t *testing.T) {
 		{"req", reqTag + ` r="y" k="x"><a>1</a><a>2</a></req>`, func(s *xsd.Schema, d []byte) (float64, float64) { return allocsOf(s, DecodeReq, d) }, 59},
 		{"reqs", reqsTag + ` r="x" s="y"><a>1</a><a>2</a></reqs>`, func(s *xsd.Schema, d []byte) (float64, float64) { return allocsOf(s, DecodeReqs, d) }, 58},
 		{"wild", wildTag + ` k="u" x="1"><a>1</a><a>2</a></wild>`, func(s *xsd.Schema, d []byte) (float64, float64) { return allocsOf(s, DecodeWild, d) }, 59},
+		{"laxWild", laxTag + ` xmlns:u="urn:uses" u:g="1"><a>1</a><a>2</a></laxWild>`, func(s *xsd.Schema, d []byte) (float64, float64) { return allocsOf(s, DecodeLaxWild, d) }, 61},
 	} {
 		fast, runtime := tc.allocs(schema, []byte(tc.doc))
 		if fast != tc.want || fast >= runtime {

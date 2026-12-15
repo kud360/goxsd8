@@ -4,11 +4,13 @@ package uses
 
 import (
 	"bytes"
+	"cmp"
 	"errors"
 	"fmt"
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
+	"regexp"
 	"slices"
 	"unicode/utf8"
 )
@@ -355,12 +357,87 @@ func DecodeWild(data []byte) (Wild, error) {
 						}
 						v.K = &s
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:uses", "g"}:
 						return zero, errUndecided
 					default:
 						if !slices.Contains([]string{"", "urn:b"}, a.Name().Space()) {
 							return zero, errUndecided
 						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					}
+				}
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:uses", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseZero(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeLaxWild is generated from element {urn:uses}laxWild declared at uses.xsd:48:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLaxWild(data []byte) (LaxWild, error) {
+	var zero, v LaxWild
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && n.Name().Space() == "urn:uses" && n.Name().Local() == "laxWild":
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
+						return zero, errUndecided
+					case [2]string{"urn:uses", "g"}:
+						if _, err := decodeLaxWildAnyAttribute([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					}
 				}
@@ -414,6 +491,80 @@ func parseZero(lexical []byte) (string, error) {
 	return string(lexical), nil
 }
 
+// parseLaxWild is the function an Emitter writes for int32.
+func parseLaxWild(lexical []byte) (int32, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
+	// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
+	i, negative := 0, false
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		negative = lexical[i] == '-'
+		i++
+	}
+	start := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	digits, fraction := lexical[start:i], lexical[i:i]
+	if i < len(lexical) && lexical[i] == '.' {
+		i++
+		point := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		fraction = lexical[point:i]
+	}
+	if i != len(lexical) || len(digits)+len(fraction) == 0 {
+		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	for _, c := range fraction {
+		if c != '0' {
+			return 0, fmt.Errorf("%q has a nonzero fractional digit, so no int32 holds its value", lexical)
+		}
+	}
+	limit := uint64(2147483647)
+	if negative {
+		limit = 2147483648
+	}
+	var magnitude uint64
+	for _, c := range digits {
+		d := uint64(c - '0')
+		if d > limit || magnitude > (limit-d)/10 {
+			return 0, fmt.Errorf("%q is outside the range of int32", lexical)
+		}
+		magnitude = magnitude*10 + d
+	}
+	if negative {
+		return int32(-int64(magnitude)), nil
+	}
+	return int32(magnitude), nil
+}
+
+// decodeLaxWildAnyAttribute collapses the whiteSpace of a lexical, matches it
+// against xs:integer's pattern, maps it to a value of type int32, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
+func decodeLaxWildAnyAttribute(lexical []byte) (int32, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero int32
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseLaxWild(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return int32(v), err
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -451,6 +602,100 @@ func whiteSpaceOnly(data string) bool {
 		}
 	}
 	return true
+}
+
+// rulePatternValid is pattern Valid (Datatypes §4.3.4.4).
+const rulePatternValid xsderr.Rule = "cvc-pattern-valid"
+
+// integerPattern is xs:integer's pattern facet, translated to RE2 at code
+// generation time.
+var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")
+
+// ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
+const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"
+
+// ruleMinExclusiveValid is minExclusive Valid (Datatypes §4.3.9.3).
+const ruleMinExclusiveValid xsderr.Rule = "cvc-minExclusive-valid"
+
+// ruleMaxInclusiveValid is maxInclusive Valid (Datatypes §4.3.7.3).
+const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
+
+// ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
+const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
+
+// compareInteger answers -1, 0 or +1 as the value of lexical, which matches
+// integerPattern, is less than, equal to or greater than bound, a canonical
+// integer. It reads sign and digits and converts neither, so no magnitude
+// overflows: a longer magnitude, leading zeros stripped, is the greater one,
+// and zero has no sign.
+func compareInteger(lexical []byte, bound string) int {
+	negative := lexical[0] == '-'
+	if negative || lexical[0] == '+' {
+		lexical = lexical[1:]
+	}
+	for len(lexical) > 1 && lexical[0] == '0' {
+		lexical = lexical[1:]
+	}
+	if len(lexical) == 1 && lexical[0] == '0' {
+		negative = false
+	}
+	boundNegative := bound[0] == '-'
+	if boundNegative {
+		bound = bound[1:]
+	}
+	sign := 1
+	if negative {
+		sign = -1
+	}
+	if negative != boundNegative {
+		return sign
+	}
+	if len(lexical) != len(bound) {
+		return sign * cmp.Compare(len(lexical), len(bound))
+	}
+	for i := range len(lexical) {
+		if lexical[i] != bound[i] {
+			return sign * cmp.Compare(lexical[i], bound[i])
+		}
+	}
+	return 0
+}
+
+// collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,
+// Datatypes §4.3.6): each #x9, #xA and #xD is #x20, each run of #x20 is one,
+// and none leads or trails. It returns a subslice of lexical when no interior
+// run needs collapsing, and otherwise a new slice; it never writes lexical.
+func collapseWhiteSpace(lexical []byte) []byte {
+	start, end := 0, len(lexical)
+	for start < end && isWhiteSpace(lexical[start]) {
+		start++
+	}
+	for end > start && isWhiteSpace(lexical[end-1]) {
+		end--
+	}
+	trimmed := lexical[start:end]
+	for i, c := range trimmed {
+		if isWhiteSpace(c) && (c != ' ' || isWhiteSpace(trimmed[i+1])) {
+			return collapseRuns(trimmed)
+		}
+	}
+	return trimmed
+}
+
+// collapseRuns returns trimmed, which neither starts nor ends with white
+// space, with each run of #x20, #x9, #xA and #xD replaced by one #x20.
+func collapseRuns(trimmed []byte) []byte {
+	out := make([]byte, 0, len(trimmed))
+	for i, c := range trimmed {
+		if !isWhiteSpace(c) {
+			out = append(out, c)
+			continue
+		}
+		if !isWhiteSpace(trimmed[i-1]) {
+			out = append(out, ' ')
+		}
+	}
+	return out
 }
 
 // isWhiteSpace reports whether c is #x20, #x9, #xA or #xD.
