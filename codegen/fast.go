@@ -437,10 +437,11 @@ func countDigits(lexical []byte) (total, fraction int) {
 // makes is a gate of the package doc's "# The Emitter seam": a document
 // failing one is undecided, never charged.
 //
-// GAP(xml): admitted, an elementOnly's or an emptyContent's DecodeN after it,
-// the decode function of each nestedVariety an elementOnly's DecodeN calls,
-// and the rawElement a wildcardContent's DecodeN holds its child by, read the
-// attributes the Reader reports, which hold no attribute default (package
+// GAP(xml): admitted, an elementOnly's, a choiceContent's or an
+// emptyContent's DecodeN after it, the decode function of each nestedVariety
+// an elementOnly's or a choiceContent's DecodeN calls, and the rawElement a
+// wildcardContent's DecodeN holds its child by, read the attributes the Reader
+// reports, which hold no attribute default (package
 // github.com/kud360/goxsd8/parser/xmltree's doc), so a Decode function decides
 // a document whose DOCTYPE defaults an attribute as codec.Decode decodes it,
 // as if the attribute were absent (#2073).
@@ -512,10 +513,10 @@ func rootContent(data []byte, space, local string) (content []byte, r *xmltree.R
 }
 `
 
-// elementOnlySource is the test the Decode function of an elementOnly or a
-// wildcardContent, and the decode function of each nestedContent an
-// elementOnly's calls, makes of each character data run between its
-// element's children.
+// elementOnlySource is the test the Decode function of an elementOnly, a
+// choiceContent or a wildcardContent, and the decode function of each
+// nestedContent an elementOnly's or a choiceContent's calls, makes of
+// each character data run between its element's children.
 const elementOnlySource = `
 // whiteSpaceOnly reports whether every character of data is #x20, #x9, #xA
 // or #xD: XML 1.0's [3] S.
@@ -1413,12 +1414,11 @@ type listMatch struct {
 
 func (listMatch) isMatchContent() {}
 
-// member is the attribute declaration of one of an elementOnly's, a
-// nestedVariety's or an emptyContent's attribute uses, or the element
-// declaration of the leafChild appends reads: its expanded name, the field of
-// the struct that holds its values, as the walk that wrote xsd_gen.go named
-// it, and the leaf and stages that map its normalized value or character
-// content.
+// member is the attribute declaration of one of an elementOnly's, a choiceContent's, a
+// nestedVariety's or an emptyContent's attribute uses, or the element declaration of the
+// leafChild appends reads: its expanded name, the field of the struct that holds its
+// values, as the walk that wrote xsd_gen.go named it, and the leaf and stages that map
+// its normalized value or character content.
 type member struct {
 	name  xsd.QName
 	field string
@@ -1503,9 +1503,10 @@ const (
 	collapseWS
 )
 
-// attributeUse is one of an elementOnly's or an emptyContent's attribute
-// uses: the member of its attribute declaration and its {required}
-// (cvc-complex-type clause 3), which also decides its field's Go type
+// attributeUse is one of an elementOnly's, a choiceContent's, a
+// nestedVariety's or an emptyContent's attribute uses: the member of
+// its attribute declaration and its {required} (cvc-complex-type
+// clause 3), which also decides its field's Go type
 // (goshape.AttributeShape).
 type attributeUse struct {
 	member
@@ -1532,12 +1533,13 @@ type leaf struct {
 	// target is the Go type that function returns.
 	target reflect.Type
 	// declared is the Go source of the type the walk declared for the value
-	// the leaf's chain returns, which a field of an elementOnly's struct
-	// holds: for a datatype struct the name the walk claimed for it, which
-	// target, the unnamed struct it converts from or, for xs:dateTimeStamp's,
-	// xs:dateTime's, does not spell; for every other target goSource's
-	// spelling of it. A staged function returns its leafStages' result,
-	// never declared, as the package doc's "# The Emitter seam" states.
+	// the leaf's chain returns, which a field of an elementOnly's or a
+	// choiceContent's struct holds: for a datatype struct the name the walk
+	// claimed for it, which target, the unnamed struct it converts from or,
+	// for xs:dateTimeStamp's, xs:dateTime's, does not spell; for every other
+	// target goSource's spelling of it. A staged function returns its
+	// leafStages' result, never declared, as the package doc's "# The Emitter
+	// seam" states.
 	declared string
 	// appends is the Emitter's EmitAppend function for target, nil where
 	// emittedLeaf asked for none or the Emitter emits none it admits.
