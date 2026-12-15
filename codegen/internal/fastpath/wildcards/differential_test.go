@@ -136,6 +136,93 @@ var wrapRows = []documentRow{
 // wrapValid and wrapInvalid are wrapRows' valid and invalid documents.
 const wrapValid, wrapInvalid = 5, 5
 
+// laxRows are lax's documents, whose type's sequence holds one lax ##any
+// wildcard, matching before, after, nums, id and ids, a child naming no
+// top-level declaration held raw: the valid ones (codec ""), then the invalid
+// ones, each holding codec's first violation rule. Each guard row's comment
+// names the mutation of the committed xsd_fast_gen.go it fails under.
+var laxRows = []documentRow{
+	// A match, decided by decodeBefore as out's is.
+	{`<lax><before>x</before></lax>`, ""},
+	// A child naming no declaration, laxly assessed against xs:anyType
+	// (cvc-assess-elt clause 3.3, key-lva), held raw with its Text.
+	{`<lax><zzz>t</zzz></lax>`, ""},
+	// Its attributes and bindings, neither named by a top-level attribute
+	// declaration nor in the XML Schema Instance namespace, held raw.
+	{`<lax` + xsiBinding + `><p:zzz xmlns:p="urn:p" k="1" p:k="2" xsi:schemaLocation="urn:p p.xsd"/></lax>`, ""},
+	// A top-level attribute declaration's name, its value invalid
+	// (cvc-attribute): dropping the attribute list from DecodeLax's raw
+	// case decides it.
+	{`<lax><zzz n="x"/></lax>`, "cvc-attribute"},
+	// An xsi:type the child is assessed against (key-governing-type-elem
+	// clause 8, cvc-type): dropping the XML Schema Instance namespace test
+	// from DecodeLax's raw case decides it.
+	{`<lax` + xsiBinding + ` xmlns:xs="http://www.w3.org/2001/XMLSchema"><zzz xsi:type="xs:int">x</zzz></lax>`, "cvc-type"},
+	// A complex-typed declaration, out, the child's governing one
+	// (key-governing-ed clause 3): dropping the declared names other than
+	// the matches' from the raw case's refused list decides it.
+	{`<lax><out>bad</out></lax>`, "cvc-complex-type"},
+	// A match's name failing admitted, so its case does not take it:
+	// dropping the matches' names from the raw case's refused list decides
+	// it.
+	{`<lax><before k="1">x</before></lax>`, "cvc-type"},
+	{`<lax><nums>x</nums></lax>`, "cvc-type"},
+	{`<lax><ref>a</ref></lax>`, "cvc-id"},
+	// No child, and two: dropping the match == -1 test after the loop, or
+	// from the raw case, decides one.
+	{`<lax/>`, "cvc-complex-content"},
+	{`<lax><zzz/><zzz/></lax>`, "cvc-complex-content"},
+	{`<lax>x<zzz/></lax>`, "cvc-complex-type"},
+	{`<lax k="1"><zzz/></lax>`, "cvc-complex-type"},
+}
+
+// laxHeld are lax's documents codec.Decode decodes and DecodeLax leaves
+// undecided: a child naming a complex-typed declaration, one holding an
+// element, one carrying a top-level attribute declaration's name, one
+// carrying xsi:nil, and one carrying an attribute in the XML Schema Instance
+// namespace no declaration names, which narrowing DecodeLax's namespace test
+// to the declared xsi: names decides.
+var laxHeld = []string{
+	`<lax><out><before>x</before></out></lax>`,
+	`<lax><zzz><a/></zzz></lax>`,
+	`<lax><zzz n="1"/></lax>`,
+	`<lax` + xsiBinding + `><zzz xsi:nil="true"/></lax>`,
+	`<lax` + xsiBinding + `><zzz xsi:foo="1"/></lax>`,
+}
+
+// skipRows are skip's documents, whose type's sequence holds one skip
+// wildcard admitting every name in a namespace but w:id, each child held raw
+// unassessed (cvc-assess-elt clause 2, key-governing-ed clause 4.1).
+var skipRows = []documentRow{
+	// A child naming a declaration, ids, its content no item of xs:ID.
+	{`<skip><w:ids xmlns:w="urn:wildcards">a 1b</w:ids></skip>`, ""},
+	// A child naming none, its xsi:type unresolved, which skip ignores
+	// (key-governing-type-elem clause 5).
+	{`<skip` + xsiBinding + `><z:zzz xmlns:z="urn:z" k="1" xsi:type="nope">t</z:zzz></skip>`, ""},
+	// An unqualified child, which ##other does not admit (cvc-wildcard
+	// clause 1): dropping the namespace test from DecodeSkip's raw case,
+	// and the refused names with it, decides it.
+	{`<skip><zzz/></skip>`, "cvc-complex-content"},
+	// w:id, a {disallowed names} member (cvc-wildcard clause 2.1): dropping
+	// the wildcard's DisallowedNames from the refused list decides it.
+	{`<skip><w:id xmlns:w="urn:wildcards">x</w:id></skip>`, "cvc-complex-content"},
+	{`<skip/>`, "cvc-complex-content"},
+}
+
+// skipHeld are skip's documents codec.Decode decodes and DecodeSkip leaves
+// undecided: a child holding an element.
+var skipHeld = []string{`<skip><z:a xmlns:z="urn:z"><b/></z:a></skip>`}
+
+// undeclaredRows are undeclared's documents, whose type's sequence holds one
+// skip wildcard admitting every name no top-level declaration has.
+var undeclaredRows = []documentRow{
+	{`<undeclared><zzz` + xsiBinding + ` xsi:nil="true">t</zzz></undeclared>`, ""},
+	// before, a top-level declaration's name, which ##defined does not
+	// admit (cvc-wildcard clause 2.2): dropping the declared names the
+	// Matcher does not attribute from the refused list decides it.
+	{`<undeclared><before>x</before></undeclared>`, "cvc-complex-content"},
+}
+
 // beforeRows, afterRows and numsRows are the documents of the root entries
 // of before and after, each of xs:string, and nums, a list of xs:int.
 var (
@@ -185,37 +272,43 @@ func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T,
 }
 
 // entry is one declaration's entry under test: its rows, the counts of their
-// valid and invalid documents, and check, which runs checkEntry on doc and
+// valid and invalid documents, held, the documents codec.Decode decodes and
+// the entry leaves undecided, and check, which runs checkEntry on doc and
 // names codec.Decode's outcome on it.
 type entry struct {
 	name           string
 	rows           []documentRow
 	valid, invalid int
+	held           []string
 	check          func(t testing.TB, schema *xsd.Schema, doc []byte) (decided bool, outcome string)
 }
 
 // entryOf is the entry of decode, the Decode function of T.
-func entryOf[T any](name string, decode func([]byte) (T, error), rows []documentRow, valid, invalid int) entry {
-	return entry{name, rows, valid, invalid, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
+func entryOf[T any](name string, decode func([]byte) (T, error), rows []documentRow, valid, invalid int, held ...string) entry {
+	return entry{name, rows, valid, invalid, held, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
 		_, err := codec.Decode[T](schema, strict.New(), doc)
 		return checkEntry(t, schema, decode, doc), codecOutcome(err)
 	}}
 }
 
-// entries are the six entries, in the schema's declaration order.
+// entries are the nine entries, in the schema's declaration order.
 var entries = []entry{
 	entryOf("before", DecodeBefore, beforeRows, 1, 1),
 	entryOf("out", DecodeOut, outRows, outValid, outInvalid),
 	entryOf("picky", DecodePicky, pickyRows, pickyValid, pickyInvalid),
 	entryOf("after", DecodeAfter, afterRows, 1, 1),
 	entryOf("nums", DecodeNums, numsRows, 1, 1),
+	entryOf("lax", DecodeLax, laxRows, 3, 10, laxHeld...),
+	entryOf("skip", DecodeSkip, skipRows, 2, 3, skipHeld...),
+	entryOf("undeclared", DecodeUndeclared, undeclaredRows, 1, 1),
 	entryOf("wrap", DecodeWrap, wrapRows, wrapValid, wrapInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
-// own rows, every row among them a distinct document: each row's codec
-// outcome is codec.Decode's, each of its valid documents is decided and
-// each invalid one undecided.
+// own rows and held documents, every one among them a distinct document:
+// each row's codec outcome is codec.Decode's, each of its valid documents is
+// decided and each invalid one undecided, and each held document is one
+// codec.Decode decodes and the entry leaves undecided.
 func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
 	var docs []string
@@ -223,6 +316,7 @@ func TestDecode(t *testing.T) {
 		for _, row := range e.rows {
 			docs = append(docs, row.doc)
 		}
+		docs = append(docs, e.held...)
 	}
 	if distinct := len(slices.Compact(slices.Sorted(slices.Values(docs)))); distinct != len(docs) {
 		t.Fatalf("%d distinct documents among %d rows", distinct, len(docs))
@@ -246,17 +340,26 @@ func TestDecode(t *testing.T) {
 		if decided != e.valid || undecided != e.invalid || len(e.rows) != e.valid+e.invalid {
 			t.Errorf("%s: %d rows, %d valid decided and %d invalid undecided, want %d and %d", e.name, len(e.rows), decided, undecided, e.valid, e.invalid)
 		}
-		t.Logf("%s: %d valid rows decided of %d; %d invalid rows undecided of %d", e.name, decided, e.valid, undecided, e.invalid)
+		for _, doc := range e.held {
+			isDecided, outcome := e.check(t, schema, []byte(doc))
+			if outcome != "" || isDecided {
+				t.Errorf("%q: codec.Decode's outcome is %q and %s's entry decides it %t, want \"\" and false", doc, outcome, e.name, isDecided)
+			}
+		}
+		t.Logf("%s: %d valid rows decided of %d; %d invalid rows undecided of %d; %d held", e.name, decided, e.valid, undecided, e.invalid, len(e.held))
 	}
 }
 
 // FuzzDecode runs every entry's check on fuzzed documents from every entry's
-// rows; an entry leaves a document of another root undecided, which
-// checkEntry accepts.
+// rows and held documents; an entry leaves a document of another root
+// undecided, which checkEntry accepts.
 func FuzzDecode(f *testing.F) {
 	for _, e := range entries {
 		for _, row := range e.rows {
 			f.Add([]byte(row.doc))
+		}
+		for _, doc := range e.held {
+			f.Add([]byte(doc))
 		}
 	}
 	schema := parseSchema(f)
