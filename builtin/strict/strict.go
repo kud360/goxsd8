@@ -79,17 +79,18 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     (ordered=false, §3.3.15/§3.3.16), so no bound facet applies to them.
 //     Each one's Mapping carries a [value.Emitter] of its own for []byte.
 //   - xs:duration — [value.Ordered] (PARTIAL order, §3.3.6.1: the
-//     four-reference-dateTime algorithm, so e.g. P1M and P30D are incomparable),
-//     [value.Eq] and [value.Identical] (both structural over the (·months·,
-//     ·seconds·) tuple) and [value.Canonical]. Deliberately NOT [value.Lengthed]/
+//     four-reference-dateTime algorithm, Equal only between identical values, so
+//     e.g. P1M and P30D, and P22M31D and P23M, are incomparable), [value.Eq] and
+//     [value.Identical] (both structural over the (·months·, ·seconds·) tuple)
+//     and [value.Canonical]. Deliberately NOT [value.Lengthed]/
 //     [value.DigitCounted]/[value.Scaled]/[value.TimezoneAware]: no
-//     duration-applicable facet needs them (cos-applicable-facets §4.1.5).
-//     Its Mapping carries a [value.Emitter] for the unnamed struct of the
-//     fields of its datatype struct, as package
-//     github.com/kud360/goxsd8/codegen's doc gives them under "Simple types",
-//     and for no other target. xs:dayTimeDuration's and xs:yearMonthDuration's
-//     Mappings each carry one of their own, for the unnamed struct of their
-//     own datatype struct's fields alone.
+//     duration-applicable facet needs them (cos-applicable-facets §4.1.5). Its
+//     Mapping carries a [value.Emitter] for the unnamed struct of the fields of
+//     its datatype struct, as package github.com/kud360/goxsd8/codegen's doc
+//     gives them under "Simple types", and for no other target.
+//     xs:dayTimeDuration's and xs:yearMonthDuration's Mappings each carry one of
+//     their own, for the unnamed struct of their own datatype struct's fields
+//     alone.
 //   - xs:dateTime — the seven-property temporal model (§3.3.7.1/§D.2.1).
 //     [value.Ordered] (PARTIAL order, §D.2.1: instants compare over
 //     ·timeOnTimeline·, but a timezone-less value is Incomparable to a

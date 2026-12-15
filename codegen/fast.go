@@ -367,7 +367,9 @@ const compareDurationSource = `
 // and month, which day 1 of every month keeps, and its seconds to the
 // timeline instant answers for that day, the order being the one all four
 // give; ok is false, the two incomparable, where two of them give different
-// ones. The years and the seconds are exact, so no field overflows.
+// ones, or where all four give 0 and the two are not identical, their Months
+// or their Seconds differing, as §3.3.6.1 makes two durations equal only
+// where they are identical. The years and the seconds are exact, so no field overflows.
 func compareDuration(months *big.Int, seconds *big.Rat, boundMonths *big.Int, boundSeconds *big.Rat) (order int, ok bool) {
 	// at is the timeline of the reference year, month added months and
 	// seconds, its month counted from 0 for January.
@@ -383,6 +385,9 @@ func compareDuration(months *big.Int, seconds *big.Rat, boundMonths *big.Int, bo
 			return 0, false
 		}
 		order = got
+	}
+	if order == 0 && (months.Cmp(boundMonths) != 0 || seconds.Cmp(boundSeconds) != 0) {
+		return 0, false
 	}
 	return order, true
 }
@@ -1836,7 +1841,7 @@ func (bd durationBound) variable(parse string, target reflect.Type) (initializer
 // own, as the package doc's "# The Emitter seam" states of a duration's
 // bound.
 func (bd durationBound) mappedStage(name string, _ reflect.Type) (test string, imports []string) {
-	rule, violated, incomparable := bd.rule("adding each to the four reference dateTimes of xs:duration's order not ordering the two alike")
+	rule, violated, incomparable := bd.rule("adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, or ordering them equal where they are not identical")
 	return fmt.Sprintf("\tswitch order, ok := compareDuration(&v.Months, &v.Seconds, &%[1]s.Months, &%[1]s.Seconds); {\n\tcase !ok:\n\t\treturn zero, xsderr.New(%[2]s, xsderr.Loc{}, %[3]q, normalized)\n\tcase order %[4]s 0:\n\t\treturn zero, xsderr.New(%[2]s, xsderr.Loc{}, %[5]q, normalized)\n\t}\n", name, rule, incomparable, bd.failing(), violated), []string{xsderrPath}
 }
 

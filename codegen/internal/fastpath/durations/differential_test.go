@@ -370,7 +370,7 @@ var boundRows = []contentRow{
 	{"floored", "P31D", "", regression},
 	{"floored", "P2M", "", secondsOnly},
 	{"floored", "P29D", "cvc-type: cvc-minInclusive-valid", regression},
-	{"atMost", "P22M31D", "", identityTie + "; " + secondsOnly + "; " + thirtyDays},
+	{"atMost", "P22M31D", "cvc-type: cvc-maxInclusive-valid", identityTie + "; " + secondsOnly + "; " + thirtyDays},
 	{"atMost", "P1Y11M", "", regression},
 	{"atMost", "P23M", "", regression},
 	{"atMost", "P23M1D", "cvc-type: cvc-maxInclusive-valid", regression},
