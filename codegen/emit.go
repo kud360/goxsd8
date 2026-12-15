@@ -472,9 +472,11 @@ func walk(schema *xsd.Schema, types typeNamer) (*emitter, []*DeclineError, error
 // declaration renders against any target's Dir. reaches is the type names its
 // package must declare with it that its code does not name: Nillable for the
 // type of a nillable top-level declaration, whose nilled value it is (topLevel).
-// fields holds, for a struct body declares, its fields in order as
-// claimFields names them, which declFields reads; it is nil for every other
-// declaration.
+// fields holds, for a struct body declares or a branch struct sealedType
+// declares, its fields in order as claimFields names them, which declFields
+// reads; it is nil for every other declaration. branches holds, for a sealed
+// interface sealedType declares, the names of its branch structs in particle
+// order, which choiceContentOf reads; it is nil for every other declaration.
 type declaration struct {
 	name          string
 	before, after string
@@ -482,6 +484,7 @@ type declaration struct {
 	code          string
 	reaches       []string
 	fields        []goField
+	branches      []string
 }
 
 // comment returns d's doc comment, rendering its Loc, when it has one, with
@@ -1676,7 +1679,10 @@ func renderStruct(name string, fields []goField) string {
 // field, a sequence occurring exactly once the fields of its spliced
 // particles, and any other model group the one field groupField returns. A
 // branch is named from the interface's name plus the alternative's word and
-// generated from what its header renders (alternative).
+// generated from what its header renders (alternative). The interface's
+// declaration records each branch's name, and each branch's declaration its
+// claimed fields, so that the fast file reads them rather than naming them
+// again.
 //
 // No alternative's term is an emptiable model group, so no branch holds the
 // empty match, which the nil interface stands for: shape answers no sealed
@@ -1685,6 +1691,7 @@ func renderStruct(name string, fields []goField) string {
 // occurrenceType's sealedType.
 func (e *emitter) sealedType(name string, nested scope, site groupSite, o origin, t xsd.ComplexType, particles []xsd.Particle) error {
 	marker := "is" + name
+	ifc := len(e.decls)
 	e.decls = append(e.decls, declare(name, o.from, "", fmt.Sprintf("type %s interface {\n\t%s()\n}\n", name, marker)))
 	for k, p := range particles {
 		word, from, err := e.alternative(o, t, p)
@@ -1696,13 +1703,16 @@ func (e *emitter) sealedType(name string, nested scope, site groupSite, o origin
 			return err
 		}
 		branch := e.types.extend(name, word)
+		e.decls[ifc].branches = append(e.decls[ifc].branches, branch)
 		slot := len(e.decls)
 		e.decls = append(e.decls, declaration{})
 		fields, err := e.particleFields(nested, site.branch(k+1), nil, o, t, []xsd.Particle{raised})
 		if err != nil {
 			return err
 		}
-		e.decls[slot] = declare(branch, from, "", structDecl(branch, fields)+fmt.Sprintf("\nfunc (%s) %s() {}\n", branch, marker))
+		claimed := claimFields(fields)
+		e.decls[slot] = declare(branch, from, "", renderStruct(branch, claimed)+fmt.Sprintf("\nfunc (%s) %s() {}\n", branch, marker))
+		e.decls[slot].fields = claimed
 	}
 	return nil
 }
