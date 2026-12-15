@@ -390,9 +390,15 @@ func restrictSteps(t *testing.T, checker xsd.SimpleTypeRestrictionChecker, base 
 // restrictSteps on the pair §3.3.6.1's four reference dateTimes order equal
 // but which is not identical, P22M31D and P23M: strict's Cmp answers it
 // Incomparable, never Less nor Equal, so neither a same-step opposite-bound
-// SCC nor a valid-restriction SCC is violated, and each is accepted. The
-// identical pair P1Y and P12M, which Cmp answers Equal, is rejected under
-// the same SCCs.
+// SCC nor a valid-restriction SCC is violated. The same-step rows are
+// rightly accepted. The identical pair P1Y and P12M, which Cmp answers
+// Equal, is rejected under the same SCCs.
+//
+// GAP(value): the three inherited-bound P22M31D rows are accepted wrongly.
+// Each P23M base bound excludes P22M31D from the base's value space, and
+// §4.3.7.2 (own maxInclusive) and §4.3.10.2 (own minInclusive) require the
+// own {value} to be in it; checkBoundAgainstBase does not test that. Those
+// rows flip to a rejection when the membership check lands. (#4729)
 func TestDurationTieBounds(t *testing.T) {
 	idx, backend := seededIndex(t)
 	checker := builtin.NewRestrictionChecker(backend)
@@ -410,6 +416,8 @@ func TestDurationTieBounds(t *testing.T) {
 			[][]xsd.Facet{{f(xsd.FacetMaxExclusive, "P23M")}, {f(xsd.FacetMaxInclusive, "P22M31D")}}, ""},
 		{"inherited maxExclusive P23M, own minInclusive P22M31D",
 			[][]xsd.Facet{{f(xsd.FacetMaxExclusive, "P23M")}, {f(xsd.FacetMinInclusive, "P22M31D")}}, ""},
+		{"inherited minExclusive P23M, own maxInclusive P22M31D",
+			[][]xsd.Facet{{f(xsd.FacetMinExclusive, "P23M")}, {f(xsd.FacetMaxInclusive, "P22M31D")}}, ""},
 		{"minExclusive P1Y and maxInclusive P12M at one step",
 			[][]xsd.Facet{{f(xsd.FacetMinExclusive, "P1Y"), f(xsd.FacetMaxInclusive, "P12M")}}, "minExclusive-less-than-maxInclusive"},
 		{"minInclusive P1Y and maxExclusive P12M at one step",
