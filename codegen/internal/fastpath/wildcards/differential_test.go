@@ -39,10 +39,10 @@ type documentRow struct {
 }
 
 // outRows are out's documents, whose type's sequence holds one strict ##any
-// wildcard, matching before, after, nums, id and ids: the valid ones (codec ""), then
-// the invalid ones, each holding codec's first violation rule. Each guard
-// row's comment names the mutation of the committed xsd_fast_gen.go it fails
-// under.
+// wildcard, matching before, after, nums, stamp, id and ids: the valid ones
+// (codec ""), then the invalid ones, each holding codec's first violation
+// rule. Each guard row's comment names the mutation of the committed
+// xsd_fast_gen.go it fails under.
 var outRows = []documentRow{
 	// No namespace binding and no attribute: rawElement starting Attributes
 	// or Namespaces as an empty slice, not nil, fails it, and so does
@@ -67,6 +67,9 @@ var outRows = []documentRow{
 	// A list match, which DecodeOut decides before nums' root entry, whose
 	// decodeNums it shares.
 	{`<out><nums> 1  -2 </nums></out>`, ""},
+	// An xs:dateTimeStamp match, its endOfDayFrag carried into the next
+	// day, which decodeStamp narrows from xs:dateTime's struct.
+	{`<out><stamp> 1999-12-31T24:00:00Z </stamp></out>`, ""},
 	// No child (cvc-accept clause 1.1, under cvc-complex-content): dropping
 	// the match == -1 test after the loop decides it.
 	{`<out/>`, "cvc-complex-content"},
@@ -90,6 +93,9 @@ var outRows = []documentRow{
 	// An item breaking the list's item type (cvc-type clause 3.1.3):
 	// ignoring decodeNums' error decides it.
 	{`<out><nums>1 x</nums></out>`, "cvc-type"},
+	// A timezone-less xs:dateTimeStamp child (cvc-type clause 3.1.3,
+	// cvc-explicitTimezone-valid clause 1).
+	{`<out><stamp>2000-01-01T00:00:00</stamp></out>`, "cvc-type"},
 	{`<out>x<before>x</before></out>`, "cvc-complex-type"},
 	{`<out><before><b/></before></out>`, "cvc-type"},
 	{`<out k="1"><before>x</before></out>`, "cvc-complex-type"},
@@ -97,10 +103,10 @@ var outRows = []documentRow{
 }
 
 // outValid and outInvalid are outRows' valid and invalid documents.
-const outValid, outInvalid = 8, 12
+const outValid, outInvalid = 9, 13
 
 // pickyRows are picky's documents, whose wildcard's {disallowed names} holds
-// before, so that its matches are after and id.
+// before, so that its matches are after, nums, stamp, id and ids.
 var pickyRows = []documentRow{
 	{`<picky><after>x</after></picky>`, ""},
 	// before, which picky's wildcard does not admit (cvc-wildcard clause
@@ -137,7 +143,7 @@ var wrapRows = []documentRow{
 const wrapValid, wrapInvalid = 5, 5
 
 // laxRows are lax's documents, whose type's sequence holds one lax ##any
-// wildcard, matching before, after, nums, id and ids, a child naming no
+// wildcard, matching before, after, nums, stamp, id and ids, a child naming no
 // top-level declaration held raw: the valid ones (codec ""), then the invalid
 // ones, each holding codec's first violation rule. Each guard row's comment
 // names the mutation of the committed xsd_fast_gen.go it fails under.
@@ -228,12 +234,14 @@ var undeclaredRows = []documentRow{
 	{`<undeclared><before>x</before></undeclared>`, "cvc-complex-content"},
 }
 
-// beforeRows, afterRows and numsRows are the documents of the root entries
-// of before and after, each of xs:string, and nums, a list of xs:int.
+// beforeRows, afterRows, numsRows and stampRows are the documents of the
+// root entries of before and after, each of xs:string, nums, a list of
+// xs:int, and stamp, of xs:dateTimeStamp.
 var (
 	beforeRows = []documentRow{{`<before>x</before>`, ""}, {`<before><a/></before>`, "cvc-type"}}
 	afterRows  = []documentRow{{`<after/>`, ""}, {`<after k="1"/>`, "cvc-type"}}
 	numsRows   = []documentRow{{`<nums>1 2</nums>`, ""}, {`<nums>a</nums>`, "cvc-type"}}
+	stampRows  = []documentRow{{`<stamp>2000-01-01T00:00:00+01:00</stamp>`, ""}, {`<stamp>2000-01-01T24:00:00</stamp>`, "cvc-type"}}
 )
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
@@ -296,13 +304,14 @@ func entryOf[T any](name string, decode func([]byte) (T, error), rows []document
 	}}
 }
 
-// entries are the nine entries, in the schema's declaration order.
+// entries are the ten entries, in the schema's declaration order.
 var entries = []entry{
 	entryOf("before", DecodeBefore, beforeRows, 1, 1),
 	entryOf("out", DecodeOut, outRows, outValid, outInvalid),
 	entryOf("picky", DecodePicky, pickyRows, pickyValid, pickyInvalid),
 	entryOf("after", DecodeAfter, afterRows, 1, 1),
 	entryOf("nums", DecodeNums, numsRows, 1, 1),
+	entryOf("stamp", DecodeStamp, stampRows, 1, 1),
 	entryOf("lax", DecodeLax, laxRows, 3, 10, laxHeld...),
 	entryOf("skip", DecodeSkip, skipRows, 2, 4, skipHeld...),
 	entryOf("undeclared", DecodeUndeclared, undeclaredRows, 1, 1),

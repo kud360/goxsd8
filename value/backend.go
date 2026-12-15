@@ -93,14 +93,15 @@ type Emitter interface {
 	// func(lexical []byte) (T, error), T being target, and the import paths
 	// that source uses; ok is false where it emits none for target. target
 	// is never a type the generated package declares: codegen passes the
-	// type its declared type converts from, bool for xs:boolean. On a
-	// lexical Parse rejects, the function returns an *xsderr.Error of the
-	// same Rule; on any other it returns the value package codec's
-	// conversion of Parse's value to target gives, and a conversion fault is
-	// a plain error. For target string, ok true also states that Canonical
-	// renders the value Parse maps any lexical it accepts as that lexical. The
-	// function receives no [Context], so the Mapping of a context-dependent
-	// type (QName, NOTATION) carries no Emitter.
+	// type package codegen's doc names under "The Emitter seam", bool for
+	// xs:boolean. On a lexical Parse rejects, the function returns an
+	// *xsderr.Error of the same Rule; on any other it returns the value
+	// package codec's conversion of Parse's value to target gives, and a
+	// conversion fault is a plain error. For target string, ok true also
+	// states that Canonical renders the value Parse maps any lexical it
+	// accepts as that lexical. The function receives no [Context], so the
+	// Mapping of a context-dependent type (QName, NOTATION) carries no
+	// Emitter.
 	Emit(target reflect.Type) (fn string, imports []string, ok bool)
 	// EmitAppend is Emit for a function literal of type func(dst []byte, v T)
 	// []byte. The function appends to dst the lexical Canonical renders for

@@ -1971,6 +1971,147 @@ func DecodeAgenda(data []byte) (Agenda, error) {
 	return v, nil
 }
 
+// DecodeStamp is generated from element {urn:temporals}stamp declared at temporals.xsd:340:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeStamp(data []byte) (Stamp, error) {
+	var zero Stamp
+	lexical, _, ok := rootContent(data, "urn:temporals", "stamp")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeStamp(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeStamp is generated from element {urn:temporals}stamp declared at temporals.xsd:340:3.
+// It collapses the whiteSpace of a lexical of xs:dateTimeStamp, maps it to the
+// unnamed struct of xs:dateTime's fields, tests that value against its type's
+// explicitTimezone facet, then copies its fields to a Stamp.
+func decodeStamp(lexical []byte) (Stamp, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Stamp
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "the dateTime %q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return Stamp{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
+}
+
+// DecodeStamps is generated from element {urn:temporals}stamps declared at temporals.xsd:341:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeStamps(data []byte) (Stamps, error) {
+	var zero Stamps
+	lexical, _, ok := rootContent(data, "urn:temporals", "stamps")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeStamps(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeStamps is generated from element {urn:temporals}stamps declared at temporals.xsd:341:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Stamps.
+func decodeStamps(lexical []byte) (Stamps, error) {
+	v := make(Stamps, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeStampsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeStamped is generated from element {urn:temporals}stamped declared at temporals.xsd:346:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeStamped(data []byte) (Stamped, error) {
+	var zero, v Stamped
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:temporals", "stamped", [2]string{"", "since"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "since"}:
+						s, err := decodeStampsItem([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						pointTo(&v.Since, s)
+					}
+				}
+			case depth == 1 && particle == -1 && admitted(n, "urn:temporals", "at"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeStampsItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.At = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseTime is the function an Emitter writes for string.
 func parseTime(lexical []byte) (string, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -3394,6 +3535,49 @@ func decodeAgendaWhen(lexical []byte) (struct {
 		Second         big.Rat
 		TimezoneOffset *int16
 	}(v), nil
+}
+
+// decodeStampsItem collapses the whiteSpace of a lexical, maps it to the
+// unnamed struct of xs:dateTime's fields, tests that value against its type's
+// explicitTimezone facet, then copies its fields to the unnamed struct of
+// DateTimeStamp's fields.
+func decodeStampsItem(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset int16
+	}
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "the dateTime %q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset int16
+	}{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
 }
 
 // errUndecided is the error of each Decode function on a document it does

@@ -3,11 +3,11 @@
      all. out and picky each hold a sequence of one strict wildcard, the
      shape of the NIST wrapper ids.xsd's wrap copies. before and after, of
      xs:string, get root entries of their own and are matches of out, before
-     ahead of out and after behind it, and so is nums, a list of xs:int,
-     behind it; ref, of xs:IDREF, and refs, of xs:IDREFS, are declarations
+     ahead of out and after behind it, and so are nums, a list of xs:int,
+     and stamp, of xs:dateTimeStamp, behind it; ref, of xs:IDREF, and refs, of xs:IDREFS, are declarations
      out's wildcard admits but no matches. picky's wildcard admits every name
      out's does but before's. lax holds a sequence of one lax wildcard,
-     matching before, after, nums, id and ids; skip one of one skip wildcard
+     matching before, after, nums, stamp, id and ids; skip one of one skip wildcard
      admitting every name in a namespace but w:id and w:nope, and undeclared
      one of one skip wildcard admitting every name no top-level declaration
      has. n is the top-level attribute declaration a child lax holds raw is
@@ -44,6 +44,8 @@
       <xs:list itemType="xs:int"/>
     </xs:simpleType>
   </xs:element>
+
+  <xs:element name="stamp" type="xs:dateTimeStamp"/>
 
   <xs:element name="lax">
     <xs:complexType>

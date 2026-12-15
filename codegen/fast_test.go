@@ -433,7 +433,10 @@ func TestEmitFastNone(t *testing.T) {
 		{"double enumeration canonical form refused", restrict("xs:double", `<xs:enumeration value="1.50"/>`), value.Override(strict.New(), editedBackend{"double", refusing("1.5E0")})},
 		{"list of float enumeration canonical form refused", restrictList("xs:float", `<xs:enumeration value="1 +INF"/>`), value.Override(strict.New(), editedBackend{"float", refusing("INF")})},
 		{"float nil Emitter", `<xs:element name="s" type="xs:float"/>`, emitterBackend{local: "float"}},
-		{"dateTimeStamp", `<xs:element name="s" type="xs:dateTimeStamp"/>`, strict.New()},
+		{"dateTimeStamp pattern", restrict("xs:dateTimeStamp", `<xs:pattern value=".*Z"/>`), strict.New()},
+		{"dateTimeStamp bound", restrict("xs:dateTimeStamp", `<xs:minInclusive value="2000-01-01T00:00:00Z"/>`), strict.New()},
+		{"dateTimeStamp enumeration", restrict("xs:dateTimeStamp", `<xs:enumeration value="2000-01-01T00:00:00Z"/>`), strict.New()},
+		{"list of dateTimeStamp enumeration", restrictList("xs:dateTimeStamp", `<xs:enumeration value="2000-01-01T00:00:00Z"/>`), strict.New()},
 		{"duration bound canonical form refused", restrict("xs:duration", `<xs:minExclusive value="P12M"/>`), value.Override(strict.New(), editedBackend{"duration", refusing("P1Y")})},
 		{"duration bound no Canonical", restrict("xs:duration", `<xs:maxInclusive value="P1Y"/>`), value.Override(strict.New(), editedBackend{"duration", canonicalBy(nil)})},
 		{"duration enumeration canonical form refused", restrict("xs:duration", `<xs:enumeration value="P12M"/>`), value.Override(strict.New(), editedBackend{"duration", refusing("P1Y")})},
@@ -1481,26 +1484,30 @@ func restrictList(item, facets string) string {
 // TestEmitFastCountImport pins the imports a length or a string's enumeration
 // stage brings: each row's declaration, restricted by maxLength or by an
 // enumeration, under a backend whose Emitter's function for its leaf imports
-// nothing, gets a fast file charging the row's rule that type-checks with
-// xsd_gen.go, so it imports xsderr for a list's count stage, xsderr and
-// unicode/utf8 for a string's character stage, and xsderr alone, no
-// unicode/utf8, for a string's enumeration stage.
+// nothing, or, for xs:dateTimeStamp's, math/big alone, gets a fast file
+// charging the row's rule that type-checks with xsd_gen.go, so it imports
+// xsderr for a list's count stage, xsderr and unicode/utf8 for a string's
+// character stage, xsderr alone, no unicode/utf8, for a string's enumeration
+// stage, and xsderr for a dateTimeStamp's explicitTimezone stage.
 func TestEmitFastCountImport(t *testing.T) {
 	const (
 		maxLength = "\tconst ruleMaxLengthValid xsderr.Rule = \"cvc-maxLength-valid\""
 		str       = "func(lexical []byte) (string, error) {\n\treturn string(lexical), nil\n}"
 	)
+	instant, _ := goshape.AtomicDateTime.Struct()
 	for _, tc := range []struct {
 		name, body, local, fn, n, rule string
+		imports                        []string
 	}{
-		{"list of boolean", restrictList("xs:boolean", `<xs:maxLength value="2"/>`), "boolean", "func(lexical []byte) (bool, error) {\n\treturn string(lexical) == \"true\", nil\n}", "L", maxLength},
-		{"string", restrict("xs:string", `<xs:maxLength value="2"/>`), "string", str, "I", maxLength},
-		{"string enumeration", restrict("xs:string", `<xs:enumeration value="a"/>`), "string", str, "I", "\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\""},
+		{"list of boolean", restrictList("xs:boolean", `<xs:maxLength value="2"/>`), "boolean", "func(lexical []byte) (bool, error) {\n\treturn string(lexical) == \"true\", nil\n}", "L", maxLength, nil},
+		{"string", restrict("xs:string", `<xs:maxLength value="2"/>`), "string", str, "I", maxLength, nil},
+		{"string enumeration", restrict("xs:string", `<xs:enumeration value="a"/>`), "string", str, "I", "\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\"", nil},
+		{"dateTimeStamp", `<xs:element name="i" type="xs:dateTimeStamp"/>`, "dateTimeStamp", "func(lexical []byte) (v " + goSource(instant) + ", err error) {\n\treturn v, nil\n}", "I", "\tconst ruleExplicitTimezoneValid xsderr.Rule = \"cvc-explicitTimezone-valid\"", []string{"math/big"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
 			dir := filepath.Join(moduleTempDir(t), "p")
-			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: value.Override(strict.New(), emitterBackend{tc.local, fixedEmitter{tc.fn, nil}})}))
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: value.Override(strict.New(), emitterBackend{tc.local, fixedEmitter{tc.fn, tc.imports}})}))
 			fast := read(t, filepath.Join(dir, fastFileName))
 			assertLines(t, fastFileName, fast, []string{"func Decode" + tc.n + "(data []byte) (" + tc.n + ", error) {", tc.rule}, nil)
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
@@ -2184,12 +2191,12 @@ func TestFoldMembersDeclaringMapping(t *testing.T) {
 // it admits exactly the sixteen of scalars, string, bool, big.Rat, big.Int,
 // the eight sized integers, hexBinary's and base64Binary's []byte and
 // float's float32 and double's float64, each with the Go type Scalar gives
-// it, and the eleven of datatypes, the three duration and the date and time
+// it, and the twelve of datatypes, the three duration and the date and time
 // datatype structs, each with the unnamed struct Struct gives it, and
-// strict's Emitter of its datatype emits a function for that struct; and it
-// declines every other value, dateTimeStamp's, QName's and
-// precisionDecimal's datatype structs and every value no constant names
-// among them.
+// dateTimeStamp's, with dateTime's, and strict's Emitter of its datatype
+// emits a function for that struct; and it declines every other value,
+// QName's and precisionDecimal's datatype structs and every value no
+// constant names among them.
 func TestFastTarget(t *testing.T) {
 	scalars := []goshape.Atomic{
 		goshape.AtomicString, goshape.AtomicBool, goshape.AtomicBigRat, goshape.AtomicBigInt,
@@ -2199,7 +2206,7 @@ func TestFastTarget(t *testing.T) {
 	}
 	datatypes := []goshape.Atomic{
 		goshape.AtomicDuration, goshape.AtomicDayTimeDuration, goshape.AtomicYearMonthDuration, goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,
-		goshape.AtomicGYear, goshape.AtomicGMonthDay, goshape.AtomicGDay, goshape.AtomicGMonth,
+		goshape.AtomicGYear, goshape.AtomicGMonthDay, goshape.AtomicGDay, goshape.AtomicGMonth, goshape.AtomicDateTimeStamp,
 	}
 	count := 0
 	for i := range 256 {
@@ -2208,6 +2215,9 @@ func TestFastTarget(t *testing.T) {
 		want, wanted := a.Scalar()
 		if slices.Contains(datatypes, a) {
 			want, wanted = a.Struct()
+		}
+		if a == goshape.AtomicDateTimeStamp {
+			want, wanted = goshape.AtomicDateTime.Struct()
 		}
 		if !slices.Contains(scalars, a) && !slices.Contains(datatypes, a) {
 			wanted = false
@@ -2509,7 +2519,7 @@ func TestEmitFastAliasedDatatypes(t *testing.T) {
 		{"guard: restricted simple date", `<xs:element name="e"><xs:simpleType><xs:restriction base="xs:date"><xs:minInclusive value="2000-01-01"/></xs:restriction></xs:simpleType></xs:element>`, "", nil},
 		{"guard: child xs:integer, own o's ref", of("xs:integer"), ref, []string{"func DecodeO(data []byte) (O, error) {"}},
 	}
-	for _, typ := range []string{"xs:dateTime", "xs:time", "xs:gYearMonth", "xs:gYear", "xs:gMonthDay", "xs:gDay", "xs:gMonth", "xs:dayTimeDuration", "xs:yearMonthDuration"} {
+	for _, typ := range []string{"xs:dateTime", "xs:time", "xs:gYearMonth", "xs:gYear", "xs:gMonthDay", "xs:gDay", "xs:gMonth", "xs:dayTimeDuration", "xs:yearMonthDuration", "xs:dateTimeStamp"} {
 		rows = append(rows, row{"child " + typ, of(typ), "", nil})
 	}
 	for _, tc := range rows {

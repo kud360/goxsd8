@@ -175,7 +175,9 @@ func (a Atomic) Fields() []DatatypeField {
 // embedded and none tagged, and true; or nil and false where Fields answers
 // nil. It is the one type codec decodes a's values into and the type the
 // datatype struct codegen declares converts from, their underlying types
-// being identical, and so the target codegen asks an Emitter for.
+// being identical, and so the target codegen asks an Emitter for, but for
+// AtomicDateTimeStamp's, as package codegen's doc states under "The Emitter
+// seam".
 func (a Atomic) Struct() (reflect.Type, bool) {
 	fields := a.Fields()
 	if fields == nil {
