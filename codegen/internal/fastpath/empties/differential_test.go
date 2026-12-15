@@ -152,7 +152,7 @@ var skippedRows = []documentRow{
 	{skipTag + ` y="2"` + cBinding + ` c:z=" 3 "/>`, ""},
 	// The guard row: u, beside a wildcard match, is attributed to the use
 	// (cvc-complex-type clause 2.1), so its field holds 4 and the slice x
-	// alone; testing the wildcard ahead of the use's case fails it.
+	// alone; dropping the uses' cases where a wildcard is rendered fails it.
 	{skipTag + ` u="4" x="1"/>`, ""},
 	// e:g, which a top-level declaration of xs:int names, held raw by a skip
 	// wildcard that never assesses it: refusing every listed name under skip

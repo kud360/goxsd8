@@ -320,6 +320,85 @@ func DecodeReqs(data []byte) (Reqs, error) {
 	return v, nil
 }
 
+// DecodeWild is generated from element {urn:uses}wild declared at uses.xsd:38:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeWild(data []byte) (Wild, error) {
+	var zero, v Wild
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && n.Name().Space() == "urn:uses" && n.Name().Local() == "wild":
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "k"}:
+						s, err := parseZero([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.K = &s
+					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
+						return zero, errUndecided
+					default:
+						if !slices.Contains([]string{"", "urn:b"}, a.Name().Space()) {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					}
+				}
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:uses", "a"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseZero(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.A = append(v.A, s)
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseZero is the function an Emitter writes for string.
 func parseZero(lexical []byte) (string, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).

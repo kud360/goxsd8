@@ -35,6 +35,7 @@ const (
 	twoTag  = `<two xmlns="urn:uses"`
 	reqTag  = `<req xmlns="urn:uses"`
 	reqsTag = `<reqs xmlns="urn:uses"`
+	wildTag = `<wild xmlns="urn:uses"`
 )
 
 // documentRow is one document TestDecode compares an entry and codec.Decode
@@ -122,6 +123,35 @@ var reqsRows = []documentRow{
 // reqsValid and reqsInvalid are reqsRows' valid and invalid documents.
 const reqsValid, reqsInvalid = 2, 4
 
+// wildRows are wild's documents, whose type has an optional use k and an
+// {attribute wildcard} of {namespace constraint} ·absent· and urn:b and
+// {process contents} skip, whose field codec.Decode fills with each attribute
+// it holds, in document order, nil where it holds none.
+var wildRows = []documentRow{
+	// No attribute: initialising the field to an empty slice fails this row,
+	// which codec.Decode leaves nil.
+	{wildTag + `><a/></wild>`, ""},
+	{wildTag + ` x="1"><a/></wild>`, ""},
+	// Two attributes: appending in reverse document order fails this row.
+	{wildTag + ` x="1" xmlns:b="urn:b" b:y="2"><a/></wild>`, ""},
+	// The guard row: k, which the wildcard admits too, is attributed to the
+	// use (cvc-complex-type clause 2.1), so its field holds u and the slice x
+	// alone; dropping the uses' cases where a wildcard is rendered fails it.
+	{wildTag + ` k="u" x="1"><a/></wild>`, ""},
+	{wildTag + xsiBindings + ` xsi:schemaLocation="urn:uses uses.xsd"><a/></wild>`, ""},
+	// c:x, outside the {namespace constraint} (cvc-complex-type clause
+	// 2.2.2): dropping the namespace test decides it.
+	{wildTag + ` xmlns:c="urn:c" c:x="1"><a/></wild>`, "cvc-complex-type"},
+	// xsi:type, which cvc-complex-type clause 2 sets apart from the wildcard.
+	// Its namespace is outside the {namespace constraint} too, so deleting its
+	// case leaves it undecided here; empties' skippedRows fail under that.
+	{wildTag + xsiBindings + ` xsi:type="xs:anyType"><a/></wild>`, "cvc-elt"},
+	{wildTag + ` x="1"></wild>`, "cvc-complex-content"},
+}
+
+// wildValid and wildInvalid are wildRows' valid and invalid documents.
+const wildValid, wildInvalid = 5, 3
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -180,12 +210,13 @@ func entryOf[T any](name string, decode func([]byte) (T, error), rows []document
 	}}
 }
 
-// entries are the four entries, in uses.xsd's order.
+// entries are the five entries, in uses.xsd's order.
 var entries = []entry{
 	entryOf("zero", DecodeZero, zeroRows, zeroValid, zeroInvalid),
 	entryOf("two", DecodeTwo, twoRows, twoValid, twoInvalid),
 	entryOf("req", DecodeReq, reqRows, reqValid, reqInvalid),
 	entryOf("reqs", DecodeReqs, reqsRows, reqsValid, reqsInvalid),
+	entryOf("wild", DecodeWild, wildRows, wildValid, wildInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
@@ -336,6 +367,7 @@ func TestDecodeAllocs(t *testing.T) {
 		{"two", twoTag + ` k="x" l="y"><a>1</a><a>2</a></two>`, func(s *xsd.Schema, d []byte) (float64, float64) { return allocsOf(s, DecodeTwo, d) }, 60},
 		{"req", reqTag + ` r="y" k="x"><a>1</a><a>2</a></req>`, func(s *xsd.Schema, d []byte) (float64, float64) { return allocsOf(s, DecodeReq, d) }, 59},
 		{"reqs", reqsTag + ` r="x" s="y"><a>1</a><a>2</a></reqs>`, func(s *xsd.Schema, d []byte) (float64, float64) { return allocsOf(s, DecodeReqs, d) }, 58},
+		{"wild", wildTag + ` k="u" x="1"><a>1</a><a>2</a></wild>`, func(s *xsd.Schema, d []byte) (float64, float64) { return allocsOf(s, DecodeWild, d) }, 59},
 	} {
 		fast, runtime := tc.allocs(schema, []byte(tc.doc))
 		if fast != tc.want || fast >= runtime {

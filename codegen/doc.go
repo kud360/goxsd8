@@ -1161,12 +1161,12 @@
 //     []byte, float32, float64, xs:duration's datatype struct and a date or
 //     time datatype struct, and to any string for a type whose {primitive
 //     type definition} is xs:string or xs:anyURI; or
-//   - a complex type with no {assertions} (cvc-complex-type clause 6),
-//     whose {attribute uses}, none or any number, each have no effective
-//     value constraint and a declaration outside the XML Schema Instance
-//     namespace whose type is a leaf type, and whose content is either
-//     empty ({variety} empty), with an {attribute wildcard} (below) or none,
-//     or element-only with no {attribute wildcard} and no {open content},
+//   - a complex type with no {assertions} (cvc-complex-type clause 6), whose
+//     {attribute uses}, none or any number, each have no effective value
+//     constraint and a declaration outside the XML Schema Instance namespace
+//     whose type is a leaf type, with no {attribute wildcard} but where the
+//     {attribute wildcard} paragraph below admits one, and whose content is
+//     either empty ({variety} empty) or element-only with no {open content},
 //     its content particle occurring exactly once and its term an inline
 //     sequence holding one or more particles, README's order.xsd holding one,
 //     or, for the declaration's own type alone, an inline choice holding one
@@ -1234,7 +1234,8 @@
 // of a wildcard wrapper, or of a type the next paragraph admits an {attribute wildcard} on, from an
 // earlier target holds no DecodeN of it; the earlier target's package does.
 //
-// An {attribute wildcard} is admitted on a document element's complex type of empty content alone,
+// An {attribute wildcard} is admitted on a document element's complex type of empty content, or of
+// element-only content whose term is a sequence, and on no nested type, wildcard wrapper or choice,
 // whatever its {process contents} and {namespace constraint} (§3.10.1). A DecodeN decides an
 // attribute no use claims (cvc-complex-type clause 2.1) as xsd.Schema.AllowsAttributeWildcardName
 // answers for the wildcard and its expanded name (clause 2.2, cvc-wildcard, §3.10.4.1), or leaves
@@ -1505,11 +1506,12 @@
 //
 // For each declaration given a fast function that has a namespace name and
 // whose type is either a simple type over bool or a sized integer, or a
-// complex type whose sequence holds one particle, its term an inline element
-// declaration occurring one or more times without bound, and whose {attribute
-// uses} are exactly one, optional, in README's order.xsd namespace layout, the
-// particle's element declaration having the declaration's namespace name and
-// the attribute declaration none, the fast file also declares the entry
+// complex type with no {attribute wildcard} whose sequence holds one particle,
+// its term an inline element declaration occurring one or more times without
+// bound, and whose {attribute uses} are exactly one, optional, in README's
+// order.xsd namespace layout, the particle's element declaration having the
+// declaration's namespace name and the attribute declaration none, the fast
+// file also declares the entry
 //
 //	func AppendN(dst []byte, v N) ([]byte, error)
 //

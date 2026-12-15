@@ -35,4 +35,13 @@
       <xs:attribute name="s" type="xs:string" use="required"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="wild">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="k" type="xs:string"/>
+      <xs:anyAttribute namespace="##local urn:b" processContents="skip"/>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>
