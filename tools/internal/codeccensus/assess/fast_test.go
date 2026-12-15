@@ -1,6 +1,8 @@
 package assess
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
@@ -55,9 +57,10 @@ func TestDriveFastCountsEachRow(t *testing.T) {
 		want   FastSummary
 	}{
 		{"equal", []Codec{entry(a{B: "x"}, nil)}, Case{"S/g/instance/e", "valid.xml", 0}, FastSummary{Equal: 1}},
-		{"no entry", []Codec{CodecFor[a]()}, Case{"S/g/instance/n", "valid.xml", 0},
+		{"no entry", []Codec{DeclinedCodecFor[a]("c")}, Case{"S/g/instance/n", "valid.xml", 0},
 			FastSummary{NoEntry: []Tally{{Construct: aShape, Cases: []string{"S/g/instance/n"}}},
-				NoEntryLeaves: []Tally{{Construct: "xs:string", Cases: []string{"S/g/instance/n"}}}}},
+				NoEntryConditions: []Tally{{Construct: "c", Cases: []string{"S/g/instance/n"}}},
+				NoEntryLeaves:     []Tally{{Construct: "xs:string", Cases: []string{"S/g/instance/n"}}}}},
 		{"punted", []Codec{entry(a{}, fmt.Errorf("undecided: %w", errors.ErrUnsupported))}, Case{"S/g/instance/p", "valid.xml", 0},
 			FastSummary{Punted: []Tally{{Construct: aShape, Cases: []string{"S/g/instance/p"}}}}},
 		{"unequal", []Codec{unequal}, Case{"S/g/instance/u", "valid.xml", 0}, FastSummary{Unequal: []string{"S/g/instance/u"}}},
@@ -91,17 +94,21 @@ func decodingX(*xsd.Schema, value.Backend, []byte, ...codec.Option) (any, error)
 	return &a{B: "x"}, nil
 }
 
-// TestDriveFastTalliesByShape pins the two tables' key, and the leaf
-// datatype table's: two cases of one declaration, without an entry, are one
-// Tally listing both IDs in the order DriveFast met them, in the shape table
-// and in its leaf's, and a case of another declaration, which reaches no
-// leaf, is a Tally of its own shape and one keyed NoLeaf.
+// TestDriveFastTalliesByShape pins the three tables' keys: two cases of one
+// declaration, without an entry, are one Tally listing both IDs in the order
+// DriveFast met them, in the shape table, in its decline's and in its leaf's,
+// and a case of another declaration, which reaches no leaf, is a Tally of its
+// own shape, its own decline and one keyed NoLeaf. The condition table fails
+// with the case keyed by its shape in place of its Codec's decline.
 func TestDriveFastTalliesByShape(t *testing.T) {
-	got := driveFast(t, []Codec{CodecFor[a](), CodecFor[e]()}, Case{"S/g/instance/z", "valid.xml", 0}, Case{"S/g/instance/d", "empty.xml", 1},
+	got := driveFast(t, []Codec{DeclinedCodecFor[a]("first"), DeclinedCodecFor[e]("second")}, Case{"S/g/instance/z", "valid.xml", 0}, Case{"S/g/instance/d", "empty.xml", 1},
 		Case{"S/g/instance/a", "valid.xml", 0})
 	want := FastSummary{NoEntry: []Tally{
 		{Construct: aShape, Cases: []string{"S/g/instance/z", "S/g/instance/a"}},
 		{Construct: "complex type, empty content, no attribute use", Cases: []string{"S/g/instance/d"}},
+	}, NoEntryConditions: []Tally{
+		{Construct: "first", Cases: []string{"S/g/instance/z", "S/g/instance/a"}},
+		{Construct: "second", Cases: []string{"S/g/instance/d"}},
 	}, NoEntryLeaves: []Tally{
 		{Construct: "xs:string", Cases: []string{"S/g/instance/z", "S/g/instance/a"}},
 		{Construct: NoLeaf, Cases: []string{"S/g/instance/d"}},
@@ -304,5 +311,21 @@ func TestLeavesReadsEachPart(t *testing.T) {
 		if err != nil || !reflect.DeepEqual(got, tc.want) {
 			t.Errorf("Leaves(%s) = %q, %v, want %q", tc.local, got, err, tc.want)
 		}
+	}
+}
+
+// TestDriveFastRefusesAnUndeclinedNoEntry holds DriveFast to the census's
+// invariant: a case without a Decode<N> whose Codec CodecFor made, carrying no
+// decline, is an error naming the case, never a row keyed "". It fails with
+// DriveFast's decline test removed.
+func TestDriveFastRefusesAnUndeclinedNoEntry(t *testing.T) {
+	req, err := json.Marshal(Request{Root: writeSuite(t), Groups: []Group{{Schema: []string{"s.xsd"}, Cases: []Case{{"S/g/instance/n", "valid.xml", 0}}}}})
+	if err != nil {
+		t.Fatalf("encoding the request: %v", err)
+	}
+	var out bytes.Buffer
+	err = DriveFast(bytes.NewReader(req), &out, []Codec{CodecFor[a]()})
+	if err == nil || err.Error() != "assess: case S/g/instance/n: its Codec carries neither a Decode<N> nor a declining condition" {
+		t.Errorf("DriveFast = %v, want the case's undeclined no-entry error", err)
 	}
 }

@@ -99,12 +99,15 @@ func closureReached(resolver loader.Resolver, report *parser.AssemblyReport, loc
 // appends a value decode returned to no bytes as the document element name
 // names and returns codec.Append's result. fast, nil unless [FastCodecFor]
 // made the Codec, calls the type's generated Decode<N> on an instance's bytes
-// and returns its N, as an any, and its error. A test makes a Codec of other
-// functions to drive a class no codec answer reaches.
+// and returns its N, as an any, and its error. decline, "" unless
+// [DeclinedCodecFor] made the Codec, is the key [DriveFast] tallies a case
+// without a Decode<N> under. A test makes a Codec of other functions to drive
+// a class no codec answer reaches.
 type Codec struct {
-	decode func(schema *xsd.Schema, backend value.Backend, data []byte, opts ...codec.Option) (any, error)
-	encode func(schema *xsd.Schema, backend value.Backend, name xsd.QName, v any) ([]byte, error)
-	fast   func(data []byte) (any, error)
+	decode  func(schema *xsd.Schema, backend value.Backend, data []byte, opts ...codec.Option) (any, error)
+	encode  func(schema *xsd.Schema, backend value.Backend, name xsd.QName, v any) ([]byte, error)
+	fast    func(data []byte) (any, error)
+	decline string
 }
 
 // CodecFor returns the Codec of T: codec.Decode[T] under bound and then the

@@ -34,8 +34,13 @@
 // assess.DriveEncode, for encodecensus, or assess.DriveFast, for fastcensus
 // (entryOf), with one Codec per type the batch's cases decode into,
 // assess.FastCodecFor of the type's Decode<N> where the package's fast file
-// declares one for the case's declaration (hasEntry) and assess.CodecFor
-// otherwise, bound to one codec.WithBranches per interface of that type's
+// declares one for the case's declaration (hasEntry) and otherwise
+// assess.DeclinedCodecFor of the label of the condition codegen's fast
+// admission declined that declaration on, which the census reads, for each
+// group whose schema generates, from fastdecline.Declines called beside
+// codegen.Generate with the same schema and backend, internal/fastdecline's
+// doc stating the hook, or [NoCondition] where it names none (conditionOf),
+// bound to one codec.WithBranches per interface of that type's
 // package, or for a PrecisionDecimal's Value interface one
 // codec.WithPrecisionDecimalArms, and one codec.WithBranches per instantiation
 // of codegen's generic Nillable the package's fields or decoded document

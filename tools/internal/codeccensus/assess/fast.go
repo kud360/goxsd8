@@ -28,6 +28,11 @@ type FastSummary struct {
 	// whose type's package declares no Decode<N> for it, in the order the
 	// cases first met each.
 	NoEntry []Tally
+	// NoEntryConditions holds one Tally per declining condition of the cases
+	// NoEntry holds, keyed by the label their Codec carries
+	// ([DeclinedCodecFor]), in the order the cases first met each: each case
+	// lands in exactly one, so their lengths sum to NoEntry's.
+	NoEntryConditions []Tally
 	// NoEntryLeaves holds one Tally per leaf datatype ([Leaves]) of the cases
 	// NoEntry holds, in the order the cases first met each, and one keyed
 	// [NoLeaf] for those whose declaration reaches no leaf: a case lands in
@@ -56,6 +61,16 @@ func FastCodecFor[T any](entry func(data []byte) (T, error), bound ...codec.Opti
 	return k
 }
 
+// DeclinedCodecFor returns [CodecFor]'s Codec of T under bound, for a T whose
+// package declares no Decode<N>, carrying decline, the label the census gives
+// the reason: the one [DriveFast] tallies its cases under in
+// [FastSummary.NoEntryConditions].
+func DeclinedCodecFor[T any](decline string, bound ...codec.Option) Codec {
+	k := CodecFor[T](bound...)
+	k.decline = decline
+	return k
+}
+
 // DriveFast reads one JSON [Request] from r and writes one JSON
 // [FastSummary] to w. It reads each case [DriveEncode] round-trips, and no
 // other: for each it calls the Codec's Decode<N>, where [FastCodecFor] gave
@@ -63,14 +78,17 @@ func FastCodecFor[T any](entry func(data []byte) (T, error), bound ...codec.Opti
 // value the Codec's decode returned, under the bound options and
 // codec.WithURI that decode passes (fastOutcomeOf). Its errors are Drive's,
 // and [Shape]'s for a case it keys by its declaration's shape, and [Leaves]'
-// for one without an entry, which it keys by its leaves' datatypes too.
+// for one without an entry, which it keys by its leaves' datatypes and its
+// Codec's decline too; a case without an entry whose Codec carries no decline,
+// which [DeclinedCodecFor] did not make, is an error.
 func DriveFast(r io.Reader, w io.Writer, codecs []Codec) error {
 	var sum FastSummary
 	// noEntry and punted map a shape to its position in sum.NoEntry and
-	// sum.Punted, and leaves a leaf datatype to its position in
+	// sum.Punted, conditions a decline to its position in
+	// sum.NoEntryConditions, and leaves a leaf datatype to its position in
 	// sum.NoEntryLeaves, for lookup only; nothing ranges over them (STYLE
 	// D2).
-	noEntry, leaves, punted := map[string]int{}, map[string]int{}, map[string]int{}
+	noEntry, conditions, leaves, punted := map[string]int{}, map[string]int{}, map[string]int{}, map[string]int{}
 	err := walk(r, codecs, func(schema *xsd.Schema, backend value.Backend, data []byte, c Case, k Codec, own bool) error {
 		v, in := roundTripped(schema, backend, data, c, k, own)
 		if !in {
@@ -94,7 +112,11 @@ func DriveFast(r io.Reader, w io.Writer, codecs []Codec) error {
 				return err
 			}
 			if o == fastNoEntry {
+				if k.decline == "" {
+					return fmt.Errorf("assess: case %s: its Codec carries neither a Decode<N> nor a declining condition", c.ID)
+				}
 				sum.NoEntry = addTally(sum.NoEntry, noEntry, shape, shape, c.ID)
+				sum.NoEntryConditions = addTally(sum.NoEntryConditions, conditions, k.decline, k.decline, c.ID)
 				return tallyLeaves(&sum, leaves, schema, decl, c.ID)
 			}
 			sum.Punted = addTally(sum.Punted, punted, shape, shape, c.ID)

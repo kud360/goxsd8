@@ -2272,10 +2272,9 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fa
 	return funcs, e.raw, declined, nil
 }
 
-// init assigns fastdecline.Declines, whose one writer it is: the declines
-// fastFunctions returns for schema under b. base renders only the headers and
-// Locs of the fast functions it admits, never a Condition, so the hook passes
-// none.
+// init assigns fastdecline.Declines the declines fastFunctions returns for
+// schema under b. base renders only the headers and Locs of the fast
+// functions it admits, never a Condition, so the hook passes none.
 func init() {
 	fastdecline.Declines = func(schema *xsd.Schema, b value.Backend) ([]fastdecline.Decline, error) {
 		_, _, declined, err := fastFunctions(schema, b, "")

@@ -4,18 +4,20 @@
 // how many punt with errors.ErrUnsupported, how many find no Decode<N> for
 // their type, and how many disagree with codec.Decode each other way, every
 // one of them a defect; the punts and the cases without an entry, counted by
-// their declaration's shape and largest first; and the cases without an
-// entry again, counted by the datatypes of the leaves their declaration
-// reaches and largest first. It is M10's measure of the fast path, as
-// encodecensus is of encode.
+// their declaration's shape and largest first; the cases without an entry
+// again, counted by the datatypes of the leaves their declaration reaches and
+// largest first; and once more, counted by the condition codegen's fast
+// admission declined their declaration on and largest first. It is M10's
+// measure of the fast path, as encodecensus is of encode.
 //
 // Package codeccensus owns the population, the assembly and the drivers the
 // census runs, its fast files included; this command owns the report.
 // assess.DriveFast's doc states which cases the census reads and how,
 // assess.FastSummary's the row each lands in, the report printing one count
 // per row, assess.Shape's the key the first table counts a punt or a case
-// without an entry under, and assess.Leaves' the keys the second table counts
-// a case without an entry under.
+// without an entry under, assess.Leaves' the keys the second table counts a
+// case without an entry under, and assess.DeclinedCodecFor's the key the third
+// counts it under, which package codeccensus gives the reason.
 //
 // Usage:
 //
@@ -46,7 +48,7 @@ import (
 )
 
 // usage is printed for any argument the tool cannot act on.
-const usage = "usage: fastcensus [-paths] [dir]; -paths lists the cases under each shape, each leaf datatype and each defect count"
+const usage = "usage: fastcensus [-paths] [dir]; -paths lists the cases under each shape, each leaf datatype, each declining condition and each defect count"
 
 func main() {
 	if err := run(os.Stdout, os.Args[1:]); err != nil {
@@ -61,7 +63,7 @@ func main() {
 func run(stdout io.Writer, args []string) error {
 	flags := flag.NewFlagSet("fastcensus", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
-	withPaths := flags.Bool("paths", false, "list the cases under each shape, each leaf datatype and each defect count")
+	withPaths := flags.Bool("paths", false, "list the cases under each shape, each leaf datatype, each declining condition and each defect count")
 	if err := flags.Parse(args); err != nil {
 		return fmt.Errorf("%w\n%s", err, usage)
 	}
@@ -90,11 +92,12 @@ type report struct {
 	sum assess.FastSummary
 }
 
-// merge adds one driver's summary to r: its three tables by
+// merge adds one driver's summary to r: its four tables by
 // codeccensus.MergeTallies, and its defect counts' case lists concatenated.
 func (r *report) merge(s assess.FastSummary) {
 	r.sum.Equal += s.Equal
 	r.sum.NoEntry = codeccensus.MergeTallies(r.sum.NoEntry, s.NoEntry)
+	r.sum.NoEntryConditions = codeccensus.MergeTallies(r.sum.NoEntryConditions, s.NoEntryConditions)
 	r.sum.NoEntryLeaves = codeccensus.MergeTallies(r.sum.NoEntryLeaves, s.NoEntryLeaves)
 	r.sum.Punted = codeccensus.MergeTallies(r.sum.Punted, s.Punted)
 	r.sum.Unequal = append(r.sum.Unequal, s.Unequal...)
@@ -164,8 +167,9 @@ var caveats = slices.Concat([]string{
 	"Population: \"decoded\" is encodecensus' \"decoded\": the cases decodecensus counts decoded into codegen's own type, never the placeholder, less those it counts under \"decoded where validate rejects\"; every other case is outside this census.",
 	"Equality: deepequal.Equal of Decode<N>'s value and codec.Decode's, reflect.DeepEqual but for a float compared by its bits with every NaN one, so a nil and an empty slice differ, a NaN equals a NaN and -0 differs from 0; codec.Decode is called as decodecensus calls it, under the census's bound branch options and codec.WithURI, which the entry's agreement, as codegen's package doc \"# The Emitter seam\" states it, does not pass. That a punt's error wraps errors.ErrUnsupported and nothing else is not checked.",
 	"No Decode<N>: a case is without an entry where its type's package declares no Decode<N> for the document element's declaration, a nillable declaration's Nillable root among them.",
+	"Declining conditions: the third table counts each case without a Decode<N> once, under the condition codegen's fast admission declined its declaration on, the first that held in admission's own order, so its rows sum to \"no Decode<N>\"; a row's key names the function holding the decline and what it tests there, and a condition met on a child, an attribute use, a list item or an enumeration member is counted under that inner condition, never under the declaration's shape. A row bounds from above the cases lifting its condition alone makes fast-decode: each may then decline on a later condition. \"" + codeccensus.NoCondition + "\" holds the cases whose package declares no Decode<N> although the admission declined none of their declaration's conditions.",
 	"Leaf datatypes: the second table counts each case without a Decode<N> once under each datatype of the leaves its declaration reaches (assess.Leaves), and under \"" + assess.NoLeaf + "\" where it reaches none, so its rows overlap and do not sum to \"no Decode<N>\"; punted cases are in no row of it. A leaf is a simple type: an atomic one keyed by the nearest of it and its bases in the XSD namespace, as the shape rows key one, a list by its item type, and a union by each of its member types. The leaves read are the declaration's own simple type; or, for a complex type, its simple content's type, its attribute uses' types and the types of the element declarations its content model contains, element and group references resolved and substitution-group members included, and, from each of those whose type is complex, the same three again but for its contained declarations of complex type: two levels of element declarations in all. No type table's alternatives, wildcard, attribute wildcard or open content is read.",
-	"Shapes: a row's key is the declaration's shape, read from its properties (assess.Shape), never the condition codegen's fast admission failed on: one row can hold cases that failed on different conditions, and two cases that failed on one condition can sit in two rows. A punted row's key is its declaration's shape too: the document, not the declaration, punted.",
+	"Shapes: a row's key is the declaration's shape, read from its properties (assess.Shape), never the condition codegen's fast admission failed on, which the third table counts: one row can hold cases that failed on different conditions, and two cases that failed on one condition can sit in two rows. A punted row's key is its declaration's shape too: the document, not the declaration, punted.",
 }, codeccensus.Caveats, []string{
 	"No count is a yield: widening admission to a shape exposes each of its cases' next punt, so a row's count bounds from above the cases widening it alone makes fast-decode.",
 })
@@ -191,13 +195,16 @@ func printReport(dst io.Writer, rep report, withPaths bool) error {
 	leaves := codeccensus.Ranked(rep.sum.NoEntryLeaves)
 	_, _ = fmt.Fprintf(w, "\n=== No Decode<N>, by leaf datatype: %d row(s) ===\n", len(leaves))
 	printRows(w, leaves)
+	conditions := codeccensus.Ranked(rep.sum.NoEntryConditions)
+	_, _ = fmt.Fprintf(w, "\n=== No Decode<N>, by declining condition: %d row(s) ===\n", len(conditions))
+	printRows(w, conditions)
 	_, _ = fmt.Fprintln(w, "\n=== Caveats ===")
 	for _, c := range caveats {
 		_, _ = fmt.Fprintf(w, "  - %s\n", c)
 	}
 	_, _ = fmt.Fprintf(w, "  - %s\n", placeholderCaveat(rep))
 	if withPaths {
-		printPaths(w, rep, order, leaves)
+		printPaths(w, rep, order, leaves, conditions)
 	}
 	if err := w.Flush(); err != nil {
 		return fmt.Errorf("writing the report: %w", err)
@@ -213,15 +220,20 @@ func printRows(w *bufio.Writer, rows []assess.Tally) {
 }
 
 // printPaths renders the -paths sections: each shape row's cases, in order's
-// order, then each leaf datatype row's, in leaves' order, then each defect
-// count's, each list as the package doc's -paths states.
-func printPaths(w *bufio.Writer, rep report, order, leaves []assess.Tally) {
+// order, then each leaf datatype row's, in leaves' order, then each declining
+// condition row's, in conditions' order, then each defect count's, each list
+// as the package doc's -paths states.
+func printPaths(w *bufio.Writer, rep report, order, leaves, conditions []assess.Tally) {
 	_, _ = fmt.Fprintln(w, "\n=== Cases, by declaration shape ===")
 	for _, t := range order {
 		codeccensus.PrintCases(w, t.Construct, t.Cases)
 	}
 	_, _ = fmt.Fprintln(w, "\n=== Cases, by leaf datatype ===")
 	for _, t := range leaves {
+		codeccensus.PrintCases(w, t.Construct, t.Cases)
+	}
+	_, _ = fmt.Fprintln(w, "\n=== Cases, by declining condition ===")
+	for _, t := range conditions {
 		codeccensus.PrintCases(w, t.Construct, t.Cases)
 	}
 	_, _ = fmt.Fprintln(w, "\n=== Cases, by defect count ===")
