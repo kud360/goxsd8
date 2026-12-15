@@ -190,30 +190,74 @@ func booleanInvalids(lexicals []string) []string {
 // finite Char* sequence (nt-stringRep), so the only invalid string lexicals are
 // those holding a non-Char. Char is XML's [2] production, which this generator,
 // reading the Datatypes spec alone, does not read, so the Invalid slot is left
-// empty and the kit pins no string rejection. string's space is unbounded, so unlike
-// boolean/decimal there is no finite spec production to enumerate: the valid
-// sample is a small deterministic set of representative literals — the empty
-// string, ASCII, a multi-byte (combining) codepoint and an astral codepoint —
-// each round-tripping to itself under the identity canonical mapping. Each
-// sample's Length is its character count (rf-length, cvc-length-valid 1.1),
-// taken as its rune count once the sample is checked to be valid UTF-8, so
-// never its byte count. The spec anchors are consulted only to fail loud if
-// the identity mappings move.
+// empty and the kit pins no string rejection. string's space is unbounded, so
+// unlike boolean/decimal there is no finite spec production to enumerate: the
+// valid sample is a small deterministic set of representative literals — the
+// empty string, ASCII, a multi-byte codepoint and an astral codepoint — each
+// round-tripping to itself under the identity canonical mapping with its Length
+// in characters (identityRoundtrips). The spec anchors are consulted only to
+// fail loud if the identity mappings move.
 func parseString(spec string) (typeVectors, error) {
 	for _, anchor := range []string{`id="f-stringLexmap"`, `id="f-stringCanmap"`} {
 		if !strings.Contains(spec, anchor) {
 			return typeVectors{}, fmt.Errorf("string identity mapping anchor %q not found", anchor)
 		}
 	}
-	sample := []string{"", "abc", "café", "𝔘nicode"}
+	valid, err := identityRoundtrips([]string{"", "abc", "café", "𝔘nicode"})
+	if err != nil {
+		return typeVectors{}, err
+	}
+	return typeVectors{Local: "string", Valid: valid}, nil
+}
+
+// identityRoundtrips returns one round-trip per sample of a type whose lexical
+// and canonical mappings are the identity, each sample its own canonical and its
+// Length its character count (rf-length, cvc-length-valid 1.1), taken as its
+// rune count once the sample is checked to be valid UTF-8, so never its byte
+// count. It fails loud on a sample that is not valid UTF-8.
+func identityRoundtrips(sample []string) ([]roundtrip, error) {
 	valid := make([]roundtrip, 0, len(sample))
 	for _, s := range sample {
 		if !utf8.ValidString(s) {
-			return typeVectors{}, fmt.Errorf("string: sample %q is not valid UTF-8, so its rune count is not its character count", s)
+			return nil, fmt.Errorf("sample %q is not valid UTF-8, so its rune count is not its character count", s)
 		}
 		valid = append(valid, roundtrip{Lexical: s, Canonical: s, Length: new(utf8.RuneCountInString(s))})
 	}
-	return typeVectors{Local: "string", Valid: valid}, nil
+	return valid, nil
+}
+
+// parseAnyURI derives the anyURI vectors. anyURI's lexical mapping is the
+// identity (§3.3.17.2) and its lexical space is every finite Char* sequence, so,
+// as for string (parseString), the valid sample is a small fixed set of
+// literals — the empty string, ASCII, a multi-byte codepoint, an astral
+// codepoint and an IRI holding both — each its own canonical (dt-canonical-mapping)
+// with its Length in characters (rf-length: "as for string"; cvc-length-valid
+// 1.1), and the Invalid slot is left empty for parseString's reason.
+// anyURI's whiteSpace is fixed collapse (§3.3.17.3), and Run hands the backend's
+// Parse the raw lexical, so each sample must be a whiteSpace-collapse fixed
+// point or the vector would exercise whitespace processing rather than the
+// mapping: the generator fails loud on one that is not. The spec sentence
+// stating the identity mapping is consulted only to fail loud if it moves.
+func parseAnyURI(spec string) (typeVectors, error) {
+	sec, err := section(spec, `id="anyURI-lexical-representation"`, `id="anyURI-facets"`)
+	if err != nil {
+		return typeVectors{}, err
+	}
+	const anchor = "The [·lexical mapping·](#dt-lexical-mapping) for [anyURI](#anyURI) is the identity mapping."
+	if n := strings.Count(sec, anchor); n != 1 {
+		return typeVectors{}, fmt.Errorf("anyURI identity mapping anchor %q found %d times in §3.3.17.2, want 1", anchor, n)
+	}
+	sample := []string{"", "abc", "café", "𝔘nicode", "http://example.org/über#𝔘"}
+	for _, s := range sample {
+		if strings.Join(strings.Fields(s), " ") != s {
+			return typeVectors{}, fmt.Errorf("sample %q is not a whiteSpace collapse fixed point (rf-whiteSpace)", s)
+		}
+	}
+	valid, err := identityRoundtrips(sample)
+	if err != nil {
+		return typeVectors{}, err
+	}
+	return typeVectors{Local: "anyURI", Valid: valid}, nil
 }
 
 // parseDecimal derives the decimal vectors from the Datatypes spec (§3.3.3):

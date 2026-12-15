@@ -19,7 +19,7 @@
 //     every capability interface the type's applicable facets require, per
 //     the table below — a missing capability or a facet the table does not
 //     classify is a loud failure.
-//   - length units: for every string, hexBinary and base64Binary vector,
+//   - length units: for every string, anyURI, hexBinary and base64Binary vector,
 //     the value's value.Lengthed Len equals the vector's spec-derived length
 //     (Datatypes §4.3.1), so a Len counted in other units than
 //     value.Lengthed defines fails.
@@ -67,8 +67,8 @@
 //     (#4678)
 //
 // Run iterates the vectors, so a type the vectors carry no row for is never
-// checked: of the 20 primitives, anyURI, QName, NOTATION and precisionDecimal
-// have no row. [Run]'s doc states which unmapped types it reports, and
+// checked: of the 20 primitives, QName, NOTATION and precisionDecimal have no
+// row. [Run]'s doc states which unmapped types it reports, and
 // [Absent]'s how to certify a partial backend, or one that deviates by design.
 //
 // Vectors are spec-derived — generated from examples and function
