@@ -203,7 +203,7 @@ func parseString(spec string) (typeVectors, error) {
 			return typeVectors{}, fmt.Errorf("string identity mapping anchor %q not found", anchor)
 		}
 	}
-	valid, err := identityRoundtrips("string", []string{"", "abc", "café", "𝔘nicode"})
+	valid, err := identityRoundtrips([]string{"", "abc", "café", "𝔘nicode"})
 	if err != nil {
 		return typeVectors{}, err
 	}
@@ -214,12 +214,12 @@ func parseString(spec string) (typeVectors, error) {
 // and canonical mappings are the identity, each sample its own canonical and its
 // Length its character count (rf-length, cvc-length-valid 1.1), taken as its
 // rune count once the sample is checked to be valid UTF-8, so never its byte
-// count. It fails loud, naming local, on a sample that is not valid UTF-8.
-func identityRoundtrips(local string, sample []string) ([]roundtrip, error) {
+// count. It fails loud on a sample that is not valid UTF-8.
+func identityRoundtrips(sample []string) ([]roundtrip, error) {
 	valid := make([]roundtrip, 0, len(sample))
 	for _, s := range sample {
 		if !utf8.ValidString(s) {
-			return nil, fmt.Errorf("%s: sample %q is not valid UTF-8, so its rune count is not its character count", local, s)
+			return nil, fmt.Errorf("sample %q is not valid UTF-8, so its rune count is not its character count", s)
 		}
 		valid = append(valid, roundtrip{Lexical: s, Canonical: s, Length: new(utf8.RuneCountInString(s))})
 	}
@@ -250,10 +250,10 @@ func parseAnyURI(spec string) (typeVectors, error) {
 	sample := []string{"", "abc", "café", "𝔘nicode", "http://example.org/über#𝔘"}
 	for _, s := range sample {
 		if strings.Join(strings.Fields(s), " ") != s {
-			return typeVectors{}, fmt.Errorf("anyURI: sample %q is not a whiteSpace collapse fixed point (rf-whiteSpace)", s)
+			return typeVectors{}, fmt.Errorf("sample %q is not a whiteSpace collapse fixed point (rf-whiteSpace)", s)
 		}
 	}
-	valid, err := identityRoundtrips("anyURI", sample)
+	valid, err := identityRoundtrips(sample)
 	if err != nil {
 		return typeVectors{}, err
 	}
