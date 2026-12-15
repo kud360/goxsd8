@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -1094,6 +1095,50 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 			assertLines(t, fastFileName, fast, tc.present, tc.absent)
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
+	}
+}
+
+// freshEmitter is Emitter but for Emit, whose function, where Emitter's
+// answers ok, opens with a comment counting the calls *calls holds, so each
+// call returns a new literal, and which answers ok false from the call past
+// limit on. It differs from importingEmitter, whose answer is a function of
+// its target alone, in holding state across calls.
+type freshEmitter struct {
+	value.Emitter
+	calls *int
+	limit int
+}
+
+func (e freshEmitter) Emit(target reflect.Type) (string, []string, bool) {
+	*e.calls++
+	fn, imports, ok := e.Emitter.Emit(target)
+	if !ok || *e.calls > e.limit {
+		return "", nil, false
+	}
+	signature, body, _ := strings.Cut(fn, "{\n")
+	return signature + "{\n\t// call " + strconv.Itoa(*e.calls) + "\n" + body, imports, true
+}
+
+// TestEmitFastEmitterImportNamesBound pins admitted's bound on asking
+// fastFunction again: xs:boolean's root b keeps rand, its Emit importing
+// math/rand, and xs:string's Emit, importing crypto/rand, returns a new
+// literal on each call, so each answer for s reaches a function admit has not
+// withheld. s's first answer reaches one function, so s gets no DecodeS once
+// two answers asked again reach such a function, Emit called three times;
+// limit, past which the Emitter answers ok false, keeps the test from hanging
+// where the bound is absent, the call count then failing it.
+func TestEmitFastEmitterImportNamesBound(t *testing.T) {
+	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
+	calls := 0
+	backend := value.Override(value.Override(strict.New(), emitterBackend{"boolean", importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}}), emitterBackend{"string", freshEmitter{importingEmitter{stringEmitter(t), "crypto/rand", "rand.Reader"}, &calls, 100}})
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"/><xs:element name="s" type="xs:string"/></xs:schema>`)
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: backend}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, fastFileName, fast, []string{"func DecodeB(data []byte) (B, error) {"}, []string{"func DecodeS(", "func parseS(", "// call"})
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+	if calls != 3 {
+		t.Errorf("xs:string's Emit called %d times; want 3", calls)
 	}
 }
 

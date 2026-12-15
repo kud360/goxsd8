@@ -1419,10 +1419,11 @@
 // nested types', attribute uses' and wildcard matches' included, in the order its decode functions call
 // them, then each EmitAppend function the AppendN below calls; each is reached whether or not a type
 // xsd_gen.go declares, or the wildcard wrapper paragraph above, withholds the entry calling it, and one
-// the fast file already holds is not reached again. An Emit function that counts so declines its leaf
-// type, as an Emit answering ok false does, and an EmitAppend function withholds AppendN alone. The
-// agreement each fast function keeps with codec's runtime path is the one package codec's doc states in
-// "# Runtime and generated paths".
+// reached before is not reached again. An Emit function that counts so declines its leaf
+// type, as an Emit answering ok false does, and an EmitAppend function withholds AppendN alone. A
+// declaration whose fast function, asked again, reaches such a function more times than its first answer
+// reached functions gets no fast function. The agreement each fast function keeps with codec's runtime
+// path is the one package codec's doc states in "# Runtime and generated paths".
 //
 // For each declaration given a fast function, whose type is N, the fast file
 // also declares the entry

@@ -2166,18 +2166,32 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fa
 // so each consequence is the one that function's Emitter answering ok false
 // for it has (emittedLeaf): an Emit function declines its leaf, and with it
 // its declaration, its complex type or its wildcard match, and an EmitAppend
-// function withholds the AppendN that calls it.
+// function withholds the AppendN that calls it. Where the fast functions it
+// gives when asked again reach such a function more times than its first
+// answer reached functions, it gives none, ok false: an Emitter returning the
+// same literal on every call never meets that bound, since each answer reaches
+// only functions the first reached less those withheld, but one returning a
+// new literal on each call would otherwise be asked forever
+// (TestEmitFastEmitterImportNamesBound).
 func (e *emitter) admitted(decl xsd.ElementDeclaration, b value.Backend, base string, reached *[]function) (fastFunc, bool, error) {
 	defer func() { e.withheld = nil }()
+	first := -1
 	for {
 		f, ok, err := e.fastFunction(decl, b, base)
 		if err != nil || !ok {
 			return fastFunc{}, false, err
 		}
-		grown, clash, collides := admit(*reached, f.content.reached(f))
+		fns := f.content.reached(f)
+		if first < 0 {
+			first = len(fns)
+		}
+		grown, clash, collides := admit(*reached, fns)
 		if !collides {
 			*reached = grown
 			return f, true, nil
+		}
+		if len(e.withheld) > first {
+			return fastFunc{}, false, nil
 		}
 		e.withheld = append(e.withheld, clash)
 	}
