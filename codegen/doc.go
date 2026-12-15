@@ -1168,16 +1168,18 @@
 //     empty ({variety} empty), with an {attribute wildcard} (below) or none,
 //     or element-only with no {attribute wildcard} and no {open content},
 //     its content particle occurring exactly once and its term an inline
-//     sequence holding one or more particles, README's order.xsd holding one:
-//     each particle with {min occurs} 0 or 1 and {max occurs} 1 or unbounded;
-//     each term an inline element declaration, or the top-level one an
-//     <element ref> names (§3.3.2.4 ref.elt.global) but a head whose ref's
-//     field "Substitution groups" makes a sealed interface, meeting the
-//     conditions above on a declaration, its one governing type a leaf type,
-//     which for an <element ref> neither is nor derives from xs:ID or
-//     xs:IDREF, or, for a particle of the declaration's own type, a nested
-//     type, no two of them sharing an expanded name, or, for a type with no
-//     attribute use, the one wildcard of a wildcard wrapper (below),
+//     sequence holding one or more particles, README's order.xsd holding one,
+//     or, for the declaration's own type alone, an inline choice holding one
+//     or more particles: each particle with {min occurs} 0 or 1 and {max
+//     occurs} 1 or unbounded; each term an inline element declaration, or the
+//     top-level one an <element ref> names (§3.3.2.4 ref.elt.global) but a
+//     head whose ref's field "Substitution groups" makes a sealed interface,
+//     meeting the conditions above on a declaration, its one governing type a
+//     leaf type, which for an <element ref> or a choice's particle neither is
+//     nor derives from xs:ID or xs:IDREF, or, for a particle of the
+//     declaration's own type, a nested type, no two of them sharing an
+//     expanded name, or, for a type with no attribute use, the one wildcard
+//     of a wildcard wrapper (below),
 //
 // a leaf type being a simple type the first bullet admits, and only when the governing mapping
 // of each such type but a list, and of a list's {item type definition}, carries an Emitter that
@@ -1188,12 +1190,12 @@
 // beyond the standard library and xsderr.
 //
 // A nested type is a complex type the third bullet admits with empty content and no {attribute
-// wildcard}, or with element-only content each of whose particles' governing type is a leaf type, so
-// nesting goes one level deep and a complex type that reaches itself is never one, no leaf of whose
-// particles or attribute uses is or derives from xs:ID or xs:IDREF, and which is the type of the
-// top-level declaration an <element ref> names or a named type: the anonymous complex type of an
-// inline declaration is never one. A DecodeN decodes each child of a nested type by that type's own
-// function, which the fast file holds once however many DecodeN entries call it.
+// wildcard}, or with element-only content whose term is a sequence each of whose particles' governing
+// type is a leaf type, so nesting goes one level deep and a complex type that reaches itself is never
+// one, no leaf of whose particles or attribute uses is or derives from xs:ID or xs:IDREF, and which is
+// the type of the top-level declaration an <element ref> names or a named type: the anonymous complex
+// type of an inline declaration is never one. A DecodeN decodes each child of a nested type by that
+// type's own function, which the fast file holds once however many DecodeN entries call it.
 //
 // A wildcard wrapper is a complex type of element-only content, not mixed, with no {open content},
 // no attribute use and no {attribute wildcard}, its content particle occurring exactly once and its
@@ -1443,10 +1445,12 @@
 //
 // unless xsd_gen.go declares a type named DecodeN or the wildcard wrapper
 // paragraph above withholds it. A nil error means codec.Decode[N], called with
-// the target's Schema and Backend and no option, returns a pointer to a value
-// equal to the one DecodeN returns: of a list type, an N holding no item where
-// the content holds none, and a []byte an empty lexical maps to, each empty
-// and not nil, as codec.Decode's are, and each float32 and float64 of the same
+// the target's Schema and Backend and, where N is or holds a choice's sealed
+// interface, the codec.WithBranches "# Complex types" states for that
+// interface, and no other option, returns a pointer to a value equal to the
+// one DecodeN returns: of a list type, an N holding no item where the content
+// holds none, and a []byte an empty lexical maps to, each empty and not nil,
+// as codec.Decode's are, and each float32 and float64 of the same
 // bits, any NaN standing for any other, so -0 is not 0. Any other error wraps
 // errors.ErrUnsupported and nothing else, comes with the zero N and is no
 // verdict on data: DecodeN returns it for every document it does not decide,
@@ -1468,28 +1472,34 @@
 // content. Of empty content, the document element must hold no element and no
 // character information item, white space included (cvc-complex-type clause
 // 1.1); a comment, a processing instruction and an empty CDATA section are
-// none. Of element-only content, it must hold, for each particle in
-// {particles} order, consecutive children with the expanded name of its
-// element declaration: exactly one where its {min occurs} and {max occurs} are
-// 1, at most one where they are 0 and 1, any number where 0 and unbounded, and
-// one or more where 1 and unbounded (cvc-accept clauses 2.1 and 2.2), and no
-// other child (cvc-complex-type clause 1.4, cvc-complex-content, Structures
-// §3.8.4.1.1), each child of a leaf type carrying no attribute but those two
-// and holding no element (cvc-type clauses 3.1.1 and 3.1.2), and each child of
-// a nested type meeting, as an element of that type, the conditions this
-// paragraph sets the document element of a complex type of the same content,
-// empty (white space included) or element-only, whichever the nested type's is
-// (cvc-elt clause 5.2.1, cvc-type clause 3.2); and hold no character data
-// outside its children but XML 1.0's S (cvc-complex-type clause 1.3, read
-// conservatively). Of a wildcard wrapper, it must hold exactly one child
-// (cvc-accept clauses 1.1 and 1.2), holding no element, and no character data
-// outside it but XML 1.0's S; a child with the expanded name of one of the
-// wildcard's matches must carry no attribute but those two (cvc-type clauses
-// 3.1.1 and 3.1.2) and hold character content its match's mapping accepts, and
-// any other must be one the wildcard wrapper paragraph above holds raw; the
-// wildcard's field then holds the child raw, as codec.Decode holds a
-// wildcard's child, which "# xs:anyType" states. Of a simple or a complex
-// type, each xs:IDREF and xs:ENTITY value must meet the cvc-id and
+// none. Of element-only content, it must hold, of a sequence, for each
+// particle in {particles} order, consecutive children with the expanded name
+// of its element declaration: exactly one where its {min occurs} and {max
+// occurs} are 1, at most one where they are 0 and 1, any number where 0 and
+// unbounded, and one or more where 1 and unbounded (cvc-accept clauses 2.1 and
+// 2.2), and, of a choice, the children of one particle alone, the one the
+// first child's expanded name names, exactly one where its {max occurs} is 1
+// and one or more where it is unbounded, whatever its {min occurs} (cvc-accept
+// clause 3, Structures §3.8.4.1.2), or none where the choice is emptiable
+// (§3.8.6.6 cos-choice-range, §3.9.6.3 cos-group-emptiable), N's sealed
+// interface then nil and otherwise a value of that particle's branch struct,
+// and no other child (cvc-complex-type clause 1.4, cvc-complex-content,
+// Structures §3.8.4.1.1), each child of a leaf type carrying no attribute but
+// those two and holding no element (cvc-type clauses 3.1.1 and 3.1.2), and
+// each child of a nested type meeting, as an element of that type, the
+// conditions this paragraph sets the document element of a complex type of the
+// same content, empty (white space included) or element-only, whichever the
+// nested type's is (cvc-elt clause 5.2.1, cvc-type clause 3.2); and hold no
+// character data outside its children but XML 1.0's S (cvc-complex-type clause
+// 1.3, read conservatively). Of a wildcard wrapper, it must hold exactly one
+// child (cvc-accept clauses 1.1 and 1.2), holding no element, and no character
+// data outside it but XML 1.0's S; a child with the expanded name of one of
+// the wildcard's matches must carry no attribute but those two (cvc-type
+// clauses 3.1.1 and 3.1.2) and hold character content its match's mapping
+// accepts, and any other must be one the wildcard wrapper paragraph above
+// holds raw; the wildcard's field then holds the child raw, as codec.Decode
+// holds a wildcard's child, which "# xs:anyType" states. Of a simple or a
+// complex type, each xs:IDREF and xs:ENTITY value must meet the cvc-id and
 // cvc-simple-type clause 3 conditions stated above. The error carries no
 // violation and no rule ID.
 //
