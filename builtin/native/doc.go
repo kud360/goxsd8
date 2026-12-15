@@ -59,7 +59,7 @@
 //   - string family — string; binaries — []byte; QName — a small
 //     namespace/local struct.
 //
-// Each planned deviation will be documented on its mapping and exercised by
-// value/backendtest options that relax only the deviating vectors —
-// nothing deviates silently.
+// Each planned representation that deviates will be documented on its
+// mapping and checked by this package's own tests; value/backendtest's Absent
+// states how Run certifies the rest of the backend.
 package native
