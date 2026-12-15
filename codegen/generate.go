@@ -293,7 +293,7 @@ func prepare(t Target, earlier []Target) (u *unit, declines []*DeclineError, err
 	var fast []fastFunc
 	var raw rawNames
 	if t.Backend != nil {
-		fast, raw, err = fastFunctions(t.Schema, t.Backend, base)
+		fast, raw, _, err = fastFunctions(t.Schema, t.Backend, base)
 		if err != nil {
 			return nil, nil, err
 		}

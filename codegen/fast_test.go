@@ -19,6 +19,7 @@ import (
 	"github.com/kud360/goxsd8/builtin/native"
 	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/codec"
+	"github.com/kud360/goxsd8/internal/fastdecline"
 	"github.com/kud360/goxsd8/internal/goshape"
 	"github.com/kud360/goxsd8/loader"
 	xsdparser "github.com/kud360/goxsd8/parser"
@@ -1176,7 +1177,10 @@ func (e freshEmitter) Emit(target reflect.Type) (string, []string, bool) {
 // them, c's match dropped, reaches two; c, colliding with b, gets no DecodeC,
 // and s is asked three times as in the first row. limit, past which the Emitter
 // answers ok false, keeps the test from hanging where the bound is absent,
-// the call count then failing it.
+// the call count then failing it. fastdecline.Declines, asked after Generate,
+// names each declaration without a DecodeN under the Condition of the ask that
+// returned: AskBound for s and w, met by asking again, and EmitWithheld for c,
+// whose last ask withholds its Emit function.
 func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
@@ -1192,9 +1196,12 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 		body            string
 		present, absent []string
 		calls           int
+		declines        []fastdecline.Decline
 	}{
-		{"two roots", b + s, []string{decode("B")}, []string{"func DecodeS(", "func parseS(", "// call"}, 3},
-		{"wildcard matches, then a root", b + w + c + s, []string{decode("B")}, []string{"func DecodeW(", "func DecodeC(", "func DecodeS(", "// call"}, 8},
+		{"two roots", b + s, []string{decode("B")}, []string{"func DecodeS(", "func parseS(", "// call"}, 3,
+			[]fastdecline.Decline{{Element: xsd.QName{Local: "s"}, Condition: fastdecline.AskBound}}},
+		{"wildcard matches, then a root", b + w + c + s, []string{decode("B")}, []string{"func DecodeW(", "func DecodeC(", "func DecodeS(", "// call"}, 8,
+			[]fastdecline.Decline{{Element: xsd.QName{Local: "w"}, Condition: fastdecline.AskBound}, {Element: xsd.QName{Local: "c"}, Condition: fastdecline.EmitWithheld}, {Element: xsd.QName{Local: "s"}, Condition: fastdecline.AskBound}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			calls := 0
@@ -1208,7 +1215,70 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 			if calls != tc.calls {
 				t.Errorf("xs:string's Emit called %d times; want %d", calls, tc.calls)
 			}
+			declines, err := fastdecline.Declines(schema, backend)
+			if err != nil || !slices.Equal(declines, tc.declines) {
+				t.Errorf("fastdecline.Declines = %v, %v, want %v", declines, err, tc.declines)
+			}
 		})
+	}
+}
+
+// declinesSchema declares one top-level element per row of
+// TestFastDeclinesNameEachCondition: ok, which the fast file admits, and one
+// declining on each Condition its row names. nv is nillable with a {value
+// constraint}, declining on the first, and min occurs twice at most and twice
+// at least, declining on {min occurs} before {max occurs}.
+const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
+  <xs:element name="ok" type="xs:boolean"/>
+  <xs:element name="abs" type="xs:boolean" abstract="true"/>
+  <xs:element name="nv" type="xs:boolean" nillable="true" default="true"/>
+  <xs:element name="fx" type="xs:boolean" fixed="true"/>
+  <xs:element name="key" type="xs:boolean"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="tab" type="xs:anyType"><xs:alternative test="@k" type="xs:string"/></xs:element>
+  <xs:element name="at" type="AT"/>
+  <xs:element name="un"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element>
+  <xs:element name="q" type="xs:QName"/>
+  <xs:element name="id" type="xs:ID"/>
+  <xs:element name="all"><xs:complexType><xs:all><xs:element name="c" type="xs:boolean"/></xs:all></xs:complexType></xs:element>
+  <xs:element name="sc"><xs:complexType><xs:simpleContent><xs:extension base="xs:boolean"/></xs:simpleContent></xs:complexType></xs:element>
+  <xs:element name="mx"><xs:complexType mixed="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="two"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="min"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean" minOccurs="2" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="aw"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:anyAttribute/></xs:complexType></xs:element>
+  <xs:element name="as"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element>
+</xs:schema>`
+
+// TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
+// codegen's init assigns, over declinesSchema under strict: one Decline per
+// declaration without a DecodeN, in document order, each under the Condition
+// of the first test that declines it, and none for ok.
+func TestFastDeclinesNameEachCondition(t *testing.T) {
+	schema := parseString(t, declinesSchema)
+	got, err := fastdecline.Declines(schema, strict.New())
+	if err != nil {
+		t.Fatalf("fastdecline.Declines: %v", err)
+	}
+	want := []fastdecline.Decline{
+		{Element: xsd.QName{Local: "abs"}, Condition: fastdecline.AbstractDeclaration},
+		{Element: xsd.QName{Local: "nv"}, Condition: fastdecline.Nillable},
+		{Element: xsd.QName{Local: "fx"}, Condition: fastdecline.ValueConstraint},
+		{Element: xsd.QName{Local: "key"}, Condition: fastdecline.IdentityConstraints},
+		{Element: xsd.QName{Local: "tab"}, Condition: fastdecline.TypeTable},
+		{Element: xsd.QName{Local: "at"}, Condition: fastdecline.AbstractType},
+		{Element: xsd.QName{Local: "un"}, Condition: fastdecline.AtomicNoMapping},
+		{Element: xsd.QName{Local: "q"}, Condition: fastdecline.AtomicNoEmitter},
+		{Element: xsd.QName{Local: "id"}, Condition: fastdecline.RootID},
+		{Element: xsd.QName{Local: "all"}, Condition: fastdecline.SequenceNotSequence},
+		{Element: xsd.QName{Local: "sc"}, Condition: fastdecline.SequenceNotElementOnly},
+		{Element: xsd.QName{Local: "mx"}, Condition: fastdecline.SequenceMixed},
+		{Element: xsd.QName{Local: "two"}, Condition: fastdecline.ParticleMaxOccurs},
+		{Element: xsd.QName{Local: "min"}, Condition: fastdecline.ParticleMinOccurs},
+		{Element: xsd.QName{Local: "aw"}, Condition: fastdecline.ElementOnlyAttributeWildcard},
+		{Element: xsd.QName{Local: "as"}, Condition: fastdecline.Assertions},
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
 	}
 }
 
@@ -2148,27 +2218,27 @@ func TestEmitFastPatterns(t *testing.T) {
 // TestDigitsOf pins digitsOf's reading of a totalDigits or fractionDigits
 // facet's {value}: one decimal integer from 0 to math.MaxInt32 is the limit,
 // and none, two, one past math.MaxInt32, a negative one and one that is no
-// integer each decline.
+// integer each decline, on the Condition of the test it fails.
 func TestDigitsOf(t *testing.T) {
 	for _, tc := range []struct {
 		kind   xsd.FacetKind
 		values []string
 		want   digits
-		ok     bool
+		c      fastdecline.Condition
 	}{
-		{xsd.FacetTotalDigits, []string{"3"}, digits{limit: 3}, true},
-		{xsd.FacetFractionDigits, []string{"0"}, digits{fraction: true}, true},
-		{xsd.FacetTotalDigits, []string{"2147483647"}, digits{limit: 2147483647}, true},
-		{xsd.FacetTotalDigits, []string{"2147483648"}, digits{}, false},
-		{xsd.FacetFractionDigits, []string{"-1"}, digits{}, false},
-		{xsd.FacetTotalDigits, []string{"0"}, digits{}, true},
-		{xsd.FacetTotalDigits, []string{"a"}, digits{}, false},
-		{xsd.FacetTotalDigits, nil, digits{}, false},
-		{xsd.FacetTotalDigits, []string{"1", "2"}, digits{}, false},
+		{xsd.FacetTotalDigits, []string{"3"}, digits{limit: 3}, 0},
+		{xsd.FacetFractionDigits, []string{"0"}, digits{fraction: true}, 0},
+		{xsd.FacetTotalDigits, []string{"2147483647"}, digits{limit: 2147483647}, 0},
+		{xsd.FacetTotalDigits, []string{"2147483648"}, digits{}, fastdecline.DigitsUnparsed},
+		{xsd.FacetFractionDigits, []string{"-1"}, digits{}, fastdecline.DigitsNegative},
+		{xsd.FacetTotalDigits, []string{"0"}, digits{}, 0},
+		{xsd.FacetTotalDigits, []string{"a"}, digits{}, fastdecline.DigitsUnparsed},
+		{xsd.FacetTotalDigits, nil, digits{}, fastdecline.DigitsValues},
+		{xsd.FacetTotalDigits, []string{"1", "2"}, digits{}, fastdecline.DigitsValues},
 	} {
-		got, ok := digitsOf(xsd.NewFacet(tc.kind, tc.values, false))
-		if got != tc.want || ok != tc.ok {
-			t.Errorf("digitsOf(%v %q) = (%+v, %v), want (%+v, %v)", tc.kind, tc.values, got, ok, tc.want, tc.ok)
+		got, c := digitsOf(xsd.NewFacet(tc.kind, tc.values, false))
+		if got != tc.want || c != tc.c {
+			t.Errorf("digitsOf(%v %q) = (%+v, %v), want (%+v, %v)", tc.kind, tc.values, got, c, tc.want, tc.c)
 		}
 	}
 }
@@ -2199,16 +2269,16 @@ func TestEmitFastEnumerationEmpty(t *testing.T) {
 // enumeration t inherits from u is folded by u's governing mapping, strict's
 // xs:decimal, never by t's own, which plusBackend maps, and its member 010
 // folds to 10; u's own enumeration, read from u, which plusBackend maps,
-// folds to no canonical integer, answering ok false.
+// folds to no canonical integer, answering NotCanonicalInteger.
 func TestFoldMembersDeclaringMapping(t *testing.T) {
 	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:simpleType name="u"><xs:restriction base="xs:int"><xs:enumeration value="010"/><xs:enumeration value="-3"/></xs:restriction></xs:simpleType><xs:simpleType name="t"><xs:restriction base="u"><xs:maxInclusive value="100"/></xs:restriction></xs:simpleType></xs:schema>`)
 	for _, tc := range []struct {
 		declaring, mapped string
 		want              []string
-		ok                bool
+		c                 fastdecline.Condition
 	}{
-		{"t", "t", []string{"10", "-3"}, true},
-		{"u", "u", nil, false},
+		{"t", "t", []string{"10", "-3"}, 0},
+		{"u", "u", nil, fastdecline.NotCanonicalInteger},
 	} {
 		td, _ := schema.Type(xsd.QName{Local: tc.declaring})
 		st, isSimple := td.(*xsd.SimpleType)
@@ -2221,8 +2291,8 @@ func TestFoldMembersDeclaringMapping(t *testing.T) {
 		}
 		i := slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetEnumeration })
 		b := value.Override(strict.New(), plusBackend{name: xsd.QName{Local: tc.mapped}})
-		if members, ok, err := foldMembers(schema, b, st, eff[i], canonicalInteger.MatchString); ok != tc.ok || err != nil || !slices.Equal(members, tc.want) {
-			t.Errorf("foldMembers(%s's enumeration) = (%q, %v, %v), want (%q, %v, nil)", tc.declaring, members, ok, err, tc.want, tc.ok)
+		if members, c, err := foldMembers(schema, b, st, eff[i], canonicalIntegerForm); c != tc.c || err != nil || !slices.Equal(members, tc.want) {
+			t.Errorf("foldMembers(%s's enumeration) = (%q, %v, %v), want (%q, %v, nil)", tc.declaring, members, c, err, tc.want, tc.c)
 		}
 	}
 }
@@ -2251,7 +2321,8 @@ func TestFastTarget(t *testing.T) {
 	count := 0
 	for i := range 256 {
 		a := goshape.Atomic(i)
-		target, ok := fastTarget(a)
+		target, c := fastTarget(a)
+		ok := c == 0
 		want, wanted := a.Scalar()
 		if slices.Contains(datatypes, a) {
 			want, wanted = a.Struct()
@@ -2291,7 +2362,7 @@ func TestFastTarget(t *testing.T) {
 // which has no bound, gets integer stages of no bound stage under
 // AtomicBigInt and none under AtomicInt64, and neither does its restriction
 // by a minExclusive and a maxExclusive, which count toward no sized integer's
-// minInclusive and maxInclusive.
+// minInclusive and maxInclusive: each declines on IntegerNoMinInclusive.
 func TestFacetStagesSizedBounds(t *testing.T) {
 	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:simpleType name="t"><xs:restriction base="xs:integer"><xs:minExclusive value="-1"/><xs:maxExclusive value="10"/></xs:restriction></xs:simpleType></xs:schema>`)
 	td, _ := schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "integer"})
@@ -2304,15 +2375,15 @@ func TestFacetStagesSizedBounds(t *testing.T) {
 	if !isSimple {
 		t.Fatal("the schema holds no t")
 	}
-	if stage, _, ok, err := facetStages(schema, strict.New(), exclusive, goshape.AtomicInt64); ok || err != nil {
-		t.Errorf("facetStages(t, AtomicInt64) = (%+v, %v, %v), want ok false", stage, ok, err)
+	if stage, _, c, err := facetStages(schema, strict.New(), exclusive, goshape.AtomicInt64); c != fastdecline.IntegerNoMinInclusive || err != nil {
+		t.Errorf("facetStages(t, AtomicInt64) = (%+v, %v, %v), want IntegerNoMinInclusive", stage, c, err)
 	}
-	stage, patterns, ok, err := facetStages(schema, strict.New(), st, goshape.AtomicBigInt)
-	if s, isInteger := stage.(integerStages); !ok || err != nil || !isInteger || len(s.stages) != 0 || len(patterns) != 0 {
-		t.Errorf("facetStages(xs:integer, AtomicBigInt) = (%+v, %v, %v, %v), want integer stages of no bound, no patterns, true", stage, patterns, ok, err)
+	stage, patterns, c, err := facetStages(schema, strict.New(), st, goshape.AtomicBigInt)
+	if s, isInteger := stage.(integerStages); c != 0 || err != nil || !isInteger || len(s.stages) != 0 || len(patterns) != 0 {
+		t.Errorf("facetStages(xs:integer, AtomicBigInt) = (%+v, %v, %v, %v), want integer stages of no bound, no patterns, the zero Condition", stage, patterns, c, err)
 	}
-	if stage, _, ok, err := facetStages(schema, strict.New(), st, goshape.AtomicInt64); ok || err != nil {
-		t.Errorf("facetStages(xs:integer, AtomicInt64) = (%+v, %v, %v), want ok false", stage, ok, err)
+	if stage, _, c, err := facetStages(schema, strict.New(), st, goshape.AtomicInt64); c != fastdecline.IntegerNoMinInclusive || err != nil {
+		t.Errorf("facetStages(xs:integer, AtomicInt64) = (%+v, %v, %v), want IntegerNoMinInclusive", stage, c, err)
 	}
 }
 
@@ -2360,7 +2431,8 @@ func (b plusBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 // TestFoldBoundDeclaringMapping pins foldBound's widest-space rule: a bound t
 // inherits from xs:short is folded by xs:short's governing mapping,
 // xs:decimal's, never by t's own, which plusBackend maps; t's own bound,
-// which t's mapping folds to no canonical integer, answers ok false.
+// which t's mapping folds to no canonical integer, answers NotCanonicalInteger,
+// and BoundNoCanonical where that mapping has no Canonical.
 func TestFoldBoundDeclaringMapping(t *testing.T) {
 	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:simpleType name="t"><xs:restriction base="xs:short"><xs:maxInclusive value="100"/></xs:restriction></xs:simpleType></xs:schema>`)
 	td, _ := schema.Type(xsd.QName{Local: "t"})
@@ -2374,13 +2446,19 @@ func TestFoldBoundDeclaringMapping(t *testing.T) {
 	}
 	b := value.Override(strict.New(), plusBackend{name: xsd.QName{Local: "t"}})
 	i := slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetMinInclusive })
-	if canonical, ok, err := foldBound(schema, b, st, eff[i], canonicalInteger.MatchString); canonical != "-32768" || !ok || err != nil {
-		t.Errorf("foldBound(xs:short's minInclusive) = (%q, %v, %v), want (\"-32768\", true, nil)", canonical, ok, err)
+	if canonical, c, err := foldBound(schema, b, st, eff[i], canonicalIntegerForm); canonical != "-32768" || c != 0 || err != nil {
+		t.Errorf("foldBound(xs:short's minInclusive) = (%q, %v, %v), want (\"-32768\", the zero Condition, nil)", canonical, c, err)
 	}
 	i = slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetMaxInclusive })
-	for _, b := range []value.Backend{b, value.Override(strict.New(), plusBackend{xsd.QName{Local: "t"}, true})} {
-		if canonical, ok, err := foldBound(schema, b, st, eff[i], canonicalInteger.MatchString); ok || err != nil {
-			t.Errorf("foldBound(t's maxInclusive) = (%q, %v, %v), want ok false and no error", canonical, ok, err)
+	for _, tc := range []struct {
+		b    value.Backend
+		want fastdecline.Condition
+	}{
+		{b, fastdecline.NotCanonicalInteger},
+		{value.Override(strict.New(), plusBackend{xsd.QName{Local: "t"}, true}), fastdecline.BoundNoCanonical},
+	} {
+		if canonical, c, err := foldBound(schema, tc.b, st, eff[i], canonicalIntegerForm); c != tc.want || err != nil {
+			t.Errorf("foldBound(t's maxInclusive) = (%q, %v, %v), want %v and no error", canonical, c, err, tc.want)
 		}
 	}
 }
@@ -2388,7 +2466,7 @@ func TestFoldBoundDeclaringMapping(t *testing.T) {
 // TestFoldBoundDecimal pins foldBound's canonicalDecimal test: d's
 // maxInclusive 1.50, folded by strict's xs:decimal Mapping, is the canonical
 // decimal 1.5, and folded by d's own mapping, which plusBackend renders
-// "+1.5", answers ok false.
+// "+1.5", answers NotCanonicalDecimal.
 func TestFoldBoundDecimal(t *testing.T) {
 	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:simpleType name="d"><xs:restriction base="xs:decimal"><xs:maxInclusive value="1.50"/></xs:restriction></xs:simpleType></xs:schema>`)
 	td, _ := schema.Type(xsd.QName{Local: "d"})
@@ -2401,12 +2479,12 @@ func TestFoldBoundDecimal(t *testing.T) {
 		t.Fatal(err)
 	}
 	i := slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetMaxInclusive })
-	if canonical, ok, err := foldBound(schema, strict.New(), st, eff[i], canonicalDecimal.MatchString); canonical != "1.5" || !ok || err != nil {
-		t.Errorf("foldBound(d's maxInclusive) = (%q, %v, %v), want (\"1.5\", true, nil)", canonical, ok, err)
+	if canonical, c, err := foldBound(schema, strict.New(), st, eff[i], canonicalDecimalForm); canonical != "1.5" || c != 0 || err != nil {
+		t.Errorf("foldBound(d's maxInclusive) = (%q, %v, %v), want (\"1.5\", the zero Condition, nil)", canonical, c, err)
 	}
 	b := value.Override(strict.New(), plusBackend{name: xsd.QName{Local: "d"}})
-	if canonical, ok, err := foldBound(schema, b, st, eff[i], canonicalDecimal.MatchString); canonical != "+1.5" || ok || err != nil {
-		t.Errorf("foldBound(d's maxInclusive) under plusBackend = (%q, %v, %v), want (\"+1.5\", false, nil)", canonical, ok, err)
+	if canonical, c, err := foldBound(schema, b, st, eff[i], canonicalDecimalForm); canonical != "+1.5" || c != fastdecline.NotCanonicalDecimal || err != nil {
+		t.Errorf("foldBound(d's maxInclusive) under plusBackend = (%q, %v, %v), want (\"+1.5\", NotCanonicalDecimal, nil)", canonical, c, err)
 	}
 }
 

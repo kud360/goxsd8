@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/kud360/goxsd8/internal/fastdecline"
 	"github.com/kud360/goxsd8/internal/goshape"
 	"github.com/kud360/goxsd8/regex"
 	"github.com/kud360/goxsd8/value"
@@ -805,11 +806,12 @@ type lengthLimit struct {
 	limit                                              int
 }
 
-// lengthLimitOf returns the lengthLimit of f, ok true, where f is a length,
-// minLength or maxLength facet whose {value} is one lexical strconv.ParseInt
-// reads into an int that is not negative; ok is false for any other f, which
-// declines the fast function: the runtime path still decides the type.
-func lengthLimitOf(f xsd.Facet) (lengthLimit, bool) {
+// lengthLimitOf returns the lengthLimit of f, the zero Condition, where f is a
+// length, minLength or maxLength facet whose {value} is one lexical
+// strconv.ParseInt reads into an int that is not negative; any other f is
+// declined on the Condition of its first failing test, which declines the fast
+// function: the runtime path still decides the type.
+func lengthLimitOf(f xsd.Facet) (lengthLimit, fastdecline.Condition) {
 	var limit lengthLimit
 	switch f.Kind() {
 	case xsd.FacetLength:
@@ -819,18 +821,21 @@ func lengthLimitOf(f xsd.Facet) (lengthLimit, bool) {
 	case xsd.FacetMaxLength:
 		limit = lengthLimit{constant: "ruleMaxLengthValid", title: "maxLength Valid", section: "4.3.3.3", rule: "cvc-maxLength-valid", fails: ">", requirement: "at most"}
 	default:
-		return lengthLimit{}, false
+		return lengthLimit{}, fastdecline.LengthKind
 	}
 	values := f.Values()
 	if len(values) != 1 {
-		return lengthLimit{}, false
+		return lengthLimit{}, fastdecline.LengthValues
 	}
 	n, err := strconv.ParseInt(values[0], 10, 0)
-	if err != nil || n < 0 {
-		return lengthLimit{}, false
+	if err != nil {
+		return lengthLimit{}, fastdecline.LengthUnparsed
+	}
+	if n < 0 {
+		return lengthLimit{}, fastdecline.LengthNegative
 	}
 	limit.limit = int(n)
-	return limit, true
+	return limit, 0
 }
 
 // countStage is the stage of a list type's length, minLength or maxLength
@@ -2056,24 +2061,28 @@ type digits struct {
 }
 
 // digitsOf is the digits stage of f, a totalDigits or fractionDigits facet,
-// ok false where its {value} is not one decimal integer from 0 to
-// math.MaxInt32, which a rendered int constant holds on every GOARCH: that
-// declines the fast function, never fails Generate, since codec.Decode, not
-// Generate, answers for the type. Every totalDigits limit a finalized schema
-// hands it is 1 or more, since xsd.SchemaBuilder.Finalize refuses a totalDigits
-// {value} outside xs:positiveInteger (Datatypes §4.3.11.1), and under such a
-// limit countDigits' count of 1 for zero and a count of 0 decide alike.
-func digitsOf(f xsd.Facet) (digits, bool) {
+// and the zero Condition, or the Condition of the first failing test where its
+// {value} is not one decimal integer from 0 to math.MaxInt32, which a rendered
+// int constant holds on every GOARCH: that declines the fast function, never
+// fails Generate, since codec.Decode, not Generate, answers for the type. Every
+// totalDigits limit a finalized schema hands it is 1 or more, since
+// xsd.SchemaBuilder.Finalize refuses a totalDigits {value} outside
+// xs:positiveInteger (Datatypes §4.3.11.1), and under such a limit countDigits'
+// count of 1 for zero and a count of 0 decide alike.
+func digitsOf(f xsd.Facet) (digits, fastdecline.Condition) {
 	values := f.Values()
 	if len(values) != 1 {
-		return digits{}, false
+		return digits{}, fastdecline.DigitsValues
 	}
 	fraction := f.Kind() == xsd.FacetFractionDigits
 	limit, err := strconv.ParseInt(values[0], 10, 32)
-	if err != nil || limit < 0 {
-		return digits{}, false
+	if err != nil {
+		return digits{}, fastdecline.DigitsUnparsed
 	}
-	return digits{fraction: fraction, limit: int(limit)}, true
+	if limit < 0 {
+		return digits{}, fastdecline.DigitsNegative
+	}
+	return digits{fraction: fraction, limit: int(limit)}, 0
 }
 
 // stage renders d's stage: countDigits of the normalized lexical, its total
@@ -2234,33 +2243,48 @@ func (bound) facet() string { return "bounds" }
 // fastFunctions returns the fast function admitted gives each top-level
 // element declaration of schema, in document order, the backend b supplying
 // the governing mappings and base the directory each header renders its Loc
-// against, and raw, the names the walk claimed for the raw-content structs.
-// Its error is named's first decline or failure.
-func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fastFunc, raw rawNames, err error) {
+// against; raw, the names the walk claimed for the raw-content structs; and
+// declined, each declaration admitted declines, in the same order, with the
+// Condition it declined on, which Generate discards and the hook init assigns
+// returns. Its error is named's first decline or failure.
+func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fastFunc, raw rawNames, declined []fastdecline.Decline, err error) {
 	e, declines, err := named(schema)
 	if err != nil {
-		return nil, rawNames{}, err
+		return nil, rawNames{}, nil, err
 	}
 	if len(declines) > 0 {
-		return nil, rawNames{}, declines[0]
+		return nil, rawNames{}, nil, declines[0]
 	}
 	// reached holds the Emitter functions the fast functions admitted so far
 	// reach (entryContent.reached), one per literal.
 	var reached []function
 	for _, decl := range schema.Elements() {
-		f, ok, err := e.admitted(decl, b, base, &reached)
+		f, c, err := e.admitted(decl, b, base, &reached)
 		if err != nil {
-			return nil, rawNames{}, err
+			return nil, rawNames{}, nil, err
 		}
-		if ok {
-			funcs = append(funcs, f)
+		if c != 0 {
+			declined = append(declined, fastdecline.Decline{Element: decl.Name(), Condition: c})
+			continue
 		}
+		funcs = append(funcs, f)
 	}
-	return funcs, e.raw, nil
+	return funcs, e.raw, declined, nil
 }
 
-// admitted returns the fast function fastFunction gives decl under b, ok
-// true, once each Emitter function that imports a path of a package name
+// init assigns fastdecline.Declines, whose one writer it is: the declines
+// fastFunctions returns for schema under b. base renders only the headers and
+// Locs of the fast functions it admits, never a Condition, so the hook passes
+// none.
+func init() {
+	fastdecline.Declines = func(schema *xsd.Schema, b value.Backend) ([]fastdecline.Decline, error) {
+		_, _, declined, err := fastFunctions(schema, b, "")
+		return declined, err
+	}
+}
+
+// admitted returns the fast function fastFunction gives decl under b, the zero
+// Condition, once each Emitter function that imports a path of a package name
 // another path holds counts as one its Emitter does not emit, as the package
 // doc's "# The Emitter seam" states; *reached holds the functions the fast
 // functions admitted before decl reach, and admitted extends it by decl's.
@@ -2273,14 +2297,19 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fa
 // calls it. An Emitter returning the same literal on every call never meets
 // that bound, since each answer reaches only functions the first reached less
 // those withheld, but one returning a new literal on each call would
-// otherwise be asked forever (TestEmitFastEmitterImportNamesBound).
-func (e *emitter) admitted(decl xsd.ElementDeclaration, b value.Backend, base string, reached *[]function) (fastFunc, bool, error) {
+// otherwise be asked forever (TestEmitFastEmitterImportNamesBound). A decline
+// is the Condition of the ask that returns: that ask's fastFunction decline,
+// or AskBound where the bound is met.
+func (e *emitter) admitted(decl xsd.ElementDeclaration, b value.Backend, base string, reached *[]function) (fastFunc, fastdecline.Condition, error) {
 	defer func() { e.withheld = nil }()
 	first := -1
 	for {
-		f, ok, err := e.fastFunction(decl, b, base)
-		if err != nil || !ok {
-			return fastFunc{}, false, err
+		f, c, err := e.fastFunction(decl, b, base)
+		if err != nil {
+			return fastFunc{}, 0, err
+		}
+		if c != 0 {
+			return fastFunc{}, c, nil
 		}
 		fns := f.content.reached(f)
 		if first < 0 {
@@ -2289,10 +2318,10 @@ func (e *emitter) admitted(decl xsd.ElementDeclaration, b value.Backend, base st
 		grown, clash, collides := admit(*reached, fns)
 		if !collides {
 			*reached = grown
-			return f, true, nil
+			return f, 0, nil
 		}
 		if len(e.withheld) > first {
-			return fastFunc{}, false, nil
+			return fastFunc{}, fastdecline.AskBound, nil
 		}
 		e.withheld = append(e.withheld, clash)
 	}
@@ -3948,23 +3977,25 @@ func stagedHeader(name string, ls leafStages) string {
 }
 
 // fastFunction returns the fast function of the top-level element declaration
-// decl, whose type N the walk named; ok is false where it emits none. It
-// emits one where the package doc's "# The Emitter seam" says the fast file
+// decl, whose type N the walk named, and the zero Condition; where it emits
+// none, the Condition of the first test that declines decl. It emits one
+// where the package doc's "# The Emitter seam" says the fast file
 // holds one: admissible gives decl a governing type, and, under b, listRootOf
 // admits it as a simple type of {variety} list, simpleRootOf as any other
 // simple type, each with an identity role neither idIdentity nor
 // idrefIdentity, which that section declines at a document element, or, where
 // it is a complex type, emptyContentOf as one of {variety} empty,
 // wildcardContentOf as one whose content is a sequence of one wildcard
-// particle, soleWildcard's shape, and elementOnlyOf as any other, each
+// particle, soleWildcard's shape, choiceContentOf as one whose content is an
+// inline choice, choiceGroup's shape, and elementOnlyOf as any other, each
 // declining one with {assertions} through attributeUsesOf, and each but
 // emptyContentOf one with an {attribute wildcard}. Its loc is decl's Loc,
 // rendered against base. {variety} is a closed sum, so each switch on it is
 // STYLE T2's sealed-sum exception.
-func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, base string) (f fastFunc, ok bool, err error) {
-	td, ok, err := e.admissible(decl)
-	if err != nil || !ok {
-		return fastFunc{}, false, err
+func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, base string) (f fastFunc, c fastdecline.Condition, err error) {
+	td, c, err := e.admissible(decl)
+	if err != nil || c != 0 {
+		return fastFunc{}, c, err
 	}
 	name := e.elements[decl.Name()].name
 	var content entryContent
@@ -3973,19 +4004,19 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 		var variety xsd.Variety
 		variety, err = t.Variety(e.schema)
 		if err != nil {
-			return fastFunc{}, false, err
+			return fastFunc{}, 0, err
 		}
 		switch variety.(type) {
 		case xsd.List:
-			var c listRoot
-			c, ok, err = e.listRootOf(decl, t, b, base, name)
-			ok = ok && c.item.identity() != idIdentity && c.item.identity() != idrefIdentity
-			content = c
+			var root listRoot
+			root, c, err = e.listRootOf(decl, t, b, base, name)
+			c = rootRole(c, root.item.identity(), fastdecline.RootListItemID, fastdecline.RootListItemIDREF)
+			content = root
 		default:
-			var c simpleRoot
-			c, ok, err = e.simpleRootOf(decl, t, b, base, name)
-			ok = ok && c.identity() != idIdentity && c.identity() != idrefIdentity
-			content = c
+			var root simpleRoot
+			root, c, err = e.simpleRootOf(decl, t, b, base, name)
+			c = rootRole(c, root.identity(), fastdecline.RootID, fastdecline.RootIDREF)
+			content = root
 		}
 	case xsd.ComplexType:
 		_, empty := t.ContentType().(xsd.EmptyContent)
@@ -3993,40 +4024,60 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 		_, choice := choiceGroup(t)
 		switch {
 		case empty:
-			content, ok, err = e.emptyContentOf(t, b, name)
+			content, c, err = e.emptyContentOf(t, b, name)
 		case wildcard:
-			content, ok, err = e.wildcardContentOf(t, b, base, name)
+			content, c, err = e.wildcardContentOf(t, b, base, name)
 		case choice:
-			content, ok, err = e.choiceContentOf(t, b, name, e.elements[decl.Name()].sealed)
+			content, c, err = e.choiceContentOf(t, b, name, e.elements[decl.Name()].sealed)
 		default:
-			content, ok, err = e.elementOnlyOf(t, b, name)
+			content, c, err = e.elementOnlyOf(t, b, name)
 		}
 	}
-	if err != nil || !ok {
-		return fastFunc{}, false, err
+	if err != nil {
+		return fastFunc{}, 0, err
 	}
-	return fastFunc{name: name, element: decl.Name(), loc: headerLoc(base, decl.Loc()), content: content}, true, nil
+	if c != 0 {
+		return fastFunc{}, c, nil
+	}
+	return fastFunc{name: name, element: decl.Name(), loc: headerLoc(base, decl.Loc()), content: content}, 0, nil
+}
+
+// rootRole returns c where it declines, and otherwise the Condition of a
+// document element's root of role role that the package doc's "# The Emitter
+// seam" declines: id for idIdentity, idref for idrefIdentity, and the zero
+// Condition for any other role.
+func rootRole(c fastdecline.Condition, role identity, id, idref fastdecline.Condition) fastdecline.Condition {
+	if c != 0 {
+		return c
+	}
+	if role == idIdentity {
+		return id
+	}
+	if role == idrefIdentity {
+		return idref
+	}
+	return 0
 }
 
 // admissible returns decl's resolved {type definition}, which
-// is then its one governing type, ok true, where decl meets
+// is then its one governing type, and the zero Condition, where decl meets
 // the conditions the package doc's "# The Emitter seam" sets
 // a declaration, the top-level one and each particle's of a complex
-// type alike, and ok false for any other decl.
-func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, bool, error) {
+// type alike, and the Condition of the first it fails for any other decl.
+func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, fastdecline.Condition, error) {
 	if decl.Abstract() {
-		return nil, false, nil
+		return nil, fastdecline.AbstractDeclaration, nil
 	}
 	// A nillable declaration brings in cvc-elt clause 3.2, under which
 	// xsi:nil="true" nills an element whose value no lexical gives.
 	if decl.Nillable() {
-		return nil, false, nil
+		return nil, fastdecline.Nillable, nil
 	}
 	// A {value constraint} brings in cvc-elt clause 5, a stage the lexical
 	// decides (5.1 on an empty one, 5.2.2.2.2 on any other) and the fast file
 	// does not emit.
 	if _, constrained := decl.ValueConstraint(); constrained {
-		return nil, false, nil
+		return nil, fastdecline.ValueConstraint, nil
 	}
 	// An identity constraint brings in cvc-elt clause 6, a stage the fast file
 	// does not emit: a keyref whose referenced key is declared on another
@@ -4035,22 +4086,22 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, b
 	// a scratch differential found no disagreement under, is declined with
 	// them.
 	if len(decl.IdentityConstraints()) > 0 {
-		return nil, false, nil
+		return nil, fastdecline.IdentityConstraints, nil
 	}
 	// The package doc's "# The Emitter seam" states why a {type table} and a
 	// complex type with {abstract} true decline (key-selected-type, cvc-type
 	// clause 2).
 	if _, hasTable := decl.TypeTable(); hasTable {
-		return nil, false, nil
+		return nil, fastdecline.TypeTable, nil
 	}
 	td, ok := e.schema.ResolvedType(decl.TypeDefinition())
 	if !ok {
-		return nil, false, fmt.Errorf("element %s at %s: its {type definition} does not resolve", decl.Name().Display(), decl.Loc())
+		return nil, 0, fmt.Errorf("element %s at %s: its {type definition} does not resolve", decl.Name().Display(), decl.Loc())
 	}
 	if ct, isComplex := td.(xsd.ComplexType); isComplex && ct.Abstract() {
-		return nil, false, nil
+		return nil, fastdecline.AbstractType, nil
 	}
-	return td, true, nil
+	return td, 0, nil
 }
 
 // simpleRootOf returns the simpleRoot of st, the governing type of the
@@ -4060,55 +4111,64 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, b
 // document element, and matchContentOf one it declines for a wildcard's
 // match. Its header names decl and its Loc, rendered against base, and st,
 // and states the stages of st's chain as chainSteps does.
-func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (simpleRoot, bool, error) {
-	ls, ok, err := e.atomicLeaf(st, b)
-	if err != nil || !ok {
-		return simpleRoot{}, false, err
+func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (simpleRoot, fastdecline.Condition, error) {
+	ls, c, err := e.atomicLeaf(st, b)
+	if err != nil || c != 0 {
+		return simpleRoot{}, c, err
 	}
 	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(base, decl.Loc()), commentLines("It "+chainSteps(ls, "a lexical of "+typeName(st), "a "+name)+"."))
-	return simpleRoot{header: header, leafStages: ls}, true, nil
+	return simpleRoot{header: header, leafStages: ls}, 0, nil
 }
 
 // atomicLeaf returns the leaf of the simple type st and the stages chained
 // around it, where the package doc's "# The Emitter seam" admits st: its
 // governing mapping under b carries an Emitter, its Go type passes
 // fastTarget, its facets pass facetStages, and the Emitter passes emittedLeaf.
-// An ungoverned st, a list or union among them, answers the zero Mapping,
-// whose Emitter is nil, before goshape.AtomicType, which errs on one, reads
-// it. The leaf's declared type is the name the walk claimed for a's datatype
-// struct, read from e.datatypes, whose miss is an internal error, since the
-// walk spells every simple type it reaches that is of a datatype struct by
-// that name; and goSource's spelling of the target for any other a.
-func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, bool, error) {
-	m, _, err := value.GoverningMapping(b, e.schema, st)
-	if err != nil || m.Emitter == nil {
-		return leafStages{}, false, err
+// An ungoverned st, a list or union among them, answers no governing mapping,
+// AtomicNoMapping, before goshape.AtomicType, which errs on one, reads it. The
+// leaf's declared type is the name the walk claimed for a's datatype struct,
+// read from e.datatypes, whose miss is an internal error, since the walk
+// spells every simple type it reaches that is of a datatype struct by that
+// name; and goSource's spelling of the target for any other a.
+func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, fastdecline.Condition, error) {
+	m, governed, err := value.GoverningMapping(b, e.schema, st)
+	if err != nil {
+		return leafStages{}, 0, err
+	}
+	if !governed {
+		return leafStages{}, fastdecline.AtomicNoMapping, nil
+	}
+	if m.Emitter == nil {
+		return leafStages{}, fastdecline.AtomicNoEmitter, nil
 	}
 	a, atomic, err := goshape.AtomicType(e.schema, st)
-	if err != nil || !atomic {
-		return leafStages{}, false, err
+	if err != nil {
+		return leafStages{}, 0, err
 	}
-	target, ok := fastTarget(a)
-	if !ok {
-		return leafStages{}, false, nil
+	if !atomic {
+		return leafStages{}, fastdecline.AtomicNotAtomic, nil
+	}
+	target, c := fastTarget(a)
+	if c != 0 {
+		return leafStages{}, c, nil
 	}
 	declared := goSource(target)
 	if datatype, isStruct := a.Datatype(); isStruct {
 		name, claimed := e.datatypes[datatype]
 		if !claimed {
-			return leafStages{}, false, fmt.Errorf("simple type %s at %s: the walk claimed no name for the datatype struct of %s", typeName(st), st.Loc(), datatype.Display())
+			return leafStages{}, 0, fmt.Errorf("simple type %s at %s: the walk claimed no name for the datatype struct of %s", typeName(st), st.Loc(), datatype.Display())
 		}
 		declared = name
 	}
-	stages, patterns, ok, err := facetStages(e.schema, b, st, a)
-	if err != nil || !ok {
-		return leafStages{}, false, err
+	stages, patterns, c, err := facetStages(e.schema, b, st, a)
+	if err != nil || c != 0 {
+		return leafStages{}, c, err
 	}
-	l, ok := emittedLeaf(m.Emitter, target, declared, e.withheld)
-	if !ok {
-		return leafStages{}, false, nil
+	l, c := emittedLeaf(m.Emitter, target, declared, e.withheld)
+	if c != 0 {
+		return leafStages{}, c, nil
 	}
-	return leafStages{leaf: l, patterns: patterns, stages: stages}, true, nil
+	return leafStages{leaf: l, patterns: patterns, stages: stages}, 0, nil
 }
 
 // listRootOf returns the listRoot of st, a simple type of {variety} list
@@ -4123,18 +4183,18 @@ func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, b
 // Its header names decl and its Loc, rendered against base, and st, and
 // states the stages decodeSource renders, the facet kinds of its checks in
 // their first order.
-func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (listRoot, bool, error) {
+func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (listRoot, fastdecline.Condition, error) {
 	item, err := st.Item(e.schema)
 	if err != nil {
-		return listRoot{}, false, err
+		return listRoot{}, 0, err
 	}
-	ls, ok, err := e.memberLeaf(item, b)
-	if err != nil || !ok {
-		return listRoot{}, false, err
+	ls, c, err := e.memberLeaf(item, b)
+	if err != nil || c != 0 {
+		return listRoot{}, c, err
 	}
 	eff, err := st.EffectiveFacets(e.schema)
 	if err != nil {
-		return listRoot{}, false, err
+		return listRoot{}, 0, err
 	}
 	var checks []listCheck
 	var patterns []*regexp.Regexp
@@ -4143,18 +4203,18 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 		switch ef.Facet().Kind() {
 		case xsd.FacetWhiteSpace:
 			if !slices.Equal(values, []string{"collapse"}) {
-				return listRoot{}, false, nil
+				return listRoot{}, fastdecline.ListWhiteSpace, nil
 			}
 		case xsd.FacetPattern:
-			re, ok := patternOf(values)
-			if !ok {
-				return listRoot{}, false, nil
+			re, c := patternOf(values)
+			if c != 0 {
+				return listRoot{}, c, nil
 			}
 			patterns = append(patterns, re)
 		case xsd.FacetLength, xsd.FacetMinLength, xsd.FacetMaxLength:
-			limit, ok := lengthLimitOf(ef.Facet())
-			if !ok {
-				return listRoot{}, false, nil
+			limit, c := lengthLimitOf(ef.Facet())
+			if c != 0 {
+				return listRoot{}, c, nil
 			}
 			checks = append(checks, countStage{limit})
 		case xsd.FacetEnumeration:
@@ -4163,15 +4223,15 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 			// another type. chainStages is a closed sum, so this type
 			// assertion is STYLE T2's sealed-sum exception.
 			if _, stamp := ls.stages.(stampStages); stamp {
-				return listRoot{}, false, nil
+				return listRoot{}, fastdecline.ListStampEnumeration, nil
 			}
-			enum, ok, err := e.enumStageOf(st, item, ef.Facet(), b, ls.leaf.target)
-			if err != nil || !ok {
-				return listRoot{}, false, err
+			enum, c, err := e.enumStageOf(st, item, ef.Facet(), b, ls.leaf.target)
+			if err != nil || c != 0 {
+				return listRoot{}, c, err
 			}
 			checks = append(checks, enum)
 		default:
-			return listRoot{}, false, nil
+			return listRoot{}, fastdecline.ListFacet, nil
 		}
 	}
 	steps := []string{"splits a lexical of " + typeName(st) + " into its items at each run of white space"}
@@ -4189,7 +4249,7 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 	last := len(steps) - 1
 	steps[last] = "then " + steps[last]
 	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(base, decl.Loc()), commentLines("It "+strings.Join(steps, ", ")+"."))
-	return listRoot{header: header, item: ls, checks: checks, patterns: patterns}, true, nil
+	return listRoot{header: header, item: ls, checks: checks, patterns: patterns}, 0, nil
 }
 
 // facetKinds returns the facet of each of stages, a listRoot's checks or a
@@ -4229,15 +4289,22 @@ func commentLines(text string) string {
 // value's list mapping splits a list, each item Datatype Valid against item,
 // its facets included, as the ValidDefault of value.NewValueSpace(b) decides
 // it, mapped by item's governing mapping under b, and that value folded by its
-// Canonical. ok is false where an item is not decided valid, where that
-// mapping refuses an item or has no Canonical, where Canonical refuses its
-// value, or where memberForm does not admit its canonical form for target:
-// that declines the fast function, never fails Generate, since codec.Decode,
+// Canonical. Its Condition, the zero one where it admits f, is the first
+// failing test's where an item is not decided valid, where that mapping
+// refuses an item or has no Canonical, where Canonical refuses its value, or
+// where memberForm does not admit its canonical form for target: that
+// declines the fast function, never fails Generate, since codec.Decode,
 // not Generate, answers for the type. Its error is a fault reading st or item.
-func (e *emitter) enumStageOf(st, item *xsd.SimpleType, f xsd.Facet, b value.Backend, target reflect.Type) (enumStage, bool, error) {
+func (e *emitter) enumStageOf(st, item *xsd.SimpleType, f xsd.Facet, b value.Backend, target reflect.Type) (enumStage, fastdecline.Condition, error) {
 	m, ok, err := value.GoverningMapping(b, e.schema, item)
-	if err != nil || !ok || m.Canonical == nil {
-		return enumStage{}, false, err
+	if err != nil {
+		return enumStage{}, 0, err
+	}
+	if !ok {
+		return enumStage{}, fastdecline.EnumNoMapping, nil
+	}
+	if m.Canonical == nil {
+		return enumStage{}, fastdecline.EnumNoCanonical, nil
 	}
 	space := value.NewValueSpace(b)
 	members, _ := f.EnumerationMembers()
@@ -4245,77 +4312,96 @@ func (e *emitter) enumStageOf(st, item *xsd.SimpleType, f xsd.Facet, b value.Bac
 	for i, member := range members {
 		collapsed, err := value.ApplyWhiteSpace(e.schema, st, member.Lexical())
 		if err != nil {
-			return enumStage{}, false, err
+			return enumStage{}, 0, err
 		}
 		for _, token := range strings.FieldsFunc(collapsed, func(r rune) bool { return r == ' ' }) {
-			if cause, decided := space.ValidDefault(e.schema, item, xsd.NewValueConstraint(xsd.ValueFixed, token, nil, nil)); !decided || cause != nil {
+			cause, decided := space.ValidDefault(e.schema, item, xsd.NewValueConstraint(xsd.ValueFixed, token, nil, nil))
+			if !decided {
+				return enumStage{}, fastdecline.EnumItemUndecided, nil
+			}
+			if cause != nil {
 				//nolint:nilerr // an enumeration member holding an item not Datatype Valid declines the fast function: the runtime path still decides the type.
-				return enumStage{}, false, nil
+				return enumStage{}, fastdecline.EnumItemInvalid, nil
 			}
 			v, err := m.Parse(token, nil)
 			if err != nil {
 				//nolint:nilerr // an enumeration member no item maps declines the fast function: the runtime path still decides the type.
-				return enumStage{}, false, nil
+				return enumStage{}, fastdecline.EnumItemUnparsed, nil
 			}
 			form, err := m.Canonical(v)
-			if err != nil || !memberForm(target, form, parsedBy(m)) {
+			if err != nil {
 				//nolint:nilerr // an item of no canonical form a literal spells declines the fast function: the runtime path still decides the type.
-				return enumStage{}, false, nil
+				return enumStage{}, fastdecline.EnumCanonicalRefused, nil
+			}
+			if c := memberForm(target, form, parsedBy(m)); c != 0 {
+				return enumStage{}, c, nil
 			}
 			stage.members[i] = append(stage.members[i], form)
 		}
 	}
-	return stage, true, nil
+	return stage, 0, nil
 }
 
-// memberForm reports whether canonical, the canonical form of an item of an
-// enumeration member, is one the package doc's "# The Emitter seam" admits for
-// an item of the Go type target, which fastTarget gives, and so
-// one enumStage's source can spell as a value of target: for []byte, float32,
-// float64, xs:duration's datatype struct, durationStruct's, and a date or
-// time datatype struct, temporal's, one parses, parsedBy's test of the item's
-// governing mapping, accepts, which enumStage's source maps to a value of
-// target, or to its temporalValue, by that mapping's Emitter's function, a
-// duration item then compared by identity. holds, which reads a sized
-// integer's width, is asked about a sized integer's target alone, since a
-// datatype struct's canonical form can match canonicalInteger, as xs:gYear's
-// 2000 does.
-func memberForm(target reflect.Type, canonical string, parses func(form string) bool) bool {
+// memberForm returns the zero Condition where canonical, the canonical form of
+// an item of an enumeration member, is one the package doc's "# The Emitter
+// seam" admits for an item of the Go type target, which fastTarget gives, and
+// so one enumStage's source can spell as a value of target, and otherwise the
+// Condition of the test it fails: for []byte, float32, float64, xs:duration's
+// datatype struct, durationStruct's, and a date or time datatype struct,
+// temporal's, one parses, parsedBy's test of the item's governing mapping,
+// accepts, which enumStage's source maps to a value of target, or to its
+// temporalValue, by that mapping's Emitter's function, a duration item then
+// compared by identity. holds, which reads a sized integer's width, is asked
+// about a sized integer's target alone, since a datatype struct's canonical
+// form can match canonicalInteger, as xs:gYear's 2000 does.
+func memberForm(target reflect.Type, canonical string, parses func(form string) fastdecline.Condition) fastdecline.Condition {
 	switch {
 	case target == reflect.TypeFor[string]():
-		return true
+		return 0
 	case target == reflect.TypeFor[[]byte](), target == reflect.TypeFor[float32](), target == reflect.TypeFor[float64](), temporal(target), durationStruct(target):
 		return parses(canonical)
 	case target == reflect.TypeFor[bool]():
-		return canonical == "true" || canonical == "false"
+		return unless(canonical == "true" || canonical == "false", fastdecline.MemberFormNotBoolean)
 	case target == reflect.TypeFor[big.Rat]():
-		return canonicalDecimal.MatchString(canonical)
+		return unless(canonicalDecimal.MatchString(canonical), fastdecline.MemberFormNotDecimal)
 	case !canonicalInteger.MatchString(canonical):
-		return false
+		return fastdecline.MemberFormNotInteger
 	case target == reflect.TypeFor[big.Int]():
-		return true
+		return 0
+	case !sizedOrBool(target):
+		return fastdecline.MemberFormUncovered
 	}
-	return sizedOrBool(target) && holds(target, canonical)
+	return unless(holds(target, canonical), fastdecline.MemberFormOutOfRange)
+}
+
+// unless returns the zero Condition where admits holds, and c otherwise: the
+// one test whose false has the one cause c names.
+func unless(admits bool, c fastdecline.Condition) fastdecline.Condition {
+	if admits {
+		return 0
+	}
+	return c
 }
 
 // patternOf returns the regular expression of the pattern facet whose {value}
 // is values, ORed as xsd.Facet.Values' doc states: each value translated by
 // regex.Translate, wrapped in (?:…) and joined by |, the join compiled by
-// regexp.Compile. ok is false where regex.Translate refuses a value or the
-// joined source does not compile: that declines the fast function, never
-// fails Generate, since codec.Decode, not Generate, answers for the type. ok is
-// also false for no values, which xsd.NewFacet builds and value's pattern
+// regexp.Compile, and the zero Condition. Its Condition is PatternUntranslated
+// where regex.Translate refuses a value and PatternUncompiled where the joined
+// source does not compile: that declines the fast function, never fails
+// Generate, since codec.Decode, not Generate, answers for the type. It is
+// PatternNoValue for no values, which xsd.NewFacet builds and value's pattern
 // stage, looping over no regexp, rejects every lexical against, where the
 // empty join would match every one.
-func patternOf(values []string) (*regexp.Regexp, bool) {
+func patternOf(values []string) (*regexp.Regexp, fastdecline.Condition) {
 	if len(values) == 0 {
-		return nil, false
+		return nil, fastdecline.PatternNoValue
 	}
 	branches := make([]string, len(values))
 	for i, v := range values {
 		translated, err := regex.Translate(v, regex.FlavorXSD, "")
 		if err != nil {
-			return nil, false
+			return nil, fastdecline.PatternUntranslated
 		}
 		branches[i] = "(?:" + translated + ")"
 	}
@@ -4323,19 +4409,19 @@ func patternOf(values []string) (*regexp.Regexp, bool) {
 	// compiles.
 	re, err := regexp.Compile(strings.Join(branches, "|"))
 	if err != nil {
-		return nil, false
+		return nil, fastdecline.PatternUncompiled
 	}
-	return re, true
+	return re, 0
 }
 
 // memberLeaf returns the leafStages of td, the type of an elementOnly's, a
 // choiceContent's, a nestedVariety's or an emptyContent's member or a
 // listRoot's {item type definition}, where the package doc's "# The
 // Emitter seam" admits it: atomicLeaf's leaf and stages for a simple type.
-func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages, bool, error) {
+func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages, fastdecline.Condition, error) {
 	st, isSimple := td.(*xsd.SimpleType)
 	if !isSimple {
-		return leafStages{}, false, nil
+		return leafStages{}, fastdecline.MemberComplex, nil
 	}
 	return e.atomicLeaf(st, b)
 }
@@ -4344,12 +4430,12 @@ func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages
 // content governing the top-level element declaration whose type the walk
 // named name, where claimedUses admits its {attribute uses} under b, with the
 // attributeWildcard claimedUses gives its {attribute wildcard}.
-func (e *emitter) emptyContentOf(t xsd.ComplexType, b value.Backend, name string) (emptyContent, bool, error) {
-	uses, wildcard, _, ok, err := e.claimedUses(t, b, "empty-content", name, nil)
-	if err != nil || !ok {
-		return emptyContent{}, false, err
+func (e *emitter) emptyContentOf(t xsd.ComplexType, b value.Backend, name string) (emptyContent, fastdecline.Condition, error) {
+	uses, wildcard, _, c, err := e.claimedUses(t, b, "empty-content", name, nil)
+	if err != nil || c != 0 {
+		return emptyContent{}, c, err
 	}
-	return emptyContent{uses: uses, wildcard: wildcard}, true, nil
+	return emptyContent{uses: uses, wildcard: wildcard}, 0, nil
 }
 
 // soleWildcard returns the one particle of t's content and its {term}, a
@@ -4395,15 +4481,29 @@ func soleWildcard(t xsd.ComplexType) (xsd.Particle, xsd.Wildcard, bool) {
 // Matches and names follow the schema's declaration order (STYLE D2).
 // Attribution and {process contents} are closed sums, so the assertion and
 // the switch are STYLE T2's sealed-sum exception.
-func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, name string) (wildcardContent, bool, error) {
-	p, w, ok := soleWildcard(t)
+func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, name string) (wildcardContent, fastdecline.Condition, error) {
+	p, w, sole := soleWildcard(t)
 	content, _ := t.ContentType().(xsd.ElementContent)
-	if !ok || content.Mixed || content.OpenContent != nil || content.Particle.Occurs() != goshape.ExactlyOnce() || p.Occurs() != goshape.ExactlyOnce() {
-		return nil, false, nil
+	switch {
+	case !sole:
+		return nil, fastdecline.WildcardNotSole, nil
+	case content.Mixed:
+		return nil, fastdecline.WildcardMixed, nil
+	case content.OpenContent != nil:
+		return nil, fastdecline.WildcardOpenContent, nil
+	case content.Particle.Occurs() != goshape.ExactlyOnce():
+		return nil, fastdecline.WildcardContentOccurs, nil
+	case p.Occurs() != goshape.ExactlyOnce():
+		return nil, fastdecline.WildcardParticleOccurs, nil
 	}
-	uses, wildcard, fields, ok, err := e.claimedUses(t, b, "element-only", name, []string{e.raw.element})
-	if err != nil || !ok || len(uses) > 0 || wildcard != nil {
-		return nil, false, err
+	uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, []string{e.raw.element})
+	switch {
+	case err != nil, c != 0:
+		return nil, c, err
+	case len(uses) > 0:
+		return nil, fastdecline.WildcardAttributeUses, nil
+	case wildcard != nil:
+		return nil, fastdecline.WildcardAttributeWildcard, nil
 	}
 	process := w.ProcessContents()
 	var matches []wildcardMatch
@@ -4411,7 +4511,7 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, na
 	for _, d := range e.schema.Elements() {
 		m, ok := e.schema.ContentMatcher(t)
 		if !ok {
-			return nil, false, nil
+			return nil, fastdecline.WildcardNoMatcher, nil
 		}
 		a, ok := m.Next(d.Name())
 		_, wildcard := a.(xsd.Wildcard)
@@ -4422,19 +4522,19 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, na
 		if !attributed || process == xsd.ProcessSkip {
 			continue
 		}
-		td, ok, err := e.admissible(d)
+		td, c, err := e.admissible(d)
 		if err != nil {
-			return nil, false, err
+			return nil, 0, err
 		}
 		st, isSimple := td.(*xsd.SimpleType)
-		if !ok || !isSimple {
+		if c != 0 || !isSimple {
 			continue
 		}
-		mc, ok, err := e.matchContentOf(d, st, b, base)
+		mc, c, err := e.matchContentOf(d, st, b, base)
 		if err != nil {
-			return nil, false, err
+			return nil, 0, err
 		}
-		if ok {
+		if c == 0 {
 			matches = append(matches, wildcardMatch{name: d.Name(), typ: e.elements[d.Name()].name, content: mc})
 		}
 	}
@@ -4447,7 +4547,7 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, na
 	field := fields[0].name
 	switch {
 	case process == xsd.ProcessSkip:
-		return skipWildcard{field: field, raw: raw}, true, nil
+		return skipWildcard{field: field, raw: raw}, 0, nil
 	case process == xsd.ProcessLax && anyTypeBased(t):
 		var attributes []xsd.QName
 		for _, d := range e.schema.Attributes() {
@@ -4455,11 +4555,11 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, na
 				attributes = append(attributes, d.Name())
 			}
 		}
-		return laxWildcard{field: field, matches: matches, raw: raw, attributes: attributes}, true, nil
+		return laxWildcard{field: field, matches: matches, raw: raw, attributes: attributes}, 0, nil
 	case len(matches) == 0:
-		return nil, false, nil
+		return nil, fastdecline.WildcardNoMatch, nil
 	}
-	return matchWildcard{field: field, matches: matches}, true, nil
+	return matchWildcard{field: field, matches: matches}, 0, nil
 }
 
 // anyTypeBased reports whether t's {base type definition} is xs:anyType, the
@@ -4471,35 +4571,41 @@ func anyTypeBased(t xsd.ComplexType) bool {
 }
 
 // matchContentOf returns the matchContent of st, the governing type of d, a
-// top-level element declaration a wildcardContent's wildcard admits, ok true,
-// where d is a match: listRootOf admits st as a simple type of {variety}
+// top-level element declaration a wildcardContent's wildcard admits, and the
+// zero Condition, where d is a match, and otherwise the Condition of the first
+// test it fails: listRootOf admits st as a simple type of {variety}
 // list, or simpleRootOf as any other, under b, its header rendered against
 // base, the identity role of the type, or of its {item type definition},
 // being neither idrefIdentity nor entityIdentity. {variety} is a closed sum,
 // so the switch on it is STYLE T2's sealed-sum exception.
-func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base string) (matchContent, bool, error) {
+func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base string) (matchContent, fastdecline.Condition, error) {
 	variety, err := st.Variety(e.schema)
 	if err != nil {
-		return nil, false, err
+		return nil, 0, err
 	}
 	typ := e.elements[d.Name()].name
 	var ls leafStages
 	var mc matchContent
-	var ok bool
+	var c fastdecline.Condition
 	switch variety.(type) {
 	case xsd.List:
-		var c listRoot
-		c, ok, err = e.listRootOf(d, st, b, base, typ)
-		ls, mc = c.item, listMatch{list: c}
+		var root listRoot
+		root, c, err = e.listRootOf(d, st, b, base, typ)
+		ls, mc = root.item, listMatch{list: root}
 	default:
-		var c simpleRoot
-		c, ok, err = e.simpleRootOf(d, st, b, base, typ)
-		ls, mc = c.leafStages, atomicMatch{atomic: c}
+		var root simpleRoot
+		root, c, err = e.simpleRootOf(d, st, b, base, typ)
+		ls, mc = root.leafStages, atomicMatch{atomic: root}
 	}
-	if err != nil || !ok || ls.identity() == idrefIdentity || ls.identity() == entityIdentity {
-		return nil, false, err
+	switch {
+	case err != nil, c != 0:
+		return nil, c, err
+	case ls.identity() == idrefIdentity:
+		return nil, fastdecline.MatchIDREF, nil
+	case ls.identity() == entityIdentity:
+		return nil, fastdecline.MatchENTITY, nil
 	}
-	return mc, true, nil
+	return mc, 0, nil
 }
 
 // elementOnlyOf returns the elementOnly of t, the governing type of the
@@ -4512,49 +4618,53 @@ func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b
 // leafChild's goType or its nestedVariety's structName. One particle or attribute
 // use declined means no elementOnly. children is a closed sum, so the switch
 // is STYLE T2's sealed-sum exception.
-func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string) (elementOnly, bool, error) {
-	terms, ok, err := e.sequenceOf(t)
-	if err != nil || !ok {
-		return elementOnly{}, false, err
+func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string) (elementOnly, fastdecline.Condition, error) {
+	terms, c, err := e.sequenceOf(t)
+	if err != nil || c != 0 {
+		return elementOnly{}, c, err
 	}
 	children := make([]elementChild, 0, len(terms))
 	want := make([]string, 0, len(terms))
 	for _, s := range terms {
-		child, goType, ok, err := e.elementChildOf(s, b)
-		if err != nil || !ok {
-			return elementOnly{}, false, err
+		child, goType, c, err := e.elementChildOf(s, b)
+		if err != nil || c != 0 {
+			return elementOnly{}, c, err
 		}
 		children = append(children, child)
 		want = append(want, s.shaped(goType))
 	}
-	uses, wildcard, fields, ok, err := e.claimedUses(t, b, "element-only", name, want)
-	if err != nil || !ok || wildcard != nil {
-		return elementOnly{}, false, err
+	uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, want)
+	if err != nil || c != 0 {
+		return elementOnly{}, c, err
 	}
-	for j, c := range children {
-		children[j] = fielded(c, fields[j].name)
+	if wildcard != nil {
+		return elementOnly{}, fastdecline.ElementOnlyAttributeWildcard, nil
 	}
-	return elementOnly{children: children, uses: uses}, true, nil
+	for j, child := range children {
+		children[j] = fielded(child, fields[j].name)
+	}
+	return elementOnly{children: children, uses: uses}, 0, nil
 }
 
 // elementChildOf returns the elementChild of s, its field unset, and the Go
-// type each value its field holds is of, ok true: a nestedChild where s's
-// governing type is complex and nestedChildOf admits it, its nestedVariety's
-// structName, and otherwise a leafChild where leafChildOf admits s, its
-// goType; ok is false for any other s.
-func (e *emitter) elementChildOf(s sequenceTerm, b value.Backend) (elementChild, string, bool, error) {
+// type each value its field holds is of, and the zero Condition: a nestedChild
+// where s's governing type is complex and nestedChildOf admits it, its
+// nestedVariety's structName, and otherwise a leafChild where leafChildOf
+// admits s, its goType; for any other s, the Condition the one it calls
+// declines s on.
+func (e *emitter) elementChildOf(s sequenceTerm, b value.Backend) (elementChild, string, fastdecline.Condition, error) {
 	if nt, isComplex := s.td.(xsd.ComplexType); isComplex {
-		nested, ok, err := e.nestedChildOf(s, nt, b)
-		if err != nil || !ok {
-			return nil, "", false, err
+		nested, c, err := e.nestedChildOf(s, nt, b)
+		if err != nil || c != 0 {
+			return nil, "", c, err
 		}
-		return nested, nested.nested.structName(), true, nil
+		return nested, nested.nested.structName(), 0, nil
 	}
-	leaf, ok, err := e.leafChildOf(s, b)
-	if err != nil || !ok {
-		return nil, "", false, err
+	leaf, c, err := e.leafChildOf(s, b)
+	if err != nil || c != 0 {
+		return nil, "", c, err
 	}
-	return leaf, leaf.goType, true, nil
+	return leaf, leaf.goType, 0, nil
 }
 
 // fielded returns c with its field set to field. elementChild is a sealed
@@ -4572,100 +4682,118 @@ func fielded(c elementChild, field string) elementChild {
 }
 
 // nestedChildOf returns the nestedChild of s, a particle whose governing type
-// is t, a complex type, its field unset, ok true, where the package doc's "#
+// is t, a complex type, its field unset, and the zero Condition, where the package doc's "#
 // The Emitter seam" admits t for a nested child: its type's name read from the
 // walk's own record, e.elements for an <element ref> particle's top-level
 // declaration and e.emitted at structScope's key for a named t of an inline
 // declaration; a nestedEmpty where t's content is empty ({variety} empty) and
-// claimedUses admits its {attribute uses} under b, and otherwise a
-// nestedContent where sequenceOf admits t's content, each of its particles a
-// leafChild leafChildOf admits, and claimedUses admits its {attribute uses}
-// under b; and, of either, no member of role idIdentity or idrefIdentity, the
-// uses tested once after either arm, since idrefTest reads a document
-// element's fields alone. A complex type as a particle of t is no leafChild,
-// so a nestedEmpty is never nested inside a nestedContent. {content type} is a
-// closed sum, so the switch on it is STYLE T2's sealed-sum exception. ok is
-// false for any other s, one whose inline declaration's t is anonymous among
-// them, since the walk keys that struct by its root-scoped path, which it
-// keeps out of e.emitted, and one whose t is xs:anyType, whose raw-content
-// struct the walk names by anyTypeType outside e.emitted, and whose content
-// sequenceOf declines. Its error is any other named t of an inline declaration
-// that e.emitted holds no struct for, which the walk that emitted the
-// particle's field rules out. Every lookup is by key, never a range (STYLE
-// D2). A sealed interface, which e.emitted holds for a t whose content is a
-// choice (goshape.ChoiceRoot), sequenceOf declines.
-func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backend) (nestedChild, bool, error) {
+// claimedUses admits its {attribute uses} under b, and otherwise a nestedContent where
+// sequenceOf admits t's content, each of its particles a leafChild leafChildOf admits, and
+// claimedUses admits its {attribute uses} under b; and, of either, no member of role
+// idIdentity or idrefIdentity, the uses tested once after either arm, since idrefTest reads
+// a document element's fields alone. A complex type as a particle of t is no leafChild, so
+// a nestedEmpty is never nested inside a nestedContent. {content type} is a closed sum, so
+// the switch on it is STYLE T2's sealed-sum exception. Any other s is declined on the
+// Condition of the first test it fails, one whose inline declaration's t is anonymous among
+// them, since the walk keys that struct by its root-scoped path, which it keeps out of
+// e.emitted, and one whose t is xs:anyType, whose raw-content struct the walk names by
+// anyTypeType outside e.emitted, and whose content sequenceOf declines. Its error is any
+// other named t of an inline declaration that e.emitted holds no struct for, which the walk
+// that emitted the particle's field rules out. Every lookup is by key, never a range (STYLE
+// D2). A sealed interface, which e.emitted holds for a t whose content is a choice
+// (goshape.ChoiceRoot), sequenceOf declines.
+func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backend) (nestedChild, fastdecline.Condition, error) {
 	var typ emittedType
 	switch {
 	case s.ref:
 		typ = e.elements[s.decl.Name()]
-	case t.Name() == (xsd.QName{}), goshape.AnyTypeItself(t):
-		return nestedChild{}, false, nil
+	case t.Name() == (xsd.QName{}):
+		return nestedChild{}, fastdecline.NestedAnonymous, nil
+	case goshape.AnyTypeItself(t):
+		return nestedChild{}, fastdecline.NestedAnyType, nil
 	default:
 		var stored bool
 		typ, stored = e.emitted[structScope(scope{}, s.decl, t).key()]
 		if !stored {
-			return nestedChild{}, false, fmt.Errorf("element %s at %s: the walk stored no struct for its complex type %s", s.decl.Name().Display(), s.decl.Loc(), typeName(t))
+			return nestedChild{}, 0, fmt.Errorf("element %s at %s: the walk stored no struct for its complex type %s", s.decl.Name().Display(), s.decl.Loc(), typeName(t))
 		}
 	}
 	var nested nestedVariety
 	switch t.ContentType().(type) {
 	case xsd.EmptyContent:
-		uses, wildcard, _, ok, err := e.claimedUses(t, b, "empty-content", typ.name, nil)
-		if err != nil || !ok || wildcard != nil {
-			return nestedChild{}, false, err
+		uses, wildcard, _, c, err := e.claimedUses(t, b, "empty-content", typ.name, nil)
+		if err != nil || c != 0 {
+			return nestedChild{}, c, err
+		}
+		if wildcard != nil {
+			return nestedChild{}, fastdecline.NestedEmptyAttributeWildcard, nil
 		}
 		nested = nestedEmpty{name: typ.name, uses: uses}
 	default:
-		terms, ok, err := e.sequenceOf(t)
-		if err != nil || !ok {
-			return nestedChild{}, false, err
+		terms, c, err := e.sequenceOf(t)
+		if err != nil || c != 0 {
+			return nestedChild{}, c, err
 		}
 		children := make([]leafChild, 0, len(terms))
 		want := make([]string, 0, len(terms))
 		for _, ns := range terms {
-			c, ok, err := e.leafChildOf(ns, b)
-			if err != nil || !ok || c.identity() == idIdentity || c.identity() == idrefIdentity {
-				return nestedChild{}, false, err
+			child, c, err := e.leafChildOf(ns, b)
+			switch {
+			case err != nil, c != 0:
+				return nestedChild{}, c, err
+			case child.identity() == idIdentity:
+				return nestedChild{}, fastdecline.NestedChildID, nil
+			case child.identity() == idrefIdentity:
+				return nestedChild{}, fastdecline.NestedChildIDREF, nil
 			}
-			children = append(children, c)
-			want = append(want, ns.shaped(c.goType))
+			children = append(children, child)
+			want = append(want, ns.shaped(child.goType))
 		}
-		uses, wildcard, fields, ok, err := e.claimedUses(t, b, "element-only", typ.name, want)
-		if err != nil || !ok || wildcard != nil {
-			return nestedChild{}, false, err
+		uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", typ.name, want)
+		if err != nil || c != 0 {
+			return nestedChild{}, c, err
+		}
+		if wildcard != nil {
+			return nestedChild{}, fastdecline.NestedAttributeWildcard, nil
 		}
 		for j := range children {
 			children[j].field = fields[j].name
 		}
 		nested = nestedContent{name: typ.name, children: children, uses: uses}
 	}
-	if slices.ContainsFunc(nested.attributeUses(), func(u attributeUse) bool { return u.identity() == idIdentity || u.identity() == idrefIdentity }) {
-		return nestedChild{}, false, nil
+	if slices.ContainsFunc(nested.attributeUses(), func(u attributeUse) bool { return u.identity() == idIdentity }) {
+		return nestedChild{}, fastdecline.NestedUseID, nil
 	}
-	return nestedChild{particle: s.placed(), nested: nested}, true, nil
+	if slices.ContainsFunc(nested.attributeUses(), func(u attributeUse) bool { return u.identity() == idrefIdentity }) {
+		return nestedChild{}, fastdecline.NestedUseIDREF, nil
+	}
+	return nestedChild{particle: s.placed(), nested: nested}, 0, nil
 }
 
-// leafChildOf returns the leafChild of s, its field unset, ok true, where
-// memberLeaf admits s's governing type under b: its goType the leaf's
+// leafChildOf returns the leafChild of s, its field unset, and the zero
+// Condition, where memberLeaf admits s's governing type under b: its goType the leaf's
 // declared type for an inline declaration and, for an <element ref>
 // particle, the type the walk emitted for the top-level declaration it names,
-// which e.elements holds. ok is false for any other s, and for a converted one
-// whose leaf has role idIdentity or idrefIdentity, since idrefTest compares
-// an xs:ID or xs:IDREF field's values with strings.
-func (e *emitter) leafChildOf(s sequenceTerm, b value.Backend) (leafChild, bool, error) {
-	ls, ok, err := e.memberLeaf(s.td, b)
-	if err != nil || !ok {
-		return leafChild{}, false, err
+// which e.elements holds. Any other s is declined on memberLeaf's Condition,
+// and a converted one whose leaf has role idIdentity or idrefIdentity on
+// LeafChildID or LeafChildIDREF, since idrefTest compares an xs:ID or xs:IDREF
+// field's values with strings.
+func (e *emitter) leafChildOf(s sequenceTerm, b value.Backend) (leafChild, fastdecline.Condition, error) {
+	ls, c, err := e.memberLeaf(s.td, b)
+	if err != nil || c != 0 {
+		return leafChild{}, c, err
 	}
-	c := leafChild{particle: s.placed(), leafStages: ls, goType: ls.leaf.declared}
+	child := leafChild{particle: s.placed(), leafStages: ls, goType: ls.leaf.declared}
 	if s.ref {
-		c.goType = e.elements[s.decl.Name()].name
+		child.goType = e.elements[s.decl.Name()].name
 	}
-	if c.converted() && (ls.identity() == idIdentity || ls.identity() == idrefIdentity) {
-		return leafChild{}, false, nil
+	if child.converted() && ls.identity() == idIdentity {
+		return leafChild{}, fastdecline.LeafChildID, nil
 	}
-	return c, true, nil
+	if child.converted() && ls.identity() == idrefIdentity {
+		return leafChild{}, fastdecline.LeafChildIDREF, nil
+	}
+	return child, 0, nil
 }
 
 // sequenceTerm is one particle of a sequence sequenceOf admits, or one
@@ -4694,21 +4822,34 @@ func (s sequenceTerm) shaped(goType string) string {
 }
 
 // sequenceOf returns the sequenceTerm of each particle of t's content, in
-// {particles} order, ok true, where t, read from its finalized component, is
-// of element-only content in the shape the package doc's "# The Emitter
-// seam" admits: not mixed, no {open content}, its content particle occurring
-// exactly once and its term an inline sequence of one or more particles, each
-// with {min occurs} 0 or 1 and {max occurs} 1 or unbounded, each term an
-// element declaration particleDeclaration gives that passes admissible, no two
-// of them sharing an expanded name; ok is false for any other t.
-func (e *emitter) sequenceOf(t xsd.ComplexType) ([]sequenceTerm, bool, error) {
+// {particles} order, and the zero Condition, where t, read from its finalized
+// component, is of element-only content in the shape the package doc's "# The
+// Emitter seam" admits: not mixed, no {open content}, its content particle
+// occurring exactly once and its term an inline sequence of one or more
+// particles, each with {min occurs} 0 or 1 and {max occurs} 1 or unbounded,
+// each term an element declaration particleDeclaration gives that passes
+// admissible, no two of them sharing an expanded name; any other t is declined
+// on the Condition of the first test it fails.
+func (e *emitter) sequenceOf(t xsd.ComplexType) ([]sequenceTerm, fastdecline.Condition, error) {
 	content, isElement := t.ContentType().(xsd.ElementContent)
-	if !isElement || content.Mixed || content.OpenContent != nil || content.Particle.Occurs() != goshape.ExactlyOnce() {
-		return nil, false, nil
+	switch {
+	case !isElement:
+		return nil, fastdecline.SequenceNotElementOnly, nil
+	case content.Mixed:
+		return nil, fastdecline.SequenceMixed, nil
+	case content.OpenContent != nil:
+		return nil, fastdecline.SequenceOpenContent, nil
+	case content.Particle.Occurs() != goshape.ExactlyOnce():
+		return nil, fastdecline.SequenceContentOccurs, nil
 	}
 	group, isGroup := inlineTerm(content.Particle).(xsd.ModelGroup)
-	if !isGroup || group.Compositor() != xsd.CompositorSequence || len(group.Particles()) == 0 {
-		return nil, false, nil
+	switch {
+	case !isGroup:
+		return nil, fastdecline.SequenceNotGroup, nil
+	case group.Compositor() != xsd.CompositorSequence:
+		return nil, fastdecline.SequenceNotSequence, nil
+	case len(group.Particles()) == 0:
+		return nil, fastdecline.SequenceEmpty, nil
 	}
 	return e.particleTerms(group.Particles(), func(occurs xsd.Occurs) xsd.Occurs { return occurs })
 }
@@ -4728,48 +4869,61 @@ func choiceGroup(t xsd.ComplexType) (xsd.ModelGroup, bool) {
 
 // choiceOf returns the sequenceTerm of each alternative of t's content, in
 // {particles} order, each at the occurrence goshape.BranchOccurs gives its
-// own, the one the walk's branch struct holds it at, ok true, where t, read
-// from its finalized component, is of element-only content in the shape the
-// package doc's "# The Emitter seam" admits for a choice: not mixed, no {open
-// content}, its content particle occurring exactly once and its term an
-// inline choice (choiceGroup) of one or more particles particleTerms admits;
-// ok is false for any other t.
-func (e *emitter) choiceOf(t xsd.ComplexType) ([]sequenceTerm, bool, error) {
+// own, the one the walk's branch struct holds it at, and the zero Condition,
+// where t, read from its finalized component, is of element-only content in
+// the shape the package doc's "# The Emitter seam" admits for a choice: not
+// mixed, no {open content}, its content particle occurring exactly once and
+// its term an inline choice (choiceGroup) of one or more particles
+// particleTerms admits; any other t is declined on the Condition of the first
+// test it fails.
+func (e *emitter) choiceOf(t xsd.ComplexType) ([]sequenceTerm, fastdecline.Condition, error) {
 	group, isChoice := choiceGroup(t)
 	content, _ := t.ContentType().(xsd.ElementContent)
-	if !isChoice || content.Mixed || content.OpenContent != nil || content.Particle.Occurs() != goshape.ExactlyOnce() || len(group.Particles()) == 0 {
-		return nil, false, nil
+	switch {
+	case !isChoice:
+		return nil, fastdecline.ChoiceNotChoice, nil
+	case content.Mixed:
+		return nil, fastdecline.ChoiceMixed, nil
+	case content.OpenContent != nil:
+		return nil, fastdecline.ChoiceOpenContent, nil
+	case content.Particle.Occurs() != goshape.ExactlyOnce():
+		return nil, fastdecline.ChoiceContentOccurs, nil
+	case len(group.Particles()) == 0:
+		return nil, fastdecline.ChoiceEmpty, nil
 	}
 	return e.particleTerms(group.Particles(), goshape.BranchOccurs)
 }
 
 // particleTerms returns the sequenceTerm of each of particles, in order, its
-// occurrence the one held maps the particle's own to, ok true, where each
-// particle has {min occurs} 0 or 1 and {max occurs} 1 or unbounded, its term
-// is an element declaration particleDeclaration gives that passes admissible,
-// and no two of them share an expanded name; ok is false otherwise.
-func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) xsd.Occurs) ([]sequenceTerm, bool, error) {
+// occurrence the one held maps the particle's own to, and the zero Condition,
+// where each particle has {min occurs} 0 or 1 and {max occurs} 1 or
+// unbounded, its term is an element declaration particleDeclaration gives
+// that passes admissible, and no two of them share an expanded name; and
+// otherwise the Condition of the first test a particle fails, in order.
+func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) xsd.Occurs) ([]sequenceTerm, fastdecline.Condition, error) {
 	terms := make([]sequenceTerm, 0, len(particles))
 	for _, p := range particles {
 		occurs := p.Occurs()
-		upper, bounded := occurs.Max()
-		if occurs.Min() > 1 || bounded && upper != 1 {
-			return nil, false, nil
+		if occurs.Min() > 1 {
+			return nil, fastdecline.ParticleMinOccurs, nil
 		}
-		decl, ref, ok, err := e.particleDeclaration(p)
-		if err != nil || !ok {
-			return nil, false, err
+		if upper, bounded := occurs.Max(); bounded && upper != 1 {
+			return nil, fastdecline.ParticleMaxOccurs, nil
+		}
+		decl, ref, c, err := e.particleDeclaration(p)
+		if err != nil || c != 0 {
+			return nil, c, err
 		}
 		if slices.ContainsFunc(terms, func(s sequenceTerm) bool { return s.decl.Name() == decl.Name() }) {
-			return nil, false, nil
+			return nil, fastdecline.ParticleDuplicateName, nil
 		}
-		td, ok, err := e.admissible(decl)
-		if err != nil || !ok {
-			return nil, false, err
+		td, c, err := e.admissible(decl)
+		if err != nil || c != 0 {
+			return nil, c, err
 		}
 		terms = append(terms, sequenceTerm{decl: decl, ref: ref, td: td, occurs: held(occurs)})
 	}
-	return terms, true, nil
+	return terms, 0, nil
 }
 
 // choiceContentOf returns the choiceContent of t, the governing type of the
@@ -4793,10 +4947,10 @@ func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) 
 // struct. Each declaration it reads is the first of its name in e.decls, as
 // declFields reads one. elementChild is a closed sum, so the assertion is
 // STYLE T2's sealed-sum exception.
-func (e *emitter) choiceContentOf(t xsd.ComplexType, b value.Backend, name string, sealed bool) (choiceContent, bool, error) {
-	terms, ok, err := e.choiceOf(t)
-	if err != nil || !ok {
-		return choiceContent{}, false, err
+func (e *emitter) choiceContentOf(t xsd.ComplexType, b value.Backend, name string, sealed bool) (choiceContent, fastdecline.Condition, error) {
+	terms, c, err := e.choiceOf(t)
+	if err != nil || c != 0 {
+		return choiceContent{}, c, err
 	}
 	content, _ := t.ContentType().(xsd.ElementContent)
 	emptiable := e.schema.ParticleEmptiable(content.Particle)
@@ -4804,46 +4958,52 @@ func (e *emitter) choiceContentOf(t xsd.ComplexType, b value.Backend, name strin
 	var held *heldChoice
 	switch {
 	case sealed:
-		uses, _, ok, err := e.attributeUsesOf(t, b)
-		if err != nil || !ok {
-			return choiceContent{}, false, err
+		uses, _, c, err := e.attributeUsesOf(t, b)
+		if err != nil || c != 0 {
+			return choiceContent{}, c, err
 		}
 		if len(uses) > 0 || emptiable {
-			return choiceContent{}, false, fmt.Errorf("choice type %s: the walk emitted a sealed interface for a type with an attribute use or an emptiable content particle", name)
+			return choiceContent{}, 0, fmt.Errorf("choice type %s: the walk emitted a sealed interface for a type with an attribute use or an emptiable content particle", name)
 		}
 	default:
 		i := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == name })
 		if i < 0 || len(e.decls[i].fields) == 0 {
-			return choiceContent{}, false, fmt.Errorf("choice type %s: the walk emitted no struct holding its choice", name)
+			return choiceContent{}, 0, fmt.Errorf("choice type %s: the walk emitted no struct holding its choice", name)
 		}
 		ifc = e.decls[i].fields[0].goType
-		uses, wildcard, fields, ok, err := e.claimedUses(t, b, "element-only", name, []string{ifc})
-		if err != nil || !ok || wildcard != nil {
-			return choiceContent{}, false, err
+		uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, []string{ifc})
+		if err != nil || c != 0 {
+			return choiceContent{}, c, err
+		}
+		if wildcard != nil {
+			return choiceContent{}, fastdecline.ChoiceAttributeWildcard, nil
 		}
 		held = &heldChoice{field: fields[0].name, uses: uses, emptiable: emptiable}
 	}
 	j := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == ifc })
 	if j < 0 || len(e.decls[j].branches) != len(terms) {
-		return choiceContent{}, false, fmt.Errorf("choice type %s: the walk emitted no sealed interface %s with a branch per alternative", name, ifc)
+		return choiceContent{}, 0, fmt.Errorf("choice type %s: the walk emitted no sealed interface %s with a branch per alternative", name, ifc)
 	}
 	branches := make([]choiceBranch, len(terms))
 	for i, s := range terms {
-		child, goType, ok, err := e.elementChildOf(s, b)
-		if err != nil || !ok {
-			return choiceContent{}, false, err
+		child, goType, c, err := e.elementChildOf(s, b)
+		if err != nil || c != 0 {
+			return choiceContent{}, c, err
 		}
-		if leaf, isLeaf := child.(leafChild); isLeaf && (leaf.identity() == idIdentity || leaf.identity() == idrefIdentity) {
-			return choiceContent{}, false, nil
+		if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idIdentity {
+			return choiceContent{}, fastdecline.ChoiceBranchID, nil
+		}
+		if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idrefIdentity {
+			return choiceContent{}, fastdecline.ChoiceBranchIDREF, nil
 		}
 		branch := e.decls[j].branches[i]
 		fields, err := e.declFields("choice branch", branch, []string{s.shaped(goType)})
 		if err != nil {
-			return choiceContent{}, false, err
+			return choiceContent{}, 0, err
 		}
 		branches[i] = choiceBranch{name: branch, child: fielded(child, fields[0].name)}
 	}
-	return choiceContent{branches: branches, held: held}, true, nil
+	return choiceContent{branches: branches, held: held}, 0, nil
 }
 
 // claimedUses returns the attributeUse of each of t's {attribute uses},
@@ -4852,15 +5012,16 @@ func (e *emitter) choiceContentOf(t xsd.ComplexType, b value.Backend, name strin
 // last, nil where t has none; and the fields of the particles ahead of them,
 // whose Go types are want: the fields body claimed for the struct the walk
 // emitted for t under the name name, a complex type whose content kind names,
-// which declFields reads; ok is false where attributeUsesOf declines t. Every
-// complex type the fast file admits reaches it but a choice the walk emits as
-// its sealed interface, which holds no field and which choiceContentOf reads
-// through attributeUsesOf, and only emptyContentOf keeps the
-// attributeWildcard: each other caller declines a non-nil one.
-func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, kind, name string, want []string) ([]attributeUse, *attributeWildcard, []goField, bool, error) {
-	uses, useTypes, ok, err := e.attributeUsesOf(t, b)
-	if err != nil || !ok {
-		return nil, nil, nil, false, err
+// which declFields reads; its Condition is attributeUsesOf's, which declines
+// t where it is not the zero Condition. Every complex type the fast file
+// admits reaches it but a choice the walk emits as its sealed interface,
+// which holds no field and which choiceContentOf reads through
+// attributeUsesOf, and only emptyContentOf keeps the attributeWildcard: each
+// other caller declines a non-nil one.
+func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, kind, name string, want []string) ([]attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
+	uses, useTypes, c, err := e.attributeUsesOf(t, b)
+	if err != nil || c != 0 {
+		return nil, nil, nil, c, err
 	}
 	types := append(append([]string(nil), want...), useTypes...)
 	w, hasWildcard := t.AttributeWildcard()
@@ -4869,7 +5030,7 @@ func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, kind, name str
 	}
 	fields, err := e.declFields(kind, name, types)
 	if err != nil {
-		return nil, nil, nil, false, err
+		return nil, nil, nil, 0, err
 	}
 	for j := range uses {
 		uses[j].field = fields[len(want)+j].name
@@ -4878,7 +5039,7 @@ func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, kind, name str
 	if hasWildcard {
 		wildcard = e.attributeWildcardOf(w, uses, fields[len(fields)-1].name)
 	}
-	return uses, wildcard, fields[:len(want)], true, nil
+	return uses, wildcard, fields[:len(want)], 0, nil
 }
 
 // attributeWildcardOf returns the attributeWildcard of w, the {attribute
@@ -4961,17 +5122,17 @@ func (t namespaceTest) refuses(space string) string {
 }
 
 // attributeUsesOf returns the attributeUse of each of t's {attribute uses},
-// in that order, its field unset, and want, the Go type
-// goshape.AttributeShape gives each use's field, ok true, where each use
-// passes the tests the package doc's "# The Emitter seam" sets a complex
-// type's {attribute uses}, its type's by memberLeaf under b; one use failing
-// one means ok false, and so does a t with {assertions} (cvc-complex-type
-// clause 6), which that section declines for every complex type, a document
-// element's and a nested child's alike: every complex type the fast file
-// admits reaches this one site.
-func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) ([]attributeUse, []string, bool, error) {
+// in that order, its field unset, and want, the Go type goshape.AttributeShape
+// gives each use's field, and the zero Condition, where each use passes the
+// tests the package doc's "# The Emitter seam" sets a complex type's
+// {attribute uses}, its type's by memberLeaf under b; one use failing one
+// means the Condition of the test it fails, and a t with {assertions}
+// (cvc-complex-type clause 6) means Assertions, which that section declines
+// for every complex type, a document element's and a nested child's alike:
+// every complex type the fast file admits reaches this one site.
+func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) ([]attributeUse, []string, fastdecline.Condition, error) {
 	if len(t.Assertions()) > 0 {
-		return nil, nil, false, nil
+		return nil, nil, fastdecline.Assertions, nil
 	}
 	var uses []attributeUse
 	var want []string
@@ -4980,27 +5141,27 @@ func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) ([]attribu
 		// FieldAttributeUses gives an xsi:nil use no field, which want would
 		// count, and admitted reads the xsi names apart from the uses.
 		if u.DeclarationName().Space == xsd.XMLSchemaInstanceNS {
-			return nil, nil, false, nil
+			return nil, nil, fastdecline.UseXSI, nil
 		}
 		if _, constrained := e.schema.EffectiveValueConstraint(u); constrained {
-			return nil, nil, false, nil
+			return nil, nil, fastdecline.UseValueConstraint, nil
 		}
 		attr, ok := e.schema.ResolvedAttributeDeclaration(u)
 		if !ok {
-			return nil, nil, false, fmt.Errorf("attribute %s at %s: its {attribute declaration} does not resolve", u.DeclarationName().Display(), t.Loc())
+			return nil, nil, 0, fmt.Errorf("attribute %s at %s: its {attribute declaration} does not resolve", u.DeclarationName().Display(), t.Loc())
 		}
 		atd, ok := e.schema.ResolvedType(attr.TypeDefinition())
 		if !ok {
-			return nil, nil, false, fmt.Errorf("attribute %s at %s: its {type definition} does not resolve", attr.Name().Display(), attr.Loc())
+			return nil, nil, 0, fmt.Errorf("attribute %s at %s: its {type definition} does not resolve", attr.Name().Display(), attr.Loc())
 		}
-		ls, ok, err := e.memberLeaf(atd, b)
-		if err != nil || !ok {
-			return nil, nil, false, err
+		ls, c, err := e.memberLeaf(atd, b)
+		if err != nil || c != 0 {
+			return nil, nil, c, err
 		}
 		want = append(want, shapedGoType(goshape.AttributeShape(e.schema, u, false), ls.leaf.declared))
 		uses = append(uses, attributeUse{member: member{name: attr.Name(), leafStages: ls}, required: u.Required()})
 	}
-	return uses, want, true, nil
+	return uses, want, 0, nil
 }
 
 // declFields returns the fields of the struct the walk emitted for the type
@@ -5024,40 +5185,41 @@ func goTypes(fields []goField) []string {
 }
 
 // particleDeclaration returns the element declaration that is the {term} of p,
-// a particle of a sequence or a choice particleTerms reads, ok true, where the package
-// doc's "# The Emitter seam" admits that term: an inline element declaration,
-// ref false, or the top-level one an <element ref> particle names (§3.3.2.4
-// ref.elt.global), ref true, where goshape.SubstitutionSum, the walk's one
-// decider of a ref field's type (refType), answers no sum for it and the type
-// the walk emitted for it, which e.elements holds, is not a sealed interface;
-// ok is false for any other term, a wildcard, a model group and a <group ref>
-// among them. Its error is a ref that names no top-level declaration, or one
-// the walk emitted no type for, which the walk that emitted the particle's
-// field rules out. The term is a closed sum, so the switch is STYLE T2's
-// sealed-sum exception, as elementTerm's is.
-func (e *emitter) particleDeclaration(p xsd.Particle) (decl xsd.ElementDeclaration, ref, ok bool, err error) {
+// a particle of a sequence or a choice particleTerms reads, and the zero
+// Condition, where the package doc's "# The Emitter seam" admits that term: an
+// inline element declaration, ref false, or the top-level one an <element ref>
+// particle names (§3.3.2.4 ref.elt.global), ref true, where
+// goshape.SubstitutionSum, the walk's one decider of a ref field's type
+// (refType), answers no sum for it and the type the walk emitted for it, which
+// e.elements holds, is not a sealed interface; any other term, a wildcard, a
+// model group and a <group ref> among them, is declined on the Condition of
+// the test it fails. Its error is a ref that names no top-level declaration,
+// or one the walk emitted no type for, which the walk that emitted the
+// particle's field rules out. The term is a closed sum, so the switch is STYLE
+// T2's sealed-sum exception, as elementTerm's is.
+func (e *emitter) particleDeclaration(p xsd.Particle) (decl xsd.ElementDeclaration, ref bool, c fastdecline.Condition, err error) {
 	switch term := p.Term().(type) {
 	case xsd.ResolvedTerm:
-		decl, ok = term.Term.(xsd.ElementDeclaration)
-		return decl, false, ok, nil
+		decl, isDecl := term.Term.(xsd.ElementDeclaration)
+		return decl, false, unless(isDecl, fastdecline.TermInlineNotElement), nil
 	case xsd.ElementDeclarationRef:
-		decl, ok = e.schema.Element(term.Name)
+		decl, ok := e.schema.Element(term.Name)
 		if !ok {
-			return xsd.ElementDeclaration{}, false, false, fmt.Errorf("<element ref> particle at %s: %s names no top-level element declaration", term.Loc, term.Name.Display())
+			return xsd.ElementDeclaration{}, false, 0, fmt.Errorf("<element ref> particle at %s: %s names no top-level element declaration", term.Loc, term.Name.Display())
 		}
 		if _, sum := goshape.SubstitutionSum(e.schema, decl); sum {
-			return xsd.ElementDeclaration{}, false, false, nil
+			return xsd.ElementDeclaration{}, false, fastdecline.RefSubstitutionSum, nil
 		}
 		typ, emitted := e.elements[decl.Name()]
 		if !emitted {
-			return xsd.ElementDeclaration{}, false, false, fmt.Errorf("<element ref> particle at %s: the walk emitted no type for %s", term.Loc, term.Name.Display())
+			return xsd.ElementDeclaration{}, false, 0, fmt.Errorf("<element ref> particle at %s: the walk emitted no type for %s", term.Loc, term.Name.Display())
 		}
 		if typ.sealed {
-			return xsd.ElementDeclaration{}, false, false, nil
+			return xsd.ElementDeclaration{}, false, fastdecline.RefSealed, nil
 		}
-		return decl, true, true, nil
+		return decl, true, 0, nil
 	}
-	return xsd.ElementDeclaration{}, false, false, nil
+	return xsd.ElementDeclaration{}, false, fastdecline.TermGroupRef, nil
 }
 
 // inlineTerm returns the {term} of p where it is inline (xsd.ResolvedTerm),
@@ -5070,32 +5232,45 @@ func inlineTerm(p xsd.Particle) xsd.Term {
 	return resolved.Term
 }
 
-// emittedLeaf returns the leaf of em's function for target, ok true, where em
-// emits one emitted admits and withheld does not hold, its declared type being
-// declared. For a target sizedOrBool admits, it also asks em for its append
+// emittedLeaf returns the leaf of em's function for target, and the zero
+// Condition, where em emits one emitted admits and withheld does not hold, its
+// declared type being declared; and otherwise emitted's Condition, or
+// EmitWithheld. For a target sizedOrBool admits, it also asks em for its append
 // function, which the leaf carries where emitted admits that one and withheld
 // does not hold it; it asks for none for any other target.
-func emittedLeaf(em value.Emitter, target reflect.Type, declared string, withheld []string) (leaf, bool) {
+func emittedLeaf(em value.Emitter, target reflect.Type, declared string, withheld []string) (leaf, fastdecline.Condition) {
 	literal, imports, ok := em.Emit(target)
-	if !emitted(literal, imports, ok) || slices.Contains(withheld, literal) {
-		return leaf{}, false
+	if c := emitted(literal, imports, ok); c != 0 {
+		return leaf{}, c
+	}
+	if slices.Contains(withheld, literal) {
+		return leaf{}, fastdecline.EmitWithheld
 	}
 	l := leaf{function: function{literal: literal, imports: imports}, target: target, declared: declared}
 	if !sizedOrBool(target) {
-		return l, true
+		return l, 0
 	}
 	literal, imports, ok = em.EmitAppend(target)
-	if emitted(literal, imports, ok) && !slices.Contains(withheld, literal) {
+	if emitted(literal, imports, ok) == 0 && !slices.Contains(withheld, literal) {
 		l.appends = &function{literal: literal, imports: imports}
 	}
-	return l, true
+	return l, 0
 }
 
-// emitted reports whether an Emitter's answer of literal, imports and ok is a
-// function the package doc's "# The Emitter seam" admits: ok true, a function
-// literal, and imports passing foreignImport.
-func emitted(literal string, imports []string, ok bool) bool {
-	return ok && strings.HasPrefix(literal, "func(") && !slices.ContainsFunc(imports, foreignImport)
+// emitted returns the zero Condition where an Emitter's answer of literal,
+// imports and ok is a function the package doc's "# The Emitter seam" admits:
+// ok true, a function literal, and imports passing foreignImport; and
+// otherwise the Condition of the first of those it fails.
+func emitted(literal string, imports []string, ok bool) fastdecline.Condition {
+	switch {
+	case !ok:
+		return fastdecline.EmitRefused
+	case !strings.HasPrefix(literal, "func("):
+		return fastdecline.EmitNotFunction
+	case slices.ContainsFunc(imports, foreignImport):
+		return fastdecline.EmitForeignImport
+	}
+	return 0
 }
 
 // appendable returns the value stages of ls's leaf that an Append function
@@ -5180,117 +5355,118 @@ func stageTest(expr string, stages []appendTest) string {
 // stage, its float stages, nil, the collapse and those patterns alone, where
 // it has none; and integerStagesOf for every other a fastTarget admits, an
 // integer, sized or AtomicBigInt, its integer stages and patterns.
-func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (chainStages, []*regexp.Regexp, bool, error) {
+func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (chainStages, []*regexp.Regexp, fastdecline.Condition, error) {
 	if a == goshape.AtomicBool || a == goshape.AtomicDayTimeDuration || a == goshape.AtomicYearMonthDuration {
-		patterns, ok, err := patternsAlone(schema, st)
-		return nil, patterns, ok, err
+		patterns, c, err := patternsAlone(schema, st)
+		return nil, patterns, c, err
 	}
 	if a == goshape.AtomicDuration {
-		stages, patterns, ok, err := boundedStagesOf(schema, b, st, func(bd bound) durationStage { return durationBound{bd} }, func(e mappedEnumeration) durationStage { return e })
-		if err != nil || !ok || len(stages) == 0 {
-			return nil, patterns, ok, err
+		stages, patterns, c, err := boundedStagesOf(schema, b, st, func(bd bound) durationStage { return durationBound{bd} }, func(e mappedEnumeration) durationStage { return e })
+		if err != nil || c != 0 || len(stages) == 0 {
+			return nil, patterns, c, err
 		}
-		return durationStages{stages: stages}, patterns, true, nil
+		return durationStages{stages: stages}, patterns, 0, nil
 	}
 	if a == goshape.AtomicDateTimeStamp {
-		ok, err := stampFacets(schema, st)
-		if err != nil || !ok {
-			return nil, nil, false, err
+		c, err := stampFacets(schema, st)
+		if err != nil || c != 0 {
+			return nil, nil, c, err
 		}
-		return stampStages{}, nil, true, nil
+		return stampStages{}, nil, 0, nil
 	}
 	if _, isStruct := a.Datatype(); isStruct {
-		stages, patterns, ok, err := temporalFacets(schema, b, st)
-		if err != nil || !ok || len(stages) == 0 {
-			return nil, patterns, ok, err
+		stages, patterns, c, err := temporalFacets(schema, b, st)
+		if err != nil || c != 0 || len(stages) == 0 {
+			return nil, patterns, c, err
 		}
-		return temporalStages{stages: stages}, patterns, true, nil
+		return temporalStages{stages: stages}, patterns, 0, nil
 	}
 	if a == goshape.AtomicString {
-		stages, patterns, ok, err := stringStagesOf(schema, b, st)
-		if err != nil || !ok {
-			return nil, nil, false, err
+		stages, patterns, c, err := stringStagesOf(schema, b, st)
+		if err != nil || c != 0 {
+			return nil, nil, c, err
 		}
-		return stages, patterns, true, nil
+		return stages, patterns, 0, nil
 	}
 	if a == goshape.AtomicBigRat {
-		stages, patterns, ok, err := decimalStagesOf(schema, b, st)
-		if err != nil || !ok || len(stages) == 0 {
-			return nil, patterns, ok, err
+		stages, patterns, c, err := decimalStagesOf(schema, b, st)
+		if err != nil || c != 0 || len(stages) == 0 {
+			return nil, patterns, c, err
 		}
-		return decimalStages{stages: stages}, patterns, true, nil
+		return decimalStages{stages: stages}, patterns, 0, nil
 	}
 	if a == goshape.AtomicHexBinary || a == goshape.AtomicBase64Binary {
-		stages, patterns, ok, err := binaryStagesOf(schema, b, st)
-		if err != nil || !ok || len(stages) == 0 {
-			return nil, patterns, ok, err
+		stages, patterns, c, err := binaryStagesOf(schema, b, st)
+		if err != nil || c != 0 || len(stages) == 0 {
+			return nil, patterns, c, err
 		}
-		return binaryStages{stages: stages}, patterns, true, nil
+		return binaryStages{stages: stages}, patterns, 0, nil
 	}
 	if a == goshape.AtomicFloat32 || a == goshape.AtomicFloat64 {
-		stages, patterns, ok, err := boundedStagesOf(schema, b, st, func(bd bound) floatStage { return floatBound{bd} }, func(e mappedEnumeration) floatStage { return e })
-		if err != nil || !ok || len(stages) == 0 {
-			return nil, patterns, ok, err
+		stages, patterns, c, err := boundedStagesOf(schema, b, st, func(bd bound) floatStage { return floatBound{bd} }, func(e mappedEnumeration) floatStage { return e })
+		if err != nil || c != 0 || len(stages) == 0 {
+			return nil, patterns, c, err
 		}
-		return floatStages{stages: stages}, patterns, true, nil
+		return floatStages{stages: stages}, patterns, 0, nil
 	}
-	stages, patterns, ok, err := integerStagesOf(schema, b, st, a)
-	if err != nil || !ok {
-		return nil, nil, false, err
+	stages, patterns, c, err := integerStagesOf(schema, b, st, a)
+	if err != nil || c != 0 {
+		return nil, nil, c, err
 	}
-	return stages, patterns, true, nil
+	return stages, patterns, 0, nil
 }
 
 // patternsAlone classifies the effective facets of st, whose Go type is bool
 // or xs:dayTimeDuration's or xs:yearMonthDuration's datatype struct, by kind,
 // answering the patterns the fast file runs ahead of an Emitter's function,
-// or ok false where the package doc's "# The Emitter seam" says st gets no
-// fast function. A whiteSpace facet whose {value} is collapse, the {value}
-// each of their primitives fixes, emits no stage but the collapse; each
-// pattern facet, one per derivation step, is one of patterns, the regular
-// expression patternOf compiles from its values, any patternOf refuses
-// declining st; and any other facet, an enumeration, a bound and an assertion
-// among them, declines st. It differs from binaryStagesOf, whose loop it
-// shares, in answering no stage after the Emitter's function, so it reads no
-// governing mapping.
-func patternsAlone(schema *xsd.Schema, st *xsd.SimpleType) ([]*regexp.Regexp, bool, error) {
+// or, where the package doc's "# The Emitter seam" says st gets no fast
+// function, the Condition of the first test it fails. A whiteSpace facet
+// whose {value} is collapse, the {value} each of their primitives fixes,
+// emits no stage but the collapse; each pattern facet, one per derivation
+// step, is one of patterns, the regular expression patternOf compiles from
+// its values, any patternOf refuses declining st; and any other facet, an
+// enumeration, a bound and an assertion among them, declines st. It differs
+// from binaryStagesOf, whose loop it shares, in answering no stage after the
+// Emitter's function, so it reads no governing mapping.
+func patternsAlone(schema *xsd.Schema, st *xsd.SimpleType) ([]*regexp.Regexp, fastdecline.Condition, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
-		return nil, false, err
+		return nil, 0, err
 	}
 	var patterns []*regexp.Regexp
 	for _, ef := range eff {
 		switch ef.Facet().Kind() {
 		case xsd.FacetWhiteSpace:
 			if !slices.Equal(ef.Facet().Values(), []string{"collapse"}) {
-				return nil, false, nil
+				return nil, fastdecline.PatternsAloneWhiteSpace, nil
 			}
 		case xsd.FacetPattern:
-			re, ok := patternOf(ef.Facet().Values())
-			if !ok {
-				return nil, false, nil
+			re, c := patternOf(ef.Facet().Values())
+			if c != 0 {
+				return nil, c, nil
 			}
 			patterns = append(patterns, re)
 		default:
-			return nil, false, nil
+			return nil, fastdecline.PatternsAloneFacet, nil
 		}
 	}
-	return patterns, true, nil
+	return patterns, 0, nil
 }
 
-// stampFacets reports whether the effective facets of st, whose Go type is
-// xs:dateTimeStamp's datatype struct, are ones the package doc's "# The
-// Emitter seam" gives a fast function: a whiteSpace facet whose {value} is
+// stampFacets returns the zero Condition where the effective facets of st,
+// whose Go type is xs:dateTimeStamp's datatype struct, are ones the package
+// doc's "# The Emitter seam" gives a fast function, and otherwise the
+// Condition of the first test they fail: a whiteSpace facet whose {value} is
 // collapse and an explicitTimezone facet whose {value} is required, the two
 // Datatypes §3.4.28.2 fixes, the second present, which a stampStages' stage
 // tests; any other facet, a pattern, an enumeration, a bound and an assertion
 // among them, and any other {value}, declines st. It differs from
 // patternsAlone, whose loop it shares, in admitting no pattern and in needing
 // the facet its stage tests.
-func stampFacets(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
+func stampFacets(schema *xsd.Schema, st *xsd.SimpleType) (fastdecline.Condition, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
-		return false, err
+		return 0, err
 	}
 	required := false
 	for _, ef := range eff {
@@ -5298,47 +5474,51 @@ func stampFacets(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 		switch ef.Facet().Kind() {
 		case xsd.FacetWhiteSpace:
 			if !slices.Equal(values, []string{"collapse"}) {
-				return false, nil
+				return fastdecline.StampWhiteSpace, nil
 			}
 		case xsd.FacetExplicitTimezone:
 			if !slices.Equal(values, []string{"required"}) {
-				return false, nil
+				return fastdecline.StampTimezone, nil
 			}
 			required = true
 		default:
-			return false, nil
+			return fastdecline.StampFacet, nil
 		}
 	}
-	return required, nil
+	return unless(required, fastdecline.StampNoTimezone), nil
 }
 
 // temporalFacets classifies the effective facets of st, whose Go type is a
 // date or time datatype struct, by kind, answering the bound and enumeration
 // stages the fast file runs after an Emitter's function, in {facets} order,
 // none where st has neither, and the patterns it runs ahead of that function,
-// or ok false where the package doc's "# The Emitter seam" says st gets no
-// fast function. A whiteSpace facet whose {value} is collapse, the {value}
-// its primitive fixes, and an explicitTimezone facet whose {value} is
-// optional fail no value (Datatypes §4.3.6, §4.3.14.3 clause 3), so the fast
-// file emits no stage but the collapse for them; each pattern facet, one per
-// derivation step, is one of patterns, the regular expression patternOf
-// compiles from its values, any patternOf refuses declining st; each
-// minInclusive, minExclusive, maxInclusive and maxExclusive facet is an
-// instantBound whose {value} foldBound folds to its canonical form, and its
-// enumeration facet an instantEnumeration whose members foldMembers folds,
-// each admitted only where parsedBy, of st's governing mapping, the one whose
-// Emitter writes the chain's function, accepts each form, the test the
-// package doc's "# The Emitter seam" states, which then maps the forms at
-// package initialization; and any other facet, an explicitTimezone required
-// or prohibited and an assertion among them, declines st.
-func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]temporalStage, []*regexp.Regexp, bool, error) {
+// or, where the package doc's "# The Emitter seam" says st gets no fast
+// function, the Condition of the first test it fails. A whiteSpace facet
+// whose {value} is collapse, the {value} its primitive fixes, and an
+// explicitTimezone facet whose {value} is optional fail no value (Datatypes
+// §4.3.6, §4.3.14.3 clause 3), so the fast file emits no stage but the
+// collapse for them; each pattern facet, one per derivation step, is one of
+// patterns, the regular expression patternOf compiles from its values, any
+// patternOf refuses declining st; each minInclusive, minExclusive,
+// maxInclusive and maxExclusive facet is an instantBound whose {value}
+// foldBound folds to its canonical form, and its enumeration facet an
+// instantEnumeration whose members foldMembers folds, each admitted only
+// where parsedBy, of st's governing mapping, the one whose Emitter writes the
+// chain's function, accepts each form, the test the package doc's "# The
+// Emitter seam" states, which then maps the forms at package initialization;
+// and any other facet, an explicitTimezone required or prohibited and an
+// assertion among them, declines st.
+func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]temporalStage, []*regexp.Regexp, fastdecline.Condition, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
-		return nil, nil, false, err
+		return nil, nil, 0, err
 	}
 	m, ok, err := value.GoverningMapping(b, schema, st)
-	if err != nil || !ok {
-		return nil, nil, false, err
+	if err != nil {
+		return nil, nil, 0, err
+	}
+	if !ok {
+		return nil, nil, fastdecline.TemporalNoMapping, nil
 	}
 	var stages []temporalStage
 	var patterns []*regexp.Regexp
@@ -5347,50 +5527,54 @@ func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]
 		switch kind := ef.Facet().Kind(); kind {
 		case xsd.FacetWhiteSpace:
 			if !slices.Equal(values, []string{"collapse"}) {
-				return nil, nil, false, nil
+				return nil, nil, fastdecline.TemporalWhiteSpace, nil
 			}
 		case xsd.FacetExplicitTimezone:
 			if !slices.Equal(values, []string{"optional"}) {
-				return nil, nil, false, nil
+				return nil, nil, fastdecline.TemporalTimezone, nil
 			}
 		case xsd.FacetPattern:
-			re, ok := patternOf(values)
-			if !ok {
-				return nil, nil, false, nil
+			re, c := patternOf(values)
+			if c != 0 {
+				return nil, nil, c, nil
 			}
 			patterns = append(patterns, re)
 		case xsd.FacetMinInclusive, xsd.FacetMinExclusive, xsd.FacetMaxInclusive, xsd.FacetMaxExclusive:
-			canonical, ok, err := foldBound(schema, b, st, ef, parsedBy(m))
-			if err != nil || !ok {
-				return nil, nil, false, err
+			canonical, c, err := foldBound(schema, b, st, ef, parsedBy(m))
+			if err != nil || c != 0 {
+				return nil, nil, c, err
 			}
 			stages = append(stages, instantBound{boundOf(kind, canonical)})
 		case xsd.FacetEnumeration:
-			members, ok, err := foldMembers(schema, b, st, ef, parsedBy(m))
-			if err != nil || !ok {
-				return nil, nil, false, err
+			members, c, err := foldMembers(schema, b, st, ef, parsedBy(m))
+			if err != nil || c != 0 {
+				return nil, nil, c, err
 			}
 			stages = append(stages, instantEnumeration{members: members})
 		default:
-			return nil, nil, false, nil
+			return nil, nil, fastdecline.TemporalFacet, nil
 		}
 	}
-	return stages, patterns, true, nil
+	return stages, patterns, 0, nil
 }
 
 // parsedBy returns the test that m's Parse accepts form, a facet's canonical
 // form, and m's Canonical renders the value it gives with a nil error, so
 // that the function m's Emitter writes maps it to codec's conversion of a
-// form m renders. A nil Canonical declines: m renders no form for codec to
-// convert.
-func parsedBy(m value.Mapping) func(form string) bool {
-	return func(form string) bool {
+// form m renders: the zero Condition where it does, and otherwise the
+// Condition of the first of those it fails. A nil Canonical declines: m
+// renders no form for codec to convert.
+func parsedBy(m value.Mapping) func(form string) fastdecline.Condition {
+	return func(form string) fastdecline.Condition {
 		v, err := m.Parse(form, nil)
-		if err != nil || m.Canonical == nil {
-			return false
+		if err != nil {
+			return fastdecline.ParsedUnparsed
+		}
+		if m.Canonical == nil {
+			return fastdecline.ParsedNoCanonical
 		}
 		_, err = m.Canonical(v)
-		return err == nil
+		return unless(err == nil, fastdecline.ParsedCanonicalRefused)
 	}
 }
 
@@ -5398,25 +5582,28 @@ func parsedBy(m value.Mapping) func(form string) bool {
 // []byte, by kind, answering the stages the fast file runs after an
 // Emitter's function, in {facets} order, none where st has no length,
 // minLength, maxLength or enumeration facet, and the patterns it runs ahead
-// of that function, or ok false where the package doc's "# The Emitter seam"
-// says st gets no fast function. A whiteSpace facet whose {value} is
-// collapse, the {value} xs:hexBinary and xs:base64Binary fix, emits no stage
-// but the collapse; each pattern facet, one per derivation step, is one of
-// patterns, the regular expression patternOf compiles from its values, any
-// patternOf refuses declining st; each length, minLength and maxLength facet
-// is an octetLimit, as lengthLimitOf reads it; its enumeration facet is a
-// mappedEnumeration whose members foldMembers folds, admitted only where
-// parsedBy, of st's governing mapping, the one whose Emitter writes the
-// chain's function, accepts each form; and any other facet, an assertion
-// among them, declines st.
-func binaryStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]binaryStage, []*regexp.Regexp, bool, error) {
+// of that function, or, where the package doc's "# The Emitter seam" says st
+// gets no fast function, the Condition of the first test it fails. A
+// whiteSpace facet whose {value} is collapse, the {value} xs:hexBinary and
+// xs:base64Binary fix, emits no stage but the collapse; each pattern facet,
+// one per derivation step, is one of patterns, the regular expression
+// patternOf compiles from its values, any patternOf refuses declining st;
+// each length, minLength and maxLength facet is an octetLimit, as
+// lengthLimitOf reads it; its enumeration facet is a mappedEnumeration whose
+// members foldMembers folds, admitted only where parsedBy, of st's governing
+// mapping, the one whose Emitter writes the chain's function, accepts each
+// form; and any other facet, an assertion among them, declines st.
+func binaryStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]binaryStage, []*regexp.Regexp, fastdecline.Condition, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
-		return nil, nil, false, err
+		return nil, nil, 0, err
 	}
 	m, ok, err := value.GoverningMapping(b, schema, st)
-	if err != nil || !ok {
-		return nil, nil, false, err
+	if err != nil {
+		return nil, nil, 0, err
+	}
+	if !ok {
+		return nil, nil, fastdecline.BinaryNoMapping, nil
 	}
 	var stages []binaryStage
 	var patterns []*regexp.Regexp
@@ -5424,64 +5611,67 @@ func binaryStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]
 		switch ef.Facet().Kind() {
 		case xsd.FacetWhiteSpace:
 			if !slices.Equal(ef.Facet().Values(), []string{"collapse"}) {
-				return nil, nil, false, nil
+				return nil, nil, fastdecline.BinaryWhiteSpace, nil
 			}
 		case xsd.FacetPattern:
-			re, ok := patternOf(ef.Facet().Values())
-			if !ok {
-				return nil, nil, false, nil
+			re, c := patternOf(ef.Facet().Values())
+			if c != 0 {
+				return nil, nil, c, nil
 			}
 			patterns = append(patterns, re)
 		case xsd.FacetLength, xsd.FacetMinLength, xsd.FacetMaxLength:
-			limit, ok := lengthLimitOf(ef.Facet())
-			if !ok {
-				return nil, nil, false, nil
+			limit, c := lengthLimitOf(ef.Facet())
+			if c != 0 {
+				return nil, nil, c, nil
 			}
 			stages = append(stages, octetLimit{limit})
 		case xsd.FacetEnumeration:
-			members, ok, err := foldMembers(schema, b, st, ef, parsedBy(m))
-			if err != nil || !ok {
-				return nil, nil, false, err
+			members, c, err := foldMembers(schema, b, st, ef, parsedBy(m))
+			if err != nil || c != 0 {
+				return nil, nil, c, err
 			}
 			stages = append(stages, mappedEnumeration{members: members})
 		default:
-			return nil, nil, false, nil
+			return nil, nil, fastdecline.BinaryFacet, nil
 		}
 	}
-	return stages, patterns, true, nil
+	return stages, patterns, 0, nil
 }
 
 // boundedStagesOf classifies the effective facets of st, whose Go type is
 // float32, float64 or xs:duration's datatype struct, by kind, answering the
 // stages of the sum S the fast file runs after an Emitter's function, in
 // {facets} order, none where st has no bound and no enumeration facet, and
-// the patterns it runs ahead of that function, or ok false where the package
-// doc's "# The Emitter seam" says st gets no fast function. A whiteSpace
-// facet whose {value} is collapse, the {value} xs:float, xs:double and
-// xs:duration fix, emits no stage but the collapse; each pattern facet, one
-// per derivation step, is one of patterns, the regular expression patternOf
-// compiles from its values, any patternOf refuses declining st; each
-// minInclusive, minExclusive, maxInclusive and maxExclusive facet is the
-// stage bounded makes of the bound whose {value} foldBound folds, a
-// floatBound or a durationBound, and its enumeration facet the stage
-// enumerated makes of the mappedEnumeration whose members foldMembers folds,
-// each admitted only where parsedBy, of st's governing mapping, the one whose
-// Emitter writes the chain's function, accepts each form; and any other
-// facet, an assertion among them, declines st. It differs from
-// binaryStagesOf, whose loop it shares, in the facets it admits: the bounds,
-// which xs:hexBinary and xs:base64Binary are not ordered for, where that one
-// admits the length facets, which do not apply to a float or a duration
-// (cos-applicable-facets); and from temporalFacets in admitting no
+// the patterns it runs ahead of that function, or, where the package doc's "#
+// The Emitter seam" says st gets no fast function, the Condition of the first
+// test it fails. A whiteSpace facet whose {value} is collapse, the {value}
+// xs:float, xs:double and xs:duration fix, emits no stage but the collapse;
+// each pattern facet, one per derivation step, is one of patterns, the
+// regular expression patternOf compiles from its values, any patternOf
+// refuses declining st; each minInclusive, minExclusive, maxInclusive and
+// maxExclusive facet is the stage bounded makes of the bound whose {value}
+// foldBound folds, a floatBound or a durationBound, and its enumeration facet
+// the stage enumerated makes of the mappedEnumeration whose members
+// foldMembers folds, each admitted only where parsedBy, of st's governing
+// mapping, the one whose Emitter writes the chain's function, accepts each
+// form; and any other facet, an assertion among them, declines st. It differs
+// from binaryStagesOf, whose loop it shares, in the facets it admits: the
+// bounds, which xs:hexBinary and xs:base64Binary are not ordered for, where
+// that one admits the length facets, which do not apply to a float or a
+// duration (cos-applicable-facets); and from temporalFacets in admitting no
 // explicitTimezone, which applies to neither (Datatypes §3.3.4.3, §3.3.5.3,
 // §3.3.6.3).
-func boundedStagesOf[S mappedStage](schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, bounded func(bound) S, enumerated func(mappedEnumeration) S) ([]S, []*regexp.Regexp, bool, error) {
+func boundedStagesOf[S mappedStage](schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, bounded func(bound) S, enumerated func(mappedEnumeration) S) ([]S, []*regexp.Regexp, fastdecline.Condition, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
-		return nil, nil, false, err
+		return nil, nil, 0, err
 	}
 	m, ok, err := value.GoverningMapping(b, schema, st)
-	if err != nil || !ok {
-		return nil, nil, false, err
+	if err != nil {
+		return nil, nil, 0, err
+	}
+	if !ok {
+		return nil, nil, fastdecline.BoundedNoMapping, nil
 	}
 	var stages []S
 	var patterns []*regexp.Regexp
@@ -5489,45 +5679,45 @@ func boundedStagesOf[S mappedStage](schema *xsd.Schema, b value.Backend, st *xsd
 		switch kind := ef.Facet().Kind(); kind {
 		case xsd.FacetWhiteSpace:
 			if !slices.Equal(ef.Facet().Values(), []string{"collapse"}) {
-				return nil, nil, false, nil
+				return nil, nil, fastdecline.BoundedWhiteSpace, nil
 			}
 		case xsd.FacetPattern:
-			re, ok := patternOf(ef.Facet().Values())
-			if !ok {
-				return nil, nil, false, nil
+			re, c := patternOf(ef.Facet().Values())
+			if c != 0 {
+				return nil, nil, c, nil
 			}
 			patterns = append(patterns, re)
 		case xsd.FacetMinInclusive, xsd.FacetMinExclusive, xsd.FacetMaxInclusive, xsd.FacetMaxExclusive:
-			canonical, ok, err := foldBound(schema, b, st, ef, parsedBy(m))
-			if err != nil || !ok {
-				return nil, nil, false, err
+			canonical, c, err := foldBound(schema, b, st, ef, parsedBy(m))
+			if err != nil || c != 0 {
+				return nil, nil, c, err
 			}
 			stages = append(stages, bounded(boundOf(kind, canonical)))
 		case xsd.FacetEnumeration:
-			members, ok, err := foldMembers(schema, b, st, ef, parsedBy(m))
-			if err != nil || !ok {
-				return nil, nil, false, err
+			members, c, err := foldMembers(schema, b, st, ef, parsedBy(m))
+			if err != nil || c != 0 {
+				return nil, nil, c, err
 			}
 			stages = append(stages, enumerated(mappedEnumeration{members: members}))
 		default:
-			return nil, nil, false, nil
+			return nil, nil, fastdecline.BoundedFacet, nil
 		}
 	}
-	return stages, patterns, true, nil
+	return stages, patterns, 0, nil
 }
 
 // stringStagesOf classifies the effective facets of st, whose Go type is
 // string, by kind, answering the stages the fast file emits around an
-// Emitter's function, or ok false where the package doc's "# The Emitter
-// seam" says st gets no fast function. It first declines st unless its
-// {primitive type definition} is, by identity, the schema's builtin xs:string
-// or its builtin xs:anyURI, the two primitives whose length
-// cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid clause 1.1
-// measure in characters: goshape.AtomicType gives the special types
-// AtomicString too. It records the role identityRole finds on st's {base type
-// definition} chain and declines nothing for it; the package doc's "# The
-// Emitter seam" states what a fast function does with the role. Its one
-// whiteSpace facet, which it requires, is its whiteSpace stage, preserve,
+// Emitter's function, or, where the package doc's "# The Emitter seam" says
+// st gets no fast function, the Condition of the first test it fails. It
+// first declines st unless its {primitive type definition} is, by identity,
+// the schema's builtin xs:string or its builtin xs:anyURI, the two primitives
+// whose length cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid
+// clause 1.1 measure in characters: goshape.AtomicType gives the special
+// types AtomicString too. It records the role identityRole finds on st's
+// {base type definition} chain and declines nothing for it; the package doc's
+// "# The Emitter seam" states what a fast function does with the role. Its
+// one whiteSpace facet, which it requires, is its whiteSpace stage, preserve,
 // replace or collapse; each pattern facet, one per derivation step, one of
 // patterns, the regular expression patternOf compiles from its values, the
 // builtin ones of xs:Name, xs:NCName, xs:NMTOKEN and xs:language among them,
@@ -5536,29 +5726,34 @@ func boundedStagesOf[S mappedStage](schema *xsd.Schema, b value.Backend, st *xsd
 // stringEnumeration whose members foldMembers folds under b, admitting every
 // form; each length and enumeration stage at its {facets} position; and any
 // other facet, an assertion among them, declines st.
-func stringStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) (stringStages, []*regexp.Regexp, bool, error) {
+func stringStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) (stringStages, []*regexp.Regexp, fastdecline.Condition, error) {
 	str, _ := schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "string"})
 	uri, _ := schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "anyURI"})
 	primitive, err := st.Primitive(schema)
-	if err != nil || primitive == nil || xsd.TypeDefinition(primitive) != str && xsd.TypeDefinition(primitive) != uri {
-		return stringStages{}, nil, false, err
+	switch {
+	case err != nil:
+		return stringStages{}, nil, 0, err
+	case primitive == nil:
+		return stringStages{}, nil, fastdecline.StringNoPrimitive, nil
+	case xsd.TypeDefinition(primitive) != str && xsd.TypeDefinition(primitive) != uri:
+		return stringStages{}, nil, fastdecline.StringPrimitive, nil
 	}
 	role, err := identityRole(schema, st)
 	if err != nil {
-		return stringStages{}, nil, false, err
+		return stringStages{}, nil, 0, err
 	}
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
-		return stringStages{}, nil, false, err
+		return stringStages{}, nil, 0, err
 	}
 	stages := stringStages{identity: role}
 	var patterns []*regexp.Regexp
 	for _, ef := range eff {
 		switch ef.Facet().Kind() {
 		case xsd.FacetPattern:
-			re, ok := patternOf(ef.Facet().Values())
-			if !ok {
-				return stringStages{}, nil, false, nil
+			re, c := patternOf(ef.Facet().Values())
+			if c != 0 {
+				return stringStages{}, nil, c, nil
 			}
 			patterns = append(patterns, re)
 		case xsd.FacetWhiteSpace:
@@ -5570,28 +5765,28 @@ func stringStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) (st
 			case slices.Equal(values, []string{"collapse"}):
 				stages.whiteSpace = collapseWS
 			default:
-				return stringStages{}, nil, false, nil
+				return stringStages{}, nil, fastdecline.StringWhiteSpace, nil
 			}
 		case xsd.FacetLength, xsd.FacetMinLength, xsd.FacetMaxLength:
-			limit, ok := lengthLimitOf(ef.Facet())
-			if !ok {
-				return stringStages{}, nil, false, nil
+			limit, c := lengthLimitOf(ef.Facet())
+			if c != 0 {
+				return stringStages{}, nil, c, nil
 			}
 			stages.stages = append(stages.stages, characterLimit{limit})
 		case xsd.FacetEnumeration:
-			members, ok, err := foldMembers(schema, b, st, ef, anyForm)
-			if err != nil || !ok {
-				return stringStages{}, nil, false, err
+			members, c, err := foldMembers(schema, b, st, ef, anyForm)
+			if err != nil || c != 0 {
+				return stringStages{}, nil, c, err
 			}
 			stages.stages = append(stages.stages, stringEnumeration{members: members})
 		default:
-			return stringStages{}, nil, false, nil
+			return stringStages{}, nil, fastdecline.StringFacet, nil
 		}
 	}
 	if stages.whiteSpace == 0 {
-		return stringStages{}, nil, false, nil
+		return stringStages{}, nil, fastdecline.StringNoWhiteSpace, nil
 	}
-	return stages, patterns, true, nil
+	return stages, patterns, 0, nil
 }
 
 // identityRole returns the identity of the first of the schema's builtin
@@ -5623,31 +5818,34 @@ func identityRole(schema *xsd.Schema, st *xsd.SimpleType) (identity, error) {
 
 // integerStagesOf classifies the effective facets of st, whose Go type is the
 // integer of a, by kind, answering the stages the fast file emits around an
-// Emitter's function, or ok false where the package doc's "# The Emitter
-// seam" says st gets no fast function. Its whiteSpace facet is
-// collapseWhiteSpace; each pattern facet whose {value} is xs:integer's, read
-// from the schema's builtin, is the one integerPattern, however many steps
-// repeat it, since pattern facets of different steps are ANDed (xr-pattern),
-// and each other pattern facet, one per derivation step, is one of patterns,
-// the regular expression patternOf compiles from its values, any patternOf
-// refuses declining st; its fractionDigits facet emits nothing, since no
-// lexical integerPattern matches has a fractional digit; each minInclusive,
-// minExclusive, maxInclusive and maxExclusive facet is a bound stage whose
-// {value} foldBound folds to a canonical integer, an exclusive one compared
-// strictly with that {value} itself; its enumeration facet is an enumeration
-// stage whose members foldMembers folds to canonical integers; and its
-// totalDigits facet is the digits stage digitsOf reads; each value stage at
-// its {facets} position, which that section orders. Which bounds it needs, a
-// sized a's or AtomicBigInt's, is that section's; only a minInclusive or a
-// maxInclusive counts toward a sized a's.
-func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (integerStages, []*regexp.Regexp, bool, error) {
+// Emitter's function, or, where the package doc's "# The Emitter seam" says
+// st gets no fast function, the Condition of the first test it fails. Its
+// whiteSpace facet is collapseWhiteSpace; each pattern facet whose {value} is
+// xs:integer's, read from the schema's builtin, is the one integerPattern,
+// however many steps repeat it, since pattern facets of different steps are
+// ANDed (xr-pattern), and each other pattern facet, one per derivation step,
+// is one of patterns, the regular expression patternOf compiles from its
+// values, any patternOf refuses declining st; its fractionDigits facet emits
+// nothing, since no lexical integerPattern matches has a fractional digit;
+// each minInclusive, minExclusive, maxInclusive and maxExclusive facet is a
+// bound stage whose {value} foldBound folds to a canonical integer, an
+// exclusive one compared strictly with that {value} itself; its enumeration
+// facet is an enumeration stage whose members foldMembers folds to canonical
+// integers; and its totalDigits facet is the digits stage digitsOf reads;
+// each value stage at its {facets} position, which that section orders. Which
+// bounds it needs, a sized a's or AtomicBigInt's, is that section's; only a
+// minInclusive or a maxInclusive counts toward a sized a's.
+func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (integerStages, []*regexp.Regexp, fastdecline.Condition, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
-		return integerStages{}, nil, false, err
+		return integerStages{}, nil, 0, err
 	}
 	integer, err := integerPatternValues(schema)
-	if err != nil || integer == nil {
-		return integerStages{}, nil, false, err
+	if err != nil {
+		return integerStages{}, nil, 0, err
+	}
+	if integer == nil {
+		return integerStages{}, nil, fastdecline.IntegerNoPattern, nil
 	}
 	integers, mins, maxes := 0, 0, 0
 	var stages []valueStage
@@ -5657,26 +5855,26 @@ func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a 
 		switch kind := ef.Facet().Kind(); kind {
 		case xsd.FacetWhiteSpace:
 			if !slices.Equal(values, []string{"collapse"}) {
-				return integerStages{}, nil, false, nil
+				return integerStages{}, nil, fastdecline.IntegerWhiteSpace, nil
 			}
 		case xsd.FacetPattern:
 			if slices.Equal(values, integer) {
 				integers++
 				continue
 			}
-			re, ok := patternOf(values)
-			if !ok {
-				return integerStages{}, nil, false, nil
+			re, c := patternOf(values)
+			if c != 0 {
+				return integerStages{}, nil, c, nil
 			}
 			patterns = append(patterns, re)
 		case xsd.FacetFractionDigits:
 			if !slices.Equal(values, []string{"0"}) {
-				return integerStages{}, nil, false, nil
+				return integerStages{}, nil, fastdecline.IntegerFractionDigits, nil
 			}
 		case xsd.FacetMinInclusive, xsd.FacetMinExclusive, xsd.FacetMaxInclusive, xsd.FacetMaxExclusive:
-			canonical, ok, err := foldBound(schema, b, st, ef, canonicalInteger.MatchString)
-			if err != nil || !ok {
-				return integerStages{}, nil, false, err
+			canonical, c, err := foldBound(schema, b, st, ef, canonicalIntegerForm)
+			if err != nil || c != 0 {
+				return integerStages{}, nil, c, err
 			}
 			stages = append(stages, boundOf(kind, canonical))
 			if kind == xsd.FacetMinInclusive {
@@ -5686,54 +5884,62 @@ func integerStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a 
 				maxes++
 			}
 		case xsd.FacetEnumeration:
-			members, ok, err := foldMembers(schema, b, st, ef, canonicalInteger.MatchString)
-			if err != nil || !ok {
-				return integerStages{}, nil, false, err
+			members, c, err := foldMembers(schema, b, st, ef, canonicalIntegerForm)
+			if err != nil || c != 0 {
+				return integerStages{}, nil, c, err
 			}
 			stages = append(stages, enumeration{members: members})
 		case xsd.FacetTotalDigits:
-			d, ok := digitsOf(ef.Facet())
-			if !ok {
-				return integerStages{}, nil, false, nil
+			d, c := digitsOf(ef.Facet())
+			if c != 0 {
+				return integerStages{}, nil, c, nil
 			}
 			stages = append(stages, d)
 		default:
-			return integerStages{}, nil, false, nil
+			return integerStages{}, nil, fastdecline.IntegerFacet, nil
 		}
 	}
-	if integers == 0 || a != goshape.AtomicBigInt && (mins == 0 || maxes == 0) || len(integer) != 1 {
-		return integerStages{}, nil, false, nil
+	switch {
+	case integers == 0:
+		return integerStages{}, nil, fastdecline.IntegerPatternAbsent, nil
+	case a != goshape.AtomicBigInt && mins == 0:
+		return integerStages{}, nil, fastdecline.IntegerNoMinInclusive, nil
+	case a != goshape.AtomicBigInt && maxes == 0:
+		return integerStages{}, nil, fastdecline.IntegerNoMaxInclusive, nil
+	case len(integer) != 1:
+		return integerStages{}, nil, fastdecline.IntegerPatternValues, nil
 	}
 	pattern, err := regex.Translate(integer[0], regex.FlavorXSD, "")
 	if err != nil {
-		return integerStages{}, nil, false, err
+		return integerStages{}, nil, 0, err
 	}
 	// The emitted regexp.MustCompile cannot panic once this compiles.
 	if _, err := regexp.Compile(pattern); err != nil {
 		//nolint:nilerr // a pattern RE2 does not compile declines the fast function: the runtime path still decides the type.
-		return integerStages{}, nil, false, nil
+		return integerStages{}, nil, fastdecline.IntegerPatternUncompiled, nil
 	}
-	return integerStages{pattern: pattern, stages: stages}, patterns, true, nil
+	return integerStages{pattern: pattern, stages: stages}, patterns, 0, nil
 }
 
 // decimalStagesOf classifies the effective facets of st, whose Go type is
 // big.Rat, by kind, answering the value stages the fast file runs after an
 // Emitter's function, empty where st has no bound, no enumeration and no
-// digits facet, and the patterns it runs ahead of that function, or ok false
-// where the package doc's "# The Emitter seam" says st gets no fast function.
-// Its whiteSpace facet is collapseWhiteSpace; each pattern facet, one per
-// derivation step, one of patterns, the regular expression patternOf compiles
-// from its values, any patternOf refuses declining st; each minInclusive,
-// minExclusive, maxInclusive and maxExclusive facet a bound whose {value}
-// foldBound folds to a canonical decimal, an exclusive one compared strictly;
-// its enumeration facet an enumeration stage whose members foldMembers folds
-// to canonical decimals; its totalDigits and fractionDigits facets the digits
-// stages digitsOf reads; each value stage at its {facets} position, which
-// that section orders; and any other facet declines st.
-func decimalStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]valueStage, []*regexp.Regexp, bool, error) {
+// digits facet, and the patterns it runs ahead of that function, or, where
+// the package doc's "# The Emitter seam" says st gets no fast function, the
+// Condition of the first test it fails. Its whiteSpace facet is
+// collapseWhiteSpace; each pattern facet, one per derivation step, one of
+// patterns, the regular expression patternOf compiles from its values, any
+// patternOf refuses declining st; each minInclusive, minExclusive,
+// maxInclusive and maxExclusive facet a bound whose {value} foldBound folds
+// to a canonical decimal, an exclusive one compared strictly; its enumeration
+// facet an enumeration stage whose members foldMembers folds to canonical
+// decimals; its totalDigits and fractionDigits facets the digits stages
+// digitsOf reads; each value stage at its {facets} position, which that
+// section orders; and any other facet declines st.
+func decimalStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]valueStage, []*regexp.Regexp, fastdecline.Condition, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
-		return nil, nil, false, err
+		return nil, nil, 0, err
 	}
 	var stages []valueStage
 	var patterns []*regexp.Regexp
@@ -5741,37 +5947,37 @@ func decimalStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([
 		switch kind := ef.Facet().Kind(); kind {
 		case xsd.FacetWhiteSpace:
 			if !slices.Equal(ef.Facet().Values(), []string{"collapse"}) {
-				return nil, nil, false, nil
+				return nil, nil, fastdecline.DecimalWhiteSpace, nil
 			}
 		case xsd.FacetPattern:
-			re, ok := patternOf(ef.Facet().Values())
-			if !ok {
-				return nil, nil, false, nil
+			re, c := patternOf(ef.Facet().Values())
+			if c != 0 {
+				return nil, nil, c, nil
 			}
 			patterns = append(patterns, re)
 		case xsd.FacetMinInclusive, xsd.FacetMinExclusive, xsd.FacetMaxInclusive, xsd.FacetMaxExclusive:
-			canonical, ok, err := foldBound(schema, b, st, ef, canonicalDecimal.MatchString)
-			if err != nil || !ok {
-				return nil, nil, false, err
+			canonical, c, err := foldBound(schema, b, st, ef, canonicalDecimalForm)
+			if err != nil || c != 0 {
+				return nil, nil, c, err
 			}
 			stages = append(stages, boundOf(kind, canonical))
 		case xsd.FacetEnumeration:
-			members, ok, err := foldMembers(schema, b, st, ef, canonicalDecimal.MatchString)
-			if err != nil || !ok {
-				return nil, nil, false, err
+			members, c, err := foldMembers(schema, b, st, ef, canonicalDecimalForm)
+			if err != nil || c != 0 {
+				return nil, nil, c, err
 			}
 			stages = append(stages, enumeration{members: members})
 		case xsd.FacetTotalDigits, xsd.FacetFractionDigits:
-			d, ok := digitsOf(ef.Facet())
-			if !ok {
-				return nil, nil, false, nil
+			d, c := digitsOf(ef.Facet())
+			if c != 0 {
+				return nil, nil, c, nil
 			}
 			stages = append(stages, d)
 		default:
-			return nil, nil, false, nil
+			return nil, nil, fastdecline.DecimalFacet, nil
 		}
 	}
-	return stages, patterns, true, nil
+	return stages, patterns, 0, nil
 }
 
 // integerPatternValues returns the {value} of the pattern facet the schema's
@@ -5800,10 +6006,24 @@ var canonicalInteger = regexp.MustCompile(`^(0|-?[1-9][0-9]*)$`)
 // part ending in a nonzero digit.
 var canonicalDecimal = regexp.MustCompile(`^(0|-?[1-9][0-9]*|-?(0|[1-9][0-9]*)\.[0-9]*[1-9])$`)
 
+// canonicalIntegerForm is foldBound's and foldMembers' canonical for an
+// integer chain: canonicalInteger's MatchString, NotCanonicalInteger where it
+// does not match.
+func canonicalIntegerForm(form string) fastdecline.Condition {
+	return unless(canonicalInteger.MatchString(form), fastdecline.NotCanonicalInteger)
+}
+
+// canonicalDecimalForm is foldBound's and foldMembers' canonical for a decimal
+// chain: canonicalDecimal's MatchString, NotCanonicalDecimal where it does not
+// match.
+func canonicalDecimalForm(form string) fastdecline.Condition {
+	return unless(canonicalDecimal.MatchString(form), fastdecline.NotCanonicalDecimal)
+}
+
 // anyForm is foldMembers' canonical for a stringEnumeration, whose stage
 // writes each member as a Go string literal, which spells every string: it
 // admits every form.
-func anyForm(string) bool { return true }
+func anyForm(string) fastdecline.Condition { return 0 }
 
 // foldBound folds the {value} of ef, a bound facet in st's {facets}, to the
 // canonical form, an integer's or a decimal's, compareInteger or
@@ -5812,19 +6032,26 @@ func anyForm(string) bool { return true }
 // canonical form of a date or time type's value that a temporalValue maps,
 // or of a float or duration type's value that a floatBound or a
 // durationBound maps. canonical is the forms the stage can compare with:
-// canonicalInteger's or canonicalDecimal's MatchString, or, for a date or
+// canonicalIntegerForm or canonicalDecimalForm, or, for a date or
 // time type, a float type and a duration type, parsedBy's test of its
-// governing mapping. ok is false where [value.BoundFacetValue]
-// answers ok false, where its Mapping has no Canonical, or where canonical
-// rejects the canonical form.
-func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.EffectiveFacet, canonical func(form string) bool) (string, bool, error) {
+// governing mapping, each answering the zero Condition for a form it admits.
+// Its Condition is BoundNoValue where [value.BoundFacetValue] answers ok
+// false, BoundNoCanonical where its Mapping has no Canonical, and canonical's
+// where canonical rejects the canonical form.
+func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.EffectiveFacet, canonical func(form string) fastdecline.Condition) (string, fastdecline.Condition, error) {
 	v, m, ok, err := value.BoundFacetValue(b, schema, st, ef)
-	if err != nil || !ok || m.Canonical == nil {
-		return "", false, err
+	if err != nil {
+		return "", 0, err
+	}
+	if !ok {
+		return "", fastdecline.BoundNoValue, nil
+	}
+	if m.Canonical == nil {
+		return "", fastdecline.BoundNoCanonical, nil
 	}
 	form, err := m.Canonical(v)
 	if err != nil {
-		return "", false, err
+		return "", 0, err
 	}
 	return form, canonical(form), nil
 }
@@ -5838,36 +6065,43 @@ func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.E
 // against its base; then parsed, with no facet tested, by the governing
 // mapping of that declaring type, found on st's chain as
 // [value.BoundFacetValue]'s doc finds a bound's; and folded by that mapping's
-// Canonical. canonical is the forms the stage can compare with:
-// canonicalInteger's or canonicalDecimal's MatchString for compareInteger or
-// compareDecimal, anyForm for a stringEnumeration, and parsedBy's test of
-// st's governing mapping for a mappedEnumeration or an instantEnumeration. ok
-// is false where no type on st's chain is ef's declaring type, where its base
-// has no whiteSpace in force, where its governing mapping is absent, has no
-// Canonical or refuses a member, where Canonical refuses its value, or where
-// canonical rejects its form: that declines the fast function, never fails
+// Canonical. canonical is the forms the stage can compare with, each
+// answering the zero Condition for a form it admits: canonicalIntegerForm or
+// canonicalDecimalForm for compareInteger or compareDecimal, anyForm for a
+// stringEnumeration, and parsedBy's test of st's governing mapping for a
+// mappedEnumeration or an instantEnumeration. Its Condition, the zero one
+// where it folds every member, is the first failing test's where no type on
+// st's chain is ef's declaring type, where its base has no whiteSpace in
+// force, where its governing mapping is absent, has no Canonical or refuses a
+// member, where Canonical refuses its value, or, canonical's, where canonical
+// rejects its form: that declines the fast function, never fails
 // Generate, since codec.Decode, not Generate, answers for the type. Its error
 // is a fault reading st's chain. The walk carries no cycle guard (STYLE D4):
 // Phase B rejects every circular chain.
-func foldMembers(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.EffectiveFacet, canonical func(form string) bool) ([]string, bool, error) {
+func foldMembers(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.EffectiveFacet, canonical func(form string) fastdecline.Condition) ([]string, fastdecline.Condition, error) {
 	var base *xsd.SimpleType
 	declaring := st
 	for ; declaring != nil; declaring = base {
 		var err error
 		base, err = declaring.Base(schema)
 		if err != nil {
-			return nil, false, err
+			return nil, 0, err
 		}
 		if declaring.Name() == ef.Declaring() {
 			break
 		}
 	}
 	if declaring == nil {
-		return nil, false, nil
+		return nil, fastdecline.MembersNoDeclaring, nil
 	}
 	m, ok, err := value.GoverningMapping(b, schema, declaring)
-	if err != nil || !ok || m.Canonical == nil {
-		return nil, false, err
+	switch {
+	case err != nil:
+		return nil, 0, err
+	case !ok:
+		return nil, fastdecline.MembersNoMapping, nil
+	case m.Canonical == nil:
+		return nil, fastdecline.MembersNoCanonical, nil
 	}
 	members, _ := ef.Facet().EnumerationMembers()
 	forms := make([]string, len(members))
@@ -5875,24 +6109,27 @@ func foldMembers(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd
 		normalized, err := value.ApplyWhiteSpace(schema, base, member.Lexical())
 		if value.IsFacetPrecondition(err) {
 			//nolint:nilerr // a base of no whiteSpace in force, which codec normalizes members under none, declines the fast function: the runtime path still decides the type.
-			return nil, false, nil
+			return nil, fastdecline.MembersNoWhiteSpace, nil
 		}
 		if err != nil {
-			return nil, false, err
+			return nil, 0, err
 		}
 		v, err := m.Parse(normalized, nil)
 		if err != nil {
 			//nolint:nilerr // an enumeration member the declaring type's mapping refuses declines the fast function: the runtime path still decides the type.
-			return nil, false, nil
+			return nil, fastdecline.MembersUnparsed, nil
 		}
 		form, err := m.Canonical(v)
-		if err != nil || !canonical(form) {
+		if err != nil {
 			//nolint:nilerr // a member of no canonical form the stage compares with declines the fast function: the runtime path still decides the type.
-			return nil, false, nil
+			return nil, fastdecline.MembersCanonicalRefused, nil
+		}
+		if c := canonical(form); c != 0 {
+			return nil, c, nil
 		}
 		forms[i] = form
 	}
-	return forms, true, nil
+	return forms, 0, nil
 }
 
 // fastTarget returns the target fastFunction asks an Emitter for when a type is
@@ -5907,21 +6144,23 @@ func foldMembers(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd
 // AtomicFloat32's and float64 AtomicFloat64's. string is AtomicString's, which
 // goshape also gives the special types, so stringStagesOf, not fastTarget,
 // admits only xs:string's and xs:anyURI's derivations.
-func fastTarget(a goshape.Atomic) (reflect.Type, bool) {
+func fastTarget(a goshape.Atomic) (reflect.Type, fastdecline.Condition) {
 	if slices.Contains(fastDatatypes, a) {
-		return a.Struct()
+		t, ok := a.Struct()
+		return t, unless(ok, fastdecline.TargetNoStruct)
 	}
 	if a == goshape.AtomicDateTimeStamp {
-		return goshape.AtomicDateTime.Struct()
+		t, ok := goshape.AtomicDateTime.Struct()
+		return t, unless(ok, fastdecline.TargetNoStampStruct)
 	}
 	t, ok := a.Scalar()
 	if !ok {
-		return nil, false
+		return nil, fastdecline.TargetNoScalar
 	}
 	if t == reflect.TypeFor[string]() || t == reflect.TypeFor[big.Int]() || t == reflect.TypeFor[big.Rat]() || t == reflect.TypeFor[[]byte]() || t == reflect.TypeFor[float32]() || t == reflect.TypeFor[float64]() || sizedOrBool(t) {
-		return t, true
+		return t, 0
 	}
-	return nil, false
+	return nil, fastdecline.TargetUncovered
 }
 
 // fastDatatypes are the Atomics of the datatype structs fastTarget admits as

@@ -1,0 +1,326 @@
+package fastdecline
+
+import (
+	"strconv"
+
+	"github.com/kud360/goxsd8/value"
+	"github.com/kud360/goxsd8/xsd"
+)
+
+// A Condition is one decline site of codegen's fast admission, as the package
+// doc states; the zero Condition means admitted.
+type Condition uint8
+
+// The Conditions, one per decline site of codegen's fast admission, grouped by
+// the function holding the site, in the order those functions appear in
+// codegen's fast.go, and within one in source order. Each one's label, in
+// labels, names its site.
+const (
+	LengthKind Condition = iota + 1
+	LengthValues
+	LengthUnparsed
+	LengthNegative
+	DigitsValues
+	DigitsUnparsed
+	DigitsNegative
+	AskBound
+	RootListItemID
+	RootListItemIDREF
+	RootID
+	RootIDREF
+	AbstractDeclaration
+	Nillable
+	ValueConstraint
+	IdentityConstraints
+	TypeTable
+	AbstractType
+	AtomicNoMapping
+	AtomicNoEmitter
+	AtomicNotAtomic
+	ListWhiteSpace
+	ListStampEnumeration
+	ListFacet
+	EnumNoMapping
+	EnumNoCanonical
+	EnumItemUndecided
+	EnumItemInvalid
+	EnumItemUnparsed
+	EnumCanonicalRefused
+	MemberFormNotBoolean
+	MemberFormNotDecimal
+	MemberFormNotInteger
+	MemberFormUncovered
+	MemberFormOutOfRange
+	PatternNoValue
+	PatternUntranslated
+	PatternUncompiled
+	MemberComplex
+	WildcardNotSole
+	WildcardMixed
+	WildcardOpenContent
+	WildcardContentOccurs
+	WildcardParticleOccurs
+	WildcardAttributeUses
+	WildcardAttributeWildcard
+	WildcardNoMatcher
+	WildcardNoMatch
+	MatchIDREF
+	MatchENTITY
+	ElementOnlyAttributeWildcard
+	NestedAnonymous
+	NestedAnyType
+	NestedEmptyAttributeWildcard
+	NestedChildID
+	NestedChildIDREF
+	NestedAttributeWildcard
+	NestedUseID
+	NestedUseIDREF
+	LeafChildID
+	LeafChildIDREF
+	SequenceNotElementOnly
+	SequenceMixed
+	SequenceOpenContent
+	SequenceContentOccurs
+	SequenceNotGroup
+	SequenceNotSequence
+	SequenceEmpty
+	ChoiceNotChoice
+	ChoiceMixed
+	ChoiceOpenContent
+	ChoiceContentOccurs
+	ChoiceEmpty
+	ParticleMinOccurs
+	ParticleMaxOccurs
+	ParticleDuplicateName
+	ChoiceAttributeWildcard
+	ChoiceBranchID
+	ChoiceBranchIDREF
+	Assertions
+	UseXSI
+	UseValueConstraint
+	TermInlineNotElement
+	RefSubstitutionSum
+	RefSealed
+	TermGroupRef
+	EmitWithheld
+	EmitRefused
+	EmitNotFunction
+	EmitForeignImport
+	PatternsAloneWhiteSpace
+	PatternsAloneFacet
+	StampWhiteSpace
+	StampTimezone
+	StampFacet
+	StampNoTimezone
+	TemporalNoMapping
+	TemporalWhiteSpace
+	TemporalTimezone
+	TemporalFacet
+	ParsedUnparsed
+	ParsedNoCanonical
+	ParsedCanonicalRefused
+	BinaryNoMapping
+	BinaryWhiteSpace
+	BinaryFacet
+	BoundedNoMapping
+	BoundedWhiteSpace
+	BoundedFacet
+	StringNoPrimitive
+	StringPrimitive
+	StringWhiteSpace
+	StringFacet
+	StringNoWhiteSpace
+	IntegerNoPattern
+	IntegerWhiteSpace
+	IntegerFractionDigits
+	IntegerFacet
+	IntegerPatternAbsent
+	IntegerNoMinInclusive
+	IntegerNoMaxInclusive
+	IntegerPatternValues
+	IntegerPatternUncompiled
+	DecimalWhiteSpace
+	DecimalFacet
+	NotCanonicalInteger
+	NotCanonicalDecimal
+	BoundNoValue
+	BoundNoCanonical
+	MembersNoDeclaring
+	MembersNoMapping
+	MembersNoCanonical
+	MembersNoWhiteSpace
+	MembersUnparsed
+	MembersCanonicalRefused
+	TargetNoStruct
+	TargetNoStampStruct
+	TargetNoScalar
+	TargetUncovered
+	// conditionEnd is one past the last Condition, so that labels' length
+	// is checked against it.
+	conditionEnd
+)
+
+// labels holds, indexed by Condition, each one's label, which String returns:
+// the function holding its site, then what it tests there. Index 0, the zero
+// Condition, holds none.
+var labels = [...]string{
+	LengthKind:                   "lengthLimitOf: a facet other than length, minLength or maxLength",
+	LengthValues:                 "lengthLimitOf: a {value} other than one lexical",
+	LengthUnparsed:               "lengthLimitOf: a {value} that does not parse as an int",
+	LengthNegative:               "lengthLimitOf: a negative {value}",
+	DigitsValues:                 "digitsOf: a {value} other than one lexical",
+	DigitsUnparsed:               "digitsOf: a {value} that does not parse as an int32",
+	DigitsNegative:               "digitsOf: a negative {value}",
+	AskBound:                     "admitted: the bound on asking again is met",
+	RootListItemID:               "fastFunction: a list root whose item has role xs:ID",
+	RootListItemIDREF:            "fastFunction: a list root whose item has role xs:IDREF",
+	RootID:                       "fastFunction: an atomic root of role xs:ID",
+	RootIDREF:                    "fastFunction: an atomic root of role xs:IDREF",
+	AbstractDeclaration:          "admissible: {abstract} true",
+	Nillable:                     "admissible: {nillable} true",
+	ValueConstraint:              "admissible: a {value constraint}",
+	IdentityConstraints:          "admissible: identity-constraint definitions",
+	TypeTable:                    "admissible: a {type table}",
+	AbstractType:                 "admissible: a complex type with {abstract} true",
+	AtomicNoMapping:              "atomicLeaf: no governing mapping (a list, a union, or an unmapped chain)",
+	AtomicNoEmitter:              "atomicLeaf: a governing mapping with no Emitter",
+	AtomicNotAtomic:              "atomicLeaf: goshape.AtomicType gives no atomic",
+	ListWhiteSpace:               "listRootOf: a whiteSpace facet other than collapse",
+	ListStampEnumeration:         "listRootOf: an enumeration facet over stamp stages",
+	ListFacet:                    "listRootOf: a facet of another kind",
+	EnumNoMapping:                "enumStageOf: no governing mapping of the item",
+	EnumNoCanonical:              "enumStageOf: an item mapping with no Canonical",
+	EnumItemUndecided:            "enumStageOf: a member's item whose validity is undecided",
+	EnumItemInvalid:              "enumStageOf: a member's item not Datatype Valid",
+	EnumItemUnparsed:             "enumStageOf: a member's item the mapping refuses",
+	EnumCanonicalRefused:         "enumStageOf: a member's item Canonical refuses",
+	MemberFormNotBoolean:         "memberForm: a boolean member of no canonical form",
+	MemberFormNotDecimal:         "memberForm: a big.Rat member not a canonical decimal",
+	MemberFormNotInteger:         "memberForm: an integer member not a canonical integer",
+	MemberFormUncovered:          "memberForm: a target of no member form",
+	MemberFormOutOfRange:         "memberForm: a sized integer member outside its width",
+	PatternNoValue:               "patternOf: a pattern facet of no value",
+	PatternUntranslated:          "patternOf: a value regex.Translate refuses",
+	PatternUncompiled:            "patternOf: a join regexp.Compile refuses",
+	MemberComplex:                "memberLeaf: a complex type",
+	WildcardNotSole:              "wildcardContentOf: no sole wildcard particle",
+	WildcardMixed:                "wildcardContentOf: mixed content",
+	WildcardOpenContent:          "wildcardContentOf: an {open content}",
+	WildcardContentOccurs:        "wildcardContentOf: a content particle not occurring exactly once",
+	WildcardParticleOccurs:       "wildcardContentOf: a wildcard particle not occurring exactly once",
+	WildcardAttributeUses:        "wildcardContentOf: an attribute use",
+	WildcardAttributeWildcard:    "wildcardContentOf: an {attribute wildcard}",
+	WildcardNoMatcher:            "wildcardContentOf: no content matcher",
+	WildcardNoMatch:              "wildcardContentOf: a strict or lax wildcard with no match",
+	MatchIDREF:                   "matchContentOf: a match of role xs:IDREF",
+	MatchENTITY:                  "matchContentOf: a match of role xs:ENTITY",
+	ElementOnlyAttributeWildcard: "elementOnlyOf: an {attribute wildcard}",
+	NestedAnonymous:              "nestedChildOf: an anonymous complex type of an inline declaration",
+	NestedAnyType:                "nestedChildOf: xs:anyType itself",
+	NestedEmptyAttributeWildcard: "nestedChildOf: empty content with an {attribute wildcard}",
+	NestedChildID:                "nestedChildOf: a child of role xs:ID",
+	NestedChildIDREF:             "nestedChildOf: a child of role xs:IDREF",
+	NestedAttributeWildcard:      "nestedChildOf: element-only content with an {attribute wildcard}",
+	NestedUseID:                  "nestedChildOf: an attribute use of role xs:ID",
+	NestedUseIDREF:               "nestedChildOf: an attribute use of role xs:IDREF",
+	LeafChildID:                  "leafChildOf: a converted child of role xs:ID",
+	LeafChildIDREF:               "leafChildOf: a converted child of role xs:IDREF",
+	SequenceNotElementOnly:       "sequenceOf: content other than element-only or mixed",
+	SequenceMixed:                "sequenceOf: mixed content",
+	SequenceOpenContent:          "sequenceOf: an {open content}",
+	SequenceContentOccurs:        "sequenceOf: a content particle not occurring exactly once",
+	SequenceNotGroup:             "sequenceOf: a content particle whose term is no inline model group",
+	SequenceNotSequence:          "sequenceOf: a model group other than a sequence",
+	SequenceEmpty:                "sequenceOf: a sequence of no particle",
+	ChoiceNotChoice:              "choiceOf: no inline choice",
+	ChoiceMixed:                  "choiceOf: mixed content",
+	ChoiceOpenContent:            "choiceOf: an {open content}",
+	ChoiceContentOccurs:          "choiceOf: a content particle not occurring exactly once",
+	ChoiceEmpty:                  "choiceOf: a choice of no particle",
+	ParticleMinOccurs:            "particleTerms: {min occurs} above 1",
+	ParticleMaxOccurs:            "particleTerms: a bounded {max occurs} other than 1",
+	ParticleDuplicateName:        "particleTerms: two particles of one expanded name",
+	ChoiceAttributeWildcard:      "choiceContentOf: an {attribute wildcard}",
+	ChoiceBranchID:               "choiceContentOf: an alternative of role xs:ID",
+	ChoiceBranchIDREF:            "choiceContentOf: an alternative of role xs:IDREF",
+	Assertions:                   "attributeUsesOf: {assertions}",
+	UseXSI:                       "attributeUsesOf: an attribute use in the XML Schema Instance namespace",
+	UseValueConstraint:           "attributeUsesOf: an attribute use with a {value constraint}",
+	TermInlineNotElement:         "particleDeclaration: an inline term other than an element declaration",
+	RefSubstitutionSum:           "particleDeclaration: an <element ref> to a substitution sum",
+	RefSealed:                    "particleDeclaration: an <element ref> whose type is a sealed interface",
+	TermGroupRef:                 "particleDeclaration: a <group ref> term",
+	EmitWithheld:                 "emittedLeaf: a function withheld for an import name clash",
+	EmitRefused:                  "emitted: an Emitter answering ok false",
+	EmitNotFunction:              "emitted: an Emitter answering no function literal",
+	EmitForeignImport:            "emitted: an Emitter function importing a foreign path",
+	PatternsAloneWhiteSpace:      "patternsAlone: a whiteSpace facet other than collapse",
+	PatternsAloneFacet:           "patternsAlone: a facet of another kind",
+	StampWhiteSpace:              "stampFacets: a whiteSpace facet other than collapse",
+	StampTimezone:                "stampFacets: an explicitTimezone facet other than required",
+	StampFacet:                   "stampFacets: a facet of another kind",
+	StampNoTimezone:              "stampFacets: no explicitTimezone facet",
+	TemporalNoMapping:            "temporalFacets: no governing mapping",
+	TemporalWhiteSpace:           "temporalFacets: a whiteSpace facet other than collapse",
+	TemporalTimezone:             "temporalFacets: an explicitTimezone facet other than optional",
+	TemporalFacet:                "temporalFacets: a facet of another kind",
+	ParsedUnparsed:               "parsedBy: a form the mapping refuses",
+	ParsedNoCanonical:            "parsedBy: a mapping with no Canonical",
+	ParsedCanonicalRefused:       "parsedBy: a value Canonical refuses",
+	BinaryNoMapping:              "binaryStagesOf: no governing mapping",
+	BinaryWhiteSpace:             "binaryStagesOf: a whiteSpace facet other than collapse",
+	BinaryFacet:                  "binaryStagesOf: a facet of another kind",
+	BoundedNoMapping:             "boundedStagesOf: no governing mapping",
+	BoundedWhiteSpace:            "boundedStagesOf: a whiteSpace facet other than collapse",
+	BoundedFacet:                 "boundedStagesOf: a facet of another kind",
+	StringNoPrimitive:            "stringStagesOf: no {primitive type definition}",
+	StringPrimitive:              "stringStagesOf: a primitive other than xs:string and xs:anyURI",
+	StringWhiteSpace:             "stringStagesOf: a whiteSpace facet of another value",
+	StringFacet:                  "stringStagesOf: a facet of another kind",
+	StringNoWhiteSpace:           "stringStagesOf: no whiteSpace facet",
+	IntegerNoPattern:             "integerStagesOf: a builtin xs:integer of no pattern facet",
+	IntegerWhiteSpace:            "integerStagesOf: a whiteSpace facet other than collapse",
+	IntegerFractionDigits:        "integerStagesOf: a fractionDigits facet other than 0",
+	IntegerFacet:                 "integerStagesOf: a facet of another kind",
+	IntegerPatternAbsent:         "integerStagesOf: no pattern facet of xs:integer's value",
+	IntegerNoMinInclusive:        "integerStagesOf: a sized integer of no minInclusive",
+	IntegerNoMaxInclusive:        "integerStagesOf: a sized integer of no maxInclusive",
+	IntegerPatternValues:         "integerStagesOf: an xs:integer pattern of other than one value",
+	IntegerPatternUncompiled:     "integerStagesOf: an xs:integer pattern regexp.Compile refuses",
+	DecimalWhiteSpace:            "decimalStagesOf: a whiteSpace facet other than collapse",
+	DecimalFacet:                 "decimalStagesOf: a facet of another kind",
+	NotCanonicalInteger:          "canonicalIntegerForm: a form not a canonical integer",
+	NotCanonicalDecimal:          "canonicalDecimalForm: a form not a canonical decimal",
+	BoundNoValue:                 "foldBound: no bound value value.BoundFacetValue parses",
+	BoundNoCanonical:             "foldBound: a mapping with no Canonical",
+	MembersNoDeclaring:           "foldMembers: no declaring type on the chain",
+	MembersNoMapping:             "foldMembers: no governing mapping of the declaring type",
+	MembersNoCanonical:           "foldMembers: a mapping with no Canonical",
+	MembersNoWhiteSpace:          "foldMembers: a base of no whiteSpace in force",
+	MembersUnparsed:              "foldMembers: a member the mapping refuses",
+	MembersCanonicalRefused:      "foldMembers: a member Canonical refuses",
+	TargetNoStruct:               "fastTarget: a datatype of no Go struct",
+	TargetNoStampStruct:          "fastTarget: an xs:dateTime of no Go struct for xs:dateTimeStamp",
+	TargetNoScalar:               "fastTarget: an atomic of no Go scalar",
+	TargetUncovered:              "fastTarget: a Go scalar the fast file does not cover",
+}
+
+// String returns c's label, the package doc's; a value no constant names
+// renders as Condition(n).
+func (c Condition) String() string {
+	if c == 0 || int(c) >= len(labels) {
+		return "Condition(" + strconv.Itoa(int(c)) + ")"
+	}
+	return labels[c]
+}
+
+// A Decline is one top-level element declaration codegen's fast admission
+// declined: its expanded name and the Condition it declined on.
+type Decline struct {
+	Element   xsd.QName
+	Condition Condition
+}
+
+// Declines is the package doc's hook. codegen's init is its one writer; it is
+// nil in a binary that does not link codegen.
+var Declines func(schema *xsd.Schema, b value.Backend) ([]Decline, error)

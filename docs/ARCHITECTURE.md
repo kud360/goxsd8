@@ -21,9 +21,10 @@ Value implementations, parsing, validation, and generation live above them.
                                   internal/xmlqname's one edge each, to
                                   internal/xmlchar, are the only
                                   internal-on-internal edges, and
-                                  internal/goshape and internal/declared, the
-                                  two internal packages above xsd, each with its
-                                  own row below:
+                                  internal/goshape, internal/declared and
+                                  internal/fastdecline, the three internal
+                                  packages above xsd, each with its own row
+                                  below:
                                   - internal/schemaloc, the schemaLocation resolver. Its
                                     doc.go still justifies it by the conformance closure
                                     walk #272 deleted (#1286). Its consumers are parser's
@@ -112,6 +113,10 @@ Value implementations, parsing, validation, and generation live above them.
                  internal/declared (the clause naming a schema's top-level element
                                   declarations that validate's undeclared-root charge and
                                   codec's undeclared-name refusal carry; imports xsd)
+                 internal/fastdecline (the condition codegen's fast admission declined
+                                  each top-level element declaration on, which codegen's
+                                  init hands tools/internal/codeccensus through a hook;
+                                  imports xsd and value)
                  value           (value-space contracts, facet pipeline; imports xsd, xsderr, regex,
                                   and internal/xmlqname for the prefix xml's binding)
                  value/backendtest (conformance kit for any backend; imports value, xsd, xsderr, builtin
@@ -315,7 +320,7 @@ imports `icpath`, `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd
 `xsderr`, `internal/declared`, `internal/goname`, `internal/goshape`, `internal/xmlchar`, `internal/xmlname` and `internal/xmlqname` (its section says what ships).
 `codegen` has left this note: it exports `Generate`, `CheckTargets` and
 `Target`, with the error types they return, and imports `xsd`, `xsderr`,
-`value`, `regex`, `internal/goname` and `internal/goshape` (its section says what ships).
+`value`, `regex`, `internal/fastdecline`, `internal/goname` and `internal/goshape` (its section says what ships).
 `xpath` has left this note: it exports the CTA compile, evaluate and
 statically-check entry points, and the assertion compile and evaluate ones,
 and imports `xsd`, `value`, `regex`, `xsderr`,
@@ -349,7 +354,7 @@ them;
 
 Only `xsderr`, `xsd`, `internal/schemaloc`, `internal/xmldecl`,
 `internal/xmlenc`, `internal/xmlname`, `internal/xmlchar`,
-`internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/deepequal`, `internal/goshape`, `internal/declared`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `builtin/native`, `loader`,
+`internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/deepequal`, `internal/goshape`, `internal/declared`, `internal/fastdecline`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `builtin/native`, `loader`,
 `parser`, `parser/xmltree`, `xpath`, `icpath`, `validate`,
 `validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codegen/internal/fastpath/nativeints`, `codegen/internal/fastpath/texts`, `codegen/internal/fastpath/temporals`, `codegen/internal/fastpath/binaries`, `codegen/internal/fastpath/floats`, `codegen/internal/fastpath/uris`, `codegen/internal/fastpath/durations`, `codegen/internal/fastpath/patterns`, `codegen/internal/fastpath/empties`, `codegen/internal/fastpath/nested`, `codegen/internal/fastpath/wildcards`, `codegen/internal/fastpath/choices`, `codec`, `conformance` and `cmd/goxsd8` carry
 code today.
