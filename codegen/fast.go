@@ -1167,9 +1167,9 @@ func (matchWildcard) isWildcardContent()           {}
 // laxWildcard is the wildcardContent of a lax wildcard anyTypeBased reports,
 // whose DecodeN holds a child no match takes raw as the package doc's "#
 // The Emitter seam" states: field, the holder; matches, empty or not; raw,
-// that child's name test; and attributes, the expanded names rawCase refuses
-// on that child beside the XML Schema Instance namespace's, in the order
-// wildcardContentOf lists them.
+// that child's name test; and attributes, the expanded names
+// laxAttributeTest refuses on that child beside the XML Schema Instance
+// namespace's, in the order wildcardContentOf lists them.
 type laxWildcard struct {
 	field      string
 	matches    []wildcardMatch
@@ -2926,13 +2926,12 @@ func (f fastFunc) wildcardEntry(c wildcardContent) string {
 	switch c := c.(type) {
 	case laxWildcard:
 		held = " and the number of\n\t// matches for a child held raw"
-		starts.WriteString(rawCase(c.raw, true, c.attributes, len(matches), c.field))
+		starts.WriteString(rawCase(c.raw, laxAttributeTest(c.attributes), len(matches), c.field))
+		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tv.%s.Content.Text = string(content)\n", len(matches), c.field)
 	case skipWildcard:
 		held = " and the number of\n\t// matches for a child held raw"
-		starts.WriteString(rawCase(c.raw, false, nil, len(matches), c.field))
-	}
-	if held != "" {
-		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tv.%s.Content.Text = string(content)\n", len(matches), c.holder())
+		starts.WriteString(rawCase(c.raw, "", len(matches), c.field))
+		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tv.%s.Content.Text = string(content)\n", len(matches), c.field)
 	}
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
@@ -2966,11 +2965,9 @@ func (f fastFunc) wildcardEntry(c wildcardContent) string {
 // for the child no match's case took, the index match then set to index and
 // the field holding what rawElement makes of its start tag: a child whose
 // expanded name raw refuses, or whose namespace name raw's namespace test
-// does not admit, returns undecided, and so, where lax is true, does one
-// carrying an attribute in the XML Schema Instance namespace but
-// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, or one whose expanded
-// name attributes lists.
-func rawCase(raw rawChild, lax bool, attributes []xsd.QName, index int, field string) string {
+// does not admit, returns undecided, and then attributeTest, the statements
+// laxAttributeTest renders or none, runs.
+func rawCase(raw rawChild, attributeTest string, index int, field string) string {
 	var tests []string
 	if len(raw.refused) > 0 {
 		tests = append(tests, "slices.Contains([][2]string{"+quotedNames(raw.refused)+"}, [2]string{n.Name().Space(), n.Name().Local()})")
@@ -2983,15 +2980,22 @@ func rawCase(raw rawChild, lax bool, attributes []xsd.QName, index int, field st
 	if len(tests) > 0 {
 		fmt.Fprintf(&s, "\t\t\t\tif %s {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n", strings.Join(tests, " || "))
 	}
-	if lax {
-		listed := ""
-		if len(attributes) > 0 {
-			listed = " || slices.Contains([][2]string{" + quotedNames(attributes) + "}, name)"
-		}
-		fmt.Fprintf(&s, "\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tname := [2]string{a.Name().Space(), a.Name().Local()}\n\t\t\t\t\tif name[0] == xsiNamespace && name[1] != \"schemaLocation\" && name[1] != \"noNamespaceSchemaLocation\"%s {\n\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t}\n\t\t\t\t}\n", listed)
-	}
+	s.WriteString(attributeTest)
 	fmt.Fprintf(&s, "\t\t\t\tmatch = %d\n\t\t\t\tv.%s = rawElement(n)\n", index, field)
 	return s.String()
+}
+
+// laxAttributeTest renders the statements a laxWildcard's raw case runs on
+// the child it holds raw: one carrying an attribute in the XML Schema
+// Instance namespace but xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation, or one whose expanded name attributes
+// lists, returns undecided.
+func laxAttributeTest(attributes []xsd.QName) string {
+	listed := ""
+	if len(attributes) > 0 {
+		listed = " || slices.Contains([][2]string{" + quotedNames(attributes) + "}, name)"
+	}
+	return fmt.Sprintf("\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tname := [2]string{a.Name().Space(), a.Name().Local()}\n\t\t\t\t\tif name[0] == xsiNamespace && name[1] != \"schemaLocation\" && name[1] != \"noNamespaceSchemaLocation\"%s {\n\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t}\n\t\t\t\t}\n", listed)
 }
 
 // quotedNames renders names as the elements of a [][2]string literal, each
@@ -3964,10 +3968,10 @@ func soleWildcard(t xsd.ComplexType) (xsd.Particle, xsd.Wildcard, bool) {
 // Matcher does not attribute, then each of the wildcard's DisallowedNames,
 // first occurrence kept; namespaceTestOf tests any other name. A
 // laxWildcard's attributes are each of e.schema.Attributes()' names outside
-// the XML Schema Instance namespace, which rawCase tests apart. Matches and
-// names follow the schema's declaration order (STYLE D2). Attribution and
-// {process contents} are closed sums, so the assertion and the switch are
-// STYLE T2's sealed-sum exception.
+// the XML Schema Instance namespace, which laxAttributeTest tests apart.
+// Matches and names follow the schema's declaration order (STYLE D2).
+// Attribution and {process contents} are closed sums, so the assertion and
+// the switch are STYLE T2's sealed-sum exception.
 func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, name string) (wildcardContent, bool, error) {
 	p, w, ok := soleWildcard(t)
 	content, _ := t.ContentType().(xsd.ElementContent)
