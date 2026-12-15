@@ -243,14 +243,20 @@ type driverFile struct {
 	name, body string
 }
 
-// driverFiles returns the driver package's files: e<N>.go per emission N,
-// holding its imports and its functions alone, then main.go, which runs every
-// case in order and prints the answers as one JSON array of emitResult. The
-// package-level names it declares are those [Run]'s doc reserves.
+// driverFiles returns the driver package's files: per emission N, e<N>.go,
+// holding its Emit function and that function's imports alone, and, where it
+// has an append function, a<N>.go, holding that function and its imports
+// alone, so that two paths of one package name, one in each function's
+// imports, do not meet in one file's import block; then main.go, which runs
+// every case in order and prints the answers as one JSON array of emitResult.
+// The package-level names it declares are those [Run]'s doc reserves.
 func driverFiles(emissions []emission, cases []emitCase) []driverFile {
-	files := make([]driverFile, 0, len(emissions)+1)
+	files := make([]driverFile, 0, 2*len(emissions)+1)
 	for i, e := range emissions {
-		files = append(files, driverFile{name: fmt.Sprintf("e%d.go", i), body: emissionFile(i, e)})
+		files = append(files, driverFile{name: fmt.Sprintf("e%d.go", i), body: functionFile(fmt.Sprintf("backendtestEmit%d", i), e.emit)})
+		if e.appends != nil {
+			files = append(files, driverFile{name: fmt.Sprintf("a%d.go", i), body: functionFile(fmt.Sprintf("backendtestAppend%d", i), *e.appends)})
+		}
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, driverMain, reflect.TypeFor[xsderr.Error]().PkgPath())
@@ -332,25 +338,18 @@ func main() {
 }
 `
 
-// emissionFile returns e<i>.go: the imports e's functions use, and the
-// functions as backendtestEmit<i> and backendtestAppend<i>.
-func emissionFile(i int, e emission) string {
+// functionFile returns the file declaring s's function as the variable name,
+// under an import block naming each path s's imports hold once.
+func functionFile(name string, s source) string {
 	var b strings.Builder
 	b.WriteString("package main\n\n")
-	imports := slices.Clone(e.emit.imports)
-	if e.appends != nil {
-		imports = append(imports, e.appends.imports...)
-	}
-	for j, path := range imports {
-		if slices.Contains(imports[:j], path) {
+	for j, path := range s.imports {
+		if slices.Contains(s.imports[:j], path) {
 			continue
 		}
 		fmt.Fprintf(&b, "import %s\n", strconv.Quote(path))
 	}
-	fmt.Fprintf(&b, "\nvar backendtestEmit%d = %s\n", i, e.emit.fn)
-	if e.appends != nil {
-		fmt.Fprintf(&b, "\nvar backendtestAppend%d = %s\n", i, e.appends.fn)
-	}
+	fmt.Fprintf(&b, "\nvar %s = %s\n", name, s.fn)
 	return b.String()
 }
 
