@@ -315,8 +315,9 @@ func TestDeclinesHookIsLinked(t *testing.T) {
 // TestConditionOfLabelsEachCase pins conditionOf's four answers: an entry the
 // fast file declares and declines does not hold is "", a declaration declines
 // holds is its Condition's label, one it does not hold without an entry is
-// NoCondition, and one it holds with an entry is an error. Each row fails
-// with its own arm of conditionOf's switch removed.
+// NoCondition, and one it holds with an entry is an error. The a, b and u
+// rows each fail with their own arm of conditionOf's switch removed, u's by an
+// index panic.
 func TestConditionOfLabelsEachCase(t *testing.T) {
 	declines := []fastdecline.Decline{{Element: xsd.QName{Local: "a"}, Condition: fastdecline.ParticleMaxOccurs}, {Element: xsd.QName{Local: "n"}, Condition: fastdecline.Nillable}}
 	for _, tc := range []struct {
