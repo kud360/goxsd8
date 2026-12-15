@@ -91,7 +91,9 @@ type config struct {
 //
 //   - Run(t, value.Override(base, partial)) certifies the composed backend.
 //     Use it to certify what a caller will hand in, when partial ships
-//     composed over a known base.
+//     composed over a known base. The Run (capabilities) example defines
+//     such a partial, which passes Run composed over builtin/strict; run it
+//     with go test -run '^ExampleRun_capabilities$' ./value/backendtest.
 //   - Run(t, partial, backendtest.Absent(...)) certifies partial's own
 //     mappings, listing every primitive partial leaves to composition. Use it
 //     when partial is shipped on its own, to be composed over whatever base a
@@ -125,7 +127,8 @@ type reporter interface {
 //
 // A primitive with vectors that b does not map is a failure unless declared
 // [Absent]. A non-primitive builtin with vectors that b does not map is skipped,
-// because a backend need not map one directly ([value.Backend]).
+// because a backend need not map one directly ([value.Backend]). [Absent]'s
+// doc states how to certify a partial backend.
 //
 // Run exercises the checks the package doc's Contract lists; that section also
 // names the contract areas Run does not yet exercise.

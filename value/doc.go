@@ -21,19 +21,33 @@
 //  1. Implement [Backend]'s Mapping. Builtin types are keyed by QName in the
 //     space xsd.XMLSchemaNS; the primitives a backend must cover ("# Backends")
 //     are the builtin.Types rows whose TypeSpec.IsPrimitive is true, the 19
-//     primitives of Datatypes §3.3 plus precisionDecimal, 20 in all.
-//  2. Make each [Mapping]'s Parse reject a lexical outside the type's lexical
-//     space (cvc-datatype-valid clause 2.1) with an *xsderr.Error, built as
-//     xsderr.New(xsderr.Rule("cvc-datatype-valid"), loc, format, args...):
-//     package xsderr exports no constant for that rule.
+//     primitives of Datatypes §3.3 plus precisionDecimal, 20 in all; for _,
+//     ts := range builtin.Types { if ts.IsPrimitive() { fmt.Println(ts.Name)
+//     } } prints their local names.
+//  2. Make each [Mapping]'s Parse reject a lexical it does not map with an
+//     *xsderr.Error. A lexical outside the type's lexical space is rejected
+//     under cvc-datatype-valid clause 2.1, built as
+//     xsderr.New(xsderr.Rule("cvc-datatype-valid"), xsderr.Loc{}, format,
+//     args...): package xsderr exports no constant for that rule. A lexical
+//     inside it that your representation cannot hold is not that clause's to
+//     decide; Parse still rejects it with an *xsderr.Error, under the rule
+//     your package doc names ([Mapping]). Both pass the zero xsderr.Loc{}, as
+//     builtin/strict's Parse rejections do, since Parse receives no location.
 //  3. Give each Mapping a Canonical, or leave it nil, as the [Mapping] doc
 //     states; that doc also states when a non-nil one returns a plain error.
 //  4. Leave the Mapping's Emitter nil unless you emit code ([Emitter]).
 //  5. Compose a backend that maps only some types over one that maps the rest
-//     with [Override].
+//     with [Override]. The Override example, go test -run '^ExampleOverride$'
+//     ./value, composes one; it shows composition and is not a backend Run
+//     certifies.
 //  6. Certify it with package value/backendtest's Run. Its doc states how to
-//     certify a partial backend, and what Run checks of a rejection, which is
-//     not the rule step 2 names.
+//     certify a partial backend, which primitives its vectors carry no row
+//     for, and what Run checks of a rejection: neither case's rule.
+//
+// Of the sections below, a backend author needs "# Backends", "# The
+// widest-space rule" (whose last paragraph sends to value/backendtest's
+// capability table) and, writing an [Emitter], "# Codegen seam"; the rest is
+// validator-side.
 //
 // # Backends
 //
