@@ -191,7 +191,8 @@ var laxHeld = []string{
 }
 
 // skipRows are skip's documents, whose type's sequence holds one skip
-// wildcard admitting every name in a namespace but w:id, each child held raw
+// wildcard admitting every name in a namespace but w:id and w:nope, which no
+// top-level declaration has, each child held raw
 // unassessed (cvc-assess-elt clause 2, key-governing-ed clause 4.1).
 var skipRows = []documentRow{
 	// A child naming a declaration, ids, its content no item of xs:ID.
@@ -203,9 +204,12 @@ var skipRows = []documentRow{
 	// clause 1): dropping the namespace test from DecodeSkip's raw case,
 	// and the refused names with it, decides it.
 	{`<skip><zzz/></skip>`, "cvc-complex-content"},
-	// w:id, a {disallowed names} member (cvc-wildcard clause 2.1): dropping
-	// the wildcard's DisallowedNames from the refused list decides it.
+	// w:id, a {disallowed names} member a declaration has (cvc-wildcard
+	// clause 2.1), refused by the Matcher and by DisallowedNames alike.
 	{`<skip><w:id xmlns:w="urn:wildcards">x</w:id></skip>`, "cvc-complex-content"},
+	// w:nope, one no declaration has: dropping the wildcard's
+	// DisallowedNames from the refused list decides it.
+	{`<skip><w:nope xmlns:w="urn:wildcards"/></skip>`, "cvc-complex-content"},
 	{`<skip/>`, "cvc-complex-content"},
 }
 
@@ -299,7 +303,7 @@ var entries = []entry{
 	entryOf("after", DecodeAfter, afterRows, 1, 1),
 	entryOf("nums", DecodeNums, numsRows, 1, 1),
 	entryOf("lax", DecodeLax, laxRows, 3, 10, laxHeld...),
-	entryOf("skip", DecodeSkip, skipRows, 2, 3, skipHeld...),
+	entryOf("skip", DecodeSkip, skipRows, 2, 4, skipHeld...),
 	entryOf("undeclared", DecodeUndeclared, undeclaredRows, 1, 1),
 	entryOf("wrap", DecodeWrap, wrapRows, wrapValid, wrapInvalid),
 }

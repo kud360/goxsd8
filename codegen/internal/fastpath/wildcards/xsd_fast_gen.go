@@ -452,7 +452,7 @@ func DecodeSkip(data []byte) (Skip, error) {
 			switch {
 			case depth == 0 && admitted(n, "", "skip"):
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"urn:wildcards", "id"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space()) {
+				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"urn:wildcards", "id"}, {"urn:wildcards", "nope"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space()) {
 					return zero, errUndecided
 				}
 				match = 0

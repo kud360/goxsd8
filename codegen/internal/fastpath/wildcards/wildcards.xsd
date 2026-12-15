@@ -8,7 +8,7 @@
      out's wildcard admits but no matches. picky's wildcard admits every name
      out's does but before's. lax holds a sequence of one lax wildcard,
      matching before, after, nums and id; skip one of one skip wildcard
-     admitting every name in a namespace but w:id, and undeclared one of one
+     admitting every name in a namespace but w:id and w:nope, and undeclared one of one
      skip wildcard admitting every name no top-level declaration has. n is the
      top-level attribute declaration a child lax holds raw is tested
      against. -->
@@ -56,7 +56,7 @@
   <xs:element name="skip">
     <xs:complexType>
       <xs:sequence>
-        <xs:any processContents="skip" namespace="##other" notQName="w:id"/>
+        <xs:any processContents="skip" namespace="##other" notQName="w:id w:nope"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>
