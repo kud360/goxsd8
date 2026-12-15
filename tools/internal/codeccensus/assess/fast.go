@@ -130,10 +130,11 @@ const (
 // Decode<N> returns and *v, as its package doc states it, and not the round
 // trip's same. It differs from a fast golden's differential
 // (checkEntry) in that v comes from codec.Decode under k's bound options and
-// codec.WithURI, where checkEntry calls codec.Decode with no option, as
-// codegen's doc "# The Emitter seam" states the entry's agreement. A punt is
-// checked to come with the zero N, by isZero, as that section requires; that
-// its error wraps errors.ErrUnsupported "and nothing else" is not checked.
+// codec.WithURI, where checkEntry calls codec.Decode with the options
+// codegen's doc "# The Emitter seam" states the entry's agreement under,
+// which pass no codec.WithURI. A punt is checked to come with the zero N, by
+// isZero, as that section requires; that its error wraps
+// errors.ErrUnsupported "and nothing else" is not checked.
 func fastOutcomeOf(k Codec, data []byte, v any) fastOutcome {
 	if k.fast == nil {
 		return fastNoEntry

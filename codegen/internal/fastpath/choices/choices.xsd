@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<!-- pick is a choice occurring once whose type the walk emits as the sealed
+     interface itself: a and b, both xs:string, and n, xs:int, repeated. The
+     top-level pickA claims the name PickA first, so pick's a branch is
+     PickA2, a name only the walk's record gives. opt holds an emptiable
+     choice, its a optional, so the walk holds the interface in a struct whose
+     nil field is the empty match. tagged is a choice of one repeated
+     alternative with an optional attribute use. linked holds a choice under an
+     xs:ID and an xs:IDREF attribute use. nest is msData/regex/p11.xsd's
+     shape: a choice of elem, of the attribute-only Regex, repeated, and of
+     pair, of the element-only Pair, whose sequence occurs once over leaf
+     types. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:c="urn:choices"
+           targetNamespace="urn:choices" elementFormDefault="qualified">
+  <xs:element name="pickA" type="xs:boolean"/>
+
+  <xs:element name="pick">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:string"/>
+        <xs:element name="n" type="xs:int" maxOccurs="unbounded"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="opt">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:string" minOccurs="0"/>
+        <xs:element name="b" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="tagged">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="i" type="xs:string" maxOccurs="unbounded"/>
+      </xs:choice>
+      <xs:attribute name="k" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="linked">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:string"/>
+      </xs:choice>
+      <xs:attribute name="id" type="xs:ID"/>
+      <xs:attribute name="to" type="xs:IDREF"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:simpleType name="myEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="1"/>
+      <xs:enumeration value="2"/>
+      <xs:enumeration value="3"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="Regex">
+    <xs:attribute name="att">
+      <xs:simpleType>
+        <xs:restriction base="c:myEnum">
+          <xs:pattern value="[13]"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="Pair">
+    <xs:sequence>
+      <xs:element name="x" type="xs:int"/>
+      <xs:element name="y" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="nest">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="elem" type="c:Regex" maxOccurs="unbounded"/>
+        <xs:element name="pair" type="c:Pair"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

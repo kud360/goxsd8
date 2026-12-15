@@ -61,6 +61,7 @@ var fastGoldens = []struct {
 	{"empties", filepath.Join("internal", "fastpath", "empties"), strict.New()},
 	{"nested", filepath.Join("internal", "fastpath", "nested"), strict.New()},
 	{"wildcards", filepath.Join("internal", "fastpath", "wildcards"), strict.New()},
+	{"choices", filepath.Join("internal", "fastpath", "choices"), strict.New()},
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -349,7 +350,22 @@ func TestEmitFastNone(t *testing.T) {
 		{"empty content attribute pattern Translate refuses", emptyDecl(attributeOf(refusedString)), strict.New()},
 		{"empty content attribute boolean nil Emitter", emptyDecl(boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		{"sequence occurs twice", `<xs:element name="o"><xs:complexType><xs:sequence maxOccurs="2">` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
-		{"choice", `<xs:element name="o"><xs:complexType><xs:choice>` + child + `</xs:choice>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
+		{"choice twice", choiceDecl(` maxOccurs="2"`, child, attribute), strict.New()},
+		{"optional choice", choiceDecl(` minOccurs="0"`, child, attribute), strict.New()},
+		{"empty choice", choiceDecl("", "", ""), strict.New()},
+		{"choice of sequence", choiceDecl("", `<xs:sequence>`+child+`</xs:sequence>`, ""), strict.New()},
+		{"choice in sequence", elementOnlyDecl("", `<xs:choice>`+child+`</xs:choice>`, ""), strict.New()},
+		{"choice group ref", `<xs:group name="g"><xs:choice>` + child + `</xs:choice></xs:group><xs:element name="o"><xs:complexType><xs:group ref="g"/></xs:complexType></xs:element>`, strict.New()},
+		{"choice mixed", `<xs:element name="o"><xs:complexType mixed="true"><xs:choice>` + child + `</xs:choice></xs:complexType></xs:element>`, strict.New()},
+		{"choice open content", `<xs:element name="o"><xs:complexType><xs:openContent><xs:any/></xs:openContent><xs:choice>` + child + `</xs:choice></xs:complexType></xs:element>`, strict.New()},
+		{"choice attribute wildcard", choiceDecl("", child, attribute+`<xs:anyAttribute/>`), strict.New()},
+		{"choice assertion", choiceDecl("", child, `<xs:assert test="true()"/>`), strict.New()},
+		{"held choice assertion", choiceDecl("", child, attribute+`<xs:assert test="true()"/>`), strict.New()},
+		{"choice of ID", choiceDecl("", `<xs:element name="i" type="xs:ID"/>`, ""), strict.New()},
+		{"choice of IDREF", choiceDecl("", `<xs:element name="i" type="xs:IDREF"/>`, ""), strict.New()},
+		{"choice child min 2", choiceDecl("", `<xs:element name="i" type="xs:string" minOccurs="2" maxOccurs="unbounded"/>`, ""), strict.New()},
+		{"choice child nillable", choiceDecl("", `<xs:element name="i" type="xs:string" nillable="true"/>`, ""), strict.New()},
+		{"choice nested ID leaf", `<xs:complexType name="T"><xs:sequence><xs:element name="i" type="xs:ID"/></xs:sequence></xs:complexType>` + choiceDecl("", `<xs:element name="c" type="T"/>`, ""), strict.New()},
 		{"group ref", `<xs:group name="g"><xs:sequence>` + child + `</xs:sequence></xs:group><xs:element name="o"><xs:complexType><xs:group ref="g"/>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
 		{"nested sequence", elementOnlyDecl("", `<xs:sequence>`+child+`</xs:sequence>`, attribute), strict.New()},
 		{"second particle nillable", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
@@ -460,7 +476,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"ref to abstract-typed element", `<xs:complexType name="A" abstract="true"><xs:sequence>` + child + `</xs:sequence></xs:complexType><xs:complexType name="M"><xs:complexContent><xs:extension base="A"/></xs:complexContent></xs:complexType><xs:element name="a" type="A"/>` + elementOnlyDecl("", `<xs:element ref="a"/>`, ""), strict.New()},
 		{"ref to union element", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean xs:int"/></xs:simpleType></xs:element>` + elementOnlyDecl("", `<xs:element ref="u"/>`, ""), strict.New()},
 		{"ref to nillable element", `<xs:element name="b" type="xs:boolean" nillable="true"/>` + elementOnlyDecl("", `<xs:element ref="b"/>`, ""), strict.New()},
-		{"ref to choice element", `<xs:element name="c"><xs:complexType><xs:choice>` + child + `</xs:choice></xs:complexType></xs:element>` + elementOnlyDecl("", `<xs:element ref="c"/>`, ""), strict.New()},
 		{"nested empty anonymous", elementOnlyDecl("", `<xs:element name="c"><xs:complexType>`+attribute+`</xs:complexType></xs:element>`, ""), strict.New()},
 		{"nested empty ID attribute", nestedDecl(`<xs:attribute name="k" type="xs:ID"/>`), strict.New()},
 		{"nested empty IDREF attribute", nestedDecl(`<xs:attribute name="k" type="xs:IDREF"/>`), strict.New()},
@@ -493,6 +508,7 @@ func TestEmitFastNone(t *testing.T) {
 	// fast functions of their own, so each of these rows, under strict's
 	// backend, asserts the fast file holds no DecodeO in place of none.
 	for _, tc := range []struct{ name, body string }{
+		{"ref to choice element", `<xs:element name="c"><xs:complexType><xs:choice>` + child + `</xs:choice></xs:complexType></xs:element>` + elementOnlyDecl("", `<xs:element ref="c"/>`, "")},
 		{"ref to substitution head", `<xs:element name="h" type="xs:boolean"/><xs:element name="m" type="xs:boolean" substitutionGroup="h"/>` + elementOnlyDecl("", `<xs:element ref="h"/>`, "")},
 		{"ref to abstract head", `<xs:element name="h" type="xs:boolean" abstract="true"/><xs:element name="m" type="xs:boolean" substitutionGroup="h"/>` + elementOnlyDecl("", `<xs:element ref="h"/>`, "")},
 		{"ref to complex substitution head", `<xs:complexType name="T"><xs:sequence>` + child + `</xs:sequence></xs:complexType><xs:element name="h" type="T"/><xs:element name="m" type="T" substitutionGroup="h"/>` + elementOnlyDecl("", `<xs:element ref="h"/>`, "")},
@@ -506,6 +522,13 @@ func TestEmitFastNone(t *testing.T) {
 			assertLines(t, fastFileName, string(fastSource(t, schema, strict.New())), nil, []string{"func DecodeO(data []byte) (O, error) {"})
 		})
 	}
+}
+
+// choiceDecl is an element o whose anonymous complex type's content particle,
+// its occurrence attributes occurs, is a choice of alternatives, followed by
+// uses.
+func choiceDecl(occurs, alternatives, uses string) string {
+	return `<xs:element name="o"><xs:complexType><xs:choice` + occurs + `>` + alternatives + `</xs:choice>` + uses + `</xs:complexType></xs:element>`
 }
 
 // nestedDecl is an element o whose anonymous complex type holds a sequence of
