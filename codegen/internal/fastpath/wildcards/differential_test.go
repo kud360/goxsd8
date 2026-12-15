@@ -191,9 +191,9 @@ var laxHeld = []string{
 }
 
 // skipRows are skip's documents, whose type's sequence holds one skip
-// wildcard admitting every name in a namespace but w:id and w:nope, which no
-// top-level declaration has, each child held raw
-// unassessed (cvc-assess-elt clause 2, key-governing-ed clause 4.1).
+// wildcard admitting every name in a namespace but w:id and w:nope, the last
+// one no top-level declaration has, each child held raw unassessed
+// (cvc-assess-elt clause 2, key-governing-ed clause 4.1).
 var skipRows = []documentRow{
 	// A child naming a declaration, ids, its content no item of xs:ID.
 	{`<skip><w:ids xmlns:w="urn:wildcards">a 1b</w:ids></skip>`, ""},
