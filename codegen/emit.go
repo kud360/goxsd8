@@ -151,6 +151,10 @@ type emitter struct {
 	// order, each with its slot in tailDecls, which emit fills from attributes
 	// once every turn is walked.
 	nilled []nilledAttributes
+	// withheld holds the literals of the Emitter functions admitted withholds
+	// from the declaration it is admitting, which emittedLeaf treats as
+	// functions their Emitter does not emit; nil outside admitted.
+	withheld []string
 }
 
 // nillableNames is the names claimed for the generic sealed interface

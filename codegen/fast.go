@@ -2094,17 +2094,16 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fa
 // another path holds counts as one its Emitter does not emit, as the package
 // doc's "# The Emitter seam" states; *reached holds the functions the fast
 // functions admitted before decl reach, and admitted extends it by decl's.
-// It asks fastFunction again, under a backend whose Emitters withhold one
-// more such function, until the fast function it gives reaches none or it
-// gives none, so each consequence is the one that Emitter answering ok false
-// for the function has: an Emit function declines its leaf, and with it its
-// declaration, its complex type or its wildcard match, and an EmitAppend
+// It asks fastFunction again, with e.withheld holding one more such
+// function, until the fast function it gives reaches none or it gives none,
+// so each consequence is the one that function's Emitter answering ok false
+// for it has (emittedLeaf): an Emit function declines its leaf, and with it
+// its declaration, its complex type or its wildcard match, and an EmitAppend
 // function withholds the AppendN that calls it.
 func (e *emitter) admitted(decl xsd.ElementDeclaration, b value.Backend, base string, reached *[]function) (fastFunc, bool, error) {
-	under := b
-	var withheld []string
+	defer func() { e.withheld = nil }()
 	for {
-		f, ok, err := e.fastFunction(decl, under, base)
+		f, ok, err := e.fastFunction(decl, b, base)
 		if err != nil || !ok {
 			return fastFunc{}, false, err
 		}
@@ -2113,8 +2112,7 @@ func (e *emitter) admitted(decl xsd.ElementDeclaration, b value.Backend, base st
 			*reached = grown
 			return f, true, nil
 		}
-		withheld = append(withheld, clash)
-		under = withholding{backend: b, literals: withheld}
+		e.withheld = append(e.withheld, clash)
 	}
 }
 
@@ -2143,8 +2141,9 @@ func admit(reached, fns []function) (grown []function, clash string, collides bo
 
 // importName returns the package name the package doc's "# The Emitter seam"
 // reads from path, one foreignImport admits: its last element or, where that
-// is v followed by digits, the element before it, as each standard-library
-// package's clause and xsderr's name it (TestImportName).
+// is v followed by digits, the element before it, as the package clauses of
+// xsderr and of each standard-library package outside an internal or a vendor
+// tree, which no other package may import, name it (TestImportName).
 func importName(path string) string {
 	elements := strings.Split(path, "/")
 	last := elements[len(elements)-1]
@@ -2153,41 +2152,6 @@ func importName(path string) string {
 		return elements[len(elements)-2]
 	}
 	return last
-}
-
-// withholding is a value.Backend answering backend's mappings, each Emitter
-// among them wrapped by withheldEmitter over literals.
-type withholding struct {
-	backend  value.Backend
-	literals []string
-}
-
-func (w withholding) Mapping(typ xsd.QName) (value.Mapping, bool) {
-	m, ok := w.backend.Mapping(typ)
-	if m.Emitter != nil {
-		m.Emitter = withheldEmitter{emitter: m.Emitter, literals: w.literals}
-	}
-	return m, ok
-}
-
-// withheldEmitter is emitter answering ok false for every function whose
-// literal literals holds, and as emitter answers otherwise.
-type withheldEmitter struct {
-	emitter  value.Emitter
-	literals []string
-}
-
-func (w withheldEmitter) Emit(target reflect.Type) (string, []string, bool) {
-	return w.withhold(w.emitter.Emit(target))
-}
-
-func (w withheldEmitter) EmitAppend(target reflect.Type) (string, []string, bool) {
-	return w.withhold(w.emitter.EmitAppend(target))
-}
-
-// withhold returns fn, imports and ok, ok false where literals holds fn.
-func (w withheldEmitter) withhold(fn string, imports []string, ok bool) (string, []string, bool) {
-	return fn, imports, ok && !slices.Contains(w.literals, fn)
 }
 
 // renderFast returns the source of the fast file of the package pkg holding funcs, or nil when it renders no
@@ -3771,7 +3735,7 @@ func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, b
 	if err != nil || !ok {
 		return leafStages{}, false, err
 	}
-	l, ok := emittedLeaf(m.Emitter, target, declared)
+	l, ok := emittedLeaf(m.Emitter, target, declared, e.withheld)
 	if !ok {
 		return leafStages{}, false, nil
 	}
@@ -4534,13 +4498,13 @@ func inlineTerm(p xsd.Particle) xsd.Term {
 }
 
 // emittedLeaf returns the leaf of em's function for target, ok true, where em
-// emits one emitted admits, its declared type being declared. For a target
-// sizedOrBool admits, it also asks em for its append function, which the leaf
-// carries where emitted admits that one; it asks for none for any other
-// target.
-func emittedLeaf(em value.Emitter, target reflect.Type, declared string) (leaf, bool) {
+// emits one emitted admits and withheld does not hold, its declared type being
+// declared. For a target sizedOrBool admits, it also asks em for its append
+// function, which the leaf carries where emitted admits that one and withheld
+// does not hold it; it asks for none for any other target.
+func emittedLeaf(em value.Emitter, target reflect.Type, declared string, withheld []string) (leaf, bool) {
 	literal, imports, ok := em.Emit(target)
-	if !emitted(literal, imports, ok) {
+	if !emitted(literal, imports, ok) || slices.Contains(withheld, literal) {
 		return leaf{}, false
 	}
 	l := leaf{function: function{literal: literal, imports: imports}, target: target, declared: declared}
@@ -4548,7 +4512,7 @@ func emittedLeaf(em value.Emitter, target reflect.Type, declared string) (leaf, 
 		return l, true
 	}
 	literal, imports, ok = em.EmitAppend(target)
-	if emitted(literal, imports, ok) {
+	if emitted(literal, imports, ok) && !slices.Contains(withheld, literal) {
 		l.appends = &function{literal: literal, imports: imports}
 	}
 	return l, true
