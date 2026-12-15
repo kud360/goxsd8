@@ -4790,7 +4790,9 @@ func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) 
 // is a record the walk's own shape rules out: a held N with no first field, an
 // interface with no branch per alternative, or a sealed N with an attribute
 // use or an emptiable content particle, which goshape.ChoiceRoot gives a
-// struct. Every lookup is by key, never a range (STYLE D2).
+// struct. Each declaration it reads is the first of its name in e.decls, as
+// declFields reads one. elementChild is a closed sum, so the assertion is
+// STYLE T2's sealed-sum exception.
 func (e *emitter) choiceContentOf(t xsd.ComplexType, b value.Backend, name string, sealed bool) (choiceContent, bool, error) {
 	terms, ok, err := e.choiceOf(t)
 	if err != nil || !ok {
