@@ -2,56 +2,73 @@
 
 package empties
 
-// None is generated from element {urn:empties}none declared at empties.xsd:4:3.
+import "math/big"
+
+// None is generated from element {urn:empties}none declared at empties.xsd:5:3.
 type None struct{}
 
-// Attrs is generated from element {urn:empties}attrs declared at empties.xsd:7:3.
+// Attrs is generated from element {urn:empties}attrs declared at empties.xsd:8:3.
 type Attrs struct {
 	R int32
 	K *string
 }
 
-// Ref is generated from element {urn:empties}ref declared at empties.xsd:13:3.
+// Ref is generated from element {urn:empties}ref declared at empties.xsd:14:3.
 type Ref struct {
 	Id   *string
 	To   *string
 	File *string
 }
 
-// Skipped is generated from element {urn:empties}skipped declared at empties.xsd:21:3.
+// Skipped is generated from element {urn:empties}skipped declared at empties.xsd:49:3.
 type Skipped struct {
 	U            *int32
 	AnyAttribute []AnyAttribute
 }
 
-// Other is generated from element {urn:empties}other declared at empties.xsd:27:3.
+// Other is generated from element {urn:empties}other declared at empties.xsd:55:3.
 type Other struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Listed is generated from element {urn:empties}listed declared at empties.xsd:32:3.
+// Listed is generated from element {urn:empties}listed declared at empties.xsd:60:3.
 type Listed struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Notq is generated from element {urn:empties}notq declared at empties.xsd:37:3.
+// Notq is generated from element {urn:empties}notq declared at empties.xsd:65:3.
 type Notq struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Defined is generated from element {urn:empties}defined declared at empties.xsd:42:3.
+// Defined is generated from element {urn:empties}defined declared at empties.xsd:70:3.
 type Defined struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Strict is generated from element {urn:empties}strict declared at empties.xsd:47:3.
+// Strict is generated from element {urn:empties}strict declared at empties.xsd:75:3.
 type Strict struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Lax is generated from element {urn:empties}lax declared at empties.xsd:52:3.
+// Lax is generated from element {urn:empties}lax declared at empties.xsd:80:3.
 type Lax struct {
 	AnyAttribute []AnyAttribute
+}
+
+// StrictOther is generated from element {urn:empties}strictOther declared at empties.xsd:85:3.
+type StrictOther struct {
+	AnyAttribute []AnyAttribute
+}
+
+// LaxTarget is generated from element {urn:empties}laxTarget declared at empties.xsd:90:3.
+type LaxTarget struct {
+	AnyAttribute []AnyAttribute
+}
+
+// Dated is generated from element {urn:empties}dated declared at empties.xsd:95:3.
+type Dated struct {
+	On *Date
 }
 
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
@@ -85,4 +102,13 @@ type AnyElement struct {
 // Prefix is "" for the default namespace; Space is the namespace name.
 type AnyNamespace struct {
 	Prefix, Space string
+}
+
+// Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
+// TimezoneOffset is in minutes from UTC, nil when absent.
+type Date struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
 }
