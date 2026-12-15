@@ -1030,9 +1030,10 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 // whose Emit function nothing admitted reaches first, keeps DecodeB. Across
 // declarations the earlier keeps the name: xs:boolean's root, reached first
 // directly, through an empty or element-only type's attribute use or
-// particle, a nested type's particle or attribute use, a list's item or a
-// wildcard wrapper's atomic or list match, keeps rand, and xs:string's
-// declaration gets no DecodeS, and the wrapper no match s. An Emit function
+// particle, a nested type's particle or attribute use, a list's item, a
+// strict wildcard wrapper's atomic or list match or a lax one's atomic or
+// list match, keeps rand, and xs:string's declaration gets no DecodeS, and
+// the wrapper no match s. An Emit function
 // importing both math/rand and crypto/rand declines its root alone. A
 // literal reached again, a restriction u of xs:boolean whose Emitter returns
 // xs:boolean's literal with crypto/rand added, is not judged again, since the
@@ -1058,6 +1059,7 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		b    = `<xs:element name="b" type="xs:boolean"/>`
 		s    = `<xs:element name="s" type="xs:string"/>`
 		w    = `<xs:element name="w"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`
+		lax  = `<xs:element name="w"><xs:complexType><xs:sequence>` + laxAny + `</xs:sequence></xs:complexType></xs:element>`
 	)
 	decode := func(n string) string { return "func Decode" + n + "(data []byte) (" + n + ", error) {" }
 	appendB := "func AppendB(dst []byte, v B) ([]byte, error) {"
@@ -1075,6 +1077,8 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		{"nested type, then a root", none, nestedDecl(`<xs:sequence><xs:element name="v" type="xs:boolean"/></xs:sequence>`) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"wildcard matches", none, w + b + s, both("math/rand"), []string{decode("W"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
 		{"wildcard list match", none, w + restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("W"), decode("L")}, []string{decode("S"), "func decodeS("}},
+		{"lax wildcard matches", none, lax + b + s, both("math/rand"), []string{decode("W"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
+		{"lax wildcard list match", none, lax + restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("W"), decode("L")}, []string{decode("S"), "func decodeS("}},
 		{"list, then a root", none, restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("L")}, []string{decode("S"), "func parseS("}},
 		{"empty content, then a root", none, emptyDecl(boolAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"nested empty type's use, then a root", none, nestedDecl(boolAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
