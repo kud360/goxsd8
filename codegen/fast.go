@@ -369,7 +369,8 @@ const compareDurationSource = `
 // give; ok is false, the two incomparable, where two of them give different
 // ones, or where all four give 0 and the two are not identical, their Months
 // or their Seconds differing, as §3.3.6.1 makes two durations equal only
-// where they are identical. The years and the seconds are exact, so no field overflows.
+// where they are identical. The years and the seconds are exact, so no field
+// overflows.
 func compareDuration(months *big.Int, seconds *big.Rat, boundMonths *big.Int, boundSeconds *big.Rat) (order int, ok bool) {
 	// at is the timeline of the reference year, month added months and
 	// seconds, its month counted from 0 for January.
