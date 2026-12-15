@@ -14,7 +14,8 @@ import (
 	"github.com/kud360/goxsd8/xsderr"
 )
 
-// parseSchema parses this package's empties.xsd on strict's backend.
+// parseSchema parses this package's empties.xsd, which imports imported.xsd,
+// on strict's backend.
 func parseSchema(t testing.TB) *xsd.Schema {
 	t.Helper()
 	schema, err := parser.Parse("empties.xsd", parser.WithResolver(loader.Dir(".")), parser.WithBackend(strict.New()))
