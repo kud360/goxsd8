@@ -1227,7 +1227,9 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // TestFastDeclinesNameEachCondition: ok, which the fast file admits, and one
 // declining on each Condition its row names. nv is nillable with a {value
 // constraint}, declining on the first, and min occurs twice at most and twice
-// at least, declining on {min occurs} before {max occurs}.
+// at least, declining on {min occurs} before {max occurs}. asm, of
+// xs:anySimpleType, whose {variety} is absent, declines on AtomicNoMapping as
+// un's union does.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1238,6 +1240,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="tab" type="xs:anyType"><xs:alternative test="@k" type="xs:string"/></xs:element>
   <xs:element name="at" type="AT"/>
   <xs:element name="un"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element>
+  <xs:element name="asm" type="xs:anySimpleType"/>
   <xs:element name="q" type="xs:QName"/>
   <xs:element name="id" type="xs:ID"/>
   <xs:element name="all"><xs:complexType><xs:all><xs:element name="c" type="xs:boolean"/></xs:all></xs:complexType></xs:element>
@@ -1267,6 +1270,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "tab"}, Condition: fastdecline.TypeTable},
 		{Element: xsd.QName{Local: "at"}, Condition: fastdecline.AbstractType},
 		{Element: xsd.QName{Local: "un"}, Condition: fastdecline.AtomicNoMapping},
+		{Element: xsd.QName{Local: "asm"}, Condition: fastdecline.AtomicNoMapping},
 		{Element: xsd.QName{Local: "q"}, Condition: fastdecline.AtomicNoEmitter},
 		{Element: xsd.QName{Local: "id"}, Condition: fastdecline.RootID},
 		{Element: xsd.QName{Local: "all"}, Condition: fastdecline.SequenceNotSequence},

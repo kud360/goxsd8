@@ -182,7 +182,7 @@ var labels = [...]string{
 	IdentityConstraints:          "admissible: identity-constraint definitions",
 	TypeTable:                    "admissible: a {type table}",
 	AbstractType:                 "admissible: a complex type with {abstract} true",
-	AtomicNoMapping:              "atomicLeaf: no governing mapping (a list, a union, or an unmapped chain)",
+	AtomicNoMapping:              "atomicLeaf: no governing mapping (value.GoverningMapping answers ok false)",
 	AtomicNoEmitter:              "atomicLeaf: a governing mapping with no Emitter",
 	AtomicNotAtomic:              "atomicLeaf: goshape.AtomicType gives no atomic",
 	ListWhiteSpace:               "listRootOf: a whiteSpace facet other than collapse",
