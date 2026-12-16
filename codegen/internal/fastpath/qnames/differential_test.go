@@ -42,23 +42,32 @@ var qRows = []row{
 	{`<t:q` + tns + ` xmlns:p="urn:a">p:x</t:q>`, ""},
 	{`<t:q` + tns + ` xmlns="urn:d">x</t:q>`, ""},
 	// No default namespace in scope, the schema having a target namespace:
-	// the guard row against resolving an unprefixed name against the
-	// target namespace (Datatypes §3.3.18). Calling decodeQ in DecodeQ with
-	// a lookup answering "urn:qnames" for the empty prefix decides it to a
-	// value codec.Decode's differs from.
+	// the guard row against resolving an unprefixed name against the target
+	// namespace (Datatypes §3.3.18). Calling decodeQ in DecodeQ with a lookup
+	// answering "urn:qnames" for the empty prefix fails it, the row above
+	// and the two rows of unprefixed names after the next three.
 	{`<t:q` + tns + `>x</t:q>`, ""},
+	// Giving an unprefixed name no namespace in parseQ, the default
+	// namespace unread, fails this row, the second, pair's third and fourth
+	// and outer's third.
 	{`<q xmlns="urn:qnames">x</q>`, ""},
 	{`<t:q` + tns + `> t:x </t:q>`, ""},
 	{`<t:q` + tns + `>xml:lang</t:q>`, ""},
 	{`<t:q` + tns + `>x&#xB7;&#x300;-.1</t:q>`, ""},
 	{`<t:q` + tns + `>&#xFFFD;&#xE9;</t:q>`, ""},
 	// An unbound prefix, which codec.Decode charges: calling parseQ in
-	// decodeQ with a lookup answering ok true for every prefix decides it.
+	// decodeQ with a lookup answering ok true for every prefix fails it and
+	// the next row.
 	{`<t:q` + tns + `>u:x</t:q>`, "cvc-type: cvc-datatype-valid"},
 	{`<t:q` + tns + `>xmlns:x</t:q>`, "cvc-type: cvc-datatype-valid"},
+	// Dropping parseQ's NCName test of the prefix fails this row.
 	{`<t:q` + tns + `>:x</t:q>`, "cvc-type: cvc-datatype-valid"},
 	{`<t:q` + tns + `>t:</t:q>`, "cvc-type: cvc-datatype-valid"},
+	// Dropping parseQ's NameChar test of each character after the first
+	// fails this row and the x y row.
 	{`<t:q` + tns + `>t:b:c</t:q>`, "cvc-type: cvc-datatype-valid"},
+	// Dropping parseQ's NameStartChar test of the first character fails
+	// this row and the next two.
 	{`<t:q` + tns + `>1x</t:q>`, "cvc-type: cvc-datatype-valid"},
 	{`<t:q` + tns + `>&#xB7;x</t:q>`, "cvc-type: cvc-datatype-valid"},
 	{`<t:q` + tns + `>t:-x</t:q>`, "cvc-type: cvc-datatype-valid"},
@@ -91,12 +100,10 @@ var patternedRows = []row{
 // an optional one o, each of xs:QName. Each guard row's comment names the
 // mutation of the committed xsd_fast_gen.go it fails under.
 var pairRows = []row{
-	// c redeclares p: setting child in DecodePair to the first start tag
-	// alone, the document element's, decides it to a value codec.Decode's
-	// differs from.
+	// c redeclares p: setting child in DecodePair once alone, to the
+	// document element's start tag, fails this row, the next and the fourth
+	// and fifth.
 	{`<t:pair` + tns + ` xmlns:p="urn:a" a="p:y"><t:c xmlns:p="urn:b">p:x</t:c></t:pair>`, ""},
-	// c binds p alone: passing a the bindings of c, which DecodePair reads
-	// after it, would leave a unbound.
 	{`<t:pair` + tns + ` a="y" o="t:z"><t:c xmlns:p="urn:b">p:x</t:c></t:pair>`, ""},
 	{`<pair xmlns="urn:qnames" a="y"><c>x</c></pair>`, ""},
 	{`<t:pair` + tns + ` xmlns="urn:d" a="y"><t:c xmlns="">x</t:c></t:pair>`, ""},
@@ -130,9 +137,10 @@ var pickRows = []row{
 // {attribute wildcard} of the target namespace, which the top-level attribute
 // declaration qa of xs:QName names. wildUnmatched are those codec.Decode
 // decodes and DecodeWild leaves undecided: qa is no match of the wildcard,
-// its type's leaf being scoped, wildcardCases passing no lookup to a match's
-// function. Making attributeMatchOf admit a scoped leaf fails to compile
-// the generated decodeWild, so TestFastGolden fails.
+// its type's leaf being scoped, since wildcardCases passes no lookup to a
+// match's function. Making attributeMatchOf admit a scoped leaf renders, in
+// DecodeWild, a call of qa's function with no lookup, which TestFastGolden in
+// package codegen fails on.
 var (
 	wildRows = []row{
 		{`<t:wild` + tns + ` t:other="1"><t:c>x</t:c></t:wild>`, ""},
@@ -146,8 +154,9 @@ var (
 // anyRows are any's documents, a strict wildcard of the target namespace,
 // whose one match is flag, of xs:boolean; q, list and patterned are no match,
 // their leaves being scoped. anyUnmatched are those codec.Decode decodes and
-// DecodeAny leaves undecided. Making matchContentOf admit a scoped leaf fails
-// to compile the generated DecodeAny, so TestFastGolden fails.
+// DecodeAny leaves undecided. Making matchContentOf admit a scoped leaf
+// renders, in DecodeAny, calls of decodeQ, decodeList and decodePatterned with
+// no lookup, which TestFastGolden in package codegen fails on.
 var (
 	anyRows = []row{
 		{`<t:any` + tns + `><t:flag>true</t:flag></t:any>`, ""},

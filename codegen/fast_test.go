@@ -270,12 +270,22 @@ func (fixedEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 	return "", nil, false
 }
 
-// scopedEmitter is a fixedEmitter that is also a value.ScopedEmitter, whose
-// EmitScoped answers as its Emit does.
-type scopedEmitter struct{ fixedEmitter }
+// scopedEmitter is a value.ScopedEmitter whose EmitScoped answers as scoped's
+// Emit does, and whose Emit answers a function literal for every target, so
+// that a leaf asking it for Emit's function in place of EmitScoped's admits
+// where EmitScoped declines.
+type scopedEmitter struct{ scoped fixedEmitter }
+
+func (scopedEmitter) Emit(reflect.Type) (string, []string, bool) {
+	return "func(lexical []byte) (struct { Space string; Local string }, error) { return struct { Space string; Local string }{}, nil }", nil, true
+}
+
+func (scopedEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
+	return "", nil, false
+}
 
 func (e scopedEmitter) EmitScoped(target reflect.Type) (string, []string, bool) {
-	return e.Emit(target)
+	return e.scoped.Emit(target)
 }
 
 // namedBackend is a value.Backend mapping name alone, with mapping. It
