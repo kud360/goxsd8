@@ -5646,20 +5646,19 @@ func patternsAlone(schema *xsd.Schema, st *xsd.SimpleType) ([]*regexp.Regexp, fa
 // (Datatypes §4.3.6, §4.3.14.3 clause 3), so the fast file emits no stage but
 // the collapse for them; for xs:dateTimeStamp's, an explicitTimezone facet
 // whose {value} is required, which Datatypes §3.4.28.2 fixes and
-// timezone-valid-restriction keeps, must be present ahead of every bound and
-// enumeration facet, the {facets} order in which codec's runtime path charges
-// it before them, and a stampStages' stage tests it ahead of their stages;
-// each pattern facet, one per derivation step, is one of patterns, the
-// regular expression patternOf compiles from its values, any patternOf
-// refuses declining st; each minInclusive, minExclusive, maxInclusive and
-// maxExclusive facet is an instantBound whose {value} foldBound folds to its
-// canonical form, and its enumeration facet an instantEnumeration whose
-// members foldMembers folds, each admitted only where parsedBy, of st's
-// governing mapping, the one whose Emitter writes the chain's function,
-// accepts each form, the test the package doc's "# The Emitter seam" states,
-// which then maps the forms at package initialization; and any other facet,
-// any other explicitTimezone {value} and an assertion among them, declines
-// st.
+// timezone-valid-restriction keeps, must be present, ahead of every bound and
+// enumeration facet as the package doc's "# The Emitter seam" states, and a
+// stampStages' stage tests it ahead of their stages; each pattern facet, one
+// per derivation step, is one of patterns, the regular expression patternOf
+// compiles from its values, any patternOf refuses declining st; each
+// minInclusive, minExclusive, maxInclusive and maxExclusive facet is an
+// instantBound whose {value} foldBound folds to its canonical form, and its
+// enumeration facet an instantEnumeration whose members foldMembers folds,
+// each admitted only where parsedBy, of st's governing mapping, the one whose
+// Emitter writes the chain's function, accepts each form, the test the
+// package doc's "# The Emitter seam" states, which then maps the forms at
+// package initialization; and any other facet, any other explicitTimezone
+// {value} and an assertion among them, declines st.
 func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) ([]temporalStage, []*regexp.Regexp, fastdecline.Condition, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
