@@ -483,7 +483,7 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 `
 
 // rootContentSource is the document stage of each Decode function of a
-// simpleRoot or a listRoot, which runs ahead of its decodeN.
+// simpleRoot, a listRoot or a unionRoot, which runs ahead of its decodeN.
 const rootContentSource = `
 // rootContent returns the character content of data's document element, and
 // the Reader that read data to its end, ok true, when data is a well-formed
@@ -703,8 +703,8 @@ func (f fastFunc) entryHeader(prefix, verb string) string {
 
 // entryContent is the content of a fast function's document element by its
 // governing type's {variety} (§3.4.1, ct-content_type, and Datatypes §2.4.1):
-// a simpleRoot, a listRoot, an emptyContent, an elementOnly, a choiceContent
-// or a wildcardContent, sealed by isEntryContent, the sealed sum STYLE T2
+// a simpleRoot, a listRoot, a unionRoot, an emptyContent, an elementOnly, a
+// choiceContent or a wildcardContent, sealed by isEntryContent, the sealed sum STYLE T2
 // allows a schema-closed set.
 type entryContent interface {
 	// reached returns the Emitter functions renderFast renders for f, whose
@@ -732,7 +732,7 @@ func usesFunctions(uses []attributeUse) []function {
 }
 
 // simpleRoot is the content of a document element whose governing type is a
-// simple type of {variety} other than list, or of a wildcardContent's child
+// simple type of {variety} other than list and union, or of a wildcardContent's child
 // matching a declaration of that type: character content, which decodeN,
 // whose doc comment is header, maps through the leaf and stages atomicLeaf
 // gives the type, N the type the walk named for the declaration.
@@ -794,6 +794,58 @@ func (listRoot) holdsRaw() bool { return false }
 // reached returns c's item's Emit function.
 func (c listRoot) reached(fastFunc) []function {
 	return []function{c.item.leaf.function}
+}
+
+// unionRoot is the content of a document element whose governing type is a
+// simple type of {variety} union (Datatypes §2.4.1.3): character content,
+// which decodeN, whose doc comment is header, maps through the chain of the
+// first of variants, in basic-member order, that accepts it, the ·active
+// basic member·'s, then matches, normalized by that chain's whiteSpace stage,
+// against each of patterns, and then tests against that variant's
+// enumeration stage, as the package doc's "# The Emitter seam" states. Only
+// unionRootOf constructs one, so variants is never empty.
+type unionRoot struct {
+	header   string
+	variants []unionVariant
+	// patterns are the type's pattern facets, one regular expression per
+	// derivation step in {facets} order, each compiled by patternOf from its
+	// step's values; nil where the type has none.
+	patterns []*regexp.Regexp
+}
+
+// unionVariant is one variant of a unionRoot: name, the Go name unionType
+// claimed for it, the leaf and stages atomicLeaf gives its basic member, and
+// members, the canonical forms of the members of the union's enumeration
+// facet whose ·primitive· is its basic member's, as unionEnumerationOf folds
+// them, in {value} order. Every member's own ·active basic member· is a
+// variant, so some variant's members are not empty exactly where the union
+// has an enumeration facet, and there a variant whose members are empty is
+// one every value of which fails it, as codec's runtime path fails it.
+type unionVariant struct {
+	name string
+	leafStages
+	members []string
+}
+
+func (unionRoot) isEntryContent() {}
+
+// holdsRaw reports false: a unionRoot's DecodeN holds nothing raw.
+func (unionRoot) holdsRaw() bool { return false }
+
+// reached returns each of c's variants' Emit functions, in basic-member
+// order.
+func (c unionRoot) reached(fastFunc) []function {
+	fns := make([]function, len(c.variants))
+	for i, v := range c.variants {
+		fns[i] = v.leaf.function
+	}
+	return fns
+}
+
+// enumerated reports whether c's type has an enumeration facet: whether some
+// variant's members hold a form.
+func (c unionRoot) enumerated() bool {
+	return slices.ContainsFunc(c.variants, func(v unionVariant) bool { return len(v.members) > 0 })
 }
 
 // listCheck is one of a listRoot's stages after its items: a stage testing
@@ -1693,10 +1745,11 @@ func (l characterLimit) stringStage() (test string, imports []string) {
 
 // stringEnumeration is the stage of a string type's enumeration facet
 // (cvc-enumeration-valid): members are its {value}'s members, in order, as
-// foldMembers folds them, which its stage compares v with by == as the
-// package doc's "# The Emitter seam" states. It is the stage however many
-// members it holds, none among them, under which every value fails it, as
-// codec's runtime path fails it.
+// foldMembers folds them, or, in an enumerationChain's, as unionEnumerationOf
+// does, which its stage compares v with by == as the package doc's "# The
+// Emitter seam" states. It is the stage however many members it holds, none
+// among them, under which every value fails it, as codec's runtime path fails
+// it.
 type stringEnumeration struct {
 	members []string
 }
@@ -1715,22 +1768,25 @@ func (e stringEnumeration) stringStage() (test string, imports []string) {
 func (stringEnumeration) facet() string { return "enumeration" }
 
 // integerStages is xs:integer's pattern stage and the value stages
-// integerStagesOf admits, in the order stagesSource renders them around its
-// leafStages' other pattern stages and the Emitter's function.
+// integerStagesOf admits, or the one enumerationChain gives, in the order
+// stagesSource renders them around its leafStages' other pattern stages and
+// the Emitter's function.
 type integerStages struct {
 	// pattern is the RE2 source of xs:integer's pattern.
 	pattern string
-	// stages are the value stages integerStagesOf admits, in {facets} order.
+	// stages are the value stages integerStagesOf admits, in {facets} order,
+	// or enumerationChain's one.
 	stages []valueStage
 }
 
 func (integerStages) isChainStages() {}
 
 // decimalStages is the value stages decimalStagesOf admits, which follow the
-// Emitter's function. Only facetStages constructs one, so stages is never
-// empty.
+// Emitter's function. Only facetStages and enumerationChain construct one, so
+// stages is never empty.
 type decimalStages struct {
-	// stages are the value stages decimalStagesOf admits, in {facets} order.
+	// stages are the value stages decimalStagesOf admits, in {facets} order,
+	// or enumerationChain's one.
 	stages []valueStage
 }
 
@@ -1741,9 +1797,11 @@ func (decimalStages) isChainStages() {}
 // Emitter's function, each comparing the value it returned with one bound's
 // {value} or with an enumeration's members in the order of Datatypes §D.2.1,
 // or testing its timezoneOffset, as the package doc's "# The Emitter seam"
-// states. Only facetStages constructs one, so stages is never empty.
+// states. Only facetStages and enumerationChain construct one, so stages is
+// never empty.
 type temporalStages struct {
-	// stages are the stages temporalFacets admits, in {facets} order.
+	// stages are the stages temporalFacets admits, in {facets} order, or
+	// enumerationChain's one.
 	stages []temporalStage
 }
 
@@ -1757,13 +1815,13 @@ func (temporalStages) isChainStages() {}
 // unnamed struct, result's, as the package doc's "# The Emitter seam" states.
 // Its timezone stage is in no field: the type's explicitTimezone is required,
 // the {value} timezone-valid-restriction fixes for every type over
-// xs:dateTimeStamp. Only facetStages constructs one, for every type over
-// xs:dateTimeStamp it admits, so stages may be empty.
+// xs:dateTimeStamp. Only facetStages, for every type over xs:dateTimeStamp
+// it admits, and enumerationChain construct one, so stages may be empty.
 type stampStages struct {
-	// stages are the stages temporalFacets admits, in {facets} order, each
-	// comparing the value the Emitter's function returned as a temporalStages'
-	// stage does, none of them a timezoneStage, which temporalFacets appends
-	// for no type over xs:dateTimeStamp.
+	// stages are the stages temporalFacets admits, in {facets} order, or
+	// enumerationChain's one, each comparing the value the Emitter's function
+	// returned as a temporalStages' stage does, none of them a timezoneStage,
+	// which temporalFacets appends for no type over xs:dateTimeStamp.
 	stages []temporalStage
 }
 
@@ -1773,10 +1831,11 @@ func (stampStages) isChainStages() {}
 // for xs:duration's datatype struct, which follow the Emitter's function, each
 // comparing the value it returned with one bound's {value} in the order of
 // Datatypes §3.3.6.1 or with an enumeration's members by identity, as the
-// package doc's "# The Emitter seam" states. Only facetStages constructs one,
-// so stages is never empty.
+// package doc's "# The Emitter seam" states. Only facetStages and
+// enumerationChain construct one, so stages is never empty.
 type durationStages struct {
-	// stages are the stages boundedStagesOf admits, in {facets} order.
+	// stages are the stages boundedStagesOf admits, in {facets} order, or
+	// enumerationChain's one.
 	stages []durationStage
 }
 
@@ -1785,9 +1844,10 @@ func (durationStages) isChainStages() {}
 // binaryStages is the length and enumeration stages binaryStagesOf admits for
 // a type over []byte, xs:hexBinary's or xs:base64Binary's, which follow the
 // Emitter's function, each testing the octets it returned. Only facetStages
-// constructs one, so stages is never empty.
+// and enumerationChain construct one, so stages is never empty.
 type binaryStages struct {
-	// stages are the stages binaryStagesOf admits, in {facets} order.
+	// stages are the stages binaryStagesOf admits, in {facets} order, or
+	// enumerationChain's one.
 	stages []binaryStage
 }
 
@@ -1797,9 +1857,10 @@ func (binaryStages) isChainStages() {}
 // type over float32 or float64, xs:float's or xs:double's, which follow the
 // Emitter's function, each testing the value it returned in the float value
 // space, as the package doc's "# The Emitter seam" states. Only facetStages
-// constructs one, so stages is never empty.
+// and enumerationChain construct one, so stages is never empty.
 type floatStages struct {
-	// stages are the stages boundedStagesOf admits, in {facets} order.
+	// stages are the stages boundedStagesOf admits, in {facets} order, or
+	// enumerationChain's one.
 	stages []floatStage
 }
 
@@ -2002,12 +2063,13 @@ func (bd durationBound) mappedStage(name string, _ reflect.Type) (test string, i
 
 // instantEnumeration is the stage of a date or time type's enumeration facet
 // (cvc-enumeration-valid): members are its {value}'s members, in order, as
-// foldMembers folds them, each a canonical form the governing mapping's Parse
-// accepts, which chain maps by the Emitter's function at package
-// initialization to the temporalValue its stage compares at, the timeline of
-// v, with, as the package doc's "# The Emitter seam" states. It is the stage
-// however many members it holds, none among them, under which every value
-// fails it, as codec's runtime path fails it.
+// foldMembers folds them, or, in an enumerationChain's, as unionEnumerationOf
+// does, each a canonical form the governing mapping's Parse accepts, which
+// chain maps by the Emitter's function at package initialization to the
+// temporalValue its stage compares at, the timeline of v, with, as the
+// package doc's "# The Emitter seam" states. It is the stage however many
+// members it holds, none among them, under which every value fails it, as
+// codec's runtime path fails it.
 type instantEnumeration struct {
 	members []string
 }
@@ -2073,12 +2135,12 @@ func (timezoneStage) facet() string { return "explicitTimezone" }
 
 // mappedEnumeration is the stage of a binary, float or duration type's
 // enumeration facet (cvc-enumeration-valid): members are its {value}'s members, in
-// order, as foldMembers folds them, each a canonical form the governing
-// mapping's Parse accepts, which chain maps by the Emitter's function at
-// package initialization and its stage compares v with as the package doc's
-// "# The Emitter seam" states. It is the stage however many members it
-// holds, none among them, under which every value fails it, as codec's
-// runtime path fails it.
+// order, as foldMembers folds them, or, in an enumerationChain's, as
+// unionEnumerationOf does, each a canonical form the governing mapping's Parse
+// accepts, which chain maps by the Emitter's function at package initialization
+// and its stage compares v with as the package doc's "# The Emitter seam" states.
+// It is the stage however many members it holds, none among them, under which
+// every value fails it, as codec's runtime path fails it.
 type mappedEnumeration struct {
 	members []string
 }
@@ -2217,7 +2279,8 @@ func (d digits) facet() string {
 
 // enumeration is the stage of an enumeration facet (cvc-enumeration-valid) of
 // an integer or decimal chain: members are the canonical forms of its
-// {value}'s members, in order, as foldMembers folds them. It is the stage
+// {value}'s members, in order, as foldMembers folds them, or, in an
+// enumerationChain's, as unionEnumerationOf does. It is the stage
 // however many members it holds, none among them, under which every value
 // fails it, as codec's runtime path fails it.
 type enumeration struct {
@@ -2474,40 +2537,44 @@ func importName(path string) string {
 }
 
 // renderFast returns the source of the fast file of the package pkg holding funcs, or nil when it renders no function: for each, in
-// order, the exported entry DecodeN, unless declared, the names of the package's declarations in xsd_gen.go, holds DecodeN or, for
-// a content whose holdsRaw answers true, as a wildcardContent's does, aliases, the names of those declarations it aliases from an
-// earlier target's package, holds N, since the raw-content structs its DecodeN fills are that package's, then, for a simpleRoot or
-// a listRoot, the unexported decodeN, rendered either way, for a wildcardContent whose DecodeN is rendered, the decodeN of each of
-// its matches, N the type the walk named for the match's declaration, each decodeN rendered once however many entries reach it, a
-// root's own included, and, for a simpleRoot whose leaf appendable admits and carries an append function and whose declaration has
-// a namespace name, or an elementOnly that appends admits, the exported entry AppendN, unless declared holds AppendN; each distinct
-// function an Emitter writes for a leaf they call, its Emit function or its EmitAppend function, once, as its own function; for
-// each distinct nestedVariety of an elementOnly's or a choiceContent's nestedChild whose DecodeN is rendered, its decode function,
-// once, as its own function; and, for each distinct leaf of an elementOnly's, a choiceContent's, a nestedVariety's or an
-// emptyContent's member or of a listRoot's item that is not bare and that a rendered decode function calls, its stages and that
-// function, once, as its own staged function; each distinct pattern of a rendered chain, once, as a variable of its own; and each
-// distinct bound of a rendered chain's temporal, stamp, float or duration stages, and each distinct member list of its binary, float,
-// temporal, stamp or duration stages, once, as a variable of its own. One allocator names the last five kinds: it first reserves each
-// simpleRoot's and listRoot's decodeN, and each decodeN of a match of a wildcardContent whose DecodeN is rendered, then names a
-// nestedVariety's decode function decodeT, T its type, an Emit function parseN, an EmitAppend function canonicalN, a staged
-// function decodeNF, a pattern variable patternN, a bound variable boundN and a member list variable membersN, of a simpleRoot's
-// chain, or patternNF, boundNF and membersNF, of a staged function's, N the type of the first fast function or nestedVariety that
-// calls it and F the field of the first member whose leaf it maps, or Item where that is a listRoot's item, unless a function or
-// variable of other source holds that name, in which case it appends the least integer from 2 that frees it. The helpers the
-// rendered functions call follow: entrySource's where a DecodeN is rendered, appendSource's and escapeSource's where an AppendN is,
-// nonCharSource's where an AppendN writes a leaf of target string, rootContent where a simpleRoot's or a listRoot's DecodeN is,
-// whiteSpaceOnly where an elementOnly's, a choiceContent's or a wildcardContent's is, pointTo where a rendered decode function
-// stores a pointed leafChild's or attributeUse's value, rawElement, formatted with raw, the names the walk claimed for the
-// raw-content structs, where a wildcardContent's is, nextItem and countItems where a listRoot's decodeN is, the pattern rule where
-// a rendered chain has integer stages or a rendered listRoot or chain has patterns, integerPattern where a rendered chain has
-// integer stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float, temporal, stamp or
-// duration chain a bound, compareInteger where an integer chain has one and compareDecimal where a decimal chain does, instant
-// where a chain has temporal stages or stamp stages that are not empty, a listRoot whose item is a date or time datatype struct an
-// enumeration, or a duration chain a bound, temporalValue and compareInstant where one of the first two is, compareDuration where the
-// last is, countDigits and the digits rules where a rendered chain has a digits stage, collapseWhiteSpace where a rendered chain's
-// whiteSpace is collapse or the decodeN of a listRoot that has patterns is rendered, replaceWhiteSpace where a rendered chain's
-// whiteSpace is replace, and isWhiteSpace where an elementOnly's, a choiceContent's or a wildcardContent's DecodeN, a listRoot's
-// decodeN, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
+// order, the exported entry DecodeN, unless declared, the names of the package's declarations in xsd_gen.go, holds DecodeN or, for a
+// content whose holdsRaw answers true, as a wildcardContent's does, aliases, the names of those declarations it aliases from an
+// earlier target's package, holds N, since the raw-content structs its DecodeN fills are that package's, then, for a simpleRoot, a
+// listRoot or a unionRoot, the unexported decodeN, rendered either way, for a wildcardContent whose DecodeN is rendered, the decodeN
+// of each of its matches, N the type the walk named for the match's declaration, each decodeN rendered once however many entries
+// reach it, a root's own included, and, for a simpleRoot whose leaf appendable admits and carries an append function and whose
+// declaration has a namespace name, or an elementOnly that appends admits, the exported entry AppendN, unless declared holds AppendN;
+// each distinct function an Emitter writes for a leaf they call, its Emit function or its EmitAppend function, once, as its own
+// function; for each distinct nestedVariety of an elementOnly's or a choiceContent's nestedChild whose DecodeN is rendered, its
+// decode function, once, as its own function; and, for each distinct leaf of an elementOnly's, a choiceContent's, a nestedVariety's
+// or an emptyContent's member, of a listRoot's item or of a unionRoot's variant that is not bare, and of each enumerationChain of a
+// unionRoot's variant, that a rendered decode function calls, its stages and that function, once, as its own staged function; each
+// distinct pattern of a rendered chain or unionRoot, once, as a variable of its own; and each distinct bound of a rendered chain's
+// temporal, stamp, float or duration stages, and each distinct member list of its binary, float, temporal, stamp or duration stages,
+// once, as a variable of its own. One allocator names the last five kinds: it first reserves each simpleRoot's, listRoot's and
+// unionRoot's decodeN, and each decodeN of a match of a wildcardContent whose DecodeN is rendered, then names a nestedVariety's
+// decode function decodeT, T its type, an Emit function parseN, an EmitAppend function canonicalN, a staged function decodeNF, a
+// pattern variable patternN, a bound variable boundN and a member list variable membersN, of a simpleRoot's chain, or patternNF,
+// boundNF and membersNF, of a staged function's, N the type of the first fast function or nestedVariety that calls it and F the field
+// of the first member whose leaf it maps, or Item where that is a listRoot's item, but a unionRoot's variant's staged function
+// decodeV and its enumerationChain's decodeVEnumeration, V the variant's name, with patternV and patternVEnumeration, and so on, of
+// their chains, and a unionRoot's own pattern variable patternN, unless a function or variable of other source holds that name, in
+// which case it appends the least integer from 2 that frees it. The helpers the rendered functions call follow: entrySource's where a
+// DecodeN is rendered, appendSource's and escapeSource's where an AppendN is, nonCharSource's where an AppendN writes a leaf of
+// target string, rootContent where a simpleRoot's, a listRoot's or a unionRoot's DecodeN is, whiteSpaceOnly where an elementOnly's, a
+// choiceContent's or a wildcardContent's is, pointTo where a rendered decode function stores a pointed leafChild's or attributeUse's
+// value, rawElement, formatted with raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is,
+// nextItem and countItems where a listRoot's decodeN is, the pattern rule where a rendered chain has integer stages or a rendered
+// listRoot, unionRoot or chain has patterns, integerPattern where a rendered chain has integer stages, the bound rules where an
+// integer or decimal chain has a bound or an enumeration stage, or a float, temporal, stamp or duration chain a bound, compareInteger
+// where an integer chain has one and compareDecimal where a decimal chain does, instant where a chain has temporal stages or stamp
+// stages that are not empty, a listRoot whose item is a date or time datatype struct an enumeration, or a duration chain a bound,
+// temporalValue and compareInstant where one of the first two is, compareDuration where the last is, countDigits and the digits rules
+// where a rendered chain has a digits stage, collapseWhiteSpace where a rendered chain's whiteSpace is collapse or the decodeN of a
+// listRoot that has patterns, or of a unionRoot that has patterns and a variant whose whiteSpace stage is collapse, is rendered,
+// replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of a unionRoot that has patterns and a variant
+// whose whiteSpace stage is replace is, and isWhiteSpace where an elementOnly's, a choiceContent's or a wildcardContent's DecodeN, a
+// listRoot's decodeN, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw rawNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	// rendered reports whether f's DecodeN is rendered, the one test the
@@ -2523,9 +2590,9 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// the order it named them: the source it renders, which is the literal
 	// of an Emitter's function, the stages of a staged function or the
 	// regexp.MustCompile expression of a pattern variable, and its name. The
-	// reserved decodeNs hold no source: a simpleRoot's or a listRoot's, and
-	// each of a wildcardContent's matches' whose DecodeN is rendered, once
-	// however many reach it.
+	// reserved decodeNs hold no source: a simpleRoot's, a listRoot's or a
+	// unionRoot's, and each of a wildcardContent's matches' whose DecodeN is
+	// rendered, once however many reach it.
 	var named [][2]string
 	reserve := func(n string) {
 		if !slices.Contains(named, [2]string{"", "decode" + n}) {
@@ -2534,7 +2601,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	}
 	for _, f := range funcs {
 		switch c := f.content.(type) {
-		case simpleRoot, listRoot:
+		case simpleRoot, listRoot, unionRoot:
 			reserve(f.name)
 		case wildcardContent:
 			if !rendered(f) {
@@ -2587,13 +2654,13 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// and replaced once one calls replaceWhiteSpace; pattern is the RE2
 	// source of xs:integer's pattern once a rendered chain has integer
 	// stages, every integer chain's stages holding that one pattern;
-	// patterned is true once a rendered listRoot or chain has patterns;
-	// integerCompared is true once a rendered integer chain has a value stage
-	// that calls compareInteger, and decimalCompared once a rendered decimal
-	// chain has one that calls compareDecimal; and counted is true once a
-	// rendered chain has a value stage that calls countDigits; timed is
-	// true once a rendered chain has a temporal or stamp stage that reads
-	// the timeline, or a rendered listRoot whose item is a date or time
+	// patterned is true once a rendered listRoot, unionRoot or chain has
+	// patterns; integerCompared is true once a rendered integer chain has a
+	// value stage that calls compareInteger, and decimalCompared once a
+	// rendered decimal chain has one that calls compareDecimal; and counted
+	// is true once a rendered chain has a value stage that calls countDigits;
+	// timed is true once a rendered chain has a temporal or stamp stage that
+	// reads the timeline, or a rendered listRoot whose item is a date or time
 	// datatype struct an enumeration; durationCompared once a rendered
 	// duration chain has a bound stage; and bounded once a rendered float,
 	// temporal, stamp or duration chain has a bound stage.
@@ -2643,12 +2710,13 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// canonical forms through parse; chain renders each the first time a
 	// rendered chain reads it, so chains whose patterns, bounds or members
 	// differ never render the same body. chainStages is a closed sum, so its
-	// switch is STYLE T2's sealed-sum exception.
-	chain := func(ls leafStages, parse, result, suffix string) string {
-		collapsed = collapsed || ls.whiteSpace() == collapseWS
-		replaced = replaced || ls.whiteSpace() == replaceWS
-		var names, variables []string
-		for _, re := range ls.patterns {
+	// switch is STYLE T2's sealed-sum exception. patternVariables returns the
+	// names of the variables holding patterns, in order, each named by
+	// allocate from "pattern"+suffix and keyed by its regexp.MustCompile
+	// expression, rendering each the first time a rendered function reads it.
+	patternVariables := func(patterns []*regexp.Regexp, suffix string) []string {
+		var names []string
+		for _, re := range patterns {
 			compiled := fmt.Sprintf("regexp.MustCompile(%q)", re.String())
 			name, fresh := allocate(compiled, "pattern"+suffix)
 			if fresh {
@@ -2657,6 +2725,13 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			names = append(names, name)
 			patterned = true
 		}
+		return names
+	}
+	chain := func(ls leafStages, parse, result, suffix string) string {
+		collapsed = collapsed || ls.whiteSpace() == collapseWS
+		replaced = replaced || ls.whiteSpace() == replaceWS
+		var variables []string
+		names := patternVariables(ls.patterns, suffix)
 		switch s := ls.stages.(type) {
 		case temporalStages:
 			variables = instants(s.stages, parse, ls.leaf.target, suffix)
@@ -2811,6 +2886,29 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		}
 		listed = true
 	}
+	// decodeUnion renders c's decodeN, N n, as unionSource does: each
+	// variant's chain mapped by its leafFunction, a staged one named from the
+	// variant's name, and, where c's type has an enumeration facet, the
+	// variant's enumerationChain by its own, named from that name and
+	// Enumeration, and c's patterns held by patternVariables' variables,
+	// named from n.
+	decodeUnion := func(c unionRoot, n string) {
+		variants := make([]string, len(c.variants))
+		enumerations := make([]string, len(c.variants))
+		for i, v := range c.variants {
+			variants[i] = leafFunction(v.leafStages, n, "decode"+v.name)
+			if c.enumerated() {
+				enumerated, _ := enumerationChain(v.leafStages, v.members)
+				enumerations[i] = leafFunction(enumerated, n, "decode"+v.name+"Enumeration")
+			}
+			if len(c.patterns) > 0 {
+				collapsed = collapsed || v.whiteSpace() == collapseWS
+				replaced = replaced || v.whiteSpace() == replaceWS
+			}
+		}
+		decodes.WriteString(c.unionSource(n, variants, enumerations, patternVariables(c.patterns, n)))
+		imports = append(imports, xsderrPath)
+	}
 	// startAppend notes that an AppendN is rendered, importing what every
 	// one's helpers use the first time.
 	startAppend := func() {
@@ -2859,6 +2957,12 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 				roots = true
 			}
 			decodeList(c, f.name)
+		case unionRoot:
+			if entry {
+				decodes.WriteString(f.rootEntry(""))
+				roots = true
+			}
+			decodeUnion(c, f.name)
 		case emptyContent:
 			if entry {
 				uses := useFunctions(c.uses, f.name)
@@ -2905,15 +3009,14 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	if decodes.Len() == 0 {
 		return nil, nil
 	}
-	// stages is the source of the helpers the rendered chains and listRoots
-	// call: the pattern rule where an integer chain, or a listRoot or chain
-	// with patterns, is rendered, integerPattern where an integer chain
+	// stages is the source of the helpers the rendered chains, listRoots and
+	// unionRoots call: the pattern rule where an integer chain, or a listRoot,
+	// unionRoot or chain with patterns, is rendered, integerPattern where an integer chain
 	// is, the bound rules where a chain's value stage calls a comparison or
 	// a float, temporal, stamp or duration chain has a bound stage, each comparison
-	// where one does, instant where timed or durationCompared holds,
-	// temporalValue and compareInstant where timed does, compareDuration
-	// where durationCompared does, and countDigits and its rules where one
-	// calls it.
+	// where one does, instant where timed or durationCompared holds, temporalValue and
+	// compareInstant where timed does, compareDuration where durationCompared does, and
+	// countDigits and its rules where one calls it.
 	var stages string
 	if pattern != "" || patterned {
 		imports = append(imports, "regexp", xsderrPath)
@@ -2975,11 +3078,11 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	return out, nil
 }
 
-// rootEntry renders the DecodeN of a simpleRoot or a listRoot: rootContent's
-// document stage, then decodeN, then, where entity is not empty, entity, the
-// statements testing v, decodeN's value, against r, rootContent's Reader, as
-// entityTest renders them; any of them failing being errUndecided with N's
-// zero value.
+// rootEntry renders the DecodeN of a simpleRoot, a listRoot or a unionRoot:
+// rootContent's document stage, then decodeN, then, where entity is not
+// empty, entity, the statements testing v, decodeN's value, against r,
+// rootContent's Reader, as entityTest renders them; any of them failing
+// being errUndecided with N's zero value.
 func (f fastFunc) rootEntry(entity string) string {
 	reader := "_"
 	if entity != "" {
@@ -3067,6 +3170,49 @@ func (c listRoot) decodeSource(n, item, parse string) (string, []string) {
 %[4]s	return v, nil
 }
 `, c.header, n, item, checks.String(), match.String()), imports
+}
+
+// unionSource renders the decodeN of c, a unionRoot whose type is n, the
+// chain of its i-th variant mapped by the function variants[i] and, where
+// c's type has an enumeration facet, its enumerationChain by
+// enumerations[i], "" where it has none, and c's patterns held by the
+// variables patterns names, in order. It maps the lexical by each variant's
+// function in basic-member order: the first whose error is nil is the ·active
+// basic member·'s (Datatypes §4.1.4 clause 2.3), and decodeN then matches the
+// lexical, normalized by that variant's whiteSpace stage, against each of
+// patterns (clause 1, cvc-pattern-valid), and tests its value by that
+// variant's enumeration function (clause 3, cvc-enumeration-valid), returning
+// N's zero value and the error of the first it fails, and otherwise that
+// value as its variant; a function whose error has an *xsderr.Error in its
+// chain is a member that does not accept the lexical, and decodeN tries the
+// next, but any other error is returned as it is, and every variant failing
+// so returns an error charging cvc-datatype-valid clause 2.3. No stage of a
+// chosen variant moves on to a later one.
+func (c unionRoot) unionSource(n string, variants, enumerations, patterns []string) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n\tvar zero %[2]s\n", c.header, n)
+	for i, v := range c.variants {
+		fmt.Fprintf(&b, "\tv%d, err := %s(lexical)\n\tif err == nil {\n", i, variants[i])
+		if len(patterns) > 0 {
+			switch v.whiteSpace() {
+			case collapseWS:
+				b.WriteString("\t\tnormalized := collapseWhiteSpace(lexical)\n")
+			case replaceWS:
+				b.WriteString("\t\tnormalized := replaceWhiteSpace(lexical)\n")
+			default:
+				b.WriteString("\t\tnormalized := lexical\n")
+			}
+		}
+		for _, p := range patterns {
+			fmt.Fprintf(&b, "\t\tif !%s.Match(normalized) {\n\t\t\treturn zero, xsderr.New(rulePatternValid, xsderr.Loc{}, %q, normalized)\n\t\t}\n", p, "%q matches no member of one of its union type's pattern facets, but cvc-pattern-valid requires one to match")
+		}
+		if enumerations[i] != "" {
+			fmt.Fprintf(&b, "\t\tif _, err := %s(lexical); err != nil {\n\t\t\treturn zero, err\n\t\t}\n", enumerations[i])
+		}
+		fmt.Fprintf(&b, "\t\treturn %s(v%d), nil\n\t}\n\tif _, rejected := xsderr.RuleOf(err); !rejected {\n\t\treturn zero, err\n\t}\n", v.name, i)
+	}
+	fmt.Fprintf(&b, "\t// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).\n\tconst ruleDatatypeValid xsderr.Rule = \"cvc-datatype-valid\"\n\treturn zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %q, lexical)\n}\n", "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one")
+	return b.String()
 }
 
 // elementOnlyEntry renders the DecodeN of c, an elementOnly whose j-th
@@ -4172,8 +4318,10 @@ func stagedHeader(name string, ls leafStages) string {
 // where the package doc's "# The Emitter seam" says the fast file
 // holds one: admissible gives decl a governing type, and, under b, listRootOf
 // admits it as a simple type of {variety} list, simpleRootOf as any other
-// simple type, each with an identity role neither idIdentity nor
-// idrefIdentity, which that section declines at a document element, or, where
+// simple type but one of {variety} union, each with an identity role neither
+// idIdentity nor idrefIdentity, which that section declines at a document
+// element, unionRootOf as one of {variety} union whose every variant's role is
+// noIdentity, which that section's union bullet requires, or, where
 // it is a complex type, emptyContentOf as one of {variety} empty,
 // wildcardContentOf as one whose content is a sequence of one wildcard
 // particle, soleWildcard's shape, choiceContentOf as one whose content is an
@@ -4201,6 +4349,16 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 			var root listRoot
 			root, c, err = e.listRootOf(decl, t, b, base, name)
 			c = rootRole(c, root.item.identity(), fastdecline.RootListItemID, fastdecline.RootListItemIDREF)
+			content = root
+		case xsd.Union:
+			var root unionRoot
+			root, c, err = e.unionRootOf(decl, t, b, base, name)
+			for _, v := range root.variants {
+				c = rootRole(c, v.identity(), fastdecline.UnionMemberID, fastdecline.UnionMemberIDREF)
+				if c == 0 && v.identity() == entityIdentity {
+					c = fastdecline.UnionMemberENTITY
+				}
+			}
 			content = root
 		default:
 			var root simpleRoot
@@ -4441,6 +4599,286 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 	steps[last] = "then " + steps[last]
 	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(base, decl.Loc()), commentLines("It "+strings.Join(steps, ", ")+"."))
 	return listRoot{header: header, item: ls, checks: checks, patterns: patterns}, 0, nil
+}
+
+// unionRootOf returns the unionRoot of st, a simple type of {variety} union
+// governing the top-level element declaration decl, whose type the walk named
+// name, where the package doc's "# The Emitter seam" admits st: it has a
+// basic member, by goshape.BasicMembers' walk, the one unionType names the
+// variants by; facetedMember finds no facet on a union among its {member type
+// definitions}, whose stages that walk does not keep; no basic member is a
+// list, and atomicLeaf admits each under b, whatever its identity role, which
+// fastFunction tests, a member atomicLeaf declines declining st on
+// atomicLeaf's Condition; patternOf compiles each of its pattern facets;
+// unionEnumerationOf folds its enumeration facet; and any other facet kind,
+// an assertion among them, declines st. Each variant's name is the one
+// unionType stored in e.unions, whose miss is an error, since the walk names
+// every union type a top-level declaration it reaches has. Its header names
+// decl and its Loc, rendered against base, and st, and states the steps
+// unionSource renders.
+func (e *emitter) unionRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (unionRoot, fastdecline.Condition, error) {
+	members, err := goshape.BasicMembers(e.schema, st)
+	if err != nil {
+		return unionRoot{}, 0, err
+	}
+	if len(members) == 0 {
+		return unionRoot{}, fastdecline.UnionNoMember, nil
+	}
+	faceted, err := facetedMember(e.schema, st)
+	if err != nil {
+		return unionRoot{}, 0, err
+	}
+	if faceted {
+		return unionRoot{}, fastdecline.UnionMemberFacets, nil
+	}
+	names, claimed := e.unions[st]
+	if !claimed {
+		return unionRoot{}, 0, fmt.Errorf("simple type %s at %s: the walk claimed no variant names for the union", typeName(st), st.Loc())
+	}
+	var root unionRoot
+	for i, m := range members {
+		variety, err := m.Variety(e.schema)
+		if err != nil {
+			return unionRoot{}, 0, err
+		}
+		// {variety} is a closed sum, so the assertion is STYLE T2's sealed-sum
+		// exception.
+		if _, isList := variety.(xsd.List); isList {
+			return unionRoot{}, fastdecline.UnionListMember, nil
+		}
+		ls, c, err := e.atomicLeaf(m, b)
+		if err != nil || c != 0 {
+			return unionRoot{}, c, err
+		}
+		root.variants = append(root.variants, unionVariant{name: names.variants[i], leafStages: ls})
+	}
+	eff, err := st.EffectiveFacets(e.schema)
+	if err != nil {
+		return unionRoot{}, 0, err
+	}
+	for _, ef := range eff {
+		switch ef.Facet().Kind() {
+		case xsd.FacetPattern:
+			re, c := patternOf(ef.Facet().Values())
+			if c != 0 {
+				return unionRoot{}, c, nil
+			}
+			root.patterns = append(root.patterns, re)
+		case xsd.FacetEnumeration:
+			forms, c, err := e.unionEnumerationOf(root.variants, members, ef.Facet(), b)
+			if err != nil || c != 0 {
+				return unionRoot{}, c, err
+			}
+			for i := range root.variants {
+				root.variants[i].members = forms[i]
+			}
+		default:
+			return unionRoot{}, fastdecline.UnionFacet, nil
+		}
+	}
+	steps := []string{"maps a lexical of " + typeName(st) + " to a " + name + " by the first of its basic members' chains, in basic-member order, that accepts it"}
+	if len(root.patterns) > 0 {
+		steps = append(steps, "matches it, normalized by that chain's whiteSpace stage, against its type's pattern facets")
+	}
+	if root.enumerated() {
+		steps = append(steps, "tests that value against its type's enumeration facet")
+	}
+	if len(steps) > 1 {
+		steps[len(steps)-1] = "then " + steps[len(steps)-1]
+	}
+	root.header = fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(base, decl.Loc()), commentLines("It "+strings.Join(steps, ", ")+"."))
+	return root, 0, nil
+}
+
+// facetedMember reports whether a union among the {member type definitions}
+// of st, a union type, or among theirs at any depth, has a facet in its
+// {facets}, a pattern or an enumeration a restriction of a union declares
+// (cos-applicable-facets), which that member's own dispatch tests (Datatypes
+// §4.1.4 clause 2.3) and goshape.BasicMembers' walk, replacing the member by
+// its basic members, does not keep. The walk carries no cycle guard (STYLE
+// D4): no union reaches itself through its members (cos-st-restricts clause
+// 3.3). {variety} is a closed sum, so the assertion is STYLE T2's sealed-sum
+// exception.
+func facetedMember(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
+	members, err := st.Members(schema)
+	if err != nil {
+		return false, err
+	}
+	for _, m := range members {
+		variety, err := m.Variety(schema)
+		if err != nil {
+			return false, err
+		}
+		if _, isUnion := variety.(xsd.Union); !isUnion {
+			continue
+		}
+		eff, err := m.EffectiveFacets(schema)
+		if err != nil {
+			return false, err
+		}
+		if len(eff) > 0 {
+			return true, nil
+		}
+		faceted, err := facetedMember(schema, m)
+		if err != nil || faceted {
+			return faceted, err
+		}
+	}
+	return false, nil
+}
+
+// unionEnumerationOf returns the members of f, the enumeration facet in the
+// {facets} of a union type whose basic members are members, variants being
+// their variants in the same order, as each variant's enumeration stage
+// compares with them: forms[i] the canonical forms, in {value} order, of the
+// members whose ·primitive· is members[i]'s, so that a value of variant i
+// matches a member read in its own ·primitive· value space as codec's runtime
+// path reads both (Datatypes §2.2.1, §2.2.2, §4.3.5.4). Each member is read
+// under its own ·active basic member·, the first of members the ValidDefault
+// of value.NewValueSpace(b) decides it valid against, as src-enumeration-value
+// reads a member under the union: its lexical normalized by
+// value.ApplyWhiteSpace under that member, mapped by the Parse of the mapping
+// b gives that member's {primitive type definition}, and folded by that
+// mapping's Canonical, as package value's readAtomic reads it; the form is
+// then each variant's of that primitive, admitted by the test
+// enumerationChain's stage type sets it: a canonical integer, a canonical
+// decimal, any string, or, for a stage mapping forms through the variant's
+// Emitter, parsedBy's test of the variant's own governing mapping. Its
+// Condition, the zero one where it folds every member, is the first failing
+// test's where f has no member, which no schema document yields, where a
+// variant's chain has no enumeration stage, where a member's validity is
+// undecided or no member accepts it, where its primitive has no mapping or
+// that mapping no Canonical, where that mapping refuses it or its Canonical
+// refuses its value, or where a variant's stage does not admit its form: that
+// declines the fast function, never fails Generate, since codec.Decode, not
+// Generate, answers for the type. Its error is a fault reading a member.
+func (e *emitter) unionEnumerationOf(variants []unionVariant, members []*xsd.SimpleType, f xsd.Facet, b value.Backend) ([][]string, fastdecline.Condition, error) {
+	enumerated, _ := f.EnumerationMembers()
+	if len(enumerated) == 0 {
+		return nil, fastdecline.UnionEnumEmpty, nil
+	}
+	primitives := make([]*xsd.SimpleType, len(members))
+	admits := make([]func(form string) fastdecline.Condition, len(members))
+	for i, m := range members {
+		chain, ok := enumerationChain(variants[i].leafStages, nil)
+		if !ok {
+			return nil, fastdecline.UnionEnumVariant, nil
+		}
+		primitive, err := m.Primitive(e.schema)
+		if err != nil {
+			return nil, 0, err
+		}
+		primitives[i] = primitive
+		// chainStages is a closed sum, so the switch is STYLE T2's sealed-sum
+		// exception.
+		switch chain.stages.(type) {
+		case integerStages:
+			admits[i] = canonicalIntegerForm
+		case decimalStages:
+			admits[i] = canonicalDecimalForm
+		case stringStages:
+			admits[i] = anyForm
+		default:
+			governing, _, err := value.GoverningMapping(b, e.schema, m)
+			if err != nil {
+				return nil, 0, err
+			}
+			admits[i] = parsedBy(governing)
+		}
+	}
+	space := value.NewValueSpace(b)
+	forms := make([][]string, len(members))
+	for _, em := range enumerated {
+		active := -1
+		for i, m := range members {
+			cause, decided := space.ValidDefault(e.schema, m, xsd.NewValueConstraint(xsd.ValueFixed, em.Lexical(), nil, nil))
+			if !decided {
+				return nil, fastdecline.UnionEnumUndecided, nil
+			}
+			if cause == nil {
+				active = i
+				break
+			}
+		}
+		if active < 0 {
+			return nil, fastdecline.UnionEnumInvalid, nil
+		}
+		normalized, err := value.ApplyWhiteSpace(e.schema, members[active], em.Lexical())
+		if err != nil {
+			return nil, 0, err
+		}
+		pm, ok := b.Mapping(primitives[active].Name())
+		if !ok {
+			return nil, fastdecline.UnionEnumNoMapping, nil
+		}
+		if pm.Canonical == nil {
+			return nil, fastdecline.UnionEnumNoCanonical, nil
+		}
+		v, err := pm.Parse(normalized, nil)
+		if err != nil {
+			//nolint:nilerr // an enumeration member its primitive's mapping refuses declines the fast function: the runtime path still decides the type.
+			return nil, fastdecline.UnionEnumUnparsed, nil
+		}
+		form, err := pm.Canonical(v)
+		if err != nil {
+			//nolint:nilerr // a member of no canonical form a stage compares with declines the fast function: the runtime path still decides the type.
+			return nil, fastdecline.UnionEnumCanonicalRefused, nil
+		}
+		for i := range members {
+			if primitives[i] != primitives[active] {
+				continue
+			}
+			if admits[i](form) != 0 {
+				return nil, fastdecline.UnionEnumForm, nil
+			}
+			forms[i] = append(forms[i], form)
+		}
+	}
+	return forms, 0, nil
+}
+
+// enumerationChain returns the chain renderFast runs on the lexical a
+// unionVariant's chain ls accepted to test its value against members, the
+// canonical forms of the variant's members of its union's enumeration facet,
+// ok true: ls's leaf and whiteSpace stage, no pattern stage, and one
+// enumeration stage, of the type ls's chain tests an enumeration facet with,
+// by its chainStages where ls's integer, string and stamp chains carry one
+// whatever their facets, and by its leaf's target otherwise: an enumeration of
+// decimal stages over big.Rat, an instantEnumeration of temporal stages over
+// a date or time datatype struct, and a mappedEnumeration of duration stages
+// over xs:duration's datatype struct, of binary stages over []byte and of
+// float stages over float32 and float64. Its stage holding no member fails
+// every value, as each of those stages' docs states. ok is false for any
+// other ls, bool's and xs:dayTimeDuration's and xs:yearMonthDuration's
+// datatype structs', which have no enumeration stage. chainStages is a closed
+// sum, so its switch is STYLE T2's sealed-sum exception.
+func enumerationChain(ls leafStages, members []string) (leafStages, bool) {
+	chain := leafStages{leaf: ls.leaf}
+	target := ls.leaf.target
+	switch s := ls.stages.(type) {
+	case integerStages:
+		chain.stages = integerStages{pattern: s.pattern, stages: []valueStage{enumeration{members: members}}}
+	case stringStages:
+		chain.stages = stringStages{whiteSpace: s.whiteSpace, stages: []stringStage{stringEnumeration{members: members}}}
+	case stampStages:
+		chain.stages = stampStages{stages: []temporalStage{instantEnumeration{members: members}}}
+	default:
+		switch {
+		case target == reflect.TypeFor[big.Rat]():
+			chain.stages = decimalStages{stages: []valueStage{enumeration{members: members}}}
+		case temporal(target):
+			chain.stages = temporalStages{stages: []temporalStage{instantEnumeration{members: members}}}
+		case durationStruct(target):
+			chain.stages = durationStages{stages: []durationStage{mappedEnumeration{members: members}}}
+		case target == reflect.TypeFor[[]byte]():
+			chain.stages = binaryStages{stages: []binaryStage{mappedEnumeration{members: members}}}
+		case target == reflect.TypeFor[float32](), target == reflect.TypeFor[float64]():
+			chain.stages = floatStages{stages: []floatStage{mappedEnumeration{members: members}}}
+		default:
+			return leafStages{}, false
+		}
+	}
+	return chain, true
 }
 
 // facetKinds returns the facet of each of stages, a listRoot's checks or a
@@ -6230,22 +6668,23 @@ var canonicalInteger = regexp.MustCompile(`^(0|-?[1-9][0-9]*)$`)
 var canonicalDecimal = regexp.MustCompile(`^(0|-?[1-9][0-9]*|-?(0|[1-9][0-9]*)\.[0-9]*[1-9])$`)
 
 // canonicalIntegerForm is foldBound's and foldMembers' canonical for an
-// integer chain: canonicalInteger's MatchString, NotCanonicalInteger where it
-// does not match.
+// integer chain, and unionEnumerationOf's for an integer variant:
+// canonicalInteger's MatchString, NotCanonicalInteger where it does not
+// match.
 func canonicalIntegerForm(form string) fastdecline.Condition {
 	return unless(canonicalInteger.MatchString(form), fastdecline.NotCanonicalInteger)
 }
 
 // canonicalDecimalForm is foldBound's and foldMembers' canonical for a decimal
-// chain: canonicalDecimal's MatchString, NotCanonicalDecimal where it does not
-// match.
+// chain, and unionEnumerationOf's for a decimal variant: canonicalDecimal's
+// MatchString, NotCanonicalDecimal where it does not match.
 func canonicalDecimalForm(form string) fastdecline.Condition {
 	return unless(canonicalDecimal.MatchString(form), fastdecline.NotCanonicalDecimal)
 }
 
-// anyForm is foldMembers' canonical for a stringEnumeration, whose stage
-// writes each member as a Go string literal, which spells every string: it
-// admits every form.
+// anyForm is foldMembers' and unionEnumerationOf's canonical for a
+// stringEnumeration, whose stage writes each member as a Go string
+// literal, which spells every string: it admits every form.
 func anyForm(string) fastdecline.Condition { return 0 }
 
 // foldBound folds the {value} of ef, a bound facet in st's {facets}, to the

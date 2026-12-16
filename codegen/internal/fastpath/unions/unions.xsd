@@ -1,0 +1,106 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="urn:unions" targetNamespace="urn:unions"
+           elementFormDefault="qualified">
+  <xs:element name="intOrBool">
+    <xs:simpleType>
+      <xs:union memberTypes="xs:int xs:boolean"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="stringOrInt">
+    <xs:simpleType>
+      <xs:union memberTypes="xs:string xs:int"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="tokenOrString">
+    <xs:simpleType>
+      <xs:union memberTypes="xs:token xs:string"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:simpleType name="small">
+    <xs:restriction base="xs:int">
+      <xs:maxInclusive value="3"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="smallOrString">
+    <xs:simpleType>
+      <xs:union memberTypes="small xs:string"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="secondOnly">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:int xs:string"/>
+        </xs:simpleType>
+        <xs:enumeration value="abc"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="digits">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:int xs:boolean"/>
+        </xs:simpleType>
+        <xs:pattern value="[0-9]+"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="intOrDecimal">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:int xs:decimal"/>
+        </xs:simpleType>
+        <xs:enumeration value="1.0"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="stringFive">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:string xs:int"/>
+        </xs:simpleType>
+        <xs:pattern value="5"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="intFive">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:int xs:string"/>
+        </xs:simpleType>
+        <xs:pattern value="5"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="integerOrString">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:integer xs:string"/>
+        </xs:simpleType>
+        <xs:enumeration value="07"/>
+        <xs:enumeration value=" abc "/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="mixed">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:date xs:dateTimeStamp xs:duration xs:hexBinary xs:float xs:normalizedString"/>
+        </xs:simpleType>
+        <xs:enumeration value="2000-01-01"/>
+        <xs:enumeration value="2000-01-01T00:00:00Z"/>
+        <xs:enumeration value="P1Y"/>
+        <xs:enumeration value="0a"/>
+        <xs:enumeration value="1.5"/>
+        <xs:enumeration value="z&#9;z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+</xs:schema>
