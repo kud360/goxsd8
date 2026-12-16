@@ -436,7 +436,7 @@ func (rc restrictionCheck) checkBoundAgainstBase(b Backend, r xsd.TypeResolver, 
 // matches every pattern step (§4.3.4), and nothing here decides that, so the
 // pattern facets are never built and a {value} only a base pattern excludes is
 // accepted (#4783). GAP(value): the base's assertions facets restrict it
-// (§4.3.15), and no XPath engine is held here, so they are never evaluated and a
+// (§4.3.13), and no XPath engine is held here, so they are never evaluated and a
 // {value} only a base assertion excludes is accepted (#1042). GAP(value): a
 // precisionDecimal base's maxScale and minScale facets restrict it
 // (xsd-precisionDecimal.md cvc-maxScale-valid, cvc-minScale-valid), and they are
