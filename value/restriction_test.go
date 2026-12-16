@@ -637,6 +637,17 @@ func TestEnumerationRestrictionSkipsFacetPreconditionFault(t *testing.T) {
 	}
 }
 
+// TestBoundInBaseFacetsSkipsFacetPreconditionFault pins the same skip for
+// checkBoundInBaseFacets: a base totalDigits facet over intBackend's values,
+// which are not DigitCounted, is a precondition fault of the base, so an own
+// maxInclusive is not charged cos-st-restricts against it.
+func TestBoundInBaseFacetsSkipsFacetPreconditionFault(t *testing.T) {
+	base, b := restrictionBase(t, xsd.NewFacet(xsd.FacetTotalDigits, []string{"1"}, false))
+	if err := restrict(t, b, base, bound(xsd.FacetMaxInclusive, "50")); err != nil {
+		t.Fatalf("CheckFacetRestriction over a base with an inapplicable totalDigits = %v, want nil (skip, not re-charge)", err)
+	}
+}
+
 // notationBackend maps xs:NOTATION to a parse that accepts any lexical, as a
 // leaf mapping holding no schema does.
 type notationBackend struct{}
