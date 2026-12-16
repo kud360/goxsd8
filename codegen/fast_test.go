@@ -1382,7 +1382,8 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // the member 1.5 of xs:int's ·primitive·, which its enumeration stage does
 // not admit. key carries a key, pic a particle carrying a unique, and each
 // other element from uch on a unique declining on its row's Condition: uch
-// over a choice's child, uwc over a wildcard wrapper's, usu and ufu with a
+// over a choice's child, uwc, uwm and uwl over a skip, a strict and a lax
+// wildcard wrapper's, the strict one matching ok, usu and ufu with a
 // selector and a field of the Wildcard *:c, which icpath does not compile,
 // ufn with a field selecting a repeated child, ufc one selecting the complex
 // document element, ufx one selecting xsi:schemaLocation, ufw one selecting
@@ -1430,6 +1431,8 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="pic"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"><xs:unique name="i0"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="uch"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/></xs:choice></xs:complexType><xs:unique name="i1"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="uwc"><xs:complexType><xs:sequence><xs:any processContents="skip"/></xs:sequence></xs:complexType><xs:unique name="i2"><xs:selector xpath="*"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="uwm"><xs:complexType><xs:sequence><xs:any processContents="strict"/></xs:sequence></xs:complexType><xs:unique name="i19"><xs:selector xpath="*"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="uwl"><xs:complexType><xs:sequence><xs:any processContents="lax"/></xs:sequence></xs:complexType><xs:unique name="i20"><xs:selector xpath="*"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="usu" type="xs:boolean"><xs:unique name="i3"><xs:selector xpath="*:c"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="ufu" type="xs:boolean"><xs:unique name="i4"><xs:selector xpath="."/><xs:field xpath="*:c"/></xs:unique></xs:element>
   <xs:element name="ufn"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="i5"><xs:selector xpath="."/><xs:field xpath="c"/></xs:unique></xs:element>
@@ -1490,6 +1493,8 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "pic"}, Condition: fastdecline.ParticleIdentityConstraints},
 		{Element: xsd.QName{Local: "uch"}, Condition: fastdecline.UniqueChoice},
 		{Element: xsd.QName{Local: "uwc"}, Condition: fastdecline.UniqueWildcard},
+		{Element: xsd.QName{Local: "uwm"}, Condition: fastdecline.UniqueWildcard},
+		{Element: xsd.QName{Local: "uwl"}, Condition: fastdecline.UniqueWildcard},
 		{Element: xsd.QName{Local: "usu"}, Condition: fastdecline.UniqueSelectorUncompiled},
 		{Element: xsd.QName{Local: "ufu"}, Condition: fastdecline.UniqueFieldUncompiled},
 		{Element: xsd.QName{Local: "ufn"}, Condition: fastdecline.UniqueFieldNodes},
