@@ -315,13 +315,13 @@ var boundKinds = []xsd.FacetKind{
 }
 
 // TestBoundMembershipImpliesRestriction pins the invariant that lets
-// checkBoundAgainstBase charge §4.3.7.2–§4.3.10.2 membership only for an
-// Incomparable pair: over all 48 (derived kind, base kind, ordered ord)
-// triples, a derived {value} the base bound excludes from its value space
-// (boundFacet.violates, the cvc-*-valid predicate) is one
-// boundRestrictionViolates already rejects, except a derived maxExclusive
-// (minExclusive) Equal to the base's maxExclusive (minExclusive), which
-// §4.3.8/§4.3.9 admit and the SCC must accept.
+// checkBoundAgainstBase charge §4.3.7.2–§4.3.10.2 membership against a base
+// bound facet only for an Incomparable pair: over all 48 (derived kind,
+// base kind, ordered ord) triples, a derived {value} the base bound
+// excludes from its value space (boundFacet.violates, the cvc-*-valid
+// predicate) is one boundRestrictionViolates already rejects, except a
+// derived maxExclusive (minExclusive) Equal to the base's maxExclusive
+// (minExclusive), which §4.3.8/§4.3.9 admit and the SCC must accept.
 func TestBoundMembershipImpliesRestriction(t *testing.T) {
 	triples := 0
 	for _, derived := range boundKinds {

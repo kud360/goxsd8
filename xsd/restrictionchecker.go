@@ -32,11 +32,13 @@ package xsd
 // *[github.com/kud360/goxsd8/xsderr.Error] carrying the specific per-facet rule
 // ID — cos-st-restricts for applicability, the per-facet Schema Component
 // Constraint (minInclusive valid restriction §4.3.10.4, enumeration valid
-// restriction §4.3.5.5, …) for the value-space clauses — which finalize returns
-// verbatim as the schema's rejection. Nobody should implement either interface
-// against the other's contract; the two agree on one point only, that a fault
-// the implementation cannot judge is never a rejection, and here that is spelled
-// as a nil error rather than as a third answer.
+// restriction §4.3.5.5, …) for the value-space clauses, and cos-st-restricts
+// for a value-space clause no per-facet constraint states, such as a bound
+// facet's {value} outside the {base type definition}'s value space — which
+// finalize returns verbatim as the schema's rejection. Nobody should implement
+// either interface against the other's contract; the two agree on one point
+// only, that a fault the implementation cannot judge is never a rejection, and
+// here that is spelled as a nil error rather than as a third answer.
 //
 // Install one with [SchemaBuilder.FinalizeWith]. A Schema finalized through
 // plain [SchemaBuilder.Finalize] carries no checker and these clauses go

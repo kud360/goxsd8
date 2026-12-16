@@ -199,12 +199,12 @@
 // cos-st-restricts (§3.16.6.2) — the atomic applicability clause, whose
 // per-primitive applicable sets come from a generated table, and the bound
 // and enumeration {value} constraints, which need a value space. That one is
-// REJECT-CAPABLE: it answers with an error carrying a per-facet rule ID,
+// REJECT-CAPABLE: it answers with an error carrying the rule ID its doc names,
 // which finalize returns as the schema's rejection, so bundling it with the
 // fail-open comparisons would make an incoherent capability mix
 // representable. Finalize puts every simple type the assembled schema
-// reaches to it, anonymous inline ones included;
-// builtin.NewRestrictionChecker is the implementation the parser installs.
+// reaches to it, anonymous inline ones included; builtin.NewRestrictionChecker
+// is the implementation the parser installs.
 //
 // Both capabilities' methods take a TypeResolver and none may store one: a
 // simple type's {base type definition} may be deferred by name, so every
