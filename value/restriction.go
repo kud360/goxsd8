@@ -365,9 +365,9 @@ func (rc restrictionCheck) checkBoundRestrictions(r xsd.TypeResolver) error {
 // definition}'s value space, and no derived bound {value} is tested against
 // them, so a {value} only one of those excludes is accepted. The withheld
 // value is this function's error, read only by checkBoundRestrictions and so
-// by CheckFacetRestriction, whose one caller in the module is builtin's
-// checkSimpleTypeRestriction, which charges an error PRESENT; the direction is
-// fail-open. (#4768)
+// by CheckFacetRestriction, whose one non-test caller is builtin's
+// checkSimpleTypeRestriction, the xsd.SimpleTypeRestrictionChecker xsd's
+// finalize charges on an error PRESENT, so the direction is fail-open. (#4768)
 func (rc restrictionCheck) checkBoundAgainstBase(r xsd.TypeResolver, own xsd.Facet, rule xsderr.Rule, ownV Ordered) error {
 	baseEff, err := rc.base.EffectiveFacets(r)
 	if err != nil {
