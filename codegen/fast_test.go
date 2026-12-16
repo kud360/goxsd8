@@ -64,6 +64,26 @@ var fastGoldens = []struct {
 	{"wildcards", filepath.Join("internal", "fastpath", "wildcards"), strict.New()},
 	{"choices", filepath.Join("internal", "fastpath", "choices"), strict.New()},
 	{"unions", filepath.Join("internal", "fastpath", "unions"), strict.New()},
+	{"unionfaults", filepath.Join("internal", "fastpath", "unionfaults"), faultingBool()},
+}
+
+// faultingBoolFunction is the bool function of faultingBool's Emitter: a
+// plain error, a conversion fault the value.Emitter contract admits, on each
+// lexical xs:boolean's Parse accepts once collapsed, and an *xsderr.Error,
+// a rejection, on every other.
+const faultingBoolFunction = "func(lexical []byte) (bool, error) {\n\tswitch string(lexical) {\n\tcase \"true\", \"false\", \"1\", \"0\":\n\t\treturn false, errors.New(\"no bool reads maybe\")\n\t}\n\t// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).\n\tconst ruleDatatypeValid xsderr.Rule = \"cvc-datatype-valid\"\n\treturn false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, \"%q is no boolean\", lexical)\n}"
+
+// faultingBool is strict but for xs:boolean, whose Mapping keeps strict's
+// Parse, renders every value "maybe" by its Canonical, and has a fixedEmitter
+// of faultingBoolFunction: the backend unionfaults' differential_test.go
+// states again, under which a union's variant chain returns an error that is
+// no rejection.
+func faultingBool() value.Backend {
+	return value.Override(strict.New(), editedBackend{"boolean", func(m value.Mapping) value.Mapping {
+		m = canonicalOf("maybe")(m)
+		m.Emitter = fixedEmitter{faultingBoolFunction, []string{"errors", "github.com/kud360/goxsd8/xsderr"}}
+		return m
+	}})
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -139,11 +159,12 @@ func (b emitterBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 // editedBackend is a value.Backend mapping the builtin local alone, where
 // strict maps it, with strict's Mapping for it, Emitter included, as edit
 // changes it; a type strict leaves to a primitive's mapping, xs:int among
-// them, is edited through that primitive's local. It differs
-// from emitterBackend, which replaces the Emitter alone, in changing Parse or
-// Canonical under a kept Emitter, a Mapping the value.Mapping doc forbids
-// building and the only one that reaches enumStageOf's declines a strict
-// item's Emitter does not reach first.
+// them, is edited through that primitive's local. It differs from
+// emitterBackend, which replaces the Emitter alone, in changing Parse or
+// Canonical under a kept Emitter, or under a replaced one as faultingBool's
+// edit does, a Mapping the value.Mapping doc forbids building and the only
+// one that reaches enumStageOf's declines a strict item's Emitter does not
+// reach first.
 type editedBackend struct {
 	local string
 	edit  func(value.Mapping) value.Mapping
@@ -189,6 +210,29 @@ func canonicalBy(canonical func(value.Value) (string, error)) func(value.Mapping
 // value.
 func canonicalOf(form string) func(value.Mapping) value.Mapping {
 	return canonicalBy(func(value.Value) (string, error) { return form, nil })
+}
+
+// opaque is a value Parse wraps by unordered: it carries no value.Ordered,
+// nor any other method a facet reads a value by, so a facet that reads it
+// faults, which is no verdict.
+type opaque struct{ v value.Value }
+
+// unordered is an edit of a Mapping whose Parse wraps each value it gives in
+// an opaque and whose Canonical unwraps an opaque before writing it as
+// before.
+func unordered(m value.Mapping) value.Mapping {
+	parse, canonical := m.Parse, m.Canonical
+	m.Parse = func(l string, ctx value.Context) (value.Value, error) {
+		v, err := parse(l, ctx)
+		return opaque{v}, err
+	}
+	m.Canonical = func(v value.Value) (string, error) {
+		if o, ok := v.(opaque); ok {
+			return canonical(o.v)
+		}
+		return canonical(v)
+	}
+	return m
 }
 
 // leadingZero is an edit of strict's xs:decimal Mapping whose Canonical
@@ -1368,11 +1412,15 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 // Condition. u restricts xs:date and is mapped by strict's xs:date mapping
 // under its own name, so its chain and its validity leave xs:date's own
 // mapping, which reads the member in its ·primitive·, the one each row edits
-// or leaves unmapped.
+// or leaves unmapped. small restricts xs:int, which atomicLeaf admits under
+// unordered's xs:decimal mapping, while the member's validity against small
+// is undecided under it: a facet of small's chain that reads a value faults
+// on the member's opaque.
 func TestFastDeclinesUnionEnumeration(t *testing.T) {
 	date, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "date"})
 	u := namedBackend{xsd.QName{Local: "u"}, date}
 	const userDate = `<xs:simpleType name="u"><xs:restriction base="xs:date"/></xs:simpleType>`
+	const small = `<xs:simpleType name="small"><xs:restriction base="xs:int"><xs:maxInclusive value="3"/></xs:restriction></xs:simpleType>`
 	union := func(members, member string) string {
 		return `<xs:element name="e"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="` + members + `"/></xs:simpleType><xs:enumeration value="` + member + `"/></xs:restriction></xs:simpleType></xs:element>`
 	}
@@ -1387,6 +1435,7 @@ func TestFastDeclinesUnionEnumeration(t *testing.T) {
 		{"primitive refuses", userDate + union("u", "2000-01-01"), value.Override(value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01")}), u), fastdecline.UnionEnumUnparsed},
 		{"Canonical refuses", userDate + union("u", "2000-01-01"), value.Override(value.Override(strict.New(), editedBackend{"date", refused}), u), fastdecline.UnionEnumCanonicalRefused},
 		{"no member accepts", union("xs:int", "1"), value.Override(strict.New(), editedBackend{"decimal", refusing("1")}), fastdecline.UnionEnumInvalid},
+		{"validity undecided", small + union("small xs:string", "2"), value.Override(strict.New(), editedBackend{"decimal", unordered}), fastdecline.UnionEnumUndecided},
 	} {
 		schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
 		got, err := fastdecline.Declines(schema, tc.backend)
