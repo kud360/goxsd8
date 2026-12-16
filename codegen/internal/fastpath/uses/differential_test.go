@@ -4,6 +4,7 @@ import (
 	"errors"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 	"unicode/utf8"
 
@@ -375,7 +376,9 @@ func allocsOf[T any](schema *xsd.Schema, decode func([]byte) (T, error), data []
 
 // TestDecodeAllocs pins each entry's allocations on one document of its
 // declaration at the figure its row holds, below codec.Decode's on the same
-// document.
+// document. Each document declares one namespace: a second declaration on a
+// tag costs xmltree's bindingsOf one allocation more under go1.26.11 than
+// under go1.26.0, whose compiler backs its first append on the stack (#4710).
 func TestDecodeAllocs(t *testing.T) {
 	schema := parseSchema(t)
 	for _, tc := range []struct {
@@ -388,8 +391,11 @@ func TestDecodeAllocs(t *testing.T) {
 		{"req", reqTag + ` r="y" k="x"><a>1</a><a>2</a></req>`, func(s *xsd.Schema, d []byte) (float64, float64) { return allocsOf(s, DecodeReq, d) }, 59},
 		{"reqs", reqsTag + ` r="x" s="y"><a>1</a><a>2</a></reqs>`, func(s *xsd.Schema, d []byte) (float64, float64) { return allocsOf(s, DecodeReqs, d) }, 58},
 		{"wild", wildTag + ` k="u" x="1"><a>1</a><a>2</a></wild>`, func(s *xsd.Schema, d []byte) (float64, float64) { return allocsOf(s, DecodeWild, d) }, 59},
-		{"laxWild", laxTag + ` xmlns:u="urn:uses" u:g="1"><a>1</a><a>2</a></laxWild>`, func(s *xsd.Schema, d []byte) (float64, float64) { return allocsOf(s, DecodeLaxWild, d) }, 61},
+		{"laxWild", `<u:laxWild xmlns:u="urn:uses" u:g="1"><u:a>1</u:a><u:a>2</u:a></u:laxWild>`, func(s *xsd.Schema, d []byte) (float64, float64) { return allocsOf(s, DecodeLaxWild, d) }, 61},
 	} {
+		if n := strings.Count(tc.doc, "xmlns"); n != 1 {
+			t.Fatalf("%s: %s declares %d namespaces, want 1", tc.name, tc.doc, n)
+		}
 		fast, runtime := tc.allocs(schema, []byte(tc.doc))
 		if fast != tc.want || fast >= runtime {
 			t.Errorf("%s: %v allocs/run, want %v, below codec.Decode's %v", tc.name, fast, tc.want, runtime)
