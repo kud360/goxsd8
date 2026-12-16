@@ -923,6 +923,29 @@ func TestParseDateLeapDay(t *testing.T) {
 	}
 }
 
+// TestZoneStageMessage pins the message of each polarity of the
+// explicitTimezone stage, which TestDecode's rows, comparing rules, leave
+// unread: zoneRequiredDateTime's decodeN on a timezone-less value names
+// clause 1, and zoneProhibitedDateTime's on a zoned one clause 2, each an
+// *xsderr.Error of cvc-explicitTimezone-valid whose Msg quotes the
+// normalized lexical first.
+func TestZoneStageMessage(t *testing.T) {
+	for _, tc := range []struct {
+		decode  func([]byte) (any, error)
+		lexical string
+		want    string
+	}{
+		{func(b []byte) (any, error) { return decodeZoneRequiredDateTime(b) }, " 2000-01-01T00:00:00 ", `"2000-01-01T00:00:00" has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required`},
+		{func(b []byte) (any, error) { return decodeZoneProhibitedDateTime(b) }, "2000-01-01T00:00:00Z", `"2000-01-01T00:00:00Z" has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited`},
+	} {
+		_, err := tc.decode([]byte(tc.lexical))
+		var xe *xsderr.Error
+		if !errors.As(err, &xe) || xe.Rule != "cvc-explicitTimezone-valid" || xe.Msg != tc.want {
+			t.Errorf("decode(%q) = %v, want an *xsderr.Error of cvc-explicitTimezone-valid whose Msg is %s", tc.lexical, err, tc.want)
+		}
+	}
+}
+
 // disagreements fails, and counts one, where el's decodeN and codec.Decode
 // on lexical's document disagree: a value disagreement where one accepts it
 // and the other does not or both do with values reflect.DeepEqual tells
