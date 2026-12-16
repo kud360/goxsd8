@@ -1457,16 +1457,16 @@
 // that basic member's enumeration stage compares a value with its own members (above), so xs:int's 1 equals the member
 // 1.0 read under xs:decimal, and a value of a basic member no member of whose primitive the enumeration holds fails it.
 //
-// The fast file holds each Emitter's function, an Emit or an EmitAppend one, once as its own function however many fast
+// The fast file holds each Emitter's function, an Emit, EmitScoped or EmitAppend one, once as its own function however many fast
 // functions call it, under the file's one import block. So an Emitter's function counts as one its Emitter does not emit
 // where one of its import paths shares a package name, read as the path's last element or, where that element is v followed
 // by digits, the element before it, with a different path that the function itself imports or that a function reached before
 // it imports. Functions are reached declaration by declaration in document order, and within a declaration given a fast
-// function first each Emit function of its leaf types, its nested types', attribute uses', an {attribute wildcard}'s
+// function first each Emit or EmitScoped function of its leaf types, its nested types', attribute uses', an {attribute wildcard}'s
 // declared matches' and a wildcard wrapper's matches' included, in the order its decode functions call them, then each
 // EmitAppend function the AppendN below calls; each is reached whether or not a type xsd_gen.go declares, or the wildcard
-// wrapper paragraph above, withholds the entry calling it, and one reached before is not reached again. An Emit function
-// that counts so declines its leaf type, as an Emit answering ok false does, and an EmitAppend function withholds AppendN
+// wrapper paragraph above, withholds the entry calling it, and one reached before is not reached again. An Emit or EmitScoped
+// function that counts so declines its leaf type, as one answering ok false does, and an EmitAppend function withholds AppendN
 // alone. A declaration whose fast function, asked again, reaches such a function more times than its first answer reached
 // functions gets no fast function. The agreement each fast function keeps with codec's runtime path is the one package
 // codec's doc states in "# Runtime and generated paths".

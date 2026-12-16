@@ -63,7 +63,7 @@
 //     to the target. (#4686)
 //   - a value.ScopedEmitter's functions: Run asks no Emitter for EmitScoped.
 //     GAP(backendtest): no EmitScoped function is built or fed a lexical, and
-//     the vectors carry no QName or NOTATION row to feed one. (#4793)
+//     the vectors have no row to feed one (below). (#4793)
 //   - the widest-space discipline for derived mappings the value package
 //     doc states. GAP(backendtest): the vectors carry no lexical a wider
 //     ancestor space accepts that a narrow derived mapping must reject.

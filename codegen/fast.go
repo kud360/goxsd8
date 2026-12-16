@@ -722,7 +722,7 @@ type entryContent interface {
 	isEntryContent()
 }
 
-// usesFunctions returns the Emit function of each of uses' leaves, in order.
+// usesFunctions returns the function of each of uses' leaves, in order.
 func usesFunctions(uses []attributeUse) []function {
 	fns := make([]function, len(uses))
 	for i, u := range uses {
@@ -746,7 +746,7 @@ func (simpleRoot) isEntryContent() {}
 // holdsRaw reports false: a simpleRoot's DecodeN holds nothing raw.
 func (simpleRoot) holdsRaw() bool { return false }
 
-// reached returns c's leaf's Emit function, then its EmitAppend function where
+// reached returns c's leaf's function, then its EmitAppend function where
 // rootAppends gives f an AppendN.
 func (c simpleRoot) reached(f fastFunc) []function {
 	if _, ok := f.rootAppends(c); ok {
@@ -791,7 +791,7 @@ func (listRoot) isEntryContent() {}
 // holdsRaw reports false: a listRoot's DecodeN holds nothing raw.
 func (listRoot) holdsRaw() bool { return false }
 
-// reached returns c's item's Emit function.
+// reached returns c's item's leaf's function.
 func (c listRoot) reached(fastFunc) []function {
 	return []function{c.item.leaf.function}
 }
@@ -1228,8 +1228,8 @@ func (elementOnly) isEntryContent() {}
 // values of the raw-content struct the walk named for an attribute.
 func (c elementOnly) holdsRaw() bool { return c.wildcard != nil }
 
-// reached returns, as DecodeN calls them, the Emit function of each of c's
-// uses' leaves, then of each of its attributeWildcard's matches' leaves, then
+// reached returns, as DecodeN calls them, the function of each of c's uses'
+// leaves, then of each of its attributeWildcard's matches' leaves, then
 // of each particle's, a nestedContent's particles' before its uses', and
 // then, where appends gives f an AppendN, the EmitAppend function of its
 // attribute use's leaf and then of its particle's, each where it carries one:
@@ -1249,8 +1249,8 @@ func (c elementOnly) reached(f fastFunc) []function {
 	return fns
 }
 
-// childFunctions returns fns followed by the Emit function of each of
-// children's leaves, as a decode function calls them: a leafChild's own, and
+// childFunctions returns fns followed by the function of each of children's
+// leaves, as a decode function calls them: a leafChild's own, and
 // a nestedChild's nestedContent's particles' before its uses'. elementChild
 // and nestedVariety are closed sums, so the switch and the assertion are
 // STYLE T2's sealed-sum exception.
@@ -1326,8 +1326,8 @@ func (c choiceContent) children() []elementChild {
 	return children
 }
 
-// reached returns, as DecodeN calls them, the Emit function of each of c's
-// uses' leaves, then of each alternative's, as childFunctions lists them; a
+// reached returns, as DecodeN calls them, the function of each of c's uses'
+// leaves, then of each alternative's, as childFunctions lists them; a
 // choiceContent gets no AppendN.
 func (c choiceContent) reached(fastFunc) []function {
 	return childFunctions(usesFunctions(c.attributeUses()), c.children())
@@ -1349,7 +1349,7 @@ func (emptyContent) isEntryContent() {}
 // values of the raw-content struct the walk named for an attribute.
 func (c emptyContent) holdsRaw() bool { return c.wildcard != nil }
 
-// reached returns the Emit function of each of c's uses' leaves, then of each
+// reached returns the function of each of c's uses' leaves, then of each
 // of its attributeWildcard's matches' leaves.
 func (c emptyContent) reached(fastFunc) []function {
 	return append(usesFunctions(c.uses), c.wildcard.functions()...)
@@ -1648,7 +1648,8 @@ type function struct {
 
 // leaf is one Emitter's functions for one target.
 type leaf struct {
-	// function is the Emitter's Emit function.
+	// function is the Emitter's Emit function, or, where scoped, its
+	// EmitScoped function.
 	function
 	// target is the Go type that function returns.
 	target reflect.Type
@@ -1664,11 +1665,16 @@ type leaf struct {
 	// appends is the Emitter's EmitAppend function for target, nil where
 	// emittedLeaf asked for none or the Emitter emits none it admits.
 	appends *function
-	// scoped is true where function is the Emitter's EmitScoped function,
-	// which takes, after the lexical, the lookup of the namespace bindings in
-	// scope where the lexical occurs (value.ScopedEmitter), and false where it
-	// is its Emit function.
-	scoped bool
+}
+
+// scoped reports whether l's function is the Emitter's EmitScoped function,
+// which takes, after the lexical, the lookup of the namespace bindings in
+// scope where the lexical occurs (value.ScopedEmitter): whether target is
+// xs:QName's datatype struct, which xs:NOTATION shares and no other Atomic's
+// is.
+func (l leaf) scoped() bool {
+	t, _ := goshape.AtomicQName.Struct()
+	return l.target == t
 }
 
 // datatypeStruct reports whether l's target is a datatype struct: the one
@@ -1686,7 +1692,7 @@ const lookupParameter = "lookup func(prefix string) (space string, ok bool)"
 // l, the Emitter's function or a chain or list of it: the lexical, and, where
 // l is scoped, lookupParameter.
 func (l leaf) parameters() string {
-	if !l.scoped {
+	if !l.scoped() {
 		return "lexical []byte"
 	}
 	return "lexical []byte, " + lookupParameter
@@ -1704,7 +1710,7 @@ func (l leaf) parameters() string {
 // where codec.Decode, reading the same Reader, charges it cvc-datatype-valid
 // (#2073).
 func (l leaf) call(fn, lexical, lookup string) string {
-	if !l.scoped {
+	if !l.scoped() {
 		return fn + "(" + lexical + ")"
 	}
 	return fn + "(" + lexical + ", " + lookup + ")"
@@ -2495,11 +2501,11 @@ func init() {
 // Condition, once each Emitter function that imports a path of a package name
 // another path holds counts as one its Emitter does not emit, as the package
 // doc's "# The Emitter seam" states; *reached holds the functions the fast
-// functions admitted before decl reach, and admitted extends it by decl's.
-// It asks fastFunction again, with e.withheld holding one more such
-// function, until the fast function it gives reaches none, it gives none or
-// the seam's bound on asking again is met, so each consequence is the one that
-// function's Emitter answering ok false for it has (emittedLeaf): an Emit
+// functions admitted before decl reach, and admitted extends it by decl's. It
+// asks fastFunction again, with e.withheld holding one more such function,
+// until the fast function it gives reaches none, it gives none or the seam's
+// bound on asking again is met, so each consequence is the one that function's
+// Emitter answering ok false for it has (emittedLeaf): an Emit or EmitScoped
 // function declines its leaf, and with it its declaration, its complex type,
 // its wildcard match or its {attribute wildcard}'s declared match, whose name
 // the DecodeN then leaves undecided, and an EmitAppend function withholds the
@@ -2582,7 +2588,7 @@ func importName(path string) string {
 // of each of its matches, N the type the walk named for the match's declaration, each decodeN rendered once however many entries
 // reach it, a root's own included, and, for a simpleRoot whose leaf appendable admits and carries an append function and whose
 // declaration has a namespace name, or an elementOnly that appends admits, the exported entry AppendN, unless declared holds AppendN;
-// each distinct function an Emitter writes for a leaf they call, its Emit function or its EmitAppend function, once, as its own
+// each distinct function an Emitter writes for a leaf they call, its Emit, EmitScoped or EmitAppend function, once, as its own
 // function; for each distinct nestedVariety of an elementOnly's or a choiceContent's nestedChild whose DecodeN is rendered, its
 // decode function, once, as its own function; and, for each distinct leaf of an elementOnly's, a choiceContent's, a nestedVariety's
 // or an emptyContent's member, of a listRoot's item or of a unionRoot's variant that is not bare, and of each enumerationChain of a
@@ -2591,7 +2597,7 @@ func importName(path string) string {
 // temporal, stamp, float or duration stages, and each distinct member list of its binary, float, temporal, stamp or duration stages,
 // once, as a variable of its own. One allocator names the last five kinds: it first reserves each simpleRoot's, listRoot's and
 // unionRoot's decodeN, and each decodeN of a match of a wildcardContent whose DecodeN is rendered, then names a nestedVariety's
-// decode function decodeT, T its type, an Emit function parseN, an EmitAppend function canonicalN, a staged function decodeNF, a
+// decode function decodeT, T its type, an Emit or EmitScoped function parseN, an EmitAppend function canonicalN, a staged function decodeNF, a
 // pattern variable patternN, a bound variable boundN and a member list variable membersN, of a simpleRoot's chain, or patternNF,
 // boundNF and membersNF, of a staged function's, N the type of the first fast function or nestedVariety that calls it and F the field
 // of the first member whose leaf it maps, or Item where that is a listRoot's item, but a unionRoot's variant's staged function
@@ -2974,7 +2980,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		switch c := f.content.(type) {
 		case simpleRoot:
 			if entry {
-				decodes.WriteString(f.rootEntry(c.leaf, entityTest(c.leafStages, "string(v)", entryUndecided, 1)))
+				decodes.WriteString(f.rootEntry(c.leaf.scoped(), c.leaf.call("decode"+f.name, "lexical", "root.LookupPrefix"), entityTest(c.leafStages, "string(v)", entryUndecided, 1)))
 				roots = true
 			}
 			decodeAtomic(c, f.name)
@@ -2990,13 +2996,13 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 				if entity != "" {
 					entity = "\tfor _, item := range v {\n" + entity + "\t}\n"
 				}
-				decodes.WriteString(f.rootEntry(c.item.leaf, entity))
+				decodes.WriteString(f.rootEntry(c.item.leaf.scoped(), c.item.leaf.call("decode"+f.name, "lexical", "root.LookupPrefix"), entity))
 				roots = true
 			}
 			decodeList(c, f.name)
 		case unionRoot:
 			if entry {
-				decodes.WriteString(f.rootEntry(leaf{}, ""))
+				decodes.WriteString(f.rootEntry(false, "decode"+f.name+"(lexical)", ""))
 				roots = true
 			}
 			decodeUnion(c, f.name)
@@ -3116,19 +3122,18 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 }
 
 // rootEntry renders the DecodeN of a simpleRoot, a listRoot or a unionRoot:
-// rootContent's document stage, then decodeN, whose parameters l's
-// parameters renders, l being a simpleRoot's leaf, a listRoot's item's and,
-// for a unionRoot, none of whose variants is scoped, the zero leaf, passed,
-// where l is scoped, the bindings in scope at the document element, then,
-// where entity is not empty, entity, the statements testing v, decodeN's
-// value, against r, rootContent's Reader, as entityTest renders them; any of
-// them failing being errUndecided with N's zero value.
-func (f fastFunc) rootEntry(l leaf, entity string) string {
+// rootContent's document stage, binding root, the document element's start
+// tag, where scoped holds, then call, decodeN's call on lexical, which passes
+// root.LookupPrefix where scoped holds, then, where entity is not empty,
+// entity, the statements testing v, decodeN's value, against r,
+// rootContent's Reader, as entityTest renders them; any of them failing being
+// errUndecided with N's zero value.
+func (f fastFunc) rootEntry(scoped bool, call, entity string) string {
 	reader, root := "_", "_"
 	if entity != "" {
 		reader = "r"
 	}
-	if l.scoped {
+	if scoped {
 		root = "root"
 	}
 	return fmt.Sprintf(`
@@ -3144,7 +3149,7 @@ func (f fastFunc) rootEntry(l leaf, entity string) string {
 	}
 %[8]s	return v, nil
 }
-`, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local, reader, root, l.call("decode"+f.name, "lexical", "root.LookupPrefix"), entity)
+`, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local, reader, root, call, entity)
 }
 
 // entryUndecided and nestedUndecided are the results a decode function returns
@@ -3468,7 +3473,7 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string) string 
 func scopedChild(children []elementChild) bool {
 	return slices.ContainsFunc(children, func(c elementChild) bool {
 		l, isLeaf := c.(leafChild)
-		return isLeaf && l.leaf.scoped
+		return isLeaf && l.leaf.scoped()
 	})
 }
 
@@ -4583,10 +4588,7 @@ func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, f
 	if err != nil || c != 0 {
 		return leafStages{}, c, err
 	}
-	// QName's and NOTATION's lexical mapping reads the in-scope namespace
-	// bindings (Datatypes §3.3.18, §3.3.19), so their leaf is the Emitter's
-	// EmitScoped function; goshape keys both to AtomicQName.
-	l, c := emittedLeaf(m.Emitter, target, declared, e.withheld, a == goshape.AtomicQName)
+	l, c := emittedLeaf(m.Emitter, target, declared, e.withheld)
 	if c != 0 {
 		return leafStages{}, c, nil
 	}
@@ -4650,7 +4652,7 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 			// A member's items resolve against the bindings in scope where
 			// its <enumeration> was written, which the fast file does not
 			// hold.
-			if ls.leaf.scoped {
+			if ls.leaf.scoped() {
 				return listRoot{}, fastdecline.ListScopedEnumeration, nil
 			}
 			enum, c, err := e.enumStageOf(st, item, ef.Facet(), b, ls.leaf.target)
@@ -4731,7 +4733,7 @@ func (e *emitter) unionRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b
 			return unionRoot{}, c, err
 		}
 		// unionSource passes no lookup to a variant's function.
-		if ls.leaf.scoped {
+		if ls.leaf.scoped() {
 			return unionRoot{}, fastdecline.UnionScopedMember, nil
 		}
 		root.variants = append(root.variants, unionVariant{name: names.variants[i], leafStages: ls})
@@ -5313,7 +5315,7 @@ func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b
 		return nil, fastdecline.MatchIDREF, nil
 	case ls.identity() == entityIdentity:
 		return nil, fastdecline.MatchENTITY, nil
-	case ls.leaf.scoped:
+	case ls.leaf.scoped():
 		return nil, fastdecline.MatchScoped, nil
 	}
 	return mc, 0, nil
@@ -5834,7 +5836,7 @@ func (e *emitter) attributeMatchOf(w xsd.Wildcard, n xsd.QName, b value.Backend)
 	if err != nil {
 		return attributeMatch{}, false, err
 	}
-	if c != 0 || ls.identity() != noIdentity || ls.leaf.scoped {
+	if c != 0 || ls.identity() != noIdentity || ls.leaf.scoped() {
 		return attributeMatch{}, false, nil
 	}
 	return attributeMatch{name: n, leafStages: ls}, true, nil
@@ -5993,14 +5995,16 @@ func inlineTerm(p xsd.Particle) xsd.Term {
 // emittedLeaf returns the leaf of em's function for target, and the zero
 // Condition, where em emits one emitted admits and withheld does not hold, its
 // declared type being declared; and otherwise emitted's Condition, or
-// EmitWithheld. The function is em's Emit one, or, where scoped holds, its
-// EmitScoped one, an em that is no value.ScopedEmitter declining on
-// EmitUnscoped. For a target sizedOrBool admits, it also asks em for its append
-// function, which the leaf carries where emitted admits that one and withheld
-// does not hold it; it asks for none for any other target.
-func emittedLeaf(em value.Emitter, target reflect.Type, declared string, withheld []string, scoped bool) (leaf, fastdecline.Condition) {
+// EmitWithheld. The function is em's Emit one, or, where target is xs:QName's
+// datatype struct, which xs:NOTATION shares, its EmitScoped one, since their
+// lexical mapping reads the in-scope namespace bindings (Datatypes §3.3.18,
+// §3.3.19), an em that is no value.ScopedEmitter declining on EmitUnscoped.
+// For a target sizedOrBool admits, it also asks em for its append function,
+// which the leaf carries where emitted admits that one and withheld does not
+// hold it; it asks for none for any other target.
+func emittedLeaf(em value.Emitter, target reflect.Type, declared string, withheld []string) (leaf, fastdecline.Condition) {
 	emit := em.Emit
-	if scoped {
+	if (leaf{target: target}).scoped() {
 		se, isScoped := em.(value.ScopedEmitter)
 		if !isScoped {
 			return leaf{}, fastdecline.EmitUnscoped
@@ -6014,7 +6018,7 @@ func emittedLeaf(em value.Emitter, target reflect.Type, declared string, withhel
 	if slices.Contains(withheld, literal) {
 		return leaf{}, fastdecline.EmitWithheld
 	}
-	l := leaf{function: function{literal: literal, imports: imports}, target: target, declared: declared, scoped: scoped}
+	l := leaf{function: function{literal: literal, imports: imports}, target: target, declared: declared}
 	if !sizedOrBool(target) {
 		return l, 0
 	}
