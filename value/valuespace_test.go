@@ -601,12 +601,15 @@ func TestValidDefaultAcceptsFacetPreconditionFaults(t *testing.T) {
 }
 
 // TestSamePrimitive pins samePrimitive's three NOT-same gates over looseValues,
-// whose equality admits every other looseValue, so each NOT-same row below is
-// answered by a gate and not by the values: an atomic value against a list of
-// one, lists of different lengths in either order, and an item pair of two
-// different ·primitive·s (Datatypes §2.2.1, §2.2.2). The same-shape rows of
-// one primitive answer as equalOrIdentical does, a pair with neither relation
-// included.
+// whose equality admits every other looseValue: an atomic value against a list
+// of one, lists of different lengths, and an item pair of two different
+// ·primitive·s (Datatypes §2.2.1, §2.2.2). Without the list gate "atomic
+// against a list of one" answers same; without the length gate "longer list
+// first" indexes past the shorter list; without the primitive gate "two
+// primitives" and "lists, second items of two primitives" answer same. The
+// other NOT-same rows are also refused by listValue's own relations. The
+// same-shape rows of one primitive answer as equalOrIdentical does, a pair
+// with neither relation included.
 func TestSamePrimitive(t *testing.T) {
 	type opaque struct{}
 	p := xsd.QName{Space: xsd.XMLSchemaNS, Local: "p"}
