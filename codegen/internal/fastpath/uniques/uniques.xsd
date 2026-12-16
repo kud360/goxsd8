@@ -1,0 +1,160 @@
+<?xml version="1.0"?>
+<!-- Each document element's declaration carries identity constraints. u is
+     the grounding probe's shape: a unique over its items' optional @id of
+     xs:string; ints and tokens the same over @n of xs:int and @t of
+     xs:token. pairs keys its p children by their a and b children, two
+     fields; deep its g children's e children, two levels down; opt its
+     optional a and its optional ref to num, two particles. inner, a simple
+     root, carries a unique over itself. outer refers to inner, wrap holds a
+     strict wildcard whose one candidate match is inner, keyed carries a key
+     and kr a keyref to it: none of those four gets a DecodeN. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:u="urn:uniques"
+           targetNamespace="urn:uniques" elementFormDefault="qualified">
+  <xs:complexType name="itemT">
+    <xs:attribute name="id" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="intT">
+    <xs:attribute name="n" type="xs:int"/>
+  </xs:complexType>
+
+  <xs:complexType name="tokenT">
+    <xs:attribute name="t" type="xs:token"/>
+  </xs:complexType>
+
+  <xs:complexType name="pairT">
+    <xs:sequence>
+      <xs:element name="a" type="xs:int"/>
+      <xs:element name="b" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="groupT">
+    <xs:sequence>
+      <xs:element name="e" type="xs:int" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="u">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:itemT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="ids">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="ints">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:intT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="ns">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@n"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="tokens">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:tokenT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="ts">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@t"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="pairs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="p" type="u:pairT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="ab">
+      <xs:selector xpath="u:p"/>
+      <xs:field xpath="u:a"/>
+      <xs:field xpath="u:b"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="deep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:groupT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="es">
+      <xs:selector xpath="u:g/u:e"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="num" type="xs:int"/>
+
+  <xs:element name="opt">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+        <xs:element ref="u:num" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="either">
+      <xs:selector xpath="u:a|u:num"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="inner" type="xs:string">
+    <xs:unique name="self">
+      <xs:selector xpath="."/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="outer">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="u:inner"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="wrap">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any processContents="strict" namespace="##targetNamespace" notQName="u:num"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="keyed">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:itemT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="k">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@id"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="kr">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:itemT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:keyref name="r" refer="u:k">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@id"/>
+    </xs:keyref>
+  </xs:element>
+</xs:schema>

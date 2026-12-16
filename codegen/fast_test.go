@@ -65,6 +65,7 @@ var fastGoldens = []struct {
 	{"choices", filepath.Join("internal", "fastpath", "choices"), strict.New()},
 	{"unions", filepath.Join("internal", "fastpath", "unions"), strict.New()},
 	{"unionfaults", filepath.Join("internal", "fastpath", "unionfaults"), faultingBool()},
+	{"uniques", filepath.Join("internal", "fastpath", "uniques"), strict.New()},
 }
 
 // faultingBoolFunction is the bool function of faultingBool's Emitter: a
@@ -329,7 +330,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"nillable", `<xs:element name="b" type="xs:boolean" nillable="true"/>`, strict.New()},
 		{"fixed", `<xs:element name="b" type="xs:boolean" fixed="true"/>`, strict.New()},
 		{"default", `<xs:element name="b" type="xs:boolean" default="true"/>`, strict.New()},
-		{"unique", `<xs:element name="b" type="xs:boolean"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`, strict.New()},
 		{"key", `<xs:element name="b" type="xs:boolean"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:key></xs:element>`, strict.New()},
 		{"keyref", `<xs:element name="b" type="xs:boolean"><xs:keyref name="r" refer="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:keyref></xs:element><xs:element name="c" type="xs:token"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:key></xs:element>`, strict.New()},
 		{"governing types", `<xs:element name="t" type="xs:boolean"><xs:alternative test="@x" type="bt"/></xs:element><xs:simpleType name="bt"><xs:restriction base="xs:boolean"/></xs:simpleType>`, strict.New()},
@@ -602,6 +602,46 @@ const recursiveType = `<xs:complexType name="T"><xs:sequence><xs:element name="v
 // refuses, its repetition count past RE2's limit, which stringStagesOf's
 // pattern arm declines.
 const refusedString = `<xs:restriction base="xs:string"><xs:pattern value="\d{0,2000}"/></xs:restriction>`
+
+// TestEmitFastUniqueSelf is the admission row TestEmitFastNone's key and
+// keyref rows decline against: a unique over the document element of
+// xs:boolean itself, one target, gets a DecodeB and no stage, since no
+// second member can share its key-sequence. It fails where admissible
+// declines a unique as it declines a key, and where uniqueStageOf emits a
+// stage for at most one target.
+func TestEmitFastUniqueSelf(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element></xs:schema>`)
+	assertLines(t, fastFileName, string(fastSource(t, schema, strict.New())), []string{"func DecodeB(data []byte) (B, error) {"}, []string{"unique0"})
+}
+
+// TestFastDeclinesUniques pins fastdecline.Declines over the uniques golden
+// package's schema, whose committed xsd_fast_gen.go holds no DecodeN for
+// these four: outer, whose particle refers to inner, which carries a unique;
+// wrap, whose strict wildcard's one candidate match is inner; and keyed and
+// kr, which carry a key and a keyref. It fails where particleTerms admits a
+// declaration with {identity-constraint definitions}, where
+// wildcardContentOf's match loop takes one as a match, and where admissible
+// admits a key or a keyref.
+func TestFastDeclinesUniques(t *testing.T) {
+	schema, err := xsdparser.Parse("uniques.xsd", xsdparser.WithResolver(loader.Dir(filepath.Join("internal", "fastpath", "uniques"))))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := fastdecline.Declines(schema, strict.New())
+	if err != nil {
+		t.Fatalf("fastdecline.Declines: %v", err)
+	}
+	name := func(local string) xsd.QName { return xsd.QName{Space: "urn:uniques", Local: local} }
+	want := []fastdecline.Decline{
+		{Element: name("outer"), Condition: fastdecline.ParticleIdentityConstraints},
+		{Element: name("wrap"), Condition: fastdecline.WildcardNoMatch},
+		{Element: name("keyed"), Condition: fastdecline.IdentityConstraints},
+		{Element: name("kr"), Condition: fastdecline.IdentityConstraints},
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
+	}
+}
 
 // TestEmitFastUserDateBound is the admission row TestEmitFastNone's two
 // inheritedDateBound rows decline against: under userDate with strict's
@@ -1330,14 +1370,22 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // but uid; ul an xs:NMTOKENS member; ua an assertion; um a member union Pos
 // restricts with a pattern; ub an enumeration over an xs:boolean variant; uf
 // the member 1.5 of xs:int's ·primitive·, which its enumeration stage does
-// not admit.
+// not admit. key carries a key, pic a particle carrying a unique, and each
+// other element from uch on a unique declining on its row's Condition: uch
+// over a choice's child, uwc over a wildcard wrapper's, usu and ufu with a
+// selector and a field of the Wildcard *:c, which icpath does not compile,
+// ufn with a field selecting a repeated child, ufc one selecting the complex
+// document element, ufx one selecting xsi:schemaLocation, ufw one selecting
+// an attribute of an element with an {attribute wildcard}, umt over a child
+// of xs:string and one of xs:token, and umg over repeated children of
+// xs:decimal, whose Go type is big.Rat.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
   <xs:element name="abs" type="xs:boolean" abstract="true"/>
   <xs:element name="nv" type="xs:boolean" nillable="true" default="true"/>
   <xs:element name="fx" type="xs:boolean" fixed="true"/>
-  <xs:element name="key" type="xs:boolean"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="key" type="xs:boolean"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:key></xs:element>
   <xs:element name="tab" type="xs:anyType"><xs:alternative test="@k" type="xs:string"/></xs:element>
   <xs:element name="at" type="AT"/>
   <xs:element name="un"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
@@ -1360,6 +1408,17 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="um"><xs:simpleType><xs:union memberTypes="xs:string Pos"/></xs:simpleType></xs:element>
   <xs:element name="ub"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType><xs:enumeration value="true"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="uf"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="xs:int xs:decimal"/></xs:simpleType><xs:enumeration value="1.5"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:element name="pic"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"><xs:unique name="i0"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="uch"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/></xs:choice></xs:complexType><xs:unique name="i1"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="uwc"><xs:complexType><xs:sequence><xs:any processContents="skip"/></xs:sequence></xs:complexType><xs:unique name="i2"><xs:selector xpath="*"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="usu" type="xs:boolean"><xs:unique name="i3"><xs:selector xpath="*:c"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="ufu" type="xs:boolean"><xs:unique name="i4"><xs:selector xpath="."/><xs:field xpath="*:c"/></xs:unique></xs:element>
+  <xs:element name="ufn"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="i5"><xs:selector xpath="."/><xs:field xpath="c"/></xs:unique></xs:element>
+  <xs:element name="ufc"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType><xs:unique name="i6"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="ufx" type="xs:boolean"><xs:unique name="i7" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><xs:selector xpath="."/><xs:field xpath="@xsi:schemaLocation"/></xs:unique></xs:element>
+  <xs:element name="ufw"><xs:complexType><xs:anyAttribute processContents="skip"/></xs:complexType><xs:unique name="i8"><xs:selector xpath="."/><xs:field xpath="@a"/></xs:unique></xs:element>
+  <xs:element name="umt"><xs:complexType><xs:sequence><xs:element name="a" type="xs:string"/><xs:element name="b" type="xs:token"/></xs:sequence></xs:complexType><xs:unique name="i9"><xs:selector xpath="a|b"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="umg"><xs:complexType><xs:sequence><xs:element name="c" type="xs:decimal" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="i10"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -1398,6 +1457,17 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "um"}, Condition: fastdecline.UnionMemberFacets},
 		{Element: xsd.QName{Local: "ub"}, Condition: fastdecline.UnionEnumVariant},
 		{Element: xsd.QName{Local: "uf"}, Condition: fastdecline.UnionEnumForm},
+		{Element: xsd.QName{Local: "pic"}, Condition: fastdecline.ParticleIdentityConstraints},
+		{Element: xsd.QName{Local: "uch"}, Condition: fastdecline.UniqueChoice},
+		{Element: xsd.QName{Local: "uwc"}, Condition: fastdecline.UniqueWildcard},
+		{Element: xsd.QName{Local: "usu"}, Condition: fastdecline.UniqueSelectorUncompiled},
+		{Element: xsd.QName{Local: "ufu"}, Condition: fastdecline.UniqueFieldUncompiled},
+		{Element: xsd.QName{Local: "ufn"}, Condition: fastdecline.UniqueFieldNodes},
+		{Element: xsd.QName{Local: "ufc"}, Condition: fastdecline.UniqueFieldComplex},
+		{Element: xsd.QName{Local: "ufx"}, Condition: fastdecline.UniqueFieldXSI},
+		{Element: xsd.QName{Local: "ufw"}, Condition: fastdecline.UniqueFieldWildcard},
+		{Element: xsd.QName{Local: "umt"}, Condition: fastdecline.UniqueMemberTypes},
+		{Element: xsd.QName{Local: "umg"}, Condition: fastdecline.UniqueMemberGoType},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)

@@ -37,6 +37,16 @@ const (
 	IdentityConstraints
 	TypeTable
 	AbstractType
+	UniqueChoice
+	UniqueWildcard
+	UniqueSelectorUncompiled
+	UniqueFieldUncompiled
+	UniqueFieldNodes
+	UniqueFieldComplex
+	UniqueFieldXSI
+	UniqueFieldWildcard
+	UniqueMemberTypes
+	UniqueMemberGoType
 	AtomicNoMapping
 	AtomicNoEmitter
 	AtomicNotAtomic
@@ -106,6 +116,7 @@ const (
 	ParticleMinOccurs
 	ParticleMaxOccurs
 	ParticleDuplicateName
+	ParticleIdentityConstraints
 	ChoiceAttributeWildcard
 	ChoiceBranchID
 	ChoiceBranchIDREF
@@ -195,9 +206,19 @@ var labels = [...]string{
 	AbstractDeclaration:          "admissible: {abstract} true",
 	Nillable:                     "admissible: {nillable} true",
 	ValueConstraint:              "admissible: a {value constraint}",
-	IdentityConstraints:          "admissible: identity-constraint definitions",
+	IdentityConstraints:          "admissible: a key or keyref identity-constraint definition",
 	TypeTable:                    "admissible: a {type table}",
 	AbstractType:                 "admissible: a complex type with {abstract} true",
+	UniqueChoice:                 "uniqueStageOf: a choice's content",
+	UniqueWildcard:               "uniqueStageOf: a wildcard wrapper's content",
+	UniqueSelectorUncompiled:     "uniqueStageOf: a {selector} icpath does not compile",
+	UniqueFieldUncompiled:        "uniqueStageOf: a {fields} member icpath does not compile",
+	UniqueFieldNodes:             "uniqueStageOf: a field that can select more than one node",
+	UniqueFieldComplex:           "uniqueStageOf: a field that can select a node of a type neither simple nor of simple content",
+	UniqueFieldXSI:               "uniqueStageOf: a field that can select an attribute in the XML Schema Instance namespace",
+	UniqueFieldWildcard:          "uniqueStageOf: a field that can select an attribute of an element with an {attribute wildcard}",
+	UniqueMemberTypes:            "uniqueStageOf: a {fields} member selecting nodes of two leaf types",
+	UniqueMemberGoType:           "uniqueStageOf: a member of a Go type other than string, bool or a sized integer",
 	AtomicNoMapping:              "atomicLeaf: no governing mapping (value.GoverningMapping answers ok false)",
 	AtomicNoEmitter:              "atomicLeaf: a governing mapping with no Emitter",
 	AtomicNotAtomic:              "atomicLeaf: goshape.AtomicType gives no atomic",
@@ -267,6 +288,7 @@ var labels = [...]string{
 	ParticleMinOccurs:            "particleTerms: {min occurs} above 1",
 	ParticleMaxOccurs:            "particleTerms: a bounded {max occurs} other than 1",
 	ParticleDuplicateName:        "particleTerms: two particles of one expanded name",
+	ParticleIdentityConstraints:  "particleTerms: a declaration with identity-constraint definitions",
 	ChoiceAttributeWildcard:      "choiceContentOf: an {attribute wildcard}",
 	ChoiceBranchID:               "choiceContentOf: an alternative of role xs:ID",
 	ChoiceBranchIDREF:            "choiceContentOf: an alternative of role xs:IDREF",

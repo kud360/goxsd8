@@ -148,9 +148,10 @@ Value implementations, parsing, validation, and generation live above them.
                  icpath          (the §3.11.6.2/§3.11.6.3 identity-constraint path
                                   subset whole: the grammar, the two SCCs over it
                                   and the streaming matcher; imports xsd, xsderr,
-                                  regex. Three consumers in three layers —
-                                  parser charges, validate matches, codec
-                                  declines a path icpath does not compile)
+                                  regex. Four consumers — parser charges,
+                                  validate matches, codec declines a path icpath
+                                  does not compile, and codegen resolves a
+                                  unique's paths at generation time)
                  parser          (schema docs -> xsd components; imports xmltree, loader,
                                   xsd, value, builtin, regex, xpath, icpath — and
                                   builtin/strict, as the DEFAULT backend Parse seeds when
@@ -315,6 +316,12 @@ Value implementations, parsing, validation, and generation live above them.
                                   parser/xmltree only, whose test also imports
                                   codec, parser, loader, value, xsd and
                                   builtin/strict; nothing imports it)
+                 codegen/internal/fastpath/uniques (codegen's golden fast-path
+                                  package: generated code importing the standard
+                                  library, xsderr and parser/xmltree only,
+                                  whose test also imports codec, parser,
+                                  loader, xsd and builtin/strict; nothing
+                                  imports it)
                  conformance     (harness + ratchet; repo infrastructure)
                  cmd/goxsd8      (the CLI; help, parse, validate and gen ship —
                                   validate over XML and JSON instances)
@@ -333,7 +340,7 @@ imports `icpath`, `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd
 `xsderr`, `internal/declared`, `internal/goname`, `internal/goshape`, `internal/xmlchar`, `internal/xmlname` and `internal/xmlqname` (its section says what ships).
 `codegen` has left this note: it exports `Generate`, `CheckTargets` and
 `Target`, with the error types they return, and imports `xsd`, `xsderr`,
-`value`, `regex`, `internal/fastdecline`, `internal/goname` and `internal/goshape` (its section says what ships).
+`value`, `regex`, `icpath`, `internal/fastdecline`, `internal/goname` and `internal/goshape` (its section says what ships).
 `xpath` has left this note: it exports the CTA compile, evaluate and
 statically-check entry points, and the assertion compile and evaluate ones,
 and imports `xsd`, `value`, `regex`, `xsderr`,
@@ -369,7 +376,7 @@ Only `xsderr`, `xsd`, `internal/schemaloc`, `internal/xmldecl`,
 `internal/xmlenc`, `internal/xmlname`, `internal/xmlchar`,
 `internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/deepequal`, `internal/goshape`, `internal/declared`, `internal/fastdecline`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `builtin/native`, `loader`,
 `parser`, `parser/xmltree`, `xpath`, `icpath`, `validate`,
-`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codegen/internal/fastpath/nativeints`, `codegen/internal/fastpath/texts`, `codegen/internal/fastpath/temporals`, `codegen/internal/fastpath/binaries`, `codegen/internal/fastpath/floats`, `codegen/internal/fastpath/uris`, `codegen/internal/fastpath/durations`, `codegen/internal/fastpath/patterns`, `codegen/internal/fastpath/empties`, `codegen/internal/fastpath/nested`, `codegen/internal/fastpath/wildcards`, `codegen/internal/fastpath/choices`, `codegen/internal/fastpath/unions`, `codegen/internal/fastpath/unionfaults`, `codec`, `conformance` and `cmd/goxsd8` carry
+`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codegen/internal/fastpath/nativeints`, `codegen/internal/fastpath/texts`, `codegen/internal/fastpath/temporals`, `codegen/internal/fastpath/binaries`, `codegen/internal/fastpath/floats`, `codegen/internal/fastpath/uris`, `codegen/internal/fastpath/durations`, `codegen/internal/fastpath/patterns`, `codegen/internal/fastpath/empties`, `codegen/internal/fastpath/nested`, `codegen/internal/fastpath/wildcards`, `codegen/internal/fastpath/choices`, `codegen/internal/fastpath/unions`, `codegen/internal/fastpath/unionfaults`, `codegen/internal/fastpath/uniques`, `codec`, `conformance` and `cmd/goxsd8` carry
 code today.
 
 **The module has two tiers, and the dependency rules govern the first.**
@@ -886,7 +893,11 @@ construction, charging `c-selector-xpath` / `c-fields-xpaths` at the offending
 `Expr`/`Live`/`Selection` at ·assessment· time for `cvc-identity-constraint`.
 `codec` consumes it in neither phase: the schema walk `Append` and
 `CheckAppend` make calls `CompileSelector`/`CompileField` only to decline an
-identity constraint whose paths they do not compile. `icpath` is NOT part of
+identity constraint whose paths they do not compile. `codegen` consumes it at
+generation time: `uniqueStageOf` compiles a unique's `{selector}` and `{fields}`
+and advances `Expr`/`Live`/`Selection` over the expanded names a fast
+function's content admits, declining a declaration whose paths it does not
+compile. `icpath` is NOT part of
 `xpath`: this grammar is not a stage of XPath 2.0 — its
 lexer borrows XPath 2.0's closed axis vocabulary and `node()` only to classify
 a step head, and its matcher evaluates the child and attribute axes alone — and
