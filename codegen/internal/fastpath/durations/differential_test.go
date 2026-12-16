@@ -232,9 +232,9 @@ const (
 	// productions reads a seconds field by §3.3.6.2's productions [11] and
 	// [49], as codec's durationHalf does, not by its regular expressions.
 	productions = "seconds by productions [11] and [49]"
-	// noField admits a lexical of no field.
+	// noField admits a lexical of no field, PT among them.
 	noField = "no field required"
-	// finalT admits a 'T' with no field after it.
+	// finalT admits a 'T' with no field after it, PT's among them.
 	finalT = "'T' final admitted"
 	// fieldOrder admits fields out of order or in the other half.
 	fieldOrder = "fields in any order or half"
@@ -311,8 +311,8 @@ var contentRows = []contentRow{
 	{"period", "P1Y", "", zeroSeconds},
 	{"period", "PT1.50S", "", regression},
 	{"period", "-P1Y13M", "", oneSign},
-	{"period", " P1Y ", "", regression},
-	{"collapsed", " P1Y ", "", regression},
+	{"period", " P1Y ", "", zeroSeconds},
+	{"collapsed", " P1Y ", "", zeroSeconds},
 	{"period", "P1DT24H", "", clockHour},
 	{"period", "PT99H", "", clockHour},
 	{"period", "P99999999999999999999Y", "", int64Fields},
@@ -320,8 +320,8 @@ var contentRows = []contentRow{
 	{"period", "-P1DT1S", "", oneSign},
 	{"period", "-PT0S", "", regression},
 	{"period", "P0Y", "", zeroSeconds},
-	{"period", "P0001Y00M", "", regression},
-	{"period", "P1Y1M1DT1H1M1.000S", "", regression},
+	{"period", "P0001Y00M", "", zeroSeconds},
+	{"period", "P1Y1M1DT1H1M1.000S", "", fieldOrder},
 	{"period", "PT.5S", "cvc-type: cvc-datatype-valid", productions},
 	{"period", "PT1.S", "cvc-type: cvc-datatype-valid", productions},
 	{"period", "P", "cvc-type: cvc-datatype-valid", noField},
@@ -335,49 +335,50 @@ var contentRows = []contentRow{
 	{"period", "P1.5Y", "cvc-type: cvc-datatype-valid", regression},
 	{"period", "+P1Y", "cvc-type: cvc-datatype-valid", regression},
 	{"period", "", "cvc-type: cvc-datatype-valid", regression},
-	{"yearly", "P1Y", "", regression},
+	{"yearly", "P1Y", "", zeroSeconds},
 	{"yearly", "PT1H", "", regression},
 	{"yearly", " P1Y ", "", rawLexical},
 	{"yearly", "P12M", "cvc-type: cvc-pattern-valid", canonicalForm},
 	{"yearly", "-P1Y", "cvc-type: cvc-pattern-valid", regression},
 	{"yearly", "Px", "cvc-type: cvc-pattern-valid", afterFunction},
-	{"yearly", "PT", "cvc-type: cvc-datatype-valid", regression},
-	{"durations", "P1Y PT1.50S -P1Y13M", "", regression},
-	{"durations", " P1Y ", "", regression},
+	{"yearly", "PT", "cvc-type: cvc-datatype-valid", finalT},
+	{"durations", "P1Y PT1.50S -P1Y13M", "", oneSign},
+	{"durations", " P1Y ", "", zeroSeconds},
 	{"durations", "P1Y PT.5S", "cvc-type: cvc-datatype-valid", productions},
 }
 
 // boundRows are issue #4653's rows, each with codec.Decode's outcome and
 // the misreadings above, monthsFirst to lexicalForms, whose mutation of the
-// fast file it fails under, as run, regression where it failed under none
-// of them: under maxInclusive P30D, capped's, P1M rejected and under
-// minInclusive P30D, floored's, P1M rejected, the pair the misreadings of
-// the order split between them, all but oneReference at 1696-09-01, where
-// P1M ties P30D; each bound's {value} accepted by an inclusive bound and
-// rejected by an exclusive one, spelled as written and otherwise, P1Y as
-// P12M and P30D as PT720H; P22M31D, which every reference dateTime ties with
-// P23M but which is not identical to it, rejected by maxInclusive P23M
-// (issue #4692), by maxExclusive P23M and by an enumeration whose member is
-// P23M; P365D and P366D, each incomparable with P1Y, rejected by
-// minExclusive P12M; an inherited bound beside the type's own and a pattern,
-// and an enumeration's members matched by value, a list's at their
-// positions.
+// fast file it fails under, as run; where it failed under none of them, one
+// other misreading above it failed under, and regression where it failed
+// under none of the misreadings above: under maxInclusive P30D, capped's,
+// P1M rejected and under minInclusive P30D, floored's, P1M rejected, the
+// pair the misreadings of the order split between them, all but oneReference
+// at 1696-09-01, where P1M ties P30D; each bound's {value} accepted by an
+// inclusive bound and rejected by an exclusive one, spelled as written and
+// otherwise, P1Y as P12M and P30D as PT720H; P22M31D, which every reference
+// dateTime ties with P23M but which is not identical to it, rejected by
+// maxInclusive P23M (issue #4692), by maxExclusive P23M and by an
+// enumeration whose member is P23M; P365D and P366D, each incomparable with
+// P1Y, rejected by minExclusive P12M; an inherited bound beside the type's
+// own and a pattern, and an enumeration's members matched by value, a list's
+// at their positions.
 var boundRows = []contentRow{
 	{"capped", "P1M", "cvc-type: cvc-maxInclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference + "; " + withoutOk},
 	{"capped", "P30D", "", regression},
-	{"capped", "PT720H", "", regression},
+	{"capped", "PT720H", "", clockHour},
 	{"capped", "P29D", "", regression},
 	{"capped", "P31D", "cvc-type: cvc-maxInclusive-valid", regression},
-	{"capped", "-P1M", "", regression},
+	{"capped", "-P1M", "", oneSign},
 	{"floored", "P1M", "cvc-type: cvc-minInclusive-valid", monthsFirst + "; " + thirtyDays + "; " + oneReference + "; " + withoutOk},
 	{"floored", "P30D", "", regression},
-	{"floored", "PT720H", "", regression},
+	{"floored", "PT720H", "", clockHour},
 	{"floored", "P31D", "", regression},
 	{"floored", "P2M", "", secondsOnly},
 	{"floored", "P29D", "cvc-type: cvc-minInclusive-valid", regression},
 	{"atMost", "P22M31D", "cvc-type: cvc-maxInclusive-valid", monthsFirst + "; " + tieBound + "; " + withoutOk},
-	{"atMost", "P1Y11M", "", regression},
-	{"atMost", "P23M", "", regression},
+	{"atMost", "P1Y11M", "", zeroSeconds},
+	{"atMost", "P23M", "", zeroSeconds},
 	{"atMost", "P23M1D", "cvc-type: cvc-maxInclusive-valid", regression},
 	{"atMost", "P2Y", "cvc-type: cvc-maxInclusive-valid", secondsOnly},
 	{"under", "P22M31D", "cvc-type: cvc-maxExclusive-valid", monthsFirst},
@@ -389,25 +390,25 @@ var boundRows = []contentRow{
 	{"over", "P366D", "cvc-type: cvc-minExclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference},
 	{"over", "P367D", "", monthsFirst},
 	{"over", "P1Y1D", "", regression},
-	{"ranged", "-PT30M", "", regression},
+	{"ranged", "-PT30M", "", oneSign},
 	{"ranged", "-PT1H", "cvc-type: cvc-minExclusive-valid", regression},
 	{"ranged", "P1Y", "cvc-type: cvc-pattern-valid", regression},
 	{"ranged", "P31D", "cvc-type: cvc-maxInclusive-valid", regression},
 	{"ranged", "P1M", "cvc-type: cvc-maxInclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference + "; " + withoutOk},
 	{"chosen", "P12M", "", lexicalForms},
-	{"chosen", "P1Y", "", regression},
+	{"chosen", "P1Y", "", zeroSeconds},
 	{"chosen", "PT24H", "", lexicalForms},
 	{"chosen", "PT86400S", "", lexicalForms},
-	{"chosen", "P1Y11M", "", regression},
+	{"chosen", "P1Y11M", "", zeroSeconds},
 	{"chosen", "P22M31D", "cvc-type: cvc-enumeration-valid", tieEnumeration + "; " + withoutOk},
 	{"chosen", "P1M", "cvc-type: cvc-enumeration-valid", withoutOk},
 	{"chosen", "P2D", "cvc-type: cvc-enumeration-valid", regression},
 	{"chosenSpans", "P12M PT24H", "", lexicalForms},
-	{"chosenSpans", "P1Y11M", "", regression},
+	{"chosenSpans", "P1Y11M", "", zeroSeconds},
 	{"chosenSpans", "P1D P1Y", "cvc-type: cvc-enumeration-valid", regression},
 	{"chosenSpans", "P1Y", "cvc-type: cvc-enumeration-valid", regression},
 	{"chosenSpans", "P1Y P1D P1D", "cvc-type: cvc-enumeration-valid", regression},
-	{"chosenSpans", "P22M31D", "cvc-type: cvc-enumeration-valid", tieEnumeration},
+	{"chosenSpans", "P22M31D", "cvc-type: cvc-enumeration-valid", tieEnumeration + "; " + withoutOk},
 	{"months", "P30D PT1H", "", regression},
 	{"months", "P1D P1M", "cvc-type: cvc-maxInclusive-valid", secondsOnly + "; " + thirtyDays + "; " + oneReference + "; " + withoutOk},
 }
@@ -415,16 +416,15 @@ var boundRows = []contentRow{
 // halfRows are issue #4651's rows, under xs:dayTimeDuration, notice's, and
 // xs:yearMonthDuration, tenure's, and their lists, notices' and tenures', and
 // their restrictions by an author's pattern, dayless' [^D]* and yearsOnly's
-// -?P\d+Y, each with codec.Decode's outcome and the misreadings of
-// afterFunction, builtinDropped, rawLexical, canonicalForm, noField, finalT
-// and fieldOrder whose mutation of the fast file it fails under, as run,
-// regression where it failed under none of those: a lexical of the type's
-// half decided, the zero yearMonthDuration P0Y and -P0Y among them; P1Y as a
-// dayTimeDuration and PT1S as a yearMonthDuration, and " PT1S " collapsed
-// first, charged cvc-pattern-valid, the built-in pattern matched ahead of the
-// Emitter's function, as codec.Decode charges them; lexicals outside
-// xs:duration's grammar charged cvc-datatype-valid; and an author's pattern
-// matched beside the built-in one.
+// -?P\d+Y, each with codec.Decode's outcome and the misreadings of afterFunction,
+// builtinDropped, rawLexical, canonicalForm, noField, finalT and fieldOrder whose
+// mutation of the fast file it fails under, as run, regression where it failed under none
+// of the misreadings above: a lexical of the type's half decided, the zero
+// yearMonthDuration P0Y and -P0Y among them; P1Y as a dayTimeDuration and PT1S as a
+// yearMonthDuration, and " PT1S " collapsed first, charged cvc-pattern-valid, the
+// built-in pattern matched ahead of the Emitter's function, as codec.Decode charges them;
+// lexicals outside xs:duration's grammar charged cvc-datatype-valid; and an author's
+// pattern matched beside the built-in one.
 var halfRows = []contentRow{
 	{"notice", "PT1S", "", regression},
 	{"notice", "P1DT1H1M1.5S", "", fieldOrder},
@@ -435,13 +435,13 @@ var halfRows = []contentRow{
 	{"notice", "P1M", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
 	{"notice", "P0Y", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
 	{"notice", "P", "cvc-type: cvc-datatype-valid", noField},
-	{"notice", "PT", "cvc-type: cvc-datatype-valid", finalT},
+	{"notice", "PT", "cvc-type: cvc-datatype-valid", noField + "; " + finalT},
 	{"notice", "P1DT", "cvc-type: cvc-datatype-valid", finalT},
 	{"notice", "x", "cvc-type: cvc-datatype-valid", regression},
 	{"tenure", "P1Y", "", regression},
 	{"tenure", "P1Y2M", "", regression},
-	{"tenure", "P0Y", "", regression},
-	{"tenure", "-P0Y", "", regression},
+	{"tenure", "P0Y", "", canonicalForm},
+	{"tenure", "-P0Y", "", canonicalForm},
 	{"tenure", "-P13M", "", regression},
 	{"tenure", "PT1S", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
 	{"tenure", " PT1S ", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
@@ -451,7 +451,7 @@ var halfRows = []contentRow{
 	{"tenure", "P1M1Y", "cvc-type: cvc-datatype-valid", fieldOrder},
 	{"notices", "PT1S P1D", "", regression},
 	{"notices", "PT1S P1Y", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
-	{"tenures", "P1Y -P0Y", "", regression},
+	{"tenures", "P1Y -P0Y", "", canonicalForm},
 	{"tenures", "P1Y PT1S", "cvc-type: cvc-pattern-valid", afterFunction + "; " + builtinDropped},
 	{"dayless", "PT25H", "", canonicalForm},
 	{"dayless", "P1D", "cvc-type: cvc-pattern-valid", regression},
