@@ -243,7 +243,7 @@ var contentRows = []contentRow{
 	{"flag", "TRUE", patternValid, afterFunction},
 	{"yes", "true", "", regression},
 	{"yes", "false", patternValid, regression},
-	{"yes", "1", patternValid, regression},
+	{"yes", "1", patternValid, canonicalForm},
 	{"day", "2020-01-01", "", regression},
 	{"day", " 2020-01-01 ", "", rawLexical},
 	{"day", "1999-01-01", patternValid, regression},

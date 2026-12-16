@@ -207,38 +207,35 @@ var undecidable = []string{"", "+", ".", "-", "1e3", "1E3", "1/2", "0x10", "0b1"
 // range decide equal, which no sized Go integer holds; positive's "0", "-0" and
 // "+000" stay undecided under xs:positiveInteger's builtin minInclusive 1; the zero
 // lexicals of either type and the decimal lexicals of a leading or trailing point
-// decide equal by reflect.DeepEqual, decimal's "0", "-0", "0.0" and "-.0" and
-// nonNegative's "-0.0", "-.0" and "0" failing under an Emitter returning big.Rat{}
-// for zero; each bounded decimal decides the lexicals of its bound's value in other
-// precisions and leaves the least value past its bound undecided; each exclusive
-// bound leaves its {value} undecided in every spelling, a sign, leading zeros and,
-// for a decimal, trailing fractional zeros, and decides the values just inside it,
-// for a decimal one with a fractional part, which a ±1 fold of the bound would leave
-// undecided; pastHuge's "0" is charged its minExclusive and "-1"
-// xs:nonNegativeInteger's minInclusive, which precedes it in {facets}; then
-// #4596's enumeration rows: counted decides each member in other spellings, its
-// member -0 as 0 and +000, and leaves the values next to a member undecided,
-// and scaled, the Decimal scale guard, decides its member 1.50 as 1.5 and 1.50
-// and -.25 and 100 in other precisions, and leaves undecided a value past a
-// member in its last digit, which a member compared as a lexical or rounded
-// would admit; then #4597's digits rows, each a guard its acceptance names:
-// digits decides 0012.50, of 3 total digits and 1 fraction digit, which
-// lexical digits counted reject, and whole and twoDigits leave it undecided,
-// which a count of the coefficient's digits as written decides; twoDigits
-// leaves 0.012 undecided, which a count of the coefficient's digits alone
-// decides (cvc-totalDigits-valid's n ≤ t); hundreds decides -123 and +0123, which a
-// sign or a leading zero counted rejects; single decides -0.000 and +000.0, which a
-// sign or the lexical's digits counted rejects, and 0, a regression row a count of 0
-// for zero still passes; maxFirst's 12 is charged maxInclusive and digitsFirst's 12
-// totalDigits, each the facet ahead in {facets}; then #4598's pattern rows:
-// unsigned, a decimal of no value stage, decides 007 and " 12 ", its pattern matched
-// after the collapse, and leaves undecided 1.5, a decimal only its pattern rejects;
-// cents charges 100.5, past its maxInclusive, ahead of its pattern in {facets}, to
-// the pattern, which codec's runtime path tests before every value stage; and
-// triple, over big.Int, decides " 007 " and leaves undecided 1.0, which its own
-// [0-9.]{3} matches and xs:integer's pattern does not, which a pattern replacing
-// xs:integer's admits; and the lexicals of undecidable stay undecided under every
-// decimal element, charged cvc-datatype-valid, and under unsigned and cents, charged
+// decide equal by reflect.DeepEqual, decimal's "0", "-0", "0.0" and "-.0",
+// nonNegative's "-0.0", "-.0" and "0" and single's "-0.000", "+000.0" and "0"
+// failing under an Emitter returning big.Rat{} for zero; each bounded decimal decides the
+// lexicals of its bound's value in other precisions and leaves the least value past its
+// bound undecided; each exclusive bound leaves its {value} undecided in every spelling, a
+// sign, leading zeros and, for a decimal, trailing fractional zeros, and decides the
+// values just inside it, for a decimal one with a fractional part, which a ±1 fold of the
+// bound would leave undecided; pastHuge's "0" is charged its minExclusive and "-1"
+// xs:nonNegativeInteger's minInclusive, which precedes it in {facets}; then #4596's
+// enumeration rows: counted decides each member in other spellings, its member -0 as 0 and
+// +000, and leaves the values next to a member undecided, and scaled, the Decimal scale
+// guard, decides its member 1.50 as 1.5 and 1.50 and -.25 and 100 in other precisions,
+// which a member compared as a lexical rejects, and leaves undecided a value past a member
+// in its last digit, which a member rounded would admit; then #4597's digits rows, each a
+// guard its acceptance names: digits decides 0012.50, of 3 total digits and 1 fraction
+// digit, which lexical digits counted reject, and whole and twoDigits leave it undecided;
+// twoDigits leaves 0.012 undecided, which a count of the coefficient's digits alone
+// decides (cvc-totalDigits-valid's n ≤ t); hundreds decides -123 and +0123, which a sign
+// or a leading zero counted rejects; single decides -0.000 and +000.0, which a sign or the
+// lexical's digits counted rejects, and 0, which a count of 0 for zero still passes;
+// maxFirst's 12 is charged maxInclusive and digitsFirst's 12 totalDigits, each the facet
+// ahead in {facets}; then #4598's pattern rows: unsigned, a decimal of no value stage,
+// decides 007 and " 12 ", its pattern matched after the collapse, and leaves undecided
+// 1.5, a decimal only its pattern rejects; cents charges 100.5, past its maxInclusive,
+// ahead of its pattern in {facets}, to the pattern, which codec's runtime path tests
+// before every value stage; and triple, over big.Int, decides " 007 " and leaves undecided
+// 1.0, which its own [0-9.]{3} matches and xs:integer's pattern does not, which a pattern
+// replacing xs:integer's admits; and the lexicals of undecidable stay undecided under
+// every decimal element, charged cvc-datatype-valid, and under unsigned and cents, charged
 // their pattern, the stage ahead of the Emitter's function.
 func contentRows() []contentRow {
 	rows := []contentRow{
