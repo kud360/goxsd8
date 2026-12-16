@@ -25,10 +25,10 @@ type typeVectors struct {
 	invalid []string
 	// narrowReject are lexicals a wider ancestor space accepts but a derived,
 	// narrow representation cannot hold; Parse must surface a mapping error,
-	// never a validity verdict (the widest-space discipline, value.Backend doc).
-	// It is empty for primitives, whose representation is the widest, and no
-	// generated row sets it yet: the package doc lists the widest-space
-	// discipline as uncertified.
+	// never a validity verdict (the widest-space discipline, the value
+	// package doc's "The widest-space rule"). It is empty for primitives,
+	// whose representation is the widest, and no generated row sets it yet:
+	// the package doc lists the widest-space discipline as uncertified.
 	narrowReject []string
 	// pairs are the type's order-and-identity rows: checkPair asserts each
 	// value's Cmp, Eq and identity against the other's.
