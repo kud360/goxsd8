@@ -283,13 +283,29 @@ func ConstraintMatches(b Backend, r xsd.TypeResolver, t *xsd.SimpleType, lexical
 	if t.IsSpecial() {
 		return specialMatches(b, t, t, lexical, ctx, vc.LexicalForm(), ConstraintContext(vc), equalOrIdentical)
 	}
-	av, err := ValidateLexical(b, r, t, lexical, ctx, a)
+	av, basicA, err := validateLexical(b, r, t, lexical, ctx, a)
 	if err != nil {
 		return false, false
 	}
-	cv, err := ValidateLexical(b, r, t, vc.LexicalForm(), ConstraintContext(vc), a)
+	cv, basicC, err := validateLexical(b, r, t, vc.LexicalForm(), ConstraintContext(vc), a)
 	if err != nil {
 		return false, false
+	}
+	variety, err := t.Variety(r)
+	if err != nil {
+		return false, false
+	}
+	switch variety.(type) {
+	case xsd.Union, xsd.List:
+		ar, err := readPrimitive(b, r, basicA, lexical, ctx, a)
+		if err != nil {
+			return false, false
+		}
+		cr, err := readPrimitive(b, r, basicC, vc.LexicalForm(), ConstraintContext(vc), a)
+		if err != nil {
+			return false, false
+		}
+		return samePrimitive(ar, cr)
 	}
 	return equalOrIdentical(av, cv)
 }
@@ -775,4 +791,164 @@ func equalOrIdentical(a, b Value) (same, decided bool) {
 		return true, true
 	}
 	return false, hasIdentical || hasEq
+}
+
+// primitiveItem is one atomic value read in the value space of its type's
+// {primitive type definition}, named by that primitive's {name}, which is
+// unique among the ·primitive· datatypes.
+type primitiveItem struct {
+	primitive xsd.QName
+	v         Value
+}
+
+// primitiveRead is a value read as its atomic values, each in the value space
+// of its own ·primitive·: one item for an atomic value, one per item for a list
+// value. list keeps a list of one apart from an atomic value, as listValue's
+// SCOPE note does. atomicRead and listRead are its only constructors.
+type primitiveRead struct {
+	items []primitiveItem
+	list  bool
+}
+
+// atomicRead is the read of an atomic value.
+func atomicRead(item primitiveItem) primitiveRead {
+	return primitiveRead{items: []primitiveItem{item}}
+}
+
+// listRead is the read of a list value, item by item.
+func listRead(items []primitiveItem) primitiveRead {
+	return primitiveRead{items: items, list: true}
+}
+
+// value is the read as one Value: the item's value for an atomic read, and a
+// listValue of the items' values for a list read, so equalOrIdentical decides
+// it on listValue's terms.
+func (p primitiveRead) value() Value {
+	if !p.list {
+		return p.items[0].v
+	}
+	items := make([]Value, len(p.items))
+	for i, item := range p.items {
+		items[i] = item.v
+	}
+	return listValue{items: items}
+}
+
+// samePrimitive is equalOrIdentical over two values read in their ·primitive·
+// value spaces, for a comparison made under a union or list type, whose members
+// and items are each parsed under their own governing mapping. A list and an
+// atomic value, two lists of different lengths, and any item pair of two
+// different primitives are NOT-same, decided: values of different primitives
+// are "artificially distinct" and "artificially unequal" (Datatypes §2.2.1,
+// §2.2.2). Otherwise the two are compared as equalOrIdentical compares them,
+// each item by its own primitive's relations, whichever derived type parsed it.
+func samePrimitive(a, b primitiveRead) (same, decided bool) {
+	if a.list != b.list || len(a.items) != len(b.items) {
+		return false, true
+	}
+	for i := range a.items {
+		if a.items[i].primitive != b.items[i].primitive {
+			return false, true
+		}
+	}
+	return equalOrIdentical(a.value(), b.value())
+}
+
+// readPrimitive reads lexical, a literal st accepts, as its atomic values in
+// their ·primitive· value spaces, by st's {variety}:
+//
+//   - a union reads lexical under the ·active basic member· its dispatch picks
+//     (dispatchUnion, Datatypes §4.1.4 clause 2.3), never through
+//     validateLexical(st), whose enumeration facet would read again;
+//   - a list reads each item of its whiteSpace-normalized lexical under the
+//     basic type validateLexical decides it against the {item type definition}
+//     (§4.1.4 clause 2.2);
+//   - an atomic type reads its whiteSpace-normalized lexical with the mapping
+//     b supplies for its {primitive type definition}.
+//
+// Every error is returned as the step produced it: a dispatch or item
+// rejection, or a fault of the primitive step (readAtomic). Each caller states
+// what it makes of one.
+func readPrimitive(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, lexical string, ctx Context, a AssertionEvaluator) (primitiveRead, error) {
+	variety, err := st.Variety(r)
+	if err != nil {
+		return primitiveRead{}, err
+	}
+	switch variety.(type) {
+	case xsd.Union:
+		members, err := st.Members(r)
+		if err != nil {
+			return primitiveRead{}, err
+		}
+		_, basic, err := dispatchUnion(b, r, members, lexical, ctx, a)
+		if err != nil {
+			return primitiveRead{}, err
+		}
+		return readPrimitive(b, r, basic, lexical, ctx, a)
+	case xsd.List:
+		return readList(b, r, st, lexical, ctx, a)
+	}
+	item, err := readAtomic(b, r, st, lexical, ctx)
+	if err != nil {
+		return primitiveRead{}, err
+	}
+	return atomicRead(item), nil
+}
+
+// readList is readPrimitive's list arm.
+func readList(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, lexical string, ctx Context, a AssertionEvaluator) (primitiveRead, error) {
+	normalized, err := ApplyWhiteSpace(r, st, lexical)
+	if err != nil {
+		return primitiveRead{}, err
+	}
+	itemType, err := st.Item(r)
+	if err != nil {
+		return primitiveRead{}, err
+	}
+	tokens := strings.FieldsFunc(normalized, func(c rune) bool { return c == ' ' })
+	items := make([]primitiveItem, 0, len(tokens))
+	for _, tok := range tokens {
+		_, basic, err := validateLexical(b, r, itemType, tok, ctx, a)
+		if err != nil {
+			return primitiveRead{}, err
+		}
+		item, err := readAtomic(b, r, basic, tok, ctx)
+		if err != nil {
+			return primitiveRead{}, err
+		}
+		items = append(items, item)
+	}
+	return listRead(items), nil
+}
+
+// readAtomic reads lexical, accepted by the atomic type st, in the value space
+// of st's {primitive type definition}: normalized by st's whiteSpace, then
+// mapped by the Parse b supplies for that primitive. It fails where st has no
+// {primitive type definition}, where b maps none for it, and where that Parse
+// rejects a literal a narrower mapping on st's chain accepted, which an
+// [Override] narrowing the primitive can do. None of the three is a verdict
+// about lexical, which st already accepted.
+func readAtomic(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, lexical string, ctx Context) (primitiveItem, error) {
+	normalized, err := ApplyWhiteSpace(r, st, lexical)
+	if err != nil {
+		return primitiveItem{}, err
+	}
+	primitive, err := st.Primitive(r)
+	if err != nil {
+		return primitiveItem{}, err
+	}
+	if primitive == nil {
+		return primitiveItem{}, typeFault(xsderr.New(ruleCvcDatatypeValid, xsderr.Loc{},
+			"%s has no {primitive type definition} to read %q in, which cvc-datatype-valid clause 2.1 maps an atomic literal through", simpleTypeLabel(st.Name()), normalized))
+	}
+	m, ok := b.Mapping(primitive.Name())
+	if !ok {
+		return primitiveItem{}, typeFault(xsderr.New(ruleCvcDatatypeValid, xsderr.Loc{},
+			"%s, the {primitive type definition} of %s, has no backend mapping to read %q in, which cvc-datatype-valid clause 2.1 maps an atomic literal through", simpleTypeLabel(primitive.Name()), simpleTypeLabel(st.Name()), normalized))
+	}
+	v, err := m.Parse(normalized, ctx)
+	if err != nil {
+		return primitiveItem{}, typeFault(err)
+	}
+	return primitiveItem{primitive: primitive.Name(), v: v}, nil
 }

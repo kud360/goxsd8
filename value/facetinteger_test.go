@@ -117,7 +117,7 @@ func TestFacetValuePastMaxInt(t *testing.T) {
 			if err != nil {
 				t.Fatalf("building the facet: %v", err)
 			}
-			err = facet.checkValue(c.v, "abc")
+			err = facet.checkValue(checked{v: c.v, normalized: "abc"})
 			if c.rule == "" {
 				if err != nil {
 					t.Fatalf("checkValue = %v, want accept", err)

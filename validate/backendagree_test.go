@@ -94,3 +94,123 @@ func TestKeyrefMissAcrossDecimalTypesAgreesAcrossBackends(t *testing.T) {
 		}
 	}
 }
+
+// agreeSchema is a no-namespace schema of the declarations decls.
+func agreeSchema(decls string) string {
+	return `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">` + decls + `</xs:schema>`
+}
+
+// agreeUnion is the <union> of memberTypes, the {variety} every row below
+// declares its value under, directly or as a list's item type.
+func agreeUnion(memberTypes string) string {
+	return `<xs:union memberTypes="` + memberTypes + `"/>`
+}
+
+// agreeAnonymous is an anonymous simple type of the derivation derivation.
+func agreeAnonymous(derivation string) string {
+	return `<xs:simpleType>` + derivation + `</xs:simpleType>`
+}
+
+// agreeEnumerated is a simple type U restricting the anonymous union of
+// memberTypes by one enumeration member, and an element r of type U.
+func agreeEnumerated(memberTypes, member string) string {
+	return agreeSchema(`<xs:simpleType name="U"><xs:restriction>` + agreeAnonymous(agreeUnion(memberTypes)) +
+		`<xs:enumeration value="` + member + `"/></xs:restriction></xs:simpleType><xs:element name="r" type="U"/>`)
+}
+
+// agreeFixed is a simple type U, the union of memberTypes, and an element r of
+// type U fixed to fixed.
+func agreeFixed(memberTypes, fixed string) string {
+	return agreeSchema(`<xs:simpleType name="U">` + agreeUnion(memberTypes) + `</xs:simpleType>` +
+		`<xs:element name="r" type="U" fixed="` + fixed + `"/>`)
+}
+
+// agreeUnionDecls are U, the union of xs:long and xs:decimal, a global
+// attribute g of type U fixed to "1", and a global attribute a of type U with
+// no value constraint, which the attribute rows below declare or reference.
+const agreeUnionDecls = `<xs:simpleType name="U"><xs:union memberTypes="xs:long xs:decimal"/></xs:simpleType>` +
+	`<xs:attribute name="g" type="U" fixed="1"/><xs:attribute name="a" type="U"/>`
+
+// agreeLongDecimalRows are the rows whose two values — one of an enumeration
+// or fixed {value}, one of the instance — the union or list type dispatches to
+// different members, xs:long and a member of xs:decimal's family, which
+// native.New() maps to different Go values and strict.New() to one. Both are
+// in xs:decimal's value space, its ·primitive·'s, where "1" and "1.0" are one
+// value (Datatypes §2.2.1, §2.2.2), so cvc-enumeration-valid, cvc-elt clause
+// 5.2.2.2.2, cvc-attribute clause 4 and cvc-au find them equal under both
+// backends. Each want is the row's verdict for the instance value; a guard row
+// names the one charge both backends make, its Rule and a substring of its
+// Msg.
+var agreeLongDecimalRows = []struct {
+	name, schema, doc string
+	wantRule, wantMsg string
+}{
+	{"enumeration 1, instance 1.0", agreeEnumerated("xs:long xs:decimal", "1"), `<r>1.0</r>`, "", ""},
+	{"enumeration 1.0, instance 1", agreeEnumerated("xs:long xs:decimal", "1.0"), `<r>1</r>`, "", ""},
+	{"enumeration 1, instance 2", agreeEnumerated("xs:long xs:decimal", "1"), `<r>2</r>`, "cvc-type", "[cvc-enumeration-valid]"},
+	{"element fixed 1, instance 1.0", agreeFixed("xs:long xs:decimal", "1"), `<r>1.0</r>`, "", ""},
+	{"element fixed 1, instance 2", agreeFixed("xs:long xs:decimal", "1"), `<r>2</r>`, "cvc-elt", "cvc-elt clause 5.2.2.2.2"},
+	{"(a) local attribute fixed 1, instance 1.0", agreeSchema(agreeUnionDecls +
+		`<xs:element name="r"><xs:complexType><xs:attribute name="v" type="U" fixed="1"/></xs:complexType></xs:element>`), `<r v="1.0"/>`, "", ""},
+	{"(a) local attribute fixed 1, instance 2", agreeSchema(agreeUnionDecls +
+		`<xs:element name="r"><xs:complexType><xs:attribute name="v" type="U" fixed="1"/></xs:complexType></xs:element>`), `<r v="2"/>`, "cvc-au", ""},
+	{"(b) reference fixed 1, instance 1.0", agreeSchema(agreeUnionDecls +
+		`<xs:element name="r"><xs:complexType><xs:attribute ref="a" fixed="1"/></xs:complexType></xs:element>`), `<r a="1.0"/>`, "", ""},
+	{"(b) reference fixed 1, instance 2", agreeSchema(agreeUnionDecls +
+		`<xs:element name="r"><xs:complexType><xs:attribute ref="a" fixed="1"/></xs:complexType></xs:element>`), `<r a="2"/>`, "cvc-au", ""},
+	{"(c) global fixed 1, instance 1.0", agreeSchema(agreeUnionDecls +
+		`<xs:element name="r"><xs:complexType><xs:attribute ref="g"/></xs:complexType></xs:element>`), `<r g="1.0"/>`, "", ""},
+	{"(c) global fixed 1, instance 2", agreeSchema(agreeUnionDecls +
+		`<xs:element name="r"><xs:complexType><xs:attribute ref="g"/></xs:complexType></xs:element>`), `<r g="2"/>`, "cvc-attribute", "cvc-attribute clause 4"},
+	{"(d) wildcard-matched global fixed 1, instance 1.0", agreeSchema(agreeUnionDecls +
+		`<xs:element name="r"><xs:complexType><xs:anyAttribute processContents="strict"/></xs:complexType></xs:element>`), `<r g="1.0"/>`, "", ""},
+	{"(d) wildcard-matched global fixed 1, instance 2", agreeSchema(agreeUnionDecls +
+		`<xs:element name="r"><xs:complexType><xs:anyAttribute processContents="strict"/></xs:complexType></xs:element>`), `<r g="2"/>`, "cvc-attribute", "cvc-attribute clause 4"},
+	{"(e) list enumeration 1 2, instance 1.0 2", agreeSchema(`<xs:simpleType name="L"><xs:restriction><xs:simpleType><xs:list>` +
+		agreeAnonymous(agreeUnion("xs:long xs:decimal")) + `</xs:list></xs:simpleType><xs:enumeration value="1 2"/></xs:restriction></xs:simpleType><xs:element name="r" type="L"/>`), `<r>1.0 2</r>`, "", ""},
+	{"(e) list enumeration 1 2, instance 1.0 3", agreeSchema(`<xs:simpleType name="L"><xs:restriction><xs:simpleType><xs:list>` +
+		agreeAnonymous(agreeUnion("xs:long xs:decimal")) + `</xs:list></xs:simpleType><xs:enumeration value="1 2"/></xs:restriction></xs:simpleType><xs:element name="r" type="L"/>`), `<r>1.0 3</r>`, "cvc-type", "[cvc-enumeration-valid]"},
+	{"(f) list fixed 1 2, instance 1.0 2", agreeSchema(`<xs:simpleType name="L"><xs:list>` +
+		agreeAnonymous(agreeUnion("xs:long xs:decimal")) + `</xs:list></xs:simpleType><xs:element name="r" type="L" fixed="1 2"/>`), `<r>1.0 2</r>`, "", ""},
+	{"(f) list fixed 1 2, instance 1.0 3", agreeSchema(`<xs:simpleType name="L"><xs:list>` +
+		agreeAnonymous(agreeUnion("xs:long xs:decimal")) + `</xs:list></xs:simpleType><xs:element name="r" type="L" fixed="1 2"/>`), `<r>1.0 3</r>`, "cvc-elt", "cvc-elt clause 5.2.2.2.2"},
+	{"(g) enumeration 1 over a patterned xs:long and xs:integer, instance 01", agreeSchema(
+		`<xs:simpleType name="A"><xs:restriction base="xs:long"><xs:pattern value="\d"/></xs:restriction></xs:simpleType>` +
+			`<xs:simpleType name="U"><xs:restriction>` + agreeAnonymous(agreeUnion("A xs:integer")) +
+			`<xs:enumeration value="1"/></xs:restriction></xs:simpleType><xs:element name="r" type="U"/>`), `<r>01</r>`, "", ""},
+	{"(h) nested union enumeration 1, instance 1.0", agreeSchema(
+		`<xs:simpleType name="U">` + agreeUnion("xs:long xs:decimal") + `</xs:simpleType>` +
+			`<xs:simpleType name="V"><xs:restriction>` + agreeAnonymous(agreeUnion("U xs:string")) +
+			`<xs:enumeration value="1"/></xs:restriction></xs:simpleType><xs:element name="r" type="V"/>`), `<r>1.0</r>`, "", ""},
+	{"enumeration 1 over xs:long and xs:float, instance 1.0", agreeEnumerated("xs:long xs:float", "1"), `<r>1.0</r>`, "cvc-type", "[cvc-enumeration-valid]"},
+	{"element fixed 1 over xs:long and xs:float, instance 1.0", agreeFixed("xs:long xs:float", "1"), `<r>1.0</r>`, "cvc-elt", "cvc-elt clause 5.2.2.2.2"},
+}
+
+// Each agreeLongDecimalRows row decides alike under both backends, decided.
+//
+// Each native row wanting no charge is charged under the comparison of the two
+// values' own Eq and Identical, which native's int64 value and strict's
+// xs:decimal one do not answer across. The two xs:long-and-xs:float rows are
+// guards: "1" is xs:long's, in xs:decimal's value space, and "1.0" is
+// xs:float's, a different ·primitive· (Datatypes §2.2.1, §2.2.2), so both
+// backends charge them whether or not the two numbers are compared.
+func TestUnionValueMatchAcrossMembersAgreesAcrossBackends(t *testing.T) {
+	for _, tc := range agreeLongDecimalRows {
+		for _, b := range agreeBackends {
+			res := orderAssessWith(t, b.backend(), "agree.xml", tc.schema, tc.doc)
+			if got := res.Unevaluated(); len(got) != 0 {
+				t.Errorf("%s: %s: Unevaluated() = %d records, want none: the comparison is decided", tc.name, b.name, len(got))
+			}
+			got := res.Violations()
+			if tc.wantRule == "" {
+				if len(got) != 0 {
+					t.Errorf("%s: %s: Violations() = %v, want none", tc.name, b.name, got)
+				}
+				continue
+			}
+			if len(got) != 1 || string(got[0].Rule) != tc.wantRule || !strings.Contains(got[0].Msg, tc.wantMsg) {
+				t.Errorf("%s: %s: Violations() = %v, want one %s charge naming %q", tc.name, b.name, got, tc.wantRule, tc.wantMsg)
+			}
+		}
+	}
+}

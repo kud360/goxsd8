@@ -99,11 +99,14 @@ func validateUnion(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, rawLexical
 	}
 
 	// clause 3 (cvc-enumeration-valid, §4.3.5.4) on V, the dispatched member's own
-	// value: enumMatch compares through V's own identity/equality relations
-	// (§2.2.1/§2.2.2), which is what "equal or identical" means once the active
-	// member has fixed the value space.
+	// value. The enumeration's members may have been dispatched to other members,
+	// parsed under other mappings, so V is compared as read under member in its
+	// ·primitive· value space (primitiveEnumFacet, §2.2.1/§2.2.2).
+	c := checked{v: v, normalized: lexical, read: func() (primitiveRead, error) {
+		return readPrimitive(b, r, member, lexical, ctx, a)
+	}}
 	for _, vf := range valFacets {
-		if err := vf.checkValue(v, lexical); err != nil {
+		if err := vf.checkValue(c); err != nil {
 			return nil, nil, err
 		}
 	}

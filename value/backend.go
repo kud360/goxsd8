@@ -195,10 +195,25 @@ type lexicalFacet interface {
 // runs (the value-facet stage of the pipeline; ARCHITECTURE.md). A failure is
 // an *xsderr.Error carrying the facet's rule ID.
 type valueFacet interface {
-	// checkValue validates the parsed value, returning an *xsderr.Error on
-	// rejection. normalized is the whiteSpace-normalized literal v was parsed
-	// from, used only to quote the candidate in a rejection (STYLE E5): the
-	// verdict is a function of v alone, and no implementation branches on
-	// normalized. The cos-applicable-facets precondition faults ignore it.
-	checkValue(v Value, normalized string) error
+	// checkValue validates the parsed candidate c.v, returning an
+	// *xsderr.Error on rejection.
+	checkValue(c checked) error
+}
+
+// checked is the candidate a valueFacet checks.
+type checked struct {
+	// v is the parsed value.
+	v Value
+	// normalized is the whiteSpace-normalized literal v was parsed from, used
+	// only to quote the candidate in a rejection (STYLE E5): the verdict is a
+	// function of v, or of read, and no implementation branches on normalized.
+	// The cos-applicable-facets precondition faults ignore it.
+	normalized string
+	// read reads the candidate in the value spaces of its ·primitive·s
+	// (readPrimitive) under the type that parsed v and the context it was
+	// parsed in, which the enumeration facet of a union or list type compares
+	// (primitiveEnumFacet). It is called only there, so no other candidate is
+	// read twice, and it holds the pipeline's resolver only for the call that
+	// built it.
+	read func() (primitiveRead, error)
 }
