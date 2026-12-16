@@ -319,9 +319,9 @@ var boundKinds = []xsd.FacetKind{
 // bound facet only for an Incomparable pair: over all 48 (derived kind,
 // base kind, ordered ord) triples, a derived {value} the base bound
 // excludes from its value space (boundFacet.violates, the cvc-*-valid
-// predicate) is one boundRestrictionViolates already rejects, except a
-// derived maxExclusive (minExclusive) Equal to the base's maxExclusive
-// (minExclusive), which §4.3.8/§4.3.9 admit and the SCC must accept.
+// predicate) is one boundRestrictionViolates already rejects, except an Equal
+// pair CheckFacetRestriction's same-kind exclusive carve-out admits, which the
+// SCC must accept.
 func TestBoundMembershipImpliesRestriction(t *testing.T) {
 	triples := 0
 	for _, derived := range boundKinds {

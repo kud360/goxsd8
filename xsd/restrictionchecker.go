@@ -29,8 +29,8 @@ package xsd
 // implementation must never use undecided as licence to reject". This interface
 // has no undecided state to abuse: it answers with an error, a
 // nil error means the clauses above HOLD for t, and a non-nil one is a real
-// *[github.com/kud360/goxsd8/xsderr.Error] carrying the specific per-facet rule
-// ID — cos-st-restricts for applicability, the per-facet Schema Component
+// *[github.com/kud360/goxsd8/xsderr.Error] carrying the rule ID of the clause it
+// charges — cos-st-restricts for applicability, the per-facet Schema Component
 // Constraint (minInclusive valid restriction §4.3.10.4, enumeration valid
 // restriction §4.3.5.5, …) for the value-space clauses, and cos-st-restricts
 // for a value-space clause no per-facet constraint states, such as a bound

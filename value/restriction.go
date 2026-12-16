@@ -94,10 +94,14 @@ const (
 //     compared against every bound facet in the base's {facets}, not only the
 //     homonymous one, because a derived minInclusive can undercut the base's
 //     minExclusive without ever touching the base's minInclusive. The same
-//     cross-check charges cos-st-restricts clause 1.3.2 for a derived bound
-//     {value} that a base bound, enumeration, totalDigits, fractionDigits or
-//     explicitTimezone facet excludes from the {base type definition}'s value
-//     space (§4.3.7.2–§4.3.10.2, checkBoundAgainstBase).
+//     cross-check rejects a derived bound {value} that a base bound,
+//     enumeration, totalDigits, fractionDigits or explicitTimezone facet
+//     excludes from the {base type definition}'s value space (§4.3.7.2–§4.3.10.2,
+//     checkBoundAgainstBase), save an own maxExclusive (minExclusive) equal to
+//     the base's same-kind {value}, which §4.3.8/§4.3.9 admit in its place. It
+//     charges cos-st-restricts clause 1.3.2 for it, except where a base bound's
+//     exclusion already violates the derived facet's valid-restriction SCC
+//     above, which is charged instead.
 //   - enumeration valid restriction (§4.3.5.5): every member of a derived
 //     enumeration facet's {value} must be in the ·value space· of the {base type
 //     definition}.
@@ -346,16 +350,14 @@ func (rc restrictionCheck) checkBoundRestrictions(b Backend, r xsd.TypeResolver)
 // clause 1.3.2 only for a {value} Incomparable with it: cvc-maxInclusive-valid
 // and its three siblings admit only an ordered value, so the base bound excludes
 // it, while boundRestrictionViolates answers no violation for Incomparable. On
-// an ordered pair a base bound's exclusion implies the SCC already violates, an
-// own maxExclusive (minExclusive) equal to the base's maxExclusive
-// (minExclusive) excepted, which §4.3.8/§4.3.9 admit and the SCC accepts
-// (TestBoundMembershipImpliesRestriction). For each base facet the membership
+// an ordered pair a base bound's exclusion implies the SCC already violates,
+// CheckFacetRestriction's same-kind exclusive carve-out excepted, which the SCC
+// accepts (TestBoundMembershipImpliesRestriction). For each base facet the membership
 // test runs ahead of the SCC on the same pair, the two being disjoint in ord, so
-// a doubly failing schema reports the first failing base facet in
-// EffectiveFacets order. The base's other facets are tested after every bound
-// pair has passed, by checkBoundInBaseFacets; an own {value} carved out as equal
-// to the base's same-kind exclusive bound skips that stage, since §4.3.8/§4.3.9
-// admit it in place of value-space membership.
+// a doubly failing schema reports the first failing base facet in EffectiveFacets
+// order. The base's other facets are tested after every bound pair has passed, by
+// checkBoundInBaseFacets; an own {value} CheckFacetRestriction's carve-out admits
+// skips that stage.
 //
 // A malformed BASE-side operand is charged under the base facet's OWN
 // valid-restriction rule (boundRestrictionRule(baseF.Kind())), not under rule —
@@ -417,14 +419,17 @@ func (rc restrictionCheck) checkBoundAgainstBase(b Backend, r xsd.TypeResolver, 
 // primitive that admits a bound facet.
 //
 // A facet that cannot be built is skipped, never charged against owner's
-// {value} (STYLE E2): the fault is the base's own malformed facet, not a
-// verdict on owner's {value}. An enumeration member its declaring type's
-// mapping cannot parse is charged by that type's own
-// checkEnumerationRestriction, under enumeration-valid-restriction. A
-// PRECONDITION fault in running one is skipped too (IsFacetPrecondition), as
-// checkEnumerationRestriction skips one: it is an applicability violation of
-// the base, the xsd.SimpleTypeRestrictionChecker's to charge against the base,
-// not a verdict on owner's {value}.
+// {value} (STYLE E2): its constructor's error is the base's own malformed
+// facet, a declaring type the backend does not govern — a gap in the backend,
+// as CheckFacetRestriction rules an unmapped base type — or a fault reading
+// the base's chain, and none of them is a verdict on owner's {value}. An
+// enumeration member its declaring type's mapping cannot parse is charged by
+// that type's own checkEnumerationRestriction, under
+// enumeration-valid-restriction. A PRECONDITION fault in running one is
+// skipped too (IsFacetPrecondition), as checkEnumerationRestriction skips one:
+// it is an applicability violation of the base, the
+// xsd.SimpleTypeRestrictionChecker's to charge against the base, not a verdict
+// on owner's {value}.
 //
 // GAP(value): the base's pattern facets restrict its value space too, through
 // the lexical space: a {value} is in it when SOME lexical form of the value
