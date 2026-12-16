@@ -840,8 +840,8 @@ func decodeOneOrFive(lexical []byte) (OneOrFive, error) {
 	if compareInteger(normalized, "1") != 0 && compareInteger(normalized, "5") != 0 {
 		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
 	}
-	if compareInteger(normalized, "3") > 0 {
-		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 3, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	if compareInteger(normalized, "1") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 1, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
 	}
 	return OneOrFive(v), err
 }
@@ -852,7 +852,7 @@ func decodeOneOrFive(lexical []byte) (OneOrFive, error) {
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Append gives one.
 func AppendOneOrFive(dst []byte, v OneOrFive) ([]byte, error) {
-	if v < -2147483648 || (v != 1 && v != 5) || v > 3 {
+	if v < -2147483648 || (v != 1 && v != 5) || v > 1 {
 		return dst, errUnwritten
 	}
 	out := append(dst, "<oneOrFive xmlns=\""...)

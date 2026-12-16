@@ -43,7 +43,7 @@
   <xs:element name="oneOrFive">
     <xs:simpleType>
       <xs:restriction base="oneFive">
-        <xs:maxInclusive value="3"/>
+        <xs:maxInclusive value="1"/>
       </xs:restriction>
     </xs:simpleType>
   </xs:element>

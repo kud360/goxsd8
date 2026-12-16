@@ -524,3 +524,108 @@ func TestBoundOutsideBaseValueSpaceMessage(t *testing.T) {
 		t.Fatalf("Msg =\n%s\nwant\n%s", e.Msg, want)
 	}
 }
+
+// TestBoundOutsideBaseNonBoundFacets runs value's checkBoundInBaseFacets
+// through restrictSteps: the base facets at the first step or built in, the own
+// bound at the last.
+//
+// The pattern rows stay accepted: a base pattern is not counted (the
+// GAP(value) at checkBoundInBaseFacets, #4783), and `100` under pattern
+// `[0-9]{1,2}` is accepted until it is. The pattern-and-enumeration row is
+// charged by the enumeration, which a design asking the base's whole lexical
+// pipeline and skipping its pattern verdict never reaches, the pattern stage
+// answering first. The integer `1.0` row is accepted because the value 1 has no
+// fraction digit, though its spelling fails integer's built-in pattern. The
+// equal maxExclusive and minExclusive rows are §4.3.8/§4.3.9's carve-out; the
+// maxExclusive row over an equal base maxInclusive, and the maxInclusive row
+// over an equal base maxInclusive, are not carved.
+func TestBoundOutsideBaseNonBoundFacets(t *testing.T) {
+	idx, backend := seededIndex(t)
+	checker := builtin.NewRestrictionChecker(backend)
+	f := func(kind xsd.FacetKind, v string) xsd.Facet { return xsd.NewFacet(kind, []string{v}, false) }
+	enum := func(vs ...string) xsd.Facet {
+		members := make([]xsd.EnumerationMember, 0, len(vs))
+		for _, v := range vs {
+			members = append(members, xsd.NewEnumerationMember(v, nil, nil))
+		}
+		return xsd.NewEnumerationFacet(members)
+	}
+	cases := []struct {
+		name     string
+		base     string
+		steps    [][]xsd.Facet // own facets per derivation step over base
+		wantRule xsderr.Rule
+	}{
+		{"maxInclusive 3 under enumeration 1 and 5", "decimal",
+			[][]xsd.Facet{{enum("1", "5")}, {f(xsd.FacetMaxInclusive, "3")}}, "cos-st-restricts"},
+		{"maxInclusive 100 under totalDigits 2", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2")}, {f(xsd.FacetMaxInclusive, "100")}}, "cos-st-restricts"},
+		{"minInclusive 1.5 under fractionDigits 0", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetFractionDigits, "0")}, {f(xsd.FacetMinInclusive, "1.5")}}, "cos-st-restricts"},
+		{"untimezoned maxInclusive under explicitTimezone required", "dateTime",
+			[][]xsd.Facet{{f(xsd.FacetExplicitTimezone, "required")}, {f(xsd.FacetMaxInclusive, "2000-01-01T00:00:00")}}, "cos-st-restricts"},
+		{"maxInclusive 1.5 under xs:integer", "integer",
+			[][]xsd.Facet{{f(xsd.FacetMaxInclusive, "1.5")}}, "cos-st-restricts"},
+		{"untimezoned maxInclusive under xs:dateTimeStamp", "dateTimeStamp",
+			[][]xsd.Facet{{f(xsd.FacetMaxInclusive, "2000-01-01T00:00:00")}}, "cos-st-restricts"},
+		{"maxInclusive 100 under pattern and enumeration 1 and 5", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetPattern, "[0-9]{1,2}"), enum("1", "5")}, {f(xsd.FacetMaxInclusive, "100")}}, "cos-st-restricts"},
+		{"maxExclusive 100 under totalDigits 2 and maxInclusive 100", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2"), f(xsd.FacetMaxInclusive, "100")}, {f(xsd.FacetMaxExclusive, "100")}}, "cos-st-restricts"},
+		{"maxInclusive 100 under totalDigits 2 and maxInclusive 100", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2"), f(xsd.FacetMaxInclusive, "100")}, {f(xsd.FacetMaxInclusive, "100")}}, "cos-st-restricts"},
+		{"maxInclusive 5 under enumeration 1 and 5", "decimal",
+			[][]xsd.Facet{{enum("1", "5")}, {f(xsd.FacetMaxInclusive, "5")}}, ""},
+		{"maxInclusive 99 under totalDigits 2", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2")}, {f(xsd.FacetMaxInclusive, "99")}}, ""},
+		{"timezoned maxInclusive under explicitTimezone required", "dateTime",
+			[][]xsd.Facet{{f(xsd.FacetExplicitTimezone, "required")}, {f(xsd.FacetMaxInclusive, "2000-01-01T00:00:00Z")}}, ""},
+		{"maxInclusive 50 under pattern", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetPattern, "[0-9]{1,2}")}, {f(xsd.FacetMaxInclusive, "50")}}, ""},
+		{"maxInclusive 100 under pattern", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetPattern, "[0-9]{1,2}")}, {f(xsd.FacetMaxInclusive, "100")}}, ""},
+		{"maxInclusive 1.0 under xs:integer", "integer",
+			[][]xsd.Facet{{f(xsd.FacetMaxInclusive, "1.0")}}, ""},
+		{"maxExclusive 100 under totalDigits 2 and maxExclusive 100", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2"), f(xsd.FacetMaxExclusive, "100")}, {f(xsd.FacetMaxExclusive, "100")}}, ""},
+		{"minExclusive -100 under totalDigits 2 and minExclusive -100", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2"), f(xsd.FacetMinExclusive, "-100")}, {f(xsd.FacetMinExclusive, "-100")}}, ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			err := restrictSteps(t, checker, idx[c.base], c.steps)
+			if c.wantRule == "" {
+				if err != nil {
+					t.Fatalf("an own bound in the base's value space rejected: %v", err)
+				}
+				return
+			}
+			rule, ok := xsderr.RuleOf(err)
+			if !ok || rule != c.wantRule {
+				t.Fatalf("rule = %q (ok=%v), want %q; err=%v", rule, ok, c.wantRule, err)
+			}
+		})
+	}
+}
+
+// TestBoundOutsideBaseNonBoundFacetsMessage pins the whole rejection text of
+// the cos-st-restricts charge, so its subject (the own facet and {value}) leads
+// and the excluding facet's verdict follows as its wrapped cause. The {value}
+// is written with surrounding spaces: the subject quotes it as written, the
+// cause the whiteSpace-collapsed literal the base's facet was asked of.
+func TestBoundOutsideBaseNonBoundFacetsMessage(t *testing.T) {
+	idx, backend := seededIndex(t)
+	checker := builtin.NewRestrictionChecker(backend)
+	err := restrictSteps(t, checker, idx["decimal"], [][]xsd.Facet{
+		{xsd.NewFacet(xsd.FacetTotalDigits, []string{"2"}, false)},
+		{xsd.NewFacet(xsd.FacetMaxInclusive, []string{" 100 "}, false)},
+	})
+	var e *xsderr.Error
+	if !errors.As(err, &e) {
+		t.Fatalf("want an *xsderr.Error, got %v", err)
+	}
+	const want = `simple type restriction's own maxInclusive {value} " 100 " is not in the value space of the simple type {urn:test}step0, which cos-st-restricts clause 1.3.2 requires: [cvc-totalDigits-valid] "100" has 3 totalDigits, exceeding facet limit 2, which cvc-totalDigits-valid forbids`
+	if e.Msg != want {
+		t.Fatalf("Msg =\n%s\nwant\n%s", e.Msg, want)
+	}
+}
