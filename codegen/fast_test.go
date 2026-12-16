@@ -609,9 +609,9 @@ const refusedString = `<xs:restriction base="xs:string"><xs:pattern value="\d{0,
 // second member can share its key-sequence: self, of xs:boolean, over
 // itself; and beside, of a sequence of a boolean a and a repeated boolean b,
 // over a, b unselected. Each fails where admissible declines a unique as it
-// declines a key and where uniqueStageOf emits a stage for at most one
-// target, and beside where fieldNode counts a repeated particle it selects
-// no node at as one it does.
+// declines a key, and beside also where uniqueStageOf emits a stage for at
+// most one target, which no simple root's DecodeN renders, and where
+// fieldNode counts a repeated particle it selects no node at as one it does.
 func TestEmitFastUniqueSelf(t *testing.T) {
 	for _, tc := range []struct{ name, body string }{
 		{"self", `<xs:element name="o" type="xs:boolean"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`},

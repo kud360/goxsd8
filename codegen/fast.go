@@ -756,9 +756,9 @@ func (simpleRoot) isEntryContent() {}
 // holdsRaw reports false: a simpleRoot's DecodeN holds nothing raw.
 func (simpleRoot) holdsRaw() bool { return false }
 
-// site answers the document element of c's leaf.
-func (c simpleRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	return elementSite{particle: particle{name: name}, leaf: &c.leafStages}, 0
+// site answers a document element of simple content and no child.
+func (simpleRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
+	return elementSite{particle: particle{name: name}}, 0
 }
 
 // reached returns c's leaf's Emit function, then its EmitAppend function where
@@ -806,7 +806,7 @@ func (listRoot) isEntryContent() {}
 // holdsRaw reports false: a listRoot's DecodeN holds nothing raw.
 func (listRoot) holdsRaw() bool { return false }
 
-// site answers a document element of no atomic type.
+// site answers a document element of simple content and no child.
 func (listRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
 	return elementSite{particle: particle{name: name}}, 0
 }
@@ -852,7 +852,7 @@ func (unionRoot) isEntryContent() {}
 // holdsRaw reports false: a unionRoot's DecodeN holds nothing raw.
 func (unionRoot) holdsRaw() bool { return false }
 
-// site answers a document element of no atomic type.
+// site answers a document element of simple content and no child.
 func (unionRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
 	return elementSite{particle: particle{name: name}}, 0
 }
@@ -4554,11 +4554,13 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, f
 // elementSite is one element a document a fast function decides may hold, as
 // its entryContent's site answers it: the particle that admits it, the zero
 // particle's occurrence and field for the document element, whose name is the
-// declaration's; leaf, the leaf and stages of its type where that is atomic,
-// nil where it is complex or of {variety} list or union; complex, whether its
-// type is complex; uses, its type's {attribute uses} in that order; wildcard,
-// whether its type has an {attribute wildcard}; and children, the elements its
-// particles admit, in {particles} order, each a level below it.
+// declaration's; leaf, a leafChild's leaf and stages, nil for a complex
+// element and for a document element, which, of a simple type, has no child,
+// so is the one element a {selector} can select and no key-sequence's member
+// is compared with its own; complex, whether its type is complex; uses, its
+// type's {attribute uses} in that order; wildcard, whether its type has an
+// {attribute wildcard}; and children, the elements its particles admit, in
+// {particles} order, each a level below it.
 type elementSite struct {
 	particle
 	leaf     *leafStages
