@@ -523,7 +523,6 @@ func DecodeRegexes(data []byte) (Regexes, error) {
 	// particle is the index, in {particles} order, of the particle the last
 	// child matched, -1 before the first child.
 	particle := -1
-	var content []byte
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
@@ -571,22 +570,13 @@ func DecodeRegexes(data []byte) (Regexes, error) {
 			default:
 				return zero, errUndecided
 			}
-			content = content[:0]
 			depth++
 		case *xmltree.CharData:
 			if depth == 1 && !whiteSpaceOnly(n.Data()) {
 				return zero, errUndecided
 			}
-			if depth == 2 {
-				content = append(content, n.Data()...)
-			}
 		case *xmltree.EndElement:
 			depth--
-			if depth != 1 {
-				continue
-			}
-			switch particle {
-			}
 		}
 	}
 	if particle < 0 {

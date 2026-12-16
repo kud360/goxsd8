@@ -3049,6 +3049,7 @@ func (c listRoot) decodeSource(n, item, parse string) (string, []string) {
 func (f fastFunc) elementOnlyEntry(c elementOnly, uses, matches, particles []string, attribute string) string {
 	starts, ends, complete := particleSource(c.children, particles, entryUndecided)
 	start, wildcard := f.startTest(c.uses, c.wildcard, matches, attribute)
+	buffer, loop := childSwitch("particle", fmt.Sprintf("\t\t\tcase depth == 0 && %s:\n%s", start, startSource(c.uses, uses, wildcard, entryUndecided))+starts, ends, entryUndecided)
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
 	var zero, v %[2]s
@@ -3058,8 +3059,7 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, matches, particles []str
 	// particle is the index, in {particles} order, of the particle the last
 	// child matched, -1 before the first child.
 	particle := -1
-	var content []byte
-	for {
+%[6]s	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
 			break
@@ -3070,9 +3070,7 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, matches, particles []str
 %[3]s	}
 %[4]s%[5]s	return v, nil
 }
-`, f.entryHeader("Decode", "decodes"), f.name,
-		childSwitch("particle", fmt.Sprintf("\t\t\tcase depth == 0 && %s:\n%s", start, startSource(c.uses, uses, wildcard, entryUndecided))+starts, ends, entryUndecided),
-		complete, idrefTest(c.children, c.uses))
+`, f.entryHeader("Decode", "decodes"), f.name, loop, complete, idrefTest(c.children, c.uses), buffer)
 }
 
 // particleSource renders how a decode function of an element whose element-only
@@ -3199,6 +3197,7 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string) string 
 	if c.held != nil && c.held.emptiable {
 		complete = ""
 	}
+	buffer, loop := childSwitch("particle", fmt.Sprintf("\t\t\tcase depth == 0 && admitted(n, %q, %q%s):\n%s", f.element.Space, f.element.Local, useNames(c.attributeUses()), startSource(c.attributeUses(), uses, "", entryUndecided))+starts.String(), ends.String(), entryUndecided)
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
 	var zero, v %[2]s
@@ -3209,8 +3208,7 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string) string 
 	// particle is the index, in {particles} order, of the alternative the
 	// children matched, -1 before the first child.
 	particle := -1
-	var content []byte
-	for {
+%[8]s	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
 			break
@@ -3223,45 +3221,44 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string) string 
 %[6]s	}
 %[7]s	return v, nil
 }
-`, f.entryHeader("Decode", "decodes"), f.name, locals.String(),
-		childSwitch("particle", fmt.Sprintf("\t\t\tcase depth == 0 && admitted(n, %q, %q%s):\n%s", f.element.Space, f.element.Local, useNames(c.attributeUses()), startSource(c.attributeUses(), uses, "", entryUndecided))+starts.String(), ends.String(), entryUndecided),
-		complete, stores.String(), idrefTest(nil, c.attributeUses()))
+`, f.entryHeader("Decode", "decodes"), f.name, locals.String(), loop, complete, stores.String(), idrefTest(nil, c.attributeUses()), buffer)
 }
 
-// childSwitch renders the switch on the token n that the loop of a decode
-// function reading an element's content runs, each undecided token returning
-// undecided: starts, the cases of its switch on a start tag, as particleSource
-// or wildcardEntry renders them and preceded, in a DecodeN, by the document
-// element's own; character data at depth 1 that whiteSpaceOnly rejects
-// undecided (cvc-complex-type clause 1.3); the character data of a child at
-// depth 2 gathered into content; and ends, the cases of its switch on the
-// variable index, particle or match, once a child's end tag returns depth to
-// 1.
-func childSwitch(index, starts, ends, undecided string) string {
-	return fmt.Sprintf(`		switch n := n.(type) {
+// childSwitch renders, as loop, the switch on the token n that the loop of a
+// decode function reading an element's content runs, each undecided token
+// returning undecided: starts, the cases of its switch on a start tag, as
+// particleSource or wildcardEntry renders them and preceded, in a DecodeN, by
+// the document element's own; character data at depth 1 that whiteSpaceOnly
+// rejects undecided (cvc-complex-type clause 1.3); the character data of a
+// child at depth 2 gathered into content; and ends, the cases of its switch
+// on the variable index, particle or match, once a child's end tag returns
+// depth to 1. It renders, as buffer, the declaration of content, which its
+// caller writes before the loop. Only the cases in ends read content, so
+// where ends is "" buffer is "" and loop neither gathers content nor
+// switches on index.
+func childSwitch(index, starts, ends, undecided string) (buffer, loop string) {
+	var reset, gather, end string
+	if ends != "" {
+		buffer = "\tvar content []byte\n"
+		reset = "\t\t\tcontent = content[:0]\n"
+		gather = "\t\t\tif depth == 2 {\n\t\t\t\tcontent = append(content, n.Data()...)\n\t\t\t}\n"
+		end = fmt.Sprintf("\t\t\tif depth != 1 {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tswitch %s {\n%s\t\t\t}\n", index, ends)
+	}
+	return buffer, fmt.Sprintf(`		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
 %[1]s			default:
-				return %[3]s
+				return %[2]s
 			}
-			content = content[:0]
-			depth++
+%[3]s			depth++
 		case *xmltree.CharData:
 			if depth == 1 && !whiteSpaceOnly(n.Data()) {
-				return %[3]s
+				return %[2]s
 			}
-			if depth == 2 {
-				content = append(content, n.Data()...)
-			}
-		case *xmltree.EndElement:
+%[4]s		case *xmltree.EndElement:
 			depth--
-			if depth != 1 {
-				continue
-			}
-			switch %[4]s {
-%[2]s			}
-		}
-`, starts, ends, undecided, index)
+%[5]s		}
+`, starts, undecided, reset, gather, end)
 }
 
 // source renders the parameters, results and body of the decode function of
@@ -3282,6 +3279,7 @@ func (c nestedContent) source(uses, particles []string) string {
 		children[i] = p
 	}
 	starts, ends, complete := particleSource(children, particles, nestedUndecided)
+	buffer, loop := childSwitch("particle", starts, ends, nestedUndecided)
 	return fmt.Sprintf(`(r *xmltree.Reader, n *xmltree.StartElement) (%[1]s, bool) {
 	var zero, v %[1]s
 %[2]s	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
@@ -3289,8 +3287,7 @@ func (c nestedContent) source(uses, particles []string) string {
 	// particle is the index, in {particles} order, of the particle the last
 	// child matched, -1 before the first child.
 	particle := -1
-	var content []byte
-	for depth > 0 {
+%[5]s	for depth > 0 {
 		n, err := r.Token()
 		if err != nil {
 			return zero, false
@@ -3298,7 +3295,7 @@ func (c nestedContent) source(uses, particles []string) string {
 %[3]s	}
 %[4]s	return v, true
 }
-`, c.name, startSource(c.uses, uses, "", nestedUndecided), childSwitch("particle", starts, ends, nestedUndecided), complete)
+`, c.name, startSource(c.uses, uses, "", nestedUndecided), loop, complete, buffer)
 }
 
 // source renders the parameters, results and body of the decode function of
@@ -3429,6 +3426,7 @@ func (f fastFunc) wildcardEntry(c wildcardContent) string {
 		starts.WriteString(rawCase(c.raw, "", len(matches), c.field))
 		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tv.%s.Content.Text = string(content)\n", len(matches), c.field)
 	}
+	buffer, loop := childSwitch("match", fmt.Sprintf("\t\t\tcase depth == 0 && admitted(n, %q, %q):\n", f.element.Space, f.element.Local)+starts.String(), ends.String(), entryUndecided)
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
 	var zero, v %[2]s
@@ -3438,8 +3436,7 @@ func (f fastFunc) wildcardEntry(c wildcardContent) string {
 	// match is the index, in the order of the wildcard's matches, of the
 	// declaration the child matched, -1 before the child%[4]s.
 	match := -1
-	var content []byte
-	for {
+%[5]s	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
 			break
@@ -3453,8 +3450,7 @@ func (f fastFunc) wildcardEntry(c wildcardContent) string {
 	}
 	return v, nil
 }
-`, f.entryHeader("Decode", "decodes"), f.name,
-		childSwitch("match", fmt.Sprintf("\t\t\tcase depth == 0 && admitted(n, %q, %q):\n", f.element.Space, f.element.Local)+starts.String(), ends.String(), entryUndecided), held)
+`, f.entryHeader("Decode", "decodes"), f.name, loop, held, buffer)
 }
 
 // rawCase renders the case a laxWildcard's or a skipWildcard's DecodeN takes

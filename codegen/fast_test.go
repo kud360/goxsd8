@@ -789,6 +789,41 @@ func TestEmitFastElementOnly(t *testing.T) {
 	}
 }
 
+// TestEmitFastChoiceContent pins childSwitch's content buffer in a
+// choiceEntry's DecodeO, each row a choiceDecl whose alternative c is of the
+// element-only type T, under strict's backend: where an alternative v of
+// xs:string sits beside c, DecodeO declares content, gathers it at depth 2
+// and switches on particle at a child's end tag, its one case v's; where
+// every alternative is nested, DecodeO holds none of those lines; and each
+// fast file type-checks with xsd_gen.go. The first row fails where
+// choiceEntry drops ends whenever an alternative is nested, and the second
+// where childSwitch renders the buffer and the end switch whatever ends.
+func TestEmitFastChoiceContent(t *testing.T) {
+	nested := `<xs:complexType name="T"><xs:sequence><xs:element name="x" type="xs:int"/></xs:sequence></xs:complexType>`
+	buffer := []string{"\tvar content []byte", "\t\t\tcontent = content[:0]", "\t\t\t\tcontent = append(content, n.Data()...)", "\t\t\tswitch particle {"}
+	for _, tc := range []struct {
+		name, alternatives string
+		present, absent    []string
+	}{
+		{"leaf beside nested", `<xs:element name="c" type="T"/><xs:element name="v" type="xs:string"/>`, slices.Concat(buffer, []string{"\t\t\tcase 1:\n\t\t\t\ts, err := parseO(content)"}), nil},
+		{"all nested", `<xs:element name="c" type="T"/><xs:element name="d" type="T"/>`, nil, buffer},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+nested+choiceDecl("", tc.alternatives, "")+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			_, decode, found := strings.Cut(fast, "\nfunc DecodeO(data []byte) (O, error) {\n")
+			if !found {
+				t.Fatalf("%s lacks DecodeO:\n%s", fastFileName, fast)
+			}
+			decode, _, _ = strings.Cut(decode, "\n}\n")
+			assertLines(t, "DecodeO", "\n"+decode+"\n", tc.present, tc.absent)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
+	}
+}
+
 // TestEmitFastMemberLeaves pins the leaves memberLeaf admits beside
 // xs:string's, each row an elementOnlyDecl in readmeLayout, under strict's
 // backend: its fast file holds DecodeO and the row's lines, the staged
