@@ -200,6 +200,80 @@ type StampZulu DateTimeStamp
 // StampOnes is generated from element {urn:temporals}stampOnes declared at temporals.xsd:412:3.
 type StampOnes DateTimeStamp
 
+// ZoneRequiredDateTime is generated from element {urn:temporals}zoneRequiredDateTime declared at temporals.xsd:429:3.
+type ZoneRequiredDateTime DateTime
+
+// ZoneProhibitedDateTime is generated from element {urn:temporals}zoneProhibitedDateTime declared at temporals.xsd:430:3.
+type ZoneProhibitedDateTime DateTime
+
+// ZoneRequiredDateTimes is generated from element {urn:temporals}zoneRequiredDateTimes declared at temporals.xsd:431:3.
+type ZoneRequiredDateTimes []DateTime
+
+// ZoneProhibitedDateTimes is generated from element {urn:temporals}zoneProhibitedDateTimes declared at temporals.xsd:436:3.
+type ZoneProhibitedDateTimes []DateTime
+
+// Appointment is generated from element {urn:temporals}appointment declared at temporals.xsd:441:3.
+type Appointment struct {
+	From   DateTime
+	Until  DateTime
+	Opens  *DateTime
+	Closes *DateTime
+}
+
+// ZoneRequiredTime is generated from element {urn:temporals}zoneRequiredTime declared at temporals.xsd:451:3.
+type ZoneRequiredTime Time2
+
+// ZoneProhibitedTime is generated from element {urn:temporals}zoneProhibitedTime declared at temporals.xsd:458:3.
+type ZoneProhibitedTime Time2
+
+// ZoneRequiredDate is generated from element {urn:temporals}zoneRequiredDate declared at temporals.xsd:465:3.
+type ZoneRequiredDate Date
+
+// ZoneProhibitedDate is generated from element {urn:temporals}zoneProhibitedDate declared at temporals.xsd:472:3.
+type ZoneProhibitedDate Date
+
+// ZoneRequiredGYearMonth is generated from element {urn:temporals}zoneRequiredGYearMonth declared at temporals.xsd:479:3.
+type ZoneRequiredGYearMonth GYearMonth
+
+// ZoneProhibitedGYearMonth is generated from element {urn:temporals}zoneProhibitedGYearMonth declared at temporals.xsd:486:3.
+type ZoneProhibitedGYearMonth GYearMonth
+
+// ZoneRequiredGYear is generated from element {urn:temporals}zoneRequiredGYear declared at temporals.xsd:493:3.
+type ZoneRequiredGYear GYear
+
+// ZoneProhibitedGYear is generated from element {urn:temporals}zoneProhibitedGYear declared at temporals.xsd:500:3.
+type ZoneProhibitedGYear GYear
+
+// ZoneRequiredGMonthDay is generated from element {urn:temporals}zoneRequiredGMonthDay declared at temporals.xsd:507:3.
+type ZoneRequiredGMonthDay GMonthDay
+
+// ZoneProhibitedGMonthDay is generated from element {urn:temporals}zoneProhibitedGMonthDay declared at temporals.xsd:514:3.
+type ZoneProhibitedGMonthDay GMonthDay
+
+// ZoneRequiredGDay is generated from element {urn:temporals}zoneRequiredGDay declared at temporals.xsd:521:3.
+type ZoneRequiredGDay GDay
+
+// ZoneProhibitedGDay is generated from element {urn:temporals}zoneProhibitedGDay declared at temporals.xsd:528:3.
+type ZoneProhibitedGDay GDay
+
+// ZoneRequiredGMonth is generated from element {urn:temporals}zoneRequiredGMonth declared at temporals.xsd:535:3.
+type ZoneRequiredGMonth GMonth
+
+// ZoneProhibitedGMonth is generated from element {urn:temporals}zoneProhibitedGMonth declared at temporals.xsd:542:3.
+type ZoneProhibitedGMonth GMonth
+
+// ZoneEnumeration is generated from element {urn:temporals}zoneEnumeration declared at temporals.xsd:549:3.
+type ZoneEnumeration DateTime
+
+// ZoneThenBound is generated from element {urn:temporals}zoneThenBound declared at temporals.xsd:558:3.
+type ZoneThenBound DateTime
+
+// BoundThenZone is generated from element {urn:temporals}boundThenZone declared at temporals.xsd:566:3.
+type BoundThenZone DateTime
+
+// ZoneBetween is generated from element {urn:temporals}zoneBetween declared at temporals.xsd:574:3.
+type ZoneBetween DateTime
+
 // Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
 // TimezoneOffset is in minutes from UTC, nil when absent.
 type Date struct {

@@ -257,7 +257,7 @@ var labels = [...]string{
 	TemporalWhiteSpace:           "temporalFacets: a whiteSpace facet other than collapse",
 	StampTimezone:                "temporalFacets: an explicitTimezone facet other than required, over xs:dateTimeStamp",
 	StampTimezoneAfterStage:      "temporalFacets: an explicitTimezone facet after a bound or an enumeration, over xs:dateTimeStamp",
-	TemporalTimezone:             "temporalFacets: an explicitTimezone facet other than optional",
+	TemporalTimezone:             "temporalFacets: an explicitTimezone facet other than one optional, required or prohibited",
 	TemporalFacet:                "temporalFacets: a facet of another kind",
 	StampNoTimezone:              "temporalFacets: no explicitTimezone facet, over xs:dateTimeStamp",
 	ParsedUnparsed:               "parsedBy: a form the mapping refuses",
