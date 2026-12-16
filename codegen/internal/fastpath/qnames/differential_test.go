@@ -74,6 +74,10 @@ var qRows = []row{
 	{`<t:q` + tns + `>x y</t:q>`, "cvc-type: cvc-datatype-valid"},
 	{`<t:q` + tns + `></t:q>`, "cvc-type: cvc-datatype-valid"},
 	{`<t:q` + tns + ` k="1">x</t:q>`, "cvc-type"},
+	// GAP(xml): the DOCTYPE's attribute default binds p, which the Reader
+	// does not apply, so codec.Decode's charge is the wrong verdict and the
+	// entry's undecided answer agrees with it (#2073).
+	{`<!DOCTYPE t:q [<!ATTLIST t:q xmlns:p CDATA "urn:a">]><t:q` + tns + `>p:x</t:q>`, "cvc-type: cvc-datatype-valid"},
 }
 
 // listRows are list's documents, a list of xs:QName.

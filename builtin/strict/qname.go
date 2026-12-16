@@ -209,9 +209,8 @@ func (n notationVal) Len() int { return len([]rune(n.local)) }
 // is resolveQNameLexical over a []byte, against the bindings lookup answers.
 type qnameEmitter struct{ typ string }
 
-// qnameTarget is the one target qnameEmitter's EmitScoped answers for: the
-// unnamed struct of a Space and a Local string, package codec's conversion of
-// a QName or NOTATION value, its namespace name and local part.
+// qnameTarget is the one target qnameEmitter's EmitScoped answers for, the
+// struct New's xs:QName and xs:NOTATION bullet names.
 var qnameTarget = reflect.StructOf([]reflect.StructField{
 	{Name: "Space", Type: reflect.TypeFor[string]()},
 	{Name: "Local", Type: reflect.TypeFor[string]()},

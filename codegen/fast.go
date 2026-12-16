@@ -1695,6 +1695,14 @@ func (l leaf) parameters() string {
 // call renders the call of fn, a function whose parameters l's parameters
 // renders, on lexical, passing lookup, the bindings in scope at the element
 // holding the lexical (Datatypes §3.3.18), where l is scoped.
+//
+// GAP(xml): each lookup a call passes is an element's LookupPrefix, the
+// namespace bindings the Reader reports, which hold no namespace declaration
+// an attribute default of the DOCTYPE supplies (package
+// github.com/kud360/goxsd8/parser/xmltree's doc), so a lexical whose prefix
+// such a default alone binds is rejected and its document left undecided,
+// where codec.Decode, reading the same Reader, charges it cvc-datatype-valid
+// (#2073).
 func (l leaf) call(fn, lexical, lookup string) string {
 	if !l.scoped {
 		return fn + "(" + lexical + ")"
@@ -6219,24 +6227,14 @@ func patternsAlone(schema *xsd.Schema, st *xsd.SimpleType) ([]*regexp.Regexp, fa
 }
 
 // qnameFacets classifies the effective facets of st, whose Go type is
-// xs:QName's datatype struct, xs:QName's or xs:NOTATION's, by kind, answering
-// the patterns the fast file runs ahead of the Emitter's function, or, where
-// the package doc's "# The Emitter seam" says st gets no fast function, the
-// Condition of the first test it fails. A whiteSpace facet whose {value} is
-// collapse, the {value} xs:QName and xs:NOTATION fix, emits no stage but the
-// collapse; each pattern facet, one per derivation step, is one of patterns,
-// the regular expression patternOf compiles from its values, matched against
-// the lexical, never the expanded name it resolves to (cvc-pattern-valid), any
-// patternOf refuses declining st; a length, minLength or maxLength facet
-// emits no stage, since any QName or NOTATION value is facet-valid for each
-// (cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid, clause 1.3
-// each); an enumeration facet declines st, since its members resolve against
-// the bindings in scope where each <enumeration> was written, which the fast
-// file does not hold; and any other facet, an assertion among them, declines
-// st. An st whose {primitive type definition} is xs:NOTATION declines with no
-// enumeration facet too: the lexical mapping accepts the name of a notation
-// the schema does not declare, which the value space of xs:NOTATION excludes
-// (Datatypes §3.3.19) and only an enumeration's members would rule out.
+// xs:QName's datatype struct, by kind, answering the patterns the fast file
+// runs ahead of the Emitter's function, or the Condition of the first test
+// the package doc's "# The Emitter seam" sets one over that struct that st
+// fails, in this order: each whiteSpace facet, collapse or QNameWhiteSpace;
+// each pattern facet, one of patterns as patternOf compiles it, or its
+// Condition; each length, minLength and maxLength facet, no stage; an
+// enumeration facet, QNameEnumeration; any other facet, QNameFacet; and then
+// a {primitive type definition} of xs:NOTATION, QNameNOTATION.
 func qnameFacets(schema *xsd.Schema, st *xsd.SimpleType) ([]*regexp.Regexp, fastdecline.Condition, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
