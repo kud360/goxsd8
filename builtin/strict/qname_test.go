@@ -1,8 +1,13 @@
 package strict_test
 
 import (
+	"math"
+	"reflect"
+	"slices"
+	"strings"
 	"testing"
 
+	"github.com/kud360/goxsd8/internal/goshape"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsderr"
 )
@@ -209,4 +214,59 @@ func isDatatypeInvalid(t *testing.T, err error) bool {
 	}
 	rule, ok := xsderr.RuleOf(err)
 	return ok && rule == "cvc-datatype-valid"
+}
+
+// TestQNameEmitTargets pins New's xs:QName and xs:NOTATION bullet: each
+// Mapping's Emitter is a value.ScopedEmitter whose EmitScoped answers ok for
+// the unnamed struct of a Space and a Local string alone, a function to it
+// taking a lookup, naming its own type in its rejections, with the imports
+// its source uses, and false, without panicking, for a named struct of those
+// fields, string and nil; and whose Emit and EmitAppend answer ok false for
+// every Go type internal/goshape gives an atomic, its struct among them.
+func TestQNameEmitTargets(t *testing.T) {
+	type named struct {
+		Space string
+		Local string
+	}
+	target := reflect.TypeFor[struct {
+		Space string
+		Local string
+	}]()
+	var atomics []reflect.Type
+	for i := 1; i <= math.MaxUint8; i++ {
+		a := goshape.Atomic(i)
+		if s, ok := a.Scalar(); ok {
+			atomics = append(atomics, s)
+		}
+		if s, ok := a.Struct(); ok {
+			atomics = append(atomics, s)
+		}
+	}
+	if !slices.Contains(atomics, target) {
+		t.Fatalf("goshape gives no atomic the struct %v", target)
+	}
+	for _, local := range qnameLocals {
+		e := mappingFor(t, local).Emitter
+		scoped, ok := e.(value.ScopedEmitter)
+		if !ok {
+			t.Fatalf("xs:%s's Emitter %T is no value.ScopedEmitter", local, e)
+		}
+		fn, imports, ok := scoped.EmitScoped(target)
+		if !ok || !strings.HasPrefix(fn, "func(lexical []byte, lookup func(prefix string) (space string, ok bool)) (struct { Space string; Local string }, error) {") || !strings.Contains(fn, `"xs:`+local+`"`) || !slices.Equal(imports, []string{"bytes", "github.com/kud360/goxsd8/xsderr", "unicode/utf8"}) {
+			t.Errorf("xs:%s EmitScoped(%v) = (%q, %q, %v), want a function to it taking a lookup and naming xs:%[1]s, [bytes github.com/kud360/goxsd8/xsderr unicode/utf8], true", local, target, fn, imports, ok)
+		}
+		for _, other := range []reflect.Type{reflect.TypeFor[named](), reflect.TypeFor[string](), nil} {
+			if fn, imports, ok := scoped.EmitScoped(other); ok || fn != "" || imports != nil {
+				t.Errorf("xs:%s EmitScoped(%v) = (%q, %q, %v), want (\"\", nil, false)", local, other, fn, imports, ok)
+			}
+		}
+		for _, other := range atomics {
+			if fn, imports, ok := e.Emit(other); ok || fn != "" || imports != nil {
+				t.Errorf("xs:%s Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", local, other, fn, imports, ok)
+			}
+			if fn, imports, ok := e.EmitAppend(other); ok || fn != "" || imports != nil {
+				t.Errorf("xs:%s EmitAppend(%v) = (%q, %q, %v), want (\"\", nil, false)", local, other, fn, imports, ok)
+			}
+		}
+	}
 }

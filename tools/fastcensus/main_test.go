@@ -39,33 +39,33 @@ func instanceTest(name, doc string) string {
 // xs:boolean root (b.xml, and ns.xml, ent.xml, cd.xml and pi.xml, which
 // spell that root through a namespace declaration, an entity reference, a
 // CDATA section and processing instructions); find no Decode<N> (a.xml, a
-// sequence of one particle occurring at most twice, f.xml, an xs:QName
-// root, whose Mapping strict gives no Emitter, n.xml, a nillable
-// xs:boolean one, ql.xml, a list of xs:QName, qc.xml, a sequence of two
-// xs:QName children, bq.xml, a sequence of an xs:boolean child and an
-// xs:QName one, and nv.xml, a nillable xs:boolean root with a {value
-// constraint}, which codegen declines on its {nillable} first); and lie
-// outside the population: bad.xml, which does not decode, and u.xml, whose
-// document element no declaration names, which decodes into the
-// placeholder.
+// sequence of one particle occurring at most twice, f.xml, an
+// xs:precisionDecimal root, whose Mapping strict gives no Emitter, n.xml, a
+// nillable xs:boolean one, ql.xml, a list of xs:precisionDecimal, qc.xml, a
+// sequence of two xs:precisionDecimal children, bq.xml, a sequence of an
+// xs:boolean child and an xs:precisionDecimal one, and nv.xml, a nillable
+// xs:boolean root with a {value constraint}, which codegen declines on its
+// {nillable} first); and lie outside the population: bad.xml, which does
+// not decode, and u.xml, whose document element no declaration names, which
+// decodes into the placeholder.
 var censusSuite = map[string]string{
 	"suite.xml": `<testSuite xmlns:xlink="http://www.w3.org/1999/xlink"><testSetRef xlink:href="sets/s.testSet"/></testSuite>`,
 	"sets/s.testSet": `<testSet name="S" xmlns:xlink="http://www.w3.org/1999/xlink">
   <testGroup name="g"><schemaTest name="s"><schemaDocument xlink:href="../d/s.xsd"/><expected validity="valid"/></schemaTest>` +
 		instanceTest("equal", "b.xml") + instanceTest("xmlns", "ns.xml") + instanceTest("entity", "ent.xml") + instanceTest("cdata", "cd.xml") +
-		instanceTest("pi", "pi.xml") + instanceTest("seq", "a.xml") + instanceTest("qname", "f.xml") + instanceTest("nil", "n.xml") +
-		instanceTest("qlist", "ql.xml") + instanceTest("qcomplex", "qc.xml") + instanceTest("twoleaves", "bq.xml") + instanceTest("nilfixed", "nv.xml") +
+		instanceTest("pi", "pi.xml") + instanceTest("seq", "a.xml") + instanceTest("pdecimal", "f.xml") + instanceTest("nil", "n.xml") +
+		instanceTest("plist", "ql.xml") + instanceTest("pcomplex", "qc.xml") + instanceTest("twoleaves", "bq.xml") + instanceTest("nilfixed", "nv.xml") +
 		instanceTest("invalid", "bad.xml") + instanceTest("undeclared", "u.xml") + `</testGroup>
 </testSet>`,
 	"d/s.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="b" type="xs:boolean"/>
   <xs:element name="a"><xs:complexType><xs:sequence><xs:element name="c" type="xs:string" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="f" type="xs:QName"/>
+  <xs:element name="f" type="xs:precisionDecimal"/>
   <xs:element name="n" type="xs:boolean" nillable="true"/>
-  <xs:element name="ql"><xs:simpleType><xs:list itemType="xs:QName"/></xs:simpleType></xs:element>
-  <xs:element name="qc"><xs:complexType><xs:sequence><xs:element name="q" type="xs:QName"/><xs:element name="r" type="xs:QName"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ql"><xs:simpleType><xs:list itemType="xs:precisionDecimal"/></xs:simpleType></xs:element>
+  <xs:element name="qc"><xs:complexType><xs:sequence><xs:element name="q" type="xs:precisionDecimal"/><xs:element name="r" type="xs:precisionDecimal"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="nv" type="xs:boolean" nillable="true" default="true"/>
-  <xs:element name="bq"><xs:complexType><xs:sequence><xs:element name="b" type="xs:boolean"/><xs:element name="q" type="xs:QName"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="bq"><xs:complexType><xs:sequence><xs:element name="b" type="xs:boolean"/><xs:element name="q" type="xs:precisionDecimal"/></xs:sequence></xs:complexType></xs:element>
 </xs:schema>`,
 	"d/b.xml":   `<b>true</b>`,
 	"d/ns.xml":  `<b xmlns:p="urn:p">true</b>`,
@@ -73,11 +73,11 @@ var censusSuite = map[string]string{
 	"d/cd.xml":  `<b><![CDATA[true]]></b>`,
 	"d/pi.xml":  `<?p x?><b>1<?q y?></b>`,
 	"d/a.xml":   `<a><c>x</c></a>`,
-	"d/f.xml":   `<f>q</f>`,
+	"d/f.xml":   `<f>1.0</f>`,
 	"d/n.xml":   `<n>true</n>`,
-	"d/ql.xml":  `<ql>q r</ql>`,
-	"d/qc.xml":  `<qc><q>q</q><r>r</r></qc>`,
-	"d/bq.xml":  `<bq><b>true</b><q>q</q></bq>`,
+	"d/ql.xml":  `<ql>1 2</ql>`,
+	"d/qc.xml":  `<qc><q>1</q><r>2</r></qc>`,
+	"d/bq.xml":  `<bq><b>true</b><q>1</q></bq>`,
 	"d/nv.xml":  `<nv>true</nv>`,
 	"d/bad.xml": `<b>maybe</b>`,
 	"d/u.xml":   `<u/>`,
@@ -97,13 +97,13 @@ const wantCounts = `fastcensus: 14 instance case(s) under %ROOT%
 === First punt, by declaration shape: 6 row(s) ===
        2  complex type, element-only content, sequence of 2 or more particles, no attribute use
        1  complex type, element-only content, sequence of 1 particle, no attribute use
-       1  simple type, atomic, from xs:QName
        1  simple type, atomic, from xs:boolean; nillable
        1  simple type, atomic, from xs:boolean; nillable; a value constraint
+       1  simple type, atomic, from xs:precisionDecimal
        1  simple type, list
 
 === No Decode<N>, by leaf datatype: 3 row(s) ===
-       4  xs:QName
+       4  xs:precisionDecimal
        3  xs:boolean
        1  xs:string
 
@@ -119,24 +119,24 @@ const wantCounts = `fastcensus: 14 instance case(s) under %ROOT%
 const wantPaths = `
 === Cases, by declaration shape ===
 complex type, element-only content, sequence of 2 or more particles, no attribute use (2):
-  S/g/instance/qcomplex
+  S/g/instance/pcomplex
   S/g/instance/twoleaves
 complex type, element-only content, sequence of 1 particle, no attribute use (1):
   S/g/instance/seq
-simple type, atomic, from xs:QName (1):
-  S/g/instance/qname
 simple type, atomic, from xs:boolean; nillable (1):
   S/g/instance/nil
 simple type, atomic, from xs:boolean; nillable; a value constraint (1):
   S/g/instance/nilfixed
+simple type, atomic, from xs:precisionDecimal (1):
+  S/g/instance/pdecimal
 simple type, list (1):
-  S/g/instance/qlist
+  S/g/instance/plist
 
 === Cases, by leaf datatype ===
-xs:QName (4):
-  S/g/instance/qcomplex
-  S/g/instance/qlist
-  S/g/instance/qname
+xs:precisionDecimal (4):
+  S/g/instance/pcomplex
+  S/g/instance/pdecimal
+  S/g/instance/plist
   S/g/instance/twoleaves
 xs:boolean (3):
   S/g/instance/nil
@@ -147,9 +147,9 @@ xs:string (1):
 
 === Cases, by declining condition ===
 atomicLeaf: a governing mapping with no Emitter (4):
-  S/g/instance/qcomplex
-  S/g/instance/qlist
-  S/g/instance/qname
+  S/g/instance/pcomplex
+  S/g/instance/pdecimal
+  S/g/instance/plist
   S/g/instance/twoleaves
 admissible: {nillable} true (2):
   S/g/instance/nil
@@ -177,26 +177,25 @@ func withCaveats(head string, rep report) string {
 
 // TestCensusCounts runs the whole command over censusSuite, a driver built
 // and run included, without and with -paths, compares each whole report, and
-// finds the leaf datatype caveat's overlapCaveat in it. The xs:QName row
-// holds an atomic, a list and a complex declaration's cases, and qcomplex,
-// of two xs:QName leaves, once: each run fails with merge's leaf table
-// dropped, with a case tallied under its first leaf alone (twoleaves leaves
-// the xs:QName row), and with a key added once per leaf (qcomplex twice). The
-// caveat's check fails with its overlap clause reworded. The equal and
-// no-entry rows run codegen's Decode<N> and codec end to end. The condition
-// table counts each no-entry case under its own declaration's first decline:
-// seq under particleTerms' {max occurs}, though it shares its shape family
-// with qcomplex and twoleaves, counted under atomicLeaf's Emitter test with
-// qname and qlist; nil and nilfixed under admissible's {nillable}, nilfixed's
-// {value constraint} tested after it and counted nowhere. Each run fails with
-// conditionOf reading the first Decline of a schema in place of the case's
-// declaration's, with particleTerms' {max occurs} decline naming its
-// {min occurs} constant, with atomicLeaf's no-Emitter decline naming its
-// no-mapping constant, and, nilfixed alone moving, with admissible's
-// {nillable} and {value constraint} tests swapped. The punted row
-// and the two defect rows, which no fixture of a correct fast path fills, are
-// package assess's TestDriveFastCountsEachRow and
-// TestReportPrintsEachMergedCount's.
+// finds the leaf datatype caveat's overlapCaveat in it. The xs:precisionDecimal
+// row holds an atomic, a list and a complex declaration's cases, and pcomplex,
+// of two xs:precisionDecimal leaves, once: each run fails with merge's leaf
+// table dropped, with a case tallied under its first leaf alone (twoleaves
+// leaves the xs:precisionDecimal row), and with a key added once per leaf
+// (pcomplex twice). The caveat's check fails with its overlap clause reworded.
+// The equal and no-entry rows run codegen's Decode<N> and codec end to end. The
+// condition table counts each no-entry case under its own declaration's first
+// decline: seq under particleTerms' {max occurs}, though it shares its shape
+// family with pcomplex and twoleaves, counted under atomicLeaf's Emitter test
+// with pdecimal and plist; nil and nilfixed under admissible's {nillable},
+// nilfixed's {value constraint} tested after it and counted nowhere. Each run
+// fails with conditionOf reading the first Decline of a schema in place of the
+// case's declaration's, with particleTerms' {max occurs} decline naming its {min
+// occurs} constant, with atomicLeaf's no-Emitter decline naming its no-mapping
+// constant, and, nilfixed alone moving, with admissible's {nillable} and {value
+// constraint} tests swapped. The punted row and the two defect rows, which no
+// fixture of a correct fast path fills, are package assess's
+// TestDriveFastCountsEachRow and TestReportPrintsEachMergedCount's.
 func TestCensusCounts(t *testing.T) {
 	root := writeTree(t, censusSuite)
 	plain := withCaveats(strings.ReplaceAll(wantCounts, "%ROOT%", root), report{Population: codeccensus.Population{Placeholder: 1}})

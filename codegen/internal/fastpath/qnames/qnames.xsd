@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:t="urn:qnames"
+           targetNamespace="urn:qnames" elementFormDefault="qualified">
+  <xs:element name="q" type="xs:QName"/>
+  <xs:element name="list">
+    <xs:simpleType>
+      <xs:list itemType="xs:QName"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="patterned">
+    <xs:simpleType>
+      <xs:restriction base="xs:QName">
+        <xs:pattern value="p:.*"/>
+        <xs:length value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="pair">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="xs:QName"/>
+      </xs:sequence>
+      <xs:attribute name="a" type="xs:QName" use="required"/>
+      <xs:attribute name="o" type="xs:QName"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Inner">
+    <xs:sequence>
+      <xs:element name="c" type="xs:QName" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="a" type="xs:QName"/>
+  </xs:complexType>
+  <xs:element name="outer">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="i" type="t:Inner"/>
+        <xs:element name="c" type="xs:QName" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="pick">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="c" type="xs:QName"/>
+        <xs:element name="b" type="xs:boolean"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="flag" type="xs:boolean"/>
+  <xs:attribute name="qa" type="xs:QName"/>
+  <xs:element name="wild">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="xs:QName"/>
+      </xs:sequence>
+      <xs:anyAttribute namespace="##targetNamespace" processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="any">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any namespace="##targetNamespace"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

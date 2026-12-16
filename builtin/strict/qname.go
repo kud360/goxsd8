@@ -1,7 +1,10 @@
 package strict
 
 import (
+	"fmt"
+	"reflect"
 	"regexp"
+	"regexp/syntax"
 	"strings"
 
 	"github.com/kud360/goxsd8/builtin"
@@ -26,6 +29,37 @@ var ncNameRE = func() *regexp.Regexp {
 		panic("strict: translating the NCName pattern: " + err.Error())
 	}
 	return regexp.MustCompile(goRE)
+}()
+
+// ncNameClasses are the two character classes of ncNameRE's source, the
+// NameStartChar-minus-colon and the NameChar-minus-colon code-point ranges, each
+// a list of inclusive lo, hi pairs, read from regexp/syntax's parse of the
+// same translation, so qnameEmitter's function tests the sets ncNameRE matches
+// against and holds no second table of them.
+var ncNameClasses = func() [2][]rune {
+	goRE, err := regex.Translate(builtin.NCNamePattern(), regex.FlavorXSD, "")
+	if err != nil {
+		panic("strict: translating the NCName pattern: " + err.Error())
+	}
+	re, err := syntax.Parse(goRE, syntax.Perl)
+	if err != nil {
+		panic("strict: parsing the NCName pattern: " + err.Error())
+	}
+	var classes [][]rune
+	var walk func(*syntax.Regexp)
+	walk = func(re *syntax.Regexp) {
+		if re.Op == syntax.OpCharClass {
+			classes = append(classes, re.Rune)
+		}
+		for _, sub := range re.Sub {
+			walk(sub)
+		}
+	}
+	walk(re)
+	if len(classes) != 2 {
+		panic(fmt.Sprintf("strict: the NCName pattern %q holds %d character classes, not a start class and a name class", goRE, len(classes)))
+	}
+	return [2][]rune{classes[0], classes[1]}
 }()
 
 // qnameVal is an xs:QName value (§3.3.18.1): the tuple {namespace name, local
@@ -99,11 +133,20 @@ func resolveQNameLexical(lexical string, ctx value.Context, typ string) (space, 
 	// rejection, never a value fabricated with an empty namespace.
 	space, ok := ctx.LookupNamespace(prefix)
 	if !ok {
-		return "", "", xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q has the prefix %q, which no namespace binding in scope declares, so it maps to no %s value, but cvc-datatype-valid clause 2.1 requires it to map to one", lexical, prefix, typ)
+		return "", "", xsderr.New(ruleDatatypeValid, xsderr.Loc{}, unboundRejection, lexical, prefix, typ)
 	}
 	return space, local, nil
 }
+
+// The messages of a QName or NOTATION lexical Parse rejects, and of the
+// function qnameEmitter's EmitScoped writes: ncNameRejection and
+// splitRejection formatted with the lexical and the type's name, and
+// unboundRejection with the lexical, its prefix and the type's name.
+const (
+	ncNameRejection  = "%q is not an NCName, so it is not in the lexical space of %s, which cvc-datatype-valid clause 2.1 requires it to be in"
+	splitRejection   = "%q does not split at its colon into a prefix and a local part that are each an NCName, so it is not in the lexical space of %s, which cvc-datatype-valid clause 2.1 requires it to be in"
+	unboundRejection = "%q has the prefix %q, which no namespace binding in scope declares, so it maps to no %s value, but cvc-datatype-valid clause 2.1 requires it to map to one"
+)
 
 // splitQName splits a QName lexical into its prefix and local part per the
 // [Namespaces in XML] QName production: PrefixedName ('prefix:local') or
@@ -115,15 +158,13 @@ func splitQName(lexical, typ string) (prefix, local string, err error) {
 	idx := strings.IndexByte(lexical, ':')
 	if idx < 0 {
 		if !ncNameRE.MatchString(lexical) {
-			return "", "", xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-				"%q is not an NCName, so it is not in the lexical space of %s, which cvc-datatype-valid clause 2.1 requires it to be in", lexical, typ)
+			return "", "", xsderr.New(ruleDatatypeValid, xsderr.Loc{}, ncNameRejection, lexical, typ)
 		}
 		return "", lexical, nil
 	}
 	prefix, local = lexical[:idx], lexical[idx+1:]
 	if !ncNameRE.MatchString(prefix) || !ncNameRE.MatchString(local) {
-		return "", "", xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q does not split at its colon into a prefix and a local part that are each an NCName, so it is not in the lexical space of %s, which cvc-datatype-valid clause 2.1 requires it to be in", lexical, typ)
+		return "", "", xsderr.New(ruleDatatypeValid, xsderr.Loc{}, splitRejection, lexical, typ)
 	}
 	return prefix, local, nil
 }
@@ -161,3 +202,89 @@ func (q qnameVal) Len() int { return len([]rune(q.local)) }
 // Len is the NOTATION counterpart of qnameVal.Len; §4.3.1.3 clause 1.3 makes it
 // equally non-gating (any value is length-facet-valid).
 func (n notationVal) Len() int { return len([]rune(n.local)) }
+
+// qnameEmitter is the [value.Emitter] of xs:QName's and xs:NOTATION's
+// Mappings, typ naming the type, "xs:QName" or "xs:NOTATION", as Parse's
+// messages do. It emits by [value.ScopedEmitter] alone: the function it emits
+// is resolveQNameLexical over a []byte, against the bindings lookup answers.
+type qnameEmitter struct{ typ string }
+
+// qnameTarget is the one target qnameEmitter's EmitScoped answers for, the
+// struct New's xs:QName and xs:NOTATION bullet names.
+var qnameTarget = reflect.StructOf([]reflect.StructField{
+	{Name: "Space", Type: reflect.TypeFor[string]()},
+	{Name: "Local", Type: reflect.TypeFor[string]()},
+})
+
+// Emit answers ok false for every target: Parse reads the [value.Context]
+// the function would need, which [value.Emitter]'s Emit states.
+func (qnameEmitter) Emit(reflect.Type) (fn string, imports []string, ok bool) {
+	return "", nil, false
+}
+
+// EmitAppend answers ok false for every target: the Mapping has no Canonical.
+func (qnameEmitter) EmitAppend(reflect.Type) (fn string, imports []string, ok bool) {
+	return "", nil, false
+}
+
+// EmitScoped answers ok only for qnameTarget. The function it emits splits
+// lexical at its first colon, as splitQName does, tests each part is an
+// NCName against ncNameClasses' ranges, a byte that starts no UTF-8 sequence
+// read as U+FFFD, as ncNameRE reads one, and resolves the prefix, "" for an
+// unprefixed name, by lookup, each rejection the *xsderr.Error of
+// cvc-datatype-valid with splitQName's or resolveQNameLexical's message; it
+// returns the namespace name and the local part.
+func (e qnameEmitter) EmitScoped(target reflect.Type) (fn string, imports []string, ok bool) {
+	if target != qnameTarget {
+		return "", nil, false
+	}
+	return fmt.Sprintf(`func(lexical []byte, lookup func(prefix string) (space string, ok bool)) (%[1]s, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = %[2]q
+	var zero %[1]s
+	// ncName reports whether name is an NCName ([XML Namespaces] NT-NCName):
+	// a NameStartChar but ':', then NameChars but ':'.
+	ncName := func(name []byte) bool {
+		if len(name) == 0 {
+			return false
+		}
+		for i := 0; i < len(name); {
+			r, size := utf8.DecodeRune(name[i:])
+			if i == 0 && !(%[3]s) || i > 0 && !(%[4]s) {
+				return false
+			}
+			i += size
+		}
+		return true
+	}
+	prefix, local, prefixed := []byte(nil), lexical, false
+	if colon := bytes.IndexByte(lexical, ':'); colon >= 0 {
+		prefix, local, prefixed = lexical[:colon], lexical[colon+1:], true
+	}
+	if prefixed && !(ncName(prefix) && ncName(local)) {
+		return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %[5]q, lexical, %[7]q)
+	}
+	if !prefixed && !ncName(local) {
+		return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %[6]q, lexical, %[7]q)
+	}
+	space, ok := lookup(string(prefix))
+	if !ok {
+		return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %[8]q, lexical, prefix, %[7]q)
+	}
+	return %[1]s{Space: space, Local: string(local)}, nil
+}`, target, ruleDatatypeValid, rangeTest(ncNameClasses[0]), rangeTest(ncNameClasses[1]), splitRejection, ncNameRejection, e.typ, unboundRejection), []string{"bytes", "github.com/kud360/goxsd8/xsderr", "unicode/utf8"}, true
+}
+
+// rangeTest renders the Go boolean that the rune r lies in one of ranges'
+// inclusive lo, hi pairs, a pair of one rune tested by ==.
+func rangeTest(ranges []rune) string {
+	tests := make([]string, 0, len(ranges)/2)
+	for i := 0; i+1 < len(ranges); i += 2 {
+		if ranges[i] == ranges[i+1] {
+			tests = append(tests, fmt.Sprintf("r == %#x", ranges[i]))
+			continue
+		}
+		tests = append(tests, fmt.Sprintf("r >= %#x && r <= %#x", ranges[i], ranges[i+1]))
+	}
+	return strings.Join(tests, " || ")
+}

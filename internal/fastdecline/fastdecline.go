@@ -42,10 +42,12 @@ const (
 	AtomicNotAtomic
 	ListWhiteSpace
 	ListStampEnumeration
+	ListScopedEnumeration
 	ListFacet
 	UnionNoMember
 	UnionMemberFacets
 	UnionListMember
+	UnionScopedMember
 	UnionFacet
 	UnionEnumEmpty
 	UnionEnumVariant
@@ -81,6 +83,7 @@ const (
 	WildcardNoMatch
 	MatchIDREF
 	MatchENTITY
+	MatchScoped
 	NestedAnonymous
 	NestedAnyType
 	NestedEmptyAttributeWildcard
@@ -116,12 +119,17 @@ const (
 	RefSubstitutionSum
 	RefSealed
 	TermGroupRef
+	EmitUnscoped
 	EmitWithheld
 	EmitRefused
 	EmitNotFunction
 	EmitForeignImport
 	PatternsAloneWhiteSpace
 	PatternsAloneFacet
+	QNameWhiteSpace
+	QNameEnumeration
+	QNameFacet
+	QNameNOTATION
 	TemporalNoMapping
 	TemporalWhiteSpace
 	StampTimezone
@@ -166,6 +174,7 @@ const (
 	MembersCanonicalRefused
 	TargetNoStruct
 	TargetNoStampStruct
+	TargetNoQNameStruct
 	TargetNoScalar
 	TargetUncovered
 	// conditionEnd is one past the last Condition, so that labels' length
@@ -203,10 +212,12 @@ var labels = [...]string{
 	AtomicNotAtomic:              "atomicLeaf: goshape.AtomicType gives no atomic",
 	ListWhiteSpace:               "listRootOf: a whiteSpace facet other than collapse",
 	ListStampEnumeration:         "listRootOf: an enumeration facet over stamp stages",
+	ListScopedEnumeration:        "listRootOf: an enumeration facet over an item of xs:QName or xs:NOTATION",
 	ListFacet:                    "listRootOf: a facet of another kind",
 	UnionNoMember:                "unionRootOf: a union of no basic member",
 	UnionMemberFacets:            "unionRootOf: a member union with a facet of its own",
 	UnionListMember:              "unionRootOf: a basic member of {variety} list",
+	UnionScopedMember:            "unionRootOf: a basic member over xs:QName or xs:NOTATION",
 	UnionFacet:                   "unionRootOf: a facet other than pattern and enumeration",
 	UnionEnumEmpty:               "unionEnumerationOf: an enumeration facet of no member",
 	UnionEnumVariant:             "unionEnumerationOf: a variant whose chain has no enumeration stage",
@@ -242,6 +253,7 @@ var labels = [...]string{
 	WildcardNoMatch:              "wildcardContentOf: a strict or lax wildcard with no match",
 	MatchIDREF:                   "matchContentOf: a match of role xs:IDREF",
 	MatchENTITY:                  "matchContentOf: a match of role xs:ENTITY",
+	MatchScoped:                  "matchContentOf: a match over xs:QName or xs:NOTATION",
 	NestedAnonymous:              "nestedChildOf: an anonymous complex type of an inline declaration",
 	NestedAnyType:                "nestedChildOf: xs:anyType itself",
 	NestedEmptyAttributeWildcard: "nestedChildOf: empty content with an {attribute wildcard}",
@@ -277,12 +289,17 @@ var labels = [...]string{
 	RefSubstitutionSum:           "particleDeclaration: an <element ref> to a substitution sum",
 	RefSealed:                    "particleDeclaration: an <element ref> whose type is a sealed interface",
 	TermGroupRef:                 "particleDeclaration: a <group ref> term",
+	EmitUnscoped:                 "emittedLeaf: an xs:QName or xs:NOTATION Emitter that is no value.ScopedEmitter",
 	EmitWithheld:                 "emittedLeaf: a function withheld for an import name clash",
 	EmitRefused:                  "emitted: an Emitter answering ok false",
 	EmitNotFunction:              "emitted: an Emitter answering no function literal",
 	EmitForeignImport:            "emitted: an Emitter function importing a foreign path",
 	PatternsAloneWhiteSpace:      "patternsAlone: a whiteSpace facet other than collapse",
 	PatternsAloneFacet:           "patternsAlone: a facet of another kind",
+	QNameWhiteSpace:              "qnameFacets: a whiteSpace facet other than collapse",
+	QNameEnumeration:             "qnameFacets: an enumeration facet",
+	QNameFacet:                   "qnameFacets: a facet of another kind",
+	QNameNOTATION:                "qnameFacets: an xs:NOTATION type of no enumeration facet",
 	TemporalNoMapping:            "temporalFacets: no governing mapping",
 	TemporalWhiteSpace:           "temporalFacets: a whiteSpace facet other than collapse",
 	StampTimezone:                "temporalFacets: an explicitTimezone facet other than required, over xs:dateTimeStamp",
@@ -327,6 +344,7 @@ var labels = [...]string{
 	MembersCanonicalRefused:      "foldMembers: a member Canonical refuses",
 	TargetNoStruct:               "fastTarget: a datatype of no Go struct",
 	TargetNoStampStruct:          "fastTarget: an xs:dateTime of no Go struct for xs:dateTimeStamp",
+	TargetNoQNameStruct:          "fastTarget: an xs:QName of no Go struct",
 	TargetNoScalar:               "fastTarget: an atomic of no Go scalar",
 	TargetUncovered:              "fastTarget: a Go scalar the fast file does not cover",
 }

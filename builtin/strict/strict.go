@@ -137,7 +137,9 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     Deliberately NOT [value.Ordered] (ordered=false, §3.3.18/§3.3.19) and,
 //     uniquely in this cohort, their [value.Mapping.Canonical] is nil: the spec
 //     defines NO canonical representation for either (their lexical forms vary
-//     with context).
+//     with context). Each one's Mapping carries a [value.Emitter] that is a
+//     [value.ScopedEmitter], for the unnamed struct of a Space and a Local
+//     string, and answers Emit and EmitAppend ok false for every target.
 func New() value.Backend { return backend{} }
 
 // backend is the spec-exact primitive-cohort mapping. It carries no state: the
@@ -217,10 +219,10 @@ func (backend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	case "QName":
 		// No canonical mapping: the spec defines none for QName (§3.3.18), so
 		// Canonical is nil (value.Mapping documents nil Canonical as legitimate).
-		return value.Mapping{Parse: parseQName, Canonical: nil}, true
+		return value.Mapping{Parse: parseQName, Canonical: nil, Emitter: qnameEmitter{typ: "xs:QName"}}, true
 	case "NOTATION":
 		// No canonical mapping either (§3.3.19), so Canonical is nil.
-		return value.Mapping{Parse: parseNOTATION, Canonical: nil}, true
+		return value.Mapping{Parse: parseNOTATION, Canonical: nil, Emitter: qnameEmitter{typ: "xs:NOTATION"}}, true
 	}
 	return value.Mapping{}, false
 }
