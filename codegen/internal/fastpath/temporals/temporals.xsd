@@ -351,4 +351,69 @@
       <xs:attribute name="since" type="xs:dateTimeStamp"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="shift" type="stampShift"/>
+  <xs:element name="shifts">
+    <xs:simpleType>
+      <xs:list itemType="stampShift"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="rota">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="start" type="stampShift"/>
+      </xs:sequence>
+      <xs:attribute name="end" type="stampShift"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:simpleType name="stampShift">
+    <xs:restriction base="xs:dateTimeStamp">
+      <xs:pattern value="\d{4}-.*"/>
+      <xs:minInclusive value="2000-01-01T00:00:00Z"/>
+      <xs:enumeration value="2000-01-01T00:00:00Z"/>
+      <xs:enumeration value="2000-06-01T12:00:00+02:00"/>
+      <xs:enumeration value="1999-01-01T00:00:00Z"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="stampFrom">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTimeStamp">
+        <xs:minInclusive value="2000-01-01T00:00:00Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="stampAfter">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTimeStamp">
+        <xs:minExclusive value="2000-01-01T00:00:00Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="stampUntil">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTimeStamp">
+        <xs:maxInclusive value="2000-01-01T00:00:00Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="stampNewYear">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTimeStamp">
+        <xs:enumeration value="2000-01-01T00:00:00Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="stampZulu">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTimeStamp">
+        <xs:pattern value=".*Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="stampOnes">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTimeStamp">
+        <xs:pattern value="1.*"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
 </xs:schema>
