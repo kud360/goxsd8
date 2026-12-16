@@ -1680,20 +1680,23 @@ func restrictList(item, facets string) string {
 	return `<xs:element name="l"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="` + item + `"/></xs:simpleType>` + facets + `</xs:restriction></xs:simpleType></xs:element>`
 }
 
-// TestEmitFastCountImport pins the imports a length or a string's enumeration
-// stage brings: each row's declaration, restricted by maxLength or by an
-// enumeration, under a backend whose Emitter's function for its leaf imports
-// nothing, or, for xs:dateTimeStamp's, math/big alone, gets a fast file
-// charging the row's rule that type-checks with xsd_gen.go, so it imports
-// xsderr for a list's count stage, xsderr and unicode/utf8 for a string's
-// character stage, xsderr alone, no unicode/utf8, for a string's enumeration
-// stage, and xsderr for a dateTimeStamp's explicitTimezone stage.
+// TestEmitFastCountImport pins the imports a length, a string's enumeration
+// or an explicitTimezone stage brings: each row's declaration, restricted by
+// maxLength or by an enumeration, or by an explicitTimezone, under a backend
+// whose Emitter's function for its leaf imports nothing, or, for
+// xs:dateTimeStamp's and xs:date's, math/big alone, gets a fast file charging
+// the row's rule that type-checks with xsd_gen.go, so it imports xsderr for a
+// list's count stage, xsderr and unicode/utf8 for a string's character stage,
+// xsderr alone, no unicode/utf8, for a string's enumeration stage, and xsderr
+// for a dateTimeStamp's explicitTimezone stage and for a date's
+// explicitTimezone required.
 func TestEmitFastCountImport(t *testing.T) {
 	const (
 		maxLength = "\tconst ruleMaxLengthValid xsderr.Rule = \"cvc-maxLength-valid\""
 		str       = "func(lexical []byte) (string, error) {\n\treturn string(lexical), nil\n}"
 	)
 	instant, _ := goshape.AtomicDateTime.Struct()
+	date, _ := goshape.AtomicDate.Struct()
 	for _, tc := range []struct {
 		name, body, local, fn, n, rule string
 		imports                        []string
@@ -1702,6 +1705,7 @@ func TestEmitFastCountImport(t *testing.T) {
 		{"string", restrict("xs:string", `<xs:maxLength value="2"/>`), "string", str, "I", maxLength, nil},
 		{"string enumeration", restrict("xs:string", `<xs:enumeration value="a"/>`), "string", str, "I", "\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\"", nil},
 		{"dateTimeStamp", `<xs:element name="i" type="xs:dateTimeStamp"/>`, "dateTimeStamp", "func(lexical []byte) (v " + goSource(instant) + ", err error) {\n\treturn v, nil\n}", "I", "\tconst ruleExplicitTimezoneValid xsderr.Rule = \"cvc-explicitTimezone-valid\"", []string{"math/big"}},
+		{"date explicitTimezone required", restrict("xs:date", `<xs:explicitTimezone value="required"/>`), "date", "func(lexical []byte) (v " + goSource(date) + ", err error) {\n\treturn v, nil\n}", "I", "\tconst ruleExplicitTimezoneValid xsderr.Rule = \"cvc-explicitTimezone-valid\"", []string{"math/big"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
