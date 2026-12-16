@@ -1,6 +1,7 @@
 package builtin_test
 
 import (
+	"errors"
 	"strconv"
 	"strings"
 	"testing"
@@ -391,14 +392,12 @@ func restrictSteps(t *testing.T, checker xsd.SimpleTypeRestrictionChecker, base 
 // but which is not identical, P22M31D and P23M: strict's Cmp answers it
 // Incomparable, never Less nor Equal, so neither a same-step opposite-bound
 // SCC nor a valid-restriction SCC is violated. The same-step rows are
-// rightly accepted. The identical pair P1Y and P12M, which Cmp answers
-// Equal, is rejected under the same SCCs.
-//
-// GAP(value): the three inherited-bound P22M31D rows are accepted wrongly.
-// Each P23M base bound excludes P22M31D from the base's value space, and
-// §4.3.7.2 (own maxInclusive) and §4.3.10.2 (own minInclusive) require the
-// own {value} to be in it; checkBoundAgainstBase does not test that. Those
-// rows flip to a rejection when the membership check lands. (#4729)
+// rightly accepted. The three inherited-bound P22M31D rows are rejected under
+// cos-st-restricts: each P23M base bound excludes P22M31D from the base's
+// value space, which §4.3.7.2 (own maxInclusive) and §4.3.10.2 (own
+// minInclusive) require the own {value} to be in. The identical pair P1Y and
+// P12M, which Cmp answers Equal, is rejected under the same-step and
+// valid-restriction SCCs.
 func TestDurationTieBounds(t *testing.T) {
 	idx, backend := seededIndex(t)
 	checker := builtin.NewRestrictionChecker(backend)
@@ -413,11 +412,11 @@ func TestDurationTieBounds(t *testing.T) {
 		{"minInclusive P22M31D and maxExclusive P23M at one step",
 			[][]xsd.Facet{{f(xsd.FacetMinInclusive, "P22M31D"), f(xsd.FacetMaxExclusive, "P23M")}}, ""},
 		{"inherited maxExclusive P23M, own maxInclusive P22M31D",
-			[][]xsd.Facet{{f(xsd.FacetMaxExclusive, "P23M")}, {f(xsd.FacetMaxInclusive, "P22M31D")}}, ""},
+			[][]xsd.Facet{{f(xsd.FacetMaxExclusive, "P23M")}, {f(xsd.FacetMaxInclusive, "P22M31D")}}, "cos-st-restricts"},
 		{"inherited maxExclusive P23M, own minInclusive P22M31D",
-			[][]xsd.Facet{{f(xsd.FacetMaxExclusive, "P23M")}, {f(xsd.FacetMinInclusive, "P22M31D")}}, ""},
+			[][]xsd.Facet{{f(xsd.FacetMaxExclusive, "P23M")}, {f(xsd.FacetMinInclusive, "P22M31D")}}, "cos-st-restricts"},
 		{"inherited minExclusive P23M, own maxInclusive P22M31D",
-			[][]xsd.Facet{{f(xsd.FacetMinExclusive, "P23M")}, {f(xsd.FacetMaxInclusive, "P22M31D")}}, ""},
+			[][]xsd.Facet{{f(xsd.FacetMinExclusive, "P23M")}, {f(xsd.FacetMaxInclusive, "P22M31D")}}, "cos-st-restricts"},
 		{"minExclusive P1Y and maxInclusive P12M at one step",
 			[][]xsd.Facet{{f(xsd.FacetMinExclusive, "P1Y"), f(xsd.FacetMaxInclusive, "P12M")}}, "minExclusive-less-than-maxInclusive"},
 		{"minInclusive P1Y and maxExclusive P12M at one step",
@@ -432,7 +431,7 @@ func TestDurationTieBounds(t *testing.T) {
 			err := restrictSteps(t, checker, idx["duration"], c.steps)
 			if c.wantRule == "" {
 				if err != nil {
-					t.Fatalf("a pair Cmp answers Incomparable rejected: %v", err)
+					t.Fatalf("a same-step pair Cmp answers Incomparable rejected: %v", err)
 				}
 				return
 			}
@@ -441,5 +440,87 @@ func TestDurationTieBounds(t *testing.T) {
 				t.Fatalf("rule = %q (ok=%v), want %q; err=%v", rule, ok, c.wantRule, err)
 			}
 		})
+	}
+}
+
+// TestBoundOutsideBaseValueSpace runs cos-st-restricts clause 1.3.2 for an own
+// bound {value} that an inherited bound excludes from the {base type
+// definition}'s value space (§4.3.7.2–§4.3.10.2) by being Incomparable with
+// it, through restrictSteps over a base column. The accepted rows guard against
+// over-charging: comparable members of a duration base, the same-kind
+// equal-exclusive {value} §4.3.8/§4.3.9 admit, and a tighter decimal bound.
+// The doubly failing dateTime row is charged at its first failing base facet in
+// EffectiveFacets order, the incomparable minInclusive, ahead of the
+// minExclusive whose maxInclusive-valid-restriction clause 4 it also violates.
+func TestBoundOutsideBaseValueSpace(t *testing.T) {
+	idx, backend := seededIndex(t)
+	checker := builtin.NewRestrictionChecker(backend)
+	f := func(kind xsd.FacetKind, v string) xsd.Facet { return xsd.NewFacet(kind, []string{v}, false) }
+	cases := []struct {
+		name     string
+		base     string
+		steps    [][]xsd.Facet // own facets per derivation step over base
+		wantRule xsderr.Rule
+	}{
+		{"P1M as maxInclusive under inherited maxExclusive P30D", "duration",
+			[][]xsd.Facet{{f(xsd.FacetMaxExclusive, "P30D")}, {f(xsd.FacetMaxInclusive, "P1M")}}, "cos-st-restricts"},
+		{"P1M as minInclusive under inherited maxExclusive P30D", "duration",
+			[][]xsd.Facet{{f(xsd.FacetMaxExclusive, "P30D")}, {f(xsd.FacetMinInclusive, "P1M")}}, "cos-st-restricts"},
+		{"P1M as maxInclusive under inherited minExclusive P30D", "duration",
+			[][]xsd.Facet{{f(xsd.FacetMinExclusive, "P30D")}, {f(xsd.FacetMaxInclusive, "P1M")}}, "cos-st-restricts"},
+		{"P1M as maxInclusive under inherited maxInclusive P30D", "duration",
+			[][]xsd.Facet{{f(xsd.FacetMaxInclusive, "P30D")}, {f(xsd.FacetMaxInclusive, "P1M")}}, "cos-st-restricts"},
+		{"untimezoned dateTime as maxInclusive under inherited timezoned maxInclusive", "dateTime",
+			[][]xsd.Facet{{f(xsd.FacetMaxInclusive, "2000-01-01T00:00:00Z")}, {f(xsd.FacetMaxInclusive, "2000-01-01T05:00:00")}}, "cos-st-restricts"},
+		{"untimezoned dateTime incomparable with the first inherited bound and below the second", "dateTime",
+			[][]xsd.Facet{{f(xsd.FacetMinInclusive, "1999-12-31T20:00:00Z")}, {f(xsd.FacetMinExclusive, "2000-01-02T00:00:00Z")},
+				{f(xsd.FacetMaxInclusive, "2000-01-01T05:00:00")}}, "cos-st-restricts"},
+		{"NaN as maxInclusive under inherited maxInclusive 10", "float",
+			[][]xsd.Facet{{f(xsd.FacetMaxInclusive, "10")}, {f(xsd.FacetMaxInclusive, "NaN")}}, "cos-st-restricts"},
+		{"P29D as maxInclusive under inherited maxInclusive P30D", "duration",
+			[][]xsd.Facet{{f(xsd.FacetMaxInclusive, "P30D")}, {f(xsd.FacetMaxInclusive, "P29D")}}, ""},
+		{"P30D as maxInclusive under inherited maxInclusive P30D", "duration",
+			[][]xsd.Facet{{f(xsd.FacetMaxInclusive, "P30D")}, {f(xsd.FacetMaxInclusive, "P30D")}}, ""},
+		{"maxExclusive 10 under inherited maxExclusive 10", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetMaxExclusive, "10")}, {f(xsd.FacetMaxExclusive, "10")}}, ""},
+		{"minExclusive 10 under inherited minExclusive 10", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetMinExclusive, "10")}, {f(xsd.FacetMinExclusive, "10")}}, ""},
+		{"maxInclusive 5 under inherited maxInclusive 10", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetMaxInclusive, "10")}, {f(xsd.FacetMaxInclusive, "5")}}, ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			err := restrictSteps(t, checker, idx[c.base], c.steps)
+			if c.wantRule == "" {
+				if err != nil {
+					t.Fatalf("an own bound in the base's value space rejected: %v", err)
+				}
+				return
+			}
+			rule, ok := xsderr.RuleOf(err)
+			if !ok || rule != c.wantRule {
+				t.Fatalf("rule = %q (ok=%v), want %q; err=%v", rule, ok, c.wantRule, err)
+			}
+		})
+	}
+}
+
+// TestBoundOutsideBaseValueSpaceMessage pins the whole Msg of the
+// cos-st-restricts charge, so its subject (the own facet and {value}) and its
+// object (the base facet and {value}) cannot trade places.
+func TestBoundOutsideBaseValueSpaceMessage(t *testing.T) {
+	idx, backend := seededIndex(t)
+	checker := builtin.NewRestrictionChecker(backend)
+	err := restrictSteps(t, checker, idx["duration"], [][]xsd.Facet{
+		{xsd.NewFacet(xsd.FacetMinExclusive, []string{"P30D"}, false)},
+		{xsd.NewFacet(xsd.FacetMaxInclusive, []string{"P1M"}, false)},
+	})
+	var e *xsderr.Error
+	if !errors.As(err, &e) {
+		t.Fatalf("want an *xsderr.Error, got %v", err)
+	}
+	const want = `simple type restriction's own maxInclusive {value} "P1M" is incomparable with the {base type definition}'s minExclusive {value} "P30D", so it is not in the value space of the {base type definition}, which cos-st-restricts clause 1.3.2 requires`
+	if e.Msg != want {
+		t.Fatalf("Msg =\n%s\nwant\n%s", e.Msg, want)
 	}
 }
