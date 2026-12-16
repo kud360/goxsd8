@@ -133,14 +133,12 @@ type Emitter interface {
 // derived builtins to give them their own, typically narrower, representation.
 //
 // A derived type's own mapping governs only the VALUE the application receives,
-// never the space in which inherited facet checks run: enumeration and bound
-// facets are always compared in the value space of the type that DECLARES the
-// facet, parsed by that type's governing mapping (its own, or its nearest
-// mapped ancestor's — ultimately the primitive's, which is the widest). Using a
-// narrow derived representation for base-chain semantics would corrupt them
-// (overflow, collapsed precision, different ordering). Comparison and facet
-// capabilities are not backend methods; they live on the values a Mapping
-// produces (see [Ordered], [DigitCounted], …).
+// never the space in which inherited facet checks run, which the package doc's
+// "The widest-space rule" states. Using a narrow derived representation for
+// base-chain semantics would corrupt them (overflow, collapsed precision,
+// different ordering). Comparison and facet capabilities are not backend
+// methods; they live on the values a Mapping produces (see [Ordered],
+// [DigitCounted], …).
 type Backend interface {
 	// Mapping returns the mapping for typ; ok is false when this backend does
 	// not map typ. That is the expected answer for a type the backend does not

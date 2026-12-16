@@ -213,12 +213,12 @@ func TestValidateLexicalUnionPatternUsesActiveMemberWhiteSpace(t *testing.T) {
 
 // TestValidateLexicalUnionEnumerationPostDispatch pins clause 3 (dv_vfacets): a
 // union's own enumeration facet is checked against V — the value the active member
-// produced — using V's own identity/equality relations (§2.2.1/§2.2.2,
+// produced — read in its ·primitive· value space (§2.2.1/§2.2.2,
 // cvc-enumeration-valid §4.3.5.4). The facet's own {value} members are themselves
-// dispatched through the union (src-enumeration-value §4.3.5.3, via unionMapping),
-// so "7" as an enumeration member and "7" as an instance both resolve to the
-// numeric member and compare equal, while a literal that dispatches to a different
-// member never matches it.
+// dispatched through the union (src-enumeration-value §4.3.5.3, via
+// readPrimitive), so "7" as an enumeration member and "7" as an instance both
+// resolve to the numeric member and compare equal, while a literal that
+// dispatches to a different member never matches it.
 func TestValidateLexicalUnionEnumerationPostDispatch(t *testing.T) {
 	num := primType(t, "numeric", "collapse")
 	text := primType(t, "text", "preserve")
@@ -282,7 +282,7 @@ func TestValidateLexicalUnionEmptyMembershipRejectsEverything(t *testing.T) {
 // FIRST member that accepts and an unmapped member is indistinguishable from one
 // that rejects — a partially mapped union would silently hand back a later
 // member's value. A fully mapped union resolves to a unionMapping whose Parse is
-// the dispatch itself (the facet-{value} parsing seam).
+// the dispatch itself.
 func TestGoverningMappingUnionRequiresEveryMember(t *testing.T) {
 	num := primType(t, "numeric", "collapse")
 	text := primType(t, "text", "preserve")

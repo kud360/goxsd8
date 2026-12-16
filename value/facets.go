@@ -137,10 +137,10 @@ var errTypeFault = errors.New("value: a fault of the type or the backend, not a 
 // errFacetPrecondition is the sentinel every facet-pipeline PRECONDITION fault
 // wraps. The call sites that must tell such a fault apart from a validity verdict
 // (dispatchUnion, checkEnumerationRestriction) then test ONE fact instead of
-// matching a message or enumerating the two rule IDs the cohort spans —
-// cos-applicable-facets and xsderr.RuleComponentInvariant. It stays unexported,
-// reachable only through IsFacetPrecondition, so no consumer can reassign the
-// sentinel out from under those decisions.
+// matching a message or enumerating the rule IDs the cohort spans
+// (facetPrecondition). It stays unexported, reachable only through
+// IsFacetPrecondition, so no consumer can reassign the sentinel out from under
+// those decisions.
 //
 // It WRAPS errTypeFault rather than sitting beside it: a precondition fault is one
 // kind of type fault, so the narrow predicate and the wide one read one chain and
@@ -164,13 +164,11 @@ func typeFault(err error) error {
 }
 
 // facetPrecondition builds the *xsderr.Error for a facet-pipeline PRECONDITION
-// fault: rule attributes it (ruleCosApplicableFacets for a facet paired with an
-// incapable value, xsderr.RuleComponentInvariant for the whiteSpace representation
-// invariant), and errFacetPrecondition, set as its Err, makes it discriminable
-// through IsFacetPrecondition without any caller parsing a message. The sentinel
-// rides the chain only: Msg is the formatted fact alone, opening with the
-// offending item, never with the sentinel's text (STYLE E5), which xsderr.Wrap
-// would copy in.
+// fault: rule attributes it, as ValidateLexical's list of the states names
+// each, and errFacetPrecondition, set as its Err, makes it discriminable through
+// IsFacetPrecondition without any caller parsing a message. The sentinel rides the
+// chain only: Msg is the formatted fact alone, opening with the offending item,
+// never with the sentinel's text (STYLE E5), which xsderr.Wrap would copy in.
 //
 // It is the ONE construction site of the class (STYLE T4), which is also what keeps
 // the cohort greppable now that the sites no longer share a marker STRING: `grep
@@ -178,10 +176,10 @@ func typeFault(err error) error {
 //
 // loc locates the component at fault wherever the site holds it: newBoundFacet and
 // effectiveWhiteSpace both run at COMPILE time with st in hand, and both pass
-// st.Loc(). The five sites inside a valueFacet's checkValue pass the zero Loc
+// st.Loc(). The six sites inside a valueFacet's checkValue pass the zero Loc
 // instead, and deliberately — a compiled checker holds the facet's own {value} and
 // its kind, never a reference back to the *xsd.SimpleType it was built for, and no
-// caller re-supplies one — so five of this class's seven members ship
+// caller re-supplies one — so six of this class's eight members ship
 // location-less. That is stated rather than left silent (STYLE E3), because the
 // class is ABOUT a component: the fix is to carry the declaring type's Loc on each
 // checker, not to invent one at the check site.
@@ -190,15 +188,16 @@ func facetPrecondition(rule xsderr.Rule, loc xsderr.Loc, format string, args ...
 }
 
 // IsFacetPrecondition reports whether err is a facet-pipeline PRECONDITION fault
-// — a fault in the *[xsd.SimpleType] handed to [ValidateLexical], not a verdict
-// about the literal validated against it. [ValidateLexical] enumerates the exact
-// states that produce one and why each is the caller's rather than the schema's.
+// — a fault in the *[xsd.SimpleType] handed to [ValidateLexical] or in the
+// [Backend] reading it, not a verdict about the literal validated against it.
+// [ValidateLexical] enumerates the exact states that produce one and why each is
+// the caller's rather than the schema's.
 //
 // Test it before reading any [ValidateLexical] error as a validity verdict: a
 // caller that charges such a fault as "this literal is invalid" turns its own
 // construction bug into a false rejection of a valid schema or instance. The
-// [xsderr.Rule] the error carries says which fault it is (cos-applicable-facets or
-// [xsderr.RuleComponentInvariant], reachable through [xsderr.RuleOf]); this
+// [xsderr.Rule] the error carries, reachable through [xsderr.RuleOf], says which
+// fault it is, as [ValidateLexical]'s list of the states names each; this
 // predicate says only that it is one of them, which is the question every caller
 // deciding validity actually has.
 func IsFacetPrecondition(err error) bool {
@@ -313,7 +312,7 @@ func IsDatatypeVerdict(err error) bool {
 //
 // A VIOLATED PRECONDITION is returned as an *xsderr.Error that
 // [IsFacetPrecondition] reports true for — never as a panic, and never as a
-// validity verdict. There are exactly two such states:
+// validity verdict. There are exactly three such states:
 //
 //   - a value facet paired with a value lacking the CAPABILITY that facet needs: a
 //     bound facet on a value that is not [Ordered], a length facet on one that is
@@ -331,8 +330,15 @@ func IsDatatypeVerdict(err error) bool {
 //     outright that "there are no Validation Rules associated with whiteSpace", and
 //     the state it names is a representation invariant of the component rather than
 //     any numbered clause (effectiveWhiteSpace).
+//   - a union or list st whose enumeration facet cannot read the literal's value in
+//     the value space of its ·primitive·, where it compares that value with the
+//     facet's {value} (Datatypes §2.2.1, §2.2.2): the member or item type that
+//     accepted it has no {primitive type definition}, b maps none, or the
+//     primitive's mapping rejects a literal a narrower mapping on that type's
+//     chain accepted, as an [Override] narrowing a primitive can. That is charged
+//     to cvc-enumeration-valid, which it leaves undecided.
 //
-// Neither says anything about rawLexical, so a caller that charges one as a
+// None says anything about rawLexical, so a caller that charges one as a
 // validity verdict converts its own construction bug into a FALSE REJECT of a valid
 // schema or instance. Inside this package the two deciders that need to know WHICH
 // fault discriminate it: dispatchUnion aborts the member scan instead of folding
@@ -556,7 +562,8 @@ func validateLexical(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, rawLexic
 // the [AssertionEvaluator] decides — but returned, in effective-facet order, for
 // the assertions stage (checkAssertions) that runs after every value facet. a is
 // threaded to the enumeration and bound facets, whose {value}s a list or union
-// declaring type parses through the full pipeline (declaringFacetSpace).
+// declaring type parses through the full pipeline (readPrimitive for an
+// enumeration, declaringFacetSpace for a bound).
 func compile(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, a AssertionEvaluator) ([]lexicalFacet, []valueFacet, []xsd.Facet, error) {
 	var lexFacets []lexicalFacet
 	var valFacets []valueFacet
@@ -862,11 +869,12 @@ func facetSpace(b Backend, r xsd.TypeResolver, s *xsd.SimpleType, a AssertionEva
 }
 
 // facetValue turns a Constraining Facet's RAW {value} attribute string into a
-// member of the value space m governs, and is the ONLY place in this package a
-// facet {value} is parsed: newBoundFacet and newEnumFacet reach it at
-// instance-pipeline construction, restriction.go's boundLimit and
-// checkEnumerationRestriction at schema-construction restriction checking, and
-// BoundFacetValue for a caller outside this package.
+// member of the value space m governs. newBoundFacet and newAtomicEnumFacet
+// reach it at instance-pipeline construction, restriction.go's boundLimit at
+// schema-construction restriction checking, and BoundFacetValue for a caller
+// outside this package. A union or list type's enumeration {value} is read by
+// readPrimitive instead (newPrimitiveEnumFacet), and checkEnumerationRestriction
+// validates each enumeration member against the base through ValidateLexical.
 //
 // It normalizes BEFORE parsing because a facet's {value} property is already a
 // parsed value ("a value from the value space of the {base type definition}",
@@ -876,8 +884,8 @@ func facetSpace(b Backend, r xsd.TypeResolver, s *xsd.SimpleType, a AssertionEva
 // on a collapse-normalized base denotes exactly the {value} the untrailed
 // spelling does. A zero ws means no mode is in force and raw is parsed unchanged.
 //
-// Keeping this single seam is what makes the *-valid-restriction SCCs
-// (§4.3.7.4–§4.3.10.4, §4.3.5.5) pure already-parsed-value comparisons, as their
+// Keeping this single seam is what makes the bound *-valid-restriction SCCs
+// (§4.3.7.4–§4.3.10.4) pure already-parsed-value comparisons, as their
 // clause text presumes: they never mention strings, so no normalization may
 // happen at comparison time — it must all have happened here.
 func facetValue(m Mapping, ws whiteSpace, raw string, ctx Context) (Value, error) {
@@ -1178,9 +1186,9 @@ func (e enumFacet) checkValue(c checked) error {
 // checkValue accepts the candidate iff, read in the value spaces of its
 // ·primitive·s, it is equal or identical to a member read the same way
 // (samePrimitive; cvc-enumeration-valid, §4.3.5.4). A candidate that cannot be
-// read there is no verdict about the candidate, which its type already
-// accepted, but a fault of the backend: a facetPrecondition fault, so a union's
-// member dispatch aborts on it rather than trying a later member.
+// read there is the precondition fault ValidateLexical's list of the states
+// names, so a union's member dispatch aborts on it rather than trying a later
+// member.
 func (e primitiveEnumFacet) checkValue(c checked) error {
 	candidate, err := c.read()
 	if err != nil {

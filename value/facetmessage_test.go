@@ -67,6 +67,19 @@ func TestFacetStageMessagesWhole(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewSimpleType(union of numeric): %v", err)
 	}
+	unmappedList, err := newCheckedSimpleType(xsderr.Loc{}, q("unmappedList"), listOf(unmapped), xsd.AnySimpleType(), []xsd.Facet{collapse}, nil)
+	if err != nil {
+		t.Fatalf("NewSimpleType(list of unmapped): %v", err)
+	}
+	enumeratedList, err := newCheckedSimpleType(xsderr.Loc{}, q("enumeratedList"), xsd.RestrictionDerivation{}, unmappedList,
+		[]xsd.Facet{xsd.NewEnumerationFacet([]xsd.EnumerationMember{xsd.NewEnumerationMember("1", nil, nil)})}, nil)
+	if err != nil {
+		t.Fatalf("NewSimpleType(enumerated list): %v", err)
+	}
+	unreadable := checked{normalized: "7", read: func() (primitiveRead, error) {
+		return primitiveRead{}, xsderr.New(ruleCvcDatatypeValid, xsderr.Loc{}, "%q is not in the primitive's lexical space", "7")
+	}}
+	primitiveEnum := primitiveEnumFacet{lexicals: []string{"1"}, origin: facetOrigin{declaring: q("enumeratedUnion")}}
 	bound := boundFacet{limit: intValue(1), lexical: "+1", kind: xsd.FacetMaxInclusive}
 	length := lengthFacet{limit: "2", kind: xsd.FacetLength}
 	digits := digitsFacet{limit: "3", kind: xsd.FacetTotalDigits}
@@ -85,9 +98,12 @@ func TestFacetStageMessagesWhole(t *testing.T) {
 		precondition, verdict, decline bool
 		msg                            string
 	}{
-		// facetPrecondition: the five checkValue sites open with the facet and the
-		// {value} the checker holds, newBoundFacet with the facet, its {value} and
-		// the type, effectiveWhiteSpace with the type.
+		// facetPrecondition: the five capability checkValue sites open with the
+		// facet and the {value} the checker holds, primitiveEnumFacet's with the
+		// candidate, newBoundFacet with the facet, its {value} and the type,
+		// effectiveWhiteSpace with the type.
+		{"union or list enumeration, candidate unreadable in its primitive space", primitiveEnum.checkValue(unreadable), ruleCvcEnumerationValid, true, false, false,
+			`"7" cannot be read in the value space of its ·primitive·, where the enumeration facet of the simple type {urn:t}enumeratedUnion compares it, so cvc-enumeration-valid cannot be decided: [cvc-datatype-valid] "7" is not in the primitive's lexical space`},
 		{"bound facet, incapable candidate", bound.checkValue(checked{v: bareCandidate, normalized: bareCandidate}), ruleCosApplicableFacets, true, false, false,
 			`the maxInclusive facet, whose {value} is "+1", is not applicable to the type of a candidate that is not Ordered (string), but cos-applicable-facets allows in {facets} only the facets applicable to the type`},
 		{"length facet, incapable candidate", length.checkValue(checked{v: bareCandidate, normalized: bareCandidate}), ruleCosApplicableFacets, true, false, false,
@@ -149,6 +165,8 @@ func TestFacetStageMessagesWhole(t *testing.T) {
 			`the simple type {urn:t}u has no governing backend mapping, so the backend cannot decide cvc-datatype-valid for it`},
 		{"enumeration declared on an unmapped type", validate(plainBackend{}, enumerated, assertionsUndecided{}), ruleCvcEnumerationValid, false, false, false,
 			`the simple type {urn:t}enumerated, which declares the enumeration facet, has no governing backend mapping, so cvc-enumeration-valid cannot be decided against the facet's {value}`},
+		{"enumeration declared on a list of an unmapped item type", validate(plainBackend{}, enumeratedList, assertionsUndecided{}), ruleCvcEnumerationValid, false, false, false,
+			`the simple type {urn:t}enumeratedList, which declares the enumeration facet, has no governing backend mapping, so cvc-enumeration-valid cannot be decided against the facet's {value}`},
 		{"bound declared on an unmapped type", validate(plainBackend{}, bounded, assertionsUndecided{}), ruleCvcMinInclusiveValid, false, false, false,
 			`the simple type {urn:t}bounded, which declares the minInclusive facet, has no governing backend mapping, so cvc-minInclusive-valid cannot be decided against the facet's {value}`},
 		{"enumeration inherited from an unmapped type", validate(plainBackend{enumHeir.Name(): true}, enumHeir, assertionsUndecided{}), ruleCvcEnumerationValid, false, false, false,

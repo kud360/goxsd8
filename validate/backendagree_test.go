@@ -173,6 +173,8 @@ var agreeLongDecimalRows = []struct {
 		agreeAnonymous(agreeUnion("xs:long xs:decimal")) + `</xs:list></xs:simpleType><xs:enumeration value="1 2"/></xs:restriction></xs:simpleType><xs:element name="r" type="L"/>`), `<r>1.0 3</r>`, "cvc-type", "[cvc-enumeration-valid]"},
 	{"(f) list fixed 1 2, instance 1.0 2", agreeSchema(`<xs:simpleType name="L"><xs:list>` +
 		agreeAnonymous(agreeUnion("xs:long xs:decimal")) + `</xs:list></xs:simpleType><xs:element name="r" type="L" fixed="1 2"/>`), `<r>1.0 2</r>`, "", ""},
+	{"(f) list fixed 1 2, instance 1.0, a tab, 2", agreeSchema(`<xs:simpleType name="L"><xs:list>` +
+		agreeAnonymous(agreeUnion("xs:long xs:decimal")) + `</xs:list></xs:simpleType><xs:element name="r" type="L" fixed="1 2"/>`), `<r>1.0&#9;2</r>`, "", ""},
 	{"(f) list fixed 1 2, instance 1.0 3", agreeSchema(`<xs:simpleType name="L"><xs:list>` +
 		agreeAnonymous(agreeUnion("xs:long xs:decimal")) + `</xs:list></xs:simpleType><xs:element name="r" type="L" fixed="1 2"/>`), `<r>1.0 3</r>`, "cvc-elt", "cvc-elt clause 5.2.2.2.2"},
 	{"(g) enumeration 1 over a patterned xs:long and xs:integer, instance 01", agreeSchema(

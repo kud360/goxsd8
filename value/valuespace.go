@@ -230,14 +230,19 @@ func (vs valueSpace) ValidDefault(r xsd.TypeResolver, t *xsd.SimpleType, vc xsd.
 // example, is covered by float, double and precisionDecimal, which equate every
 // pair of decimal literals that denote one value.
 //
-// For every other t, both sides are validated against t itself, so no
+// For an atomic t, both sides are validated against t itself, so no
 // shared-mapping search is needed (contrast values, which compares two
 // DIFFERENT types' constraints): one type fixes one governing mapping and one
 // whiteSpace mode, and running each side through the whole pipeline is what
 // makes the comparison a VALUE-space one — String Valid (§3.16.4) clause 1
 // normalizes, clause 2 maps, and only then is there an ·actual value· to
 // compare. A lexical comparison in its place would report "1" and "01" as
-// different xs:integers.
+// different xs:integers. A union or list t may parse the two sides, or their
+// list items, under different mappings — each under its ·active basic member·'s
+// where t or its {item type definition} is a union — so the two are compared
+// as their atomic values read in their ·primitive· value spaces, values of
+// different primitives being NOT-same (Datatypes §2.2.1, §2.2.2), and a side
+// that cannot be read there is undecided.
 //
 // The two sides are parsed under DIFFERENT contexts, and that asymmetry is the
 // point: ctx is the instance's, resolving a QName lexical against the namespace
@@ -776,11 +781,11 @@ func identical(a, b Value) (same, decided bool) {
 // same" from "not comparable" can.
 //
 // It is the ONE encoding of that union in this package (STYLE T4): enumeration
-// matching (cvc-enumeration-valid §4.3.5.4, enumMatch), the Structures
-// value-constraint clauses (loc-testSubP 4.2/5.2.2, via
-// valueSpace.EqualOrIdentical) and the instance-time fixed-value agreement
-// (cvc-attribute cl.4 / cvc-au, via [ConstraintMatches]) all read it, and none
-// re-derives it.
+// matching (cvc-enumeration-valid §4.3.5.4, enumMatch, and samePrimitive for a
+// union or list type), the Structures value-constraint clauses (loc-testSubP
+// 4.2/5.2.2, via valueSpace.EqualOrIdentical) and the instance-time
+// fixed-value agreement (cvc-attribute cl.4 / cvc-au, via [ConstraintMatches])
+// all read it, and none re-derives it.
 func equalOrIdentical(a, b Value) (same, decided bool) {
 	id, hasIdentical := a.(Identical)
 	if hasIdentical && id.Identical(b) {
@@ -923,11 +928,10 @@ func readList(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, lexical string,
 
 // readAtomic reads lexical, accepted by the atomic type st, in the value space
 // of st's {primitive type definition}: normalized by st's whiteSpace, then
-// mapped by the Parse b supplies for that primitive. It fails where st has no
-// {primitive type definition}, where b maps none for it, and where that Parse
-// rejects a literal a narrower mapping on st's chain accepted, which an
-// [Override] narrowing the primitive can do. None of the three is a verdict
-// about lexical, which st already accepted.
+// mapped by the Parse b supplies for that primitive. Its failures are the
+// faults ValidateLexical's list of precondition states names for a union or
+// list type's enumeration, and none is a verdict about lexical, which st
+// already accepted.
 func readAtomic(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, lexical string, ctx Context) (primitiveItem, error) {
 	normalized, err := ApplyWhiteSpace(r, st, lexical)
 	if err != nil {
