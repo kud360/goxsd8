@@ -216,7 +216,8 @@ const (
 	// that are not zero.
 	strippedStd = "#x20 stripped, then StdEncoding"
 	// rawStd decodes a base64Binary lexical by encoding/base64's
-	// RawStdEncoding, which reads an unpadded final quad.
+	// RawStdEncoding, which reads an unpadded final quad and rejects a padded
+	// one.
 	rawStd = "RawStdEncoding"
 	// nilEmpty maps the empty lexical, or a list of no item, to nil.
 	nilEmpty = "empty as nil"
@@ -249,7 +250,7 @@ var contentRows = []contentRow{
 	{"hex", "abc", datatypeValid, padded},
 	{"hex", "a", datatypeValid, padded},
 	{"hex", "0g", datatypeValid, regression},
-	{"hex", "0F B7", datatypeValid, regression},
+	{"hex", "0F B7", datatypeValid, oneFunction},
 	{"base64", "QU I=", "", unstripped},
 	{"base64", "QU\nI=", "", unstripped},
 	{"base64", "Q  UJD", "", unstripped},
@@ -266,31 +267,31 @@ var contentRows = []contentRow{
 	{"hex", "4142", "", oneFunction},
 	{"base64", "4142", "", oneFunction},
 	{"base64s", "QU I=", datatypeValid, unsplit},
-	{"base64s", "QUI= QQ==", "", unsplit},
+	{"base64s", "QUI= QQ==", "", rawStd},
 	{"hexPair", "abcd", "", lexicalLength},
 	{"hexPair", "ab", "cvc-type: cvc-length-valid", lexicalLength},
 	{"base64Three", "Q U J D", "", lexicalLength},
-	{"base64Two", "Q U J D", "cvc-type: cvc-maxLength-valid", regression},
+	{"base64Two", "Q U J D", "cvc-type: cvc-maxLength-valid", unstripped},
 	{"hexSome", "", "cvc-type: cvc-minLength-valid", regression},
-	{"hexSome", "00", "", regression},
-	{"hexChoice", "0A", "", regression},
+	{"hexSome", "00", "", oneFunction},
+	{"hexChoice", "0A", "", oneFunction},
 	{"hexChoice", "ff00", "", lexicalEnumeration},
-	{"hexChoice", "", "", regression},
-	{"hexChoice", "0b", "cvc-type: cvc-enumeration-valid", regression},
-	{"base64Choice", "QUI=", "", regression},
+	{"hexChoice", "", "", nilEmpty},
+	{"hexChoice", "0b", "cvc-type: cvc-enumeration-valid", oneFunction},
+	{"base64Choice", "QUI=", "", rawStd},
 	{"base64Choice", "AA AA", "", lexicalEnumeration},
-	{"base64Choice", "QUE=", "cvc-type: cvc-enumeration-valid", regression},
-	{"hexLower", "0a", "", regression},
+	{"base64Choice", "QUE=", "cvc-type: cvc-enumeration-valid", rawStd},
+	{"hexLower", "0a", "", oneFunction},
 	{"hexLower", "0A", "cvc-type: cvc-pattern-valid", regression},
 	{"base64Upper", "QU I=", "cvc-type: cvc-pattern-valid", regression},
-	{"base64Upper", "QUI=", "", regression},
+	{"base64Upper", "QUI=", "", rawStd},
 	{"hexPairChoice", "abcd", "", lexicalEnumeration},
-	{"hexPairChoice", "0103", "cvc-type: cvc-enumeration-valid", regression},
-	{"hexPairChoice", "01", "cvc-type: cvc-length-valid", regression},
+	{"hexPairChoice", "0103", "cvc-type: cvc-enumeration-valid", lexicalLength},
+	{"hexPairChoice", "01", "cvc-type: cvc-length-valid", lexicalLength},
 	{"hexPairs", "0A 0b", "", lexicalEnumeration},
 	{"hexPairs", " ff ", "", lexicalEnumeration},
-	{"hexPairs", "0a", "cvc-type: cvc-enumeration-valid", regression},
-	{"lowers", "0a", "", regression},
+	{"hexPairs", "0a", "cvc-type: cvc-enumeration-valid", oneFunction},
+	{"lowers", "0a", "", lexicalEnumeration},
 	{"lowers", "0A", "cvc-type: cvc-pattern-valid", regression},
 }
 
