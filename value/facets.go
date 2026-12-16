@@ -715,9 +715,8 @@ func (o facetOrigin) inheritedBy() string {
 // list.go); for a union {variety} it wraps the {member type definitions} in a
 // unionMapping (clause dv_union, §4.1.4 cl.2.3, union.go); otherwise it walks
 // from node (inclusive) up the base chain and returns the first ancestor's
-// Mapping the backend supplies — the widest-space resolution (backend.go,
-// st-restrict-facets §3.16.6.4): a derived type without its own mapping is
-// governed by its nearest mapped ancestor's.
+// Mapping the backend supplies — the widest-space resolution (doc.go,
+// st-restrict-facets §3.16.6.4).
 //
 // Both {variety} checks are applied only to node itself, never to every ancestor
 // in the base-chain walk, because a constructed type's whole derivation chain
