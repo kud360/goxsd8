@@ -107,14 +107,12 @@ const (
 	EmitForeignImport
 	PatternsAloneWhiteSpace
 	PatternsAloneFacet
-	StampWhiteSpace
-	StampTimezone
-	StampFacet
-	StampNoTimezone
 	TemporalNoMapping
 	TemporalWhiteSpace
+	StampTimezone
 	TemporalTimezone
 	TemporalFacet
+	StampNoTimezone
 	ParsedUnparsed
 	ParsedNoCanonical
 	ParsedCanonicalRefused
@@ -254,14 +252,12 @@ var labels = [...]string{
 	EmitForeignImport:            "emitted: an Emitter function importing a foreign path",
 	PatternsAloneWhiteSpace:      "patternsAlone: a whiteSpace facet other than collapse",
 	PatternsAloneFacet:           "patternsAlone: a facet of another kind",
-	StampWhiteSpace:              "stampFacets: a whiteSpace facet other than collapse",
-	StampTimezone:                "stampFacets: an explicitTimezone facet other than required",
-	StampFacet:                   "stampFacets: a facet of another kind",
-	StampNoTimezone:              "stampFacets: no explicitTimezone facet",
 	TemporalNoMapping:            "temporalFacets: no governing mapping",
 	TemporalWhiteSpace:           "temporalFacets: a whiteSpace facet other than collapse",
+	StampTimezone:                "temporalFacets: an explicitTimezone facet other than required, over xs:dateTimeStamp",
 	TemporalTimezone:             "temporalFacets: an explicitTimezone facet other than optional",
 	TemporalFacet:                "temporalFacets: a facet of another kind",
+	StampNoTimezone:              "temporalFacets: no explicitTimezone facet, over xs:dateTimeStamp",
 	ParsedUnparsed:               "parsedBy: a form the mapping refuses",
 	ParsedNoCanonical:            "parsedBy: a mapping with no Canonical",
 	ParsedCanonicalRefused:       "parsedBy: a value Canonical refuses",

@@ -1752,13 +1752,19 @@ func (temporalStages) isChainStages() {}
 // stampStages is the chain of a type over xs:dateTimeStamp's datatype struct,
 // whose leaf's target is xs:dateTime's unnamed struct, fastTarget's for
 // AtomicDateTimeStamp: after the Emitter's function, a stage charging
-// cvc-explicitTimezone-valid to a value with no timezoneOffset, and then that
-// value's fields as xs:dateTimeStamp's unnamed struct, result's, as the
-// package doc's "# The Emitter seam" states. It holds nothing: the type's
-// explicitTimezone is required, the {value} timezone-valid-restriction fixes
-// for every type over xs:dateTimeStamp, and that struct is fixed. Only
-// facetStages constructs one.
-type stampStages struct{}
+// cvc-explicitTimezone-valid to a value with no timezoneOffset, then its bound
+// and enumeration stages, and then that value's fields as xs:dateTimeStamp's
+// unnamed struct, result's, as the package doc's "# The Emitter seam" states.
+// Its timezone stage is in no field: the type's explicitTimezone is required,
+// the {value} timezone-valid-restriction fixes for every type over
+// xs:dateTimeStamp. Only facetStages constructs one, for every type over
+// xs:dateTimeStamp it admits, so stages may be empty.
+type stampStages struct {
+	// stages are the stages temporalFacets admits, in {facets} order, each
+	// comparing the value the Emitter's function returned as a temporalStages'
+	// stage does.
+	stages []temporalStage
+}
 
 func (stampStages) isChainStages() {}
 
@@ -1818,8 +1824,8 @@ type floatStage interface {
 func (floatBound) isFloatStage()        {}
 func (mappedEnumeration) isFloatStage() {}
 
-// temporalStage is one stage of a temporalStages: an instantBound or an
-// instantEnumeration.
+// temporalStage is one stage of a temporalStages or a stampStages: an
+// instantBound or an instantEnumeration.
 type temporalStage interface {
 	mappedStage
 	isTemporalStage()
@@ -2547,17 +2553,17 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// that calls compareInteger, and decimalCompared once a rendered decimal
 	// chain has one that calls compareDecimal; and counted is true once a
 	// rendered chain has a value stage that calls countDigits; timed is
-	// true once a rendered chain has temporal stages, or a rendered listRoot
-	// whose item is a date or time datatype struct an enumeration;
-	// durationCompared once a rendered duration chain has a bound stage; and
-	// bounded once a rendered float, temporal or duration chain has a bound
-	// stage.
+	// true once a rendered chain has temporal stages, or stamp stages that
+	// are not empty, or a rendered listRoot whose item is a date or time
+	// datatype struct an enumeration; durationCompared once a rendered
+	// duration chain has a bound stage; and bounded once a rendered float,
+	// temporal, stamp or duration chain has a bound stage.
 	collapsed, replaced, pattern, patterned := false, false, "", false
 	integerCompared, decimalCompared, counted, timed, durationCompared, bounded := false, false, false, false, false, false
 	// compares reports whether vs calls its chain's comparison.
 	compares := func(vs valueStage) bool { return !vs.counts() }
-	// mapped renders the variable each of stages, a binary, float, temporal
-	// or duration chain's, reads, as chain states, the chain's Emitter
+	// mapped renders the variable each of stages, a binary, float, temporal,
+	// stamp or duration chain's, reads, as chain states, the chain's Emitter
 	// function parse returning target, and returns their names, "" at the
 	// position of a stage that reads none; it imports the paths each
 	// stage's test uses.
@@ -2577,17 +2583,28 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		}
 		return names
 	}
+	// instants renders, by mapped, the variables stages, a temporal or stamp
+	// chain's, read, and returns their names, setting timed where stages is
+	// not empty and bounded where one of them is an instantBound.
+	instants := func(stages []temporalStage, parse string, target reflect.Type, suffix string) []string {
+		timed = timed || len(stages) > 0
+		bounded = bounded || slices.ContainsFunc(stages, func(ts temporalStage) bool {
+			_, ok := ts.(instantBound)
+			return ok
+		})
+		return mapped(stagesOf(stages), parse, target, suffix)
+	}
 	// chain renders ls's stages around the Emitter's function parse, as the
 	// body of a function returning result. Each of ls's patterns is a
 	// variable of its own, named by allocate from "pattern"+suffix and keyed
 	// by its regexp.MustCompile expression, and each variable a stage of its
-	// binary, float, temporal or duration stages reads one named from the candidate its
-	// variable gives, "bound" or "members", +suffix and keyed by its
-	// initializer, which maps the bound's or the members' canonical forms
-	// through parse; chain renders each the first time a rendered chain reads
-	// it, so chains whose patterns, bounds or members differ never render the
-	// same body. chainStages is a closed sum, so its switch is STYLE T2's
-	// sealed-sum exception.
+	// binary, float, temporal, stamp or duration stages reads one named from
+	// the candidate its variable gives, "bound" or "members", +suffix and
+	// keyed by its initializer, which maps the bound's or the members'
+	// canonical forms through parse; chain renders each the first time a
+	// rendered chain reads it, so chains whose patterns, bounds or members
+	// differ never render the same body. chainStages is a closed sum, so its
+	// switch is STYLE T2's sealed-sum exception.
 	chain := func(ls leafStages, parse, result, suffix string) string {
 		collapsed = collapsed || ls.whiteSpace() == collapseWS
 		replaced = replaced || ls.whiteSpace() == replaceWS
@@ -2603,12 +2620,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		}
 		switch s := ls.stages.(type) {
 		case temporalStages:
-			timed = true
-			variables = mapped(stagesOf(s.stages), parse, ls.leaf.target, suffix)
-			bounded = bounded || slices.ContainsFunc(s.stages, func(ts temporalStage) bool {
-				_, ok := ts.(instantBound)
-				return ok
-			})
+			variables = instants(s.stages, parse, ls.leaf.target, suffix)
 		case durationStages:
 			variables = mapped(stagesOf(s.stages), parse, ls.leaf.target, suffix)
 			durationCompared = durationCompared || slices.ContainsFunc(s.stages, func(ds durationStage) bool {
@@ -2633,6 +2645,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			counted = counted || slices.ContainsFunc(s.stages, valueStage.counts)
 		case stampStages:
 			imports = append(imports, xsderrPath)
+			variables = instants(s.stages, parse, ls.leaf.target, suffix)
 		case stringStages:
 			for _, ss := range s.stages {
 				_, paths := ss.stringStage()
@@ -3790,15 +3803,17 @@ func (f fastFunc) rootAppend(stages []appendTest, call string, target reflect.Ty
 // value converted to result, or its other error. For decimal stages, and for
 // string stages that have a length or enumeration stage, it then calls parse,
 // returning its error, and then each value, length or enumeration stage on
-// what parse accepted. For binary, float, temporal and duration stages it then calls
-// parse, returning its error, and runs each length, bound or enumeration
-// stage on the value parse returned, as mappedBody does, against the
-// variable variables names at its position, the names chain gave them, the
-// temporal stages after the timeline of that value, computed once by
-// instant. For stamp stages it then calls parse, returning its error, then
-// returns an error charging cvc-explicitTimezone-valid where the value parse
-// returned has no timezoneOffset, and then returns a composite literal of
-// result built from that value's fields, as narrowed renders them. For any
+// what parse accepted. For binary, float, temporal, stamp and duration stages
+// it then calls parse, returning its error, and runs each length, bound or
+// enumeration stage on the value parse returned, as mappedBody does, against
+// the variable variables names at its position, the names chain gave them,
+// the temporal and stamp stages after the timeline of that value, computed
+// once by instant, where there are any; for stamp stages it first returns an
+// error charging cvc-explicitTimezone-valid where that value has no
+// timezoneOffset, ahead of every bound and enumeration stage, the order the
+// package doc's "# The Emitter seam" states as this package's, and returns a
+// composite literal of result built from that value's fields, as narrowed
+// renders them, in place of the value converted to result. For any
 // other ls it calls parse and returns its value converted to result, or its
 // error. The package doc's "# The Emitter seam" states why an integer
 // chain's other error waits for its value stages. Each stage failing returns
@@ -3850,22 +3865,24 @@ func stagesSource(ls leafStages, parse, result string, patterns, variables []str
 		fmt.Fprintf(&b, "\treturn %s(v), nil\n}\n", result)
 		return b.String()
 	case temporalStages:
-		mappedBody(&b, call, "\tat := "+instantCall(ls.leaf.target, "v")+"\n", result, s.stages, variables, ls.leaf.target)
+		mappedBody(&b, call, "\tat := "+instantCall(ls.leaf.target, "v")+"\n", result+"(v)", s.stages, variables, ls.leaf.target)
 		return b.String()
 	case stampStages:
-		fmt.Fprintf(&b, "%s\tif err != nil {\n\t\treturn zero, err\n\t}\n", call)
-		b.WriteString("\t// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).\n\tconst ruleExplicitTimezoneValid xsderr.Rule = \"cvc-explicitTimezone-valid\"\n")
-		fmt.Fprintf(&b, "\tif v.TimezoneOffset == nil {\n\t\treturn zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, %q, normalized)\n\t}\n", "the dateTime %q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required")
-		fmt.Fprintf(&b, "\treturn %s{%s}, nil\n}\n", result, narrowed(ls.leaf.target, ls.result(), "v"))
+		prelude := "\t// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).\n\tconst ruleExplicitTimezoneValid xsderr.Rule = \"cvc-explicitTimezone-valid\"\n" +
+			fmt.Sprintf("\tif v.TimezoneOffset == nil {\n\t\treturn zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, %q, normalized)\n\t}\n", "the dateTime %q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required")
+		if len(s.stages) > 0 {
+			prelude += "\tat := " + instantCall(ls.leaf.target, "v") + "\n"
+		}
+		mappedBody(&b, call, prelude, result+"{"+narrowed(ls.leaf.target, ls.result(), "v")+"}", s.stages, variables, ls.leaf.target)
 		return b.String()
 	case durationStages:
-		mappedBody(&b, call, "", result, s.stages, variables, ls.leaf.target)
+		mappedBody(&b, call, "", result+"(v)", s.stages, variables, ls.leaf.target)
 		return b.String()
 	case binaryStages:
-		mappedBody(&b, call, "", result, s.stages, variables, ls.leaf.target)
+		mappedBody(&b, call, "", result+"(v)", s.stages, variables, ls.leaf.target)
 		return b.String()
 	case floatStages:
-		mappedBody(&b, call, "", result, s.stages, variables, ls.leaf.target)
+		mappedBody(&b, call, "", result+"(v)", s.stages, variables, ls.leaf.target)
 		return b.String()
 	case stringStages:
 		if len(s.stages) > 0 {
@@ -3883,18 +3900,20 @@ func stagesSource(ls leafStages, parse, result string, patterns, variables []str
 }
 
 // mappedBody writes to b the rest of stagesSource's body for a binary, float,
-// temporal or duration chain: call, the call of the Emitter's function, returning its
-// error, then prelude, the statements every stage reads, "" where they read
-// none, then each of stages on the value of target it returned, a stage
-// reading a variable against the one variables names at its position, the
-// names chain gave them, and then that value converted to result.
-func mappedBody[S mappedStage](b *strings.Builder, call, prelude, result string, stages []S, variables []string, target reflect.Type) {
+// temporal, stamp or duration chain: call, the call of the Emitter's function,
+// returning its error, then prelude, the statements that run ahead of every
+// stage, a stamp chain's timezone stage among them, "" where there are none,
+// then each of stages on the value of target it returned, a stage reading a
+// variable against the one variables names at its position, the names chain
+// gave them, and then returned, the expression of the chain's result, that
+// value converted to it or, for a stamp chain, narrowed to it.
+func mappedBody[S mappedStage](b *strings.Builder, call, prelude, returned string, stages []S, variables []string, target reflect.Type) {
 	fmt.Fprintf(b, "%s\tif err != nil {\n\t\treturn zero, err\n\t}\n%s", call, prelude)
 	for i, ms := range stages {
 		test, _ := ms.mappedStage(variables[i], target)
 		b.WriteString(test)
 	}
-	fmt.Fprintf(b, "\treturn %s(v), nil\n}\n", result)
+	fmt.Fprintf(b, "\treturn %s, nil\n}\n", returned)
 }
 
 // chainSteps states the stages of ls as a doc comment's clause after its
@@ -3911,7 +3930,8 @@ func mappedBody[S mappedStage](b *strings.Builder, call, prelude, result string,
 // identity, or, where its string stages have length or enumeration stages, and
 // for its binary stages, a test of that value against each of their facet
 // kinds; for stamp stages, the mapping is to xs:dateTime's unnamed struct,
-// and a test against the explicitTimezone facet and a copy of that value's
+// and a test against the explicitTimezone facet, the comparison of its
+// stages as of temporal stages where it has any, and a copy of that value's
 // fields to target follow it; the last step led by "then". chainStages is a
 // closed sum, so its switches are STYLE T2's sealed-sum exception.
 func chainSteps(ls leafStages, subject, target string) string {
@@ -3953,10 +3973,14 @@ func chainSteps(ls leafStages, subject, target string) string {
 	case floatStages:
 		steps = append(steps, "compares that value with the "+strings.Join(facetKinds(s.stages), " and ")+" of its type's {facets} in the float value space")
 	case temporalStages:
-		steps = append(steps, "compares that value with the "+strings.Join(facetKinds(s.stages), " and ")+" of its type's {facets} in the order of Datatypes §D.2.1")
+		steps = append(steps, instantSteps(s.stages))
 	case stampStages:
 		steps[len(steps)-1] = "maps " + it + " to the unnamed struct of xs:dateTime's fields"
-		steps = append(steps, "tests that value against its type's explicitTimezone facet", "copies its fields to "+target)
+		steps = append(steps, "tests that value against its type's explicitTimezone facet")
+		if len(s.stages) > 0 {
+			steps = append(steps, instantSteps(s.stages))
+		}
+		steps = append(steps, "copies its fields to "+target)
 	case durationStages:
 		var clauses []string
 		for _, ds := range s.stages {
@@ -3995,6 +4019,13 @@ func testsAgainst(kinds []string) []string {
 		against += "s in {facets} order"
 	}
 	return []string{against}
+}
+
+// instantSteps states, as chainSteps' step, the comparison of a temporal or
+// stamp chain's value with the facet kinds of stages, in their first order,
+// in the order of Datatypes §D.2.1.
+func instantSteps(stages []temporalStage) string {
+	return "compares that value with the " + strings.Join(facetKinds(stages), " and ") + " of its type's {facets} in the order of Datatypes §D.2.1"
 }
 
 // stage renders bd's bound stage: compare, the fast file's compareInteger or
@@ -5491,21 +5522,22 @@ func stageTest(expr string, stages []appendTest) string {
 // AtomicYearMonthDuration, nil, the collapse and its patterns alone;
 // boundedStagesOf for AtomicDuration, its patterns and, where st has a bound
 // or an enumeration, its duration stages, nil, the collapse and those
-// patterns alone, where it has none; stampFacets for AtomicDateTimeStamp, its
-// stamp stages and no pattern; stringStagesOf for AtomicString, its
-// string stages and patterns; decimalStagesOf for AtomicBigRat, its patterns
-// and, where st has a value stage, its decimal stages, nil, the collapse and
-// those patterns alone, where it has none; temporalFacets for an a of any
-// other datatype struct, fastTarget's of fastDatatypes, its patterns and,
-// where st has a bound or an enumeration, its temporal stages, nil, the
-// collapse and those patterns alone, where it has none; binaryStagesOf for
-// AtomicHexBinary and AtomicBase64Binary, its patterns and, where st has a
-// length or enumeration stage, its binary stages, nil, the collapse and those
-// patterns alone, where it has none; boundedStagesOf for AtomicFloat32 and
-// AtomicFloat64, its patterns and, where st has a bound or an enumeration
-// stage, its float stages, nil, the collapse and those patterns alone, where
-// it has none; and integerStagesOf for every other a fastTarget admits, an
-// integer, sized or AtomicBigInt, its integer stages and patterns.
+// patterns alone, where it has none; temporalFacets for AtomicDateTimeStamp,
+// its patterns and its stamp stages, whatever stages it admits, none among
+// them; temporalFacets for an a of any other datatype struct, fastTarget's of
+// fastDatatypes, its patterns and, where st has a bound or an enumeration,
+// its temporal stages, nil, the collapse and those patterns alone, where it
+// has none; stringStagesOf for AtomicString, its string stages and patterns;
+// decimalStagesOf for AtomicBigRat, its patterns and, where st has a value
+// stage, its decimal stages, nil, the collapse and those patterns alone,
+// where it has none; binaryStagesOf for AtomicHexBinary and
+// AtomicBase64Binary, its patterns and, where st has a length or enumeration
+// stage, its binary stages, nil, the collapse and those patterns alone, where
+// it has none; boundedStagesOf for AtomicFloat32 and AtomicFloat64, its
+// patterns and, where st has a bound or an enumeration stage, its float
+// stages, nil, the collapse and those patterns alone, where it has none; and
+// integerStagesOf for every other a fastTarget admits, an integer, sized or
+// AtomicBigInt, its integer stages and patterns.
 func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (chainStages, []*regexp.Regexp, fastdecline.Condition, error) {
 	if a == goshape.AtomicBool || a == goshape.AtomicDayTimeDuration || a == goshape.AtomicYearMonthDuration {
 		patterns, c, err := patternsAlone(schema, st)
@@ -5518,17 +5550,16 @@ func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a gosh
 		}
 		return durationStages{stages: stages}, patterns, 0, nil
 	}
-	if a == goshape.AtomicDateTimeStamp {
-		c, err := stampFacets(schema, st)
+	if _, isStruct := a.Datatype(); isStruct {
+		stages, patterns, c, err := temporalFacets(schema, b, st, a)
 		if err != nil || c != 0 {
 			return nil, nil, c, err
 		}
-		return stampStages{}, nil, 0, nil
-	}
-	if _, isStruct := a.Datatype(); isStruct {
-		stages, patterns, c, err := temporalFacets(schema, b, st)
-		if err != nil || c != 0 || len(stages) == 0 {
-			return nil, patterns, c, err
+		if a == goshape.AtomicDateTimeStamp {
+			return stampStages{stages: stages}, patterns, 0, nil
+		}
+		if len(stages) == 0 {
+			return nil, patterns, 0, nil
 		}
 		return temporalStages{stages: stages}, patterns, 0, nil
 	}
@@ -5604,62 +5635,31 @@ func patternsAlone(schema *xsd.Schema, st *xsd.SimpleType) ([]*regexp.Regexp, fa
 	return patterns, 0, nil
 }
 
-// stampFacets returns the zero Condition where the effective facets of st,
-// whose Go type is xs:dateTimeStamp's datatype struct, are ones the package
-// doc's "# The Emitter seam" gives a fast function, and otherwise the
-// Condition of the first test they fail: a whiteSpace facet whose {value} is
-// collapse and an explicitTimezone facet whose {value} is required, the two
-// Datatypes §3.4.28.2 fixes, the second present, which a stampStages' stage
-// tests; any other facet, a pattern, an enumeration, a bound and an assertion
-// among them, and any other {value}, declines st. It differs from
-// patternsAlone, whose loop it shares, in admitting no pattern and in needing
-// the facet its stage tests.
-func stampFacets(schema *xsd.Schema, st *xsd.SimpleType) (fastdecline.Condition, error) {
-	eff, err := st.EffectiveFacets(schema)
-	if err != nil {
-		return 0, err
-	}
-	required := false
-	for _, ef := range eff {
-		values := ef.Facet().Values()
-		switch ef.Facet().Kind() {
-		case xsd.FacetWhiteSpace:
-			if !slices.Equal(values, []string{"collapse"}) {
-				return fastdecline.StampWhiteSpace, nil
-			}
-		case xsd.FacetExplicitTimezone:
-			if !slices.Equal(values, []string{"required"}) {
-				return fastdecline.StampTimezone, nil
-			}
-			required = true
-		default:
-			return fastdecline.StampFacet, nil
-		}
-	}
-	return unless(required, fastdecline.StampNoTimezone), nil
-}
-
 // temporalFacets classifies the effective facets of st, whose Go type is a
-// date or time datatype struct, by kind, answering the bound and enumeration
-// stages the fast file runs after an Emitter's function, in {facets} order,
-// none where st has neither, and the patterns it runs ahead of that function,
-// or, where the package doc's "# The Emitter seam" says st gets no fast
-// function, the Condition of the first test it fails. A whiteSpace facet
-// whose {value} is collapse, the {value} its primitive fixes, and an
-// explicitTimezone facet whose {value} is optional fail no value (Datatypes
-// §4.3.6, §4.3.14.3 clause 3), so the fast file emits no stage but the
-// collapse for them; each pattern facet, one per derivation step, is one of
-// patterns, the regular expression patternOf compiles from its values, any
-// patternOf refuses declining st; each minInclusive, minExclusive,
-// maxInclusive and maxExclusive facet is an instantBound whose {value}
-// foldBound folds to its canonical form, and its enumeration facet an
-// instantEnumeration whose members foldMembers folds, each admitted only
-// where parsedBy, of st's governing mapping, the one whose Emitter writes the
-// chain's function, accepts each form, the test the package doc's "# The
-// Emitter seam" states, which then maps the forms at package initialization;
-// and any other facet, an explicitTimezone required or prohibited and an
-// assertion among them, declines st.
-func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]temporalStage, []*regexp.Regexp, fastdecline.Condition, error) {
+// date or time datatype struct or, a being AtomicDateTimeStamp,
+// xs:dateTimeStamp's, by kind, answering the bound and enumeration stages the
+// fast file runs after an Emitter's function, in {facets} order, none where
+// st has neither, and the patterns it runs ahead of that function, or, where
+// the package doc's "# The Emitter seam" says st gets no fast function, the
+// Condition of the first test it fails. A whiteSpace facet whose {value} is
+// collapse, the {value} its primitive fixes, and, for a date or time datatype
+// struct, an explicitTimezone facet whose {value} is optional fail no value
+// (Datatypes §4.3.6, §4.3.14.3 clause 3), so the fast file emits no stage but
+// the collapse for them; for xs:dateTimeStamp's, an explicitTimezone facet
+// whose {value} is required, which Datatypes §3.4.28.2 fixes and
+// timezone-valid-restriction keeps, must be present, and a stampStages' stage
+// tests it; each pattern facet, one per derivation step, is one of patterns,
+// the regular expression patternOf compiles from its values, any patternOf
+// refuses declining st; each minInclusive, minExclusive, maxInclusive and
+// maxExclusive facet is an instantBound whose {value} foldBound folds to its
+// canonical form, and its enumeration facet an instantEnumeration whose
+// members foldMembers folds, each admitted only where parsedBy, of st's
+// governing mapping, the one whose Emitter writes the chain's function,
+// accepts each form, the test the package doc's "# The Emitter seam" states,
+// which then maps the forms at package initialization; and any other facet,
+// any other explicitTimezone {value} and an assertion among them, declines
+// st.
+func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) ([]temporalStage, []*regexp.Regexp, fastdecline.Condition, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
 		return nil, nil, 0, err
@@ -5671,6 +5671,7 @@ func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]
 	if !ok {
 		return nil, nil, fastdecline.TemporalNoMapping, nil
 	}
+	stamp, explicit := a == goshape.AtomicDateTimeStamp, false
 	var stages []temporalStage
 	var patterns []*regexp.Regexp
 	for _, ef := range eff {
@@ -5681,9 +5682,13 @@ func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]
 				return nil, nil, fastdecline.TemporalWhiteSpace, nil
 			}
 		case xsd.FacetExplicitTimezone:
-			if !slices.Equal(values, []string{"optional"}) {
+			if stamp && !slices.Equal(values, []string{"required"}) {
+				return nil, nil, fastdecline.StampTimezone, nil
+			}
+			if !stamp && !slices.Equal(values, []string{"optional"}) {
 				return nil, nil, fastdecline.TemporalTimezone, nil
 			}
+			explicit = true
 		case xsd.FacetPattern:
 			re, c := patternOf(values)
 			if c != 0 {
@@ -5705,6 +5710,9 @@ func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]
 		default:
 			return nil, nil, fastdecline.TemporalFacet, nil
 		}
+	}
+	if stamp && !explicit {
+		return nil, nil, fastdecline.StampNoTimezone, nil
 	}
 	return stages, patterns, 0, nil
 }
