@@ -3838,20 +3838,20 @@ func (f fastFunc) rootAppend(stages []appendTest, call string, target reflect.Ty
 // string stages that have a length or enumeration stage, it then calls parse,
 // returning its error, and then each value, length or enumeration stage on
 // what parse accepted. For binary, float, temporal, stamp and duration stages
-// it then calls parse, returning its error, and runs each length, bound or
-// enumeration stage on the value parse returned, as mappedBody does, against
-// the variable variables names at its position, the names chain gave them,
-// the temporal and stamp stages after the timeline of that value, computed
+// it then calls parse, returning its error, and runs each length, bound,
+// enumeration or explicitTimezone stage on the value parse returned, as mappedBody
+// does, against the variable variables names at its position, the names chain gave
+// them, the temporal and stamp stages after the timeline of that value, computed
 // once by instant, where one of them reads it; for stamp stages it first returns an
-// error charging cvc-explicitTimezone-valid where that value has no
-// timezoneOffset, ahead of every bound and enumeration stage, the {facets}
-// order temporalFacets admits a stamp type in, and returns a composite literal of
-// result built from that value's fields, as narrowed renders them, in place of the
-// value converted to result. For any other ls it calls parse and returns its value
-// converted to result, or its error. The package doc's "# The Emitter seam" states
-// why an integer chain's other error waits for its value stages. Each stage
-// failing returns result's zero value. chainStages is a closed sum, so its
-// switches are STYLE T2's sealed-sum exception.
+// error charging cvc-explicitTimezone-valid where that value has no timezoneOffset,
+// ahead of every bound and enumeration stage, the {facets} order temporalFacets
+// admits a stamp type in, and returns a composite literal of result built from that
+// value's fields, as narrowed renders them, in place of the value converted to
+// result. For any other ls it calls parse and returns its value converted to
+// result, or its error. The package doc's "# The Emitter seam" states why an
+// integer chain's other error waits for its value stages. Each stage failing
+// returns result's zero value. chainStages is a closed sum, so its switches are
+// STYLE T2's sealed-sum exception.
 func stagesSource(ls leafStages, parse, result string, patterns, variables []string) string {
 	var b strings.Builder
 	normalized := "normalized"

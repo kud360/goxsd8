@@ -1974,9 +1974,10 @@ func TestEmitFastExclusiveBounds(t *testing.T) {
 // held declined before them, get those stages after the explicitTimezone
 // stage and ahead of the narrowing to xs:dateTimeStamp's struct, and so does
 // a type restating its explicitTimezone ahead of its bound. Its
-// explicitTimezone rows get the stage testing the timezoneOffset at the
-// facet's {facets} position, a type whose only stage it is computing no
-// timeline and holding neither instant nor compareInstant.
+// explicitTimezone rows, which TestEmitFastNone held declined before them,
+// get the stage testing the timezoneOffset at the facet's {facets} position,
+// a type whose only stage it is computing no timeline and holding neither
+// instant nor compareInstant.
 func TestEmitFastTemporalBounds(t *testing.T) {
 	// untimed are the lines of the timeline a fast file whose only temporal
 	// stage is an explicitTimezone stage computes and holds none of.
