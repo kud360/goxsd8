@@ -537,7 +537,8 @@ func TestBoundOutsideBaseValueSpaceMessage(t *testing.T) {
 // answering first. The integer `1.0` row is accepted because the value 1 has no
 // fraction digit, though its spelling fails integer's built-in pattern. The
 // equal maxExclusive and minExclusive rows are §4.3.8/§4.3.9's carve-out; the
-// maxExclusive row over an equal base maxInclusive is not carved.
+// maxExclusive row over an equal base maxInclusive, and the maxInclusive row
+// over an equal base maxInclusive, are not carved.
 func TestBoundOutsideBaseNonBoundFacets(t *testing.T) {
 	idx, backend := seededIndex(t)
 	checker := builtin.NewRestrictionChecker(backend)
@@ -571,6 +572,8 @@ func TestBoundOutsideBaseNonBoundFacets(t *testing.T) {
 			[][]xsd.Facet{{f(xsd.FacetPattern, "[0-9]{1,2}"), enum("1", "5")}, {f(xsd.FacetMaxInclusive, "100")}}, "cos-st-restricts"},
 		{"maxExclusive 100 under totalDigits 2 and maxInclusive 100", "decimal",
 			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2"), f(xsd.FacetMaxInclusive, "100")}, {f(xsd.FacetMaxExclusive, "100")}}, "cos-st-restricts"},
+		{"maxInclusive 100 under totalDigits 2 and maxInclusive 100", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2"), f(xsd.FacetMaxInclusive, "100")}, {f(xsd.FacetMaxInclusive, "100")}}, "cos-st-restricts"},
 		{"maxInclusive 5 under enumeration 1 and 5", "decimal",
 			[][]xsd.Facet{{enum("1", "5")}, {f(xsd.FacetMaxInclusive, "5")}}, ""},
 		{"maxInclusive 99 under totalDigits 2", "decimal",
