@@ -170,6 +170,36 @@ type Stamped struct {
 	Since *DateTimeStamp
 }
 
+// Shift is generated from element {urn:temporals}shift declared at temporals.xsd:354:3.
+type Shift DateTimeStamp
+
+// Shifts is generated from element {urn:temporals}shifts declared at temporals.xsd:355:3.
+type Shifts []DateTimeStamp
+
+// Rota is generated from element {urn:temporals}rota declared at temporals.xsd:360:3.
+type Rota struct {
+	Start DateTimeStamp
+	End   *DateTimeStamp
+}
+
+// StampFrom is generated from element {urn:temporals}stampFrom declared at temporals.xsd:377:3.
+type StampFrom DateTimeStamp
+
+// StampAfter is generated from element {urn:temporals}stampAfter declared at temporals.xsd:384:3.
+type StampAfter DateTimeStamp
+
+// StampUntil is generated from element {urn:temporals}stampUntil declared at temporals.xsd:391:3.
+type StampUntil DateTimeStamp
+
+// StampNewYear is generated from element {urn:temporals}stampNewYear declared at temporals.xsd:398:3.
+type StampNewYear DateTimeStamp
+
+// StampZulu is generated from element {urn:temporals}stampZulu declared at temporals.xsd:405:3.
+type StampZulu DateTimeStamp
+
+// StampOnes is generated from element {urn:temporals}stampOnes declared at temporals.xsd:412:3.
+type StampOnes DateTimeStamp
+
 // Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
 // TimezoneOffset is in minutes from UTC, nil when absent.
 type Date struct {

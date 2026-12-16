@@ -91,7 +91,7 @@ func fastOutcome(err error) string {
 }
 
 // element is one simple-type top-level element of temporals.xsd, or window,
-// schedule, agenda or stamped, whose decode is nil.
+// schedule, agenda, stamped or rota, whose decode is nil.
 type element struct {
 	local string
 	// check is checkEntry of DecodeN on doc.
@@ -107,7 +107,8 @@ type element struct {
 }
 
 // elementOf is the element local, whose type is N, whose DecodeN is entry and
-// whose decodeN is decode, nil for window, schedule, agenda and stamped.
+// whose decodeN is decode, nil for window, schedule, agenda, stamped and
+// rota.
 func elementOf[N any](local string, decode, entry func([]byte) (N, error)) element {
 	el := element{
 		local: local,
@@ -141,9 +142,10 @@ func elementOf[N any](local string, decode, entry func([]byte) (N, error)) eleme
 
 // elements are temporals.xsd's simple-type top-level elements of a date or
 // time type, in document order, those of a bound or an enumeration, and
-// stamp's and stamps', of xs:dateTimeStamp, among them: time, of
-// xs:string, is the schema's only to claim the name Time ahead of
-// xs:time's datatype struct, which the walk names Time2.
+// those of xs:dateTimeStamp, of a pattern, a bound or an enumeration or of
+// none, and a list of each, among them: time, of xs:string, is the schema's
+// only to claim the name Time ahead of xs:time's datatype struct, which the
+// walk names Time2.
 var elements = []element{
 	elementOf("date", decodeDate2, DecodeDate2),
 	elementOf("instant", decodeInstant, DecodeInstant),
@@ -190,6 +192,14 @@ var elements = []element{
 	elementOf("plainDays", decodePlainDays, DecodePlainDays),
 	elementOf("stamp", decodeStamp, DecodeStamp),
 	elementOf("stamps", decodeStamps, DecodeStamps),
+	elementOf("shift", decodeShift, DecodeShift),
+	elementOf("shifts", decodeShifts, DecodeShifts),
+	elementOf("stampFrom", decodeStampFrom, DecodeStampFrom),
+	elementOf("stampAfter", decodeStampAfter, DecodeStampAfter),
+	elementOf("stampUntil", decodeStampUntil, DecodeStampUntil),
+	elementOf("stampNewYear", decodeStampNewYear, DecodeStampNewYear),
+	elementOf("stampZulu", decodeStampZulu, DecodeStampZulu),
+	elementOf("stampOnes", decodeStampOnes, DecodeStampOnes),
 }
 
 // window is the element window, of a complex type whose leaves are of the
@@ -208,6 +218,11 @@ var agenda = elementOf[Agenda]("agenda", nil, DecodeAgenda)
 // stamped is the element stamped, of a complex type whose child leaf and
 // optional attribute leaf are of xs:dateTimeStamp.
 var stamped = elementOf[Stamped]("stamped", nil, DecodeStamped)
+
+// rota is the element rota, of a complex type whose child leaf and optional
+// attribute leaf are of stampShift, a restriction of xs:dateTimeStamp by a
+// pattern, a bound and an enumeration.
+var rota = elementOf[Rota]("rota", nil, DecodeRota)
 
 // elementNamed is the element of elements whose local name is local.
 func elementNamed(t testing.TB, local string) element {
@@ -329,7 +344,8 @@ type boundRow struct {
 	guard string
 }
 
-// The misreadings boundRows, enumerationRows and stampRows guard against.
+// The misreadings boundRows, enumerationRows, stampRows and
+// stampFacetRows guard against.
 const (
 	// absentAsZone reads an absent timezoneOffset as Z, or as the local time
 	// the other value shows, ordering every pair by its timelines.
@@ -369,6 +385,18 @@ const (
 	// fieldMiscopied narrows xs:dateTime's value to xs:dateTimeStamp's
 	// struct with one field dropped or taken from another.
 	fieldMiscopied = "a field mis-copied in the narrowing"
+	// zoneAfterFacets runs a dateTimeStamp's bound and enumeration stages
+	// ahead of its explicitTimezone stage, charging a timezone-less value
+	// the bound's or the enumeration's rule.
+	zoneAfterFacets = "bound and enumeration stages ahead of the explicitTimezone stage"
+	// patternAfterFunction runs a dateTimeStamp's pattern stages after the
+	// Emitter's function, charging cvc-datatype-valid to a lexical outside
+	// xs:dateTime's lexical space that its pattern rejects.
+	patternAfterFunction = "pattern stages after the Emitter's function"
+	// patternAfterZone runs a dateTimeStamp's pattern stages after its
+	// explicitTimezone stage, charging cvc-explicitTimezone-valid to a
+	// timezone-less lexical its pattern rejects.
+	patternAfterZone = "pattern stages after the explicitTimezone stage"
 	// regression guards against no misreading.
 	regression = "regression"
 )
@@ -537,6 +565,45 @@ var stampRows = []boundRow{
 	{contentRow{"stamps", " 1999-12-31T24:00:00Z  2000-01-01T00:00:00-00:00 ", ""}, fieldMiscopied},
 }
 
+// stampFacetRows are issue #4721's guard rows and their neighbours, each
+// with codec.Decode's outcome, at elements of xs:dateTimeStamp restricted by
+// a minInclusive, a minExclusive or a maxInclusive of 2000-01-01T00:00:00Z,
+// by an enumeration of it, by the pattern .*Z or 1.*, and at shift, of
+// stampShift, which carries a pattern, a minInclusive and an enumeration,
+// and at shifts, a list of it: a timezone-less value charged
+// cvc-explicitTimezone-valid ahead of a bound and an enumeration, this
+// package's order, not the spec's; a value its pattern rejects charged
+// cvc-pattern-valid ahead of the Emitter's function and of the timezone
+// stage; a value on a bound's or a member's timeline at another offset
+// compared on the timeline; and a member its bound rejects, a value equal
+// to no member and one outside xs:dateTime's lexical space charged.
+var stampFacetRows = []boundRow{
+	{contentRow{"stampFrom", "2000-01-01T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, zoneAfterFacets},
+	{contentRow{"stampNewYear", "2000-01-01T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, zoneAfterFacets},
+	{contentRow{"stampOnes", "2000-13-01T00:00:00Z", "cvc-type: cvc-pattern-valid"}, patternAfterFunction},
+	{contentRow{"stampZulu", "2000-01-01T00:00:00", "cvc-type: cvc-pattern-valid"}, patternAfterZone},
+	{contentRow{"stampZulu", "2000-13-01T00:00:00Z", datatypeValid}, regression},
+	{contentRow{"stampFrom", "2000-01-01T00:30:00+01:00", "cvc-type: cvc-minInclusive-valid"}, localFields},
+	{contentRow{"stampAfter", "2000-01-01T01:00:00+01:00", "cvc-type: cvc-minExclusive-valid"}, localFields},
+	{contentRow{"stampNewYear", "2000-01-01T01:00:00+01:00", ""}, localFields},
+	{contentRow{"stampUntil", "1999-12-31T23:30:00-01:00", "cvc-type: cvc-maxInclusive-valid"}, localFields},
+	{contentRow{"shift", "2000-01-01T00:00:00Z", ""}, regression},
+	{contentRow{"shift", " 2000-06-01T10:00:00Z ", ""}, localFields},
+	{contentRow{"shift", "1999-01-01T00:00:00Z", "cvc-type: cvc-minInclusive-valid"}, regression},
+	{contentRow{"shift", "2000-01-02T00:00:00Z", "cvc-type: cvc-enumeration-valid"}, regression},
+	{contentRow{"shift", "2000-01-01T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, zoneAfterFacets},
+	{contentRow{"shift", "-2000-01-01T00:00:00Z", "cvc-type: cvc-pattern-valid"}, regression},
+	{contentRow{"shift", "-2000-13-01T00:00:00Z", "cvc-type: cvc-pattern-valid"}, patternAfterFunction},
+	{contentRow{"shift", "-2000-01-01T00:00:00", "cvc-type: cvc-pattern-valid"}, patternAfterZone},
+	{contentRow{"shift", "2000-13-01T00:00:00Z", datatypeValid}, regression},
+	{contentRow{"shifts", "2000-01-01T00:00:00Z 2000-06-01T12:00:00+02:00", ""}, regression},
+	{contentRow{"shifts", "2000-01-01T00:00:00Z 1999-01-01T00:00:00Z", "cvc-type: cvc-minInclusive-valid"}, regression},
+	{contentRow{"shifts", "2000-01-01T01:00:00+01:00 2000-01-01T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, zoneAfterFacets},
+	{contentRow{"shifts", "-2000-01-01T00:00:00Z", "cvc-type: cvc-pattern-valid"}, regression},
+	{contentRow{"shifts", "2000-01-01T00:00:00Z -2000-13-01T00:00:00Z", "cvc-type: cvc-pattern-valid"}, patternAfterFunction},
+	{contentRow{"shifts", "-2000-01-01T00:00:00", "cvc-type: cvc-pattern-valid"}, patternAfterZone},
+}
+
 // stampedOpen opens stamped's document element in no prefix.
 const stampedOpen = `<stamped xmlns="urn:temporals"`
 
@@ -553,6 +620,24 @@ var stampedRows = []struct{ doc, codec string }{
 	{stampedOpen + ` since="2000-01-01T00:00:00"><at>2000-01-01T00:00:00Z</at></stamped>`, "cvc-attribute"},
 	{stampedOpen + ` since="2000-01-01T24:00:00"><at>2000-01-01T00:00:00Z</at></stamped>`, "cvc-attribute"},
 	{stampedOpen + ` since="2000-13-01T00:00:00Z"><at>2000-01-01T00:00:00Z</at></stamped>`, "cvc-attribute"},
+}
+
+// rotaOpen opens rota's document element in no prefix.
+const rotaOpen = `<rota xmlns="urn:temporals"`
+
+// rotaRows are rota's documents, as codecOutcome names codec.Decode's outcome
+// on each: its child and attribute leaves equal to members, at another
+// offset among them, decided, and a child leaf its pattern, its bound, its
+// enumeration or its explicitTimezone rejects, and an attribute leaf its
+// enumeration rejects, charged.
+var rotaRows = []struct{ doc, codec string }{
+	{rotaOpen + ` end="2000-06-01T10:00:00Z"><start>2000-01-01T01:00:00+01:00</start></rota>`, ""},
+	{rotaOpen + `><start> 2000-01-01T00:00:00Z </start></rota>`, ""},
+	{rotaOpen + `><start>2000-01-02T00:00:00Z</start></rota>`, "cvc-type: cvc-enumeration-valid"},
+	{rotaOpen + `><start>1999-01-01T00:00:00Z</start></rota>`, "cvc-type: cvc-minInclusive-valid"},
+	{rotaOpen + `><start>2000-01-01T00:00:00</start></rota>`, "cvc-type: cvc-explicitTimezone-valid"},
+	{rotaOpen + `><start>-2000-01-01T00:00:00Z</start></rota>`, "cvc-type: cvc-pattern-valid"},
+	{rotaOpen + ` end="2000-01-02T00:00:00Z"><start>2000-01-01T00:00:00Z</start></rota>`, "cvc-attribute"},
 }
 
 // agendaOpen opens agenda's document element in no prefix.
@@ -587,15 +672,16 @@ var scheduleRows = []struct{ doc, codec string }{
 	{scheduleOpen + `><due>1900-01-01</due></schedule>`, "cvc-type: cvc-minInclusive-valid"},
 }
 
-// TestDecode holds each contentRow's, boundRow's, enumerationRow's and
-// stampRow's element's DecodeN and decodeN, and window's DecodeWindow on
-// windowRows, schedule's DecodeSchedule on scheduleRows, agenda's
-// DecodeAgenda on agendaRows and stamped's DecodeStamped on stampedRows, to
-// codec.Decode[N] on strict's backend: codec.Decode's outcome on each
-// document is the row's, a document codec decodes is decided and one it
-// does not is undecided, and decodeN answers each lexical as codec.Decode
-// answers its document, a value reflect.DeepEqual to codec's or an error of
-// the rule codec's cvc-type violation is caused by.
+// TestDecode holds each contentRow's, boundRow's, enumerationRow's,
+// stampRow's and stampFacetRow's element's DecodeN and decodeN, and window's
+// DecodeWindow on windowRows, schedule's DecodeSchedule on scheduleRows,
+// agenda's DecodeAgenda on agendaRows, stamped's DecodeStamped on stampedRows
+// and rota's DecodeRota on rotaRows, to codec.Decode[N] on strict's backend:
+// codec.Decode's outcome on each document is the row's, a document codec
+// decodes is decided and one it does not is undecided, and decodeN answers
+// each lexical as codec.Decode answers its document, a value
+// reflect.DeepEqual to codec's or an error of the rule codec's cvc-type
+// violation is caused by.
 func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
 	check := func(el element, doc []byte, want string) {
@@ -612,7 +698,7 @@ func TestDecode(t *testing.T) {
 		check(el, document(t, row.local, row.lexical), row.codec)
 		disagreements(t, schema, el, row.lexical)
 	}
-	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows) {
+	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows, stampFacetRows) {
 		el := elementNamed(t, row.local)
 		check(el, document(t, row.local, row.lexical), row.codec)
 		disagreements(t, schema, el, row.lexical)
@@ -628,6 +714,9 @@ func TestDecode(t *testing.T) {
 	}
 	for _, row := range stampedRows {
 		check(stamped, []byte(row.doc), row.codec)
+	}
+	for _, row := range rotaRows {
+		check(rota, []byte(row.doc), row.codec)
 	}
 }
 
@@ -748,6 +837,8 @@ var seeds = []string{
 	"2000-12-25", "2000-12-25Z", "2001-01-01+14:00", "12:30:00-05:00", "17:30:00Z", "2000-09", "2000-09Z", "18446744073709551617Z",
 	"---15Z", "---15", "--09", "--10", "--10Z", "2000-01-01T12:00:00Z 2000-01-02T00:00:00Z", "2000-01-02T00:00:00Z 2000-01-01T12:00:00Z",
 	"-99999999999999999999 2000", "2000-01-01-00:00 2000-01-02", "2000-01-01Z 2000-01-02",
+	"2000-01-01T00:30:00+01:00", "2000-01-01T01:00:00+01:00", "1999-12-31T23:30:00-01:00", "2000-06-01T12:00:00+02:00", "2000-06-01T10:00:00Z",
+	"1999-01-01T00:00:00Z", "-2000-01-01T00:00:00Z", "2000-13-01T00:00:00Z",
 }
 
 // TestDifferential holds each element's decodeN to codec.Decode[N] on
@@ -764,8 +855,9 @@ func TestDifferential(t *testing.T) {
 }
 
 // FuzzDifferential runs TestDifferential's comparison on fuzzed lexicals from
-// seeds, contentRows', boundRows', enumerationRows' and stampRows', skipping one whose
-// document codec.Decode does not assess (no XML character, or not UTF-8).
+// seeds, contentRows', boundRows', enumerationRows', stampRows' and
+// stampFacetRows', skipping one whose document codec.Decode does not assess
+// (no XML character, or not UTF-8).
 func FuzzDifferential(f *testing.F) {
 	for _, lexical := range seeds {
 		f.Add(lexical)
@@ -773,7 +865,7 @@ func FuzzDifferential(f *testing.F) {
 	for _, row := range contentRows {
 		f.Add(row.lexical)
 	}
-	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows) {
+	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows, stampFacetRows) {
 		f.Add(row.lexical)
 	}
 	schema := parseSchema(f)
@@ -787,26 +879,26 @@ func FuzzDifferential(f *testing.F) {
 	})
 }
 
-// FuzzDecode runs window's, schedule's, agenda's and stamped's checkEntry,
-// and each element's, on fuzzed documents from windowRows', scheduleRows',
-// agendaRows', stampedRows', contentRows', boundRows', enumerationRows' and
-// stampRows'.
+// FuzzDecode runs window's, schedule's, agenda's, stamped's and rota's
+// checkEntry, and each element's, on fuzzed documents from windowRows',
+// scheduleRows', agendaRows', stampedRows', rotaRows', contentRows',
+// boundRows', enumerationRows', stampRows' and stampFacetRows'.
 func FuzzDecode(f *testing.F) {
 	for _, row := range windowRows {
 		f.Add([]byte(row.doc))
 	}
-	for _, row := range slices.Concat(scheduleRows, agendaRows, stampedRows) {
+	for _, row := range slices.Concat(scheduleRows, agendaRows, stampedRows, rotaRows) {
 		f.Add([]byte(row.doc))
 	}
 	for _, row := range contentRows {
 		f.Add(document(f, row.local, row.lexical))
 	}
-	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows) {
+	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows, stampFacetRows) {
 		f.Add(document(f, row.local, row.lexical))
 	}
 	schema := parseSchema(f)
 	f.Fuzz(func(t *testing.T, doc []byte) {
-		for _, el := range append(slices.Clone(elements), window, schedule, agenda, stamped) {
+		for _, el := range append(slices.Clone(elements), window, schedule, agenda, stamped, rota) {
 			el.check(t, schema, doc)
 		}
 	})
