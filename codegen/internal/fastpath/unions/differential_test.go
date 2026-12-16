@@ -220,6 +220,17 @@ var entries = []entry{
 		{"z z", "", `MixedUnionNormalizedString "z z"`},
 		{"zz", enumerationValid, ""},
 	}),
+	// Every member names a string: a value of each other variant fails the
+	// enumeration, the first variant's among them.
+	entryOf("textOnly", DecodeTextOnly, codec.WithBranches[TextOnlyUnion](TextOnlyUnionDate{}, TextOnlyUnionDateTimeStamp{}, TextOnlyUnionDuration{}, TextOnlyUnionHexBinary(nil), TextOnlyUnionFloat(0), TextOnlyUnionString("")), []row{
+		{"2000-01-01", enumerationValid, ""},
+		{"2000-01-01T00:00:00Z", enumerationValid, ""},
+		{"P1Y", enumerationValid, ""},
+		{"0A", enumerationValid, ""},
+		{"1.5", enumerationValid, ""},
+		{"abc", "", `TextOnlyUnionString "abc"`},
+		{"abd", enumerationValid, ""},
+	}),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

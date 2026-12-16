@@ -37,6 +37,9 @@ type IntegerOrString IntegerOrStringUnion
 // Mixed is generated from element {urn:unions}mixed declared at unions.xsd:91:3.
 type Mixed MixedUnion
 
+// TextOnly is generated from element {urn:unions}textOnly declared at unions.xsd:106:3.
+type TextOnly TextOnlyUnion
+
 // IntOrBoolUnion is generated from simple type (anonymous) declared at unions.xsd:6:5.
 type IntOrBoolUnion interface {
 	isIntOrBoolUnion()
@@ -249,3 +252,38 @@ type Duration struct {
 	Months  big.Int
 	Seconds big.Rat
 }
+
+// TextOnlyUnion is generated from simple type (anonymous) declared at unions.xsd:107:5.
+type TextOnlyUnion interface {
+	isTextOnlyUnion()
+}
+
+// TextOnlyUnionDate is generated from simple type {http://www.w3.org/2001/XMLSchema}date.
+type TextOnlyUnionDate Date
+
+func (TextOnlyUnionDate) isTextOnlyUnion() {}
+
+// TextOnlyUnionDateTimeStamp is generated from simple type {http://www.w3.org/2001/XMLSchema}dateTimeStamp.
+type TextOnlyUnionDateTimeStamp DateTimeStamp
+
+func (TextOnlyUnionDateTimeStamp) isTextOnlyUnion() {}
+
+// TextOnlyUnionDuration is generated from simple type {http://www.w3.org/2001/XMLSchema}duration.
+type TextOnlyUnionDuration Duration
+
+func (TextOnlyUnionDuration) isTextOnlyUnion() {}
+
+// TextOnlyUnionHexBinary is generated from simple type {http://www.w3.org/2001/XMLSchema}hexBinary.
+type TextOnlyUnionHexBinary []byte
+
+func (TextOnlyUnionHexBinary) isTextOnlyUnion() {}
+
+// TextOnlyUnionFloat is generated from simple type {http://www.w3.org/2001/XMLSchema}float.
+type TextOnlyUnionFloat float32
+
+func (TextOnlyUnionFloat) isTextOnlyUnion() {}
+
+// TextOnlyUnionString is generated from simple type {http://www.w3.org/2001/XMLSchema}string.
+type TextOnlyUnionString string
+
+func (TextOnlyUnionString) isTextOnlyUnion() {}

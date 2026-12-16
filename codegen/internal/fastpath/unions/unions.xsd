@@ -103,4 +103,14 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+  <xs:element name="textOnly">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:union memberTypes="xs:date xs:dateTimeStamp xs:duration xs:hexBinary xs:float xs:string"/>
+        </xs:simpleType>
+        <xs:enumeration value="abc"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
 </xs:schema>

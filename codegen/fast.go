@@ -2888,16 +2888,15 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	}
 	// decodeUnion renders c's decodeN, N n, as unionSource does: each
 	// variant's chain mapped by its leafFunction, a staged one named from the
-	// variant's name, and, where c's type has an enumeration facet, the
-	// variant's enumerationChain by its own, named from that name and
-	// Enumeration, and c's patterns held by patternVariables' variables,
-	// named from n.
+	// variant's name, and, where its members hold a form, the variant's
+	// enumerationChain by its own, named from that name and Enumeration, and
+	// c's patterns held by patternVariables' variables, named from n.
 	decodeUnion := func(c unionRoot, n string) {
 		variants := make([]string, len(c.variants))
 		enumerations := make([]string, len(c.variants))
 		for i, v := range c.variants {
 			variants[i] = leafFunction(v.leafStages, n, "decode"+v.name)
-			if c.enumerated() {
+			if len(v.members) > 0 {
 				enumerated, _ := enumerationChain(v.leafStages, v.members)
 				enumerations[i] = leafFunction(enumerated, n, "decode"+v.name+"Enumeration")
 			}
@@ -3173,26 +3172,37 @@ func (c listRoot) decodeSource(n, item, parse string) (string, []string) {
 }
 
 // unionSource renders the decodeN of c, a unionRoot whose type is n, the
-// chain of its i-th variant mapped by the function variants[i] and, where
-// c's type has an enumeration facet, its enumerationChain by
-// enumerations[i], "" where it has none, and c's patterns held by the
-// variables patterns names, in order. It maps the lexical by each variant's
-// function in basic-member order: the first whose error is nil is the ·active
-// basic member·'s (Datatypes §4.1.4 clause 2.3), and decodeN then matches the
-// lexical, normalized by that variant's whiteSpace stage, against each of
-// patterns (clause 1, cvc-pattern-valid), and tests its value by that
-// variant's enumeration function (clause 3, cvc-enumeration-valid), returning
-// N's zero value and the error of the first it fails, and otherwise that
-// value as its variant; a function whose error has an *xsderr.Error in its
-// chain is a member that does not accept the lexical, and decodeN tries the
-// next, but any other error is returned as it is, and every variant failing
-// so returns an error charging cvc-datatype-valid clause 2.3. No stage of a
-// chosen variant moves on to a later one.
+// chain of its i-th variant mapped by the function variants[i] and, where its
+// members hold a form, its enumerationChain by enumerations[i], "" where they
+// hold none, and c's patterns held by the variables patterns names, in order.
+// It maps the lexical by each variant's function in basic-member order: the
+// first whose error is nil is the ·active basic member·'s (Datatypes §4.1.4
+// clause 2.3), and decodeN then matches the lexical, normalized by that
+// variant's whiteSpace stage, against each of patterns (clause 1,
+// cvc-pattern-valid), and tests its value by that variant's enumeration
+// function, or, where c's type has an enumeration facet and that variant has
+// none, fails it (clause 3, cvc-enumeration-valid), returning N's zero value
+// and the error of the first it fails, and otherwise that value as its
+// variant; a function whose error has an *xsderr.Error in its chain is a
+// member that does not accept the lexical, and decodeN tries the next, but
+// any other error is returned as it is, and every variant failing so returns
+// an error charging cvc-datatype-valid clause 2.3. No stage of a chosen
+// variant moves on to a later one.
 func (c unionRoot) unionSource(n string, variants, enumerations, patterns []string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n\tvar zero %[2]s\n", c.header, n)
 	for i, v := range c.variants {
-		fmt.Fprintf(&b, "\tv%d, err := %s(lexical)\n\tif err == nil {\n", i, variants[i])
+		// failed is true where the enumeration facet fails every value of v,
+		// which decodeN then never returns, so it holds none.
+		failed := enumerations[i] == "" && c.enumerated()
+		switch {
+		case !failed:
+			fmt.Fprintf(&b, "\tv%d, err := %s(lexical)\n\tif err == nil {\n", i, variants[i])
+		case i == 0:
+			fmt.Fprintf(&b, "\t_, err := %s(lexical)\n\tif err == nil {\n", variants[i])
+		default:
+			fmt.Fprintf(&b, "\t_, err = %s(lexical)\n\tif err == nil {\n", variants[i])
+		}
 		if len(patterns) > 0 {
 			switch v.whiteSpace() {
 			case collapseWS:
@@ -3206,10 +3216,15 @@ func (c unionRoot) unionSource(n string, variants, enumerations, patterns []stri
 		for _, p := range patterns {
 			fmt.Fprintf(&b, "\t\tif !%s.Match(normalized) {\n\t\t\treturn zero, xsderr.New(rulePatternValid, xsderr.Loc{}, %q, normalized)\n\t\t}\n", p, "%q matches no member of one of its union type's pattern facets, but cvc-pattern-valid requires one to match")
 		}
-		if enumerations[i] != "" {
-			fmt.Fprintf(&b, "\t\tif _, err := %s(lexical); err != nil {\n\t\t\treturn zero, err\n\t\t}\n", enumerations[i])
+		switch {
+		case failed:
+			fmt.Fprintf(&b, "\t\t// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).\n\t\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\"\n\t\treturn zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, %q, lexical)\n", "%q is not equal to any member of its union type's enumeration facet, none of which is of its basic member's primitive, but cvc-enumeration-valid requires it to be equal or identical to one")
+		case enumerations[i] != "":
+			fmt.Fprintf(&b, "\t\tif _, err := %s(lexical); err != nil {\n\t\t\treturn zero, err\n\t\t}\n\t\treturn %s(v%d), nil\n", enumerations[i], v.name, i)
+		default:
+			fmt.Fprintf(&b, "\t\treturn %s(v%d), nil\n", v.name, i)
 		}
-		fmt.Fprintf(&b, "\t\treturn %s(v%d), nil\n\t}\n\tif _, rejected := xsderr.RuleOf(err); !rejected {\n\t\treturn zero, err\n\t}\n", v.name, i)
+		b.WriteString("\t}\n\tif _, rejected := xsderr.RuleOf(err); !rejected {\n\t\treturn zero, err\n\t}\n")
 	}
 	fmt.Fprintf(&b, "\t// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).\n\tconst ruleDatatypeValid xsderr.Rule = \"cvc-datatype-valid\"\n\treturn zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %q, lexical)\n}\n", "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one")
 	return b.String()
@@ -4847,8 +4862,10 @@ func (e *emitter) unionEnumerationOf(variants []unionVariant, members []*xsd.Sim
 // decimal stages over big.Rat, an instantEnumeration of temporal stages over
 // a date or time datatype struct, and a mappedEnumeration of duration stages
 // over xs:duration's datatype struct, of binary stages over []byte and of
-// float stages over float32 and float64. Its stage holding no member fails
-// every value, as each of those stages' docs states. ok is false for any
+// float stages over float32 and float64. renderFast asks it for no stage of
+// no member, whose mapped or instant initializer would declare a function
+// that no member calls: unionSource fails such a variant's value itself, and
+// unionEnumerationOf asks with no member for ok alone. ok is false for any
 // other ls, bool's and xs:dayTimeDuration's and xs:yearMonthDuration's
 // datatype structs', which have no enumeration stage. chainStages is a closed
 // sum, so its switch is STYLE T2's sealed-sum exception.

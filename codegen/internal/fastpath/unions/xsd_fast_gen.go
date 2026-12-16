@@ -211,12 +211,11 @@ func DecodeSecondOnly(data []byte) (SecondOnly, error) {
 // value against its type's enumeration facet.
 func decodeSecondOnly(lexical []byte) (SecondOnly, error) {
 	var zero SecondOnly
-	v0, err := decodeIntOrBoolUnionInt(lexical)
+	_, err := decodeIntOrBoolUnionInt(lexical)
 	if err == nil {
-		if _, err := decodeSecondOnlyUnionIntEnumeration(lexical); err != nil {
-			return zero, err
-		}
-		return SecondOnlyUnionInt(v0), nil
+		// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+		const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its union type's enumeration facet, none of which is of its basic member's primitive, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
 	}
 	if _, rejected := xsderr.RuleOf(err); !rejected {
 		return zero, err
@@ -579,6 +578,90 @@ func decodeMixed(lexical []byte) (Mixed, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
+// DecodeTextOnly is generated from element {urn:unions}textOnly declared at unions.xsd:106:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTextOnly(data []byte) (TextOnly, error) {
+	var zero TextOnly
+	lexical, _, ok := rootContent(data, "urn:unions", "textOnly")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeTextOnly(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeTextOnly is generated from element {urn:unions}textOnly declared at unions.xsd:106:3.
+// It maps a lexical of (anonymous) to a TextOnly by the first of its basic
+// members' chains, in basic-member order, that accepts it, then tests that
+// value against its type's enumeration facet.
+func decodeTextOnly(lexical []byte) (TextOnly, error) {
+	var zero TextOnly
+	_, err := decodeMixedUnionDate(lexical)
+	if err == nil {
+		// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+		const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its union type's enumeration facet, none of which is of its basic member's primitive, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	_, err = decodeMixedUnionDateTimeStamp(lexical)
+	if err == nil {
+		// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+		const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its union type's enumeration facet, none of which is of its basic member's primitive, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	_, err = decodeMixedUnionDuration(lexical)
+	if err == nil {
+		// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+		const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its union type's enumeration facet, none of which is of its basic member's primitive, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	_, err = decodeMixedUnionHexBinary(lexical)
+	if err == nil {
+		// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+		const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its union type's enumeration facet, none of which is of its basic member's primitive, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	_, err = decodeMixedUnionFloat(lexical)
+	if err == nil {
+		// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+		const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its union type's enumeration facet, none of which is of its basic member's primitive, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v5, err := parseStringOrInt(lexical)
+	if err == nil {
+		if _, err := decodeSecondOnlyUnionStringEnumeration(lexical); err != nil {
+			return zero, err
+		}
+		return TextOnlyUnionString(v5), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
 // parseIntOrBool is the function an Emitter writes for int32.
 func parseIntOrBool(lexical []byte) (int32, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -718,30 +801,6 @@ func decodeSmallOrStringUnionSmall(lexical []byte) (int32, error) {
 	}
 	if compareInteger(normalized, "3") > 0 {
 		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 3, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
-	}
-	return int32(v), err
-}
-
-// decodeSecondOnlyUnionIntEnumeration collapses the whiteSpace of a lexical,
-// matches it against xs:integer's pattern, maps it to a value of type int32,
-// returning the mapping's rejection, then compares it with the enumeration of
-// its type's {facets}.
-func decodeSecondOnlyUnionIntEnumeration(lexical []byte) (int32, error) {
-	normalized := collapseWhiteSpace(lexical)
-	var zero int32
-	if !integerPattern.Match(normalized) {
-		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
-	}
-	v, err := parseIntOrBool(normalized)
-	if err != nil {
-		if _, rejected := xsderr.RuleOf(err); rejected {
-			return zero, err
-		}
-	}
-	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
-	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
-	if true {
-		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
 	}
 	return int32(v), err
 }
