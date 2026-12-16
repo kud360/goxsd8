@@ -14,7 +14,8 @@ import (
 	"github.com/kud360/goxsd8/xsderr"
 )
 
-// parseSchema parses this package's empties.xsd on strict's backend.
+// parseSchema parses this package's empties.xsd, which imports imported.xsd,
+// on strict's backend.
 func parseSchema(t testing.TB) *xsd.Schema {
 	t.Helper()
 	schema, err := parser.Parse("empties.xsd", parser.WithResolver(loader.Dir(".")), parser.WithBackend(strict.New()))
@@ -40,12 +41,17 @@ const (
 	defTag   = `<defined xmlns="urn:empties"`
 	strTag   = `<strict xmlns="urn:empties"`
 	laxTag   = `<lax xmlns="urn:empties"`
+	sotTag   = `<strictOther xmlns="urn:empties"`
+	ltTag    = `<laxTarget xmlns="urn:empties"`
+	datedTag = `<dated xmlns="urn:empties"`
 )
 
 // The prefix bindings the wildcard rows' attributes are qualified by: e for
-// urn:empties, the target namespace, and a, b and c for three others.
+// urn:empties, the target namespace, i for urn:i, which imported.xsd
+// declares x in, and a, b and c for three others.
 const (
 	eBinding = ` xmlns:e="urn:empties"`
+	iBinding = ` xmlns:i="urn:i"`
 	aBinding = ` xmlns:a="urn:goxsd8:other"`
 	bBinding = ` xmlns:b="urn:b"`
 	cBinding = ` xmlns:c="urn:c"`
@@ -237,31 +243,164 @@ var definedRows = []documentRow{
 // documents.
 const definedValid, definedInvalid = 1, 1
 
+// The mutations of codegen's attributeWildcardOf, attributeMatchOf and
+// wildcardCases the guard rows below name, each by its word: "held" holds
+// a match's mapped value, what its function returns, in place of the raw
+// value; "refused" refuses every declared match; "unchecked" drops a match's
+// value check, holding it unchecked; "base" checks it against its type's
+// nearest builtin ancestor in place of its own type; "local" admits only the
+// declarations of the schema's target namespace; "ungated" drops
+// AllowsAttributeWildcardName's answer; "namespace" admits a declared match
+// by AllowsNamespace alone; "constrained" refuses a declaration with any
+// {value constraint}; and "defaulted" holds a default declaration's default
+// in place of the value. Each row names those it fails under.
+
 // strictRows are strict's documents, whose {attribute wildcard} is
-// ##targetNamespace with {process contents} strict. e:h, which no top-level
-// declaration names, is decided and held raw, as codec.Decode decodes it
-// uncharged; e:g, which one of xs:int names, is left undecided, so its value
-// breaking xs:int is too (cvc-attribute), and sending a declared match to the
-// namespace test fails that row. A valid e:g is undecided as well, so it is
-// no row: every valid row here is decided.
+// ##targetNamespace with {process contents} strict and notQName e:n. e:h,
+// which no top-level declaration names, is decided and held raw, as
+// codec.Decode decodes it uncharged. e:g, e:small, e:d and e:def are declared
+// matches, each decided where its value is valid against its declaration's
+// type (cvc-attribute clause 3) and held raw, and undecided where it is not;
+// the declarations strictHeld names stay undecided whatever their value.
 var strictRows = []documentRow{
 	{strTag + eBinding + ` e:h="1"/>`, ""},
+	// Fails under held and refused.
+	{strTag + eBinding + ` e:g=" 5"/>`, ""},
+	// Fails under refused.
+	{strTag + eBinding + ` e:small="10"/>`, ""},
+	// An xs:date match, of the datatype struct dated's use claims: fails
+	// under held and refused.
+	{strTag + eBinding + ` e:d=" 2020-01-02"/>`, ""},
+	// e:def, whose declaration has a default {value constraint}, 3, which
+	// package codegen's doc admits under "The Emitter seam": fails under
+	// refused, constrained and defaulted.
+	{strTag + eBinding + ` e:def="7"/>`, ""},
+	// A value its declaration's type rejects (cvc-attribute clause 3): each
+	// of these three fails under unchecked.
 	{strTag + eBinding + ` e:g="x"/>`, "cvc-attribute"},
+	{strTag + eBinding + ` e:d="2020-13-01"/>`, "cvc-attribute"},
+	{strTag + eBinding + ` e:def="x"/>`, "cvc-attribute"},
+	// 11 against e:small's maxInclusive 10: fails under unchecked and base.
+	{strTag + eBinding + ` e:small="11"/>`, "cvc-attribute"},
 	{strTag + ` h="1"/>`, "cvc-complex-type"},
+	// i:x, declared in urn:i, which ##targetNamespace does not allow
+	// (cvc-complex-type clause 2.2.2): fails under ungated.
+	{strTag + iBinding + ` i:x="1"/>`, "cvc-complex-type"},
+	// e:n, a {disallowed names} member (cvc-wildcard-name clause 2): fails
+	// under ungated and namespace.
+	{strTag + eBinding + ` e:n="1"/>`, "cvc-complex-type"},
+	// An xs:IDREF match no ID matches (cvc-id clause 1): fails where xs:IDREF
+	// is admitted, so that the DecodeN does not test it.
+	{strTag + eBinding + ` e:idr="b"/>`, "cvc-id"},
+	// An xs:ENTITY match no unparsed entity names (cvc-simple-type clause 3,
+	// under cvc-attribute): fails where xs:ENTITY is admitted.
+	{strTag + eBinding + ` e:ent="b"/>`, "cvc-attribute"},
 }
 
 // strictValid and strictInvalid are strictRows' valid and invalid documents.
-const strictValid, strictInvalid = 1, 2
+const strictValid, strictInvalid = 5, 9
+
+// strictHeld are strict's documents codec.Decode decodes and DecodeStrict
+// leaves undecided, as laxHeld are lax's: one valid match each of a
+// declaration whose type is a list (e:ints), a union (e:either),
+// xs:anySimpleType (e:any) or xs:QName (e:qn), each no leaf type, which
+// fail where a declaration of no leaf type is admitted, checked as
+// xs:string; of xs:ID (e:id), which fails where xs:ID is admitted; of a
+// fixed {value constraint} (e:fix, " 05" equal to 5 in value space,
+// cvc-attribute clause 4), which fails where a fixed declaration is
+// admitted; and of xs:gYear (e:yr), a datatype struct no field claims, so
+// that the walk names none, which admitting fails Generate on. Every name
+// among them stays undecided without declining the type, which would leave
+// this package without DecodeStrict.
+var strictHeld = []string{
+	strTag + eBinding + ` e:ints="1 2"/>`,
+	strTag + eBinding + ` e:either="true"/>`,
+	strTag + eBinding + ` e:any="x"/>`,
+	strTag + eBinding + ` e:qn="e:a"/>`,
+	strTag + eBinding + ` e:id="a"/>`,
+	strTag + eBinding + ` e:fix=" 05"/>`,
+	strTag + eBinding + ` e:yr="2020"/>`,
+}
 
 // laxRows are lax's documents, whose {attribute wildcard} is any with
-// {process contents} lax, decided as strictRows' are.
+// {process contents} lax and notQName e:n, decided as strictRows' are, each
+// row failing under the mutations its strictRows twin names, and i:x, a
+// declared match in urn:i, which any allows.
 var laxRows = []documentRow{
 	{laxTag + ` h="1"/>`, ""},
+	{laxTag + eBinding + ` e:g=" 5"/>`, ""},
+	{laxTag + eBinding + ` e:small="10"/>`, ""},
+	{laxTag + eBinding + ` e:d=" 2020-01-02"/>`, ""},
+	{laxTag + eBinding + ` e:def="7"/>`, ""},
+	// Fails under held, refused and local.
+	{laxTag + iBinding + ` i:x=" 5"/>`, ""},
 	{laxTag + eBinding + ` e:g="x"/>`, "cvc-attribute"},
+	{laxTag + eBinding + ` e:d="2020-13-01"/>`, "cvc-attribute"},
+	{laxTag + eBinding + ` e:def="x"/>`, "cvc-attribute"},
+	{laxTag + eBinding + ` e:small="11"/>`, "cvc-attribute"},
+	// Fails under unchecked.
+	{laxTag + iBinding + ` i:x="x"/>`, "cvc-attribute"},
+	{laxTag + eBinding + ` e:n="1"/>`, "cvc-complex-type"},
+	{laxTag + eBinding + ` e:idr="b"/>`, "cvc-id"},
+	{laxTag + eBinding + ` e:ent="b"/>`, "cvc-attribute"},
 }
 
 // laxValid and laxInvalid are laxRows' valid and invalid documents.
-const laxValid, laxInvalid = 1, 1
+const laxValid, laxInvalid = 6, 8
+
+// laxHeld are lax's documents codec.Decode decodes and DecodeLax leaves
+// undecided, as strictHeld are strict's.
+var laxHeld = []string{
+	laxTag + eBinding + ` e:ints="1 2"/>`,
+	laxTag + eBinding + ` e:either="true"/>`,
+	laxTag + eBinding + ` e:any="x"/>`,
+	laxTag + eBinding + ` e:qn="e:a"/>`,
+	laxTag + eBinding + ` e:id="a"/>`,
+	laxTag + eBinding + ` e:fix=" 05"/>`,
+	laxTag + eBinding + ` e:yr="2020"/>`,
+}
+
+// strictOtherRows are strictOther's documents, whose {attribute wildcard} is
+// ##other with {process contents} strict: i:x, a declared match in urn:i, is
+// decided where its value is valid, and e:g, a declaration ##other does not
+// allow (cvc-complex-type clause 2.2.2), is undecided.
+var strictOtherRows = []documentRow{
+	// Fails under held, refused and local.
+	{sotTag + iBinding + ` i:x=" 5"/>`, ""},
+	// Fails under unchecked.
+	{sotTag + iBinding + ` i:x="x"/>`, "cvc-attribute"},
+	// Fails under ungated.
+	{sotTag + eBinding + ` e:g="1"/>`, "cvc-complex-type"},
+}
+
+// strictOtherValid and strictOtherInvalid are strictOtherRows' valid and
+// invalid documents.
+const strictOtherValid, strictOtherInvalid = 1, 2
+
+// laxTargetRows are laxTarget's documents, whose {attribute wildcard} is
+// ##targetNamespace with {process contents} lax: e:g is a declared match, and
+// i:x, a declaration ##targetNamespace does not allow, is undecided.
+var laxTargetRows = []documentRow{
+	// Fails under refused.
+	{ltTag + eBinding + ` e:g="1"/>`, ""},
+	// Fails under ungated.
+	{ltTag + iBinding + ` i:x="1"/>`, "cvc-complex-type"},
+}
+
+// laxTargetValid and laxTargetInvalid are laxTargetRows' valid and invalid
+// documents.
+const laxTargetValid, laxTargetInvalid = 1, 1
+
+// datedRows are dated's documents, whose type has empty content and an
+// optional use on of xs:date, the use by which the walk claims the name of
+// xs:date's datatype struct that strictRows' and laxRows' e:d matches read.
+var datedRows = []documentRow{
+	{datedTag + ` on="2020-01-02"/>`, ""},
+	{datedTag + ` on="x"/>`, "cvc-attribute"},
+}
+
+// datedValid and datedInvalid are datedRows' valid and invalid documents.
+const datedValid, datedInvalid = 1, 1
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
@@ -304,24 +443,26 @@ func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T,
 }
 
 // entry is one declaration's entry under test: its rows, the counts of their
-// valid and invalid documents, and check, which runs checkEntry on doc and
+// valid and invalid documents, held, the documents codec.Decode decodes and
+// the entry leaves undecided, and check, which runs checkEntry on doc and
 // names codec.Decode's outcome on it.
 type entry struct {
 	name           string
 	rows           []documentRow
 	valid, invalid int
+	held           []string
 	check          func(t testing.TB, schema *xsd.Schema, doc []byte) (decided bool, outcome string)
 }
 
 // entryOf is the entry of decode, the Decode function of T.
-func entryOf[T any](name string, decode func([]byte) (T, error), rows []documentRow, valid, invalid int) entry {
-	return entry{name, rows, valid, invalid, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
+func entryOf[T any](name string, decode func([]byte) (T, error), rows []documentRow, valid, invalid int, held ...string) entry {
+	return entry{name, rows, valid, invalid, held, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
 		_, err := codec.Decode[T](schema, strict.New(), doc)
 		return checkEntry(t, schema, decode, doc), codecOutcome(err)
 	}}
 }
 
-// entries are the ten entries, in empties.xsd's order.
+// entries are the thirteen entries, in empties.xsd's order.
 var entries = []entry{
 	entryOf("none", DecodeNone, noneRows, noneValid, noneInvalid),
 	entryOf("attrs", DecodeAttrs, attrsRows, attrsValid, attrsInvalid),
@@ -331,14 +472,18 @@ var entries = []entry{
 	entryOf("listed", DecodeListed, listedRows, listedValid, listedInvalid),
 	entryOf("notq", DecodeNotq, notqRows, notqValid, notqInvalid),
 	entryOf("defined", DecodeDefined, definedRows, definedValid, definedInvalid),
-	entryOf("strict", DecodeStrict, strictRows, strictValid, strictInvalid),
-	entryOf("lax", DecodeLax, laxRows, laxValid, laxInvalid),
+	entryOf("strict", DecodeStrict, strictRows, strictValid, strictInvalid, strictHeld...),
+	entryOf("lax", DecodeLax, laxRows, laxValid, laxInvalid, laxHeld...),
+	entryOf("strictOther", DecodeStrictOther, strictOtherRows, strictOtherValid, strictOtherInvalid),
+	entryOf("laxTarget", DecodeLaxTarget, laxTargetRows, laxTargetValid, laxTargetInvalid),
+	entryOf("dated", DecodeDated, datedRows, datedValid, datedInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
-// own rows, every row among them a distinct document: each row's codec
-// outcome is codec.Decode's, each of its valid documents is decided and
-// each invalid one undecided.
+// own rows and held documents, every one among them a distinct document:
+// each row's codec outcome is codec.Decode's, each of its valid documents is
+// decided and each invalid one undecided, and each held document is one
+// codec.Decode decodes and the entry leaves undecided.
 func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
 	var docs []string
@@ -346,6 +491,7 @@ func TestDecode(t *testing.T) {
 		for _, row := range e.rows {
 			docs = append(docs, row.doc)
 		}
+		docs = append(docs, e.held...)
 	}
 	if distinct := len(slices.Compact(slices.Sorted(slices.Values(docs)))); distinct != len(docs) {
 		t.Fatalf("%d distinct documents among %d rows", distinct, len(docs))
@@ -369,17 +515,26 @@ func TestDecode(t *testing.T) {
 		if decided != e.valid || undecided != e.invalid || len(e.rows) != e.valid+e.invalid {
 			t.Errorf("%s: %d rows, %d valid decided and %d invalid undecided, want %d and %d", e.name, len(e.rows), decided, undecided, e.valid, e.invalid)
 		}
-		t.Logf("%s: %d valid rows decided of %d; %d invalid rows undecided of %d", e.name, decided, e.valid, undecided, e.invalid)
+		for _, doc := range e.held {
+			isDecided, outcome := e.check(t, schema, []byte(doc))
+			if outcome != "" || isDecided {
+				t.Errorf("%q: codec.Decode's outcome is %q and %s's entry decides it %t, want \"\" and false", doc, outcome, e.name, isDecided)
+			}
+		}
+		t.Logf("%s: %d valid rows decided of %d; %d invalid rows undecided of %d; %d held", e.name, decided, e.valid, undecided, e.invalid, len(e.held))
 	}
 }
 
 // FuzzDecode runs every entry's check on fuzzed documents from every entry's
-// rows; an entry leaves a document of another root undecided, which
-// checkEntry accepts.
+// rows and held documents; an entry leaves a document of another root
+// undecided, which checkEntry accepts.
 func FuzzDecode(f *testing.F) {
 	for _, e := range entries {
 		for _, row := range e.rows {
 			f.Add([]byte(row.doc))
+		}
+		for _, doc := range e.held {
+			f.Add([]byte(doc))
 		}
 	}
 	schema := parseSchema(f)

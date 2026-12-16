@@ -35,6 +35,12 @@ type Wild struct {
 	AnyAttribute []AnyAttribute
 }
 
+// LaxWild is generated from element {urn:uses}laxWild declared at uses.xsd:48:3.
+type LaxWild struct {
+	A            []string
+	AnyAttribute []AnyAttribute
+}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {

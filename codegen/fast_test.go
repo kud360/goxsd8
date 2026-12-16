@@ -1078,14 +1078,19 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 // directly, through an empty or element-only type's attribute use or
 // particle, a choice's alternative, a nested type's particle or attribute use, a
 // list's item, a strict wildcard wrapper's atomic or list match or a lax one's
-// atomic or list match, keeps rand, and xs:string's declaration gets no DecodeS,
-// and the wrapper no match s. An Emit function importing both math/rand and
-// crypto/rand declines its root alone. A literal reached again, a restriction u
-// of xs:boolean whose Emitter returns xs:boolean's literal with crypto/rand
-// added, is not judged again, since the fast file renders it once under the
-// imports it was first reached with, so DecodeE stays. An EmitAppend function no
-// AppendN calls is not reached: with no namespace name, xs:boolean's, importing
-// crypto/rand, leaves a later xs:string root importing math/rand its DecodeS.
+// atomic or list match, or an empty or element-only type's {attribute
+// wildcard}'s declared match v, keeps rand, and xs:string's declaration gets no
+// DecodeS, and the wrapper no match s. Within o, an attribute use's Emit function
+// is reached before a declared match's, so a use of xs:string keeps rand and v's
+// match is refused, DecodeO kept; and a declared match's before a particle's, so
+// a particle of xs:string, reached after v, declines o. An Emit function
+// importing both math/rand and crypto/rand declines its root alone. A literal
+// reached again, a restriction u of xs:boolean whose Emitter returns xs:boolean's
+// literal with crypto/rand added, is not judged again, since the fast file
+// renders it once under the imports it was first reached with, so DecodeE stays.
+// An EmitAppend function no AppendN calls is not reached: with no namespace name,
+// xs:boolean's, importing crypto/rand, leaves a later xs:string root importing
+// math/rand its DecodeS.
 func TestEmitFastEmitterImportNames(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	const appendFn = "func(dst []byte, v bool) []byte {\n\t_ = rand.Reader\n\treturn strconv.AppendBool(dst, v)\n}"
@@ -1105,6 +1110,13 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		s    = `<xs:element name="s" type="xs:string"/>`
 		w    = `<xs:element name="w"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`
 		lax  = `<xs:element name="w"><xs:complexType><xs:sequence>` + laxAny + `</xs:sequence></xs:complexType></xs:element>`
+		// v is a top-level attribute declaration of xs:boolean, a declared
+		// match of laxAnyAttribute.
+		v               = `<xs:attribute name="v" type="xs:boolean"/>`
+		laxAnyAttribute = `<xs:anyAttribute processContents="lax"/>`
+		intChild        = `<xs:element name="i" type="xs:int"/>`
+		// match is the staged function of v's match in o's DecodeO.
+		match = "func decodeOAnyAttribute(lexical []byte) (bool, error) {"
 	)
 	decode := func(n string) string { return "func Decode" + n + "(data []byte) (" + n + ", error) {" }
 	appendB := "func AppendB(dst []byte, v B) ([]byte, error) {"
@@ -1127,6 +1139,11 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		{"lax wildcard list match", none, lax + restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("W"), decode("L")}, []string{decode("S"), "func decodeS("}},
 		{"list, then a root", none, restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("L")}, []string{decode("S"), "func parseS("}},
 		{"empty content, then a root", none, emptyDecl(boolAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		{"attribute wildcard's declared match, then a root", none, v + emptyDecl(laxAnyAttribute) + s, both("math/rand"), []string{decode("O"), match}, []string{decode("S"), "func parseS("}},
+		{"element-only attribute wildcard's declared match, then a root", none, v + elementOnlyDecl("", intChild, laxAnyAttribute) + s, both("math/rand"), []string{decode("O"), match}, []string{decode("S"), "func parseS("}},
+		{"empty content, a use before a declared match", none, v + emptyDecl(attribute+laxAnyAttribute), both("math/rand"), []string{decode("O")}, []string{match}},
+		{"element-only, a use before a declared match", none, v + elementOnlyDecl("", intChild, attribute+laxAnyAttribute), both("math/rand"), []string{decode("O")}, []string{match}},
+		{"element-only, a declared match before a particle", none, v + elementOnlyDecl("", child, laxAnyAttribute) + b, both("math/rand"), []string{decode("B")}, []string{decode("O"), match}},
 		{"nested empty type's use, then a root", none, nestedDecl(boolAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"one function, both paths", none, b + s, value.Override(strict.New(), emitterBackend{"boolean", importingEmitter{importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}, "crypto/rand", ""}}), []string{decode("S")}, []string{decode("B"), "func parseB("}},
 		{"root without AppendB, then a root", none, b + s, appendOnly, []string{decode("B"), decode("S")}, nil},
