@@ -2511,7 +2511,7 @@ func TestEmitFastEnumerationEmpty(t *testing.T) {
 // folds to 10; u's own enumeration, read from u, which plusBackend maps,
 // folds to no canonical integer, answering NotCanonicalInteger.
 func TestFoldMembersDeclaringMapping(t *testing.T) {
-	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:simpleType name="u"><xs:restriction base="xs:int"><xs:enumeration value="010"/><xs:enumeration value="-3"/></xs:restriction></xs:simpleType><xs:simpleType name="t"><xs:restriction base="u"><xs:maxInclusive value="100"/></xs:restriction></xs:simpleType></xs:schema>`)
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:simpleType name="u"><xs:restriction base="xs:int"><xs:enumeration value="010"/><xs:enumeration value="-3"/></xs:restriction></xs:simpleType><xs:simpleType name="t"><xs:restriction base="u"><xs:maxInclusive value="10"/></xs:restriction></xs:simpleType></xs:schema>`)
 	for _, tc := range []struct {
 		declaring, mapped string
 		want              []string

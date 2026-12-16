@@ -15,7 +15,10 @@ import (
 // The base-facet rows reach checkBoundAgainstBase's parse of a {base type
 // definition}'s bound facet: D is checked before B, so B's malformed {value} is
 // first noticed at D's position. The type named is the base of the type that
-// DECLARES the facet, which for the inherited row is A, not D's base B.
+// DECLARES the facet, which for the inherited row is A, not D's base B. The
+// base-enumeration row reaches checkBoundInBaseFacets, which cannot build B's
+// enumeration and skips it, so the member is charged at B's own position under
+// B's enumeration-valid-restriction, never at D's under cos-st-restricts.
 func TestFacetValueOutsideLexicalSpaceRendersItsCause(t *testing.T) {
 	const xs = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`
 	named := func(base, facet string) string {
@@ -38,6 +41,8 @@ func TestFacetValueOutsideLexicalSpaceRendersItsCause(t *testing.T) {
 			`main.xsd:1:56: [maxInclusive-valid-restriction] the maxInclusive facet's {value} "abc" is not in the value space of the {base type definition} of the simple type B, the type that declares it, which maxInclusive-valid-restriction requires: [cvc-datatype-valid] "abc" is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in`},
 		{"inherited base facet", xs + `<xs:simpleType name="D"><xs:restriction base="B"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType><xs:simpleType name="B"><xs:restriction base="A"><xs:pattern value="\d+"/></xs:restriction></xs:simpleType><xs:simpleType name="A"><xs:restriction base="xs:int"><xs:minInclusive value="abc"/></xs:restriction></xs:simpleType></xs:schema>`,
 			`main.xsd:1:56: [minInclusive-valid-restriction] the minInclusive facet's {value} "abc" is not in the value space of the {base type definition} of the simple type A, the type that declares it, which minInclusive-valid-restriction requires: [cvc-datatype-valid] "abc" is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in`},
+		{"base enumeration", xs + `<xs:simpleType name="D"><xs:restriction base="B"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType><xs:simpleType name="B"><xs:restriction base="xs:int"><xs:enumeration value="abc"/></xs:restriction></xs:simpleType></xs:schema>`,
+			`main.xsd:1:166: [enumeration-valid-restriction] the enumeration facet's {value} member "abc" is not in the value space of the simple type xs:int, which enumeration-valid-restriction requires: [cvc-pattern-valid] "abc" matches no member of the pattern facet that the simple type xs:int inherits from the simple type xs:integer, whose {value} holds "[\-+]?[0-9]+", but cvc-pattern-valid requires one to match`},
 	} {
 		_, err := parseMap(t, "main.xsd", map[string]string{"main.xsd": tc.schema})
 		if err == nil {
