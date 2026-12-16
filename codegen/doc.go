@@ -1294,8 +1294,8 @@
 // §4.3.14.3 clause 3), so an explicitTimezone required or prohibited declines it; and one over
 // xs:dateTimeStamp's datatype struct none but those and an explicitTimezone required, which, with a
 // whiteSpace collapse, are the two facets Datatypes §3.4.28.2 fixes and timezone-valid-restriction
-// (§4.3.14.4) keeps on every type derived from it, and which its {facets} must hold ahead of every bound
-// and enumeration, as they hold one the type inherits and not one it restates after them. One over a
+// (§4.3.14.4) keeps on every type derived from it, and which its {facets}, in the order
+// xsd.SimpleType.EffectiveFacets gives them, must hold ahead of every bound and enumeration. One over a
 // sized integer must have no facet but a whiteSpace collapse, a pattern, fractionDigits 0, totalDigits,
 // minExclusive, maxExclusive and an enumeration, and at least one minInclusive and one maxInclusive, an
 // exclusive bound counting toward neither; one over big.Int the same facets but for the inclusive
