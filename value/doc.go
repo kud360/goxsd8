@@ -73,10 +73,12 @@
 //     chain, are compared in the value space of the type that DECLARES the
 //     facet, parsed by that type's governing mapping (its own, or its nearest
 //     mapped ancestor's — ultimately the primitive's, which is always the
-//     widest). A union or list declaring type has no one such mapping, its
-//     members and items each being parsed under their own, so its enumeration
-//     compares each atomic value in the value space of that value's ·primitive·
-//     (Datatypes §2.2.1, §2.2.2);
+//     widest). A union or list declaring type may parse a member and the
+//     candidate, or their list items, under different mappings — each under
+//     its ·active basic member·'s where that type or its {item type
+//     definition} is a union — so its enumeration compares each atomic value
+//     in the value space of that value's ·primitive· (Datatypes §2.2.1,
+//     §2.2.2);
 //   - schema-build restriction checks (a derived facet must narrow the
 //     base's) always run in the base's space;
 //   - only after the wider-space checks pass is the derived mapping's Parse

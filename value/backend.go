@@ -147,9 +147,9 @@ type Backend interface {
 	// zero Mapping returned beside ok == false has a nil Parse.
 	//
 	// [ValidateLexical] reaches the value of such a type that is not ·special·
-	// (§4.1): an atomic type's through the governing mapping the [Backend] doc
-	// names, a list's through its {item type definition}, and a union's through
-	// its {member type definitions}.
+	// (§4.1): an atomic type's through the governing mapping the package doc's
+	// "The widest-space rule" names, a list's through its {item type
+	// definition}, and a union's through its {member type definitions}.
 	Mapping(typ xsd.QName) (Mapping, bool)
 }
 
@@ -158,9 +158,9 @@ type Backend interface {
 // otherwise. This is how a program backs only xs:decimal with a money type and
 // keeps the rest of base unchanged.
 //
-// The widest-space rule (see [Backend]) still governs: an override changes only
-// the value an application receives for the overridden type, not the space in
-// which any type's inherited facet checks run.
+// The package doc's "The widest-space rule" still governs: an override changes
+// only the value an application receives for the overridden type, not the space
+// in which any type's inherited facet checks run.
 //
 // Both base and partial MUST be non-nil.
 func Override(base, partial Backend) Backend {

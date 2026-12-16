@@ -521,12 +521,12 @@ func ConstraintContext(vc xsd.ValueConstraint) Context {
 // ·derived· from G's, so a general xs:decimal and a specific xs:integer routinely
 // meet here.
 //
-// The widest-space rule (doc.go, backend.go) is what makes such a pair
-// comparable at all: a derived type without its own mapping is governed by its
-// nearest mapped ancestor's, so xs:integer and xs:byte both resolve to whatever
-// governs them upward, and Datatypes §2.2.1's own note settles the semantics —
-// "'+2', treated as a decimal, '+2', treated as an integer, and '+2', treated as
-// a byte, all denote the same value. They are not only equal but identical."
+// The widest-space rule (doc.go) is what makes such a pair comparable at all: a
+// derived type without its own mapping is governed by its nearest mapped
+// ancestor's, so xs:integer and xs:byte both resolve to whatever governs them
+// upward, and Datatypes §2.2.1's own note settles the semantics — "'+2', treated
+// as a decimal, '+2', treated as an integer, and '+2', treated as a byte, all
+// denote the same value. They are not only equal but identical."
 //
 // When the two sides resolve to DIFFERENT governing types the comparison is
 // refused. That is not conservatism, it is §2.2.1/§2.2.2's own rule: "values
@@ -593,11 +593,12 @@ func governingType(b Backend, r xsd.TypeResolver, node *xsd.SimpleType) (*xsd.Si
 }
 
 // GoverningMapping returns the [Mapping] that governs an atomic st's values,
-// the one the [Backend] doc names. ok is true exactly when st's {variety} is
-// atomic and b maps st or a type on its {base type definition} chain; a list, a
-// union, an absent {variety} or an unmapped chain answers false with the zero
-// Mapping. err is a fault reading st's {variety} or base chain, never a verdict
-// about any literal, so [IsDatatypeVerdict] reports false for it.
+// the one the package doc's "The widest-space rule" names. ok is true exactly
+// when st's {variety} is atomic and b maps st or a type on its {base type
+// definition} chain; a list, a union, an absent {variety} or an unmapped chain
+// answers false with the zero Mapping. err is a fault reading st's {variety} or
+// base chain, never a verdict about any literal, so [IsDatatypeVerdict] reports
+// false for it.
 func GoverningMapping(b Backend, r xsd.TypeResolver, st *xsd.SimpleType) (m Mapping, ok bool, err error) {
 	s, ok, err := governingType(b, r, st)
 	if err != nil {
@@ -613,7 +614,7 @@ func GoverningMapping(b Backend, r xsd.TypeResolver, st *xsd.SimpleType) (m Mapp
 // BoundFacetValue returns the {value} of ef, a minInclusive, maxInclusive,
 // minExclusive or maxExclusive facet in st's {facets}, parsed in the value
 // space of the type that declares ef, and the [Mapping] that parsed it: that
-// type's governing mapping, as the widest-space rule in the [Backend] doc
+// type's governing mapping, as the package doc's "The widest-space rule"
 // names it. The declaring type is the type nearest st on st's {base type
 // definition} chain, st included, whose {name} is ef's
 // [xsd.EffectiveFacet.Declaring]; where that {name} is absent it is the
@@ -840,13 +841,14 @@ func (p primitiveRead) value() Value {
 }
 
 // samePrimitive is equalOrIdentical over two values read in their ·primitive·
-// value spaces, for a comparison made under a union or list type, whose members
-// and items are each parsed under their own governing mapping. A list and an
-// atomic value, two lists of different lengths, and any item pair of two
-// different primitives are NOT-same, decided: values of different primitives
-// are "artificially distinct" and "artificially unequal" (Datatypes §2.2.1,
-// §2.2.2). Otherwise the two are compared as equalOrIdentical compares them,
-// each item by its own primitive's relations, whichever derived type parsed it.
+// value spaces, for a comparison made under a union or list type: an
+// enumeration's, which the package doc's "The widest-space rule" states, or
+// [ConstraintMatches]'. A list and an atomic value, two lists of different
+// lengths, and any item pair of two different primitives are NOT-same, decided:
+// values of different primitives are "artificially distinct" and "artificially
+// unequal" (Datatypes §2.2.1, §2.2.2). Otherwise the two are compared as
+// equalOrIdentical compares them, each item by its own primitive's relations,
+// whichever derived type parsed it.
 func samePrimitive(a, b primitiveRead) (same, decided bool) {
 	if a.list != b.list || len(a.items) != len(b.items) {
 		return false, true

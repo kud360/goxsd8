@@ -492,8 +492,10 @@ represents it**:
   the value the application receives. Inherited facet checks —
   enumeration and bounds declared anywhere on the derivation chain — are
   compared in the declaring type's space via ITS governing (wider)
-  mapping, and schema-build restriction checks always run in the base's
-  space: a narrower representation must never distort base-chain
+  mapping, except that a union or list declaring type's enumeration
+  compares each atomic value in its ·primitive·'s space (package value's
+  doc, "The widest-space rule"), and schema-build restriction checks
+  always run in the base's space: a narrower representation must never distort base-chain
   semantics (overflow, collapsed precision, different ordering). A
   lexical that passes the wide checks but doesn't fit the narrow
   representation is a mapping error on that type, never a false validity

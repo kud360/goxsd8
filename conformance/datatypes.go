@@ -1869,7 +1869,13 @@ func scoreLiterals(c caseSpec, observed literalOutcome) Status {
 // §4.1.5), or through buildListRestrictionFacets, which admits enumeration and
 // nothing else — one of the seven facets §4.1.5 makes applicable to a list.
 // Every leaf likewise carries the whiteSpace facet its variety requires
-// (§3.16.7.4, §4.3.6.1, constructedListFacets). So no synthesized type can
+// (§3.16.7.4, §4.3.6.1, constructedListFacets). The third state
+// value.ValidateLexical lists, a union or list enumeration candidate its
+// ·primitive·'s mapping cannot read, needs a backend that omits a primitive or
+// rejects part of one's lexical space, and this lane runs strict.New(), which
+// maps all 20 primitives (builtin.Seed's precondition), each spec-exactly over
+// its whole lexical space, over leaves whose every type reference is a builtin
+// it governs (d34TypeRef, execListCase). So no synthesized type can
 // violate value.ValidateLexical's facet precondition. None carries an
 // assertions facet either — facetKinds has no assertions kind, and no builtin
 // type has one — so no {test} ever reaches the evaluator to be declined.
@@ -1883,7 +1889,7 @@ func scoreLiterals(c caseSpec, observed literalOutcome) Status {
 // error in the harness, not a runtime condition.
 func mustNotBePreconditionOrDecline(err error, c caseSpec, lexical string) {
 	if value.IsFacetPrecondition(err) {
-		panic(fmt.Sprintf("conformance: case %s: value.ValidateLexical reported a facet-pipeline precondition fault on %q, but this executor owns cos-applicable-facets applicability (buildOwnFacets), so the synthesized type is a harness bug and the case must not be scored: %v", c.id, lexical, err))
+		panic(fmt.Sprintf("conformance: case %s: value.ValidateLexical reported a facet-pipeline precondition fault on %q, but this executor owns cos-applicable-facets applicability (buildOwnFacets) and runs a backend that maps every primitive, so the synthesized type is a harness bug and the case must not be scored: %v", c.id, lexical, err))
 	}
 	if value.IsAssertionDeclined(err) {
 		panic(fmt.Sprintf("conformance: case %s: value.ValidateLexical reported an assertions-facet decline on %q, but no type this executor synthesizes carries an assertions facet (facetKinds has no assertions kind), so the synthesized type is a harness bug and the case must not be scored: %v", c.id, lexical, err))

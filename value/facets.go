@@ -770,7 +770,7 @@ func governingMapping(b Backend, r xsd.TypeResolver, node *xsd.SimpleType, a Ass
 
 // governingNode walks from node (inclusive) up the base chain and returns the
 // first type the backend supplies a Mapping for — the widest-space rule
-// (st-restrict-facets §3.16.6.4, backend.go) as a single encoding (STYLE T4),
+// (st-restrict-facets §3.16.6.4, doc.go) as a single encoding (STYLE T4),
 // read by governingMapping for the Mapping it names and by governingType
 // (valuespace.go) for the node's identity. It applies NO {variety} test: each
 // caller states its own (see governingMapping for why one test on node settles
@@ -795,7 +795,7 @@ func governingNode(b Backend, r xsd.TypeResolver, node *xsd.SimpleType) (*xsd.Si
 // are read off the type named declaring, found on leaf's base chain.
 //
 // The MAPPING is the widest-space rule (st-restrict-facets §3.16.6.4,
-// backend.go) for an inherited facet: the governing mapping FROM the declaring
+// doc.go) for an inherited facet: the governing mapping FROM the declaring
 // type (its own, or its nearest mapped ancestor's) — never leaf's. A facet's
 // lexical {value} is parsed in the value space of the type that DECLARES it, so
 // a narrow derived representation can never corrupt an inherited bound/enum
@@ -989,9 +989,8 @@ type enumFacet struct {
 }
 
 // primitiveEnumFacet is the enumeration value-facet stage of a union or list
-// type, whose members and items are each parsed under the governing mapping of
-// the member or item type that decides them, so no one mapping holds both a
-// candidate and a member. Each member is held as read in the value spaces of
+// type, which compares in ·primitive· value spaces as the package doc's "The
+// widest-space rule" states. Each member is held as read in the value spaces of
 // its ·primitive·s (readPrimitive), and the candidate is read the same way
 // (checked.read), so the two are compared by samePrimitive (Datatypes §2.2.1,
 // §2.2.2). lexicals and origin are enumFacet's.
