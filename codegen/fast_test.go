@@ -1377,8 +1377,10 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // ufn with a field selecting a repeated child, ufc one selecting the complex
 // document element, ufx one selecting xsi:schemaLocation, ufw one selecting
 // an attribute of an element with an {attribute wildcard}, umt over a child
-// of xs:string and one of xs:token, and umg over repeated children of
-// xs:decimal, whose Go type is big.Rat.
+// of xs:string and one of xs:token, umg over repeated children of
+// xs:decimal, whose Go type is big.Rat, and umq over a child p whose @x is
+// an xs:string and which has no @y, so is no member of the qualified node
+// set, and a child q whose @x is an xs:int.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1419,6 +1421,9 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="ufw"><xs:complexType><xs:anyAttribute processContents="skip"/></xs:complexType><xs:unique name="i8"><xs:selector xpath="."/><xs:field xpath="@a"/></xs:unique></xs:element>
   <xs:element name="umt"><xs:complexType><xs:sequence><xs:element name="a" type="xs:string"/><xs:element name="b" type="xs:token"/></xs:sequence></xs:complexType><xs:unique name="i9"><xs:selector xpath="a|b"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="umg"><xs:complexType><xs:sequence><xs:element name="c" type="xs:decimal" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="i10"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:complexType name="PT"><xs:attribute name="x" type="xs:string"/></xs:complexType>
+  <xs:complexType name="QT"><xs:attribute name="x" type="xs:int"/><xs:attribute name="y" type="xs:int"/></xs:complexType>
+  <xs:element name="umq"><xs:complexType><xs:sequence><xs:element name="p" type="PT" minOccurs="0"/><xs:element name="q" type="QT" minOccurs="0"/></xs:sequence></xs:complexType><xs:unique name="i11"><xs:selector xpath="p|q"/><xs:field xpath="@x"/><xs:field xpath="@y"/></xs:unique></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -1468,6 +1473,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "ufw"}, Condition: fastdecline.UniqueFieldWildcard},
 		{Element: xsd.QName{Local: "umt"}, Condition: fastdecline.UniqueMemberTypes},
 		{Element: xsd.QName{Local: "umg"}, Condition: fastdecline.UniqueMemberGoType},
+		{Element: xsd.QName{Local: "umq"}, Condition: fastdecline.UniqueMemberTypes},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)

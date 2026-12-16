@@ -4682,15 +4682,18 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueS
 			fields = append(fields, fx)
 		}
 		// leaves holds, per {fields} member, the leaf of each node it selects at
-		// some target, and many whether a document can hold two targets.
+		// some target, sites the targets' element sites read so far, and many
+		// whether a document can hold two targets, a member of the qualified
+		// node set or not.
 		leaves := make([][]*leafStages, len(fields))
-		many := false
+		sites, many := 0, false
 		stage := uniqueStage{name: ic.Name()}
 		for _, t := range selections(sel, root) {
 			if !t.sel.SelectsElement() {
 				continue
 			}
-			many = many || len(stage.targets) > 0 || slices.ContainsFunc(t.steps, func(p particle) bool { return p.repeated })
+			many = many || sites > 0 || slices.ContainsFunc(t.steps, func(p particle) bool { return p.repeated })
+			sites++
 			target := uniqueTarget{steps: t.steps}
 			for i, fx := range fields {
 				node, leaf, found, c := fieldNode(fx, t.site)
