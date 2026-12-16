@@ -4022,7 +4022,7 @@ func chainSteps(ls leafStages, subject, target string) string {
 				steps = append(steps, instantSteps(run))
 				run = nil
 			}
-			steps = append(steps, "tests that value against its type's explicitTimezone facet")
+			steps = append(steps, testsAgainst([]string{ts.facet()})...)
 		}
 		if len(run) > 0 {
 			steps = append(steps, instantSteps(run))
@@ -4062,7 +4062,8 @@ func chainSteps(ls leafStages, subject, target string) string {
 
 // testsAgainst states, as chainSteps' step, a test of a string or binary
 // chain's value against each of kinds, the facet kinds of its stages in
-// their first order, and states none where kinds is empty.
+// their first order, or of a temporal chain's against the facet of one
+// timezoneStage, and states none where kinds is empty.
 func testsAgainst(kinds []string) []string {
 	if len(kinds) == 0 {
 		return nil
