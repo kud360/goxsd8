@@ -246,10 +246,11 @@ import (
 // The executor OWNS facet applicability (cos-applicable-facets §4.1.5): it
 // attaches a facet to the synthesized leaf only when builtin's applicable-facet
 // metadata says it applies to the base primitive, so an instance-level facet
-// violation always returns an *xsderr.Error through the normal path and
-// ValidateLexical's facet PRECONDITION is never violated. A case pairing an
-// inapplicable facet with a primitive (a schema-construction error, not an instance
-// validity case) is declined rather than fed through. That ownership is EXECUTED, not
+// violation always returns an *xsderr.Error through the normal path and the
+// first state of ValidateLexical's facet PRECONDITION, a facet §4.1.5 does not
+// make applicable, is never reached. A case pairing an inapplicable facet with a
+// primitive (a schema-construction error, not an instance validity case) is
+// declined rather than fed through. That ownership is EXECUTED, not
 // merely documented, and enforced by construction: checkLiteral is this file's one
 // ValidateLexical call, and it routes every error through
 // mustNotBePreconditionOrDecline, which fails the run rather than let a
@@ -1854,7 +1855,7 @@ func scoreLiterals(c caseSpec, observed literalOutcome) Status {
 
 // mustNotBePreconditionOrDecline converts this lane's applicability OWNERSHIP
 // from prose into an executed assertion, and refuses the two non-verdicts no
-// synthesized type of this lane can produce: a facet-pipeline precondition
+// synthesized type of this lane may produce: a facet-pipeline precondition
 // fault (value.IsFacetPrecondition) and an assertions-facet decline
 // (value.IsAssertionDeclined). nil and a verdict pass, and so does a type
 // fault, the third non-verdict class value.IsDatatypeVerdict excludes: a
@@ -1870,20 +1871,22 @@ func scoreLiterals(c caseSpec, observed literalOutcome) Status {
 // nothing else — one of the seven facets §4.1.5 makes applicable to a list.
 // Every leaf likewise carries the whiteSpace facet its variety requires
 // (§3.16.7.4, §4.3.6.1, constructedListFacets). So no synthesized type can
-// violate value.ValidateLexical's facet precondition. None carries an
+// reach the first two states of value.ValidateLexical's facet precondition.
+// Synthesis does not rule out its third state, which turns on the backend's
+// mappings; the panic below is that state's only check. None carries an
 // assertions facet either — facetKinds has no assertions kind, and no builtin
 // type has one — so no {test} ever reaches the evaluator to be declined.
 //
-// If either is ever true, the leaf-synthesis logic has a hole, and the case
-// must NOT be scored: the non-verdict is returned as an error, so a site that
-// merely tested `err != nil` would read it as "this instance is invalid" and,
-// for an .nK case, AGREE with the suite for entirely the wrong reason — a false
-// pass the ratchet would then bank permanently. Panicking fails the run loudly
-// instead, the same stance the lane's Seed precondition takes: a programming
-// error in the harness, not a runtime condition.
+// If either is ever true, the leaf-synthesis logic or the backend's mappings
+// have a hole, and the case must NOT be scored: the non-verdict is returned as
+// an error, so a site that merely tested `err != nil` would read it as "this
+// instance is invalid" and, for an .nK case, AGREE with the suite for entirely
+// the wrong reason — a false pass the ratchet would then bank permanently.
+// Panicking fails the run loudly instead, the same stance the lane's Seed
+// precondition takes: a programming error, not a runtime condition.
 func mustNotBePreconditionOrDecline(err error, c caseSpec, lexical string) {
 	if value.IsFacetPrecondition(err) {
-		panic(fmt.Sprintf("conformance: case %s: value.ValidateLexical reported a facet-pipeline precondition fault on %q, but this executor owns cos-applicable-facets applicability (buildOwnFacets), so the synthesized type is a harness bug and the case must not be scored: %v", c.id, lexical, err))
+		panic(fmt.Sprintf("conformance: case %s: value.ValidateLexical reported a facet-pipeline precondition fault on %q, but this executor owns cos-applicable-facets applicability (buildOwnFacets) and runs a backend that maps every primitive, so the synthesized type or the backend's mappings have a bug and the case must not be scored: %v", c.id, lexical, err))
 	}
 	if value.IsAssertionDeclined(err) {
 		panic(fmt.Sprintf("conformance: case %s: value.ValidateLexical reported an assertions-facet decline on %q, but no type this executor synthesizes carries an assertions facet (facetKinds has no assertions kind), so the synthesized type is a harness bug and the case must not be scored: %v", c.id, lexical, err))
@@ -2572,7 +2575,7 @@ func mergesRepeatedChildren(kind xsd.FacetKind) bool {
 // order comes from the order slice). It returns ok=false — declining the case —
 // when a child names an unrecognized facet or a facet inapplicable to base
 // (cos-applicable-facets §4.1.5), so the synthesized leaf never carries a facet
-// that would violate ValidateLexical's facet precondition
+// that would put ValidateLexical in its facet precondition's first state
 // (mustNotBePreconditionOrDecline asserts the "never").
 //
 // A repeated child of a kind that does NOT merge is declined for a different

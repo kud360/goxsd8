@@ -1281,7 +1281,7 @@
 // whiteSpace collapse and a pattern each of whose values regex.Translate translates and whose translations, joined, the
 // standard-library regexp compiles; one over xs:duration's datatype struct none but a whiteSpace collapse, such a pattern,
 // an enumeration, and a minInclusive, minExclusive, maxInclusive and maxExclusive whose {value}, folded by the Canonical of
-// the governing mapping value.Backend's doc names for the facet, the type's own governing mapping parses and renders back by
+// the governing mapping package value's doc names for the facet, the type's own governing mapping parses and renders back by
 // its own Canonical with no error, a value beyond that mapping's capacity (Datatypes §5.4, value.Mapping) declining the type
 // as a form that mapping's Parse rejects does; and one over a date or time datatype struct none but those and an
 // explicitTimezone, which fails no value where its {value} is optional, as a whiteSpace collapse fails none (Datatypes
@@ -1302,10 +1302,10 @@
 // "Simple types" gives xs:float and xs:double, must have no facet but a whiteSpace collapse, a pattern each of whose values
 // regex.Translate translates and whose translations, joined, the standard-library regexp compiles, a minInclusive,
 // minExclusive, maxInclusive and maxExclusive whose {value}, folded by the Canonical of the governing mapping
-// value.Backend's doc names for the facet, the type's own governing mapping parses and renders back by its own Canonical
+// package value's doc names for the facet, the type's own governing mapping parses and renders back by its own Canonical
 // with no error, and an enumeration. An enumeration of one of these eight, or of a type whose {primitive type definition} is
 // xs:string or xs:anyURI, must have each member, normalized under the whiteSpace in force on the {base type definition} of
-// the type declaring the facet, map, under the governing mapping value.Backend's doc names for the facet, to a value that
+// the type declaring the facet, map, under the governing mapping package value's doc names for the facet, to a value that
 // mapping's Canonical folds to a canonical integer, over big.Rat to a canonical decimal, over []byte, float32, float64,
 // xs:duration's datatype struct, a date or time datatype struct and xs:dateTimeStamp's datatype struct to a form the type's
 // own governing mapping parses and renders back by its own Canonical with no error, and over string to any string. A

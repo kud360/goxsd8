@@ -213,12 +213,12 @@ func TestValidateLexicalUnionPatternUsesActiveMemberWhiteSpace(t *testing.T) {
 
 // TestValidateLexicalUnionEnumerationPostDispatch pins clause 3 (dv_vfacets): a
 // union's own enumeration facet is checked against V — the value the active member
-// produced — using V's own identity/equality relations (§2.2.1/§2.2.2,
+// produced — read in its ·primitive· value space (§2.2.1/§2.2.2,
 // cvc-enumeration-valid §4.3.5.4). The facet's own {value} members are themselves
-// dispatched through the union (src-enumeration-value §4.3.5.3, via unionMapping),
-// so "7" as an enumeration member and "7" as an instance both resolve to the
-// numeric member and compare equal, while a literal that dispatches to a different
-// member never matches it.
+// dispatched through the union (src-enumeration-value §4.3.5.3, via
+// readPrimitive), so "7" as an enumeration member and "7" as an instance both
+// resolve to the numeric member and compare equal, while a literal that
+// dispatches to a different member never matches it.
 func TestValidateLexicalUnionEnumerationPostDispatch(t *testing.T) {
 	num := primType(t, "numeric", "collapse")
 	text := primType(t, "text", "preserve")
@@ -282,7 +282,7 @@ func TestValidateLexicalUnionEmptyMembershipRejectsEverything(t *testing.T) {
 // FIRST member that accepts and an unmapped member is indistinguishable from one
 // that rejects — a partially mapped union would silently hand back a later
 // member's value. A fully mapped union resolves to a unionMapping whose Parse is
-// the dispatch itself (the facet-{value} parsing seam).
+// the dispatch itself.
 func TestGoverningMappingUnionRequiresEveryMember(t *testing.T) {
 	num := primType(t, "numeric", "collapse")
 	text := primType(t, "text", "preserve")
@@ -585,5 +585,88 @@ func TestDispatchUnionFoldRendersEachMemberReason(t *testing.T) {
 				t.Errorf("ValidateLexical(%s, %q) rejection =\n%s\nwant\n%s", tc.st.Name(), tc.lexical, got, tc.want)
 			}
 		})
+	}
+}
+
+// TestUnionValuesOfTwoPrimitivesAreNotSame runs samePrimitive's primitive gate
+// through a union's enumeration facet and through ConstraintMatches over the
+// union and a list of it. Both members map to looseValues, whose equality
+// admits every other looseValue, and the onlyOne member's pattern sends "2" to
+// the anyInt member, so "2" and "1" are values of two different ·primitive·s,
+// NOT-same whatever their values answer (Datatypes §2.2.1, §2.2.2). With the
+// gate removed every "2" row is accepted.
+func TestUnionValuesOfTwoPrimitivesAreNotSame(t *testing.T) {
+	one := patternedPrim(t, "onlyOne", "1")
+	anyInt := primType(t, "anyInt", "collapse")
+	b := Override(looseBackend{mapped: one.Name()}, looseBackend{mapped: anyInt.Name()})
+	base := unionType2(t, "looseBase", one, anyInt)
+	enumerated := unionRestriction(t, "looseEnumerated", base, []xsd.Facet{
+		xsd.NewEnumerationFacet([]xsd.EnumerationMember{xsd.NewEnumerationMember("1", nil, nil)}),
+	})
+	list := vsList(t, "looseList", base)
+
+	if _, err := ValidateLexical(b, noSchema{}, enumerated, "1", nil, assertionsUndecided{}); err != nil {
+		t.Errorf("ValidateLexical(enumerated, %q) = %v, want accept", "1", err)
+	}
+	_, err := ValidateLexical(b, noSchema{}, enumerated, "2", nil, assertionsUndecided{})
+	if r, _ := xsderr.RuleOf(err); r != "cvc-enumeration-valid" || !IsDatatypeVerdict(err) {
+		t.Errorf("ValidateLexical(enumerated, %q) = %v, want a cvc-enumeration-valid verdict", "2", err)
+	}
+	for _, tc := range []struct {
+		name          string
+		st            *xsd.SimpleType
+		lexical, vc   string
+		want, decided bool
+	}{
+		{"union, one member", base, "1", "1", true, true},
+		{"union, two members", base, "2", "1", false, true},
+		{"list, one member", list, "1", "1", true, true},
+		{"list, two members", list, "2", "1", false, true},
+	} {
+		same, decided := ConstraintMatches(b, noSchema{}, tc.st, tc.lexical, nil, vsFixed(tc.vc), assertionsUndecided{})
+		if same != tc.want || decided != tc.decided {
+			t.Errorf("%s: ConstraintMatches(%q, fixed %q) = (%t, %t), want (%t, %t)", tc.name, tc.lexical, tc.vc, same, decided, tc.want, tc.decided)
+		}
+	}
+}
+
+// TestUnionEnumerationUnreadableCandidateIsAPrecondition pins the fault class of
+// a candidate the enumeration of a union cannot read in its ·primitive· value
+// space: the wide member, mapped on its own, accepts "7", which the mapping of
+// its primitive narrowPrim rejects. That is a fault of the backend, not a
+// verdict about "7": a facetPrecondition fault under cvc-enumeration-valid. As
+// a member of the outer union it aborts the outer dispatch rather than letting
+// the anyText member accept "7", which a plain type fault would (dispatchUnion).
+func TestUnionEnumerationUnreadableCandidateIsAPrecondition(t *testing.T) {
+	narrow := primType(t, "narrowPrim", "collapse")
+	wide, err := newCheckedSimpleType(xsderr.Loc{}, xsd.QName{Space: "urn:test", Local: "wide"},
+		xsd.RestrictionDerivation{}, narrow, nil, nil)
+	if err != nil {
+		t.Fatalf("NewSimpleType(wide): %v", err)
+	}
+	text := primType(t, "anyText", "preserve")
+	b := memberBackend{
+		narrow.Name(): func(s string) bool { return allDigits(s) && s != "7" },
+		wide.Name():   allDigits,
+		text.Name():   func(string) bool { return true },
+	}
+	enumerated := unionRestriction(t, "narrowEnumerated", unionType2(t, "narrowBase", wide, text), []xsd.Facet{
+		xsd.NewEnumerationFacet([]xsd.EnumerationMember{xsd.NewEnumerationMember("1", nil, nil)}),
+	})
+	outer := unionType2(t, "outer", enumerated, text)
+
+	if _, err := ValidateLexical(b, noSchema{}, enumerated, "1", nil, assertionsUndecided{}); err != nil {
+		t.Errorf("ValidateLexical(enumerated, %q) = %v, want accept", "1", err)
+	}
+	_, err = ValidateLexical(b, noSchema{}, enumerated, "8", nil, assertionsUndecided{})
+	if r, _ := xsderr.RuleOf(err); r != "cvc-enumeration-valid" || !IsDatatypeVerdict(err) {
+		t.Errorf("ValidateLexical(enumerated, %q) = %v, want a cvc-enumeration-valid verdict", "8", err)
+	}
+	for _, st := range []*xsd.SimpleType{enumerated, outer} {
+		_, err := ValidateLexical(b, noSchema{}, st, "7", nil, assertionsUndecided{})
+		r, _ := xsderr.RuleOf(err)
+		if r != "cvc-enumeration-valid" || !IsFacetPrecondition(err) || IsDatatypeVerdict(err) {
+			t.Errorf("ValidateLexical(%s, %q) = %v, want a cvc-enumeration-valid facet-precondition fault", st.Name().Local, "7", err)
+		}
 	}
 }

@@ -4294,7 +4294,7 @@ func ctaPromote(v value.Value, from, to *xsd.SimpleType, env ctaEnv) ctaItem {
 // type to: to is from itself, or an ancestor of from on its {base type
 // definition} chain with no type from from up to but excluding to carrying a
 // [value.Mapping] of its own in env.backend. A value's representation is its
-// nearest mapped ancestor's (value.Backend's nearest-mapped-ancestor rule,
+// nearest mapped ancestor's (package value's nearest-mapped-ancestor rule,
 // which value.ValidateLexical applies), so a mapped type between the two —
 // xs:int under a backend that maps it — means v is in a representation to's
 // values are not, and the conversion renders it. An unwalkable chain reports
@@ -4324,7 +4324,7 @@ func ctaRepresents(from, to *xsd.SimpleType, env ctaEnv) bool {
 // backend's capacity, and a value whose type can reach one does not carry it.
 //
 // The mapping is the nearest one on from's {base type definition} chain, from
-// itself included, which is the mapping that produced v (value.Backend's
+// itself included, which is the mapping that produced v (package value's
 // nearest-mapped-ancestor rule, which value.ValidateLexical applies).
 // [value.Mapping] is keyed by name, so an anonymous or user-derived from
 // reaches its builtin ancestor's. A mapping whose Canonical is nil, or errors
