@@ -1171,12 +1171,10 @@
 //     enumeration of at least one member, where no basic member is over bool
 //     or xs:dayTimeDuration's or xs:yearMonthDuration's datatype struct,
 //     whose chains have no enumeration stage, each member mapping, as the
-//     union's fast function (below) reads it, to a form the enumeration stage
-//     of each basic member of its {primitive type definition} admits: a
-//     canonical integer over a sized integer or big.Int, a canonical decimal
-//     over big.Rat, any string over string, and over any other Go type a
-//     form the basic member's governing mapping parses and renders back by
-//     its own Canonical with no error; or
+//     union's fast function (below) reads it, to a form that, over the Go
+//     type of each basic member of its {primitive type definition}, the
+//     sentence below on an enumeration's members admits, under that basic
+//     member's governing mapping where it names the type's own; or
 //   - a complex type with no {assertions} (cvc-complex-type clause 6), whose
 //     {attribute uses}, none or any number, each have no effective value
 //     constraint and a declaration outside the XML Schema Instance namespace

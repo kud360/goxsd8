@@ -3175,19 +3175,13 @@ func (c listRoot) decodeSource(n, item, parse string) (string, []string) {
 // chain of its i-th variant mapped by the function variants[i] and, where its
 // members hold a form, its enumerationChain by enumerations[i], "" where they
 // hold none, and c's patterns held by the variables patterns names, in order.
-// It maps the lexical by each variant's function in basic-member order: the
-// first whose error is nil is the ·active basic member·'s (Datatypes §4.1.4
-// clause 2.3), and decodeN then matches the lexical, normalized by that
-// variant's whiteSpace stage, against each of patterns (clause 1,
-// cvc-pattern-valid), and tests its value by that variant's enumeration
-// function, or, where c's type has an enumeration facet and that variant has
-// none, fails it (clause 3, cvc-enumeration-valid), returning N's zero value
-// and the error of the first it fails, and otherwise that value as its
-// variant; a function whose error has an *xsderr.Error in its chain is a
-// member that does not accept the lexical, and decodeN tries the next, but
-// any other error is returned as it is, and every variant failing so returns
-// an error charging cvc-datatype-valid clause 2.3. No stage of a chosen
-// variant moves on to a later one.
+// decodeN runs them in the order, and on the errors, the package doc's "# The
+// Emitter seam" states for a union's fast function: a variant whose function
+// returns a nil error is chosen, a pattern matches the lexical as its
+// whiteSpace stage normalizes it, and a variant of no enumeration function,
+// where c's type has an enumeration facet, fails it, charging
+// cvc-enumeration-valid; a value every variant's function rejects is charged
+// cvc-datatype-valid clause 2.3; and a failure returns N's zero value.
 func (c unionRoot) unionSource(n string, variants, enumerations, patterns []string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n\tvar zero %[2]s\n", c.header, n)
@@ -4749,20 +4743,17 @@ func facetedMember(schema *xsd.Schema, st *xsd.SimpleType) (bool, error) {
 // members whose ·primitive· is members[i]'s, so that a value of variant i
 // matches a member read in its own ·primitive· value space as codec's runtime
 // path reads both (Datatypes §2.2.1, §2.2.2, §4.3.5.4). Each member is read
-// under its own ·active basic member·, the first of members the ValidDefault
-// of value.NewValueSpace(b) decides it valid against, as src-enumeration-value
-// reads a member under the union: its lexical normalized by
-// value.ApplyWhiteSpace under that member, mapped by the Parse of the mapping
-// b gives that member's {primitive type definition}, and folded by that
-// mapping's Canonical, as package value's readAtomic reads it; the form is
-// then each variant's of that primitive, admitted by the test
-// enumerationChain's stage type sets it: a canonical integer, a canonical
-// decimal, any string, or, for a stage mapping forms through the variant's
-// Emitter, parsedBy's test of the variant's own governing mapping. Its
-// Condition, the zero one where it folds every member, is the first failing
-// test's where f has no member, which no schema document yields, where a
-// variant's chain has no enumeration stage, where a member's validity is
-// undecided or no member accepts it, where its primitive has no mapping or
+// as the package doc's "# The Emitter seam" states, its active basic member
+// asked by value.NewValueSpace(b)'s ValidDefault, its lexical normalized by
+// value.ApplyWhiteSpace and its {primitive type definition}'s mapping taken
+// from b; the form is then each variant's of that primitive, admitted by the
+// test enumerationChain's stage type sets it: a canonical integer, a
+// canonical decimal, any string, or, for a stage mapping forms through the
+// variant's Emitter, parsedBy's test of the variant's own governing mapping.
+// Its Condition, the zero one where it folds every member, is the first
+// failing test's where f has no member, which no schema document yields,
+// where a variant's chain has no enumeration stage, where a member's validity
+// is undecided or no member accepts it, where its primitive has no mapping or
 // that mapping no Canonical, where that mapping refuses it or its Canonical
 // refuses its value, or where a variant's stage does not admit its form: that
 // declines the fast function, never fails Generate, since codec.Decode, not
