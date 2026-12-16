@@ -1855,7 +1855,7 @@ func scoreLiterals(c caseSpec, observed literalOutcome) Status {
 
 // mustNotBePreconditionOrDecline converts this lane's applicability OWNERSHIP
 // from prose into an executed assertion, and refuses the two non-verdicts no
-// synthesized type of this lane can produce: a facet-pipeline precondition
+// synthesized type of this lane may produce: a facet-pipeline precondition
 // fault (value.IsFacetPrecondition) and an assertions-facet decline
 // (value.IsAssertionDeclined). nil and a verdict pass, and so does a type
 // fault, the third non-verdict class value.IsDatatypeVerdict excludes: a
