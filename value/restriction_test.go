@@ -326,10 +326,13 @@ func TestBoundMembershipImpliesRestriction(t *testing.T) {
 	triples := 0
 	for _, derived := range boundKinds {
 		for _, base := range boundKinds {
-			for _, ord := range []Ordering{Less, Equal, Greater} {
+			for _, o := range []struct {
+				ord  Ordering
+				name string
+			}{{Less, "Less"}, {Equal, "Equal"}, {Greater, "Greater"}} {
 				triples++
-				_, violates := boundRestrictionViolates(derived, base, ord)
-				carveOut := derived == base && ord == Equal &&
+				_, violates := boundRestrictionViolates(derived, base, o.ord)
+				carveOut := derived == base && o.ord == Equal &&
 					(base == xsd.FacetMaxExclusive || base == xsd.FacetMinExclusive)
 				if carveOut {
 					if violates {
@@ -337,9 +340,9 @@ func TestBoundMembershipImpliesRestriction(t *testing.T) {
 					}
 					continue
 				}
-				excluded := boundFacet{kind: base}.violates(ord)
+				excluded := boundFacet{kind: base}.violates(o.ord)
 				if excluded && !violates {
-					t.Errorf("boundRestrictionViolates(%s, %s, %v) = false, but the base %s bound excludes the {value}", derived, base, ord, base)
+					t.Errorf("boundRestrictionViolates(%s, %s, %s) = false, but the base %s bound excludes the {value}", derived, base, o.name, base)
 				}
 			}
 		}
