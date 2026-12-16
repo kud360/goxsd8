@@ -1844,7 +1844,7 @@ type durationStage interface {
 func (durationBound) isDurationStage()     {}
 func (mappedEnumeration) isDurationStage() {}
 
-// stagesOf returns stages, a binary, float, temporal or duration chain's, as the mappedStages
+// stagesOf returns stages, a binary, float, temporal, stamp or duration chain's, as the mappedStages
 // renderFast's mapped renders the variables of.
 func stagesOf[S mappedStage](stages []S) []mappedStage {
 	out := make([]mappedStage, len(stages))
@@ -1854,7 +1854,7 @@ func stagesOf[S mappedStage](stages []S) []mappedStage {
 	return out
 }
 
-// mappedStage is one stage a binary, float, temporal or duration chain runs on
+// mappedStage is one stage a binary, float, temporal, stamp or duration chain runs on
 // v, the value the Emitter's function returned, at its {facets} position among
 // the others: an octetLimit, a floatBound, a mappedEnumeration, an
 // instantBound, an instantEnumeration or a durationBound. It is a capability,
@@ -2447,8 +2447,8 @@ func importName(path string) string {
 // once, as its own function; and, for each distinct leaf of an elementOnly's, a choiceContent's, a nestedVariety's or an
 // emptyContent's member or of a listRoot's item that is not bare and that a rendered decode function calls, its stages and that
 // function, once, as its own staged function; each distinct pattern of a rendered chain, once, as a variable of its own; and each
-// distinct bound of a rendered chain's temporal, float or duration stages, and each distinct member list of its binary, float,
-// temporal or duration stages, once, as a variable of its own. One allocator names the last five kinds: it first reserves each
+// distinct bound of a rendered chain's temporal, stamp, float or duration stages, and each distinct member list of its binary, float,
+// temporal, stamp or duration stages, once, as a variable of its own. One allocator names the last five kinds: it first reserves each
 // simpleRoot's and listRoot's decodeN, and each decodeN of a match of a wildcardContent whose DecodeN is rendered, then names a
 // nestedVariety's decode function decodeT, T its type, an Emit function parseN, an EmitAppend function canonicalN, a staged
 // function decodeNF, a pattern variable patternN, a bound variable boundN and a member list variable membersN, of a simpleRoot's
@@ -2461,14 +2461,14 @@ func importName(path string) string {
 // stores a pointed leafChild's or attributeUse's value, rawElement, formatted with raw, the names the walk claimed for the
 // raw-content structs, where a wildcardContent's is, nextItem and countItems where a listRoot's decodeN is, the pattern rule where
 // a rendered chain has integer stages or a rendered listRoot or chain has patterns, integerPattern where a rendered chain has
-// integer stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float, temporal or
+// integer stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float, temporal, stamp or
 // duration chain a bound, compareInteger where an integer chain has one and compareDecimal where a decimal chain does, instant
-// where a chain has temporal stages, a listRoot whose item is a date or time datatype struct an enumeration, or a duration chain a
-// bound, temporalValue and compareInstant where one of the first two is, compareDuration where the last is, countDigits and the
-// digits rules where a rendered chain has a digits stage, collapseWhiteSpace where a rendered chain's whiteSpace is collapse or the
-// decodeN of a listRoot that has patterns is rendered, replaceWhiteSpace where a rendered chain's whiteSpace is replace, and
-// isWhiteSpace where an elementOnly's, a choiceContent's or a wildcardContent's DecodeN, a listRoot's decodeN, collapseWhiteSpace
-// or replaceWhiteSpace is. Its error is a Go source fault.
+// where a chain has temporal stages or stamp stages that are not empty, a listRoot whose item is a date or time datatype struct an
+// enumeration, or a duration chain a bound, temporalValue and compareInstant where one of the first two is, compareDuration where the
+// last is, countDigits and the digits rules where a rendered chain has a digits stage, collapseWhiteSpace where a rendered chain's
+// whiteSpace is collapse or the decodeN of a listRoot that has patterns is rendered, replaceWhiteSpace where a rendered chain's
+// whiteSpace is replace, and isWhiteSpace where an elementOnly's, a choiceContent's or a wildcardContent's DecodeN, a listRoot's
+// decodeN, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw rawNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	// rendered reports whether f's DecodeN is rendered, the one test the
@@ -2870,7 +2870,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// call: the pattern rule where an integer chain, or a listRoot or chain
 	// with patterns, is rendered, integerPattern where an integer chain
 	// is, the bound rules where a chain's value stage calls a comparison or
-	// a float, temporal or duration chain has a bound stage, each comparison
+	// a float, temporal, stamp or duration chain has a bound stage, each comparison
 	// where one does, instant where timed or durationCompared holds,
 	// temporalValue and compareInstant where timed does, compareDuration
 	// where durationCompared does, and countDigits and its rules where one
