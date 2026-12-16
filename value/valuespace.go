@@ -230,14 +230,19 @@ func (vs valueSpace) ValidDefault(r xsd.TypeResolver, t *xsd.SimpleType, vc xsd.
 // example, is covered by float, double and precisionDecimal, which equate every
 // pair of decimal literals that denote one value.
 //
-// For every other t, both sides are validated against t itself, so no
+// For an atomic t, both sides are validated against t itself, so no
 // shared-mapping search is needed (contrast values, which compares two
 // DIFFERENT types' constraints): one type fixes one governing mapping and one
 // whiteSpace mode, and running each side through the whole pipeline is what
 // makes the comparison a VALUE-space one — String Valid (§3.16.4) clause 1
 // normalizes, clause 2 maps, and only then is there an ·actual value· to
 // compare. A lexical comparison in its place would report "1" and "01" as
-// different xs:integers.
+// different xs:integers. A union or list t may parse the two sides, or their
+// list items, under different mappings — each under its ·active basic member·'s
+// where t or its {item type definition} is a union — so the two are compared
+// as their atomic values read in their ·primitive· value spaces, values of
+// different primitives being NOT-same (Datatypes §2.2.1, §2.2.2), and a side
+// that cannot be read there is undecided.
 //
 // The two sides are parsed under DIFFERENT contexts, and that asymmetry is the
 // point: ctx is the instance's, resolving a QName lexical against the namespace
@@ -283,13 +288,29 @@ func ConstraintMatches(b Backend, r xsd.TypeResolver, t *xsd.SimpleType, lexical
 	if t.IsSpecial() {
 		return specialMatches(b, t, t, lexical, ctx, vc.LexicalForm(), ConstraintContext(vc), equalOrIdentical)
 	}
-	av, err := ValidateLexical(b, r, t, lexical, ctx, a)
+	av, basicA, err := validateLexical(b, r, t, lexical, ctx, a)
 	if err != nil {
 		return false, false
 	}
-	cv, err := ValidateLexical(b, r, t, vc.LexicalForm(), ConstraintContext(vc), a)
+	cv, basicC, err := validateLexical(b, r, t, vc.LexicalForm(), ConstraintContext(vc), a)
 	if err != nil {
 		return false, false
+	}
+	variety, err := t.Variety(r)
+	if err != nil {
+		return false, false
+	}
+	switch variety.(type) {
+	case xsd.Union, xsd.List:
+		ar, err := readPrimitive(b, r, basicA, lexical, ctx, a)
+		if err != nil {
+			return false, false
+		}
+		cr, err := readPrimitive(b, r, basicC, vc.LexicalForm(), ConstraintContext(vc), a)
+		if err != nil {
+			return false, false
+		}
+		return samePrimitive(ar, cr)
 	}
 	return equalOrIdentical(av, cv)
 }
@@ -500,12 +521,12 @@ func ConstraintContext(vc xsd.ValueConstraint) Context {
 // ·derived· from G's, so a general xs:decimal and a specific xs:integer routinely
 // meet here.
 //
-// The widest-space rule (doc.go, backend.go) is what makes such a pair
-// comparable at all: a derived type without its own mapping is governed by its
-// nearest mapped ancestor's, so xs:integer and xs:byte both resolve to whatever
-// governs them upward, and Datatypes §2.2.1's own note settles the semantics —
-// "'+2', treated as a decimal, '+2', treated as an integer, and '+2', treated as
-// a byte, all denote the same value. They are not only equal but identical."
+// The widest-space rule (doc.go) is what makes such a pair comparable at all: a
+// derived type without its own mapping is governed by its nearest mapped
+// ancestor's, so xs:integer and xs:byte both resolve to whatever governs them
+// upward, and Datatypes §2.2.1's own note settles the semantics — "'+2', treated
+// as a decimal, '+2', treated as an integer, and '+2', treated as a byte, all
+// denote the same value. They are not only equal but identical."
 //
 // When the two sides resolve to DIFFERENT governing types the comparison is
 // refused. That is not conservatism, it is §2.2.1/§2.2.2's own rule: "values
@@ -572,11 +593,12 @@ func governingType(b Backend, r xsd.TypeResolver, node *xsd.SimpleType) (*xsd.Si
 }
 
 // GoverningMapping returns the [Mapping] that governs an atomic st's values,
-// the one the [Backend] doc names. ok is true exactly when st's {variety} is
-// atomic and b maps st or a type on its {base type definition} chain; a list, a
-// union, an absent {variety} or an unmapped chain answers false with the zero
-// Mapping. err is a fault reading st's {variety} or base chain, never a verdict
-// about any literal, so [IsDatatypeVerdict] reports false for it.
+// the one the package doc's "The widest-space rule" names. ok is true exactly
+// when st's {variety} is atomic and b maps st or a type on its {base type
+// definition} chain; a list, a union, an absent {variety} or an unmapped chain
+// answers false with the zero Mapping. err is a fault reading st's {variety} or
+// base chain, never a verdict about any literal, so [IsDatatypeVerdict] reports
+// false for it.
 func GoverningMapping(b Backend, r xsd.TypeResolver, st *xsd.SimpleType) (m Mapping, ok bool, err error) {
 	s, ok, err := governingType(b, r, st)
 	if err != nil {
@@ -592,7 +614,7 @@ func GoverningMapping(b Backend, r xsd.TypeResolver, st *xsd.SimpleType) (m Mapp
 // BoundFacetValue returns the {value} of ef, a minInclusive, maxInclusive,
 // minExclusive or maxExclusive facet in st's {facets}, parsed in the value
 // space of the type that declares ef, and the [Mapping] that parsed it: that
-// type's governing mapping, as the widest-space rule in the [Backend] doc
+// type's governing mapping, as the package doc's "The widest-space rule"
 // names it. The declaring type is the type nearest st on st's {base type
 // definition} chain, st included, whose {name} is ef's
 // [xsd.EffectiveFacet.Declaring]; where that {name} is absent it is the
@@ -760,11 +782,11 @@ func identical(a, b Value) (same, decided bool) {
 // same" from "not comparable" can.
 //
 // It is the ONE encoding of that union in this package (STYLE T4): enumeration
-// matching (cvc-enumeration-valid §4.3.5.4, enumMatch), the Structures
-// value-constraint clauses (loc-testSubP 4.2/5.2.2, via
-// valueSpace.EqualOrIdentical) and the instance-time fixed-value agreement
-// (cvc-attribute cl.4 / cvc-au, via [ConstraintMatches]) all read it, and none
-// re-derives it.
+// matching (cvc-enumeration-valid §4.3.5.4, enumMatch, and samePrimitive for a
+// union or list type), the Structures value-constraint clauses (loc-testSubP
+// 4.2/5.2.2, via valueSpace.EqualOrIdentical) and the instance-time
+// fixed-value agreement (cvc-attribute cl.4 / cvc-au, via [ConstraintMatches])
+// all read it, and none re-derives it.
 func equalOrIdentical(a, b Value) (same, decided bool) {
 	id, hasIdentical := a.(Identical)
 	if hasIdentical && id.Identical(b) {
@@ -775,4 +797,164 @@ func equalOrIdentical(a, b Value) (same, decided bool) {
 		return true, true
 	}
 	return false, hasIdentical || hasEq
+}
+
+// primitiveItem is one atomic value read in the value space of its type's
+// {primitive type definition}, named by that primitive's {name}, which is
+// unique among the ·primitive· datatypes.
+type primitiveItem struct {
+	primitive xsd.QName
+	v         Value
+}
+
+// primitiveRead is a value read as its atomic values, each in the value space
+// of its own ·primitive·: one item for an atomic value, one per item for a list
+// value. list keeps a list of one apart from an atomic value, as listValue's
+// SCOPE note does. atomicRead and listRead are its only constructors.
+type primitiveRead struct {
+	items []primitiveItem
+	list  bool
+}
+
+// atomicRead is the read of an atomic value.
+func atomicRead(item primitiveItem) primitiveRead {
+	return primitiveRead{items: []primitiveItem{item}}
+}
+
+// listRead is the read of a list value, item by item.
+func listRead(items []primitiveItem) primitiveRead {
+	return primitiveRead{items: items, list: true}
+}
+
+// value is the read as one Value: the item's value for an atomic read, and a
+// listValue of the items' values for a list read, so equalOrIdentical decides
+// it on listValue's terms.
+func (p primitiveRead) value() Value {
+	if !p.list {
+		return p.items[0].v
+	}
+	items := make([]Value, len(p.items))
+	for i, item := range p.items {
+		items[i] = item.v
+	}
+	return listValue{items: items}
+}
+
+// samePrimitive is equalOrIdentical over two values read in their ·primitive·
+// value spaces, for a comparison made under a union or list type: an
+// enumeration's, which the package doc's "The widest-space rule" states, or
+// [ConstraintMatches]'. A list and an atomic value, two lists of different
+// lengths, and any item pair of two different primitives are NOT-same, decided:
+// values of different primitives are "artificially distinct" and "artificially
+// unequal" (Datatypes §2.2.1, §2.2.2). Otherwise the two are compared as
+// equalOrIdentical compares them, each item by its own primitive's relations,
+// whichever derived type parsed it.
+func samePrimitive(a, b primitiveRead) (same, decided bool) {
+	if a.list != b.list || len(a.items) != len(b.items) {
+		return false, true
+	}
+	for i := range a.items {
+		if a.items[i].primitive != b.items[i].primitive {
+			return false, true
+		}
+	}
+	return equalOrIdentical(a.value(), b.value())
+}
+
+// readPrimitive reads lexical, a literal st accepts, as its atomic values in
+// their ·primitive· value spaces, by st's {variety}:
+//
+//   - a union reads lexical under the ·active basic member· its dispatch picks
+//     (dispatchUnion, Datatypes §4.1.4 clause 2.3), never through
+//     validateLexical(st), whose enumeration facet would read again;
+//   - a list reads each item of its whiteSpace-normalized lexical under the
+//     basic type validateLexical decides it against the {item type definition}
+//     (§4.1.4 clause 2.2);
+//   - an atomic type reads its whiteSpace-normalized lexical with the mapping
+//     b supplies for its {primitive type definition}.
+//
+// Every error is returned as the step produced it: a dispatch or item
+// rejection, or a fault of the primitive step (readAtomic). Each caller states
+// what it makes of one.
+func readPrimitive(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, lexical string, ctx Context, a AssertionEvaluator) (primitiveRead, error) {
+	variety, err := st.Variety(r)
+	if err != nil {
+		return primitiveRead{}, err
+	}
+	switch variety.(type) {
+	case xsd.Union:
+		members, err := st.Members(r)
+		if err != nil {
+			return primitiveRead{}, err
+		}
+		_, basic, err := dispatchUnion(b, r, members, lexical, ctx, a)
+		if err != nil {
+			return primitiveRead{}, err
+		}
+		return readPrimitive(b, r, basic, lexical, ctx, a)
+	case xsd.List:
+		return readList(b, r, st, lexical, ctx, a)
+	}
+	item, err := readAtomic(b, r, st, lexical, ctx)
+	if err != nil {
+		return primitiveRead{}, err
+	}
+	return atomicRead(item), nil
+}
+
+// readList is readPrimitive's list arm.
+func readList(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, lexical string, ctx Context, a AssertionEvaluator) (primitiveRead, error) {
+	normalized, err := ApplyWhiteSpace(r, st, lexical)
+	if err != nil {
+		return primitiveRead{}, err
+	}
+	itemType, err := st.Item(r)
+	if err != nil {
+		return primitiveRead{}, err
+	}
+	tokens := strings.FieldsFunc(normalized, func(c rune) bool { return c == ' ' })
+	items := make([]primitiveItem, 0, len(tokens))
+	for _, tok := range tokens {
+		_, basic, err := validateLexical(b, r, itemType, tok, ctx, a)
+		if err != nil {
+			return primitiveRead{}, err
+		}
+		item, err := readAtomic(b, r, basic, tok, ctx)
+		if err != nil {
+			return primitiveRead{}, err
+		}
+		items = append(items, item)
+	}
+	return listRead(items), nil
+}
+
+// readAtomic reads lexical, accepted by the atomic type st, in the value space
+// of st's {primitive type definition}: normalized by st's whiteSpace, then
+// mapped by the Parse b supplies for that primitive. Its failures are the
+// faults ValidateLexical's list of precondition states names for a union or
+// list type's enumeration, and none is a verdict about lexical, which st
+// already accepted.
+func readAtomic(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, lexical string, ctx Context) (primitiveItem, error) {
+	normalized, err := ApplyWhiteSpace(r, st, lexical)
+	if err != nil {
+		return primitiveItem{}, err
+	}
+	primitive, err := st.Primitive(r)
+	if err != nil {
+		return primitiveItem{}, err
+	}
+	if primitive == nil {
+		return primitiveItem{}, typeFault(xsderr.New(ruleCvcDatatypeValid, xsderr.Loc{},
+			"%s has no {primitive type definition} to read %q in, which cvc-datatype-valid clause 2.1 maps an atomic literal through", simpleTypeLabel(st.Name()), normalized))
+	}
+	m, ok := b.Mapping(primitive.Name())
+	if !ok {
+		return primitiveItem{}, typeFault(xsderr.New(ruleCvcDatatypeValid, xsderr.Loc{},
+			"%s, the {primitive type definition} of %s, has no backend mapping to read %q in, which cvc-datatype-valid clause 2.1 maps an atomic literal through", simpleTypeLabel(primitive.Name()), simpleTypeLabel(st.Name()), normalized))
+	}
+	v, err := m.Parse(normalized, ctx)
+	if err != nil {
+		return primitiveItem{}, typeFault(err)
+	}
+	return primitiveItem{primitive: primitive.Name(), v: v}, nil
 }

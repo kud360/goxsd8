@@ -73,7 +73,12 @@
 //     chain, are compared in the value space of the type that DECLARES the
 //     facet, parsed by that type's governing mapping (its own, or its nearest
 //     mapped ancestor's — ultimately the primitive's, which is always the
-//     widest);
+//     widest). A union or list declaring type may parse a member and the
+//     candidate, or their list items, under different mappings — each under
+//     its ·active basic member·'s where that type or its {item type
+//     definition} is a union — so its enumeration compares each atomic value
+//     in the value space of that value's ·primitive· (Datatypes §2.2.1,
+//     §2.2.2);
 //   - schema-build restriction checks (a derived facet must narrow the
 //     base's) always run in the base's space;
 //   - only after the wider-space checks pass is the derived mapping's Parse
@@ -108,16 +113,13 @@
 // stand in for it.
 //
 // One member of the fault class has a predicate of its own, because two sites
-// need to know WHICH fault: a type may reach [ValidateLexical] carrying a facet
-// that is not applicable to it at all (cos-applicable-facets §4.1.5) — a bound
-// facet on an unordered value space, a length facet on an unmeasurable one — or
-// with no usable whiteSpace mode where §3.16.7.4 guarantees one. Those are
-// distinguished by [IsFacetPrecondition] and charged to cos-applicable-facets or
-// [xsderr.RuleComponentInvariant] rather than to any cvc-* rule. Applicability
-// itself is the xsd.SimpleTypeRestrictionChecker capability's to enforce —
-// builtin.NewRestrictionChecker is the implementation, and a Schema finalized
-// with it installed has the whole class discharged for every simple type it
-// reaches.
+// need to know WHICH fault: the facet-pipeline precondition faults
+// [ValidateLexical] lists, which [IsFacetPrecondition] reports. Facet
+// applicability is the xsd.SimpleTypeRestrictionChecker capability's to enforce
+// — builtin.NewRestrictionChecker is the implementation, and a Schema finalized
+// with it installed has the inapplicable-facet and whiteSpace faults discharged
+// for every simple type it reaches; the third, a value a union or list type's
+// enumeration cannot read in its ·primitive· value space, is the backend's.
 //
 // The last stage is the one this package cannot run itself: an assertions
 // facet's {test}s are XPath 2.0 (cvc-assertions-valid, §4.3.13.3), and package

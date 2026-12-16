@@ -95,7 +95,7 @@ func TestScaleFacetCheckValue(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: newScaleFacet: %v", c.name, err)
 		}
-		got := sf.checkValue(c.v, "1.000")
+		got := sf.checkValue(checked{v: c.v, normalized: "1.000"})
 		if c.wantRule == "" {
 			if got != nil {
 				t.Errorf("%s: checkValue = %v, want accept", c.name, got)
@@ -196,7 +196,7 @@ func TestValueFacetCapabilityFaultsAreErrors(t *testing.T) {
 	// A bare Go string carries no capability at all, so every facet above faults on it.
 	const bare = "no capabilities"
 	for _, c := range cases {
-		got := c.facet.checkValue(bare, bare)
+		got := c.facet.checkValue(checked{v: bare, normalized: bare})
 		if got == nil {
 			t.Errorf("%s: checkValue = nil, want a %s precondition fault", c.name, c.missing)
 			continue
@@ -248,7 +248,7 @@ func TestFacetRejectionIsNotAPrecondition(t *testing.T) {
 	if err != nil {
 		t.Fatalf("newScaleFacet: %v", err)
 	}
-	rejection := sf.checkValue(scaled(3), "1.000")
+	rejection := sf.checkValue(checked{v: scaled(3), normalized: "1.000"})
 	if rejection == nil {
 		t.Fatal("checkValue(scale 3 under maxScale 2) = nil, want a cvc-maxScale-valid rejection")
 	}

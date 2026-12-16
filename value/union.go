@@ -10,12 +10,11 @@ import (
 
 // This file adds the union {variety} to the backend-generic pipeline: the member
 // dispatch that decides a union-variety *xsd.SimpleType end to end
-// (validateUnion/dispatchUnion) and the Mapping that exposes the same dispatch to
-// the facet-{value} parsing seam (unionMapping, reached through
-// governingMapping). Before this, governingMapping walked only the atomic base
-// chain and a union resolved to no mapping at all, so ValidateLexical on any
-// union-variety type returned "no backend mapping governs type"
-// (a cvc-datatype-valid error) regardless of instance validity.
+// (validateUnion/dispatchUnion) and the Mapping that exposes the same dispatch
+// through governingMapping (unionMapping). Before this, governingMapping walked
+// only the atomic base chain and a union resolved to no mapping at all, so
+// ValidateLexical on any union-variety type returned "no backend mapping governs
+// type" (a cvc-datatype-valid error) regardless of instance validity.
 //
 // Unlike list, union contributes NO value type. dv_list (§4.1.4 cl.2.2) builds a
 // genuinely new value — "the sequence consisting of the values..." — which is why
@@ -23,8 +22,8 @@ import (
 // Datatype Valid for L with respect to B", i.e. V IS the dispatched member's own
 // value, in that member's own value space, with that member's own capabilities. A
 // unionValue wrapper would be a second encoding of one fact (PRINCIPLES 5) and
-// would hide the very capabilities (Identical/Eq/Ordered/…) the union's own
-// enumeration facet has to compare through.
+// would hide the very capabilities (Identical/Eq/Ordered/…) every reader of V
+// compares through.
 //
 // Members are taken as DIRECT members, never a flattened membership: a member may
 // itself be a union (§3.16.1 std-member_type_definitions admits any ordinary
@@ -99,11 +98,14 @@ func validateUnion(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, rawLexical
 	}
 
 	// clause 3 (cvc-enumeration-valid, §4.3.5.4) on V, the dispatched member's own
-	// value: enumMatch compares through V's own identity/equality relations
-	// (§2.2.1/§2.2.2), which is what "equal or identical" means once the active
-	// member has fixed the value space.
+	// value. The enumeration's members may have been dispatched to other members,
+	// parsed under other mappings, so V is compared as read under member in its
+	// ·primitive· value space (primitiveEnumFacet, §2.2.1/§2.2.2).
+	c := checked{v: v, normalized: lexical, read: func() (primitiveRead, error) {
+		return readPrimitive(b, r, member, lexical, ctx, a)
+	}}
 	for _, vf := range valFacets {
-		if err := vf.checkValue(v, lexical); err != nil {
+		if err := vf.checkValue(c); err != nil {
 			return nil, nil, err
 		}
 	}
@@ -244,15 +246,16 @@ func activeBasicMember(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, rawLex
 // as a list does: Parse IS the dv_union dispatch (§4.1.4 cl.2.3) and returns the
 // ·active member type·'s own value verbatim.
 //
-// Its live call site is facet-{value} parsing, not instance validation. An
-// enumeration facet DECLARED on a union type has each of its {value} members
-// parsed through this mapping (newEnumFacet → declaringFacetSpace → facetValue),
-// which is precisely what src-enumeration-value (§4.3.5.3) requires — a member
-// literal must itself be Datatype Valid with respect to the type declaring the
-// facet, i.e. dispatched to some member of that union. Instance validation takes
-// validateUnion instead, because a Mapping cannot report WHICH basic member won
-// and the union's own pattern facet needs that member's whiteSpace normalization
-// (the dv_vfacets note).
+// governingMapping returns it so a union whose members b governs reads as
+// governed. Its Parse is reached only where a bound facet's {value} is parsed in
+// a union's space — newBoundFacet over a union declaring type and
+// CheckFacetRestriction's boundLimit over a union base — and so only for a
+// bound facet cos-applicable-facets (§4.1.5) does not admit on a union. Neither
+// an enumeration {value} member nor an instance literal is parsed through it,
+// because a Mapping cannot report WHICH basic member won: newEnumFacet reads a
+// union's members in their ·primitive· value spaces under the member each
+// dispatches to (readPrimitive), and validateUnion needs that member's whiteSpace
+// normalization for the union's own pattern facet (the dv_vfacets note).
 //
 // Canonical is deliberately nil, as in listMapping: a union value's canonical form
 // is the active member's, which this mapping cannot name having dropped the member

@@ -67,6 +67,19 @@ func TestFacetStageMessagesWhole(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewSimpleType(union of numeric): %v", err)
 	}
+	unmappedList, err := newCheckedSimpleType(xsderr.Loc{}, q("unmappedList"), listOf(unmapped), xsd.AnySimpleType(), []xsd.Facet{collapse}, nil)
+	if err != nil {
+		t.Fatalf("NewSimpleType(list of unmapped): %v", err)
+	}
+	enumeratedList, err := newCheckedSimpleType(xsderr.Loc{}, q("enumeratedList"), xsd.RestrictionDerivation{}, unmappedList,
+		[]xsd.Facet{xsd.NewEnumerationFacet([]xsd.EnumerationMember{xsd.NewEnumerationMember("1", nil, nil)})}, nil)
+	if err != nil {
+		t.Fatalf("NewSimpleType(enumerated list): %v", err)
+	}
+	unreadable := checked{normalized: "7", read: func() (primitiveRead, error) {
+		return primitiveRead{}, xsderr.New(ruleCvcDatatypeValid, xsderr.Loc{}, "%q is not in the primitive's lexical space", "7")
+	}}
+	primitiveEnum := primitiveEnumFacet{lexicals: []string{"1"}, origin: facetOrigin{declaring: q("enumeratedUnion")}}
 	bound := boundFacet{limit: intValue(1), lexical: "+1", kind: xsd.FacetMaxInclusive}
 	length := lengthFacet{limit: "2", kind: xsd.FacetLength}
 	digits := digitsFacet{limit: "3", kind: xsd.FacetTotalDigits}
@@ -85,30 +98,33 @@ func TestFacetStageMessagesWhole(t *testing.T) {
 		precondition, verdict, decline bool
 		msg                            string
 	}{
-		// facetPrecondition: the five checkValue sites open with the facet and the
-		// {value} the checker holds, newBoundFacet with the facet, its {value} and
-		// the type, effectiveWhiteSpace with the type.
-		{"bound facet, incapable candidate", bound.checkValue(bareCandidate, bareCandidate), ruleCosApplicableFacets, true, false, false,
+		// facetPrecondition: the five capability checkValue sites open with the
+		// facet and the {value} the checker holds, primitiveEnumFacet's with the
+		// candidate, newBoundFacet with the facet, its {value} and the type,
+		// effectiveWhiteSpace with the type.
+		{"union or list enumeration, candidate unreadable in its primitive space", primitiveEnum.checkValue(unreadable), ruleCvcEnumerationValid, true, false, false,
+			`"7" cannot be read in the value space of its ·primitive·, where the enumeration facet of the simple type {urn:t}enumeratedUnion compares it, so cvc-enumeration-valid cannot be decided: [cvc-datatype-valid] "7" is not in the primitive's lexical space`},
+		{"bound facet, incapable candidate", bound.checkValue(checked{v: bareCandidate, normalized: bareCandidate}), ruleCosApplicableFacets, true, false, false,
 			`the maxInclusive facet, whose {value} is "+1", is not applicable to the type of a candidate that is not Ordered (string), but cos-applicable-facets allows in {facets} only the facets applicable to the type`},
-		{"length facet, incapable candidate", length.checkValue(bareCandidate, bareCandidate), ruleCosApplicableFacets, true, false, false,
+		{"length facet, incapable candidate", length.checkValue(checked{v: bareCandidate, normalized: bareCandidate}), ruleCosApplicableFacets, true, false, false,
 			`the length facet, whose {value} is "2", is not applicable to the type of a candidate that is not Lengthed (string), but cos-applicable-facets allows in {facets} only the facets applicable to the type`},
-		{"digits facet, incapable candidate", digits.checkValue(bareCandidate, bareCandidate), ruleCosApplicableFacets, true, false, false,
+		{"digits facet, incapable candidate", digits.checkValue(checked{v: bareCandidate, normalized: bareCandidate}), ruleCosApplicableFacets, true, false, false,
 			`the totalDigits facet, whose {value} is "3", is not applicable to the type of a candidate that is not DigitCounted (string), but cos-applicable-facets allows in {facets} only the facets applicable to the type`},
-		{"scale facet, incapable candidate", scale.checkValue(bareCandidate, bareCandidate), ruleCosApplicableFacets, true, false, false,
+		{"scale facet, incapable candidate", scale.checkValue(checked{v: bareCandidate, normalized: bareCandidate}), ruleCosApplicableFacets, true, false, false,
 			`the maxScale facet, whose {value} is "-2", is not applicable to the type of a candidate that is not Scaled (string), but cos-applicable-facets allows in {facets} only the facets applicable to the type`},
-		{"explicitTimezone facet, incapable candidate", timezone.checkValue(bareCandidate, bareCandidate), ruleCosApplicableFacets, true, false, false,
+		{"explicitTimezone facet, incapable candidate", timezone.checkValue(checked{v: bareCandidate, normalized: bareCandidate}), ruleCosApplicableFacets, true, false, false,
 			`the explicitTimezone facet, whose {value} is "prohibited", is not applicable to the type of a candidate that is not TimezoneAware (string), but cos-applicable-facets allows in {facets} only the facets applicable to the type`},
 		// The value-facet verdicts open with the candidate, quoted as the
 		// whiteSpace-normalized lexical the caller passes (STYLE E5).
-		{"length facet, rejected candidate", length.checkValue(lengthStub(3), "abc"), ruleCvcLengthValid, false, true, false,
+		{"length facet, rejected candidate", length.checkValue(checked{v: lengthStub(3), normalized: "abc"}), ruleCvcLengthValid, false, true, false,
 			`"abc" has length 3, violating the length facet limit 2, which cvc-length-valid forbids`},
-		{"digits facet, rejected candidate", digits.checkValue(digitsStub{total: 4}, "1234"), ruleCvcTotalDigitsValid, false, true, false,
+		{"digits facet, rejected candidate", digits.checkValue(checked{v: digitsStub{total: 4}, normalized: "1234"}), ruleCvcTotalDigitsValid, false, true, false,
 			`"1234" has 4 totalDigits, exceeding facet limit 3, which cvc-totalDigits-valid forbids`},
-		{"scale facet, rejected candidate", scale.checkValue(scaled(0), "100"), ruleCvcMaxScaleValid, false, true, false,
+		{"scale facet, rejected candidate", scale.checkValue(checked{v: scaled(0), normalized: "100"}), ruleCvcMaxScaleValid, false, true, false,
 			`"100" has scale 0, violating the maxScale facet limit -2, which cvc-maxScale-valid forbids`},
-		{"explicitTimezone required, candidate with none", tzRequiredFacet.checkValue(timezoneStub(false), "2001-01-01"), ruleCvcExplicitTimezoneValid, false, true, false,
+		{"explicitTimezone required, candidate with none", tzRequiredFacet.checkValue(checked{v: timezoneStub(false), normalized: "2001-01-01"}), ruleCvcExplicitTimezoneValid, false, true, false,
 			`"2001-01-01" has no explicit timezone, but cvc-explicitTimezone-valid clause 1 requires one where the explicitTimezone facet is required`},
-		{"explicitTimezone prohibited, candidate with one", timezone.checkValue(timezoneStub(true), "2001-01-01Z"), ruleCvcExplicitTimezoneValid, false, true, false,
+		{"explicitTimezone prohibited, candidate with one", timezone.checkValue(checked{v: timezoneStub(true), normalized: "2001-01-01Z"}), ruleCvcExplicitTimezoneValid, false, true, false,
 			`"2001-01-01Z" has an explicit timezone, but cvc-explicitTimezone-valid clause 2 forbids one where the explicitTimezone facet is prohibited`},
 		{"bound facet, unordered {value}", validate(plainBackend{unordered.Name(): true}, unordered, assertionsUndecided{}), ruleCosApplicableFacets, true, false, false,
 			`the maxInclusive facet of the simple type {urn:t}unordered, whose {value} "5" parses to a string that is not Ordered, is not applicable to that type, but cos-applicable-facets allows in {facets} only the facets applicable to the type`},
@@ -149,6 +165,8 @@ func TestFacetStageMessagesWhole(t *testing.T) {
 			`the simple type {urn:t}u has no governing backend mapping, so the backend cannot decide cvc-datatype-valid for it`},
 		{"enumeration declared on an unmapped type", validate(plainBackend{}, enumerated, assertionsUndecided{}), ruleCvcEnumerationValid, false, false, false,
 			`the simple type {urn:t}enumerated, which declares the enumeration facet, has no governing backend mapping, so cvc-enumeration-valid cannot be decided against the facet's {value}`},
+		{"enumeration declared on a list of an unmapped item type", validate(plainBackend{}, enumeratedList, assertionsUndecided{}), ruleCvcEnumerationValid, false, false, false,
+			`the simple type {urn:t}enumeratedList, which declares the enumeration facet, has no governing backend mapping, so cvc-enumeration-valid cannot be decided against the facet's {value}`},
 		{"bound declared on an unmapped type", validate(plainBackend{}, bounded, assertionsUndecided{}), ruleCvcMinInclusiveValid, false, false, false,
 			`the simple type {urn:t}bounded, which declares the minInclusive facet, has no governing backend mapping, so cvc-minInclusive-valid cannot be decided against the facet's {value}`},
 		{"enumeration inherited from an unmapped type", validate(plainBackend{enumHeir.Name(): true}, enumHeir, assertionsUndecided{}), ruleCvcEnumerationValid, false, false, false,

@@ -126,15 +126,14 @@ func collapseSpace(s string) string {
 //
 // It is THE single whiteSpace resolution in this package: the instance-validation
 // stage reaches it through effectiveWhiteSpace, and facet-{value} parsing reaches
-// it directly (facets.go's declaringFacetSpace, restriction.go's
-// CheckFacetRestriction). It returns the ZERO whiteSpace — an invalid mode by
-// construction, see the iota+1 above — for every state in which no mode applies:
-// a nil st, no whiteSpace facet in force at all, a multi-valued whiteSpace facet,
-// or a {value} outside the §4.3.6.1 three-token domain. That single "no mode"
-// encoding is what lets facetValue leave a lexical unchanged without a second
-// comma-ok flag beside the mode (STYLE D3), and what lets effectiveWhiteSpace
-// decide, from st's {variety} alone, whether the absence is spec-mandated or a
-// construction bug.
+// it directly (facets.go's facetSpace, restriction.go's CheckFacetRestriction).
+// It returns the ZERO whiteSpace — an invalid mode by construction, see the
+// iota+1 above — for every state in which no mode applies: a nil st, no
+// whiteSpace facet in force at all, a multi-valued whiteSpace facet, or a {value}
+// outside the §4.3.6.1 three-token domain. That single "no mode" encoding is what
+// lets facetValue leave a lexical unchanged without a second comma-ok flag beside
+// the mode (STYLE D3), and what lets effectiveWhiteSpace decide, from st's
+// {variety} alone, whether the absence is spec-mandated or a construction bug.
 //
 // r resolves st's {base type definition} chain, which the §3.16.6.4 overlay
 // walks; an unresolvable hop is returned as an error rather than folded into the
