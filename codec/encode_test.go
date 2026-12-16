@@ -15,6 +15,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kud360/goxsd8/builtin/native"
 	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/codec/testdata/readme/order"
 	"github.com/kud360/goxsd8/internal/goshape"
@@ -5812,4 +5813,32 @@ func TestAppendAllInvalid(t *testing.T) {
 		got, err := appendChecked(t, pre, schemaOf(t, allIDSchema), strict.New(), rootName, allID{E: "i", Ref: "z"})
 		assessedCharge(t, got, err, "cvc-id", "1", `the id "z"`)
 	})
+}
+
+// TestAppendUnionFixedAcrossMembers pins heldTo's comparison of a union value
+// with a fixed {value} its dispatch sends to another member: num's xs:int
+// variant 1 is written "1", which xs:int decides, and the fixed {value} "1.0"
+// is xs:decimal's. native.New() maps the two to different Go values, but both
+// are in xs:decimal's value space, where they are one value (Datatypes §2.2.1,
+// §2.2.2), so Append writes it under either backend rather than invalidating
+// it by item 6, and 2, another value, is invalid under both.
+func TestAppendUnionFixedAcrossMembers(t *testing.T) {
+	schema := schemaOf(t, unionTypes+`<xs:element name="numf" type="s:num" fixed="1.0"/>`)
+	for _, b := range []struct {
+		name    string
+		backend value.Backend
+	}{{"strict", strict.New()}, {"native", native.New()}} {
+		t.Run(b.name, func(t *testing.T) {
+			out, err := appendChecked(t, nil, schema, b.backend, sname("numf"), unionNum(unionNumInt(1)), encodeUnionVariants...)
+			if err != nil {
+				t.Fatalf("Append(1) = %v, want it written", err)
+			}
+			if want := `<numf xmlns="urn:s">1</numf>`; string(out) != want {
+				t.Errorf("Append(1) wrote %s, want %s", out, want)
+			}
+			accepts(t, schema, out)
+			_, err = appendChecked(t, nil, schema, b.backend, sname("numf"), unionNum(unionNumInt(2)), encodeUnionVariants...)
+			invalidValue(t, err, `is written "2", whose value is neither equal nor identical to "1.0", the {value} of the fixed {value constraint}`)
+		})
+	}
 }

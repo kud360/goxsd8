@@ -37,6 +37,7 @@ import (
 var (
 	_ lexicalFacet = patternFacet{}
 	_ valueFacet   = enumFacet{}
+	_ valueFacet   = primitiveEnumFacet{}
 	_ valueFacet   = boundFacet{}
 	_ valueFacet   = digitsFacet{}
 	_ valueFacet   = lengthFacet{}
@@ -136,10 +137,10 @@ var errTypeFault = errors.New("value: a fault of the type or the backend, not a 
 // errFacetPrecondition is the sentinel every facet-pipeline PRECONDITION fault
 // wraps. The call sites that must tell such a fault apart from a validity verdict
 // (dispatchUnion, checkEnumerationRestriction) then test ONE fact instead of
-// matching a message or enumerating the two rule IDs the cohort spans —
-// cos-applicable-facets and xsderr.RuleComponentInvariant. It stays unexported,
-// reachable only through IsFacetPrecondition, so no consumer can reassign the
-// sentinel out from under those decisions.
+// matching a message or enumerating the rule IDs the cohort spans
+// (facetPrecondition). It stays unexported, reachable only through
+// IsFacetPrecondition, so no consumer can reassign the sentinel out from under
+// those decisions.
 //
 // It WRAPS errTypeFault rather than sitting beside it: a precondition fault is one
 // kind of type fault, so the narrow predicate and the wide one read one chain and
@@ -163,13 +164,11 @@ func typeFault(err error) error {
 }
 
 // facetPrecondition builds the *xsderr.Error for a facet-pipeline PRECONDITION
-// fault: rule attributes it (ruleCosApplicableFacets for a facet paired with an
-// incapable value, xsderr.RuleComponentInvariant for the whiteSpace representation
-// invariant), and errFacetPrecondition, set as its Err, makes it discriminable
-// through IsFacetPrecondition without any caller parsing a message. The sentinel
-// rides the chain only: Msg is the formatted fact alone, opening with the
-// offending item, never with the sentinel's text (STYLE E5), which xsderr.Wrap
-// would copy in.
+// fault: rule attributes it, as ValidateLexical's list of the states names
+// each, and errFacetPrecondition, set as its Err, makes it discriminable through
+// IsFacetPrecondition without any caller parsing a message. The sentinel rides the
+// chain only: Msg is the formatted fact alone, opening with the offending item,
+// never with the sentinel's text (STYLE E5), which xsderr.Wrap would copy in.
 //
 // It is the ONE construction site of the class (STYLE T4), which is also what keeps
 // the cohort greppable now that the sites no longer share a marker STRING: `grep
@@ -177,10 +176,10 @@ func typeFault(err error) error {
 //
 // loc locates the component at fault wherever the site holds it: newBoundFacet and
 // effectiveWhiteSpace both run at COMPILE time with st in hand, and both pass
-// st.Loc(). The five sites inside a valueFacet's checkValue pass the zero Loc
+// st.Loc(). The six sites inside a valueFacet's checkValue pass the zero Loc
 // instead, and deliberately — a compiled checker holds the facet's own {value} and
 // its kind, never a reference back to the *xsd.SimpleType it was built for, and no
-// caller re-supplies one — so five of this class's seven members ship
+// caller re-supplies one — so six of this class's eight members ship
 // location-less. That is stated rather than left silent (STYLE E3), because the
 // class is ABOUT a component: the fix is to carry the declaring type's Loc on each
 // checker, not to invent one at the check site.
@@ -189,15 +188,16 @@ func facetPrecondition(rule xsderr.Rule, loc xsderr.Loc, format string, args ...
 }
 
 // IsFacetPrecondition reports whether err is a facet-pipeline PRECONDITION fault
-// — a fault in the *[xsd.SimpleType] handed to [ValidateLexical], not a verdict
-// about the literal validated against it. [ValidateLexical] enumerates the exact
-// states that produce one and why each is the caller's rather than the schema's.
+// — a fault in the *[xsd.SimpleType] handed to [ValidateLexical] or in the
+// [Backend] reading it, not a verdict about the literal validated against it.
+// [ValidateLexical] enumerates the exact states that produce one and why each is
+// the caller's rather than the schema's.
 //
 // Test it before reading any [ValidateLexical] error as a validity verdict: a
 // caller that charges such a fault as "this literal is invalid" turns its own
 // construction bug into a false rejection of a valid schema or instance. The
-// [xsderr.Rule] the error carries says which fault it is (cos-applicable-facets or
-// [xsderr.RuleComponentInvariant], reachable through [xsderr.RuleOf]); this
+// [xsderr.Rule] the error carries, reachable through [xsderr.RuleOf], says which
+// fault it is, as [ValidateLexical]'s list of the states names each; this
 // predicate says only that it is one of them, which is the question every caller
 // deciding validity actually has.
 func IsFacetPrecondition(err error) bool {
@@ -312,7 +312,7 @@ func IsDatatypeVerdict(err error) bool {
 //
 // A VIOLATED PRECONDITION is returned as an *xsderr.Error that
 // [IsFacetPrecondition] reports true for — never as a panic, and never as a
-// validity verdict. There are exactly two such states:
+// validity verdict. There are exactly three such states:
 //
 //   - a value facet paired with a value lacking the CAPABILITY that facet needs: a
 //     bound facet on a value that is not [Ordered], a length facet on one that is
@@ -330,8 +330,15 @@ func IsDatatypeVerdict(err error) bool {
 //     outright that "there are no Validation Rules associated with whiteSpace", and
 //     the state it names is a representation invariant of the component rather than
 //     any numbered clause (effectiveWhiteSpace).
+//   - a union or list st whose enumeration facet cannot read the literal's value in
+//     the value space of its ·primitive·, where it compares that value with the
+//     facet's {value} (Datatypes §2.2.1, §2.2.2): the member or item type that
+//     accepted it has no {primitive type definition}, b maps none, or the
+//     primitive's mapping rejects a literal a narrower mapping on that type's
+//     chain accepted, as an [Override] narrowing a primitive can. That is charged
+//     to cvc-enumeration-valid, which it leaves undecided.
 //
-// Neither says anything about rawLexical, so a caller that charges one as a
+// None says anything about rawLexical, so a caller that charges one as a
 // validity verdict converts its own construction bug into a FALSE REJECT of a valid
 // schema or instance. Inside this package the two deciders that need to know WHICH
 // fault discriminate it: dispatchUnion aborts the member scan instead of folding
@@ -505,8 +512,11 @@ func validateLexical(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, rawLexic
 	}
 
 	// value-facet stage: enumeration/bounds/digits/length on the parsed value.
+	c := checked{v: v, normalized: lexical, read: func() (primitiveRead, error) {
+		return readPrimitive(b, r, st, lexical, ctx, a)
+	}}
 	for _, vf := range valFacets {
-		if err := vf.checkValue(v, lexical); err != nil {
+		if err := vf.checkValue(c); err != nil {
 			return nil, nil, err
 		}
 	}
@@ -552,7 +562,8 @@ func validateLexical(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, rawLexic
 // the [AssertionEvaluator] decides — but returned, in effective-facet order, for
 // the assertions stage (checkAssertions) that runs after every value facet. a is
 // threaded to the enumeration and bound facets, whose {value}s a list or union
-// declaring type parses through the full pipeline (declaringFacetSpace).
+// declaring type parses through the full pipeline (readPrimitive for an
+// enumeration, declaringFacetSpace for a bound).
 func compile(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, a AssertionEvaluator) ([]lexicalFacet, []valueFacet, []xsd.Facet, error) {
 	var lexFacets []lexicalFacet
 	var valFacets []valueFacet
@@ -813,37 +824,57 @@ func governingNode(b Backend, r xsd.TypeResolver, node *xsd.SimpleType) (*xsd.Si
 //
 // a is governingMapping's, read only for a list or union declaring type.
 func declaringFacetSpace(b Backend, r xsd.TypeResolver, leaf *xsd.SimpleType, declaring xsd.QName, a AssertionEvaluator) (m Mapping, ws whiteSpace, ok bool, err error) {
+	s, ok, err := declaringType(r, leaf, declaring)
+	if err != nil || !ok {
+		return Mapping{}, 0, false, err
+	}
+	return facetSpace(b, r, s, a)
+}
+
+// declaringType finds the type named declaring on leaf's base chain, leaf
+// included, matched by QName as declaringFacetSpace states; ok is false where
+// no type on the chain bears that name.
+func declaringType(r xsd.TypeResolver, leaf *xsd.SimpleType, declaring xsd.QName) (*xsd.SimpleType, bool, error) {
 	for s := leaf; s != nil; {
+		if s.Name() == declaring {
+			return s, true, nil
+		}
 		base, err := s.Base(r)
 		if err != nil {
-			return Mapping{}, 0, false, err
+			return nil, false, err
 		}
-		if s.Name() != declaring {
-			s = base
-			continue
-		}
-		m, ok, err := governingMapping(b, r, s, a)
-		if err != nil {
-			return Mapping{}, 0, false, err
-		}
-		if !ok {
-			return Mapping{}, 0, false, nil
-		}
-		ws, err := whiteSpaceInForce(r, base)
-		if err != nil {
-			return Mapping{}, 0, false, err
-		}
-		return m, ws, true, nil
+		s = base
 	}
-	return Mapping{}, 0, false, nil
+	return nil, false, nil
+}
+
+// facetSpace is declaringFacetSpace's answer for the declaring type s itself.
+func facetSpace(b Backend, r xsd.TypeResolver, s *xsd.SimpleType, a AssertionEvaluator) (m Mapping, ws whiteSpace, ok bool, err error) {
+	base, err := s.Base(r)
+	if err != nil {
+		return Mapping{}, 0, false, err
+	}
+	m, ok, err = governingMapping(b, r, s, a)
+	if err != nil {
+		return Mapping{}, 0, false, err
+	}
+	if !ok {
+		return Mapping{}, 0, false, nil
+	}
+	ws, err = whiteSpaceInForce(r, base)
+	if err != nil {
+		return Mapping{}, 0, false, err
+	}
+	return m, ws, true, nil
 }
 
 // facetValue turns a Constraining Facet's RAW {value} attribute string into a
-// member of the value space m governs, and is the ONLY place in this package a
-// facet {value} is parsed: newBoundFacet and newEnumFacet reach it at
-// instance-pipeline construction, restriction.go's boundLimit and
-// checkEnumerationRestriction at schema-construction restriction checking, and
-// BoundFacetValue for a caller outside this package.
+// member of the value space m governs. newBoundFacet and newAtomicEnumFacet
+// reach it at instance-pipeline construction, restriction.go's boundLimit at
+// schema-construction restriction checking, and BoundFacetValue for a caller
+// outside this package. A union or list type's enumeration {value} is read by
+// readPrimitive instead (newPrimitiveEnumFacet), and checkEnumerationRestriction
+// validates each enumeration member against the base through ValidateLexical.
 //
 // It normalizes BEFORE parsing because a facet's {value} property is already a
 // parsed value ("a value from the value space of the {base type definition}",
@@ -853,8 +884,8 @@ func declaringFacetSpace(b Backend, r xsd.TypeResolver, leaf *xsd.SimpleType, de
 // on a collapse-normalized base denotes exactly the {value} the untrailed
 // spelling does. A zero ws means no mode is in force and raw is parsed unchanged.
 //
-// Keeping this single seam is what makes the *-valid-restriction SCCs
-// (§4.3.7.4–§4.3.10.4, §4.3.5.5) pure already-parsed-value comparisons, as their
+// Keeping this single seam is what makes the bound *-valid-restriction SCCs
+// (§4.3.7.4–§4.3.10.4) pure already-parsed-value comparisons, as their
 // clause text presumes: they never mention strings, so no normalization may
 // happen at comparison time — it must all have happened here.
 func facetValue(m Mapping, ws whiteSpace, raw string, ctx Context) (Value, error) {
@@ -942,10 +973,11 @@ func (p patternFacet) checkLexical(normalized string) error {
 }
 
 // enumFacet is the enumeration value-facet stage (cvc-enumeration-valid,
-// §4.3.5.4): a candidate is valid iff it is "equal or identical to one of the
-// values specified in {value}". The members are parsed once, in the value space
-// of the type that DECLARES the enumeration (widest-space rule); origin names
-// that type in a rejection.
+// §4.3.5.4) of an atomic type: a candidate is valid iff it is "equal or
+// identical to one of the values specified in {value}". The members are parsed
+// once, in the value space of the type that DECLARES the enumeration
+// (widest-space rule), which also governs the candidate (newEnumFacet); origin
+// names that type in a rejection.
 type enumFacet struct {
 	members []Value
 	// lexicals are the members as their <enumeration> elements wrote them, in
@@ -956,30 +988,64 @@ type enumFacet struct {
 	origin   facetOrigin
 }
 
-// newEnumFacet parses each enumeration {value} member via the declaring type's
-// mapping (widest-space rule, st-restrict-facets §3.16.6.4). Each member carries
-// its own namespace context — the bindings in scope where its <enumeration> was
-// written (§3.3.18) — so a QName/NOTATION member's prefix resolves against the
-// DECLARING schema's scope, threaded through a per-member memberContext rather
-// than the hardcoded nil that mis-resolved it. A context-free member (every
-// non-QName/NOTATION cohort) carries an empty context that resolves identically
-// to nil, so those cohorts are unchanged.
+// primitiveEnumFacet is the enumeration value-facet stage of a union or list
+// type, whose members and items are each parsed under the governing mapping of
+// the member or item type that decides them, so no one mapping holds both a
+// candidate and a member. Each member is held as read in the value spaces of
+// its ·primitive·s (readPrimitive), and the candidate is read the same way
+// (checked.read), so the two are compared by samePrimitive (Datatypes §2.2.1,
+// §2.2.2). lexicals and origin are enumFacet's.
+type primitiveEnumFacet struct {
+	members  []primitiveRead
+	lexicals []string
+	origin   facetOrigin
+}
+
+// newEnumFacet builds the enumeration facet o declares on st's base chain, by
+// the DECLARING type's {variety}, which restriction keeps, so it is st's:
+// enumFacet for an atomic type, primitiveEnumFacet for a union or list.
 //
-// A member whose Parse fails — an unresolvable prefix, or otherwise not in the
-// declaring type's value space — makes the SimpleType/facet itself malformed AT
-// SCHEMA CONSTRUCTION, a Schema Representation Constraint (src-enumeration-value,
-// §4.3.5.3), so the bare cvc-datatype-valid Parse returns is remapped to that
-// construction-time rule — the sibling of src-pattern-value newPatternFacet
-// already uses.
-func newEnumFacet(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, f xsd.Facet, o facetOrigin, a AssertionEvaluator) (enumFacet, error) {
-	m, ws, ok, err := declaringFacetSpace(b, r, st, o.declaring, a)
+// Each member carries its own namespace context — the bindings in scope where
+// its <enumeration> was written (§3.3.18) — so a QName/NOTATION member's prefix
+// resolves against the DECLARING schema's scope, threaded through a per-member
+// memberContext rather than the hardcoded nil that mis-resolved it. A
+// context-free member (every non-QName/NOTATION cohort) carries an empty
+// context that resolves identically to nil, so those cohorts are unchanged.
+//
+// A member the declaring type rejects — an unresolvable prefix, or otherwise
+// not in its value space — makes the SimpleType/facet itself malformed AT
+// SCHEMA CONSTRUCTION, a Schema Representation Constraint
+// (src-enumeration-value, §4.3.5.3), so the bare cvc-datatype-valid rejection
+// is remapped to that construction-time rule — the sibling of src-pattern-value
+// newPatternFacet already uses.
+func newEnumFacet(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, f xsd.Facet, o facetOrigin, a AssertionEvaluator) (valueFacet, error) {
+	declaring, ok, err := declaringType(r, st, o.declaring)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, ungovernedEnumeration(o)
+	}
+	variety, err := declaring.Variety(r)
+	if err != nil {
+		return nil, err
+	}
+	switch variety.(type) {
+	case xsd.Union, xsd.List:
+		return newPrimitiveEnumFacet(b, r, declaring, f, o, a)
+	}
+	return newAtomicEnumFacet(b, r, declaring, f, o, a)
+}
+
+// newAtomicEnumFacet parses each member via the atomic declaring type's
+// governing mapping (widest-space rule, st-restrict-facets §3.16.6.4).
+func newAtomicEnumFacet(b Backend, r xsd.TypeResolver, declaring *xsd.SimpleType, f xsd.Facet, o facetOrigin, a AssertionEvaluator) (enumFacet, error) {
+	m, ws, ok, err := facetSpace(b, r, declaring, a)
 	if err != nil {
 		return enumFacet{}, err
 	}
 	if !ok {
-		return enumFacet{}, xsderr.New(ruleCvcEnumerationValid, xsderr.Loc{},
-			"%s, which declares the enumeration facet%s, has no governing backend mapping, so cvc-enumeration-valid cannot be decided against the facet's {value}",
-			simpleTypeLabel(o.declaring), o.inheritedBy())
+		return enumFacet{}, ungovernedEnumeration(o)
 	}
 	// compile() routes only FacetEnumeration facets here, so EnumerationMembers
 	// always reports ok=true; the second result is discarded deliberately.
@@ -995,6 +1061,41 @@ func newEnumFacet(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, f xsd.Facet
 		lexicals = append(lexicals, em.Lexical())
 	}
 	return enumFacet{members: members, lexicals: lexicals, origin: o}, nil
+}
+
+// newPrimitiveEnumFacet reads each member under the union or list declaring
+// type, as readPrimitive does: dispatched to a member, or split into items each
+// validated against the {item type definition}, as the declaring type's own
+// mapping would parse it.
+func newPrimitiveEnumFacet(b Backend, r xsd.TypeResolver, declaring *xsd.SimpleType, f xsd.Facet, o facetOrigin, a AssertionEvaluator) (primitiveEnumFacet, error) {
+	governed, err := governingMappingExists(b, r, declaring, a)
+	if err != nil {
+		return primitiveEnumFacet{}, err
+	}
+	if !governed {
+		return primitiveEnumFacet{}, ungovernedEnumeration(o)
+	}
+	// As in newAtomicEnumFacet, EnumerationMembers always reports ok=true here.
+	enumMembers, _ := f.EnumerationMembers()
+	members := make([]primitiveRead, 0, len(enumMembers))
+	lexicals := make([]string, 0, len(enumMembers))
+	for _, em := range enumMembers {
+		p, err := readPrimitive(b, r, declaring, em.Lexical(), newMemberContext(em), a)
+		if err != nil {
+			return primitiveEnumFacet{}, xsderr.Wrap(ruleSrcEnumerationValue, xsderr.Loc{}, err)
+		}
+		members = append(members, p)
+		lexicals = append(lexicals, em.Lexical())
+	}
+	return primitiveEnumFacet{members: members, lexicals: lexicals, origin: o}, nil
+}
+
+// ungovernedEnumeration is newEnumFacet's error for a declaring type the
+// backend does not govern, or that is not on the checked type's chain.
+func ungovernedEnumeration(o facetOrigin) error {
+	return xsderr.New(ruleCvcEnumerationValid, xsderr.Loc{},
+		"%s, which declares the enumeration facet%s, has no governing backend mapping, so cvc-enumeration-valid cannot be decided against the facet's {value}",
+		simpleTypeLabel(o.declaring), o.inheritedBy())
 }
 
 // nsContext is this package's ONE encoding of §3.3.18's prefix lookup (STYLE
@@ -1069,20 +1170,48 @@ func (c nsContext) LookupNamespace(prefix string) (namespace string, ok bool) {
 	return "", false
 }
 
-// checkValue accepts v iff it is equal or identical to a parsed member
+// checkValue accepts c.v iff it is equal or identical to a parsed member
 // (cvc-enumeration-valid, §4.3.5.4) — values are compared, never spellings, so
-// "7" is accepted against a member written "+007". A rejection names the facet
-// by its facetOrigin relation and quotes its lexicals through quoteMembers; a
-// QName or NOTATION member is quoted with its prefix unresolved.
-func (e enumFacet) checkValue(v Value, normalized string) error {
+// "7" is accepted against a member written "+007". A rejection is
+// enumRejection's.
+func (e enumFacet) checkValue(c checked) error {
 	for _, member := range e.members {
-		if enumMatch(v, member) {
+		if enumMatch(c.v, member) {
 			return nil
 		}
 	}
+	return enumRejection(c.normalized, e.origin, e.lexicals)
+}
+
+// checkValue accepts the candidate iff, read in the value spaces of its
+// ·primitive·s, it is equal or identical to a member read the same way
+// (samePrimitive; cvc-enumeration-valid, §4.3.5.4). A candidate that cannot be
+// read there is the precondition fault ValidateLexical's list of the states
+// names, so a union's member dispatch aborts on it rather than trying a later
+// member.
+func (e primitiveEnumFacet) checkValue(c checked) error {
+	candidate, err := c.read()
+	if err != nil {
+		return facetPrecondition(ruleCvcEnumerationValid, xsderr.Loc{},
+			"%q cannot be read in the value space of its ·primitive·, where the enumeration facet %s compares it, so cvc-enumeration-valid cannot be decided: %s",
+			c.normalized, e.origin.relation(), xsderr.CauseText(err))
+	}
+	for _, member := range e.members {
+		if same, _ := samePrimitive(candidate, member); same {
+			return nil
+		}
+	}
+	return enumRejection(c.normalized, e.origin, e.lexicals)
+}
+
+// enumRejection is the cvc-enumeration-valid rejection of both enumeration
+// facets: it names the facet by its facetOrigin relation and quotes its
+// lexicals through quoteMembers, a QName or NOTATION member with its prefix
+// unresolved.
+func enumRejection(normalized string, o facetOrigin, lexicals []string) error {
 	return xsderr.New(ruleCvcEnumerationValid, xsderr.Loc{},
 		"%q is not equal or identical to any member of the enumeration facet %s, whose {value} holds the values written %s, but cvc-enumeration-valid requires it to be equal or identical to one of them",
-		normalized, e.origin.relation(), quoteMembers(e.lexicals))
+		normalized, o.relation(), quoteMembers(lexicals))
 }
 
 // enumMatch reports the "equal or identical" relation cvc-enumeration-valid
@@ -1154,12 +1283,12 @@ func newBoundFacet(b Backend, r xsd.TypeResolver, st *xsd.SimpleType, f xsd.Face
 // checkValue rejects a candidate that violates the bound (§4.3.7–4.3.10). A
 // rejection names the facet by its facetOrigin relation; the cos-applicable-facets
 // precondition names none.
-func (bf boundFacet) checkValue(v Value, normalized string) error {
-	cand, ok := v.(Ordered)
+func (bf boundFacet) checkValue(c checked) error {
+	cand, ok := c.v.(Ordered)
 	if !ok {
 		return facetPrecondition(ruleCosApplicableFacets, xsderr.Loc{},
 			"the %s facet, whose {value} is %q, is not applicable to the type of a candidate that is not Ordered (%T), but cos-applicable-facets allows in {facets} only the facets applicable to the type",
-			bf.kind, bf.lexical, v)
+			bf.kind, bf.lexical, c.v)
 	}
 	ord := cand.Cmp(bf.limit)
 	if ord == Incomparable {
@@ -1169,12 +1298,12 @@ func (bf boundFacet) checkValue(v Value, normalized string) error {
 		// value is itself NaN (the restricted space is then empty).
 		return xsderr.New(boundRule(bf.kind), xsderr.Loc{},
 			"%q is incomparable with the {value} %q of the %s facet %s, so it is excluded from the restricted value space, but %s requires a value %s it",
-			normalized, bf.lexical, bf.kind, bf.origin.relation(), boundRule(bf.kind), boundRelation(bf.kind))
+			c.normalized, bf.lexical, bf.kind, bf.origin.relation(), boundRule(bf.kind), boundRelation(bf.kind))
 	}
 	if bf.violates(ord) {
 		return xsderr.New(boundRule(bf.kind), xsderr.Loc{},
 			"%q violates the %s facet %s, whose {value} is %q, but %s requires a value %s it",
-			normalized, bf.kind, bf.origin.relation(), bf.lexical, boundRule(bf.kind), boundRelation(bf.kind))
+			c.normalized, bf.kind, bf.origin.relation(), bf.lexical, boundRule(bf.kind), boundRelation(bf.kind))
 	}
 	return nil
 }
@@ -1254,12 +1383,12 @@ func newDigitsFacet(f xsd.Facet) (digitsFacet, error) {
 
 // checkValue rejects a candidate whose digit count exceeds the limit
 // (§4.3.11.3/§4.3.12.3).
-func (df digitsFacet) checkValue(v Value, normalized string) error {
-	dc, ok := v.(DigitCounted)
+func (df digitsFacet) checkValue(c checked) error {
+	dc, ok := c.v.(DigitCounted)
 	if !ok {
 		return facetPrecondition(ruleCosApplicableFacets, xsderr.Loc{},
 			"the %s facet, whose {value} is %q, is not applicable to the type of a candidate that is not DigitCounted (%T), but cos-applicable-facets allows in {facets} only the facets applicable to the type",
-			df.kind, df.limit, v)
+			df.kind, df.limit, c.v)
 	}
 	got := dc.TotalDigits()
 	if df.kind == xsd.FacetFractionDigits {
@@ -1267,7 +1396,7 @@ func (df digitsFacet) checkValue(v Value, normalized string) error {
 	}
 	if df.limit.cmpInt(got) < 0 {
 		return xsderr.New(digitsRule(df.kind), xsderr.Loc{},
-			"%q has %d %s, exceeding facet limit %s, which %s forbids", normalized, got, df.kind, df.limit, digitsRule(df.kind))
+			"%q has %d %s, exceeding facet limit %s, which %s forbids", c.normalized, got, df.kind, df.limit, digitsRule(df.kind))
 	}
 	return nil
 }
@@ -1360,19 +1489,19 @@ var (
 // NOTATION: clause 1.3 makes any value facet-valid, so an exempt facet
 // short-circuits BEFORE the Lengthed path — the exemption is unconditional and
 // must not depend on the value implementing Lengthed.
-func (lf lengthFacet) checkValue(v Value, normalized string) error {
+func (lf lengthFacet) checkValue(c checked) error {
 	if lf.exempt {
 		return nil
 	}
-	l, ok := v.(Lengthed)
+	l, ok := c.v.(Lengthed)
 	if !ok {
 		return facetPrecondition(ruleCosApplicableFacets, xsderr.Loc{},
 			"the %s facet, whose {value} is %q, is not applicable to the type of a candidate that is not Lengthed (%T), but cos-applicable-facets allows in {facets} only the facets applicable to the type",
-			lf.kind, lf.limit, v)
+			lf.kind, lf.limit, c.v)
 	}
 	if lf.violates(l.Len()) {
 		return xsderr.New(lengthRule(lf.kind), xsderr.Loc{},
-			"%q has length %d, violating the %s facet limit %s, which %s forbids", normalized, l.Len(), lf.kind, lf.limit, lengthRule(lf.kind))
+			"%q has length %d, violating the %s facet limit %s, which %s forbids", c.normalized, l.Len(), lf.kind, lf.limit, lengthRule(lf.kind))
 	}
 	return nil
 }
@@ -1470,23 +1599,23 @@ func newExplicitTimezoneFacet(f xsd.Facet) (explicitTimezoneFacet, error) {
 // is not applicable to it, cos-applicable-facets §4.1.5), never instance data, so
 // it returns a facetPrecondition error rather than a validity verdict — the
 // boundFacet convention.
-func (tf explicitTimezoneFacet) checkValue(v Value, normalized string) error {
+func (tf explicitTimezoneFacet) checkValue(c checked) error {
 	if tf.requirement == tzOptional {
 		return nil
 	}
-	ta, ok := v.(TimezoneAware)
+	ta, ok := c.v.(TimezoneAware)
 	if !ok {
 		return facetPrecondition(ruleCosApplicableFacets, xsderr.Loc{},
 			"the explicitTimezone facet, whose {value} is %q, is not applicable to the type of a candidate that is not TimezoneAware (%T), but cos-applicable-facets allows in {facets} only the facets applicable to the type",
-			tf.requirement.token(), v)
+			tf.requirement.token(), c.v)
 	}
 	if tf.requirement == tzRequired && !ta.HasTimezone() {
 		return xsderr.New(ruleCvcExplicitTimezoneValid, xsderr.Loc{},
-			"%q has no explicit timezone, but cvc-explicitTimezone-valid clause 1 requires one where the explicitTimezone facet is required", normalized)
+			"%q has no explicit timezone, but cvc-explicitTimezone-valid clause 1 requires one where the explicitTimezone facet is required", c.normalized)
 	}
 	if tf.requirement == tzProhibited && ta.HasTimezone() {
 		return xsderr.New(ruleCvcExplicitTimezoneValid, xsderr.Loc{},
-			"%q has an explicit timezone, but cvc-explicitTimezone-valid clause 2 forbids one where the explicitTimezone facet is prohibited", normalized)
+			"%q has an explicit timezone, but cvc-explicitTimezone-valid clause 2 forbids one where the explicitTimezone facet is prohibited", c.normalized)
 	}
 	return nil
 }
@@ -1530,12 +1659,12 @@ func newScaleFacet(f xsd.Facet) (scaleFacet, error) {
 // (cos-applicable-facets §4.1.5 not enforced upstream), never instance data, and
 // returns a facetPrecondition error rather than a validity verdict — the boundFacet
 // convention.
-func (sf scaleFacet) checkValue(v Value, normalized string) error {
-	sc, ok := v.(Scaled)
+func (sf scaleFacet) checkValue(c checked) error {
+	sc, ok := c.v.(Scaled)
 	if !ok {
 		return facetPrecondition(ruleCosApplicableFacets, xsderr.Loc{},
 			"the %s facet, whose {value} is %q, is not applicable to the type of a candidate that is not Scaled (%T), but cos-applicable-facets allows in {facets} only the facets applicable to the type",
-			sf.kind, sf.limit, v)
+			sf.kind, sf.limit, c.v)
 	}
 	scale, ok := sc.Scale()
 	if !ok {
@@ -1543,7 +1672,7 @@ func (sf scaleFacet) checkValue(v Value, normalized string) error {
 	}
 	if sf.violates(scale) {
 		return xsderr.New(scaleRule(sf.kind), xsderr.Loc{},
-			"%q has scale %d, violating the %s facet limit %s, which %s forbids", normalized, scale, sf.kind, sf.limit, scaleRule(sf.kind))
+			"%q has scale %d, violating the %s facet limit %s, which %s forbids", c.normalized, scale, sf.kind, sf.limit, scaleRule(sf.kind))
 	}
 	return nil
 }

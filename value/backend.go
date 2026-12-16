@@ -133,14 +133,12 @@ type Emitter interface {
 // derived builtins to give them their own, typically narrower, representation.
 //
 // A derived type's own mapping governs only the VALUE the application receives,
-// never the space in which inherited facet checks run: enumeration and bound
-// facets are always compared in the value space of the type that DECLARES the
-// facet, parsed by that type's governing mapping (its own, or its nearest
-// mapped ancestor's — ultimately the primitive's, which is the widest). Using a
-// narrow derived representation for base-chain semantics would corrupt them
-// (overflow, collapsed precision, different ordering). Comparison and facet
-// capabilities are not backend methods; they live on the values a Mapping
-// produces (see [Ordered], [DigitCounted], …).
+// never the space in which inherited facet checks run, which the package doc's
+// "The widest-space rule" states. Using a narrow derived representation for
+// base-chain semantics would corrupt them (overflow, collapsed precision,
+// different ordering). Comparison and facet capabilities are not backend
+// methods; they live on the values a Mapping produces (see [Ordered],
+// [DigitCounted], …).
 type Backend interface {
 	// Mapping returns the mapping for typ; ok is false when this backend does
 	// not map typ. That is the expected answer for a type the backend does not
@@ -195,10 +193,25 @@ type lexicalFacet interface {
 // runs (the value-facet stage of the pipeline; ARCHITECTURE.md). A failure is
 // an *xsderr.Error carrying the facet's rule ID.
 type valueFacet interface {
-	// checkValue validates the parsed value, returning an *xsderr.Error on
-	// rejection. normalized is the whiteSpace-normalized literal v was parsed
-	// from, used only to quote the candidate in a rejection (STYLE E5): the
-	// verdict is a function of v alone, and no implementation branches on
-	// normalized. The cos-applicable-facets precondition faults ignore it.
-	checkValue(v Value, normalized string) error
+	// checkValue validates the parsed candidate c.v, returning an
+	// *xsderr.Error on rejection.
+	checkValue(c checked) error
+}
+
+// checked is the candidate a valueFacet checks.
+type checked struct {
+	// v is the parsed value.
+	v Value
+	// normalized is the whiteSpace-normalized literal v was parsed from, used
+	// only to quote the candidate in a rejection (STYLE E5): the verdict is a
+	// function of v, or of read, and no implementation branches on normalized.
+	// The cos-applicable-facets precondition faults ignore it.
+	normalized string
+	// read reads the candidate in the value spaces of its ·primitive·s
+	// (readPrimitive) under the type that parsed v and the context it was
+	// parsed in, which the enumeration facet of a union or list type compares
+	// (primitiveEnumFacet). It is called only there, so no other candidate is
+	// read twice, and it holds the pipeline's resolver only for the call that
+	// built it.
+	read func() (primitiveRead, error)
 }
