@@ -1762,7 +1762,8 @@ func (temporalStages) isChainStages() {}
 type stampStages struct {
 	// stages are the stages temporalFacets admits, in {facets} order, each
 	// comparing the value the Emitter's function returned as a temporalStages'
-	// stage does.
+	// stage does, none of them a timezoneStage, which temporalFacets appends
+	// for no type over xs:dateTimeStamp.
 	stages []temporalStage
 }
 
