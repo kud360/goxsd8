@@ -110,6 +110,7 @@ const (
 	TemporalNoMapping
 	TemporalWhiteSpace
 	StampTimezone
+	StampTimezoneAfterStage
 	TemporalTimezone
 	TemporalFacet
 	StampNoTimezone
@@ -255,6 +256,7 @@ var labels = [...]string{
 	TemporalNoMapping:            "temporalFacets: no governing mapping",
 	TemporalWhiteSpace:           "temporalFacets: a whiteSpace facet other than collapse",
 	StampTimezone:                "temporalFacets: an explicitTimezone facet other than required, over xs:dateTimeStamp",
+	StampTimezoneAfterStage:      "temporalFacets: an explicitTimezone facet after a bound or an enumeration, over xs:dateTimeStamp",
 	TemporalTimezone:             "temporalFacets: an explicitTimezone facet other than optional",
 	TemporalFacet:                "temporalFacets: a facet of another kind",
 	StampNoTimezone:              "temporalFacets: no explicitTimezone facet, over xs:dateTimeStamp",

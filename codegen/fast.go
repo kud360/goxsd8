@@ -3810,15 +3810,14 @@ func (f fastFunc) rootAppend(stages []appendTest, call string, target reflect.Ty
 // the temporal and stamp stages after the timeline of that value, computed
 // once by instant, where there are any; for stamp stages it first returns an
 // error charging cvc-explicitTimezone-valid where that value has no
-// timezoneOffset, ahead of every bound and enumeration stage, the order the
-// package doc's "# The Emitter seam" states as this package's, and returns a
-// composite literal of result built from that value's fields, as narrowed
-// renders them, in place of the value converted to result. For any
-// other ls it calls parse and returns its value converted to result, or its
-// error. The package doc's "# The Emitter seam" states why an integer
-// chain's other error waits for its value stages. Each stage failing returns
-// result's zero value. chainStages is a closed sum, so its switches are STYLE T2's
-// sealed-sum exception.
+// timezoneOffset, ahead of every bound and enumeration stage, the {facets}
+// order temporalFacets admits a stamp type in, and returns a composite literal of
+// result built from that value's fields, as narrowed renders them, in place of the
+// value converted to result. For any other ls it calls parse and returns its value
+// converted to result, or its error. The package doc's "# The Emitter seam" states
+// why an integer chain's other error waits for its value stages. Each stage
+// failing returns result's zero value. chainStages is a closed sum, so its
+// switches are STYLE T2's sealed-sum exception.
 func stagesSource(ls leafStages, parse, result string, patterns, variables []string) string {
 	var b strings.Builder
 	normalized := "normalized"
@@ -5647,9 +5646,11 @@ func patternsAlone(schema *xsd.Schema, st *xsd.SimpleType) ([]*regexp.Regexp, fa
 // (Datatypes §4.3.6, §4.3.14.3 clause 3), so the fast file emits no stage but
 // the collapse for them; for xs:dateTimeStamp's, an explicitTimezone facet
 // whose {value} is required, which Datatypes §3.4.28.2 fixes and
-// timezone-valid-restriction keeps, must be present, and a stampStages' stage
-// tests it; each pattern facet, one per derivation step, is one of patterns,
-// the regular expression patternOf compiles from its values, any patternOf
+// timezone-valid-restriction keeps, must be present ahead of every bound and
+// enumeration facet, the {facets} order in which codec's runtime path charges
+// it before them, and a stampStages' stage tests it ahead of their stages;
+// each pattern facet, one per derivation step, is one of patterns, the
+// regular expression patternOf compiles from its values, any patternOf
 // refuses declining st; each minInclusive, minExclusive, maxInclusive and
 // maxExclusive facet is an instantBound whose {value} foldBound folds to its
 // canonical form, and its enumeration facet an instantEnumeration whose
@@ -5684,6 +5685,9 @@ func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a g
 		case xsd.FacetExplicitTimezone:
 			if stamp && !slices.Equal(values, []string{"required"}) {
 				return nil, nil, fastdecline.StampTimezone, nil
+			}
+			if stamp && len(stages) > 0 {
+				return nil, nil, fastdecline.StampTimezoneAfterStage, nil
 			}
 			if !stamp && !slices.Equal(values, []string{"optional"}) {
 				return nil, nil, fastdecline.TemporalTimezone, nil

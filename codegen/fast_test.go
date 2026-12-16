@@ -466,6 +466,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"list of float enumeration canonical form refused", restrictList("xs:float", `<xs:enumeration value="1 +INF"/>`), value.Override(strict.New(), editedBackend{"float", refusing("INF")})},
 		{"float nil Emitter", `<xs:element name="s" type="xs:float"/>`, emitterBackend{local: "float"}},
 		{"dateTimeStamp assertion", restrict("xs:dateTimeStamp", `<xs:assertion test="true()"/>`), strict.New()},
+		{"dateTimeStamp explicitTimezone after a bound", restrict("xs:dateTimeStamp", `<xs:minInclusive value="2000-01-01T00:00:00Z"/><xs:explicitTimezone value="required"/>`), strict.New()},
 		{"list of dateTimeStamp enumeration", restrictList("xs:dateTimeStamp", `<xs:enumeration value="2000-01-01T00:00:00Z"/>`), strict.New()},
 		{"duration bound canonical form refused", restrict("xs:duration", `<xs:minExclusive value="P12M"/>`), value.Override(strict.New(), editedBackend{"duration", refusing("P1Y")})},
 		{"duration bound no Canonical", restrict("xs:duration", `<xs:maxInclusive value="P1Y"/>`), value.Override(strict.New(), editedBackend{"duration", canonicalBy(nil)})},
@@ -1246,7 +1247,8 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // constraint}, declining on the first, and min occurs twice at most and twice
 // at least, declining on {min occurs} before {max occurs}. asm, of
 // xs:anySimpleType, whose {variety} is absent, declines on AtomicNoMapping as
-// un's union does.
+// un's union does. tzl restates xs:dateTimeStamp's explicitTimezone after its
+// own enumeration, which its {facets} then hold ahead of it.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1266,6 +1268,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="two"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="min"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean" minOccurs="2" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="as"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element>
+  <xs:element name="tzl"><xs:simpleType><xs:restriction base="xs:dateTimeStamp"><xs:enumeration value="2000-01-01T00:00:00Z"/><xs:explicitTimezone value="required"/></xs:restriction></xs:simpleType></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -1295,6 +1298,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "two"}, Condition: fastdecline.ParticleMaxOccurs},
 		{Element: xsd.QName{Local: "min"}, Condition: fastdecline.ParticleMinOccurs},
 		{Element: xsd.QName{Local: "as"}, Condition: fastdecline.Assertions},
+		{Element: xsd.QName{Local: "tzl"}, Condition: fastdecline.StampTimezoneAfterStage},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
@@ -1898,7 +1902,8 @@ func TestEmitFastExclusiveBounds(t *testing.T) {
 // enumeration with no bound gets no bound rule. Its dateTimeStamp rows, the
 // "dateTimeStamp bound" and "dateTimeStamp enumeration" rows TestEmitFastNone
 // held declined before them, get those stages after the explicitTimezone
-// stage and ahead of the narrowing to xs:dateTimeStamp's struct.
+// stage and ahead of the narrowing to xs:dateTimeStamp's struct, and so does
+// a type restating its explicitTimezone ahead of its bound.
 func TestEmitFastTemporalBounds(t *testing.T) {
 	// incomparable and violated are a stage's two returns for the bound of
 	// kind, rule id and relation whose canonical form is form, under the
@@ -2002,6 +2007,12 @@ func TestEmitFastTemporalBounds(t *testing.T) {
 			"var membersI = func() []temporalValue {",
 			"\treturn []temporalValue{member(\"2000-01-01T01:00:00+01:00\")}",
 		}, []string{"const ruleMinInclusiveValid xsderr.Rule"}},
+		{"dateTimeStamp explicitTimezone restated then minExclusive", restrict("xs:dateTimeStamp", `<xs:explicitTimezone value="required"/><xs:minExclusive value="2000-01-01T00:00:00Z"/>`), []string{
+			"\tconst ruleExplicitTimezoneValid xsderr.Rule = \"cvc-explicitTimezone-valid\"",
+			"\tat := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)",
+			"\tcase order <= 0:",
+			violated("ruleMinExclusiveValid", "2000-01-01T00:00:00Z", "minExclusive", "cvc-minExclusive-valid", "greater than"),
+		}, nil},
 		{"gYear minInclusive and enumeration", restrict("xs:gYear", `<xs:minInclusive value="1900"/><xs:enumeration value="1999"/>`), []string{
 			"\tat := instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset)",
 			"\tswitch order, ok := compareInstant(at, boundI.at, v.TimezoneOffset != nil, boundI.zoned); {",
