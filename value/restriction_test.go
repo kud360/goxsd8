@@ -299,15 +299,53 @@ func TestCheckFacetRestrictionAnySimpleType(t *testing.T) {
 // numbered condition is an order test, so a pair no order relates satisfies
 // none of them and is not a violation.
 func TestBoundRestrictionViolatesIncomparable(t *testing.T) {
-	kinds := []xsd.FacetKind{
-		xsd.FacetMaxInclusive, xsd.FacetMaxExclusive, xsd.FacetMinInclusive, xsd.FacetMinExclusive,
-	}
-	for _, derived := range kinds {
-		for _, base := range kinds {
+	for _, derived := range boundKinds {
+		for _, base := range boundKinds {
 			if _, violates := boundRestrictionViolates(derived, base, Incomparable); violates {
 				t.Errorf("boundRestrictionViolates(%s, %s, Incomparable) = true, want false", derived, base)
 			}
 		}
+	}
+}
+
+// boundKinds is the four bound Constraining Facets (§4.3.7–§4.3.10), the kinds
+// the bound-pair predicate tables walk.
+var boundKinds = []xsd.FacetKind{
+	xsd.FacetMaxInclusive, xsd.FacetMaxExclusive, xsd.FacetMinInclusive, xsd.FacetMinExclusive,
+}
+
+// TestBoundMembershipImpliesRestriction pins the invariant that lets
+// checkBoundAgainstBase charge §4.3.7.2–§4.3.10.2 membership only for an
+// Incomparable pair: over all 48 (derived kind, base kind, ordered ord)
+// triples, a derived {value} the base bound excludes from its value space
+// (boundFacet.violates, the cvc-*-valid predicate) is one
+// boundRestrictionViolates already rejects, except a derived maxExclusive
+// (minExclusive) Equal to the base's maxExclusive (minExclusive), which
+// §4.3.8/§4.3.9 admit and the SCC must accept.
+func TestBoundMembershipImpliesRestriction(t *testing.T) {
+	triples := 0
+	for _, derived := range boundKinds {
+		for _, base := range boundKinds {
+			for _, ord := range []Ordering{Less, Equal, Greater} {
+				triples++
+				_, violates := boundRestrictionViolates(derived, base, ord)
+				carveOut := derived == base && ord == Equal &&
+					(base == xsd.FacetMaxExclusive || base == xsd.FacetMinExclusive)
+				if carveOut {
+					if violates {
+						t.Errorf("boundRestrictionViolates(%s, %s, Equal) = true, but §4.3.8/§4.3.9 admit a {value} equal to the base's", derived, base)
+					}
+					continue
+				}
+				excluded := boundFacet{kind: base}.violates(ord)
+				if excluded && !violates {
+					t.Errorf("boundRestrictionViolates(%s, %s, %v) = false, but the base %s bound excludes the {value}", derived, base, ord, base)
+				}
+			}
+		}
+	}
+	if triples != 48 {
+		t.Fatalf("walked %d triples, want 48", triples)
 	}
 }
 

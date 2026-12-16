@@ -176,18 +176,14 @@
 // lexical value alone.
 //
 // [CheckFacetRestriction] is the once-per-type counterpart of that pipeline: it
-// charges the value-space Schema Component Constraints relating a simple type's
-// own bound and enumeration facets to its {base type definition}
-// (maxInclusive/maxExclusive/minInclusive/minExclusive valid restriction
-// §4.3.7.4–§4.3.10.4, enumeration valid restriction §4.3.5.5) — the half of
-// cos-st-restricts that package xsd, a pure leaf with no value spaces, cannot
-// reach — and, from the same four sections, the opposite-bound constraints
-// relating a lower bound facet to an upper bound facet declared at the SAME
-// derivation step (minInclusive <= maxInclusive, minExclusive <= maxExclusive,
-// minExclusive < maxInclusive, minInclusive < maxExclusive), which are
-// standalone §4.3 SCCs rather than a clause of cos-st-restricts. The two
-// same-step bound SCCs that compare no {value}, maxInclusive-maxExclusive and
-// minInclusive-minExclusive, are xsd.SimpleType.CheckDerivation's.
+// charges the value-space Schema Component Constraints its doc lists, relating
+// a simple type's own bound and enumeration facets to its {base type
+// definition} — the half of cos-st-restricts that package xsd, a pure leaf with
+// no value spaces, cannot reach — and a lower bound facet to an upper bound
+// facet declared at the SAME derivation step, standalone §4.3 SCCs rather than
+// a clause of cos-st-restricts. The two same-step bound SCCs that compare no
+// {value}, maxInclusive-maxExclusive and minInclusive-minExclusive, are
+// xsd.SimpleType.CheckDerivation's.
 //
 // Reach BOTH through builtin.NewRestrictionChecker, the
 // xsd.SimpleTypeRestrictionChecker installed at xsd.SchemaBuilder.FinalizeWith:

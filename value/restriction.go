@@ -44,9 +44,15 @@ import (
 
 // The construction-time Schema Component Constraints this file charges: the
 // §4.3 "valid restriction" siblings of facets.go's instance-time cvc-* rules,
-// then the four same-step "opposite bound" constraints of §4.3.7.4–§4.3.10.4.
-// Each string is a live entry in xsderr's generated catalog.
+// then the four same-step "opposite bound" constraints of §4.3.7.4–§4.3.10.4,
+// then the cos-st-restricts umbrella for a bound {value} outside the base's
+// value space. Each string is a live entry in xsderr's generated catalog.
 const (
+	// ruleCosSTRestricts is Derivation Valid (Restriction, Simple) (Structures
+	// §3.16.6.2, id="cos-st-restricts"), charged here under clause 1.3.2 for
+	// the §4.3.7.2–§4.3.10.2 "must be equal to some value in the ·value space·
+	// of [{base type definition}]", which carries no rule ID of its own.
+	ruleCosSTRestricts xsderr.Rule = "cos-st-restricts"
 	// ruleEnumerationValidRestriction is enumeration valid restriction (§4.3.5.5,
 	// id="enumeration-valid-restriction"): every member of a restriction's
 	// enumeration facet {value} must be in the ·value space· of the {base type
@@ -87,7 +93,10 @@ const (
 //     (§4.3.7.4–§4.3.10.4). Each is a FOUR-WAY cross-check: a derived bound is
 //     compared against every bound facet in the base's {facets}, not only the
 //     homonymous one, because a derived minInclusive can undercut the base's
-//     minExclusive without ever touching the base's minInclusive.
+//     minExclusive without ever touching the base's minInclusive. The same
+//     cross-check charges cos-st-restricts clause 1.3.2 for a derived bound
+//     {value} that a base bound excludes from the {base type definition}'s
+//     value space (§4.3.7.2–§4.3.10.2, checkBoundAgainstBase).
 //   - enumeration valid restriction (§4.3.5.5): every member of a derived
 //     enumeration facet's {value} must be in the ·value space· of the {base type
 //     definition}.
@@ -328,7 +337,21 @@ func (rc restrictionCheck) checkBoundRestrictions(r xsd.TypeResolver) error {
 
 // checkBoundAgainstBase cross-checks ONE derived bound facet {value} against
 // EVERY bound facet in the base's {facets}, per the four numbered conditions of
-// that facet's valid-restriction SCC (boundRestrictionViolates).
+// that facet's valid-restriction SCC (boundRestrictionViolates), and per
+// §4.3.7.2–§4.3.10.2, which require the {value} to be in the value space of the
+// {base type definition}.
+//
+// That membership half is charged as cos-st-restricts clause 1.3.2 only for a
+// {value} Incomparable with a base bound: cvc-maxInclusive-valid and its three
+// siblings admit only an ordered value, so the base bound excludes it, while
+// boundRestrictionViolates answers no violation for Incomparable. On an ordered
+// pair a base bound's exclusion implies the SCC already violates, an own
+// maxExclusive (minExclusive) equal to the base's maxExclusive (minExclusive)
+// excepted, which §4.3.8/§4.3.9 admit and the SCC accepts
+// (TestBoundMembershipImpliesRestriction). For each base facet the membership
+// test runs ahead of the SCC on the same pair, the two being disjoint in ord, so
+// a doubly failing schema reports the first failing base facet in
+// EffectiveFacets order.
 //
 // A malformed BASE-side operand is charged under the base facet's OWN
 // valid-restriction rule (boundRestrictionRule(baseF.Kind())), not under rule —
@@ -337,17 +360,14 @@ func (rc restrictionCheck) checkBoundRestrictions(r xsd.TypeResolver) error {
 // it as, say, maxInclusive-valid-restriction would name a constraint that has
 // nothing to say about it (STYLE E2).
 //
-// GAP(value): §4.3.7.2, §4.3.8.2, §4.3.9.2 and §4.3.10.2 require the derived
-// {value} to be in the value space of the {base type definition}, and nothing
-// here tests that past the primitive membership boundLimit parses for. A
-// derived {value} Incomparable with a base bound is one the base's own bound
-// excludes (cvc-maxInclusive-valid and its three siblings admit only an
-// ordered value), yet boundRestrictionViolates has no arm for Incomparable, so
-// this returns nil for it. Under xs:duration that accepts any of the four
-// bound kinds at P1M over any inherited bound of P30D, and at P22M31D over any
-// inherited bound of P23M; TestDurationTieBounds pins three of the latter,
-// own maxInclusive or minInclusive over maxExclusive P23M and own maxInclusive
-// over minExclusive P23M. (#4729)
+// GAP(value): the base's pattern, enumeration, totalDigits, fractionDigits,
+// explicitTimezone and assertions facets also carve the {base type
+// definition}'s value space, and no derived bound {value} is tested against
+// them, so a {value} only one of those excludes is accepted. The withheld
+// value is this function's error, read only by checkBoundRestrictions and so
+// by CheckFacetRestriction, whose one caller in the module is builtin's
+// checkSimpleTypeRestriction, which charges an error PRESENT; the direction is
+// fail-open. (#4768)
 func (rc restrictionCheck) checkBoundAgainstBase(r xsd.TypeResolver, own xsd.Facet, rule xsderr.Rule, ownV Ordered) error {
 	baseEff, err := rc.base.EffectiveFacets(r)
 	if err != nil {
@@ -366,7 +386,13 @@ func (rc restrictionCheck) checkBoundAgainstBase(r xsd.TypeResolver, own xsd.Fac
 		if !ordered {
 			continue
 		}
-		clause, violates := boundRestrictionViolates(own.Kind(), baseF.Kind(), ownV.Cmp(baseV))
+		ord := ownV.Cmp(baseV)
+		if ord == Incomparable {
+			return xsderr.New(ruleCosSTRestricts, rc.owner.Loc(),
+				"simple type restriction's own %s {value} %q is incomparable with the {base type definition}'s %s {value} %q, so it is not in the value space of the {base type definition}, which cos-st-restricts clause 1.3.2 requires",
+				own.Kind(), boundLexical(own), baseF.Kind(), boundLexical(baseF))
+		}
+		clause, violates := boundRestrictionViolates(own.Kind(), baseF.Kind(), ord)
 		if !violates {
 			continue
 		}
@@ -425,7 +451,9 @@ func (rc restrictionCheck) boundLimit(f xsd.Facet, rule xsderr.Rule, space strin
 // "less than" test, and on a partially ordered primitive (float/double) an
 // incomparable pair satisfies none of them. That is the same reading facets.go's
 // boundFacet.violates applies at instance time, where Incomparable is handled by
-// its own separate clause rather than folded into the ordering tests.
+// its own separate clause rather than folded into the ordering tests; at
+// construction checkBoundAgainstBase is that separate clause, testing for
+// Incomparable before it asks here.
 func boundRestrictionViolates(derived, base xsd.FacetKind, ord Ordering) (clause int, violates bool) {
 	switch derived {
 	case xsd.FacetMaxInclusive:
