@@ -67,6 +67,23 @@ func TestNewFacetAssertionsPanics(t *testing.T) {
 	_ = NewFacet(FacetAssertions, []string{"true()"}, false)
 }
 
+// TestNewFacetPatternNoValuePanics pins the FacetPattern panic NewFacet's doc
+// states, for nil and an empty slice alike, each input recovering its own
+// panic.
+func TestNewFacetPatternNoValuePanics(t *testing.T) {
+	const want = "xsd: NewFacet cannot build a pattern facet of no value"
+	for _, values := range [][]string{nil, {}} {
+		func() {
+			defer func() {
+				if got := recover(); got != want {
+					t.Errorf("NewFacet(FacetPattern, %#v, false): recovered %v, want panic %q", values, got, want)
+				}
+			}()
+			_ = NewFacet(FacetPattern, values, false)
+		}()
+	}
+}
+
 // TestNewAssertionsFacetRoundTrip verifies NewAssertionsFacet builds an
 // assertions-kind Facet whose Assertions round-trips in document order, with no
 // {fixed} property, and with defensive-copy semantics on both the input slice

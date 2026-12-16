@@ -51,7 +51,6 @@ const (
 	MemberFormNotInteger
 	MemberFormUncovered
 	MemberFormOutOfRange
-	PatternNoValue
 	PatternUntranslated
 	PatternUncompiled
 	MemberComplex
@@ -197,7 +196,6 @@ var labels = [...]string{
 	MemberFormNotInteger:         "memberForm: an integer member not a canonical integer",
 	MemberFormUncovered:          "memberForm: a target of no member form",
 	MemberFormOutOfRange:         "memberForm: a sized integer member outside its width",
-	PatternNoValue:               "patternOf: a pattern facet of no value",
 	PatternUntranslated:          "patternOf: a value regex.Translate refuses",
 	PatternUncompiled:            "patternOf: a join regexp.Compile refuses",
 	MemberComplex:                "memberLeaf: a complex type",
