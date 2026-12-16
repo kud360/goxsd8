@@ -142,6 +142,31 @@ var optRows = []contentRow{
 // optValid and optInvalid are optRows' valid and invalid contents.
 const optValid, optInvalid = 4, 1
 
+// partRows are part's contents, x+ then y*, x of itemT and y of intT, under
+// the unique xs over u:x|u:y and @id, which no y has, so no y is a member of
+// the qualified node set.
+var partRows = []contentRow{
+	{`<x id="a"/><y n="1"/><y n="1"/>`, ""},
+	{`<x id="a"/><x id="b"/><y/>`, ""},
+	// Two x of one id (clause 4.1): deleting DecodePart's unique0 stage
+	// decides it.
+	{`<x id="a"/><x id="a"/><y n="1"/>`, "cvc-identity-constraint"},
+}
+
+// partValid and partInvalid are partRows' valid and invalid contents.
+const partValid, partInvalid = 2, 1
+
+// noneRows are none's contents, item+ of itemT, under the unique nothing
+// over u:item and @n, which itemT does not declare: its qualified node set
+// is empty, so equal ids break nothing.
+var noneRows = []contentRow{
+	{`<item id="a"/><item id="a"/>`, ""},
+	{`<item/>`, ""},
+}
+
+// noneValid and noneInvalid are noneRows' valid and invalid contents.
+const noneValid, noneInvalid = 2, 0
+
 // innerRows are inner's contents, an xs:string under the unique self over
 // itself: one target, which no other can share a key-sequence with.
 var innerRows = []contentRow{
@@ -219,6 +244,8 @@ var entries = []entry{
 	entryOf("pairs", DecodePairs, pairsRows, pairsValid, pairsInvalid),
 	entryOf("deep", DecodeDeep, deepRows, deepValid, deepInvalid),
 	entryOf("opt", DecodeOpt, optRows, optValid, optInvalid),
+	entryOf("part", DecodePart, partRows, partValid, partInvalid),
+	entryOf("none", DecodeNone, noneRows, noneValid, noneInvalid),
 	entryOf("inner", DecodeInner, innerRows, innerValid, innerInvalid),
 }
 

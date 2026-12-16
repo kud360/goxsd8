@@ -603,15 +603,25 @@ const recursiveType = `<xs:complexType name="T"><xs:sequence><xs:element name="v
 // pattern arm declines.
 const refusedString = `<xs:restriction base="xs:string"><xs:pattern value="\d{0,2000}"/></xs:restriction>`
 
-// TestEmitFastUniqueSelf is the admission row TestEmitFastNone's key and
-// keyref rows decline against: a unique over the document element of
-// xs:boolean itself, one target, gets a DecodeB and no stage, since no
-// second member can share its key-sequence. It fails where admissible
-// declines a unique as it declines a key, and where uniqueStageOf emits a
-// stage for at most one target.
+// TestEmitFastUniqueSelf holds the admission rows TestEmitFastNone's key
+// and keyref rows decline against, each a declaration o with a unique of one
+// target, the document element, that gets a DecodeO and no stage, since no
+// second member can share its key-sequence: self, of xs:boolean, over
+// itself; and beside, of a sequence of a boolean a and a repeated boolean b,
+// over a, b unselected. Each fails where admissible declines a unique as it
+// declines a key and where uniqueStageOf emits a stage for at most one
+// target, and beside where fieldNode counts a repeated particle it selects
+// no node at as one it does.
 func TestEmitFastUniqueSelf(t *testing.T) {
-	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element></xs:schema>`)
-	assertLines(t, fastFileName, string(fastSource(t, schema, strict.New())), []string{"func DecodeB(data []byte) (B, error) {"}, []string{"unique0"})
+	for _, tc := range []struct{ name, body string }{
+		{"self", `<xs:element name="o" type="xs:boolean"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`},
+		{"beside", `<xs:element name="o"><xs:complexType><xs:sequence><xs:element name="a" type="xs:boolean"/><xs:element name="b" type="xs:boolean" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="a"/></xs:unique></xs:element>`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			assertLines(t, fastFileName, string(fastSource(t, schema, strict.New())), []string{"func DecodeO(data []byte) (O, error) {"}, []string{"unique0"})
+		})
+	}
 }
 
 // TestFastDeclinesUniques pins fastdecline.Declines over the uniques golden
@@ -1380,7 +1390,14 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // of xs:string and one of xs:token, umg over repeated children of
 // xs:decimal, whose Go type is big.Rat, and umq over a child p whose @x is
 // an xs:string and which has no @y, so is no member of the qualified node
-// set, and a child q whose @x is an xs:int.
+// set, and a child q whose @x is an xs:int. The elements after umq each have
+// a unique of one target, the document element or its one child, declining
+// on a field that selects: of ufm, two children of the element-only root;
+// of ufo, two attribute uses of the element-only root; of ufd, two of the
+// empty root; of ufs, the root of xs:boolean, @*, both xsi attributes every
+// element may carry; of ufk, its one child of a nested type of empty
+// content, itself; of ufy, the empty root itself; and of ufe, an attribute
+// of the element-only root, which has an {attribute wildcard}.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1424,6 +1441,14 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="PT"><xs:attribute name="x" type="xs:string"/></xs:complexType>
   <xs:complexType name="QT"><xs:attribute name="x" type="xs:int"/><xs:attribute name="y" type="xs:int"/></xs:complexType>
   <xs:element name="umq"><xs:complexType><xs:sequence><xs:element name="p" type="PT" minOccurs="0"/><xs:element name="q" type="QT" minOccurs="0"/></xs:sequence></xs:complexType><xs:unique name="i11"><xs:selector xpath="p|q"/><xs:field xpath="@x"/><xs:field xpath="@y"/></xs:unique></xs:element>
+  <xs:element name="ufm"><xs:complexType><xs:sequence><xs:element name="a" type="xs:boolean"/><xs:element name="b" type="xs:boolean"/></xs:sequence></xs:complexType><xs:unique name="i12"><xs:selector xpath="."/><xs:field xpath="a|b"/></xs:unique></xs:element>
+  <xs:element name="ufo"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:attribute name="a" type="xs:boolean"/><xs:attribute name="b" type="xs:boolean"/></xs:complexType><xs:unique name="i13"><xs:selector xpath="."/><xs:field xpath="@a|@b"/></xs:unique></xs:element>
+  <xs:element name="ufd"><xs:complexType><xs:attribute name="a" type="xs:boolean"/><xs:attribute name="b" type="xs:boolean"/></xs:complexType><xs:unique name="i14"><xs:selector xpath="."/><xs:field xpath="@a|@b"/></xs:unique></xs:element>
+  <xs:element name="ufs" type="xs:boolean"><xs:unique name="i15"><xs:selector xpath="."/><xs:field xpath="@*"/></xs:unique></xs:element>
+  <xs:complexType name="ET"/>
+  <xs:element name="ufk"><xs:complexType><xs:sequence><xs:element name="c" type="ET"/></xs:sequence></xs:complexType><xs:unique name="i16"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="ufy"><xs:complexType/><xs:unique name="i17"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="ufe"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:anyAttribute processContents="skip"/></xs:complexType><xs:unique name="i18"><xs:selector xpath="."/><xs:field xpath="@a"/></xs:unique></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -1474,6 +1499,13 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "umt"}, Condition: fastdecline.UniqueMemberTypes},
 		{Element: xsd.QName{Local: "umg"}, Condition: fastdecline.UniqueMemberGoType},
 		{Element: xsd.QName{Local: "umq"}, Condition: fastdecline.UniqueMemberTypes},
+		{Element: xsd.QName{Local: "ufm"}, Condition: fastdecline.UniqueFieldNodes},
+		{Element: xsd.QName{Local: "ufo"}, Condition: fastdecline.UniqueFieldNodes},
+		{Element: xsd.QName{Local: "ufd"}, Condition: fastdecline.UniqueFieldNodes},
+		{Element: xsd.QName{Local: "ufs"}, Condition: fastdecline.UniqueFieldNodes},
+		{Element: xsd.QName{Local: "ufk"}, Condition: fastdecline.UniqueFieldComplex},
+		{Element: xsd.QName{Local: "ufy"}, Condition: fastdecline.UniqueFieldComplex},
+		{Element: xsd.QName{Local: "ufe"}, Condition: fastdecline.UniqueFieldWildcard},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)

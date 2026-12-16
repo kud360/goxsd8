@@ -4,7 +4,9 @@
      xs:string; ints and tokens the same over @n of xs:int and @t of
      xs:token. pairs keys its p children by their a and b children, two
      fields; deep its g children's e children, two levels down; opt its
-     optional a and its optional ref to num, two particles. inner, a simple
+     optional a and its optional ref to num, two particles. part selects its
+     x children, of itemT, and its y children, of intT, which have no @id;
+     none selects its items, which have no @n. inner, a simple
      root, carries a unique over itself. outer refers to inner, wrap holds a
      strict wildcard whose one candidate match is inner, keyed carries a key
      and kr a keyref to it: none of those four gets a DecodeN. -->
@@ -108,6 +110,31 @@
     <xs:unique name="either">
       <xs:selector xpath="u:a|u:num"/>
       <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="part">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="x" type="u:itemT" maxOccurs="unbounded"/>
+        <xs:element name="y" type="u:intT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="xs">
+      <xs:selector xpath="u:x|u:y"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="none">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:itemT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="nothing">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@n"/>
     </xs:unique>
   </xs:element>
 
