@@ -390,8 +390,8 @@ const (
 	// the bound's or the enumeration's rule.
 	zoneAfterFacets = "bound and enumeration stages ahead of the explicitTimezone stage"
 	// patternAfterFunction runs a dateTimeStamp's pattern stages after the
-	// Emitter's function, charging cvc-datatype-valid, or a later stage's
-	// rule, to a lexical its pattern rejects.
+	// Emitter's function, charging cvc-datatype-valid to a lexical outside
+	// xs:dateTime's lexical space that its pattern rejects.
 	patternAfterFunction = "pattern stages after the Emitter's function"
 	// patternAfterZone runs a dateTimeStamp's pattern stages after its
 	// explicitTimezone stage, charging cvc-explicitTimezone-valid to a
@@ -592,12 +592,16 @@ var stampFacetRows = []boundRow{
 	{contentRow{"shift", "1999-01-01T00:00:00Z", "cvc-type: cvc-minInclusive-valid"}, regression},
 	{contentRow{"shift", "2000-01-02T00:00:00Z", "cvc-type: cvc-enumeration-valid"}, regression},
 	{contentRow{"shift", "2000-01-01T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, zoneAfterFacets},
-	{contentRow{"shift", "-2000-01-01T00:00:00Z", "cvc-type: cvc-pattern-valid"}, patternAfterFunction},
+	{contentRow{"shift", "-2000-01-01T00:00:00Z", "cvc-type: cvc-pattern-valid"}, regression},
+	{contentRow{"shift", "-2000-13-01T00:00:00Z", "cvc-type: cvc-pattern-valid"}, patternAfterFunction},
+	{contentRow{"shift", "-2000-01-01T00:00:00", "cvc-type: cvc-pattern-valid"}, patternAfterZone},
 	{contentRow{"shift", "2000-13-01T00:00:00Z", datatypeValid}, regression},
 	{contentRow{"shifts", "2000-01-01T00:00:00Z 2000-06-01T12:00:00+02:00", ""}, regression},
 	{contentRow{"shifts", "2000-01-01T00:00:00Z 1999-01-01T00:00:00Z", "cvc-type: cvc-minInclusive-valid"}, regression},
 	{contentRow{"shifts", "2000-01-01T01:00:00+01:00 2000-01-01T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, zoneAfterFacets},
-	{contentRow{"shifts", "-2000-01-01T00:00:00Z", "cvc-type: cvc-pattern-valid"}, patternAfterFunction},
+	{contentRow{"shifts", "-2000-01-01T00:00:00Z", "cvc-type: cvc-pattern-valid"}, regression},
+	{contentRow{"shifts", "2000-01-01T00:00:00Z -2000-13-01T00:00:00Z", "cvc-type: cvc-pattern-valid"}, patternAfterFunction},
+	{contentRow{"shifts", "-2000-01-01T00:00:00", "cvc-type: cvc-pattern-valid"}, patternAfterZone},
 }
 
 // stampedOpen opens stamped's document element in no prefix.
