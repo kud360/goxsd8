@@ -134,12 +134,9 @@ type Emitter interface {
 type ScopedEmitter interface {
 	// EmitScoped is Emit for a function literal of type func(lexical []byte,
 	// lookup func(prefix string) (space string, ok bool)) (T, error), T being
-	// target, which maps lexical as Parse does under a Context whose
-	// LookupNamespace answers as lookup does: lookup answers as [Context]'s
-	// LookupNamespace states. On a lexical Parse rejects under that Context,
-	// the function returns an *xsderr.Error of the same Rule; on any other it
-	// returns the value package codec's conversion of Parse's value to target
-	// gives, and a conversion fault is a plain error. The function takes a
+	// target, keeping Emit's contract on each lexical with Parse called under
+	// a Context whose LookupNamespace answers as lookup does, lookup
+	// answering as [Context]'s LookupNamespace states. The function takes a
 	// func and not a [Context], since package codegen's doc, under "The
 	// Emitter seam", admits no function that imports this package.
 	EmitScoped(target reflect.Type) (fn string, imports []string, ok bool)
