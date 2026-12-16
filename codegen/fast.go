@@ -1669,9 +1669,9 @@ type leaf struct {
 
 // scoped reports whether l's function is the Emitter's EmitScoped function,
 // which takes, after the lexical, the lookup of the namespace bindings in
-// scope where the lexical occurs (value.ScopedEmitter): whether target is
-// xs:QName's datatype struct, which xs:NOTATION shares and no other Atomic's
-// is.
+// scope where the lexical occurs (value.ScopedEmitter, Datatypes §3.3.18,
+// §3.3.19): whether target is xs:QName's datatype struct, which xs:NOTATION
+// shares and no other Atomic's is.
 func (l leaf) scoped() bool {
 	t, _ := goshape.AtomicQName.Struct()
 	return l.target == t
@@ -5995,13 +5995,12 @@ func inlineTerm(p xsd.Particle) xsd.Term {
 // emittedLeaf returns the leaf of em's function for target, and the zero
 // Condition, where em emits one emitted admits and withheld does not hold, its
 // declared type being declared; and otherwise emitted's Condition, or
-// EmitWithheld. The function is em's Emit one, or, where target is xs:QName's
-// datatype struct, which xs:NOTATION shares, its EmitScoped one, since their
-// lexical mapping reads the in-scope namespace bindings (Datatypes §3.3.18,
-// §3.3.19), an em that is no value.ScopedEmitter declining on EmitUnscoped.
-// For a target sizedOrBool admits, it also asks em for its append function,
-// which the leaf carries where emitted admits that one and withheld does not
-// hold it; it asks for none for any other target.
+// EmitWithheld. The function is em's Emit one, or, for a target a leaf's
+// scoped answers true for, its EmitScoped one, an em that is no
+// value.ScopedEmitter declining on EmitUnscoped. For a target sizedOrBool
+// admits, it also asks em for its append function, which the leaf carries
+// where emitted admits that one and withheld does not hold it; it asks for
+// none for any other target.
 func emittedLeaf(em value.Emitter, target reflect.Type, declared string, withheld []string) (leaf, fastdecline.Condition) {
 	emit := em.Emit
 	if (leaf{target: target}).scoped() {
