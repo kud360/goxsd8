@@ -770,7 +770,7 @@ func governingMapping(b Backend, r xsd.TypeResolver, node *xsd.SimpleType, a Ass
 
 // governingNode walks from node (inclusive) up the base chain and returns the
 // first type the backend supplies a Mapping for — the widest-space rule
-// (st-restrict-facets §3.16.6.4, backend.go) as a single encoding (STYLE T4),
+// (st-restrict-facets §3.16.6.4, doc.go) as a single encoding (STYLE T4),
 // read by governingMapping for the Mapping it names and by governingType
 // (valuespace.go) for the node's identity. It applies NO {variety} test: each
 // caller states its own (see governingMapping for why one test on node settles
