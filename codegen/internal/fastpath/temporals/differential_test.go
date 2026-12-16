@@ -91,7 +91,7 @@ func fastOutcome(err error) string {
 }
 
 // element is one simple-type top-level element of temporals.xsd, or window,
-// schedule, agenda, stamped or rota, whose decode is nil.
+// schedule, agenda, stamped, rota or appointment, whose decode is nil.
 type element struct {
 	local string
 	// check is checkEntry of DecodeN on doc.
@@ -107,8 +107,8 @@ type element struct {
 }
 
 // elementOf is the element local, whose type is N, whose DecodeN is entry and
-// whose decodeN is decode, nil for window, schedule, agenda, stamped and
-// rota.
+// whose decodeN is decode, nil for window, schedule, agenda, stamped, rota
+// and appointment.
 func elementOf[N any](local string, decode, entry func([]byte) (N, error)) element {
 	el := element{
 		local: local,
@@ -141,11 +141,12 @@ func elementOf[N any](local string, decode, entry func([]byte) (N, error)) eleme
 }
 
 // elements are temporals.xsd's simple-type top-level elements of a date or
-// time type, in document order, those of a bound or an enumeration, and
-// those of xs:dateTimeStamp, of a pattern, a bound or an enumeration or of
-// none, and a list of each, among them: time, of xs:string, is the schema's
-// only to claim the name Time ahead of xs:time's datatype struct, which the
-// walk names Time2.
+// time type, in document order, those of a bound or an enumeration, those
+// of xs:dateTimeStamp, of a pattern, a bound or an enumeration or of none,
+// and those of an explicitTimezone required or prohibited, alone or beside
+// a bound or an enumeration, and a list of each, among them: time, of
+// xs:string, is the schema's only to claim the name Time ahead of xs:time's
+// datatype struct, which the walk names Time2.
 var elements = []element{
 	elementOf("date", decodeDate2, DecodeDate2),
 	elementOf("instant", decodeInstant, DecodeInstant),
@@ -200,6 +201,28 @@ var elements = []element{
 	elementOf("stampNewYear", decodeStampNewYear, DecodeStampNewYear),
 	elementOf("stampZulu", decodeStampZulu, DecodeStampZulu),
 	elementOf("stampOnes", decodeStampOnes, DecodeStampOnes),
+	elementOf("zoneRequiredDateTime", decodeZoneRequiredDateTime, DecodeZoneRequiredDateTime),
+	elementOf("zoneProhibitedDateTime", decodeZoneProhibitedDateTime, DecodeZoneProhibitedDateTime),
+	elementOf("zoneRequiredDateTimes", decodeZoneRequiredDateTimes, DecodeZoneRequiredDateTimes),
+	elementOf("zoneProhibitedDateTimes", decodeZoneProhibitedDateTimes, DecodeZoneProhibitedDateTimes),
+	elementOf("zoneRequiredTime", decodeZoneRequiredTime, DecodeZoneRequiredTime),
+	elementOf("zoneProhibitedTime", decodeZoneProhibitedTime, DecodeZoneProhibitedTime),
+	elementOf("zoneRequiredDate", decodeZoneRequiredDate, DecodeZoneRequiredDate),
+	elementOf("zoneProhibitedDate", decodeZoneProhibitedDate, DecodeZoneProhibitedDate),
+	elementOf("zoneRequiredGYearMonth", decodeZoneRequiredGYearMonth, DecodeZoneRequiredGYearMonth),
+	elementOf("zoneProhibitedGYearMonth", decodeZoneProhibitedGYearMonth, DecodeZoneProhibitedGYearMonth),
+	elementOf("zoneRequiredGYear", decodeZoneRequiredGYear, DecodeZoneRequiredGYear),
+	elementOf("zoneProhibitedGYear", decodeZoneProhibitedGYear, DecodeZoneProhibitedGYear),
+	elementOf("zoneRequiredGMonthDay", decodeZoneRequiredGMonthDay, DecodeZoneRequiredGMonthDay),
+	elementOf("zoneProhibitedGMonthDay", decodeZoneProhibitedGMonthDay, DecodeZoneProhibitedGMonthDay),
+	elementOf("zoneRequiredGDay", decodeZoneRequiredGDay, DecodeZoneRequiredGDay),
+	elementOf("zoneProhibitedGDay", decodeZoneProhibitedGDay, DecodeZoneProhibitedGDay),
+	elementOf("zoneRequiredGMonth", decodeZoneRequiredGMonth, DecodeZoneRequiredGMonth),
+	elementOf("zoneProhibitedGMonth", decodeZoneProhibitedGMonth, DecodeZoneProhibitedGMonth),
+	elementOf("zoneEnumeration", decodeZoneEnumeration, DecodeZoneEnumeration),
+	elementOf("zoneThenBound", decodeZoneThenBound, DecodeZoneThenBound),
+	elementOf("boundThenZone", decodeBoundThenZone, DecodeBoundThenZone),
+	elementOf("zoneBetween", decodeZoneBetween, DecodeZoneBetween),
 }
 
 // window is the element window, of a complex type whose leaves are of the
@@ -218,6 +241,12 @@ var agenda = elementOf[Agenda]("agenda", nil, DecodeAgenda)
 // stamped is the element stamped, of a complex type whose child leaf and
 // optional attribute leaf are of xs:dateTimeStamp.
 var stamped = elementOf[Stamped]("stamped", nil, DecodeStamped)
+
+// appointment is the element appointment, of a complex type whose child
+// leaves and optional attribute leaves are of zoneRequired and
+// zoneProhibited, restrictions of xs:dateTime by an explicitTimezone
+// required and prohibited.
+var appointment = elementOf[Appointment]("appointment", nil, DecodeAppointment)
 
 // rota is the element rota, of a complex type whose child leaf and optional
 // attribute leaf are of stampShift, a restriction of xs:dateTimeStamp by a
@@ -335,7 +364,7 @@ var windowRows = []struct{ doc, codec string }{
 }
 
 // boundRow is a contentRow of an element whose type has a bound, an
-// enumeration or an explicitTimezone required, and a misreading of
+// enumeration or an explicitTimezone required or prohibited, and a misreading of
 // Datatypes' order, equality or explicitTimezone whose mutation of the fast
 // file its outcome fails under, regression where it fails under none of the
 // misreadings below.
@@ -344,8 +373,8 @@ type boundRow struct {
 	guard string
 }
 
-// The misreadings boundRows, enumerationRows, stampRows and
-// stampFacetRows guard against.
+// The misreadings boundRows, enumerationRows, stampRows, stampFacetRows and
+// zoneRows guard against.
 const (
 	// absentAsZone reads an absent timezoneOffset as Z, or as the local time
 	// the other value shows, ordering every pair by its timelines.
@@ -376,11 +405,25 @@ const (
 	anyMemberItem = "each item against any member's items"
 	// noZoneStage drops the stage charging cvc-explicitTimezone-valid, so a
 	// timezone-less dateTimeStamp reaches the narrowing's dereference of its
-	// absent timezoneOffset.
+	// absent timezoneOffset, and a value of a date or time type its
+	// explicitTimezone required or prohibited fails decodes.
 	noZoneStage = "explicitTimezone stage dropped"
+	// zeroAsAbsent reads a timezoneOffset of 0, Z, +00:00 or -00:00, as
+	// absent, so explicitTimezone prohibited admits it.
+	zeroAsAbsent = "offset 0 read as absent"
+	// zoneHoisted runs a date or time type's explicitTimezone stage ahead of
+	// every bound, charging a timezone-less value that fails a bound written
+	// ahead of explicitTimezone in {facets} cvc-explicitTimezone-valid.
+	zoneHoisted = "explicitTimezone stage ahead of every bound"
+	// zoneSunk runs a date or time type's explicitTimezone stage after its
+	// bound and enumeration stages, charging a timezone-less value the
+	// bound's or the enumeration's rule where explicitTimezone required is
+	// written ahead of them in {facets}.
+	zoneSunk = "explicitTimezone stage after the bound and enumeration stages"
 	// zoneFirst tests the lexical for a timezone ahead of the Emitter's
 	// function, charging cvc-explicitTimezone-valid to a lexical outside
-	// xs:dateTime's lexical space.
+	// xs:dateTime's lexical space, under required one with no timezone and
+	// under prohibited one with a timezone.
 	zoneFirst = "explicitTimezone stage ahead of the function"
 	// fieldMiscopied narrows xs:dateTime's value to xs:dateTimeStamp's
 	// struct with one field dropped or taken from another.
@@ -604,6 +647,95 @@ var stampFacetRows = []boundRow{
 	{contentRow{"shifts", "-2000-01-01T00:00:00", "cvc-type: cvc-pattern-valid"}, patternAfterZone},
 }
 
+// zoneRows are issue #4722's guard rows and their neighbours, each with
+// codec.Decode's outcome: at the elements of an explicitTimezone required
+// and prohibited over xs:dateTime, as a root and a list, and over each other
+// date or time datatype, a zoned and a timezone-less value, a zoned one under
+// prohibited at the offset 0 in each spelling among them, decided or charged
+// cvc-explicitTimezone-valid, and a value outside xs:dateTime's lexical
+// space charged cvc-datatype-valid; at zoneEnumeration, zone401's type, and
+// zoneThenBound, whose explicitTimezone required precedes an enumeration and
+// a bound in {facets}, a timezone-less value charged
+// cvc-explicitTimezone-valid; at boundThenZone, whose bound precedes it, one
+// charged the bound's rule; and at zoneBetween, whose explicitTimezone
+// prohibited lies between a bound and an enumeration, a value charged each
+// stage's rule in {facets} order.
+var zoneRows = []boundRow{
+	{contentRow{"zoneRequiredDateTime", "2000-01-01T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"zoneRequiredDateTime", "2000-01-01T00:00:00Z", ""}, regression},
+	{contentRow{"zoneRequiredDateTime", " 2000-01-01T00:00:00+14:00 ", ""}, regression},
+	{contentRow{"zoneRequiredDateTime", "2000-13-01T00:00:00", datatypeValid}, zoneFirst},
+	{contentRow{"zoneProhibitedDateTime", "2000-01-01T00:00:00Z", "cvc-type: cvc-explicitTimezone-valid"}, zeroAsAbsent},
+	{contentRow{"zoneProhibitedDateTime", "2000-01-01T00:00:00+00:00", "cvc-type: cvc-explicitTimezone-valid"}, zeroAsAbsent},
+	{contentRow{"zoneProhibitedDateTime", "2000-01-01T00:00:00-00:00", "cvc-type: cvc-explicitTimezone-valid"}, zeroAsAbsent},
+	{contentRow{"zoneProhibitedDateTime", "2000-01-01T00:00:00+01:00", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"zoneProhibitedDateTime", "2000-01-01T00:00:00", ""}, regression},
+	{contentRow{"zoneProhibitedDateTime", "2000-13-01T00:00:00Z", datatypeValid}, zoneFirst},
+	{contentRow{"zoneRequiredDateTimes", "2000-01-01T00:00:00Z 2000-01-01T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"zoneRequiredDateTimes", "2000-01-01T00:00:00Z 2000-01-01T00:00:00-05:00", ""}, regression},
+	{contentRow{"zoneProhibitedDateTimes", "2000-01-01T00:00:00 2000-01-01T00:00:00Z", "cvc-type: cvc-explicitTimezone-valid"}, zeroAsAbsent},
+	{contentRow{"zoneProhibitedDateTimes", "2000-01-01T00:00:00 2000-01-02T00:00:00", ""}, regression},
+	{contentRow{"zoneRequiredTime", "12:00:00", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"zoneRequiredTime", "12:00:00Z", ""}, regression},
+	{contentRow{"zoneProhibitedTime", "12:00:00Z", "cvc-type: cvc-explicitTimezone-valid"}, zeroAsAbsent},
+	{contentRow{"zoneProhibitedTime", "12:00:00", ""}, regression},
+	{contentRow{"zoneRequiredDate", "2000-01-01", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"zoneRequiredDate", "2000-01-01-05:00", ""}, regression},
+	{contentRow{"zoneProhibitedDate", "2000-01-01Z", "cvc-type: cvc-explicitTimezone-valid"}, zeroAsAbsent},
+	{contentRow{"zoneProhibitedDate", "2000-01-01", ""}, regression},
+	{contentRow{"zoneRequiredGYearMonth", "2000-01", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"zoneRequiredGYearMonth", "2000-01+01:00", ""}, regression},
+	{contentRow{"zoneProhibitedGYearMonth", "2000-01+01:00", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"zoneProhibitedGYearMonth", "2000-01", ""}, regression},
+	{contentRow{"zoneRequiredGYear", "2000", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"zoneRequiredGYear", "2000Z", ""}, regression},
+	{contentRow{"zoneProhibitedGYear", "2000+00:00", "cvc-type: cvc-explicitTimezone-valid"}, zeroAsAbsent},
+	{contentRow{"zoneProhibitedGYear", "2000", ""}, regression},
+	{contentRow{"zoneRequiredGMonthDay", "--01-01", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"zoneRequiredGMonthDay", "--01-01-05:00", ""}, regression},
+	{contentRow{"zoneProhibitedGMonthDay", "--01-01-05:00", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"zoneProhibitedGMonthDay", "--01-01", ""}, regression},
+	{contentRow{"zoneRequiredGDay", "---01", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"zoneRequiredGDay", "---01Z", ""}, regression},
+	{contentRow{"zoneProhibitedGDay", "---01Z", "cvc-type: cvc-explicitTimezone-valid"}, zeroAsAbsent},
+	{contentRow{"zoneProhibitedGDay", "---01", ""}, regression},
+	{contentRow{"zoneRequiredGMonth", "--01", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"zoneRequiredGMonth", "--01Z", ""}, regression},
+	{contentRow{"zoneProhibitedGMonth", "--01-00:00", "cvc-type: cvc-explicitTimezone-valid"}, zeroAsAbsent},
+	{contentRow{"zoneProhibitedGMonth", "--01", ""}, regression},
+	{contentRow{"zoneEnumeration", "0000-09-21T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, zoneSunk},
+	{contentRow{"zoneEnumeration", "0000-09-20T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, regression},
+	{contentRow{"zoneEnumeration", "0000-09-21T00:00:00Z", "cvc-type: cvc-enumeration-valid"}, regression},
+	{contentRow{"zoneEnumeration", "0000-09-20T14:00:00+02:00", ""}, regression},
+	{contentRow{"zoneThenBound", "1999-01-01T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, zoneSunk},
+	{contentRow{"zoneThenBound", "1999-01-01T00:00:00Z", "cvc-type: cvc-minInclusive-valid"}, regression},
+	{contentRow{"boundThenZone", "1999-01-01T00:00:00", "cvc-type: cvc-minInclusive-valid"}, zoneHoisted},
+	{contentRow{"boundThenZone", "2000-01-02T00:00:00", "cvc-type: cvc-minInclusive-valid"}, zoneHoisted},
+	{contentRow{"boundThenZone", "2000-01-03T00:00:00", "cvc-type: cvc-explicitTimezone-valid"}, noZoneStage},
+	{contentRow{"boundThenZone", "2000-01-02T00:00:00Z", ""}, regression},
+	{contentRow{"zoneBetween", "1999-01-01T00:00:00Z", "cvc-type: cvc-minInclusive-valid"}, zoneHoisted},
+	{contentRow{"zoneBetween", "2001-01-01T00:00:00Z", "cvc-type: cvc-explicitTimezone-valid"}, zoneSunk},
+	{contentRow{"zoneBetween", "2000-03-01T00:00:00", "cvc-type: cvc-enumeration-valid"}, regression},
+	{contentRow{"zoneBetween", "2000-06-01T00:00:00", ""}, regression},
+}
+
+// appointmentOpen opens appointment's document element in no prefix.
+const appointmentOpen = `<appointment xmlns="urn:temporals"`
+
+// appointmentRows are appointment's documents, as codecOutcome names
+// codec.Decode's outcome on each: its child and attribute leaves, a zoned
+// one under required and a timezone-less one under prohibited, decided, and
+// each leaf its explicitTimezone fails, at the offset 0 under prohibited,
+// charged.
+var appointmentRows = []struct{ doc, codec string }{
+	{appointmentOpen + ` opens="2000-01-01T00:00:00Z" closes=" 2000-01-01T12:00:00 "><from>2000-01-01T00:00:00-00:00</from><until>2000-01-02T00:00:00</until></appointment>`, ""},
+	{appointmentOpen + `><from>2000-01-01T00:00:00+01:00</from><until>2000-01-02T00:00:00</until></appointment>`, ""},
+	{appointmentOpen + `><from>2000-01-01T00:00:00</from><until>2000-01-02T00:00:00</until></appointment>`, "cvc-type: cvc-explicitTimezone-valid"},
+	{appointmentOpen + `><from>2000-01-01T00:00:00Z</from><until>2000-01-02T00:00:00Z</until></appointment>`, "cvc-type: cvc-explicitTimezone-valid"},
+	{appointmentOpen + ` opens="2000-01-01T00:00:00"><from>2000-01-01T00:00:00Z</from><until>2000-01-02T00:00:00</until></appointment>`, "cvc-attribute"},
+	{appointmentOpen + ` closes="2000-01-01T00:00:00+00:00"><from>2000-01-01T00:00:00Z</from><until>2000-01-02T00:00:00</until></appointment>`, "cvc-attribute"},
+}
+
 // stampedOpen opens stamped's document element in no prefix.
 const stampedOpen = `<stamped xmlns="urn:temporals"`
 
@@ -673,10 +805,11 @@ var scheduleRows = []struct{ doc, codec string }{
 }
 
 // TestDecode holds each contentRow's, boundRow's, enumerationRow's,
-// stampRow's and stampFacetRow's element's DecodeN and decodeN, and window's
-// DecodeWindow on windowRows, schedule's DecodeSchedule on scheduleRows,
-// agenda's DecodeAgenda on agendaRows, stamped's DecodeStamped on stampedRows
-// and rota's DecodeRota on rotaRows, to codec.Decode[N] on strict's backend:
+// stampRow's, stampFacetRow's and zoneRow's element's DecodeN and decodeN, and
+// window's DecodeWindow on windowRows, schedule's DecodeSchedule on
+// scheduleRows, agenda's DecodeAgenda on agendaRows, stamped's DecodeStamped
+// on stampedRows, rota's DecodeRota on rotaRows and appointment's
+// DecodeAppointment on appointmentRows, to codec.Decode[N] on strict's backend:
 // codec.Decode's outcome on each document is the row's, a document codec
 // decodes is decided and one it does not is undecided, and decodeN answers
 // each lexical as codec.Decode answers its document, a value
@@ -698,7 +831,7 @@ func TestDecode(t *testing.T) {
 		check(el, document(t, row.local, row.lexical), row.codec)
 		disagreements(t, schema, el, row.lexical)
 	}
-	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows, stampFacetRows) {
+	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows, stampFacetRows, zoneRows) {
 		el := elementNamed(t, row.local)
 		check(el, document(t, row.local, row.lexical), row.codec)
 		disagreements(t, schema, el, row.lexical)
@@ -717,6 +850,9 @@ func TestDecode(t *testing.T) {
 	}
 	for _, row := range rotaRows {
 		check(rota, []byte(row.doc), row.codec)
+	}
+	for _, row := range appointmentRows {
+		check(appointment, []byte(row.doc), row.codec)
 	}
 }
 
@@ -784,6 +920,29 @@ func TestParseDateLeapDay(t *testing.T) {
 	v, err := parseDate2([]byte("2000-02-29"))
 	if err != nil || v.Year.Int64() != 2000 || v.Month != 2 || v.Day != 29 || v.TimezoneOffset != nil {
 		t.Errorf("parseDate2(2000-02-29) = (%+v, %v), want 2000, 2, 29 and no offset", v, err)
+	}
+}
+
+// TestZoneStageMessage pins the message of each polarity of the
+// explicitTimezone stage, which TestDecode's rows, comparing rules, leave
+// unread: zoneRequiredDateTime's decodeN on a timezone-less value names
+// clause 1, and zoneProhibitedDateTime's on a zoned one clause 2, each an
+// *xsderr.Error of cvc-explicitTimezone-valid whose Msg quotes the
+// normalized lexical first.
+func TestZoneStageMessage(t *testing.T) {
+	for _, tc := range []struct {
+		decode  func([]byte) (any, error)
+		lexical string
+		want    string
+	}{
+		{func(b []byte) (any, error) { return decodeZoneRequiredDateTime(b) }, " 2000-01-01T00:00:00 ", `"2000-01-01T00:00:00" has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required`},
+		{func(b []byte) (any, error) { return decodeZoneProhibitedDateTime(b) }, "2000-01-01T00:00:00Z", `"2000-01-01T00:00:00Z" has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited`},
+	} {
+		_, err := tc.decode([]byte(tc.lexical))
+		var xe *xsderr.Error
+		if !errors.As(err, &xe) || xe.Rule != "cvc-explicitTimezone-valid" || xe.Msg != tc.want {
+			t.Errorf("decode(%q) = %v, want an *xsderr.Error of cvc-explicitTimezone-valid whose Msg is %s", tc.lexical, err, tc.want)
+		}
 	}
 }
 
@@ -855,9 +1014,9 @@ func TestDifferential(t *testing.T) {
 }
 
 // FuzzDifferential runs TestDifferential's comparison on fuzzed lexicals from
-// seeds, contentRows', boundRows', enumerationRows', stampRows' and
-// stampFacetRows', skipping one whose document codec.Decode does not assess
-// (no XML character, or not UTF-8).
+// seeds, contentRows', boundRows', enumerationRows', stampRows', stampFacetRows' and
+// zoneRows', skipping one whose document codec.Decode does not assess (no XML character,
+// or not UTF-8).
 func FuzzDifferential(f *testing.F) {
 	for _, lexical := range seeds {
 		f.Add(lexical)
@@ -865,7 +1024,7 @@ func FuzzDifferential(f *testing.F) {
 	for _, row := range contentRows {
 		f.Add(row.lexical)
 	}
-	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows, stampFacetRows) {
+	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows, stampFacetRows, zoneRows) {
 		f.Add(row.lexical)
 	}
 	schema := parseSchema(f)
@@ -879,26 +1038,27 @@ func FuzzDifferential(f *testing.F) {
 	})
 }
 
-// FuzzDecode runs window's, schedule's, agenda's, stamped's and rota's
-// checkEntry, and each element's, on fuzzed documents from windowRows',
-// scheduleRows', agendaRows', stampedRows', rotaRows', contentRows',
-// boundRows', enumerationRows', stampRows' and stampFacetRows'.
+// FuzzDecode runs window's, schedule's, agenda's, stamped's, rota's and
+// appointment's checkEntry, and each element's, on fuzzed documents from
+// windowRows', scheduleRows', agendaRows', stampedRows', rotaRows',
+// appointmentRows', contentRows', boundRows', enumerationRows', stampRows',
+// stampFacetRows' and zoneRows'.
 func FuzzDecode(f *testing.F) {
 	for _, row := range windowRows {
 		f.Add([]byte(row.doc))
 	}
-	for _, row := range slices.Concat(scheduleRows, agendaRows, stampedRows, rotaRows) {
+	for _, row := range slices.Concat(scheduleRows, agendaRows, stampedRows, rotaRows, appointmentRows) {
 		f.Add([]byte(row.doc))
 	}
 	for _, row := range contentRows {
 		f.Add(document(f, row.local, row.lexical))
 	}
-	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows, stampFacetRows) {
+	for _, row := range slices.Concat(boundRows, enumerationRows, stampRows, stampFacetRows, zoneRows) {
 		f.Add(document(f, row.local, row.lexical))
 	}
 	schema := parseSchema(f)
 	f.Fuzz(func(t *testing.T, doc []byte) {
-		for _, el := range append(slices.Clone(elements), window, schedule, agenda, stamped, rota) {
+		for _, el := range append(slices.Clone(elements), window, schedule, agenda, stamped, rota, appointment) {
 			el.check(t, schema, doc)
 		}
 	})

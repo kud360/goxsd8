@@ -441,8 +441,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"child list", elementOnlyDecl("", childOf(`<xs:list itemType="xs:boolean"/>`), attribute), strict.New()},
 		{"attribute list", elementOnlyDecl("", child, attributeOf(`<xs:list itemType="xs:boolean"/>`)), strict.New()},
 		{"list of date enumeration canonical form refused", restrictList("xs:date", `<xs:enumeration value="2000-01-01-00:00"/>`), value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01Z")})},
-		{"date explicitTimezone required", restrict("xs:date", `<xs:explicitTimezone value="required"/>`), strict.New()},
-		{"date explicitTimezone prohibited", restrict("xs:date", `<xs:explicitTimezone value="prohibited"/>`), strict.New()},
 		{"date enumeration canonical form refused", restrict("xs:date", `<xs:enumeration value="2000-01-01-00:00"/>`), value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01Z")})},
 		{"date bound canonical form refused", restrict("xs:date", `<xs:maxInclusive value="2000-01-01-00:00"/>`), value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01Z")})},
 		{"date bound beyond the governing Canonical", inheritedDateBound, userDate(t, func(value.Value) (string, error) { return "", errors.New("canonical form beyond capacity") })},
@@ -482,7 +480,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"yearMonthDuration minInclusive", restrict("xs:yearMonthDuration", `<xs:minInclusive value="P1Y"/>`), strict.New()},
 		{"yearMonthDuration maxExclusive", restrict("xs:yearMonthDuration", `<xs:maxExclusive value="P1Y"/>`), strict.New()},
 		{"list of yearMonthDuration enumeration", restrictList("xs:yearMonthDuration", `<xs:enumeration value="P1Y"/>`), strict.New()},
-		{"attribute gDay explicitTimezone required", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:gDay"><xs:explicitTimezone value="required"/></xs:restriction>`)), strict.New()},
 		{"child boolean nil Emitter", elementOnlyDecl("", boolChild, attribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		{"attribute boolean nil Emitter", elementOnlyDecl("", child, boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		{"ref to ID", `<xs:element name="i" type="xs:ID"/>` + elementOnlyDecl("", `<xs:element ref="i"/>`, ""), strict.New()},
@@ -1526,6 +1523,40 @@ func TestEmitFastPrimitiveTwin(t *testing.T) {
 	}
 }
 
+// TestTemporalFacetsTimezoneResidual pins temporalFacets' decline of an
+// explicitTimezone facet whose {value} is none of optional, required and
+// prohibited, which no parsed schema holds (the parser rejects the token), on
+// a restriction of xs:date built through the xsd constructors: its Condition
+// is TemporalTimezone, where the facet's required and prohibited twins each
+// give one stage.
+func TestTemporalFacetsTimezoneResidual(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="d" type="xs:date"/></xs:schema>`)
+	date, ok := schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "date"})
+	base, isSimple := date.(*xsd.SimpleType)
+	if !ok || !isSimple {
+		t.Fatalf("the parsed schema holds no simple type xs:date: %v", date)
+	}
+	for _, tc := range []struct {
+		value  string
+		stages int
+		want   fastdecline.Condition
+	}{
+		{"bogus", 0, fastdecline.TemporalTimezone},
+		{"required", 1, 0},
+		{"prohibited", 1, 0},
+	} {
+		st, err := xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{Local: "T"}, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: base},
+			[]xsd.Facet{xsd.NewFacet(xsd.FacetExplicitTimezone, []string{tc.value}, false)}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		stages, _, c, err := temporalFacets(schema, strict.New(), st, goshape.AtomicDate)
+		if err != nil || c != tc.want || len(stages) != tc.stages {
+			t.Errorf("temporalFacets of explicitTimezone %s = %d stages, %v, %v; want %d stages and Condition %v", tc.value, len(stages), c, err, tc.stages, tc.want)
+		}
+	}
+}
+
 // TestEmitFastBuiltEmptySequence pins elementOnlyOf's decline of a sequence
 // of no particle in element-only content with no {open content}, built
 // through the xsd constructors: the type T of element o, its content
@@ -1649,20 +1680,23 @@ func restrictList(item, facets string) string {
 	return `<xs:element name="l"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="` + item + `"/></xs:simpleType>` + facets + `</xs:restriction></xs:simpleType></xs:element>`
 }
 
-// TestEmitFastCountImport pins the imports a length or a string's enumeration
-// stage brings: each row's declaration, restricted by maxLength or by an
-// enumeration, under a backend whose Emitter's function for its leaf imports
-// nothing, or, for xs:dateTimeStamp's, math/big alone, gets a fast file
-// charging the row's rule that type-checks with xsd_gen.go, so it imports
-// xsderr for a list's count stage, xsderr and unicode/utf8 for a string's
-// character stage, xsderr alone, no unicode/utf8, for a string's enumeration
-// stage, and xsderr for a dateTimeStamp's explicitTimezone stage.
+// TestEmitFastCountImport pins the imports a length, a string's enumeration
+// or an explicitTimezone stage brings: each row's declaration, restricted by
+// maxLength or by an enumeration, or by an explicitTimezone, under a backend
+// whose Emitter's function for its leaf imports nothing, or, for
+// xs:dateTimeStamp's and xs:date's, math/big alone, gets a fast file charging
+// the row's rule that type-checks with xsd_gen.go, so it imports xsderr for a
+// list's count stage, xsderr and unicode/utf8 for a string's character stage,
+// xsderr alone, no unicode/utf8, for a string's enumeration stage, and xsderr
+// for a dateTimeStamp's explicitTimezone stage and for a date's
+// explicitTimezone required.
 func TestEmitFastCountImport(t *testing.T) {
 	const (
 		maxLength = "\tconst ruleMaxLengthValid xsderr.Rule = \"cvc-maxLength-valid\""
 		str       = "func(lexical []byte) (string, error) {\n\treturn string(lexical), nil\n}"
 	)
 	instant, _ := goshape.AtomicDateTime.Struct()
+	date, _ := goshape.AtomicDate.Struct()
 	for _, tc := range []struct {
 		name, body, local, fn, n, rule string
 		imports                        []string
@@ -1671,6 +1705,7 @@ func TestEmitFastCountImport(t *testing.T) {
 		{"string", restrict("xs:string", `<xs:maxLength value="2"/>`), "string", str, "I", maxLength, nil},
 		{"string enumeration", restrict("xs:string", `<xs:enumeration value="a"/>`), "string", str, "I", "\tconst ruleEnumerationValid xsderr.Rule = \"cvc-enumeration-valid\"", nil},
 		{"dateTimeStamp", `<xs:element name="i" type="xs:dateTimeStamp"/>`, "dateTimeStamp", "func(lexical []byte) (v " + goSource(instant) + ", err error) {\n\treturn v, nil\n}", "I", "\tconst ruleExplicitTimezoneValid xsderr.Rule = \"cvc-explicitTimezone-valid\"", []string{"math/big"}},
+		{"date explicitTimezone required", restrict("xs:date", `<xs:explicitTimezone value="required"/>`), "date", "func(lexical []byte) (v " + goSource(date) + ", err error) {\n\treturn v, nil\n}", "I", "\tconst ruleExplicitTimezoneValid xsderr.Rule = \"cvc-explicitTimezone-valid\"", []string{"math/big"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
@@ -1938,8 +1973,15 @@ func TestEmitFastExclusiveBounds(t *testing.T) {
 // "dateTimeStamp bound" and "dateTimeStamp enumeration" rows TestEmitFastNone
 // held declined before them, get those stages after the explicitTimezone
 // stage and ahead of the narrowing to xs:dateTimeStamp's struct, and so does
-// a type restating its explicitTimezone ahead of its bound.
+// a type restating its explicitTimezone ahead of its bound. Its
+// explicitTimezone rows, which TestEmitFastNone held declined before them,
+// get the stage testing the timezoneOffset at the facet's {facets} position,
+// a type whose only stage it is computing no timeline and holding neither
+// instant nor compareInstant.
 func TestEmitFastTemporalBounds(t *testing.T) {
+	// untimed are the lines of the timeline a fast file whose only temporal
+	// stage is an explicitTimezone stage computes and holds none of.
+	untimed := []string{"\tat := instant(", "func instant(", "func compareInstant("}
 	// incomparable and violated are a stage's two returns for the bound of
 	// kind, rule id and relation whose canonical form is form, under the
 	// rule constant rule.
@@ -2055,6 +2097,23 @@ func TestEmitFastTemporalBounds(t *testing.T) {
 			"\t\torder, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)",
 			"\t\treturn ok && order == 0",
 		}, nil},
+		{"date explicitTimezone required", restrict("xs:date", `<xs:explicitTimezone value="required"/>`), []string{
+			"func decodeI(lexical []byte) (I, error) {",
+			"\tconst ruleExplicitTimezoneValid xsderr.Rule = \"cvc-explicitTimezone-valid\"",
+			"\tif v.TimezoneOffset == nil {",
+			"\t\treturn zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, \"%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required\", normalized)",
+		}, untimed},
+		{"attribute gDay explicitTimezone prohibited", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:gDay"><xs:explicitTimezone value="prohibited"/></xs:restriction>`)), []string{
+			"func decodeOK(lexical []byte) (struct {",
+			"\tif v.TimezoneOffset != nil {",
+			"\t\treturn zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, \"%q has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited\", normalized)",
+		}, untimed},
+		{"time minInclusive, explicitTimezone prohibited and enumeration", restrict("xs:time", `<xs:minInclusive value="09:00:00"/><xs:explicitTimezone value="prohibited"/><xs:enumeration value="10:00:00"/>`), []string{
+			"\tat := instant(nil, nil, nil, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)",
+			"\tswitch order, ok := compareInstant(at, boundI.at, v.TimezoneOffset != nil, boundI.zoned); {",
+			"\tif v.TimezoneOffset != nil {",
+			"\tif !slices.ContainsFunc(membersI, func(m temporalValue) bool {",
+		}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, readmeLayout+tc.body+`</xs:schema>`)
@@ -2071,8 +2130,8 @@ func TestEmitFastTemporalBounds(t *testing.T) {
 				}
 				rest = rest[i+1:]
 			}
-			if n := strings.Count(fast, "\tat := instant("); n != 1 {
-				t.Errorf("%s computes a value's timeline %d times, want once:\n%s", fastFileName, n, fast)
+			if n := strings.Count(fast, "\tat := instant("); n > 1 {
+				t.Errorf("%s computes a value's timeline %d times, want once at most:\n%s", fastFileName, n, fast)
 			}
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
