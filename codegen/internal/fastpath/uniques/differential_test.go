@@ -44,12 +44,14 @@ func document(local, content string) []byte {
 // under.
 var uRows = []contentRow{
 	// Distinct ids: returning errUndecided from DecodeU's unique0 stage for
-	// every item that holds an id leaves it undecided.
+	// every item that holds an id leaves this row, the next and the fourth
+	// undecided.
 	{`<item id="a"/><item id="b"/>`, ""},
 	{`<item id="a"/>`, ""},
 	// Items with no id, which codegen's doc "The Emitter seam" skips as its
 	// paragraph on uniques states: keying unique0 by the pointer t1.Id, nil
-	// included, in place of skipping a nil one, leaves the first undecided.
+	// included, in place of skipping a nil one, leaves the first undecided
+	// and decides the two rows of a shared id below.
 	{`<item/><item/>`, ""},
 	{`<item id="a"/><item/>`, ""},
 	// Two members sharing a key-sequence (clause 4.1): deleting DecodeU's
@@ -66,8 +68,8 @@ const uValid, uInvalid = 4, 2
 // value space.
 var intsRows = []contentRow{
 	{`<item n="1"/><item n="2"/>`, ""},
-	// Lexically distinct, equal in value (clause 4.1): keying unique0 by the
-	// lexical, n's own string, in place of its int32, decides each.
+	// Lexically distinct, equal in value (clause 4.1): keying unique0 by each
+	// n as the Reader reports it, in place of its int32, decides each.
 	{`<item n="1"/><item n="01"/>`, "cvc-identity-constraint"},
 	{`<item n="+1"/><item n=" 1 "/>`, "cvc-identity-constraint"},
 	{`<item n="-0"/><item n="0"/>`, "cvc-identity-constraint"},
@@ -143,8 +145,8 @@ var optRows = []contentRow{
 const optValid, optInvalid = 4, 1
 
 // partRows are part's contents, x+ then y*, x of itemT and y of intT, under
-// the unique xs over u:x|u:y and @id, which no y has, so no y is a member of
-// the qualified node set.
+// the unique xs over u:x|u:y and @id, which no y has: a y is skipped, as
+// codegen's doc "The Emitter seam" states in its paragraph on uniques.
 var partRows = []contentRow{
 	{`<x id="a"/><y n="1"/><y n="1"/>`, ""},
 	{`<x id="a"/><x id="b"/><y/>`, ""},
@@ -157,8 +159,8 @@ var partRows = []contentRow{
 const partValid, partInvalid = 2, 1
 
 // noneRows are none's contents, item+ of itemT, under the unique nothing
-// over u:item and @n, which itemT does not declare: its qualified node set
-// is empty, so equal ids break nothing.
+// over u:item and @n, which itemT does not declare: every item is skipped,
+// as partRows' y is, so equal ids break nothing.
 var noneRows = []contentRow{
 	{`<item id="a"/><item id="a"/>`, ""},
 	{`<item/>`, ""},
