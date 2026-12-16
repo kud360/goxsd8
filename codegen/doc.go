@@ -1244,17 +1244,19 @@
 // none is; one it does not admit is undecided. The answer is fixed at generation time: an attribute
 // a {disallowed names} member names, or a top-level attribute declaration the wildcard does not
 // admit, is undecided. Of a lax or strict wildcard, an attribute a top-level attribute declaration
-// names is assessed against it, its governing declaration (key-governing-ad clause 3,
-// cvc-resolve-instance, cvc-assess-attr): where that declaration has no {value constraint} but a
-// default, which adds no check on a present attribute, and its {type definition} is a leaf type an
-// attribute use's declaration may have, under the conditions below, that neither is nor derives from
-// xs:ID, xs:IDREF or xs:ENTITY, a DecodeN maps the attribute's normalized value as a use's leaf of
-// that type maps it, in the same function, holds the attribute raw where that function accepts the
-// value, never what it maps it to, and is undecided where it rejects it (cvc-attribute clause 3); an
-// attribute any other declaration names is undecided: one with a fixed {value constraint}
-// (cvc-attribute clause 4), one whose type is or derives from xs:ID, xs:IDREF or xs:ENTITY, one
-// whose type is no leaf type, a list, a union, xs:anySimpleType and xs:QName among them, and one
-// whose type is over a datatype struct xsd_gen.go declares no struct for, since no field it emits
+// names is assessed against that declaration, its governing one (key-governing-ad clause 3,
+// cvc-resolve-instance, cvc-assess-attr). Where that declaration's {value constraint} is absent or a
+// default, which adds no check on a present attribute, and its {type definition} is a leaf type that
+// neither is nor derives from xs:ID, xs:IDREF or xs:ENTITY, that, over a datatype struct, is over
+// one xsd_gen.go declares a struct for, and whose facets and Emit function meet every condition the
+// next paragraph sets on a simple type, a DecodeN maps the attribute's normalized value as a use's
+// leaf of that type maps it, holds the attribute raw where that mapping accepts the value, never
+// what it maps it to, and is undecided where it rejects it (cvc-attribute clause 3). An attribute
+// any other declaration names is undecided, though the wildcard's type keeps its DecodeN, whichever
+// of these the declaration has: a fixed {value constraint} (cvc-attribute clause 4), a type that is
+// or derives from xs:ID, xs:IDREF or xs:ENTITY, a type that is no leaf type, a list, a union,
+// xs:anySimpleType and xs:QName among them, a facet or an Emit function the next paragraph declines
+// a simple type for, or a datatype struct xsd_gen.go declares no struct for, since no field it emits
 // holds one. Any other attribute is decided by its namespace name alone, so a match of a lax or
 // strict wildcard no top-level declaration names is held raw, as codec.Decode decodes it, uncharged.
 //
