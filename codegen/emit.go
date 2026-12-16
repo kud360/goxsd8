@@ -112,12 +112,12 @@ type emitter struct {
 	// in first-use order, emitted after decls.
 	datatypes map[xsd.QName]string
 	tailDecls []declaration
-	// unions holds the name of the sealed interface emitted for each union
-	// simple type, keyed by component identity, so that each is emitted once
-	// per package whatever reaches it; unionType stores an entry only once
-	// every basic member has its variant. It is a lookup index only and never
-	// iterated (STYLE D2).
-	unions map[*xsd.SimpleType]string
+	// unions holds the names unionType claimed for each union simple type,
+	// keyed by component identity, so that each is emitted once per package
+	// whatever reaches it and the fast file names the variants the walk
+	// claimed; unionType stores an entry only once every basic member has its
+	// variant. It is a lookup index only and never iterated (STYLE D2).
+	unions map[*xsd.SimpleType]unionNames
 	// substitutions holds the name of the sealed interface emitted for each
 	// substitution-group head an <element ref> particle names, keyed by the
 	// head's expanded name, so that each is emitted once per package;
@@ -447,7 +447,7 @@ func named(schema *xsd.Schema) (*emitter, []*DeclineError, error) {
 // collected in turn order, each once, and the first failure that is not a
 // decline, which ends the walk.
 func walk(schema *xsd.Schema, types typeNamer) (*emitter, []*DeclineError, error) {
-	e := &emitter{schema: schema, types: types, emitted: map[nestedKey]emittedType{}, elements: map[xsd.QName]emittedType{}, acyclic: map[valueNode]struct{}{}, datatypes: map[xsd.QName]string{}, unions: map[*xsd.SimpleType]string{}, substitutions: map[xsd.QName]string{}, attributes: map[string]structAttributes{}}
+	e := &emitter{schema: schema, types: types, emitted: map[nestedKey]emittedType{}, elements: map[xsd.QName]emittedType{}, acyclic: map[valueNode]struct{}{}, datatypes: map[xsd.QName]string{}, unions: map[*xsd.SimpleType]unionNames{}, substitutions: map[xsd.QName]string{}, attributes: map[string]structAttributes{}}
 	var declines []*DeclineError
 	for _, decl := range schema.Elements() {
 		err := e.topLevel(decl)
@@ -886,8 +886,8 @@ func (e *emitter) atomicType(a goshape.Atomic) string {
 // (src-union-memberTypes-or-simpleTypes), gets its interface alone, which no
 // variant implements. Facets on t are not represented. The arguments are goType's.
 func (e *emitter) unionType(subject, typed string, loc xsderr.Loc, t *xsd.SimpleType, under unionNaming) (emittedType, error) {
-	if name, ok := e.unions[t]; ok {
-		return emittedType{name: name, sealed: true}, nil
+	if names, ok := e.unions[t]; ok {
+		return emittedType{name: names.iface, sealed: true}, nil
 	}
 	members, err := goshape.BasicMembers(e.schema, t)
 	if err != nil {
@@ -898,20 +898,31 @@ func (e *emitter) unionType(subject, typed string, loc xsderr.Loc, t *xsd.Simple
 	slot := len(e.tailDecls)
 	e.tailDecls = append(e.tailDecls, make([]declaration, 1+len(members))...)
 	e.tailDecls[slot] = declare(name, e.simpleFrom(t), "", fmt.Sprintf("type %s interface {\n\t%s()\n}\n", name, marker))
+	variants := make([]string, len(members))
 	for i, m := range members {
 		word, err := e.variantWord(m)
 		if err != nil {
 			return emittedType{}, fmt.Errorf("%s at %s: %w", subject, loc, err)
 		}
 		variant := e.types.extend(name, word)
+		variants[i] = variant
 		under, err := e.goType(subject, typed+", whose basic member is "+typeName(m), loc, m, variantUnion(variant))
 		if err != nil {
 			return emittedType{}, err
 		}
 		e.tailDecls[slot+1+i] = declare(variant, e.simpleFrom(m), "", fmt.Sprintf("type %s %s\n\nfunc (%s) %s() {}\n", variant, under.name, variant, marker))
 	}
-	e.unions[t] = name
+	e.unions[t] = unionNames{iface: name, variants: variants}
 	return emittedType{name: name, sealed: true}, nil
+}
+
+// unionNames is what unionType claimed for one union: iface, its sealed
+// interface's name, and variants, each variant's, in goshape.BasicMembers'
+// order, which the fast file reads rather than claiming them again, since
+// e.types claims a fresh name on every call.
+type unionNames struct {
+	iface    string
+	variants []string
 }
 
 // unionName claims the name of the sealed interface unionType emits for the

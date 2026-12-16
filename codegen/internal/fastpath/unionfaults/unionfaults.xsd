@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="urn:unionfaults" targetNamespace="urn:unionfaults"
+           elementFormDefault="qualified">
+  <xs:element name="boolOrString">
+    <xs:simpleType>
+      <xs:union memberTypes="xs:boolean xs:string"/>
+    </xs:simpleType>
+  </xs:element>
+</xs:schema>

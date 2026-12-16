@@ -26,6 +26,9 @@ const (
 	AskBound
 	RootListItemID
 	RootListItemIDREF
+	UnionMemberID
+	UnionMemberIDREF
+	UnionMemberENTITY
 	RootID
 	RootIDREF
 	AbstractDeclaration
@@ -40,6 +43,19 @@ const (
 	ListWhiteSpace
 	ListStampEnumeration
 	ListFacet
+	UnionNoMember
+	UnionMemberFacets
+	UnionListMember
+	UnionFacet
+	UnionEnumEmpty
+	UnionEnumVariant
+	UnionEnumUndecided
+	UnionEnumInvalid
+	UnionEnumNoMapping
+	UnionEnumNoCanonical
+	UnionEnumUnparsed
+	UnionEnumCanonicalRefused
+	UnionEnumForm
 	EnumNoMapping
 	EnumNoCanonical
 	EnumItemUndecided
@@ -171,6 +187,9 @@ var labels = [...]string{
 	AskBound:                     "admitted: the bound on asking again is met",
 	RootListItemID:               "fastFunction: a list root whose item has role xs:ID",
 	RootListItemIDREF:            "fastFunction: a list root whose item has role xs:IDREF",
+	UnionMemberID:                "fastFunction: a union root of a basic member of role xs:ID",
+	UnionMemberIDREF:             "fastFunction: a union root of a basic member of role xs:IDREF",
+	UnionMemberENTITY:            "fastFunction: a union root of a basic member of role xs:ENTITY",
 	RootID:                       "fastFunction: an atomic root of role xs:ID",
 	RootIDREF:                    "fastFunction: an atomic root of role xs:IDREF",
 	AbstractDeclaration:          "admissible: {abstract} true",
@@ -185,6 +204,19 @@ var labels = [...]string{
 	ListWhiteSpace:               "listRootOf: a whiteSpace facet other than collapse",
 	ListStampEnumeration:         "listRootOf: an enumeration facet over stamp stages",
 	ListFacet:                    "listRootOf: a facet of another kind",
+	UnionNoMember:                "unionRootOf: a union of no basic member",
+	UnionMemberFacets:            "unionRootOf: a member union with a facet of its own",
+	UnionListMember:              "unionRootOf: a basic member of {variety} list",
+	UnionFacet:                   "unionRootOf: a facet other than pattern and enumeration",
+	UnionEnumEmpty:               "unionEnumerationOf: an enumeration facet of no member",
+	UnionEnumVariant:             "unionEnumerationOf: a variant whose chain has no enumeration stage",
+	UnionEnumUndecided:           "unionEnumerationOf: a member whose validity against a basic member is undecided",
+	UnionEnumInvalid:             "unionEnumerationOf: a member no basic member accepts",
+	UnionEnumNoMapping:           "unionEnumerationOf: a member's primitive of no mapping",
+	UnionEnumNoCanonical:         "unionEnumerationOf: a member's primitive mapping with no Canonical",
+	UnionEnumUnparsed:            "unionEnumerationOf: a member its primitive's mapping refuses",
+	UnionEnumCanonicalRefused:    "unionEnumerationOf: a member Canonical refuses",
+	UnionEnumForm:                "unionEnumerationOf: a form a variant's enumeration stage does not admit",
 	EnumNoMapping:                "enumStageOf: no governing mapping of the item",
 	EnumNoCanonical:              "enumStageOf: an item mapping with no Canonical",
 	EnumItemUndecided:            "enumStageOf: a member's item whose validity is undecided",

@@ -15,6 +15,7 @@ import (
 
 	"github.com/kud360/goxsd8/builtin"
 	"github.com/kud360/goxsd8/builtin/strict"
+	"github.com/kud360/goxsd8/internal/fastdecline"
 	"github.com/kud360/goxsd8/internal/goshape"
 	"github.com/kud360/goxsd8/loader"
 	xsdparser "github.com/kud360/goxsd8/parser"
@@ -846,11 +847,14 @@ func seededBuilder(t *testing.T) *xsd.SchemaBuilder {
 	return b
 }
 
-// TestGenerateEmptyUnion pins that a union with no {member type definitions},
-// which §3.16.1 admits and xsd.NewSimpleType accepts though no schema document
-// yields one (src-union-memberTypes-or-simpleTypes), generates its interface
-// alone, which no variant implements, and so does v, whose one member is u.
-func TestGenerateEmptyUnion(t *testing.T) {
+// builtUnions is a schema no schema document yields, built through the
+// constructors from strict's seeded builtins: u, a union with no {member type
+// definitions}, which §3.16.1 admits and xsd.NewSimpleType accepts
+// (src-union-memberTypes-or-simpleTypes); v, whose one member is u; w, a union
+// of xs:int; r, a restriction of w whose enumeration facet has no member; and
+// the elements e of u, f of v and g of r, in that order.
+func builtUnions(t *testing.T) *xsd.Schema {
+	t.Helper()
 	u, err := xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{Local: "u"}, xsd.UnionDerivation{},
 		xsd.OwnedSimpleType{Definition: xsd.AnySimpleType()}, nil, nil)
 	if err != nil {
@@ -862,13 +866,14 @@ func TestGenerateEmptyUnion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e, err := xsd.NewElementDeclaration(xsderr.Loc{}, xsd.QName{Local: "e"},
-		xsd.TypeDefinitionRef{Name: u.Name()}, nil, xsd.NewGlobalScope(), nil, false, nil, nil, nil, false, nil)
+	w, err := xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{Local: "w"},
+		xsd.UnionDerivation{Members: []xsd.SimpleTypeOrRef{xsd.SimpleTypeRef{Name: intBuiltin}}},
+		xsd.OwnedSimpleType{Definition: xsd.AnySimpleType()}, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	f, err := xsd.NewElementDeclaration(xsderr.Loc{}, xsd.QName{Local: "f"},
-		xsd.TypeDefinitionRef{Name: v.Name()}, nil, xsd.NewGlobalScope(), nil, false, nil, nil, nil, false, nil)
+	r, err := xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{Local: "r"}, xsd.RestrictionDerivation{},
+		xsd.SimpleTypeRef{Name: w.Name()}, []xsd.Facet{xsd.NewEnumerationFacet(nil)}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -880,23 +885,56 @@ func TestGenerateEmptyUnion(t *testing.T) {
 	for _, st := range seeded {
 		b.AddType(st)
 	}
-	b.AddType(u)
-	b.AddType(v)
-	b.AddElement(e)
-	b.AddElement(f)
+	for _, st := range []*xsd.SimpleType{u, v, w, r} {
+		b.AddType(st)
+	}
+	for _, typ := range []struct{ element, typ string }{{"e", "u"}, {"f", "v"}, {"g", "r"}} {
+		decl, err := xsd.NewElementDeclaration(xsderr.Loc{}, xsd.QName{Local: typ.element},
+			xsd.TypeDefinitionRef{Name: xsd.QName{Local: typ.typ}}, nil, xsd.NewGlobalScope(), nil, false, nil, nil, nil, false, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b.AddElement(decl)
+	}
 	schema, err := b.Finalize()
 	if err != nil {
 		t.Fatalf("Finalize: %v", err)
 	}
-	src := generateOne(t, Target{Schema: schema, Dir: filepath.Join(moduleTempDir(t), "out"), Package: "p"})
+	return schema
+}
+
+// TestGenerateEmptyUnion pins that builtUnions' u, a union with no {member type
+// definitions}, generates its interface alone, which no variant implements, and
+// so does v, whose one member is u.
+func TestGenerateEmptyUnion(t *testing.T) {
+	src := generateOne(t, Target{Schema: builtUnions(t), Dir: filepath.Join(moduleTempDir(t), "out"), Package: "p"})
 	typeCheck(t, src)
 	for _, want := range []string{"type U interface {\n\tisU()\n}\n", "type V interface {\n\tisV()\n}\n"} {
 		if !strings.Contains(string(src), want) {
 			t.Errorf("source does not declare %q:\n%s", want, src)
 		}
 	}
-	if strings.Contains(string(src), "func (") {
-		t.Errorf("source declares a method, want no variant implementing isU or isV:\n%s", src)
+	for _, method := range []string{"isU() {}", "isV() {}"} {
+		if strings.Contains(string(src), method) {
+			t.Errorf("source declares %s, want no variant implementing it:\n%s", method, src)
+		}
+	}
+}
+
+// TestFastDeclinesBuiltUnions pins fastdecline.Declines over builtUnions under
+// strict: e and f decline on UnionNoMember, a union of no basic member, whose
+// DecodeN would return a nil N with a nil error, and g on UnionEnumEmpty, an
+// enumeration facet of no member, which every value fails and no variant's
+// members would show.
+func TestFastDeclinesBuiltUnions(t *testing.T) {
+	got, err := fastdecline.Declines(builtUnions(t), strict.New())
+	want := []fastdecline.Decline{
+		{Element: xsd.QName{Local: "e"}, Condition: fastdecline.UnionNoMember},
+		{Element: xsd.QName{Local: "f"}, Condition: fastdecline.UnionNoMember},
+		{Element: xsd.QName{Local: "g"}, Condition: fastdecline.UnionEnumEmpty},
+	}
+	if err != nil || !slices.Equal(got, want) {
+		t.Errorf("fastdecline.Declines = %v, %v, want %v", got, err, want)
 	}
 }
 

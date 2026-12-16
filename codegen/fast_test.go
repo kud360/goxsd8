@@ -63,6 +63,27 @@ var fastGoldens = []struct {
 	{"nested", filepath.Join("internal", "fastpath", "nested"), strict.New()},
 	{"wildcards", filepath.Join("internal", "fastpath", "wildcards"), strict.New()},
 	{"choices", filepath.Join("internal", "fastpath", "choices"), strict.New()},
+	{"unions", filepath.Join("internal", "fastpath", "unions"), strict.New()},
+	{"unionfaults", filepath.Join("internal", "fastpath", "unionfaults"), faultingBool()},
+}
+
+// faultingBoolFunction is the bool function of faultingBool's Emitter: a
+// plain error, a conversion fault the value.Emitter contract admits, on each
+// lexical xs:boolean's Parse accepts once collapsed, and an *xsderr.Error,
+// a rejection, on every other.
+const faultingBoolFunction = "func(lexical []byte) (bool, error) {\n\tswitch string(lexical) {\n\tcase \"true\", \"false\", \"1\", \"0\":\n\t\treturn false, errors.New(\"no bool reads maybe\")\n\t}\n\t// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).\n\tconst ruleDatatypeValid xsderr.Rule = \"cvc-datatype-valid\"\n\treturn false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, \"%q is no boolean\", lexical)\n}"
+
+// faultingBool is strict but for xs:boolean, whose Mapping keeps strict's
+// Parse, renders every value "maybe" by its Canonical, and has a fixedEmitter
+// of faultingBoolFunction: the backend unionfaults' differential_test.go
+// states again, under which a union's variant chain returns an error that is
+// no rejection.
+func faultingBool() value.Backend {
+	return value.Override(strict.New(), editedBackend{"boolean", func(m value.Mapping) value.Mapping {
+		m = canonicalOf("maybe")(m)
+		m.Emitter = fixedEmitter{faultingBoolFunction, []string{"errors", "github.com/kud360/goxsd8/xsderr"}}
+		return m
+	}})
 }
 
 // TestFastGolden byte-compares the xsd_gen.go and xsd_fast_gen.go Generate
@@ -138,11 +159,12 @@ func (b emitterBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 // editedBackend is a value.Backend mapping the builtin local alone, where
 // strict maps it, with strict's Mapping for it, Emitter included, as edit
 // changes it; a type strict leaves to a primitive's mapping, xs:int among
-// them, is edited through that primitive's local. It differs
-// from emitterBackend, which replaces the Emitter alone, in changing Parse or
-// Canonical under a kept Emitter, a Mapping the value.Mapping doc forbids
-// building and the only one that reaches enumStageOf's declines a strict
-// item's Emitter does not reach first.
+// them, is edited through that primitive's local. It differs from
+// emitterBackend, which replaces the Emitter alone, in changing Parse or
+// Canonical under a kept Emitter, or under a replaced one as faultingBool's
+// edit does, a Mapping the value.Mapping doc forbids building and the only
+// one that reaches enumStageOf's declines a strict item's Emitter does not
+// reach first.
 type editedBackend struct {
 	local string
 	edit  func(value.Mapping) value.Mapping
@@ -188,6 +210,29 @@ func canonicalBy(canonical func(value.Value) (string, error)) func(value.Mapping
 // value.
 func canonicalOf(form string) func(value.Mapping) value.Mapping {
 	return canonicalBy(func(value.Value) (string, error) { return form, nil })
+}
+
+// opaque is a value Parse wraps by unordered: it carries no value.Ordered,
+// nor any other method a facet reads a value by, so a facet that reads it
+// faults, which is no verdict.
+type opaque struct{ v value.Value }
+
+// unordered is an edit of a Mapping whose Parse wraps each value it gives in
+// an opaque and whose Canonical unwraps an opaque before writing it as
+// before.
+func unordered(m value.Mapping) value.Mapping {
+	parse, canonical := m.Parse, m.Canonical
+	m.Parse = func(l string, ctx value.Context) (value.Value, error) {
+		v, err := parse(l, ctx)
+		return opaque{v}, err
+	}
+	m.Canonical = func(v value.Value) (string, error) {
+		if o, ok := v.(opaque); ok {
+			return canonical(o.v)
+		}
+		return canonical(v)
+	}
+	return m
 }
 
 // leadingZero is an edit of strict's xs:decimal Mapping whose Canonical
@@ -306,7 +351,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"IDREFS", `<xs:element name="l" type="xs:IDREFS"/>`, strict.New()},
 		{"list of union", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:boolean"/></xs:simpleType></xs:list></xs:simpleType></xs:element>`, strict.New()},
 		{"list nil Emitter", restrictList("xs:boolean", ""), emitterBackend{local: "boolean"}},
-		{"union", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean"/></xs:simpleType></xs:element>`, strict.New()},
 		{"nil Emitter", b, emitterBackend{local: "boolean"}},
 		{"ID", `<xs:element name="s" type="xs:ID"/>`, strict.New()},
 		{"IDREF", `<xs:element name="s" type="xs:IDREF"/>`, strict.New()},
@@ -486,7 +530,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"ref to IDREF", `<xs:element name="i" type="xs:IDREF"/>` + elementOnlyDecl("", `<xs:element ref="i" minOccurs="0"/>`, ""), strict.New()},
 		{"ref to type-tabled element", `<xs:element name="t" type="xs:boolean"><xs:alternative test="@x" type="bt"/></xs:element><xs:simpleType name="bt"><xs:restriction base="xs:boolean"/></xs:simpleType>` + elementOnlyDecl("", `<xs:element ref="t"/>`, ""), strict.New()},
 		{"ref to abstract-typed element", `<xs:complexType name="A" abstract="true"><xs:sequence>` + child + `</xs:sequence></xs:complexType><xs:complexType name="M"><xs:complexContent><xs:extension base="A"/></xs:complexContent></xs:complexType><xs:element name="a" type="A"/>` + elementOnlyDecl("", `<xs:element ref="a"/>`, ""), strict.New()},
-		{"ref to union element", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean xs:int"/></xs:simpleType></xs:element>` + elementOnlyDecl("", `<xs:element ref="u"/>`, ""), strict.New()},
+		{"ref to union element", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean xs:IDREF"/></xs:simpleType></xs:element>` + elementOnlyDecl("", `<xs:element ref="u"/>`, ""), strict.New()},
 		{"ref to nillable element", `<xs:element name="b" type="xs:boolean" nillable="true"/>` + elementOnlyDecl("", `<xs:element ref="b"/>`, ""), strict.New()},
 		{"nested empty anonymous", elementOnlyDecl("", `<xs:element name="c"><xs:complexType>`+attribute+`</xs:complexType></xs:element>`, ""), strict.New()},
 		{"nested empty ID attribute", nestedDecl(`<xs:attribute name="k" type="xs:ID"/>`), strict.New()},
@@ -1279,8 +1323,14 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // constraint}, declining on the first, and min occurs twice at most and twice
 // at least, declining on {min occurs} before {max occurs}. asm, of
 // xs:anySimpleType, whose {variety} is absent, declines on AtomicNoMapping as
-// un's union does. tzl restates xs:dateTimeStamp's explicitTimezone after its
-// own enumeration, which its {facets} then hold ahead of it.
+// un's union child does. tzl restates xs:dateTimeStamp's explicitTimezone after
+// its own enumeration, which its {facets} then hold ahead of it. Each u-prefixed
+// element is a union root declining on its row's Condition: uid, uidr and uent
+// a basic member of role xs:ID, xs:IDREF and xs:ENTITY, each after an xs:int one
+// but uid; ul an xs:NMTOKENS member; ua an assertion; um a member union Pos
+// restricts with a pattern; ub an enumeration over an xs:boolean variant; uf
+// the member 1.5 of xs:int's ·primitive·, which its enumeration stage does
+// not admit.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1290,7 +1340,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="key" type="xs:boolean"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="tab" type="xs:anyType"><xs:alternative test="@k" type="xs:string"/></xs:element>
   <xs:element name="at" type="AT"/>
-  <xs:element name="un"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element>
+  <xs:element name="un"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="asm" type="xs:anySimpleType"/>
   <xs:element name="q" type="xs:QName"/>
   <xs:element name="id" type="xs:ID"/>
@@ -1301,6 +1351,15 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="min"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean" minOccurs="2" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="as"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element>
   <xs:element name="tzl"><xs:simpleType><xs:restriction base="xs:dateTimeStamp"><xs:enumeration value="2000-01-01T00:00:00Z"/><xs:explicitTimezone value="required"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:element name="uid"><xs:simpleType><xs:union memberTypes="xs:ID xs:int"/></xs:simpleType></xs:element>
+  <xs:element name="uidr"><xs:simpleType><xs:union memberTypes="xs:int xs:IDREF"/></xs:simpleType></xs:element>
+  <xs:element name="uent"><xs:simpleType><xs:union memberTypes="xs:int xs:ENTITY"/></xs:simpleType></xs:element>
+  <xs:element name="ul"><xs:simpleType><xs:union memberTypes="xs:int xs:NMTOKENS"/></xs:simpleType></xs:element>
+  <xs:element name="ua"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType><xs:assertion test="true()"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:simpleType name="Pos"><xs:restriction><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType><xs:pattern value="[0-9]+"/></xs:restriction></xs:simpleType>
+  <xs:element name="um"><xs:simpleType><xs:union memberTypes="xs:string Pos"/></xs:simpleType></xs:element>
+  <xs:element name="ub"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType><xs:enumeration value="true"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:element name="uf"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="xs:int xs:decimal"/></xs:simpleType><xs:enumeration value="1.5"/></xs:restriction></xs:simpleType></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -1331,9 +1390,59 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "min"}, Condition: fastdecline.ParticleMinOccurs},
 		{Element: xsd.QName{Local: "as"}, Condition: fastdecline.Assertions},
 		{Element: xsd.QName{Local: "tzl"}, Condition: fastdecline.StampTimezoneAfterStage},
+		{Element: xsd.QName{Local: "uid"}, Condition: fastdecline.UnionMemberID},
+		{Element: xsd.QName{Local: "uidr"}, Condition: fastdecline.UnionMemberIDREF},
+		{Element: xsd.QName{Local: "uent"}, Condition: fastdecline.UnionMemberENTITY},
+		{Element: xsd.QName{Local: "ul"}, Condition: fastdecline.UnionListMember},
+		{Element: xsd.QName{Local: "ua"}, Condition: fastdecline.UnionFacet},
+		{Element: xsd.QName{Local: "um"}, Condition: fastdecline.UnionMemberFacets},
+		{Element: xsd.QName{Local: "ub"}, Condition: fastdecline.UnionEnumVariant},
+		{Element: xsd.QName{Local: "uf"}, Condition: fastdecline.UnionEnumForm},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
+	}
+}
+
+// TestFastDeclinesUnionEnumeration pins the Conditions unionEnumerationOf
+// declines a union's enumeration facet on under a backend other than strict,
+// beside TestFastDeclinesNameEachCondition, whose one schema strict reads:
+// each row's element e, a restriction of a union of members whose
+// enumeration facet holds one member, declines under its backend on its
+// Condition. u restricts xs:date and is mapped by strict's xs:date mapping
+// under its own name, so its chain and its validity leave xs:date's own
+// mapping, which reads the member in its ·primitive·, the one each row edits
+// or leaves unmapped. small restricts xs:int, which atomicLeaf admits under
+// unordered's xs:decimal mapping, while the member's validity against small
+// is undecided under it: a facet of small's chain that reads a value faults
+// on the member's opaque.
+func TestFastDeclinesUnionEnumeration(t *testing.T) {
+	date, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "date"})
+	u := namedBackend{xsd.QName{Local: "u"}, date}
+	const userDate = `<xs:simpleType name="u"><xs:restriction base="xs:date"/></xs:simpleType>`
+	const small = `<xs:simpleType name="small"><xs:restriction base="xs:int"><xs:maxInclusive value="3"/></xs:restriction></xs:simpleType>`
+	union := func(members, member string) string {
+		return `<xs:element name="e"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="` + members + `"/></xs:simpleType><xs:enumeration value="` + member + `"/></xs:restriction></xs:simpleType></xs:element>`
+	}
+	refused := canonicalBy(func(value.Value) (string, error) { return "2000-01-01", errors.New("no canonical form") })
+	for _, tc := range []struct {
+		name, body string
+		backend    value.Backend
+		want       fastdecline.Condition
+	}{
+		{"primitive unmapped", userDate + union("u", "2000-01-01"), u, fastdecline.UnionEnumNoMapping},
+		{"primitive of no Canonical", userDate + union("u", "2000-01-01"), value.Override(value.Override(strict.New(), editedBackend{"date", canonicalBy(nil)}), u), fastdecline.UnionEnumNoCanonical},
+		{"primitive refuses", userDate + union("u", "2000-01-01"), value.Override(value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01")}), u), fastdecline.UnionEnumUnparsed},
+		{"Canonical refuses", userDate + union("u", "2000-01-01"), value.Override(value.Override(strict.New(), editedBackend{"date", refused}), u), fastdecline.UnionEnumCanonicalRefused},
+		{"no member accepts", union("xs:int", "1"), value.Override(strict.New(), editedBackend{"decimal", refusing("1")}), fastdecline.UnionEnumInvalid},
+		{"validity undecided", small + union("small xs:string", "2"), value.Override(strict.New(), editedBackend{"decimal", unordered}), fastdecline.UnionEnumUndecided},
+	} {
+		schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+		got, err := fastdecline.Declines(schema, tc.backend)
+		want := []fastdecline.Decline{{Element: xsd.QName{Local: "e"}, Condition: tc.want}}
+		if err != nil || !slices.Equal(got, want) {
+			t.Errorf("%s: fastdecline.Declines = %v, %v, want %v", tc.name, got, err, want)
+		}
 	}
 }
 
