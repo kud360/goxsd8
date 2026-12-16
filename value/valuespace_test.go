@@ -599,3 +599,38 @@ func TestValidDefaultAcceptsFacetPreconditionFaults(t *testing.T) {
 		wantUndecidedDefault(t, strconv.Quote(lexical), cause, decided)
 	}
 }
+
+// TestSamePrimitive pins samePrimitive's three NOT-same gates over looseValues,
+// whose equality admits every other looseValue, so each NOT-same row below is
+// answered by a gate and not by the values: an atomic value against a list of
+// one, lists of different lengths in either order, and an item pair of two
+// different ·primitive·s (Datatypes §2.2.1, §2.2.2). The same-shape rows of
+// one primitive answer as equalOrIdentical does, a pair with neither relation
+// included.
+func TestSamePrimitive(t *testing.T) {
+	type opaque struct{}
+	p := xsd.QName{Space: xsd.XMLSchemaNS, Local: "p"}
+	q := xsd.QName{Space: xsd.XMLSchemaNS, Local: "q"}
+	loose := func(primitive xsd.QName, n int) primitiveItem {
+		return primitiveItem{primitive: primitive, v: looseValue(n)}
+	}
+	for _, tc := range []struct {
+		name                 string
+		a, b                 primitiveRead
+		wantSame, wantDecide bool
+	}{
+		{"one primitive, equal", atomicRead(loose(p, 1)), atomicRead(loose(p, 2)), true, true},
+		{"two primitives", atomicRead(loose(p, 1)), atomicRead(loose(q, 1)), false, true},
+		{"atomic against a list of one", atomicRead(loose(p, 1)), listRead([]primitiveItem{loose(p, 1)}), false, true},
+		{"list of one against atomic", listRead([]primitiveItem{loose(p, 1)}), atomicRead(loose(p, 1)), false, true},
+		{"longer list first", listRead([]primitiveItem{loose(p, 1), loose(p, 1)}), listRead([]primitiveItem{loose(p, 1)}), false, true},
+		{"shorter list first", listRead([]primitiveItem{loose(p, 1)}), listRead([]primitiveItem{loose(p, 1), loose(p, 1)}), false, true},
+		{"lists, second items of two primitives", listRead([]primitiveItem{loose(p, 1), loose(q, 1)}), listRead([]primitiveItem{loose(p, 1), loose(p, 1)}), false, true},
+		{"lists of one primitive, equal", listRead([]primitiveItem{loose(p, 1), loose(p, 2)}), listRead([]primitiveItem{loose(p, 3), loose(p, 4)}), true, true},
+		{"one primitive, neither relation", atomicRead(primitiveItem{primitive: p, v: opaque{}}), atomicRead(primitiveItem{primitive: p, v: opaque{}}), false, false},
+	} {
+		if same, decided := samePrimitive(tc.a, tc.b); same != tc.wantSame || decided != tc.wantDecide {
+			t.Errorf("%s: samePrimitive = (%t, %t), want (%t, %t)", tc.name, same, decided, tc.wantSame, tc.wantDecide)
+		}
+	}
+}
