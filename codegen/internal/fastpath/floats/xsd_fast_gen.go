@@ -22,7 +22,7 @@ import (
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeFloat(data []byte) (Float, error) {
 	var zero Float
-	lexical, _, ok := rootContent(data, "urn:floats", "float")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "float")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -49,7 +49,7 @@ func decodeFloat(lexical []byte) (Float, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDouble(data []byte) (Double, error) {
 	var zero Double
-	lexical, _, ok := rootContent(data, "urn:floats", "double")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "double")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -76,7 +76,7 @@ func decodeDouble(lexical []byte) (Double, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeFloatAtLeast(data []byte) (FloatAtLeast, error) {
 	var zero FloatAtLeast
-	lexical, _, ok := rootContent(data, "urn:floats", "floatAtLeast")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "floatAtLeast")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -111,7 +111,7 @@ func decodeFloatAtLeast(lexical []byte) (FloatAtLeast, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDoubleAbove(data []byte) (DoubleAbove, error) {
 	var zero DoubleAbove
-	lexical, _, ok := rootContent(data, "urn:floats", "doubleAbove")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "doubleAbove")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -146,7 +146,7 @@ func decodeDoubleAbove(lexical []byte) (DoubleAbove, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeFloatAtMostNaN(data []byte) (FloatAtMostNaN, error) {
 	var zero FloatAtMostNaN
-	lexical, _, ok := rootContent(data, "urn:floats", "floatAtMostNaN")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "floatAtMostNaN")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -181,7 +181,7 @@ func decodeFloatAtMostNaN(lexical []byte) (FloatAtMostNaN, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeFloatAtMostHuge(data []byte) (FloatAtMostHuge, error) {
 	var zero FloatAtMostHuge
-	lexical, _, ok := rootContent(data, "urn:floats", "floatAtMostHuge")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "floatAtMostHuge")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -216,7 +216,7 @@ func decodeFloatAtMostHuge(lexical []byte) (FloatAtMostHuge, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDoubleBelow(data []byte) (DoubleBelow, error) {
 	var zero DoubleBelow
-	lexical, _, ok := rootContent(data, "urn:floats", "doubleBelow")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "doubleBelow")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -251,7 +251,7 @@ func decodeDoubleBelow(lexical []byte) (DoubleBelow, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeFloatChoice(data []byte) (FloatChoice, error) {
 	var zero FloatChoice
-	lexical, _, ok := rootContent(data, "urn:floats", "floatChoice")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "floatChoice")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -288,7 +288,7 @@ func decodeFloatChoice(lexical []byte) (FloatChoice, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDoubleChoice(data []byte) (DoubleChoice, error) {
 	var zero DoubleChoice
-	lexical, _, ok := rootContent(data, "urn:floats", "doubleChoice")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "doubleChoice")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -325,7 +325,7 @@ func decodeDoubleChoice(lexical []byte) (DoubleChoice, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeFloatDigits(data []byte) (FloatDigits, error) {
 	var zero FloatDigits
-	lexical, _, ok := rootContent(data, "urn:floats", "floatDigits")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "floatDigits")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -356,7 +356,7 @@ func decodeFloatDigits(lexical []byte) (FloatDigits, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDoubleNarrow(data []byte) (DoubleNarrow, error) {
 	var zero DoubleNarrow
-	lexical, _, ok := rootContent(data, "urn:floats", "doubleNarrow")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "doubleNarrow")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -403,7 +403,7 @@ func decodeDoubleNarrow(lexical []byte) (DoubleNarrow, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeFloats(data []byte) (Floats, error) {
 	var zero Floats
-	lexical, _, ok := rootContent(data, "urn:floats", "floats")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "floats")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -436,7 +436,7 @@ func decodeFloats(lexical []byte) (Floats, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDoubles(data []byte) (Doubles, error) {
 	var zero Doubles
-	lexical, _, ok := rootContent(data, "urn:floats", "doubles")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "doubles")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -469,7 +469,7 @@ func decodeDoubles(lexical []byte) (Doubles, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeFloatPairs(data []byte) (FloatPairs, error) {
 	var zero FloatPairs
-	lexical, _, ok := rootContent(data, "urn:floats", "floatPairs")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "floatPairs")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -526,7 +526,7 @@ func decodeFloatPairs(lexical []byte) (FloatPairs, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNarrows(data []byte) (Narrows, error) {
 	var zero Narrows
-	lexical, _, ok := rootContent(data, "urn:floats", "narrows")
+	lexical, _, _, ok := rootContent(data, "urn:floats", "narrows")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -953,30 +953,30 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 	return true
 }
 
-// rootContent returns the character content of data's document element, and
-// the Reader that read data to its end, ok true, when data is a well-formed
-// document whose document element has the expanded name {space}local (cvc-elt
-// clause 1), carries no attribute but xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation, so neither xsi:nil nor xsi:type (cvc-elt
-// clauses 3 and 4, cvc-type clause 3.1.1), and holds no element (cvc-type
-// clause 3.1.2); ok is false for any other data.
-func rootContent(data []byte, space, local string) (content []byte, r *xmltree.Reader, ok bool) {
+// rootContent returns the character content of data's document element, its
+// start tag and the Reader that read data to its end, ok true, when data is a
+// well-formed document whose document element has the expanded name
+// {space}local (cvc-elt clause 1), carries no attribute but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil
+// nor xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
+// element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
 	r = xmltree.NewReader("", bytes.NewReader(data))
 	inRoot := false
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
-			return content, r, true
+			return content, root, r, true
 		}
 		if err != nil {
-			return nil, nil, false
+			return nil, nil, nil, false
 		}
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			if inRoot || !admitted(n, space, local) {
-				return nil, nil, false
+				return nil, nil, nil, false
 			}
-			inRoot = true
+			root, inRoot = n, true
 		case *xmltree.CharData:
 			if inRoot {
 				content = append(content, n.Data()...)

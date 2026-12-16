@@ -20,7 +20,7 @@ import (
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeBoolOrString(data []byte) (BoolOrString, error) {
 	var zero BoolOrString
-	lexical, _, ok := rootContent(data, "urn:unionfaults", "boolOrString")
+	lexical, _, _, ok := rootContent(data, "urn:unionfaults", "boolOrString")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -117,30 +117,30 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 	return true
 }
 
-// rootContent returns the character content of data's document element, and
-// the Reader that read data to its end, ok true, when data is a well-formed
-// document whose document element has the expanded name {space}local (cvc-elt
-// clause 1), carries no attribute but xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation, so neither xsi:nil nor xsi:type (cvc-elt
-// clauses 3 and 4, cvc-type clause 3.1.1), and holds no element (cvc-type
-// clause 3.1.2); ok is false for any other data.
-func rootContent(data []byte, space, local string) (content []byte, r *xmltree.Reader, ok bool) {
+// rootContent returns the character content of data's document element, its
+// start tag and the Reader that read data to its end, ok true, when data is a
+// well-formed document whose document element has the expanded name
+// {space}local (cvc-elt clause 1), carries no attribute but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil
+// nor xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
+// element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
 	r = xmltree.NewReader("", bytes.NewReader(data))
 	inRoot := false
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
-			return content, r, true
+			return content, root, r, true
 		}
 		if err != nil {
-			return nil, nil, false
+			return nil, nil, nil, false
 		}
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			if inRoot || !admitted(n, space, local) {
-				return nil, nil, false
+				return nil, nil, nil, false
 			}
-			inRoot = true
+			root, inRoot = n, true
 		case *xmltree.CharData:
 			if inRoot {
 				content = append(content, n.Data()...)

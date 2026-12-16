@@ -277,10 +277,14 @@ func (e qnameEmitter) EmitScoped(target reflect.Type) (fn string, imports []stri
 }
 
 // rangeTest renders the Go boolean that the rune r lies in one of ranges'
-// inclusive lo, hi pairs.
+// inclusive lo, hi pairs, a pair of one rune tested by ==.
 func rangeTest(ranges []rune) string {
 	tests := make([]string, 0, len(ranges)/2)
 	for i := 0; i+1 < len(ranges); i += 2 {
+		if ranges[i] == ranges[i+1] {
+			tests = append(tests, fmt.Sprintf("r == %#x", ranges[i]))
+			continue
+		}
 		tests = append(tests, fmt.Sprintf("r >= %#x && r <= %#x", ranges[i], ranges[i+1]))
 	}
 	return strings.Join(tests, " || ")

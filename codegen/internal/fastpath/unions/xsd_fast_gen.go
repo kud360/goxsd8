@@ -26,7 +26,7 @@ import (
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeIntOrBool(data []byte) (IntOrBool, error) {
 	var zero IntOrBool
-	lexical, _, ok := rootContent(data, "urn:unions", "intOrBool")
+	lexical, _, _, ok := rootContent(data, "urn:unions", "intOrBool")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -68,7 +68,7 @@ func decodeIntOrBool(lexical []byte) (IntOrBool, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStringOrInt(data []byte) (StringOrInt, error) {
 	var zero StringOrInt
-	lexical, _, ok := rootContent(data, "urn:unions", "stringOrInt")
+	lexical, _, _, ok := rootContent(data, "urn:unions", "stringOrInt")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -110,7 +110,7 @@ func decodeStringOrInt(lexical []byte) (StringOrInt, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeTokenOrString(data []byte) (TokenOrString, error) {
 	var zero TokenOrString
-	lexical, _, ok := rootContent(data, "urn:unions", "tokenOrString")
+	lexical, _, _, ok := rootContent(data, "urn:unions", "tokenOrString")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -152,7 +152,7 @@ func decodeTokenOrString(lexical []byte) (TokenOrString, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeSmallOrString(data []byte) (SmallOrString, error) {
 	var zero SmallOrString
-	lexical, _, ok := rootContent(data, "urn:unions", "smallOrString")
+	lexical, _, _, ok := rootContent(data, "urn:unions", "smallOrString")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -194,7 +194,7 @@ func decodeSmallOrString(lexical []byte) (SmallOrString, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeSecondOnly(data []byte) (SecondOnly, error) {
 	var zero SecondOnly
-	lexical, _, ok := rootContent(data, "urn:unions", "secondOnly")
+	lexical, _, _, ok := rootContent(data, "urn:unions", "secondOnly")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -242,7 +242,7 @@ func decodeSecondOnly(lexical []byte) (SecondOnly, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDigits(data []byte) (Digits, error) {
 	var zero Digits
-	lexical, _, ok := rootContent(data, "urn:unions", "digits")
+	lexical, _, _, ok := rootContent(data, "urn:unions", "digits")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -294,7 +294,7 @@ func decodeDigits(lexical []byte) (Digits, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeIntOrDecimal(data []byte) (IntOrDecimal, error) {
 	var zero IntOrDecimal
-	lexical, _, ok := rootContent(data, "urn:unions", "intOrDecimal")
+	lexical, _, _, ok := rootContent(data, "urn:unions", "intOrDecimal")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -343,7 +343,7 @@ func decodeIntOrDecimal(lexical []byte) (IntOrDecimal, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStringFive(data []byte) (StringFive, error) {
 	var zero StringFive
-	lexical, _, ok := rootContent(data, "urn:unions", "stringFive")
+	lexical, _, _, ok := rootContent(data, "urn:unions", "stringFive")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -395,7 +395,7 @@ func decodeStringFive(lexical []byte) (StringFive, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeIntFive(data []byte) (IntFive, error) {
 	var zero IntFive
-	lexical, _, ok := rootContent(data, "urn:unions", "intFive")
+	lexical, _, _, ok := rootContent(data, "urn:unions", "intFive")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -447,7 +447,7 @@ func decodeIntFive(lexical []byte) (IntFive, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeIntegerOrString(data []byte) (IntegerOrString, error) {
 	var zero IntegerOrString
-	lexical, _, ok := rootContent(data, "urn:unions", "integerOrString")
+	lexical, _, _, ok := rootContent(data, "urn:unions", "integerOrString")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -496,7 +496,7 @@ func decodeIntegerOrString(lexical []byte) (IntegerOrString, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeMixed(data []byte) (Mixed, error) {
 	var zero Mixed
-	lexical, _, ok := rootContent(data, "urn:unions", "mixed")
+	lexical, _, _, ok := rootContent(data, "urn:unions", "mixed")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -585,7 +585,7 @@ func decodeMixed(lexical []byte) (Mixed, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeTextOnly(data []byte) (TextOnly, error) {
 	var zero TextOnly
-	lexical, _, ok := rootContent(data, "urn:unions", "textOnly")
+	lexical, _, _, ok := rootContent(data, "urn:unions", "textOnly")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -669,7 +669,7 @@ func decodeTextOnly(lexical []byte) (TextOnly, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeYearOrDecimal(data []byte) (YearOrDecimal, error) {
 	var zero YearOrDecimal
-	lexical, _, ok := rootContent(data, "urn:unions", "yearOrDecimal")
+	lexical, _, _, ok := rootContent(data, "urn:unions", "yearOrDecimal")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -718,7 +718,7 @@ func decodeYearOrDecimal(lexical []byte) (YearOrDecimal, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDecimalYear(data []byte) (DecimalYear, error) {
 	var zero DecimalYear
-	lexical, _, ok := rootContent(data, "urn:unions", "decimalYear")
+	lexical, _, _, ok := rootContent(data, "urn:unions", "decimalYear")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2087,30 +2087,30 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 	return true
 }
 
-// rootContent returns the character content of data's document element, and
-// the Reader that read data to its end, ok true, when data is a well-formed
-// document whose document element has the expanded name {space}local (cvc-elt
-// clause 1), carries no attribute but xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation, so neither xsi:nil nor xsi:type (cvc-elt
-// clauses 3 and 4, cvc-type clause 3.1.1), and holds no element (cvc-type
-// clause 3.1.2); ok is false for any other data.
-func rootContent(data []byte, space, local string) (content []byte, r *xmltree.Reader, ok bool) {
+// rootContent returns the character content of data's document element, its
+// start tag and the Reader that read data to its end, ok true, when data is a
+// well-formed document whose document element has the expanded name
+// {space}local (cvc-elt clause 1), carries no attribute but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil
+// nor xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
+// element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
 	r = xmltree.NewReader("", bytes.NewReader(data))
 	inRoot := false
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
-			return content, r, true
+			return content, root, r, true
 		}
 		if err != nil {
-			return nil, nil, false
+			return nil, nil, nil, false
 		}
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			if inRoot || !admitted(n, space, local) {
-				return nil, nil, false
+				return nil, nil, nil, false
 			}
-			inRoot = true
+			root, inRoot = n, true
 		case *xmltree.CharData:
 			if inRoot {
 				content = append(content, n.Data()...)

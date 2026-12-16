@@ -21,7 +21,7 @@ import (
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeFlag(data []byte) (Flag, error) {
 	var zero Flag
-	lexical, _, ok := rootContent(data, "urn:patterns", "flag")
+	lexical, _, _, ok := rootContent(data, "urn:patterns", "flag")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -52,7 +52,7 @@ func decodeFlag(lexical []byte) (Flag, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeYes(data []byte) (Yes, error) {
 	var zero Yes
-	lexical, _, ok := rootContent(data, "urn:patterns", "yes")
+	lexical, _, _, ok := rootContent(data, "urn:patterns", "yes")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -86,7 +86,7 @@ func decodeYes(lexical []byte) (Yes, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDay(data []byte) (Day, error) {
 	var zero Day
-	lexical, _, ok := rootContent(data, "urn:patterns", "day")
+	lexical, _, _, ok := rootContent(data, "urn:patterns", "day")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -117,7 +117,7 @@ func decodeDay(lexical []byte) (Day, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNoon(data []byte) (Noon, error) {
 	var zero Noon
-	lexical, _, ok := rootContent(data, "urn:patterns", "noon")
+	lexical, _, _, ok := rootContent(data, "urn:patterns", "noon")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -148,7 +148,7 @@ func decodeNoon(lexical []byte) (Noon, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeClock(data []byte) (Clock, error) {
 	var zero Clock
-	lexical, _, ok := rootContent(data, "urn:patterns", "clock")
+	lexical, _, _, ok := rootContent(data, "urn:patterns", "clock")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -179,7 +179,7 @@ func decodeClock(lexical []byte) (Clock, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeFirstHalf(data []byte) (FirstHalf, error) {
 	var zero FirstHalf
-	lexical, _, ok := rootContent(data, "urn:patterns", "firstHalf")
+	lexical, _, _, ok := rootContent(data, "urn:patterns", "firstHalf")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -210,7 +210,7 @@ func decodeFirstHalf(lexical []byte) (FirstHalf, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeModern(data []byte) (Modern, error) {
 	var zero Modern
-	lexical, _, ok := rootContent(data, "urn:patterns", "modern")
+	lexical, _, _, ok := rootContent(data, "urn:patterns", "modern")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -241,7 +241,7 @@ func decodeModern(lexical []byte) (Modern, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDecember(data []byte) (December, error) {
 	var zero December
-	lexical, _, ok := rootContent(data, "urn:patterns", "december")
+	lexical, _, _, ok := rootContent(data, "urn:patterns", "december")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -272,7 +272,7 @@ func decodeDecember(lexical []byte) (December, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeEarly(data []byte) (Early, error) {
 	var zero Early
-	lexical, _, ok := rootContent(data, "urn:patterns", "early")
+	lexical, _, _, ok := rootContent(data, "urn:patterns", "early")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -303,7 +303,7 @@ func decodeEarly(lexical []byte) (Early, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeSpring(data []byte) (Spring, error) {
 	var zero Spring
-	lexical, _, ok := rootContent(data, "urn:patterns", "spring")
+	lexical, _, _, ok := rootContent(data, "urn:patterns", "spring")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -334,7 +334,7 @@ func decodeSpring(lexical []byte) (Spring, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNewYear(data []byte) (NewYear, error) {
 	var zero NewYear
-	lexical, _, ok := rootContent(data, "urn:patterns", "newYear")
+	lexical, _, _, ok := rootContent(data, "urn:patterns", "newYear")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -376,7 +376,7 @@ func decodeNewYear(lexical []byte) (NewYear, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUtc(data []byte) (Utc, error) {
 	var zero Utc
-	lexical, _, ok := rootContent(data, "urn:patterns", "utc")
+	lexical, _, _, ok := rootContent(data, "urn:patterns", "utc")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1420,30 +1420,30 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 	return true
 }
 
-// rootContent returns the character content of data's document element, and
-// the Reader that read data to its end, ok true, when data is a well-formed
-// document whose document element has the expanded name {space}local (cvc-elt
-// clause 1), carries no attribute but xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation, so neither xsi:nil nor xsi:type (cvc-elt
-// clauses 3 and 4, cvc-type clause 3.1.1), and holds no element (cvc-type
-// clause 3.1.2); ok is false for any other data.
-func rootContent(data []byte, space, local string) (content []byte, r *xmltree.Reader, ok bool) {
+// rootContent returns the character content of data's document element, its
+// start tag and the Reader that read data to its end, ok true, when data is a
+// well-formed document whose document element has the expanded name
+// {space}local (cvc-elt clause 1), carries no attribute but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil
+// nor xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
+// element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
 	r = xmltree.NewReader("", bytes.NewReader(data))
 	inRoot := false
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
-			return content, r, true
+			return content, root, r, true
 		}
 		if err != nil {
-			return nil, nil, false
+			return nil, nil, nil, false
 		}
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			if inRoot || !admitted(n, space, local) {
-				return nil, nil, false
+				return nil, nil, nil, false
 			}
-			inRoot = true
+			root, inRoot = n, true
 		case *xmltree.CharData:
 			if inRoot {
 				content = append(content, n.Data()...)
