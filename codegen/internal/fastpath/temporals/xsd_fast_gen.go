@@ -2542,6 +2542,940 @@ func decodeStampOnes(lexical []byte) (StampOnes, error) {
 	return StampOnes{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
 }
 
+// DecodeZoneRequiredDateTime is generated from element {urn:temporals}zoneRequiredDateTime declared at temporals.xsd:429:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneRequiredDateTime(data []byte) (ZoneRequiredDateTime, error) {
+	var zero ZoneRequiredDateTime
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredDateTime")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneRequiredDateTime(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneRequiredDateTime is generated from element {urn:temporals}zoneRequiredDateTime declared at temporals.xsd:429:3.
+// It collapses the whiteSpace of a lexical of {urn:temporals}zoneRequired, maps
+// it to a ZoneRequiredDateTime, then tests that value against its type's
+// explicitTimezone facet.
+func decodeZoneRequiredDateTime(lexical []byte) (ZoneRequiredDateTime, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneRequiredDateTime
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return ZoneRequiredDateTime(v), nil
+}
+
+// DecodeZoneProhibitedDateTime is generated from element {urn:temporals}zoneProhibitedDateTime declared at temporals.xsd:430:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneProhibitedDateTime(data []byte) (ZoneProhibitedDateTime, error) {
+	var zero ZoneProhibitedDateTime
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedDateTime")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneProhibitedDateTime(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneProhibitedDateTime is generated from element {urn:temporals}zoneProhibitedDateTime declared at temporals.xsd:430:3.
+// It collapses the whiteSpace of a lexical of {urn:temporals}zoneProhibited,
+// maps it to a ZoneProhibitedDateTime, then tests that value against its type's
+// explicitTimezone facet.
+func decodeZoneProhibitedDateTime(lexical []byte) (ZoneProhibitedDateTime, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneProhibitedDateTime
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset != nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited", normalized)
+	}
+	return ZoneProhibitedDateTime(v), nil
+}
+
+// DecodeZoneRequiredDateTimes is generated from element {urn:temporals}zoneRequiredDateTimes declared at temporals.xsd:431:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneRequiredDateTimes(data []byte) (ZoneRequiredDateTimes, error) {
+	var zero ZoneRequiredDateTimes
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredDateTimes")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneRequiredDateTimes(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneRequiredDateTimes is generated from element {urn:temporals}zoneRequiredDateTimes declared at temporals.xsd:431:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a ZoneRequiredDateTimes.
+func decodeZoneRequiredDateTimes(lexical []byte) (ZoneRequiredDateTimes, error) {
+	v := make(ZoneRequiredDateTimes, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeZoneRequiredDateTimesItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeZoneProhibitedDateTimes is generated from element {urn:temporals}zoneProhibitedDateTimes declared at temporals.xsd:436:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneProhibitedDateTimes(data []byte) (ZoneProhibitedDateTimes, error) {
+	var zero ZoneProhibitedDateTimes
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedDateTimes")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneProhibitedDateTimes(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneProhibitedDateTimes is generated from element {urn:temporals}zoneProhibitedDateTimes declared at temporals.xsd:436:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a ZoneProhibitedDateTimes.
+func decodeZoneProhibitedDateTimes(lexical []byte) (ZoneProhibitedDateTimes, error) {
+	v := make(ZoneProhibitedDateTimes, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeZoneProhibitedDateTimesItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeAppointment is generated from element {urn:temporals}appointment declared at temporals.xsd:441:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAppointment(data []byte) (Appointment, error) {
+	var zero, v Appointment
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:temporals", "appointment", [2]string{"", "opens"}, [2]string{"", "closes"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "opens"}:
+						s, err := decodeZoneRequiredDateTimesItem([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						pointTo(&v.Opens, s)
+					case [2]string{"", "closes"}:
+						s, err := decodeZoneProhibitedDateTimesItem([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						pointTo(&v.Closes, s)
+					}
+				}
+			case depth == 1 && particle == -1 && admitted(n, "urn:temporals", "from"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:temporals", "until"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeZoneRequiredDateTimesItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.From = s
+			case 1:
+				s, err := decodeZoneProhibitedDateTimesItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Until = s
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeZoneRequiredTime is generated from element {urn:temporals}zoneRequiredTime declared at temporals.xsd:451:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneRequiredTime(data []byte) (ZoneRequiredTime, error) {
+	var zero ZoneRequiredTime
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredTime")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneRequiredTime(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneRequiredTime is generated from element {urn:temporals}zoneRequiredTime declared at temporals.xsd:451:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneRequiredTime, then tests that value against its type's explicitTimezone
+// facet.
+func decodeZoneRequiredTime(lexical []byte) (ZoneRequiredTime, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneRequiredTime
+	v, err := parseClock(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return ZoneRequiredTime(v), nil
+}
+
+// DecodeZoneProhibitedTime is generated from element {urn:temporals}zoneProhibitedTime declared at temporals.xsd:458:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneProhibitedTime(data []byte) (ZoneProhibitedTime, error) {
+	var zero ZoneProhibitedTime
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedTime")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneProhibitedTime(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneProhibitedTime is generated from element {urn:temporals}zoneProhibitedTime declared at temporals.xsd:458:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneProhibitedTime, then tests that value against its type's explicitTimezone
+// facet.
+func decodeZoneProhibitedTime(lexical []byte) (ZoneProhibitedTime, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneProhibitedTime
+	v, err := parseClock(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset != nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited", normalized)
+	}
+	return ZoneProhibitedTime(v), nil
+}
+
+// DecodeZoneRequiredDate is generated from element {urn:temporals}zoneRequiredDate declared at temporals.xsd:465:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneRequiredDate(data []byte) (ZoneRequiredDate, error) {
+	var zero ZoneRequiredDate
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredDate")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneRequiredDate(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneRequiredDate is generated from element {urn:temporals}zoneRequiredDate declared at temporals.xsd:465:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneRequiredDate, then tests that value against its type's explicitTimezone
+// facet.
+func decodeZoneRequiredDate(lexical []byte) (ZoneRequiredDate, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneRequiredDate
+	v, err := parseDate2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return ZoneRequiredDate(v), nil
+}
+
+// DecodeZoneProhibitedDate is generated from element {urn:temporals}zoneProhibitedDate declared at temporals.xsd:472:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneProhibitedDate(data []byte) (ZoneProhibitedDate, error) {
+	var zero ZoneProhibitedDate
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedDate")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneProhibitedDate(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneProhibitedDate is generated from element {urn:temporals}zoneProhibitedDate declared at temporals.xsd:472:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneProhibitedDate, then tests that value against its type's explicitTimezone
+// facet.
+func decodeZoneProhibitedDate(lexical []byte) (ZoneProhibitedDate, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneProhibitedDate
+	v, err := parseDate2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset != nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited", normalized)
+	}
+	return ZoneProhibitedDate(v), nil
+}
+
+// DecodeZoneRequiredGYearMonth is generated from element {urn:temporals}zoneRequiredGYearMonth declared at temporals.xsd:479:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneRequiredGYearMonth(data []byte) (ZoneRequiredGYearMonth, error) {
+	var zero ZoneRequiredGYearMonth
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGYearMonth")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneRequiredGYearMonth(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneRequiredGYearMonth is generated from element {urn:temporals}zoneRequiredGYearMonth declared at temporals.xsd:479:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneRequiredGYearMonth, then tests that value against its type's
+// explicitTimezone facet.
+func decodeZoneRequiredGYearMonth(lexical []byte) (ZoneRequiredGYearMonth, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneRequiredGYearMonth
+	v, err := parseYearMonth(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return ZoneRequiredGYearMonth(v), nil
+}
+
+// DecodeZoneProhibitedGYearMonth is generated from element {urn:temporals}zoneProhibitedGYearMonth declared at temporals.xsd:486:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneProhibitedGYearMonth(data []byte) (ZoneProhibitedGYearMonth, error) {
+	var zero ZoneProhibitedGYearMonth
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGYearMonth")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneProhibitedGYearMonth(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneProhibitedGYearMonth is generated from element {urn:temporals}zoneProhibitedGYearMonth declared at temporals.xsd:486:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneProhibitedGYearMonth, then tests that value against its type's
+// explicitTimezone facet.
+func decodeZoneProhibitedGYearMonth(lexical []byte) (ZoneProhibitedGYearMonth, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneProhibitedGYearMonth
+	v, err := parseYearMonth(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset != nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited", normalized)
+	}
+	return ZoneProhibitedGYearMonth(v), nil
+}
+
+// DecodeZoneRequiredGYear is generated from element {urn:temporals}zoneRequiredGYear declared at temporals.xsd:493:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneRequiredGYear(data []byte) (ZoneRequiredGYear, error) {
+	var zero ZoneRequiredGYear
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGYear")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneRequiredGYear(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneRequiredGYear is generated from element {urn:temporals}zoneRequiredGYear declared at temporals.xsd:493:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneRequiredGYear, then tests that value against its type's explicitTimezone
+// facet.
+func decodeZoneRequiredGYear(lexical []byte) (ZoneRequiredGYear, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneRequiredGYear
+	v, err := parseYear(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return ZoneRequiredGYear(v), nil
+}
+
+// DecodeZoneProhibitedGYear is generated from element {urn:temporals}zoneProhibitedGYear declared at temporals.xsd:500:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneProhibitedGYear(data []byte) (ZoneProhibitedGYear, error) {
+	var zero ZoneProhibitedGYear
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGYear")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneProhibitedGYear(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneProhibitedGYear is generated from element {urn:temporals}zoneProhibitedGYear declared at temporals.xsd:500:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneProhibitedGYear, then tests that value against its type's
+// explicitTimezone facet.
+func decodeZoneProhibitedGYear(lexical []byte) (ZoneProhibitedGYear, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneProhibitedGYear
+	v, err := parseYear(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset != nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited", normalized)
+	}
+	return ZoneProhibitedGYear(v), nil
+}
+
+// DecodeZoneRequiredGMonthDay is generated from element {urn:temporals}zoneRequiredGMonthDay declared at temporals.xsd:507:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneRequiredGMonthDay(data []byte) (ZoneRequiredGMonthDay, error) {
+	var zero ZoneRequiredGMonthDay
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGMonthDay")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneRequiredGMonthDay(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneRequiredGMonthDay is generated from element {urn:temporals}zoneRequiredGMonthDay declared at temporals.xsd:507:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneRequiredGMonthDay, then tests that value against its type's
+// explicitTimezone facet.
+func decodeZoneRequiredGMonthDay(lexical []byte) (ZoneRequiredGMonthDay, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneRequiredGMonthDay
+	v, err := parseMonthDay(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return ZoneRequiredGMonthDay(v), nil
+}
+
+// DecodeZoneProhibitedGMonthDay is generated from element {urn:temporals}zoneProhibitedGMonthDay declared at temporals.xsd:514:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneProhibitedGMonthDay(data []byte) (ZoneProhibitedGMonthDay, error) {
+	var zero ZoneProhibitedGMonthDay
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGMonthDay")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneProhibitedGMonthDay(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneProhibitedGMonthDay is generated from element {urn:temporals}zoneProhibitedGMonthDay declared at temporals.xsd:514:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneProhibitedGMonthDay, then tests that value against its type's
+// explicitTimezone facet.
+func decodeZoneProhibitedGMonthDay(lexical []byte) (ZoneProhibitedGMonthDay, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneProhibitedGMonthDay
+	v, err := parseMonthDay(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset != nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited", normalized)
+	}
+	return ZoneProhibitedGMonthDay(v), nil
+}
+
+// DecodeZoneRequiredGDay is generated from element {urn:temporals}zoneRequiredGDay declared at temporals.xsd:521:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneRequiredGDay(data []byte) (ZoneRequiredGDay, error) {
+	var zero ZoneRequiredGDay
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGDay")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneRequiredGDay(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneRequiredGDay is generated from element {urn:temporals}zoneRequiredGDay declared at temporals.xsd:521:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneRequiredGDay, then tests that value against its type's explicitTimezone
+// facet.
+func decodeZoneRequiredGDay(lexical []byte) (ZoneRequiredGDay, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneRequiredGDay
+	v, err := parseDay(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return ZoneRequiredGDay(v), nil
+}
+
+// DecodeZoneProhibitedGDay is generated from element {urn:temporals}zoneProhibitedGDay declared at temporals.xsd:528:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneProhibitedGDay(data []byte) (ZoneProhibitedGDay, error) {
+	var zero ZoneProhibitedGDay
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGDay")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneProhibitedGDay(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneProhibitedGDay is generated from element {urn:temporals}zoneProhibitedGDay declared at temporals.xsd:528:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneProhibitedGDay, then tests that value against its type's explicitTimezone
+// facet.
+func decodeZoneProhibitedGDay(lexical []byte) (ZoneProhibitedGDay, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneProhibitedGDay
+	v, err := parseDay(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset != nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited", normalized)
+	}
+	return ZoneProhibitedGDay(v), nil
+}
+
+// DecodeZoneRequiredGMonth is generated from element {urn:temporals}zoneRequiredGMonth declared at temporals.xsd:535:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneRequiredGMonth(data []byte) (ZoneRequiredGMonth, error) {
+	var zero ZoneRequiredGMonth
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGMonth")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneRequiredGMonth(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneRequiredGMonth is generated from element {urn:temporals}zoneRequiredGMonth declared at temporals.xsd:535:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneRequiredGMonth, then tests that value against its type's explicitTimezone
+// facet.
+func decodeZoneRequiredGMonth(lexical []byte) (ZoneRequiredGMonth, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneRequiredGMonth
+	v, err := parseMonth(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return ZoneRequiredGMonth(v), nil
+}
+
+// DecodeZoneProhibitedGMonth is generated from element {urn:temporals}zoneProhibitedGMonth declared at temporals.xsd:542:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneProhibitedGMonth(data []byte) (ZoneProhibitedGMonth, error) {
+	var zero ZoneProhibitedGMonth
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGMonth")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneProhibitedGMonth(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneProhibitedGMonth is generated from element {urn:temporals}zoneProhibitedGMonth declared at temporals.xsd:542:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneProhibitedGMonth, then tests that value against its type's
+// explicitTimezone facet.
+func decodeZoneProhibitedGMonth(lexical []byte) (ZoneProhibitedGMonth, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneProhibitedGMonth
+	v, err := parseMonth(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset != nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited", normalized)
+	}
+	return ZoneProhibitedGMonth(v), nil
+}
+
+// DecodeZoneEnumeration is generated from element {urn:temporals}zoneEnumeration declared at temporals.xsd:549:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneEnumeration(data []byte) (ZoneEnumeration, error) {
+	var zero ZoneEnumeration
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneEnumeration")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneEnumeration(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneEnumeration is generated from element {urn:temporals}zoneEnumeration declared at temporals.xsd:549:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneEnumeration, tests that value against its type's explicitTimezone facet,
+// then compares that value with the enumeration of its type's {facets} in the
+// order of Datatypes §D.2.1.
+func decodeZoneEnumeration(lexical []byte) (ZoneEnumeration, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneEnumeration
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersZoneEnumeration, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return ZoneEnumeration(v), nil
+}
+
+// DecodeZoneThenBound is generated from element {urn:temporals}zoneThenBound declared at temporals.xsd:558:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneThenBound(data []byte) (ZoneThenBound, error) {
+	var zero ZoneThenBound
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneThenBound")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneThenBound(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneThenBound is generated from element {urn:temporals}zoneThenBound declared at temporals.xsd:558:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneThenBound, tests that value against its type's explicitTimezone facet,
+// then compares that value with the bounds of its type's {facets} in the order
+// of Datatypes §D.2.1.
+func decodeZoneThenBound(lexical []byte) (ZoneThenBound, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneThenBound
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	switch order, ok := compareInstant(at, boundNoonMinInclusive.at, v.TimezoneOffset != nil, boundNoonMinInclusive.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T12:00:00Z, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 2000-01-01T12:00:00Z, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return ZoneThenBound(v), nil
+}
+
+// DecodeBoundThenZone is generated from element {urn:temporals}boundThenZone declared at temporals.xsd:566:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeBoundThenZone(data []byte) (BoundThenZone, error) {
+	var zero BoundThenZone
+	lexical, _, ok := rootContent(data, "urn:temporals", "boundThenZone")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeBoundThenZone(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeBoundThenZone is generated from element {urn:temporals}boundThenZone declared at temporals.xsd:566:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// BoundThenZone, compares that value with the bounds of its type's {facets} in
+// the order of Datatypes §D.2.1, then tests that value against its type's
+// explicitTimezone facet.
+func decodeBoundThenZone(lexical []byte) (BoundThenZone, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero BoundThenZone
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundNoonMinInclusive.at, v.TimezoneOffset != nil, boundNoonMinInclusive.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T12:00:00Z, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 2000-01-01T12:00:00Z, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return BoundThenZone(v), nil
+}
+
+// DecodeZoneBetween is generated from element {urn:temporals}zoneBetween declared at temporals.xsd:574:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeZoneBetween(data []byte) (ZoneBetween, error) {
+	var zero ZoneBetween
+	lexical, _, ok := rootContent(data, "urn:temporals", "zoneBetween")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeZoneBetween(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeZoneBetween is generated from element {urn:temporals}zoneBetween declared at temporals.xsd:574:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// ZoneBetween, compares that value with the bounds of its type's {facets} in
+// the order of Datatypes §D.2.1, tests that value against its type's
+// explicitTimezone facet, then compares that value with the enumeration of its
+// type's {facets} in the order of Datatypes §D.2.1.
+func decodeZoneBetween(lexical []byte) (ZoneBetween, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ZoneBetween
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundZoneBetween.at, v.TimezoneOffset != nil, boundZoneBetween.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T00:00:00, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 2000-01-01T00:00:00, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset != nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited", normalized)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersZoneBetween, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return ZoneBetween(v), nil
+}
+
 // parseTime is the function an Emitter writes for string.
 func parseTime(lexical []byte) (string, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -4122,6 +5056,128 @@ var patternStampZulu = regexp.MustCompile("(?:\\A(?:[^\\n\\r]*Z)\\z)")
 // patternStampOnes is the pattern facet of one derivation step of a simple type, its
 // values translated to RE2 at code generation time as the branches of one.
 var patternStampOnes = regexp.MustCompile("(?:\\A(?:1[^\\n\\r]*)\\z)")
+
+// decodeZoneRequiredDateTimesItem collapses the whiteSpace of a lexical, maps
+// it to the unnamed struct of DateTime's fields, then tests that value against
+// its type's explicitTimezone facet.
+func decodeZoneRequiredDateTimesItem(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset *int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}(v), nil
+}
+
+// decodeZoneProhibitedDateTimesItem collapses the whiteSpace of a lexical, maps
+// it to the unnamed struct of DateTime's fields, then tests that value against
+// its type's explicitTimezone facet.
+func decodeZoneProhibitedDateTimesItem(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset *int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset != nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "%q has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited", normalized)
+	}
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}(v), nil
+}
+
+// membersZoneEnumeration is the {value} of an enumeration facet of a date or
+// time type, each member's canonical form mapped by parseInstant at package
+// initialization.
+var membersZoneEnumeration = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseInstant([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("0000-09-20T00:00:00Z"), member("0000-09-20T12:00:00Z")}
+}()
+
+// boundZoneBetween is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseInstant at package initialization.
+var boundZoneBetween = func() temporalValue {
+	v, err := parseInstant([]byte("2000-01-01T00:00:00"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalValue{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// membersZoneBetween is the {value} of an enumeration facet of a date or time
+// type, each member's canonical form mapped by parseInstant at package
+// initialization.
+var membersZoneBetween = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseInstant([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("2000-01-01T00:00:00"), member("2000-06-01T00:00:00")}
+}()
 
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the

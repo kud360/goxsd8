@@ -441,8 +441,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"child list", elementOnlyDecl("", childOf(`<xs:list itemType="xs:boolean"/>`), attribute), strict.New()},
 		{"attribute list", elementOnlyDecl("", child, attributeOf(`<xs:list itemType="xs:boolean"/>`)), strict.New()},
 		{"list of date enumeration canonical form refused", restrictList("xs:date", `<xs:enumeration value="2000-01-01-00:00"/>`), value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01Z")})},
-		{"date explicitTimezone required", restrict("xs:date", `<xs:explicitTimezone value="required"/>`), strict.New()},
-		{"date explicitTimezone prohibited", restrict("xs:date", `<xs:explicitTimezone value="prohibited"/>`), strict.New()},
 		{"date enumeration canonical form refused", restrict("xs:date", `<xs:enumeration value="2000-01-01-00:00"/>`), value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01Z")})},
 		{"date bound canonical form refused", restrict("xs:date", `<xs:maxInclusive value="2000-01-01-00:00"/>`), value.Override(strict.New(), editedBackend{"date", refusing("2000-01-01Z")})},
 		{"date bound beyond the governing Canonical", inheritedDateBound, userDate(t, func(value.Value) (string, error) { return "", errors.New("canonical form beyond capacity") })},
@@ -482,7 +480,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"yearMonthDuration minInclusive", restrict("xs:yearMonthDuration", `<xs:minInclusive value="P1Y"/>`), strict.New()},
 		{"yearMonthDuration maxExclusive", restrict("xs:yearMonthDuration", `<xs:maxExclusive value="P1Y"/>`), strict.New()},
 		{"list of yearMonthDuration enumeration", restrictList("xs:yearMonthDuration", `<xs:enumeration value="P1Y"/>`), strict.New()},
-		{"attribute gDay explicitTimezone required", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:gDay"><xs:explicitTimezone value="required"/></xs:restriction>`)), strict.New()},
 		{"child boolean nil Emitter", elementOnlyDecl("", boolChild, attribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		{"attribute boolean nil Emitter", elementOnlyDecl("", child, boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
 		{"ref to ID", `<xs:element name="i" type="xs:ID"/>` + elementOnlyDecl("", `<xs:element ref="i"/>`, ""), strict.New()},
@@ -1523,6 +1520,40 @@ func TestEmitFastPrimitiveTwin(t *testing.T) {
 				t.Errorf("Generate writes xsd_fast_gen.go for a restriction of a twin of xs:%s, want none:\n%s", tc.local, src)
 			}
 		})
+	}
+}
+
+// TestTemporalFacetsTimezoneResidual pins temporalFacets' decline of an
+// explicitTimezone facet whose {value} is none of optional, required and
+// prohibited, which no parsed schema holds (the parser rejects the token), on
+// a restriction of xs:date built through the xsd constructors: its Condition
+// is TemporalTimezone, where the facet's required and prohibited twins each
+// give one stage.
+func TestTemporalFacetsTimezoneResidual(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="d" type="xs:date"/></xs:schema>`)
+	date, ok := schema.Type(xsd.QName{Space: xsd.XMLSchemaNS, Local: "date"})
+	base, isSimple := date.(*xsd.SimpleType)
+	if !ok || !isSimple {
+		t.Fatalf("the parsed schema holds no simple type xs:date: %v", date)
+	}
+	for _, tc := range []struct {
+		value  string
+		stages int
+		want   fastdecline.Condition
+	}{
+		{"bogus", 0, fastdecline.TemporalTimezone},
+		{"required", 1, 0},
+		{"prohibited", 1, 0},
+	} {
+		st, err := xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{Local: "T"}, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: base},
+			[]xsd.Facet{xsd.NewFacet(xsd.FacetExplicitTimezone, []string{tc.value}, false)}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		stages, _, c, err := temporalFacets(schema, strict.New(), st, goshape.AtomicDate)
+		if err != nil || c != tc.want || len(stages) != tc.stages {
+			t.Errorf("temporalFacets of explicitTimezone %s = %d stages, %v, %v; want %d stages and Condition %v", tc.value, len(stages), c, err, tc.stages, tc.want)
+		}
 	}
 }
 

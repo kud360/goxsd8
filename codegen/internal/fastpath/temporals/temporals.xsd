@@ -416,4 +416,169 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+  <xs:simpleType name="zoneRequired">
+    <xs:restriction base="xs:dateTime">
+      <xs:explicitTimezone value="required"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="zoneProhibited">
+    <xs:restriction base="xs:dateTime">
+      <xs:explicitTimezone value="prohibited"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="zoneRequiredDateTime" type="zoneRequired"/>
+  <xs:element name="zoneProhibitedDateTime" type="zoneProhibited"/>
+  <xs:element name="zoneRequiredDateTimes">
+    <xs:simpleType>
+      <xs:list itemType="zoneRequired"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneProhibitedDateTimes">
+    <xs:simpleType>
+      <xs:list itemType="zoneProhibited"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="appointment">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="from" type="zoneRequired"/>
+        <xs:element name="until" type="zoneProhibited"/>
+      </xs:sequence>
+      <xs:attribute name="opens" type="zoneRequired"/>
+      <xs:attribute name="closes" type="zoneProhibited"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="zoneRequiredTime">
+    <xs:simpleType>
+      <xs:restriction base="xs:time">
+        <xs:explicitTimezone value="required"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneProhibitedTime">
+    <xs:simpleType>
+      <xs:restriction base="xs:time">
+        <xs:explicitTimezone value="prohibited"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneRequiredDate">
+    <xs:simpleType>
+      <xs:restriction base="xs:date">
+        <xs:explicitTimezone value="required"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneProhibitedDate">
+    <xs:simpleType>
+      <xs:restriction base="xs:date">
+        <xs:explicitTimezone value="prohibited"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneRequiredGYearMonth">
+    <xs:simpleType>
+      <xs:restriction base="xs:gYearMonth">
+        <xs:explicitTimezone value="required"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneProhibitedGYearMonth">
+    <xs:simpleType>
+      <xs:restriction base="xs:gYearMonth">
+        <xs:explicitTimezone value="prohibited"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneRequiredGYear">
+    <xs:simpleType>
+      <xs:restriction base="xs:gYear">
+        <xs:explicitTimezone value="required"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneProhibitedGYear">
+    <xs:simpleType>
+      <xs:restriction base="xs:gYear">
+        <xs:explicitTimezone value="prohibited"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneRequiredGMonthDay">
+    <xs:simpleType>
+      <xs:restriction base="xs:gMonthDay">
+        <xs:explicitTimezone value="required"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneProhibitedGMonthDay">
+    <xs:simpleType>
+      <xs:restriction base="xs:gMonthDay">
+        <xs:explicitTimezone value="prohibited"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneRequiredGDay">
+    <xs:simpleType>
+      <xs:restriction base="xs:gDay">
+        <xs:explicitTimezone value="required"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneProhibitedGDay">
+    <xs:simpleType>
+      <xs:restriction base="xs:gDay">
+        <xs:explicitTimezone value="prohibited"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneRequiredGMonth">
+    <xs:simpleType>
+      <xs:restriction base="xs:gMonth">
+        <xs:explicitTimezone value="required"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneProhibitedGMonth">
+    <xs:simpleType>
+      <xs:restriction base="xs:gMonth">
+        <xs:explicitTimezone value="prohibited"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneEnumeration">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:explicitTimezone value="required"/>
+        <xs:enumeration value="0000-09-20T00:00:00Z"/>
+        <xs:enumeration value="0000-09-20T12:00:00Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneThenBound">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:explicitTimezone value="required"/>
+        <xs:minInclusive value="2000-01-01T12:00:00Z"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="boundThenZone">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:minInclusive value="2000-01-01T12:00:00Z"/>
+        <xs:explicitTimezone value="required"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="zoneBetween">
+    <xs:simpleType>
+      <xs:restriction base="xs:dateTime">
+        <xs:minInclusive value="2000-01-01T00:00:00"/>
+        <xs:explicitTimezone value="prohibited"/>
+        <xs:enumeration value="2000-01-01T00:00:00"/>
+        <xs:enumeration value="2000-06-01T00:00:00"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
 </xs:schema>

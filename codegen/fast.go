@@ -1736,12 +1736,12 @@ type decimalStages struct {
 
 func (decimalStages) isChainStages() {}
 
-// temporalStages is the bound and enumeration stages temporalFacets admits
-// for a date or time datatype struct, which follow the Emitter's function,
-// each comparing the value it returned with one bound's {value} or with an
-// enumeration's members in the order of Datatypes §D.2.1, as the package
-// doc's "# The Emitter seam" states. Only facetStages constructs one, so
-// stages is never empty.
+// temporalStages is the bound, enumeration and explicitTimezone stages
+// temporalFacets admits for a date or time datatype struct, which follow the
+// Emitter's function, each comparing the value it returned with one bound's
+// {value} or with an enumeration's members in the order of Datatypes §D.2.1,
+// or testing its timezoneOffset, as the package doc's "# The Emitter seam"
+// states. Only facetStages constructs one, so stages is never empty.
 type temporalStages struct {
 	// stages are the stages temporalFacets admits, in {facets} order.
 	stages []temporalStage
@@ -1825,14 +1825,23 @@ func (floatBound) isFloatStage()        {}
 func (mappedEnumeration) isFloatStage() {}
 
 // temporalStage is one stage of a temporalStages or a stampStages: an
-// instantBound or an instantEnumeration.
+// instantBound, an instantEnumeration or, of a temporalStages only, a
+// timezoneStage.
 type temporalStage interface {
 	mappedStage
 	isTemporalStage()
+	// timed reports whether the stage reads at, the timeline of v, which
+	// the chain then computes ahead of its stages.
+	timed() bool
 }
 
 func (instantBound) isTemporalStage()       {}
 func (instantEnumeration) isTemporalStage() {}
+func (timezoneStage) isTemporalStage()      {}
+
+func (instantBound) timed() bool       { return true }
+func (instantEnumeration) timed() bool { return true }
+func (timezoneStage) timed() bool      { return false }
 
 // durationStage is one stage of a durationStages: a durationBound or a
 // mappedEnumeration.
@@ -1856,9 +1865,9 @@ func stagesOf[S mappedStage](stages []S) []mappedStage {
 
 // mappedStage is one stage a binary, float, temporal, stamp or duration chain runs on
 // v, the value the Emitter's function returned, at its {facets} position among
-// the others: an octetLimit, a floatBound, a mappedEnumeration, an
-// instantBound, an instantEnumeration or a durationBound. It is a capability,
-// not a sum: chain renders every one alike.
+// the others: an octetLimit, a floatBound, a mappedEnumeration, an instantBound, an
+// instantEnumeration, a timezoneStage or a durationBound. It is a capability, not a sum: chain
+// renders every one alike.
 type mappedStage interface {
 	// variable renders the initializer of the package-level variable the
 	// stage reads, which maps canonical forms by parse, the chain's Emitter
@@ -2031,6 +2040,35 @@ func (instantEnumeration) mappedStage(name string, _ reflect.Type) (test string,
 }
 
 func (instantEnumeration) facet() string { return "enumeration" }
+
+// timezoneStage is the stage of a date or time type's explicitTimezone facet
+// whose {value} is required or prohibited, which tests whether v has a
+// timezoneOffset at all, a present 0 counting as one (Datatypes §D.2.1), at
+// its {facets} position, as the package doc's "# The Emitter seam" states:
+// prohibited is true for prohibited and false for required. No explicitTimezone
+// optional has one, since it fails no value.
+type timezoneStage struct {
+	prohibited bool
+}
+
+// variable is "": z's stage reads no variable.
+func (timezoneStage) variable(string, reflect.Type) (initializer, candidate, holds string) {
+	return "", "", ""
+}
+
+// mappedStage renders z's stage, which returns the zero value and an error
+// charging cvc-explicitTimezone-valid where v has no timezoneOffset under
+// required (clause 1) or has one under prohibited (clause 2).
+func (z timezoneStage) mappedStage(string, reflect.Type) (test string, imports []string) {
+	fails, message := "==", "%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required"
+	if z.prohibited {
+		fails, message = "!=", "%q has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited"
+	}
+	test = fmt.Sprintf("\t// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).\n\tconst ruleExplicitTimezoneValid xsderr.Rule = \"cvc-explicitTimezone-valid\"\n\tif v.TimezoneOffset %s nil {\n\t\treturn zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, %q, normalized)\n\t}\n", fails, message)
+	return test, []string{xsderrPath}
+}
+
+func (timezoneStage) facet() string { return "explicitTimezone" }
 
 // mappedEnumeration is the stage of a binary, float or duration type's
 // enumeration facet (cvc-enumeration-valid): members are its {value}'s members, in
@@ -2553,8 +2591,8 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// that calls compareInteger, and decimalCompared once a rendered decimal
 	// chain has one that calls compareDecimal; and counted is true once a
 	// rendered chain has a value stage that calls countDigits; timed is
-	// true once a rendered chain has temporal stages, or stamp stages that
-	// are not empty, or a rendered listRoot whose item is a date or time
+	// true once a rendered chain has a temporal or stamp stage that reads
+	// the timeline, or a rendered listRoot whose item is a date or time
 	// datatype struct an enumeration; durationCompared once a rendered
 	// duration chain has a bound stage; and bounded once a rendered float,
 	// temporal, stamp or duration chain has a bound stage.
@@ -2584,10 +2622,10 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		return names
 	}
 	// instants renders, by mapped, the variables stages, a temporal or stamp
-	// chain's, read, and returns their names, setting timed where stages is
-	// not empty and bounded where one of them is an instantBound.
+	// chain's, read, and returns their names, setting timed where one of
+	// them reads the timeline and bounded where one is an instantBound.
 	instants := func(stages []temporalStage, parse string, target reflect.Type, suffix string) []string {
-		timed = timed || len(stages) > 0
+		timed = timed || slices.ContainsFunc(stages, temporalStage.timed)
 		bounded = bounded || slices.ContainsFunc(stages, func(ts temporalStage) bool {
 			_, ok := ts.(instantBound)
 			return ok
@@ -3804,7 +3842,7 @@ func (f fastFunc) rootAppend(stages []appendTest, call string, target reflect.Ty
 // enumeration stage on the value parse returned, as mappedBody does, against
 // the variable variables names at its position, the names chain gave them,
 // the temporal and stamp stages after the timeline of that value, computed
-// once by instant, where there are any; for stamp stages it first returns an
+// once by instant, where one of them reads it; for stamp stages it first returns an
 // error charging cvc-explicitTimezone-valid where that value has no
 // timezoneOffset, ahead of every bound and enumeration stage, the {facets}
 // order temporalFacets admits a stamp type in, and returns a composite literal of
@@ -3860,7 +3898,11 @@ func stagesSource(ls leafStages, parse, result string, patterns, variables []str
 		fmt.Fprintf(&b, "\treturn %s(v), nil\n}\n", result)
 		return b.String()
 	case temporalStages:
-		mappedBody(&b, call, "\tat := "+instantCall(ls.leaf.target, "v")+"\n", result+"(v)", s.stages, variables, ls.leaf.target)
+		var prelude string
+		if slices.ContainsFunc(s.stages, temporalStage.timed) {
+			prelude = "\tat := " + instantCall(ls.leaf.target, "v") + "\n"
+		}
+		mappedBody(&b, call, prelude, result+"(v)", s.stages, variables, ls.leaf.target)
 		return b.String()
 	case stampStages:
 		prelude := "\t// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).\n\tconst ruleExplicitTimezoneValid xsderr.Rule = \"cvc-explicitTimezone-valid\"\n" +
@@ -3919,8 +3961,10 @@ func mappedBody[S mappedStage](b *strings.Builder, call, prelude, returned strin
 // neither stage before it, returning the mapping's rejection for integer
 // stages that have value stages; then a comparison with the facet kinds of
 // its integer or decimal value stages, in their first order, or of its float
-// stages in the float value space, or with the bounds of its temporal stages in
-// the order of Datatypes §D.2.1, or with the bounds of its duration stages in
+// stages in the float value space, or with the bounds of each run of its
+// temporal stages that read the timeline in the order of Datatypes §D.2.1 and
+// a test against the explicitTimezone facet at the position of each of its
+// timezoneStages, or with the bounds of its duration stages in
 // the order of Datatypes §3.3.6.1 and the members of their enumeration by
 // identity, or, where its string stages have length or enumeration stages, and
 // for its binary stages, a test of that value against each of their facet
@@ -3968,7 +4012,21 @@ func chainSteps(ls leafStages, subject, target string) string {
 	case floatStages:
 		steps = append(steps, "compares that value with the "+strings.Join(facetKinds(s.stages), " and ")+" of its type's {facets} in the float value space")
 	case temporalStages:
-		steps = append(steps, instantSteps(s.stages))
+		var run []temporalStage
+		for _, ts := range s.stages {
+			if ts.timed() {
+				run = append(run, ts)
+				continue
+			}
+			if len(run) > 0 {
+				steps = append(steps, instantSteps(run))
+				run = nil
+			}
+			steps = append(steps, "tests that value against its type's explicitTimezone facet")
+		}
+		if len(run) > 0 {
+			steps = append(steps, instantSteps(run))
+		}
 	case stampStages:
 		steps[len(steps)-1] = "maps " + it + " to the unnamed struct of xs:dateTime's fields"
 		steps = append(steps, "tests that value against its type's explicitTimezone facet")
@@ -4017,8 +4075,9 @@ func testsAgainst(kinds []string) []string {
 }
 
 // instantSteps states, as chainSteps' step, the comparison of a temporal or
-// stamp chain's value with the facet kinds of stages, in their first order,
-// in the order of Datatypes §D.2.1.
+// stamp chain's value with the facet kinds of stages, a run of its stages
+// that read the timeline, in their first order, in the order of Datatypes
+// §D.2.1.
 func instantSteps(stages []temporalStage) string {
 	return "compares that value with the " + strings.Join(facetKinds(stages), " and ") + " of its type's {facets} in the order of Datatypes §D.2.1"
 }
@@ -5632,29 +5691,31 @@ func patternsAlone(schema *xsd.Schema, st *xsd.SimpleType) ([]*regexp.Regexp, fa
 
 // temporalFacets classifies the effective facets of st, whose Go type is a
 // date or time datatype struct or, a being AtomicDateTimeStamp,
-// xs:dateTimeStamp's, by kind, answering the bound and enumeration stages the
-// fast file runs after an Emitter's function, in {facets} order, none where
-// st has neither, and the patterns it runs ahead of that function, or, where
-// the package doc's "# The Emitter seam" says st gets no fast function, the
-// Condition of the first test it fails. A whiteSpace facet whose {value} is
-// collapse, the {value} its primitive fixes, and, for a date or time datatype
-// struct, an explicitTimezone facet whose {value} is optional fail no value
-// (Datatypes §4.3.6, §4.3.14.3 clause 3), so the fast file emits no stage but
-// the collapse for them; for xs:dateTimeStamp's, an explicitTimezone facet
+// xs:dateTimeStamp's, by kind, answering the bound, enumeration and
+// explicitTimezone stages the fast file runs after an Emitter's function, in
+// {facets} order, none where st has none, and the patterns it runs ahead of
+// that function, or, where the package doc's "# The Emitter seam" says st gets no
+// fast function, the Condition of the first test it fails. A whiteSpace facet
+// whose {value} is collapse, the {value} its primitive fixes, and, for a date or
+// time datatype struct, an explicitTimezone facet whose {value} is optional fail
+// no value (Datatypes §4.3.6, §4.3.14.3 clause 3), so the fast file emits no stage
+// but the collapse for them; for a date or time datatype struct, an
+// explicitTimezone facet whose {value} is required or prohibited is a
+// timezoneStage at its position; for xs:dateTimeStamp's, an explicitTimezone facet
 // whose {value} is required, which Datatypes §3.4.28.2 fixes and
 // timezone-valid-restriction keeps, must be present, ahead of every bound and
 // enumeration facet as the package doc's "# The Emitter seam" states, and a
-// stampStages' stage tests it ahead of their stages; each pattern facet, one
-// per derivation step, is one of patterns, the regular expression patternOf
-// compiles from its values, any patternOf refuses declining st; each
-// minInclusive, minExclusive, maxInclusive and maxExclusive facet is an
-// instantBound whose {value} foldBound folds to its canonical form, and its
-// enumeration facet an instantEnumeration whose members foldMembers folds,
-// each admitted only where parsedBy, of st's governing mapping, the one whose
-// Emitter writes the chain's function, accepts each form, the test the
-// package doc's "# The Emitter seam" states, which then maps the forms at
-// package initialization; and any other facet, any other explicitTimezone
-// {value} and an assertion among them, declines st.
+// stampStages' stage tests it ahead of their stages; each pattern facet, one per
+// derivation step, is one of patterns, the regular expression patternOf compiles
+// from its values, any patternOf refuses declining st; each minInclusive,
+// minExclusive, maxInclusive and maxExclusive facet is an instantBound whose
+// {value} foldBound folds to its canonical form, and its enumeration facet an
+// instantEnumeration whose members foldMembers folds, each admitted only where
+// parsedBy, of st's governing mapping, the one whose Emitter writes the chain's
+// function, accepts each form, the test the package doc's "# The Emitter seam"
+// states, which then maps the forms at package initialization; and any other
+// facet, any other explicitTimezone {value}, which no parsed schema holds, and an
+// assertion among them, declines st.
 func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) ([]temporalStage, []*regexp.Regexp, fastdecline.Condition, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
@@ -5684,10 +5745,18 @@ func temporalFacets(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a g
 			if stamp && len(stages) > 0 {
 				return nil, nil, fastdecline.StampTimezoneAfterStage, nil
 			}
-			if !stamp && !slices.Equal(values, []string{"optional"}) {
+			explicit = true
+			if stamp {
+				continue
+			}
+			switch {
+			case slices.Equal(values, []string{"required"}):
+				stages = append(stages, timezoneStage{prohibited: false})
+			case slices.Equal(values, []string{"prohibited"}):
+				stages = append(stages, timezoneStage{prohibited: true})
+			case !slices.Equal(values, []string{"optional"}):
 				return nil, nil, fastdecline.TemporalTimezone, nil
 			}
-			explicit = true
 		case xsd.FacetPattern:
 			re, c := patternOf(values)
 			if c != 0 {
