@@ -568,10 +568,11 @@ func duration(t *testing.T, months, seconds string) Duration {
 }
 
 // TestDecodeValues pins the values of the rows guarding against a misreading
-// both decodeN and codec.Decode could share: decodePeriod maps P1DT24H to
-// 172800 seconds, P99999999999999999999Y to 1199999999999999999988 months,
-// -P1Y13M to -25 months, -P1DT1S to -86401 seconds, PT1.50S to 3/2 seconds and
-// " P1Y " to 12 months; and DecodeSpan keeps each leaf's value.
+// both decodeN and codec.Decode could share, and of their neighbours:
+// decodePeriod maps P1DT24H to 172800 seconds, P99999999999999999999Y to
+// 1199999999999999999988 months, -P1Y13M to -25 months, -P1DT1S to -86401
+// seconds, PT1.50S to 3/2 seconds and " P1Y " to 12 months; and DecodeSpan
+// keeps each leaf's value.
 func TestDecodeValues(t *testing.T) {
 	for _, tc := range []struct{ lexical, months, seconds string }{
 		{"P1DT24H", "0", "172800"},

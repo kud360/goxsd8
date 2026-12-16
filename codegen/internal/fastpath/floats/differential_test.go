@@ -392,13 +392,14 @@ func TestDecode(t *testing.T) {
 
 // TestDecodeValues pins, apart from codec.Decode, the values of the rows
 // guarding against an overflow rejected, +INF rejected, a lexical rounded
-// twice and a zero's sign dropped, by their bits: 1e39 and 3.4028236e38 as
-// xs:float are +Inf, 7f800000, and 3.4028235e38 the greatest finite
-// binary32, 7f7fffff; +INF is +Inf; 1.000000059604644775390626 is 3f800001,
-// where float32(strconv.ParseFloat(lexical, 64)) gives 3f800000, and its
-// binary64 counterpart, 1 + 2^-53 and a little, is 3ff0000000000001; -0 and
-// -1e-50 are 80000000 and 1e-50 is 0; and a list of no item is an empty,
-// non-nil list.
+// twice and a zero's sign dropped, and of their neighbours, by their bits:
+// 1e39 and 3.4028236e38 as xs:float are +Inf, 7f800000, and 3.4028235e38
+// the greatest finite binary32, 7f7fffff; +INF is +Inf;
+// 1.000000059604644775390626 is 3f800001, where
+// float32(strconv.ParseFloat(lexical, 64)) gives 3f800000, and its binary64
+// counterpart, 1 + 2^-53 and a little, is 3ff0000000000001; -0 and -1e-50
+// are 80000000 and 1e-50 is 0; and a list of no item is an empty, non-nil
+// list.
 func TestDecodeValues(t *testing.T) {
 	for _, tc := range []struct {
 		lexical string
