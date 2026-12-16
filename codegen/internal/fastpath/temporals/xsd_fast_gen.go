@@ -2112,6 +2112,436 @@ func DecodeStamped(data []byte) (Stamped, error) {
 	return v, nil
 }
 
+// DecodeShift is generated from element {urn:temporals}shift declared at temporals.xsd:354:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeShift(data []byte) (Shift, error) {
+	var zero Shift
+	lexical, _, ok := rootContent(data, "urn:temporals", "shift")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeShift(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeShift is generated from element {urn:temporals}shift declared at temporals.xsd:354:3.
+// It collapses the whiteSpace of a lexical of {urn:temporals}stampShift,
+// matches it against its type's pattern facets, maps it to the unnamed struct
+// of xs:dateTime's fields, tests that value against its type's explicitTimezone
+// facet, compares that value with the bounds and enumeration of its type's
+// {facets} in the order of Datatypes §D.2.1, then copies its fields to a
+// Shift.
+func decodeShift(lexical []byte) (Shift, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Shift
+	if !patternShift.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "the dateTime %q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundShift.at, v.TimezoneOffset != nil, boundShift.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T00:00:00Z, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 2000-01-01T00:00:00Z, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersShift, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Shift{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
+}
+
+// DecodeShifts is generated from element {urn:temporals}shifts declared at temporals.xsd:355:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeShifts(data []byte) (Shifts, error) {
+	var zero Shifts
+	lexical, _, ok := rootContent(data, "urn:temporals", "shifts")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeShifts(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeShifts is generated from element {urn:temporals}shifts declared at temporals.xsd:355:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Shifts.
+func decodeShifts(lexical []byte) (Shifts, error) {
+	v := make(Shifts, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeShiftsItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeRota is generated from element {urn:temporals}rota declared at temporals.xsd:360:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeRota(data []byte) (Rota, error) {
+	var zero, v Rota
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:temporals", "rota", [2]string{"", "end"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "end"}:
+						s, err := decodeShiftsItem([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						pointTo(&v.End, s)
+					}
+				}
+			case depth == 1 && particle == -1 && admitted(n, "urn:temporals", "start"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeShiftsItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Start = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeStampFrom is generated from element {urn:temporals}stampFrom declared at temporals.xsd:377:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeStampFrom(data []byte) (StampFrom, error) {
+	var zero StampFrom
+	lexical, _, ok := rootContent(data, "urn:temporals", "stampFrom")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeStampFrom(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeStampFrom is generated from element {urn:temporals}stampFrom declared at temporals.xsd:377:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to the
+// unnamed struct of xs:dateTime's fields, tests that value against its type's
+// explicitTimezone facet, compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1, then copies its fields to a
+// StampFrom.
+func decodeStampFrom(lexical []byte) (StampFrom, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero StampFrom
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "the dateTime %q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundShift.at, v.TimezoneOffset != nil, boundShift.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T00:00:00Z, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 2000-01-01T00:00:00Z, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return StampFrom{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
+}
+
+// DecodeStampAfter is generated from element {urn:temporals}stampAfter declared at temporals.xsd:384:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeStampAfter(data []byte) (StampAfter, error) {
+	var zero StampAfter
+	lexical, _, ok := rootContent(data, "urn:temporals", "stampAfter")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeStampAfter(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeStampAfter is generated from element {urn:temporals}stampAfter declared at temporals.xsd:384:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to the
+// unnamed struct of xs:dateTime's fields, tests that value against its type's
+// explicitTimezone facet, compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1, then copies its fields to a
+// StampAfter.
+func decodeStampAfter(lexical []byte) (StampAfter, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero StampAfter
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "the dateTime %q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundShift.at, v.TimezoneOffset != nil, boundShift.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T00:00:00Z, the {value} of the minExclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	case order <= 0:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is 2000-01-01T00:00:00Z, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	return StampAfter{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
+}
+
+// DecodeStampUntil is generated from element {urn:temporals}stampUntil declared at temporals.xsd:391:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeStampUntil(data []byte) (StampUntil, error) {
+	var zero StampUntil
+	lexical, _, ok := rootContent(data, "urn:temporals", "stampUntil")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeStampUntil(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeStampUntil is generated from element {urn:temporals}stampUntil declared at temporals.xsd:391:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to the
+// unnamed struct of xs:dateTime's fields, tests that value against its type's
+// explicitTimezone facet, compares that value with the bounds of its type's
+// {facets} in the order of Datatypes §D.2.1, then copies its fields to a
+// StampUntil.
+func decodeStampUntil(lexical []byte) (StampUntil, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero StampUntil
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "the dateTime %q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundShift.at, v.TimezoneOffset != nil, boundShift.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T00:00:00Z, the {value} of the maxInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2000-01-01T00:00:00Z, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return StampUntil{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
+}
+
+// DecodeStampNewYear is generated from element {urn:temporals}stampNewYear declared at temporals.xsd:398:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeStampNewYear(data []byte) (StampNewYear, error) {
+	var zero StampNewYear
+	lexical, _, ok := rootContent(data, "urn:temporals", "stampNewYear")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeStampNewYear(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeStampNewYear is generated from element {urn:temporals}stampNewYear declared at temporals.xsd:398:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to the
+// unnamed struct of xs:dateTime's fields, tests that value against its type's
+// explicitTimezone facet, compares that value with the enumeration of its
+// type's {facets} in the order of Datatypes §D.2.1, then copies its fields to
+// a StampNewYear.
+func decodeStampNewYear(lexical []byte) (StampNewYear, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero StampNewYear
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "the dateTime %q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersStampNewYear, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return StampNewYear{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
+}
+
+// DecodeStampZulu is generated from element {urn:temporals}stampZulu declared at temporals.xsd:405:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeStampZulu(data []byte) (StampZulu, error) {
+	var zero StampZulu
+	lexical, _, ok := rootContent(data, "urn:temporals", "stampZulu")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeStampZulu(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeStampZulu is generated from element {urn:temporals}stampZulu declared at temporals.xsd:405:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its type's pattern facets, maps it to the unnamed struct of xs:dateTime's
+// fields, tests that value against its type's explicitTimezone facet, then
+// copies its fields to a StampZulu.
+func decodeStampZulu(lexical []byte) (StampZulu, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero StampZulu
+	if !patternStampZulu.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "the dateTime %q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return StampZulu{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
+}
+
+// DecodeStampOnes is generated from element {urn:temporals}stampOnes declared at temporals.xsd:412:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeStampOnes(data []byte) (StampOnes, error) {
+	var zero StampOnes
+	lexical, _, ok := rootContent(data, "urn:temporals", "stampOnes")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeStampOnes(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeStampOnes is generated from element {urn:temporals}stampOnes declared at temporals.xsd:412:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its type's pattern facets, maps it to the unnamed struct of xs:dateTime's
+// fields, tests that value against its type's explicitTimezone facet, then
+// copies its fields to a StampOnes.
+func decodeStampOnes(lexical []byte) (StampOnes, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero StampOnes
+	if !patternStampOnes.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "the dateTime %q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	return StampOnes{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
+}
+
 // parseTime is the function an Emitter writes for string.
 func parseTime(lexical []byte) (string, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -3579,6 +4009,119 @@ func decodeStampsItem(lexical []byte) (struct {
 		TimezoneOffset int16
 	}{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
 }
+
+// patternShift is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternShift = regexp.MustCompile("(?:\\A(?:\\p{Nd}{4}-[^\\n\\r]*)\\z)")
+
+// boundShift is the {value} of a bound facet of a date or time type, its
+// canonical form mapped by parseInstant at package initialization.
+var boundShift = func() temporalValue {
+	v, err := parseInstant([]byte("2000-01-01T00:00:00Z"))
+	if err != nil {
+		panic(err)
+	}
+	return temporalValue{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+}()
+
+// membersShift is the {value} of an enumeration facet of a date or time type,
+// each member's canonical form mapped by parseInstant at package
+// initialization.
+var membersShift = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseInstant([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("2000-01-01T00:00:00Z"), member("2000-06-01T12:00:00+02:00"), member("1999-01-01T00:00:00Z")}
+}()
+
+// decodeShiftsItem collapses the whiteSpace of a lexical, matches it against
+// its type's pattern facets, maps it to the unnamed struct of xs:dateTime's
+// fields, tests that value against its type's explicitTimezone facet, compares
+// that value with the bounds and enumeration of its type's {facets} in the
+// order of Datatypes §D.2.1, then copies its fields to the unnamed struct of
+// DateTimeStamp's fields.
+func decodeShiftsItem(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset int16
+	}
+	if !patternShift.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseInstant(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "the dateTime %q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	switch order, ok := compareInstant(at, boundShift.at, v.TimezoneOffset != nil, boundShift.zoned); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2000-01-01T00:00:00Z, the {value} of the minInclusive facet, one of the two carrying a timezoneOffset and the other none, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 2000-01-01T00:00:00Z, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersShift, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset int16
+	}{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
+}
+
+// membersStampNewYear is the {value} of an enumeration facet of a date or time
+// type, each member's canonical form mapped by parseInstant at package
+// initialization.
+var membersStampNewYear = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseInstant([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("2000-01-01T00:00:00Z")}
+}()
+
+// patternStampZulu is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternStampZulu = regexp.MustCompile("(?:\\A(?:[^\\n\\r]*Z)\\z)")
+
+// patternStampOnes is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternStampOnes = regexp.MustCompile("(?:\\A(?:1[^\\n\\r]*)\\z)")
 
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
