@@ -150,6 +150,7 @@ var agreeLongDecimalRows = []struct {
 	{"enumeration 1, instance 2", agreeEnumerated("xs:long xs:decimal", "1"), `<r>2</r>`, "cvc-type", "[cvc-enumeration-valid]"},
 	{"element fixed 1, instance 1.0", agreeFixed("xs:long xs:decimal", "1"), `<r>1.0</r>`, "", ""},
 	{"element fixed 1, instance 2", agreeFixed("xs:long xs:decimal", "1"), `<r>2</r>`, "cvc-elt", "cvc-elt clause 5.2.2.2.2"},
+	{"element fixed 1, instance 1.0 between spaces", agreeFixed("xs:long xs:decimal", "1"), `<r> 1.0 </r>`, "", ""},
 	{"(a) local attribute fixed 1, instance 1.0", agreeSchema(agreeUnionDecls +
 		`<xs:element name="r"><xs:complexType><xs:attribute name="v" type="U" fixed="1"/></xs:complexType></xs:element>`), `<r v="1.0"/>`, "", ""},
 	{"(a) local attribute fixed 1, instance 2", agreeSchema(agreeUnionDecls +
