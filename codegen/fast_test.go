@@ -1969,8 +1969,14 @@ func TestEmitFastExclusiveBounds(t *testing.T) {
 // "dateTimeStamp bound" and "dateTimeStamp enumeration" rows TestEmitFastNone
 // held declined before them, get those stages after the explicitTimezone
 // stage and ahead of the narrowing to xs:dateTimeStamp's struct, and so does
-// a type restating its explicitTimezone ahead of its bound.
+// a type restating its explicitTimezone ahead of its bound. Its
+// explicitTimezone rows get the stage testing the timezoneOffset at the
+// facet's {facets} position, a type whose only stage it is computing no
+// timeline and holding neither instant nor compareInstant.
 func TestEmitFastTemporalBounds(t *testing.T) {
+	// untimed are the lines of the timeline a fast file whose only temporal
+	// stage is an explicitTimezone stage computes and holds none of.
+	untimed := []string{"\tat := instant(", "func instant(", "func compareInstant("}
 	// incomparable and violated are a stage's two returns for the bound of
 	// kind, rule id and relation whose canonical form is form, under the
 	// rule constant rule.
@@ -2086,6 +2092,23 @@ func TestEmitFastTemporalBounds(t *testing.T) {
 			"\t\torder, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)",
 			"\t\treturn ok && order == 0",
 		}, nil},
+		{"date explicitTimezone required", restrict("xs:date", `<xs:explicitTimezone value="required"/>`), []string{
+			"func decodeI(lexical []byte) (I, error) {",
+			"\tconst ruleExplicitTimezoneValid xsderr.Rule = \"cvc-explicitTimezone-valid\"",
+			"\tif v.TimezoneOffset == nil {",
+			"\t\treturn zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, \"%q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required\", normalized)",
+		}, untimed},
+		{"attribute gDay explicitTimezone prohibited", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:gDay"><xs:explicitTimezone value="prohibited"/></xs:restriction>`)), []string{
+			"func decodeOK(lexical []byte) (struct {",
+			"\tif v.TimezoneOffset != nil {",
+			"\t\treturn zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, \"%q has a timezoneOffset, but cvc-explicitTimezone-valid clause 2 requires none, its type's explicitTimezone being prohibited\", normalized)",
+		}, untimed},
+		{"time minInclusive, explicitTimezone prohibited and enumeration", restrict("xs:time", `<xs:minInclusive value="09:00:00"/><xs:explicitTimezone value="prohibited"/><xs:enumeration value="10:00:00"/>`), []string{
+			"\tat := instant(nil, nil, nil, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)",
+			"\tswitch order, ok := compareInstant(at, boundI.at, v.TimezoneOffset != nil, boundI.zoned); {",
+			"\tif v.TimezoneOffset != nil {",
+			"\tif !slices.ContainsFunc(membersI, func(m temporalValue) bool {",
+		}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, readmeLayout+tc.body+`</xs:schema>`)
@@ -2102,8 +2125,8 @@ func TestEmitFastTemporalBounds(t *testing.T) {
 				}
 				rest = rest[i+1:]
 			}
-			if n := strings.Count(fast, "\tat := instant("); n != 1 {
-				t.Errorf("%s computes a value's timeline %d times, want once:\n%s", fastFileName, n, fast)
+			if n := strings.Count(fast, "\tat := instant("); n > 1 {
+				t.Errorf("%s computes a value's timeline %d times, want once at most:\n%s", fastFileName, n, fast)
 			}
 			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 		})
