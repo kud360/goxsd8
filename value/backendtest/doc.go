@@ -2,7 +2,7 @@
 // against any value.Backend — the shipped builtin/strict or your own — to
 // verify it implements the value contracts correctly.
 //
-// # Contract (uncertified: Emitter values, derived-mapping discipline)
+// # Contract (uncertified: Emitter values, scoped Emitter functions, derived-mapping discipline)
 //
 //	func Run(t *testing.T, b value.Backend, opts ...Option)
 //
@@ -61,6 +61,9 @@
 //     false for, Run checks only the function's error. GAP(backendtest):
 //     Emit's value is not compared with codec's conversion of Parse's value
 //     to the target. (#4686)
+//   - a value.ScopedEmitter's functions: Run asks no Emitter for EmitScoped.
+//     GAP(backendtest): no EmitScoped function is built or fed a lexical, and
+//     the vectors carry no QName or NOTATION row to feed one. (#4793)
 //   - the widest-space discipline for derived mappings the value package
 //     doc states. GAP(backendtest): the vectors carry no lexical a wider
 //     ancestor space accepts that a narrow derived mapping must reject.

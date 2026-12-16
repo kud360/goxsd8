@@ -1323,14 +1323,15 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // constraint}, declining on the first, and min occurs twice at most and twice
 // at least, declining on {min occurs} before {max occurs}. asm, of
 // xs:anySimpleType, whose {variety} is absent, declines on AtomicNoMapping as
-// un's union child does. tzl restates xs:dateTimeStamp's explicitTimezone after
-// its own enumeration, which its {facets} then hold ahead of it. Each u-prefixed
-// element is a union root declining on its row's Condition: uid, uidr and uent
-// a basic member of role xs:ID, xs:IDREF and xs:ENTITY, each after an xs:int one
-// but uid; ul an xs:NMTOKENS member; ua an assertion; um a member union Pos
-// restricts with a pattern; ub an enumeration over an xs:boolean variant; uf
-// the member 1.5 of xs:int's ·primitive·, which its enumeration stage does
-// not admit.
+// un's union child does, and pd, of xs:precisionDecimal, whose Mapping strict
+// gives no Emitter, on AtomicNoEmitter. tzl restates xs:dateTimeStamp's
+// explicitTimezone after its own enumeration, which its {facets} then hold ahead
+// of it. Each u-prefixed element is a union root declining on its row's
+// Condition: uid, uidr and uent a basic member of role xs:ID, xs:IDREF and
+// xs:ENTITY, each after an xs:int one but uid; ul an xs:NMTOKENS member; ua an
+// assertion; um a member union Pos restricts with a pattern; ub an enumeration
+// over an xs:boolean variant; uf the member 1.5 of xs:int's ·primitive·, which
+// its enumeration stage does not admit.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1342,7 +1343,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="at" type="AT"/>
   <xs:element name="un"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="asm" type="xs:anySimpleType"/>
-  <xs:element name="q" type="xs:QName"/>
+  <xs:element name="pd" type="xs:precisionDecimal"/>
   <xs:element name="id" type="xs:ID"/>
   <xs:element name="all"><xs:complexType><xs:all><xs:element name="c" type="xs:boolean"/></xs:all></xs:complexType></xs:element>
   <xs:element name="sc"><xs:complexType><xs:simpleContent><xs:extension base="xs:boolean"/></xs:simpleContent></xs:complexType></xs:element>
@@ -1381,7 +1382,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "at"}, Condition: fastdecline.AbstractType},
 		{Element: xsd.QName{Local: "un"}, Condition: fastdecline.AtomicNoMapping},
 		{Element: xsd.QName{Local: "asm"}, Condition: fastdecline.AtomicNoMapping},
-		{Element: xsd.QName{Local: "q"}, Condition: fastdecline.AtomicNoEmitter},
+		{Element: xsd.QName{Local: "pd"}, Condition: fastdecline.AtomicNoEmitter},
 		{Element: xsd.QName{Local: "id"}, Condition: fastdecline.RootID},
 		{Element: xsd.QName{Local: "all"}, Condition: fastdecline.SequenceNotSequence},
 		{Element: xsd.QName{Local: "sc"}, Condition: fastdecline.SequenceNotElementOnly},
