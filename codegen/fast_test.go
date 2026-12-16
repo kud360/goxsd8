@@ -1895,7 +1895,10 @@ func TestEmitFastExclusiveBounds(t *testing.T) {
 // them, get the members variable mapping each member's canonical form through
 // that function and an enumeration stage at the facet's {facets} position,
 // equal only where compareInstant answers order 0 with ok true, and an
-// enumeration with no bound gets no bound rule.
+// enumeration with no bound gets no bound rule. Its dateTimeStamp rows, the
+// "dateTimeStamp bound" and "dateTimeStamp enumeration" rows TestEmitFastNone
+// held declined before them, get those stages after the explicitTimezone
+// stage and ahead of the narrowing to xs:dateTimeStamp's struct.
 func TestEmitFastTemporalBounds(t *testing.T) {
 	// incomparable and violated are a stage's two returns for the bound of
 	// kind, rule id and relation whose canonical form is form, under the
@@ -1979,6 +1982,25 @@ func TestEmitFastTemporalBounds(t *testing.T) {
 			"\t\tv, err := parseI([]byte(form))",
 			"\t\treturn temporalValue{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}",
 			"\treturn []temporalValue{member(\"2000-01-01\"), member(\"2000-01-02Z\")}",
+		}, []string{"const ruleMinInclusiveValid xsderr.Rule"}},
+		{"dateTimeStamp minInclusive", restrict("xs:dateTimeStamp", `<xs:minInclusive value="2000-01-01T00:00:00Z"/>`), []string{
+			"func decodeI(lexical []byte) (I, error) {",
+			"\tconst ruleExplicitTimezoneValid xsderr.Rule = \"cvc-explicitTimezone-valid\"",
+			"\tat := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)",
+			"\tswitch order, ok := compareInstant(at, boundI.at, v.TimezoneOffset != nil, boundI.zoned); {",
+			"\tcase order < 0:",
+			violated("ruleMinInclusiveValid", "2000-01-01T00:00:00Z", "minInclusive", "cvc-minInclusive-valid", "greater than or equal to"),
+			"\treturn I{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil",
+			"var boundI = func() temporalValue {",
+			"\tv, err := parseI([]byte(\"2000-01-01T00:00:00Z\"))",
+		}, nil},
+		{"dateTimeStamp enumeration", restrict("xs:dateTimeStamp", `<xs:enumeration value="2000-01-01T01:00:00+01:00"/>`), []string{
+			"\tconst ruleExplicitTimezoneValid xsderr.Rule = \"cvc-explicitTimezone-valid\"",
+			"\tat := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)",
+			"\tif !slices.ContainsFunc(membersI, func(m temporalValue) bool {",
+			"\treturn I{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil",
+			"var membersI = func() []temporalValue {",
+			"\treturn []temporalValue{member(\"2000-01-01T01:00:00+01:00\")}",
 		}, []string{"const ruleMinInclusiveValid xsderr.Rule"}},
 		{"gYear minInclusive and enumeration", restrict("xs:gYear", `<xs:minInclusive value="1900"/><xs:enumeration value="1999"/>`), []string{
 			"\tat := instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset)",
