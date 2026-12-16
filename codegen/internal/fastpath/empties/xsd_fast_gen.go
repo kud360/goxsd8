@@ -10,12 +10,13 @@ import (
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
+	"math/big"
 	"regexp"
 	"slices"
 	"unicode/utf8"
 )
 
-// DecodeNone is generated from element {urn:empties}none declared at empties.xsd:4:3.
+// DecodeNone is generated from element {urn:empties}none declared at empties.xsd:5:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -52,7 +53,7 @@ func DecodeNone(data []byte) (None, error) {
 	return v, nil
 }
 
-// DecodeAttrs is generated from element {urn:empties}attrs declared at empties.xsd:7:3.
+// DecodeAttrs is generated from element {urn:empties}attrs declared at empties.xsd:8:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -112,7 +113,7 @@ func DecodeAttrs(data []byte) (Attrs, error) {
 	return v, nil
 }
 
-// DecodeRef is generated from element {urn:empties}ref declared at empties.xsd:13:3.
+// DecodeRef is generated from element {urn:empties}ref declared at empties.xsd:14:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -181,7 +182,7 @@ func DecodeRef(data []byte) (Ref, error) {
 	return v, nil
 }
 
-// DecodeSkipped is generated from element {urn:empties}skipped declared at empties.xsd:21:3.
+// DecodeSkipped is generated from element {urn:empties}skipped declared at empties.xsd:49:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -233,7 +234,7 @@ func DecodeSkipped(data []byte) (Skipped, error) {
 	return v, nil
 }
 
-// DecodeOther is generated from element {urn:empties}other declared at empties.xsd:27:3.
+// DecodeOther is generated from element {urn:empties}other declared at empties.xsd:55:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -258,7 +259,7 @@ func DecodeOther(data []byte) (Other, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "def"}:
 						return zero, errUndecided
 					default:
 						if slices.Contains([]string{"", "urn:empties"}, a.Name().Space()) {
@@ -282,7 +283,7 @@ func DecodeOther(data []byte) (Other, error) {
 	return v, nil
 }
 
-// DecodeListed is generated from element {urn:empties}listed declared at empties.xsd:32:3.
+// DecodeListed is generated from element {urn:empties}listed declared at empties.xsd:60:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -307,7 +308,7 @@ func DecodeListed(data []byte) (Listed, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "def"}, [2]string{"urn:i", "x"}:
 						return zero, errUndecided
 					default:
 						if !slices.Contains([]string{"urn:goxsd8:other", "urn:b"}, a.Name().Space()) {
@@ -331,7 +332,7 @@ func DecodeListed(data []byte) (Listed, error) {
 	return v, nil
 }
 
-// DecodeNotq is generated from element {urn:empties}notq declared at empties.xsd:37:3.
+// DecodeNotq is generated from element {urn:empties}notq declared at empties.xsd:65:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -377,7 +378,7 @@ func DecodeNotq(data []byte) (Notq, error) {
 	return v, nil
 }
 
-// DecodeDefined is generated from element {urn:empties}defined declared at empties.xsd:42:3.
+// DecodeDefined is generated from element {urn:empties}defined declared at empties.xsd:70:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -402,7 +403,7 @@ func DecodeDefined(data []byte) (Defined, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "def"}, [2]string{"urn:i", "x"}:
 						return zero, errUndecided
 					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -423,7 +424,7 @@ func DecodeDefined(data []byte) (Defined, error) {
 	return v, nil
 }
 
-// DecodeStrict is generated from element {urn:empties}strict declared at empties.xsd:47:3.
+// DecodeStrict is generated from element {urn:empties}strict declared at empties.xsd:75:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -448,8 +449,28 @@ func DecodeStrict(data []byte) (Strict, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:i", "x"}:
 						return zero, errUndecided
+					case [2]string{"urn:empties", "g"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "small"}:
+						if _, err := decodeStrictAnyAttribute([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "d"}:
+						if _, err := decodeStrictAnyAttribute2([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "def"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					default:
 						if !slices.Contains([]string{"urn:empties"}, a.Name().Space()) {
 							return zero, errUndecided
@@ -472,7 +493,7 @@ func DecodeStrict(data []byte) (Strict, error) {
 	return v, nil
 }
 
-// DecodeLax is generated from element {urn:empties}lax declared at empties.xsd:52:3.
+// DecodeLax is generated from element {urn:empties}lax declared at empties.xsd:80:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -497,10 +518,210 @@ func DecodeLax(data []byte) (Lax, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}:
 						return zero, errUndecided
+					case [2]string{"urn:empties", "g"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "small"}:
+						if _, err := decodeStrictAnyAttribute([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "d"}:
+						if _, err := decodeStrictAnyAttribute2([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "def"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:i", "x"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					}
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeStrictOther is generated from element {urn:empties}strictOther declared at empties.xsd:85:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeStrictOther(data []byte) (StrictOther, error) {
+	var zero, v StrictOther
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && n.Name().Space() == "urn:empties" && n.Name().Local() == "strictOther":
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "def"}:
+						return zero, errUndecided
+					case [2]string{"urn:i", "x"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					default:
+						if slices.Contains([]string{"", "urn:empties"}, a.Name().Space()) {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					}
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeLaxTarget is generated from element {urn:empties}laxTarget declared at empties.xsd:90:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLaxTarget(data []byte) (LaxTarget, error) {
+	var zero, v LaxTarget
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && n.Name().Space() == "urn:empties" && n.Name().Local() == "laxTarget":
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:i", "x"}:
+						return zero, errUndecided
+					case [2]string{"urn:empties", "g"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "n"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "small"}:
+						if _, err := decodeStrictAnyAttribute([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "d"}:
+						if _, err := decodeStrictAnyAttribute2([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "def"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					default:
+						if !slices.Contains([]string{"urn:empties"}, a.Name().Space()) {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					}
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeDated is generated from element {urn:empties}dated declared at empties.xsd:95:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDated(data []byte) (Dated, error) {
+	var zero, v Dated
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:empties", "dated", [2]string{"", "on"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "on"}:
+						s, err := decodeStrictAnyAttribute2([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						pointTo(&v.On, s)
 					}
 				}
 			default:
@@ -630,6 +851,163 @@ func decodeRefId(lexical []byte) (string, error) {
 	return string(v), err
 }
 
+// decodeStrictAnyAttribute collapses the whiteSpace of a lexical, matches it
+// against xs:integer's pattern, maps it to a value of type int32, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
+func decodeStrictAnyAttribute(lexical []byte) (int32, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero int32
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseAttrs(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "10") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 10, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return int32(v), err
+}
+
+// parseStrict is the function an Emitter writes for struct { Year big.Int; Month uint8; Day uint8; TimezoneOffset *int16 }.
+func parseStrict(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}
+	// reject is the rejection of a lexical outside xs:date's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:date, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	// lit consumes c where it is the next byte, and reports whether it was.
+	lit := func(c byte) bool {
+		if i < len(lexical) && lexical[i] == c {
+			i++
+			return true
+		}
+		return false
+	}
+	// two consumes two digits and returns their value, ok false where the
+	// next two bytes are not both digits.
+	two := func() (uint8, bool) {
+		if len(lexical)-i < 2 || lexical[i] < '0' || lexical[i] > '9' || lexical[i+1] < '0' || lexical[i+1] > '9' {
+			return 0, false
+		}
+		i += 2
+		return (lexical[i-2]-'0')*10 + lexical[i-1] - '0', true
+	}
+	year := i
+	lit('-')
+	digits := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	if n := i - digits; n < 4 || n > 4 && lexical[digits] == '0' {
+		return zero, reject()
+	}
+	// SetString reads every run of digits, so its ok is not read; -0000 reads
+	// as 0000 does.
+	v.Year.SetString(string(lexical[year:i]), 10)
+	// leap is whether the year is a leap year (con-dateTime-dayValue): 400
+	// divides 10000, so its last four digits decide it, whatever its length
+	// and sign.
+	last := int(lexical[i-4]-'0')*1000 + int(lexical[i-3]-'0')*100 + int(lexical[i-2]-'0')*10 + int(lexical[i-1]-'0')
+	leap := last%4 == 0 && (last%100 != 0 || last%400 == 0)
+	if !lit('-') {
+		return zero, reject()
+	}
+	month, ok := two()
+	if !ok || month < 1 || month > 12 {
+		return zero, reject()
+	}
+	v.Month = month
+	if !lit('-') {
+		return zero, reject()
+	}
+	day, ok := two()
+	if !ok || day < 1 || day > 31 {
+		return zero, reject()
+	}
+	// daysIn returns the last day of month.
+	daysIn := func(month uint8) uint8 {
+		switch month {
+		case 4, 6, 9, 11:
+			return 30
+		case 2:
+			if leap {
+				return 29
+			}
+			return 28
+		}
+		return 31
+	}
+	if day > daysIn(v.Month) {
+		return zero, reject()
+	}
+	v.Day = day
+	if i < len(lexical) {
+		var offset int16
+		switch {
+		case lit('Z'):
+		case lit('+'), lit('-'):
+			negative := lexical[i-1] == '-'
+			hours, ok := two()
+			if !ok || hours > 14 || !lit(':') {
+				return zero, reject()
+			}
+			minutes, ok := two()
+			if !ok || minutes > 59 || hours == 14 && minutes != 0 {
+				return zero, reject()
+			}
+			offset = int16(hours)*60 + int16(minutes)
+			if negative {
+				offset = -offset
+			}
+		default:
+			return zero, reject()
+		}
+		v.TimezoneOffset = &offset
+	}
+	if i != len(lexical) {
+		return zero, reject()
+	}
+	return v, nil
+}
+
+// decodeStrictAnyAttribute2 collapses the whiteSpace of a lexical, then maps it
+// to the unnamed struct of Date's fields.
+func decodeStrictAnyAttribute2(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseStrict(normalized)
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}(v), err
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -656,6 +1034,14 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 		}
 	}
 	return true
+}
+
+// pointTo sets *p to the address of s, taking T from p, the field the
+// pointer goes to, whichever package declares T. What s is, the value a
+// staged function returns, is as package github.com/kud360/goxsd8/codegen's
+// doc states under "The Emitter seam".
+func pointTo[T any](p **T, s T) {
+	*p = &s
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).

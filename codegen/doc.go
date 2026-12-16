@@ -1243,10 +1243,22 @@
 // as the Reader reports them, in the type's wildcard field, in document order, the field nil where
 // none is; one it does not admit is undecided. The answer is fixed at generation time: an attribute
 // a {disallowed names} member names, or a top-level attribute declaration the wildcard does not
-// admit, is undecided, and so, of a lax or strict wildcard, is each one a top-level attribute
-// declaration names, which such a wildcard assesses (cvc-assess-attr) and a DecodeN does not; any
-// other attribute is decided by its namespace name alone, so a match of a lax or strict wildcard no
-// top-level declaration names is held raw, as codec.Decode decodes it, uncharged.
+// admit, is undecided. Of a lax or strict wildcard, an attribute a top-level attribute declaration
+// names is assessed against that declaration, its governing one (key-governing-ad clause 3,
+// cvc-resolve-instance, cvc-assess-attr). Where that declaration's {value constraint} is absent or a
+// default, which adds no check on a present attribute, and its {type definition} is a leaf type that
+// neither is nor derives from xs:ID, xs:IDREF or xs:ENTITY, that, over a datatype struct, is over
+// one xsd_gen.go declares a struct for, and whose facets and Emit function meet every condition the
+// next paragraph sets on a simple type, a DecodeN maps the attribute's normalized value as a use's
+// leaf of that type maps it, holds the attribute raw where that mapping accepts the value, never
+// what it maps it to, and is undecided where it rejects it (cvc-attribute clause 3). An attribute
+// any other declaration names is undecided, though the wildcard's type keeps its DecodeN, whichever
+// of these the declaration has: a fixed {value constraint} (cvc-attribute clause 4), a type that is
+// or derives from xs:ID, xs:IDREF or xs:ENTITY, a type that is no leaf type, a list, a union,
+// xs:anySimpleType and xs:QName among them, a facet or an Emit function the next paragraph declines
+// a simple type for, or a datatype struct xsd_gen.go declares no struct for, since no field it emits
+// holds one. Any other attribute is decided by its namespace name alone, so a match of a lax or
+// strict wildcard no top-level declaration names is held raw, as codec.Decode decodes it, uncharged.
 //
 // No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every
 // valid instance of a declaration with no {type table} whose {type definition} has {abstract}
@@ -1430,14 +1442,15 @@
 // digits, the element before it, with a different path that the function itself imports or that a
 // function reached before it imports. Functions are reached declaration by declaration in document
 // order, and within a declaration given a fast function first each Emit function of its leaf types, its
-// nested types', attribute uses' and wildcard matches' included, in the order its decode functions call
-// them, then each EmitAppend function the AppendN below calls; each is reached whether or not a type
-// xsd_gen.go declares, or the wildcard wrapper paragraph above, withholds the entry calling it, and one
-// reached before is not reached again. An Emit function that counts so declines its leaf type, as an
-// Emit answering ok false does, and an EmitAppend function withholds AppendN alone. A declaration whose
-// fast function, asked again, reaches such a function more times than its first answer reached functions
-// gets no fast function. The agreement each fast function keeps with codec's runtime path is the one
-// package codec's doc states in "# Runtime and generated paths".
+// nested types', attribute uses', an {attribute wildcard}'s declared matches' and a wildcard wrapper's
+// matches' included, in the order its decode functions call them, then each EmitAppend function the
+// AppendN below calls; each is reached whether or not a type xsd_gen.go declares, or the wildcard
+// wrapper paragraph above, withholds the entry calling it, and one reached before is not reached again.
+// An Emit function that counts so declines its leaf type, as an Emit answering ok false does, and an
+// EmitAppend function withholds AppendN alone. A declaration whose fast function, asked again, reaches
+// such a function more times than its first answer reached functions gets no fast function. The
+// agreement each fast function keeps with codec's runtime path is the one package codec's doc states in
+// "# Runtime and generated paths".
 //
 // For each declaration given a fast function, whose type is N, the fast file
 // also declares the entry

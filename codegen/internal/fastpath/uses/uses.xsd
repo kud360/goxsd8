@@ -44,4 +44,13 @@
       <xs:anyAttribute namespace="##local urn:b" processContents="skip"/>
     </xs:complexType>
   </xs:element>
+  <xs:attribute name="g" type="xs:int"/>
+  <xs:element name="laxWild">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:anyAttribute processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

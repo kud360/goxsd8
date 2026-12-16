@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:e="urn:empties"
            targetNamespace="urn:empties" elementFormDefault="qualified">
+  <xs:import namespace="urn:i" schemaLocation="imported.xsd"/>
   <xs:element name="none">
     <xs:complexType/>
   </xs:element>
@@ -18,6 +19,33 @@
     </xs:complexType>
   </xs:element>
   <xs:attribute name="g" type="xs:int"/>
+  <xs:attribute name="n" type="xs:int"/>
+  <xs:attribute name="small">
+    <xs:simpleType>
+      <xs:restriction base="xs:int">
+        <xs:maxInclusive value="10"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:attribute>
+  <xs:attribute name="d" type="xs:date"/>
+  <xs:attribute name="yr" type="xs:gYear"/>
+  <xs:attribute name="ints">
+    <xs:simpleType>
+      <xs:list itemType="xs:int"/>
+    </xs:simpleType>
+  </xs:attribute>
+  <xs:attribute name="either">
+    <xs:simpleType>
+      <xs:union memberTypes="xs:int xs:boolean"/>
+    </xs:simpleType>
+  </xs:attribute>
+  <xs:attribute name="any" type="xs:anySimpleType"/>
+  <xs:attribute name="qn" type="xs:QName"/>
+  <xs:attribute name="id" type="xs:ID"/>
+  <xs:attribute name="idr" type="xs:IDREF"/>
+  <xs:attribute name="ent" type="xs:ENTITY"/>
+  <xs:attribute name="fix" type="xs:int" fixed="5"/>
+  <xs:attribute name="def" type="xs:int" default="3"/>
   <xs:element name="skipped">
     <xs:complexType>
       <xs:attribute name="u" type="xs:int"/>
@@ -46,12 +74,27 @@
   </xs:element>
   <xs:element name="strict">
     <xs:complexType>
-      <xs:anyAttribute namespace="##targetNamespace" processContents="strict"/>
+      <xs:anyAttribute namespace="##targetNamespace" processContents="strict" notQName="e:n"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="lax">
     <xs:complexType>
-      <xs:anyAttribute processContents="lax"/>
+      <xs:anyAttribute processContents="lax" notQName="e:n"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="strictOther">
+    <xs:complexType>
+      <xs:anyAttribute namespace="##other" processContents="strict"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="laxTarget">
+    <xs:complexType>
+      <xs:anyAttribute namespace="##targetNamespace" processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="dated">
+    <xs:complexType>
+      <xs:attribute name="on" type="xs:date"/>
     </xs:complexType>
   </xs:element>
 </xs:schema>
