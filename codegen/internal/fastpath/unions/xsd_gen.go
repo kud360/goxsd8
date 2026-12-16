@@ -40,6 +40,12 @@ type Mixed MixedUnion
 // TextOnly is generated from element {urn:unions}textOnly declared at unions.xsd:106:3.
 type TextOnly TextOnlyUnion
 
+// YearOrDecimal is generated from element {urn:unions}yearOrDecimal declared at unions.xsd:116:3.
+type YearOrDecimal YearOrDecimalUnion
+
+// DecimalYear is generated from element {urn:unions}decimalYear declared at unions.xsd:127:3.
+type DecimalYear DecimalYearUnion
+
 // IntOrBoolUnion is generated from simple type (anonymous) declared at unions.xsd:6:5.
 type IntOrBoolUnion interface {
 	isIntOrBoolUnion()
@@ -287,3 +293,40 @@ func (TextOnlyUnionFloat) isTextOnlyUnion() {}
 type TextOnlyUnionString string
 
 func (TextOnlyUnionString) isTextOnlyUnion() {}
+
+// YearOrDecimalUnion is generated from simple type (anonymous) declared at unions.xsd:117:5.
+type YearOrDecimalUnion interface {
+	isYearOrDecimalUnion()
+}
+
+// YearOrDecimalUnionGYear is generated from simple type {http://www.w3.org/2001/XMLSchema}gYear.
+type YearOrDecimalUnionGYear GYear
+
+func (YearOrDecimalUnionGYear) isYearOrDecimalUnion() {}
+
+// YearOrDecimalUnionDecimal is generated from simple type {http://www.w3.org/2001/XMLSchema}decimal.
+type YearOrDecimalUnionDecimal big.Rat
+
+func (YearOrDecimalUnionDecimal) isYearOrDecimalUnion() {}
+
+// GYear is generated from datatype {http://www.w3.org/2001/XMLSchema}gYear.
+// TimezoneOffset is in minutes from UTC, nil when absent.
+type GYear struct {
+	Year           big.Int
+	TimezoneOffset *int16
+}
+
+// DecimalYearUnion is generated from simple type (anonymous) declared at unions.xsd:128:5.
+type DecimalYearUnion interface {
+	isDecimalYearUnion()
+}
+
+// DecimalYearUnionGYear is generated from simple type {http://www.w3.org/2001/XMLSchema}gYear.
+type DecimalYearUnionGYear GYear
+
+func (DecimalYearUnionGYear) isDecimalYearUnion() {}
+
+// DecimalYearUnionDecimal is generated from simple type {http://www.w3.org/2001/XMLSchema}decimal.
+type DecimalYearUnionDecimal big.Rat
+
+func (DecimalYearUnionDecimal) isDecimalYearUnion() {}

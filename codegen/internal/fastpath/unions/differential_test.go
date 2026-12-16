@@ -78,7 +78,13 @@ func shown(v any) string {
 	case IntegerOrStringUnionInteger:
 		i := big.Int(v)
 		return name + " " + i.String()
-	case MixedUnionDate, MixedUnionDateTimeStamp, MixedUnionDuration:
+	case YearOrDecimalUnionDecimal:
+		r := big.Rat(v)
+		return name + " " + r.RatString()
+	case DecimalYearUnionDecimal:
+		r := big.Rat(v)
+		return name + " " + r.RatString()
+	case MixedUnionDate, MixedUnionDateTimeStamp, MixedUnionDuration, YearOrDecimalUnionGYear:
 		return name
 	}
 	return fmt.Sprintf("%s %q", name, fmt.Sprint(v))
@@ -230,6 +236,22 @@ var entries = []entry{
 		{"1.5", enumerationValid, ""},
 		{"abc", "", `TextOnlyUnionString "abc"`},
 		{"abd", enumerationValid, ""},
+	}),
+	// xs:gYear, first, accepts 2000, whose gYear value no member equals,
+	// the member 2000.0 being a decimal xs:gYear refuses: a decoder that
+	// moves on to xs:decimal after the enumeration fails accepts it.
+	entryOf("yearOrDecimal", DecodeYearOrDecimal, codec.WithBranches[YearOrDecimalUnion](YearOrDecimalUnionGYear{}, YearOrDecimalUnionDecimal{}), []row{
+		{"2000", enumerationValid, ""},
+		{"1999", "", "YearOrDecimalUnionGYear"},
+		{"2000.0", "", "YearOrDecimalUnionDecimal 2000"},
+		{"1999.0", enumerationValid, ""},
+	}),
+	// No member is a gYear, so xs:gYear's 2000 fails the enumeration with
+	// no enumeration function of its own: a decoder that moves on to
+	// xs:decimal then accepts it.
+	entryOf("decimalYear", DecodeDecimalYear, codec.WithBranches[DecimalYearUnion](DecimalYearUnionGYear{}, DecimalYearUnionDecimal{}), []row{
+		{"2000", enumerationValid, ""},
+		{"2000.0", "", "DecimalYearUnionDecimal 2000"},
 	}),
 }
 

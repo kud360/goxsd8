@@ -662,6 +662,103 @@ func decodeTextOnly(lexical []byte) (TextOnly, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
+// DecodeYearOrDecimal is generated from element {urn:unions}yearOrDecimal declared at unions.xsd:116:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeYearOrDecimal(data []byte) (YearOrDecimal, error) {
+	var zero YearOrDecimal
+	lexical, _, ok := rootContent(data, "urn:unions", "yearOrDecimal")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeYearOrDecimal(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeYearOrDecimal is generated from element {urn:unions}yearOrDecimal declared at unions.xsd:116:3.
+// It maps a lexical of (anonymous) to a YearOrDecimal by the first of its basic
+// members' chains, in basic-member order, that accepts it, then tests that
+// value against its type's enumeration facet.
+func decodeYearOrDecimal(lexical []byte) (YearOrDecimal, error) {
+	var zero YearOrDecimal
+	v0, err := decodeYearOrDecimalUnionGYear(lexical)
+	if err == nil {
+		if _, err := decodeYearOrDecimalUnionGYearEnumeration(lexical); err != nil {
+			return zero, err
+		}
+		return YearOrDecimalUnionGYear(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeIntOrDecimalUnionDecimal(lexical)
+	if err == nil {
+		if _, err := decodeYearOrDecimalUnionDecimalEnumeration(lexical); err != nil {
+			return zero, err
+		}
+		return YearOrDecimalUnionDecimal(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// DecodeDecimalYear is generated from element {urn:unions}decimalYear declared at unions.xsd:127:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDecimalYear(data []byte) (DecimalYear, error) {
+	var zero DecimalYear
+	lexical, _, ok := rootContent(data, "urn:unions", "decimalYear")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeDecimalYear(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeDecimalYear is generated from element {urn:unions}decimalYear declared at unions.xsd:127:3.
+// It maps a lexical of (anonymous) to a DecimalYear by the first of its basic
+// members' chains, in basic-member order, that accepts it, then tests that
+// value against its type's enumeration facet.
+func decodeDecimalYear(lexical []byte) (DecimalYear, error) {
+	var zero DecimalYear
+	_, err := decodeYearOrDecimalUnionGYear(lexical)
+	if err == nil {
+		// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+		const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its union type's enumeration facet, none of which is of its basic member's primitive, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeIntOrDecimalUnionDecimal(lexical)
+	if err == nil {
+		if _, err := decodeYearOrDecimalUnionDecimalEnumeration(lexical); err != nil {
+			return zero, err
+		}
+		return DecimalYearUnionDecimal(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
 // parseIntOrBool is the function an Emitter writes for int32.
 func parseIntOrBool(lexical []byte) (int32, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -1808,6 +1905,158 @@ func decodeMixedUnionNormalizedStringEnumeration(lexical []byte) (string, error)
 		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", v)
 	}
 	return string(v), nil
+}
+
+// parseYearOrDecimal is the function an Emitter writes for struct { Year big.Int; TimezoneOffset *int16 }.
+func parseYearOrDecimal(lexical []byte) (struct {
+	Year           big.Int
+	TimezoneOffset *int16
+}, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct {
+		Year           big.Int
+		TimezoneOffset *int16
+	}
+	// reject is the rejection of a lexical outside xs:gYear's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:gYear, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	// lit consumes c where it is the next byte, and reports whether it was.
+	lit := func(c byte) bool {
+		if i < len(lexical) && lexical[i] == c {
+			i++
+			return true
+		}
+		return false
+	}
+	// two consumes two digits and returns their value, ok false where the
+	// next two bytes are not both digits.
+	two := func() (uint8, bool) {
+		if len(lexical)-i < 2 || lexical[i] < '0' || lexical[i] > '9' || lexical[i+1] < '0' || lexical[i+1] > '9' {
+			return 0, false
+		}
+		i += 2
+		return (lexical[i-2]-'0')*10 + lexical[i-1] - '0', true
+	}
+	year := i
+	lit('-')
+	digits := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	if n := i - digits; n < 4 || n > 4 && lexical[digits] == '0' {
+		return zero, reject()
+	}
+	// SetString reads every run of digits, so its ok is not read; -0000 reads
+	// as 0000 does.
+	v.Year.SetString(string(lexical[year:i]), 10)
+	if i < len(lexical) {
+		var offset int16
+		switch {
+		case lit('Z'):
+		case lit('+'), lit('-'):
+			negative := lexical[i-1] == '-'
+			hours, ok := two()
+			if !ok || hours > 14 || !lit(':') {
+				return zero, reject()
+			}
+			minutes, ok := two()
+			if !ok || minutes > 59 || hours == 14 && minutes != 0 {
+				return zero, reject()
+			}
+			offset = int16(hours)*60 + int16(minutes)
+			if negative {
+				offset = -offset
+			}
+		default:
+			return zero, reject()
+		}
+		v.TimezoneOffset = &offset
+	}
+	if i != len(lexical) {
+		return zero, reject()
+	}
+	return v, nil
+}
+
+// decodeYearOrDecimalUnionGYear collapses the whiteSpace of a lexical, then
+// maps it to the unnamed struct of GYear's fields.
+func decodeYearOrDecimalUnionGYear(lexical []byte) (struct {
+	Year           big.Int
+	TimezoneOffset *int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseYearOrDecimal(normalized)
+	return struct {
+		Year           big.Int
+		TimezoneOffset *int16
+	}(v), err
+}
+
+// membersYearOrDecimalUnionGYearEnumeration is the {value} of an enumeration
+// facet of a date or time type, each member's canonical form mapped by
+// parseYearOrDecimal at package initialization.
+var membersYearOrDecimalUnionGYearEnumeration = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseYearOrDecimal([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("1999")}
+}()
+
+// decodeYearOrDecimalUnionGYearEnumeration collapses the whiteSpace of a
+// lexical, maps it to the unnamed struct of GYear's fields, then compares that
+// value with the enumeration of its type's {facets} in the order of Datatypes
+// §D.2.1.
+func decodeYearOrDecimalUnionGYearEnumeration(lexical []byte) (struct {
+	Year           big.Int
+	TimezoneOffset *int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Year           big.Int
+		TimezoneOffset *int16
+	}
+	v, err := parseYearOrDecimal(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset)
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersYearOrDecimalUnionGYearEnumeration, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return struct {
+		Year           big.Int
+		TimezoneOffset *int16
+	}(v), nil
+}
+
+// decodeYearOrDecimalUnionDecimalEnumeration collapses the whiteSpace of a
+// lexical, maps it to a value of type big.Rat, then compares that value with
+// the enumeration of its type's {facets}.
+func decodeYearOrDecimalUnionDecimalEnumeration(lexical []byte) (big.Rat, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero big.Rat
+	v, err := parseIntOrDecimal(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if compareDecimal(normalized, "2000") != 0 {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return big.Rat(v), nil
 }
 
 // errUndecided is the error of each Decode function on a document it does
