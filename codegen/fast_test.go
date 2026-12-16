@@ -1445,13 +1445,13 @@ func TestChainStepsDurations(t *testing.T) {
 // exactly where those facets are one whiteSpace facet, preserve, replace or
 // collapse, length facets whose {value} an int holds, pattern facets
 // patternOf compiles and an enumeration of a member strict's xs:string maps:
-// never for no whiteSpace facet, an unknown whiteSpace {value}, a pattern
-// regex.Translate refuses, or a pattern of no values, which patternOf
-// declines. The last row's body, a restriction of xs:string by a whiteSpace
-// collapse and an enumeration, its xs:string replaced by a primitive of no
-// facet, pins foldMembers' decline of an enumeration whose declaring type's
-// {base type definition} has no whiteSpace in force, where codec normalizes
-// the member under none: no fast file, and no Generate error.
+// never for no whiteSpace facet, an unknown whiteSpace {value} or a pattern
+// regex.Translate refuses. The last row's body, a restriction of xs:string by
+// a whiteSpace collapse and an enumeration, its xs:string replaced by a
+// primitive of no facet, pins foldMembers' decline of an enumeration whose
+// declaring type's {base type definition} has no whiteSpace in force, where
+// codec normalizes the member under none: no fast file, and no Generate
+// error.
 func TestEmitFastBuiltString(t *testing.T) {
 	ws := func(value string) xsd.Facet { return xsd.NewFacet(xsd.FacetWhiteSpace, []string{value}, false) }
 	for _, tc := range []struct {
@@ -1469,7 +1469,6 @@ func TestEmitFastBuiltString(t *testing.T) {
 		{"unknown whiteSpace", []xsd.Facet{ws("trim")}, false, ""},
 		{"preserve and pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, []string{"a"}, false)}, true, ""},
 		{"preserve and refused pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, []string{`\d{0,2000}`}, false)}, false, ""},
-		{"preserve and empty pattern", []xsd.Facet{ws("preserve"), xsd.NewFacet(xsd.FacetPattern, nil, false)}, false, ""},
 		{"preserve and enumeration", []xsd.Facet{ws("preserve"), xsd.NewEnumerationFacet([]xsd.EnumerationMember{xsd.NewEnumerationMember("a", nil, nil)})}, true, ""},
 		{"enumeration over no whiteSpace", nil, false, restrict("xs:string", `<xs:whiteSpace value="collapse"/><xs:enumeration value="a"/>`)},
 	} {
@@ -1781,20 +1780,6 @@ func TestEmitFastStringListPattern(t *testing.T) {
 	fast := read(t, filepath.Join(dir, fastFileName))
 	assertLines(t, fastFileName, fast, []string{"func decodeL(lexical []byte) (L, error) {", "func collapseWhiteSpace(lexical []byte) []byte {", `const rulePatternValid xsderr.Rule = "cvc-pattern-valid"`}, []string{"var integerPattern"})
 	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
-}
-
-// TestEmitFastListEmptyPattern pins patternOf's decline of a pattern facet of
-// no values, which xsd.NewFacet builds and the parser gives neither
-// <xs:pattern/> nor <xs:pattern value=""/>, each read as the one value "", so
-// the schema is built through the constructors: a list of xs:int restricted
-// by one, under which codec.Decode charges cvc-pattern-valid on "1 2", gets no
-// fast function, where the empty join of its values would match every
-// lexical.
-func TestEmitFastListEmptyPattern(t *testing.T) {
-	schema := constructedIntList(t, xsd.NewFacet(xsd.FacetPattern, nil, false))
-	if src := fastSource(t, schema, strict.New()); src != nil {
-		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
-	}
 }
 
 // TestEmitFastListEnumerationUnmapped pins enumStageOf's decline of a member

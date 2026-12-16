@@ -4580,14 +4580,8 @@ func unless(admits bool, c fastdecline.Condition) fastdecline.Condition {
 // regexp.Compile, and the zero Condition. Its Condition is PatternUntranslated
 // where regex.Translate refuses a value and PatternUncompiled where the joined
 // source does not compile: that declines the fast function, never fails
-// Generate, since codec.Decode, not Generate, answers for the type. It is
-// PatternNoValue for no values, which xsd.NewFacet builds and value's pattern
-// stage, looping over no regexp, rejects every lexical against, where the
-// empty join would match every one.
+// Generate, since codec.Decode, not Generate, answers for the type.
 func patternOf(values []string) (*regexp.Regexp, fastdecline.Condition) {
-	if len(values) == 0 {
-		return nil, fastdecline.PatternNoValue
-	}
 	branches := make([]string, len(values))
 	for i, v := range values {
 		translated, err := regex.Translate(v, regex.FlavorXSD, "")

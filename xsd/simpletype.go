@@ -338,6 +338,10 @@ type Facet struct {
 // constructor), not user-supplied invalid data, so a panic — not an xsderr
 // validation error — is the right guard per this package's convention.
 //
+// It also panics if kind is FacetPattern and values is empty: a pattern
+// facet's {value} is a non-empty set of regular expressions (§4.3.4.1), so a
+// pattern facet of no value is likewise a programmer error.
+//
 // fixed is honored only when kind.HasFixed() is true; for FacetPattern (which
 // has no {fixed} property, §4.3.4) it is normalized to false so that "fixed set
 // on a kind with no {fixed}" cannot be stored (STYLE T1). FacetEnumeration and
@@ -350,6 +354,9 @@ func NewFacet(kind FacetKind, values []string, fixed bool) Facet {
 	}
 	if kind == FacetAssertions {
 		panic("xsd: NewFacet cannot build an assertions facet; use NewAssertionsFacet")
+	}
+	if kind == FacetPattern && len(values) == 0 {
+		panic("xsd: NewFacet cannot build a pattern facet of no value")
 	}
 	f := Facet{kind: kind}
 	if len(values) > 0 {
