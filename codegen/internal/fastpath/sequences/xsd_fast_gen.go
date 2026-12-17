@@ -13,7 +13,7 @@ import (
 	"unicode/utf8"
 )
 
-// DecodeOptFirst is generated from element {urn:sequences}optFirst declared at sequences.xsd:10:3.
+// DecodeOptFirst is generated from element {urn:sequences}optFirst declared at sequences.xsd:11:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -82,7 +82,7 @@ func DecodeOptFirst(data []byte) (OptFirst, error) {
 	return v, nil
 }
 
-// DecodeOneFirst is generated from element {urn:sequences}oneFirst declared at sequences.xsd:18:3.
+// DecodeOneFirst is generated from element {urn:sequences}oneFirst declared at sequences.xsd:19:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -151,7 +151,7 @@ func DecodeOneFirst(data []byte) (OneFirst, error) {
 	return v, nil
 }
 
-// DecodeAnyFirst is generated from element {urn:sequences}anyFirst declared at sequences.xsd:26:3.
+// DecodeAnyFirst is generated from element {urn:sequences}anyFirst declared at sequences.xsd:27:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -220,7 +220,7 @@ func DecodeAnyFirst(data []byte) (AnyFirst, error) {
 	return v, nil
 }
 
-// DecodeOptLast is generated from element {urn:sequences}optLast declared at sequences.xsd:34:3.
+// DecodeOptLast is generated from element {urn:sequences}optLast declared at sequences.xsd:35:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -289,7 +289,7 @@ func DecodeOptLast(data []byte) (OptLast, error) {
 	return v, nil
 }
 
-// DecodeOneLast is generated from element {urn:sequences}oneLast declared at sequences.xsd:42:3.
+// DecodeOneLast is generated from element {urn:sequences}oneLast declared at sequences.xsd:43:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -358,7 +358,7 @@ func DecodeOneLast(data []byte) (OneLast, error) {
 	return v, nil
 }
 
-// DecodeAnyLast is generated from element {urn:sequences}anyLast declared at sequences.xsd:50:3.
+// DecodeAnyLast is generated from element {urn:sequences}anyLast declared at sequences.xsd:51:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -427,7 +427,7 @@ func DecodeAnyLast(data []byte) (AnyLast, error) {
 	return v, nil
 }
 
-// DecodeAllOpt is generated from element {urn:sequences}allOpt declared at sequences.xsd:59:3.
+// DecodeAllOpt is generated from element {urn:sequences}allOpt declared at sequences.xsd:60:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -493,7 +493,7 @@ func DecodeAllOpt(data []byte) (AllOpt, error) {
 	return v, nil
 }
 
-// DecodeTwoOpt is generated from element {urn:sequences}twoOpt declared at sequences.xsd:68:3.
+// DecodeTwoOpt is generated from element {urn:sequences}twoOpt declared at sequences.xsd:69:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -570,7 +570,7 @@ func DecodeTwoOpt(data []byte) (TwoOpt, error) {
 	return v, nil
 }
 
-// DecodeSkipMid is generated from element {urn:sequences}skipMid declared at sequences.xsd:78:3.
+// DecodeSkipMid is generated from element {urn:sequences}skipMid declared at sequences.xsd:79:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -647,7 +647,7 @@ func DecodeSkipMid(data []byte) (SkipMid, error) {
 	return v, nil
 }
 
-// DecodeRep is generated from element {urn:sequences}rep declared at sequences.xsd:88:3.
+// DecodeRep is generated from element {urn:sequences}rep declared at sequences.xsd:89:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -715,7 +715,7 @@ func DecodeRep(data []byte) (Rep, error) {
 	return v, nil
 }
 
-// DecodeRepAny is generated from element {urn:sequences}repAny declared at sequences.xsd:96:3.
+// DecodeRepAny is generated from element {urn:sequences}repAny declared at sequences.xsd:97:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -782,7 +782,7 @@ func DecodeRepAny(data []byte) (RepAny, error) {
 	return v, nil
 }
 
-// DecodeOpt2 is generated from element {urn:sequences}opt2 declared at sequences.xsd:104:3.
+// DecodeOpt2 is generated from element {urn:sequences}opt2 declared at sequences.xsd:105:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -856,7 +856,7 @@ func DecodeOpt2(data []byte) (Opt2, error) {
 	return v, nil
 }
 
-// DecodeRep2 is generated from element {urn:sequences}rep2 declared at sequences.xsd:113:3.
+// DecodeRep2 is generated from element {urn:sequences}rep2 declared at sequences.xsd:114:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -932,7 +932,7 @@ func DecodeRep2(data []byte) (Rep2, error) {
 	return v, nil
 }
 
-// DecodeRep3 is generated from element {urn:sequences}rep3 declared at sequences.xsd:123:3.
+// DecodeRep3 is generated from element {urn:sequences}rep3 declared at sequences.xsd:124:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1030,7 +1030,7 @@ func DecodeRep3(data []byte) (Rep3, error) {
 	return v, nil
 }
 
-// DecodeRaws is generated from element {urn:sequences}raws declared at sequences.xsd:135:3.
+// DecodeRaws is generated from element {urn:sequences}raws declared at sequences.xsd:136:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1114,7 +1114,7 @@ func DecodeRaws(data []byte) (Raws, error) {
 	return v, nil
 }
 
-// DecodeOptEmpty is generated from element {urn:sequences}optEmpty declared at sequences.xsd:149:3.
+// DecodeOptEmpty is generated from element {urn:sequences}optEmpty declared at sequences.xsd:150:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package

@@ -1,10 +1,11 @@
 <?xml version="1.0"?>
-<!-- Each of the first nine declarations' sequence occurs exactly once and
-     holds two or three particles. The first six cross one particle's
-     occurrence, 0..1, 1..1 or 0..unbounded, with its position, first or last,
-     the other particle occurring 1..unbounded. The last seven's sequence
-     occurs otherwise: spliced where 0..1 and emptiable, and held, as *S or
-     []S, where neither spliced nor flattened. -->
+<!-- Each of the first nine element declarations' sequence occurs exactly
+     once and holds two or three particles. The first six cross one
+     particle's occurrence, 0..1, 1..1 or 0..unbounded, with its position,
+     first or last, the other particle occurring 1..unbounded. The last
+     seven's sequence occurs otherwise: spliced where 0..1 and emptiable, and
+     held, as *S or []S, where neither spliced nor flattened. The complex
+     type pt, raws' nested type, has a sequence occurring exactly once. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
            targetNamespace="urn:sequences" elementFormDefault="qualified">
   <xs:element name="optFirst">
