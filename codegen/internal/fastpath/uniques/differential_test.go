@@ -1,0 +1,306 @@
+package uniques
+
+import (
+	"errors"
+	"reflect"
+	"slices"
+	"testing"
+
+	"github.com/kud360/goxsd8/builtin/strict"
+	"github.com/kud360/goxsd8/codec"
+	"github.com/kud360/goxsd8/loader"
+	"github.com/kud360/goxsd8/parser"
+	"github.com/kud360/goxsd8/xsd"
+	"github.com/kud360/goxsd8/xsderr"
+)
+
+// parseSchema parses this package's uniques.xsd on strict's backend.
+func parseSchema(t testing.TB) *xsd.Schema {
+	t.Helper()
+	schema, err := parser.Parse("uniques.xsd", parser.WithResolver(loader.Dir(".")), parser.WithBackend(strict.New()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return schema
+}
+
+// contentRow is one content TestDecode compares an entry and codec.Decode
+// on, inside a document element of the entry's declaration, and
+// codec.Decode's outcome on that document, as codecOutcome names it: "" for
+// a valid one, and otherwise the rule of codec's first violation.
+type contentRow struct {
+	content, codec string
+}
+
+// document is the document whose element, local in urn:uniques, holds
+// content.
+func document(local, content string) []byte {
+	return []byte(`<` + local + ` xmlns="urn:uniques">` + content + `</` + local + `>`)
+}
+
+// uRows are u's contents, item+, each of itemT with the optional use id of
+// xs:string, under the unique ids over u:item and @id. Each guard row's
+// comment names the mutation of the committed xsd_fast_gen.go it fails
+// under.
+var uRows = []contentRow{
+	// Distinct ids: returning errUndecided from DecodeU's unique0 stage for
+	// every item that holds an id leaves this row, the next and the fourth
+	// undecided.
+	{`<item id="a"/><item id="b"/>`, ""},
+	{`<item id="a"/>`, ""},
+	// Items with no id, which codegen's doc "The Emitter seam" skips as its
+	// paragraph on uniques states: keying unique0 by the pointer t1.Id, nil
+	// included, in place of skipping a nil one, leaves the first undecided
+	// and decides the two rows of a shared id below.
+	{`<item/><item/>`, ""},
+	{`<item id="a"/><item/>`, ""},
+	// Two members sharing a key-sequence (clause 4.1): deleting DecodeU's
+	// unique0 stage decides both.
+	{`<item id="a"/><item id="a"/>`, "cvc-identity-constraint"},
+	{`<item id="a"/><item id="b"/><item id="a"/>`, "cvc-identity-constraint"},
+}
+
+// uValid and uInvalid are uRows' valid and invalid contents.
+const uValid, uInvalid = 4, 2
+
+// intsRows are ints' contents, item+, each of intT with the optional use n
+// of xs:int, under the unique ns over u:item and @n, compared in xs:int's
+// value space.
+var intsRows = []contentRow{
+	{`<item n="1"/><item n="2"/>`, ""},
+	// Lexically distinct, equal in value (clause 4.1): keying unique0 by each
+	// n as the Reader reports it, in place of its int32, decides each.
+	{`<item n="1"/><item n="01"/>`, "cvc-identity-constraint"},
+	{`<item n="+1"/><item n=" 1 "/>`, "cvc-identity-constraint"},
+	{`<item n="-0"/><item n="0"/>`, "cvc-identity-constraint"},
+}
+
+// intsValid and intsInvalid are intsRows' valid and invalid contents.
+const intsValid, intsInvalid = 1, 3
+
+// tokensRows are tokens' contents, item+, each of tokenT with the optional
+// use t of xs:token, under the unique ts over u:item and @t, compared after
+// t's whiteSpace collapse.
+var tokensRows = []contentRow{
+	{`<item t="a"/><item t="b"/>`, ""},
+	{`<item t="a b"/><item t="ab"/>`, ""},
+	// Equal once collapsed (rf-whiteSpace, clause 4.1): keying unique0 by
+	// the attribute's value as the Reader reports it decides each.
+	{`<item t="a"/><item t=" a "/>`, "cvc-identity-constraint"},
+	{`<item t="a b"/><item t="a  b"/>`, "cvc-identity-constraint"},
+}
+
+// tokensValid and tokensInvalid are tokensRows' valid and invalid contents.
+const tokensValid, tokensInvalid = 2, 2
+
+// pairsRows are pairs' contents, p+, each of pairT, a of xs:int then an
+// optional b of xs:string, under the unique ab over u:p and the two fields
+// u:a and u:b.
+var pairsRows = []contentRow{
+	// Equal in one field alone: keying unique0 by the first member alone
+	// leaves it undecided.
+	{`<p><a>1</a><b>x</b></p><p><a>1</a><b>y</b></p>`, ""},
+	{`<p><a>1</a><b>x</b></p><p><a>2</a><b>x</b></p>`, ""},
+	// A p with no b, skipped as an item with no id is in uRows: testing t1.B
+	// for nil no more, the stage reading *t1.B, panics on it.
+	{`<p><a>1</a></p><p><a>1</a></p>`, ""},
+	{`<p><a>1</a><b>x</b></p><p><a>1</a></p>`, ""},
+	// Both fields equal (clause 4.1): deleting DecodePairs' unique0 stage
+	// decides it.
+	{`<p><a>1</a><b>x</b></p><p><a>01</a><b>x</b></p>`, "cvc-identity-constraint"},
+}
+
+// pairsValid and pairsInvalid are pairsRows' valid and invalid contents.
+const pairsValid, pairsInvalid = 4, 1
+
+// deepRows are deep's contents, g+, each of groupT, e* of xs:int, under the
+// unique es over u:g/u:e, two levels down, and its own value.
+var deepRows = []contentRow{
+	{`<g><e>1</e><e>2</e></g><g><e>3</e></g>`, ""},
+	{`<g/><g/>`, ""},
+	// Two e in one g, and in two (clause 4.1): ranging over the first g
+	// alone, in place of each, decides the second, and deleting
+	// DecodeDeep's unique0 stage both.
+	{`<g><e>1</e><e>1</e></g>`, "cvc-identity-constraint"},
+	{`<g><e>1</e></g><g><e>2</e><e>1</e></g>`, "cvc-identity-constraint"},
+}
+
+// deepValid and deepInvalid are deepRows' valid and invalid contents.
+const deepValid, deepInvalid = 2, 2
+
+// optRows are opt's contents, a? then num?, a local xs:int and an <element
+// ref> to num, of xs:int, under the unique either over u:a|u:num and its own
+// value: two particles, so two elements, the selector selects.
+var optRows = []contentRow{
+	{`<a>1</a><num>2</num>`, ""},
+	{`<a>1</a>`, ""},
+	{`<num>1</num>`, ""},
+	{``, ""},
+	// a and num equal (clause 4.1): deleting DecodeOpt's num test decides
+	// it.
+	{`<a>1</a><num>01</num>`, "cvc-identity-constraint"},
+}
+
+// optValid and optInvalid are optRows' valid and invalid contents.
+const optValid, optInvalid = 4, 1
+
+// partRows are part's contents, x+ then y*, x of itemT and y of intT, under
+// the unique xs over u:x|u:y and @id, which no y has: a y is skipped, as
+// codegen's doc "The Emitter seam" states in its paragraph on uniques.
+var partRows = []contentRow{
+	{`<x id="a"/><y n="1"/><y n="1"/>`, ""},
+	{`<x id="a"/><x id="b"/><y/>`, ""},
+	// Two x of one id (clause 4.1): deleting DecodePart's unique0 stage
+	// decides it.
+	{`<x id="a"/><x id="a"/><y n="1"/>`, "cvc-identity-constraint"},
+}
+
+// partValid and partInvalid are partRows' valid and invalid contents.
+const partValid, partInvalid = 2, 1
+
+// noneRows are none's contents, item+ of itemT, under the unique nothing
+// over u:item and @n, which itemT does not declare: every item is skipped,
+// as partRows' y is, so equal ids break nothing.
+var noneRows = []contentRow{
+	{`<item id="a"/><item id="a"/>`, ""},
+	{`<item/>`, ""},
+}
+
+// noneValid and noneInvalid are noneRows' valid and invalid contents.
+const noneValid, noneInvalid = 2, 0
+
+// innerRows are inner's contents, an xs:string under the unique self over
+// itself: one target, which no other can share a key-sequence with.
+var innerRows = []contentRow{
+	{`x`, ""},
+	{``, ""},
+}
+
+// innerValid and innerInvalid are innerRows' valid and invalid contents.
+const innerValid, innerInvalid = 2, 0
+
+// codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
+// *codec.DeclineError, the Rule of its first violation for a charged
+// instance, the Rule of an *xsderr.Error for a source fault, and the text of
+// any other error.
+func codecOutcome(err error) string {
+	var decline *codec.DeclineError
+	var source *xsderr.Error
+	switch violations := codec.ViolationsOf(err); {
+	case err == nil:
+		return ""
+	case errors.As(err, &decline):
+		return "decline"
+	case len(violations) > 0:
+		return string(violations[0].Rule)
+	case errors.As(err, &source):
+		return string(source.Rule)
+	}
+	return err.Error()
+}
+
+// checkEntry fails unless decode, the entry DecodeT, keeps on doc both arms
+// of the entry contract package codegen's doc states under "The Emitter
+// seam", and reports whether decode decided doc.
+func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T, error), doc []byte) bool {
+	t.Helper()
+	got, err := decode(doc)
+	if err != nil {
+		var zero T
+		if !errors.Is(err, errors.ErrUnsupported) || !reflect.DeepEqual(got, zero) {
+			t.Errorf("%q: the entry of %T answers (%+v, %v), want the zero value and an error wrapping errors.ErrUnsupported", doc, got, got, err)
+		}
+		return false
+	}
+	want, cerr := codec.Decode[T](schema, strict.New(), doc)
+	if cerr != nil || !reflect.DeepEqual(got, *want) {
+		t.Errorf("%q: the entry of %T decides %+v, codec.Decode gives (%+v, %v)", doc, got, got, want, cerr)
+	}
+	return true
+}
+
+// entry is one declaration's entry under test: the local name of its
+// document element, its rows, the counts of their valid and invalid
+// contents, and check, which runs checkEntry on doc and names codec.Decode's
+// outcome on it.
+type entry struct {
+	local          string
+	rows           []contentRow
+	valid, invalid int
+	check          func(t testing.TB, schema *xsd.Schema, doc []byte) (decided bool, outcome string)
+}
+
+// entryOf is the entry of decode, the Decode function of T.
+func entryOf[T any](local string, decode func([]byte) (T, error), rows []contentRow, valid, invalid int) entry {
+	return entry{local, rows, valid, invalid, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
+		_, err := codec.Decode[T](schema, strict.New(), doc)
+		return checkEntry(t, schema, decode, doc), codecOutcome(err)
+	}}
+}
+
+// entries are the entries uniques.xsd's declarations get, in its order.
+var entries = []entry{
+	entryOf("u", DecodeU, uRows, uValid, uInvalid),
+	entryOf("ints", DecodeInts, intsRows, intsValid, intsInvalid),
+	entryOf("tokens", DecodeTokens, tokensRows, tokensValid, tokensInvalid),
+	entryOf("pairs", DecodePairs, pairsRows, pairsValid, pairsInvalid),
+	entryOf("deep", DecodeDeep, deepRows, deepValid, deepInvalid),
+	entryOf("opt", DecodeOpt, optRows, optValid, optInvalid),
+	entryOf("part", DecodePart, partRows, partValid, partInvalid),
+	entryOf("none", DecodeNone, noneRows, noneValid, noneInvalid),
+	entryOf("inner", DecodeInner, innerRows, innerValid, innerInvalid),
+}
+
+// TestDecode holds each entry to codec.Decode on strict's backend over its
+// own rows, no content repeated among them: each row's codec outcome is
+// codec.Decode's, each valid document is decided to codec.Decode's value and
+// each invalid one undecided.
+func TestDecode(t *testing.T) {
+	schema := parseSchema(t)
+	for _, e := range entries {
+		contents := make([]string, len(e.rows))
+		for i, row := range e.rows {
+			contents[i] = row.content
+		}
+		if distinct := len(slices.Compact(slices.Sorted(slices.Values(contents)))); distinct != len(contents) {
+			t.Errorf("%s: %d distinct contents among %d rows", e.local, distinct, len(contents))
+		}
+		var decided, undecided int
+		for _, row := range e.rows {
+			doc := document(e.local, row.content)
+			isDecided, outcome := e.check(t, schema, doc)
+			if outcome != row.codec {
+				t.Errorf("%q: codec.Decode's outcome is %q, the row says %q", doc, outcome, row.codec)
+			}
+			switch {
+			case row.codec == "" && isDecided:
+				decided++
+			case row.codec == "":
+				t.Errorf("%q: %s's entry does not decide a document codec.Decode decodes", doc, e.local)
+			case !isDecided:
+				undecided++
+			}
+		}
+		if decided != e.valid || undecided != e.invalid || len(e.rows) != e.valid+e.invalid {
+			t.Errorf("%s: %d rows, %d valid decided and %d invalid undecided, want %d and %d", e.local, len(e.rows), decided, undecided, e.valid, e.invalid)
+		}
+		t.Logf("%s: %d valid rows decided of %d; %d invalid rows undecided of %d", e.local, decided, e.valid, undecided, e.invalid)
+	}
+}
+
+// FuzzDecode runs every entry's check on fuzzed documents from every entry's
+// rows; an entry leaves a document of another root undecided, which
+// checkEntry accepts.
+func FuzzDecode(f *testing.F) {
+	for _, e := range entries {
+		for _, row := range e.rows {
+			f.Add(document(e.local, row.content))
+		}
+	}
+	schema := parseSchema(f)
+	f.Fuzz(func(t *testing.T, doc []byte) {
+		for _, e := range entries {
+			e.check(t, schema, doc)
+		}
+	})
+}
