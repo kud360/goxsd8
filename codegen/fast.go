@@ -5126,9 +5126,10 @@ type uniqueField struct {
 // at each element the selector selects, selections finds, for each {fields}
 // member, at most one node, none of a repeated particle, of an element site
 // that is not complex, no attribute xsiAttributes holds, and no attribute at
-// all of an element site with an {attribute wildcard}, and, of a key, at an
-// element on no optional and no repeated particle, a node for each {fields}
-// member; and, where a document can hold two elements the selector selects,
+// all of an element site with an {attribute wildcard}; of a key, at each
+// uniqueTarget that uniqueTarget.full reports false of, uniqueTarget.opening
+// finds an optional or a repeated step (fastdecline.UniqueKeyHeldShort); and,
+// where a document can hold two elements the selector selects,
 // every node a {fields} member selects is of one leaf, that leaf's simple type
 // one by identity, its Go type bool, a sized integer or string, whose
 // {primitive type definition} stringStagesOf admits only as xs:string or
