@@ -4,6 +4,7 @@ import (
 	"errors"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin/strict"
@@ -33,9 +34,11 @@ type contentRow struct {
 }
 
 // document is the document whose element, local in urn:uniques, holds
-// content.
+// content: local is its name, followed, where its start tag carries
+// attributes, by a space and their specifications.
 func document(local, content string) []byte {
-	return []byte(`<` + local + ` xmlns="urn:uniques">` + content + `</` + local + `>`)
+	name, _, _ := strings.Cut(local, " ")
+	return []byte(`<` + local + ` xmlns="urn:uniques">` + content + `</` + name + `>`)
 }
 
 // uRows are u's contents, item+, each of itemT with the optional use id of
@@ -48,10 +51,10 @@ var uRows = []contentRow{
 	// undecided.
 	{`<item id="a"/><item id="b"/>`, ""},
 	{`<item id="a"/>`, ""},
-	// Items with no id, which codegen's doc "The Emitter seam" skips as its
-	// paragraph on uniques states: keying unique0 by the pointer t1.Id, nil
-	// included, in place of skipping a nil one, leaves the first undecided
-	// and decides the two rows of a shared id below.
+	// Items with no id, which codegen's doc "The Emitter seam" skips for a
+	// unique as its paragraph on uniques and keys states: keying unique0 by
+	// the pointer t1.Id, nil included, in place of skipping a nil one, leaves
+	// the first undecided and decides the two rows of a shared id below.
 	{`<item/><item/>`, ""},
 	{`<item id="a"/><item/>`, ""},
 	// Two members sharing a key-sequence (clause 4.1): deleting DecodeU's
@@ -146,7 +149,8 @@ const optValid, optInvalid = 4, 1
 
 // partRows are part's contents, x+ then y*, x of itemT and y of intT, under
 // the unique xs over u:x|u:y and @id, which no y has: a y is skipped, as
-// codegen's doc "The Emitter seam" states in its paragraph on uniques.
+// codegen's doc "The Emitter seam" states in its paragraph on uniques and
+// keys.
 var partRows = []contentRow{
 	{`<x id="a"/><y n="1"/><y n="1"/>`, ""},
 	{`<x id="a"/><x id="b"/><y/>`, ""},
@@ -178,6 +182,97 @@ var innerRows = []contentRow{
 
 // innerValid and innerInvalid are innerRows' valid and invalid contents.
 const innerValid, innerInvalid = 2, 0
+
+// keyedRows are keyed's contents, u's under the key k in place of the
+// unique ids: an item with no id is in the target node set and not the
+// qualified node set (cvc-identity-constraint clause 4.2.1).
+var keyedRows = []contentRow{
+	{`<item id="a"/><item id="b"/>`, ""},
+	{`<item id="a"/>`, ""},
+	// An item with no id beside one with an id, site (iii): skipping the
+	// item, as DecodeU does, in place of returning errUndecided decides it.
+	{`<item id="a"/><item/>`, "cvc-identity-constraint"},
+	{`<item/>`, "cvc-identity-constraint"},
+	// Two members sharing a key-sequence (clause 4.2.2): deleting
+	// DecodeKeyed's unique0 test decides it.
+	{`<item id="a"/><item id="a"/>`, "cvc-identity-constraint"},
+}
+
+// keyedValid and keyedInvalid are keyedRows' valid and invalid contents.
+const keyedValid, keyedInvalid = 2, 3
+
+// oneRows are one's contents, one item of itemT, under the key oneKey over
+// u:item and @id: one target, which no document holds two of.
+var oneRows = []contentRow{
+	{`<item id="a"/>`, ""},
+	// The item with no id, site (i): giving a key no stage where a
+	// document holds at most one target, as a unique has none, decides it.
+	{`<item/>`, "cvc-identity-constraint"},
+}
+
+// oneValid and oneInvalid are oneRows' valid and invalid contents.
+const oneValid, oneInvalid = 1, 1
+
+// uoneRows are uone's contents, one's under the unique oneUnique: an item
+// with no id is no member of the qualified node set, which a unique allows.
+var uoneRows = []contentRow{
+	{`<item id="a"/>`, ""},
+	// Giving a unique the stage oneRows' item with no id meets leaves it
+	// undecided.
+	{`<item/>`, ""},
+}
+
+// uoneValid and uoneInvalid are uoneRows' valid and invalid contents.
+const uoneValid, uoneInvalid = 2, 0
+
+// kpartRows are kpart's contents, part's under the key xsKey: a y, which has
+// no @id, is in the target node set and never in the qualified node set.
+var kpartRows = []contentRow{
+	{`<x id="a"/><x id="b"/>`, ""},
+	// A y, site (ii): dropping the target y at generation time, as a unique
+	// does, decides it.
+	{`<x id="a"/><y n="1"/>`, "cvc-identity-constraint"},
+	{`<x id="a"/><x id="a"/>`, "cvc-identity-constraint"},
+}
+
+// kpartValid and kpartInvalid are kpartRows' valid and invalid contents.
+const kpartValid, kpartInvalid = 1, 2
+
+// kdeepRows are kdeep's contents, g* of heldT, each holding one e of xs:int,
+// under the key esKey over u:g/u:e and @id, which no e has.
+var kdeepRows = []contentRow{
+	{``, ""},
+	{`<g><e>1</e></g>`, "cvc-identity-constraint"},
+}
+
+// kdeepValid and kdeepInvalid are kdeepRows' valid and invalid contents.
+const kdeepValid, kdeepInvalid = 1, 1
+
+// keRows are the contents of a ke with no @a, an empty element under the key
+// aKey over itself and its optional @a, and keaRows those of one whose @a is
+// x.
+var keRows = []contentRow{
+	// The ke with no @a, site (iv): DecodeKe rendering no stage, as
+	// emptyContentEntry did for a unique, decides it.
+	{``, "cvc-identity-constraint"},
+}
+var keaRows = []contentRow{
+	{``, ""},
+}
+
+// keValid, keInvalid, keaValid and keaInvalid are keRows' and keaRows'
+// valid and invalid contents.
+const keValid, keInvalid, keaValid, keaInvalid = 0, 1, 1, 0
+
+// kintRows are kint's contents, an xs:int under the key selfKey over itself:
+// one target, whose field every document fills.
+var kintRows = []contentRow{
+	{`5`, ""},
+	{` -7 `, ""},
+}
+
+// kintValid and kintInvalid are kintRows' valid and invalid contents.
+const kintValid, kintInvalid = 2, 0
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
@@ -249,6 +344,14 @@ var entries = []entry{
 	entryOf("part", DecodePart, partRows, partValid, partInvalid),
 	entryOf("none", DecodeNone, noneRows, noneValid, noneInvalid),
 	entryOf("inner", DecodeInner, innerRows, innerValid, innerInvalid),
+	entryOf("keyed", DecodeKeyed, keyedRows, keyedValid, keyedInvalid),
+	entryOf("one", DecodeOne, oneRows, oneValid, oneInvalid),
+	entryOf("uone", DecodeUone, uoneRows, uoneValid, uoneInvalid),
+	entryOf("kpart", DecodeKpart, kpartRows, kpartValid, kpartInvalid),
+	entryOf("kdeep", DecodeKdeep, kdeepRows, kdeepValid, kdeepInvalid),
+	entryOf("ke", DecodeKe, keRows, keValid, keInvalid),
+	entryOf(`ke a="x"`, DecodeKe, keaRows, keaValid, keaInvalid),
+	entryOf("kint", DecodeKint, kintRows, kintValid, kintInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
@@ -303,4 +406,22 @@ func FuzzDecode(f *testing.F) {
 			e.check(t, schema, doc)
 		}
 	})
+}
+
+// TestAppendKint holds AppendKint, which kint's key over itself, a stage the
+// DecodeN of no simple root renders, leaves its declaration, to codec: each
+// document it appends codec.Decode decodes to the value appended.
+func TestAppendKint(t *testing.T) {
+	schema := parseSchema(t)
+	for _, v := range []Kint{0, 5, -2147483648, 2147483647} {
+		out, err := AppendKint(nil, v)
+		if err != nil {
+			t.Errorf("AppendKint(%d): %v", v, err)
+			continue
+		}
+		got, err := codec.Decode[Kint](schema, strict.New(), out)
+		if err != nil || *got != v {
+			t.Errorf("%q: codec.Decode gives (%v, %v), want %d", out, got, err, v)
+		}
+	}
 }
