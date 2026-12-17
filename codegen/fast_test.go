@@ -626,14 +626,18 @@ const refusedString = `<xs:restriction base="xs:string"><xs:pattern value="\d{0,
 // and keyref rows decline against, each a declaration o with a unique of one
 // target, the document element, that gets a DecodeO and no stage, since no
 // second member can share its key-sequence: self, of xs:boolean, over
-// itself; and beside, of a sequence of a boolean a and a repeated boolean b,
-// over a, b unselected. Each fails where admissible declines a unique as it
-// declines a key, and beside also where uniqueStageOf emits a stage for at
-// most one target, which no simple root's DecodeN renders, and where
-// fieldNode counts a repeated particle it selects no node at as one it does.
+// itself; qname, of a sequence of one xs:QName a, over a, whose Go type,
+// xs:QName's datatype struct, no stage keys on; and beside, of a sequence of
+// a boolean a and a repeated boolean b, over a, b unselected. Each fails
+// where admissible declines a unique as it declines a key, qname also where
+// uniqueStageOf tests a member's Go type for at most one target, and beside
+// also where uniqueStageOf emits a stage for at most one target, which no
+// simple root's DecodeN renders, and where fieldNode counts a repeated
+// particle it selects no node at as one it does.
 func TestEmitFastUniqueSelf(t *testing.T) {
 	for _, tc := range []struct{ name, body string }{
 		{"self", `<xs:element name="o" type="xs:boolean"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`},
+		{"qname", `<xs:element name="o"><xs:complexType><xs:sequence><xs:element name="a" type="xs:QName"/></xs:sequence></xs:complexType><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="a"/></xs:unique></xs:element>`},
 		{"beside", `<xs:element name="o"><xs:complexType><xs:sequence><xs:element name="a" type="xs:boolean"/><xs:element name="b" type="xs:boolean" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="a"/></xs:unique></xs:element>`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -1412,17 +1416,18 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // does not compile, ufn with a field selecting a repeated child, ufc one
 // selecting the complex document element, ufx one selecting xsi:schemaLocation,
 // ufw one selecting an attribute of an element with an {attribute wildcard},
-// umt over a child of xs:string and one of xs:token, umg over repeated children
-// of xs:decimal, whose Go type is big.Rat, and umq over a child p whose @x is
-// an xs:string and which has no @y, so is no member of the qualified node set,
-// and a child q whose @x is an xs:int. The elements after umq each have a
-// unique of one target, the document element or its one child, declining on a
-// field that selects: of ufm, two children of the element-only root; of ufo,
-// two attribute uses of the element-only root; of ufd, two of the empty root;
-// of ufs, the root of xs:boolean, @*, both xsi attributes every element may
-// carry; of ufk, its one child of a nested type of empty content, itself; of
-// ufy, the empty root itself; and of ufe, an attribute of the element-only
-// root, which has an {attribute wildcard}.
+// umt over a child of xs:string and one of xs:token, umg and umn over repeated
+// children of xs:decimal and of xs:QName, whose Go types are big.Rat and
+// xs:QName's datatype struct, and umq over a child p whose @x is an xs:string
+// and which has no @y, so is no member of the qualified node set, and a child q
+// whose @x is an xs:int. The elements after umq each have a unique of one
+// target, the document element or its one child, declining on a field that
+// selects: of ufm, two children of the element-only root; of ufo, two attribute
+// uses of the element-only root; of ufd, two of the empty root; of ufs, the
+// root of xs:boolean, @*, both xsi attributes every element may carry; of ufk,
+// its one child of a nested type of empty content, itself; of ufy, the empty
+// root itself; and of ufe, an attribute of the element-only root, which has an
+// {attribute wildcard}.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1472,6 +1477,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="ufw"><xs:complexType><xs:anyAttribute processContents="skip"/></xs:complexType><xs:unique name="i8"><xs:selector xpath="."/><xs:field xpath="@a"/></xs:unique></xs:element>
   <xs:element name="umt"><xs:complexType><xs:sequence><xs:element name="a" type="xs:string"/><xs:element name="b" type="xs:token"/></xs:sequence></xs:complexType><xs:unique name="i9"><xs:selector xpath="a|b"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="umg"><xs:complexType><xs:sequence><xs:element name="c" type="xs:decimal" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="i10"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="umn"><xs:complexType><xs:sequence><xs:element name="c" type="xs:QName" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="i21"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:complexType name="PT"><xs:attribute name="x" type="xs:string"/></xs:complexType>
   <xs:complexType name="QT"><xs:attribute name="x" type="xs:int"/><xs:attribute name="y" type="xs:int"/></xs:complexType>
   <xs:element name="umq"><xs:complexType><xs:sequence><xs:element name="p" type="PT" minOccurs="0"/><xs:element name="q" type="QT" minOccurs="0"/></xs:sequence></xs:complexType><xs:unique name="i11"><xs:selector xpath="p|q"/><xs:field xpath="@x"/><xs:field xpath="@y"/></xs:unique></xs:element>
@@ -1540,6 +1546,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "ufw"}, Condition: fastdecline.UniqueFieldWildcard},
 		{Element: xsd.QName{Local: "umt"}, Condition: fastdecline.UniqueMemberTypes},
 		{Element: xsd.QName{Local: "umg"}, Condition: fastdecline.UniqueMemberGoType},
+		{Element: xsd.QName{Local: "umn"}, Condition: fastdecline.UniqueMemberGoType},
 		{Element: xsd.QName{Local: "umq"}, Condition: fastdecline.UniqueMemberTypes},
 		{Element: xsd.QName{Local: "ufm"}, Condition: fastdecline.UniqueFieldNodes},
 		{Element: xsd.QName{Local: "ufo"}, Condition: fastdecline.UniqueFieldNodes},
