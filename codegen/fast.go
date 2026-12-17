@@ -588,8 +588,9 @@ const rawContentSource = `
 // Instance namespace but xsi:schemaLocation and xsi:noNamespaceSchemaLocation,
 // or one a top-level attribute declaration names, where an element in n has
 // the expanded name of a top-level element declaration, its governing one
-// (key-governing-ed clause 3), and where r faults, its caller then reading r
-// no further.
+// (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
+// doc, under "# The Emitter seam", does not hold raw, and where r faults, its
+// caller then reading r no further.
 func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (%[1]s, bool) {
 	var zero %[1]s
 %[4]s	v := rawElement(n).Content
@@ -2811,7 +2812,11 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fa
 		}
 		funcs = append(funcs, f)
 	}
-	return funcs, e.raw, e.laxNamesOf(), declined, nil
+	lax, err = e.laxNamesOf()
+	if err != nil {
+		return nil, rawNames{}, laxNames{}, nil, err
+	}
+	return funcs, e.raw, lax, declined, nil
 }
 
 // init assigns fastdecline.Declines the declines fastFunctions returns for
@@ -5996,12 +6001,13 @@ func soleWildcard(t xsd.ComplexType) (xsd.Particle, xsd.Wildcard, bool) {
 // document element alone, and matchContentOf admits its governing type, a
 // simple type, under b, its header rendered against base; an idIdentity one
 // among them, as that section states. A raw child's refused names are listed
-// from e.schema.Elements(), each declaration's name where the wildcard is lax
-// and, where skip, each the Matcher does not attribute, then each of the
-// wildcard's DisallowedNames, first occurrence kept; namespaceTestOf tests any
-// other name. Matches and names follow the schema's declaration order (STYLE
-// D2). Attribution and {process contents} are closed sums, so the assertion and
-// the switch are STYLE T2's sealed-sum exception.
+// from e.schema.Elements(), each declaration's name where the wildcard is lax,
+// but one it attributes that rawFollowed reports, and, where skip, each the
+// Matcher does not attribute, then each of the wildcard's DisallowedNames,
+// first occurrence kept; namespaceTestOf tests any other name. Matches and
+// names follow the schema's declaration order (STYLE D2). Attribution and
+// {process contents} are closed sums, so the assertion and the switch are STYLE
+// T2's sealed-sum exception.
 func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, name string) (wildcardContent, fastdecline.Condition, error) {
 	p, w, sole := soleWildcard(t)
 	content, _ := t.ContentType().(xsd.ElementContent)
@@ -6037,7 +6043,14 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, na
 		a, ok := m.Next(d.Name())
 		_, wildcard := a.(xsd.Wildcard)
 		attributed := ok && wildcard
-		if !attributed || process == xsd.ProcessLax {
+		followed := false
+		if attributed && process == xsd.ProcessLax {
+			followed, err = e.rawFollowed(d)
+			if err != nil {
+				return nil, 0, err
+			}
+		}
+		if !attributed || (process == xsd.ProcessLax && !followed) {
 			refused = append(refused, d.Name())
 		}
 		if !attributed || process == xsd.ProcessSkip {
@@ -6080,28 +6093,48 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, na
 // laxNames are the expanded names a raw hold of a laxly assessed element,
 // laxWildcard's child or rawContent's element, leaves undecided beside the XML
 // Schema Instance namespace's: elements, the name of each top-level element
-// declaration, which governs an element of that name below the one held
-// (key-governing-ed clause 3); and attributes, the name of each top-level
-// attribute declaration outside that namespace, which governs an attribute of
-// that name (key-governing-ad clause 3), each in the schema's declaration
-// order (STYLE D2). Only laxNamesOf constructs one, once per schema, which
-// renderFast reads.
+// declaration that governs an element of that name below the one held
+// (key-governing-ed clause 3) and that rawFollowed does not report; and
+// attributes, the name of each top-level attribute declaration outside that
+// namespace, which governs an attribute of that name (key-governing-ad clause
+// 3), each in the schema's declaration order (STYLE D2). Only laxNamesOf
+// constructs one, once per schema, which renderFast reads.
 type laxNames struct {
 	elements, attributes []xsd.QName
 }
 
-// laxNamesOf returns e.schema's laxNames.
-func (e *emitter) laxNamesOf() laxNames {
+// laxNamesOf returns e.schema's laxNames. Its error is rawFollowed's.
+func (e *emitter) laxNamesOf() (laxNames, error) {
 	var lax laxNames
 	for _, d := range e.schema.Elements() {
-		lax.elements = append(lax.elements, d.Name())
+		followed, err := e.rawFollowed(d)
+		if err != nil {
+			return laxNames{}, err
+		}
+		if !followed {
+			lax.elements = append(lax.elements, d.Name())
+		}
 	}
 	for _, d := range e.schema.Attributes() {
 		if d.Name().Space != xsd.XMLSchemaInstanceNS {
 			lax.attributes = append(lax.attributes, d.Name())
 		}
 	}
-	return lax
+	return lax, nil
+}
+
+// rawFollowed reports whether d, a top-level element declaration, governs an
+// element of its name that a raw hold of a laxly assessed element,
+// laxWildcard's child or rawContent's element, holds as it holds one no
+// declaration names, as the package doc's "# The Emitter seam" states:
+// admissible admits d, its one governing type is xs:anyType itself, and it
+// has no {identity-constraint definitions}. Its error is admissible's.
+func (e *emitter) rawFollowed(d xsd.ElementDeclaration) (bool, error) {
+	td, c, err := e.admissible(d)
+	if err != nil || c != 0 {
+		return false, err
+	}
+	return goshape.AnyTypeItself(td) && len(d.IdentityConstraints()) == 0, nil
 }
 
 // anyTypeBased reports whether t's {base type definition} is xs:anyType, the
