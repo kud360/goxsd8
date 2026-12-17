@@ -1,0 +1,274 @@
+package anytypes
+
+import (
+	"errors"
+	"reflect"
+	"slices"
+	"testing"
+
+	"github.com/kud360/goxsd8/builtin/strict"
+	"github.com/kud360/goxsd8/codec"
+	"github.com/kud360/goxsd8/loader"
+	"github.com/kud360/goxsd8/parser"
+	"github.com/kud360/goxsd8/xsd"
+	"github.com/kud360/goxsd8/xsderr"
+)
+
+// parseSchema parses this package's anytypes.xsd on strict's backend.
+func parseSchema(t testing.TB) *xsd.Schema {
+	t.Helper()
+	schema, err := parser.Parse("anytypes.xsd", parser.WithResolver(loader.Dir(".")), parser.WithBackend(strict.New()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return schema
+}
+
+// contentRow is one content TestDecode compares an entry and codec.Decode
+// on, inside a document element of the entry's declaration, and
+// codec.Decode's outcome on that document, as codecOutcome names it: "" for
+// a valid one, and otherwise the rule of codec's first violation.
+type contentRow struct {
+	content, codec string
+}
+
+// document is the document whose element, local in urn:anytypes, holds
+// content, binding the default namespace and the prefix a to urn:anytypes
+// and the prefixes xsi and xs.
+func document(local, content string) []byte {
+	return []byte(`<` + local + ` xmlns="urn:anytypes" xmlns:a="urn:anytypes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xs="http://www.w3.org/2001/XMLSchema">` + content + `</` + local + `>`)
+}
+
+// seqRows are seq's contents, one untyped e.
+var seqRows = []contentRow{
+	{`<e/>`, ""},
+	{`<e a="1"><x>t</x></e>`, ""},
+	{`<e>a<x/>b<y k="2">c<z/></y>d</e>`, ""},
+	{`<e><p:q xmlns:p="urn:p" xmlns:r="urn:r" r:k="1"/></e>`, ""},
+	{`<e xsi:schemaLocation="urn:x x.xsd"><x xsi:noNamespaceSchemaLocation="x.xsd"/></e>`, ""},
+	{`<e>a<!--c-->b<?pi x?><![CDATA[<c>]]></e>`, ""},
+	{"\n <e>\n  <x/>\n </e>\n", ""},
+	{`<e><x xmlns=""><y/></x></e>`, ""},
+	{``, "cvc-complex-content"},
+	{`<e/><e/>`, "cvc-complex-content"},
+	{`x<e/>`, "cvc-complex-type"},
+	{`<e><seq/></e>`, "cvc-complex-content"},
+	{`<e a:n="x"/>`, "cvc-attribute"},
+	{`<e><x><y a:n="x"/></x></e>`, "cvc-attribute"},
+	{`<e xsi:type="xs:int">x</e>`, "cvc-type"},
+	{`<e><x xsi:type="xs:int">x</x></e>`, "cvc-type"},
+	{`<e xsi:type="xs:anyType"/>`, "decline"},
+}
+
+// seqHeld are seq's contents codec.Decode decodes and DecodeSeq leaves
+// undecided.
+var seqHeld = []string{
+	`<e><top/></e>`,
+	`<e><x><top>t</top></x></e>`,
+	`<e a:n="1"/>`,
+	`<e><x a:n="1"/></e>`,
+	`<e><x xsi:nil="true"/></e>`,
+}
+
+// shapesRows are shapes' contents, one opt? many* k?.
+var shapesRows = []contentRow{
+	{`<one/>`, ""},
+	{`<one/><opt/><many/><many>m</many><k>3</k>`, ""},
+	{`<one>o</one><many><x/></many>`, ""},
+	{`<one/><opt a="1">p</opt>`, ""},
+	{`<opt/>`, "cvc-complex-content"},
+	{`<one/><opt/><opt/>`, "cvc-complex-content"},
+	{`<one/><k>x</k>`, "cvc-type"},
+	{`<one/><many/><opt/>`, "cvc-complex-content"},
+}
+
+// onceRows, maybeRows and topsRows are once's, maybe's and tops' contents,
+// an <element ref> to top, once, optional and repeated.
+var (
+	onceRows = []contentRow{
+		{`<top a="1">t<x/>u</top>`, ""},
+		{``, "cvc-complex-content"},
+		{`<top/><top/>`, "cvc-complex-content"},
+	}
+	maybeRows = []contentRow{
+		{``, ""},
+		{`<top>t</top>`, ""},
+		{`<top/><top/>`, "cvc-complex-content"},
+	}
+	topsRows = []contentRow{
+		{`<top/><top>x</top>`, ""},
+		{``, "cvc-complex-content"},
+	}
+)
+
+// pickRows are pick's contents, a choice of e, f+, g and a ref to top.
+var pickRows = []contentRow{
+	{`<e/>`, ""},
+	{`<f/><f>x</f>`, ""},
+	{`<g>1</g>`, ""},
+	{`<top k="v"/>`, ""},
+	{``, "cvc-complex-content"},
+	{`<e/><e/>`, "cvc-complex-content"},
+	{`<e/><f/>`, "cvc-complex-content"},
+	{`<g>x</g>`, "cvc-type"},
+}
+
+// docRows are doc's contents, particlesJa001's shape: a choice of elem of R,
+// an optional untyped e1.
+var docRows = []contentRow{
+	{`<elem/>`, ""},
+	{`<elem><e1 a="1">t<x/>u</e1></elem>`, ""},
+	{`<elem><e1/><e1/></elem>`, "cvc-complex-content"},
+	{`<elem><zz/></elem>`, "cvc-complex-content"},
+	{`<elem/><elem/>`, "cvc-complex-content"},
+	{`<elem><e1><doc/></e1></elem>`, "cvc-complex-content"},
+}
+
+// nestRows are nest's contents, p of Pair, o? m* top?.
+var nestRows = []contentRow{
+	{`<p/>`, ""},
+	{`<p><o a="1">x</o><m/><m><y/></m><top/></p>`, ""},
+	{`<p><top>t</top></p>`, ""},
+	{`<p><top/><o/></p>`, "cvc-complex-content"},
+	{`<p><o/><o/></p>`, "cvc-complex-content"},
+	{`<p k="1"/>`, "cvc-complex-type"},
+	{`<p><m a:n="x"/></p>`, "cvc-attribute"},
+}
+
+// codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
+// *codec.DeclineError, the Rule of its first violation for a charged
+// instance, the Rule of an *xsderr.Error for a source fault, and the text of
+// any other error.
+func codecOutcome(err error) string {
+	var decline *codec.DeclineError
+	var source *xsderr.Error
+	switch violations := codec.ViolationsOf(err); {
+	case err == nil:
+		return ""
+	case errors.As(err, &decline):
+		return "decline"
+	case len(violations) > 0:
+		return string(violations[0].Rule)
+	case errors.As(err, &source):
+		return string(source.Rule)
+	}
+	return err.Error()
+}
+
+// checkEntry fails unless decode, the entry DecodeT, keeps on doc both arms
+// of the entry contract package codegen's doc states under "The Emitter
+// seam", and reports whether decode decided doc.
+func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T, error), doc []byte) bool {
+	t.Helper()
+	got, err := decode(doc)
+	if err != nil {
+		var zero T
+		if !errors.Is(err, errors.ErrUnsupported) || !reflect.DeepEqual(got, zero) {
+			t.Errorf("%q: the entry of %T answers (%+v, %v), want the zero value and an error wrapping errors.ErrUnsupported", doc, got, got, err)
+		}
+		return false
+	}
+	want, cerr := codec.Decode[T](schema, strict.New(), doc, codec.WithBranches[Pick](PickE{}, PickF{}, PickG{}, PickTop{}), codec.WithBranches[Doc](DocElem{}))
+	if cerr != nil || !reflect.DeepEqual(got, *want) {
+		t.Errorf("%q: the entry of %T decides %+v, codec.Decode gives (%+v, %v)", doc, got, got, want, cerr)
+	}
+	return true
+}
+
+// entry is one declaration's entry under test: the local name of its
+// document element, its rows, the counts of their valid and invalid
+// contents, held, the contents codec.Decode decodes and the entry leaves
+// undecided, and check, which runs checkEntry on doc and names codec.Decode's
+// outcome on it.
+type entry struct {
+	local          string
+	rows           []contentRow
+	valid, invalid int
+	held           []string
+	check          func(t testing.TB, schema *xsd.Schema, doc []byte) (decided bool, outcome string)
+}
+
+// entryOf is the entry of decode, the Decode function of T.
+func entryOf[T any](local string, decode func([]byte) (T, error), rows []contentRow, valid, invalid int, held ...string) entry {
+	return entry{local, rows, valid, invalid, held, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
+		_, err := codec.Decode[T](schema, strict.New(), doc, codec.WithBranches[Pick](PickE{}, PickF{}, PickG{}, PickTop{}), codec.WithBranches[Doc](DocElem{}))
+		return checkEntry(t, schema, decode, doc), codecOutcome(err)
+	}}
+}
+
+// entries are the eight entries, in anytypes.xsd's order.
+var entries = []entry{
+	entryOf("seq", DecodeSeq, seqRows, 8, 9, seqHeld...),
+	entryOf("shapes", DecodeShapes, shapesRows, 4, 4),
+	entryOf("once", DecodeOnce, onceRows, 1, 2),
+	entryOf("maybe", DecodeMaybe, maybeRows, 2, 1),
+	entryOf("tops", DecodeTops, topsRows, 1, 1),
+	entryOf("pick", DecodePick, pickRows, 4, 4),
+	entryOf("doc", DecodeDoc, docRows, 2, 4),
+	entryOf("nest", DecodeNest, nestRows, 3, 4),
+}
+
+// TestDecode holds each entry to codec.Decode on strict's backend over its
+// own rows and held contents, no content repeated within an entry: each
+// row's codec outcome is codec.Decode's, each valid document is decided to
+// codec.Decode's value and each invalid one undecided, and each held content
+// is one codec.Decode decodes and the entry leaves undecided.
+func TestDecode(t *testing.T) {
+	schema := parseSchema(t)
+	for _, e := range entries {
+		contents := slices.Clone(e.held)
+		for _, row := range e.rows {
+			contents = append(contents, row.content)
+		}
+		if distinct := len(slices.Compact(slices.Sorted(slices.Values(contents)))); distinct != len(contents) {
+			t.Errorf("%s: %d distinct contents among %d", e.local, distinct, len(contents))
+		}
+		var decided, undecided int
+		for _, row := range e.rows {
+			doc := document(e.local, row.content)
+			isDecided, outcome := e.check(t, schema, doc)
+			if outcome != row.codec {
+				t.Errorf("%q: codec.Decode's outcome is %q, the row says %q", doc, outcome, row.codec)
+			}
+			switch {
+			case row.codec == "" && isDecided:
+				decided++
+			case row.codec == "":
+				t.Errorf("%q: %s's entry does not decide a document codec.Decode decodes", doc, e.local)
+			case !isDecided:
+				undecided++
+			}
+		}
+		if decided != e.valid || undecided != e.invalid || len(e.rows) != e.valid+e.invalid {
+			t.Errorf("%s: %d rows, %d valid decided and %d invalid undecided, want %d and %d", e.local, len(e.rows), decided, undecided, e.valid, e.invalid)
+		}
+		for _, content := range e.held {
+			doc := document(e.local, content)
+			isDecided, outcome := e.check(t, schema, doc)
+			if outcome != "" || isDecided {
+				t.Errorf("%q: codec.Decode's outcome is %q and %s's entry decides it %t, want \"\" and false", doc, outcome, e.local, isDecided)
+			}
+		}
+		t.Logf("%s: %d valid rows decided of %d; %d invalid rows undecided of %d; %d held", e.local, decided, e.valid, undecided, e.invalid, len(e.held))
+	}
+}
+
+// FuzzDecode runs every entry's check on fuzzed documents from every entry's
+// rows and held contents; an entry leaves a document of another root
+// undecided, which checkEntry accepts.
+func FuzzDecode(f *testing.F) {
+	for _, e := range entries {
+		for _, row := range e.rows {
+			f.Add(document(e.local, row.content))
+		}
+		for _, content := range e.held {
+			f.Add(document(e.local, content))
+		}
+	}
+	schema := parseSchema(f)
+	f.Fuzz(func(t *testing.T, doc []byte) {
+		for _, e := range entries {
+			e.check(t, schema, doc)
+		}
+	})
+}

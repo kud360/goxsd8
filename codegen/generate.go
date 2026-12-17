@@ -292,13 +292,14 @@ func prepare(t Target, earlier []Target) (u *unit, declines []*DeclineError, err
 	}
 	var fast []fastFunc
 	var raw rawNames
+	var lax laxNames
 	if t.Backend != nil {
-		fast, raw, _, err = fastFunctions(t.Schema, t.Backend, base)
+		fast, raw, lax, _, err = fastFunctions(t.Schema, t.Backend, base)
 		if err != nil {
 			return nil, nil, err
 		}
 	}
-	u, err = newUnit(t.Package, base, mod, path, decls, fast, raw)
+	u, err = newUnit(t.Package, base, mod, path, decls, fast, raw, lax)
 	return u, nil, err
 }
 
