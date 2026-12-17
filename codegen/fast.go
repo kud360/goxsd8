@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/kud360/goxsd8/icpath"
 	"github.com/kud360/goxsd8/internal/fastdecline"
 	"github.com/kud360/goxsd8/internal/goshape"
 	"github.com/kud360/goxsd8/regex"
@@ -758,6 +759,9 @@ type fastFunc struct {
 	loc string
 	// content is the content the declaration's governing type admits.
 	content entryContent
+	// uniques are the stages uniqueStageOf gives the declaration's uniques,
+	// nil where it gives none.
+	uniques []uniqueStage
 }
 
 // entryHeader renders the doc comment of the entry prefix+N, which does what
@@ -787,6 +791,12 @@ type entryContent interface {
 	// the package doc's wildcard wrapper paragraph withholds for an aliased
 	// one.
 	rawHolders(n string) []string
+	// site returns the elementSite of the document element of this content,
+	// named name, and the zero Condition, which uniqueStageOf reads; a
+	// choiceContent, whose children sit in a sealed branch, answers
+	// UniqueChoice, and a wildcardContent, whose child's name a wildcard
+	// admits, UniqueWildcard.
+	site(name xsd.QName) (elementSite, fastdecline.Condition)
 	isEntryContent()
 }
 
@@ -813,6 +823,11 @@ func (simpleRoot) isEntryContent() {}
 
 // rawHolders returns nil: a simpleRoot's DecodeN holds nothing raw.
 func (simpleRoot) rawHolders(string) []string { return nil }
+
+// site answers a document element of simple content and no child.
+func (simpleRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
+	return elementSite{particle: particle{name: name}}, 0
+}
 
 // reached returns c's leaf's function, then its EmitAppend function where
 // rootAppends gives f an AppendN.
@@ -859,6 +874,11 @@ func (listRoot) isEntryContent() {}
 // rawHolders returns nil: a listRoot's DecodeN holds nothing raw.
 func (listRoot) rawHolders(string) []string { return nil }
 
+// site answers a document element of simple content and no child.
+func (listRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
+	return elementSite{particle: particle{name: name}}, 0
+}
+
 // reached returns c's item's leaf's function.
 func (c listRoot) reached(fastFunc) []function {
 	return []function{c.item.leaf.function}
@@ -899,6 +919,11 @@ func (unionRoot) isEntryContent() {}
 
 // rawHolders returns nil: a unionRoot's DecodeN holds nothing raw.
 func (unionRoot) rawHolders(string) []string { return nil }
+
+// site answers a document element of simple content and no child.
+func (unionRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
+	return elementSite{particle: particle{name: name}}, 0
+}
 
 // reached returns each of c's variants' Emit functions, in basic-member
 // order.
@@ -1162,6 +1187,8 @@ type elementOnly struct {
 // Emitter seam" states.
 type elementChild interface {
 	occurrence() particle
+	// site returns the elementSite of the child, a level below its parent.
+	site() elementSite
 	isElementChild()
 }
 
@@ -1208,6 +1235,11 @@ type leafChild struct {
 
 func (leafChild) isElementChild()   {}
 func (leafChild) isNestedParticle() {}
+
+// site answers c's element, of its leaf.
+func (c leafChild) site() elementSite {
+	return elementSite{particle: c.particle, leaf: &c.leafStages}
+}
 
 // converted reports whether c's field holds values of a type other than its
 // leaf's declared type, the type of an <element ref> particle's top-level
@@ -1262,6 +1294,12 @@ type anyTypeChild struct {
 func (anyTypeChild) isElementChild()   {}
 func (anyTypeChild) isNestedParticle() {}
 
+// site answers c's complex element, of xs:anyType's {attribute wildcard}, its
+// content held raw.
+func (c anyTypeChild) site() elementSite {
+	return elementSite{particle: c.particle, complex: true, wildcard: true, raw: true}
+}
+
 // assign renders the statement setting c's field of the variable recv to s,
 // the value rawContent returned, of the raw-content struct anyType, converted
 // to goType where c's goType is another.
@@ -1289,6 +1327,19 @@ type nestedChild struct {
 }
 
 func (nestedChild) isElementChild() {}
+
+// site answers c's complex element, of its nestedVariety's uses, its
+// children each of a nestedContent's particles' site. nestedVariety is a
+// closed sum, so the assertion is STYLE T2's sealed-sum exception.
+func (c nestedChild) site() elementSite {
+	s := elementSite{particle: c.particle, complex: true, uses: c.nested.attributeUses()}
+	if n, isContent := c.nested.(nestedContent); isContent {
+		for _, p := range n.children {
+			s.children = append(s.children, p.site())
+		}
+	}
+	return s
+}
 
 // nestedVariety is the content of a nestedChild's governing type by its
 // {content type}'s {variety} (§3.4.1): a nestedContent, element-only, or a
@@ -1379,6 +1430,16 @@ func childHolders(children []elementChild, holder string) []string {
 	return holders
 }
 
+// site answers a complex document element of c's uses and attributeWildcard,
+// its children each particle's site.
+func (c elementOnly) site(name xsd.QName) (elementSite, fastdecline.Condition) {
+	children := make([]elementSite, len(c.children))
+	for i, p := range c.children {
+		children[i] = p.site()
+	}
+	return elementSite{particle: particle{name: name}, complex: true, uses: c.uses, wildcard: c.wildcard != nil, children: children}, 0
+}
+
 // reached returns, as DecodeN calls them, the function of each of c's uses'
 // leaves, then of each of its attributeWildcard's matches' leaves, then
 // of each particle's, a nestedContent's particles' before its uses', and
@@ -1465,6 +1526,11 @@ func (c choiceContent) rawHolders(string) []string {
 	return holders
 }
 
+// site answers UniqueChoice.
+func (choiceContent) site(xsd.QName) (elementSite, fastdecline.Condition) {
+	return elementSite{}, fastdecline.UniqueChoice
+}
+
 // attributeUses returns the {attribute uses} of c's type, nil for a bare N.
 func (c choiceContent) attributeUses() []attributeUse {
 	if c.held == nil {
@@ -1509,6 +1575,11 @@ func (c emptyContent) rawHolders(n string) []string {
 		return nil
 	}
 	return []string{n}
+}
+
+// site answers a complex document element of c's uses and attributeWildcard.
+func (c emptyContent) site(name xsd.QName) (elementSite, fastdecline.Condition) {
+	return elementSite{particle: particle{name: name}, complex: true, uses: c.uses, wildcard: c.wildcard != nil}, 0
 }
 
 // reached returns the function of each of c's uses' leaves, then of each
@@ -1599,6 +1670,9 @@ func (c matchWildcard) matchList() []wildcardMatch  { return c.matches }
 func (matchWildcard) isWildcardContent()            {}
 func (matchWildcard) rawHolders(n string) []string  { return []string{n} }
 func (c matchWildcard) reached(fastFunc) []function { return matchFunctions(c) }
+func (matchWildcard) site(xsd.QName) (elementSite, fastdecline.Condition) {
+	return wildcardSite()
+}
 
 // laxWildcard is the wildcardContent of a lax wildcard anyTypeBased reports,
 // whose DecodeN holds a child no match takes raw as the package doc's "#
@@ -1618,6 +1692,9 @@ func (c laxWildcard) matchList() []wildcardMatch  { return c.matches }
 func (laxWildcard) isWildcardContent()            {}
 func (laxWildcard) rawHolders(n string) []string  { return []string{n} }
 func (c laxWildcard) reached(fastFunc) []function { return matchFunctions(c) }
+func (laxWildcard) site(xsd.QName) (elementSite, fastdecline.Condition) {
+	return wildcardSite()
+}
 
 // skipWildcard is the wildcardContent of a skip wildcard, whose DecodeN holds
 // its child raw as the package doc's "# The Emitter seam" states: field, the
@@ -1633,6 +1710,14 @@ func (skipWildcard) matchList() []wildcardMatch    { return nil }
 func (skipWildcard) isWildcardContent()            {}
 func (skipWildcard) rawHolders(n string) []string  { return []string{n} }
 func (c skipWildcard) reached(fastFunc) []function { return matchFunctions(c) }
+func (skipWildcard) site(xsd.QName) (elementSite, fastdecline.Condition) {
+	return wildcardSite()
+}
+
+// wildcardSite answers UniqueWildcard, the site of every wildcardContent arm.
+func wildcardSite() (elementSite, fastdecline.Condition) {
+	return elementSite{}, fastdecline.UniqueWildcard
+}
 
 // rawChild is the name test a laxWildcard's or a skipWildcard's DecodeN makes
 // of a child it holds raw: refused, the expanded names it leaves undecided
@@ -1706,7 +1791,7 @@ type member struct {
 	leafStages
 }
 
-// leafStages is what atomicLeaf gives a simple type: the leaf mapping a
+// leafStages is what atomicLeaf gives a simple type, simple: the leaf mapping a
 // lexical of it, the pattern stages ahead of that leaf, and stages, the other
 // stages chained around it, nil for a chain that is its whiteSpace stage
 // collapse and its pattern stages alone: bool's, xs:duration's datatype
@@ -1716,7 +1801,10 @@ type member struct {
 // maxLength or enumeration facet, and float32's or float64's where its type
 // has no bound and no enumeration facet.
 type leafStages struct {
-	leaf leaf
+	// simple is the simple type atomicLeaf was given, nil for the chain
+	// enumerationChain builds, which uniqueStageOf compares by identity.
+	simple *xsd.SimpleType
+	leaf   leaf
 	// patterns are the type's pattern facets, one regular expression per
 	// derivation step in {facets} order, each compiled by patternOf from its
 	// step's values, each matched against the whole normalized value ahead of
@@ -3482,7 +3570,17 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, matches, particles []str
 %[3]s	}
 %[4]s%[5]s	return v, nil
 }
-`, f.entryHeader("Decode", "decodes"), f.name, loop, complete, idrefTest(c.children, c.uses), buffer)
+`, f.entryHeader("Decode", "decodes"), f.name, loop, complete, idrefTest(c.children, c.uses)+f.uniqueTests(), buffer)
+}
+
+// uniqueTests renders the stage of each of f's uniques, in order, as
+// uniqueStage.source renders it.
+func (f fastFunc) uniqueTests() string {
+	var b strings.Builder
+	for i, u := range f.uniques {
+		b.WriteString(u.source(i))
+	}
+	return b.String()
 }
 
 // particleSource renders how a decode function of an element whose element-only
@@ -4129,12 +4227,13 @@ func indexWithin(first, last int) string {
 // {required} values fastFunction stored, appendable admitting each member's
 // leaf; and ok false for every other c, a c whose particle is a nestedChild or
 // a converted leafChild among them, since appendEntry passes each value of its
-// field to a function of its leaf's declared type, and a c with an
-// attributeWildcard among them, since appendEntry writes no wildcard field.
-// children is a closed sum, so the assertion is STYLE T2's sealed-sum
-// exception.
+// field to a function of its leaf's declared type, a c with an
+// attributeWildcard among them, since appendEntry writes no wildcard field,
+// and every c of an f with uniques, since appendEntry tests no
+// cvc-identity-constraint clause 4.1, which codec.Append does. children is a
+// closed sum, so the assertion is STYLE T2's sealed-sum exception.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
-	if c.wildcard != nil || len(c.children) != 1 || len(c.uses) != 1 || c.uses[0].required {
+	if len(f.uniques) > 0 || c.wildcard != nil || len(c.children) != 1 || len(c.uses) != 1 || c.uses[0].required {
 		return member{}, member{}, false
 	}
 	p, isLeaf := c.children[0].(leafChild)
@@ -4596,9 +4695,10 @@ func stagedHeader(name string, ls leafStages) string {
 // particle, soleWildcard's shape, choiceContentOf as one whose content is an
 // inline choice, choiceGroup's shape, and elementOnlyOf as any other, each
 // declining one with {assertions} through attributeUsesOf, and each but
-// emptyContentOf one with an {attribute wildcard}. Its loc is decl's Loc,
-// rendered against base. {variety} is a closed sum, so each switch on it is
-// STYLE T2's sealed-sum exception.
+// emptyContentOf one with an {attribute wildcard}; and uniqueStageOf admits
+// each unique of decl over that content, its uniques the stages it gives
+// them. Its loc is decl's Loc, rendered against base. {variety} is a closed
+// sum, so each switch on it is STYLE T2's sealed-sum exception.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, base string) (f fastFunc, c fastdecline.Condition, err error) {
 	td, c, err := e.admissible(decl)
 	if err != nil || c != 0 {
@@ -4656,7 +4756,11 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 	if c != 0 {
 		return fastFunc{}, c, nil
 	}
-	return fastFunc{name: name, element: decl.Name(), loc: headerLoc(base, decl.Loc()), content: content}, 0, nil
+	uniques, c := uniqueStageOf(decl, content)
+	if c != 0 {
+		return fastFunc{}, c, nil
+	}
+	return fastFunc{name: name, element: decl.Name(), loc: headerLoc(base, decl.Loc()), content: content, uniques: uniques}, 0, nil
 }
 
 // rootRole returns c where it declines, and otherwise the Condition of a
@@ -4696,13 +4800,11 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, f
 	if _, constrained := decl.ValueConstraint(); constrained {
 		return nil, fastdecline.ValueConstraint, nil
 	}
-	// An identity constraint brings in cvc-elt clause 6, a stage the fast file
-	// does not emit: a keyref whose referenced key is declared on another
-	// element rejects every value (cvc-identity-constraint 4.3), and a key
-	// charges a rejected lexical a second violation (4.2.1). A unique, which
-	// a scratch differential found no disagreement under, is declined with
-	// them.
-	if len(decl.IdentityConstraints()) > 0 {
+	// A key or a keyref brings in cvc-elt clause 6 beyond the stage the fast
+	// file emits for a unique (uniqueStageOf): a key charges a target whose
+	// field selects no node (cvc-identity-constraint clause 4.2.1), and a
+	// keyref needs the node table of its {referenced key} (clause 4.3, §3.11.5).
+	if slices.ContainsFunc(decl.IdentityConstraints(), func(ic xsd.IdentityConstraint) bool { return ic.Category() != xsd.IdentityConstraintUnique }) {
 		return nil, fastdecline.IdentityConstraints, nil
 	}
 	// The package doc's "# The Emitter seam" states why a {type table} and a
@@ -4719,6 +4821,355 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, f
 		return nil, fastdecline.AbstractType, nil
 	}
 	return td, 0, nil
+}
+
+// elementSite is one element a document a fast function decides may hold, as
+// its entryContent's site answers it: the particle that admits it, the zero
+// particle's occurrence and field for the document element, whose name is the
+// declaration's; leaf, a leafChild's leaf and stages, nil for a complex
+// element and for a document element, which, of a simple type, has no child,
+// so is the one element a {selector} can select and no key-sequence's member
+// is compared with its own; complex, whether its type is complex; uses, its
+// type's {attribute uses} in that order; wildcard, whether its type has an
+// {attribute wildcard}; raw, whether its content is held raw, an anyTypeChild's,
+// whose elements, at any depth, no site lists; and children, the elements its
+// particles admit, in {particles} order, each a level below it.
+type elementSite struct {
+	particle
+	leaf     *leafStages
+	complex  bool
+	uses     []attributeUse
+	wildcard bool
+	raw      bool
+	children []elementSite
+}
+
+// holdsRaw reports whether s, or an element below it, is raw.
+func (s elementSite) holdsRaw() bool {
+	return s.raw || slices.ContainsFunc(s.children, elementSite.holdsRaw)
+}
+
+// selected is one element a descent from an elementSite reaches, the site the
+// descent opened at among them, as selections finds it: steps, the particle of
+// each site from below the one opened at down to it, none for that site
+// itself; site, the element; and sel, what the path the descent carries
+// selects there.
+type selected struct {
+	steps []particle
+	site  elementSite
+	sel   icpath.Selection
+}
+
+// selections returns what x, a compiled {selector} or {fields} member, selects
+// at s, as its context node, and at each element below it, s first and then
+// each child before its own children, in {particles} order: the walk package
+// icpath's doc "# The matcher" states, which codec's runtime path makes over a
+// document, made over the expanded names the content admits rather than a
+// document's.
+func selections(x icpath.Expr, s elementSite) []selected {
+	return descend(x.Start(), s, nil, []selected{{site: s, sel: x.Self()}})
+}
+
+// descend appends to out what live selects at each child of s and below, each
+// reached by steps and then its own particle, as selections orders them.
+func descend(live icpath.Live, s elementSite, steps []particle, out []selected) []selected {
+	for _, c := range s.children {
+		next, sel := live.Advance(c.name)
+		path := append(slices.Clone(steps), c.particle)
+		out = append(out, selected{steps: path, site: c, sel: sel})
+		out = descend(next, c, path, out)
+	}
+	return out
+}
+
+// xsiAttributes are the attributes in the XML Schema Instance namespace that
+// every element a fast function decides may carry, the ones admitted passes
+// over.
+var xsiAttributes = []xsd.QName{
+	{Space: xsd.XMLSchemaInstanceNS, Local: "schemaLocation"},
+	{Space: xsd.XMLSchemaInstanceNS, Local: "noNamespaceSchemaLocation"},
+}
+
+// uniqueStage is the stage a DecodeN runs once the document is read for one
+// unique (§3.11.1) of its declaration, as the package doc's "# The Emitter
+// seam" states: name, the unique's; targets, each element site the {selector}
+// selects at which every {fields} member selects a node, in selections' order;
+// and members, the Go type of the leaf each {fields} member selects, in
+// {fields} order. Only uniqueStageOf constructs one.
+type uniqueStage struct {
+	name    xsd.QName
+	targets []uniqueTarget
+	members []reflect.Type
+}
+
+// uniqueTarget is one element site a uniqueStage's {selector} selects: steps,
+// the particle of each site from below the document element down to it, none
+// for the document element; and fields, the node each {fields} member selects
+// there, in {fields} order.
+type uniqueTarget struct {
+	steps  []particle
+	fields []uniqueField
+}
+
+// uniqueField is the one node a {fields} member selects at a uniqueTarget:
+// steps, the particle of each site from below the target down to the element
+// it selects or whose attribute it selects, none for the target itself, each
+// neither repeated; and use, the attribute use it selects, nil where it selects
+// the element.
+type uniqueField struct {
+	steps []particle
+	use   *attributeUse
+}
+
+// uniqueStageOf returns the uniqueStage of each unique among decl's
+// {identity-constraint definitions}, in their order, that the DecodeN of a
+// document element content governs tests, as the package doc's paragraph on
+// uniques states; and the zero Condition, where the package doc's "# The
+// Emitter seam" admits each unique: content answers a site, which a
+// choiceContent and a wildcardContent do not, of which holdsRaw reports
+// false; icpath compiles its {selector} and each of its {fields};
+// at each element the selector selects, selections finds, for each {fields}
+// member, at most one node, none of a repeated particle, of an element site
+// that is not complex, no attribute xsiAttributes holds, and no attribute at
+// all of an element site with an {attribute wildcard}; and, where a document
+// can hold two elements the selector selects, every node a {fields} member
+// selects is of one leaf, that leaf's simple type one by identity, its Go type
+// bool, a sized integer or string, whose {primitive type definition}
+// stringStagesOf admits only as xs:string or xs:anyURI. Any other unique
+// declines decl on the Condition of the first test it fails, in that order.
+// admissible declines a key or a keyref, so every member of decl's
+// {identity-constraint definitions} it reads is a unique.
+func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueStage, fastdecline.Condition) {
+	ics := decl.IdentityConstraints()
+	if len(ics) == 0 {
+		return nil, 0
+	}
+	root, c := content.site(decl.Name())
+	if c != 0 {
+		return nil, c
+	}
+	// A path can select an element held raw, or descend into one, where
+	// codec's runtime path reads nodes no site lists.
+	if root.holdsRaw() {
+		return nil, fastdecline.UniqueRawContent
+	}
+	var stages []uniqueStage
+	for _, ic := range ics {
+		sel, ok := icpath.CompileSelector(ic.Selector())
+		if !ok {
+			return nil, fastdecline.UniqueSelectorUncompiled
+		}
+		fields := make([]icpath.Expr, 0, len(ic.Fields()))
+		for _, x := range ic.Fields() {
+			fx, ok := icpath.CompileField(x)
+			if !ok {
+				return nil, fastdecline.UniqueFieldUncompiled
+			}
+			fields = append(fields, fx)
+		}
+		// leaves holds, per {fields} member, the leaf of each node it selects at
+		// some target, sites the targets' element sites read so far, and many
+		// whether a document can hold two targets, a member of the qualified
+		// node set or not.
+		leaves := make([][]*leafStages, len(fields))
+		sites, many := 0, false
+		stage := uniqueStage{name: ic.Name()}
+		for _, t := range selections(sel, root) {
+			if !t.sel.SelectsElement() {
+				continue
+			}
+			many = many || sites > 0 || slices.ContainsFunc(t.steps, func(p particle) bool { return p.repeated })
+			sites++
+			target := uniqueTarget{steps: t.steps}
+			for i, fx := range fields {
+				node, leaf, found, c := fieldNode(fx, t.site)
+				if c != 0 {
+					return nil, c
+				}
+				if !found {
+					continue
+				}
+				leaves[i] = append(leaves[i], leaf)
+				target.fields = append(target.fields, node)
+			}
+			if len(target.fields) == len(fields) {
+				stage.targets = append(stage.targets, target)
+			}
+		}
+		if !many {
+			continue
+		}
+		for i := range fields {
+			if slices.ContainsFunc(leaves[i], func(l *leafStages) bool { return l == nil || l.simple != leaves[i][0].simple }) {
+				return nil, fastdecline.UniqueMemberTypes
+			}
+		}
+		for i := range fields {
+			if len(leaves[i]) == 0 {
+				continue
+			}
+			target := leaves[i][0].leaf.target
+			if target != reflect.TypeFor[string]() && !sizedOrBool(target) {
+				return nil, fastdecline.UniqueMemberGoType
+			}
+			stage.members = append(stage.members, target)
+		}
+		if len(stage.targets) > 0 {
+			stages = append(stages, stage)
+		}
+	}
+	return stages, 0
+}
+
+// fieldNode returns the node fx, a compiled {fields} member, selects at t, an
+// element site the {selector} selects, found true, with its leaf, nil where it
+// is an element whose type is not atomic; found false where it selects none;
+// and the zero Condition, where selections finds at most one node fx can
+// select, an element or an attribute of one, none of a repeated particle, none
+// of an element site that is complex, none xsiAttributes holds, and no
+// attribute of an element site with an {attribute wildcard}. Any other fx is
+// declined on the Condition of the first of those it fails, in that order: a
+// node of each counts toward the first, and codec's runtime path charges each
+// as cvc-identity-constraint clause 3 does wherever the document holds it.
+func fieldNode(fx icpath.Expr, t elementSite) (uniqueField, *leafStages, bool, fastdecline.Condition) {
+	var nodes []uniqueField
+	var leaves []*leafStages
+	repeated, complex, xsi, wildcard := false, false, false, false
+	for _, n := range selections(fx, t) {
+		count := len(nodes)
+		if n.sel.SelectsElement() {
+			nodes = append(nodes, uniqueField{steps: n.steps})
+			leaves = append(leaves, n.site.leaf)
+			complex = complex || n.site.complex
+		}
+		for j := range n.site.uses {
+			if n.sel.SelectsAttribute(n.site.uses[j].name) {
+				nodes = append(nodes, uniqueField{steps: n.steps, use: &n.site.uses[j]})
+				leaves = append(leaves, &n.site.uses[j].leafStages)
+			}
+		}
+		for _, a := range xsiAttributes {
+			if n.sel.SelectsAttribute(a) {
+				nodes = append(nodes, uniqueField{steps: n.steps})
+				leaves = append(leaves, nil)
+				xsi = true
+			}
+		}
+		wildcard = wildcard || n.site.wildcard && n.sel.SelectsAttributes()
+		repeated = repeated || len(nodes) > count && slices.ContainsFunc(n.steps, func(p particle) bool { return p.repeated })
+	}
+	switch {
+	case len(nodes) > 1, repeated:
+		return uniqueField{}, nil, false, fastdecline.UniqueFieldNodes
+	case complex:
+		return uniqueField{}, nil, false, fastdecline.UniqueFieldComplex
+	case xsi:
+		return uniqueField{}, nil, false, fastdecline.UniqueFieldXSI
+	case wildcard:
+		return uniqueField{}, nil, false, fastdecline.UniqueFieldWildcard
+	case len(nodes) == 0:
+		return uniqueField{}, nil, false, 0
+	}
+	return nodes[0], leaves[0], true, 0
+}
+
+// source renders u, the i-th of its DecodeN's uniques, as the statements that
+// DecodeN runs on v once the document is read: the set uniqueI, a map from
+// the key-sequence of each member of the qualified node set found so far, of
+// u's one member's Go type or, of two or more, a struct uniqueIKey of a field
+// per {fields} member in order, to true, used for membership alone and never
+// ranged over (STYLE D2), then each target's statements in order, as
+// uniqueTarget.source renders them.
+func (u uniqueStage) source(i int) string {
+	var b strings.Builder
+	set := fmt.Sprintf("unique%d", i)
+	key := goSource(u.members[0])
+	if len(u.members) > 1 {
+		key = set + "Key"
+		b.WriteString(indented(commentLines(fmt.Sprintf("%s is a key-sequence of the unique %s, a field per {fields} member.", key, u.name.String()))))
+		fmt.Fprintf(&b, "\ttype %s struct {\n", key)
+		for j, m := range u.members {
+			fmt.Fprintf(&b, "\t\tm%d %s\n", j, goSource(m))
+		}
+		b.WriteString("\t}\n")
+	}
+	b.WriteString(indented(commentLines(fmt.Sprintf("%s holds the key-sequence of each member of the qualified node set of the unique %s read so far: a second member of one leaves the document undecided (cvc-identity-constraint clause 4.1).", set, u.name.String()))))
+	fmt.Fprintf(&b, "\t%s := map[%s]bool{}\n", set, key)
+	for _, t := range u.targets {
+		b.WriteString(t.source(set, key, u.members))
+	}
+	return b.String()
+}
+
+// indented returns lines, each ending in a newline, each indented by a tab.
+func indented(lines string) string {
+	return "\t" + strings.ReplaceAll(strings.TrimSuffix(lines, "\n"), "\n", "\n\t") + "\n"
+}
+
+// source renders the statements testing each element site t reaches, its
+// set, the map set, keyed by key, members the Go type of each {fields}
+// member: it visits each value of a repeated particle on t's steps and the
+// value an optional one holds, and, where the value of each {fields} member's
+// node is present, an optional particle on its steps or an attribute use not
+// required holding one, converts each to its member's Go type, the
+// key-sequence it then looks up in set, an element holding one already
+// returning N's zero value and errUndecided, any other adding it, and it
+// skips an element with a field selecting no node, as the package doc's
+// paragraph on uniques states.
+func (t uniqueTarget) source(set, key string, members []reflect.Type) string {
+	var open, shut strings.Builder
+	cur := "v"
+	for d, p := range t.steps {
+		at := cur + "." + p.field
+		switch {
+		case p.repeated:
+			cur = fmt.Sprintf("t%d", d+1)
+			fmt.Fprintf(&open, "\tfor _, %s := range %s {\n", cur, at)
+			shut.WriteString("\t}\n")
+		case p.optional:
+			cur = fmt.Sprintf("t%d", d+1)
+			fmt.Fprintf(&open, "\tif %s != nil {\n\t\t%s := *%[1]s\n", at, cur)
+			shut.WriteString("\t}\n")
+		default:
+			cur = at
+		}
+	}
+	var present, values []string
+	for j, f := range t.fields {
+		at := cur
+		for _, p := range f.steps {
+			at += "." + p.field
+			if p.optional {
+				present = append(present, at+" != nil")
+			}
+		}
+		value := at
+		if len(f.steps) > 0 && f.steps[len(f.steps)-1].optional {
+			value = "*" + at
+		}
+		if f.use != nil {
+			at += "." + f.use.field
+			value = at
+			if !f.use.required {
+				present = append(present, at+" != nil")
+				value = "*" + at
+			}
+		}
+		values = append(values, fmt.Sprintf("%s(%s)", goSource(members[j]), value))
+	}
+	k := values[0]
+	if len(values) > 1 {
+		k = key + "{" + strings.Join(values, ", ") + "}"
+	}
+	test := fmt.Sprintf("\tk := %s\n\tif %s[k] {\n\t\treturn zero, errUndecided\n\t}\n\t%[2]s[k] = true\n", k, set)
+	switch {
+	case len(present) > 0:
+		test = fmt.Sprintf("\tif %s {\n%s\t}\n", strings.Join(present, " && "), test)
+	case open.Len() == 0:
+		// A block of its own, so that k is declared once per scope.
+		test = "\t{\n" + test + "\t}\n"
+	}
+	return open.String() + test + shut.String()
 }
 
 // simpleRootOf returns the simpleRoot of st, the governing type of the
@@ -4786,7 +5237,7 @@ func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, f
 	if c != 0 {
 		return leafStages{}, c, nil
 	}
-	return leafStages{leaf: l, patterns: patterns, stages: stages}, 0, nil
+	return leafStages{simple: st, leaf: l, patterns: patterns, stages: stages}, 0, nil
 }
 
 // listRootOf returns the listRoot of st, a simple type of {variety} list
@@ -5374,16 +5825,17 @@ func soleWildcard(t xsd.ComplexType) (xsd.Particle, xsd.Wildcard, bool) {
 // skipWildcard where skip, a laxWildcard where lax and anyTypeBased reports
 // t, and otherwise a matchWildcard, which needs a match. A declaration is a
 // match of a strict or a lax wildcard where t's Matcher, fresh, attributes its
-// expanded name to the wildcard, admissible admits it and matchContentOf
-// admits its governing type, a simple type, under b, its header rendered
-// against base; an idIdentity one among them, as that section states. A raw
-// child's refused names are listed from e.schema.Elements(), each
-// declaration's name where the wildcard is lax and, where skip, each the
-// Matcher does not attribute, then each of the wildcard's DisallowedNames,
-// first occurrence kept; namespaceTestOf tests any other name. Matches and
-// names follow the schema's declaration order (STYLE D2). Attribution and
-// {process contents} are closed sums, so the assertion and the switch are
-// STYLE T2's sealed-sum exception.
+// expanded name to the wildcard, admissible admits it, it has no
+// {identity-constraint definitions}, whose stage uniqueStageOf emits for a
+// document element alone, and matchContentOf admits its governing type, a
+// simple type, under b, its header rendered against base; an idIdentity one
+// among them, as that section states. A raw child's refused names are listed
+// from e.schema.Elements(), each declaration's name where the wildcard is lax
+// and, where skip, each the Matcher does not attribute, then each of the
+// wildcard's DisallowedNames, first occurrence kept; namespaceTestOf tests any
+// other name. Matches and names follow the schema's declaration order (STYLE
+// D2). Attribution and {process contents} are closed sums, so the assertion and
+// the switch are STYLE T2's sealed-sum exception.
 func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, name string) (wildcardContent, fastdecline.Condition, error) {
 	p, w, sole := soleWildcard(t)
 	content, _ := t.ContentType().(xsd.ElementContent)
@@ -5430,7 +5882,7 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, na
 			return nil, 0, err
 		}
 		st, isSimple := td.(*xsd.SimpleType)
-		if c != 0 || !isSimple {
+		if c != 0 || !isSimple || len(d.IdentityConstraints()) > 0 {
 			continue
 		}
 		mc, c, err := e.matchContentOf(d, st, b, base)
@@ -5869,8 +6321,10 @@ func (e *emitter) choiceOf(t xsd.ComplexType) ([]sequenceTerm, fastdecline.Condi
 // occurrence the one held maps the particle's own to, and the zero Condition,
 // where each particle has {min occurs} 0 or 1 and {max occurs} 1 or
 // unbounded, its term is an element declaration particleDeclaration gives
-// that passes admissible, and no two of them share an expanded name; and
-// otherwise the Condition of the first test a particle fails, in order.
+// that passes admissible and has no {identity-constraint definitions}, whose
+// stage uniqueStageOf emits for a document element alone, and no two of them
+// share an expanded name; and otherwise the Condition of the first test a
+// particle fails, in order.
 func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) xsd.Occurs) ([]sequenceTerm, fastdecline.Condition, error) {
 	terms := make([]sequenceTerm, 0, len(particles))
 	for _, p := range particles {
@@ -5891,6 +6345,9 @@ func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) 
 		td, c, err := e.admissible(decl)
 		if err != nil || c != 0 {
 			return nil, c, err
+		}
+		if len(decl.IdentityConstraints()) > 0 {
+			return nil, fastdecline.ParticleIdentityConstraints, nil
 		}
 		terms = append(terms, sequenceTerm{decl: decl, ref: ref, td: td, occurs: held(occurs)})
 	}

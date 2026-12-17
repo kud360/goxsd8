@@ -1135,10 +1135,12 @@
 // A backend's value.Mapping may carry a value.Emitter, whose doc states the
 // functions it writes. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds
 // a fast function only for a top-level element declaration that is not
-// abstract, is not nillable, has no {value constraint}, no {identity-constraint
-// definitions} and no {type table} (§3.3.4.1 key-selected-type), and whose
-// {type definition}, then its one governing type, is not a complex type with
-// {abstract} true (cvc-type clause 2) and is either
+// abstract, is not nillable, has no {value constraint}, no key or keyref among
+// its {identity-constraint definitions} and a unique among them only as the
+// paragraph on uniques below admits, and no {type table} (§3.3.4.1
+// key-selected-type), and whose {type definition}, then its one governing
+// type, is not a complex type with {abstract} true (cvc-type clause 2) and is
+// either
 //
 //   - a simple type of {variety} atomic whose Go type is over bool, big.Int,
 //     big.Rat, []byte, float32, float64 or a sized integer, int8 to uint64,
@@ -1190,13 +1192,14 @@
 //     occurs} 1 or unbounded; each term an inline element declaration, or the
 //     top-level one an <element ref> names (§3.3.2.4 ref.elt.global) but a
 //     head whose ref's field "Substitution groups" makes a sealed interface,
-//     meeting the conditions above on a declaration, its one governing type a
-//     leaf type, which for an <element ref> or a choice's particle neither is
-//     nor derives from xs:ID or xs:IDREF, xs:anyType itself (§3.4.7
-//     any-type-itself), its element held raw (below), or, for a particle of
-//     the declaration's own type, a nested type, no two of them sharing an
-//     expanded name, or, for a type with no attribute use, the one wildcard
-//     of a wildcard wrapper (below),
+//     meeting the conditions above on a declaration and having no
+//     {identity-constraint definitions}, its one governing type a leaf type,
+//     which for an <element ref> or a choice's particle neither is nor derives
+//     from xs:ID or xs:IDREF, xs:anyType itself (§3.4.7 any-type-itself), its
+//     element held raw (below), or, for a particle of the declaration's own
+//     type, a nested type, no two of them sharing an expanded name, or, for a
+//     type with no attribute use, the one wildcard of a wildcard wrapper
+//     (below),
 //
 // a leaf type being a simple type the first bullet admits, and only when the governing mapping
 // of each such type but a list, and of a list's {item type definition}, carries an Emitter that
@@ -1235,39 +1238,40 @@
 // another particle makes no wildcard wrapper, and no nested type holds a wildcard. Of a strict or a
 // lax wildcard, its matches are the top-level element declarations whose expanded name the wildcard
 // admits, as xsd.Schema.ContentMatcher attributes the name, cvc-wildcard in full (§3.10.4.1), which
-// meet the conditions above on a declaration and whose one governing type is a leaf type, or a list
-// the second bullet admits, that neither is nor derives from xs:IDREF or xs:ENTITY, nor has an
-// {item type definition} that does, and neither is nor has one over xs:QName's datatype struct. A
-// match is the governing declaration of a child naming it (key-governing-ed clause 3,
-// cvc-resolve-instance), against which the child is strictly assessed (cvc-assess-elt clause 1),
-// and an xs:ID value of it binds the document element, the validation root (§3.17.5.2 sic-id), and
-// an xs:ID item of a list binds nothing (key-eas clause 3), so neither breaks a cvc-id clause and
-// the decline of xs:ID at a document element below does not apply to a match. A DecodeN maps the
-// character content of the child as the fast function of its match's governing type maps a document
-// element's, in a function the fast file holds once however many DecodeN entries call it, that
-// declaration's own among them. Of a strict wildcard, and of a lax one on a type whose {base type
-// definition} is not xs:anyType, where a base's element declaration can give a child no top-level
-// declaration names a locally declared type (key-governing-type-elem clauses 6 and 7, #2081), at
-// least one declaration must be a match, and a child naming one that is no match, a complex type's
-// among them, or naming none, is undecided, whether codec.Decode decodes it or charges it. Of a lax
-// wildcard on a type whose {base type definition} is xs:anyType, a child naming a top-level
-// declaration that is no match is undecided, and a child naming none is laxly assessed against
-// xs:anyType (cvc-assess-elt clause 3.3, key-lva) and held raw where the wildcard admits its
-// expanded name and, xsi:schemaLocation and xsi:noNamespaceSchemaLocation aside, it carries no
-// attribute a top-level attribute declaration names, xsi:nil among them (cvc-assess-attr), no
-// xsi:type (key-governing-type-elem clause 8) and, conservatively, no other attribute in the XML
-// Schema Instance namespace, and undecided otherwise. Of a skip wildcard, which has no match, a
-// child the wildcard admits is not assessed (cvc-assess-elt clause 2, key-governing-ed clause 4.1),
-// its attributes and xsi:type included (key-governing-type-elem clause 5), and is held raw, and any
-// other is undecided. The answer to whether a wildcard admits a name is fixed at generation time:
-// xsd.Schema.ContentMatcher's for a name a top-level element declaration has, and, for any other,
-// whether the name is no {disallowed names} member and its namespace name is one the {namespace
-// constraint} allows. A package holds no DecodeN that fills a value of a raw-content struct into a
-// type it imports from an earlier target, the declaration's own, a choice's branch struct, a nested
-// type or the type of the top-level declaration an <element ref> names, as the DecodeN of a
-// wildcard wrapper, of a type the next paragraph admits an {attribute wildcard} on, or of a type
-// holding an element of xs:anyType itself does: the earlier target's package declares those
-// structs, and holds the DecodeN of each such declaration it declares.
+// meet the conditions above on a declaration and have no {identity-constraint definitions} and
+// whose one governing type is a leaf type, or a list the second bullet admits, that neither is nor
+// derives from xs:IDREF or xs:ENTITY, nor has an {item type definition} that does, and neither is
+// nor has one over xs:QName's datatype struct. A match is the governing declaration of a child
+// naming it (key-governing-ed clause 3, cvc-resolve-instance), against which the child is strictly
+// assessed (cvc-assess-elt clause 1), and an xs:ID value of it binds the document element, the
+// validation root (§3.17.5.2 sic-id), and an xs:ID item of a list binds nothing (key-eas clause 3),
+// so neither breaks a cvc-id clause and the decline of xs:ID at a document element below does not
+// apply to a match. A DecodeN maps the character content of the child as the fast function of its
+// match's governing type maps a document element's, in a function the fast file holds once however
+// many DecodeN entries call it, that declaration's own among them. Of a strict wildcard, and of a
+// lax one on a type whose {base type definition} is not xs:anyType, where a base's element
+// declaration can give a child no top-level declaration names a locally declared type
+// (key-governing-type-elem clauses 6 and 7, #2081), at least one declaration must be a match, and a
+// child naming one that is no match, a complex type's among them, or naming none, is undecided,
+// whether codec.Decode decodes it or charges it. Of a lax wildcard on a type whose {base type
+// definition} is xs:anyType, a child naming a top-level declaration that is no match is undecided,
+// and a child naming none is laxly assessed against xs:anyType (cvc-assess-elt clause 3.3, key-lva)
+// and held raw where the wildcard admits its expanded name and, xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation aside, it carries no attribute a top-level attribute declaration
+// names, xsi:nil among them (cvc-assess-attr), no xsi:type (key-governing-type-elem clause 8) and,
+// conservatively, no other attribute in the XML Schema Instance namespace, and undecided otherwise.
+// Of a skip wildcard, which has no match, a child the wildcard admits is not assessed
+// (cvc-assess-elt clause 2, key-governing-ed clause 4.1), its attributes and xsi:type included
+// (key-governing-type-elem clause 5), and is held raw, and any other is undecided. The answer to
+// whether a wildcard admits a name is fixed at generation time: xsd.Schema.ContentMatcher's for a
+// name a top-level element declaration has, and, for any other, whether the name is no {disallowed
+// names} member and its namespace name is one the {namespace constraint} allows. A package holds no
+// DecodeN that fills a value of a raw-content struct into a type it imports from an earlier target,
+// the declaration's own, a choice's branch struct, a nested type or the type of the top-level
+// declaration an <element ref> names, as the DecodeN of a wildcard wrapper, of a type the next
+// paragraph admits an {attribute wildcard} on, or of a type holding an element of xs:anyType itself
+// does: the earlier target's package declares those structs, and holds the DecodeN of each such
+// declaration it declares.
 //
 // An {attribute wildcard} is admitted on a document element's complex type of empty content, or of
 // element-only content whose term is a sequence, and on no nested type, wildcard wrapper or choice,
@@ -1295,6 +1299,23 @@
 // for, since no field it emits holds one. Any other attribute is decided by its namespace name
 // alone, so a match of a lax or strict wildcard no top-level declaration names is held raw, as
 // codec.Decode decodes it, uncharged.
+//
+// A unique (§3.11.1) of the declaration given a fast function is admitted where its type is no
+// choice and no wildcard wrapper and holds no element of xs:anyType itself, as a particle of its
+// own or of a nested type, package icpath compiles its {selector} and each of its {fields}, and,
+// evaluated over the expanded names the document element, its attribute uses, its children and
+// theirs may have, no field can select, at an element the selector selects, more than one node, a
+// node whose type is neither a simple type nor of simple content, an attribute in the XML Schema
+// Instance namespace, or any attribute of an element whose type has an {attribute wildcard}; and,
+// where a document can hold two elements the selector selects, the nodes each {fields} member
+// selects are of one leaf type whose Go type is bool, a sized integer, or string. Its DecodeN
+// decides cvc-identity-constraint (cvc-elt clause 6) once the document is read: an element the
+// selector selects with a field selecting no node is no member of the qualified node set, and two
+// members whose key-sequences are equal member for member by Go's == leave the document undecided
+// (clause 4.1), which decides as codec's runtime path does where the backend's values of one leaf
+// type are equal or identical exactly when their Go values are equal, as strict's are. It tests
+// only a unique of which a document can hold two elements the selector selects, at one of which
+// each {fields} member can select a node.
 //
 // No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every valid instance of a
 // declaration with no {type table} whose {type definition} has {abstract} true carries ("An element declaration's governing
@@ -1540,8 +1561,8 @@
 // nested type's is (cvc-elt clause 5.2.1, cvc-type clause 3.2), and each child
 // of xs:anyType itself held raw as the paragraph above on such an element
 // states; and hold no character data outside its children but XML 1.0's S
-// (cvc-complex-type clause 1.3, read conservatively). Of a wildcard wrapper,
-// it must hold exactly one child (cvc-accept clauses 1.1 and 1.2), holding no
+// (cvc-complex-type clause 1.3, read conservatively). Of a wildcard wrapper, it
+// must hold exactly one child (cvc-accept clauses 1.1 and 1.2), holding no
 // element, and no character data outside it but XML 1.0's S; a child with the
 // expanded name of one of the wildcard's matches must carry no attribute but
 // those two (cvc-type clauses 3.1.1 and 3.1.2) and hold character content its
@@ -1549,8 +1570,9 @@
 // paragraph above holds raw; the wildcard's field then holds the child raw, as
 // codec.Decode holds a wildcard's child, which "# xs:anyType" states. Of a
 // simple or a complex type, each xs:IDREF and xs:ENTITY value must meet the
-// cvc-id and cvc-simple-type clause 3 conditions stated above. The error
-// carries no violation and no rule ID.
+// cvc-id and cvc-simple-type clause 3 conditions stated above, and each unique
+// the paragraph on uniques above admits the cvc-identity-constraint clause 4.1
+// condition stated there. The error carries no violation and no rule ID.
 //
 // For each declaration given a fast function that has a namespace name and
 // whose type is either a simple type over bool or a sized integer, or a
@@ -1558,8 +1580,9 @@
 // its term an inline element declaration occurring one or more times without
 // bound, and whose {attribute uses} are exactly one, optional, in README's
 // order.xsd namespace layout, the particle's element declaration having the
-// declaration's namespace name and the attribute declaration none, the fast
-// file also declares the entry
+// declaration's namespace name and the attribute declaration none, and no
+// unique among whose {identity-constraint definitions} its DecodeN tests, as
+// the paragraph on uniques above states, the fast file also declares the entry
 //
 //	func AppendN(dst []byte, v N) ([]byte, error)
 //
