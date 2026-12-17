@@ -189,7 +189,9 @@ var manyRows = []contentRow{
 	{``, ""},
 	{`<a>x</a>`, ""},
 	// The guard row: a's children around b's. Dropping the store from a's
-	// start case in DecodeMany decides it to [A{x} A{y}], losing b.
+	// start case in DecodeMany decides it to [A{x} A{y}], losing b, and
+	// grouping the items by alternative before the return to [A{x} A{y}
+	// B{1}].
 	{`<a>x</a><b>1</b><a>y</a>`, ""},
 	{`<b>1</b><b> 2 </b>`, ""},
 	{`<c/>`, "cvc-complex-content"},
@@ -248,7 +250,8 @@ const optrValid, optrInvalid = 3, 1
 // then y? of xs:string, a of xs:string and r of xs:anyType itself.
 var mixedRows = []contentRow{
 	// The nested pair between two leaf children: dropping the store from
-	// a's start case in DecodeMixed decides it without pair's item.
+	// a's start case in DecodeMixed decides it, and the row after next,
+	// each without the item of the child before an a.
 	{`<a>x</a><pair><x>1</x></pair><a>y</a>`, ""},
 	// pair before the raw r: dropping the store from r's start case decides
 	// it without pair's item.

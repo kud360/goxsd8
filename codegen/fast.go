@@ -6587,9 +6587,10 @@ func choiceGroup(t xsd.ComplexType) (xsd.ModelGroup, bool) {
 // exactly once or with {min occurs} 0 or 1 and {max occurs} 1 or unbounded,
 // which goshape.ParticleHold does not flatten; any other t is declined on the
 // Condition of the first test it fails, the {particles} tested before the
-// occurrence, since ParticleHold flattens no choice of none. ParticleHold is
-// asked only of a content particle not occurring exactly once: one occurring
-// exactly once that "# Particles" flattens, through an emptiable model group
+// occurrence, since ParticleHold flattens no choice of none, which
+// particleTerms would admit with no alternative. ParticleHold is asked only
+// of a content particle not occurring exactly once: one occurring exactly
+// once that "# Particles" flattens, through an emptiable model group
 // alternative, is declined by particleTerms. Its error is ParticleHold's or
 // particleTerms'.
 func (e *emitter) choiceOf(t xsd.ComplexType) ([]sequenceTerm, fastdecline.Condition, error) {
