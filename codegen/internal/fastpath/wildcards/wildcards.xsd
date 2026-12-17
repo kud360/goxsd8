@@ -10,8 +10,11 @@
      matching before, after, nums, stamp, id and ids; skip one of one skip wildcard
      admitting every name in a namespace but w:id and w:nope, and undeclared
      one of one skip wildcard admitting every name no top-level declaration
-     has. n is the top-level attribute declaration a child lax holds raw is
-     tested against. -->
+     has. free, abs, of {abstract} true, and fix, of a fixed value, are
+     declarations of no type, so of xs:anyType: lax holds a child naming free
+     raw, as one naming no declaration, and none naming abs or fix. n is the
+     top-level attribute declaration a child lax holds raw is tested
+     against. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:w="urn:wildcards">
   <xs:import namespace="urn:wildcards" schemaLocation="ids.xsd"/>
 
@@ -70,6 +73,12 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+
+  <xs:element name="free"/>
+
+  <xs:element name="abs" abstract="true"/>
+
+  <xs:element name="fix" fixed="v"/>
 
   <xs:attribute name="n" type="xs:int"/>
 </xs:schema>

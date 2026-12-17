@@ -4,48 +4,54 @@ package wildcards
 
 import "math/big"
 
-// Before is generated from element before declared at wildcards.xsd:18:3.
+// Before is generated from element before declared at wildcards.xsd:21:3.
 type Before string
 
-// Out is generated from element out declared at wildcards.xsd:20:3.
+// Out is generated from element out declared at wildcards.xsd:23:3.
 type Out struct {
 	Any AnyElement
 }
 
-// Picky is generated from element picky declared at wildcards.xsd:28:3.
+// Picky is generated from element picky declared at wildcards.xsd:31:3.
 type Picky struct {
 	Any AnyElement
 }
 
-// Ref is generated from element ref declared at wildcards.xsd:36:3.
+// Ref is generated from element ref declared at wildcards.xsd:39:3.
 type Ref string
 
-// Refs is generated from element refs declared at wildcards.xsd:38:3.
+// Refs is generated from element refs declared at wildcards.xsd:41:3.
 type Refs []string
 
-// After is generated from element after declared at wildcards.xsd:40:3.
+// After is generated from element after declared at wildcards.xsd:43:3.
 type After string
 
-// Nums is generated from element nums declared at wildcards.xsd:42:3.
+// Nums is generated from element nums declared at wildcards.xsd:45:3.
 type Nums []int32
 
-// Stamp is generated from element stamp declared at wildcards.xsd:48:3.
+// Stamp is generated from element stamp declared at wildcards.xsd:51:3.
 type Stamp DateTimeStamp
 
-// Lax is generated from element lax declared at wildcards.xsd:50:3.
+// Lax is generated from element lax declared at wildcards.xsd:53:3.
 type Lax struct {
 	Any AnyElement
 }
 
-// Skip is generated from element skip declared at wildcards.xsd:58:3.
+// Skip is generated from element skip declared at wildcards.xsd:61:3.
 type Skip struct {
 	Any AnyElement
 }
 
-// Undeclared is generated from element undeclared declared at wildcards.xsd:66:3.
+// Undeclared is generated from element undeclared declared at wildcards.xsd:69:3.
 type Undeclared struct {
 	Any AnyElement
 }
+
+// Free is generated from element free declared at wildcards.xsd:77:3.
+type Free AnyType
+
+// Fix is generated from element fix declared at wildcards.xsd:81:3.
+type Fix AnyType
 
 // Id is generated from element {urn:wildcards}id declared at ids.xsd:8:3.
 type Id string

@@ -1226,10 +1226,13 @@
 // inline or by <element ref>, is held raw as "# xs:anyType" states, as codec.Decode holds it, by one
 // function the fast file holds once: its own declaration governs it, and each element in its
 // content is laxly assessed against xs:anyType (cvc-assess-elt clause 3.3, key-lva) where no
-// top-level element declaration has its expanded name, and is undecided where one does, which
-// governs it (key-governing-ed clause 3), at any depth. It and each element in it, at any depth,
-// are undecided where they carry an attribute the wildcard wrapper paragraph below leaves a lax
-// wildcard's raw child undecided for.
+// top-level element declaration has its expanded name, and, where one does, which governs it
+// (key-governing-ed clause 3) and against which it is strictly assessed (cvc-assess-elt clause 1),
+// is held so too where that declaration meets the conditions above on a declaration, has no
+// {identity-constraint definitions} and has xs:anyType itself as its one governing type, and is
+// undecided otherwise, at any depth. It and each element in it, at any depth, are undecided where
+// they carry an attribute the wildcard wrapper paragraph below leaves a lax wildcard's raw child
+// undecided for.
 //
 // A wildcard wrapper is a complex type of element-only content, not mixed, with no {open content},
 // no attribute use and no {attribute wildcard}, its content particle occurring exactly once and its
@@ -1254,24 +1257,25 @@
 // (key-governing-type-elem clauses 6 and 7, #2081), at least one declaration must be a match, and a
 // child naming one that is no match, a complex type's among them, or naming none, is undecided,
 // whether codec.Decode decodes it or charges it. Of a lax wildcard on a type whose {base type
-// definition} is xs:anyType, a child naming a top-level declaration that is no match is undecided,
-// and a child naming none is laxly assessed against xs:anyType (cvc-assess-elt clause 3.3, key-lva)
-// and held raw where the wildcard admits its expanded name and, xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation aside, it carries no attribute a top-level attribute declaration
-// names, xsi:nil among them (cvc-assess-attr), no xsi:type (key-governing-type-elem clause 8) and,
-// conservatively, no other attribute in the XML Schema Instance namespace, and undecided otherwise.
-// Of a skip wildcard, which has no match, a child the wildcard admits is not assessed
-// (cvc-assess-elt clause 2, key-governing-ed clause 4.1), its attributes and xsi:type included
-// (key-governing-type-elem clause 5), and is held raw, and any other is undecided. The answer to
-// whether a wildcard admits a name is fixed at generation time: xsd.Schema.ContentMatcher's for a
-// name a top-level element declaration has, and, for any other, whether the name is no {disallowed
-// names} member and its namespace name is one the {namespace constraint} allows. A package holds no
-// DecodeN that fills a value of a raw-content struct into a type it imports from an earlier target,
-// the declaration's own, a choice's branch struct, a nested type or the type of the top-level
-// declaration an <element ref> names, as the DecodeN of a wildcard wrapper, of a type the next
-// paragraph admits an {attribute wildcard} on, or of a type holding an element of xs:anyType itself
-// does: the earlier target's package declares those structs, and holds the DecodeN of each such
-// declaration it declares.
+// definition} is xs:anyType, a child naming a top-level declaration that is no match is held as a
+// child naming none is below where the xs:anyType paragraph above holds an element that declaration
+// governs, and is undecided otherwise, and a child naming none is laxly assessed against xs:anyType
+// (cvc-assess-elt clause 3.3, key-lva) and held raw where the wildcard admits its expanded name
+// and, xsi:schemaLocation and xsi:noNamespaceSchemaLocation aside, it carries no attribute a
+// top-level attribute declaration names, xsi:nil among them (cvc-assess-attr), no xsi:type
+// (key-governing-type-elem clause 8) and, conservatively, no other attribute in the XML Schema
+// Instance namespace, and undecided otherwise. Of a skip wildcard, which has no match, a child the
+// wildcard admits is not assessed (cvc-assess-elt clause 2, key-governing-ed clause 4.1), its
+// attributes and xsi:type included (key-governing-type-elem clause 5), and is held raw, and any
+// other is undecided. The answer to whether a wildcard admits a name is fixed at generation time:
+// xsd.Schema.ContentMatcher's for a name a top-level element declaration has, and, for any other,
+// whether the name is no {disallowed names} member and its namespace name is one the {namespace
+// constraint} allows. A package holds no DecodeN that fills a value of a raw-content struct into a
+// type it imports from an earlier target, the declaration's own, a choice's branch struct, a nested
+// type or the type of the top-level declaration an <element ref> names, as the DecodeN of a
+// wildcard wrapper, of a type the next paragraph admits an {attribute wildcard} on, or of a type
+// holding an element of xs:anyType itself does: the earlier target's package declares those
+// structs, and holds the DecodeN of each such declaration it declares.
 //
 // An {attribute wildcard} is admitted on a document element's complex type of empty content, or of
 // element-only content whose term is a sequence, and on no nested type, wildcard wrapper or choice,
