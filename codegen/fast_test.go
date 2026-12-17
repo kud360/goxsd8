@@ -65,6 +65,7 @@ var fastGoldens = []struct {
 	{"choices", filepath.Join("internal", "fastpath", "choices"), strict.New()},
 	{"unions", filepath.Join("internal", "fastpath", "unions"), strict.New()},
 	{"qnames", filepath.Join("internal", "fastpath", "qnames"), strict.New()},
+	{"anytypes", filepath.Join("internal", "fastpath", "anytypes"), strict.New()},
 	{"unionfaults", filepath.Join("internal", "fastpath", "unionfaults"), faultingBool()},
 }
 
@@ -560,7 +561,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"nested reaches itself, optional", recursiveType + `<xs:element name="o" type="T"/>`, strict.New()},
 		{"nested reaches itself, repeated", recursiveType + elementOnlyDecl("", `<xs:element name="r" type="T" maxOccurs="unbounded"/>`, ""), strict.New()},
 		{"nested depth 2", `<xs:complexType name="U"><xs:sequence>` + child + `</xs:sequence></xs:complexType>` + nestedDecl(`<xs:sequence><xs:element name="u" type="U"/></xs:sequence>`), strict.New()},
-		{"nested anyType", elementOnlyDecl("", `<xs:element name="c" type="xs:anyType"/>`, ""), strict.New()},
+		{"nested anyType's shape depth 2", `<xs:complexType name="U" mixed="true"><xs:sequence><xs:any processContents="lax" minOccurs="0" maxOccurs="unbounded"/></xs:sequence><xs:anyAttribute processContents="lax"/></xs:complexType>` + nestedDecl(`<xs:sequence><xs:element name="u" type="U"/></xs:sequence>`), strict.New()},
 		{"nested anonymous", elementOnlyDecl("", `<xs:element name="c"><xs:complexType><xs:sequence>`+child+`</xs:sequence></xs:complexType></xs:element>`, ""), strict.New()},
 		{"nested ID leaf", nestedDecl(`<xs:sequence><xs:element name="i" type="xs:ID"/></xs:sequence>`), strict.New()},
 		{"nested IDREF leaf", nestedDecl(`<xs:sequence><xs:element name="i" type="xs:IDREF" minOccurs="0"/></xs:sequence>`), strict.New()},
@@ -1354,7 +1355,8 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // xs:QName with an enumeration, qe and qa restrictions of xs:QName with an
 // enumeration and an assertion, ne a restriction of xs:NOTATION with an
 // enumeration, which declines on it before its NOTATION test, and nt of
-// xs:NOTATION itself, which has none.
+// xs:NOTATION itself, which has none. g1's child g is of the nested type G,
+// whose particle c is of the complex type C, which is no xs:anyType itself.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1391,6 +1393,9 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:notation name="png" public="image/png"/>
   <xs:element name="ne"><xs:simpleType><xs:restriction base="xs:NOTATION"><xs:enumeration value="png"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="nt" type="xs:NOTATION"/>
+  <xs:complexType name="C"><xs:sequence><xs:element name="b" type="xs:boolean"/></xs:sequence></xs:complexType>
+  <xs:complexType name="G"><xs:sequence><xs:element name="c" type="C"/></xs:sequence></xs:complexType>
+  <xs:element name="g1"><xs:complexType><xs:sequence><xs:element name="g" type="G"/></xs:sequence></xs:complexType></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -1435,6 +1440,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "qa"}, Condition: fastdecline.QNameFacet},
 		{Element: xsd.QName{Local: "ne"}, Condition: fastdecline.QNameEnumeration},
 		{Element: xsd.QName{Local: "nt"}, Condition: fastdecline.QNameNOTATION},
+		{Element: xsd.QName{Local: "g1"}, Condition: fastdecline.NestedParticleComplex},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
@@ -2992,32 +2998,50 @@ func TestEmitFastAliasedDatatypes(t *testing.T) {
 }
 
 // TestEmitFastAliasedWildcard pins the wildcard wrapper paragraph's import
-// sentence: of a w both targets take from shared.xsd, a wrapper or a type of
-// empty or element-only content with an {attribute wildcard}, a's package holds DecodeW and
-// c's, aliasing W, holds none, since the raw-content structs W's field holds are a's.
-// Beside its own y of xs:int, c either declares no AnyElement and AnyAttribute or,
-// its z of xs:anyType needing them, declares its own; rendering c a DecodeW leaves
-// the first undefined and the second unassignable, and both fail the type check. The
-// matches of a DecodeW c does not render reserve no name there, so c's staged
-// function for its own o's child q takes decodeOQ, though oQ, an xs:ID whose root
-// fastFunction declines, is W's match: reserving it gives decodeOQ2.
+// sentence: of a w both targets take from shared.xsd, a wrapper, a type of
+// empty or element-only content with an {attribute wildcard}, or a sequence or
+// a choice holding an element of xs:anyType itself, directly or in a nested
+// type, a's package holds DecodeW and c's, aliasing W, holds none, since the
+// raw-content structs W's field holds are a's. Beside its own y of xs:int, c
+// either declares no AnyElement and AnyAttribute or, its z of xs:anyType
+// needing them, declares its own; rendering c a DecodeW leaves the first
+// undefined and the second unassignable, and both fail the type check. c's own
+// o, whose particle is an <element ref> to shared.xsd's top of xs:anyType, gets
+// no DecodeO, since c aliases Top, while its own p, whose particle is a ref to
+// its own declaration of xs:anyType, gets its DecodeP. The matches of a DecodeW
+// c does not render reserve no name there, so c's staged function for its own
+// o's child q takes decodeOQ, though oQ, an xs:ID whose root fastFunction
+// declines, is W's match: reserving it gives decodeOQ2.
 func TestEmitFastAliasedWildcard(t *testing.T) {
 	const q = `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`
 	const wrapper, anyAttribute = `<xs:sequence>` + strictAny + `</xs:sequence>`, `<xs:anyAttribute processContents="skip"/>`
+	const raw = "func rawElement("
 	const elementOnly = `<xs:sequence><xs:element name="e" type="xs:boolean"/></xs:sequence>`
+	const anyChild, anyChoice = `<xs:sequence><xs:element name="e"/></xs:sequence>`, `<xs:choice><xs:element name="e"/><xs:element name="f" type="xs:int"/></xs:choice>`
+	const nestedType, anyNested = `<xs:complexType name="T"><xs:sequence><xs:element name="e" minOccurs="0"/></xs:sequence></xs:complexType>`, `<xs:sequence><xs:element name="k" type="s:T" xmlns:s="urn:s"/></xs:sequence>`
+	const top, refTop = `<xs:element name="top"/>`, `<xs:element name="o" xmlns:s="urn:s"><xs:complexType><xs:sequence><xs:element ref="s:top"/></xs:sequence></xs:complexType></xs:element><xs:element name="own"/><xs:element name="p"><xs:complexType><xs:sequence><xs:element ref="own"/></xs:sequence></xs:complexType></xs:element>`
 	for _, tc := range []struct {
 		name, w, shared, c string
-		lines              []string
+		lines, absent      []string
 	}{
-		{"no raw-content structs", wrapper, "", "", nil},
-		{"raw-content structs of its own", wrapper, "", `<xs:element name="z" type="xs:anyType"/>`, nil},
-		{"match name unreserved", wrapper, `<xs:element name="oQ" type="xs:ID"/>`, elementOnlyDecl("", q, ""), []string{"func decodeOQ(lexical []byte) (int32, error) {"}},
-		{"attribute wildcard, no raw-content structs", anyAttribute, "", "", nil},
-		{"attribute wildcard, raw-content structs of its own", anyAttribute, "", `<xs:element name="z" type="xs:anyType"/>`, nil},
+		{"no raw-content structs", wrapper, "", "", nil, []string{raw}},
+		{"raw-content structs of its own", wrapper, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"match name unreserved", wrapper, `<xs:element name="oQ" type="xs:ID"/>`, elementOnlyDecl("", q, ""), []string{"func decodeOQ(lexical []byte) (int32, error) {"}, []string{raw}},
+		{"attribute wildcard, no raw-content structs", anyAttribute, "", "", nil, []string{raw}},
+		{"attribute wildcard, raw-content structs of its own", anyAttribute, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
 		// The element-only rows fail under the mutation of renderFast's
 		// rendered that tests an emptyContent's attributeWildcard alone.
-		{"element-only attribute wildcard, no raw-content structs", elementOnly + anyAttribute, "", "", nil},
-		{"element-only attribute wildcard, raw-content structs of its own", elementOnly + anyAttribute, "", `<xs:element name="z" type="xs:anyType"/>`, nil},
+		{"element-only attribute wildcard, no raw-content structs", elementOnly + anyAttribute, "", "", nil, []string{raw}},
+		{"element-only attribute wildcard, raw-content structs of its own", elementOnly + anyAttribute, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		// The xs:anyType rows each fail under the mutation of renderFast's
+		// rendered that reads the attributeWildcard alone.
+		{"xs:anyType child, no raw-content structs", anyChild, "", "", nil, []string{raw}},
+		{"xs:anyType child, raw-content structs of its own", anyChild, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"xs:anyType alternative, no raw-content structs", anyChoice, "", "", nil, []string{raw}},
+		{"xs:anyType alternative, raw-content structs of its own", anyChoice, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"xs:anyType nested child, no raw-content structs", anyNested, nestedType, "", nil, []string{raw}},
+		{"xs:anyType nested child, raw-content structs of its own", anyNested, nestedType, `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"ref to an aliased xs:anyType declaration", wrapper, top, refTop, []string{"func DecodeP(data []byte) (P, error) {", "\t\t\t\tv.Own = Own(s)"}, []string{"func DecodeO("}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			docs := []schemaDoc{
@@ -3034,7 +3058,7 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 			fast := []string{read(t, filepath.Join(targets[0].Dir, fastFileName)), read(t, filepath.Join(targets[1].Dir, fastFileName))}
 			assertLines(t, "c's file", srcs[1], []string{"type W = a.W"}, nil)
 			assertLines(t, "a's fast file", fast[0], []string{"func DecodeW(data []byte) (W, error) {"}, nil)
-			assertLines(t, "c's fast file", fast[1], append([]string{"func DecodeY(data []byte) (Y, error) {"}, tc.lines...), []string{"func DecodeW(", "func rawElement("})
+			assertLines(t, "c's fast file", fast[1], append([]string{"func DecodeY(data []byte) (Y, error) {"}, tc.lines...), append([]string{"func DecodeW("}, tc.absent...))
 			checkPackages(t, []string{"example.com/m/a", "example.com/m/c"}, [][]string{{srcs[0], fast[0]}, {srcs[1], fast[1]}})
 		})
 	}

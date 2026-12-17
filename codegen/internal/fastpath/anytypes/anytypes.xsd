@@ -1,0 +1,114 @@
+<?xml version="1.0"?>
+<!-- Children of type xs:anyType itself, each held raw as AnyType. top, a
+     top-level declaration with no type, is xs:anyType's too, and n a
+     top-level attribute declaration: a descendant of an xs:anyType child
+     named top, or carrying n, is governed by that declaration
+     (key-governing-ed and key-governing-ad clause 3). seq holds one
+     untyped e; shapes one of type="xs:anyType", then optional and repeated
+     untyped ones and a leaf; once, maybe and tops an <element ref> to top,
+     once, optional and repeated; pick a choice of an untyped e, a
+     repeated untyped f, an int g and a ref to top. doc is
+     msData/particles/particlesJa001.xsd's shape: a choice of elem of R,
+     whose sequence restricts B's ##any wildcard to an optional untyped e1;
+     nest holds a child of Pair, whose sequence holds an optional untyped
+     o, a repeated untyped m and an optional ref to top. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:a="urn:anytypes"
+           targetNamespace="urn:anytypes" elementFormDefault="qualified">
+  <xs:element name="top"/>
+
+  <xs:attribute name="n" type="xs:int"/>
+
+  <xs:element name="seq">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="e"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="shapes">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="one" type="xs:anyType"/>
+        <xs:element name="opt" minOccurs="0"/>
+        <xs:element name="many" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="k" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="once">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="a:top"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="maybe">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="a:top" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="tops">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="a:top" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="pick">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="e"/>
+        <xs:element name="f" maxOccurs="unbounded"/>
+        <xs:element name="g" type="xs:int"/>
+        <xs:element ref="a:top"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="B">
+    <xs:sequence>
+      <xs:any namespace="##any" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="R">
+    <xs:complexContent>
+      <xs:restriction base="a:B">
+        <xs:sequence>
+          <xs:element name="e1" minOccurs="0"/>
+        </xs:sequence>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:element name="doc">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="elem" type="a:R"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="Pair">
+    <xs:sequence>
+      <xs:element name="o" minOccurs="0"/>
+      <xs:element name="m" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element ref="a:top" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="nest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="p" type="a:Pair"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
