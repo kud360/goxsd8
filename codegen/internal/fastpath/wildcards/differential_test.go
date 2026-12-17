@@ -102,6 +102,13 @@ var outRows = []documentRow{
 	{`<out` + xsiBinding + `><before xsi:nil="true"/></out>`, "cvc-elt"},
 }
 
+// outHeld are out's documents codec.Decode decodes and DecodeOut leaves
+// undecided: a child naming free, which a strict wildcard's DecodeN does
+// not follow as a lax one's on xs:anyType does, a scope pin and no spec
+// rule (cvc-assess-elt clause 1 assesses a declared child strictly under
+// either).
+var outHeld = []string{`<out><free>t</free></out>`}
+
 // outValid and outInvalid are outRows' valid and invalid documents.
 const outValid, outInvalid = 9, 13
 
@@ -144,15 +151,21 @@ const wrapValid, wrapInvalid = 5, 5
 
 // laxRows are lax's documents, whose type's sequence holds one lax ##any
 // wildcard, matching before, after, nums, stamp, id and ids, a child naming no
-// top-level declaration held raw: the valid ones (codec ""), then the invalid
-// ones, each holding codec's first violation rule. Each guard row's comment
-// names the mutation of the committed xsd_fast_gen.go it fails under.
+// top-level declaration, or naming free, held raw: the valid ones (codec ""),
+// then the invalid ones, each holding codec's first violation rule. Each guard
+// row's comment names the mutation of the committed xsd_fast_gen.go it fails
+// under.
 var laxRows = []documentRow{
 	// A match, decided by decodeBefore as out's is.
 	{`<lax><before>x</before></lax>`, ""},
 	// A child naming no declaration, laxly assessed against xs:anyType
 	// (cvc-assess-elt clause 3.3, key-lva), held raw with its Text.
 	{`<lax><zzz>t</zzz></lax>`, ""},
+	// A child naming free, of xs:anyType, its governing declaration
+	// (key-governing-ed clause 3), held raw as one naming none: adding
+	// free to DecodeLax's raw case's refused list, the follow removed,
+	// leaves it undecided.
+	{`<lax><free>t</free></lax>`, ""},
 	// Its attributes and bindings held raw: k and p:k, which no top-level
 	// attribute declaration names, and xsi:schemaLocation, which the raw
 	// case passes over.
@@ -165,6 +178,27 @@ var laxRows = []documentRow{
 	// clause 8, cvc-type): dropping the XML Schema Instance namespace test
 	// from DecodeLax's raw case decides it.
 	{`<lax` + xsiBinding + ` xmlns:xs="http://www.w3.org/2001/XMLSchema"><zzz xsi:type="xs:int">x</zzz></lax>`, "cvc-type"},
+	// The same two attributes on free, the child a declaration governs:
+	// skipping the attribute test for a child naming free decides each.
+	{`<lax><free n="x"/></lax>`, "cvc-attribute"},
+	{`<lax` + xsiBinding + ` xmlns:xs="http://www.w3.org/2001/XMLSchema"><free xsi:type="xs:int">x</free></lax>`, "cvc-type"},
+	// A child naming abs, of {abstract} true (cvc-elt clause 2), and one
+	// naming fix, its content not its fixed {value constraint} (cvc-elt
+	// clause 5.2.2): dropping abs and fix from DecodeLax's raw case's
+	// refused list, as rawFollowed skipping admissible's Condition does,
+	// decides each.
+	{`<lax><abs/></lax>`, "cvc-elt"},
+	{`<lax><fix>w</fix></lax>`, "cvc-elt"},
+	// A child naming uq, whose unique's field selects k, an attribute no
+	// declaration governs, so of no governing type, on each x child
+	// (cvc-identity-constraint clause 3): a regression row, since DecodeLax
+	// holds a child's content as text only and leaves the x elements
+	// undecided whatever rawFollowed answers for uq.
+	{`<lax><uq><x k="1"/><x k="1"/></uq></lax>`, "cvc-identity-constraint"},
+	// free holding an element whose own assessment codec.Decode charges: a
+	// regression row, since DecodeLax holds a child's content as text only
+	// and leaves any element in it undecided whatever it names.
+	{`<lax><free><before><a/></before></free></lax>`, "cvc-type"},
 	// A complex-typed declaration, out, the child's governing one
 	// (key-governing-ed clause 3): dropping the declared names other than
 	// the matches' from the raw case's refused list decides it.
@@ -186,15 +220,17 @@ var laxRows = []documentRow{
 // laxHeld are lax's documents codec.Decode decodes and DecodeLax leaves
 // undecided: a child naming a complex-typed declaration, one holding an
 // element, one carrying a top-level attribute declaration's name, one
-// carrying xsi:nil, and one carrying an attribute in the XML Schema Instance
+// carrying xsi:nil, one carrying an attribute in the XML Schema Instance
 // namespace no declaration names, which narrowing DecodeLax's namespace test
-// to the declared xsi: names decides.
+// to the declared xsi: names decides, and free carrying a top-level
+// attribute declaration's name.
 var laxHeld = []string{
 	`<lax><out><before>x</before></out></lax>`,
 	`<lax><zzz><a/></zzz></lax>`,
 	`<lax><zzz n="1"/></lax>`,
 	`<lax` + xsiBinding + `><zzz xsi:nil="true"/></lax>`,
 	`<lax` + xsiBinding + `><zzz xsi:foo="1"/></lax>`,
+	`<lax><free n="1"/></lax>`,
 }
 
 // skipRows are skip's documents, whose type's sequence holds one skip
@@ -232,6 +268,17 @@ var undeclaredRows = []documentRow{
 	// admit (cvc-wildcard clause 2.2): dropping the declared names the
 	// Matcher does not attribute from the refused list decides it.
 	{`<undeclared><before>x</before></undeclared>`, "cvc-complex-content"},
+}
+
+// laxdefinedRows are laxdefined's documents, whose type's sequence holds one
+// lax wildcard admitting every name no top-level declaration has.
+var laxdefinedRows = []documentRow{
+	{`<laxdefined><zzz>t</zzz></laxdefined>`, ""},
+	// free, a declaration rawFollowed reports, which ##defined does not
+	// admit (cvc-wildcard clause 2.2): following a declaration the Matcher
+	// does not attribute, so that DecodeLaxdefined's raw case does not
+	// refuse free, decides it.
+	{`<laxdefined><free>t</free></laxdefined>`, "cvc-complex-content"},
 }
 
 // beforeRows, afterRows, numsRows and stampRows are the documents of the
@@ -304,17 +351,18 @@ func entryOf[T any](name string, decode func([]byte) (T, error), rows []document
 	}}
 }
 
-// entries are the ten entries, in the schema's declaration order.
+// entries are the eleven entries, in the schema's declaration order.
 var entries = []entry{
 	entryOf("before", DecodeBefore, beforeRows, 1, 1),
-	entryOf("out", DecodeOut, outRows, outValid, outInvalid),
+	entryOf("out", DecodeOut, outRows, outValid, outInvalid, outHeld...),
 	entryOf("picky", DecodePicky, pickyRows, pickyValid, pickyInvalid),
 	entryOf("after", DecodeAfter, afterRows, 1, 1),
 	entryOf("nums", DecodeNums, numsRows, 1, 1),
 	entryOf("stamp", DecodeStamp, stampRows, 1, 1),
-	entryOf("lax", DecodeLax, laxRows, 3, 10, laxHeld...),
+	entryOf("lax", DecodeLax, laxRows, 4, 16, laxHeld...),
 	entryOf("skip", DecodeSkip, skipRows, 2, 4, skipHeld...),
 	entryOf("undeclared", DecodeUndeclared, undeclaredRows, 1, 1),
+	entryOf("laxdefined", DecodeLaxdefined, laxdefinedRows, 1, 1),
 	entryOf("wrap", DecodeWrap, wrapRows, wrapValid, wrapInvalid),
 }
 

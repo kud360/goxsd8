@@ -14,7 +14,7 @@ import (
 	"slices"
 )
 
-// DecodeSeq is generated from element {urn:anytypes}seq declared at anytypes.xsd:21:3.
+// DecodeSeq is generated from element {urn:anytypes}seq declared at anytypes.xsd:34:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -65,7 +65,7 @@ func DecodeSeq(data []byte) (Seq, error) {
 	return v, nil
 }
 
-// DecodeShapes is generated from element {urn:anytypes}shapes declared at anytypes.xsd:29:3.
+// DecodeShapes is generated from element {urn:anytypes}shapes declared at anytypes.xsd:42:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -150,7 +150,7 @@ func DecodeShapes(data []byte) (Shapes, error) {
 	return v, nil
 }
 
-// DecodeOnce is generated from element {urn:anytypes}once declared at anytypes.xsd:40:3.
+// DecodeOnce is generated from element {urn:anytypes}once declared at anytypes.xsd:53:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -201,7 +201,7 @@ func DecodeOnce(data []byte) (Once, error) {
 	return v, nil
 }
 
-// DecodeMaybe is generated from element {urn:anytypes}maybe declared at anytypes.xsd:48:3.
+// DecodeMaybe is generated from element {urn:anytypes}maybe declared at anytypes.xsd:61:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -250,7 +250,7 @@ func DecodeMaybe(data []byte) (Maybe, error) {
 	return v, nil
 }
 
-// DecodeTops is generated from element {urn:anytypes}tops declared at anytypes.xsd:56:3.
+// DecodeTops is generated from element {urn:anytypes}tops declared at anytypes.xsd:69:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -301,7 +301,7 @@ func DecodeTops(data []byte) (Tops, error) {
 	return v, nil
 }
 
-// DecodePick is generated from element {urn:anytypes}pick declared at anytypes.xsd:64:3.
+// DecodePick is generated from element {urn:anytypes}pick declared at anytypes.xsd:77:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -401,7 +401,7 @@ func DecodePick(data []byte) (Pick, error) {
 	return v, nil
 }
 
-// DecodeDoc is generated from element {urn:anytypes}doc declared at anytypes.xsd:91:3.
+// DecodeDoc is generated from element {urn:anytypes}doc declared at anytypes.xsd:104:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -458,7 +458,7 @@ func DecodeDoc(data []byte) (Doc, error) {
 	return v, nil
 }
 
-// DecodeNest is generated from element {urn:anytypes}nest declared at anytypes.xsd:107:3.
+// DecodeNest is generated from element {urn:anytypes}nest declared at anytypes.xsd:120:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -757,8 +757,9 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 // Instance namespace but xsi:schemaLocation and xsi:noNamespaceSchemaLocation,
 // or one a top-level attribute declaration names, where an element in n has
 // the expanded name of a top-level element declaration, its governing one
-// (key-governing-ed clause 3), and where r faults, its caller then reading r
-// no further.
+// (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
+// doc, under "# The Emitter seam", does not hold raw, and where r faults, its
+// caller then reading r no further.
 func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 	var zero AnyType
 	for _, a := range n.Attributes() {
@@ -781,7 +782,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:anytypes", "top"}, {"urn:anytypes", "seq"}, {"urn:anytypes", "shapes"}, {"urn:anytypes", "once"}, {"urn:anytypes", "maybe"}, {"urn:anytypes", "tops"}, {"urn:anytypes", "pick"}, {"urn:anytypes", "doc"}, {"urn:anytypes", "nest"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:anytypes", "abs"}, {"urn:anytypes", "fix"}, {"urn:anytypes", "uq"}, {"urn:anytypes", "seq"}, {"urn:anytypes", "shapes"}, {"urn:anytypes", "once"}, {"urn:anytypes", "maybe"}, {"urn:anytypes", "tops"}, {"urn:anytypes", "pick"}, {"urn:anytypes", "doc"}, {"urn:anytypes", "nest"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)

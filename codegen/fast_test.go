@@ -3253,18 +3253,19 @@ func TestEmitFastImports(t *testing.T) {
 // each row's o, a sequence of one strict wildcard but in the last four rows,
 // under strict's backend gets its DecodeO, holding the row's lines and none
 // of its absent ones, type-checking with xsd_gen.go. A lax wildcard holds a
-// child no match names raw, refusing every top-level declaration's name, with
-// a match or none; on a named base it is decided as a strict one, its matches
-// alone; and a skip wildcard holds every child raw, with no match and no
-// refused name where its Matcher attributes every one. A match is a top-level
-// declaration the Matcher attributes to the wildcard, so the notQName row
-// holds no case for s; a list of xs:ID is a match, its decodeN a listRoot's;
-// a match's decodeN is reserved ahead of every staged function, so o's staged
-// function for q, whose candidate is decodeOQ, is decodeOQ2; and a match's
-// decodeN is rendered once however many entries reach it, so the rows whose
-// string or list declaration gets a root entry as well, ahead of o and behind
-// it, or which a second wrapper matches too, hold it once, the duplicate
-// failing the type check.
+// child no match names raw, refusing every top-level declaration's name but
+// one it attributes that rawFollowed reports, with a match or none; on a
+// named base it is decided as a strict one, its matches alone; and a skip
+// wildcard holds every child raw, with no match and no refused name where its
+// Matcher attributes every one. A match is a top-level declaration the
+// Matcher attributes to the wildcard, so the notQName row holds no case for
+// s; a list of xs:ID is a match, its decodeN a listRoot's; a match's decodeN
+// is reserved ahead of every staged function, so o's staged function for q,
+// whose candidate is decodeOQ, is decodeOQ2; and a match's decodeN is
+// rendered once however many entries reach it, so the rows whose string or
+// list declaration gets a root entry as well, ahead of o and behind it, or
+// which a second wrapper matches too, hold it once, the duplicate failing the
+// type check.
 func TestEmitFastWildcard(t *testing.T) {
 	const (
 		decode = "func DecodeO(data []byte) (O, error) {"

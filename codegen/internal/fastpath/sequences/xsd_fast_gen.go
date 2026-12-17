@@ -1324,8 +1324,9 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 // Instance namespace but xsi:schemaLocation and xsi:noNamespaceSchemaLocation,
 // or one a top-level attribute declaration names, where an element in n has
 // the expanded name of a top-level element declaration, its governing one
-// (key-governing-ed clause 3), and where r faults, its caller then reading r
-// no further.
+// (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
+// doc, under "# The Emitter seam", does not hold raw, and where r faults, its
+// caller then reading r no further.
 func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 	var zero AnyType
 	for _, a := range n.Attributes() {

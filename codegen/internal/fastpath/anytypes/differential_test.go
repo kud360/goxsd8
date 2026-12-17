@@ -58,13 +58,31 @@ var seqRows = []contentRow{
 	{`<e xsi:type="xs:int">x</e>`, "cvc-type"},
 	{`<e><x xsi:type="xs:int">x</x></e>`, "cvc-type"},
 	{`<e xsi:type="xs:anyType"/>`, "decline"},
+	// A descendant naming top, a declaration rawFollowed reports, held raw
+	// as one naming none: refusing every top-level declaration's name in
+	// rawContent, the follow removed, leaves each undecided.
+	{`<e><top/></e>`, ""},
+	{`<e><x><top>t</top></x></e>`, ""},
+	// A descendant naming abs, of {abstract} true (cvc-elt clause 2), and
+	// one naming fix, its content not its fixed {value constraint}
+	// (cvc-elt clause 5.2.2): rawFollowed skipping admissible's Condition
+	// decides each.
+	{`<e><abs/></e>`, "cvc-elt"},
+	{`<e><fix>w</fix></e>`, "cvc-elt"},
+	// A descendant naming uq, whose unique's field selects k, an attribute
+	// no declaration governs, so of no governing type, on each x child
+	// (cvc-identity-constraint clause 3): rawFollowed skipping the
+	// {identity-constraint definitions} test decides it.
+	{`<e><uq><x k="1"/><x k="1"/></uq></e>`, "cvc-identity-constraint"},
+	// A followed descendant holding an element naming seq, which is not
+	// followed and whose assessment codec.Decode charges: a followed
+	// element's content held without rawContent's name test decides it.
+	{`<e><top><seq/></top></e>`, "cvc-complex-content"},
 }
 
 // seqHeld are seq's contents codec.Decode decodes and DecodeSeq leaves
 // undecided.
 var seqHeld = []string{
-	`<e><top/></e>`,
-	`<e><x><top>t</top></x></e>`,
 	`<e a:n="1"/>`,
 	`<e><x a:n="1"/></e>`,
 	`<e><x xsi:nil="true"/></e>`,
@@ -198,7 +216,7 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []content
 
 // entries are the eight entries, in anytypes.xsd's order.
 var entries = []entry{
-	entryOf("seq", DecodeSeq, seqRows, 8, 9, seqHeld...),
+	entryOf("seq", DecodeSeq, seqRows, 10, 13, seqHeld...),
 	entryOf("shapes", DecodeShapes, shapesRows, 4, 4),
 	entryOf("once", DecodeOnce, onceRows, 1, 2),
 	entryOf("maybe", DecodeMaybe, maybeRows, 2, 1),
