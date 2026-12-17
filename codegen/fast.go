@@ -1503,7 +1503,7 @@ func (matchWildcard) isWildcardContent()            {}
 func (matchWildcard) holdsRaw() bool                { return true }
 func (c matchWildcard) reached(fastFunc) []function { return matchFunctions(c) }
 func (matchWildcard) site(xsd.QName) (elementSite, fastdecline.Condition) {
-	return elementSite{}, fastdecline.UniqueWildcard
+	return wildcardSite()
 }
 
 // laxWildcard is the wildcardContent of a lax wildcard anyTypeBased reports,
@@ -1526,7 +1526,7 @@ func (laxWildcard) isWildcardContent()            {}
 func (laxWildcard) holdsRaw() bool                { return true }
 func (c laxWildcard) reached(fastFunc) []function { return matchFunctions(c) }
 func (laxWildcard) site(xsd.QName) (elementSite, fastdecline.Condition) {
-	return elementSite{}, fastdecline.UniqueWildcard
+	return wildcardSite()
 }
 
 // skipWildcard is the wildcardContent of a skip wildcard, whose DecodeN holds
@@ -1544,6 +1544,11 @@ func (skipWildcard) isWildcardContent()            {}
 func (skipWildcard) holdsRaw() bool                { return true }
 func (c skipWildcard) reached(fastFunc) []function { return matchFunctions(c) }
 func (skipWildcard) site(xsd.QName) (elementSite, fastdecline.Condition) {
+	return wildcardSite()
+}
+
+// wildcardSite answers UniqueWildcard, the site of every wildcardContent arm.
+func wildcardSite() (elementSite, fastdecline.Condition) {
 	return elementSite{}, fastdecline.UniqueWildcard
 }
 
