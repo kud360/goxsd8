@@ -540,10 +540,11 @@ func whiteSpaceOnly(data string) bool {
 `
 
 // rawElementSource is the start of the raw hold the DecodeN of each
-// wildcardContent makes of its child, formatted with the names the walk
-// claimed for AnyElement, AnyAttribute and AnyNamespace, in that order: the
-// fields codec.Decode fills from the start tag of a wildcard's child, read as
-// codec's rawShape.readContent and rawNamespaces read them.
+// wildcardContent makes of its child, and rawContent of each element it holds,
+// formatted with the names the walk claimed for AnyElement, AnyAttribute and
+// AnyNamespace, in that order: the fields codec.Decode fills from the start
+// tag of a wildcard's child, read as codec's rawShape.readContent and
+// rawNamespaces read them.
 const rawElementSource = `
 // rawElement returns the %[1]s holding the start tag n raw, as codec.Decode
 // holds a wildcard's child and package github.com/kud360/goxsd8/codegen's doc
