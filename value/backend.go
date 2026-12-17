@@ -87,10 +87,10 @@ type Mapping struct {
 	// error is not a validity verdict — see the [Mapping] doc.
 	Canonical func(v Value) (string, error)
 	// Emitter, when non-nil, is the source of generated fast functions
-	// equivalent to Parse and to Canonical (see [Emitter]); nil means codegen
-	// emits neither for this mapping. It is bound to this Parse and this
-	// Canonical: a Mapping built by copying another and replacing either must
-	// drop or replace Emitter.
+	// equivalent to Parse and to Canonical (see [Emitter] and
+	// [ScopedEmitter]); nil means codegen emits neither for this mapping. It
+	// is bound to this Parse and this Canonical: a Mapping built by copying
+	// another and replacing either must drop or replace Emitter.
 	Emitter Emitter
 }
 
@@ -115,8 +115,8 @@ type Emitter interface {
 	// conversion fault is a plain error. For target string, ok true also
 	// states that Canonical renders the value Parse maps any lexical it
 	// accepts as that lexical. The function receives no [Context], so the
-	// Mapping of a context-dependent type (QName, NOTATION) carries no
-	// Emitter.
+	// Emitter of a context-dependent type's Mapping (QName, NOTATION)
+	// answers ok false for every target, and emits only by [ScopedEmitter].
 	Emit(target reflect.Type) (fn string, imports []string, ok bool)
 	// EmitAppend is Emit for a function literal of type func(dst []byte, v T)
 	// []byte. The function appends to dst the lexical Canonical renders for
@@ -126,6 +126,20 @@ type Emitter interface {
 	// checks no facet and cannot fail: a value a type's facets exclude is its
 	// caller's to decline before calling it.
 	EmitAppend(target reflect.Type) (fn string, imports []string, ok bool)
+}
+
+// ScopedEmitter is the capability of an [Emitter] whose Mapping's Parse reads
+// its [Context]: a context-dependent type's (QName, NOTATION). Package codegen
+// asks for it by a type assertion on [Mapping.Emitter].
+type ScopedEmitter interface {
+	// EmitScoped is Emit for a function literal of type func(lexical []byte,
+	// lookup func(prefix string) (space string, ok bool)) (T, error), T being
+	// target, keeping Emit's contract on each lexical with Parse called under
+	// a Context whose LookupNamespace answers as lookup does, lookup
+	// answering as [Context]'s LookupNamespace states. The function takes a
+	// func and not a [Context], since package codegen's doc, under "The
+	// Emitter seam", admits no function that imports this package.
+	EmitScoped(target reflect.Type) (fn string, imports []string, ok bool)
 }
 
 // Backend supplies the lexical↔value mappings for builtin types. A backend

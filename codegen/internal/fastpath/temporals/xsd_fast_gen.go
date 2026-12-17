@@ -22,7 +22,7 @@ import (
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeTime(data []byte) (Time, error) {
 	var zero Time
-	lexical, _, ok := rootContent(data, "urn:temporals", "time")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "time")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -47,7 +47,7 @@ func decodeTime(lexical []byte) (Time, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDate2(data []byte) (Date2, error) {
 	var zero Date2
-	lexical, _, ok := rootContent(data, "urn:temporals", "date")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "date")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -73,7 +73,7 @@ func decodeDate2(lexical []byte) (Date2, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeInstant(data []byte) (Instant, error) {
 	var zero Instant
-	lexical, _, ok := rootContent(data, "urn:temporals", "instant")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "instant")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -100,7 +100,7 @@ func decodeInstant(lexical []byte) (Instant, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeClock(data []byte) (Clock, error) {
 	var zero Clock
-	lexical, _, ok := rootContent(data, "urn:temporals", "clock")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "clock")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -126,7 +126,7 @@ func decodeClock(lexical []byte) (Clock, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeYearMonth(data []byte) (YearMonth, error) {
 	var zero YearMonth
-	lexical, _, ok := rootContent(data, "urn:temporals", "yearMonth")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "yearMonth")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -153,7 +153,7 @@ func decodeYearMonth(lexical []byte) (YearMonth, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeYear(data []byte) (Year, error) {
 	var zero Year
-	lexical, _, ok := rootContent(data, "urn:temporals", "year")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "year")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -179,7 +179,7 @@ func decodeYear(lexical []byte) (Year, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeMonthDay(data []byte) (MonthDay, error) {
 	var zero MonthDay
-	lexical, _, ok := rootContent(data, "urn:temporals", "monthDay")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "monthDay")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -206,7 +206,7 @@ func decodeMonthDay(lexical []byte) (MonthDay, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDay(data []byte) (Day, error) {
 	var zero Day
-	lexical, _, ok := rootContent(data, "urn:temporals", "day")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "day")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -232,7 +232,7 @@ func decodeDay(lexical []byte) (Day, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeMonth(data []byte) (Month, error) {
 	var zero Month
-	lexical, _, ok := rootContent(data, "urn:temporals", "month")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "month")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -259,7 +259,7 @@ func decodeMonth(lexical []byte) (Month, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoned(data []byte) (Zoned, error) {
 	var zero Zoned
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoned")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoned")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -286,7 +286,7 @@ func decodeZoned(lexical []byte) (Zoned, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDates(data []byte) (Dates, error) {
 	var zero Dates
-	lexical, _, ok := rootContent(data, "urn:temporals", "dates")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "dates")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -319,7 +319,7 @@ func decodeDates(lexical []byte) (Dates, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeYears(data []byte) (Years, error) {
 	var zero Years
-	lexical, _, ok := rootContent(data, "urn:temporals", "years")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "years")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -466,7 +466,7 @@ func DecodeWindow(data []byte) (Window, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNoonMinInclusive(data []byte) (NoonMinInclusive, error) {
 	var zero NoonMinInclusive
-	lexical, _, ok := rootContent(data, "urn:temporals", "noonMinInclusive")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "noonMinInclusive")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -505,7 +505,7 @@ func decodeNoonMinInclusive(lexical []byte) (NoonMinInclusive, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNoonMinExclusive(data []byte) (NoonMinExclusive, error) {
 	var zero NoonMinExclusive
-	lexical, _, ok := rootContent(data, "urn:temporals", "noonMinExclusive")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "noonMinExclusive")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -544,7 +544,7 @@ func decodeNoonMinExclusive(lexical []byte) (NoonMinExclusive, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNoonMaxInclusive(data []byte) (NoonMaxInclusive, error) {
 	var zero NoonMaxInclusive
-	lexical, _, ok := rootContent(data, "urn:temporals", "noonMaxInclusive")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "noonMaxInclusive")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -583,7 +583,7 @@ func decodeNoonMaxInclusive(lexical []byte) (NoonMaxInclusive, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNoonMaxExclusive(data []byte) (NoonMaxExclusive, error) {
 	var zero NoonMaxExclusive
-	lexical, _, ok := rootContent(data, "urn:temporals", "noonMaxExclusive")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "noonMaxExclusive")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -622,7 +622,7 @@ func decodeNoonMaxExclusive(lexical []byte) (NoonMaxExclusive, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLocalMinInclusive(data []byte) (LocalMinInclusive, error) {
 	var zero LocalMinInclusive
-	lexical, _, ok := rootContent(data, "urn:temporals", "localMinInclusive")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "localMinInclusive")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -661,7 +661,7 @@ func decodeLocalMinInclusive(lexical []byte) (LocalMinInclusive, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLocalMinExclusive(data []byte) (LocalMinExclusive, error) {
 	var zero LocalMinExclusive
-	lexical, _, ok := rootContent(data, "urn:temporals", "localMinExclusive")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "localMinExclusive")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -700,7 +700,7 @@ func decodeLocalMinExclusive(lexical []byte) (LocalMinExclusive, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLocalMaxInclusive(data []byte) (LocalMaxInclusive, error) {
 	var zero LocalMaxInclusive
-	lexical, _, ok := rootContent(data, "urn:temporals", "localMaxInclusive")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "localMaxInclusive")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -739,7 +739,7 @@ func decodeLocalMaxInclusive(lexical []byte) (LocalMaxInclusive, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLocalMaxExclusive(data []byte) (LocalMaxExclusive, error) {
 	var zero LocalMaxExclusive
-	lexical, _, ok := rootContent(data, "urn:temporals", "localMaxExclusive")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "localMaxExclusive")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -778,7 +778,7 @@ func decodeLocalMaxExclusive(lexical []byte) (LocalMaxExclusive, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeFarPast(data []byte) (FarPast, error) {
 	var zero FarPast
-	lexical, _, ok := rootContent(data, "urn:temporals", "farPast")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "farPast")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -817,7 +817,7 @@ func decodeFarPast(lexical []byte) (FarPast, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeSinceMillennium(data []byte) (SinceMillennium, error) {
 	var zero SinceMillennium
-	lexical, _, ok := rootContent(data, "urn:temporals", "sinceMillennium")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "sinceMillennium")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -856,7 +856,7 @@ func decodeSinceMillennium(lexical []byte) (SinceMillennium, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeSinceYearZero(data []byte) (SinceYearZero, error) {
 	var zero SinceYearZero
-	lexical, _, ok := rootContent(data, "urn:temporals", "sinceYearZero")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "sinceYearZero")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -895,7 +895,7 @@ func decodeSinceYearZero(lexical []byte) (SinceYearZero, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeUntilMillennium(data []byte) (UntilMillennium, error) {
 	var zero UntilMillennium
-	lexical, _, ok := rootContent(data, "urn:temporals", "untilMillennium")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "untilMillennium")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -934,7 +934,7 @@ func decodeUntilMillennium(lexical []byte) (UntilMillennium, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeOffice(data []byte) (Office, error) {
 	var zero Office
-	lexical, _, ok := rootContent(data, "urn:temporals", "office")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "office")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -979,7 +979,7 @@ func decodeOffice(lexical []byte) (Office, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeQuarter(data []byte) (Quarter, error) {
 	var zero Quarter
-	lexical, _, ok := rootContent(data, "urn:temporals", "quarter")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "quarter")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1024,7 +1024,7 @@ func decodeQuarter(lexical []byte) (Quarter, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeCentury(data []byte) (Century, error) {
 	var zero Century
-	lexical, _, ok := rootContent(data, "urn:temporals", "century")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "century")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1069,7 +1069,7 @@ func decodeCentury(lexical []byte) (Century, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeSpring(data []byte) (Spring, error) {
 	var zero Spring
-	lexical, _, ok := rootContent(data, "urn:temporals", "spring")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "spring")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1114,7 +1114,7 @@ func decodeSpring(lexical []byte) (Spring, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodePayday(data []byte) (Payday, error) {
 	var zero Payday
-	lexical, _, ok := rootContent(data, "urn:temporals", "payday")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "payday")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1153,7 +1153,7 @@ func decodePayday(lexical []byte) (Payday, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeWinter(data []byte) (Winter, error) {
 	var zero Winter
-	lexical, _, ok := rootContent(data, "urn:temporals", "winter")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "winter")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1192,7 +1192,7 @@ func decodeWinter(lexical []byte) (Winter, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDeadlines(data []byte) (Deadlines, error) {
 	var zero Deadlines
-	lexical, _, ok := rootContent(data, "urn:temporals", "deadlines")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "deadlines")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1296,7 +1296,7 @@ func DecodeSchedule(data []byte) (Schedule, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNoonEnumeration(data []byte) (NoonEnumeration, error) {
 	var zero NoonEnumeration
-	lexical, _, ok := rootContent(data, "urn:temporals", "noonEnumeration")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "noonEnumeration")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1337,7 +1337,7 @@ func decodeNoonEnumeration(lexical []byte) (NoonEnumeration, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZuluNoon(data []byte) (ZuluNoon, error) {
 	var zero ZuluNoon
-	lexical, _, ok := rootContent(data, "urn:temporals", "zuluNoon")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zuluNoon")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1378,7 +1378,7 @@ func decodeZuluNoon(lexical []byte) (ZuluNoon, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeHoliday(data []byte) (Holiday, error) {
 	var zero Holiday
-	lexical, _, ok := rootContent(data, "urn:temporals", "holiday")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "holiday")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1419,7 +1419,7 @@ func decodeHoliday(lexical []byte) (Holiday, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeBell(data []byte) (Bell, error) {
 	var zero Bell
-	lexical, _, ok := rootContent(data, "urn:temporals", "bell")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "bell")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1460,7 +1460,7 @@ func decodeBell(lexical []byte) (Bell, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeTerm(data []byte) (Term, error) {
 	var zero Term
-	lexical, _, ok := rootContent(data, "urn:temporals", "term")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "term")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1501,7 +1501,7 @@ func decodeTerm(lexical []byte) (Term, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeEra(data []byte) (Era, error) {
 	var zero Era
-	lexical, _, ok := rootContent(data, "urn:temporals", "era")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "era")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1548,7 +1548,7 @@ func decodeEra(lexical []byte) (Era, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeBirthday(data []byte) (Birthday, error) {
 	var zero Birthday
-	lexical, _, ok := rootContent(data, "urn:temporals", "birthday")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "birthday")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1589,7 +1589,7 @@ func decodeBirthday(lexical []byte) (Birthday, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeIdes(data []byte) (Ides, error) {
 	var zero Ides
-	lexical, _, ok := rootContent(data, "urn:temporals", "ides")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "ides")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1630,7 +1630,7 @@ func decodeIdes(lexical []byte) (Ides, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeHarvest(data []byte) (Harvest, error) {
 	var zero Harvest
-	lexical, _, ok := rootContent(data, "urn:temporals", "harvest")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "harvest")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1675,7 +1675,7 @@ func decodeHarvest(lexical []byte) (Harvest, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLocalNewYear(data []byte) (LocalNewYear, error) {
 	var zero LocalNewYear
-	lexical, _, ok := rootContent(data, "urn:temporals", "localNewYear")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "localNewYear")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1716,7 +1716,7 @@ func decodeLocalNewYear(lexical []byte) (LocalNewYear, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeMeetings(data []byte) (Meetings, error) {
 	var zero Meetings
-	lexical, _, ok := rootContent(data, "urn:temporals", "meetings")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "meetings")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1781,7 +1781,7 @@ func decodeMeetings(lexical []byte) (Meetings, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeEras(data []byte) (Eras, error) {
 	var zero Eras
-	lexical, _, ok := rootContent(data, "urn:temporals", "eras")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "eras")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1844,7 +1844,7 @@ func decodeEras(lexical []byte) (Eras, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodePlainDays(data []byte) (PlainDays, error) {
 	var zero PlainDays
-	lexical, _, ok := rootContent(data, "urn:temporals", "plainDays")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "plainDays")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -1978,7 +1978,7 @@ func DecodeAgenda(data []byte) (Agenda, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStamp(data []byte) (Stamp, error) {
 	var zero Stamp
-	lexical, _, ok := rootContent(data, "urn:temporals", "stamp")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "stamp")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2015,7 +2015,7 @@ func decodeStamp(lexical []byte) (Stamp, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStamps(data []byte) (Stamps, error) {
 	var zero Stamps
-	lexical, _, ok := rootContent(data, "urn:temporals", "stamps")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "stamps")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2119,7 +2119,7 @@ func DecodeStamped(data []byte) (Stamped, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeShift(data []byte) (Shift, error) {
 	var zero Shift
-	lexical, _, ok := rootContent(data, "urn:temporals", "shift")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "shift")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2177,7 +2177,7 @@ func decodeShift(lexical []byte) (Shift, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeShifts(data []byte) (Shifts, error) {
 	var zero Shifts
-	lexical, _, ok := rootContent(data, "urn:temporals", "shifts")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "shifts")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2281,7 +2281,7 @@ func DecodeRota(data []byte) (Rota, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStampFrom(data []byte) (StampFrom, error) {
 	var zero StampFrom
-	lexical, _, ok := rootContent(data, "urn:temporals", "stampFrom")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "stampFrom")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2327,7 +2327,7 @@ func decodeStampFrom(lexical []byte) (StampFrom, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStampAfter(data []byte) (StampAfter, error) {
 	var zero StampAfter
-	lexical, _, ok := rootContent(data, "urn:temporals", "stampAfter")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "stampAfter")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2373,7 +2373,7 @@ func decodeStampAfter(lexical []byte) (StampAfter, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStampUntil(data []byte) (StampUntil, error) {
 	var zero StampUntil
-	lexical, _, ok := rootContent(data, "urn:temporals", "stampUntil")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "stampUntil")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2419,7 +2419,7 @@ func decodeStampUntil(lexical []byte) (StampUntil, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStampNewYear(data []byte) (StampNewYear, error) {
 	var zero StampNewYear
-	lexical, _, ok := rootContent(data, "urn:temporals", "stampNewYear")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "stampNewYear")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2467,7 +2467,7 @@ func decodeStampNewYear(lexical []byte) (StampNewYear, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStampZulu(data []byte) (StampZulu, error) {
 	var zero StampZulu
-	lexical, _, ok := rootContent(data, "urn:temporals", "stampZulu")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "stampZulu")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2508,7 +2508,7 @@ func decodeStampZulu(lexical []byte) (StampZulu, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStampOnes(data []byte) (StampOnes, error) {
 	var zero StampOnes
-	lexical, _, ok := rootContent(data, "urn:temporals", "stampOnes")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "stampOnes")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2549,7 +2549,7 @@ func decodeStampOnes(lexical []byte) (StampOnes, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneRequiredDateTime(data []byte) (ZoneRequiredDateTime, error) {
 	var zero ZoneRequiredDateTime
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredDateTime")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneRequiredDateTime")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2586,7 +2586,7 @@ func decodeZoneRequiredDateTime(lexical []byte) (ZoneRequiredDateTime, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneProhibitedDateTime(data []byte) (ZoneProhibitedDateTime, error) {
 	var zero ZoneProhibitedDateTime
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedDateTime")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedDateTime")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2623,7 +2623,7 @@ func decodeZoneProhibitedDateTime(lexical []byte) (ZoneProhibitedDateTime, error
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneRequiredDateTimes(data []byte) (ZoneRequiredDateTimes, error) {
 	var zero ZoneRequiredDateTimes
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredDateTimes")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneRequiredDateTimes")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2656,7 +2656,7 @@ func decodeZoneRequiredDateTimes(lexical []byte) (ZoneRequiredDateTimes, error) 
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneProhibitedDateTimes(data []byte) (ZoneProhibitedDateTimes, error) {
 	var zero ZoneProhibitedDateTimes
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedDateTimes")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedDateTimes")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2774,7 +2774,7 @@ func DecodeAppointment(data []byte) (Appointment, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneRequiredTime(data []byte) (ZoneRequiredTime, error) {
 	var zero ZoneRequiredTime
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredTime")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneRequiredTime")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2811,7 +2811,7 @@ func decodeZoneRequiredTime(lexical []byte) (ZoneRequiredTime, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneProhibitedTime(data []byte) (ZoneProhibitedTime, error) {
 	var zero ZoneProhibitedTime
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedTime")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedTime")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2848,7 +2848,7 @@ func decodeZoneProhibitedTime(lexical []byte) (ZoneProhibitedTime, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneRequiredDate(data []byte) (ZoneRequiredDate, error) {
 	var zero ZoneRequiredDate
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredDate")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneRequiredDate")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2885,7 +2885,7 @@ func decodeZoneRequiredDate(lexical []byte) (ZoneRequiredDate, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneProhibitedDate(data []byte) (ZoneProhibitedDate, error) {
 	var zero ZoneProhibitedDate
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedDate")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedDate")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2922,7 +2922,7 @@ func decodeZoneProhibitedDate(lexical []byte) (ZoneProhibitedDate, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneRequiredGYearMonth(data []byte) (ZoneRequiredGYearMonth, error) {
 	var zero ZoneRequiredGYearMonth
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGYearMonth")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGYearMonth")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2959,7 +2959,7 @@ func decodeZoneRequiredGYearMonth(lexical []byte) (ZoneRequiredGYearMonth, error
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneProhibitedGYearMonth(data []byte) (ZoneProhibitedGYearMonth, error) {
 	var zero ZoneProhibitedGYearMonth
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGYearMonth")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGYearMonth")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -2996,7 +2996,7 @@ func decodeZoneProhibitedGYearMonth(lexical []byte) (ZoneProhibitedGYearMonth, e
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneRequiredGYear(data []byte) (ZoneRequiredGYear, error) {
 	var zero ZoneRequiredGYear
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGYear")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGYear")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -3033,7 +3033,7 @@ func decodeZoneRequiredGYear(lexical []byte) (ZoneRequiredGYear, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneProhibitedGYear(data []byte) (ZoneProhibitedGYear, error) {
 	var zero ZoneProhibitedGYear
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGYear")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGYear")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -3070,7 +3070,7 @@ func decodeZoneProhibitedGYear(lexical []byte) (ZoneProhibitedGYear, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneRequiredGMonthDay(data []byte) (ZoneRequiredGMonthDay, error) {
 	var zero ZoneRequiredGMonthDay
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGMonthDay")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGMonthDay")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -3107,7 +3107,7 @@ func decodeZoneRequiredGMonthDay(lexical []byte) (ZoneRequiredGMonthDay, error) 
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneProhibitedGMonthDay(data []byte) (ZoneProhibitedGMonthDay, error) {
 	var zero ZoneProhibitedGMonthDay
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGMonthDay")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGMonthDay")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -3144,7 +3144,7 @@ func decodeZoneProhibitedGMonthDay(lexical []byte) (ZoneProhibitedGMonthDay, err
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneRequiredGDay(data []byte) (ZoneRequiredGDay, error) {
 	var zero ZoneRequiredGDay
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGDay")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGDay")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -3181,7 +3181,7 @@ func decodeZoneRequiredGDay(lexical []byte) (ZoneRequiredGDay, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneProhibitedGDay(data []byte) (ZoneProhibitedGDay, error) {
 	var zero ZoneProhibitedGDay
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGDay")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGDay")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -3218,7 +3218,7 @@ func decodeZoneProhibitedGDay(lexical []byte) (ZoneProhibitedGDay, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneRequiredGMonth(data []byte) (ZoneRequiredGMonth, error) {
 	var zero ZoneRequiredGMonth
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGMonth")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneRequiredGMonth")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -3255,7 +3255,7 @@ func decodeZoneRequiredGMonth(lexical []byte) (ZoneRequiredGMonth, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneProhibitedGMonth(data []byte) (ZoneProhibitedGMonth, error) {
 	var zero ZoneProhibitedGMonth
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGMonth")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneProhibitedGMonth")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -3292,7 +3292,7 @@ func decodeZoneProhibitedGMonth(lexical []byte) (ZoneProhibitedGMonth, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneEnumeration(data []byte) (ZoneEnumeration, error) {
 	var zero ZoneEnumeration
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneEnumeration")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneEnumeration")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -3339,7 +3339,7 @@ func decodeZoneEnumeration(lexical []byte) (ZoneEnumeration, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneThenBound(data []byte) (ZoneThenBound, error) {
 	var zero ZoneThenBound
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneThenBound")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneThenBound")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -3384,7 +3384,7 @@ func decodeZoneThenBound(lexical []byte) (ZoneThenBound, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeBoundThenZone(data []byte) (BoundThenZone, error) {
 	var zero BoundThenZone
-	lexical, _, ok := rootContent(data, "urn:temporals", "boundThenZone")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "boundThenZone")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -3429,7 +3429,7 @@ func decodeBoundThenZone(lexical []byte) (BoundThenZone, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeZoneBetween(data []byte) (ZoneBetween, error) {
 	var zero ZoneBetween
-	lexical, _, ok := rootContent(data, "urn:temporals", "zoneBetween")
+	lexical, _, _, ok := rootContent(data, "urn:temporals", "zoneBetween")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -5207,30 +5207,30 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 	return true
 }
 
-// rootContent returns the character content of data's document element, and
-// the Reader that read data to its end, ok true, when data is a well-formed
-// document whose document element has the expanded name {space}local (cvc-elt
-// clause 1), carries no attribute but xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation, so neither xsi:nil nor xsi:type (cvc-elt
-// clauses 3 and 4, cvc-type clause 3.1.1), and holds no element (cvc-type
-// clause 3.1.2); ok is false for any other data.
-func rootContent(data []byte, space, local string) (content []byte, r *xmltree.Reader, ok bool) {
+// rootContent returns the character content of data's document element, its
+// start tag and the Reader that read data to its end, ok true, when data is a
+// well-formed document whose document element has the expanded name
+// {space}local (cvc-elt clause 1), carries no attribute but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil
+// nor xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
+// element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
 	r = xmltree.NewReader("", bytes.NewReader(data))
 	inRoot := false
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
-			return content, r, true
+			return content, root, r, true
 		}
 		if err != nil {
-			return nil, nil, false
+			return nil, nil, nil, false
 		}
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			if inRoot || !admitted(n, space, local) {
-				return nil, nil, false
+				return nil, nil, nil, false
 			}
-			inRoot = true
+			root, inRoot = n, true
 		case *xmltree.CharData:
 			if inRoot {
 				content = append(content, n.Data()...)

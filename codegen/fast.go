@@ -486,30 +486,30 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 // rootContentSource is the document stage of each Decode function of a
 // simpleRoot, a listRoot or a unionRoot, which runs ahead of its decodeN.
 const rootContentSource = `
-// rootContent returns the character content of data's document element, and
-// the Reader that read data to its end, ok true, when data is a well-formed
-// document whose document element has the expanded name {space}local (cvc-elt
-// clause 1), carries no attribute but xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation, so neither xsi:nil nor xsi:type (cvc-elt
-// clauses 3 and 4, cvc-type clause 3.1.1), and holds no element (cvc-type
-// clause 3.1.2); ok is false for any other data.
-func rootContent(data []byte, space, local string) (content []byte, r *xmltree.Reader, ok bool) {
+// rootContent returns the character content of data's document element, its
+// start tag and the Reader that read data to its end, ok true, when data is a
+// well-formed document whose document element has the expanded name
+// {space}local (cvc-elt clause 1), carries no attribute but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil
+// nor xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
+// element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
 	r = xmltree.NewReader("", bytes.NewReader(data))
 	inRoot := false
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
-			return content, r, true
+			return content, root, r, true
 		}
 		if err != nil {
-			return nil, nil, false
+			return nil, nil, nil, false
 		}
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			if inRoot || !admitted(n, space, local) {
-				return nil, nil, false
+				return nil, nil, nil, false
 			}
-			inRoot = true
+			root, inRoot = n, true
 		case *xmltree.CharData:
 			if inRoot {
 				content = append(content, n.Data()...)
@@ -732,7 +732,7 @@ type entryContent interface {
 	isEntryContent()
 }
 
-// usesFunctions returns the Emit function of each of uses' leaves, in order.
+// usesFunctions returns the function of each of uses' leaves, in order.
 func usesFunctions(uses []attributeUse) []function {
 	fns := make([]function, len(uses))
 	for i, u := range uses {
@@ -761,7 +761,7 @@ func (simpleRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
 	return elementSite{particle: particle{name: name}}, 0
 }
 
-// reached returns c's leaf's Emit function, then its EmitAppend function where
+// reached returns c's leaf's function, then its EmitAppend function where
 // rootAppends gives f an AppendN.
 func (c simpleRoot) reached(f fastFunc) []function {
 	if _, ok := f.rootAppends(c); ok {
@@ -811,7 +811,7 @@ func (listRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
 	return elementSite{particle: particle{name: name}}, 0
 }
 
-// reached returns c's item's Emit function.
+// reached returns c's item's leaf's function.
 func (c listRoot) reached(fastFunc) []function {
 	return []function{c.item.leaf.function}
 }
@@ -1283,8 +1283,8 @@ func (c elementOnly) site(name xsd.QName) (elementSite, fastdecline.Condition) {
 	return elementSite{particle: particle{name: name}, complex: true, uses: c.uses, wildcard: c.wildcard != nil, children: children}, 0
 }
 
-// reached returns, as DecodeN calls them, the Emit function of each of c's
-// uses' leaves, then of each of its attributeWildcard's matches' leaves, then
+// reached returns, as DecodeN calls them, the function of each of c's uses'
+// leaves, then of each of its attributeWildcard's matches' leaves, then
 // of each particle's, a nestedContent's particles' before its uses', and
 // then, where appends gives f an AppendN, the EmitAppend function of its
 // attribute use's leaf and then of its particle's, each where it carries one:
@@ -1304,8 +1304,8 @@ func (c elementOnly) reached(f fastFunc) []function {
 	return fns
 }
 
-// childFunctions returns fns followed by the Emit function of each of
-// children's leaves, as a decode function calls them: a leafChild's own, and
+// childFunctions returns fns followed by the function of each of children's
+// leaves, as a decode function calls them: a leafChild's own, and
 // a nestedChild's nestedContent's particles' before its uses'. elementChild
 // and nestedVariety are closed sums, so the switch and the assertion are
 // STYLE T2's sealed-sum exception.
@@ -1386,8 +1386,8 @@ func (c choiceContent) children() []elementChild {
 	return children
 }
 
-// reached returns, as DecodeN calls them, the Emit function of each of c's
-// uses' leaves, then of each alternative's, as childFunctions lists them; a
+// reached returns, as DecodeN calls them, the function of each of c's uses'
+// leaves, then of each alternative's, as childFunctions lists them; a
 // choiceContent gets no AppendN.
 func (c choiceContent) reached(fastFunc) []function {
 	return childFunctions(usesFunctions(c.attributeUses()), c.children())
@@ -1414,7 +1414,7 @@ func (c emptyContent) site(name xsd.QName) (elementSite, fastdecline.Condition) 
 	return elementSite{particle: particle{name: name}, complex: true, uses: c.uses, wildcard: c.wildcard != nil}, 0
 }
 
-// reached returns the Emit function of each of c's uses' leaves, then of each
+// reached returns the function of each of c's uses' leaves, then of each
 // of its attributeWildcard's matches' leaves.
 func (c emptyContent) reached(fastFunc) []function {
 	return append(usesFunctions(c.uses), c.wildcard.functions()...)
@@ -1725,7 +1725,8 @@ type function struct {
 
 // leaf is one Emitter's functions for one target.
 type leaf struct {
-	// function is the Emitter's Emit function.
+	// function is the Emitter's Emit function, or, where scoped, its
+	// EmitScoped function.
 	function
 	// target is the Go type that function returns.
 	target reflect.Type
@@ -1743,10 +1744,53 @@ type leaf struct {
 	appends *function
 }
 
+// scoped reports whether l's function is the Emitter's EmitScoped function,
+// which takes, after the lexical, the lookup of the namespace bindings in
+// scope where the lexical occurs (value.ScopedEmitter, Datatypes §3.3.18,
+// §3.3.19): whether target is xs:QName's datatype struct, which xs:NOTATION
+// shares and no other Atomic's is.
+func (l leaf) scoped() bool {
+	t, _ := goshape.AtomicQName.Struct()
+	return l.target == t
+}
+
 // datatypeStruct reports whether l's target is a datatype struct: the one
 // target whose declared type goSource does not spell.
 func (l leaf) datatypeStruct() bool {
 	return l.declared != goSource(l.target)
+}
+
+// lookupParameter is the parameter after the lexical of each function mapping
+// a scoped leaf's lexical: the signature value.ScopedEmitter's EmitScoped
+// function takes it in.
+const lookupParameter = "lookup func(prefix string) (space string, ok bool)"
+
+// parameters renders the parameters of a function mapping a lexical through
+// l, the Emitter's function or a chain or list of it: the lexical, and, where
+// l is scoped, lookupParameter.
+func (l leaf) parameters() string {
+	if !l.scoped() {
+		return "lexical []byte"
+	}
+	return "lexical []byte, " + lookupParameter
+}
+
+// call renders the call of fn, a function whose parameters l's parameters
+// renders, on lexical, passing lookup, the bindings in scope at the element
+// holding the lexical (Datatypes §3.3.18), where l is scoped.
+//
+// GAP(xml): each lookup a call passes is an element's LookupPrefix, the
+// namespace bindings the Reader reports, which hold no namespace declaration
+// an attribute default of the DOCTYPE supplies (package
+// github.com/kud360/goxsd8/parser/xmltree's doc), so a lexical whose prefix
+// such a default alone binds is rejected and its document left undecided,
+// where codec.Decode, reading the same Reader, charges it cvc-datatype-valid
+// (#2073).
+func (l leaf) call(fn, lexical, lookup string) string {
+	if !l.scoped() {
+		return fn + "(" + lexical + ")"
+	}
+	return fn + "(" + lexical + ", " + lookup + ")"
 }
 
 // chainStages is the stages a leafStages chains around its leaf: an
@@ -2534,11 +2578,11 @@ func init() {
 // Condition, once each Emitter function that imports a path of a package name
 // another path holds counts as one its Emitter does not emit, as the package
 // doc's "# The Emitter seam" states; *reached holds the functions the fast
-// functions admitted before decl reach, and admitted extends it by decl's.
-// It asks fastFunction again, with e.withheld holding one more such
-// function, until the fast function it gives reaches none, it gives none or
-// the seam's bound on asking again is met, so each consequence is the one that
-// function's Emitter answering ok false for it has (emittedLeaf): an Emit
+// functions admitted before decl reach, and admitted extends it by decl's. It
+// asks fastFunction again, with e.withheld holding one more such function,
+// until the fast function it gives reaches none, it gives none or the seam's
+// bound on asking again is met, so each consequence is the one that function's
+// Emitter answering ok false for it has (emittedLeaf): an Emit or EmitScoped
 // function declines its leaf, and with it its declaration, its complex type,
 // its wildcard match or its {attribute wildcard}'s declared match, whose name
 // the DecodeN then leaves undecided, and an EmitAppend function withholds the
@@ -2621,7 +2665,7 @@ func importName(path string) string {
 // of each of its matches, N the type the walk named for the match's declaration, each decodeN rendered once however many entries
 // reach it, a root's own included, and, for a simpleRoot whose leaf appendable admits and carries an append function and whose
 // declaration has a namespace name, or an elementOnly that appends admits, the exported entry AppendN, unless declared holds AppendN;
-// each distinct function an Emitter writes for a leaf they call, its Emit function or its EmitAppend function, once, as its own
+// each distinct function an Emitter writes for a leaf they call, its Emit, EmitScoped or EmitAppend function, once, as its own
 // function; for each distinct nestedVariety of an elementOnly's or a choiceContent's nestedChild whose DecodeN is rendered, its
 // decode function, once, as its own function; and, for each distinct leaf of an elementOnly's, a choiceContent's, a nestedVariety's
 // or an emptyContent's member, of a listRoot's item or of a unionRoot's variant that is not bare, and of each enumerationChain of a
@@ -2630,7 +2674,7 @@ func importName(path string) string {
 // temporal, stamp, float or duration stages, and each distinct member list of its binary, float, temporal, stamp or duration stages,
 // once, as a variable of its own. One allocator names the last five kinds: it first reserves each simpleRoot's, listRoot's and
 // unionRoot's decodeN, and each decodeN of a match of a wildcardContent whose DecodeN is rendered, then names a nestedVariety's
-// decode function decodeT, T its type, an Emit function parseN, an EmitAppend function canonicalN, a staged function decodeNF, a
+// decode function decodeT, T its type, an Emit or EmitScoped function parseN, an EmitAppend function canonicalN, a staged function decodeNF, a
 // pattern variable patternN, a bound variable boundN and a member list variable membersN, of a simpleRoot's chain, or patternNF,
 // boundNF and membersNF, of a staged function's, N the type of the first fast function or nestedVariety that calls it and F the field
 // of the first member whose leaf it maps, or Item where that is a listRoot's item, but a unionRoot's variant's staged function
@@ -2858,7 +2902,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		body := chain(ls, p, result, strings.TrimPrefix(staged, "decode"))
 		name, fresh := allocate(body, staged)
 		if fresh {
-			fmt.Fprintf(&parses, "\n%sfunc %s(lexical []byte) (%s, error) {\n%s", stagedHeader(name, ls), name, result, body)
+			fmt.Fprintf(&parses, "\n%sfunc %s(%s) (%s, error) {\n%s", stagedHeader(name, ls), name, ls.leaf.parameters(), result, body)
 		}
 		return name
 	}
@@ -2943,7 +2987,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			return
 		}
 		decoded = append(decoded, n)
-		fmt.Fprintf(&decodes, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n%s", c.header, n, chain(c.leafStages, parse(c.leaf, n), n, n))
+		fmt.Fprintf(&decodes, "\n%sfunc decode%s(%s) (%[2]s, error) {\n%[4]s", c.header, n, c.leaf.parameters(), chain(c.leafStages, parse(c.leaf, n), n, n))
 	}
 	decodeList := func(c listRoot, n string) {
 		if slices.Contains(decoded, n) {
@@ -3013,7 +3057,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		switch c := f.content.(type) {
 		case simpleRoot:
 			if entry {
-				decodes.WriteString(f.rootEntry(entityTest(c.leafStages, "string(v)", entryUndecided, 1)))
+				decodes.WriteString(f.rootEntry(c.leaf.scoped(), c.leaf.call("decode"+f.name, "lexical", "root.LookupPrefix"), entityTest(c.leafStages, "string(v)", entryUndecided, 1)))
 				roots = true
 			}
 			decodeAtomic(c, f.name)
@@ -3029,13 +3073,13 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 				if entity != "" {
 					entity = "\tfor _, item := range v {\n" + entity + "\t}\n"
 				}
-				decodes.WriteString(f.rootEntry(entity))
+				decodes.WriteString(f.rootEntry(c.item.leaf.scoped(), c.item.leaf.call("decode"+f.name, "lexical", "root.LookupPrefix"), entity))
 				roots = true
 			}
 			decodeList(c, f.name)
 		case unionRoot:
 			if entry {
-				decodes.WriteString(f.rootEntry(""))
+				decodes.WriteString(f.rootEntry(false, "decode"+f.name+"(lexical)", ""))
 				roots = true
 			}
 			decodeUnion(c, f.name)
@@ -3155,29 +3199,34 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 }
 
 // rootEntry renders the DecodeN of a simpleRoot, a listRoot or a unionRoot:
-// rootContent's document stage, then decodeN, then, where entity is not
-// empty, entity, the statements testing v, decodeN's value, against r,
-// rootContent's Reader, as entityTest renders them; any of them failing
-// being errUndecided with N's zero value.
-func (f fastFunc) rootEntry(entity string) string {
-	reader := "_"
+// rootContent's document stage, binding root, the document element's start
+// tag, where scoped holds, then call, decodeN's call on lexical, which passes
+// root.LookupPrefix where scoped holds, then, where entity is not empty,
+// entity, the statements testing v, decodeN's value, against r,
+// rootContent's Reader, as entityTest renders them; any of them failing being
+// errUndecided with N's zero value.
+func (f fastFunc) rootEntry(scoped bool, call, entity string) string {
+	reader, root := "_", "_"
 	if entity != "" {
 		reader = "r"
+	}
+	if scoped {
+		root = "root"
 	}
 	return fmt.Sprintf(`
 %sfunc Decode%[2]s(data []byte) (%[2]s, error) {
 	var zero %[2]s
-	lexical, %[5]s, ok := rootContent(data, %[3]q, %[4]q)
+	lexical, %[6]s, %[5]s, ok := rootContent(data, %[3]q, %[4]q)
 	if !ok {
 		return zero, errUndecided
 	}
-	v, err := decode%[2]s(lexical)
+	v, err := %[7]s
 	if err != nil {
 		return zero, errUndecided
 	}
-%[6]s	return v, nil
+%[8]s	return v, nil
 }
-`, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local, reader, entity)
+`, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local, reader, root, call, entity)
 }
 
 // entryUndecided and nestedUndecided are the results a decode function returns
@@ -3234,10 +3283,10 @@ func (c listRoot) decodeSource(n, item, parse string) (string, []string) {
 		imports = append(imports, paths...)
 	}
 	return patterns.String() + fmt.Sprintf(`
-%[1]sfunc decode%[2]s(lexical []byte) (%[2]s, error) {
+%[1]sfunc decode%[2]s(%[6]s) (%[2]s, error) {
 %[5]s	v := make(%[2]s, 0, countItems(lexical))
 	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
-		s, err := %[3]s(item)
+		s, err := %[3]s
 		if err != nil {
 			return nil, err
 		}
@@ -3245,7 +3294,7 @@ func (c listRoot) decodeSource(n, item, parse string) (string, []string) {
 	}
 %[4]s	return v, nil
 }
-`, c.header, n, item, checks.String(), match.String()), imports
+`, c.header, n, c.item.leaf.call(item, "item", "lookup"), checks.String(), match.String(), c.item.leaf.parameters()), imports
 }
 
 // unionSource renders the decodeN of c, a unionRoot whose type is n, the
@@ -3320,7 +3369,7 @@ func (c unionRoot) unionSource(n string, variants, enumerations, patterns []stri
 func (f fastFunc) elementOnlyEntry(c elementOnly, uses, matches, particles []string, attribute string) string {
 	starts, ends, complete := particleSource(c.children, particles, entryUndecided)
 	start, wildcard := f.startTest(c.uses, c.wildcard, matches, attribute)
-	buffer, loop := childSwitch("particle", fmt.Sprintf("\t\t\tcase depth == 0 && %s:\n%s", start, startSource(c.uses, uses, wildcard, entryUndecided))+starts, ends, entryUndecided)
+	buffer, loop := childSwitch("particle", fmt.Sprintf("\t\t\tcase depth == 0 && %s:\n%s", start, startSource(c.uses, uses, wildcard, entryUndecided))+starts, ends, entryUndecided, scopedChild(c.children))
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
 	var zero, v %[2]s
@@ -3433,7 +3482,7 @@ func childCases(c elementChild, i int, test, fn, recv, undecided string) (start,
 	switch c := c.(type) {
 	case leafChild:
 		start = fmt.Sprintf("\t\t\tcase depth == 1 && %s && admitted(n, %q, %q):\n\t\t\t\tparticle = %d\n", test, p.name.Space, p.name.Local, i)
-		end = fmt.Sprintf("\t\t\tcase %d:\n\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n%s\t\t\t\t%s\n", i, fn, undecided, entityTest(c.leafStages, "s", undecided, 4), c.assign(recv))
+		end = fmt.Sprintf("\t\t\tcase %d:\n\t\t\t\ts, err := %s\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n%s\t\t\t\t%s\n", i, c.leaf.call(fn, "content", "child.LookupPrefix"), undecided, entityTest(c.leafStages, "s", undecided, 4), c.assign(recv))
 	case nestedChild:
 		start = fmt.Sprintf("\t\t\tcase depth == 1 && %s && admitted(n, %q, %q%s):\n\t\t\t\tparticle = %d\n\t\t\t\ts, ok := %s(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n\t\t\t\tcontinue\n", test, p.name.Space, p.name.Local, useNames(c.nested.attributeUses()), i, fn, undecided, p.assign(recv, "s"))
 	}
@@ -3478,7 +3527,7 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string) string 
 	if c.held != nil && c.held.emptiable {
 		complete = ""
 	}
-	buffer, loop := childSwitch("particle", fmt.Sprintf("\t\t\tcase depth == 0 && admitted(n, %q, %q%s):\n%s", f.element.Space, f.element.Local, useNames(c.attributeUses()), startSource(c.attributeUses(), uses, "", entryUndecided))+starts.String(), ends.String(), entryUndecided)
+	buffer, loop := childSwitch("particle", fmt.Sprintf("\t\t\tcase depth == 0 && admitted(n, %q, %q%s):\n%s", f.element.Space, f.element.Local, useNames(c.attributeUses()), startSource(c.attributeUses(), uses, "", entryUndecided))+starts.String(), ends.String(), entryUndecided, scopedChild(c.children()))
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
 	var zero, v %[2]s
@@ -3505,6 +3554,16 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string) string 
 `, f.entryHeader("Decode", "decodes"), f.name, locals.String(), loop, complete, stores.String(), idrefTest(nil, c.attributeUses()), buffer)
 }
 
+// scopedChild reports whether one of children is a leafChild whose leaf is
+// scoped, over xs:QName or xs:NOTATION. elementChild is a sealed sum, so the
+// type assertion is STYLE T2's sealed-sum exception.
+func scopedChild(children []elementChild) bool {
+	return slices.ContainsFunc(children, func(c elementChild) bool {
+		l, isLeaf := c.(leafChild)
+		return isLeaf && l.leaf.scoped()
+	})
+}
+
 // childSwitch renders, as loop, the switch on the token n that the loop of a
 // decode function reading an element's content runs, each undecided token
 // returning undecided: starts, the cases of its switch on a start tag, as
@@ -3516,12 +3575,19 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string) string 
 // depth to 1. It renders, as buffer, the declaration of content, which its
 // caller writes before the loop. Only the cases in ends read content, so
 // where ends is "" buffer is "" and loop neither gathers content nor
-// switches on index.
-func childSwitch(index, starts, ends, undecided string) (buffer, loop string) {
+// switches on index. Where scoped, a case in ends calls a scoped leaf's
+// function, which childCases passes child's bindings: buffer then also
+// declares child, and loop sets it to each start tag the switch admits, so
+// that, at a child's end tag, it is that child's (Datatypes §3.3.18).
+func childSwitch(index, starts, ends, undecided string, scoped bool) (buffer, loop string) {
 	var reset, gather, end string
 	if ends != "" {
 		buffer = "\tvar content []byte\n"
 		reset = "\t\t\tcontent = content[:0]\n"
+		if scoped {
+			buffer += "\t// child is the start tag of the child whose content is gathered.\n\tvar child *xmltree.StartElement\n"
+			reset += "\t\t\tchild = n\n"
+		}
 		gather = "\t\t\tif depth == 2 {\n\t\t\t\tcontent = append(content, n.Data()...)\n\t\t\t}\n"
 		end = fmt.Sprintf("\t\t\tif depth != 1 {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tswitch %s {\n%s\t\t\t}\n", index, ends)
 	}
@@ -3560,7 +3626,7 @@ func (c nestedContent) source(uses, particles []string) string {
 		children[i] = p
 	}
 	starts, ends, complete := particleSource(children, particles, nestedUndecided)
-	buffer, loop := childSwitch("particle", starts, ends, nestedUndecided)
+	buffer, loop := childSwitch("particle", starts, ends, nestedUndecided, scopedChild(children))
 	return fmt.Sprintf(`(r *xmltree.Reader, n *xmltree.StartElement) (%[1]s, bool) {
 	var zero, v %[1]s
 %[2]s	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
@@ -3707,7 +3773,7 @@ func (f fastFunc) wildcardEntry(c wildcardContent) string {
 		starts.WriteString(rawCase(c.raw, "", len(matches), c.field))
 		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tv.%s.Content.Text = string(content)\n", len(matches), c.field)
 	}
-	buffer, loop := childSwitch("match", fmt.Sprintf("\t\t\tcase depth == 0 && admitted(n, %q, %q):\n", f.element.Space, f.element.Local)+starts.String(), ends.String(), entryUndecided)
+	buffer, loop := childSwitch("match", fmt.Sprintf("\t\t\tcase depth == 0 && admitted(n, %q, %q):\n", f.element.Space, f.element.Local)+starts.String(), ends.String(), entryUndecided, false)
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
 	var zero, v %[2]s
@@ -3837,7 +3903,7 @@ func startSource(uses []attributeUse, fns []string, wildcard, undecided string) 
 		case u.pointed():
 			store = fmt.Sprintf("pointTo(&v.%s, s)", u.field)
 		}
-		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n\t\t\t\t\t\ts, err := %s([]byte(a.Value()))\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn %s\n\t\t\t\t\t\t}\n%s\t\t\t\t\t\t%s\n", u.name.Space, u.name.Local, fns[j], undecided, entityTest(u.leafStages, "s", undecided, 6), store)
+		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n\t\t\t\t\t\ts, err := %s\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn %s\n\t\t\t\t\t\t}\n%s\t\t\t\t\t\t%s\n", u.name.Space, u.name.Local, u.leaf.call(fns[j], "[]byte(a.Value())", "n.LookupPrefix"), undecided, entityTest(u.leafStages, "s", undecided, 6), store)
 		if u.required {
 			fmt.Fprintf(&attributes, "\t\t\t\t\t\thas%s = true\n", u.field)
 			present = append(present, "has"+u.field)
@@ -4122,7 +4188,7 @@ func stagesSource(ls leafStages, parse, result string, patterns, variables []str
 	for _, p := range patterns {
 		fmt.Fprintf(&b, "\tif !%s.Match(%s) {\n\t\treturn zero, xsderr.New(rulePatternValid, xsderr.Loc{}, %q, %[2]s)\n\t}\n", p, normalized, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match")
 	}
-	call := fmt.Sprintf("\tv, err := %s(%s)\n", parse, normalized)
+	call := "\tv, err := " + ls.leaf.call(parse, normalized, "lookup") + "\n"
 	switch s := ls.stages.(type) {
 	case integerStages:
 		if len(s.stages) > 0 {
@@ -4963,11 +5029,11 @@ func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, f
 // which fastFunction and matchContentOf test, patternOf compiles each of its
 // pattern facets, lengthLimitOf reads each of its length, minLength and
 // maxLength facets, and enumStageOf maps each member of its enumeration
-// facet, which declines st where its item's chain is stamp stages; a
-// whiteSpace facet must be collapse, and any other facet kind declines st.
-// Its header names decl and its Loc, rendered against base, and st, and
-// states the stages decodeSource renders, the facet kinds of its checks in
-// their first order.
+// facet, which declines st where its item's chain is stamp stages or its
+// item's leaf is scoped, over xs:QName or xs:NOTATION; a whiteSpace facet
+// must be collapse, and any other facet kind declines st. Its header names
+// decl and its Loc, rendered against base, and st, and states the stages
+// decodeSource renders, the facet kinds of its checks in their first order.
 func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (listRoot, fastdecline.Condition, error) {
 	item, err := st.Item(e.schema)
 	if err != nil {
@@ -5010,6 +5076,12 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 			if _, stamp := ls.stages.(stampStages); stamp {
 				return listRoot{}, fastdecline.ListStampEnumeration, nil
 			}
+			// A member's items resolve against the bindings in scope where
+			// its <enumeration> was written, which the fast file does not
+			// hold.
+			if ls.leaf.scoped() {
+				return listRoot{}, fastdecline.ListScopedEnumeration, nil
+			}
 			enum, c, err := e.enumStageOf(st, item, ef.Facet(), b, ls.leaf.target)
 			if err != nil || c != 0 {
 				return listRoot{}, c, err
@@ -5045,7 +5117,8 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 // definitions}, whose stages that walk does not keep; no basic member is a
 // list, and atomicLeaf admits each under b, whatever its identity role, which
 // fastFunction tests, a member atomicLeaf declines declining st on
-// atomicLeaf's Condition; patternOf compiles each of its pattern facets;
+// atomicLeaf's Condition, and a member whose leaf is scoped, over xs:QName or
+// xs:NOTATION, on UnionScopedMember; patternOf compiles each of its pattern facets;
 // unionEnumerationOf folds its enumeration facet; and any other facet kind,
 // an assertion among them, declines st. Each variant's name is the one
 // unionType stored in e.unions, whose miss is an error, since the walk names
@@ -5085,6 +5158,10 @@ func (e *emitter) unionRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b
 		ls, c, err := e.atomicLeaf(m, b)
 		if err != nil || c != 0 {
 			return unionRoot{}, c, err
+		}
+		// unionSource passes no lookup to a variant's function.
+		if ls.leaf.scoped() {
+			return unionRoot{}, fastdecline.UnionScopedMember, nil
 		}
 		root.variants = append(root.variants, unionVariant{name: names.variants[i], leafStages: ls})
 	}
@@ -5636,8 +5713,10 @@ func anyTypeBased(t xsd.ComplexType) bool {
 // test it fails: listRootOf admits st as a simple type of {variety}
 // list, or simpleRootOf as any other, under b, its header rendered against
 // base, the identity role of the type, or of its {item type definition},
-// being neither idrefIdentity nor entityIdentity. {variety} is a closed sum,
-// so the switch on it is STYLE T2's sealed-sum exception.
+// being neither idrefIdentity nor entityIdentity, and its leaf, or its item's,
+// not scoped, over xs:QName or xs:NOTATION, since wildcardEntry's child
+// passes no lookup to its match's function. {variety} is a closed sum, so the
+// switch on it is STYLE T2's sealed-sum exception.
 func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base string) (matchContent, fastdecline.Condition, error) {
 	variety, err := st.Variety(e.schema)
 	if err != nil {
@@ -5664,6 +5743,8 @@ func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b
 		return nil, fastdecline.MatchIDREF, nil
 	case ls.identity() == entityIdentity:
 		return nil, fastdecline.MatchENTITY, nil
+	case ls.leaf.scoped():
+		return nil, fastdecline.MatchScoped, nil
 	}
 	return mc, 0, nil
 }
@@ -6163,11 +6244,12 @@ func (e *emitter) attributeWildcardOf(w xsd.Wildcard, uses []attributeUse, field
 // wildcard}, its conditions tested in this order: e.schema.Attribute for n,
 // AllowsAttributeWildcardName for w and n, the declaration's
 // ValueConstraint, ResolvedType of its {type definition}, and memberLeaf
-// under b, whose Condition must be zero and whose leaf's identity role
-// noIdentity; matched is false for any other n, and where atomicLeaf's error
-// wraps errUnclaimed, so a name it refuses never declines the type. Its error
-// is a declaration whose {type definition} does not resolve, or any other
-// memberLeaf error.
+// under b, whose Condition must be zero, whose leaf's identity role
+// noIdentity and whose leaf is not scoped, over xs:QName or xs:NOTATION, since
+// wildcardCases passes no lookup to a match's function; matched is false for
+// any other n, and where atomicLeaf's error wraps errUnclaimed, so a name it
+// refuses never declines the type. Its error is a declaration whose {type
+// definition} does not resolve, or any other memberLeaf error.
 func (e *emitter) attributeMatchOf(w xsd.Wildcard, n xsd.QName, b value.Backend) (m attributeMatch, matched bool, err error) {
 	d, declared := e.schema.Attribute(n)
 	if !declared || !e.schema.AllowsAttributeWildcardName(w, n) {
@@ -6187,7 +6269,7 @@ func (e *emitter) attributeMatchOf(w xsd.Wildcard, n xsd.QName, b value.Backend)
 	if err != nil {
 		return attributeMatch{}, false, err
 	}
-	if c != 0 || ls.identity() != noIdentity {
+	if c != 0 || ls.identity() != noIdentity || ls.leaf.scoped() {
 		return attributeMatch{}, false, nil
 	}
 	return attributeMatch{name: n, leafStages: ls}, true, nil
@@ -6346,11 +6428,22 @@ func inlineTerm(p xsd.Particle) xsd.Term {
 // emittedLeaf returns the leaf of em's function for target, and the zero
 // Condition, where em emits one emitted admits and withheld does not hold, its
 // declared type being declared; and otherwise emitted's Condition, or
-// EmitWithheld. For a target sizedOrBool admits, it also asks em for its append
-// function, which the leaf carries where emitted admits that one and withheld
-// does not hold it; it asks for none for any other target.
+// EmitWithheld. The function is em's Emit one, or, for a target a leaf's
+// scoped answers true for, its EmitScoped one, an em that is no
+// value.ScopedEmitter declining on EmitUnscoped. For a target sizedOrBool
+// admits, it also asks em for its append function, which the leaf carries
+// where emitted admits that one and withheld does not hold it; it asks for
+// none for any other target.
 func emittedLeaf(em value.Emitter, target reflect.Type, declared string, withheld []string) (leaf, fastdecline.Condition) {
-	literal, imports, ok := em.Emit(target)
+	emit := em.Emit
+	if (leaf{target: target}).scoped() {
+		se, isScoped := em.(value.ScopedEmitter)
+		if !isScoped {
+			return leaf{}, fastdecline.EmitUnscoped
+		}
+		emit = se.EmitScoped
+	}
+	literal, imports, ok := emit(target)
 	if c := emitted(literal, imports, ok); c != 0 {
 		return leaf{}, c
 	}
@@ -6449,6 +6542,7 @@ func stageTest(expr string, stages []appendTest) string {
 // and returns the stages it admits and the patterns of leafStages:
 // patternsAlone for AtomicBool, AtomicDayTimeDuration and
 // AtomicYearMonthDuration, nil, the collapse and its patterns alone;
+// qnameFacets for AtomicQName, nil, the collapse and its patterns alone;
 // boundedStagesOf for AtomicDuration, its patterns and, where st has a bound
 // or an enumeration, its duration stages, nil, the collapse and those
 // patterns alone, where it has none; temporalFacets for AtomicDateTimeStamp,
@@ -6478,6 +6572,10 @@ func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a gosh
 			return nil, patterns, c, err
 		}
 		return durationStages{stages: stages}, patterns, 0, nil
+	}
+	if a == goshape.AtomicQName {
+		patterns, c, err := qnameFacets(schema, st)
+		return nil, patterns, c, err
 	}
 	if _, isStruct := a.Datatype(); isStruct {
 		stages, patterns, c, err := temporalFacets(schema, b, st, a)
@@ -6560,6 +6658,50 @@ func patternsAlone(schema *xsd.Schema, st *xsd.SimpleType) ([]*regexp.Regexp, fa
 		default:
 			return nil, fastdecline.PatternsAloneFacet, nil
 		}
+	}
+	return patterns, 0, nil
+}
+
+// qnameFacets classifies the effective facets of st, whose Go type is
+// xs:QName's datatype struct, by kind, answering the patterns the fast file
+// runs ahead of the Emitter's function, or the Condition of the first test
+// the package doc's "# The Emitter seam" sets one over that struct that st
+// fails, in this order: each whiteSpace facet, collapse or QNameWhiteSpace;
+// each pattern facet, one of patterns as patternOf compiles it, or its
+// Condition; each length, minLength and maxLength facet, no stage; an
+// enumeration facet, QNameEnumeration; any other facet, QNameFacet; and then
+// a {primitive type definition} of xs:NOTATION, QNameNOTATION.
+func qnameFacets(schema *xsd.Schema, st *xsd.SimpleType) ([]*regexp.Regexp, fastdecline.Condition, error) {
+	eff, err := st.EffectiveFacets(schema)
+	if err != nil {
+		return nil, 0, err
+	}
+	var patterns []*regexp.Regexp
+	for _, ef := range eff {
+		switch ef.Facet().Kind() {
+		case xsd.FacetWhiteSpace:
+			if !slices.Equal(ef.Facet().Values(), []string{"collapse"}) {
+				return nil, fastdecline.QNameWhiteSpace, nil
+			}
+		case xsd.FacetPattern:
+			re, c := patternOf(ef.Facet().Values())
+			if c != 0 {
+				return nil, c, nil
+			}
+			patterns = append(patterns, re)
+		case xsd.FacetLength, xsd.FacetMinLength, xsd.FacetMaxLength:
+		case xsd.FacetEnumeration:
+			return nil, fastdecline.QNameEnumeration, nil
+		default:
+			return nil, fastdecline.QNameFacet, nil
+		}
+	}
+	primitive, err := st.Primitive(schema)
+	if err != nil {
+		return nil, 0, err
+	}
+	if primitive != nil && primitive.Name() == (xsd.QName{Space: xsd.XMLSchemaNS, Local: "NOTATION"}) {
+		return nil, fastdecline.QNameNOTATION, nil
 	}
 	return patterns, 0, nil
 }
@@ -7237,16 +7379,16 @@ func foldMembers(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd
 
 // fastTarget returns the target fastFunction asks an Emitter for when a type is
 // declared over a: the bare Go type codec decodes a's values into, as
-// goshape.Atomic.Scalar gives it, or, for a datatype struct of
-// fastDatatypes, as goshape.Atomic.Struct does, and, for AtomicDateTimeStamp,
-// xs:dateTime's unnamed struct, which its stampStages narrows to its own, for
-// the atomics the package doc's "# The Emitter seam" says the fast file
-// covers. string, big.Int, big.Rat, []byte, float32 and float64 are admitted by
-// identity, not by their Kind, which would admit any string, struct, slice or
-// float Scalar. []byte is AtomicHexBinary's and AtomicBase64Binary's, float32
-// AtomicFloat32's and float64 AtomicFloat64's. string is AtomicString's, which
-// goshape also gives the special types, so stringStagesOf, not fastTarget,
-// admits only xs:string's and xs:anyURI's derivations.
+// goshape.Atomic.Scalar gives it, or, for a datatype struct of fastDatatypes, as
+// goshape.Atomic.Struct does, and, for AtomicDateTimeStamp, xs:dateTime's unnamed struct,
+// which its stampStages narrows to its own, and, for AtomicQName, xs:QName's and
+// xs:NOTATION's, as goshape.Atomic.Struct gives it, for the atomics the package doc's "#
+// The Emitter seam" says the fast file covers. string, big.Int, big.Rat, []byte, float32
+// and float64 are admitted by identity, not by their Kind, which would admit any string,
+// struct, slice or float Scalar. []byte is AtomicHexBinary's and AtomicBase64Binary's,
+// float32 AtomicFloat32's and float64 AtomicFloat64's. string is AtomicString's, which
+// goshape also gives the special types, so stringStagesOf, not fastTarget, admits only
+// xs:string's and xs:anyURI's derivations.
 func fastTarget(a goshape.Atomic) (reflect.Type, fastdecline.Condition) {
 	if slices.Contains(fastDatatypes, a) {
 		t, ok := a.Struct()
@@ -7255,6 +7397,10 @@ func fastTarget(a goshape.Atomic) (reflect.Type, fastdecline.Condition) {
 	if a == goshape.AtomicDateTimeStamp {
 		t, ok := goshape.AtomicDateTime.Struct()
 		return t, unless(ok, fastdecline.TargetNoStampStruct)
+	}
+	if a == goshape.AtomicQName {
+		t, ok := a.Struct()
+		return t, unless(ok, fastdecline.TargetNoQNameStruct)
 	}
 	t, ok := a.Scalar()
 	if !ok {

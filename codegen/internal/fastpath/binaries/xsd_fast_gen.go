@@ -21,7 +21,7 @@ import (
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeHex(data []byte) (Hex, error) {
 	var zero Hex
-	lexical, _, ok := rootContent(data, "urn:binaries", "hex")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "hex")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -48,7 +48,7 @@ func decodeHex(lexical []byte) (Hex, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeBase64(data []byte) (Base64, error) {
 	var zero Base64
-	lexical, _, ok := rootContent(data, "urn:binaries", "base64")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "base64")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -75,7 +75,7 @@ func decodeBase64(lexical []byte) (Base64, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeHexPair(data []byte) (HexPair, error) {
 	var zero HexPair
-	lexical, _, ok := rootContent(data, "urn:binaries", "hexPair")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "hexPair")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -111,7 +111,7 @@ func decodeHexPair(lexical []byte) (HexPair, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeHexSome(data []byte) (HexSome, error) {
 	var zero HexSome
-	lexical, _, ok := rootContent(data, "urn:binaries", "hexSome")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "hexSome")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -147,7 +147,7 @@ func decodeHexSome(lexical []byte) (HexSome, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeBase64Three(data []byte) (Base64Three, error) {
 	var zero Base64Three
-	lexical, _, ok := rootContent(data, "urn:binaries", "base64Three")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "base64Three")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -183,7 +183,7 @@ func decodeBase64Three(lexical []byte) (Base64Three, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeBase64Two(data []byte) (Base64Two, error) {
 	var zero Base64Two
-	lexical, _, ok := rootContent(data, "urn:binaries", "base64Two")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "base64Two")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -219,7 +219,7 @@ func decodeBase64Two(lexical []byte) (Base64Two, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeHexChoice(data []byte) (HexChoice, error) {
 	var zero HexChoice
-	lexical, _, ok := rootContent(data, "urn:binaries", "hexChoice")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "hexChoice")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -255,7 +255,7 @@ func decodeHexChoice(lexical []byte) (HexChoice, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeBase64Choice(data []byte) (Base64Choice, error) {
 	var zero Base64Choice
-	lexical, _, ok := rootContent(data, "urn:binaries", "base64Choice")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "base64Choice")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -291,7 +291,7 @@ func decodeBase64Choice(lexical []byte) (Base64Choice, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeHexLower(data []byte) (HexLower, error) {
 	var zero HexLower
-	lexical, _, ok := rootContent(data, "urn:binaries", "hexLower")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "hexLower")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -322,7 +322,7 @@ func decodeHexLower(lexical []byte) (HexLower, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeBase64Upper(data []byte) (Base64Upper, error) {
 	var zero Base64Upper
-	lexical, _, ok := rootContent(data, "urn:binaries", "base64Upper")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "base64Upper")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -353,7 +353,7 @@ func decodeBase64Upper(lexical []byte) (Base64Upper, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeHexPairChoice(data []byte) (HexPairChoice, error) {
 	var zero HexPairChoice
-	lexical, _, ok := rootContent(data, "urn:binaries", "hexPairChoice")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "hexPairChoice")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -395,7 +395,7 @@ func decodeHexPairChoice(lexical []byte) (HexPairChoice, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeHexes(data []byte) (Hexes, error) {
 	var zero Hexes
-	lexical, _, ok := rootContent(data, "urn:binaries", "hexes")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "hexes")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -428,7 +428,7 @@ func decodeHexes(lexical []byte) (Hexes, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeBase64s(data []byte) (Base64s, error) {
 	var zero Base64s
-	lexical, _, ok := rootContent(data, "urn:binaries", "base64s")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "base64s")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -461,7 +461,7 @@ func decodeBase64s(lexical []byte) (Base64s, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeHexPairs(data []byte) (HexPairs, error) {
 	var zero HexPairs
-	lexical, _, ok := rootContent(data, "urn:binaries", "hexPairs")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "hexPairs")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -521,7 +521,7 @@ func decodeHexPairs(lexical []byte) (HexPairs, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLowers(data []byte) (Lowers, error) {
 	var zero Lowers
-	lexical, _, ok := rootContent(data, "urn:binaries", "lowers")
+	lexical, _, _, ok := rootContent(data, "urn:binaries", "lowers")
 	if !ok {
 		return zero, errUndecided
 	}
@@ -863,30 +863,30 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 	return true
 }
 
-// rootContent returns the character content of data's document element, and
-// the Reader that read data to its end, ok true, when data is a well-formed
-// document whose document element has the expanded name {space}local (cvc-elt
-// clause 1), carries no attribute but xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation, so neither xsi:nil nor xsi:type (cvc-elt
-// clauses 3 and 4, cvc-type clause 3.1.1), and holds no element (cvc-type
-// clause 3.1.2); ok is false for any other data.
-func rootContent(data []byte, space, local string) (content []byte, r *xmltree.Reader, ok bool) {
+// rootContent returns the character content of data's document element, its
+// start tag and the Reader that read data to its end, ok true, when data is a
+// well-formed document whose document element has the expanded name
+// {space}local (cvc-elt clause 1), carries no attribute but
+// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil
+// nor xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
+// element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
 	r = xmltree.NewReader("", bytes.NewReader(data))
 	inRoot := false
 	for {
 		n, err := r.Token()
 		if errors.Is(err, io.EOF) {
-			return content, r, true
+			return content, root, r, true
 		}
 		if err != nil {
-			return nil, nil, false
+			return nil, nil, nil, false
 		}
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			if inRoot || !admitted(n, space, local) {
-				return nil, nil, false
+				return nil, nil, nil, false
 			}
-			inRoot = true
+			root, inRoot = n, true
 		case *xmltree.CharData:
 			if inRoot {
 				content = append(content, n.Data()...)

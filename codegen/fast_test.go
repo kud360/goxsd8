@@ -64,6 +64,7 @@ var fastGoldens = []struct {
 	{"wildcards", filepath.Join("internal", "fastpath", "wildcards"), strict.New()},
 	{"choices", filepath.Join("internal", "fastpath", "choices"), strict.New()},
 	{"unions", filepath.Join("internal", "fastpath", "unions"), strict.New()},
+	{"qnames", filepath.Join("internal", "fastpath", "qnames"), strict.New()},
 	{"unionfaults", filepath.Join("internal", "fastpath", "unionfaults"), faultingBool()},
 	{"uniques", filepath.Join("internal", "fastpath", "uniques"), strict.New()},
 }
@@ -270,6 +271,24 @@ func (fixedEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 	return "", nil, false
 }
 
+// scopedEmitter is a value.ScopedEmitter whose EmitScoped answers as scoped's
+// Emit does, and whose Emit answers a function literal for every target, so
+// that a leaf asking it for Emit's function in place of EmitScoped's admits
+// where EmitScoped declines.
+type scopedEmitter struct{ scoped fixedEmitter }
+
+func (scopedEmitter) Emit(reflect.Type) (string, []string, bool) {
+	return "func(lexical []byte) (struct { Space string; Local string }, error) { return struct { Space string; Local string }{}, nil }", nil, true
+}
+
+func (scopedEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
+	return "", nil, false
+}
+
+func (e scopedEmitter) EmitScoped(target reflect.Type) (string, []string, bool) {
+	return e.scoped.Emit(target)
+}
+
 // namedBackend is a value.Backend mapping name alone, with mapping. It
 // differs from plusBackend, which also maps a name alone, in taking the
 // Mapping whole rather than building one from strict's xs:decimal.
@@ -363,7 +382,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"string length overflows", restrict("xs:string", `<xs:maxLength value="99999999999999999999"/>`), strict.New()},
 		{"boolean pattern Translate refuses", restrict("xs:boolean", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
 		{"assertion", `<xs:element name="a"><xs:simpleType><xs:restriction base="xs:boolean"><xs:assertion test="$value"/></xs:restriction></xs:simpleType></xs:element>`, strict.New()},
-		{"target", `<xs:element name="k" type="xs:QName"/>`, value.Override(strict.New(), emitterBackend{"QName", fixedEmitter{fn, nil}})},
+		{"QName Emitter no ScopedEmitter", `<xs:element name="k" type="xs:QName"/>`, value.Override(strict.New(), emitterBackend{"QName", fixedEmitter{fn, nil}})},
 		{"Emit declines", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{}})},
 		{"foreign import", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, []string{"example.com/x"}}})},
 		{"no function literal", b, value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{"parseB", nil}})},
@@ -550,7 +569,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"nested assertion", nestedDecl(`<xs:sequence>` + child + `</xs:sequence>` + attribute + `<xs:assert test="true()"/>`), strict.New()},
 		{"nested attribute wildcard", nestedDecl(`<xs:sequence>` + child + `</xs:sequence>` + attribute + `<xs:anyAttribute/>`), strict.New()},
 		{"nested choice", nestedDecl(`<xs:choice>` + child + `</xs:choice>`), strict.New()},
-		{"nested QName leaf", nestedDecl(`<xs:sequence><xs:element name="q" type="xs:QName"/></xs:sequence>`), strict.New()},
+		{"nested QName enumeration leaf", nestedDecl(`<xs:sequence><xs:element name="q"><xs:simpleType><xs:restriction base="xs:QName"><xs:enumeration value="xs:int"/></xs:restriction></xs:simpleType></xs:element></xs:sequence>`), strict.New()},
 		{"nested list leaf", nestedDecl(`<xs:sequence>` + childOf(`<xs:list itemType="xs:boolean"/>`) + `</xs:sequence>`), strict.New()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -751,11 +770,11 @@ func TestEmitFastIdentity(t *testing.T) {
 		present, absent []string
 	}{
 		{"ENTITY", `<xs:element name="s" type="xs:ENTITY"/>`, "S", []string{
-			"\tlexical, r, ok := rootContent(data, \"\", \"s\")",
+			"\tlexical, _, r, ok := rootContent(data, \"\", \"s\")",
 			"\tif !r.HasUnparsedEntity(string(v)) {",
 		}, []string{identified}},
 		{"ENTITIES", `<xs:element name="l" type="xs:ENTITIES"/>`, "L", []string{
-			"\tlexical, r, ok := rootContent(data, \"\", \"l\")",
+			"\tlexical, _, r, ok := rootContent(data, \"\", \"l\")",
 			"\tfor _, item := range v {",
 			"\t\tif !r.HasUnparsedEntity(item) {",
 		}, []string{identified}},
@@ -763,7 +782,7 @@ func TestEmitFastIdentity(t *testing.T) {
 			"\t\tif !r.HasUnparsedEntity(item) {",
 		}, []string{identified}},
 		{"string", `<xs:element name="s" type="xs:NCName"/>`, "S", []string{
-			"\tlexical, _, ok := rootContent(data, \"\", \"s\")",
+			"\tlexical, _, _, ok := rootContent(data, \"\", \"s\")",
 		}, []string{"HasUnparsedEntity", identified}},
 		{"child ENTITY", elementOnlyDecl("", `<xs:element name="i" type="xs:ENTITY" maxOccurs="unbounded"/>`, attribute), "O", []string{
 			"\t\t\t\tif !r.HasUnparsedEntity(s) {",
@@ -1373,32 +1392,37 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // constraint}, declining on the first, and min occurs twice at most and twice
 // at least, declining on {min occurs} before {max occurs}. asm, of
 // xs:anySimpleType, whose {variety} is absent, declines on AtomicNoMapping as
-// un's union child does. tzl restates xs:dateTimeStamp's explicitTimezone after
-// its own enumeration, which its {facets} then hold ahead of it. Each u-prefixed
-// element is a union root declining on its row's Condition: uid, uidr and uent
-// a basic member of role xs:ID, xs:IDREF and xs:ENTITY, each after an xs:int one
-// but uid; ul an xs:NMTOKENS member; ua an assertion; um a member union Pos
-// restricts with a pattern; ub an enumeration over an xs:boolean variant; uf
-// the member 1.5 of xs:int's ·primitive·, which its enumeration stage does
-// not admit. key carries a key, pic a particle carrying a unique, and each
-// other element from uch on a unique declining on its row's Condition: uch
-// over a choice's child, uwc, uwm and uwl over a skip, a strict and a lax
-// wildcard wrapper's, the strict one matching ok, usu and ufu with a
-// selector and a field of the Wildcard *:c, which icpath does not compile,
-// ufn with a field selecting a repeated child, ufc one selecting the complex
-// document element, ufx one selecting xsi:schemaLocation, ufw one selecting
-// an attribute of an element with an {attribute wildcard}, umt over a child
-// of xs:string and one of xs:token, umg over repeated children of
-// xs:decimal, whose Go type is big.Rat, and umq over a child p whose @x is
-// an xs:string and which has no @y, so is no member of the qualified node
-// set, and a child q whose @x is an xs:int. The elements after umq each have
-// a unique of one target, the document element or its one child, declining
-// on a field that selects: of ufm, two children of the element-only root;
-// of ufo, two attribute uses of the element-only root; of ufd, two of the
-// empty root; of ufs, the root of xs:boolean, @*, both xsi attributes every
-// element may carry; of ufk, its one child of a nested type of empty
-// content, itself; of ufy, the empty root itself; and of ufe, an attribute
-// of the element-only root, which has an {attribute wildcard}.
+// un's union child does, and pd, of xs:precisionDecimal, whose Mapping strict
+// gives no Emitter, on AtomicNoEmitter. tzl restates xs:dateTimeStamp's
+// explicitTimezone after its own enumeration, which its {facets} then hold
+// ahead of it. Each element from uid to uq is a union root declining on its
+// row's Condition: uid, uidr and uent a basic member of role xs:ID, xs:IDREF
+// and xs:ENTITY, each after an xs:int one but uid; ul an xs:NMTOKENS member; ua
+// an assertion; um a member union Pos restricts with a pattern; ub an
+// enumeration over an xs:boolean variant; uf the member 1.5 of xs:int's
+// ·primitive·, which its enumeration stage does not admit; uq an xs:QName
+// member. ql is a list of xs:QName with an enumeration, qe and qa restrictions
+// of xs:QName with an enumeration and an assertion, ne a restriction of
+// xs:NOTATION with an enumeration, which declines on it before its NOTATION
+// test, and nt of xs:NOTATION itself, which has none. key carries a key, pic a
+// particle carrying a unique, and each other element from uch on a unique
+// declining on its row's Condition: uch over a choice's child, uwc, uwm and uwl
+// over a skip, a strict and a lax wildcard wrapper's, the strict one matching
+// ok, usu and ufu with a selector and a field of the Wildcard *:c, which icpath
+// does not compile, ufn with a field selecting a repeated child, ufc one
+// selecting the complex document element, ufx one selecting xsi:schemaLocation,
+// ufw one selecting an attribute of an element with an {attribute wildcard},
+// umt over a child of xs:string and one of xs:token, umg over repeated children
+// of xs:decimal, whose Go type is big.Rat, and umq over a child p whose @x is
+// an xs:string and which has no @y, so is no member of the qualified node set,
+// and a child q whose @x is an xs:int. The elements after umq each have a
+// unique of one target, the document element or its one child, declining on a
+// field that selects: of ufm, two children of the element-only root; of ufo,
+// two attribute uses of the element-only root; of ufd, two of the empty root;
+// of ufs, the root of xs:boolean, @*, both xsi attributes every element may
+// carry; of ufk, its one child of a nested type of empty content, itself; of
+// ufy, the empty root itself; and of ufe, an attribute of the element-only
+// root, which has an {attribute wildcard}.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1410,7 +1434,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="at" type="AT"/>
   <xs:element name="un"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="asm" type="xs:anySimpleType"/>
-  <xs:element name="q" type="xs:QName"/>
+  <xs:element name="pd" type="xs:precisionDecimal"/>
   <xs:element name="id" type="xs:ID"/>
   <xs:element name="all"><xs:complexType><xs:all><xs:element name="c" type="xs:boolean"/></xs:all></xs:complexType></xs:element>
   <xs:element name="sc"><xs:complexType><xs:simpleContent><xs:extension base="xs:boolean"/></xs:simpleContent></xs:complexType></xs:element>
@@ -1428,6 +1452,13 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="um"><xs:simpleType><xs:union memberTypes="xs:string Pos"/></xs:simpleType></xs:element>
   <xs:element name="ub"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType><xs:enumeration value="true"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="uf"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="xs:int xs:decimal"/></xs:simpleType><xs:enumeration value="1.5"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:element name="uq"><xs:simpleType><xs:union memberTypes="xs:int xs:QName"/></xs:simpleType></xs:element>
+  <xs:element name="ql"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="xs:QName"/></xs:simpleType><xs:enumeration value="xs:int"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:element name="qe"><xs:simpleType><xs:restriction base="xs:QName"><xs:enumeration value="xs:int"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:element name="qa"><xs:simpleType><xs:restriction base="xs:QName"><xs:assertion test="true()"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:notation name="png" public="image/png"/>
+  <xs:element name="ne"><xs:simpleType><xs:restriction base="xs:NOTATION"><xs:enumeration value="png"/></xs:restriction></xs:simpleType></xs:element>
+  <xs:element name="nt" type="xs:NOTATION"/>
   <xs:element name="pic"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"><xs:unique name="i0"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="uch"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/></xs:choice></xs:complexType><xs:unique name="i1"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="uwc"><xs:complexType><xs:sequence><xs:any processContents="skip"/></xs:sequence></xs:complexType><xs:unique name="i2"><xs:selector xpath="*"/><xs:field xpath="."/></xs:unique></xs:element>
@@ -1473,7 +1504,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "at"}, Condition: fastdecline.AbstractType},
 		{Element: xsd.QName{Local: "un"}, Condition: fastdecline.AtomicNoMapping},
 		{Element: xsd.QName{Local: "asm"}, Condition: fastdecline.AtomicNoMapping},
-		{Element: xsd.QName{Local: "q"}, Condition: fastdecline.AtomicNoEmitter},
+		{Element: xsd.QName{Local: "pd"}, Condition: fastdecline.AtomicNoEmitter},
 		{Element: xsd.QName{Local: "id"}, Condition: fastdecline.RootID},
 		{Element: xsd.QName{Local: "all"}, Condition: fastdecline.SequenceNotSequence},
 		{Element: xsd.QName{Local: "sc"}, Condition: fastdecline.SequenceNotElementOnly},
@@ -1490,6 +1521,12 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "um"}, Condition: fastdecline.UnionMemberFacets},
 		{Element: xsd.QName{Local: "ub"}, Condition: fastdecline.UnionEnumVariant},
 		{Element: xsd.QName{Local: "uf"}, Condition: fastdecline.UnionEnumForm},
+		{Element: xsd.QName{Local: "uq"}, Condition: fastdecline.UnionScopedMember},
+		{Element: xsd.QName{Local: "ql"}, Condition: fastdecline.ListScopedEnumeration},
+		{Element: xsd.QName{Local: "qe"}, Condition: fastdecline.QNameEnumeration},
+		{Element: xsd.QName{Local: "qa"}, Condition: fastdecline.QNameFacet},
+		{Element: xsd.QName{Local: "ne"}, Condition: fastdecline.QNameEnumeration},
+		{Element: xsd.QName{Local: "nt"}, Condition: fastdecline.QNameNOTATION},
 		{Element: xsd.QName{Local: "pic"}, Condition: fastdecline.ParticleIdentityConstraints},
 		{Element: xsd.QName{Local: "uch"}, Condition: fastdecline.UniqueChoice},
 		{Element: xsd.QName{Local: "uwc"}, Condition: fastdecline.UniqueWildcard},
@@ -1514,6 +1551,35 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
+	}
+}
+
+// TestFastDeclinesScopedLeaf pins the Conditions emittedLeaf declines an
+// xs:QName leaf on under a backend other than strict, beside
+// TestFastDeclinesNameEachCondition, whose one schema strict reads: an
+// Emitter that is no value.ScopedEmitter on EmitUnscoped, whatever its Emit
+// answers, and a ScopedEmitter whose EmitScoped answers ok false, or a
+// function importing a foreign path, on emitted's Condition. The first row
+// fails with emittedLeaf asking that Emitter's Emit, which answers a
+// function, the second and third with emittedLeaf asking Emit of a
+// ScopedEmitter in place of EmitScoped.
+func TestFastDeclinesScopedLeaf(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="k" type="xs:QName"/></xs:schema>`)
+	fn := "func(lexical []byte, lookup func(prefix string) (space string, ok bool)) (struct { Space string; Local string }, error) { return struct { Space string; Local string }{}, nil }"
+	for _, tc := range []struct {
+		name    string
+		emitter value.Emitter
+		want    fastdecline.Condition
+	}{
+		{"no ScopedEmitter", fixedEmitter{fn, nil}, fastdecline.EmitUnscoped},
+		{"EmitScoped declines", scopedEmitter{fixedEmitter{}}, fastdecline.EmitRefused},
+		{"EmitScoped foreign import", scopedEmitter{fixedEmitter{fn, []string{"example.com/x"}}}, fastdecline.EmitForeignImport},
+	} {
+		got, err := fastdecline.Declines(schema, value.Override(strict.New(), emitterBackend{"QName", tc.emitter}))
+		want := []fastdecline.Decline{{Element: xsd.QName{Local: "k"}, Condition: tc.want}}
+		if err != nil || !slices.Equal(got, want) {
+			t.Errorf("%s: fastdecline.Declines = %v, %v, want %v", tc.name, got, err, want)
+		}
 	}
 }
 
@@ -2654,12 +2720,13 @@ func TestFoldMembersDeclaringMapping(t *testing.T) {
 // it admits exactly the sixteen of scalars, string, bool, big.Rat, big.Int,
 // the eight sized integers, hexBinary's and base64Binary's []byte and
 // float's float32 and double's float64, each with the Go type Scalar gives
-// it, and the twelve of datatypes, the three duration and the date and time
-// datatype structs, each with the unnamed struct Struct gives it, and
-// dateTimeStamp's, with dateTime's, and strict's Emitter of its datatype
-// emits a function for that struct; and it declines every other value,
-// QName's and precisionDecimal's datatype structs and every value no
-// constant names among them.
+// it, and the thirteen of datatypes, the three duration and the date and time
+// datatype structs and QName's, each with the unnamed struct Struct gives
+// it, and dateTimeStamp's, with dateTime's, and strict's Emitter of its
+// datatype emits a function for that struct, by EmitScoped for QName's and
+// by Emit for every other; and it declines every other value,
+// precisionDecimal's datatype struct and every value no constant names
+// among them.
 func TestFastTarget(t *testing.T) {
 	scalars := []goshape.Atomic{
 		goshape.AtomicString, goshape.AtomicBool, goshape.AtomicBigRat, goshape.AtomicBigInt,
@@ -2669,7 +2736,7 @@ func TestFastTarget(t *testing.T) {
 	}
 	datatypes := []goshape.Atomic{
 		goshape.AtomicDuration, goshape.AtomicDayTimeDuration, goshape.AtomicYearMonthDuration, goshape.AtomicDateTime, goshape.AtomicTime, goshape.AtomicDate, goshape.AtomicGYearMonth,
-		goshape.AtomicGYear, goshape.AtomicGMonthDay, goshape.AtomicGDay, goshape.AtomicGMonth, goshape.AtomicDateTimeStamp,
+		goshape.AtomicGYear, goshape.AtomicGMonthDay, goshape.AtomicGDay, goshape.AtomicGMonth, goshape.AtomicDateTimeStamp, goshape.AtomicQName,
 	}
 	count := 0
 	for i := range 256 {
@@ -2701,7 +2768,11 @@ func TestFastTarget(t *testing.T) {
 			t.Errorf("strict's Mapping of %v carries no Emitter", name)
 			continue
 		}
-		if _, _, emits := m.Emitter.Emit(target); !emits {
+		emit := m.Emitter.Emit
+		if scoped, isScoped := m.Emitter.(value.ScopedEmitter); isScoped && a == goshape.AtomicQName {
+			emit = scoped.EmitScoped
+		}
+		if _, _, emits := emit(target); !emits {
 			t.Errorf("strict's Emitter of %v emits no function for %v", name, target)
 		}
 	}
