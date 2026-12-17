@@ -274,6 +274,17 @@ var kintRows = []contentRow{
 // kintValid and kintInvalid are kintRows' valid and invalid contents.
 const kintValid, kintInvalid = 2, 0
 
+// kabRows are kab's contents, one a then one b, each of itemT, under the
+// key abKey over u:a|u:b and @id: two targets every document holds.
+var kabRows = []contentRow{
+	{`<a id="1"/><b id="2"/>`, ""},
+	{`<a id="1"/><b/>`, "cvc-identity-constraint"},
+	{`<a id="1"/><b id="1"/>`, "cvc-identity-constraint"},
+}
+
+// kabValid and kabInvalid are kabRows' valid and invalid contents.
+const kabValid, kabInvalid = 1, 2
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -352,6 +363,7 @@ var entries = []entry{
 	entryOf("ke", DecodeKe, keRows, keValid, keInvalid),
 	entryOf(`ke a="x"`, DecodeKe, keaRows, keaValid, keaInvalid),
 	entryOf("kint", DecodeKint, kintRows, kintValid, kintInvalid),
+	entryOf("kab", DecodeKab, kabRows, kabValid, kabInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

@@ -5367,22 +5367,21 @@ func indented(lines string) string {
 
 // source renders the statements testing each element site t reaches, a
 // target of u, whose set is set, keyed by key, as the package doc's paragraph
-// on uniques and keys states, and nothing where t.tests reports false: it
-// visits each value of a repeated particle on t's steps and the value an
-// optional one holds. Where t is not full, it binds no value of the last of
-// those particles and reads no step after it, and each element leaves the
-// document undecided with N's zero value (cvc-identity-constraint clause
-// 4.2.1). Otherwise a node of each {fields} member is present where an
-// optional particle on its steps, or an attribute use not required, holds
-// one; of a key, an element with one absent leaves the document undecided
-// (clause 4.2.1), and of a unique, it is skipped. Where u's members are not
-// nil, each present node's value is converted to its member's Go type, the
-// key-sequence it then looks up in set, an element holding one already
-// returning N's zero value and errUndecided, any other adding it.
+// on uniques and keys states; t.tests reports true of it, since uniqueStageOf
+// keeps a stage of one target only where it does, and every target of a stage
+// of two either is not full or has u's members to test: it visits each value
+// of a repeated particle on t's steps and the value an optional one holds.
+// Where t is not full, it binds no value of the last of those particles and
+// reads no step after it, and each element leaves the document undecided with
+// N's zero value (cvc-identity-constraint clause 4.2.1). Otherwise a node of
+// each {fields} member is present where an optional particle on its steps, or
+// an attribute use not required, holds one; of a key, an element with one
+// absent leaves the document undecided (clause 4.2.1), and of a unique, it is
+// skipped. Where u's members are not nil, each present node's value is
+// converted to its member's Go type, the key-sequence it then looks up in
+// set, an element holding one already returning N's zero value and
+// errUndecided, any other adding it.
 func (t uniqueTarget) source(u uniqueStage, set, key string) string {
-	if !t.tests(u) {
-		return ""
-	}
 	punt := indented(commentLines(fmt.Sprintf("An element the key %s selects at which a {fields} member selects no node leaves the document undecided (cvc-identity-constraint clause 4.2.1).", u.ic.Name().String()))) + "\treturn zero, errUndecided\n"
 	full := t.full(u)
 	steps := t.steps

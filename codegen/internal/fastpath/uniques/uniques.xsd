@@ -12,7 +12,8 @@
      keyref to keyed's key: none of those three gets a DecodeN. keyed is u
      under a key; one and uone hold one item, under a key and a unique;
      kpart is part, kdeep deep with g of heldT, whose one e every g holds, ke an empty
-     element of an optional @a, and kint an xs:int, each under a key. -->
+     element of an optional @a, kint an xs:int, and kab one a and one b of
+     itemT, each under a key. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:u="urn:uniques"
            targetNamespace="urn:uniques" elementFormDefault="qualified">
   <xs:complexType name="itemT">
@@ -245,6 +246,19 @@
     <xs:key name="selfKey">
       <xs:selector xpath="."/>
       <xs:field xpath="."/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="kab">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="u:itemT"/>
+        <xs:element name="b" type="u:itemT"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="abKey">
+      <xs:selector xpath="u:a|u:b"/>
+      <xs:field xpath="@id"/>
     </xs:key>
   </xs:element>
 
