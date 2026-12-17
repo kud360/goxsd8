@@ -1298,7 +1298,9 @@
 // selector selects with a field selecting no node is no member of the qualified node set, and two
 // members whose key-sequences are equal member for member by Go's == leave the document undecided
 // (clause 4.1), which decides as codec's runtime path does where the backend's values of one leaf
-// type are equal or identical exactly when their Go values are equal, as strict's are.
+// type are equal or identical exactly when their Go values are equal, as strict's are. It tests
+// only a unique of which a document can hold two elements the selector selects, at one of which
+// each {fields} member can select a node.
 //
 // No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every valid instance of a
 // declaration with no {type table} whose {type definition} has {abstract} true carries ("An element declaration's governing
@@ -1563,9 +1565,8 @@
 // bound, and whose {attribute uses} are exactly one, optional, in README's
 // order.xsd namespace layout, the particle's element declaration having the
 // declaration's namespace name and the attribute declaration none, and no
-// unique among whose {identity-constraint definitions} is one of which a
-// document can hold two elements its {selector} selects, at one of which each
-// {fields} member can select a node, the fast file also declares the entry
+// unique among whose {identity-constraint definitions} its DecodeN tests, as
+// the paragraph on uniques above states, the fast file also declares the entry
 //
 //	func AppendN(dst []byte, v N) ([]byte, error)
 //

@@ -4715,23 +4715,22 @@ type uniqueField struct {
 }
 
 // uniqueStageOf returns the uniqueStage of each unique among decl's
-// {identity-constraint definitions}, in their order, of which a document whose
-// document element content governs can hold two elements its {selector}
-// selects, at one of which every {fields} member can select a node; and the zero
-// Condition, where the package doc's "# The Emitter seam" admits each unique:
-// content answers a site, which a choiceContent and a wildcardContent do not;
-// icpath compiles its {selector} and each of its {fields}; at each element the
-// selector selects, selections finds, for each {fields} member, at most one
-// node, none of a repeated particle, of an element site that is not complex,
-// no attribute xsiAttributes holds, and no attribute at all of an element site
-// with an {attribute wildcard}; and, where a document can hold two elements
-// the selector selects, every node a {fields} member selects is of one leaf,
-// that leaf's simple type one by identity, its Go type bool, a sized integer
-// or string, whose {primitive type definition} stringStagesOf admits only as
-// xs:string or xs:anyURI. Any other unique declines decl on the Condition of
-// the first test it fails, in that order. admissible declines a key or a
-// keyref, so every member of decl's {identity-constraint definitions} it reads
-// is a unique.
+// {identity-constraint definitions}, in their order, that the DecodeN of a
+// document element content governs tests, as the package doc's paragraph on
+// uniques states; and the zero Condition, where the package doc's "# The
+// Emitter seam" admits each unique: content answers a site, which a
+// choiceContent and a wildcardContent do not; icpath compiles its {selector}
+// and each of its {fields}; at each element the selector selects, selections
+// finds, for each {fields} member, at most one node, none of a repeated
+// particle, of an element site that is not complex, no attribute xsiAttributes
+// holds, and no attribute at all of an element site with an {attribute
+// wildcard}; and, where a document can hold two elements the selector selects,
+// every node a {fields} member selects is of one leaf, that leaf's simple type
+// one by identity, its Go type bool, a sized integer or string, whose
+// {primitive type definition} stringStagesOf admits only as xs:string or
+// xs:anyURI. Any other unique declines decl on the Condition of the first test
+// it fails, in that order. admissible declines a key or a keyref, so every
+// member of decl's {identity-constraint definitions} it reads is a unique.
 func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueStage, fastdecline.Condition) {
 	ics := decl.IdentityConstraints()
 	if len(ics) == 0 {
