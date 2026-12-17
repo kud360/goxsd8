@@ -9,7 +9,13 @@
      xs:ID and an xs:IDREF attribute use. nest is msData/regex/p11.xsd's
      shape: a choice of elem, of the attribute-only Regex, repeated, and of
      pair, of the element-only Pair, whose sequence occurs once over leaf
-     types. -->
+     types. optc holds a choice occurring at most once, its field the interface
+     itself; many a choice occurring any number of times and some one
+     occurring one or more times, each field a slice of the interface; empt
+     one occurring one or more times over the emptiable alternative a; optr a
+     choice occurring at most once over the repeated alternative a; and mixed
+     a repeated choice of the nested pair, of Pair, beside the leaf a and r, of
+     xs:anyType itself. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:c="urn:choices"
            targetNamespace="urn:choices" elementFormDefault="qualified">
   <xs:element name="pickA" type="xs:boolean"/>
@@ -82,6 +88,61 @@
       <xs:choice>
         <xs:element name="elem" type="c:Regex" maxOccurs="unbounded"/>
         <xs:element name="pair" type="c:Pair"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="optc">
+    <xs:complexType>
+      <xs:choice minOccurs="0">
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="many">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="some">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="empt">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="a" type="xs:string" minOccurs="0"/>
+        <xs:element name="b" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="optr">
+    <xs:complexType>
+      <xs:choice minOccurs="0">
+        <xs:element name="a" type="xs:string" maxOccurs="unbounded"/>
+        <xs:element name="b" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="mixed">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="pair" type="c:Pair"/>
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="r" type="xs:anyType"/>
       </xs:choice>
     </xs:complexType>
   </xs:element>

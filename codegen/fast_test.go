@@ -417,15 +417,19 @@ func TestEmitFastNone(t *testing.T) {
 		// "# Particles" gate flattens, fails under dropping sequenceOf's
 		// bounded {max occurs} test.
 		{"sequence occurs twice", `<xs:element name="o"><xs:complexType><xs:sequence maxOccurs="2"><xs:element name="i" type="xs:string"/></xs:sequence>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
-		// The choice rows fail each under its own mutation: choice twice and
-		// optional choice under dropping choiceOf's occurrence test, empty
-		// choice its {particles} test, choice mixed its mixed test, choice open
-		// content its {open content} test; choice attribute wildcard under
-		// keeping a held choice's {attribute wildcard}; choice assertion under
-		// ignoring a bare choice's attributeUsesOf decline, and it and held
-		// choice assertion under dropping attributeUsesOf's {assertions} test;
-		// choice of ID and choice of IDREF under dropping choiceContentOf's
-		// test of that role; choice child min 2 under dropping particleTerms'
+		// The choice rows fail each under its own mutation: choice twice,
+		// whose one alternative occurs once, so that no "# Particles" gate
+		// flattens it, under dropping choiceOf's bounded {max occurs} test;
+		// choice flattened, repeated over a repeated alternative, under
+		// dropping choiceOf's flattened test, Generate then erring on a walk
+		// record of no branch per alternative; empty choice its {particles}
+		// test, choice mixed its mixed test, choice open content its {open
+		// content} test; choice attribute wildcard under keeping a held
+		// choice's {attribute wildcard}; choice assertion under ignoring a
+		// bare choice's attributeUsesOf decline, and it and held choice
+		// assertion under dropping attributeUsesOf's {assertions} test; choice
+		// of ID and choice of IDREF under dropping choiceContentOf's test of
+		// that role; choice child min 2 under dropping particleTerms'
 		// occurrence test; choice child nillable under dropping admissible's
 		// nillable test; choice nested ID leaf under dropping nestedChildOf's
 		// xs:ID leaf test; choice of sequence and choice in sequence under
@@ -433,8 +437,8 @@ func TestEmitFastNone(t *testing.T) {
 		// group ref under choiceGroup following a <group ref>
 		// (goshape.ModelGroupTerm); and nested choice under sequenceOf
 		// admitting a choice.
-		{"choice twice", choiceDecl(` maxOccurs="2"`, child, attribute), strict.New()},
-		{"optional choice", choiceDecl(` minOccurs="0"`, child, attribute), strict.New()},
+		{"choice twice", choiceDecl(` maxOccurs="2"`, `<xs:element name="i" type="xs:string"/>`, attribute), strict.New()},
+		{"choice flattened", choiceDecl(` maxOccurs="unbounded"`, child+`<xs:element name="j" type="xs:int"/>`, attribute), strict.New()},
 		{"empty choice", choiceDecl("", "", ""), strict.New()},
 		{"choice of sequence", choiceDecl("", `<xs:sequence>`+child+`</xs:sequence>`, ""), strict.New()},
 		{"choice in sequence", elementOnlyDecl("", `<xs:choice>`+child+`</xs:choice>`, ""), strict.New()},
@@ -1457,7 +1461,11 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // a <group ref> occurring at most twice, declining on its term before its
 // occurrence; smn's an inline sequence occurring at least twice; smx's one
 // occurring at most twice; and sfl's one occurring without bound and emptiable,
-// which "# Particles" flattens.
+// which "# Particles" flattens. cmn, cmx and cfl are their choice twins: an inline
+// choice occurring at least twice, one occurring at most twice, and one occurring
+// without bound over a repeated alternative, which "# Particles" flattens;
+// cem and ceu are choices of no particle occurring at most twice and without
+// bound, which choiceOf declines on {particles} before their occurrence.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1539,6 +1547,11 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="smn"><xs:complexType><xs:sequence minOccurs="2" maxOccurs="unbounded"><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="smx"><xs:complexType><xs:sequence maxOccurs="2"><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sfl"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="cmn"><xs:complexType><xs:choice minOccurs="2" maxOccurs="unbounded"><xs:element name="c" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
+  <xs:element name="cmx"><xs:complexType><xs:choice maxOccurs="2"><xs:element name="c" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
+  <xs:element name="cfl"><xs:complexType><xs:choice maxOccurs="unbounded"><xs:element name="a" type="xs:boolean" maxOccurs="unbounded"/><xs:element name="b" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
+  <xs:element name="cem"><xs:complexType><xs:choice maxOccurs="2"/></xs:complexType></xs:element>
+  <xs:element name="ceu"><xs:complexType><xs:choice maxOccurs="unbounded"/></xs:complexType></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -1620,6 +1633,11 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "smn"}, Condition: fastdecline.SequenceContentMinOccurs},
 		{Element: xsd.QName{Local: "smx"}, Condition: fastdecline.SequenceContentMaxOccurs},
 		{Element: xsd.QName{Local: "sfl"}, Condition: fastdecline.SequenceContentFlattened},
+		{Element: xsd.QName{Local: "cmn"}, Condition: fastdecline.ChoiceContentMinOccurs},
+		{Element: xsd.QName{Local: "cmx"}, Condition: fastdecline.ChoiceContentMaxOccurs},
+		{Element: xsd.QName{Local: "cfl"}, Condition: fastdecline.ChoiceContentFlattened},
+		{Element: xsd.QName{Local: "cem"}, Condition: fastdecline.ChoiceEmpty},
+		{Element: xsd.QName{Local: "ceu"}, Condition: fastdecline.ChoiceEmpty},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
