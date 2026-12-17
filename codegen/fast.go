@@ -6443,8 +6443,10 @@ func (s sequenceTerm) shaped(goType string) string {
 // holds the particle's heldOccurs, its field and name unset; any other t is
 // declined on the Condition of the first test it fails, the occurrence tested
 // after the term, whose inline model group ParticleHold reads. Its error is
-// ParticleHold's or particleTerms', or a particle occurring exactly once that
-// ParticleHold does not splice, which "# Particles" rules out.
+// ParticleHold's or particleTerms', or a particle ParticleHold neither splices
+// nor flattens whose occurrence heldOccursOf names none, which the occurrence
+// tests and "# Particles", splicing every sequence occurring exactly once, rule
+// out.
 func (e *emitter) sequenceOf(t xsd.ComplexType) ([]sequenceTerm, *heldSequence, fastdecline.Condition, error) {
 	content, isElement := t.ContentType().(xsd.ElementContent)
 	switch {
@@ -6483,7 +6485,7 @@ func (e *emitter) sequenceOf(t xsd.ComplexType) ([]sequenceTerm, *heldSequence, 
 	}
 	o, ok := heldOccursOf(occurs)
 	if !ok {
-		return nil, nil, 0, fmt.Errorf("complex type %s: goshape.ParticleHold holds a content sequence occurring exactly once", typeName(t))
+		return nil, nil, 0, fmt.Errorf("complex type %s: goshape.ParticleHold holds a content sequence of an occurrence no heldOccurs names", typeName(t))
 	}
 	return terms, &heldSequence{occurs: o}, 0, nil
 }
