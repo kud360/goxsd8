@@ -754,6 +754,12 @@ func elementOnlyDecl(attrs, particles, uses string) string {
 	return `<xs:element name="o"><xs:complexType` + attrs + `><xs:sequence>` + particles + `</xs:sequence>` + uses + `</xs:complexType></xs:element>`
 }
 
+// uniqueDecl is elementOnlyDecl's element o of order.xsd's shape, child and
+// attribute, carrying a unique of the selector and fields unique holds.
+func uniqueDecl(unique string) string {
+	return strings.TrimSuffix(elementOnlyDecl("", child, attribute), `</xs:element>`) + `<xs:unique name="u">` + unique + `</xs:unique></xs:element>`
+}
+
 // TestEmitFastIdentity pins the declarations of xs:ID, xs:IDREF and xs:ENTITY
 // leaves fastFunction admits, beside TestEmitFastNone's ID and IDREF roots
 // it declines, each row under strict's backend getting its DecodeN, holding
@@ -1132,7 +1138,10 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 // xs:ID, xs:IDREF or xs:ENTITY, each get DecodeN and no AppendN: the root
 // carries no append function, as the xs:string root does not, and appendable
 // withholds AppendO for each leaf, whose chain has xs:NCName's pattern stages
-// and a whiteSpace collapse.
+// and a whiteSpace collapse. Of order.xsd's shape carrying a unique,
+// uniqueDecl, one over the children, whose DecodeO tests clause 4.1, gets no
+// AppendO, since codec.Append rejects two children of one value; one over the
+// document element itself, which no document holds two of, gets AppendO.
 func TestEmitFastAppendGates(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
@@ -1173,6 +1182,8 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"ID child, IDREF attribute", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:ID" maxOccurs="unbounded"/>`, `<xs:attribute name="k" type="xs:IDREF"/>`), "O", strict.New(), false},
 		{"IDREF child, ID attribute", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:IDREF" maxOccurs="unbounded"/>`, `<xs:attribute name="k" type="xs:ID"/>`), "O", strict.New(), false},
 		{"ENTITY child, ENTITY attribute", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:ENTITY" maxOccurs="unbounded"/>`, `<xs:attribute name="k" type="xs:ENTITY"/>`), "O", strict.New(), false},
+		{"unique over the children", readmeLayout, uniqueDecl(`<xs:selector xpath="*"/><xs:field xpath="."/>`), "O", strict.New(), false},
+		{"unique over itself", readmeLayout, uniqueDecl(`<xs:selector xpath="."/><xs:field xpath="@k"/>`), "O", strict.New(), true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, tc.layout+tc.body+`</xs:schema>`)

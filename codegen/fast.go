@@ -4022,12 +4022,13 @@ func indexWithin(first, last int) string {
 // {required} values fastFunction stored, appendable admitting each member's
 // leaf; and ok false for every other c, a c whose particle is a nestedChild or
 // a converted leafChild among them, since appendEntry passes each value of its
-// field to a function of its leaf's declared type, and a c with an
-// attributeWildcard among them, since appendEntry writes no wildcard field.
-// children is a closed sum, so the assertion is STYLE T2's sealed-sum
-// exception.
+// field to a function of its leaf's declared type, a c with an
+// attributeWildcard among them, since appendEntry writes no wildcard field,
+// and every c of an f with uniques, since appendEntry tests no
+// cvc-identity-constraint clause 4.1, which codec.Append does. children is a
+// closed sum, so the assertion is STYLE T2's sealed-sum exception.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
-	if c.wildcard != nil || len(c.children) != 1 || len(c.uses) != 1 || c.uses[0].required {
+	if len(f.uniques) > 0 || c.wildcard != nil || len(c.children) != 1 || len(c.uses) != 1 || c.uses[0].required {
 		return member{}, member{}, false
 	}
 	p, isLeaf := c.children[0].(leafChild)
@@ -4711,7 +4712,7 @@ type uniqueField struct {
 // uniqueStageOf returns the uniqueStage of each unique among decl's
 // {identity-constraint definitions}, in their order, of which a document whose
 // document element content governs can hold two elements its {selector}
-// selects, each with a node every {fields} member selects; and the zero
+// selects, at one of which every {fields} member can select a node; and the zero
 // Condition, where the package doc's "# The Emitter seam" admits each unique:
 // content answers a site, which a choiceContent and a wildcardContent do not;
 // icpath compiles its {selector} and each of its {fields}; at each element the

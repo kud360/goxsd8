@@ -1562,8 +1562,10 @@
 // its term an inline element declaration occurring one or more times without
 // bound, and whose {attribute uses} are exactly one, optional, in README's
 // order.xsd namespace layout, the particle's element declaration having the
-// declaration's namespace name and the attribute declaration none, the fast
-// file also declares the entry
+// declaration's namespace name and the attribute declaration none, and no
+// unique among whose {identity-constraint definitions} is one of which a
+// document can hold two elements its {selector} selects, at one of which each
+// {fields} member can select a node, the fast file also declares the entry
 //
 //	func AppendN(dst []byte, v N) ([]byte, error)
 //
