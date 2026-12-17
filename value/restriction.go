@@ -101,7 +101,9 @@ const (
 //     the base's same-kind {value}, which §4.3.8/§4.3.9 admit in its place. It
 //     charges cos-st-restricts clause 1.3.2 for it, except where a base bound's
 //     exclusion already violates the derived facet's valid-restriction SCC
-//     above, which is charged instead.
+//     above, which is charged instead. A bound {value}, own or in the base's
+//     {facets}, that the base's mapping cannot parse at all is charged
+//     cos-st-restricts clause 1.3.2 against that facet.
 //   - enumeration valid restriction (§4.3.5.5): every member of a derived
 //     enumeration facet's {value} must be in the ·value space· of the {base type
 //     definition}.
@@ -221,8 +223,8 @@ type restrictionCheck struct {
 //
 // Both operands are parsed through the BASE type's mapping, the same one
 // checkBoundRestrictions uses, so the two values are members of one space and
-// their Cmp is meaningful; a malformed {value} is charged under the offending
-// facet's own valid-restriction rule, not under the pairing's, so which pass
+// their Cmp is meaningful; a malformed {value} is charged by boundLimit
+// against the offending facet, not under the pairing's rule, so which pass
 // notices it first does not change what it is reported as (STYLE E2).
 //
 // The loops walk owner's own facets in document order, outer over lower bounds
@@ -234,7 +236,7 @@ func (rc restrictionCheck) checkBoundConsistency() error {
 		if !isLowerBoundKind(low.Kind()) {
 			continue
 		}
-		lowV, ordered, err := rc.boundLimit(low, boundRestrictionRule(low.Kind()), simpleTypeLabel(rc.base.Name()))
+		lowV, ordered, err := rc.boundLimit(low, simpleTypeLabel(rc.base.Name()))
 		if err != nil {
 			return err
 		}
@@ -245,7 +247,7 @@ func (rc restrictionCheck) checkBoundConsistency() error {
 			if !isUpperBoundKind(up.Kind()) {
 				continue
 			}
-			upV, ordered, err := rc.boundLimit(up, boundRestrictionRule(up.Kind()), simpleTypeLabel(rc.base.Name()))
+			upV, ordered, err := rc.boundLimit(up, simpleTypeLabel(rc.base.Name()))
 			if err != nil {
 				return err
 			}
@@ -326,7 +328,7 @@ func (rc restrictionCheck) checkBoundRestrictions(b Backend, r xsd.TypeResolver)
 			continue
 		}
 		rule := boundRestrictionRule(kind)
-		ownV, ordered, err := rc.boundLimit(own, rule, simpleTypeLabel(rc.base.Name()))
+		ownV, ordered, err := rc.boundLimit(own, simpleTypeLabel(rc.base.Name()))
 		if err != nil {
 			return err
 		}
@@ -359,12 +361,11 @@ func (rc restrictionCheck) checkBoundRestrictions(b Backend, r xsd.TypeResolver)
 // checkBoundInBaseFacets; an own {value} CheckFacetRestriction's carve-out admits
 // skips that stage.
 //
-// A malformed BASE-side operand is charged under the base facet's OWN
-// valid-restriction rule (boundRestrictionRule(baseF.Kind())), not under rule —
-// which names the DERIVED facet's SCC. A bad {value} on the base's minExclusive
-// is a minExclusive-valid-restriction problem wherever it is noticed; reporting
-// it as, say, maxInclusive-valid-restriction would name a constraint that has
-// nothing to say about it (STYLE E2).
+// A malformed BASE-side operand is charged by boundLimit against the base
+// facet, naming its kind, its {value} and the type that declares it, never
+// under rule, which names the DERIVED facet's SCC: a bad {value} on the base's
+// minExclusive is no maxInclusive-valid-restriction problem wherever it is
+// noticed (STYLE E2).
 func (rc restrictionCheck) checkBoundAgainstBase(b Backend, r xsd.TypeResolver, own xsd.Facet, rule xsderr.Rule, ownV Ordered) error {
 	baseEff, err := rc.base.EffectiveFacets(r)
 	if err != nil {
@@ -376,7 +377,7 @@ func (rc restrictionCheck) checkBoundAgainstBase(b Backend, r xsd.TypeResolver, 
 		if !isBoundKind(baseF.Kind()) {
 			continue
 		}
-		baseV, ordered, err := rc.boundLimit(baseF, boundRestrictionRule(baseF.Kind()),
+		baseV, ordered, err := rc.boundLimit(baseF,
 			"the {base type definition} of "+simpleTypeLabel(ef.Declaring())+", the type that declares it")
 		if err != nil {
 			return err
@@ -490,26 +491,27 @@ func (rc restrictionCheck) checkBoundInBaseFacets(b Backend, r xsd.TypeResolver,
 // upstream by the xsd.SimpleTypeRestrictionChecker that delegates here, and
 // re-charging it under a bound rule would name the wrong constraint (STYLE E2).
 //
-// A wrong {value} count, or a lexical the base type's mapping cannot parse, IS
-// rejected under rule: every numbered condition of the SCC presupposes that the
-// facet's {value} is a member of the base type definition's value space, so a
-// {value} that is not one cannot satisfy the constraint. The rejection leads with
-// that fact — the facet, its {value}, and space, the type whose value space the
-// {value} is not in — and the mapping's verdict follows as its wrapped cause
-// (STYLE E5). space is the pass's base for one of owner's own facets; for one of
-// the base's {facets} it is the {base type definition} of the type that declares
-// the facet, the space that facet's own valid-restriction rule holds it to.
-func (rc restrictionCheck) boundLimit(f xsd.Facet, rule xsderr.Rule, space string) (limit Ordered, ordered bool, err error) {
+// A lexical the pass's mapping cannot parse IS rejected, with the charge
+// CheckFacetRestriction's bound bullet names; it is a parse miss, not a
+// membership test, so no carve-out applies. The rejection leads with that fact
+// — the facet, its {value}, and space, the type whose value space the {value}
+// is not in — and the mapping's verdict follows as its wrapped cause (STYLE
+// E5). space is the pass's base for one of owner's own facets; for one of the
+// base's {facets} it is the {base type definition} of the type that declares
+// the facet. A wrong {value} count is rejected under f's own valid-restriction
+// rule (boundRestrictionRule).
+func (rc restrictionCheck) boundLimit(f xsd.Facet, space string) (limit Ordered, ordered bool, err error) {
 	values := f.Values()
 	if len(values) != 1 {
+		rule := boundRestrictionRule(f.Kind())
 		return nil, false, xsderr.New(rule, rc.owner.Loc(),
 			"the %s facet carries %d values rather than one, so %s cannot be decided for it", f.Kind(), len(values), rule)
 	}
 	v, err := facetValue(rc.mapping, rc.whiteSpace, values[0], nil)
 	if err != nil {
-		return nil, false, causedBy(rule, rc.owner.Loc(), err,
-			"the %s facet's {value} %q is not in the value space of %s, which %s requires",
-			f.Kind(), values[0], space, rule)
+		return nil, false, causedBy(ruleCosSTRestricts, rc.owner.Loc(), err,
+			"the %s facet's {value} %q is not in the value space of %s, which cos-st-restricts clause 1.3.2 requires",
+			f.Kind(), values[0], space)
 	}
 	ord, ok := v.(Ordered)
 	if !ok {
