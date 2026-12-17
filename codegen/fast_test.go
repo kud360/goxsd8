@@ -413,6 +413,8 @@ func TestEmitFastNone(t *testing.T) {
 		{"empty content attribute fixed", emptyDecl(`<xs:attribute name="k" type="xs:string" fixed="d"/>`), strict.New()},
 		{"empty content attribute pattern Translate refuses", emptyDecl(attributeOf(refusedString)), strict.New()},
 		{"empty content attribute boolean nil Emitter", emptyDecl(boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
+		// sequence occurs twice fails under dropping sequenceOf's bounded
+		// {max occurs} test.
 		{"sequence occurs twice", `<xs:element name="o"><xs:complexType><xs:sequence maxOccurs="2">` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
 		// The choice rows fail each under its own mutation: choice twice and
 		// optional choice under dropping choiceOf's occurrence test, empty
@@ -1185,6 +1187,7 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"ENTITY child, ENTITY attribute", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:ENTITY" maxOccurs="unbounded"/>`, `<xs:attribute name="k" type="xs:ENTITY"/>`), "O", strict.New(), false},
 		{"unique over the children", readmeLayout, uniqueDecl(`<xs:selector xpath="*"/><xs:field xpath="."/>`), "O", strict.New(), false},
 		{"unique over itself", readmeLayout, uniqueDecl(`<xs:selector xpath="."/><xs:field xpath="@k"/>`), "O", strict.New(), true},
+		{"held sequence", readmeLayout, `<xs:element name="o"><xs:complexType><xs:sequence minOccurs="0">` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, "O", strict.New(), false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, tc.layout+tc.body+`</xs:schema>`)
@@ -1442,7 +1445,15 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // ufd, two of the empty root; of ufs, the root of xs:boolean, @*, both xsi
 // attributes every element may carry; of ufk, its one child of a nested type of
 // empty content, itself; of ufy, the empty root itself; and of ufe, an
-// attribute of the element-only root, which has an {attribute wildcard}.
+// attribute of the element-only root, which has an {attribute wildcard}. uhs
+// has a unique over the children of its held sequence, shi and shr a held
+// sequence of a child of xs:ID and of xs:IDREF, and snh a child of the nested
+// type NH, whose content sequence is held. The content particle of each
+// element from sgr on occurs other than once: sgr's is a <group ref> occurring
+// at most twice, declining on its term before its occurrence; smn's an inline
+// sequence occurring at least twice; smx's one occurring at most twice; and
+// sfl's one occurring without bound and emptiable, which "# Particles"
+// flattens.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1510,6 +1521,16 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="ufk"><xs:complexType><xs:sequence><xs:element name="c" type="ET"/></xs:sequence></xs:complexType><xs:unique name="i16"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="ufy"><xs:complexType/><xs:unique name="i17"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="ufe"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:anyAttribute processContents="skip"/></xs:complexType><xs:unique name="i18"><xs:selector xpath="."/><xs:field xpath="@a"/></xs:unique></xs:element>
+  <xs:element name="uhs"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType><xs:unique name="i24"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="shi"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:ID"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="shr"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:IDREF"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NH"><xs:sequence maxOccurs="unbounded"><xs:element name="b" type="xs:boolean"/></xs:sequence></xs:complexType>
+  <xs:element name="snh"><xs:complexType><xs:sequence><xs:element name="h" type="NH"/></xs:sequence></xs:complexType></xs:element>
+  <xs:group name="GR"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:group>
+  <xs:element name="sgr"><xs:complexType><xs:group ref="GR" maxOccurs="2"/></xs:complexType></xs:element>
+  <xs:element name="smn"><xs:complexType><xs:sequence minOccurs="2" maxOccurs="unbounded"><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="smx"><xs:complexType><xs:sequence maxOccurs="2"><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="sfl"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -1579,6 +1600,14 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "ufk"}, Condition: fastdecline.UniqueFieldComplex},
 		{Element: xsd.QName{Local: "ufy"}, Condition: fastdecline.UniqueFieldComplex},
 		{Element: xsd.QName{Local: "ufe"}, Condition: fastdecline.UniqueFieldWildcard},
+		{Element: xsd.QName{Local: "uhs"}, Condition: fastdecline.UniqueHeldSequence},
+		{Element: xsd.QName{Local: "shi"}, Condition: fastdecline.ElementOnlyHeldID},
+		{Element: xsd.QName{Local: "shr"}, Condition: fastdecline.ElementOnlyHeldIDREF},
+		{Element: xsd.QName{Local: "snh"}, Condition: fastdecline.NestedContentHeld},
+		{Element: xsd.QName{Local: "sgr"}, Condition: fastdecline.SequenceNotGroup},
+		{Element: xsd.QName{Local: "smn"}, Condition: fastdecline.SequenceContentMinOccurs},
+		{Element: xsd.QName{Local: "smx"}, Condition: fastdecline.SequenceContentMaxOccurs},
+		{Element: xsd.QName{Local: "sfl"}, Condition: fastdecline.SequenceContentFlattened},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
@@ -3157,6 +3186,7 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 	const elementOnly = `<xs:sequence><xs:element name="e" type="xs:boolean"/></xs:sequence>`
 	const anyChild, anyChoice = `<xs:sequence><xs:element name="e"/></xs:sequence>`, `<xs:choice><xs:element name="e"/><xs:element name="f" type="xs:int"/></xs:choice>`
 	const nestedType, anyNested = `<xs:complexType name="T"><xs:sequence><xs:element name="e" minOccurs="0"/></xs:sequence></xs:complexType>`, `<xs:sequence><xs:element name="k" type="s:T" xmlns:s="urn:s"/></xs:sequence>`
+	const heldAny = `<xs:sequence maxOccurs="unbounded"><xs:element name="e"/></xs:sequence>`
 	const top, refTop = `<xs:element name="top"/>`, `<xs:element name="o" xmlns:s="urn:s"><xs:complexType><xs:sequence><xs:element ref="s:top"/></xs:sequence></xs:complexType></xs:element><xs:element name="own"/><xs:element name="p"><xs:complexType><xs:sequence><xs:element ref="own"/></xs:sequence></xs:complexType></xs:element>`
 	for _, tc := range []struct {
 		name, w, shared, c string
@@ -3180,6 +3210,10 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 		{"xs:anyType nested child, no raw-content structs", anyNested, nestedType, "", nil, []string{raw}},
 		{"xs:anyType nested child, raw-content structs of its own", anyNested, nestedType, `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
 		{"ref to an aliased xs:anyType declaration", wrapper, top, refTop, []string{"func DecodeP(data []byte) (P, error) {", "\t\t\t\tv.Own = Own(s)"}, []string{"func DecodeO("}},
+		{"xs:anyType child of a held sequence, no raw-content structs", heldAny, "", "", nil, []string{raw}},
+		// The aliased occurrence row fails under the mutation of
+		// elementOnly.rawHolders that names N in place of S as the holder.
+		{"xs:anyType child of an aliased held sequence's occurrence", wrapper, `<xs:complexType name="T">` + heldAny + `</xs:complexType><xs:element name="u" type="T"/>`, `<xs:element name="o" type="s:T" xmlns:s="urn:s"/>`, nil, []string{"func DecodeO("}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			docs := []schemaDoc{

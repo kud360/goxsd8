@@ -149,6 +149,90 @@ var skipMidRows = []contentRow{
 	{`<a/><b/><b/><c/>`, "cvc-complex-content"},
 }
 
+// repRows are rep's contents, (v){1,unbounded}, held as []RepSequence.
+var repRows = []contentRow{
+	// Three occurrences, three items in document order: merging the
+	// occurrences into one item decides it unequal.
+	{`<v/><v/><v/>`, ""},
+	{`<v>x</v>`, ""},
+	{`<v>x</v><v>y</v>`, ""},
+	{``, "cvc-complex-content"},
+	{`<w/>`, "cvc-complex-content"},
+	{`<v/>t`, "cvc-complex-type"},
+}
+
+// repAnyRows are repAny's contents, (v){0,unbounded}, held as
+// []RepAnySequence.
+var repAnyRows = []contentRow{
+	// No occurrence: a nil slice, as codec.Decode's.
+	{``, ""},
+	{"\n", ""},
+	{`<v>x</v><v>y</v>`, ""},
+	{`<v/><w/>`, "cvc-complex-content"},
+}
+
+// opt2Rows are opt2's contents, (a b){0,1}, held as *Opt2Sequence.
+var opt2Rows = []contentRow{
+	{``, ""},
+	{`<a>x</a><b>y</b>`, ""},
+	{`<a/>`, "cvc-complex-content"},
+	{`<b/>`, "cvc-complex-content"},
+	{`<a/><b/><a/>`, "cvc-complex-content"},
+	{`<a/><b/><a/><b/>`, "cvc-complex-content"},
+}
+
+// rep2Rows are rep2's contents, (a b){1,unbounded}, held as []Rep2Sequence.
+var rep2Rows = []contentRow{
+	{`<a/><b/>`, ""},
+	{`<a>w</a><b>x</b><a>y</a><b>z</b>`, ""},
+	{`<a/><a/>`, "cvc-complex-content"},
+	// A partial last occurrence: accepting it decides it.
+	{`<a/><b/><a/>`, "cvc-complex-content"},
+	{`<a/><b/><b/>`, "cvc-complex-content"},
+	{`<b/><a/>`, "cvc-complex-content"},
+	{``, "cvc-complex-content"},
+}
+
+// rep3Rows are rep3's contents, (a? b c?){1,unbounded}, held as
+// []Rep3Sequence, an occurrence opened by a or by b.
+var rep3Rows = []contentRow{
+	{`<b/>`, ""},
+	{`<b>x</b><b>y</b>`, ""},
+	{`<b/><c/><b/>`, ""},
+	{`<b/><a/><b/>`, ""},
+	{`<a>w</a><b>x</b><c>y</c><a>z</a><b>u</b>`, ""},
+	{`<c/>`, "cvc-complex-content"},
+	{`<a/>`, "cvc-complex-content"},
+	{`<b/><a/>`, "cvc-complex-content"},
+	{`<b/><c/><c/>`, "cvc-complex-content"},
+	{`<a/><a/><b/>`, "cvc-complex-content"},
+	{``, "cvc-complex-content"},
+}
+
+// rawsRows are raws' contents, (p? r){0,unbounded}, p of the nested type pt
+// and r of xs:anyType itself, held as []RawsSequence, an occurrence opened by
+// p or by r.
+var rawsRows = []contentRow{
+	{``, ""},
+	{`<r/>`, ""},
+	{`<p><x>1</x></p><r>t</r><r><q/></r>`, ""},
+	{`<r/><p><x/></p><r/>`, ""},
+	{`<p><x/></p>`, "cvc-complex-content"},
+	{`<r/><p><x/></p>`, "cvc-complex-content"},
+	{`<p><x/></p><p><x/></p><r/>`, "cvc-complex-content"},
+}
+
+// optEmptyRows are optEmpty's contents, (a? b?){0,1}, emptiable and so
+// spliced, as a sequence occurring exactly once.
+var optEmptyRows = []contentRow{
+	{``, ""},
+	{`<a/>`, ""},
+	{`<b/>`, ""},
+	{`<a>x</a><b>y</b>`, ""},
+	{`<b/><a/>`, "cvc-complex-content"},
+	{`<a/><b/><a/>`, "cvc-complex-content"},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -206,7 +290,7 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []content
 	}}
 }
 
-// entries are the nine entries, in sequences.xsd's order.
+// entries are the sixteen entries, in sequences.xsd's order.
 var entries = []entry{
 	entryOf("optFirst", DecodeOptFirst, optFirstRows),
 	entryOf("oneFirst", DecodeOneFirst, oneFirstRows),
@@ -217,6 +301,13 @@ var entries = []entry{
 	entryOf("allOpt", DecodeAllOpt, allOptRows),
 	entryOf("twoOpt", DecodeTwoOpt, twoOptRows),
 	entryOf("skipMid", DecodeSkipMid, skipMidRows),
+	entryOf("rep", DecodeRep, repRows),
+	entryOf("repAny", DecodeRepAny, repAnyRows),
+	entryOf("opt2", DecodeOpt2, opt2Rows),
+	entryOf("rep2", DecodeRep2, rep2Rows),
+	entryOf("rep3", DecodeRep3, rep3Rows),
+	entryOf("raws", DecodeRaws, rawsRows),
+	entryOf("optEmpty", DecodeOptEmpty, optEmptyRows),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

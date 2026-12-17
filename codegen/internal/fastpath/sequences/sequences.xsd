@@ -1,8 +1,10 @@
 <?xml version="1.0"?>
-<!-- Each declaration's sequence occurs exactly once and holds two or three
-     particles. The first six cross one particle's occurrence, 0..1, 1..1 or
-     0..unbounded, with its position, first or last, the other particle
-     occurring 1..unbounded. -->
+<!-- Each of the first nine declarations' sequence occurs exactly once and
+     holds two or three particles. The first six cross one particle's
+     occurrence, 0..1, 1..1 or 0..unbounded, with its position, first or last,
+     the other particle occurring 1..unbounded. The last seven's sequence
+     occurs otherwise: spliced where 0..1 and emptiable, and held, as *S or
+     []S, where neither spliced nor flattened. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
            targetNamespace="urn:sequences" elementFormDefault="qualified">
   <xs:element name="optFirst">
@@ -79,6 +81,76 @@
         <xs:element name="a" type="xs:string"/>
         <xs:element name="b" type="xs:string" minOccurs="0"/>
         <xs:element name="c" type="xs:string" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- 1..unbounded, one particle: []S, at least one occurrence. -->
+  <xs:element name="rep">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="v" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- 0..unbounded, one particle: []S, nil where there is no occurrence. -->
+  <xs:element name="repAny">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="v" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- 0..1, two required particles: *S. -->
+  <xs:element name="opt2">
+    <xs:complexType>
+      <xs:sequence minOccurs="0">
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- 1..unbounded, two required particles: []S. -->
+  <xs:element name="rep2">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- 1..unbounded, an optional particle at each edge: []S, an occurrence
+       opened by a or by b, and an attribute use on the holding struct. -->
+  <xs:element name="rep3">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="a" type="xs:string" minOccurs="0"/>
+        <xs:element name="b" type="xs:string"/>
+        <xs:element name="c" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="n" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  <!-- 0..unbounded, an element of xs:anyType itself and a nested type, each
+       opening an occurrence: []S. -->
+  <xs:element name="raws">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="p" type="s:pt" minOccurs="0" xmlns:s="urn:sequences"/>
+        <xs:element name="r"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="pt">
+    <xs:sequence>
+      <xs:element name="x" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <!-- 0..1 and emptiable: spliced, as a sequence occurring exactly once. -->
+  <xs:element name="optEmpty">
+    <xs:complexType>
+      <xs:sequence minOccurs="0">
+        <xs:element name="a" type="xs:string" minOccurs="0"/>
+        <xs:element name="b" type="xs:string" minOccurs="0"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>

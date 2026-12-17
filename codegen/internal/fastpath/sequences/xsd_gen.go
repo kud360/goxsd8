@@ -2,58 +2,168 @@
 
 package sequences
 
-// OptFirst is generated from element {urn:sequences}optFirst declared at sequences.xsd:8:3.
+// OptFirst is generated from element {urn:sequences}optFirst declared at sequences.xsd:10:3.
 type OptFirst struct {
 	A *string
 	B []string
 }
 
-// OneFirst is generated from element {urn:sequences}oneFirst declared at sequences.xsd:16:3.
+// OneFirst is generated from element {urn:sequences}oneFirst declared at sequences.xsd:18:3.
 type OneFirst struct {
 	A string
 	B []string
 }
 
-// AnyFirst is generated from element {urn:sequences}anyFirst declared at sequences.xsd:24:3.
+// AnyFirst is generated from element {urn:sequences}anyFirst declared at sequences.xsd:26:3.
 type AnyFirst struct {
 	A []string
 	B []string
 }
 
-// OptLast is generated from element {urn:sequences}optLast declared at sequences.xsd:32:3.
+// OptLast is generated from element {urn:sequences}optLast declared at sequences.xsd:34:3.
 type OptLast struct {
 	A []string
 	B *string
 }
 
-// OneLast is generated from element {urn:sequences}oneLast declared at sequences.xsd:40:3.
+// OneLast is generated from element {urn:sequences}oneLast declared at sequences.xsd:42:3.
 type OneLast struct {
 	A []string
 	B string
 }
 
-// AnyLast is generated from element {urn:sequences}anyLast declared at sequences.xsd:48:3.
+// AnyLast is generated from element {urn:sequences}anyLast declared at sequences.xsd:50:3.
 type AnyLast struct {
 	A []string
 	B []string
 }
 
-// AllOpt is generated from element {urn:sequences}allOpt declared at sequences.xsd:57:3.
+// AllOpt is generated from element {urn:sequences}allOpt declared at sequences.xsd:59:3.
 type AllOpt struct {
 	A *string
 	B []string
 }
 
-// TwoOpt is generated from element {urn:sequences}twoOpt declared at sequences.xsd:66:3.
+// TwoOpt is generated from element {urn:sequences}twoOpt declared at sequences.xsd:68:3.
 type TwoOpt struct {
 	A *string
 	B *string
 	C []string
 }
 
-// SkipMid is generated from element {urn:sequences}skipMid declared at sequences.xsd:76:3.
+// SkipMid is generated from element {urn:sequences}skipMid declared at sequences.xsd:78:3.
 type SkipMid struct {
 	A string
 	B *string
 	C []string
+}
+
+// Rep is generated from element {urn:sequences}rep declared at sequences.xsd:88:3.
+type Rep struct {
+	Sequence []RepSequence
+}
+
+// RepSequence is generated from element {urn:sequences}rep declared at sequences.xsd:88:3.
+type RepSequence struct {
+	V string
+}
+
+// RepAny is generated from element {urn:sequences}repAny declared at sequences.xsd:96:3.
+type RepAny struct {
+	Sequence []RepAnySequence
+}
+
+// RepAnySequence is generated from element {urn:sequences}repAny declared at sequences.xsd:96:3.
+type RepAnySequence struct {
+	V string
+}
+
+// Opt2 is generated from element {urn:sequences}opt2 declared at sequences.xsd:104:3.
+type Opt2 struct {
+	Sequence *Opt2Sequence
+}
+
+// Opt2Sequence is generated from element {urn:sequences}opt2 declared at sequences.xsd:104:3.
+type Opt2Sequence struct {
+	A string
+	B string
+}
+
+// Rep2 is generated from element {urn:sequences}rep2 declared at sequences.xsd:113:3.
+type Rep2 struct {
+	Sequence []Rep2Sequence
+}
+
+// Rep2Sequence is generated from element {urn:sequences}rep2 declared at sequences.xsd:113:3.
+type Rep2Sequence struct {
+	A string
+	B string
+}
+
+// Rep3 is generated from element {urn:sequences}rep3 declared at sequences.xsd:123:3.
+type Rep3 struct {
+	Sequence []Rep3Sequence
+	N        *string
+}
+
+// Rep3Sequence is generated from element {urn:sequences}rep3 declared at sequences.xsd:123:3.
+type Rep3Sequence struct {
+	A *string
+	B string
+	C *string
+}
+
+// Raws is generated from element {urn:sequences}raws declared at sequences.xsd:135:3.
+type Raws struct {
+	Sequence []RawsSequence
+}
+
+// RawsSequence is generated from element {urn:sequences}raws declared at sequences.xsd:135:3.
+type RawsSequence struct {
+	P *Pt
+	R AnyType
+}
+
+// Pt is generated from complex type {urn:sequences}pt declared at sequences.xsd:143:3.
+type Pt struct {
+	X string
+}
+
+// OptEmpty is generated from element {urn:sequences}optEmpty declared at sequences.xsd:149:3.
+type OptEmpty struct {
+	A *string
+	B *string
+}
+
+// AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+// Text is the characters before the first of Children, "" for none.
+type AnyType struct {
+	Attributes []AnyAttribute
+	Namespaces []AnyNamespace
+	Text       string
+	Children   []AnyChild
+}
+
+// AnyAttribute is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+type AnyAttribute struct {
+	Space, Local, Value string
+}
+
+// AnyChild is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+// Tail is the characters after Element, before the next child or the end.
+type AnyChild struct {
+	Element AnyElement
+	Tail    string
+}
+
+// AnyElement is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+type AnyElement struct {
+	Space, Local string
+	Content      AnyType
+}
+
+// AnyNamespace is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+// Prefix is "" for the default namespace; Space is the namespace name.
+type AnyNamespace struct {
+	Prefix, Space string
 }
