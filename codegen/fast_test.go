@@ -1425,12 +1425,14 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // xs:anyType itself. key carries a key, pic a particle carrying a unique, and
 // each other element from uch on a unique declining on its row's Condition: uch
 // over a choice's child, uwc, uwm and uwl over a skip, a strict and a lax
-// wildcard wrapper's, the strict one matching ok, usu and ufu with a selector
-// and a field of the Wildcard *:c, which icpath does not compile, ufn with a
-// field selecting a repeated child, ufc one selecting the complex document
-// element, ufx one selecting xsi:schemaLocation, ufw one selecting an attribute
-// of an element with an {attribute wildcard}, umt over a child of xs:string and
-// one of xs:token, umg and umn over repeated children of xs:decimal and of
+// wildcard wrapper's, the strict one matching ok, ura and urn with a selector
+// into an element of xs:anyType itself, ura's child a and the particle r of
+// urn's child n, of the nested type RT, usu and ufu with a selector and a field
+// of the Wildcard *:c, which icpath does not compile, ufn with a field
+// selecting a repeated child, ufc one selecting the complex document element,
+// ufx one selecting xsi:schemaLocation, ufw one selecting an attribute of an
+// element with an {attribute wildcard}, umt over a child of xs:string and one
+// of xs:token, umg and umn over repeated children of xs:decimal and of
 // xs:QName, whose Go types are big.Rat and xs:QName's datatype struct, and umq
 // over a child p whose @x is an xs:string and which has no @y, so is no member
 // of the qualified node set, and a child q whose @x is an xs:int. The elements
@@ -1485,6 +1487,9 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="uwc"><xs:complexType><xs:sequence><xs:any processContents="skip"/></xs:sequence></xs:complexType><xs:unique name="i2"><xs:selector xpath="*"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="uwm"><xs:complexType><xs:sequence><xs:any processContents="strict"/></xs:sequence></xs:complexType><xs:unique name="i19"><xs:selector xpath="*"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="uwl"><xs:complexType><xs:sequence><xs:any processContents="lax"/></xs:sequence></xs:complexType><xs:unique name="i20"><xs:selector xpath="*"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="ura"><xs:complexType><xs:sequence><xs:element name="a" type="xs:anyType"/></xs:sequence></xs:complexType><xs:unique name="i22"><xs:selector xpath="a/b"/><xs:field xpath="@k"/></xs:unique></xs:element>
+  <xs:complexType name="RT"><xs:sequence><xs:element name="r" type="xs:anyType"/></xs:sequence></xs:complexType>
+  <xs:element name="urn"><xs:complexType><xs:sequence><xs:element name="n" type="RT"/></xs:sequence></xs:complexType><xs:unique name="i23"><xs:selector xpath="n/r/b"/><xs:field xpath="@k"/></xs:unique></xs:element>
   <xs:element name="usu" type="xs:boolean"><xs:unique name="i3"><xs:selector xpath="*:c"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="ufu" type="xs:boolean"><xs:unique name="i4"><xs:selector xpath="."/><xs:field xpath="*:c"/></xs:unique></xs:element>
   <xs:element name="ufn"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="i5"><xs:selector xpath="."/><xs:field xpath="c"/></xs:unique></xs:element>
@@ -1555,6 +1560,8 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "uwc"}, Condition: fastdecline.UniqueWildcard},
 		{Element: xsd.QName{Local: "uwm"}, Condition: fastdecline.UniqueWildcard},
 		{Element: xsd.QName{Local: "uwl"}, Condition: fastdecline.UniqueWildcard},
+		{Element: xsd.QName{Local: "ura"}, Condition: fastdecline.UniqueRawContent},
+		{Element: xsd.QName{Local: "urn"}, Condition: fastdecline.UniqueRawContent},
 		{Element: xsd.QName{Local: "usu"}, Condition: fastdecline.UniqueSelectorUncompiled},
 		{Element: xsd.QName{Local: "ufu"}, Condition: fastdecline.UniqueFieldUncompiled},
 		{Element: xsd.QName{Local: "ufn"}, Condition: fastdecline.UniqueFieldNodes},

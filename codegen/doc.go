@@ -1301,8 +1301,9 @@
 // codec.Decode decodes it, uncharged.
 //
 // A unique (§3.11.1) of the declaration given a fast function is admitted where its type is no
-// choice and no wildcard wrapper, package icpath compiles its {selector} and each of its {fields},
-// and, evaluated over the expanded names the document element, its attribute uses, its children and
+// choice and no wildcard wrapper and holds no element of xs:anyType itself, as a particle of its
+// own or of a nested type, package icpath compiles its {selector} and each of its {fields}, and,
+// evaluated over the expanded names the document element, its attribute uses, its children and
 // theirs may have, no field can select, at an element the selector selects, more than one node, a
 // node whose type is neither a simple type nor of simple content, an attribute in the XML Schema
 // Instance namespace, or any attribute of an element whose type has an {attribute wildcard}; and,

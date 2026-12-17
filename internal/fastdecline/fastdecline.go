@@ -39,6 +39,7 @@ const (
 	IdentityConstraints
 	TypeTable
 	AbstractType
+	UniqueRawContent
 	UniqueSelectorUncompiled
 	UniqueFieldUncompiled
 	UniqueMemberTypes
@@ -220,6 +221,7 @@ var labels = [...]string{
 	IdentityConstraints:          "admissible: a key or keyref identity-constraint definition",
 	TypeTable:                    "admissible: a {type table}",
 	AbstractType:                 "admissible: a complex type with {abstract} true",
+	UniqueRawContent:             "uniqueStageOf: content holding an element of xs:anyType itself",
 	UniqueSelectorUncompiled:     "uniqueStageOf: a {selector} icpath does not compile",
 	UniqueFieldUncompiled:        "uniqueStageOf: a {fields} member icpath does not compile",
 	UniqueMemberTypes:            "uniqueStageOf: a {fields} member selecting nodes of two leaf types",

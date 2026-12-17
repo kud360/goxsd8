@@ -1294,9 +1294,10 @@ type anyTypeChild struct {
 func (anyTypeChild) isElementChild()   {}
 func (anyTypeChild) isNestedParticle() {}
 
-// site answers c's complex element, of xs:anyType's {attribute wildcard}.
+// site answers c's complex element, of xs:anyType's {attribute wildcard}, its
+// content held raw.
 func (c anyTypeChild) site() elementSite {
-	return elementSite{particle: c.particle, complex: true, wildcard: true}
+	return elementSite{particle: c.particle, complex: true, wildcard: true, raw: true}
 }
 
 // assign renders the statement setting c's field of the variable recv to s,
@@ -4830,15 +4831,22 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, f
 // so is the one element a {selector} can select and no key-sequence's member
 // is compared with its own; complex, whether its type is complex; uses, its
 // type's {attribute uses} in that order; wildcard, whether its type has an
-// {attribute wildcard}; and children, the elements its particles admit, in
-// {particles} order, each a level below it.
+// {attribute wildcard}; raw, whether its content is held raw, an anyTypeChild's,
+// whose elements, at any depth, no site lists; and children, the elements its
+// particles admit, in {particles} order, each a level below it.
 type elementSite struct {
 	particle
 	leaf     *leafStages
 	complex  bool
 	uses     []attributeUse
 	wildcard bool
+	raw      bool
 	children []elementSite
+}
+
+// holdsRaw reports whether s, or an element below it, is raw.
+func (s elementSite) holdsRaw() bool {
+	return s.raw || slices.ContainsFunc(s.children, elementSite.holdsRaw)
 }
 
 // selected is one element a descent from an elementSite reaches, the site the
@@ -4918,18 +4926,19 @@ type uniqueField struct {
 // document element content governs tests, as the package doc's paragraph on
 // uniques states; and the zero Condition, where the package doc's "# The
 // Emitter seam" admits each unique: content answers a site, which a
-// choiceContent and a wildcardContent do not; icpath compiles its {selector}
-// and each of its {fields}; at each element the selector selects, selections
-// finds, for each {fields} member, at most one node, none of a repeated
-// particle, of an element site that is not complex, no attribute xsiAttributes
-// holds, and no attribute at all of an element site with an {attribute
-// wildcard}; and, where a document can hold two elements the selector selects,
-// every node a {fields} member selects is of one leaf, that leaf's simple type
-// one by identity, its Go type bool, a sized integer or string, whose
-// {primitive type definition} stringStagesOf admits only as xs:string or
-// xs:anyURI. Any other unique declines decl on the Condition of the first test
-// it fails, in that order. admissible declines a key or a keyref, so every
-// member of decl's {identity-constraint definitions} it reads is a unique.
+// choiceContent and a wildcardContent do not, of which holdsRaw reports
+// false; icpath compiles its {selector} and each of its {fields};
+// at each element the selector selects, selections finds, for each {fields}
+// member, at most one node, none of a repeated particle, of an element site
+// that is not complex, no attribute xsiAttributes holds, and no attribute at
+// all of an element site with an {attribute wildcard}; and, where a document
+// can hold two elements the selector selects, every node a {fields} member
+// selects is of one leaf, that leaf's simple type one by identity, its Go type
+// bool, a sized integer or string, whose {primitive type definition}
+// stringStagesOf admits only as xs:string or xs:anyURI. Any other unique
+// declines decl on the Condition of the first test it fails, in that order.
+// admissible declines a key or a keyref, so every member of decl's
+// {identity-constraint definitions} it reads is a unique.
 func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueStage, fastdecline.Condition) {
 	ics := decl.IdentityConstraints()
 	if len(ics) == 0 {
@@ -4938,6 +4947,11 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueS
 	root, c := content.site(decl.Name())
 	if c != 0 {
 		return nil, c
+	}
+	// A path can select an element held raw, or descend into one, where
+	// codec's runtime path reads nodes no site lists.
+	if root.holdsRaw() {
+		return nil, fastdecline.UniqueRawContent
 	}
 	var stages []uniqueStage
 	for _, ic := range ics {
