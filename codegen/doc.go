@@ -1190,7 +1190,8 @@
 //     ("# Particles") or, for the declaration's own type alone, with {min
 //     occurs} 0 or 1 and {max occurs} 1 or unbounded and not flattened, or,
 //     for the declaration's own type alone, an inline choice holding one or
-//     more particles, the particle occurring exactly once: each particle with
+//     more particles, the particle with {min occurs} 0 or 1 and {max
+//     occurs} 1 or unbounded and not flattened: each particle with
 //     {min occurs} 0 or 1 and {max occurs} 1 or unbounded; each term an inline
 //     element declaration, or the top-level one an <element ref> names
 //     (§3.3.2.4 ref.elt.global) but a head whose ref's field "Substitution
@@ -1558,33 +1559,37 @@
 // whose particle precedes the previous child's, or is that particle and has
 // {max occurs} 1, opening the next occurrence, at most one occurrence where
 // its {max occurs} is 1 and at least one where its {min occurs} is 1
-// (cvc-accept clause 3), N's field nil where there is none, and, of a choice,
-// the children of one particle alone, the one the first child's expanded name
-// names, exactly one where its {max occurs} is 1 and one or more where it is
-// unbounded, whatever its {min occurs} (cvc-accept clause 3, Structures
-// §3.8.4.1.2), or none where the choice is emptiable (§3.8.6.6
+// (cvc-accept clause 3), N's field nil where there is none, and, of a choice
+// with {max occurs} 1, the children of one particle alone, the one the first
+// child's expanded name names, exactly one where its {max occurs} is 1 and one
+// or more where it is unbounded, whatever its {min occurs} (cvc-accept clause
+// 3, Structures §3.8.4.1.2), or none where the choice is emptiable (§3.8.6.6
 // cos-choice-range, §3.9.6.3 cos-group-emptiable), N's sealed interface then
-// nil and otherwise a value of that particle's branch struct, and no other
-// child (cvc-complex-type clause 1.4, cvc-complex-content, Structures
-// §3.8.4.1.1), each child of a leaf type carrying no attribute but those two
-// and holding no element (cvc-type clauses 3.1.1 and 3.1.2), and each child of
-// a nested type meeting, as an element of that type, the conditions this
-// paragraph sets the document element of a complex type of the same content,
-// empty (white space included) or element-only, whichever the nested type's is
-// (cvc-elt clause 5.2.1, cvc-type clause 3.2), and each child of xs:anyType
-// itself held raw as the paragraph above on such an element states; and hold
-// no character data outside its children but XML 1.0's S (cvc-complex-type
-// clause 1.3, read conservatively). Of a wildcard wrapper, it must hold
-// exactly one child (cvc-accept clauses 1.1 and 1.2), holding no element, and
-// no character data outside it but XML 1.0's S; a child with the expanded name
-// of one of the wildcard's matches must carry no attribute but those two
-// (cvc-type clauses 3.1.1 and 3.1.2) and hold character content its match's
-// mapping accepts, and any other must be one the wildcard wrapper paragraph
-// above holds raw; the wildcard's field then holds the child raw, as
-// codec.Decode holds a wildcard's child, which "# xs:anyType" states. Of a
-// simple or a complex type, each xs:IDREF and xs:ENTITY value must meet the
-// cvc-id and cvc-simple-type clause 3 conditions stated above, and each unique
-// the paragraph on uniques above admits the cvc-identity-constraint clause 4.1
+// nil and otherwise a value of that particle's branch struct, and, of a choice
+// with {max occurs} unbounded, children each of any of its particles, each one
+// occurrence (cvc-accept clause 3), at least one unless the choice is
+// emptiable, N's field holding its branch value per child in document order
+// and nil where there is none ("# Particles"), and no other child
+// (cvc-complex-type clause 1.4, cvc-complex-content, Structures §3.8.4.1.1),
+// each child of a leaf type carrying no attribute but those two and holding no
+// element (cvc-type clauses 3.1.1 and 3.1.2), and each child of a nested type
+// meeting, as an element of that type, the conditions this paragraph sets the
+// document element of a complex type of the same content, empty (white space
+// included) or element-only, whichever the nested type's is (cvc-elt clause
+// 5.2.1, cvc-type clause 3.2), and each child of xs:anyType itself held raw as
+// the paragraph above on such an element states; and hold no character data
+// outside its children but XML 1.0's S (cvc-complex-type clause 1.3, read
+// conservatively). Of a wildcard wrapper, it must hold exactly one child
+// (cvc-accept clauses 1.1 and 1.2), holding no element, and no character data
+// outside it but XML 1.0's S; a child with the expanded name of one of the
+// wildcard's matches must carry no attribute but those two (cvc-type clauses
+// 3.1.1 and 3.1.2) and hold character content its match's mapping accepts, and
+// any other must be one the wildcard wrapper paragraph above holds raw; the
+// wildcard's field then holds the child raw, as codec.Decode holds a
+// wildcard's child, which "# xs:anyType" states. Of a simple or a complex
+// type, each xs:IDREF and xs:ENTITY value must meet the cvc-id and
+// cvc-simple-type clause 3 conditions stated above, and each unique the
+// paragraph on uniques above admits the cvc-identity-constraint clause 4.1
 // condition stated there. The error carries no violation and no rule ID.
 //
 // For each declaration given a fast function that has a namespace name and

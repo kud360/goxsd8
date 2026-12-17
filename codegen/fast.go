@@ -1563,10 +1563,10 @@ func childFunctions(fns []function, children []elementChild) []function {
 // a complex type of element-only content whose term is an inline choice, in
 // the shape the package doc's "# The Emitter seam" admits: branches, one per
 // alternative in {particles} order; and held, how N holds the choice's sealed
-// interface, nil where the walk emitted N as that interface itself
-// (goshape.ChoiceRoot), so that a bare N has no attribute use and is never
-// emptiable. Only choiceContentOf constructs one, so branches is never empty
-// and no two of its alternatives share an expanded name.
+// interface, nil where the walk emitted N as that interface itself (goshape.ChoiceRoot),
+// so that a bare N has no attribute use and is never emptiable or repeated. Only
+// choiceContentOf constructs one, so branches is never empty and no two of its
+// alternatives share an expanded name.
 type choiceContent struct {
 	branches []choiceBranch
 	held     *heldChoice
@@ -1582,14 +1582,17 @@ type choiceBranch struct {
 }
 
 // heldChoice is how the struct N holds a choiceContent's sealed interface:
-// field, its first field, which holds the interface; uses, its {attribute
-// uses} in that order, nil where it has none; and emptiable, whether its
-// content particle is emptiable (§3.8.6.6 cos-choice-range, §3.9.6.3
-// cos-group-emptiable), the nil interface then the empty match's value.
+// field, its first field, which holds the interface, or a slice of it where
+// repeated; uses, its {attribute uses} in that order, nil where it has none;
+// emptiable, whether its content particle is emptiable (§3.8.6.6
+// cos-choice-range, §3.9.6.3 cos-group-emptiable), the nil interface or nil
+// slice then the empty match's value; and repeated, whether that particle's
+// {max occurs} is unbounded, each child then one occurrence whose branch value
+// the field appends in document order ("# Particles").
 type heldChoice struct {
-	field     string
-	uses      []attributeUse
-	emptiable bool
+	field               string
+	uses                []attributeUse
+	emptiable, repeated bool
 }
 
 func (choiceContent) isEntryContent() {}
@@ -3764,28 +3767,33 @@ func particleSource(children []elementChild, fns []string, held *heldSequence, u
 // variable recv and whose values fn maps as particleSource's fns do, each
 // undecided element returning undecided: start, the case of the switch on a
 // start tag n read at depth 1 admitting a child for c where test, a Go boolean
-// over the index variable particle, holds, by admitted with c's expanded name
-// and, for a nestedChild, its type's attribute uses, or, for an anyTypeChild,
-// by its expanded name alone, rawContent testing its attributes, running opens,
-// statements rendered ahead of the rest, "" for none, setting particle to i
-// and, for an anyTypeChild or a nestedChild, setting the field to what fn,
-// called on the Reader r and n, returns, as anyTypeChild.assign sets it from
-// rawContent's value of the raw-content struct anyType, that function reading
-// through the child's end tag, so the switch on particle never meets i; and
-// end, for a leafChild, the case of the switch on particle setting the field to
-// what fn maps the child's character content to, tested by entityTest, "" for
-// the other arms. elementChild is a sealed sum, so the switch is STYLE T2's
-// sealed-sum exception.
+// over the index variable particle, holds, whatever the index where test is
+// "", by admitted with c's expanded name and, for a nestedChild, its type's
+// attribute uses, or, for an anyTypeChild, by its expanded name alone,
+// rawContent testing its attributes, running opens, statements rendered ahead
+// of the rest, "" for none, setting particle to i and, for an anyTypeChild or a
+// nestedChild, setting the field to what fn, called on the Reader r and n,
+// returns, as anyTypeChild.assign sets it from rawContent's value of the
+// raw-content struct anyType, that function reading through the child's end
+// tag, so the switch on particle never meets i; and end, for a leafChild, the
+// case of the switch on particle setting the field to what fn maps the child's
+// character content to, tested by entityTest, "" for the other arms.
+// elementChild is a sealed sum, so the switch is STYLE T2's sealed-sum
+// exception.
 func childCases(c elementChild, i int, test, opens, fn, recv, undecided, anyType string) (start, end string) {
 	p := c.occurrence()
+	guard := "depth == 1"
+	if test != "" {
+		guard += " && " + test
+	}
 	switch c := c.(type) {
 	case leafChild:
-		start = fmt.Sprintf("\t\t\tcase depth == 1 && %s && admitted(n, %q, %q):\n%s\t\t\t\tparticle = %d\n", test, p.name.Space, p.name.Local, opens, i)
+		start = fmt.Sprintf("\t\t\tcase %s && admitted(n, %q, %q):\n%s\t\t\t\tparticle = %d\n", guard, p.name.Space, p.name.Local, opens, i)
 		end = fmt.Sprintf("\t\t\tcase %d:\n\t\t\t\ts, err := %s\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n%s\t\t\t\t%s\n", i, c.leaf.call(fn, "content", "child.LookupPrefix"), undecided, entityTest(c.leafStages, "s", undecided, 4), c.assign(recv))
 	case anyTypeChild:
-		start = fmt.Sprintf("\t\t\tcase depth == 1 && %s && n.Name().Space() == %q && n.Name().Local() == %q:\n%s\t\t\t\tparticle = %d\n\t\t\t\ts, ok := %s(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n\t\t\t\tcontinue\n", test, p.name.Space, p.name.Local, opens, i, fn, undecided, c.assign(recv, anyType))
+		start = fmt.Sprintf("\t\t\tcase %s && n.Name().Space() == %q && n.Name().Local() == %q:\n%s\t\t\t\tparticle = %d\n\t\t\t\ts, ok := %s(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n\t\t\t\tcontinue\n", guard, p.name.Space, p.name.Local, opens, i, fn, undecided, c.assign(recv, anyType))
 	case nestedChild:
-		start = fmt.Sprintf("\t\t\tcase depth == 1 && %s && admitted(n, %q, %q%s):\n%s\t\t\t\tparticle = %d\n\t\t\t\ts, ok := %s(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n\t\t\t\tcontinue\n", test, p.name.Space, p.name.Local, useNames(c.nested.attributeUses()), opens, i, fn, undecided, p.assign(recv, "s"))
+		start = fmt.Sprintf("\t\t\tcase %s && admitted(n, %q, %q%s):\n%s\t\t\t\tparticle = %d\n\t\t\t\ts, ok := %s(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n\t\t\t\tcontinue\n", guard, p.name.Space, p.name.Local, useNames(c.nested.attributeUses()), opens, i, fn, undecided, p.assign(recv, "s"))
 	}
 	return start, end
 }
@@ -3842,28 +3850,36 @@ func (h heldSequence) complete(whole int, undecided string) string {
 // matching alternative i is admitted where particle is -1, or is i and
 // alternative i is repeated (cvc-accept clause 3 with n 1, §3.8.4.1.2 Choices),
 // and any other child is undecided, which no two alternatives sharing an
-// expanded name makes sound. Once the document element's end tag is read,
-// particle -1 is undecided unless c's choice is emptiable, the interface then
-// nil, and otherwise the interface, N itself for a bare N and its held field
-// for any other, is set to bi, i being particle. The values of uses of role
-// idrefIdentity are then tested by idrefTest.
+// expanded name makes sound. Where c's heldChoice is repeated, every
+// alternative has {max occurs} 1, an unbounded one flattening the choice
+// (choiceOf) and a bounded one above 1 declined by particleTerms, so each
+// child is one occurrence (cvc-accept clause 3): a child matching any
+// alternative is admitted, its start case first storing the previous
+// occurrence's branch value as branchStore renders it, before the index
+// becomes the child's. Once the document element's end tag is read, particle
+// -1 is undecided unless c's choice is emptiable, the interface, or the
+// slice, then nil, and otherwise branchStore stores bi, i being particle. The
+// values of uses of role idrefIdentity are then tested by idrefTest.
 func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string, anyType string) string {
-	var locals, starts, ends, stores strings.Builder
-	target := "v"
-	if c.held != nil {
-		target = "v." + c.held.field
+	var locals, starts, ends strings.Builder
+	repeated := c.held != nil && c.held.repeated
+	flush := ""
+	if repeated {
+		flush = branchStore(c, "\t\t\t\t")
 	}
 	for i, b := range c.branches {
 		test := "particle == -1"
-		if b.child.occurrence().repeated {
+		switch {
+		case repeated:
+			test = ""
+		case b.child.occurrence().repeated:
 			test = fmt.Sprintf("(particle == -1 || particle == %d)", i)
 		}
 		recv := fmt.Sprintf("b%d", i)
-		start, end := childCases(b.child, i, test, "", particles[i], recv, entryUndecided, anyType)
+		start, end := childCases(b.child, i, test, flush, particles[i], recv, entryUndecided, anyType)
 		starts.WriteString(start)
 		ends.WriteString(end)
 		fmt.Fprintf(&locals, "\tvar %s %s\n", recv, b.name)
-		fmt.Fprintf(&stores, "\tcase %d:\n\t\t%s = %s\n", i, target, recv)
 	}
 	complete := "\tif particle == -1 {\n\t\treturn zero, errUndecided\n\t}\n"
 	if c.held != nil && c.held.emptiable {
@@ -3889,11 +3905,32 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string, anyType
 			return zero, errUndecided
 		}
 %[4]s	}
-%[5]s	switch particle {
-%[6]s	}
-%[7]s	return v, nil
+%[5]s%[6]s%[7]s	return v, nil
 }
-`, f.entryHeader("Decode", "decodes"), f.name, locals.String(), loop, complete, stores.String(), idrefTest(nil, c.attributeUses()), buffer)
+`, f.entryHeader("Decode", "decodes"), f.name, locals.String(), loop, complete, branchStore(c, "\t"), idrefTest(nil, c.attributeUses()), buffer)
+}
+
+// branchStore renders, each line led by indent, the switch on the index
+// variable particle that stores bI, the branch value of the alternative at
+// index I, into c's interface: N itself for a bare N, its held field for any
+// other, appended to it where c's heldChoice is repeated; particle -1, no
+// alternative, stores nothing.
+func branchStore(c choiceContent, indent string) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "%sswitch particle {\n", indent)
+	for i := range c.branches {
+		recv := fmt.Sprintf("b%d", i)
+		store := "v = " + recv
+		switch {
+		case c.held != nil && c.held.repeated:
+			store = fmt.Sprintf("v.%s = append(v.%[1]s, %s)", c.held.field, recv)
+		case c.held != nil:
+			store = fmt.Sprintf("v.%s = %s", c.held.field, recv)
+		}
+		fmt.Fprintf(&b, "%scase %d:\n%[1]s\t%[3]s\n", indent, i, store)
+	}
+	fmt.Fprintf(&b, "%s}\n", indent)
+	return b.String()
 }
 
 // scopedChild reports whether one of children is a leafChild whose leaf is
@@ -6545,10 +6582,16 @@ func choiceGroup(t xsd.ComplexType) (xsd.ModelGroup, bool) {
 // own, the one the walk's branch struct holds it at, and the zero Condition,
 // where t, read from its finalized component, is of element-only content in
 // the shape the package doc's "# The Emitter seam" admits for a choice: not
-// mixed, no {open content}, its content particle occurring exactly once and
-// its term an inline choice (choiceGroup) of one or more particles
-// particleTerms admits; any other t is declined on the Condition of the first
-// test it fails.
+// mixed, no {open content}, its term an inline choice (choiceGroup) of one or
+// more particles particleTerms admits, and its content particle occurring
+// exactly once or with {min occurs} 0 or 1 and {max occurs} 1 or unbounded,
+// which goshape.ParticleHold does not flatten; any other t is declined on the
+// Condition of the first test it fails, the {particles} tested before the
+// occurrence, since ParticleHold flattens no choice of none. ParticleHold is
+// asked only of a content particle not occurring exactly once: one occurring
+// exactly once that "# Particles" flattens, through an emptiable model group
+// alternative, is declined by particleTerms. Its error is ParticleHold's or
+// particleTerms'.
 func (e *emitter) choiceOf(t xsd.ComplexType) ([]sequenceTerm, fastdecline.Condition, error) {
 	group, isChoice := choiceGroup(t)
 	content, _ := t.ContentType().(xsd.ElementContent)
@@ -6559,10 +6602,25 @@ func (e *emitter) choiceOf(t xsd.ComplexType) ([]sequenceTerm, fastdecline.Condi
 		return nil, fastdecline.ChoiceMixed, nil
 	case content.OpenContent != nil:
 		return nil, fastdecline.ChoiceOpenContent, nil
-	case content.Particle.Occurs() != goshape.ExactlyOnce():
-		return nil, fastdecline.ChoiceContentOccurs, nil
 	case len(group.Particles()) == 0:
 		return nil, fastdecline.ChoiceEmpty, nil
+	}
+	occurs := content.Particle.Occurs()
+	if occurs == goshape.ExactlyOnce() {
+		return e.particleTerms(group.Particles(), goshape.BranchOccurs)
+	}
+	if occurs.Min() > 1 {
+		return nil, fastdecline.ChoiceContentMinOccurs, nil
+	}
+	if upper, bounded := occurs.Max(); bounded && upper != 1 {
+		return nil, fastdecline.ChoiceContentMaxOccurs, nil
+	}
+	hold, err := goshape.ParticleHold(e.schema, group, occurs)
+	if err != nil {
+		return nil, 0, err
+	}
+	if hold == goshape.Flattened {
+		return nil, fastdecline.ChoiceContentFlattened, nil
 	}
 	return e.particleTerms(group.Particles(), goshape.BranchOccurs)
 }
@@ -6613,7 +6671,10 @@ func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) 
 // than idIdentity and idrefIdentity, since idrefTest reads N's fields alone
 // and a branch value sits in none. Every name is read from the
 // walk's records, never built: the interface is N for a sealed N and the type
-// of a held N's first field otherwise, its declaration's branches name each
+// of a held N's first field otherwise, read through the Go type
+// goshape.ParticleShape gives the content particle's occurrence over a sealed
+// interface, a slice where its {max occurs} is unbounded, a first field of any
+// other Go type then claimedUses' error; its declaration's branches name each
 // branch struct, and each branch's field is the one declFields reads from
 // that struct, of the Go type goshape.ParticleShape gives the alternative's
 // occurrence over the Go type elementChildOf gives. One alternative or
@@ -6647,15 +6708,17 @@ func (e *emitter) choiceContentOf(t xsd.ComplexType, b value.Backend, name strin
 		if i < 0 || len(e.decls[i].fields) == 0 {
 			return choiceContent{}, 0, fmt.Errorf("choice type %s: the walk emitted no struct holding its choice", name)
 		}
-		ifc = e.decls[i].fields[0].goType
-		uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, []string{ifc})
+		shape, _ := goshape.ParticleShape(content.Particle.Occurs(), true)
+		prefix := shapedGoType(shape, "")
+		ifc = strings.TrimPrefix(e.decls[i].fields[0].goType, prefix)
+		uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, []string{prefix + ifc})
 		if err != nil || c != 0 {
 			return choiceContent{}, c, err
 		}
 		if wildcard != nil {
 			return choiceContent{}, fastdecline.ChoiceAttributeWildcard, nil
 		}
-		held = &heldChoice{field: fields[0].name, uses: uses, emptiable: emptiable}
+		held = &heldChoice{field: fields[0].name, uses: uses, emptiable: emptiable, repeated: shape == goshape.Slice}
 	}
 	j := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == ifc })
 	if j < 0 || len(e.decls[j].branches) != len(terms) {

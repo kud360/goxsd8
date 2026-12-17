@@ -121,8 +121,10 @@ const (
 	ChoiceNotChoice
 	ChoiceMixed
 	ChoiceOpenContent
-	ChoiceContentOccurs
 	ChoiceEmpty
+	ChoiceContentMinOccurs
+	ChoiceContentMaxOccurs
+	ChoiceContentFlattened
 	ParticleMinOccurs
 	ParticleMaxOccurs
 	ParticleDuplicateName
@@ -309,8 +311,10 @@ var labels = [...]string{
 	ChoiceNotChoice:              "choiceOf: no inline choice",
 	ChoiceMixed:                  "choiceOf: mixed content",
 	ChoiceOpenContent:            "choiceOf: an {open content}",
-	ChoiceContentOccurs:          "choiceOf: a content particle not occurring exactly once",
 	ChoiceEmpty:                  "choiceOf: a choice of no particle",
+	ChoiceContentMinOccurs:       "choiceOf: a content particle of {min occurs} above 1",
+	ChoiceContentMaxOccurs:       "choiceOf: a content particle of a bounded {max occurs} other than 1",
+	ChoiceContentFlattened:       "choiceOf: a flattened content particle",
 	ParticleMinOccurs:            "particleTerms: {min occurs} above 1",
 	ParticleMaxOccurs:            "particleTerms: a bounded {max occurs} other than 1",
 	ParticleDuplicateName:        "particleTerms: two particles of one expanded name",

@@ -164,6 +164,103 @@ var nestRows = []contentRow{
 // nestValid and nestInvalid are nestRows' valid and invalid contents.
 const nestValid, nestInvalid = 4, 6
 
+// optcRows are optc's contents, (a | b)?, a of xs:string and b of xs:int, a
+// choice occurring at most once, which the walk holds in Optc's field Choice
+// as the interface itself.
+var optcRows = []contentRow{
+	// No occurrence (cvc-accept clause 3.1, n 0): the nil interface.
+	{``, ""},
+	{`<a>x</a>`, ""},
+	{`<b>1</b>`, ""},
+	// Two occurrences (cvc-accept clause 3.2) and two children of the once
+	// alternative a.
+	{`<a>x</a><b>1</b>`, "cvc-complex-content"},
+	{`<a/><a/>`, "cvc-complex-content"},
+}
+
+// optcValid and optcInvalid are optcRows' valid and invalid contents.
+const optcValid, optcInvalid = 3, 2
+
+// manyRows are many's contents, (a | b)*, a of xs:string and b of xs:int, a
+// repeated choice the walk holds in Many's field Choice as a slice of the
+// interface, one item per child in document order.
+var manyRows = []contentRow{
+	// No child: a nil slice, which DeepEqual tells from an empty one.
+	{``, ""},
+	{`<a>x</a>`, ""},
+	// The guard row: a's children around b's. Dropping the store from a's
+	// start case in DecodeMany decides it to [A{x} A{y}], losing b.
+	{`<a>x</a><b>1</b><a>y</a>`, ""},
+	{`<b>1</b><b> 2 </b>`, ""},
+	{`<c/>`, "cvc-complex-content"},
+	{`<a>x</a><b>x</b>`, "cvc-type"},
+	{`x<a>x</a>`, "cvc-complex-type"},
+}
+
+// manyValid and manyInvalid are manyRows' valid and invalid contents.
+const manyValid, manyInvalid = 4, 3
+
+// someRows are some's contents, (a | b)+, a of xs:string and b of xs:int,
+// neither alternative emptiable.
+var someRows = []contentRow{
+	// No child (cvc-accept clause 3.1, n at least 1, and no alternative
+	// accepts the empty sequence): dropping DecodeSome's particle == -1 test
+	// after the loop decides it, to a nil slice.
+	{``, "cvc-complex-content"},
+	{`<b>1</b><a>x</a>`, ""},
+}
+
+// someValid and someInvalid are someRows' valid and invalid contents.
+const someValid, someInvalid = 1, 1
+
+// emptRows are empt's contents, (a? | b)+, a of xs:string and b of xs:int, a
+// repeated choice emptiable through a (§3.9.6.3 cos-group-emptiable clause
+// 2), so the empty sequence is n empty occurrences, each in a's language.
+var emptRows = []contentRow{
+	// No child: the nil slice. Rendering DecodeEmpt's particle == -1 test
+	// after the loop, as DecodeSome's, leaves it undecided, and setting
+	// Choice to an empty slice there decides it to a value codec.Decode's
+	// differs from.
+	{``, ""},
+	{`<a>x</a>`, ""},
+	{`<a/><b>2</b>`, ""},
+}
+
+// emptValid and emptInvalid are emptRows' valid and invalid contents.
+const emptValid, emptInvalid = 3, 0
+
+// optrRows are optr's contents, (a+ | b)?, a of xs:string and b of xs:int: a
+// choice occurring at most once over the repeated alternative a, whose
+// branch holds A []string.
+var optrRows = []contentRow{
+	{``, ""},
+	// One occurrence of a's two children: testing a's start case
+	// particle == -1 alone leaves it undecided.
+	{`<a>x</a><a>y</a>`, ""},
+	{`<b>1</b>`, ""},
+	{`<a>x</a><b>1</b>`, "cvc-complex-content"},
+}
+
+// optrValid and optrInvalid are optrRows' valid and invalid contents.
+const optrValid, optrInvalid = 3, 1
+
+// mixedRows are mixed's contents, (pair | a | r)+, pair of Pair, x of xs:int
+// then y? of xs:string, a of xs:string and r of xs:anyType itself.
+var mixedRows = []contentRow{
+	// The nested pair between two leaf children: dropping the store from
+	// a's start case in DecodeMixed decides it without pair's item.
+	{`<a>x</a><pair><x>1</x></pair><a>y</a>`, ""},
+	// pair before the raw r: dropping the store from r's start case decides
+	// it without pair's item.
+	{`<pair><x>1</x></pair><r><z/></r>`, ""},
+	{`<r>t</r><a>x</a>`, ""},
+	{``, "cvc-complex-content"},
+	{`<a>x</a><pair/>`, "cvc-complex-content"},
+}
+
+// mixedValid and mixedInvalid are mixedRows' valid and invalid contents.
+const mixedValid, mixedInvalid = 3, 2
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -234,6 +331,12 @@ var entries = []entry{
 	entryOf("linked", ` id="x" to="x"`, DecodeLinked, codec.WithBranches[LinkedChoice](LinkedChoiceA{}), linkedRows, linkedValid, linkedInvalid),
 	entryOf("linked", ` id="x" to="y"`, DecodeLinked, codec.WithBranches[LinkedChoice](LinkedChoiceA{}), linkedUnboundRows, linkedUnboundValid, linkedUnboundInvalid),
 	entryOf("nest", "", DecodeNest, codec.WithBranches[Nest](NestElem{}, NestPair{}), nestRows, nestValid, nestInvalid),
+	entryOf("optc", "", DecodeOptc, codec.WithBranches[OptcChoice](OptcChoiceA{}, OptcChoiceB{}), optcRows, optcValid, optcInvalid),
+	entryOf("many", "", DecodeMany, codec.WithBranches[ManyChoice](ManyChoiceA{}, ManyChoiceB{}), manyRows, manyValid, manyInvalid),
+	entryOf("some", "", DecodeSome, codec.WithBranches[SomeChoice](SomeChoiceA{}, SomeChoiceB{}), someRows, someValid, someInvalid),
+	entryOf("empt", "", DecodeEmpt, codec.WithBranches[EmptChoice](EmptChoiceA{}, EmptChoiceB{}), emptRows, emptValid, emptInvalid),
+	entryOf("optr", "", DecodeOptr, codec.WithBranches[OptrChoice](OptrChoiceA{}, OptrChoiceB{}), optrRows, optrValid, optrInvalid),
+	entryOf("mixed", "", DecodeMixed, codec.WithBranches[MixedChoice](MixedChoicePair{}, MixedChoiceA{}, MixedChoiceR{}), mixedRows, mixedValid, mixedInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
