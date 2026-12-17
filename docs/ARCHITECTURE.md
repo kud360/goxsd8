@@ -65,10 +65,12 @@ Value implementations, parsing, validation, and generation live above them.
                                     resolution of an xsi:type lexical
                                     (cvc-resolve-instance), which validate's walk,
                                     validate/jsonsrc's "$type" member and codec's
-                                    member selection must resolve alike, and of an
-                                    xs:QName or
-                                    xs:NOTATION value codec decodes into
-                                    QName's datatype struct; and Namespaces
+                                    member selection must resolve alike, of an
+                                    xs:QName or xs:NOTATION value codec
+                                    decodes into QName's datatype struct,
+                                    and of a prefixed member key
+                                    validate/jsonsrc names an element or
+                                    attribute by; and Namespaces
                                     in XML §3 xmlReserved's two reserved
                                     namespace names, the xml binding no
                                     declaration makes and the verdict on
@@ -421,10 +423,11 @@ markup check, `internal/xmltok`'s text check (#2187, #2265), `codec`'s
 check of the strings `Append` writes, `builtin/strict`'s xs:string and
 xs:anyURI Parse and `validate/jsonsrc`'s check of each string token. [3] `S`
 lives there too, as `xmlchar.IsS`; its package doc names its readers. The
-[7]-[11] `QName` split and prefix resolution of an xsi:type lexical lives in
-`internal/xmlqname`, read by `validate`'s walk and `validate/jsonsrc`'s
-"$type" member (#2615), and by `codec` for the xsi:type naming an abstract
-{type definition}'s member and for an xs:QName or xs:NOTATION value.
+[7]-[11] `QName` split and prefix resolution lives in `internal/xmlqname`,
+read for an xsi:type lexical by `validate`'s walk and `validate/jsonsrc`'s
+"$type" member (#2615), by `codec` for the xsi:type naming an abstract {type
+definition}'s member and for an xs:QName or xs:NOTATION value, and by
+`validate/jsonsrc` for a prefixed member key.
 Namespaces in XML §3 `xmlReserved`'s reserved namespace names, the `xml`
 binding no declaration makes and the verdict on one declaration live there
 too, read by `parser/xmltree`, `internal/xmltok`, `value`, `xpath`, `codec`
