@@ -49,7 +49,10 @@ const (
 	UniqueFieldComplex
 	UniqueFieldXSI
 	UniqueFieldWildcard
-	AtomicNoMapping
+	AtomicUnion
+	AtomicList
+	AtomicAbsentVariety
+	AtomicUnmappedChain
 	AtomicNoEmitter
 	AtomicNotAtomic
 	ListWhiteSpace
@@ -133,7 +136,8 @@ const (
 	Assertions
 	UseXSI
 	UseValueConstraint
-	TermInlineNotElement
+	TermWildcard
+	TermModelGroup
 	RefSubstitutionSum
 	RefSealed
 	TermGroupRef
@@ -237,7 +241,10 @@ var labels = [...]string{
 	UniqueFieldComplex:           "fieldNode: a field that can select a node of a type neither simple nor of simple content",
 	UniqueFieldXSI:               "fieldNode: a field that can select an attribute in the XML Schema Instance namespace",
 	UniqueFieldWildcard:          "fieldNode: a field that can select an attribute of an element with an {attribute wildcard}",
-	AtomicNoMapping:              "atomicLeaf: no governing mapping (value.GoverningMapping answers ok false)",
+	AtomicUnion:                  "atomicLeaf: a simple type of {variety} union",
+	AtomicList:                   "atomicLeaf: a simple type of {variety} list",
+	AtomicAbsentVariety:          "atomicLeaf: a simple type of absent {variety} (xs:anySimpleType)",
+	AtomicUnmappedChain:          "atomicLeaf: an atomic chain value.GoverningMapping maps no type of",
 	AtomicNoEmitter:              "atomicLeaf: a governing mapping with no Emitter",
 	AtomicNotAtomic:              "atomicLeaf: goshape.AtomicType gives no atomic",
 	ListWhiteSpace:               "listRootOf: a whiteSpace facet other than collapse",
@@ -321,7 +328,8 @@ var labels = [...]string{
 	Assertions:                   "attributeUsesOf: {assertions}",
 	UseXSI:                       "attributeUsesOf: an attribute use in the XML Schema Instance namespace",
 	UseValueConstraint:           "attributeUsesOf: an attribute use with a {value constraint}",
-	TermInlineNotElement:         "particleDeclaration: an inline term other than an element declaration",
+	TermWildcard:                 "particleDeclaration: an inline wildcard term",
+	TermModelGroup:               "particleDeclaration: an inline model group term",
 	RefSubstitutionSum:           "particleDeclaration: an <element ref> to a substitution sum",
 	RefSealed:                    "particleDeclaration: an <element ref> whose type is a sealed interface",
 	TermGroupRef:                 "particleDeclaration: a <group ref> term",
