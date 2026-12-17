@@ -85,13 +85,13 @@ const (
 	MatchENTITY
 	MatchScoped
 	NestedAnonymous
-	NestedAnyType
 	NestedEmptyAttributeWildcard
 	NestedChildID
 	NestedChildIDREF
 	NestedAttributeWildcard
 	NestedUseID
 	NestedUseIDREF
+	NestedParticleComplex
 	LeafChildID
 	LeafChildIDREF
 	SequenceNotElementOnly
@@ -255,13 +255,13 @@ var labels = [...]string{
 	MatchENTITY:                  "matchContentOf: a match of role xs:ENTITY",
 	MatchScoped:                  "matchContentOf: a match over xs:QName or xs:NOTATION",
 	NestedAnonymous:              "nestedChildOf: an anonymous complex type of an inline declaration",
-	NestedAnyType:                "nestedChildOf: xs:anyType itself",
 	NestedEmptyAttributeWildcard: "nestedChildOf: empty content with an {attribute wildcard}",
 	NestedChildID:                "nestedChildOf: a child of role xs:ID",
 	NestedChildIDREF:             "nestedChildOf: a child of role xs:IDREF",
 	NestedAttributeWildcard:      "nestedChildOf: element-only content with an {attribute wildcard}",
 	NestedUseID:                  "nestedChildOf: an attribute use of role xs:ID",
 	NestedUseIDREF:               "nestedChildOf: an attribute use of role xs:IDREF",
+	NestedParticleComplex:        "nestedParticleOf: a complex type other than xs:anyType itself",
 	LeafChildID:                  "leafChildOf: a converted child of role xs:ID",
 	LeafChildIDREF:               "leafChildOf: a converted child of role xs:IDREF",
 	SequenceNotElementOnly:       "sequenceOf: content other than element-only or mixed",

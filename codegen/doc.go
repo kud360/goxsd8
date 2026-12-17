@@ -1192,8 +1192,9 @@
 //     head whose ref's field "Substitution groups" makes a sealed interface,
 //     meeting the conditions above on a declaration, its one governing type a
 //     leaf type, which for an <element ref> or a choice's particle neither is
-//     nor derives from xs:ID or xs:IDREF, or, for a particle of the
-//     declaration's own type, a nested type, no two of them sharing an
+//     nor derives from xs:ID or xs:IDREF, xs:anyType itself (§3.4.7
+//     any-type-itself), its element held raw (below), or, for a particle of
+//     the declaration's own type, a nested type, no two of them sharing an
 //     expanded name, or, for a type with no attribute use, the one wildcard
 //     of a wildcard wrapper (below),
 //
@@ -1211,11 +1212,21 @@
 //
 // A nested type is a complex type the third bullet admits with empty content and no {attribute
 // wildcard}, or with element-only content whose term is a sequence each of whose particles' governing
-// type is a leaf type, so nesting goes one level deep and a complex type that reaches itself is never
-// one, no leaf of whose particles or attribute uses is or derives from xs:ID or xs:IDREF, and which is
-// the type of the top-level declaration an <element ref> names or a named type: the anonymous complex
-// type of an inline declaration is never one. A DecodeN decodes each child of a nested type by that
-// type's own function, which the fast file holds once however many DecodeN entries call it.
+// type is a leaf type or xs:anyType itself, so nesting goes one level deep and a complex type that
+// reaches itself is never one, no leaf of whose particles or attribute uses is or derives from xs:ID
+// or xs:IDREF, and which is the type of the top-level declaration an <element ref> names or a named
+// type: the anonymous complex type of an inline declaration is never one. A DecodeN decodes each
+// child of a nested type by that type's own function, which the fast file holds once however many
+// DecodeN entries call it.
+//
+// An element of xs:anyType itself, a particle of the declaration's own type or of a nested type,
+// inline or by <element ref>, is held raw as "# xs:anyType" states, as codec.Decode holds it, by one
+// function the fast file holds once: its own declaration governs it, and each element in its
+// content is laxly assessed against xs:anyType (cvc-assess-elt clause 3.3, key-lva) where no
+// top-level element declaration has its expanded name, and is undecided where one does, which
+// governs it (key-governing-ed clause 3), at any depth. It and each element in it, at any depth,
+// are undecided where they carry an attribute the wildcard wrapper paragraph below leaves a lax
+// wildcard's raw child undecided for.
 //
 // A wildcard wrapper is a complex type of element-only content, not mixed, with no {open content},
 // no attribute use and no {attribute wildcard}, its content particle occurring exactly once and its
@@ -1251,9 +1262,12 @@
 // other is undecided. The answer to whether a wildcard admits a name is fixed at generation time:
 // xsd.Schema.ContentMatcher's for a name a top-level element declaration has, and, for any other,
 // whether the name is no {disallowed names} member and its namespace name is one the {namespace
-// constraint} allows. A package that imports the declaration of a wildcard wrapper, or of a type
-// the next paragraph admits an {attribute wildcard} on, from an earlier target holds no DecodeN of
-// it; the earlier target's package does.
+// constraint} allows. A package holds no DecodeN that fills a value of a raw-content struct into a
+// type it imports from an earlier target, the declaration's own, a choice's branch struct, a nested
+// type or the type of the top-level declaration an <element ref> names, as the DecodeN of a
+// wildcard wrapper, of a type the next paragraph admits an {attribute wildcard} on, or of a type
+// holding an element of xs:anyType itself does: the earlier target's package declares those
+// structs, and holds the DecodeN of each such declaration it declares.
 //
 // An {attribute wildcard} is admitted on a document element's complex type of empty content, or of
 // element-only content whose term is a sequence, and on no nested type, wildcard wrapper or choice,
@@ -1523,19 +1537,20 @@
 // each child of a nested type meeting, as an element of that type, the
 // conditions this paragraph sets the document element of a complex type of the
 // same content, empty (white space included) or element-only, whichever the
-// nested type's is (cvc-elt clause 5.2.1, cvc-type clause 3.2); and hold no
-// character data outside its children but XML 1.0's S (cvc-complex-type clause
-// 1.3, read conservatively). Of a wildcard wrapper, it must hold exactly one
-// child (cvc-accept clauses 1.1 and 1.2), holding no element, and no character
-// data outside it but XML 1.0's S; a child with the expanded name of one of
-// the wildcard's matches must carry no attribute but those two (cvc-type
-// clauses 3.1.1 and 3.1.2) and hold character content its match's mapping
-// accepts, and any other must be one the wildcard wrapper paragraph above
-// holds raw; the wildcard's field then holds the child raw, as codec.Decode
-// holds a wildcard's child, which "# xs:anyType" states. Of a simple or a
-// complex type, each xs:IDREF and xs:ENTITY value must meet the cvc-id and
-// cvc-simple-type clause 3 conditions stated above. The error carries no
-// violation and no rule ID.
+// nested type's is (cvc-elt clause 5.2.1, cvc-type clause 3.2), and each child
+// of xs:anyType itself held raw as the paragraph above on such an element
+// states; and hold no character data outside its children but XML 1.0's S
+// (cvc-complex-type clause 1.3, read conservatively). Of a wildcard wrapper,
+// it must hold exactly one child (cvc-accept clauses 1.1 and 1.2), holding no
+// element, and no character data outside it but XML 1.0's S; a child with the
+// expanded name of one of the wildcard's matches must carry no attribute but
+// those two (cvc-type clauses 3.1.1 and 3.1.2) and hold character content its
+// match's mapping accepts, and any other must be one the wildcard wrapper
+// paragraph above holds raw; the wildcard's field then holds the child raw, as
+// codec.Decode holds a wildcard's child, which "# xs:anyType" states. Of a
+// simple or a complex type, each xs:IDREF and xs:ENTITY value must meet the
+// cvc-id and cvc-simple-type clause 3 conditions stated above. The error
+// carries no violation and no rule ID.
 //
 // For each declaration given a fast function that has a namespace name and
 // whose type is either a simple type over bool or a sized integer, or a
