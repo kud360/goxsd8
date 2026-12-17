@@ -5597,7 +5597,7 @@ func (e *emitter) elementChildOf(s sequenceTerm, b value.Backend) (elementChild,
 // fielded returns c with its field set to field, its arm, and so the
 // interface C it is held as, unchanged. elementChild is a sealed sum, so the
 // switch is STYLE T2's sealed-sum exception, and each arm's value is a C,
-// since c's arm is.
+// since c's arm is, so the assertion holds.
 func fielded[C elementChild](c C, field string) C {
 	var set any
 	switch p := any(c).(type) {
@@ -5611,10 +5611,8 @@ func fielded[C elementChild](c C, field string) C {
 		p.field = field
 		set = p
 	}
-	if s, isC := set.(C); isC {
-		return s
-	}
-	return c
+	s, _ := set.(C)
+	return s
 }
 
 // anyTypeChildOf returns the anyTypeChild of s, whose governing type is
