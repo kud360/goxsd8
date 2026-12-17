@@ -1460,7 +1460,9 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // sfl's one occurring without bound and emptiable, which "# Particles"
 // flattens. cmn, cmx and cfl are their choice twins: an inline choice
 // occurring at least twice, one occurring at most twice, and one occurring
-// without bound over a repeated alternative, which "# Particles" flattens.
+// without bound over a repeated alternative, which "# Particles" flattens;
+// cem and ceu are choices of no particle occurring at most twice and without
+// bound, which choiceOf declines on {particles} before their occurrence.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1541,6 +1543,8 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="cmn"><xs:complexType><xs:choice minOccurs="2" maxOccurs="unbounded"><xs:element name="c" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
   <xs:element name="cmx"><xs:complexType><xs:choice maxOccurs="2"><xs:element name="c" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
   <xs:element name="cfl"><xs:complexType><xs:choice maxOccurs="unbounded"><xs:element name="a" type="xs:boolean" maxOccurs="unbounded"/><xs:element name="b" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
+  <xs:element name="cem"><xs:complexType><xs:choice maxOccurs="2"/></xs:complexType></xs:element>
+  <xs:element name="ceu"><xs:complexType><xs:choice maxOccurs="unbounded"/></xs:complexType></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -1621,6 +1625,8 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "cmn"}, Condition: fastdecline.ChoiceContentMinOccurs},
 		{Element: xsd.QName{Local: "cmx"}, Condition: fastdecline.ChoiceContentMaxOccurs},
 		{Element: xsd.QName{Local: "cfl"}, Condition: fastdecline.ChoiceContentFlattened},
+		{Element: xsd.QName{Local: "cem"}, Condition: fastdecline.ChoiceEmpty},
+		{Element: xsd.QName{Local: "ceu"}, Condition: fastdecline.ChoiceEmpty},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
