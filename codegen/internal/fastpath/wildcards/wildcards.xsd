@@ -10,7 +10,8 @@
      matching before, after, nums, stamp, id and ids; skip one of one skip wildcard
      admitting every name in a namespace but w:id and w:nope, and undeclared
      one of one skip wildcard admitting every name no top-level declaration
-     has. free, abs, of {abstract} true, and fix, of a fixed value, are
+     has, and laxdefined one of one lax wildcard admitting the same names.
+     free, abs, of {abstract} true, and fix, of a fixed value, are
      declarations of no type, so of xs:anyType: lax holds a child naming free
      raw, as one naming no declaration, and none naming abs or fix. n is the
      top-level attribute declaration a child lax holds raw is tested
@@ -70,6 +71,14 @@
     <xs:complexType>
       <xs:sequence>
         <xs:any processContents="skip" notQName="##defined"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="laxdefined">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any processContents="lax" notQName="##defined"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>

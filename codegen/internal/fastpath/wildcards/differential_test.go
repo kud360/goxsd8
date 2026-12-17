@@ -264,6 +264,17 @@ var undeclaredRows = []documentRow{
 	{`<undeclared><before>x</before></undeclared>`, "cvc-complex-content"},
 }
 
+// laxdefinedRows are laxdefined's documents, whose type's sequence holds one
+// lax wildcard admitting every name no top-level declaration has.
+var laxdefinedRows = []documentRow{
+	{`<laxdefined><zzz>t</zzz></laxdefined>`, ""},
+	// free, a declaration rawFollowed reports, which ##defined does not
+	// admit (cvc-wildcard clause 2.2): following a declaration the Matcher
+	// does not attribute, so that DecodeLaxdefined's raw case does not
+	// refuse free, decides it.
+	{`<laxdefined><free>t</free></laxdefined>`, "cvc-complex-content"},
+}
+
 // beforeRows, afterRows, numsRows and stampRows are the documents of the
 // root entries of before and after, each of xs:string, nums, a list of
 // xs:int, and stamp, of xs:dateTimeStamp.
@@ -334,7 +345,7 @@ func entryOf[T any](name string, decode func([]byte) (T, error), rows []document
 	}}
 }
 
-// entries are the ten entries, in the schema's declaration order.
+// entries are the eleven entries, in the schema's declaration order.
 var entries = []entry{
 	entryOf("before", DecodeBefore, beforeRows, 1, 1),
 	entryOf("out", DecodeOut, outRows, outValid, outInvalid, outHeld...),
@@ -345,6 +356,7 @@ var entries = []entry{
 	entryOf("lax", DecodeLax, laxRows, 4, 15, laxHeld...),
 	entryOf("skip", DecodeSkip, skipRows, 2, 4, skipHeld...),
 	entryOf("undeclared", DecodeUndeclared, undeclaredRows, 1, 1),
+	entryOf("laxdefined", DecodeLaxdefined, laxdefinedRows, 1, 1),
 	entryOf("wrap", DecodeWrap, wrapRows, wrapValid, wrapInvalid),
 }
 

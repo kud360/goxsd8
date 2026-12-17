@@ -69,8 +69,9 @@ var seqRows = []contentRow{
 	// decides each.
 	{`<e><abs/></e>`, "cvc-elt"},
 	{`<e><fix>w</fix></e>`, "cvc-elt"},
-	// A descendant naming uq, whose unique two of its x children break
-	// (cvc-identity-constraint clause 4.1): rawFollowed skipping the
+	// A descendant naming uq, whose unique's field selects k, an attribute
+	// no declaration governs, so of no governing type, on each x child
+	// (cvc-identity-constraint clause 3): rawFollowed skipping the
 	// {identity-constraint definitions} test decides it.
 	{`<e><uq><x k="1"/><x k="1"/></uq></e>`, "cvc-identity-constraint"},
 	// A followed descendant holding an element naming seq, which is not
