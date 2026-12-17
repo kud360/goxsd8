@@ -1220,7 +1220,11 @@ func heldOccursOf(occurs xsd.Occurs) (o heldOccurs, ok bool) {
 
 // shape returns the Shape of N's field holding the occurrences of a sequence
 // occurring as o: a pointer to S for heldOptional and a slice of S otherwise,
-// as goshape.ParticleShape gives it.
+// as goshape.ParticleShape gives it. It restates that answer over o's three
+// values because elementOnlyOf holds no xsd.Occurs to ask ParticleShape with;
+// claimedUses compares the Go type it gives with the one the walk emitted for
+// N's first field by ParticleShape, so the two disagree only as Generate's
+// error.
 func (o heldOccurs) shape() goshape.Shape {
 	if o == heldOptional {
 		return goshape.Pointer
