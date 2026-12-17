@@ -466,17 +466,18 @@ func walk(schema *xsd.Schema, types typeNamer) (*emitter, []*DeclineError, error
 }
 
 // declaration is one emitted type declaration: the name it declares, its doc
-// comment, and code, the declaration and any method on its type. The comment
-// is before, then, when loc is non-nil, the one schema Loc its header renders
-// and after; the Loc is rendered only when the source is (text), so that one
+// comment, and code, the declaration and any method on its type. The comment is
+// before, then, when loc is non-nil, the one schema Loc its header renders and
+// after; the Loc is rendered only when the source is (text), so that one
 // declaration renders against any target's Dir. reaches is the type names its
 // package must declare with it that its code does not name: Nillable for the
 // type of a nillable top-level declaration, whose nilled value it is (topLevel).
-// fields holds, for a struct body declares or a branch struct sealedType
-// declares, its fields in order as claimFields names them, which declFields
-// reads; it is nil for every other declaration. branches holds, for a sealed
-// interface sealedType declares, the names of its branch structs in particle
-// order, which choiceContentOf reads; it is nil for every other declaration.
+// fields holds, for a struct body declares, a branch struct sealedType declares
+// or an occurrence's struct occurrence declares, its fields in order as
+// claimFields names them, which declFields reads; it is nil for every other
+// declaration. branches holds, for a sealed interface sealedType declares, the
+// names of its branch structs in particle order, which choiceContentOf reads; it
+// is nil for every other declaration.
 type declaration struct {
 	name          string
 	before, after string
@@ -1449,7 +1450,9 @@ func (e *emitter) occurrence(typ emittedType, nested scope, site groupSite, o or
 	if err != nil {
 		return err
 	}
-	e.decls[slot] = declare(typ.name, o.from, "", structDecl(typ.name, fields))
+	claimed := claimFields(fields)
+	e.decls[slot] = declare(typ.name, o.from, "", renderStruct(typ.name, claimed))
+	e.decls[slot].fields = claimed
 	return nil
 }
 

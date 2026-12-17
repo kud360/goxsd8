@@ -20,6 +20,7 @@ const (
 	LengthValues
 	LengthUnparsed
 	LengthNegative
+	UniqueHeldSequence
 	UniqueChoice
 	UniqueWildcard
 	DigitsValues
@@ -95,8 +96,11 @@ const (
 	MatchIDREF
 	MatchENTITY
 	MatchScoped
+	ElementOnlyHeldID
+	ElementOnlyHeldIDREF
 	NestedAnonymous
 	NestedEmptyAttributeWildcard
+	NestedContentHeld
 	NestedChildID
 	NestedChildIDREF
 	NestedAttributeWildcard
@@ -108,10 +112,12 @@ const (
 	SequenceNotElementOnly
 	SequenceMixed
 	SequenceOpenContent
-	SequenceContentOccurs
 	SequenceNotGroup
 	SequenceNotSequence
 	SequenceEmpty
+	SequenceContentMinOccurs
+	SequenceContentMaxOccurs
+	SequenceContentFlattened
 	ChoiceNotChoice
 	ChoiceMixed
 	ChoiceOpenContent
@@ -202,6 +208,7 @@ var labels = [...]string{
 	LengthValues:                 "lengthLimitOf: a {value} other than one lexical",
 	LengthUnparsed:               "lengthLimitOf: a {value} that does not parse as an int",
 	LengthNegative:               "lengthLimitOf: a negative {value}",
+	UniqueHeldSequence:           "site: a held sequence's content",
 	UniqueChoice:                 "site: a choice's content",
 	UniqueWildcard:               "wildcardSite: a wildcard wrapper's content",
 	DigitsValues:                 "digitsOf: a {value} other than one lexical",
@@ -277,8 +284,11 @@ var labels = [...]string{
 	MatchIDREF:                   "matchContentOf: a match of role xs:IDREF",
 	MatchENTITY:                  "matchContentOf: a match of role xs:ENTITY",
 	MatchScoped:                  "matchContentOf: a match over xs:QName or xs:NOTATION",
+	ElementOnlyHeldID:            "elementOnlyOf: a held sequence's child of role xs:ID",
+	ElementOnlyHeldIDREF:         "elementOnlyOf: a held sequence's child of role xs:IDREF",
 	NestedAnonymous:              "nestedChildOf: an anonymous complex type of an inline declaration",
 	NestedEmptyAttributeWildcard: "nestedChildOf: empty content with an {attribute wildcard}",
+	NestedContentHeld:            "nestedChildOf: a held content sequence",
 	NestedChildID:                "nestedChildOf: a child of role xs:ID",
 	NestedChildIDREF:             "nestedChildOf: a child of role xs:IDREF",
 	NestedAttributeWildcard:      "nestedChildOf: element-only content with an {attribute wildcard}",
@@ -290,10 +300,12 @@ var labels = [...]string{
 	SequenceNotElementOnly:       "sequenceOf: content other than element-only or mixed",
 	SequenceMixed:                "sequenceOf: mixed content",
 	SequenceOpenContent:          "sequenceOf: an {open content}",
-	SequenceContentOccurs:        "sequenceOf: a content particle not occurring exactly once",
 	SequenceNotGroup:             "sequenceOf: a content particle whose term is no inline model group",
 	SequenceNotSequence:          "sequenceOf: a model group other than a sequence",
 	SequenceEmpty:                "sequenceOf: a sequence of no particle",
+	SequenceContentMinOccurs:     "sequenceOf: a content particle of {min occurs} above 1",
+	SequenceContentMaxOccurs:     "sequenceOf: a content particle of a bounded {max occurs} other than 1",
+	SequenceContentFlattened:     "sequenceOf: a flattened content particle",
 	ChoiceNotChoice:              "choiceOf: no inline choice",
 	ChoiceMixed:                  "choiceOf: mixed content",
 	ChoiceOpenContent:            "choiceOf: an {open content}",
