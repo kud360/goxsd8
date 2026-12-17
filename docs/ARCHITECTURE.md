@@ -72,14 +72,9 @@ Value implementations, parsing, validation, and generation live above them.
                                     in XML §3 xmlReserved's two reserved
                                     namespace names, the xml binding no
                                     declaration makes and the verdict on
-                                    one declaration, which parser/xmltree's
-                                    prefix lookup and declaration check,
-                                    internal/xmltok's name translation,
-                                    value's QName prefix lookup, xpath's
-                                    static-context prefix lookup and
-                                    fn:in-scope-prefixes, codec's Append
-                                    and Decode, and validate/jsonsrc's
-                                    "$xmlns" check and prefixed keys read.
+                                    one declaration, which parser/xmltree,
+                                    internal/xmltok, value, xpath, codec
+                                    and validate/jsonsrc read.
                                   - internal/xmltok, encoding/xml's strict tokenizer
                                     forked to check names against internal/xmlname's
                                     5e tables, which parser/xmltree's reader and
@@ -432,11 +427,8 @@ lives there too, as `xmlchar.IsS`; its package doc names its readers. The
 {type definition}'s member and for an xs:QName or xs:NOTATION value.
 Namespaces in XML §3 `xmlReserved`'s reserved namespace names, the `xml`
 binding no declaration makes and the verdict on one declaration live there
-too, read by `parser/xmltree`'s prefix lookup and declaration check,
-`internal/xmltok`'s name translation, `value`'s QName prefix lookup,
-`xpath`'s static-context prefix lookup and `fn:in-scope-prefixes`, `codec`'s
-`Append` and `Decode`, and `validate/jsonsrc`'s `"$xmlns"` check and prefixed
-keys.
+too, read by `parser/xmltree`, `internal/xmltok`, `value`, `xpath`, `codec`
+and `validate/jsonsrc`.
 
 **Give logic `xsd` and another library package both run one home in a
 stdlib-only `internal/<name>` leaf**; do not write it twice, and do not
