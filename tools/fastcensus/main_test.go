@@ -191,11 +191,12 @@ func withCaveats(head string, rep report) string {
 // nilfixed's {value constraint} tested after it and counted nowhere. Each run
 // fails with conditionOf reading the first Decline of a schema in place of the
 // case's declaration's, with particleTerms' {max occurs} decline naming its {min
-// occurs} constant, with atomicLeaf's no-Emitter decline naming its no-mapping
-// constant, and, nilfixed alone moving, with admissible's {nillable} and {value
-// constraint} tests swapped. The punted row and the two defect rows, which no
-// fixture of a correct fast path fills, are package assess's
-// TestDriveFastCountsEachRow and TestReportPrintsEachMergedCount's.
+// occurs} constant, with atomicLeaf's no-Emitter decline naming its
+// unmapped-chain constant, AtomicUnmappedChain, and, nilfixed alone moving, with
+// admissible's {nillable} and {value constraint} tests swapped. The punted row
+// and the two defect rows, which no fixture of a correct fast path fills, are
+// package assess's TestDriveFastCountsEachRow and
+// TestReportPrintsEachMergedCount's.
 func TestCensusCounts(t *testing.T) {
 	root := writeTree(t, censusSuite)
 	plain := withCaveats(strings.ReplaceAll(wantCounts, "%ROOT%", root), report{Population: codeccensus.Population{Placeholder: 1}})

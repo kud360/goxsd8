@@ -5384,20 +5384,36 @@ func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, 
 // around it, where the package doc's "# The Emitter seam" admits st: its
 // governing mapping under b carries an Emitter, its Go type passes
 // fastTarget, its facets pass facetStages, and the Emitter passes emittedLeaf.
-// An ungoverned st, a list or union among them, answers no governing mapping,
-// AtomicNoMapping, before goshape.AtomicType, which errs on one, reads it. The
+// It reads st's {variety} (Structures §3.16.1) before value.GoverningMapping,
+// and both before goshape.AtomicType, which errs on an ungoverned st: a union
+// declines on AtomicUnion, a list on AtomicList, the absent {variety} of
+// xs:anySimpleType on AtomicAbsentVariety, and an atomic st whose chain
+// GoverningMapping answers ok false for on AtomicUnmappedChain. {variety} is a
+// closed sum, so the switch on it is STYLE T2's sealed-sum exception. The
 // leaf's declared type is the name the walk claimed for a's datatype struct,
 // read from e.datatypes, whose miss is an error wrapping errUnclaimed, since
 // the walk spells every simple type it reaches that is of a datatype struct by
 // that name, and a top-level attribute declaration's type it need not reach;
 // and goSource's spelling of the target for any other a.
 func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, fastdecline.Condition, error) {
+	variety, err := st.Variety(e.schema)
+	if err != nil {
+		return leafStages{}, 0, err
+	}
+	switch variety.(type) {
+	case xsd.Union:
+		return leafStages{}, fastdecline.AtomicUnion, nil
+	case xsd.List:
+		return leafStages{}, fastdecline.AtomicList, nil
+	case nil:
+		return leafStages{}, fastdecline.AtomicAbsentVariety, nil
+	}
 	m, governed, err := value.GoverningMapping(b, e.schema, st)
 	if err != nil {
 		return leafStages{}, 0, err
 	}
 	if !governed {
-		return leafStages{}, fastdecline.AtomicNoMapping, nil
+		return leafStages{}, fastdecline.AtomicUnmappedChain, nil
 	}
 	if m.Emitter == nil {
 		return leafStages{}, fastdecline.AtomicNoEmitter, nil
@@ -6984,15 +7000,24 @@ func goTypes(fields []goField) []string {
 // (refType), answers no sum for it and the type the walk emitted for it, which
 // e.elements holds, is not a sealed interface; any other term, a wildcard, a
 // model group and a <group ref> among them, is declined on the Condition of
-// the test it fails. Its error is a ref that names no top-level declaration,
-// or one the walk emitted no type for, which the walk that emitted the
-// particle's field rules out. The term is a closed sum, so the switch is STYLE
-// T2's sealed-sum exception, as elementTerm's is.
+// the test it fails: an inline {term} (Structures §3.9.1) that is a wildcard
+// on TermWildcard, one that is a model group on TermModelGroup. Its error is a
+// ref that names no top-level declaration, or one the walk emitted no type
+// for, which the walk that emitted the particle's field rules out. The term
+// and the inline {term} are closed sums, so the switches are STYLE T2's
+// sealed-sum exception, as elementTerm's is; NewParticle rejects a nil inline
+// {term} (p-props-correct clause 1).
 func (e *emitter) particleDeclaration(p xsd.Particle) (decl xsd.ElementDeclaration, ref bool, c fastdecline.Condition, err error) {
 	switch term := p.Term().(type) {
 	case xsd.ResolvedTerm:
-		decl, isDecl := term.Term.(xsd.ElementDeclaration)
-		return decl, false, unless(isDecl, fastdecline.TermInlineNotElement), nil
+		switch inline := term.Term.(type) {
+		case xsd.Wildcard:
+			return xsd.ElementDeclaration{}, false, fastdecline.TermWildcard, nil
+		case xsd.ModelGroup:
+			return xsd.ElementDeclaration{}, false, fastdecline.TermModelGroup, nil
+		case xsd.ElementDeclaration:
+			return inline, false, 0, nil
+		}
 	case xsd.ElementDeclarationRef:
 		decl, ok := e.schema.Element(term.Name)
 		if !ok {
