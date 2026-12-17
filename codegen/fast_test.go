@@ -413,9 +413,10 @@ func TestEmitFastNone(t *testing.T) {
 		{"empty content attribute fixed", emptyDecl(`<xs:attribute name="k" type="xs:string" fixed="d"/>`), strict.New()},
 		{"empty content attribute pattern Translate refuses", emptyDecl(attributeOf(refusedString)), strict.New()},
 		{"empty content attribute boolean nil Emitter", emptyDecl(boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
-		// sequence occurs twice fails under dropping sequenceOf's bounded
-		// {max occurs} test.
-		{"sequence occurs twice", `<xs:element name="o"><xs:complexType><xs:sequence maxOccurs="2">` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
+		// sequence occurs twice, of a particle occurring once, which no
+		// "# Particles" gate flattens, fails under dropping sequenceOf's
+		// bounded {max occurs} test.
+		{"sequence occurs twice", `<xs:element name="o"><xs:complexType><xs:sequence maxOccurs="2"><xs:element name="i" type="xs:string"/></xs:sequence>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
 		// The choice rows fail each under its own mutation: choice twice and
 		// optional choice under dropping choiceOf's occurrence test, empty
 		// choice its {particles} test, choice mixed its mixed test, choice open
