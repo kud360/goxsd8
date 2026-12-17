@@ -74,7 +74,7 @@ The clusters of five or more:
 | `atomicLeaf`: a governing mapping with no Emitter | 301 | **#4780** (280 xs:QName; `value.Emitter` receives no Context). 20 xs:precisionDecimal and 1 xs:NOTATION stay outside it |
 | `admissible`: identity-constraint definitions | 204 | **#4781** (143 MS-IdentityConstraint); its grounding measures the unique-only share first |
 | `particleDeclaration`: an inline term other than an element declaration | 159 | **#4742** (a model group, about 42); **#4743** splits wildcard from model group |
-| `sequenceOf`: a content particle not occurring exactly once | 156 | **#4741** |
+| `sequenceOf`: a content particle not occurring exactly once | 156 | **#4741** retired the label: of its 160 cases at `92ef32d7`, 66 fast-decode equal and the rest decline on `sequenceOf`'s term, {min occurs}, bounded {max occurs} and flattened tests or on a later condition |
 | `memberLeaf`: a complex type | 120 | **#4779** (96 MS-Particles grandchildren, read as xs:anyType in a sample) |
 | `sequenceOf`: a model group other than a sequence | 104 | none. 49 are an `all` group, 44 a choice |
 | `sequenceOf`: content other than element-only or mixed | 103 | none. 78 are simple content |
