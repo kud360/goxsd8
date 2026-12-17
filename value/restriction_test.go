@@ -210,15 +210,37 @@ func TestBoundRestrictionFacetValueNormalized(t *testing.T) {
 	}
 }
 
-// TestBoundRestrictionUnparsableValue rejects a bound {value} outside the base
-// type's value space under that facet's own valid-restriction rule: every
-// numbered condition presupposes the {value} is a member of that space.
+// TestBoundRestrictionUnparsableValue pins the charge CheckFacetRestriction's
+// bound bullet names for an own bound {value} the base's mapping cannot parse,
+// whichever pass reaches it first: the lone maxInclusive reaches boundLimit
+// from checkBoundRestrictions, and beside a parseable own minInclusive it is
+// reached first from checkBoundConsistency's inner loop.
 func TestBoundRestrictionUnparsableValue(t *testing.T) {
-	base, b := restrictionBase(t, bound(xsd.FacetMaxInclusive, "10"))
-	err := restrict(t, b, base, bound(xsd.FacetMaxInclusive, "not-a-number"))
-	rule, ok := xsderr.RuleOf(err)
-	if !ok || rule != "maxInclusive-valid-restriction" {
-		t.Fatalf("rule = %q (ok=%v), want maxInclusive-valid-restriction; err=%v", rule, ok, err)
+	const want = `the maxInclusive facet's {value} "abc" is not in the value space of the simple type xs:int, which cos-st-restricts clause 1.3.2 requires`
+	for _, tc := range []struct {
+		name string
+		own  []xsd.Facet
+	}{
+		{"alone", []xsd.Facet{bound(xsd.FacetMaxInclusive, "abc")}},
+		{"beside a parseable lower bound", []xsd.Facet{bound(xsd.FacetMinInclusive, "1"), bound(xsd.FacetMaxInclusive, "abc")}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			base, b := restrictionBase(t, bound(xsd.FacetMaxInclusive, "10"))
+			wantBoundParseMiss(t, restrict(t, b, base, tc.own...), want)
+		})
+	}
+}
+
+// wantBoundParseMiss asserts err is boundLimit's parse-miss charge:
+// cos-st-restricts, with a Msg opening msg.
+func wantBoundParseMiss(t *testing.T, err error, msg string) {
+	t.Helper()
+	var xe *xsderr.Error
+	if !errors.As(err, &xe) || xe.Rule != ruleCosSTRestricts {
+		t.Fatalf("err = %v, want a rejection charging %s", err, ruleCosSTRestricts)
+	}
+	if !strings.HasPrefix(xe.Msg, msg) {
+		t.Errorf("message = %q, want it to open %q", xe.Msg, msg)
 	}
 }
 
@@ -584,18 +606,16 @@ func TestFacetValueNotNormalizedUnderPreserve(t *testing.T) {
 }
 
 // TestBoundRestrictionBaseSideRuleAttribution pins Finding 5: when it is the
-// BASE's bound facet whose {value} is outside the value space, the rejection is
-// charged under THAT facet's own valid-restriction rule, not under the derived
-// facet's. The base carries a malformed minExclusive while the derived facet is a
-// maxInclusive, so a "reuse the derived rule" implementation reports
-// maxInclusive-valid-restriction and fails here (STYLE E2).
+// BASE's bound facet whose {value} the mapping cannot parse, the rejection
+// names THAT facet — its kind, its {value} and the type that declares it — and
+// is never charged under the derived facet's valid-restriction rule. The base
+// carries a malformed minExclusive while the derived facet is a maxInclusive, so
+// an implementation that parses the derived facet in the base facet's place
+// names maxInclusive and fails here (STYLE E2).
 func TestBoundRestrictionBaseSideRuleAttribution(t *testing.T) {
 	base, b := restrictionBase(t, bound(xsd.FacetMinExclusive, "not-a-number"))
 	err := restrict(t, b, base, bound(xsd.FacetMaxInclusive, "5"))
-	rule, ok := xsderr.RuleOf(err)
-	if !ok || rule != "minExclusive-valid-restriction" {
-		t.Fatalf("rule = %q (ok=%v), want minExclusive-valid-restriction (the BASE operand's own rule); err=%v", rule, ok, err)
-	}
+	wantBoundParseMiss(t, err, `the minExclusive facet's {value} "not-a-number" is not in the value space of the {base type definition} of the simple type xs:int, the type that declares it, which cos-st-restricts clause 1.3.2 requires: `)
 }
 
 // TestEnumerationRestrictionSkipsFacetPreconditionFault pins the "skip, don't
