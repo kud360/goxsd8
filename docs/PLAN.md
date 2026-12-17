@@ -83,7 +83,7 @@ The clusters of five or more:
 | `wildcardContentOf`: mixed content | 87 | none |
 | `admissible`: a {value constraint} | 86 | none |
 | `nestedChildOf`: an anonymous complex type of an inline declaration | 78 | none (46 MS-DataTypes) |
-| `choiceOf`: a content particle not occurring exactly once | 76 | **#4738** |
+| `choiceOf`: a content particle not occurring exactly once | 76 | **#4738** retired the label: of its 76 cases at `e5263ca1`, 12 fast-decode equal and the rest decline on `choiceOf`'s bounded {max occurs} (13), {particles} (4) and flattened (3) tests or on a later condition (44) |
 | `nestedChildOf`: xs:anyType itself | 76 | **#4779** |
 | `sequenceOf`: an {open content} | 55 | none |
 | `particleDeclaration`: an `<element ref>` to a substitution sum | 54 | none |
