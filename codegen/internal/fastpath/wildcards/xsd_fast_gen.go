@@ -16,7 +16,7 @@ import (
 	"unicode/utf8"
 )
 
-// DecodeBefore is generated from element before declared at wildcards.xsd:22:3.
+// DecodeBefore is generated from element before declared at wildcards.xsd:23:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -34,14 +34,14 @@ func DecodeBefore(data []byte) (Before, error) {
 	return v, nil
 }
 
-// decodeBefore is generated from element before declared at wildcards.xsd:22:3.
+// decodeBefore is generated from element before declared at wildcards.xsd:23:3.
 // It maps a lexical of xs:string to a Before.
 func decodeBefore(lexical []byte) (Before, error) {
 	v, err := parseBefore(lexical)
 	return Before(v), err
 }
 
-// DecodeOut is generated from element out declared at wildcards.xsd:24:3.
+// DecodeOut is generated from element out declared at wildcards.xsd:25:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -142,14 +142,14 @@ func DecodeOut(data []byte) (Out, error) {
 	return v, nil
 }
 
-// decodeAfter is generated from element after declared at wildcards.xsd:44:3.
+// decodeAfter is generated from element after declared at wildcards.xsd:45:3.
 // It maps a lexical of xs:string to a After.
 func decodeAfter(lexical []byte) (After, error) {
 	v, err := parseBefore(lexical)
 	return After(v), err
 }
 
-// decodeNums is generated from element nums declared at wildcards.xsd:46:3.
+// decodeNums is generated from element nums declared at wildcards.xsd:47:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // then maps each to an element of a Nums.
 func decodeNums(lexical []byte) (Nums, error) {
@@ -164,7 +164,7 @@ func decodeNums(lexical []byte) (Nums, error) {
 	return v, nil
 }
 
-// decodeStamp is generated from element stamp declared at wildcards.xsd:52:3.
+// decodeStamp is generated from element stamp declared at wildcards.xsd:53:3.
 // It collapses the whiteSpace of a lexical of xs:dateTimeStamp, maps it to the
 // unnamed struct of xs:dateTime's fields, tests that value against its type's
 // explicitTimezone facet, then copies its fields to a Stamp.
@@ -223,7 +223,7 @@ func decodeIds(lexical []byte) (Ids, error) {
 	return v, nil
 }
 
-// DecodePicky is generated from element picky declared at wildcards.xsd:32:3.
+// DecodePicky is generated from element picky declared at wildcards.xsd:33:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -316,7 +316,7 @@ func DecodePicky(data []byte) (Picky, error) {
 	return v, nil
 }
 
-// DecodeAfter is generated from element after declared at wildcards.xsd:44:3.
+// DecodeAfter is generated from element after declared at wildcards.xsd:45:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -334,7 +334,7 @@ func DecodeAfter(data []byte) (After, error) {
 	return v, nil
 }
 
-// DecodeNums is generated from element nums declared at wildcards.xsd:46:3.
+// DecodeNums is generated from element nums declared at wildcards.xsd:47:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -352,7 +352,7 @@ func DecodeNums(data []byte) (Nums, error) {
 	return v, nil
 }
 
-// DecodeStamp is generated from element stamp declared at wildcards.xsd:52:3.
+// DecodeStamp is generated from element stamp declared at wildcards.xsd:53:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -370,7 +370,7 @@ func DecodeStamp(data []byte) (Stamp, error) {
 	return v, nil
 }
 
-// DecodeLax is generated from element lax declared at wildcards.xsd:54:3.
+// DecodeLax is generated from element lax declared at wildcards.xsd:55:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -416,7 +416,7 @@ func DecodeLax(data []byte) (Lax, error) {
 				match = 5
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "abs"}, {"", "fix"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "abs"}, {"", "fix"}, {"", "uq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
 				}
 				for _, a := range n.Attributes() {
@@ -486,7 +486,7 @@ func DecodeLax(data []byte) (Lax, error) {
 	return v, nil
 }
 
-// DecodeSkip is generated from element skip declared at wildcards.xsd:62:3.
+// DecodeSkip is generated from element skip declared at wildcards.xsd:63:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -514,7 +514,7 @@ func DecodeSkip(data []byte) (Skip, error) {
 			switch {
 			case depth == 0 && admitted(n, "", "skip"):
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "free"}, {"", "abs"}, {"", "fix"}, {"urn:wildcards", "id"}, {"urn:wildcards", "nope"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space()) {
+				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "free"}, {"", "abs"}, {"", "fix"}, {"", "uq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "nope"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space()) {
 					return zero, errUndecided
 				}
 				match = 0
@@ -548,7 +548,7 @@ func DecodeSkip(data []byte) (Skip, error) {
 	return v, nil
 }
 
-// DecodeUndeclared is generated from element undeclared declared at wildcards.xsd:70:3.
+// DecodeUndeclared is generated from element undeclared declared at wildcards.xsd:71:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -576,7 +576,7 @@ func DecodeUndeclared(data []byte) (Undeclared, error) {
 			switch {
 			case depth == 0 && admitted(n, "", "undeclared"):
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "free"}, {"", "abs"}, {"", "fix"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "free"}, {"", "abs"}, {"", "fix"}, {"", "uq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
 				}
 				match = 0
@@ -610,7 +610,7 @@ func DecodeUndeclared(data []byte) (Undeclared, error) {
 	return v, nil
 }
 
-// DecodeLaxdefined is generated from element laxdefined declared at wildcards.xsd:78:3.
+// DecodeLaxdefined is generated from element laxdefined declared at wildcards.xsd:79:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -638,7 +638,7 @@ func DecodeLaxdefined(data []byte) (Laxdefined, error) {
 			switch {
 			case depth == 0 && admitted(n, "", "laxdefined"):
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "free"}, {"", "abs"}, {"", "fix"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+				if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "free"}, {"", "abs"}, {"", "fix"}, {"", "uq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
 				}
 				for _, a := range n.Attributes() {

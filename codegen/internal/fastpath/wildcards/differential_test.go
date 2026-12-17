@@ -189,6 +189,12 @@ var laxRows = []documentRow{
 	// decides each.
 	{`<lax><abs/></lax>`, "cvc-elt"},
 	{`<lax><fix>w</fix></lax>`, "cvc-elt"},
+	// A child naming uq, whose unique's field selects k, an attribute no
+	// declaration governs, so of no governing type, on each x child
+	// (cvc-identity-constraint clause 3): a regression row, since DecodeLax
+	// holds a child's content as text only and leaves the x elements
+	// undecided whatever rawFollowed answers for uq.
+	{`<lax><uq><x k="1"/><x k="1"/></uq></lax>`, "cvc-identity-constraint"},
 	// free holding an element whose own assessment codec.Decode charges: a
 	// regression row, since DecodeLax holds a child's content as text only
 	// and leaves any element in it undecided whatever it names.
@@ -353,7 +359,7 @@ var entries = []entry{
 	entryOf("after", DecodeAfter, afterRows, 1, 1),
 	entryOf("nums", DecodeNums, numsRows, 1, 1),
 	entryOf("stamp", DecodeStamp, stampRows, 1, 1),
-	entryOf("lax", DecodeLax, laxRows, 4, 15, laxHeld...),
+	entryOf("lax", DecodeLax, laxRows, 4, 16, laxHeld...),
 	entryOf("skip", DecodeSkip, skipRows, 2, 4, skipHeld...),
 	entryOf("undeclared", DecodeUndeclared, undeclaredRows, 1, 1),
 	entryOf("laxdefined", DecodeLaxdefined, laxdefinedRows, 1, 1),

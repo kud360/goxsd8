@@ -11,9 +11,10 @@
      admitting every name in a namespace but w:id and w:nope, and undeclared
      one of one skip wildcard admitting every name no top-level declaration
      has, and laxdefined one of one lax wildcard admitting the same names.
-     free, abs, of {abstract} true, and fix, of a fixed value, are
-     declarations of no type, so of xs:anyType: lax holds a child naming free
-     raw, as one naming no declaration, and none naming abs or fix. n is the
+     free, abs, of {abstract} true, fix, of a fixed value, and uq, of a
+     unique over its x children's k, are declarations of no type, so of
+     xs:anyType: lax holds a child naming free raw, as one naming no
+     declaration, and none naming abs, fix or uq. n is the
      top-level attribute declaration a child lax holds raw is tested
      against. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:w="urn:wildcards">
@@ -88,6 +89,13 @@
   <xs:element name="abs" abstract="true"/>
 
   <xs:element name="fix" fixed="v"/>
+
+  <xs:element name="uq">
+    <xs:unique name="uqk">
+      <xs:selector xpath="x"/>
+      <xs:field xpath="@k"/>
+    </xs:unique>
+  </xs:element>
 
   <xs:attribute name="n" type="xs:int"/>
 </xs:schema>
