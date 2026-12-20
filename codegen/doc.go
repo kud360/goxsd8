@@ -1326,9 +1326,10 @@
 // members whose key-sequences are equal member for member by Go's == leave the document undecided
 // (clause 4.1, and 4.2.2 of a key), which decides as codec's runtime path does where the backend's
 // values of one leaf type are equal or identical exactly when their Go values are equal, as
-// strict's are. It tests a key wherever a document can hold one element the selector selects, and
-// a unique only where a document can hold two, at one of which each {fields} member can select a
-// node.
+// strict's are. It tests a key wherever a document can hold one element the selector selects at
+// which a {fields} member selects no node, or selects a node within an optional particle below that
+// element or an attribute whose use's {required} is false, and a unique or a key wherever a
+// document can hold two, at one of which each {fields} member selects a node.
 //
 // No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every valid instance of a
 // declaration with no {type table} whose {type definition} has {abstract} true carries ("An element declaration's governing
