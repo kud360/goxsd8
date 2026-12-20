@@ -529,16 +529,22 @@ func TestBoundOutsideBaseValueSpaceMessage(t *testing.T) {
 // through restrictSteps: the base facets at the first step or built in, the own
 // bound at the last.
 //
-// The pattern rows stay accepted: a base pattern is not counted (the
-// GAP(value) at checkBoundInBaseFacets, #4783), and `100` under pattern
-// `[0-9]{1,2}` is accepted until it is. The pattern-and-enumeration row is
-// charged by the enumeration, which a design asking the base's whole lexical
-// pipeline and skipping its pattern verdict never reaches, the pattern stage
-// answering first. The integer `1.0` row is accepted because the value 1 has no
-// fraction digit, though its spelling fails integer's built-in pattern. The
-// equal maxExclusive and minExclusive rows are §4.3.8/§4.3.9's carve-out; the
-// maxExclusive row over an equal base maxInclusive, and the maxInclusive row
-// over an equal base maxInclusive, are not carved.
+// The decimal pattern rows run CheckFacetRestriction's by-value pattern test. `100`
+// under pattern `[0-9]{1,2}` is rejected, with or without an enumeration at
+// that step, whose EffectiveFacets order puts the pattern ahead of the
+// enumeration, so the pattern is charged. `10` under `[0-9]+\.[0-9]` and the
+// integer `1.0` row are accepted because the forms `10.0` and `1` match, though
+// neither spelling does. `0` under `\+?|1` is rejected: `+` and the empty string
+// are no forms of 0. The maxExclusive `100` under pattern `[0-9]{1,2}` and an
+// equal maxExclusive is §4.3.8's carve-out, never asked of the pattern. The
+// row past the search budget stays accepted though no form of 0 matches both
+// `0{0,30}0{0,30}` and `0{61,70}`: its steps' product holds more program
+// counter tuples than the search visits (the GAP(value) at checkBoundInBaseFacets,
+// #4828). The float row stays accepted: a float base's pattern is not decided (the
+// GAP(value) at checkBoundInBaseFacets, #4827), and no form of 100 matches `[0-9]`.
+// The equal maxExclusive and minExclusive rows are §4.3.8/§4.3.9's carve-out; the
+// maxExclusive row over an equal base maxInclusive, and the maxInclusive row over
+// an equal base maxInclusive, are not carved.
 func TestBoundOutsideBaseNonBoundFacets(t *testing.T) {
 	idx, backend := seededIndex(t)
 	checker := builtin.NewRestrictionChecker(backend)
@@ -568,6 +574,10 @@ func TestBoundOutsideBaseNonBoundFacets(t *testing.T) {
 			[][]xsd.Facet{{f(xsd.FacetMaxInclusive, "1.5")}}, "cos-st-restricts"},
 		{"untimezoned maxInclusive under xs:dateTimeStamp", "dateTimeStamp",
 			[][]xsd.Facet{{f(xsd.FacetMaxInclusive, "2000-01-01T00:00:00")}}, "cos-st-restricts"},
+		{"maxInclusive 100 under pattern", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetPattern, "[0-9]{1,2}")}, {f(xsd.FacetMaxInclusive, "100")}}, "cos-st-restricts"},
+		{"maxInclusive 0 under pattern admitting a sign alone", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetPattern, `\+?|1`)}, {f(xsd.FacetMaxInclusive, "0")}}, "cos-st-restricts"},
 		{"maxInclusive 100 under pattern and enumeration 1 and 5", "decimal",
 			[][]xsd.Facet{{f(xsd.FacetPattern, "[0-9]{1,2}"), enum("1", "5")}, {f(xsd.FacetMaxInclusive, "100")}}, "cos-st-restricts"},
 		{"maxExclusive 100 under totalDigits 2 and maxInclusive 100", "decimal",
@@ -582,10 +592,17 @@ func TestBoundOutsideBaseNonBoundFacets(t *testing.T) {
 			[][]xsd.Facet{{f(xsd.FacetExplicitTimezone, "required")}, {f(xsd.FacetMaxInclusive, "2000-01-01T00:00:00Z")}}, ""},
 		{"maxInclusive 50 under pattern", "decimal",
 			[][]xsd.Facet{{f(xsd.FacetPattern, "[0-9]{1,2}")}, {f(xsd.FacetMaxInclusive, "50")}}, ""},
-		{"maxInclusive 100 under pattern", "decimal",
-			[][]xsd.Facet{{f(xsd.FacetPattern, "[0-9]{1,2}")}, {f(xsd.FacetMaxInclusive, "100")}}, ""},
+		{"maxInclusive 10 under pattern requiring a fraction digit", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetPattern, `[0-9]+\.[0-9]`)}, {f(xsd.FacetMaxInclusive, "10")}}, ""},
+		{"maxExclusive 100 under pattern and maxExclusive 100", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetPattern, "[0-9]{1,2}"), f(xsd.FacetMaxExclusive, "100")}, {f(xsd.FacetMaxExclusive, "100")}}, ""},
+		{"maxInclusive 100 under pattern over xs:float", "float",
+			[][]xsd.Facet{{f(xsd.FacetPattern, "[0-9]")}, {f(xsd.FacetMaxInclusive, "100")}}, ""},
 		{"maxInclusive 1.0 under xs:integer", "integer",
 			[][]xsd.Facet{{f(xsd.FacetMaxInclusive, "1.0")}}, ""},
+		{"maxInclusive 0 under pattern steps past the search budget", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetPattern, "0{0,30}0{0,30}")}, {f(xsd.FacetPattern, "0{0,30}0{0,30}")},
+				{f(xsd.FacetPattern, "0{0,30}0{0,30}")}, {f(xsd.FacetPattern, "0{61,70}")}, {f(xsd.FacetMaxInclusive, "0")}}, ""},
 		{"maxExclusive 100 under totalDigits 2 and maxExclusive 100", "decimal",
 			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2"), f(xsd.FacetMaxExclusive, "100")}, {f(xsd.FacetMaxExclusive, "100")}}, ""},
 		{"minExclusive -100 under totalDigits 2 and minExclusive -100", "decimal",
@@ -610,22 +627,42 @@ func TestBoundOutsideBaseNonBoundFacets(t *testing.T) {
 
 // TestBoundOutsideBaseNonBoundFacetsMessage pins the whole rejection text of
 // the cos-st-restricts charge, so its subject (the own facet and {value}) leads
-// and the excluding facet's verdict follows as its wrapped cause. The {value}
-// is written with surrounding spaces: the subject quotes it as written, the
-// cause the whiteSpace-collapsed literal the base's facet was asked of.
+// and the excluding facet's verdict follows as its wrapped cause. The
+// totalDigits row's {value} is written with surrounding spaces: the subject
+// quotes it as written, the cause the whiteSpace-collapsed literal the base's
+// facet was asked of. The pattern-and-enumeration row's cause is the pattern
+// step's, which EffectiveFacets puts ahead of the enumeration; the two-step
+// pattern row's cause names the later step, the first whose conjunction with
+// the earlier one no form of the value matches.
 func TestBoundOutsideBaseNonBoundFacetsMessage(t *testing.T) {
 	idx, backend := seededIndex(t)
 	checker := builtin.NewRestrictionChecker(backend)
-	err := restrictSteps(t, checker, idx["decimal"], [][]xsd.Facet{
-		{xsd.NewFacet(xsd.FacetTotalDigits, []string{"2"}, false)},
-		{xsd.NewFacet(xsd.FacetMaxInclusive, []string{" 100 "}, false)},
-	})
-	var e *xsderr.Error
-	if !errors.As(err, &e) {
-		t.Fatalf("want an *xsderr.Error, got %v", err)
+	f := func(kind xsd.FacetKind, v string) xsd.Facet { return xsd.NewFacet(kind, []string{v}, false) }
+	cases := []struct {
+		name  string
+		steps [][]xsd.Facet // own facets per derivation step over xs:decimal
+		want  string
+	}{
+		{"totalDigits", [][]xsd.Facet{{f(xsd.FacetTotalDigits, "2")}, {f(xsd.FacetMaxInclusive, " 100 ")}},
+			`simple type restriction's own maxInclusive {value} " 100 " is not in the value space of the simple type {urn:test}step0, which cos-st-restricts clause 1.3.2 requires: [cvc-totalDigits-valid] "100" has 3 totalDigits, exceeding facet limit 2, which cvc-totalDigits-valid forbids`},
+		{"pattern and enumeration",
+			[][]xsd.Facet{{f(xsd.FacetPattern, "[0-9]{1,2}"), xsd.NewEnumerationFacet([]xsd.EnumerationMember{xsd.NewEnumerationMember("1", nil, nil)})},
+				{f(xsd.FacetMaxInclusive, "100")}},
+			`simple type restriction's own maxInclusive {value} "100" is not in the value space of the simple type {urn:test}step0, which cos-st-restricts clause 1.3.2 requires: [cvc-pattern-valid] the value "100" denotes has no lexical form that matches a member of the pattern facet of the simple type {urn:test}step0, whose {value} holds "[0-9]{1,2}", but cvc-pattern-valid requires one form to match`},
+		{"two pattern steps",
+			[][]xsd.Facet{{f(xsd.FacetPattern, "[0-9]+")}, {f(xsd.FacetPattern, `[0-9]\.[0-9]`)}, {f(xsd.FacetMaxInclusive, "1")}},
+			`simple type restriction's own maxInclusive {value} "1" is not in the value space of the simple type {urn:test}step1, which cos-st-restricts clause 1.3.2 requires: [cvc-pattern-valid] the value "1" denotes has no lexical form that matches every earlier pattern facet and a member of the pattern facet of the simple type {urn:test}step1, whose {value} holds "[0-9]\.[0-9]", but cvc-pattern-valid requires one form to match every pattern facet`},
 	}
-	const want = `simple type restriction's own maxInclusive {value} " 100 " is not in the value space of the simple type {urn:test}step0, which cos-st-restricts clause 1.3.2 requires: [cvc-totalDigits-valid] "100" has 3 totalDigits, exceeding facet limit 2, which cvc-totalDigits-valid forbids`
-	if e.Msg != want {
-		t.Fatalf("Msg =\n%s\nwant\n%s", e.Msg, want)
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			err := restrictSteps(t, checker, idx["decimal"], c.steps)
+			var e *xsderr.Error
+			if !errors.As(err, &e) {
+				t.Fatalf("want an *xsderr.Error, got %v", err)
+			}
+			if e.Msg != c.want {
+				t.Fatalf("Msg =\n%s\nwant\n%s", e.Msg, c.want)
+			}
+		})
 	}
 }

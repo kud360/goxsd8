@@ -94,16 +94,17 @@ const (
 //     compared against every bound facet in the base's {facets}, not only the
 //     homonymous one, because a derived minInclusive can undercut the base's
 //     minExclusive without ever touching the base's minInclusive. The same
-//     cross-check rejects a derived bound {value} that a base bound,
-//     enumeration, totalDigits, fractionDigits or explicitTimezone facet
-//     excludes from the {base type definition}'s value space (§4.3.7.2–§4.3.10.2,
-//     checkBoundAgainstBase), save an own maxExclusive (minExclusive) equal to
-//     the base's same-kind {value}, which §4.3.8/§4.3.9 admit in its place. It
-//     charges cos-st-restricts clause 1.3.2 for it, except where a base bound's
-//     exclusion already violates the derived facet's valid-restriction SCC
-//     above, which is charged instead. A bound {value}, own or in the base's
-//     {facets}, that the base's mapping cannot parse at all is charged
-//     cos-st-restricts clause 1.3.2 against that facet.
+//     cross-check rejects a derived bound {value} that a base bound, enumeration,
+//     totalDigits, fractionDigits or explicitTimezone facet excludes from the
+//     {base type definition}'s value space (§4.3.7.2–§4.3.10.2, checkBoundAgainstBase)
+//     and, over a base whose {primitive type definition} is xs:decimal, one no lexical
+//     form of which matches every base pattern step (§4.3.4), save an own maxExclusive
+//     (minExclusive) equal to the base's same-kind {value}, which §4.3.8/§4.3.9 admit in
+//     its place. It charges cos-st-restricts clause 1.3.2 for it, except where a base
+//     bound's exclusion already violates the derived facet's valid-restriction SCC
+//     above, which is charged instead. A bound {value}, own or in the base's {facets},
+//     that the base's mapping cannot parse at all is charged cos-st-restricts clause
+//     1.3.2 against that facet.
 //   - enumeration valid restriction (§4.3.5.5): every member of a derived
 //     enumeration facet's {value} must be in the ·value space· of the {base type
 //     definition}.
@@ -409,15 +410,18 @@ func (rc restrictionCheck) checkBoundAgainstBase(b Backend, r xsd.TypeResolver, 
 }
 
 // checkBoundInBaseFacets is the half of CheckFacetRestriction's bound
-// cross-check that the base's non-bound facets decide. Each facet it builds
-// restricts the value space directly (§4.3.5, §4.3.11–§4.3.12, §4.3.14), so it
-// is built as compile builds it and asked its own checkValue of ownV, the
-// {value} already parsed through the pass's mapping. baseEff is the base's
-// {facets} in EffectiveFacets order, so the first excluding facet is the one
-// charged (STYLE D2). The base's bound facets are checkBoundAgainstBase's, its
-// whiteSpace facet is the pass's whiteSpace, already applied to the {value}
-// ownV was parsed from, and cos-applicable-facets admits no length facet on a
-// primitive that admits a bound facet.
+// cross-check that the base's non-bound facets decide. Each value facet
+// baseValueFacet builds restricts the value space directly (§4.3.5,
+// §4.3.11–§4.3.12, §4.3.14), so it is asked its own checkValue of ownV, the
+// {value} already parsed through the pass's mapping. A pattern facet restricts
+// it through the lexical space (§4.3.4), so patternForms asks it of the
+// {value} after the pass's whiteSpace, together with every earlier pattern
+// step. baseEff is the base's {facets} in EffectiveFacets order, so the first
+// excluding facet is the one charged (STYLE D2). The base's bound facets are
+// checkBoundAgainstBase's, its whiteSpace facet is the pass's whiteSpace,
+// already applied to the {value} ownV was parsed from, and
+// cos-applicable-facets admits no length facet on a primitive that admits a
+// bound facet.
 //
 // A facet that cannot be built is skipped, never charged against owner's
 // {value} (STYLE E2): its constructor's error is the base's own malformed
@@ -432,21 +436,23 @@ func (rc restrictionCheck) checkBoundAgainstBase(b Backend, r xsd.TypeResolver, 
 // xsd.SimpleTypeRestrictionChecker's to charge against the base, not a verdict
 // on owner's {value}.
 //
-// GAP(value): the base's pattern facets restrict its value space too, through
-// the lexical space: a {value} is in it when SOME lexical form of the value
-// matches every pattern step (§4.3.4), and nothing here decides that, so the
-// pattern facets are never built and a {value} only a base pattern excludes is
-// accepted (#4783). GAP(value): the base's assertions facets restrict it
-// (§4.3.13), and no XPath engine is held here, so they are never evaluated and a
-// {value} only a base assertion excludes is accepted (#1042). GAP(value): a
-// precisionDecimal base's maxScale and minScale facets restrict it
-// (xsd-precisionDecimal.md cvc-maxScale-valid, cvc-minScale-valid), and they are
-// never built, so a {value} only one of them excludes is accepted (#4784). The
-// value all three withhold is this function's error, read only by
+// GAP(value): a base pattern over float, double, precisionDecimal, the
+// duration family or the date/time family is never decided, so a {value} only
+// such a pattern excludes is accepted (#4827). GAP(value): a pattern step one of
+// whose members regex.Translate refuses (#1474) is dropped from the conjunction,
+// so a {value} only that step excludes is accepted. GAP(value): a conjunction
+// searchForms cannot finish within maxFormStates tuples is undecided, so a
+// {value} only it excludes is accepted (#4828). GAP(value): the base's assertions
+// facets restrict it (§4.3.13), and no XPath engine is held here, so they are
+// never evaluated and a {value} only a base assertion excludes is accepted
+// (#1042). GAP(value): a precisionDecimal base's maxScale and minScale facets
+// restrict it (xsd-precisionDecimal.md cvc-maxScale-valid, cvc-minScale-valid),
+// and they are never built, so a {value} only one of them excludes is accepted
+// (#4784). The value all of them withhold is this function's error, read only by
 // checkBoundAgainstBase, then checkBoundRestrictions, then CheckFacetRestriction,
 // whose one non-test caller is builtin's checkSimpleTypeRestriction, the
-// xsd.SimpleTypeRestrictionChecker xsd's finalize charges on an error PRESENT,
-// so each withholding can only cost a schema rejection and the direction is
+// xsd.SimpleTypeRestrictionChecker xsd's finalize charges on an error PRESENT, so
+// each withholding can only cost a schema rejection and the direction is
 // fail-open.
 func (rc restrictionCheck) checkBoundInBaseFacets(b Backend, r xsd.TypeResolver, baseEff []xsd.EffectiveFacet, own xsd.Facet, ownV Ordered) error {
 	normalized := boundLexical(own)
@@ -456,31 +462,48 @@ func (rc restrictionCheck) checkBoundInBaseFacets(b Backend, r xsd.TypeResolver,
 	c := checked{v: ownV, normalized: normalized, read: func() (primitiveRead, error) {
 		return readPrimitive(b, r, rc.base, normalized, nil, assertionsUndecided{})
 	}}
+	forms := newPatternForms(r, rc.base, normalized)
 	for i, ef := range baseEff {
-		var vf valueFacet
-		var err error
+		var cause error
 		switch ef.Facet().Kind() {
-		case xsd.FacetEnumeration:
-			vf, err = newEnumFacet(b, r, rc.base, ef.Facet(), newFacetOrigin(rc.base, baseEff, i), assertionsUndecided{})
-		case xsd.FacetTotalDigits, xsd.FacetFractionDigits:
-			vf, err = newDigitsFacet(ef.Facet())
-		case xsd.FacetExplicitTimezone:
-			vf, err = newExplicitTimezoneFacet(ef.Facet())
+		case xsd.FacetPattern:
+			cause = forms.excludes(ef.Facet(), newFacetOrigin(rc.base, baseEff, i))
 		default:
+			vf, ok := rc.baseValueFacet(b, r, baseEff, i)
+			if !ok {
+				continue
+			}
+			cause = vf.checkValue(c)
+		}
+		if cause == nil || IsFacetPrecondition(cause) {
 			continue
 		}
-		if err != nil {
-			continue
-		}
-		err = vf.checkValue(c)
-		if err == nil || IsFacetPrecondition(err) {
-			continue
-		}
-		return causedBy(ruleCosSTRestricts, rc.owner.Loc(), err,
+		return causedBy(ruleCosSTRestricts, rc.owner.Loc(), cause,
 			"simple type restriction's own %s {value} %q is not in the value space of %s, which cos-st-restricts clause 1.3.2 requires",
 			own.Kind(), boundLexical(own), simpleTypeLabel(rc.base.Name()))
 	}
 	return nil
+}
+
+// baseValueFacet builds baseEff[i] as compile builds it, when it is an
+// enumeration, totalDigits, fractionDigits or explicitTimezone facet. It
+// answers false for any other kind and for a facet that cannot be built, which
+// checkBoundInBaseFacets' doc states the reason to skip.
+func (rc restrictionCheck) baseValueFacet(b Backend, r xsd.TypeResolver, baseEff []xsd.EffectiveFacet, i int) (valueFacet, bool) {
+	var vf valueFacet
+	var err error
+	f := baseEff[i].Facet()
+	switch f.Kind() {
+	case xsd.FacetEnumeration:
+		vf, err = newEnumFacet(b, r, rc.base, f, newFacetOrigin(rc.base, baseEff, i), assertionsUndecided{})
+	case xsd.FacetTotalDigits, xsd.FacetFractionDigits:
+		vf, err = newDigitsFacet(f)
+	case xsd.FacetExplicitTimezone:
+		vf, err = newExplicitTimezoneFacet(f)
+	default:
+		return nil, false
+	}
+	return vf, err == nil
 }
 
 // boundLimit parses a bound facet's single {value} through the pass's mapping
