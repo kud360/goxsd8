@@ -95,6 +95,81 @@ var outerRows = []contentRow{
 	{`<n/>`, "cvc-complex-content"},
 }
 
+// appendedRows are appended's contents, sequence(sequence(on+)), on of
+// xs:boolean.
+var appendedRows = []contentRow{
+	{`<on>true</on>`, ""},
+	{`<on>1</on><on>false</on>`, ""},
+	{``, "cvc-complex-content"},
+	{`<on>maybe</on>`, "cvc-type"},
+}
+
+// pickRows are pick's contents, sequence(a, choice(b, c)), the choice held
+// in Pick's bare interface field Choice.
+var pickRows = []contentRow{
+	{`<a>x</a><c>1</c>`, ""},
+	{`<a>x</a><b>y</b>`, ""},
+	// No alternative of a choice none of whose alternatives is emptiable
+	// (cos-choice-range): treating the slot as optional decides it, to a
+	// nil Choice.
+	{`<a/>`, "cvc-complex-content"},
+	{`<a/><b/><c>1</c>`, "cvc-complex-content"},
+	{`<a/><b/><b/>`, "cvc-complex-content"},
+	{`<b/>`, "cvc-complex-content"},
+	{`<a/><c>x</c>`, "cvc-type"},
+}
+
+// emptiableRows are emptiable's contents, sequence(a, choice(b?, c)), the
+// choice emptiable through b: its empty match is the nil Choice.
+var emptiableRows = []contentRow{
+	{`<a/>`, ""},
+	{`<a/><b>y</b>`, ""},
+	{`<a/><c>1</c>`, ""},
+	{`<a/><b/><b/>`, "cvc-complex-content"},
+	{`<a/><b/><c>1</c>`, "cvc-complex-content"},
+	{``, "cvc-complex-content"},
+}
+
+// extRows are ext's contents, sequence(choice(x, y), choice(z)), CB's
+// choice(x, y) extended by choice(z) (§3.4.2.3.3 clause 4.2.3.3), each held
+// in its own interface field, the base's first.
+var extRows = []contentRow{
+	{`<y>s</y><z>1</z>`, ""},
+	{`<x>s</x><z>2</z>`, ""},
+	{`<z>1</z>`, "cvc-complex-content"},
+	{`<y/>`, "cvc-complex-content"},
+	{`<x/><y/><z>1</z>`, "cvc-complex-content"},
+	{`<z>1</z><x/>`, "cvc-complex-content"},
+}
+
+// aroundRows are around's contents, sequence(a?, choice(b+, c), d?).
+var aroundRows = []contentRow{
+	// Two children of the repeated b: admitting b's start case only on
+	// entering the choice leaves it undecided.
+	{`<a>x</a><b>y</b><b>z</b><d>w</d>`, ""},
+	{`<b/>`, ""},
+	{`<c>1</c><d/>`, ""},
+	{`<c>1</c><c>2</c>`, "cvc-complex-content"},
+	{`<b/><c>1</c>`, "cvc-complex-content"},
+	// b after c: admitting b's repeated start case where particle is the
+	// choice's, whatever alternative it holds, decides it.
+	{`<c>1</c><b/>`, "cvc-complex-content"},
+	{`<a/><d/>`, "cvc-complex-content"},
+	{`<d/><b/>`, "cvc-complex-content"},
+}
+
+// kindsRows are kinds' contents, sequence(choice(n, r, q), e), n of the
+// nested type NT, r of xs:anyType itself and q of xs:QName.
+var kindsRows = []contentRow{
+	{`<n><y>x</y><z>1</z></n><e/>`, ""},
+	{`<r a="1">t<w/></r><e>x</e>`, ""},
+	{`<q xmlns:p="urn:p">p:l</q><e/>`, ""},
+	{`<q>u:l</q><e/>`, "cvc-type"},
+	{`<n><z>1</z></n><e/>`, "cvc-complex-content"},
+	{`<e/>`, "cvc-complex-content"},
+	{`<r/><q>l</q><e/>`, "cvc-complex-content"},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -161,6 +236,12 @@ var entries = []entry{
 	entryOf("optSplice", DecodeOptSplice, optSpliceRows),
 	entryOf("held", DecodeHeld, heldRows),
 	entryOf("outer", DecodeOuter, outerRows),
+	entryOf("appended", DecodeAppended, appendedRows),
+	entryOf("pick", DecodePick, pickRows, codec.WithBranches[PickChoice](PickChoiceB{}, PickChoiceC{})),
+	entryOf("emptiable", DecodeEmptiable, emptiableRows, codec.WithBranches[EmptiableChoice](EmptiableChoiceB{}, EmptiableChoiceC{})),
+	entryOf("ext", DecodeExt, extRows, codec.WithBranches[ExtChoice](ExtChoiceX{}, ExtChoiceY{}), codec.WithBranches[ExtChoice2](ExtChoice2Z{})),
+	entryOf("around", DecodeAround, aroundRows, codec.WithBranches[AroundChoice](AroundChoiceB{}, AroundChoiceC{})),
+	entryOf("kinds", DecodeKinds, kindsRows, codec.WithBranches[KindsChoice](KindsChoiceN{}, KindsChoiceR{}, KindsChoiceQ{})),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
@@ -205,4 +286,37 @@ func FuzzDecode(f *testing.F) {
 			e.check(t, schema, doc)
 		}
 	})
+}
+
+// appendedName is the expanded name of groups.xsd's element appended, the name
+// codec.Append writes an Appended under.
+var appendedName = xsd.QName{Space: "urn:groups", Local: "appended"}
+
+// level returns a pointer to n, an Appended's Level.
+func level(n int8) *int8 { return &n }
+
+// TestAppendAppended holds AppendAppended, which the fast file declares for a
+// sequence whose one particle a spliced sequence gives, to codec.Append on
+// strict's backend: each value codec.Append writes it writes to the same bytes
+// after a dst prefix, and each other it leaves unwritten, dst unextended and
+// an error wrapping errors.ErrUnsupported.
+func TestAppendAppended(t *testing.T) {
+	schema := parseSchema(t)
+	const prefix = "PRE"
+	for _, v := range []Appended{
+		{On: []bool{true}},
+		{On: []bool{false, true}, Level: level(-128)},
+		{},
+		{Level: level(1)},
+	} {
+		want, cerr := codec.Append(nil, schema, strict.New(), appendedName, v)
+		dst := append(make([]byte, 0, 64), prefix...)
+		got, err := AppendAppended(dst, v)
+		switch {
+		case cerr == nil && (err != nil || string(got) != prefix+string(want)):
+			t.Errorf("%+v: AppendAppended = (%q, %v), codec.Append gives %q", v, got, err, want)
+		case cerr != nil && (!errors.Is(err, errors.ErrUnsupported) || string(got) != prefix):
+			t.Errorf("%+v: AppendAppended = (%q, %v), want dst unextended and an error wrapping errors.ErrUnsupported, as codec.Append errs %v", v, got, err, cerr)
+		}
+	}
 }
