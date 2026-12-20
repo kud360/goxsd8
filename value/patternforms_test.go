@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/kud360/goxsd8/regex"
+	"github.com/kud360/goxsd8/xsd"
 )
 
 // decimalLexical is decimal's lexical space (Datatypes §3.3.3.1), the test's
@@ -212,4 +213,62 @@ func matchesAny(res []*regexp.Regexp, s string) bool {
 		}
 	}
 	return false
+}
+
+// TestSearchFormsEmptyWidth pins searchForms' zero-width modelling on
+// programs regex.Translate never emits but syntax.Compile admits: `\z` where a
+// rune follows, `\A` after a rune, and a word boundary. The first two rows'
+// programs admit `1` and `01` only through an assertion that cannot hold
+// there, so their conjunction with that string is empty; the word boundary is
+// undecided.
+func TestSearchFormsEmptyWidth(t *testing.T) {
+	cases := []struct {
+		name  string
+		exprs []string
+		want  formsVerdict
+	}{
+		{"end of text before a rune", []string{`\A(?:\z1|0)\z`, `\A1\z`}, formsEmpty},
+		{"start of text after a rune", []string{`\A(?:0\A1|2)\z`, `\A01\z`}, formsEmpty},
+		{"start and end of text where they hold", []string{`\A(?:\A0\z)\z`, `\A0\z`}, formsFound},
+		{"word boundary", []string{`\A(?:\b0)\z`}, formsUndecided},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			var progs []*syntax.Prog
+			for _, e := range c.exprs {
+				p, ok := compileProg(e)
+				if !ok {
+					t.Fatalf("compileProg(%q) not ok", e)
+				}
+				progs = append(progs, p)
+			}
+			if got, w := searchForms(progs, maxFormStates); got != c.want {
+				t.Fatalf("searchForms(%q) = %d (witness %q), want %d", c.exprs, got, w, c.want)
+			}
+		})
+	}
+}
+
+// TestPatternFormsDropsRefusedStep pins that a pattern step one of whose
+// members regex.Translate refuses is dropped whole, never narrowed to the
+// members it translates: the step `[0-9]{1,2}` or `0{1001}` (past Translate's
+// repeat ceiling, #1474) would exclude every form of 100 if it were narrowed
+// to its first member.
+func TestPatternFormsDropsRefusedStep(t *testing.T) {
+	forms, _ := decimalFormsRE("100")
+	prog, ok := compileProg(forms)
+	if !ok {
+		t.Fatalf("compileProg(%q) not ok", forms)
+	}
+	if _, err := regex.Translate("0{1001}", regex.FlavorXSD, ""); err == nil {
+		t.Fatal("Translate accepted 0{1001}; the row needs a member it refuses")
+	}
+	pf := patternForms{normalized: "100", progs: []*syntax.Prog{prog}}
+	f := xsd.NewFacet(xsd.FacetPattern, []string{"[0-9]{1,2}", "0{1001}"}, false)
+	if err := pf.excludes(f, facetOrigin{}); err != nil {
+		t.Fatalf("excludes = %v, want nil: the step holds a refused member", err)
+	}
+	if len(pf.progs) != 1 {
+		t.Fatalf("%d programs after a refused step, want the forms program alone", len(pf.progs))
+	}
 }
