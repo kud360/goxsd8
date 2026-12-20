@@ -1481,10 +1481,11 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // declines where particleTerms tests the names admitted ahead of it. Each element from
 // sdc on holds a choice occurring once that sequenceTerms admits as a choiceTerm: sdc's
 // alternatives c and d, after the element particle c, declining where particleTerms
-// tests the names admitted ahead of the alternatives; sci's an xs:IDREF i and d, which
-// branchesOf declines; shc's, after c, in a content sequence occurring at most once, so
-// held; snx's in the content sequence of NC, the type of its child n; and unc's, after
-// c, under a unique over c, whose site is the content's.
+// tests the names admitted ahead of the alternatives; scd's d and e, before a second d,
+// declining where sequenceTerms counts the alternatives among the names ahead of d; sci's
+// an xs:IDREF i and d, which branchesOf declines; shc's, after c, in a content sequence
+// occurring at most once, so held; snx's in the content sequence of NC, the type of its
+// child n; and unc's, after c, under a unique over c, whose site is the content's.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1585,6 +1586,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="snc"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice minOccurs="0"><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sdu"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sdc"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="c" type="xs:boolean"/><xs:element name="d" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="scd"><xs:complexType><xs:sequence><xs:choice><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:choice><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sci"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="i" type="xs:IDREF"/><xs:element name="d" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:element name="shc"><xs:complexType><xs:sequence minOccurs="0"><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="NC"><xs:sequence><xs:element name="y" type="xs:boolean"/><xs:choice><xs:element name="z" type="xs:boolean"/><xs:element name="w" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType>
@@ -1688,6 +1690,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "snc"}, Condition: fastdecline.SequenceNestedHeld},
 		{Element: xsd.QName{Local: "sdu"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "sdc"}, Condition: fastdecline.ParticleDuplicateName},
+		{Element: xsd.QName{Local: "scd"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "sci"}, Condition: fastdecline.ChoiceBranchIDREF},
 		{Element: xsd.QName{Local: "shc"}, Condition: fastdecline.ElementOnlyHeldChoice},
 		{Element: xsd.QName{Local: "snx"}, Condition: fastdecline.NestedContentChoice},
