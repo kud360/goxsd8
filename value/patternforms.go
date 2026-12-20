@@ -121,11 +121,8 @@ func decimalFormsRE(normalized string) (string, bool) {
 		negative = rest[0] == '-'
 		rest = rest[1:]
 	}
-	intPart, fracPart, dotted := strings.Cut(rest, ".")
+	intPart, fracPart, _ := strings.Cut(rest, ".")
 	if strings.Trim(intPart+fracPart, "0123456789") != "" || intPart+fracPart == "" {
-		return "", false
-	}
-	if !dotted && fracPart != "" {
 		return "", false
 	}
 	i := strings.TrimLeft(intPart, "0")
