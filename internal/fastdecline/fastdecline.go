@@ -43,6 +43,7 @@ const (
 	UniqueRawContent
 	UniqueSelectorUncompiled
 	UniqueFieldUncompiled
+	UniqueKeyHeldShort
 	UniqueMemberTypes
 	UniqueMemberGoType
 	UniqueFieldNodes
@@ -231,12 +232,13 @@ var labels = [...]string{
 	AbstractDeclaration:          "admissible: {abstract} true",
 	Nillable:                     "admissible: {nillable} true",
 	ValueConstraint:              "admissible: a {value constraint}",
-	IdentityConstraints:          "admissible: a key or keyref identity-constraint definition",
+	IdentityConstraints:          "admissible: a keyref identity-constraint definition",
 	TypeTable:                    "admissible: a {type table}",
 	AbstractType:                 "admissible: a complex type with {abstract} true",
 	UniqueRawContent:             "uniqueStageOf: content holding an element of xs:anyType itself",
 	UniqueSelectorUncompiled:     "uniqueStageOf: a {selector} icpath does not compile",
 	UniqueFieldUncompiled:        "uniqueStageOf: a {fields} member icpath does not compile",
+	UniqueKeyHeldShort:           "uniqueStageOf: an element a key's {selector} selects in every document, at which a {fields} member selects no node",
 	UniqueMemberTypes:            "uniqueStageOf: a {fields} member selecting nodes of two leaf types",
 	UniqueMemberGoType:           "uniqueStageOf: a member of a Go type other than string, bool or a sized integer",
 	UniqueFieldNodes:             "fieldNode: a field that can select more than one node",

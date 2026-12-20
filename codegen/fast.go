@@ -760,8 +760,8 @@ type fastFunc struct {
 	loc string
 	// content is the content the declaration's governing type admits.
 	content entryContent
-	// uniques are the stages uniqueStageOf gives the declaration's uniques,
-	// nil where it gives none.
+	// uniques are the stages uniqueStageOf gives the declaration's uniques
+	// and keys, nil where it gives none.
 	uniques []uniqueStage
 }
 
@@ -3662,8 +3662,8 @@ func (f fastFunc) elementOnlyEntry(c elementOnly, uses, matches, particles []str
 `, f.entryHeader("Decode", "decodes"), f.name, loop, complete, idrefTest(c.children, c.uses)+f.uniqueTests(), buffer, occurrence)
 }
 
-// uniqueTests renders the stage of each of f's uniques, in order, as
-// uniqueStage.source renders it.
+// uniqueTests renders the stage of each of f's uniques, a unique's or a
+// key's, in order, as uniqueStage.source renders it.
 func (f fastFunc) uniqueTests() string {
 	var b strings.Builder
 	for i, u := range f.uniques {
@@ -4087,7 +4087,8 @@ func nestedHeader(name, typ string) string {
 // section as character data of length zero, and a comment or a processing
 // instruction as none. A decided document's value holds, in each use's field,
 // what startSource sets it to, and the values of uses of role idrefIdentity
-// are tested by idrefTest once the document is read.
+// are tested by idrefTest once the document is read, then f's uniques by
+// uniqueTests.
 func (f fastFunc) emptyContentEntry(c emptyContent, uses, matches []string, attribute string) string {
 	start, wildcard := f.startTest(c.uses, c.wildcard, matches, attribute)
 	return fmt.Sprintf(`
@@ -4122,7 +4123,7 @@ func (f fastFunc) emptyContentEntry(c emptyContent, uses, matches []string, attr
 	}
 %[5]s	return v, nil
 }
-`, f.entryHeader("Decode", "decodes"), f.name, start, startSource(c.uses, uses, wildcard, entryUndecided), idrefTest(nil, c.uses))
+`, f.entryHeader("Decode", "decodes"), f.name, start, startSource(c.uses, uses, wildcard, entryUndecided), idrefTest(nil, c.uses)+f.uniqueTests())
 }
 
 // wildcardEntry renders the DecodeN of c, a wildcardContent. It decides the
@@ -4418,12 +4419,12 @@ func indexWithin(first, last int) string {
 // {required} values fastFunction stored, appendable admitting each member's
 // leaf; and ok false for every other c, a c whose particle is a nestedChild or
 // a converted leafChild among them, since appendEntry passes each value of its
-// field to a function of its leaf's declared type, a c with an
-// attributeWildcard among them, since appendEntry writes no wildcard field,
-// a c whose content sequence is held, since appendEntry writes N's own
-// fields, and every c of an f with uniques, since appendEntry tests no
-// cvc-identity-constraint clause 4.1, which codec.Append does. children is a
-// closed sum, so the assertion is STYLE T2's sealed-sum exception.
+// field to a function of its leaf's declared type, a c with an attributeWildcard
+// among them, since appendEntry writes no wildcard field, a c whose content
+// sequence is held, since appendEntry writes N's own fields, and every c of an f
+// with uniques, since appendEntry tests no cvc-identity-constraint clause 4.1,
+// 4.2.1 or 4.2.2, which codec.Append does. children is a closed sum, so the
+// assertion is STYLE T2's sealed-sum exception.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 	if c.held != nil || len(f.uniques) > 0 || c.wildcard != nil || len(c.children) != 1 || len(c.uses) != 1 || c.uses[0].required {
 		return member{}, member{}, false
@@ -4888,8 +4889,8 @@ func stagedHeader(name string, ls leafStages) string {
 // inline choice, choiceGroup's shape, and elementOnlyOf as any other, each
 // declining one with {assertions} through attributeUsesOf, and each but
 // emptyContentOf one with an {attribute wildcard}; and uniqueStageOf admits
-// each unique of decl over that content, its uniques the stages it gives
-// them. Its loc is decl's Loc, rendered against base. {variety} is a closed
+// each unique and key of decl over that content, its uniques the stages it
+// gives them. Its loc is decl's Loc, rendered against base. {variety} is a closed
 // sum, so each switch on it is STYLE T2's sealed-sum exception.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, base string) (f fastFunc, c fastdecline.Condition, err error) {
 	td, c, err := e.admissible(decl)
@@ -4992,11 +4993,10 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, f
 	if _, constrained := decl.ValueConstraint(); constrained {
 		return nil, fastdecline.ValueConstraint, nil
 	}
-	// A key or a keyref brings in cvc-elt clause 6 beyond the stage the fast
-	// file emits for a unique (uniqueStageOf): a key charges a target whose
-	// field selects no node (cvc-identity-constraint clause 4.2.1), and a
-	// keyref needs the node table of its {referenced key} (clause 4.3, §3.11.5).
-	if slices.ContainsFunc(decl.IdentityConstraints(), func(ic xsd.IdentityConstraint) bool { return ic.Category() != xsd.IdentityConstraintUnique }) {
+	// A keyref brings in cvc-elt clause 6 beyond the stage the fast file emits
+	// for a unique or a key (uniqueStageOf): it needs the node table of its
+	// {referenced key} (cvc-identity-constraint clause 4.3, §3.11.5).
+	if slices.ContainsFunc(decl.IdentityConstraints(), func(ic xsd.IdentityConstraint) bool { return ic.Category() == xsd.IdentityConstraintKeyref }) {
 		return nil, fastdecline.IdentityConstraints, nil
 	}
 	// The package doc's "# The Emitter seam" states why a {type table} and a
@@ -5083,21 +5083,24 @@ var xsiAttributes = []xsd.QName{
 }
 
 // uniqueStage is the stage a DecodeN runs once the document is read for one
-// unique (§3.11.1) of its declaration, as the package doc's "# The Emitter
-// seam" states: name, the unique's; targets, each element site the {selector}
-// selects at which every {fields} member selects a node, in selections' order;
-// and members, the Go type of the leaf each {fields} member selects, in
-// {fields} order. Only uniqueStageOf constructs one.
+// unique or key (§3.11.1) of its declaration, as the package doc's "# The
+// Emitter seam" states: ic, the unique or key; targets, each element site the
+// {selector} selects at which every {fields} member selects a node, and, of a
+// key, each other one it selects, in selections' order; and members, the Go
+// type of the leaf each {fields} member selects, in {fields} order, nil where
+// the stage tests no two members' key-sequences (cvc-identity-constraint
+// clause 4.1 or 4.2.2). Only uniqueStageOf constructs one.
 type uniqueStage struct {
-	name    xsd.QName
+	ic      xsd.IdentityConstraint
 	targets []uniqueTarget
 	members []reflect.Type
 }
 
 // uniqueTarget is one element site a uniqueStage's {selector} selects: steps,
 // the particle of each site from below the document element down to it, none
-// for the document element; and fields, the node each {fields} member selects
-// there, in {fields} order.
+// for the document element; and fields, the node each {fields} member that
+// selects one there selects, in {fields} order, fewer than {fields} where a
+// member selects none.
 type uniqueTarget struct {
 	steps  []particle
 	fields []uniqueField
@@ -5113,24 +5116,28 @@ type uniqueField struct {
 	use   *attributeUse
 }
 
-// uniqueStageOf returns the uniqueStage of each unique among decl's
+// uniqueStageOf returns the uniqueStage of each unique and key among decl's
 // {identity-constraint definitions}, in their order, that the DecodeN of a
 // document element content governs tests, as the package doc's paragraph on
-// uniques states; and the zero Condition, where the package doc's "# The
-// Emitter seam" admits each unique: content answers a site, which a
+// uniques and keys states; and the zero Condition, where the package doc's
+// "# The Emitter seam" admits each: content answers a site, which a
 // choiceContent and a wildcardContent do not, of which holdsRaw reports
 // false; icpath compiles its {selector} and each of its {fields};
 // at each element the selector selects, selections finds, for each {fields}
 // member, at most one node, none of a repeated particle, of an element site
 // that is not complex, no attribute xsiAttributes holds, and no attribute at
-// all of an element site with an {attribute wildcard}; and, where a document
-// can hold two elements the selector selects, every node a {fields} member
-// selects is of one leaf, that leaf's simple type one by identity, its Go type
-// bool, a sized integer or string, whose {primitive type definition}
-// stringStagesOf admits only as xs:string or xs:anyURI. Any other unique
-// declines decl on the Condition of the first test it fails, in that order.
-// admissible declines a key or a keyref, so every member of decl's
-// {identity-constraint definitions} it reads is a unique.
+// all of an element site with an {attribute wildcard}; of a key, at each
+// uniqueTarget that uniqueTarget.full reports false of, uniqueTarget.opening
+// finds an optional or a repeated step (fastdecline.UniqueKeyHeldShort); and,
+// where a document can hold two elements the selector selects,
+// every node a {fields} member selects is of one leaf, that leaf's simple type
+// one by identity, its Go type bool, a sized integer or string, whose
+// {primitive type definition} stringStagesOf admits only as xs:string or
+// xs:anyURI. Any other unique or key declines decl on the Condition of the
+// first test it fails, in that order. It gives a unique or a key a stage only
+// where uniqueTarget.tests reports true of one of its targets.
+// admissible declines a keyref, so every member of decl's {identity-constraint
+// definitions} it reads is a unique or a key.
 func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueStage, fastdecline.Condition) {
 	ics := decl.IdentityConstraints()
 	if len(ics) == 0 {
@@ -5160,12 +5167,14 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueS
 			fields = append(fields, fx)
 		}
 		// leaves holds, per {fields} member, the leaf of each node it selects at
-		// some target, sites the targets' element sites read so far, and many
+		// some target, sites the targets' element sites read so far, many
 		// whether a document can hold two targets, a member of the qualified
-		// node set or not.
+		// node set or not, and held whether a key's target that is not full is
+		// one every document holds, declined once every target has passed
+		// fieldNode.
 		leaves := make([][]*leafStages, len(fields))
-		sites, many := 0, false
-		stage := uniqueStage{name: ic.Name()}
+		sites, many, held := 0, false, false
+		stage := uniqueStage{ic: ic}
 		for _, t := range selections(sel, root) {
 			if !t.sel.SelectsElement() {
 				continue
@@ -5184,33 +5193,89 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueS
 				leaves[i] = append(leaves[i], leaf)
 				target.fields = append(target.fields, node)
 			}
-			if len(target.fields) == len(fields) {
+			if target.full(stage) {
 				stage.targets = append(stage.targets, target)
-			}
-		}
-		if !many {
-			continue
-		}
-		for i := range fields {
-			if slices.ContainsFunc(leaves[i], func(l *leafStages) bool { return l == nil || l.simple != leaves[i][0].simple }) {
-				return nil, fastdecline.UniqueMemberTypes
-			}
-		}
-		for i := range fields {
-			if len(leaves[i]) == 0 {
 				continue
 			}
-			target := leaves[i][0].leaf.target
-			if target != reflect.TypeFor[string]() && !sizedOrBool(target) {
-				return nil, fastdecline.UniqueMemberGoType
+			if !stage.key() {
+				continue
 			}
-			stage.members = append(stage.members, target)
+			// A key's element every document holds, at which a member selects
+			// no node, leaves no document valid (clause 4.2.1), and its punt
+			// would leave every statement after it unreachable.
+			held = held || target.opening() < 0
+			stage.targets = append(stage.targets, target)
 		}
-		if len(stage.targets) > 0 {
+		if held {
+			return nil, fastdecline.UniqueKeyHeldShort
+		}
+		var members []reflect.Type
+		if many {
+			for i := range fields {
+				if slices.ContainsFunc(leaves[i], func(l *leafStages) bool { return l == nil || l.simple != leaves[i][0].simple }) {
+					return nil, fastdecline.UniqueMemberTypes
+				}
+			}
+			for i := range fields {
+				if len(leaves[i]) == 0 {
+					continue
+				}
+				target := leaves[i][0].leaf.target
+				if target != reflect.TypeFor[string]() && !sizedOrBool(target) {
+					return nil, fastdecline.UniqueMemberGoType
+				}
+				members = append(members, target)
+			}
+		}
+		if slices.ContainsFunc(stage.targets, func(t uniqueTarget) bool { return t.full(stage) }) {
+			stage.members = members
+		}
+		if slices.ContainsFunc(stage.targets, func(t uniqueTarget) bool { return t.tests(stage) }) {
 			stages = append(stages, stage)
 		}
 	}
 	return stages, 0
+}
+
+// key reports whether u's ic is a key, whose stage tests cvc-identity-constraint
+// clauses 4.2.1 and 4.2.2, and not a unique, whose stage tests clause 4.1.
+func (u uniqueStage) key() bool {
+	return u.ic.Category() == xsd.IdentityConstraintKey
+}
+
+// full reports whether each of u's {fields} members selects a node at t, so
+// that t is a member of the qualified node set wherever each is present.
+func (t uniqueTarget) full(u uniqueStage) bool {
+	return len(t.fields) == len(u.ic.Fields())
+}
+
+// opening returns the index in t's steps of the last particle that is
+// optional or repeated, the last that opens a block in t's source, and -1
+// where none is, so that every document holds t.
+func (t uniqueTarget) opening() int {
+	for d := len(t.steps) - 1; d >= 0; d-- {
+		if t.steps[d].optional || t.steps[d].repeated {
+			return d
+		}
+	}
+	return -1
+}
+
+// optional reports whether a node of t's fields can be absent from an
+// element t holds: an element of an optional particle, or the attribute of a
+// use whose {required} is false.
+func (t uniqueTarget) optional() bool {
+	return slices.ContainsFunc(t.fields, func(f uniqueField) bool {
+		return slices.ContainsFunc(f.steps, func(p particle) bool { return p.optional }) || f.use != nil && !f.use.required
+	})
+}
+
+// tests reports whether u's stage tests something at t, so that t's source
+// renders a statement: t is not full, which leaves a key's document
+// undecided; u tests two members' key-sequences; or u is a key and a node of
+// t's fields can be absent.
+func (t uniqueTarget) tests(u uniqueStage) bool {
+	return !t.full(u) || u.members != nil || u.key() && t.optional()
 }
 
 // fieldNode returns the node fx, a compiled {fields} member, selects at t, an
@@ -5266,29 +5331,35 @@ func fieldNode(fx icpath.Expr, t elementSite) (uniqueField, *leafStages, bool, f
 }
 
 // source renders u, the i-th of its DecodeN's uniques, as the statements that
-// DecodeN runs on v once the document is read: the set uniqueI, a map from
-// the key-sequence of each member of the qualified node set found so far, of
-// u's one member's Go type or, of two or more, a struct uniqueIKey of a field
-// per {fields} member in order, to true, used for membership alone and never
-// ranged over (STYLE D2), then each target's statements in order, as
-// uniqueTarget.source renders them.
+// DecodeN runs on v once the document is read: where u's members are not nil,
+// the set uniqueI, a map from the key-sequence of each member of the qualified
+// node set found so far, of u's one member's Go type or, of two or more, a
+// struct uniqueIKey of a field per {fields} member in order, to true, used for
+// membership alone and never ranged over (STYLE D2); then each target's
+// statements in order, as uniqueTarget.source renders them.
 func (u uniqueStage) source(i int) string {
 	var b strings.Builder
-	set := fmt.Sprintf("unique%d", i)
-	key := goSource(u.members[0])
-	if len(u.members) > 1 {
-		key = set + "Key"
-		b.WriteString(indented(commentLines(fmt.Sprintf("%s is a key-sequence of the unique %s, a field per {fields} member.", key, u.name.String()))))
-		fmt.Fprintf(&b, "\ttype %s struct {\n", key)
-		for j, m := range u.members {
-			fmt.Fprintf(&b, "\t\tm%d %s\n", j, goSource(m))
+	set, key := fmt.Sprintf("unique%d", i), ""
+	if u.members != nil {
+		key = goSource(u.members[0])
+		clause := "4.1"
+		if u.key() {
+			clause = "4.2.2"
 		}
-		b.WriteString("\t}\n")
+		if len(u.members) > 1 {
+			key = set + "Key"
+			b.WriteString(indented(commentLines(fmt.Sprintf("%s is a key-sequence of the %s %s, a field per {fields} member.", key, u.ic.Category(), u.ic.Name().String()))))
+			fmt.Fprintf(&b, "\ttype %s struct {\n", key)
+			for j, m := range u.members {
+				fmt.Fprintf(&b, "\t\tm%d %s\n", j, goSource(m))
+			}
+			b.WriteString("\t}\n")
+		}
+		b.WriteString(indented(commentLines(fmt.Sprintf("%s holds the key-sequence of each member of the qualified node set of the %s %s read so far: a second member of one leaves the document undecided (cvc-identity-constraint clause %s).", set, u.ic.Category(), u.ic.Name().String(), clause))))
+		fmt.Fprintf(&b, "\t%s := map[%s]bool{}\n", set, key)
 	}
-	b.WriteString(indented(commentLines(fmt.Sprintf("%s holds the key-sequence of each member of the qualified node set of the unique %s read so far: a second member of one leaves the document undecided (cvc-identity-constraint clause 4.1).", set, u.name.String()))))
-	fmt.Fprintf(&b, "\t%s := map[%s]bool{}\n", set, key)
 	for _, t := range u.targets {
-		b.WriteString(t.source(set, key, u.members))
+		b.WriteString(t.source(u, set, key))
 	}
 	return b.String()
 }
@@ -5298,33 +5369,55 @@ func indented(lines string) string {
 	return "\t" + strings.ReplaceAll(strings.TrimSuffix(lines, "\n"), "\n", "\n\t") + "\n"
 }
 
-// source renders the statements testing each element site t reaches, its
-// set, the map set, keyed by key, members the Go type of each {fields}
-// member: it visits each value of a repeated particle on t's steps and the
-// value an optional one holds, and, where the value of each {fields} member's
-// node is present, an optional particle on its steps or an attribute use not
-// required holding one, converts each to its member's Go type, the
-// key-sequence it then looks up in set, an element holding one already
-// returning N's zero value and errUndecided, any other adding it, and it
-// skips an element with a field selecting no node, as the package doc's
-// paragraph on uniques states.
-func (t uniqueTarget) source(set, key string, members []reflect.Type) string {
+// source renders the statements testing each element site t reaches, a
+// target of u, whose set is set, keyed by key, as the package doc's paragraph
+// on uniques and keys states; t.tests reports true of it, since uniqueStageOf
+// keeps a stage of one target only where it does, and every target of a stage
+// of two either is not full or has u's members to test: it visits each value
+// of a repeated particle on t's steps and the value an optional one holds.
+// Where t is not full, it binds no value of the last of those particles and
+// reads no step after it, and each element leaves the document undecided with
+// N's zero value (cvc-identity-constraint clause 4.2.1). Otherwise a node of
+// each {fields} member is present where an optional particle on its steps, or
+// an attribute use not required, holds one; of a key, an element with one
+// absent leaves the document undecided (clause 4.2.1), and of a unique, it is
+// skipped. Where u's members are not nil, each present node's value is
+// converted to its member's Go type, the key-sequence it then looks up in
+// set, an element holding one already returning N's zero value and
+// errUndecided, any other adding it.
+func (t uniqueTarget) source(u uniqueStage, set, key string) string {
+	punt := indented(commentLines(fmt.Sprintf("An element the key %s selects at which a {fields} member selects no node leaves the document undecided (cvc-identity-constraint clause 4.2.1).", u.ic.Name().String()))) + "\treturn zero, errUndecided\n"
+	full := t.full(u)
+	steps := t.steps
+	if !full {
+		steps = t.steps[:t.opening()+1]
+	}
 	var open, shut strings.Builder
 	cur := "v"
-	for d, p := range t.steps {
+	for d, p := range steps {
 		at := cur + "." + p.field
+		bind := full || d < len(steps)-1
 		switch {
-		case p.repeated:
+		case p.repeated && bind:
 			cur = fmt.Sprintf("t%d", d+1)
 			fmt.Fprintf(&open, "\tfor _, %s := range %s {\n", cur, at)
 			shut.WriteString("\t}\n")
-		case p.optional:
+		case p.repeated:
+			fmt.Fprintf(&open, "\tfor range %s {\n", at)
+			shut.WriteString("\t}\n")
+		case p.optional && bind:
 			cur = fmt.Sprintf("t%d", d+1)
 			fmt.Fprintf(&open, "\tif %s != nil {\n\t\t%s := *%[1]s\n", at, cur)
+			shut.WriteString("\t}\n")
+		case p.optional:
+			fmt.Fprintf(&open, "\tif %s != nil {\n", at)
 			shut.WriteString("\t}\n")
 		default:
 			cur = at
 		}
+	}
+	if !full {
+		return open.String() + punt + shut.String()
 	}
 	var present, values []string
 	for j, f := range t.fields {
@@ -5347,14 +5440,26 @@ func (t uniqueTarget) source(set, key string, members []reflect.Type) string {
 				value = "*" + at
 			}
 		}
-		values = append(values, fmt.Sprintf("%s(%s)", goSource(members[j]), value))
+		if u.members != nil {
+			values = append(values, fmt.Sprintf("%s(%s)", goSource(u.members[j]), value))
+		}
 	}
-	k := values[0]
-	if len(values) > 1 {
-		k = key + "{" + strings.Join(values, ", ") + "}"
+	test := ""
+	if u.members != nil {
+		k := values[0]
+		if len(values) > 1 {
+			k = key + "{" + strings.Join(values, ", ") + "}"
+		}
+		test = fmt.Sprintf("\tk := %s\n\tif %s[k] {\n\t\treturn zero, errUndecided\n\t}\n\t%[2]s[k] = true\n", k, set)
 	}
-	test := fmt.Sprintf("\tk := %s\n\tif %s[k] {\n\t\treturn zero, errUndecided\n\t}\n\t%[2]s[k] = true\n", k, set)
 	switch {
+	case len(present) > 0 && u.key():
+		guard := fmt.Sprintf("\tif !(%s) {\n%s\t}\n", strings.Join(present, " && "), punt)
+		if test != "" && open.Len() == 0 {
+			// A block of its own, so that k is declared once per scope.
+			test = "\t{\n" + test + "\t}\n"
+		}
+		test = guard + test
 	case len(present) > 0:
 		test = fmt.Sprintf("\tif %s {\n%s\t}\n", strings.Join(present, " && "), test)
 	case open.Len() == 0:
