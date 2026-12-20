@@ -429,7 +429,7 @@ func TestEmitFastNone(t *testing.T) {
 		// choice's {attribute wildcard}; choice assertion under ignoring a
 		// bare choice's attributeUsesOf decline, and it and held choice
 		// assertion under dropping attributeUsesOf's {assertions} test; choice
-		// of ID and choice of IDREF under dropping choiceContentOf's test of
+		// of ID and choice of IDREF under dropping branchesOf's test of
 		// that role; choice child min 2 under particleTerms skipping
 		// particleOccurs; choice child nillable under dropping admissible's
 		// nillable test; choice nested ID leaf under dropping nestedChildOf's
