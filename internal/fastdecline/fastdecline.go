@@ -21,6 +21,7 @@ const (
 	LengthUnparsed
 	LengthNegative
 	UniqueHeldSequence
+	UniqueNestedChoice
 	UniqueChoice
 	UniqueWildcard
 	DigitsValues
@@ -100,11 +101,13 @@ const (
 	MatchIDREF
 	MatchENTITY
 	MatchScoped
+	ElementOnlyHeldChoice
 	ElementOnlyHeldID
 	ElementOnlyHeldIDREF
 	NestedAnonymous
 	NestedEmptyAttributeWildcard
 	NestedContentHeld
+	NestedContentChoice
 	NestedChildID
 	NestedChildIDREF
 	NestedAttributeWildcard
@@ -122,6 +125,9 @@ const (
 	SequenceContentMinOccurs
 	SequenceContentMaxOccurs
 	SequenceContentFlattened
+	SequenceNestedEmpty
+	SequenceNestedFlattened
+	SequenceNestedHeld
 	ChoiceNotChoice
 	ChoiceMixed
 	ChoiceOpenContent
@@ -216,6 +222,7 @@ var labels = [...]string{
 	LengthUnparsed:               "lengthLimitOf: a {value} that does not parse as an int",
 	LengthNegative:               "lengthLimitOf: a negative {value}",
 	UniqueHeldSequence:           "site: a held sequence's content",
+	UniqueNestedChoice:           "site: a content sequence's nested choice",
 	UniqueChoice:                 "site: a choice's content",
 	UniqueWildcard:               "wildcardSite: a wildcard wrapper's content",
 	DigitsValues:                 "digitsOf: a {value} other than one lexical",
@@ -295,11 +302,13 @@ var labels = [...]string{
 	MatchIDREF:                   "matchContentOf: a match of role xs:IDREF",
 	MatchENTITY:                  "matchContentOf: a match of role xs:ENTITY",
 	MatchScoped:                  "matchContentOf: a match over xs:QName or xs:NOTATION",
+	ElementOnlyHeldChoice:        "elementOnlyOf: a held sequence's nested choice",
 	ElementOnlyHeldID:            "elementOnlyOf: a held sequence's child of role xs:ID",
 	ElementOnlyHeldIDREF:         "elementOnlyOf: a held sequence's child of role xs:IDREF",
 	NestedAnonymous:              "nestedChildOf: an anonymous complex type of an inline declaration",
 	NestedEmptyAttributeWildcard: "nestedChildOf: empty content with an {attribute wildcard}",
 	NestedContentHeld:            "nestedChildOf: a held content sequence",
+	NestedContentChoice:          "nestedChildOf: a content sequence's nested choice",
 	NestedChildID:                "nestedChildOf: a child of role xs:ID",
 	NestedChildIDREF:             "nestedChildOf: a child of role xs:IDREF",
 	NestedAttributeWildcard:      "nestedChildOf: element-only content with an {attribute wildcard}",
@@ -317,6 +326,9 @@ var labels = [...]string{
 	SequenceContentMinOccurs:     "sequenceOf: a content particle of {min occurs} above 1",
 	SequenceContentMaxOccurs:     "sequenceOf: a content particle of a bounded {max occurs} other than 1",
 	SequenceContentFlattened:     "sequenceOf: a flattened content particle",
+	SequenceNestedEmpty:          "sequenceTerms: a nested model group of no particle",
+	SequenceNestedFlattened:      "sequenceTerms: a flattened nested model group",
+	SequenceNestedHeld:           "sequenceTerms: a nested model group held by its occurrence",
 	ChoiceNotChoice:              "choiceOf: no inline choice",
 	ChoiceMixed:                  "choiceOf: mixed content",
 	ChoiceOpenContent:            "choiceOf: an {open content}",
@@ -324,13 +336,13 @@ var labels = [...]string{
 	ChoiceContentMinOccurs:       "choiceOf: a content particle of {min occurs} above 1",
 	ChoiceContentMaxOccurs:       "choiceOf: a content particle of a bounded {max occurs} other than 1",
 	ChoiceContentFlattened:       "choiceOf: a flattened content particle",
-	ParticleMinOccurs:            "particleTerms: {min occurs} above 1",
-	ParticleMaxOccurs:            "particleTerms: a bounded {max occurs} other than 1",
+	ParticleMinOccurs:            "particleOccurs: {min occurs} above 1",
+	ParticleMaxOccurs:            "particleOccurs: a bounded {max occurs} other than 1",
 	ParticleDuplicateName:        "particleTerms: two particles of one expanded name",
 	ParticleIdentityConstraints:  "particleTerms: a declaration with identity-constraint definitions",
 	ChoiceAttributeWildcard:      "choiceContentOf: an {attribute wildcard}",
-	ChoiceBranchID:               "choiceContentOf: an alternative of role xs:ID",
-	ChoiceBranchIDREF:            "choiceContentOf: an alternative of role xs:IDREF",
+	ChoiceBranchID:               "branchesOf: an alternative of role xs:ID",
+	ChoiceBranchIDREF:            "branchesOf: an alternative of role xs:IDREF",
 	Assertions:                   "attributeUsesOf: {assertions}",
 	UseXSI:                       "attributeUsesOf: an attribute use in the XML Schema Instance namespace",
 	UseValueConstraint:           "attributeUsesOf: an attribute use with a {value constraint}",
