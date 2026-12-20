@@ -1,0 +1,167 @@
+<?xml version="1.0"?>
+<!-- Each element declaration's content sequence holds an inline model group
+     particle, which "# Particles" splices. spliced is sequence(sequence(a,
+     b), c), its fields those of sequence(a, b, c); deep nests a spliced
+     sequence two levels down; optSplice holds a sequence occurring at most
+     once whose particles are all optional, so emptiable and spliced; held's
+     content sequence occurs at most once and is held as *S, the nested
+     sequence spliced into S; and outer holds the element n of the named type
+     NT, whose own content sequence holds a spliced sequence; appended's
+     sequence holds a spliced sequence of one repeated element, its type of
+     order.xsd's shape, which gets an AppendN. Each element
+     from pick on holds a choice occurring exactly once, which "# Particles"
+     gives a field of its bare sealed interface: pick's is sequence(a,
+     choice(b, c)); emptiable's choice is emptiable through its optional
+     alternative b; ext extends CB, whose content is choice(x, y), by
+     choice(z), MS ctH025.xsd's shape, base first; around's choice sits
+     between two elements, its alternative b repeated; and kinds' choice has
+     an alternative of the nested type NT, one of xs:anyType itself and one
+     of xs:QName. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:g="urn:groups"
+           targetNamespace="urn:groups" elementFormDefault="qualified">
+  <xs:element name="spliced">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence>
+          <xs:element name="a" type="xs:string"/>
+          <xs:element name="b" type="xs:int"/>
+        </xs:sequence>
+        <xs:element name="c" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="deep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" minOccurs="0"/>
+        <xs:sequence>
+          <xs:sequence>
+            <xs:element name="b" type="xs:string" maxOccurs="unbounded"/>
+          </xs:sequence>
+          <xs:element name="c" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="optSplice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string"/>
+        <xs:sequence minOccurs="0">
+          <xs:element name="b" type="xs:string" minOccurs="0"/>
+          <xs:element name="c" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence minOccurs="0">
+        <xs:element name="a" type="xs:string"/>
+        <xs:sequence>
+          <xs:element name="b" type="xs:string"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="NT">
+    <xs:sequence>
+      <xs:element name="y" type="xs:string"/>
+      <xs:sequence>
+        <xs:element name="z" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="outer">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="g:NT"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="appended">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence>
+          <xs:element name="on" type="xs:boolean" maxOccurs="unbounded"/>
+        </xs:sequence>
+      </xs:sequence>
+      <xs:attribute name="level" type="xs:byte"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="pick">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string"/>
+        <xs:choice>
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="emptiable">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string"/>
+        <xs:choice>
+          <xs:element name="b" type="xs:string" minOccurs="0"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="CB">
+    <xs:choice>
+      <xs:element name="x" type="xs:string"/>
+      <xs:element name="y" type="xs:string"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:element name="ext">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:extension base="g:CB">
+          <xs:choice>
+            <xs:element name="z" type="xs:int"/>
+          </xs:choice>
+        </xs:extension>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="around">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" minOccurs="0"/>
+        <xs:choice>
+          <xs:element name="b" type="xs:string" maxOccurs="unbounded"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:choice>
+        <xs:element name="d" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="kinds">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:element name="n" type="g:NT"/>
+          <xs:element name="r"/>
+          <xs:element name="q" type="xs:QName"/>
+        </xs:choice>
+        <xs:element name="e" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
