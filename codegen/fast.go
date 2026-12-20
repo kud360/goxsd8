@@ -5167,11 +5167,13 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueS
 			fields = append(fields, fx)
 		}
 		// leaves holds, per {fields} member, the leaf of each node it selects at
-		// some target, sites the targets' element sites read so far, and many
+		// some target, sites the targets' element sites read so far, many
 		// whether a document can hold two targets, a member of the qualified
-		// node set or not.
+		// node set or not, and held whether a key's target that is not full is
+		// one every document holds, declined once every target has passed
+		// fieldNode.
 		leaves := make([][]*leafStages, len(fields))
-		sites, many := 0, false
+		sites, many, held := 0, false, false
 		stage := uniqueStage{ic: ic}
 		for _, t := range selections(sel, root) {
 			if !t.sel.SelectsElement() {
@@ -5201,10 +5203,11 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueS
 			// A key's element every document holds, at which a member selects
 			// no node, leaves no document valid (clause 4.2.1), and its punt
 			// would leave every statement after it unreachable.
-			if target.opening() < 0 {
-				return nil, fastdecline.UniqueKeyHeldShort
-			}
+			held = held || target.opening() < 0
 			stage.targets = append(stage.targets, target)
+		}
+		if held {
+			return nil, fastdecline.UniqueKeyHeldShort
 		}
 		var members []reflect.Type
 		if many {
