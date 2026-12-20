@@ -1191,19 +1191,21 @@
 //     occurs} 0 or 1 and {max occurs} 1 or unbounded and not flattened, or,
 //     for the declaration's own type alone, an inline choice holding one or
 //     more particles, the particle with {min occurs} 0 or 1 and {max
-//     occurs} 1 or unbounded and not flattened: each particle with
-//     {min occurs} 0 or 1 and {max occurs} 1 or unbounded; each term an inline
-//     element declaration, or the top-level one an <element ref> names
-//     (§3.3.2.4 ref.elt.global) but a head whose ref's field "Substitution
-//     groups" makes a sealed interface, meeting the conditions above on a
-//     declaration and having no {identity-constraint definitions}, its one
-//     governing type a leaf type, which for an <element ref>, a choice's
-//     particle or a particle of a sequence not spliced neither is nor derives
-//     from xs:ID or xs:IDREF, xs:anyType itself (§3.4.7 any-type-itself), its
-//     element held raw (below), or, for a particle of the declaration's own
-//     type, a nested type, no two of them sharing an expanded name, or, for a
-//     type with no attribute use, the one wildcard of a wildcard wrapper
-//     (below),
+//     occurs} 1 or unbounded and not flattened, a sequence's particles
+//     counted after "# Particles" splices each particle of it whose term is
+//     an inline sequence holding one or more particles, at any depth, its own
+//     particles then in its place: each particle with {min occurs} 0 or 1 and
+//     {max occurs} 1 or unbounded; each term an inline element declaration, or
+//     the top-level one an <element ref> names (§3.3.2.4 ref.elt.global) but a
+//     head whose ref's field "Substitution groups" makes a sealed interface,
+//     meeting the conditions above on a declaration and having no
+//     {identity-constraint definitions}, its one governing type a leaf type,
+//     which for an <element ref>, a choice's particle or a particle of a
+//     sequence not spliced neither is nor derives from xs:ID or xs:IDREF,
+//     xs:anyType itself (§3.4.7 any-type-itself), its element held raw
+//     (below), or, for a particle of the declaration's own type, a nested
+//     type, no two of them sharing an expanded name, or, for a type with no
+//     attribute use, the one wildcard of a wildcard wrapper (below),
 //
 // a leaf type being a simple type the first bullet admits, and only when the governing mapping
 // of each such type but a list, and of a list's {item type definition}, carries an Emitter that

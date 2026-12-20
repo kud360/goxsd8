@@ -6624,24 +6624,22 @@ func (s sequenceTerm) shaped(goType string) string {
 	return shapedGoType(shape, goType)
 }
 
-// sequenceOf returns the sequenceTerm of each particle of t's content, in
-// {particles} order, the heldSequence of t's content particle, and the zero
-// Condition, where t, read from its finalized component, is of element-only
-// content in the shape the package doc's "# The Emitter seam" admits: not
-// mixed, no {open content}, its content particle's term an inline sequence of
-// one or more particles, each with {min occurs} 0 or 1 and {max occurs} 1 or
-// unbounded, each term an element declaration particleDeclaration gives that
-// passes admissible, no two of them sharing an expanded name, and the content
-// particle with {min occurs} 0 or 1 and {max occurs} 1 or unbounded and not
-// Flattened (goshape.ParticleHold). The heldSequence is nil where ParticleHold
-// answers Spliced, as for a particle occurring exactly once, and otherwise
-// holds the particle's heldOccurs, its field and name unset; any other t is
-// declined on the Condition of the first test it fails, the occurrence tested
-// after the term, whose inline model group ParticleHold reads. Its error is
-// ParticleHold's or particleTerms', or a particle ParticleHold neither splices
-// nor flattens whose occurrence heldOccursOf names none, which the occurrence
-// tests and "# Particles", splicing every sequence occurring exactly once, rule
-// out.
+// sequenceOf returns the sequenceTerm of each element particle of t's
+// content, in {particles} order, a spliced nested sequence's in its place, the
+// heldSequence of t's content particle, and the zero Condition, where t, read
+// from its finalized component, is of element-only content in the shape the
+// package doc's "# The Emitter seam" admits: not mixed, no {open content}, its
+// content particle's term an inline sequence of one or more particles, which
+// sequenceTerms admits, and the content particle with {min occurs} 0 or 1 and
+// {max occurs} 1 or unbounded and not Flattened (goshape.ParticleHold). The
+// heldSequence is nil where ParticleHold answers Spliced, as for a particle
+// occurring exactly once, and otherwise holds the particle's heldOccurs, its
+// field and name unset; any other t is declined on the Condition of the first
+// test it fails, the occurrence tested after the term, whose inline model group
+// ParticleHold reads. Its error is ParticleHold's or sequenceTerms', or a
+// particle ParticleHold neither splices nor flattens whose occurrence
+// heldOccursOf names none, which the occurrence tests and "# Particles",
+// splicing every sequence occurring exactly once, rule out.
 func (e *emitter) sequenceOf(t xsd.ComplexType) ([]sequenceTerm, *heldSequence, fastdecline.Condition, error) {
 	content, isElement := t.ContentType().(xsd.ElementContent)
 	switch {
@@ -6674,7 +6672,7 @@ func (e *emitter) sequenceOf(t xsd.ComplexType) ([]sequenceTerm, *heldSequence, 
 	if hold == goshape.Flattened {
 		return nil, nil, fastdecline.SequenceContentFlattened, nil
 	}
-	terms, c, err := e.particleTerms(group.Particles(), func(occurs xsd.Occurs) xsd.Occurs { return occurs })
+	terms, c, err := e.sequenceTerms(group.Particles(), nil)
 	if err != nil || c != 0 || hold == goshape.Spliced {
 		return terms, nil, c, err
 	}
@@ -6683,6 +6681,81 @@ func (e *emitter) sequenceOf(t xsd.ComplexType) ([]sequenceTerm, *heldSequence, 
 		return nil, nil, 0, fmt.Errorf("complex type %s: goshape.ParticleHold holds a content sequence of an occurrence no heldOccurs names", typeName(t))
 	}
 	return terms, &heldSequence{occurs: o}, 0, nil
+}
+
+// sequenceTerms returns the sequenceTerm of each element particle particles,
+// a sequence's {particles}, give in order, each at its own occurrence, and the
+// zero Condition, where the package doc's "# The Emitter seam" admits each:
+// a particle whose term is no inline model group is one particleTerms admits,
+// no two sharing an expanded name with ahead, the names already admitted ahead
+// of particles, or with each other; and an inline model group particle is one
+// particleOccurs admits, of one or more particles, spliced by "# Particles"
+// (goshape.ParticleHold answers Spliced) and a sequence, whose own particles
+// sequenceTerms admits in its place, so that they join the enclosing terms in
+// {particles} order. A spliced sequence's language is its particles' in order
+// (§3.8.4.1.1, cvc-accept clause 3 with n 1 or, for one with {min occurs} 0,
+// emptiable, its absence and its empty match one sequence). Any other
+// particles are declined on the Condition of the first test a particle fails,
+// in order: a model group particle of no particle on SequenceNestedEmpty,
+// which would leave a document element's or a nested type's particles empty;
+// one "# Particles" flattens on SequenceNestedFlattened; a choice occurring
+// exactly once on particleTerms' Condition, TermModelGroup; and any other,
+// held by its occurrence as a pointer or a slice of a struct of its own or
+// the bare interface of an optional choice, on SequenceNestedHeld. Its error
+// is ParticleHold's or particleTerms'. ParticleHold is asked only of a
+// particle inside a spliced one, never inside a Flattened one, which its doc
+// requires. The model group term is a closed sum, so the assertion is STYLE
+// T2's sealed-sum exception.
+func (e *emitter) sequenceTerms(particles []xsd.Particle, ahead []xsd.QName) ([]sequenceTerm, fastdecline.Condition, error) {
+	own := func(occurs xsd.Occurs) xsd.Occurs { return occurs }
+	var terms []sequenceTerm
+	for _, p := range particles {
+		names := append(slices.Clone(ahead), termNames(terms)...)
+		group, isGroup := inlineTerm(p).(xsd.ModelGroup)
+		if !isGroup {
+			one, c, err := e.particleTerms([]xsd.Particle{p}, own, names)
+			if err != nil || c != 0 {
+				return nil, c, err
+			}
+			terms = append(terms, one...)
+			continue
+		}
+		if c := particleOccurs(p); c != 0 {
+			return nil, c, nil
+		}
+		if len(group.Particles()) == 0 {
+			return nil, fastdecline.SequenceNestedEmpty, nil
+		}
+		hold, err := goshape.ParticleHold(e.schema, group, p.Occurs())
+		if err != nil {
+			return nil, 0, err
+		}
+		switch {
+		case hold == goshape.Flattened:
+			return nil, fastdecline.SequenceNestedFlattened, nil
+		case hold == goshape.OnceChoice:
+			_, c, err := e.particleTerms([]xsd.Particle{p}, own, names)
+			return nil, c, err
+		case hold != goshape.Spliced || group.Compositor() != xsd.CompositorSequence:
+			return nil, fastdecline.SequenceNestedHeld, nil
+		}
+		spliced, c, err := e.sequenceTerms(group.Particles(), names)
+		if err != nil || c != 0 {
+			return nil, c, err
+		}
+		terms = append(terms, spliced...)
+	}
+	return terms, 0, nil
+}
+
+// termNames returns the expanded name of each of terms' declarations, in
+// order.
+func termNames(terms []sequenceTerm) []xsd.QName {
+	names := make([]xsd.QName, len(terms))
+	for i, s := range terms {
+		names[i] = s.decl.Name()
+	}
+	return names
 }
 
 // choiceGroup returns the term of t's content particle, ok true, where t is
@@ -6729,7 +6802,7 @@ func (e *emitter) choiceOf(t xsd.ComplexType) ([]sequenceTerm, fastdecline.Condi
 	}
 	occurs := content.Particle.Occurs()
 	if occurs == goshape.ExactlyOnce() {
-		return e.particleTerms(group.Particles(), goshape.BranchOccurs)
+		return e.particleTerms(group.Particles(), goshape.BranchOccurs, nil)
 	}
 	if occurs.Min() > 1 {
 		return nil, fastdecline.ChoiceContentMinOccurs, nil
@@ -6744,32 +6817,44 @@ func (e *emitter) choiceOf(t xsd.ComplexType) ([]sequenceTerm, fastdecline.Condi
 	if hold == goshape.Flattened {
 		return nil, fastdecline.ChoiceContentFlattened, nil
 	}
-	return e.particleTerms(group.Particles(), goshape.BranchOccurs)
+	return e.particleTerms(group.Particles(), goshape.BranchOccurs, nil)
+}
+
+// particleOccurs returns the zero Condition where p, a particle of a
+// sequence or a choice, has {min occurs} 0 or 1 and {max occurs} 1 or
+// unbounded, and otherwise ParticleMinOccurs or ParticleMaxOccurs, the first
+// test it fails, {min occurs} tested first.
+func particleOccurs(p xsd.Particle) fastdecline.Condition {
+	occurs := p.Occurs()
+	if occurs.Min() > 1 {
+		return fastdecline.ParticleMinOccurs
+	}
+	if upper, bounded := occurs.Max(); bounded && upper != 1 {
+		return fastdecline.ParticleMaxOccurs
+	}
+	return 0
 }
 
 // particleTerms returns the sequenceTerm of each of particles, in order, its
 // occurrence the one held maps the particle's own to, and the zero Condition,
-// where each particle has {min occurs} 0 or 1 and {max occurs} 1 or
-// unbounded, its term is an element declaration particleDeclaration gives
-// that passes admissible and has no {identity-constraint definitions}, whose
-// stage uniqueStageOf emits for a document element alone, and no two of them
-// share an expanded name; and otherwise the Condition of the first test a
-// particle fails, in order.
-func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) xsd.Occurs) ([]sequenceTerm, fastdecline.Condition, error) {
+// where particleOccurs admits each particle, its term is an element
+// declaration particleDeclaration gives that passes admissible and has no
+// {identity-constraint definitions}, whose stage uniqueStageOf emits for a
+// document element alone, and no two of them share an expanded name, nor any
+// with ahead, the names admitted ahead of particles, nil for a choice's
+// alternatives; and otherwise the Condition of the first test a particle
+// fails, in order.
+func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) xsd.Occurs, ahead []xsd.QName) ([]sequenceTerm, fastdecline.Condition, error) {
 	terms := make([]sequenceTerm, 0, len(particles))
 	for _, p := range particles {
-		occurs := p.Occurs()
-		if occurs.Min() > 1 {
-			return nil, fastdecline.ParticleMinOccurs, nil
-		}
-		if upper, bounded := occurs.Max(); bounded && upper != 1 {
-			return nil, fastdecline.ParticleMaxOccurs, nil
+		if c := particleOccurs(p); c != 0 {
+			return nil, c, nil
 		}
 		decl, ref, c, err := e.particleDeclaration(p)
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
-		if slices.ContainsFunc(terms, func(s sequenceTerm) bool { return s.decl.Name() == decl.Name() }) {
+		if slices.Contains(ahead, decl.Name()) || slices.ContainsFunc(terms, func(s sequenceTerm) bool { return s.decl.Name() == decl.Name() }) {
 			return nil, fastdecline.ParticleDuplicateName, nil
 		}
 		td, c, err := e.admissible(decl)
@@ -6779,7 +6864,7 @@ func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) 
 		if len(decl.IdentityConstraints()) > 0 {
 			return nil, fastdecline.ParticleIdentityConstraints, nil
 		}
-		terms = append(terms, sequenceTerm{decl: decl, ref: ref, td: td, occurs: held(occurs)})
+		terms = append(terms, sequenceTerm{decl: decl, ref: ref, td: td, occurs: held(p.Occurs())})
 	}
 	return terms, 0, nil
 }

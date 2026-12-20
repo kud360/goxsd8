@@ -68,6 +68,7 @@ var fastGoldens = []struct {
 	{"anytypes", filepath.Join("internal", "fastpath", "anytypes"), strict.New()},
 	{"unionfaults", filepath.Join("internal", "fastpath", "unionfaults"), faultingBool()},
 	{"uniques", filepath.Join("internal", "fastpath", "uniques"), strict.New()},
+	{"groups", filepath.Join("internal", "fastpath", "groups"), strict.New()},
 }
 
 // faultingBoolFunction is the bool function of faultingBool's Emitter: a
@@ -429,8 +430,8 @@ func TestEmitFastNone(t *testing.T) {
 		// bare choice's attributeUsesOf decline, and it and held choice
 		// assertion under dropping attributeUsesOf's {assertions} test; choice
 		// of ID and choice of IDREF under dropping choiceContentOf's test of
-		// that role; choice child min 2 under dropping particleTerms'
-		// occurrence test; choice child nillable under dropping admissible's
+		// that role; choice child min 2 under particleTerms skipping
+		// particleOccurs; choice child nillable under dropping admissible's
 		// nillable test; choice nested ID leaf under dropping nestedChildOf's
 		// xs:ID leaf test; choice of sequence and choice in sequence under
 		// particleTerms skipping a term particleDeclaration declines; choice
@@ -454,7 +455,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"choice child nillable", choiceDecl("", `<xs:element name="i" type="xs:string" nillable="true"/>`, ""), strict.New()},
 		{"choice nested ID leaf", `<xs:complexType name="T"><xs:sequence><xs:element name="i" type="xs:ID"/></xs:sequence></xs:complexType>` + choiceDecl("", `<xs:element name="c" type="T"/>`, ""), strict.New()},
 		{"group ref", `<xs:group name="g"><xs:sequence>` + child + `</xs:sequence></xs:group><xs:element name="o"><xs:complexType><xs:group ref="g"/>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
-		{"nested sequence", elementOnlyDecl("", `<xs:sequence>`+child+`</xs:sequence>`, attribute), strict.New()},
 		{"second particle nillable", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
 		{"second particle default", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
 		{"second particle unique", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`, attribute), strict.New()},
@@ -1421,9 +1421,10 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // declines on AtomicUnion, lc's list child on AtomicList, asm, of xs:anySimpleType,
 // whose {variety} is absent, on AtomicAbsentVariety, aat, of xs:anyAtomicType, whose
 // chain strict maps no type of, on AtomicUnmappedChain, and pd, of xs:precisionDecimal,
-// whose Mapping strict gives no Emitter, on AtomicNoEmitter. tw and tm hold an element
-// particle and, beside it, an <xs:any> and a nested <xs:sequence>, declining on
-// TermWildcard and TermModelGroup. tzl restates xs:dateTimeStamp's explicitTimezone after
+// whose Mapping strict gives no Emitter, on AtomicNoEmitter. tw holds an element
+// particle and, beside it, an <xs:any>, declining on TermWildcard, and tm a choice of an
+// element particle and a sequence, which is a choice's alternative, declining on
+// TermModelGroup. tzl restates xs:dateTimeStamp's explicitTimezone after
 // its own enumeration, which its {facets} then hold ahead of it. Each element from uid to
 // uq is a union root declining on its row's Condition: uid, uidr and uent a basic member
 // of role xs:ID, xs:IDREF and xs:ENTITY, each after an xs:int one but uid; ul an
@@ -1470,7 +1471,16 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // are their choice twins: an inline choice occurring at least twice, one occurring at most
 // twice, and one occurring without bound over a repeated alternative, which "# Particles"
 // flattens; cem and ceu are choices of no particle occurring at most twice and without
-// bound, which choiceOf declines on {particles} before their occurrence.
+// bound, which choiceOf declines on {particles} before their occurrence. Each element
+// from tsa on holds, after an element particle c, a model group particle of its content
+// sequence: tsa a choice occurring once whose alternative is a sequence, declining on
+// TermModelGroup; snm a sequence occurring at most twice, declining on ParticleMaxOccurs
+// where sequenceTerms tests particleOccurs and on SequenceNestedHeld where it does not;
+// sne a sequence of no particle; snf a choice whose alternative is an emptiable
+// sequence, which "# Particles" flattens; sno a sequence occurring at most once of a
+// required element, held as *S; snc a choice occurring at most once, held as its bare
+// interface; and sdu a sequence of a second c, which sequenceTerms splices and which
+// declines where particleTerms tests the names admitted ahead of it.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1493,7 +1503,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="min"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean" minOccurs="2" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="as"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element>
   <xs:element name="tw"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:any processContents="skip"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="tm"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="tm"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:choice></xs:complexType></xs:element>
   <xs:element name="tzl"><xs:simpleType><xs:restriction base="xs:dateTimeStamp"><xs:enumeration value="2000-01-01T00:00:00Z"/><xs:explicitTimezone value="required"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="uid"><xs:simpleType><xs:union memberTypes="xs:ID xs:int"/></xs:simpleType></xs:element>
   <xs:element name="uidr"><xs:simpleType><xs:union memberTypes="xs:int xs:IDREF"/></xs:simpleType></xs:element>
@@ -1563,6 +1573,13 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="cfl"><xs:complexType><xs:choice maxOccurs="unbounded"><xs:element name="a" type="xs:boolean" maxOccurs="unbounded"/><xs:element name="b" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
   <xs:element name="cem"><xs:complexType><xs:choice maxOccurs="2"/></xs:complexType></xs:element>
   <xs:element name="ceu"><xs:complexType><xs:choice maxOccurs="unbounded"/></xs:complexType></xs:element>
+  <xs:element name="tsa"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="d" type="xs:boolean"/><xs:sequence><xs:element name="e" type="xs:boolean"/></xs:sequence></xs:choice></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="snm"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:sequence maxOccurs="2"><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="sne"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:sequence/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="snf"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:sequence><xs:element name="d" type="xs:boolean" minOccurs="0"/></xs:sequence><xs:element name="e" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="sno"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:sequence minOccurs="0"><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="snc"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice minOccurs="0"><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="sdu"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:sequence></xs:complexType></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -1653,6 +1670,13 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "cfl"}, Condition: fastdecline.ChoiceContentFlattened},
 		{Element: xsd.QName{Local: "cem"}, Condition: fastdecline.ChoiceEmpty},
 		{Element: xsd.QName{Local: "ceu"}, Condition: fastdecline.ChoiceEmpty},
+		{Element: xsd.QName{Local: "tsa"}, Condition: fastdecline.TermModelGroup},
+		{Element: xsd.QName{Local: "snm"}, Condition: fastdecline.ParticleMaxOccurs},
+		{Element: xsd.QName{Local: "sne"}, Condition: fastdecline.SequenceNestedEmpty},
+		{Element: xsd.QName{Local: "snf"}, Condition: fastdecline.SequenceNestedFlattened},
+		{Element: xsd.QName{Local: "sno"}, Condition: fastdecline.SequenceNestedHeld},
+		{Element: xsd.QName{Local: "snc"}, Condition: fastdecline.SequenceNestedHeld},
+		{Element: xsd.QName{Local: "sdu"}, Condition: fastdecline.ParticleDuplicateName},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)

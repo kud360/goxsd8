@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<!-- Each element declaration's content sequence holds an inline model group
+     particle, which "# Particles" splices. spliced is sequence(sequence(a,
+     b), c), its fields those of sequence(a, b, c); deep nests a spliced
+     sequence two levels down; optSplice holds a sequence occurring at most
+     once whose particles are all optional, so emptiable and spliced; held's
+     content sequence occurs at most once and is held as *S, the nested
+     sequence spliced into S; and outer holds the element n of the named type
+     NT, whose own content sequence holds a spliced sequence. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:g="urn:groups"
+           targetNamespace="urn:groups" elementFormDefault="qualified">
+  <xs:element name="spliced">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:sequence>
+          <xs:element name="a" type="xs:string"/>
+          <xs:element name="b" type="xs:int"/>
+        </xs:sequence>
+        <xs:element name="c" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="deep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" minOccurs="0"/>
+        <xs:sequence>
+          <xs:sequence>
+            <xs:element name="b" type="xs:string" maxOccurs="unbounded"/>
+          </xs:sequence>
+          <xs:element name="c" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="optSplice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string"/>
+        <xs:sequence minOccurs="0">
+          <xs:element name="b" type="xs:string" minOccurs="0"/>
+          <xs:element name="c" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence minOccurs="0">
+        <xs:element name="a" type="xs:string"/>
+        <xs:sequence>
+          <xs:element name="b" type="xs:string"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="NT">
+    <xs:sequence>
+      <xs:element name="y" type="xs:string"/>
+      <xs:sequence>
+        <xs:element name="z" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="outer">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="g:NT"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
