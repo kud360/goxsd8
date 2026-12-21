@@ -57,6 +57,57 @@
       <xs:anyAttribute namespace="##targetNamespace" processContents="lax"/>
     </xs:complexType>
   </xs:element>
+  <xs:element name="enum">
+    <xs:simpleType>
+      <xs:restriction base="xs:QName">
+        <xs:enumeration xmlns:t="urn:t" value="t:a"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="defaulted">
+    <xs:simpleType>
+      <xs:restriction base="xs:QName">
+        <xs:enumeration xmlns="urn:s" value="a"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:notation name="gif" public="image/gif"/>
+  <xs:element name="nota">
+    <xs:simpleType>
+      <xs:restriction base="xs:NOTATION">
+        <xs:enumeration value="t:gif"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="names">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:QName"/>
+        </xs:simpleType>
+        <xs:enumeration xmlns:p="urn:a" xmlns:q="urn:b" value="p:x q:y"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:simpleType name="Name">
+    <xs:restriction base="xs:QName">
+      <xs:enumeration xmlns:p="urn:a" value="p:x"/>
+      <xs:enumeration xmlns:q="urn:b" value="q:y"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="itemNames">
+    <xs:simpleType>
+      <xs:list itemType="t:Name"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="t:Name"/>
+      </xs:sequence>
+      <xs:attribute name="a" type="t:Name"/>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="any">
     <xs:complexType>
       <xs:sequence>

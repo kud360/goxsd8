@@ -1006,7 +1006,7 @@ type primitiveEnumFacet struct {
 // Each member carries its own namespace context — the bindings in scope where
 // its <enumeration> was written (§3.3.18) — so a QName/NOTATION member's prefix
 // resolves against the DECLARING schema's scope, threaded through a per-member
-// memberContext rather than the hardcoded nil that mis-resolved it. A
+// [MemberContext] rather than the hardcoded nil that mis-resolved it. A
 // context-free member (every non-QName/NOTATION cohort) carries an empty
 // context that resolves identically to nil, so those cohorts are unchanged.
 //
@@ -1051,7 +1051,7 @@ func newAtomicEnumFacet(b Backend, r xsd.TypeResolver, declaring *xsd.SimpleType
 	members := make([]Value, 0, len(enumMembers))
 	lexicals := make([]string, 0, len(enumMembers))
 	for _, em := range enumMembers {
-		v, err := facetValue(m, ws, em.Lexical(), newMemberContext(em))
+		v, err := facetValue(m, ws, em.Lexical(), MemberContext(em))
 		if err != nil {
 			return enumFacet{}, xsderr.Wrap(ruleSrcEnumerationValue, xsderr.Loc{}, err)
 		}
@@ -1078,7 +1078,7 @@ func newPrimitiveEnumFacet(b Backend, r xsd.TypeResolver, declaring *xsd.SimpleT
 	members := make([]primitiveRead, 0, len(enumMembers))
 	lexicals := make([]string, 0, len(enumMembers))
 	for _, em := range enumMembers {
-		p, err := readPrimitive(b, r, declaring, em.Lexical(), newMemberContext(em), a)
+		p, err := readPrimitive(b, r, declaring, em.Lexical(), MemberContext(em), a)
 		if err != nil {
 			return primitiveEnumFacet{}, xsderr.Wrap(ruleSrcEnumerationValue, xsderr.Loc{}, err)
 		}
@@ -1100,7 +1100,7 @@ func ungovernedEnumeration(o facetOrigin) error {
 // T4): the value.Context a QName/NOTATION Mapping.Parse consumes, built from a
 // captured set of namespace bindings so a prefixed literal resolves against the
 // bindings in scope WHERE IT WAS WRITTEN — an enumeration facet member's
-// <enumeration> element (newMemberContext), a value constraint's
+// <enumeration> element ([MemberContext]), a value constraint's
 // <element>/<attribute> element ([ConstraintContext], valuespace.go). Its
 // reserved-prefix rules match conformance.nsContext exactly (value cannot import
 // the test-only conformance package, so this is a small second implementation of
@@ -1134,9 +1134,12 @@ func newNSContext(bindings []xsd.NamespaceBinding, defaultNS string, hasDefault 
 	return c
 }
 
-// newMemberContext builds the per-member context from an enumeration member's
-// own namespace bindings and {default namespace}.
-func newMemberContext(m xsd.EnumerationMember) nsContext {
+// MemberContext is the [Context] an enumeration member's lexical is mapped
+// under, built from m's [xsd.EnumerationMember.NamespaceBindings] and
+// [xsd.EnumerationMember.DefaultNamespace], never from the instance's
+// bindings. It answers each prefix as [ConstraintContext]'s doc states.
+// Package codegen resolves a QName or NOTATION member under it.
+func MemberContext(m xsd.EnumerationMember) Context {
 	ns, ok := m.DefaultNamespace()
 	return newNSContext(m.NamespaceBindings(), ns, ok)
 }

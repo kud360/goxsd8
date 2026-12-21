@@ -7,11 +7,14 @@
 // definition} is the member that element's xsi:type names; and for codec,
 // which decodes an xs:QName or xs:NOTATION value into the expanded name it
 // resolves to (Datatypes §3.3.18, §3.3.19) and holds the spelling Append
-// writes for one to resolving back to it; and for validate/jsonsrc, which
-// resolves a prefixed member key to the expanded name of the element or
-// attribute it names. It also holds Namespaces in XML §3's reserved prefixes
-// and namespace names, "# Reserved prefixes" below, which parser/xmltree,
-// internal/xmltok, value, xpath, codec and validate/jsonsrc read.
+// writes for one to resolving back to it; for codegen, which resolves each
+// member of an enumeration over xs:QName or xs:NOTATION to its expanded name
+// at generation time, under the bindings in scope at its <enumeration>
+// element; and for validate/jsonsrc, which resolves a prefixed member key to
+// the expanded name of the element or attribute it names. It also holds
+// Namespaces in XML §3's reserved prefixes and namespace names, "# Reserved
+// prefixes" below, which parser/xmltree, internal/xmltok, value, xpath, codec
+// and validate/jsonsrc read.
 //
 // # Contract
 //
