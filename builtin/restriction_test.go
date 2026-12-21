@@ -2,6 +2,7 @@ package builtin_test
 
 import (
 	"errors"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -538,13 +539,19 @@ func TestBoundOutsideBaseValueSpaceMessage(t *testing.T) {
 // are no forms of 0. The maxExclusive `100` under pattern `[0-9]{1,2}` and an
 // equal maxExclusive is §4.3.8's carve-out, never asked of the pattern. The
 // row past the search budget stays accepted though no form of 0 matches both
-// `0{0,30}0{0,30}` and `0{61,70}`: its steps' product holds more program
-// counter tuples than the search visits (the GAP(value) at checkBoundInBaseFacets,
-// #4828). The float row stays accepted: a float base's pattern is not decided (the
-// GAP(value) at checkBoundInBaseFacets, #4827), and no form of 100 matches `[0-9]`.
-// The equal maxExclusive and minExclusive rows are §4.3.8/§4.3.9's carve-out; the
-// maxExclusive row over an equal base maxInclusive, and the maxInclusive row over
-// an equal base maxInclusive, are not carved.
+// `0{0,30}0{0,30}` and `0{61,70}`: its steps' product needs more program
+// counter tuples than the search generates (the GAP(value) at
+// checkBoundInBaseFacets, #4828). The eight digitSumStep steps reach 10^8 tuples
+// on the first digit of a form of 0, so the search stops at its budget there;
+// the row pins that construction completes, and its accept is the spec's answer
+// too, since `00` matches every step. The row whose step adds `0{1001}`, past
+// regex.Translate's repeat ceiling, to `[0-9]{1,2}` stays accepted though no form
+// of 100 matches either member: the step is not decided (the GAP(value) at
+// checkBoundInBaseFacets, #1474). The float row stays accepted: a float base's
+// pattern is not decided (the GAP(value) at checkBoundInBaseFacets, #4827), and no
+// form of 100 matches `[0-9]`. The equal maxExclusive and minExclusive rows are
+// §4.3.8/§4.3.9's carve-out; the maxExclusive row over an equal base maxInclusive,
+// and the maxInclusive row over an equal base maxInclusive, are not carved.
 func TestBoundOutsideBaseNonBoundFacets(t *testing.T) {
 	idx, backend := seededIndex(t)
 	checker := builtin.NewRestrictionChecker(backend)
@@ -556,6 +563,9 @@ func TestBoundOutsideBaseNonBoundFacets(t *testing.T) {
 		}
 		return xsd.NewEnumerationFacet(members)
 	}
+	// digitSumStep's program holds ten program counters after one digit, one
+	// per member.
+	const digitSumStep = `[0-9]0|[0-8]1|[0-7]2|[0-6]3|[0-5]4|[0-4]5|[0-3]6|[0-2]7|[0-1]8|09`
 	cases := []struct {
 		name     string
 		base     string
@@ -603,6 +613,10 @@ func TestBoundOutsideBaseNonBoundFacets(t *testing.T) {
 		{"maxInclusive 0 under pattern steps past the search budget", "decimal",
 			[][]xsd.Facet{{f(xsd.FacetPattern, "0{0,30}0{0,30}")}, {f(xsd.FacetPattern, "0{0,30}0{0,30}")},
 				{f(xsd.FacetPattern, "0{0,30}0{0,30}")}, {f(xsd.FacetPattern, "0{61,70}")}, {f(xsd.FacetMaxInclusive, "0")}}, ""},
+		{"maxInclusive 100 under a pattern step regex.Translate refuses a member of", "decimal",
+			[][]xsd.Facet{{xsd.NewFacet(xsd.FacetPattern, []string{"[0-9]{1,2}", "0{1001}"}, false)}, {f(xsd.FacetMaxInclusive, "100")}}, ""},
+		{"maxInclusive 0 under eight pattern steps with ten counters per digit", "decimal",
+			append(slices.Repeat([][]xsd.Facet{{f(xsd.FacetPattern, digitSumStep)}}, 8), []xsd.Facet{f(xsd.FacetMaxInclusive, "0")}), ""},
 		{"maxExclusive 100 under totalDigits 2 and maxExclusive 100", "decimal",
 			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2"), f(xsd.FacetMaxExclusive, "100")}, {f(xsd.FacetMaxExclusive, "100")}}, ""},
 		{"minExclusive -100 under totalDigits 2 and minExclusive -100", "decimal",

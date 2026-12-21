@@ -272,3 +272,31 @@ func TestPatternFormsDropsRefusedStep(t *testing.T) {
 		t.Fatalf("%d programs after a refused step, want the forms program alone", len(pf.progs))
 	}
 }
+
+// digitSumStep is a pattern step whose program holds ten program counters
+// after one digit: one per member, each a pair of digits summing to at most 9.
+const digitSumStep = `[0-9]0|[0-8]1|[0-7]2|[0-6]3|[0-5]4|[0-4]5|[0-3]6|[0-2]7|[0-1]8|09`
+
+// TestSearchFormsBudgetBoundsProduct pins that the budget bounds one
+// expansion's successor tuples, duplicates included: the forms of 0 and eight
+// digitSumStep steps reach 10^8 tuples on their first digit, so the search
+// answers formsUndecided within maxFormStates generated tuples instead of
+// building them all, though `00` matches every step.
+func TestSearchFormsBudgetBoundsProduct(t *testing.T) {
+	forms, _ := decimalFormsRE("0")
+	prog, ok := compileProg(forms)
+	if !ok {
+		t.Fatalf("compileProg(%q) not ok", forms)
+	}
+	progs := []*syntax.Prog{prog}
+	for range 8 {
+		step, ok := patternStepProg([]string{digitSumStep})
+		if !ok {
+			t.Fatalf("patternStepProg(%q) not ok", digitSumStep)
+		}
+		progs = append(progs, step)
+	}
+	if got, w := searchForms(progs, maxFormStates); got != formsUndecided {
+		t.Fatalf("searchForms(forms of 0, 8 × %q) = %d (witness %q), want formsUndecided", digitSumStep, got, w)
+	}
+}

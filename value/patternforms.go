@@ -27,9 +27,10 @@ import (
 // builtin-name constants (see qnameName).
 var decimalName = xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"}
 
-// maxFormStates caps the program-counter tuples searchForms visits. At the cap
-// the search answers formsUndecided, so pattern steps whose product needs more
-// exclude nothing. It counts states, never time.
+// maxFormStates caps the program-counter tuples searchForms generates, a tuple
+// already visited counted again each time a step regenerates it. At the cap the
+// search answers formsUndecided, so pattern steps whose product needs more
+// exclude nothing. It counts tuples, never time.
 const maxFormStates = 1 << 16
 
 // formsAlphabet holds every rune decimal's lexical space spells a form with
@@ -53,10 +54,10 @@ type patternForms struct {
 // the base's lexical space before its pattern facets, and only for a
 // normalized that grammar admits. Otherwise, or when base's {variety} or
 // {primitive type definition} cannot be read, the result decides nothing. The
-// caller has parsed normalized through the base's governing mapping, and
-// builtin/strict's, xs:decimal's for every type with that primitive, admits
-// exactly decimal's lexical space, so only a Backend parsing spellings outside
-// it reaches the grammar's refusal.
+// caller has parsed normalized through the base's governing Mapping, whose
+// Parse rejects a lexical outside the lexical space it maps, and a type with
+// xs:decimal as its primitive has a lexical space inside decimal's, so the
+// grammar refuses normalized only for a Backend that breaks that contract.
 func newPatternForms(r xsd.TypeResolver, base *xsd.SimpleType, normalized string) patternForms {
 	variety, err := base.Variety(r)
 	if err != nil {
@@ -186,7 +187,7 @@ type formsVerdict int
 
 const (
 	// formsUndecided: the search met an instruction it does not model, or
-	// visited maxFormStates tuples, before it finished.
+	// generated maxFormStates tuples, before it finished.
 	formsUndecided formsVerdict = iota
 	// formsEmpty: no string over formsAlphabet matches every program.
 	formsEmpty
@@ -207,15 +208,22 @@ type productNode struct {
 
 // searchForms decides whether some string over formsAlphabet matches every
 // program in progs, breadth-first over tuples of their program counters, and
-// returns the shortest such string when one does. It visits at most budget
-// tuples.
+// returns the shortest such string when one does. It generates at most budget
+// tuples, the first one and every successor tuple included, whether or not that
+// tuple was already visited, so both its time and its memory are bounded by
+// budget whatever the programs' product holds: a successor tuple is generated
+// one at a time by an odometer over the per-program successors, and its
+// program counters are allocated only when it is new.
 func searchForms(progs []*syntax.Prog, budget int) (formsVerdict, string) {
 	first := productNode{pcs: make([]uint32, len(progs)), start: true, parent: -1}
 	for k, p := range progs {
 		first.pcs[k] = uint32(p.Start)
 	}
 	nodes := []productNode{first}
-	seen := map[string]bool{nodeKey(first): true}
+	key := appendNodeKey(nil, first.start, first.pcs)
+	seen := map[string]bool{string(key): true}
+	generated := 1
+	pcs := make([]uint32, len(progs))
 	for i := 0; i < len(nodes); i++ {
 		n := nodes[i]
 		accepts, ok := productAccepts(progs, n)
@@ -231,17 +239,18 @@ func searchForms(progs []*syntax.Prog, budget int) (formsVerdict, string) {
 		}
 		for _, c := range formsAlphabet {
 			nexts := productSteps(progs, closures, c)
-			for _, pcs := range cartesian(nexts) {
-				m := productNode{pcs: pcs, parent: i, r: c}
-				key := nodeKey(m)
-				if seen[key] {
-					continue
-				}
-				if len(nodes) >= budget {
+			idx := make([]int, len(nexts))
+			for ok := tupleAt(nexts, idx, pcs); ok; ok = nextTuple(nexts, idx, pcs) {
+				if generated >= budget {
 					return formsUndecided, ""
 				}
-				seen[key] = true
-				nodes = append(nodes, m)
+				generated++
+				key = appendNodeKey(key[:0], false, pcs)
+				if seen[string(key)] {
+					continue
+				}
+				seen[string(key)] = true
+				nodes = append(nodes, productNode{pcs: append([]uint32(nil), pcs...), parent: i, r: c})
 			}
 		}
 	}
@@ -388,33 +397,48 @@ func emptyWidthHolds(op syntax.EmptyOp, atStart, atEnd bool) (holds, ok bool) {
 	return true, true
 }
 
-// cartesian returns every tuple taking one entry of each of sets, in
-// lexicographic order of the entries' indices; none when a set is empty.
-func cartesian(sets [][]uint32) [][]uint32 {
-	tuples := [][]uint32{nil}
+// tupleAt writes into pcs the tuple of sets that idx indexes, one entry of
+// each set, and reports false, writing nothing, when a set is empty and the
+// sets hold no tuple.
+func tupleAt(sets [][]uint32, idx []int, pcs []uint32) bool {
 	for _, set := range sets {
-		var grown [][]uint32
-		for _, t := range tuples {
-			for _, pc := range set {
-				grown = append(grown, append(t[:len(t):len(t)], pc))
-			}
+		if len(set) == 0 {
+			return false
 		}
-		tuples = grown
 	}
-	return tuples
+	for k, set := range sets {
+		pcs[k] = set[idx[k]]
+	}
+	return true
 }
 
-// nodeKey is n's identity in searchForms' visited set: its start flag, then
-// each program counter as four little-endian bytes.
-func nodeKey(n productNode) string {
-	b := make([]byte, 1, 1+4*len(n.pcs))
-	if n.start {
-		b[0] = 1
+// nextTuple advances the odometer idx over sets to the next tuple in
+// lexicographic order of the entries' indices, the last set's index turning
+// fastest, writes that tuple into pcs, and reports false once every tuple has
+// been written.
+func nextTuple(sets [][]uint32, idx []int, pcs []uint32) bool {
+	for k := len(sets) - 1; k >= 0; k-- {
+		idx[k]++
+		if idx[k] < len(sets[k]) {
+			return tupleAt(sets, idx, pcs)
+		}
+		idx[k] = 0
 	}
-	for _, pc := range n.pcs {
+	return false
+}
+
+// appendNodeKey appends to b a tuple's identity in searchForms' visited set:
+// its start flag, then each program counter as four little-endian bytes.
+func appendNodeKey(b []byte, start bool, pcs []uint32) []byte {
+	flag := byte(0)
+	if start {
+		flag = 1
+	}
+	b = append(b, flag)
+	for _, pc := range pcs {
 		b = binary.LittleEndian.AppendUint32(b, pc)
 	}
-	return string(b)
+	return b
 }
 
 // witness spells the runes leading from the first node to nodes[i].

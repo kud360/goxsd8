@@ -102,7 +102,11 @@ const (
 //     (minExclusive) equal to the base's same-kind {value}, which §4.3.8/§4.3.9 admit in
 //     its place. It charges cos-st-restricts clause 1.3.2 for it, except where a base
 //     bound's exclusion already violates the derived facet's valid-restriction SCC
-//     above, which is charged instead. A bound {value}, own or in the base's {facets},
+//     above, which is charged instead. GAP(value): over such a base, pattern steps whose
+//     conjunction is too large to search are not decided, and a {value} only they exclude
+//     is accepted (#4828). GAP(value): over such a base, a pattern step one of whose
+//     members regex.Translate refuses is not decided, and a {value} only it excludes is
+//     accepted (#1474). A bound {value}, own or in the base's {facets},
 //     that the base's mapping cannot parse at all is charged cos-st-restricts clause
 //     1.3.2 against that facet.
 //   - enumeration valid restriction (§4.3.5.5): every member of a derived
