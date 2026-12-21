@@ -137,6 +137,80 @@ var pickRows = []row{
 	{`<t:pick` + tns + `><t:c>u:x</t:c></t:pick>`, "cvc-type: cvc-datatype-valid"},
 }
 
+// enumRows are enum's documents, of xs:QName restricted by an enumeration
+// whose one member t:a its <enumeration> element writes with t bound to urn:t,
+// so the member is {urn:t, a} (Datatypes §3.3.18). Each guard row's comment
+// names the mutation of the committed xsd_fast_gen.go it fails under.
+var enumRows = []row{
+	// Value equality on the expanded name: comparing the lexical with the
+	// member's, t:a, fails this row.
+	{`<t:enum` + tns + ` xmlns:z="urn:t">z:a</t:enum>`, ""},
+	{`<enum xmlns="urn:qnames" xmlns:t="urn:t">t:a</enum>`, ""},
+	// The member's own lexical, its prefix bound to another namespace in the
+	// document: comparing the lexical with the member's fails this row.
+	{`<enum xmlns="urn:qnames" xmlns:t="urn:other">t:a</enum>`, "cvc-type: cvc-enumeration-valid"},
+	{`<t:enum` + tns + ` xmlns:z="urn:t">z:b</t:enum>`, "cvc-type: cvc-enumeration-valid"},
+	{`<t:enum` + tns + `>u:a</t:enum>`, "cvc-type: cvc-datatype-valid"},
+}
+
+// defaultedRows are defaulted's documents, of xs:QName restricted by an
+// enumeration whose one member a its <enumeration> element writes under the
+// default namespace urn:s, so the member is {urn:s, a}. Each guard row's
+// comment names the mutation of the committed xsd_fast_gen.go it fails
+// under.
+var defaultedRows = []row{
+	{`<t:defaulted` + tns + ` xmlns="urn:s">a</t:defaulted>`, ""},
+	// An unprefixed name under another default namespace: resolving the
+	// member a with the document's lookup, parseQ's, in decodeDefaulted fails
+	// this row and the next; comparing the lexical with the member's fails
+	// both too.
+	{`<t:defaulted` + tns + ` xmlns="urn:other">a</t:defaulted>`, "cvc-type: cvc-enumeration-valid"},
+	{`<t:defaulted` + tns + `>a</t:defaulted>`, "cvc-type: cvc-enumeration-valid"},
+}
+
+// notaRows are nota's documents, of xs:NOTATION restricted by an enumeration
+// whose one member t:gif names the notation gif the schema declares.
+var notaRows = []row{
+	{`<t:nota` + tns + `>t:gif</t:nota>`, ""},
+	{`<t:nota` + tns + ` xmlns:y="urn:qnames">y:gif</t:nota>`, ""},
+	{`<t:nota` + tns + `>t:png</t:nota>`, "cvc-type: cvc-enumeration-valid"},
+}
+
+// namesRows are names' documents, of a list of xs:QName restricted by an
+// enumeration whose one member p:x q:y its <enumeration> element writes with
+// p bound to urn:a and q to urn:b, so the member is the list {urn:a, x}
+// {urn:b, y}. Each guard row's comment names the mutation of the committed
+// xsd_fast_gen.go it fails under.
+var namesRows = []row{
+	{`<t:names` + tns + ` xmlns:p="urn:a" xmlns:q="urn:b">p:x q:y</t:names>`, ""},
+	// Other prefixes for the member's namespaces: comparing each item's
+	// lexical with the member's fails this row.
+	{`<t:names` + tns + ` xmlns:a="urn:a" xmlns:b="urn:b">a:x b:y</t:names>`, ""},
+	// The member's lexicals under swapped bindings: resolving each item of
+	// the member with the document's lookup in decodeNames fails this row,
+	// and comparing lexicals fails it too.
+	{`<t:names` + tns + ` xmlns:p="urn:b" xmlns:q="urn:a">p:x q:y</t:names>`, "cvc-type: cvc-enumeration-valid"},
+	{`<t:names` + tns + ` xmlns:p="urn:a">p:x</t:names>`, "cvc-type: cvc-enumeration-valid"},
+	{`<t:names` + tns + ` xmlns:p="urn:a" xmlns:q="urn:b">q:y p:x</t:names>`, "cvc-type: cvc-enumeration-valid"},
+}
+
+// itemNamesRows are itemNames' documents, a list of Name, xs:QName restricted
+// by the members p:x, with p bound to urn:a, and q:y, with q bound to urn:b,
+// each by its own <enumeration> element.
+var itemNamesRows = []row{
+	{`<t:itemNames` + tns + ` xmlns:p="urn:a" xmlns:q="urn:b">p:x q:y</t:itemNames>`, ""},
+	{`<t:itemNames` + tns + ` xmlns:b="urn:b">b:y b:y</t:itemNames>`, ""},
+	{`<t:itemNames` + tns + ` xmlns:p="urn:a" xmlns:q="urn:a">p:x q:y</t:itemNames>`, "cvc-type: cvc-enumeration-valid"},
+}
+
+// heldRows are held's documents: a child c and an optional attribute a, each
+// of Name, which resolve against their own element's bindings.
+var heldRows = []row{
+	{`<t:held` + tns + ` xmlns:p="urn:a" a="p:x"><t:c xmlns:p="urn:b">p:y</t:c></t:held>`, ""},
+	{`<t:held` + tns + ` xmlns:p="urn:a" a="p:y"><t:c xmlns:p="urn:b">p:y</t:c></t:held>`, "cvc-attribute: cvc-enumeration-valid"},
+	{`<t:held` + tns + ` xmlns:p="urn:a"><t:c>p:y</t:c></t:held>`, "cvc-type: cvc-enumeration-valid"},
+}
+
 // wildRows are wild's documents: a child c of xs:QName and a lax
 // {attribute wildcard} of the target namespace, which the top-level attribute
 // declaration qa of xs:QName names. wildUnmatched are those codec.Decode
@@ -240,6 +314,12 @@ var entries = []entry{
 	entryOf("pair", DecodePair, pairRows, nil),
 	entryOf("outer", DecodeOuter, outerRows, nil),
 	entryOf("wild", DecodeWild, wildRows, wildUnmatched),
+	entryOf("enum", DecodeEnum, enumRows, nil),
+	entryOf("defaulted", DecodeDefaulted, defaultedRows, nil),
+	entryOf("nota", DecodeNota, notaRows, nil),
+	entryOf("names", DecodeNames, namesRows, nil),
+	entryOf("itemNames", DecodeItemNames, itemNamesRows, nil),
+	entryOf("held", DecodeHeld, heldRows, nil),
 	entryOf("any", DecodeAny, anyRows, anyUnmatched),
 }
 

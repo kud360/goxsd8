@@ -68,6 +68,9 @@ Value implementations, parsing, validation, and generation live above them.
                                     member selection must resolve alike, of an
                                     xs:QName or xs:NOTATION value codec
                                     decodes into QName's datatype struct,
+                                    of an enumeration member over xs:QName
+                                    or xs:NOTATION codegen resolves at
+                                    generation time,
                                     and of a prefixed member key
                                     validate/jsonsrc names an element or
                                     attribute by; and Namespaces
@@ -355,7 +358,7 @@ imports `icpath`, `parser/xmltree`, `validate`, `validate/xmlsrc`, `value`, `xsd
 `xsderr`, `internal/declared`, `internal/goname`, `internal/goshape`, `internal/xmlchar`, `internal/xmlname` and `internal/xmlqname` (its section says what ships).
 `codegen` has left this note: it exports `Generate`, `CheckTargets` and
 `Target`, with the error types they return, and imports `xsd`, `xsderr`,
-`value`, `regex`, `icpath`, `internal/fastdecline`, `internal/goname` and `internal/goshape` (its section says what ships).
+`value`, `regex`, `icpath`, `internal/fastdecline`, `internal/goname`, `internal/goshape` and `internal/xmlqname` (its section says what ships).
 `xpath` has left this note: it exports the CTA compile, evaluate and
 statically-check entry points, and the assertion compile and evaluate ones,
 and imports `xsd`, `value`, `regex`, `xsderr`,

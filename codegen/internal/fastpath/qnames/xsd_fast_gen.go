@@ -461,7 +461,267 @@ func DecodeWild(data []byte) (Wild, error) {
 	return v, nil
 }
 
-// DecodeAny is generated from element {urn:qnames}any declared at qnames.xsd:60:3.
+// DecodeEnum is generated from element {urn:qnames}enum declared at qnames.xsd:60:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeEnum(data []byte) (Enum, error) {
+	var zero Enum
+	lexical, root, _, ok := rootContent(data, "urn:qnames", "enum")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeEnum(lexical, root.LookupPrefix)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeEnum is generated from element {urn:qnames}enum declared at qnames.xsd:60:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Enum,
+// then tests that value against its type's enumeration facet.
+func decodeEnum(lexical []byte, lookup func(prefix string) (space string, ok bool)) (Enum, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Enum
+	v, err := parseQ(normalized, lookup)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v.Space != "urn:t" || v.Local != "a" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Enum(v), nil
+}
+
+// DecodeDefaulted is generated from element {urn:qnames}defaulted declared at qnames.xsd:67:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDefaulted(data []byte) (Defaulted, error) {
+	var zero Defaulted
+	lexical, root, _, ok := rootContent(data, "urn:qnames", "defaulted")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeDefaulted(lexical, root.LookupPrefix)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeDefaulted is generated from element {urn:qnames}defaulted declared at qnames.xsd:67:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a
+// Defaulted, then tests that value against its type's enumeration facet.
+func decodeDefaulted(lexical []byte, lookup func(prefix string) (space string, ok bool)) (Defaulted, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Defaulted
+	v, err := parseQ(normalized, lookup)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v.Space != "urn:s" || v.Local != "a" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Defaulted(v), nil
+}
+
+// DecodeNota is generated from element {urn:qnames}nota declared at qnames.xsd:75:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNota(data []byte) (Nota, error) {
+	var zero Nota
+	lexical, root, _, ok := rootContent(data, "urn:qnames", "nota")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeNota(lexical, root.LookupPrefix)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeNota is generated from element {urn:qnames}nota declared at qnames.xsd:75:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to a Nota,
+// then tests that value against its type's enumeration facet.
+func decodeNota(lexical []byte, lookup func(prefix string) (space string, ok bool)) (Nota, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Nota
+	v, err := parseNota(normalized, lookup)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v.Space != "urn:qnames" || v.Local != "gif" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Nota(v), nil
+}
+
+// DecodeNames is generated from element {urn:qnames}names declared at qnames.xsd:82:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNames(data []byte) (Names, error) {
+	var zero Names
+	lexical, root, _, ok := rootContent(data, "urn:qnames", "names")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeNames(lexical, root.LookupPrefix)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// enumerationNames holds the members of the enumeration facet of decodeNames's
+// list type, each item resolved to its expanded name at code generation time.
+var enumerationNames = []Names{
+	{{Space: "urn:a", Local: "x"}, {Space: "urn:b", Local: "y"}},
+}
+
+// decodeNames is generated from element {urn:qnames}names declared at qnames.xsd:82:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// maps each to an element of a Names, then tests the list against its
+// enumeration facet.
+func decodeNames(lexical []byte, lookup func(prefix string) (space string, ok bool)) (Names, error) {
+	v := make(Names, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeListItem(item, lookup)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(enumerationNames, func(m Names) bool { return slices.Equal(v, m) }) {
+		return nil, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "the list %q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	return v, nil
+}
+
+// DecodeItemNames is generated from element {urn:qnames}itemNames declared at qnames.xsd:98:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeItemNames(data []byte) (ItemNames, error) {
+	var zero ItemNames
+	lexical, root, _, ok := rootContent(data, "urn:qnames", "itemNames")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeItemNames(lexical, root.LookupPrefix)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeItemNames is generated from element {urn:qnames}itemNames declared at qnames.xsd:98:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a ItemNames.
+func decodeItemNames(lexical []byte, lookup func(prefix string) (space string, ok bool)) (ItemNames, error) {
+	v := make(ItemNames, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeItemNamesItem(item, lookup)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeHeld is generated from element {urn:qnames}held declared at qnames.xsd:103:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHeld(data []byte) (Held, error) {
+	var zero, v Held
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// child is the start tag of the child whose content is gathered.
+	var child *xmltree.StartElement
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:qnames", "held", [2]string{"", "a"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "a"}:
+						s, err := decodeItemNamesItem([]byte(a.Value()), n.LookupPrefix)
+						if err != nil {
+							return zero, errUndecided
+						}
+						pointTo(&v.A, s)
+					}
+				}
+			case depth == 1 && particle == -1 && admitted(n, "urn:qnames", "c"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			child = n
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeItemNamesItem(content, child.LookupPrefix)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.C = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeAny is generated from element {urn:qnames}any declared at qnames.xsd:111:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -679,6 +939,79 @@ func decodePickB(lexical []byte) (bool, error) {
 // canonicalFlag is the function an Emitter's EmitAppend writes for bool.
 func canonicalFlag(dst []byte, v bool) []byte {
 	return strconv.AppendBool(dst, v)
+}
+
+// parseNota is the function an Emitter writes for struct { Space string; Local string }.
+func parseNota(lexical []byte, lookup func(prefix string) (space string, ok bool)) (struct {
+	Space string
+	Local string
+}, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var zero struct {
+		Space string
+		Local string
+	}
+	// ncName reports whether name is an NCName ([XML Namespaces] NT-NCName):
+	// a NameStartChar but ':', then NameChars but ':'.
+	ncName := func(name []byte) bool {
+		if len(name) == 0 {
+			return false
+		}
+		for i := 0; i < len(name); {
+			r, size := utf8.DecodeRune(name[i:])
+			if i == 0 && !(r >= 0x41 && r <= 0x5a || r == 0x5f || r >= 0x61 && r <= 0x7a || r >= 0xc0 && r <= 0xd6 || r >= 0xd8 && r <= 0xf6 || r >= 0xf8 && r <= 0x2ff || r >= 0x370 && r <= 0x37d || r >= 0x37f && r <= 0x1fff || r >= 0x200c && r <= 0x200d || r >= 0x2070 && r <= 0x218f || r >= 0x2c00 && r <= 0x2fef || r >= 0x3001 && r <= 0xd7ff || r >= 0xf900 && r <= 0xfdcf || r >= 0xfdf0 && r <= 0xfffd || r >= 0x10000 && r <= 0xeffff) || i > 0 && !(r >= 0x2d && r <= 0x2e || r >= 0x30 && r <= 0x39 || r >= 0x41 && r <= 0x5a || r == 0x5f || r >= 0x61 && r <= 0x7a || r == 0xb7 || r >= 0xc0 && r <= 0xd6 || r >= 0xd8 && r <= 0xf6 || r >= 0xf8 && r <= 0x37d || r >= 0x37f && r <= 0x1fff || r >= 0x200c && r <= 0x200d || r >= 0x203f && r <= 0x2040 || r >= 0x2070 && r <= 0x218f || r >= 0x2c00 && r <= 0x2fef || r >= 0x3001 && r <= 0xd7ff || r >= 0xf900 && r <= 0xfdcf || r >= 0xfdf0 && r <= 0xfffd || r >= 0x10000 && r <= 0xeffff) {
+				return false
+			}
+			i += size
+		}
+		return true
+	}
+	prefix, local, prefixed := []byte(nil), lexical, false
+	if colon := bytes.IndexByte(lexical, ':'); colon >= 0 {
+		prefix, local, prefixed = lexical[:colon], lexical[colon+1:], true
+	}
+	if prefixed && !(ncName(prefix) && ncName(local)) {
+		return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q does not split at its colon into a prefix and a local part that are each an NCName, so it is not in the lexical space of %s, which cvc-datatype-valid clause 2.1 requires it to be in", lexical, "xs:NOTATION")
+	}
+	if !prefixed && !ncName(local) {
+		return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not an NCName, so it is not in the lexical space of %s, which cvc-datatype-valid clause 2.1 requires it to be in", lexical, "xs:NOTATION")
+	}
+	space, ok := lookup(string(prefix))
+	if !ok {
+		return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q has the prefix %q, which no namespace binding in scope declares, so it maps to no %s value, but cvc-datatype-valid clause 2.1 requires it to map to one", lexical, prefix, "xs:NOTATION")
+	}
+	return struct {
+		Space string
+		Local string
+	}{Space: space, Local: string(local)}, nil
+}
+
+// decodeItemNamesItem collapses the whiteSpace of a lexical, maps it to the
+// unnamed struct of QName's fields, then tests that value against its type's
+// enumeration facet.
+func decodeItemNamesItem(lexical []byte, lookup func(prefix string) (space string, ok bool)) (struct {
+	Space string
+	Local string
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Space string
+		Local string
+	}
+	v, err := parseQ(normalized, lookup)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if (v.Space != "urn:a" || v.Local != "x") && (v.Space != "urn:b" || v.Local != "y") {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return struct {
+		Space string
+		Local string
+	}(v), nil
 }
 
 // errUndecided is the error of each Decode function on a document it does

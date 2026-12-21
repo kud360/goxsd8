@@ -59,7 +59,6 @@ const (
 	AtomicNotAtomic
 	ListWhiteSpace
 	ListStampEnumeration
-	ListScopedEnumeration
 	ListFacet
 	UnionNoMember
 	UnionMemberFacets
@@ -81,6 +80,7 @@ const (
 	EnumItemInvalid
 	EnumItemUnparsed
 	EnumCanonicalRefused
+	NameListItemInvalid
 	MemberFormNotBoolean
 	MemberFormNotDecimal
 	MemberFormNotInteger
@@ -158,7 +158,6 @@ const (
 	PatternsAloneWhiteSpace
 	PatternsAloneFacet
 	QNameWhiteSpace
-	QNameEnumeration
 	QNameFacet
 	QNameNOTATION
 	TemporalNoMapping
@@ -199,10 +198,12 @@ const (
 	BoundNoCanonical
 	MembersNoDeclaring
 	MembersNoMapping
-	MembersNoCanonical
 	MembersNoWhiteSpace
 	MembersUnparsed
+	MembersNoCanonical
 	MembersCanonicalRefused
+	MembersNameInvalid
+	NameUnresolved
 	TargetNoStruct
 	TargetNoStampStruct
 	TargetNoQNameStruct
@@ -260,7 +261,6 @@ var labels = [...]string{
 	AtomicNotAtomic:              "atomicLeaf: goshape.AtomicType gives no atomic",
 	ListWhiteSpace:               "listRootOf: a whiteSpace facet other than collapse",
 	ListStampEnumeration:         "listRootOf: an enumeration facet over stamp stages",
-	ListScopedEnumeration:        "listRootOf: an enumeration facet over an item of xs:QName or xs:NOTATION",
 	ListFacet:                    "listRootOf: a facet of another kind",
 	UnionNoMember:                "unionRootOf: a union of no basic member",
 	UnionMemberFacets:            "unionRootOf: a member union with a facet of its own",
@@ -282,6 +282,7 @@ var labels = [...]string{
 	EnumItemInvalid:              "enumStageOf: a member's item not Datatype Valid",
 	EnumItemUnparsed:             "enumStageOf: a member's item the mapping refuses",
 	EnumCanonicalRefused:         "enumStageOf: a member's item Canonical refuses",
+	NameListItemInvalid:          "nameListEnumerationOf: a member's item not Datatype Valid",
 	MemberFormNotBoolean:         "memberForm: a boolean member of no canonical form",
 	MemberFormNotDecimal:         "memberForm: a big.Rat member not a canonical decimal",
 	MemberFormNotInteger:         "memberForm: an integer member not a canonical integer",
@@ -359,7 +360,6 @@ var labels = [...]string{
 	PatternsAloneWhiteSpace:      "patternsAlone: a whiteSpace facet other than collapse",
 	PatternsAloneFacet:           "patternsAlone: a facet of another kind",
 	QNameWhiteSpace:              "qnameFacets: a whiteSpace facet other than collapse",
-	QNameEnumeration:             "qnameFacets: an enumeration facet",
 	QNameFacet:                   "qnameFacets: a facet of another kind",
 	QNameNOTATION:                "qnameFacets: an xs:NOTATION type of no enumeration facet",
 	TemporalNoMapping:            "temporalFacets: no governing mapping",
@@ -400,10 +400,12 @@ var labels = [...]string{
 	BoundNoCanonical:             "foldBound: a mapping with no Canonical",
 	MembersNoDeclaring:           "foldMembers: no declaring type on the chain",
 	MembersNoMapping:             "foldMembers: no governing mapping of the declaring type",
-	MembersNoCanonical:           "foldMembers: a mapping with no Canonical",
 	MembersNoWhiteSpace:          "foldMembers: a base of no whiteSpace in force",
 	MembersUnparsed:              "foldMembers: a member the mapping refuses",
-	MembersCanonicalRefused:      "foldMembers: a member Canonical refuses",
+	MembersNoCanonical:           "canonicalMember: a mapping with no Canonical",
+	MembersCanonicalRefused:      "canonicalMember: a member Canonical refuses",
+	MembersNameInvalid:           "nameMember: a member not Datatype Valid against its declaring type's base",
+	NameUnresolved:               "memberName: a name xmlqname.Resolve resolves to no expanded name",
 	TargetNoStruct:               "fastTarget: a datatype of no Go struct",
 	TargetNoStampStruct:          "fastTarget: an xs:dateTime of no Go struct for xs:dateTimeStamp",
 	TargetNoQNameStruct:          "fastTarget: an xs:QName of no Go struct",
