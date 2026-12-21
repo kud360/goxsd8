@@ -20,10 +20,10 @@ const (
 	LengthValues
 	LengthUnparsed
 	LengthNegative
+	UniqueNestedChoiceType
+	UniqueNestedHeld
 	UniqueHeldSequence
 	UniqueNestedChoice
-	UniqueNestedHeld
-	UniqueNestedChoiceType
 	UniqueChoice
 	UniqueWildcard
 	DigitsValues
@@ -224,10 +224,10 @@ var labels = [...]string{
 	LengthValues:                "lengthLimitOf: a {value} other than one lexical",
 	LengthUnparsed:              "lengthLimitOf: a {value} that does not parse as an int",
 	LengthNegative:              "lengthLimitOf: a negative {value}",
+	UniqueNestedChoiceType:      "site: a nested type's choice content",
+	UniqueNestedHeld:            "site: a nested type's held content sequence",
 	UniqueHeldSequence:          "site: a held sequence's content",
 	UniqueNestedChoice:          "site: a content sequence's nested choice",
-	UniqueNestedHeld:            "site: a nested type's held content sequence",
-	UniqueNestedChoiceType:      "site: a nested type's choice content",
 	UniqueChoice:                "site: a choice's content",
 	UniqueWildcard:              "wildcardSite: a wildcard wrapper's content",
 	DigitsValues:                "digitsOf: a {value} other than one lexical",
