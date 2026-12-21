@@ -38,8 +38,8 @@ func instanceTest(name, doc string) string {
 // cases fast-decode equal through the Decode<N> codegen writes for b, an
 // xs:boolean root (b.xml, and ns.xml, ent.xml, cd.xml and pi.xml, which
 // spell that root through a namespace declaration, an entity reference, a
-// CDATA section and processing instructions); find no Decode<N> (a.xml, a
-// sequence of one particle occurring at most twice, f.xml, an
+// CDATA section and processing instructions), and for a, a sequence of one
+// particle occurring at most twice (a.xml); find no Decode<N> (f.xml, an
 // xs:precisionDecimal root, whose Mapping strict gives no Emitter, n.xml, a
 // nillable xs:boolean one, ql.xml, a list of xs:precisionDecimal, qc.xml, a
 // sequence of two xs:precisionDecimal children, bq.xml, a sequence of an
@@ -88,29 +88,26 @@ var censusSuite = map[string]string{
 const wantCounts = `fastcensus: 14 instance case(s) under %ROOT%
   schema generates: 14
   decoded: 12
-  fast-decoded equal: 5
+  fast-decoded equal: 6
   punted: 0
-  no Decode<N>: 7
+  no Decode<N>: 6
   fast-decoded unequal: 0
   fast error, codec decodes: 0
 
-=== First punt, by declaration shape: 6 row(s) ===
+=== First punt, by declaration shape: 5 row(s) ===
        2  complex type, element-only content, sequence of 2 or more particles, no attribute use
-       1  complex type, element-only content, sequence of 1 particle, no attribute use
        1  simple type, atomic, from xs:boolean; nillable
        1  simple type, atomic, from xs:boolean; nillable; a value constraint
        1  simple type, atomic, from xs:precisionDecimal
        1  simple type, list
 
-=== No Decode<N>, by leaf datatype: 3 row(s) ===
+=== No Decode<N>, by leaf datatype: 2 row(s) ===
        4  xs:precisionDecimal
        3  xs:boolean
-       1  xs:string
 
-=== No Decode<N>, by declining condition: 3 row(s) ===
+=== No Decode<N>, by declining condition: 2 row(s) ===
        4  atomicLeaf: a governing mapping with no Emitter
        2  admissible: {nillable} true
-       1  particleOccurs: a bounded {max occurs} other than 1
 
 === Caveats ===
 `
@@ -121,8 +118,6 @@ const wantPaths = `
 complex type, element-only content, sequence of 2 or more particles, no attribute use (2):
   S/g/instance/pcomplex
   S/g/instance/twoleaves
-complex type, element-only content, sequence of 1 particle, no attribute use (1):
-  S/g/instance/seq
 simple type, atomic, from xs:boolean; nillable (1):
   S/g/instance/nil
 simple type, atomic, from xs:boolean; nillable; a value constraint (1):
@@ -142,8 +137,6 @@ xs:boolean (3):
   S/g/instance/nil
   S/g/instance/nilfixed
   S/g/instance/twoleaves
-xs:string (1):
-  S/g/instance/seq
 
 === Cases, by declining condition ===
 atomicLeaf: a governing mapping with no Emitter (4):
@@ -154,8 +147,6 @@ atomicLeaf: a governing mapping with no Emitter (4):
 admissible: {nillable} true (2):
   S/g/instance/nil
   S/g/instance/nilfixed
-particleOccurs: a bounded {max occurs} other than 1 (1):
-  S/g/instance/seq
 
 === Cases, by defect count ===
 fast-decoded unequal (0):
@@ -185,13 +176,11 @@ func withCaveats(head string, rep report) string {
 // (pcomplex twice). The caveat's check fails with its overlap clause reworded.
 // The equal and no-entry rows run codegen's Decode<N> and codec end to end. The
 // condition table counts each no-entry case under its own declaration's first
-// decline: seq under particleOccurs' {max occurs}, though it shares its shape
-// family with pcomplex and twoleaves, counted under atomicLeaf's Emitter test
-// with pdecimal and plist; nil and nilfixed under admissible's {nillable},
+// decline: pcomplex and twoleaves, of complex types, under atomicLeaf's Emitter
+// test with pdecimal and plist; nil and nilfixed under admissible's {nillable},
 // nilfixed's {value constraint} tested after it and counted nowhere. Each run
 // fails with conditionOf reading the first Decline of a schema in place of the
-// case's declaration's, with particleOccurs' {max occurs} decline naming its {min
-// occurs} constant, with atomicLeaf's no-Emitter decline naming its
+// case's declaration's, with atomicLeaf's no-Emitter decline naming its
 // unmapped-chain constant, AtomicUnmappedChain, and, nilfixed alone moving, with
 // admissible's {nillable} and {value constraint} tests swapped. The punted row
 // and the two defect rows, which no fixture of a correct fast path fills, are

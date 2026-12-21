@@ -136,7 +136,6 @@ const (
 	ChoiceContentMaxOccurs
 	ChoiceContentFlattened
 	ParticleMinOccurs
-	ParticleMaxOccurs
 	ParticleDuplicateName
 	ParticleIdentityConstraints
 	ChoiceAttributeWildcard
@@ -337,7 +336,6 @@ var labels = [...]string{
 	ChoiceContentMaxOccurs:       "choiceOf: a content particle of a bounded {max occurs} other than 1",
 	ChoiceContentFlattened:       "choiceOf: a flattened content particle",
 	ParticleMinOccurs:            "particleOccurs: {min occurs} above 1",
-	ParticleMaxOccurs:            "particleOccurs: a bounded {max occurs} other than 1",
 	ParticleDuplicateName:        "particleTerms: two particles of one expanded name",
 	ParticleIdentityConstraints:  "particleTerms: a declaration with identity-constraint definitions",
 	ChoiceAttributeWildcard:      "choiceContentOf: an {attribute wildcard}",
