@@ -111,4 +111,39 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+
+  <!-- opens holds children of nested types with a skip {attribute
+       wildcard}: open, of empty content, its optional use k of xs:int, and
+       its wildcard of ##local and urn:other, which admits k's name too; seq,
+       of element-only content, its wildcard of ##other; and held, whose
+       content sequence repeats, so that its struct holds it in a field of
+       its own, its wildcard of ##any. -->
+  <xs:complexType name="Open">
+    <xs:attribute name="k" type="xs:int"/>
+    <xs:anyAttribute namespace="##local urn:other" processContents="skip"/>
+  </xs:complexType>
+
+  <xs:complexType name="OpenSeq">
+    <xs:sequence>
+      <xs:element name="a" type="xs:int"/>
+    </xs:sequence>
+    <xs:anyAttribute namespace="##other" processContents="skip"/>
+  </xs:complexType>
+
+  <xs:complexType name="OpenHeld">
+    <xs:sequence maxOccurs="unbounded">
+      <xs:element name="a" type="xs:int"/>
+    </xs:sequence>
+    <xs:anyAttribute processContents="skip"/>
+  </xs:complexType>
+
+  <xs:element name="opens">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="open" type="n:Open" maxOccurs="unbounded"/>
+        <xs:element name="seq" type="n:OpenSeq" minOccurs="0"/>
+        <xs:element name="held" type="n:OpenHeld" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

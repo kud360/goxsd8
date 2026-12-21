@@ -585,6 +585,73 @@ func DecodeRegexes(data []byte) (Regexes, error) {
 	return v, nil
 }
 
+// DecodeOpens is generated from element {urn:nested}opens declared at nested.xsd:140:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOpens(data []byte) (Opens, error) {
+	var zero, v Opens
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nested", "opens"):
+			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:nested" && n.Name().Local() == "open":
+				particle = 0
+				s, ok := decodeOpen(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Open = append(v.Open, s)
+				continue
+			case depth == 1 && particle == 0 && n.Name().Space() == "urn:nested" && n.Name().Local() == "seq":
+				particle = 1
+				s, ok := decodeOpenSeq(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Seq = &s
+				continue
+			case depth == 1 && (particle == 0 || particle == 1) && n.Name().Space() == "urn:nested" && n.Name().Local() == "held":
+				particle = 2
+				s, ok := decodeOpenHeld(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Held = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseComplexTest is the function an Emitter writes for uint16.
 func parseComplexTest(lexical []byte) (uint16, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -1098,6 +1165,189 @@ func decodeFlag(r *xmltree.Reader, n *xmltree.StartElement) (Flag, bool) {
 			return v, true
 		}
 	}
+}
+
+// decodeOpen decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Open nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Open, for an element it does not decide, its
+// caller then reading r no further.
+func decodeOpen(r *xmltree.Reader, n *xmltree.StartElement) (Open, bool) {
+	var zero, v Open
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "k"}:
+			s, err := decodePairA([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.K = &s
+		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
+			return zero, false
+		default:
+			if !slices.Contains([]string{"", "urn:other"}, a.Name().Space()) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		}
+	}
+	for {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			if n.Data() != "" {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			return v, true
+		}
+	}
+}
+
+// decodeOpenSeq decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type OpenSeq nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero OpenSeq, for an element it does not
+// decide, its caller then reading r no further.
+func decodeOpenSeq(r *xmltree.Reader, n *xmltree.StartElement) (OpenSeq, bool) {
+	var zero, v OpenSeq
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
+			return zero, false
+		default:
+			if slices.Contains([]string{"", "urn:nested"}, a.Name().Space()) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeOpenHeld decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type OpenHeld nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero OpenHeld, for an element it
+// does not decide, its caller then reading r no further.
+func decodeOpenHeld(r *xmltree.Reader, n *xmltree.StartElement) (OpenHeld, bool) {
+	var zero, v OpenHeld
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
+			return zero, false
+		default:
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence OpenHeldSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "a"):
+				particle = 0
+			case depth == 1 && particle >= 0 && admitted(n, "urn:nested", "a"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = OpenHeldSequence{}
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairA(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.A = s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	return v, true
 }
 
 // errUndecided is the error of each Decode function on a document it does
