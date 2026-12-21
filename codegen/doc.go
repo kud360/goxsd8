@@ -1210,6 +1210,7 @@
 //     {identity-constraint definitions}, its one governing type a leaf type,
 //     which for an <element ref>, a choice's particle or a particle of a
 //     sequence not spliced neither is nor derives from xs:ID or xs:IDREF,
+//     a union the third bullet admits, of an inline declaration,
 //     xs:anyType itself (§3.4.7 any-type-itself), its element held raw
 //     (below), or, for a particle of the declaration's own type, a nested
 //     type, no two of them, a nested choice's particles among them, sharing an
@@ -1228,14 +1229,15 @@
 // own for its character content, the element carrying an attribute for its value, and the one
 // element holding a list for each of its items.
 //
-// A nested type is a complex type the third bullet admits with empty content and no {attribute
+// A nested type is a complex type the fourth bullet admits with empty content and no {attribute
 // wildcard}, or with element-only content whose term is a sequence each of whose particles, counted
-// as that bullet counts them, has a governing type that is a leaf type or xs:anyType itself, so
-// nesting goes one level deep and a complex type that reaches itself is never one, no leaf of whose
-// particles or attribute uses is or derives from xs:ID or xs:IDREF, and which is the type of the
-// top-level declaration an <element ref> names or a named type: the anonymous complex type of an
-// inline declaration is never one. A DecodeN decodes each child of a nested type by that type's own
-// function, which the fast file holds once however many DecodeN entries call it.
+// as that bullet counts them, has a governing type that is a leaf type, a union the third bullet
+// admits or xs:anyType itself, so nesting goes one level deep and a complex type that reaches
+// itself is never one, no leaf of whose particles or attribute uses is or derives from xs:ID or
+// xs:IDREF, and which is the type of the top-level declaration an <element ref> names or a named
+// type: the anonymous complex type of an inline declaration is never one. A DecodeN decodes each
+// child of a nested type by that type's own function, which the fast file holds once however many
+// DecodeN entries call it.
 //
 // An element of xs:anyType itself, a particle of the declaration's own type or of a nested type,
 // inline or by <element ref>, is held raw as "# xs:anyType" states, as codec.Decode holds it, by one
@@ -1525,7 +1527,9 @@
 // mapped and folded by the Parse and Canonical of the mapping of that member's {primitive type definition}, and a value
 // is equal to a member only of its own basic member's {primitive type definition} (Datatypes §2.2.1, §2.2.2), compared as
 // that basic member's enumeration stage compares a value with its own members (above), so xs:int's 1 equals the member
-// 1.0 read under xs:decimal, and a value of a basic member no member of whose primitive the enumeration holds fails it.
+// 1.0 read under xs:decimal, and a value of a basic member no member of whose primitive the enumeration holds fails it. A
+// DecodeN maps the character content of a child whose governing type is such a union as the union's fast function maps a
+// document element's, in a function the fast file holds once however many DecodeN entries call it.
 //
 // The fast file holds each Emitter's function, an Emit, EmitScoped or EmitAppend one, once as its own function however many fast
 // functions call it, under the file's one import block. So an Emitter's function counts as one its Emitter does not emit

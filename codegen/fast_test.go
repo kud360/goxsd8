@@ -1247,21 +1247,22 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 // whose Emit function nothing admitted reaches first, keeps DecodeB. Across
 // declarations the earlier keeps the name: xs:boolean's root, reached first
 // directly, through an empty or element-only type's attribute use or
-// particle, a choice's alternative, a nested choice's alternative, a nested type's
-// particle or attribute use, a list's item, a strict wildcard wrapper's atomic or
-// list match or a lax one's atomic or list match, or an empty or element-only
-// type's {attribute wildcard}'s declared match v, keeps rand, and xs:string's
-// declaration gets no DecodeS, and the wrapper no match s. Within o, an attribute
-// use's Emit function is reached before a declared match's, so a use of xs:string
-// keeps rand and v's match is refused, DecodeO kept; and a declared match's before
-// a particle's, so a particle of xs:string, reached after v, declines o. An Emit
-// function importing both math/rand and crypto/rand declines its root alone. A
-// literal reached again, a restriction u of xs:boolean whose Emitter returns
-// xs:boolean's literal with crypto/rand added, is not judged again, since the fast
-// file renders it once under the imports it was first reached with, so DecodeE
-// stays. An EmitAppend function no AppendN calls is not reached: with no namespace
-// name, xs:boolean's, importing crypto/rand, leaves a later xs:string root
-// importing math/rand its DecodeS.
+// particle, a choice's alternative, a nested choice's alternative, a union
+// particle's variant, a nested type's particle or attribute use, a list's
+// item, a strict wildcard wrapper's atomic or list match or a lax one's
+// atomic or list match, or an empty or element-only type's {attribute wildcard}'s
+// declared match v, keeps rand, and xs:string's declaration gets no DecodeS, and
+// the wrapper no match s. Within o, an attribute use's Emit function is reached
+// before a declared match's, so a use of xs:string keeps rand and v's match is
+// refused, DecodeO kept; and a declared match's before a particle's, so a particle
+// of xs:string, reached after v, declines o. An Emit function importing both
+// math/rand and crypto/rand declines its root alone. A literal reached again, a
+// restriction u of xs:boolean whose Emitter returns xs:boolean's literal with
+// crypto/rand added, is not judged again, since the fast file renders it once
+// under the imports it was first reached with, so DecodeE stays. An EmitAppend
+// function no AppendN calls is not reached: with no namespace name, xs:boolean's,
+// importing crypto/rand, leaves a later xs:string root importing math/rand its
+// DecodeS.
 func TestEmitFastEmitterImportNames(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	const appendFn = "func(dst []byte, v bool) []byte {\n\t_ = rand.Reader\n\treturn strconv.AppendBool(dst, v)\n}"
@@ -1307,6 +1308,9 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		// drops its choiceSlot arm.
 		{"nested choice, then a root", none, elementOnlyDecl("", `<xs:element name="i" type="xs:int"/><xs:choice><xs:element name="v" type="xs:boolean"/><xs:element name="j" type="xs:int"/></xs:choice>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"nested type, then a root", none, nestedDecl(`<xs:sequence><xs:element name="v" type="xs:boolean"/></xs:sequence>`) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		// The union particle row fails under the mutation of childFunctions that
+		// drops its unionChild arm.
+		{"union particle, then a root", none, elementOnlyDecl("", `<xs:element name="v"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"wildcard matches", none, w + b + s, both("math/rand"), []string{decode("W"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
 		{"wildcard list match", none, w + restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("W"), decode("L")}, []string{decode("S"), "func decodeS("}},
 		{"lax wildcard matches", none, lax + b + s, both("math/rand"), []string{decode("W"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
@@ -1419,7 +1423,7 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // declinesSchema declares one top-level element per row of TestFastDeclinesNameEachCondition:
 // ok, which the fast file admits, and one declining on each Condition its row names. nv is
 // nillable with a {value constraint}, declining on the first, and min occurs twice at most and
-// twice at least, declining on {min occurs}. un's union child declines on AtomicUnion, lc's
+// twice at least, declining on {min occurs}. un's union attribute use declines on AtomicUnion, lc's
 // list child on AtomicList, asm, of xs:anySimpleType, whose {variety} is absent, on
 // AtomicAbsentVariety, aat, of xs:anyAtomicType, whose chain strict maps no type of, on
 // AtomicUnmappedChain, and pd, of xs:precisionDecimal, whose Mapping strict gives no Emitter,
@@ -1431,66 +1435,68 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // role xs:ID, xs:IDREF and xs:ENTITY, each after an xs:int one but uid; ul an xs:NMTOKENS
 // member; ua an assertion; um a member union Pos restricts with a pattern; ub an enumeration
 // over an xs:boolean variant; uf the member 1.5 of xs:int's ·primitive·, which its enumeration
-// stage does not admit; uq an xs:QName member. ql, a list of xs:QName with an enumeration, qe,
-// a restriction of xs:QName with an enumeration, and ne, a restriction of xs:NOTATION with an
-// enumeration naming the declared notation png, each get a DecodeN; qa, a restriction of xs:QName
-// with an assertion, declines on it, and nt, of xs:NOTATION itself, which has no enumeration, on
-// its NOTATION test. g1's child g is of the nested type G, whose particle c is
-// of the complex type C, which is no xs:anyType itself. key carries a key and then a keyref to
-// it, pic a particle carrying a unique, and each other element from uch on a unique, but ukh,
-// ukn, ukm and ukp a key, declining on its row's Condition: uch over a choice's child, uwc, uwm
-// and uwl over a skip, a strict and a lax wildcard wrapper's, the strict one matching ok, ura
-// and urn with a selector into an element of xs:anyType itself, ura's child a and the particle
-// r of urn's child n, of the nested type RT, usu and ufu with a selector and a field of the
-// Wildcard *:c, which icpath does not compile, ufn with a field selecting a repeated child, ufc
-// one selecting the complex document element, ufx one selecting xsi:schemaLocation, ufw one
-// selecting an attribute of an element with an {attribute wildcard}, ukh one over @x of its
-// root of xs:boolean, which every document holds and which has no @x, ukn one over the field e
-// at the selector .|c of its root of type KO, which holds no e, and at its one child c, of type
-// KW, whose e repeats, so declining on c's field before the root's short target, ukm one over
-// @x at the selector .|p|q of its root, which has no @x, and of its children p of PT and q of
-// QT, whose @x differ in type, so declining on the root's short target before the members'
-// types, ukp one over @y at the selector .|p of its root and of its optional child p of PT,
-// neither of which has a @y, so declining on the root's short target though p's, after it, is
-// not one every document holds, umt over a child of xs:string and one of xs:token, umg and umn
-// over repeated children of xs:decimal and of xs:QName, whose Go types are big.Rat and
-// xs:QName's datatype struct, and umq over a child p whose @x is an xs:string and which has no
-// @y, so is no member of the qualified node set, and a child q whose @x is an xs:int. The
-// elements after umq each have a unique of one target, the document element or its one child,
-// declining on a field that selects: of ufm, two children of the element-only root; of ufo, two
-// attribute uses of the element-only root; of ufd, two of the empty root; of ufs, the root of
-// xs:boolean, @*, both xsi attributes every element may carry; of ufk, its one child of a
-// nested type of empty content, itself; of ufy, the empty root itself; and of ufe, an attribute
-// of the element-only root, which has an {attribute wildcard}. uhs has a unique over the
-// children of its held sequence, shi and shr a held sequence of a child of xs:ID and of
-// xs:IDREF, and, each a child h of a nested type whose content sequence is held, snhc's NHC
-// holding a choice, snhi's NHI a child of xs:ID, snhr's NHR one of xs:IDREF, snhg's NHG one of
-// the complex type C, snhw's NHW an {attribute wildcard}, and unh's NH, of a child of
-// xs:boolean, under a unique selecting h and its b, whose site sits in S. The content
-// particle of each element from sgr on occurs other than once: sgr's is a <group ref> occurring
-// at most twice, declining on its term before its occurrence; smn's an inline sequence
-// occurring at least twice; smx's one occurring at most twice; and sfl's one occurring without
-// bound and emptiable, which "# Particles" flattens. cmn, cmx, cbf and cfl are their choice
-// twins: an inline choice occurring at least twice, one occurring at most twice, and two
-// occurring without bound over a repeated alternative, which "# Particles" flattens, cbf's
-// alternative c occurring at most twice, so repeating, and cfl's without bound; cem and ceu are
-// choices of no particle occurring at most twice and without bound, which choiceOf declines on
-// {particles} before their occurrence. Each element from tsa on holds, after an element
-// particle c, a model group particle of its content sequence: tsa a choice occurring once whose
-// alternative is a sequence, declining on TermModelGroup; snm a sequence occurring at most
-// twice, declining on SequenceNestedHeld, since goshape.ParticleHold splices no group of {max
+// stage does not admit; uq an xs:QName member. Each element from ucid to ucq holds a union child c
+// declining on its row's Condition: ucid, ucidr and ucent a basic member of role xs:ID, xs:IDREF
+// and xs:ENTITY, each after an xs:int one but ucid, ucl an xs:NMTOKENS member and ucq an xs:QName
+// one; urf's particle refers to ub, whose union type the walk emits as a sealed interface. ql, a
+// list of xs:QName with an enumeration, qe, a restriction of xs:QName with an enumeration, and ne,
+// a restriction of xs:NOTATION with an enumeration naming the declared notation png, each get a
+// DecodeN; qa, a restriction of xs:QName with an assertion, declines on it, and nt, of xs:NOTATION
+// itself, which has no enumeration, on its NOTATION test. g1's child g is of the nested type G,
+// whose particle c is of the complex type C, which is no xs:anyType itself. key carries a key and
+// then a keyref to it, pic a particle carrying a unique, and each other element from uch on a
+// unique, but ukh, ukn, ukm and ukp a key, declining on its row's Condition: uch over a choice's
+// child, uwc, uwm and uwl over a skip, a strict and a lax wildcard wrapper's, the strict one
+// matching ok, ura and urn with a selector into an element of xs:anyType itself, ura's child a and
+// the particle r of urn's child n, of the nested type RT, usu and ufu with a selector and a field
+// of the Wildcard *:c, which icpath does not compile, ufn with a field selecting a repeated child,
+// ufc one selecting the complex document element, ufx one selecting xsi:schemaLocation, ufw one
+// selecting an attribute of an element with an {attribute wildcard}, ukh one over @x of its root of
+// xs:boolean, which every document holds and which has no @x, ukn one over the field e at the
+// selector .|c of its root of type KO, which holds no e, and at its one child c, of type KW, whose
+// e repeats, so declining on c's field before the root's short target, ukm one over @x at the
+// selector .|p|q of its root, which has no @x, and of its children p of PT and q of QT, whose @x
+// differ in type, so declining on the root's short target before the members' types, ukp one over
+// @y at the selector .|p of its root and of its optional child p of PT, neither of which has a @y,
+// so declining on the root's short target though p's, after it, is not one every document holds,
+// umt over a child of xs:string and one of xs:token, umg and umn over repeated children of
+// xs:decimal and of xs:QName, whose Go types are big.Rat and xs:QName's datatype struct, and umq
+// over a child p whose @x is an xs:string and which has no @y, so is no member of the qualified
+// node set, and a child q whose @x is an xs:int, and umu over a repeated child of a union type,
+// whose site carries no leaf. The elements after umq each have a unique of one target, the document
+// element or its one child, declining on a field that selects: of ufm, two children of the
+// element-only root; of ufo, two attribute uses of the element-only root; of ufd, two of the empty
+// root; of ufs, the root of xs:boolean, @*, both xsi attributes every element may carry; of ufk,
+// its one child of a nested type of empty content, itself; of ufy, the empty root itself; and of
+// ufe, an attribute of the element-only root, which has an {attribute wildcard}. uhs has a unique
+// over the children of its held sequence, shi and shr a held sequence of a child of xs:ID and of
+// xs:IDREF, and, each a child h of a nested type whose content sequence is held, snhc's NHC holding
+// a choice, snhi's NHI a child of xs:ID, snhr's NHR one of xs:IDREF, snhg's NHG one of the complex
+// type C, snhw's NHW an {attribute wildcard}, and unh's NH, of a child of xs:boolean, under a
+// unique selecting h and its b, whose site sits in S. The content particle of each element from sgr
+// on occurs other than once: sgr's is a <group ref> occurring at most twice, declining on its term
+// before its occurrence; smn's an inline sequence occurring at least twice; smx's one occurring at
+// most twice; and sfl's one occurring without bound and emptiable, which "# Particles" flattens.
+// cmn, cmx, cbf and cfl are their choice twins: an inline choice occurring at least twice, one
+// occurring at most twice, and two occurring without bound over a repeated alternative, which "#
+// Particles" flattens, cbf's alternative c occurring at most twice, so repeating, and cfl's without
+// bound; cem and ceu are choices of no particle occurring at most twice and without bound, which
+// choiceOf declines on {particles} before their occurrence. Each element from tsa on holds, after
+// an element particle c, a model group particle of its content sequence: tsa a choice occurring
+// once whose alternative is a sequence, declining on TermModelGroup; snm a sequence occurring at
+// most twice, declining on SequenceNestedHeld, since goshape.ParticleHold splices no group of {max
 // occurs} other than 1; sne a sequence of no particle; snf a choice whose alternative is an
 // emptiable sequence, which "# Particles" flattens; sno a sequence occurring at most once of a
-// required element, held as *S; snc a choice occurring at most once, held as its bare
-// interface; and sdu a sequence of a second c, which sequenceTerms splices and which declines
-// where particleTerms tests the names admitted ahead of it. Each element from sdc on holds a
-// choice occurring once that sequenceTerms admits as a choiceTerm: sdc's alternatives c and d,
-// after the element particle c, declining where particleTerms tests the names admitted ahead of
-// the alternatives; scd's d and e, before a second d, declining where sequenceTerms counts the
-// alternatives among the names ahead of d; sci's an xs:IDREF i and d, which branchesOf
-// declines; shc's, after c, in a content sequence occurring at most once, so held; snx's in the
-// content sequence of NC, the type of its child n; and unc's, after c, under a unique over c,
-// whose site is the content's.
+// required element, held as *S; snc a choice occurring at most once, held as its bare interface;
+// and sdu a sequence of a second c, which sequenceTerms splices and which declines where
+// particleTerms tests the names admitted ahead of it. Each element from sdc on holds a choice
+// occurring once that sequenceTerms admits as a choiceTerm: sdc's alternatives c and d, after the
+// element particle c, declining where particleTerms tests the names admitted ahead of the
+// alternatives; scd's d and e, before a second d, declining where sequenceTerms counts the
+// alternatives among the names ahead of d; sci's an xs:IDREF i and d, which branchesOf declines;
+// shc's, after c, in a content sequence occurring at most once, so held; snx's in the content
+// sequence of NC, the type of its child n; and unc's, after c, under a unique over c, whose site is
+// the content's.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1500,7 +1506,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="key" type="xs:boolean"><xs:key name="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:key><xs:keyref name="kr" refer="k"><xs:selector xpath="."/><xs:field xpath="."/></xs:keyref></xs:element>
   <xs:element name="tab" type="xs:anyType"><xs:alternative test="@k" type="xs:string"/></xs:element>
   <xs:element name="at" type="AT"/>
-  <xs:element name="un"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="un"><xs:complexType><xs:attribute name="a"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:attribute></xs:complexType></xs:element>
   <xs:element name="lc"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:list itemType="xs:int"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:element name="asm" type="xs:anySimpleType"/>
   <xs:element name="aat" type="xs:anyAtomicType"/>
@@ -1524,6 +1530,12 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="ub"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType><xs:enumeration value="true"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="uf"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="xs:int xs:decimal"/></xs:simpleType><xs:enumeration value="1.5"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="uq"><xs:simpleType><xs:union memberTypes="xs:int xs:QName"/></xs:simpleType></xs:element>
+  <xs:element name="ucid"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:ID xs:int"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ucidr"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:int xs:IDREF"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ucent"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:int xs:ENTITY"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ucl"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:int xs:NMTOKENS"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ucq"><xs:complexType><xs:sequence><xs:element name="c"><xs:simpleType><xs:union memberTypes="xs:int xs:QName"/></xs:simpleType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="urf"><xs:complexType><xs:sequence><xs:element ref="ub"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="ql"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="xs:QName"/></xs:simpleType><xs:enumeration value="xs:int"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="qe"><xs:simpleType><xs:restriction base="xs:QName"><xs:enumeration value="xs:int"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="qa"><xs:simpleType><xs:restriction base="xs:QName"><xs:assertion test="true()"/></xs:restriction></xs:simpleType></xs:element>
@@ -1559,6 +1571,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="PT"><xs:attribute name="x" type="xs:string"/></xs:complexType>
   <xs:complexType name="QT"><xs:attribute name="x" type="xs:int"/><xs:attribute name="y" type="xs:int"/></xs:complexType>
   <xs:element name="umq"><xs:complexType><xs:sequence><xs:element name="p" type="PT" minOccurs="0"/><xs:element name="q" type="QT" minOccurs="0"/></xs:sequence></xs:complexType><xs:unique name="i11"><xs:selector xpath="p|q"/><xs:field xpath="@x"/><xs:field xpath="@y"/></xs:unique></xs:element>
+  <xs:element name="umu"><xs:complexType><xs:sequence><xs:element name="c" maxOccurs="unbounded"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element></xs:sequence></xs:complexType><xs:unique name="i31"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="ufm"><xs:complexType><xs:sequence><xs:element name="a" type="xs:boolean"/><xs:element name="b" type="xs:boolean"/></xs:sequence></xs:complexType><xs:unique name="i12"><xs:selector xpath="."/><xs:field xpath="a|b"/></xs:unique></xs:element>
   <xs:element name="ufo"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:attribute name="a" type="xs:boolean"/><xs:attribute name="b" type="xs:boolean"/></xs:complexType><xs:unique name="i13"><xs:selector xpath="."/><xs:field xpath="@a|@b"/></xs:unique></xs:element>
   <xs:element name="ufd"><xs:complexType><xs:attribute name="a" type="xs:boolean"/><xs:attribute name="b" type="xs:boolean"/></xs:complexType><xs:unique name="i14"><xs:selector xpath="."/><xs:field xpath="@a|@b"/></xs:unique></xs:element>
@@ -1649,6 +1662,12 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "ub"}, Condition: fastdecline.UnionEnumVariant},
 		{Element: xsd.QName{Local: "uf"}, Condition: fastdecline.UnionEnumForm},
 		{Element: xsd.QName{Local: "uq"}, Condition: fastdecline.UnionScopedMember},
+		{Element: xsd.QName{Local: "ucid"}, Condition: fastdecline.UnionChildID},
+		{Element: xsd.QName{Local: "ucidr"}, Condition: fastdecline.UnionChildIDREF},
+		{Element: xsd.QName{Local: "ucent"}, Condition: fastdecline.UnionChildENTITY},
+		{Element: xsd.QName{Local: "ucl"}, Condition: fastdecline.UnionListMember},
+		{Element: xsd.QName{Local: "ucq"}, Condition: fastdecline.UnionScopedMember},
+		{Element: xsd.QName{Local: "urf"}, Condition: fastdecline.RefSealed},
 		{Element: xsd.QName{Local: "qa"}, Condition: fastdecline.QNameFacet},
 		{Element: xsd.QName{Local: "nt"}, Condition: fastdecline.QNameNOTATION},
 		{Element: xsd.QName{Local: "g1"}, Condition: fastdecline.NestedParticleComplex},
@@ -1673,6 +1692,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "umg"}, Condition: fastdecline.UniqueMemberGoType},
 		{Element: xsd.QName{Local: "umn"}, Condition: fastdecline.UniqueMemberGoType},
 		{Element: xsd.QName{Local: "umq"}, Condition: fastdecline.UniqueMemberTypes},
+		{Element: xsd.QName{Local: "umu"}, Condition: fastdecline.UniqueMemberTypes},
 		{Element: xsd.QName{Local: "ufm"}, Condition: fastdecline.UniqueFieldNodes},
 		{Element: xsd.QName{Local: "ufo"}, Condition: fastdecline.UniqueFieldNodes},
 		{Element: xsd.QName{Local: "ufd"}, Condition: fastdecline.UniqueFieldNodes},

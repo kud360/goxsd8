@@ -759,6 +759,405 @@ func decodeDecimalYear(lexical []byte) (DecimalYear, error) {
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
 }
 
+// DecodeKids is generated from element {urn:unions}kids declared at unions.xsd:159:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeKids(data []byte) (Kids, error) {
+	var zero, v Kids
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:unions", "kids"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:unions", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:unions", "o"):
+				particle = 1
+			case depth == 1 && ((particle == 0 || particle == 1) || particle == 2 && len(v.R) < 3) && admitted(n, "urn:unions", "r"):
+				particle = 2
+			case depth == 1 && particle == 2 && admitted(n, "urn:unions", "s"):
+				particle = 3
+			case depth == 1 && particle == 3 && admitted(n, "urn:unions", "f"):
+				particle = 4
+			case depth == 1 && particle == 4 && admitted(n, "urn:unions", "e"):
+				particle = 5
+			case depth == 1 && particle == 5 && admitted(n, "urn:unions", "anon"):
+				particle = 6
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIB(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.A = s
+			case 1:
+				s, err := decodeIB(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.O = s
+			case 2:
+				s, err := decodeIB(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.R = append(v.R, s)
+			case 3:
+				s, err := decodeSI(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.S = s
+			case 4:
+				s, err := decodeStringFiveChild(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.F = s
+			case 5:
+				s, err := decodeSecondOnlyChild(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.E = s
+			case 6:
+				s, err := decodeAnonUnion(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.Anon = s
+			}
+		}
+	}
+	if particle != 6 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeHeld is generated from element {urn:unions}held declared at unions.xsd:176:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHeld(data []byte) (Held, error) {
+	var zero, v Held
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HeldSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:unions", "held"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:unions", "c"):
+				particle = 0
+			case depth == 1 && particle >= 0 && admitted(n, "urn:unions", "c"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = HeldSequence{}
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIB(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				occurrence.C = s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	return v, nil
+}
+
+// DecodeAlt is generated from element {urn:unions}alt declared at unions.xsd:183:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAlt(data []byte) (Alt, error) {
+	var zero, v Alt
+	// bI holds the branch struct of the alternative at index I.
+	var b0 AltX
+	var b1 AltY
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the alternative the
+	// children matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:unions", "alt"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:unions", "x"):
+				particle = 0
+			case depth == 1 && particle == -1 && admitted(n, "urn:unions", "y"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIB(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b0.X = s
+			case 1:
+				s, err := parseStringOrInt(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b1.Y = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 0:
+		v = b0
+	case 1:
+		v = b1
+	}
+	return v, nil
+}
+
+// DecodeSlot is generated from element {urn:unions}slot declared at unions.xsd:191:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSlot(data []byte) (Slot, error) {
+	var zero, v Slot
+	// choice1 is the index of the alternative the choice at 1 holds, -1
+	// before its first child.
+	choice1 := -1
+	var c1b0 SlotChoiceX
+	var c1b1 SlotChoiceY
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:unions", "slot"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:unions", "c"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:unions", "x"):
+				choice1 = 0
+				particle = 1
+			case depth == 1 && particle == 0 && admitted(n, "urn:unions", "y"):
+				choice1 = 1
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIntOrBoolUnionInt(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.C = s
+			case 1:
+				switch choice1 {
+				case 0:
+					s, err := decodeIB(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c1b0.X = s
+				case 1:
+					s, err := parseStringOrInt(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c1b1.Y = s
+				}
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, errUndecided
+	}
+	switch choice1 {
+	case 0:
+		v.Choice = c1b0
+	case 1:
+		v.Choice = c1b1
+	}
+	return v, nil
+}
+
+// DecodeNest is generated from element {urn:unions}nest declared at unions.xsd:208:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNest(data []byte) (Nest, error) {
+	var zero, v Nest
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:unions", "nest"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:unions", "n"):
+				particle = 0
+				s, ok := decodePair(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.N = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseIntOrBool is the function an Emitter writes for int32.
 func parseIntOrBool(lexical []byte) (int32, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -2059,6 +2458,207 @@ func decodeYearOrDecimalUnionDecimalEnumeration(lexical []byte) (big.Rat, error)
 	return big.Rat(v), nil
 }
 
+// decodeIB is generated from simple type {urn:unions}IB. It maps a lexical of
+// {urn:unions}IB to a IB by the first of its basic members' chains, in
+// basic-member order, that accepts it.
+func decodeIB(lexical []byte) (IB, error) {
+	var zero IB
+	v0, err := decodeIntOrBoolUnionInt(lexical)
+	if err == nil {
+		return IBInt(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeIntOrBoolUnionBoolean(lexical)
+	if err == nil {
+		return IBBoolean(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// decodeSI is generated from simple type {urn:unions}SI. It maps a lexical of
+// {urn:unions}SI to a SI by the first of its basic members' chains, in
+// basic-member order, that accepts it.
+func decodeSI(lexical []byte) (SI, error) {
+	var zero SI
+	v0, err := parseStringOrInt(lexical)
+	if err == nil {
+		return SIString(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeIntOrBoolUnionInt(lexical)
+	if err == nil {
+		return SIInt(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// decodeStringFiveChild is generated from simple type
+// {urn:unions}StringFiveChild. It maps a lexical of {urn:unions}StringFiveChild
+// to a StringFiveChild by the first of its basic members' chains, in
+// basic-member order, that accepts it, then matches it, normalized by that
+// chain's whiteSpace stage, against its type's pattern facets.
+func decodeStringFiveChild(lexical []byte) (StringFiveChild, error) {
+	var zero StringFiveChild
+	v0, err := parseStringOrInt(lexical)
+	if err == nil {
+		normalized := lexical
+		if !patternStringFive.Match(normalized) {
+			return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its union type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+		}
+		return StringFiveChildString(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeIntOrBoolUnionInt(lexical)
+	if err == nil {
+		normalized := collapseWhiteSpace(lexical)
+		if !patternStringFive.Match(normalized) {
+			return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its union type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+		}
+		return StringFiveChildInt(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// decodeSecondOnlyChild is generated from simple type
+// {urn:unions}SecondOnlyChild. It maps a lexical of {urn:unions}SecondOnlyChild
+// to a SecondOnlyChild by the first of its basic members' chains, in
+// basic-member order, that accepts it, then tests that value against its type's
+// enumeration facet.
+func decodeSecondOnlyChild(lexical []byte) (SecondOnlyChild, error) {
+	var zero SecondOnlyChild
+	_, err := decodeIntOrBoolUnionInt(lexical)
+	if err == nil {
+		// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+		const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its union type's enumeration facet, none of which is of its basic member's primitive, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := parseStringOrInt(lexical)
+	if err == nil {
+		if _, err := decodeSecondOnlyUnionStringEnumeration(lexical); err != nil {
+			return zero, err
+		}
+		return SecondOnlyChildString(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// decodeAnonUnion is generated from simple type (anonymous). It maps a lexical
+// of (anonymous) to a AnonUnion by the first of its basic members' chains, in
+// basic-member order, that accepts it.
+func decodeAnonUnion(lexical []byte) (AnonUnion, error) {
+	var zero AnonUnion
+	v0, err := decodeIntOrBoolUnionBoolean(lexical)
+	if err == nil {
+		return AnonUnionBoolean(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeIntOrBoolUnionInt(lexical)
+	if err == nil {
+		return AnonUnionInt(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// decodePair decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Pair nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Pair, for an element it does not decide, its
+// caller then reading r no further.
+func decodePair(r *xmltree.Reader, n *xmltree.StartElement) (Pair, bool) {
+	var zero, v Pair
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:unions", "u"):
+				particle = 0
+			case depth == 1 && (particle == 0 || particle == 1) && admitted(n, "urn:unions", "w"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeSI(content)
+				if err != nil {
+					return zero, false
+				}
+				v.U = s
+			case 1:
+				s, err := decodeIB(content)
+				if err != nil {
+					return zero, false
+				}
+				v.W = append(v.W, s)
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	return v, true
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -2119,6 +2719,17 @@ func rootContent(data []byte, space, local string) (content []byte, root *xmltre
 			inRoot = false
 		}
 	}
+}
+
+// whiteSpaceOnly reports whether every character of data is #x20, #x9, #xA
+// or #xD: XML 1.0's [3] S.
+func whiteSpaceOnly(data string) bool {
+	for i := range len(data) {
+		if !isWhiteSpace(data[i]) {
+			return false
+		}
+	}
+	return true
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).

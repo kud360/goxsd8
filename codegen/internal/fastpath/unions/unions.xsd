@@ -134,4 +134,82 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:element>
+  <xs:simpleType name="IB">
+    <xs:union memberTypes="xs:int xs:boolean"/>
+  </xs:simpleType>
+  <xs:simpleType name="SI">
+    <xs:union memberTypes="xs:string xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="StringFiveChild">
+    <xs:restriction>
+      <xs:simpleType>
+        <xs:union memberTypes="xs:string xs:int"/>
+      </xs:simpleType>
+      <xs:pattern value="5"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="SecondOnlyChild">
+    <xs:restriction>
+      <xs:simpleType>
+        <xs:union memberTypes="xs:int xs:string"/>
+      </xs:simpleType>
+      <xs:enumeration value="abc"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="kids">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="IB"/>
+        <xs:element name="o" type="IB" minOccurs="0"/>
+        <xs:element name="r" type="IB" maxOccurs="3"/>
+        <xs:element name="s" type="SI"/>
+        <xs:element name="f" type="StringFiveChild"/>
+        <xs:element name="e" type="SecondOnlyChild"/>
+        <xs:element name="anon">
+          <xs:simpleType>
+            <xs:union memberTypes="xs:boolean xs:int"/>
+          </xs:simpleType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="c" type="IB"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="alt">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="x" type="IB"/>
+        <xs:element name="y" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="slot">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="xs:int"/>
+        <xs:choice>
+          <xs:element name="x" type="IB"/>
+          <xs:element name="y" type="xs:string"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Pair">
+    <xs:sequence>
+      <xs:element name="u" type="SI"/>
+      <xs:element name="w" type="IB" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="nest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="Pair"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>
