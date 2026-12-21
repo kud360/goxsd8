@@ -39,14 +39,15 @@ const (
 	AbstractDeclaration
 	Nillable
 	ValueConstraint
-	IdentityConstraints
 	TypeTable
 	AbstractType
+	KeyrefElsewhere
 	UniqueRawContent
 	UniqueSelectorUncompiled
 	UniqueFieldUncompiled
 	UniqueKeyHeldShort
 	UniqueMemberTypes
+	KeyrefMemberTypes
 	UniqueMemberGoType
 	UniqueFieldNodes
 	UniqueFieldComplex
@@ -241,14 +242,15 @@ var labels = [...]string{
 	AbstractDeclaration:         "admissible: {abstract} true",
 	Nillable:                    "admissible: {nillable} true",
 	ValueConstraint:             "admissible: a {value constraint}",
-	IdentityConstraints:         "admissible: a keyref identity-constraint definition",
 	TypeTable:                   "admissible: a {type table}",
 	AbstractType:                "admissible: a complex type with {abstract} true",
+	KeyrefElsewhere:             "uniqueStageOf: a keyref whose {referenced key} is not among its declaration's {identity-constraint definitions}",
 	UniqueRawContent:            "uniqueStageOf: content holding an element of xs:anyType itself",
 	UniqueSelectorUncompiled:    "uniqueStageOf: a {selector} icpath does not compile",
 	UniqueFieldUncompiled:       "uniqueStageOf: a {fields} member icpath does not compile",
 	UniqueKeyHeldShort:          "uniqueStageOf: an element a key's {selector} selects in every document, at which a {fields} member selects no node",
 	UniqueMemberTypes:           "uniqueStageOf: a {fields} member selecting nodes not all of one leaf type",
+	KeyrefMemberTypes:           "uniqueStageOf: a keyref {fields} member selecting a node whose leaf type is not its {referenced key}'s member's",
 	UniqueMemberGoType:          "uniqueStageOf: a member of a Go type other than string, bool or a sized integer",
 	UniqueFieldNodes:            "fieldNode: a field that can select more than one node",
 	UniqueFieldComplex:          "fieldNode: a field that can select a node of a type neither simple nor of simple content",

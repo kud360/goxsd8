@@ -634,11 +634,11 @@ const refusedString = `<xs:restriction base="xs:string"><xs:pattern value="\d{0,
 // datatype struct, no stage keys on; beside, of a sequence of a boolean a and
 // a repeated boolean b, over a, b unselected; and key self and key qname,
 // self and qname under a key. Each fails where admissible declines a unique
-// or a key as it declines a keyref, qname and key qname also where
-// uniqueStageOf tests a member's Go type for at most one target, and beside
-// also where uniqueStageOf emits a stage for at most one target, which no
-// simple root's DecodeN renders, and where fieldNode counts a repeated
-// particle it selects no node at as one it does.
+// or a key, qname and key qname also where uniqueStageOf tests a member's Go
+// type for at most one target, and beside also where uniqueStageOf emits a
+// stage for at most one target, which no simple root's DecodeN renders, and
+// where fieldNode counts a repeated particle it selects no node at as one it
+// does.
 func TestEmitFastUniqueSelf(t *testing.T) {
 	for _, tc := range []struct{ name, body string }{
 		{"self", `<xs:element name="o" type="xs:boolean"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`},
@@ -656,12 +656,16 @@ func TestEmitFastUniqueSelf(t *testing.T) {
 
 // TestFastDeclinesUniques pins fastdecline.Declines over the uniques golden
 // package's schema, whose committed xsd_fast_gen.go holds no DecodeN for
-// these three: outer, whose particle refers to inner, which carries a unique;
-// wrap, whose strict wildcard's one candidate match is inner; and kr, which
-// carries a keyref. It fails where particleTerms admits a declaration with
-// {identity-constraint definitions}, where wildcardContentOf's match loop
-// takes one as a match, where admissible admits a keyref, and where it
-// declines a key, which keyed and the declarations after it carry.
+// these four: outer, whose particle refers to inner, which carries a unique;
+// wrap, whose strict wildcard's one candidate match is inner; kr, which
+// carries a keyref to keyed's key, another declaration's; and kcross, whose
+// keyref's member is an xs:short where its key's is an xs:int. It fails where
+// particleTerms admits a declaration with {identity-constraint definitions},
+// where wildcardContentOf's match loop takes one as a match, where
+// uniqueStageOf admits a keyref whose {referenced key} is not among its own
+// declaration's {identity-constraint definitions}, where it admits a keyref
+// member of a leaf type other than its key's, and where admissible declines a
+// key or a keyref, which keyed and the declarations after it carry.
 func TestFastDeclinesUniques(t *testing.T) {
 	schema, err := xsdparser.Parse("uniques.xsd", xsdparser.WithResolver(loader.Dir(filepath.Join("internal", "fastpath", "uniques"))))
 	if err != nil {
@@ -675,7 +679,8 @@ func TestFastDeclinesUniques(t *testing.T) {
 	want := []fastdecline.Decline{
 		{Element: name("outer"), Condition: fastdecline.ParticleIdentityConstraints},
 		{Element: name("wrap"), Condition: fastdecline.WildcardNoMatch},
-		{Element: name("kr"), Condition: fastdecline.IdentityConstraints},
+		{Element: name("kr"), Condition: fastdecline.KeyrefElsewhere},
+		{Element: name("kcross"), Condition: fastdecline.KeyrefMemberTypes},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
@@ -1446,17 +1451,18 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // DecodeN; qa, a restriction of xs:QName with an assertion, declines on it, and nt, of xs:NOTATION
 // itself, which has no enumeration, on its NOTATION test. g1's child g is of the nested type G,
 // whose particle c is of the complex type C, which is no xs:anyType itself. key carries a key and
-// then a keyref to it, pic a particle carrying a unique, and each other element from uch on a
-// unique, but ukh, ukn, ukm and ukp a key, declining on its row's Condition: uch over a choice's
-// child, uwc, uwm and uwl over a skip, a strict and a lax wildcard wrapper's, the strict one
-// matching ok, ura and urn with a selector into an element of xs:anyType itself, ura's child a and
-// the particle r of urn's child n, of the nested type RT, usu and ufu with a selector and a field
-// of the Wildcard *:c, which icpath does not compile, ufn with a field selecting a repeated child,
-// ufc one selecting the complex document element, ufx one selecting xsi:schemaLocation, ufw one
-// selecting an attribute of an element with an {attribute wildcard}, ukh one over @x of its root of
-// xs:boolean, which every document holds and which has no @x, ukn one over the field e at the
-// selector .|c of its root of type KO, which holds no e, and at its one child c, of type KW, whose
-// e repeats, so declining on c's field before the root's short target, ukm one over @x at the
+// then a keyref to it, each over itself, a simple root, whose site carries no leaf for the
+// keyref's member to share with the key's, pic a particle carrying a unique, and each other element
+// from uch on a unique, but ukh, ukn, ukm and ukp a key, declining on its row's Condition: uch over
+// a choice's child, uwc, uwm and uwl over a skip, a strict and a lax wildcard wrapper's, the strict
+// one matching ok, ura and urn with a selector into an element of xs:anyType itself, ura's child a
+// and the particle r of urn's child n, of the nested type RT, usu and ufu with a selector and a
+// field of the Wildcard *:c, which icpath does not compile, ufn with a field selecting a repeated
+// child, ufc one selecting the complex document element, ufx one selecting xsi:schemaLocation, ufw
+// one selecting an attribute of an element with an {attribute wildcard}, ukh one over @x of its
+// root of xs:boolean, which every document holds and which has no @x, ukn one over the field e at
+// the selector .|c of its root of type KO, which holds no e, and at its one child c, of type KW,
+// whose e repeats, so declining on c's field before the root's short target, ukm one over @x at the
 // selector .|p|q of its root, which has no @x, and of its children p of PT and q of QT, whose @x
 // differ in type, so declining on the root's short target before the members' types, ukp one over
 // @y at the selector .|p of its root and of its optional child p of PT, neither of which has a @y,
@@ -1638,7 +1644,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "abs"}, Condition: fastdecline.AbstractDeclaration},
 		{Element: xsd.QName{Local: "nv"}, Condition: fastdecline.Nillable},
 		{Element: xsd.QName{Local: "fx"}, Condition: fastdecline.ValueConstraint},
-		{Element: xsd.QName{Local: "key"}, Condition: fastdecline.IdentityConstraints},
+		{Element: xsd.QName{Local: "key"}, Condition: fastdecline.KeyrefMemberTypes},
 		{Element: xsd.QName{Local: "tab"}, Condition: fastdecline.TypeTable},
 		{Element: xsd.QName{Local: "at"}, Condition: fastdecline.AbstractType},
 		{Element: xsd.QName{Local: "un"}, Condition: fastdecline.AtomicUnion},
