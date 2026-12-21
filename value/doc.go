@@ -281,6 +281,10 @@
 //
 // # Codegen seam
 //
+//	func MemberContext(m xsd.EnumerationMember) Context
+//
 // [Mapping.Emitter] is the seam package codegen emits fast functions through;
 // codegen/doc.go "# The Emitter seam" states where it emits them.
+// [MemberContext] is exported for codegen, which resolves an enumeration
+// member's expanded name at generation time.
 package value

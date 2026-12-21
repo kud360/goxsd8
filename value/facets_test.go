@@ -299,3 +299,32 @@ func TestNewScaleFacetRejectsBadValue(t *testing.T) {
 		t.Error("newScaleFacet(two values): want error, got nil")
 	}
 }
+
+// TestMemberContextAnswers pins MemberContext's answers, as
+// ConstraintContext's doc states them, from a member's own bindings and
+// {default namespace}: one row per kind of prefix that doc names.
+func TestMemberContextAnswers(t *testing.T) {
+	def, empty := "urn:d", ""
+	bound := []xsd.NamespaceBinding{xsd.NewNamespaceBinding("p", "urn:p")}
+	cases := []struct {
+		name      string
+		member    xsd.EnumerationMember
+		prefix    string
+		space     string
+		wantBound bool
+	}{
+		{"xml undeclared", xsd.NewEnumerationMember("xml:lang", nil, nil), "xml", "http://www.w3.org/XML/1998/namespace", true},
+		{"empty prefix under a default", xsd.NewEnumerationMember("a", bound, &def), "", "urn:d", true},
+		{"empty prefix under xmlns=\"\"", xsd.NewEnumerationMember("a", nil, &empty), "", "", true},
+		{"empty prefix with no default", xsd.NewEnumerationMember("a", bound, nil), "", "", true},
+		{"declared prefix", xsd.NewEnumerationMember("p:a", bound, &def), "p", "urn:p", true},
+		{"unbound prefix", xsd.NewEnumerationMember("u:a", bound, &def), "u", "", false},
+		{"xmlns", xsd.NewEnumerationMember("xmlns:a", bound, &def), "xmlns", "", false},
+	}
+	for _, tc := range cases {
+		space, ok := MemberContext(tc.member).LookupNamespace(tc.prefix)
+		if space != tc.space || ok != tc.wantBound {
+			t.Errorf("%s: LookupNamespace(%q) = (%q, %t), want (%q, %t)", tc.name, tc.prefix, space, ok, tc.space, tc.wantBound)
+		}
+	}
+}
