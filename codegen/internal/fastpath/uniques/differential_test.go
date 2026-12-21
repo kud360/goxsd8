@@ -329,7 +329,8 @@ var kfirstRows = []contentRow{
 	// A ref with no @n, no member of fkr's qualified node set.
 	{`<item id="a" n="1"/><ref id="b"/>`, ""},
 	// Equal in one member alone (clause 4.3): keying fkr's lookup by its
-	// first member alone decides both.
+	// first member alone decides the first, and by its second alone the
+	// second.
 	{`<item id="a" n="1"/><ref id="a" n="2"/>`, "cvc-identity-constraint"},
 	{`<item id="a" n="1"/><ref id="b" n="1"/>`, "cvc-identity-constraint"},
 }

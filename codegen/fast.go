@@ -5803,9 +5803,11 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueS
 			}
 		}
 	}
+	// A keyref's own stage is kept by neither test: it has no keyrefs, its
+	// targets are all full, it is no key, and its members are nil.
 	var out []uniqueStage
-	for j, u := range stages {
-		if refers[j] < 0 && (len(u.keyrefs) > 0 || slices.ContainsFunc(u.targets, func(t uniqueTarget) bool { return t.tests(u) })) {
+	for _, u := range stages {
+		if len(u.keyrefs) > 0 || slices.ContainsFunc(u.targets, func(t uniqueTarget) bool { return t.tests(u) }) {
 			out = append(out, u)
 		}
 	}

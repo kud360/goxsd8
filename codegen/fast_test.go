@@ -632,13 +632,16 @@ const refusedString = `<xs:restriction base="xs:string"><xs:pattern value="\d{0,
 // node there that every document holds: self, of xs:boolean, over itself;
 // qname, of a sequence of one xs:QName a, over a, whose Go type, xs:QName's
 // datatype struct, no stage keys on; beside, of a sequence of a boolean a and
-// a repeated boolean b, over a, b unselected; and key self and key qname,
-// self and qname under a key. Each fails where admissible declines a unique
-// or a key, qname and key qname also where uniqueStageOf tests a member's Go
-// type for at most one target, and beside also where uniqueStageOf emits a
-// stage for at most one target, which no simple root's DecodeN renders, and
-// where fieldNode counts a repeated particle it selects no node at as one it
-// does.
+// a repeated boolean b, over a, b unselected; key self and key qname, self
+// and qname under a key; and keyref no target, of a sequence of a boolean a,
+// a key over a and a keyref to it over @x, which o has not, so that the
+// keyref has no target and tests nothing. Each fails where admissible
+// declines a unique or a key, keyref no target also where uniqueStageOf gives
+// a keyref of no target a keyrefStage, qname and key qname also where
+// uniqueStageOf tests a member's Go type for at most one target, and beside
+// also where uniqueStageOf emits a stage for at most one target, which no
+// simple root's DecodeN renders, and where fieldNode counts a repeated
+// particle it selects no node at as one it does.
 func TestEmitFastUniqueSelf(t *testing.T) {
 	for _, tc := range []struct{ name, body string }{
 		{"self", `<xs:element name="o" type="xs:boolean"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`},
@@ -646,6 +649,7 @@ func TestEmitFastUniqueSelf(t *testing.T) {
 		{"beside", `<xs:element name="o"><xs:complexType><xs:sequence><xs:element name="a" type="xs:boolean"/><xs:element name="b" type="xs:boolean" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="a"/></xs:unique></xs:element>`},
 		{"key self", `<xs:element name="o" type="xs:boolean"><xs:key name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:key></xs:element>`},
 		{"key qname", `<xs:element name="o"><xs:complexType><xs:sequence><xs:element name="a" type="xs:QName"/></xs:sequence></xs:complexType><xs:key name="u"><xs:selector xpath="."/><xs:field xpath="a"/></xs:key></xs:element>`},
+		{"keyref no target", `<xs:element name="o"><xs:complexType><xs:sequence><xs:element name="a" type="xs:boolean"/></xs:sequence></xs:complexType><xs:key name="u"><xs:selector xpath="."/><xs:field xpath="a"/></xs:key><xs:keyref name="r" refer="u"><xs:selector xpath="."/><xs:field xpath="@x"/></xs:keyref></xs:element>`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
