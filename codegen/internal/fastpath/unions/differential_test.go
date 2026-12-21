@@ -376,7 +376,9 @@ var childEntries = []childEntry{
 		// SI's first member, accepts s's 5, which a last-member or a
 		// most-specific choice gives to xs:int. AnonUnion's first member is
 		// xs:boolean, which accepts 1: a choice by IB's order, not the anonymous
-		// union's own, gives AnonUnionInt.
+		// union's own, gives AnonUnionInt. SecondOnlyChild's enumeration names
+		// only abc, of its second member, xs:string: a decoder comparing e's abc
+		// against the first member's members, xs:int's, none, leaves it.
 		{kidsContent(`<a>1</a>`, ``, `<r>2</r>`, `<s>5</s>`, `<f>5</f>`, `<e>abc</e>`, `<anon>1</anon>`), "", `unions.Kids{A:1, O:unions.IB(nil), R:[]unions.IB{2}, S:"5", F:"5", E:"abc", Anon:true}`},
 		// The optional o is held bare, its absence the nil IB above.
 		{kidsContent(`<a> 5 </a>`, `<o>true</o>`, `<r>1</r><r>false</r><r>3</r>`, `<s> 5 </s>`, `<f>5</f>`, `<e>abc</e>`, `<anon>2</anon>`), "", `unions.Kids{A:5, O:true, R:[]unions.IB{1, false, 3}, S:" 5 ", F:"5", E:"abc", Anon:2}`},
@@ -385,8 +387,8 @@ var childEntries = []childEntry{
 		// it to 5, after the pattern fails accepts it.
 		{kidsContent(`<a>1</a>`, ``, `<r>2</r>`, `<s>5</s>`, `<f> 5 </f>`, `<e>abc</e>`, `<anon>1</anon>`), patternValid, ""},
 		// The enumeration names a string only: xs:int, first, accepts e's 5,
-		// whose value no member equals; a decoder comparing against the
-		// first member's members only, or moving on to xs:string, decides it.
+		// whose value no member equals; a decoder that tests the enumeration
+		// only of a variant some member is of decides it.
 		{kidsContent(`<a>1</a>`, ``, `<r>2</r>`, `<s>5</s>`, `<f>5</f>`, `<e>5</e>`, `<anon>1</anon>`), enumerationValid, ""},
 		{kidsContent(`<a>1</a>`, ``, `<r>2</r>`, `<s>5</s>`, `<f>5</f>`, `<e>abd</e>`, `<anon>1</anon>`), enumerationValid, ""},
 		{kidsContent(`<a>x</a>`, ``, `<r>2</r>`, `<s>5</s>`, `<f>5</f>`, `<e>abc</e>`, `<anon>1</anon>`), datatypeValid, ""},

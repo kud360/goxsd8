@@ -1247,21 +1247,22 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 // whose Emit function nothing admitted reaches first, keeps DecodeB. Across
 // declarations the earlier keeps the name: xs:boolean's root, reached first
 // directly, through an empty or element-only type's attribute use or
-// particle, a choice's alternative, a nested choice's alternative, a nested type's
-// particle or attribute use, a list's item, a strict wildcard wrapper's atomic or
-// list match or a lax one's atomic or list match, or an empty or element-only
-// type's {attribute wildcard}'s declared match v, keeps rand, and xs:string's
-// declaration gets no DecodeS, and the wrapper no match s. Within o, an attribute
-// use's Emit function is reached before a declared match's, so a use of xs:string
-// keeps rand and v's match is refused, DecodeO kept; and a declared match's before
-// a particle's, so a particle of xs:string, reached after v, declines o. An Emit
-// function importing both math/rand and crypto/rand declines its root alone. A
-// literal reached again, a restriction u of xs:boolean whose Emitter returns
-// xs:boolean's literal with crypto/rand added, is not judged again, since the fast
-// file renders it once under the imports it was first reached with, so DecodeE
-// stays. An EmitAppend function no AppendN calls is not reached: with no namespace
-// name, xs:boolean's, importing crypto/rand, leaves a later xs:string root
-// importing math/rand its DecodeS.
+// particle, a choice's alternative, a nested choice's alternative, a union
+// particle's variant, a nested type's particle or attribute use, a list's
+// item, a strict wildcard wrapper's atomic or list match or a lax one's
+// atomic or list match, or an empty or element-only type's {attribute wildcard}'s
+// declared match v, keeps rand, and xs:string's declaration gets no DecodeS, and
+// the wrapper no match s. Within o, an attribute use's Emit function is reached
+// before a declared match's, so a use of xs:string keeps rand and v's match is
+// refused, DecodeO kept; and a declared match's before a particle's, so a particle
+// of xs:string, reached after v, declines o. An Emit function importing both
+// math/rand and crypto/rand declines its root alone. A literal reached again, a
+// restriction u of xs:boolean whose Emitter returns xs:boolean's literal with
+// crypto/rand added, is not judged again, since the fast file renders it once
+// under the imports it was first reached with, so DecodeE stays. An EmitAppend
+// function no AppendN calls is not reached: with no namespace name, xs:boolean's,
+// importing crypto/rand, leaves a later xs:string root importing math/rand its
+// DecodeS.
 func TestEmitFastEmitterImportNames(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	const appendFn = "func(dst []byte, v bool) []byte {\n\t_ = rand.Reader\n\treturn strconv.AppendBool(dst, v)\n}"
@@ -1307,6 +1308,9 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		// drops its choiceSlot arm.
 		{"nested choice, then a root", none, elementOnlyDecl("", `<xs:element name="i" type="xs:int"/><xs:choice><xs:element name="v" type="xs:boolean"/><xs:element name="j" type="xs:int"/></xs:choice>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"nested type, then a root", none, nestedDecl(`<xs:sequence><xs:element name="v" type="xs:boolean"/></xs:sequence>`) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		// The union particle row fails under the mutation of childFunctions that
+		// drops its unionChild arm.
+		{"union particle, then a root", none, elementOnlyDecl("", `<xs:element name="v"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"wildcard matches", none, w + b + s, both("math/rand"), []string{decode("W"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
 		{"wildcard list match", none, w + restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("W"), decode("L")}, []string{decode("S"), "func decodeS("}},
 		{"lax wildcard matches", none, lax + b + s, both("math/rand"), []string{decode("W"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
