@@ -146,4 +146,87 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+
+  <!-- picks holds children of nested types whose content particle's term is
+       a choice: pick, optional, of Pick, a choice of a and b the walk emits
+       as the sealed interface itself, held bare in picks' field; maybe of
+       Maybe, a choice occurring at most once, held in its struct's field,
+       nil where the child holds no alternative; tagged of Tagged, a choice
+       with a required attribute use k, held in its struct; reps of Reps, a
+       choice occurring any number of times, its struct's field a slice of
+       the interface; raw of Raw, a choice of r, of xs:anyType itself, and a;
+       and many, repeated, of Pick again, whose decode function the fast file
+       holds once. -->
+  <xs:complexType name="Pick">
+    <xs:choice>
+      <xs:element name="a" type="xs:int"/>
+      <xs:element name="b" type="xs:string"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="Maybe">
+    <xs:choice minOccurs="0">
+      <xs:element name="a" type="xs:int"/>
+      <xs:element name="b" type="xs:boolean"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="Tagged">
+    <xs:choice>
+      <xs:element name="a" type="xs:int"/>
+      <xs:element name="b" type="xs:string"/>
+    </xs:choice>
+    <xs:attribute name="k" type="xs:boolean" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="Reps">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="a" type="xs:int"/>
+      <xs:element name="b" type="xs:boolean"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="Raw">
+    <xs:choice>
+      <xs:element name="r" type="xs:anyType"/>
+      <xs:element name="a" type="xs:int"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:element name="picks">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="pick" type="n:Pick" minOccurs="0"/>
+        <xs:element name="maybe" type="n:Maybe" minOccurs="0"/>
+        <xs:element name="tagged" type="n:Tagged" minOccurs="0"/>
+        <xs:element name="reps" type="n:Reps" minOccurs="0"/>
+        <xs:element name="raw" type="n:Raw" minOccurs="0"/>
+        <xs:element name="many" type="n:Pick" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- alts is a choice whose alternatives pick and maybe are of the nested
+       types Pick and Maybe, each a choice of its own; slots holds such a
+       choice, occurring once, after its element c. -->
+  <xs:element name="alts">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="pick" type="n:Pick"/>
+        <xs:element name="maybe" type="n:Maybe"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="slots">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="xs:int"/>
+        <xs:choice>
+          <xs:element name="pick" type="n:Pick"/>
+          <xs:element name="maybe" type="n:Maybe"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

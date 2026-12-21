@@ -97,6 +97,171 @@ type OpenHeldSequence struct {
 	A int32
 }
 
+// Picks is generated from element {urn:nested}picks declared at nested.xsd:196:3.
+type Picks struct {
+	Pick   Pick
+	Maybe  *Maybe
+	Tagged *Tagged
+	Reps   *Reps
+	Raw    Raw
+	Many   []Pick
+}
+
+// Pick is generated from complex type {urn:nested}Pick declared at nested.xsd:160:3.
+type Pick interface {
+	isPick()
+}
+
+// PickA is generated from element {urn:nested}a declared at nested.xsd:162:7.
+type PickA struct {
+	A int32
+}
+
+func (PickA) isPick() {}
+
+// PickB is generated from element {urn:nested}b declared at nested.xsd:163:7.
+type PickB struct {
+	B string
+}
+
+func (PickB) isPick() {}
+
+// Maybe is generated from complex type {urn:nested}Maybe declared at nested.xsd:167:3.
+type Maybe struct {
+	Choice MaybeChoice
+}
+
+// MaybeChoice is generated from complex type {urn:nested}Maybe declared at nested.xsd:167:3.
+type MaybeChoice interface {
+	isMaybeChoice()
+}
+
+// MaybeChoiceA is generated from element {urn:nested}a declared at nested.xsd:169:7.
+type MaybeChoiceA struct {
+	A int32
+}
+
+func (MaybeChoiceA) isMaybeChoice() {}
+
+// MaybeChoiceB is generated from element {urn:nested}b declared at nested.xsd:170:7.
+type MaybeChoiceB struct {
+	B bool
+}
+
+func (MaybeChoiceB) isMaybeChoice() {}
+
+// Tagged is generated from complex type {urn:nested}Tagged declared at nested.xsd:174:3.
+type Tagged struct {
+	Choice TaggedChoice
+	K      bool
+}
+
+// TaggedChoice is generated from complex type {urn:nested}Tagged declared at nested.xsd:174:3.
+type TaggedChoice interface {
+	isTaggedChoice()
+}
+
+// TaggedChoiceA is generated from element {urn:nested}a declared at nested.xsd:176:7.
+type TaggedChoiceA struct {
+	A int32
+}
+
+func (TaggedChoiceA) isTaggedChoice() {}
+
+// TaggedChoiceB is generated from element {urn:nested}b declared at nested.xsd:177:7.
+type TaggedChoiceB struct {
+	B string
+}
+
+func (TaggedChoiceB) isTaggedChoice() {}
+
+// Reps is generated from complex type {urn:nested}Reps declared at nested.xsd:182:3.
+type Reps struct {
+	Choice []RepsChoice
+}
+
+// RepsChoice is generated from complex type {urn:nested}Reps declared at nested.xsd:182:3.
+type RepsChoice interface {
+	isRepsChoice()
+}
+
+// RepsChoiceA is generated from element {urn:nested}a declared at nested.xsd:184:7.
+type RepsChoiceA struct {
+	A int32
+}
+
+func (RepsChoiceA) isRepsChoice() {}
+
+// RepsChoiceB is generated from element {urn:nested}b declared at nested.xsd:185:7.
+type RepsChoiceB struct {
+	B bool
+}
+
+func (RepsChoiceB) isRepsChoice() {}
+
+// Raw is generated from complex type {urn:nested}Raw declared at nested.xsd:189:3.
+type Raw interface {
+	isRaw()
+}
+
+// RawR is generated from element {urn:nested}r declared at nested.xsd:191:7.
+type RawR struct {
+	R AnyType
+}
+
+func (RawR) isRaw() {}
+
+// RawA is generated from element {urn:nested}a declared at nested.xsd:192:7.
+type RawA struct {
+	A int32
+}
+
+func (RawA) isRaw() {}
+
+// Alts is generated from element {urn:nested}alts declared at nested.xsd:212:3.
+type Alts interface {
+	isAlts()
+}
+
+// AltsPick is generated from element {urn:nested}pick declared at nested.xsd:215:9.
+type AltsPick struct {
+	Pick Pick
+}
+
+func (AltsPick) isAlts() {}
+
+// AltsMaybe is generated from element {urn:nested}maybe declared at nested.xsd:216:9.
+type AltsMaybe struct {
+	Maybe Maybe
+}
+
+func (AltsMaybe) isAlts() {}
+
+// Slots is generated from element {urn:nested}slots declared at nested.xsd:221:3.
+type Slots struct {
+	C      int32
+	Choice SlotsChoice
+}
+
+// SlotsChoice is generated from element {urn:nested}slots declared at nested.xsd:221:3.
+type SlotsChoice interface {
+	isSlotsChoice()
+}
+
+// SlotsChoicePick is generated from element {urn:nested}pick declared at nested.xsd:226:11.
+type SlotsChoicePick struct {
+	Pick Pick
+}
+
+func (SlotsChoicePick) isSlotsChoice() {}
+
+// SlotsChoiceMaybe is generated from element {urn:nested}maybe declared at nested.xsd:227:11.
+type SlotsChoiceMaybe struct {
+	Maybe Maybe
+}
+
+func (SlotsChoiceMaybe) isSlotsChoice() {}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {

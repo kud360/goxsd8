@@ -210,6 +210,92 @@ var opensRows = []contentRow{
 // opensValid and opensInvalid are opensRows' valid and invalid contents.
 const opensValid, opensInvalid = 4, 5
 
+// picksRows are picks' contents, pick? maybe? tagged? reps? raw? many*, each
+// a child of a nested type whose content particle's term is a choice
+// (cvc-accept case 3, §3.8.4.1.2 Choices): pick and many of Pick, a choice of
+// a, an xs:int, and b, an xs:string, held bare as Pick's sealed interface;
+// maybe of Maybe, the same choice at {min occurs} 0, of a and b, an
+// xs:boolean; tagged of Tagged, Pick's choice with a required use k of
+// xs:boolean; reps of Reps, Maybe's choice at {max occurs} unbounded; and raw
+// of Raw, a choice of r, of xs:anyType itself, and a. Each guard row's
+// comment names the mutation of the committed xsd_fast_gen.go it fails under.
+var picksRows = []contentRow{
+	{``, ""},
+	// pick's sealed interface, held bare: storing the address &s in
+	// DecodePicks' pick case, as a pointer field's, stops the package
+	// compiling.
+	{`<pick><a>1</a></pick>`, ""},
+	{`<pick><b>x</b></pick>`, ""},
+	// maybe present and holding no alternative, its choice emptiable
+	// (cos-choice-range): testing particle == -1 after decodeMaybe's loop, as
+	// a choice that is not emptiable is tested, leaves it undecided.
+	{`<maybe/>`, ""},
+	{`<maybe><b>true</b></maybe>`, ""},
+	{`<tagged k="1"><a>2</a></tagged>`, ""},
+	{`<tagged k="false"><b>y</b></tagged>`, ""},
+	{`<reps/>`, ""},
+	// One occurrence per child (cvc-accept clause 3): dropping the store of
+	// the previous occurrence's branch value from decodeReps' a case decides
+	// it to a value codec.Decode's differs from.
+	{`<reps><a>1</a><b>0</b><a>3</a></reps>`, ""},
+	{`<raw><r x="1"><q/></r></raw>`, ""},
+	{`<raw><a>4</a></raw>`, ""},
+	{`<many><a>1</a></many><many><b>z</b></many>`, ""},
+	{`<pick><a>1</a></pick><maybe><a>2</a></maybe><tagged k="0"><b/></tagged><reps><b>1</b></reps><raw><a>5</a></raw><many><a>6</a></many>`, ""},
+	// No alternative of a choice none of whose alternatives is emptiable:
+	// dropping decodePick's particle == -1 test after the loop decides it.
+	{`<pick/>`, "cvc-complex-content"},
+	// Two alternatives' children (cvc-accept clause 3, n 1): testing b's
+	// start case in decodePick true in place of particle == -1 decides it.
+	{`<pick><a>1</a><b>x</b></pick>`, "cvc-complex-content"},
+	{`<pick><a>1</a><a>2</a></pick>`, "cvc-complex-content"},
+	{`<pick><c/></pick>`, "cvc-complex-content"},
+	// Character data in the nested child (cvc-complex-type clause 1.3):
+	// dropping decodePick's whiteSpaceOnly test decides it.
+	{`<pick>x<a>1</a></pick>`, "cvc-complex-type"},
+	{`<pick><a>x</a></pick>`, "cvc-type"},
+	{`<pick><a>1</a></pick><pick><a>1</a></pick>`, "cvc-complex-content"},
+	{`<maybe><a>1</a><b>true</b></maybe>`, "cvc-complex-content"},
+	// k absent (cvc-complex-type clause 3): dropping decodeTagged's presence
+	// test decides it.
+	{`<tagged><a>1</a></tagged>`, "cvc-complex-type"},
+	{`<tagged k="1"/>`, "cvc-complex-content"},
+	{`<reps><b>maybe</b></reps>`, "cvc-type"},
+	{`<raw/>`, "cvc-complex-content"},
+	{`<pick k="1"><a>1</a></pick>`, "cvc-complex-type"},
+}
+
+// picksValid and picksInvalid are picksRows' valid and invalid contents.
+const picksValid, picksInvalid = 13, 13
+
+// altsRows are alts' contents, pick | maybe, a choice whose alternatives are
+// of the nested types Pick and Maybe, picksRows' choice types, each held in
+// its branch struct.
+var altsRows = []contentRow{
+	{`<pick><a>1</a></pick>`, ""},
+	{`<maybe/>`, ""},
+	{`<maybe><b>1</b></maybe>`, ""},
+	{``, "cvc-complex-content"},
+	{`<pick/>`, "cvc-complex-content"},
+	{`<pick><a>1</a></pick><maybe/>`, "cvc-complex-content"},
+}
+
+// altsValid and altsInvalid are altsRows' valid and invalid contents.
+const altsValid, altsInvalid = 3, 3
+
+// slotsRows are slots' contents, c (pick | maybe), c an xs:int and the
+// choice altsRows' choice, occurring once.
+var slotsRows = []contentRow{
+	{`<c>1</c><pick><b>x</b></pick>`, ""},
+	{`<c>1</c><maybe/>`, ""},
+	{`<c>1</c>`, "cvc-complex-content"},
+	{`<c>1</c><pick/>`, "cvc-complex-content"},
+	{`<pick><a>1</a></pick>`, "cvc-complex-content"},
+}
+
+// slotsValid and slotsInvalid are slotsRows' valid and invalid contents.
+const slotsValid, slotsInvalid = 2, 3
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -232,8 +318,9 @@ func codecOutcome(err error) string {
 
 // checkEntry fails unless decode, the entry DecodeT, keeps on doc both arms
 // of the entry contract package codegen's doc states under "The Emitter
-// seam", and reports whether decode decided doc.
-func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T, error), doc []byte) bool {
+// seam", codec.Decode called with opts, the WithBranches option of each
+// sealed interface T holds, and reports whether decode decided doc.
+func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T, error), doc []byte, opts ...codec.Option) bool {
 	t.Helper()
 	got, err := decode(doc)
 	if err != nil {
@@ -243,7 +330,7 @@ func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T,
 		}
 		return false
 	}
-	want, cerr := codec.Decode[T](schema, strict.New(), doc)
+	want, cerr := codec.Decode[T](schema, strict.New(), doc, opts...)
 	if cerr != nil || !reflect.DeepEqual(got, *want) {
 		t.Errorf("%q: the entry of %T decides %+v, codec.Decode gives (%+v, %v)", doc, got, got, want, cerr)
 	}
@@ -261,15 +348,16 @@ type entry struct {
 	check          func(t testing.TB, schema *xsd.Schema, doc []byte) (decided bool, outcome string)
 }
 
-// entryOf is the entry of decode, the Decode function of T.
-func entryOf[T any](local string, decode func([]byte) (T, error), rows []contentRow, valid, invalid int) entry {
+// entryOf is the entry of decode, the Decode function of T, the branches of
+// each sealed interface T holds given by opts.
+func entryOf[T any](local string, decode func([]byte) (T, error), rows []contentRow, valid, invalid int, opts ...codec.Option) entry {
 	return entry{local, rows, valid, invalid, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
-		_, err := codec.Decode[T](schema, strict.New(), doc)
-		return checkEntry(t, schema, decode, doc), codecOutcome(err)
+		_, err := codec.Decode[T](schema, strict.New(), doc, opts...)
+		return checkEntry(t, schema, decode, doc, opts...), codecOutcome(err)
 	}}
 }
 
-// entries are the five entries of element-only content, in nested.xsd's
+// entries are the eight entries of element-only content, in nested.xsd's
 // order.
 var entries = []entry{
 	entryOf("root", DecodeRoot, rootRows, rootValid, rootInvalid),
@@ -277,6 +365,9 @@ var entries = []entry{
 	entryOf("heads", DecodeHeads, headsRows, headsValid, headsInvalid),
 	entryOf("regexes", DecodeRegexes, regexesRows, regexesValid, regexesInvalid),
 	entryOf("opens", DecodeOpens, opensRows, opensValid, opensInvalid),
+	entryOf("picks", DecodePicks, picksRows, picksValid, picksInvalid, codec.WithBranches[Pick](PickA{}, PickB{}), codec.WithBranches[MaybeChoice](MaybeChoiceA{}, MaybeChoiceB{}), codec.WithBranches[TaggedChoice](TaggedChoiceA{}, TaggedChoiceB{}), codec.WithBranches[RepsChoice](RepsChoiceA{}, RepsChoiceB{}), codec.WithBranches[Raw](RawR{}, RawA{})),
+	entryOf("alts", DecodeAlts, altsRows, altsValid, altsInvalid, codec.WithBranches[Alts](AltsPick{}, AltsMaybe{}), codec.WithBranches[Pick](PickA{}, PickB{}), codec.WithBranches[MaybeChoice](MaybeChoiceA{}, MaybeChoiceB{})),
+	entryOf("slots", DecodeSlots, slotsRows, slotsValid, slotsInvalid, codec.WithBranches[SlotsChoice](SlotsChoicePick{}, SlotsChoiceMaybe{}), codec.WithBranches[Pick](PickA{}, PickB{}), codec.WithBranches[MaybeChoice](MaybeChoiceA{}, MaybeChoiceB{})),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
