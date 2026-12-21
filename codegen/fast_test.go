@@ -1772,6 +1772,22 @@ func TestFastDeclinesUnionEnumeration(t *testing.T) {
 	}
 }
 
+// TestEmitFastQNameEnumerationImports pins the import a qnameStages' stage
+// needs of its own: under a backend whose xs:QName EmitScoped function
+// imports nothing, the fast file of an enumerated xs:QName root imports
+// xsderr for the stage's rule and type-checks with xsd_gen.go. Dropping
+// qnameStages' import from renderFast's chain fails the type check.
+func TestEmitFastQNameEnumerationImports(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="qe"><xs:simpleType><xs:restriction base="xs:QName"><xs:enumeration value="xs:int"/></xs:restriction></xs:simpleType></xs:element></xs:schema>`)
+	fn := "func(lexical []byte, lookup func(prefix string) (space string, ok bool)) (struct { Space string; Local string }, error) { return struct { Space string; Local string }{}, nil }"
+	b := value.Override(strict.New(), emitterBackend{"QName", scopedEmitter{fixedEmitter{fn, nil}}})
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: b}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, fastFileName, fast, []string{`	"github.com/kud360/goxsd8/xsderr"`, `	if v.Space != "http://www.w3.org/2001/XMLSchema" || v.Local != "int" {`}, nil)
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+}
+
 // TestFastDeclinesScopedEnumeration pins the Conditions an enumeration over
 // xs:QName or xs:NOTATION declines on, on schemas built through the
 // constructors, since the parser charges each member below
