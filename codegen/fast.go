@@ -17,6 +17,7 @@ import (
 	"github.com/kud360/goxsd8/regex"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
+	"github.com/kud360/goxsd8/xsderr"
 )
 
 // fastFileName is the file of fast functions Generate writes beside xsd_gen.go
@@ -829,7 +830,7 @@ func (simpleRoot) rawHolders(string) []string { return nil }
 
 // site answers a document element of simple content and no child.
 func (simpleRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	return elementSite{particle: particle{name: name}}, 0
+	return elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}}, 0
 }
 
 // reached returns c's leaf's function, then its EmitAppend function where
@@ -879,7 +880,7 @@ func (listRoot) rawHolders(string) []string { return nil }
 
 // site answers a document element of simple content and no child.
 func (listRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	return elementSite{particle: particle{name: name}}, 0
+	return elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}}, 0
 }
 
 // reached returns c's item's leaf's function.
@@ -925,7 +926,7 @@ func (unionRoot) rawHolders(string) []string { return nil }
 
 // site answers a document element of simple content and no child.
 func (unionRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	return elementSite{particle: particle{name: name}}, 0
+	return elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}}, 0
 }
 
 // reached returns each of c's variants' Emit functions, in basic-member
@@ -1338,10 +1339,25 @@ type choiceSlot struct {
 func (choiceSlot) isContentParticle() {}
 
 // occurrence returns the slot's particle: no expanded name, which each of its
-// alternatives has instead, its field, optional where it is emptiable, and
+// alternatives has instead, its field, and its occurrence 0..1 where it is
+// emptiable and exactly once otherwise, so optional where it is emptiable and
 // never repeated.
 func (c choiceSlot) occurrence() particle {
-	return particle{field: c.field, optional: c.emptiable}
+	if c.emptiable {
+		return particle{field: c.field, occurs: atMostOnce()}
+	}
+	return particle{field: c.field, occurs: goshape.ExactlyOnce()}
+}
+
+// atMostOnce returns the occurrence 0..1, an emptiable choiceSlot's.
+// xsd.NewOccurs cannot reject a {min occurs} of 0 under a {max occurs} of 1,
+// so atMostOnce panics if it does.
+func atMostOnce() xsd.Occurs {
+	once, err := xsd.NewOccurs(xsderr.Loc{}, 0, 1)
+	if err != nil {
+		panic(err)
+	}
+	return once
 }
 
 // branchChildren returns each of branches' alternative, in order, a
@@ -1369,17 +1385,29 @@ func branchHolders(branches []choiceBranch) []string {
 // and each of a choiceContent's or a choiceSlot's alternatives, holds, a
 // choiceSlot's own no expanded name: the expanded name of its
 // element declaration, the field of the struct that holds its values, as the
-// walk that wrote xsd_gen.go named it, and its {min occurs} and {max occurs},
-// optional where {min occurs} is 0 and repeated where {max occurs} is
-// unbounded, the zero value occurring exactly once.
+// walk that wrote xsd_gen.go named it, and occurs, the {min occurs} and {max
+// occurs} its field holds it at, an alternative's as goshape.BranchOccurs
+// raises it and a document element's exactly once. occurs is never 0..0, so
+// the zero value is invalid (STYLE T1).
 type particle struct {
-	name               xsd.QName
-	field              string
-	optional, repeated bool
+	name   xsd.QName
+	field  string
+	occurs xsd.Occurs
 }
 
 // occurrence returns p itself, which each elementChild arm embeds.
 func (p particle) occurrence() particle { return p }
+
+// optional reports whether p's {min occurs} is 0.
+func (p particle) optional() bool { return p.occurs.Min() == 0 }
+
+// repeated reports whether p's field is a slice, the Shape
+// goshape.ParticleShape gives its occurrence: {max occurs} unbounded or a
+// number above 1.
+func (p particle) repeated() bool {
+	shape, _ := goshape.ParticleShape(p.occurs, false)
+	return shape == goshape.Slice
+}
 
 // assign renders the statement setting p's field of the variable recv to
 // value, the name of a variable or, where p is not optional or is repeated,
@@ -1387,9 +1415,9 @@ func (p particle) occurrence() particle { return p }
 // its address where it is optional and not repeated, and itself otherwise.
 func (p particle) assign(recv, value string) string {
 	switch {
-	case p.repeated:
+	case p.repeated():
 		return fmt.Sprintf("%s.%s = append(%[1]s.%[2]s, %s)", recv, p.field, value)
-	case p.optional:
+	case p.optional():
 		return fmt.Sprintf("%s.%s = &%s", recv, p.field, value)
 	}
 	return fmt.Sprintf("%s.%s = %s", recv, p.field, value)
@@ -1427,7 +1455,7 @@ func (c leafChild) converted() bool {
 // type and its leaf is a datatype struct: c optional, not repeated and not
 // converted.
 func (c leafChild) pointed() bool {
-	return c.optional && !c.repeated && !c.converted() && c.leaf.datatypeStruct()
+	return c.optional() && !c.repeated() && !c.converted() && c.leaf.datatypeStruct()
 }
 
 // assign renders the statement setting c's field of the variable recv to s,
@@ -1448,7 +1476,7 @@ func (c leafChild) assign(recv string) string {
 // not repeated, whose address the field takes, and by particle.assign
 // otherwise.
 func (p particle) convert(recv, goType string) string {
-	if p.optional && !p.repeated {
+	if p.optional() && !p.repeated() {
 		return fmt.Sprintf("x := %s(s)\n\t\t\t\t%s.%s = &x", goType, recv, p.field)
 	}
 	return p.assign(recv, goType+"(s)")
@@ -1633,7 +1661,7 @@ func (c elementOnly) site(name xsd.QName) (elementSite, fastdecline.Condition) {
 		}
 		children[i] = child.site()
 	}
-	return elementSite{particle: particle{name: name}, complex: true, uses: c.uses, wildcard: c.wildcard != nil, children: children}, 0
+	return elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}, complex: true, uses: c.uses, wildcard: c.wildcard != nil, children: children}, 0
 }
 
 // reached returns, as DecodeN calls them, the function of each of c's uses'
@@ -1768,7 +1796,7 @@ func (c emptyContent) rawHolders(n string) []string {
 
 // site answers a complex document element of c's uses and attributeWildcard.
 func (c emptyContent) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	return elementSite{particle: particle{name: name}, complex: true, uses: c.uses, wildcard: c.wildcard != nil}, 0
+	return elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}, complex: true, uses: c.uses, wildcard: c.wildcard != nil}, 0
 }
 
 // reached returns the function of each of c's uses' leaves, then of each
@@ -3838,11 +3866,11 @@ func particleSource(children []contentParticle, fns []string, recv, undecided, a
 	for i, c := range children {
 		p := c.occurrence()
 		last := i - 1
-		if p.repeated {
+		if p.repeated() {
 			last = i
 		}
 		follows := indexWithin(required, last)
-		if !p.optional {
+		if !p.optional() {
 			required = i
 		}
 		switch c := c.(type) {
@@ -3891,7 +3919,7 @@ func (c choiceSlot) cases(i int, follows string, fns []string, undecided, anyTyp
 	var s, e strings.Builder
 	for k, b := range c.branches {
 		test := follows
-		if b.child.occurrence().repeated {
+		if b.child.occurrence().repeated() {
 			test = fmt.Sprintf("(%s || particle == %d && choice%[2]d == %d)", follows, i, k)
 		}
 		chosen := fmt.Sprintf("\t\t\t\tchoice%d = %d\n", i, k)
@@ -3971,7 +3999,7 @@ func (h heldSequence) source(fns []string, undecided, anyType string) (locals, s
 // -1 where every one is.
 func (h heldSequence) whole() int {
 	for i := len(h.children) - 1; i >= 0; i-- {
-		if !h.children[i].occurrence().optional {
+		if !h.children[i].occurrence().optional() {
 			return i
 		}
 	}
@@ -3995,7 +4023,7 @@ func (h heldSequence) opens(whole int, fns []string, undecided, anyType string) 
 	for i, c := range h.children {
 		start, _ := childCases(c, i, i, fmt.Sprintf("particle >= %d", whole), next, fns[i], "occurrence", undecided, anyType)
 		b.WriteString(start)
-		if !c.occurrence().optional {
+		if !c.occurrence().optional() {
 			break
 		}
 	}
@@ -4054,7 +4082,7 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string, anyType
 		switch {
 		case repeated:
 			test = ""
-		case b.child.occurrence().repeated:
+		case b.child.occurrence().repeated():
 			test = fmt.Sprintf("(particle == -1 || particle == %d)", i)
 		}
 		recv := fmt.Sprintf("b%d", i)
@@ -4572,7 +4600,7 @@ func idrefTest(children []contentParticle, uses []attributeUse) string {
 	}
 	for _, c := range children {
 		if p, isLeaf := c.(leafChild); isLeaf {
-			add(p.leafStages, p.field, p.optional && !p.repeated, p.repeated)
+			add(p.leafStages, p.field, p.optional() && !p.repeated(), p.repeated())
 		}
 	}
 	for _, u := range uses {
@@ -4610,19 +4638,21 @@ func indexWithin(first, last int) string {
 // {required} values fastFunction stored, appendable admitting each member's
 // leaf; and ok false for every other c, a c whose particle is a nestedChild, a
 // choiceSlot or a converted leafChild among them, since appendEntry passes each value of its
-// field to a function of its leaf's declared type, a c with an attributeWildcard
-// among them, since appendEntry writes no wildcard field, a c whose content
-// sequence is a heldSequence, since appendEntry writes N's own fields, and every c of an f
-// with uniques, since appendEntry tests no cvc-identity-constraint clause 4.1,
-// 4.2.1 or 4.2.2, which codec.Append does. sequenceContent and contentParticle
-// are closed sums, so the assertions are STYLE T2's sealed-sum exception.
+// field to a function of its leaf's declared type, a c whose particle's {max
+// occurs} is a number among them, since appendEntry writes every value of its
+// field with no test of their count, a c with an attributeWildcard among them, since
+// appendEntry writes no wildcard field, a c whose content sequence is a heldSequence, since
+// appendEntry writes N's own fields, and every c of an f with uniques, since appendEntry
+// tests no cvc-identity-constraint clause 4.1, 4.2.1 or 4.2.2, which codec.Append does.
+// sequenceContent and contentParticle are closed sums, so the assertions are STYLE T2's
+// sealed-sum exception.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 	spliced, isSpliced := c.content.(splicedSequence)
 	if !isSpliced || len(f.uniques) > 0 || c.wildcard != nil || len(spliced.children) != 1 || len(c.uses) != 1 || c.uses[0].required {
 		return member{}, member{}, false
 	}
 	p, isLeaf := spliced.children[0].(leafChild)
-	if !isLeaf || !p.repeated || p.optional || p.converted() {
+	if !isLeaf || !p.occurs.IsUnbounded() || p.optional() || p.converted() {
 		return member{}, member{}, false
 	}
 	child, attr = member{name: p.name, field: p.field, leafStages: p.leafStages}, c.uses[0].member
@@ -5371,7 +5401,7 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueS
 			if !t.sel.SelectsElement() {
 				continue
 			}
-			many = many || sites > 0 || slices.ContainsFunc(t.steps, func(p particle) bool { return p.repeated })
+			many = many || sites > 0 || slices.ContainsFunc(t.steps, func(p particle) bool { return p.repeated() })
 			sites++
 			target := uniqueTarget{steps: t.steps}
 			for i, fx := range fields {
@@ -5446,7 +5476,7 @@ func (t uniqueTarget) full(u uniqueStage) bool {
 // where none is, so that every document holds t.
 func (t uniqueTarget) opening() int {
 	for d := len(t.steps) - 1; d >= 0; d-- {
-		if t.steps[d].optional || t.steps[d].repeated {
+		if t.steps[d].optional() || t.steps[d].repeated() {
 			return d
 		}
 	}
@@ -5458,7 +5488,7 @@ func (t uniqueTarget) opening() int {
 // use whose {required} is false.
 func (t uniqueTarget) optional() bool {
 	return slices.ContainsFunc(t.fields, func(f uniqueField) bool {
-		return slices.ContainsFunc(f.steps, func(p particle) bool { return p.optional }) || f.use != nil && !f.use.required
+		return slices.ContainsFunc(f.steps, func(p particle) bool { return p.optional() }) || f.use != nil && !f.use.required
 	})
 }
 
@@ -5505,7 +5535,7 @@ func fieldNode(fx icpath.Expr, t elementSite) (uniqueField, *leafStages, bool, f
 			}
 		}
 		wildcard = wildcard || n.site.wildcard && n.sel.SelectsAttributes()
-		repeated = repeated || len(nodes) > count && slices.ContainsFunc(n.steps, func(p particle) bool { return p.repeated })
+		repeated = repeated || len(nodes) > count && slices.ContainsFunc(n.steps, func(p particle) bool { return p.repeated() })
 	}
 	switch {
 	case len(nodes) > 1, repeated:
@@ -5590,18 +5620,18 @@ func (t uniqueTarget) source(u uniqueStage, set, key string) string {
 		at := cur + "." + p.field
 		bind := full || d < len(steps)-1
 		switch {
-		case p.repeated && bind:
+		case p.repeated() && bind:
 			cur = fmt.Sprintf("t%d", d+1)
 			fmt.Fprintf(&open, "\tfor _, %s := range %s {\n", cur, at)
 			shut.WriteString("\t}\n")
-		case p.repeated:
+		case p.repeated():
 			fmt.Fprintf(&open, "\tfor range %s {\n", at)
 			shut.WriteString("\t}\n")
-		case p.optional && bind:
+		case p.optional() && bind:
 			cur = fmt.Sprintf("t%d", d+1)
 			fmt.Fprintf(&open, "\tif %s != nil {\n\t\t%s := *%[1]s\n", at, cur)
 			shut.WriteString("\t}\n")
-		case p.optional:
+		case p.optional():
 			fmt.Fprintf(&open, "\tif %s != nil {\n", at)
 			shut.WriteString("\t}\n")
 		default:
@@ -5616,12 +5646,12 @@ func (t uniqueTarget) source(u uniqueStage, set, key string) string {
 		at := cur
 		for _, p := range f.steps {
 			at += "." + p.field
-			if p.optional {
+			if p.optional() {
 				present = append(present, at+" != nil")
 			}
 		}
 		value := at
-		if len(f.steps) > 0 && f.steps[len(f.steps)-1].optional {
+		if len(f.steps) > 0 && f.steps[len(f.steps)-1].optional() {
 			value = "*" + at
 		}
 		if f.use != nil {
@@ -6885,7 +6915,7 @@ func (s sequenceTerm) names() []xsd.QName { return []xsd.QName{s.decl.Name()} }
 
 // placed returns s's particle, its field unset.
 func (s sequenceTerm) placed() particle {
-	return particle{name: s.decl.Name(), optional: s.occurs.Min() == 0, repeated: s.occurs.IsUnbounded()}
+	return particle{name: s.decl.Name(), occurs: s.occurs}
 }
 
 // shaped returns the Go type of the field of s whose values are of goType:
