@@ -3350,16 +3350,17 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// and replaced once one calls replaceWhiteSpace; pattern is the RE2
 	// source of xs:integer's pattern once a rendered chain has integer
 	// stages, every integer chain's stages holding that one pattern;
-	// patterned is true once a rendered listRoot, unionRoot or chain has
-	// patterns; integerCompared is true once a rendered integer chain has a
-	// value stage that calls compareInteger, and decimalCompared once a
-	// rendered decimal chain has one that calls compareDecimal; and counted
-	// is true once a rendered chain has a value stage that calls countDigits;
-	// timed is true once a rendered chain has a temporal or stamp stage that
-	// reads the timeline, or a rendered listRoot whose item is a date or time
-	// datatype struct an enumeration; durationCompared once a rendered
-	// duration chain has a bound stage; and bounded once a rendered float,
-	// temporal, stamp or duration chain has a bound stage.
+	// patterned is true once a rendered listRoot, unionRoot, unionChild's
+	// decode function or chain has patterns; integerCompared is true once a
+	// rendered integer chain has a value stage that calls compareInteger, and
+	// decimalCompared once a rendered decimal chain has one that calls
+	// compareDecimal; and counted is true once a rendered chain has a value
+	// stage that calls countDigits; timed is true once a rendered chain has a
+	// temporal or stamp stage that reads the timeline, or a rendered listRoot
+	// whose item is a date or time datatype struct an enumeration;
+	// durationCompared once a rendered duration chain has a bound stage; and
+	// bounded once a rendered float, temporal, stamp or duration chain has a
+	// bound stage.
 	collapsed, replaced, pattern, patterned := false, false, "", false
 	integerCompared, decimalCompared, counted, timed, durationCompared, bounded := false, false, false, false, false, false
 	// compares reports whether vs calls its chain's comparison.
@@ -3737,14 +3738,12 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	if decodes.Len() == 0 {
 		return nil, nil
 	}
-	// stages is the source of the helpers the rendered chains, listRoots and
-	// unionRoots call: the pattern rule where an integer chain, or a listRoot,
-	// unionRoot or chain with patterns, is rendered, integerPattern where an integer chain
-	// is, the bound rules where a chain's value stage calls a comparison or
-	// a float, temporal, stamp or duration chain has a bound stage, each comparison
-	// where one does, instant where timed or durationCompared holds, temporalValue and
-	// compareInstant where timed does, compareDuration where durationCompared does, and
-	// countDigits and its rules where one calls it.
+	// stages is the source of the helpers the rendered chains, listRoots, unionRoots and unionChildren's decode
+	// functions call: the pattern rule where an integer chain, or a listRoot, unionRoot, unionChild's decode function or
+	// chain with patterns, is rendered, integerPattern where an integer chain is, the bound rules where a chain's value
+	// stage calls a comparison or a float, temporal, stamp or duration chain has a bound stage, each comparison where
+	// one does, instant where timed or durationCompared holds, temporalValue and compareInstant where timed does,
+	// compareDuration where durationCompared does, and countDigits and its rules where one calls it.
 	var stages string
 	if pattern != "" || patterned {
 		imports = append(imports, "regexp", xsderrPath)
