@@ -4042,9 +4042,8 @@ func (f fastFunc) uniqueTests() string {
 // particle after the last child's is optional, "" where every particle is, which
 // heldSource renders in its own place. It tracks the particle the last child
 // matched by its index in {particles} order, -1 before the first child: a child
-// matches, by admitted with that particle's expanded name and, for a
-// nestedChild, its type's attribute uses, or, for an anyTypeChild, by that name
-// alone, the particle at that index again where it is repeated and its field
+// matches, by the start test childCases renders for that particle, the
+// particle at that index again where it is repeated and its field
 // holds fewer values than its {max occurs} (particle.room), or a particle after
 // that index where every particle between the two is optional, or the element is
 // undecided. The index skips only optional particles and counts no child, a
