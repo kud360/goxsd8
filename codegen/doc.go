@@ -1211,11 +1211,10 @@
 //     which for an <element ref>, a choice's particle or a particle of a
 //     sequence not spliced neither is nor derives from xs:ID or xs:IDREF, a
 //     union the third bullet admits, of an inline declaration, xs:anyType
-//     itself (§3.4.7 any-type-itself), its element held raw (below), or, for a
-//     particle of the declaration's own type, a nested type, no two of them, a
-//     nested choice's particles among them, sharing an expanded name, or, for
-//     a type with no attribute use, the one wildcard of a wildcard wrapper
-//     (below),
+//     itself (§3.4.7 any-type-itself), its element held raw (below), or a
+//     nested type (below), no two of them, a nested choice's particles among
+//     them, sharing an expanded name, or, for a type with no attribute use,
+//     the one wildcard of a wildcard wrapper (below),
 //
 // a leaf type being a simple type the first bullet admits, and only when the governing mapping
 // of each such type but a list, and of a list's {item type definition}, carries an Emitter that
@@ -1232,7 +1231,8 @@
 // A nested type is a complex type the fourth bullet admits with empty content, or with
 // element-only content whose term is a sequence or a choice each of whose particles, counted as
 // that bullet counts them, has a governing type that is a leaf type, a union the third bullet
-// admits or xs:anyType itself, so nesting goes one level deep and a complex type that reaches
+// admits or xs:anyType itself, or, where a particle of the declaration's own type has the nested
+// type, another nested type, so nesting goes two levels deep and a complex type that reaches
 // itself is never one, no leaf of whose particles or attribute uses is or derives from xs:ID or
 // xs:IDREF, and which is the type of the top-level declaration an <element ref> names or a named
 // type: the anonymous complex type of an inline declaration is never one, and neither is one
@@ -1323,11 +1323,12 @@
 //
 // A unique or a key (§3.11.1) of the declaration given a fast function is admitted where its type
 // is no choice and no wildcard wrapper, its content sequence is spliced ("# Particles") and holds
-// no nested choice, the content of each nested type among its particles is empty or a spliced
-// sequence, never a choice, and it holds no element of xs:anyType itself, as a particle of its own
-// or of a nested type, package icpath compiles its {selector} and each of its {fields}, and,
-// evaluated over the expanded names the document element, its attribute uses, its children and
-// theirs may have, no field can select, at an element the selector selects, more than one node, a
+// no nested choice, the content of each nested type among its particles, at either level,
+// is empty or a spliced sequence, never a choice, and it holds no element of xs:anyType
+// itself, as a particle of its own or of a nested type, package icpath compiles its
+// {selector} and each of its {fields}, and, evaluated over the expanded names the
+// document element, its attribute uses and the elements below it, with theirs, may have,
+// no field can select, at an element the selector selects, more than one node, a
 // node whose type is neither a simple type nor of simple content, an attribute in the XML Schema
 // Instance namespace, or any attribute of an element whose type has an {attribute wildcard}; of a
 // key, every field selects a node at each element the selector selects that every document holds,

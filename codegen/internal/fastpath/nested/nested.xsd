@@ -229,4 +229,58 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+
+  <!-- deeps holds children of nested types whose own particles are of nested
+       types, two levels deep. host, of Host, holds one of pair, which every
+       host holds, and optional or repeated ones of pair, of the empty Open,
+       of an <element ref> to mark, of OpenHeld, whose sequence repeats, and
+       of the choice Pick. opt, of HostOpt, and reps, of HostReps, hold the
+       same n and optional in of pair in a content sequence occurring at most
+       once and any number of times, so that each struct holds it in a field
+       of its own. alt, of HostAlt, is a choice whose alternatives are of
+       pair, Open, Maybe and Raw, whose r is of xs:anyType itself. -->
+  <xs:complexType name="Host">
+    <xs:sequence>
+      <xs:element name="one" type="n:pair"/>
+      <xs:element name="more" type="n:pair" minOccurs="0"/>
+      <xs:element name="open" type="n:Open" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element ref="n:mark" minOccurs="0"/>
+      <xs:element name="held" type="n:OpenHeld" minOccurs="0"/>
+      <xs:element name="pick" type="n:Pick" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="HostOpt">
+    <xs:sequence minOccurs="0">
+      <xs:element name="n" type="xs:int"/>
+      <xs:element name="in" type="n:pair" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="HostReps">
+    <xs:sequence maxOccurs="unbounded">
+      <xs:element name="n" type="xs:int"/>
+      <xs:element name="in" type="n:pair" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="HostAlt">
+    <xs:choice>
+      <xs:element name="in" type="n:pair"/>
+      <xs:element name="open" type="n:Open"/>
+      <xs:element name="maybe" type="n:Maybe"/>
+      <xs:element name="raw" type="n:Raw"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:element name="deeps">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="host" type="n:Host" minOccurs="0"/>
+        <xs:element name="opt" type="n:HostOpt" minOccurs="0"/>
+        <xs:element name="reps" type="n:HostReps" minOccurs="0"/>
+        <xs:element name="alt" type="n:HostAlt" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

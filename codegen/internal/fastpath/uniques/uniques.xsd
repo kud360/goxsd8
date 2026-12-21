@@ -287,6 +287,77 @@
     </xs:key>
   </xs:element>
 
+  <!-- The next four reach a second level of nested type: inward and kinward
+       hold g children of h children of itemT, whose @id a unique and a key are
+       over; across has a unique over its g children by the b of their h, of
+       pairT; and kacross a key over itself by the @id of the h of its g, each
+       of the three optional. -->
+  <xs:complexType name="hostT">
+    <xs:sequence>
+      <xs:element name="h" type="u:itemT" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="farT">
+    <xs:sequence>
+      <xs:element name="h" type="u:pairT" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="nearT">
+    <xs:sequence>
+      <xs:element name="h" type="u:itemT" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="inward">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:hostT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="hs">
+      <xs:selector xpath="u:g/u:h"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="across">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:farT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="gs">
+      <xs:selector xpath="u:g"/>
+      <xs:field xpath="u:h/u:b"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="kinward">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:hostT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="hsKey">
+      <xs:selector xpath="u:g/u:h"/>
+      <xs:field xpath="@id"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="kacross">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:nearT" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="farKey">
+      <xs:selector xpath="."/>
+      <xs:field xpath="u:g/u:h/@id"/>
+    </xs:key>
+  </xs:element>
+
   <xs:element name="kr">
     <xs:complexType>
       <xs:sequence>

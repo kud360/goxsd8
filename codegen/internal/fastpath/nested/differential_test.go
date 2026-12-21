@@ -296,6 +296,67 @@ var slotsRows = []contentRow{
 // slotsValid and slotsInvalid are slotsRows' valid and invalid contents.
 const slotsValid, slotsInvalid = 2, 3
 
+// deepsRows are deeps' contents, host? opt? reps? alt?, each a child of a
+// nested type whose own particles are of nested types, whose errors
+// cvc-assess-elt clause 3.1 finds as it finds a child's. host is of Host: one
+// {1,1} and more {0,1} of pair, open* of Open, mark? by <element ref>, held?
+// of OpenHeld and pick? of Pick; opt of HostOpt and reps of HostReps, (n
+// in?) with in {0,1} of pair, the first {0,1} and held as *S, the second +
+// and held as []S; and alt of HostAlt, a choice of in of pair, open of Open,
+// maybe of Maybe and raw of Raw. Each guard row's comment names the mutation of the
+// committed xsd_fast_gen.go it fails under. The entry itself is what the rows
+// pin first: with nesting one level deep there is no DecodeDeeps.
+var deepsRows = []contentRow{
+	{``, ""},
+	// more absent, its {min occurs} 0 (cvc-accept clause 2.1): reading more in
+	// decodeHost as pair{1,1} leaves it undecided.
+	{`<host><one k="1"><a>1</a></one></host>`, ""},
+	// Each particle of Host present: dropping v.More's store from decodeHost
+	// decides it to a value codec.Decode's differs from.
+	{`<host><one k="1"><a>1</a><b>x</b></one><more k="0"><a>2</a></more><open x="1"/><open k="5"/><mark n="3"/><held z="1"><a>1</a><a>2</a></held><pick><b>y</b></pick></host>`, ""},
+	{"<host>\n <one k=\"1\">\n  <a>1</a>\n </one>\n</host>", ""},
+	// The held sequence absent, and present with in absent, its {min occurs} 0.
+	{`<opt/>`, ""},
+	{`<opt><n>1</n></opt>`, ""},
+	{`<opt><n>1</n><in k="1"><a>2</a></in></opt>`, ""},
+	// in in the first and the last of three occurrences: dropping the reset
+	// of occurrence from decodeHostReps decides it to a value codec.Decode's
+	// differs from.
+	{`<reps><n>1</n><in k="1"><a>2</a></in><n>3</n><n>4</n><in k="0"><a>5</a><b/></in></reps>`, ""},
+	{`<reps><n>1</n></reps>`, ""},
+	{`<alt><in k="1"><a>2</a></in></alt>`, ""},
+	// The empty alternative's {attribute wildcard}: admitting open in
+	// decodeHostAlt by admitted with its use's name, in place of its expanded
+	// name alone, leaves it undecided.
+	{`<alt><open x="1"/></alt>`, ""},
+	{`<alt><maybe/></alt>`, ""},
+	{`<alt><raw><r x="1">t<q/></r></raw></alt>`, ""},
+	{`<host><one k="1"><a>1</a></one></host><opt/><reps><n>1</n></reps><alt><open/></alt>`, ""},
+	// one absent, its {min occurs} 1 (cvc-accept clause 2.1): dropping
+	// decodeHost's completeness test decides it.
+	{`<host/>`, "cvc-complex-content"},
+	{`<host><more k="1"><a>1</a></more></host>`, "cvc-complex-content"},
+	{`<host><one k="1"><a>x</a></one></host>`, "cvc-type"},
+	{`<host><one><a>1</a></one></host>`, "cvc-complex-type"},
+	{`<host><one k="1"/></host>`, "cvc-complex-content"},
+	{`<host><one k="1">x<a>1</a></one></host>`, "cvc-complex-type"},
+	{`<host><one k="1" x="1"><a>1</a></one></host>`, "cvc-complex-type"},
+	{`<host><one k="1" xsi:nil="true"/></host>`, "cvc-elt"},
+	{`<host><one k="1" xsi:type="n:pair" xmlns:n="urn:nested"><a>1</a></one></host>`, "decline"},
+	{`<host><one k="1"><a>1</a></one><open> </open></host>`, "cvc-complex-type"},
+	{`<host><one k="1"><a>1</a></one><open n:x="1" xmlns:n="urn:nested"/></host>`, "cvc-complex-type"},
+	{`<host><one k="1"><a>1</a></one><pick/></host>`, "cvc-complex-content"},
+	{`<opt><n>1</n><in k="1"><b/></in></opt>`, "cvc-complex-content"},
+	{`<opt><n>1</n><n>2</n></opt>`, "cvc-complex-content"},
+	{`<reps><n>1</n><in k="1"><a>2</a></in><n>3</n><in k="1"/></reps>`, "cvc-complex-content"},
+	{`<alt><in k="1"><a>x</a></in></alt>`, "cvc-type"},
+	{`<alt><open n:x="1" xmlns:n="urn:nested"/></alt>`, "cvc-complex-type"},
+	{`<alt><in k="1"><a>1</a></in><open/></alt>`, "cvc-complex-content"},
+}
+
+// deepsValid and deepsInvalid are deepsRows' valid and invalid contents.
+const deepsValid, deepsInvalid = 14, 18
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -357,7 +418,7 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []content
 	}}
 }
 
-// entries are the eight entries of element-only content, in nested.xsd's
+// entries are the nine entries of element-only content, in nested.xsd's
 // order.
 var entries = []entry{
 	entryOf("root", DecodeRoot, rootRows, rootValid, rootInvalid),
@@ -368,6 +429,7 @@ var entries = []entry{
 	entryOf("picks", DecodePicks, picksRows, picksValid, picksInvalid, codec.WithBranches[Pick](PickA{}, PickB{}), codec.WithBranches[MaybeChoice](MaybeChoiceA{}, MaybeChoiceB{}), codec.WithBranches[TaggedChoice](TaggedChoiceA{}, TaggedChoiceB{}), codec.WithBranches[RepsChoice](RepsChoiceA{}, RepsChoiceB{}), codec.WithBranches[Raw](RawR{}, RawA{})),
 	entryOf("alts", DecodeAlts, altsRows, altsValid, altsInvalid, codec.WithBranches[Alts](AltsPick{}, AltsMaybe{}), codec.WithBranches[Pick](PickA{}, PickB{}), codec.WithBranches[MaybeChoice](MaybeChoiceA{}, MaybeChoiceB{})),
 	entryOf("slots", DecodeSlots, slotsRows, slotsValid, slotsInvalid, codec.WithBranches[SlotsChoice](SlotsChoicePick{}, SlotsChoiceMaybe{}), codec.WithBranches[Pick](PickA{}, PickB{}), codec.WithBranches[MaybeChoice](MaybeChoiceA{}, MaybeChoiceB{})),
+	entryOf("deeps", DecodeDeeps, deepsRows, deepsValid, deepsInvalid, codec.WithBranches[HostAlt](HostAltIn{}, HostAltOpen{}, HostAltMaybe{}, HostAltRaw{}), codec.WithBranches[Pick](PickA{}, PickB{}), codec.WithBranches[MaybeChoice](MaybeChoiceA{}, MaybeChoiceB{}), codec.WithBranches[Raw](RawR{}, RawA{})),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
