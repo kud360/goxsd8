@@ -300,3 +300,49 @@ func TestSearchFormsBudgetBoundsProduct(t *testing.T) {
 		t.Fatalf("searchForms(forms of 0, 8 × %q) = %d (witness %q), want formsUndecided", digitSumStep, got, w)
 	}
 }
+
+// TestSearchFormsBudgetCountsDuplicates pins that a tuple counts against the
+// budget each time it is generated, not only when it is new: the forms of 0
+// and the step `0*0*0*1` reach 4 distinct tuples, the first included, but
+// generate 10, so the search answers formsUndecided at a budget of 9 and
+// formsEmpty at 10.
+func TestSearchFormsBudgetCountsDuplicates(t *testing.T) {
+	forms, _ := decimalFormsRE("0")
+	prog, ok := compileProg(forms)
+	if !ok {
+		t.Fatalf("compileProg(%q) not ok", forms)
+	}
+	step, ok := patternStepProg([]string{"0*0*0*1"})
+	if !ok {
+		t.Fatal("patternStepProg(0*0*0*1) not ok")
+	}
+	progs := []*syntax.Prog{prog, step}
+	for _, c := range []struct {
+		budget int
+		want   formsVerdict
+	}{{9, formsUndecided}, {10, formsEmpty}} {
+		if got, w := searchForms(progs, c.budget); got != c.want {
+			t.Errorf("searchForms at budget %d = %d (witness %q), want %d", c.budget, got, w, c.want)
+		}
+	}
+}
+
+// TestSearchFormsKeysStartApart pins that the tuple before the first rune is
+// keyed apart from the same program counters after one: `0*1` re-enters its
+// start counter after `0`, where \A no longer holds, so that tuple is new and
+// the search generates 5 tuples before it accepts `1`, answering
+// formsUndecided at a budget of 4 and formsFound at 5.
+func TestSearchFormsKeysStartApart(t *testing.T) {
+	prog, ok := compileProg(`0*1`)
+	if !ok {
+		t.Fatal("compileProg(0*1) not ok")
+	}
+	for _, c := range []struct {
+		budget int
+		want   formsVerdict
+	}{{4, formsUndecided}, {5, formsFound}} {
+		if got, w := searchForms([]*syntax.Prog{prog}, c.budget); got != c.want {
+			t.Errorf("searchForms at budget %d = %d (witness %q), want %d", c.budget, got, w, c.want)
+		}
+	}
+}
