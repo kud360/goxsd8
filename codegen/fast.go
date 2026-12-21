@@ -6919,23 +6919,23 @@ func (e *emitter) heldOf(t xsd.ComplexType, b value.Backend, name string, occurs
 // complex type and nestedChildOf admits it, its nestedVariety's structName;
 // and otherwise a leafChild where leafChildOf admits s, its goType; for any
 // other s, the Condition the one it calls declines s on.
-func (e *emitter) elementChildOf(s sequenceTerm, b value.Backend) (elementChild, string, fastdecline.Condition, error) {
+func (e *emitter) elementChildOf(s sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
 	if goshape.AnyTypeItself(s.td) {
 		raw := e.anyTypeChildOf(s)
-		return raw, raw.goType, 0, nil
+		return raw, emittedType{name: raw.goType}, 0, nil
 	}
 	if nt, isComplex := s.td.(xsd.ComplexType); isComplex {
 		nested, c, err := e.nestedChildOf(s, nt, b)
 		if err != nil || c != 0 {
-			return nil, "", c, err
+			return nil, emittedType{}, c, err
 		}
-		return nested, nested.nested.structName(), 0, nil
+		return nested, emittedType{name: nested.nested.structName()}, 0, nil
 	}
 	leaf, c, err := e.leafChildOf(s, b)
 	if err != nil || c != 0 {
-		return nil, "", c, err
+		return nil, emittedType{}, c, err
 	}
-	return leaf, leaf.goType, 0, nil
+	return leaf, emittedType{name: leaf.goType}, 0, nil
 }
 
 // fielded returns c with its field set to field, its arm, and so the
@@ -7092,19 +7092,19 @@ func (e *emitter) nestedFields(t xsd.ComplexType, b value.Backend, name string, 
 // any other complex type is declined on NestedParticleComplex, as the package
 // doc's nested-type paragraph declines it, and any other ns on leafChildOf's
 // Condition.
-func (e *emitter) nestedParticleOf(ns sequenceTerm, b value.Backend) (nestedParticle, string, fastdecline.Condition, error) {
+func (e *emitter) nestedParticleOf(ns sequenceTerm, b value.Backend) (nestedParticle, emittedType, fastdecline.Condition, error) {
 	if goshape.AnyTypeItself(ns.td) {
 		raw := e.anyTypeChildOf(ns)
-		return raw, raw.goType, 0, nil
+		return raw, emittedType{name: raw.goType}, 0, nil
 	}
 	if _, isComplex := ns.td.(xsd.ComplexType); isComplex {
-		return nil, "", fastdecline.NestedParticleComplex, nil
+		return nil, emittedType{}, fastdecline.NestedParticleComplex, nil
 	}
 	leaf, c, err := e.leafChildOf(ns, b)
 	if err != nil || c != 0 {
-		return nil, "", c, err
+		return nil, emittedType{}, c, err
 	}
-	return leaf, leaf.goType, 0, nil
+	return leaf, emittedType{name: leaf.goType}, 0, nil
 }
 
 // leafChildOf returns the leafChild of s, its field unset, and the zero
@@ -7189,11 +7189,13 @@ func (s sequenceTerm) placed() particle {
 	return particle{name: s.decl.Name(), occurs: s.occurs}
 }
 
-// shaped returns the Go type of the field of s whose values are of goType:
-// the one goshape.ParticleShape gives s's occurrence.
-func (s sequenceTerm) shaped(goType string) string {
-	shape, _ := goshape.ParticleShape(s.occurs, false)
-	return shapedGoType(shape, goType)
+// shaped returns the Go type of the field of s whose values are of typ, a
+// sealed interface where typ is sealed: the one occursGoType, the walk's own
+// spelling, gives typ at s's occurrence, so a sealed typ is held bare, not by
+// a pointer, at an occurrence of {min occurs} 0 and {max occurs} 1.
+func (s sequenceTerm) shaped(typ emittedType) string {
+	goType, _ := occursGoType(typ, s.occurs)
+	return goType
 }
 
 // sequenceOf returns the contentTerm of each particle of t's content, in
