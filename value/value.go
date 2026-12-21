@@ -130,6 +130,7 @@ type Scaled interface {
 // through it, and never charges that facet against a {value} that does not
 // implement it.
 type LeastScaled interface {
+	Scaled
 	// LeastScale returns the least ·scale· of any value equal to the receiver,
 	// as a fresh *big.Int the caller owns. ok false answers that none is
 	// least: a zero equals zeros of every ·scale·, and no value equal to NaN,

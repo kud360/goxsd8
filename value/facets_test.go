@@ -63,6 +63,9 @@ func (s scaledStub) Scale() (*big.Int, bool) {
 // scaled is a scaledStub whose ·scale· is n.
 func scaled(n int64) scaledStub { return scaledStub{scale: big.NewInt(n)} }
 
+// A LeastScaled is a Scaled: its doc's "its ·scale·" is the one Scale reports.
+var _ Scaled = LeastScaled(nil)
+
 // leastScaledStub is a test-only LeastScaled: a scaledStub that also reports
 // least, the least ·scale· of an equal value, or, with a nil least, that none is
 // least.
