@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+<!-- Each element declaration holds an element particle of a bounded {max
+     occurs} above 1, at one place the fast path admits one: three's content
+     sequence holds a 1..3 and upto's a 0..2; spliced's holds b and then a
+     sequence of a 1..2, which "# Particles" splices; pick's content is a
+     choice of a 1..2 and c, its sealed interface; slot's sequence holds b and
+     then a choice occurring exactly once of a 1..2 and c; outer holds n of
+     the named type NT, whose content sequence holds a 1..2; kinds holds n
+     of NT 1..2 and r of xs:anyType itself 0..2; and held's
+     content sequence, of a 1..2 and then b, occurs without bound and is held
+     as []HeldSequence. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:bounds"
+           targetNamespace="urn:bounds" elementFormDefault="qualified">
+  <xs:element name="three">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" maxOccurs="3"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="upto">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" minOccurs="0" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="spliced">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="b" type="xs:string"/>
+        <xs:sequence>
+          <xs:element name="a" type="xs:string" maxOccurs="2"/>
+        </xs:sequence>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="pick">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:string" maxOccurs="2"/>
+        <xs:element name="c" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="slot">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="b" type="xs:string"/>
+        <xs:choice>
+          <xs:element name="a" type="xs:string" maxOccurs="2"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="NT">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string" maxOccurs="2"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="outer">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="t:NT"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="kinds">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="t:NT" maxOccurs="2"/>
+        <xs:element name="r" minOccurs="0" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="a" type="xs:string" maxOccurs="2"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -1402,11 +1402,22 @@ func (p particle) occurrence() particle { return p }
 func (p particle) optional() bool { return p.occurs.Min() == 0 }
 
 // repeated reports whether p's field is a slice, the Shape
-// goshape.ParticleShape gives its occurrence: {max occurs} unbounded or a
-// number above 1.
+// goshape.ParticleShape gives its occurrence.
 func (p particle) repeated() bool {
 	shape, _ := goshape.ParticleShape(p.occurs, false)
 	return shape == goshape.Slice
+}
+
+// room renders the conjunct, led by " && ", that p's field of the variable
+// recv holds fewer values than p's {max occurs}, "" where that is unbounded:
+// the count test admitting another child of p to the run the field holds
+// (cvc-accept clause 2.2).
+func (p particle) room(recv string) string {
+	upper, bounded := p.occurs.Max()
+	if !bounded {
+		return ""
+	}
+	return fmt.Sprintf(" && len(%s.%s) < %d", recv, p.field, upper)
 }
 
 // assign renders the statement setting p's field of the variable recv to
@@ -3822,38 +3833,43 @@ func (f fastFunc) uniqueTests() string {
 // matched by its index in {particles} order, -1 before the first child: a child
 // matches, by admitted with that particle's expanded name and, for a
 // nestedChild, its type's attribute uses, or, for an anyTypeChild, by that name
-// alone, the particle at that index again where it is repeated, or a particle
+// alone, the particle at that index again where it is repeated and its field
+// holds fewer values than its {max occurs} (particle.room), or a particle
 // after that index where every particle between the two is optional, or the
 // element is undecided. The index skips only optional particles and counts no
-// child: of each particle a decided element holds exactly one child where it is
-// neither optional nor repeated, at most one where it is optional and not
-// repeated, one or more where it is repeated and not optional, and any number
-// where it is both. Since no two particles share an expanded name, each child
-// can match at most one particle, so the rule is sound and decides every valid
-// element wherever each {min occurs} is 0 or 1 and each {max occurs} 1 or
-// unbounded; sequenceOf admits no other occurrence. A leafChild's field holds
-// what its leaf's function maps the character content of each child it matched
-// to, converted to goType where the leafChild is converted, a value of role
-// entityIdentity tested by entityTest as soon as it is mapped; an
-// anyTypeChild's and a nestedChild's hold what rawContent, of the raw-content
-// struct anyType, converted to the anyTypeChild's goType where that is another,
-// or the nestedVariety's decode function returns, called on the Reader r and n
-// as soon as n is admitted, that function reading through the child's end tag,
-// so the switch on particle never meets its index: each appended in document
-// order where the particle is repeated, a pointer to it where it is optional
-// and not repeated, and itself otherwise. A choiceSlot at index i, which no
+// child, a repeated particle's field counting its own: of each particle a
+// decided element holds exactly one child where it is neither optional nor
+// repeated, at most one where it is optional and not repeated, between one
+// and {max occurs} where it is repeated and not optional, and at most {max
+// occurs} where it is both (cvc-accept clauses 2.1 and 2.2). Since no two
+// particles share an expanded name, each child can match at most one
+// particle, and a repeated particle's children are consecutive, each appended
+// to its field, so the field's length is the run's; the rule is sound and
+// decides every valid element wherever each {min occurs} is 0 or 1, and
+// particleOccurs admits no other. A leafChild's field holds what its leaf's
+// function maps the character content of each child it matched to, converted to
+// goType where the leafChild is converted, a value of role entityIdentity
+// tested by entityTest as soon as it is mapped; an anyTypeChild's and a
+// nestedChild's hold what rawContent, of the raw-content struct anyType,
+// converted to the anyTypeChild's goType where that is another, or the
+// nestedVariety's decode function returns, called on the Reader r and n as soon
+// as n is admitted, that function reading through the child's end tag, so the
+// switch on particle never meets its index: each appended in document order
+// where the particle is repeated, a pointer to it where it is optional and not
+// repeated, and itself otherwise. A choiceSlot at index i, which no
 // heldSequence holds, is one particle, optional where it is emptiable and never
 // repeated, so the index skips it exactly where the choice is emptiable
 // (cos-choice-range); its alternative k is a particle at i too, its field that
 // of the variable cIbK of its branch struct, its cases choiceSlot.cases', which
 // record k in the variable choiceI, -1 before the first child: a child matching
 // alternative k is admitted where the index rule admits one for the slot, or
-// where particle is i, choiceI is k and k is repeated, so the children the slot
-// holds are those of one alternative alone (cvc-accept clause 3 with n 1,
-// §3.8.4.1.2 Choices), and no two alternatives or particles sharing an expanded
-// name makes the match sound; once complete passes, the switch on choiceI
-// stores cIbK into the slot's field, which a slot no child entered leaves nil,
-// the empty match's value.
+// where particle is i, choiceI is k, k is repeated and its field of cIbK holds
+// fewer values than its {max occurs}, so the children the slot holds are those
+// of one alternative alone (cvc-accept clause 3 with n 1, §3.8.4.1.2 Choices),
+// and no two alternatives or particles sharing an expanded name makes the match
+// sound; once complete passes, the switch on choiceI stores cIbK into the
+// slot's field, which a slot no child entered leaves nil, the empty match's
+// value.
 func particleSource(children []contentParticle, fns []string, recv, undecided, anyType string) (locals, starts, ends, complete string) {
 	var l, s, e, store strings.Builder
 	// required is the index of the last particle before i that is not
@@ -3865,11 +3881,15 @@ func particleSource(children []contentParticle, fns []string, recv, undecided, a
 	next := 0
 	for i, c := range children {
 		p := c.occurrence()
+		room := p.room(recv)
 		last := i - 1
-		if p.repeated() {
+		if p.repeated() && room == "" {
 			last = i
 		}
 		follows := indexWithin(required, last)
+		if p.repeated() && room != "" {
+			follows = fmt.Sprintf("(%s || particle == %d%s)", follows, i, room)
+		}
 		if !p.optional() {
 			required = i
 		}
@@ -3909,21 +3929,22 @@ func particleSource(children []contentParticle, fns []string, recv, undecided, a
 // fns map, in order, as particleSource states it: start, for each alternative k, the
 // case childCases renders for its child, whose field is that of the variable cIbK, of
 // its branch struct, admitted where follows, a Go boolean over the index variable
-// particle, holds or, where the alternative is repeated, where particle is i and choiceI
-// is k, setting choiceI to k as its opens and then particle to i; and end, where some
-// alternative is a leafChild, the case of the switch on particle at i, switching on
-// choiceI to the case childCases renders for each such alternative, labelled k, ""
-// otherwise. elementChild is a sealed sum, so the assertion is STYLE T2's sealed-sum
-// exception.
+// particle, holds or, where the alternative is repeated, where particle is i, choiceI
+// is k and particle.room holds, setting choiceI to k as its opens and then particle
+// to i; and end, where some alternative is a leafChild, the case of the switch on
+// particle at i, switching on choiceI to the case childCases renders for each such
+// alternative, labelled k, "" otherwise. elementChild is a sealed sum, so the
+// assertion is STYLE T2's sealed-sum exception.
 func (c choiceSlot) cases(i int, follows string, fns []string, undecided, anyType string) (start, end string) {
 	var s, e strings.Builder
 	for k, b := range c.branches {
+		recv := fmt.Sprintf("c%db%d", i, k)
 		test := follows
-		if b.child.occurrence().repeated() {
-			test = fmt.Sprintf("(%s || particle == %d && choice%[2]d == %d)", follows, i, k)
+		if p := b.child.occurrence(); p.repeated() {
+			test = fmt.Sprintf("(%s || particle == %d && choice%[2]d == %d%s)", follows, i, k, p.room(recv))
 		}
 		chosen := fmt.Sprintf("\t\t\t\tchoice%d = %d\n", i, k)
-		start, end := childCases(b.child, i, k, test, chosen, fns[k], fmt.Sprintf("c%db%d", i, k), undecided, anyType)
+		start, end := childCases(b.child, i, k, test, chosen, fns[k], recv, undecided, anyType)
 		s.WriteString(start)
 		e.WriteString(end)
 	}
@@ -4057,19 +4078,21 @@ func (h heldSequence) complete(whole int, undecided string) string {
 // is matched to an alternative by childCases, its field that of the variable
 // bi, of the i-th branch struct, an anyTypeChild's value of the raw-content
 // struct anyType. The index particle is -1 before the first child; a child
-// matching alternative i is admitted where particle is -1, or is i and
-// alternative i is repeated (cvc-accept clause 3 with n 1, §3.8.4.1.2 Choices),
-// and any other child is undecided, which no two alternatives sharing an
-// expanded name makes sound. Where c's heldChoice is repeated, every
-// alternative has {max occurs} 1, an unbounded one flattening the choice
-// (choiceOf) and a bounded one above 1 declined by particleTerms, so each
-// child is one occurrence (cvc-accept clause 3): a child matching any
-// alternative is admitted, its start case first storing the previous
-// occurrence's branch value as branchStore renders it, before the index
-// becomes the child's. Once the document element's end tag is read, particle
-// -1 is undecided unless c's choice is emptiable, the interface, or the
-// slice, then nil, and otherwise branchStore stores bi, i being particle. The
-// values of uses of role idrefIdentity are then tested by idrefTest.
+// matching alternative i is admitted where particle is -1, or is i,
+// alternative i is repeated and its field of bi holds fewer values than its
+// {max occurs} (particle.room; cvc-accept clause 3 with n 1, §3.8.4.1.2
+// Choices, and clause 2.2), and any other child is undecided, which no two
+// alternatives sharing an expanded name makes sound. Where c's heldChoice is
+// repeated, every alternative has {max occurs} 1, since every one
+// particleOccurs admits of {max occurs} above 1, its {min occurs} 0 or 1,
+// repeats and flattens the choice (choiceOf), so each child is one occurrence
+// (cvc-accept clause 3): a child matching any alternative is admitted, its
+// start case first storing the previous occurrence's branch value as
+// branchStore renders it, before the index becomes the child's. Once the
+// document element's end tag is read, particle -1 is undecided unless c's
+// choice is emptiable, the interface, or the slice, then nil, and otherwise
+// branchStore stores bi, i being particle. The values of uses of role
+// idrefIdentity are then tested by idrefTest.
 func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string, anyType string) string {
 	var locals, starts, ends strings.Builder
 	repeated := c.held != nil && c.held.repeated
@@ -4078,14 +4101,14 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string, anyType
 		flush = branchStore(c, "\t\t\t\t")
 	}
 	for i, b := range c.branches {
+		recv := fmt.Sprintf("b%d", i)
 		test := "particle == -1"
-		switch {
+		switch p := b.child.occurrence(); {
 		case repeated:
 			test = ""
-		case b.child.occurrence().repeated():
-			test = fmt.Sprintf("(particle == -1 || particle == %d)", i)
+		case p.repeated():
+			test = fmt.Sprintf("(particle == -1 || particle == %d%s)", i, p.room(recv))
 		}
-		recv := fmt.Sprintf("b%d", i)
 		start, end := childCases(b.child, i, i, test, flush, particles[i], recv, entryUndecided, anyType)
 		starts.WriteString(start)
 		ends.WriteString(end)
@@ -7007,10 +7030,12 @@ func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, *heldSequence, f
 // type's particles empty; one "# Particles" flattens on
 // SequenceNestedFlattened; and any other, held by its occurrence as a pointer
 // or a slice of a struct of its own or the bare interface of an optional
-// choice, on SequenceNestedHeld. Its error is ParticleHold's or
-// particleTerms'. ParticleHold is asked only of a particle inside a spliced
-// one, never inside a Flattened one, which its doc requires. The model group
-// term is a closed sum, so the assertion is STYLE T2's sealed-sum exception.
+// choice, on SequenceNestedHeld, one of {max occurs} other than 1 among them,
+// which ParticleHold neither splices nor answers OnceChoice for. Its error is
+// ParticleHold's or particleTerms'. ParticleHold is asked only of a particle
+// inside a spliced one, never inside a Flattened one, which its doc requires.
+// The model group term is a closed sum, so the assertion is STYLE T2's
+// sealed-sum exception.
 func (e *emitter) sequenceTerms(particles []xsd.Particle, ahead []xsd.QName) ([]contentTerm, fastdecline.Condition, error) {
 	own := func(occurs xsd.Occurs) xsd.Occurs { return occurs }
 	var terms []contentTerm
@@ -7123,16 +7148,14 @@ func (e *emitter) choiceOf(t xsd.ComplexType) ([]sequenceTerm, fastdecline.Condi
 }
 
 // particleOccurs returns the zero Condition where p, a particle of a
-// sequence or a choice, has {min occurs} 0 or 1 and {max occurs} 1 or
-// unbounded, and otherwise ParticleMinOccurs or ParticleMaxOccurs, the first
-// test it fails, {min occurs} tested first.
+// sequence or a choice, has {min occurs} 0 or 1, whatever its {max occurs},
+// and ParticleMinOccurs otherwise. An element particle of {max occurs} a
+// number above 1 gets the field "# Particles" gives it, whose run each decode
+// function's index rule counts (particleSource); a model group or wildcard
+// particle of such a {max occurs} declines on a later test.
 func particleOccurs(p xsd.Particle) fastdecline.Condition {
-	occurs := p.Occurs()
-	if occurs.Min() > 1 {
+	if p.Occurs().Min() > 1 {
 		return fastdecline.ParticleMinOccurs
-	}
-	if upper, bounded := occurs.Max(); bounded && upper != 1 {
-		return fastdecline.ParticleMaxOccurs
 	}
 	return 0
 }
