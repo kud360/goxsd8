@@ -95,20 +95,20 @@ const (
 //     homonymous one, because a derived minInclusive can undercut the base's
 //     minExclusive without ever touching the base's minInclusive. The same
 //     cross-check rejects a derived bound {value} that a base bound, enumeration,
-//     totalDigits, fractionDigits or explicitTimezone facet excludes from the
-//     {base type definition}'s value space (§4.3.7.2–§4.3.10.2, checkBoundAgainstBase)
-//     and, over a base whose {primitive type definition} is xs:decimal, one no lexical
-//     form of which matches every base pattern step (§4.3.4), save an own maxExclusive
-//     (minExclusive) equal to the base's same-kind {value}, which §4.3.8/§4.3.9 admit in
-//     its place. It charges cos-st-restricts clause 1.3.2 for it, except where a base
-//     bound's exclusion already violates the derived facet's valid-restriction SCC
-//     above, which is charged instead. GAP(value): over such a base, pattern steps whose
-//     conjunction is too large to search are not decided, and a {value} only they exclude
-//     is accepted (#4828). GAP(value): over such a base, a pattern step one of whose
-//     members regex.Translate refuses is not decided, and a {value} only it excludes is
-//     accepted (#1474). A bound {value}, own or in the base's {facets},
-//     that the base's mapping cannot parse at all is charged cos-st-restricts clause
-//     1.3.2 against that facet.
+//     totalDigits, fractionDigits, explicitTimezone or maxScale facet excludes
+//     from the {base type definition}'s value space (§4.3.7.2–§4.3.10.2,
+//     checkBoundAgainstBase) and, over a base whose {primitive type definition} is
+//     xs:decimal, one no lexical form of which matches every base pattern step (§4.3.4),
+//     save an own maxExclusive (minExclusive) equal to the base's same-kind {value},
+//     which §4.3.8/§4.3.9 admit in its place. It charges cos-st-restricts clause 1.3.2
+//     for it, except where a base bound's exclusion already violates the derived facet's
+//     valid-restriction SCC above, which is charged instead. GAP(value): over such a
+//     base, pattern steps whose conjunction is too large to search are not decided, and a
+//     {value} only they exclude is accepted (#4828). GAP(value): over such a base, a
+//     pattern step one of whose members regex.Translate refuses is not decided, and a
+//     {value} only it excludes is accepted (#1474). A bound {value}, own or in the base's
+//     {facets}, that the base's mapping cannot parse at all is charged cos-st-restricts
+//     clause 1.3.2 against that facet.
 //   - enumeration valid restriction (§4.3.5.5): every member of a derived
 //     enumeration facet's {value} must be in the ·value space· of the {base type
 //     definition}.
@@ -416,16 +416,16 @@ func (rc restrictionCheck) checkBoundAgainstBase(b Backend, r xsd.TypeResolver, 
 // checkBoundInBaseFacets is the half of CheckFacetRestriction's bound
 // cross-check that the base's non-bound facets decide. Each value facet
 // baseValueFacet builds restricts the value space directly (§4.3.5,
-// §4.3.11–§4.3.12, §4.3.14), so it is asked its own checkValue of ownV, the
-// {value} already parsed through the pass's mapping. A pattern facet restricts
-// it through the lexical space (§4.3.4), so patternForms asks it of the
-// {value} after the pass's whiteSpace, together with every earlier pattern
-// step. baseEff is the base's {facets} in EffectiveFacets order, so the first
-// excluding facet is the one charged (STYLE D2). The base's bound facets are
-// checkBoundAgainstBase's, its whiteSpace facet is the pass's whiteSpace,
-// already applied to the {value} ownV was parsed from, and
-// cos-applicable-facets admits no length facet on a primitive that admits a
-// bound facet.
+// §4.3.11–§4.3.12, §4.3.14, cvc-maxScale-valid), so it is asked its own
+// checkValue of ownV, the {value} already parsed through the pass's mapping.
+// A pattern facet restricts it through the lexical space (§4.3.4), so
+// patternForms asks it of the {value} after the pass's whiteSpace, together
+// with every earlier pattern step. baseEff is the base's {facets} in
+// EffectiveFacets order, so the first excluding facet is the one charged
+// (STYLE D2). The base's bound facets are checkBoundAgainstBase's, its
+// whiteSpace facet is the pass's whiteSpace, already applied to the {value}
+// ownV was parsed from, and cos-applicable-facets admits no length facet on a
+// primitive that admits a bound facet.
 //
 // A facet that cannot be built is skipped, never charged against owner's
 // {value} (STYLE E2): its constructor's error is the base's own malformed
@@ -449,15 +449,14 @@ func (rc restrictionCheck) checkBoundAgainstBase(b Backend, r xsd.TypeResolver, 
 // {value} only it excludes is accepted (#4828). GAP(value): the base's assertions
 // facets restrict it (§4.3.13), and no XPath engine is held here, so they are
 // never evaluated and a {value} only a base assertion excludes is accepted
-// (#1042). GAP(value): a precisionDecimal base's maxScale and minScale facets
-// restrict it (xsd-precisionDecimal.md cvc-maxScale-valid, cvc-minScale-valid),
-// and they are never built, so a {value} only one of them excludes is accepted
-// (#4784). The value all of them withhold is this function's error, read only by
-// checkBoundAgainstBase, then checkBoundRestrictions, then CheckFacetRestriction,
-// whose one non-test caller is builtin's checkSimpleTypeRestriction, the
-// xsd.SimpleTypeRestrictionChecker xsd's finalize charges on an error PRESENT, so
-// each withholding can only cost a schema rejection and the direction is
-// fail-open.
+// (#1042). GAP(value): the base's facets are asked one at a time, so a {value}
+// each of whose base facets some equal value passes, though no one equal value
+// passes them all, is accepted (#4843). The value all of them withhold is this
+// function's error, read only by checkBoundAgainstBase, then
+// checkBoundRestrictions, then CheckFacetRestriction, whose one non-test caller
+// is builtin's checkSimpleTypeRestriction, the xsd.SimpleTypeRestrictionChecker
+// xsd's finalize charges on an error PRESENT, so each withholding can only cost a
+// schema rejection and the direction is fail-open.
 func (rc restrictionCheck) checkBoundInBaseFacets(b Backend, r xsd.TypeResolver, baseEff []xsd.EffectiveFacet, own xsd.Facet, ownV Ordered) error {
 	normalized := boundLexical(own)
 	if rc.whiteSpace != 0 {
@@ -489,10 +488,12 @@ func (rc restrictionCheck) checkBoundInBaseFacets(b Backend, r xsd.TypeResolver,
 	return nil
 }
 
-// baseValueFacet builds baseEff[i] as compile builds it, when it is an
-// enumeration, totalDigits, fractionDigits or explicitTimezone facet. It
-// answers false for any other kind and for a facet that cannot be built, which
-// checkBoundInBaseFacets' doc states the reason to skip.
+// baseValueFacet builds baseEff[i] as compile builds it, save a maxScale
+// facet, built as leastScaleFacet, when its kind is one of the base facets
+// CheckFacetRestriction's bound bullet names that neither bounds nor patterns
+// the value space. It answers false for any other kind and for a facet that
+// cannot be built, which checkBoundInBaseFacets' doc states the reason to
+// skip.
 func (rc restrictionCheck) baseValueFacet(b Backend, r xsd.TypeResolver, baseEff []xsd.EffectiveFacet, i int) (valueFacet, bool) {
 	var vf valueFacet
 	var err error
@@ -504,10 +505,47 @@ func (rc restrictionCheck) baseValueFacet(b Backend, r xsd.TypeResolver, baseEff
 		vf, err = newDigitsFacet(f)
 	case xsd.FacetExplicitTimezone:
 		vf, err = newExplicitTimezoneFacet(f)
+	case xsd.FacetMaxScale:
+		vf, err = newLeastScaleFacet(f)
 	default:
 		return nil, false
 	}
 	return vf, err == nil
+}
+
+// leastScaleFacet is a base maxScale facet as checkBoundInBaseFacets asks it
+// of a bound {value}: of the least ·scale· LeastScaled reports, never of the
+// {value}'s own, since §4.3.7.2–§4.3.10.2 ask for an equal value. A {value} for
+// which none is least passes: a zero and the infinities have an equal value
+// that cvc-maxScale-valid admits, and NaN, equal to no value, is not maxScale's
+// to exclude. One that is not LeastScaled passes, as LeastScaled's doc states.
+type leastScaleFacet struct {
+	limit integerLiteral
+}
+
+// newLeastScaleFacet reads a maxScale facet's {value} as newScaleFacet does.
+func newLeastScaleFacet(f xsd.Facet) (leastScaleFacet, error) {
+	n, err := facetInt(f, ruleCvcMaxScaleValid)
+	if err != nil {
+		return leastScaleFacet{}, err
+	}
+	return leastScaleFacet{limit: n}, nil
+}
+
+func (lf leastScaleFacet) checkValue(c checked) error {
+	ls, ok := c.v.(LeastScaled)
+	if !ok {
+		return nil
+	}
+	least, ok := ls.LeastScale()
+	if !ok {
+		return nil
+	}
+	if lf.limit.cmpBig(least) < 0 {
+		return xsderr.New(ruleCvcMaxScaleValid, xsderr.Loc{},
+			"%q equals no value whose scale is at most %s, the maxScale facet's {value}, but cvc-maxScale-valid clause 1 admits only such a value", c.normalized, lf.limit)
+	}
+	return nil
 }
 
 // boundLimit parses a bound facet's single {value} through the pass's mapping
