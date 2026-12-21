@@ -92,7 +92,7 @@ The smaller open slices are #4801 (`fieldNode`, 25), #4816 (13 + 9), #4748, #475
 
 **`go tool wipsurvey`, fed by `go tool issuefeed`** (`rows 4851 distinct 4851 min 1 max 4851 no gaps`), on a whole-history checkout. Every `wip/issue-<N>` of the window's eight landings was deleted at merge.
 
-- **LIVE at the survey:** `wip/issue-4747`. #4747 then landed as `9f65e219` (PR #4853) during this pass. Every figure in this section is at `126c36f4`, before that landing, and #4747's post-land pass is owed.
+- **LIVE at the survey:** `wip/issue-4747`. #4747 then landed as `9f65e219` (PR #4853) during this pass. Every figure in this section is at `126c36f4`, before that landing.
 - **RETIRED, deletable now:** `wip/issue-2013`, `wip/issue-2332`, `wip/issue-2696`, `wip/issue-2699`, `wip/issue-2722`, `wip/issue-2896`, `wip/issue-2899`, `wip/issue-3577`, `wip/issue-3619`, `wip/issue-3688`, `wip/issue-4093`, `wip/issue-4161`, `wip/issue-4274` and `wip/issue-4398`. Each one's issue is closed. #4398 was closed `not_planned`, so its one commit is unlanded by decision.
 - **BLOCKED:** `wip/issue-2081`, a parked grounding with no code, and `wip/issue-3477`, which holds the claim commit alone. Both wait on the owner's PRINCIPLES 25 ruling.
 - **Deletable now, superseded passes:** `meta/backlog-2026-10-01-b` (1 ahead) and `meta/backlog-20261013-0808` (2 ahead). `wipsurvey` prints each as `STRANDED PASS`, which is #4155. `git log origin/main --since=<tip date> --grep='^meta: backlog'` prints 83 and 65 landed passes. `meta/backlog-20261217-1405` is gone. `meta/backlog-20261221-1405` is this pass's claim, which the survey also prints as `STRANDED PASS`.
