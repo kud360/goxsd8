@@ -631,14 +631,20 @@ const refusedString = `<xs:restriction base="xs:string"><xs:pattern value="\d{0,
 // qname, of a sequence of one xs:QName a, over a, whose Go type, xs:QName's
 // datatype struct, no stage keys on; beside, of a sequence of a boolean a and
 // a repeated boolean b, over a, b unselected; key self and key qname, self
-// and qname under a key; and keyref no target, of a sequence of a boolean a,
-// a key over a and a keyref to it over @x, which o has not, so that the
-// keyref has no target and tests nothing. Each fails where admissible
-// declines a unique or a key, keyref no target also where uniqueStageOf gives
-// a keyref of no target a keyrefStage, qname and key qname also where
-// uniqueStageOf tests a member's Go type for at most one target, and beside
-// also where uniqueStageOf emits a stage for at most one target, which no
-// simple root's DecodeN renders, and where fieldNode counts a repeated
+// and qname under a key; keyref no target, of a sequence of a boolean a, a
+// key over a and a keyref to it over @x, which o has not, so that the keyref
+// has no target and tests nothing; and keyref no target mixed, of a sequence
+// of booleans a and a2 and of a repeated b, whose @x is an xs:int, and a
+// repeated c, whose @x is an xs:string, a key over a and a2 and a keyref to
+// it over b|c's @x and @y, which neither has, so that the keyref has no
+// target though the @x nodes it selects are of two leaf types. Each fails
+// where admissible declines a unique or a key, both keyref rows also where
+// uniqueStageOf gives a keyref of no target a keyrefStage, keyref no target
+// mixed also where it tests a keyref's leaf types as a unique's where a
+// document can hold two of its selected elements, qname and key qname also
+// where uniqueStageOf tests a member's Go type for at most one target, and
+// beside also where uniqueStageOf emits a stage for at most one target, which
+// no simple root's DecodeN renders, and where fieldNode counts a repeated
 // particle it selects no node at as one it does.
 func TestEmitFastUniqueSelf(t *testing.T) {
 	for _, tc := range []struct{ name, body string }{
@@ -648,6 +654,7 @@ func TestEmitFastUniqueSelf(t *testing.T) {
 		{"key self", `<xs:element name="o" type="xs:boolean"><xs:key name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:key></xs:element>`},
 		{"key qname", `<xs:element name="o"><xs:complexType><xs:sequence><xs:element name="a" type="xs:QName"/></xs:sequence></xs:complexType><xs:key name="u"><xs:selector xpath="."/><xs:field xpath="a"/></xs:key></xs:element>`},
 		{"keyref no target", `<xs:element name="o"><xs:complexType><xs:sequence><xs:element name="a" type="xs:boolean"/></xs:sequence></xs:complexType><xs:key name="u"><xs:selector xpath="."/><xs:field xpath="a"/></xs:key><xs:keyref name="r" refer="u"><xs:selector xpath="."/><xs:field xpath="@x"/></xs:keyref></xs:element>`},
+		{"keyref no target mixed", `<xs:complexType name="BT"><xs:attribute name="x" type="xs:int"/></xs:complexType><xs:complexType name="CT"><xs:attribute name="x" type="xs:string"/></xs:complexType><xs:element name="o"><xs:complexType><xs:sequence><xs:element name="a" type="xs:boolean"/><xs:element name="a2" type="xs:boolean"/><xs:element name="b" type="BT" maxOccurs="unbounded"/><xs:element name="c" type="CT" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:key name="u"><xs:selector xpath="."/><xs:field xpath="a"/><xs:field xpath="a2"/></xs:key><xs:keyref name="r" refer="u"><xs:selector xpath="b|c"/><xs:field xpath="@x"/><xs:field xpath="@y"/></xs:keyref></xs:element>`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)

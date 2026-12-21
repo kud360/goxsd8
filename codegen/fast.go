@@ -5821,11 +5821,13 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueS
 	if root.holdsRaw() {
 		return nil, fastdecline.UniqueRawContent
 	}
-	// stages holds each member's stage, a keyref's its targets alone; leaves,
-	// per member and per {fields} member, the leaf of each node it selects at
-	// some target; and many, per member, whether a document can hold two
-	// targets, a member of the qualified node set or not.
-	stages := make([]uniqueStage, len(ics))
+	// targets holds each member's targets; stages, each unique's and key's
+	// stage, nil of a keyref, which has none of its own; leaves, per member
+	// and per {fields} member, the leaf of each node it selects at some
+	// target; and many, per member, whether a document can hold two targets, a
+	// member of the qualified node set or not.
+	targets := make([][]uniqueTarget, len(ics))
+	stages := make([]*uniqueStage, len(ics))
 	leaves := make([][][]*leafStages, len(ics))
 	many := make([]bool, len(ics))
 	for i, ic := range ics {
@@ -5846,7 +5848,6 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueS
 		// holds, declined once every target has passed fieldNode.
 		leaves[i] = make([][]*leafStages, len(fields))
 		sites, held := 0, false
-		stage := uniqueStage{ic: ic}
 		for _, t := range selections(sel, root) {
 			if !t.sel.SelectsElement() {
 				continue
@@ -5866,7 +5867,7 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueS
 				target.fields = append(target.fields, node)
 			}
 			if target.full(ic) {
-				stage.targets = append(stage.targets, target)
+				targets[i] = append(targets[i], target)
 				continue
 			}
 			if !isKey(ic) {
@@ -5876,25 +5877,25 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueS
 			// no node, leaves no document valid (clause 4.2.1), and its punt
 			// would leave every statement after it unreachable.
 			held = held || target.opening() < 0
-			stage.targets = append(stage.targets, target)
+			targets[i] = append(targets[i], target)
 		}
 		if held {
 			return nil, fastdecline.UniqueKeyHeldShort
 		}
-		stages[i] = stage
 		for j := range i + 1 {
 			if refers[j] >= 0 || last[j] != i {
 				continue
 			}
 			// population holds, per {fields} member, the leaves of j's nodes
 			// and then those of each keyref with a target referring to j.
-			u := &stages[j]
+			u := &uniqueStage{ic: ics[j], targets: targets[j]}
+			stages[j] = u
 			population := slices.Clone(leaves[j])
 			for r, k := range refers {
-				if k != j || len(stages[r].targets) == 0 {
+				if k != j || len(targets[r]) == 0 {
 					continue
 				}
-				u.keyrefs = append(u.keyrefs, keyrefStage{ic: ics[r], targets: stages[r].targets})
+				u.keyrefs = append(u.keyrefs, keyrefStage{ic: ics[r], targets: targets[r]})
 				for f := range population {
 					population[f] = append(slices.Clone(population[f]), leaves[r][f]...)
 				}
@@ -5932,12 +5933,13 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueS
 			}
 		}
 	}
-	// A keyref's own stage is kept by neither test: it has no keyrefs, its
-	// targets are all full, it is no key, and its members are nil.
 	var out []uniqueStage
 	for _, u := range stages {
-		if len(u.keyrefs) > 0 || slices.ContainsFunc(u.targets, func(t uniqueTarget) bool { return t.tests(u) }) {
-			out = append(out, u)
+		if u == nil {
+			continue
+		}
+		if len(u.keyrefs) > 0 || slices.ContainsFunc(u.targets, func(t uniqueTarget) bool { return t.tests(*u) }) {
+			out = append(out, *u)
 		}
 	}
 	return out, 0
