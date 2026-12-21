@@ -1664,14 +1664,14 @@ type nestedChild struct {
 func (nestedChild) isContentParticle() {}
 func (nestedChild) isElementChild()    {}
 
-// site answers c's complex element, of its nestedVariety's uses, its
-// children each of a nestedContent's particles' site. elementOnly.site
-// declines a c whose nestedContent is held on UniqueNestedHeld before it asks
-// c's site, since each particle's site reads the particle's own occurrence
-// alone. nestedVariety is a closed sum, so the assertion is STYLE T2's
-// sealed-sum exception.
+// site answers c's complex element, of its nestedVariety's uses and
+// attributeWildcard, its children each of a nestedContent's particles' site.
+// elementOnly.site declines a c whose nestedContent is held on
+// UniqueNestedHeld before it asks c's site, since each particle's site reads
+// the particle's own occurrence alone. nestedVariety is a closed sum, so the
+// assertion is STYLE T2's sealed-sum exception.
 func (c nestedChild) site() elementSite {
-	s := elementSite{particle: c.particle, complex: true, uses: c.nested.attributeUses()}
+	s := elementSite{particle: c.particle, complex: true, uses: c.nested.attributeUses(), wildcard: c.nested.attributeWildcard() != nil}
 	if n, isContent := c.nested.(nestedContent); isContent {
 		for _, p := range n.children {
 			s.children = append(s.children, p.site())
@@ -1684,11 +1684,13 @@ func (c nestedChild) site() elementSite {
 // {content type}'s {variety} (§3.4.1): a nestedContent, element-only, or a
 // nestedEmpty, empty, sealed by isNestedVariety, the sealed sum STYLE T2
 // allows a schema-closed set. structName is the Go type the walk emitted for
-// the type, and attributeUses its {attribute uses} in that order, nil where it
-// has none.
+// the type, attributeUses its {attribute uses} in that order, nil where it
+// has none, and attributeWildcard its {attribute wildcard}, nil where it has
+// none, its field the last field of structName's struct.
 type nestedVariety interface {
 	structName() string
 	attributeUses() []attributeUse
+	attributeWildcard() *attributeWildcard
 	isNestedVariety()
 }
 
@@ -1697,19 +1699,23 @@ type nestedVariety interface {
 // seam" admits for a nested child: name, the Go type the walk emitted for it,
 // children, its particles in {particles} order, each a nestedParticle, never
 // empty, no two sharing an expanded name, uses, its {attribute uses} in that
-// order, nil where it has none, and held, how its struct holds its content
-// sequence where "# Particles" neither splices nor flattens it, nil where it
-// splices it, children's fields then S's. Only nestedChildOf constructs one.
+// order, nil where it has none, wildcard, its {attribute wildcard}, nil where
+// it has none, its field the last of name's struct, never of S's, and held,
+// how its struct holds its content sequence where "# Particles" neither
+// splices nor flattens it, nil where it splices it, children's fields then
+// S's. Only nestedChildOf constructs one.
 type nestedContent struct {
 	name     string
 	children []nestedParticle
 	uses     []attributeUse
+	wildcard *attributeWildcard
 	held     *heldOccurrence
 }
 
-func (c nestedContent) structName() string            { return c.name }
-func (c nestedContent) attributeUses() []attributeUse { return c.uses }
-func (nestedContent) isNestedVariety()                {}
+func (c nestedContent) structName() string                    { return c.name }
+func (c nestedContent) attributeUses() []attributeUse         { return c.uses }
+func (c nestedContent) attributeWildcard() *attributeWildcard { return c.wildcard }
+func (nestedContent) isNestedVariety()                        {}
 
 // particles returns c's children as contentParticle values, in order, which
 // particleSource and childFunctions read as they read a document element's.
@@ -1727,18 +1733,21 @@ func (c nestedContent) holder() string {
 // nestedEmpty is the content of a nestedChild's governing type, a complex
 // type of empty content ({variety} empty, §3.4.1) in the shape the package
 // doc's "# The Emitter seam" admits for a nested child: name, the Go type the
-// walk emitted for it, and uses, its {attribute uses} in that order, nil where
-// it has none. Only nestedChildOf constructs one. It holds its uses as a field
+// walk emitted for it, uses, its {attribute uses} in that order, nil where it
+// has none, and wildcard, its {attribute wildcard}, nil where it has none.
+// Only nestedChildOf constructs one. It holds its uses and wildcard as fields
 // and embeds no emptyContent, whose isEntryContent would make it a document
 // element's content.
 type nestedEmpty struct {
-	name string
-	uses []attributeUse
+	name     string
+	uses     []attributeUse
+	wildcard *attributeWildcard
 }
 
-func (c nestedEmpty) structName() string            { return c.name }
-func (c nestedEmpty) attributeUses() []attributeUse { return c.uses }
-func (nestedEmpty) isNestedVariety()                {}
+func (c nestedEmpty) structName() string                    { return c.name }
+func (c nestedEmpty) attributeUses() []attributeUse         { return c.uses }
+func (c nestedEmpty) attributeWildcard() *attributeWildcard { return c.wildcard }
+func (nestedEmpty) isNestedVariety()                        {}
 
 func (elementOnly) isEntryContent() {}
 
@@ -1763,11 +1772,14 @@ func (c elementOnly) rawHolders(n string) []string {
 // childHolders returns, for each of children, the particles of a struct
 // holder, in order: holder and its goType for an anyTypeChild, whose field
 // holds values of the raw-content struct AnyType, converted to goType; for a
-// nestedChild whose nestedVariety is a nestedContent, childHolders' names for
-// that content's particles, held by its holder; and, for a choiceSlot,
-// childHolders' names for each alternative, held by its branch struct.
-// contentParticle and nestedVariety are closed sums, so the switch and the
-// assertion are STYLE T2's sealed-sum exception.
+// nestedChild, its nestedVariety's structName where that variety has an
+// attributeWildcard, whose field holds values of the raw-content struct the
+// walk named for an attribute, followed, where the variety is a
+// nestedContent, by childHolders' names for that content's particles, held by
+// its holder; and, for a choiceSlot, childHolders' names for each
+// alternative, held by its branch struct. contentParticle and nestedVariety
+// are closed sums, so the switch and the assertion are STYLE T2's sealed-sum
+// exception.
 func childHolders(children []contentParticle, holder string) []string {
 	var holders []string
 	for _, c := range children {
@@ -1775,6 +1787,9 @@ func childHolders(children []contentParticle, holder string) []string {
 		case anyTypeChild:
 			holders = append(holders, holder, c.goType)
 		case nestedChild:
+			if c.nested.attributeWildcard() != nil {
+				holders = append(holders, c.nested.structName())
+			}
 			if n, isContent := c.nested.(nestedContent); isContent {
 				holders = append(holders, childHolders(n.particles(), n.holder())...)
 			}
@@ -1819,11 +1834,10 @@ func (c elementOnly) site(name xsd.QName) (elementSite, fastdecline.Condition) {
 
 // reached returns, as DecodeN calls them, the function of each of c's uses'
 // leaves, then of each of its attributeWildcard's matches' leaves, then
-// of each particle's, a nestedContent's particles' before its uses', and
-// then, where appends gives f an AppendN, the EmitAppend function of its
-// attribute use's leaf and then of its particle's, each where it carries one:
-// a leaf of target string carries none, and AppendN calls its Emit function,
-// reached already.
+// of each particle's, as childFunctions lists them, and then, where appends
+// gives f an AppendN, the EmitAppend function of its attribute use's leaf and
+// then of its particle's, each where it carries one: a leaf of target string
+// carries none, and AppendN calls its Emit function, reached already.
 func (c elementOnly) reached(f fastFunc) []function {
 	fns := childFunctions(append(usesFunctions(c.uses), c.wildcard.functions()...), c.content.particles())
 	child, attr, ok := f.appends(c)
@@ -1841,10 +1855,10 @@ func (c elementOnly) reached(f fastFunc) []function {
 // childFunctions returns fns followed by the function of each of children's
 // leaves, as a decode function calls them: a leafChild's own, a unionChild's
 // variants' in basic-member order, none of an anyTypeChild's, a nestedChild's
-// nestedContent's particles' before its uses', and a choiceSlot's
-// alternatives' in {particles} order. contentParticle and nestedVariety are
-// closed sums, so the switch and the assertion are STYLE T2's sealed-sum
-// exception.
+// nestedContent's particles' before its uses', and its uses' before its
+// attributeWildcard's matches', and a choiceSlot's alternatives' in
+// {particles} order. contentParticle and nestedVariety are closed sums, so
+// the switch and the assertion are STYLE T2's sealed-sum exception.
 func childFunctions(fns []function, children []contentParticle) []function {
 	for _, p := range children {
 		switch p := p.(type) {
@@ -1857,6 +1871,7 @@ func childFunctions(fns []function, children []contentParticle) []function {
 				fns = childFunctions(fns, n.particles())
 			}
 			fns = append(fns, usesFunctions(p.nested.attributeUses())...)
+			fns = append(fns, p.nested.attributeWildcard().functions()...)
 		case choiceSlot:
 			fns = childFunctions(fns, branchChildren(p.branches))
 		}
@@ -1961,15 +1976,15 @@ func (c emptyContent) reached(fastFunc) []function {
 	return append(usesFunctions(c.uses), c.wildcard.functions()...)
 }
 
-// attributeWildcard is an emptyContent's or an elementOnly's {attribute
-// wildcard} (§3.4.1) as its DecodeN decides an attribute no attribute use
-// claims: field, the last field of the struct the walk emitted for the
-// type, a slice of the raw-content struct the walk named for an
-// attribute; refused, the expanded names the DecodeN leaves undecided
-// whatever their namespace, and matches, those whose value it checks
-// before it holds it, each in the order attributeWildcardOf lists them, so
-// no name is in both; and namespaces, the test of every other name. Only
-// attributeWildcardOf constructs one.
+// attributeWildcard is an emptyContent's, an elementOnly's or a
+// nestedVariety's {attribute wildcard} (§3.4.1) as its decode function
+// decides an attribute no attribute use claims: field, the last field of the
+// struct the walk emitted for the type, a slice of the raw-content struct the
+// walk named for an attribute; refused, the expanded names the decode
+// function leaves undecided whatever their namespace, and matches, those
+// whose value it checks before it holds it, each in the order
+// attributeWildcardOf lists them, so no name is in both; and namespaces, the
+// test of every other name. Only attributeWildcardOf constructs one.
 type attributeWildcard struct {
 	field      string
 	refused    []xsd.QName
@@ -3571,9 +3586,9 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		switch c := c.(type) {
 		case nestedContent:
 			particles := particleFunctions(c.particles(), c.name)
-			body = c.source(useFunctions(c.uses, c.name), particles, raw.anyType)
+			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), particles, raw.attribute, raw.anyType)
 		case nestedEmpty:
-			body = c.source(useFunctions(c.uses, c.name))
+			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), raw.attribute)
 		}
 		name, fresh := allocate(body, "decode"+c.structName())
 		if fresh {
@@ -4157,8 +4172,9 @@ func (c choiceSlot) cases(i int, follows string, fns []string, undecided, anyTyp
 // undecided element returning undecided: start, the case of the switch on a
 // start tag n read at depth 1 admitting a child for c where test, a Go boolean
 // over the index variable particle, holds, whatever the index where test is
-// "", by admitted with c's expanded name and, for a nestedChild, its type's
-// attribute uses, or, for an anyTypeChild, by its expanded name alone,
+// "", by startAdmits with c's expanded name and, for a nestedChild, its type's
+// attribute uses, open where its type has an attributeWildcard, whose decode
+// function then tests its attributes, and, for an anyTypeChild, open,
 // rawContent testing its attributes, running opens, statements rendered ahead
 // of the rest, "" for none, setting particle to i and, for an anyTypeChild or a
 // nestedChild, setting the field to what fn, called on the Reader r and n,
@@ -4178,7 +4194,7 @@ func childCases(c elementChild, i, label int, test, opens, fn, recv, undecided, 
 	}
 	// leaf is the start case of a child whose character content an end case
 	// maps, a leafChild's or a unionChild's.
-	leaf := fmt.Sprintf("\t\t\tcase %s && admitted(n, %q, %q):\n%s\t\t\t\tparticle = %d\n", guard, p.name.Space, p.name.Local, opens, i)
+	leaf := fmt.Sprintf("\t\t\tcase %s && %s:\n%s\t\t\t\tparticle = %d\n", guard, startAdmits(p.name, nil, false), opens, i)
 	switch c := c.(type) {
 	case leafChild:
 		start = leaf
@@ -4187,9 +4203,9 @@ func childCases(c elementChild, i, label int, test, opens, fn, recv, undecided, 
 		start = leaf
 		end = fmt.Sprintf("\t\t\tcase %d:\n\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n", label, fn, undecided, c.assign(recv))
 	case anyTypeChild:
-		start = fmt.Sprintf("\t\t\tcase %s && n.Name().Space() == %q && n.Name().Local() == %q:\n%s\t\t\t\tparticle = %d\n\t\t\t\ts, ok := %s(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n\t\t\t\tcontinue\n", guard, p.name.Space, p.name.Local, opens, i, fn, undecided, c.assign(recv, anyType))
+		start = fmt.Sprintf("\t\t\tcase %s && %s:\n%s\t\t\t\tparticle = %d\n\t\t\t\ts, ok := %s(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n\t\t\t\tcontinue\n", guard, startAdmits(p.name, nil, true), opens, i, fn, undecided, c.assign(recv, anyType))
 	case nestedChild:
-		start = fmt.Sprintf("\t\t\tcase %s && admitted(n, %q, %q%s):\n%s\t\t\t\tparticle = %d\n\t\t\t\ts, ok := %s(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n\t\t\t\tcontinue\n", guard, p.name.Space, p.name.Local, useNames(c.nested.attributeUses()), opens, i, fn, undecided, p.assign(recv, "s"))
+		start = fmt.Sprintf("\t\t\tcase %s && %s:\n%s\t\t\t\tparticle = %d\n\t\t\t\ts, ok := %s(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n\t\t\t\tcontinue\n", guard, startAdmits(p.name, c.nested.attributeUses(), c.nested.attributeWildcard() != nil), opens, i, fn, undecided, p.assign(recv, "s"))
 	}
 	return start, end
 }
@@ -4329,7 +4345,7 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string, anyType
 	if c.held != nil && c.held.emptiable {
 		complete = ""
 	}
-	buffer, loop := childSwitch("particle", fmt.Sprintf("\t\t\tcase depth == 0 && admitted(n, %q, %q%s):\n%s", f.element.Space, f.element.Local, useNames(c.attributeUses()), startSource(c.attributeUses(), uses, "", entryUndecided))+starts.String(), ends.String(), entryUndecided, scopedChild(branchChildren(c.branches)), true)
+	buffer, loop := childSwitch("particle", fmt.Sprintf("\t\t\tcase depth == 0 && %s:\n%s", startAdmits(f.element, c.attributeUses(), false), startSource(c.attributeUses(), uses, "", entryUndecided))+starts.String(), ends.String(), entryUndecided, scopedChild(branchChildren(c.branches)), true)
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
 	var zero, v %[2]s
@@ -4445,19 +4461,21 @@ func childSwitch(index, starts, ends, undecided string, scoped, descends bool) (
 
 // source renders the parameters, results and body of the decode function of
 // c, a nestedChild's content, whose j-th attribute use's leaf is mapped by
-// uses[j] and whose i-th particle's by particles[i], as elementOnlyEntry's
-// are. Called with the Reader r and the start tag n r has just read, which
-// its caller's admitted admits with c's attribute uses, it reads n's
-// attributes as startSource renders them, then r through n's end tag,
-// matching n's children as particleSource renders it, or heldSource where c
-// is held, the variables it reads declared before the loop as its locals, an
-// anyTypeChild's value of the raw-content struct anyType, and returns ok true
-// with the value those set where it decides the element as the package doc's
-// "# The Emitter seam" states for a nested child, and c's zero value and ok
-// false for every other element, a fault of r's among them; its caller then
-// reads r no further. Its source names no declaration and no caller, so it is
-// the same from every caller.
-func (c nestedContent) source(uses, particles []string, anyType string) string {
+// uses[j], whose attributeWildcard's i-th match's leaf by matches[i], each
+// value of the raw-content struct attribute, and whose i-th particle's by
+// particles[i], as elementOnlyEntry's are. Called with the Reader r and the
+// start tag n r has just read, which its caller's startAdmits admits with c's
+// attribute uses, it reads n's attributes as startSource renders them, with
+// the cases wildcardCases renders for c's attributeWildcard, then r through
+// n's end tag, matching n's children as particleSource renders it, or
+// heldSource where c is held, the variables it reads declared before the loop
+// as its locals, an anyTypeChild's value of the raw-content struct anyType,
+// and returns ok true with the value those set where it decides the element
+// as the package doc's "# The Emitter seam" states for a nested child, and
+// c's zero value and ok false for every other element, a fault of r's among
+// them; its caller then reads r no further. Its source names no declaration
+// and no caller, so it is the same from every caller.
+func (c nestedContent) source(uses, matches, particles []string, attribute, anyType string) string {
 	children := c.particles()
 	locals, starts, ends, complete := particleSource(children, particles, "v", nestedUndecided, anyType)
 	if c.held != nil {
@@ -4481,23 +4499,25 @@ func (c nestedContent) source(uses, particles []string, anyType string) string {
 %[3]s	}
 %[4]s	return v, true
 }
-`, c.name, startSource(c.uses, uses, "", nestedUndecided), loop, complete, buffer, locals)
+`, c.name, startSource(c.uses, uses, wildcardCases(c.wildcard, matches, attribute, nestedUndecided), nestedUndecided), loop, complete, buffer, locals)
 }
 
 // source renders the parameters, results and body of the decode function of
 // c, a nestedChild's content, whose j-th attribute use's leaf is mapped by
-// uses[j], as emptyContentEntry's are. Called with the Reader r and the start
-// tag n r has just read, which its caller's admitted admits with c's
-// attribute uses, it reads n's attributes as startSource renders them, then r
-// through n's end tag, testing what n holds as emptyContentEntry tests what
-// its document element holds, and returns ok true with the value startSource
-// sets where it decides the element as the package doc's "# The Emitter seam"
-// states for a nested child, and c's zero value and ok false for every other
-// element, a fault of r's among them; its caller then reads r no further. No
-// start tag is admitted inside n, so the first end tag r reads is n's own. Its
-// source names no declaration and no caller, so it is the same from every
-// caller.
-func (c nestedEmpty) source(uses []string) string {
+// uses[j] and whose attributeWildcard's i-th match's leaf by matches[i], each
+// value of the raw-content struct attribute, as emptyContentEntry's are.
+// Called with the Reader r and the start tag n r has just read, which its
+// caller's startAdmits admits with c's attribute uses, it reads n's
+// attributes as startSource renders them, with the cases wildcardCases
+// renders for c's attributeWildcard, then r through n's end tag, testing what
+// n holds as emptyContentEntry tests what its document element holds, and
+// returns ok true with the value startSource sets where it decides the element
+// as the package doc's "# The Emitter seam" states for a nested child, and c's
+// zero value and ok false for every other element, a fault of r's among them;
+// its caller then reads r no further. No start tag is admitted inside n, so
+// the first end tag r reads is n's own. Its source names no declaration and no
+// caller, so it is the same from every caller.
+func (c nestedEmpty) source(uses, matches []string, attribute string) string {
 	return fmt.Sprintf(`(r *xmltree.Reader, n *xmltree.StartElement) (%[1]s, bool) {
 	var zero, v %[1]s
 %[2]s	for {
@@ -4517,7 +4537,7 @@ func (c nestedEmpty) source(uses []string) string {
 		}
 	}
 }
-`, c.name, startSource(c.uses, uses, "", nestedUndecided))
+`, c.name, startSource(c.uses, uses, wildcardCases(c.wildcard, matches, attribute, nestedUndecided), nestedUndecided))
 }
 
 // nestedHeader renders the doc comment of name, the decode function of a
@@ -4600,7 +4620,7 @@ func (f fastFunc) wildcardEntry(c wildcardContent, attributes []xsd.QName) strin
 	var starts, ends strings.Builder
 	matches := c.matchList()
 	for i, m := range matches {
-		fmt.Fprintf(&starts, "\t\t\tcase depth == 1 && match == -1 && admitted(n, %q, %q):\n\t\t\t\tmatch = %d\n\t\t\t\tv.%s = rawElement(n)\n", m.name.Space, m.name.Local, i, c.holder())
+		fmt.Fprintf(&starts, "\t\t\tcase depth == 1 && match == -1 && %s:\n\t\t\t\tmatch = %d\n\t\t\t\tv.%s = rawElement(n)\n", startAdmits(m.name, nil, false), i, c.holder())
 		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tif _, err := decode%s(content); err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.%s.Content.Text = string(content)\n", i, m.typ, c.holder())
 	}
 	held := ""
@@ -4614,7 +4634,7 @@ func (f fastFunc) wildcardEntry(c wildcardContent, attributes []xsd.QName) strin
 		starts.WriteString(rawCase(c.raw, "", len(matches), c.field))
 		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tv.%s.Content.Text = string(content)\n", len(matches), c.field)
 	}
-	buffer, loop := childSwitch("match", fmt.Sprintf("\t\t\tcase depth == 0 && admitted(n, %q, %q):\n", f.element.Space, f.element.Local)+starts.String(), ends.String(), entryUndecided, false, true)
+	buffer, loop := childSwitch("match", fmt.Sprintf("\t\t\tcase depth == 0 && %s:\n", startAdmits(f.element, nil, false))+starts.String(), ends.String(), entryUndecided, false, true)
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
 	var zero, v %[2]s
@@ -4711,24 +4731,33 @@ func useNames(uses []attributeUse) string {
 // startTest renders the test a DecodeN makes of a start tag n read at depth
 // 0, of f's document element, whose type's attribute uses are uses and whose
 // {attribute wildcard} is w, nil where it has none, and the cases its
-// attribute switch takes for w: where w is nil, admitted with f's expanded
-// name and uses' names, and ""; and otherwise the test that n has f's
-// expanded name, leaving each attribute to startSource's switch, and
-// wildcardCases' cases for w, the i-th of its matches' leaves mapped by the
-// function matches[i], each value of the raw-content struct attribute, the
-// case of each undecided attribute returning entryUndecided.
+// attribute switch takes for w: startAdmits' test of f's expanded name and
+// uses, open where w is not nil, and wildcardCases' cases for w, the i-th of
+// its matches' leaves mapped by the function matches[i], each value of the
+// raw-content struct attribute, the case of each undecided attribute
+// returning entryUndecided.
 func (f fastFunc) startTest(uses []attributeUse, w *attributeWildcard, matches []string, attribute string) (start, wildcard string) {
-	if w == nil {
-		return fmt.Sprintf("admitted(n, %q, %q%s)", f.element.Space, f.element.Local, useNames(uses)), ""
+	return startAdmits(f.element, uses, w != nil), wildcardCases(w, matches, attribute, entryUndecided)
+}
+
+// startAdmits renders the test a decode function makes of a start tag n it
+// admits for an element of the expanded name name, of a type whose attribute
+// uses are uses: where open is false, admitted with name and uses' names,
+// which tests n's attributes too; and, where it is true, the element's type
+// having an {attribute wildcard} or being xs:anyType itself, the test that n
+// has name, leaving each attribute to the statements that read n's
+// attributes.
+func startAdmits(name xsd.QName, uses []attributeUse, open bool) string {
+	if !open {
+		return fmt.Sprintf("admitted(n, %q, %q%s)", name.Space, name.Local, useNames(uses))
 	}
-	return fmt.Sprintf("n.Name().Space() == %q && n.Name().Local() == %q", f.element.Space, f.element.Local), wildcardCases(w, matches, attribute, entryUndecided)
+	return fmt.Sprintf("n.Name().Space() == %q && n.Name().Local() == %q", name.Space, name.Local)
 }
 
 // startSource renders the statements a decode function of an element of a
 // complex type whose attribute uses are uses, the j-th's leaf mapped by the
-// function fns[j], runs once admitted admits the element's start tag n, or,
-// for an emptyContent or an elementOnly with an attributeWildcard, once its
-// start tag has the declaration's expanded name, "" where there is no use and
+// function fns[j], runs once startAdmits admits the element's start tag n,
+// open where the type has an attributeWildcard, "" where there is no use and
 // wildcard is "": they match each attribute to a use by expanded name, set
 // that use's field to the value its function maps the attribute's normalized
 // value to, itself where the use is required and a pointer to it otherwise,
@@ -4768,19 +4797,23 @@ func startSource(uses []attributeUse, fns []string, wildcard, undecided string) 
 }
 
 // wildcardCases renders the cases startSource's attribute switch takes, after
-// the uses', for w, an emptyContent's or an elementOnly's attributeWildcard
-// whose field holds values of the raw-content struct attribute:
-// xsi:schemaLocation and xsi:noNamespaceSchemaLocation are passed over and
-// xsi:type, xsi:nil and each of w's refused names return undecided
-// (cvc-complex-type clause 2 sets the four apart), each of w's matches, its
-// value checked by the function the i-th's leaf is mapped by, fns[i], is
-// appended to the field where that function accepts the value (cvc-attribute
-// clause 3) and returns undecided where it rejects it, and any other
-// attribute w's namespace test admits is appended to the field, and one it
-// does not admit returns undecided: each attribute appended is its expanded
-// name and value as the Reader reports them, as codec.Decode holds it, and
-// never what a match's function maps the value to.
+// the uses', for w, an emptyContent's, an elementOnly's or a nestedVariety's
+// attributeWildcard whose field holds values of the raw-content struct
+// attribute, none where w is nil: xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation are passed over and xsi:type, xsi:nil and
+// each of w's refused names return undecided (cvc-complex-type clause 2 sets
+// the four apart), each of w's matches, its value checked by the function the
+// i-th's leaf is mapped by, fns[i], is appended to the field where that
+// function accepts the value (cvc-attribute clause 3) and returns undecided
+// where it rejects it, and any other attribute w's namespace test admits is
+// appended to the field, and one it does not admit returns undecided: each
+// attribute appended is its expanded name and value as the Reader reports
+// them, as codec.Decode holds it, and never what a match's function maps the
+// value to.
 func wildcardCases(w *attributeWildcard, fns []string, attribute, undecided string) string {
+	if w == nil {
+		return ""
+	}
 	var refused strings.Builder
 	for _, n := range w.refused {
 		fmt.Fprintf(&refused, ", [2]string{%q, %q}", n.Space, n.Local)
