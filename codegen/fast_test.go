@@ -1232,35 +1232,35 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 	return signature + "{\n\t_ = " + e.use + "\n" + body, imports, true
 }
 
-// TestEmitFastEmitterImportNames pins the seam's decline of an Emitter's function
-// importing a path whose package name another path holds: each row's file
-// holds its present lines and none of its absent ones and type-checks with
+// TestEmitFastEmitterImportNames pins the seam's decline of an Emitter's
+// function importing a path whose package name another path holds: each row's
+// file holds its present lines and none of its absent ones and type-checks with
 // xsd_gen.go. xs:boolean's Emit imports math/rand, or math/rand/v2, and its
 // EmitAppend crypto/rand, and xs:string's Emit crypto/rand. With a namespace
-// name, xs:boolean's two functions withhold AppendB at a root, and AppendO
-// in an element-only type whose attribute is strict's xs:string, and keep
-// the DecodeN; with none, no AppendB calls the EmitAppend function and DecodeB
-// is written whole. An element-only type whose particle is xs:boolean and
-// whose attribute is xs:string declines whole, and a later xs:boolean root,
-// whose Emit function nothing admitted reaches first, keeps DecodeB. Across
+// name, xs:boolean's two functions withhold AppendB at a root, and AppendO in
+// an element-only type whose attribute is strict's xs:string, and keep the
+// DecodeN; with none, no AppendB calls the EmitAppend function and DecodeB is
+// written whole. An element-only type whose particle is xs:boolean and whose
+// attribute is xs:string declines whole, and a later xs:boolean root, whose
+// Emit function nothing admitted reaches first, keeps DecodeB. Across
 // declarations the earlier keeps the name: xs:boolean's root, reached first
-// directly, through an empty or element-only type's attribute use or
-// particle, a choice's alternative, a nested choice's alternative, a union
-// particle's variant, a nested type's particle or attribute use, a list's
-// item, a strict wildcard wrapper's atomic or list match or a lax one's
-// atomic or list match, or an empty or element-only type's {attribute wildcard}'s
-// declared match v, keeps rand, and xs:string's declaration gets no DecodeS, and
-// the wrapper no match s. Within o, an attribute use's Emit function is reached
+// directly, through an empty or element-only type's attribute use or particle,
+// a choice's alternative, a nested choice's alternative, a union particle's
+// variant, a nested type's particle or attribute use, a list's item, a strict
+// wildcard wrapper's atomic or list match or a lax one's atomic or list match,
+// or an empty, element-only or nested type's {attribute wildcard}'s declared
+// match v, keeps rand, and xs:string's declaration gets no DecodeS, and the
+// wrapper no match s. Within o, an attribute use's Emit function is reached
 // before a declared match's, so a use of xs:string keeps rand and v's match is
-// refused, DecodeO kept; and a declared match's before a particle's, so a particle
-// of xs:string, reached after v, declines o. An Emit function importing both
-// math/rand and crypto/rand declines its root alone. A literal reached again, a
-// restriction u of xs:boolean whose Emitter returns xs:boolean's literal with
-// crypto/rand added, is not judged again, since the fast file renders it once
-// under the imports it was first reached with, so DecodeE stays. An EmitAppend
-// function no AppendN calls is not reached: with no namespace name, xs:boolean's,
-// importing crypto/rand, leaves a later xs:string root importing math/rand its
-// DecodeS.
+// refused, DecodeO kept; and a declared match's before a particle's, so a
+// particle of xs:string, reached after v, declines o. An Emit function
+// importing both math/rand and crypto/rand declines its root alone. A literal
+// reached again, a restriction u of xs:boolean whose Emitter returns
+// xs:boolean's literal with crypto/rand added, is not judged again, since the
+// fast file renders it once under the imports it was first reached with, so
+// DecodeE stays. An EmitAppend function no AppendN calls is not reached: with
+// no namespace name, xs:boolean's, importing crypto/rand, leaves a later
+// xs:string root importing math/rand its DecodeS.
 func TestEmitFastEmitterImportNames(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	const appendFn = "func(dst []byte, v bool) []byte {\n\t_ = rand.Reader\n\treturn strconv.AppendBool(dst, v)\n}"
@@ -1321,6 +1321,10 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		{"element-only, a use before a declared match", none, v + elementOnlyDecl("", intChild, attribute+laxAnyAttribute), both("math/rand"), []string{decode("O")}, []string{match}},
 		{"element-only, a declared match before a particle", none, v + elementOnlyDecl("", child, laxAnyAttribute) + b, both("math/rand"), []string{decode("B")}, []string{decode("O"), match}},
 		{"nested empty type's use, then a root", none, nestedDecl(boolAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		// The nested type's {attribute wildcard} row fails under the mutation of
+		// childFunctions that drops a nestedVariety's attributeWildcard's
+		// matches.
+		{"nested type's {attribute wildcard}'s declared match, then a root", none, v + nestedDecl(laxAnyAttribute) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"one function, both paths", none, b + s, value.Override(strict.New(), emitterBackend{"boolean", importingEmitter{importingEmitter{boolean.Emitter, "math/rand", "rand.Int"}, "crypto/rand", ""}}), []string{decode("S")}, []string{decode("B"), "func parseB("}},
 		{"root without AppendB, then a root", none, b + s, appendOnly, []string{decode("B"), decode("S")}, nil},
 		{"element-only without AppendO, then a root", none, elementOnlyDecl("", boolChild, boolAttribute) + s, appendOnly, []string{decode("O"), decode("S")}, nil},
@@ -3451,7 +3455,10 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 		{"xs:anyType nested choice alternative, raw-content structs of its own", nestedChoice, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
 		{"xs:anyType nested child, raw-content structs of its own", anyNested, nestedType, `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
 		// The nested attribute wildcard rows each fail under the mutation of
-		// childHolders that ignores a nestedVariety's attributeWildcard.
+		// childHolders that ignores a nestedVariety's attributeWildcard, and
+		// the alternative row alone under the one that names, in
+		// elementOnly.rawHolders alone, the struct of each of its particles'
+		// nestedVariety that has one.
 		{"nested empty attribute wildcard, no raw-content structs", anyNested, openEmpty, "", nil, []string{raw}},
 		{"nested empty attribute wildcard, raw-content structs of its own", anyNested, openEmpty, `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
 		{"nested element-only attribute wildcard, no raw-content structs", anyNested, openContent, "", nil, []string{raw}},
