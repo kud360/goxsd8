@@ -1420,7 +1420,7 @@ type contentParticle interface {
 // one.
 type choiceSlot struct {
 	field     string
-	branches  []choiceBranch
+	branches  []choiceBranch[elementChild]
 	emptiable bool
 }
 
@@ -1450,7 +1450,7 @@ func atMostOnce() xsd.Occurs {
 
 // branchChildren returns each of branches' alternative, in order, a
 // choiceContent's or a choiceSlot's.
-func branchChildren(branches []choiceBranch) []contentParticle {
+func branchChildren[C elementChild](branches []choiceBranch[C]) []contentParticle {
 	children := make([]contentParticle, len(branches))
 	for i, b := range branches {
 		children[i] = b.child
@@ -1461,7 +1461,7 @@ func branchChildren(branches []choiceBranch) []contentParticle {
 // branchHolders returns childHolders' names for each of branches'
 // alternative, held by its branch struct, a choiceContent's or a
 // choiceSlot's.
-func branchHolders(branches []choiceBranch) []string {
+func branchHolders[C elementChild](branches []choiceBranch[C]) []string {
 	var holders []string
 	for _, b := range branches {
 		holders = append(holders, childHolders([]contentParticle{b.child}, b.name)...)
@@ -1888,17 +1888,17 @@ func childFunctions(fns []function, children []contentParticle) []function {
 // choiceContentOf constructs one, so branches is never empty and no two of its
 // alternatives share an expanded name.
 type choiceContent struct {
-	branches []choiceBranch
+	branches []choiceBranch[elementChild]
 	held     *heldChoice
 }
 
-// choiceBranch is one alternative of a choiceContent: name, the branch struct
-// the walk claimed for it, and child, the alternative at
+// choiceBranch is one alternative of a choiceContent or a choiceSlot: name,
+// the branch struct the walk claimed for it, and child, the alternative at
 // goshape.BranchOccurs' occurrence, so never optional, its field the branch
-// struct's one field.
-type choiceBranch struct {
+// struct's one field, a C, the sum of the children its choice may hold.
+type choiceBranch[C elementChild] struct {
 	name  string
-	child elementChild
+	child C
 }
 
 // heldChoice is how the struct N holds a choiceContent's sealed interface:
@@ -5382,8 +5382,9 @@ func stagedHeader(name string, ls leafStages) string {
 // noIdentity, which that section's union bullet requires, or, where
 // it is a complex type, emptyContentOf as one of {variety} empty,
 // wildcardContentOf as one whose content is a sequence of one wildcard
-// particle, soleWildcard's shape, choiceContentOf as one whose content is an
-// inline choice, choiceGroup's shape, and elementOnlyOf as any other, each
+// particle, soleWildcard's shape, choiceContentOf, over elementChildOf, as one
+// whose content is an inline choice, choiceGroup's shape, its branches and
+// heldChoice the choiceContent's, and elementOnlyOf as any other, each
 // declining one with {assertions} through attributeUsesOf, and each but
 // emptyContentOf one with an {attribute wildcard}; and uniqueStageOf admits
 // each unique and key of decl over that content, its uniques the stages it
@@ -5435,7 +5436,10 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 		case wildcard:
 			content, c, err = e.wildcardContentOf(t, b, base, name)
 		case choice:
-			content, c, err = e.choiceContentOf(t, b, name, e.elements[decl.Name()].sealed)
+			var branches []choiceBranch[elementChild]
+			var held *heldChoice
+			branches, held, c, err = choiceContentOf(e, t, b, name, e.elements[decl.Name()].sealed, e.elementChildOf)
+			content = choiceContent{branches: branches, held: held}
 		default:
 			content, c, err = e.elementOnlyOf(t, b, name)
 		}
@@ -6918,7 +6922,7 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 					return elementOnly{}, 0, fmt.Errorf("element-only type %s: the walk emitted no field holding its nested choice", name)
 				}
 				ifc := e.decls[i].fields[len(want)].goType
-				branches, c, err := e.branchesOf(name, ifc, s.alternatives, b)
+				branches, c, err := branchesOf(e, name, ifc, s.alternatives, b, e.elementChildOf)
 				if err != nil || c != 0 {
 					return elementOnly{}, c, err
 				}
@@ -7584,26 +7588,27 @@ func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) 
 	return terms, 0, nil
 }
 
-// choiceContentOf returns the choiceContent of t, the governing type of the
-// top-level element declaration whose type the walk named name, sealed where
-// the walk emitted it as a choice's sealed interface, where choiceOf admits
+// choiceContentOf returns, for t, the governing type of the element
+// declaration whose type the walk named name, sealed where the walk emitted it
+// as a choice's sealed interface, the choiceBranch of each alternative of t's
+// content and the heldChoice of N, nil for a sealed N, where choiceOf admits
 // t's content and attributeUsesOf, or claimedUses for a held N, its {attribute
 // uses} under b, with no {attribute wildcard}, and branchesOf admits its
-// alternatives. Every name is read from the walk's records, never built: the
-// interface is N for a sealed N and the type of a held N's first field
-// otherwise, read through the Go type goshape.ParticleShape gives the content
-// particle's occurrence over a sealed interface, a slice where its {max
-// occurs} is unbounded, a first field of any other Go type then claimedUses'
-// error, and branchesOf reads its branches. One alternative or attribute use
-// declined means no choiceContent. Its error is a record the walk's own shape
-// rules out: a held N with no first field, or a sealed N with an attribute use
-// or an emptiable content particle, which goshape.ChoiceRoot gives a struct;
-// or branchesOf's. Each declaration it reads is the first of its name in
-// e.decls, as declFields reads one.
-func (e *emitter) choiceContentOf(t xsd.ComplexType, b value.Backend, name string, sealed bool) (choiceContent, fastdecline.Condition, error) {
+// alternatives over childOf. Every name is read from the walk's records, never
+// built: the interface is N for a sealed N and the type of a held N's first
+// field otherwise, read through the Go type goshape.ParticleShape gives the
+// content particle's occurrence over a sealed interface, a slice where its
+// {max occurs} is unbounded, a first field of any other Go type then
+// claimedUses' error, and branchesOf reads its branches. One alternative or
+// attribute use declined means no branches. Its error is a record the walk's
+// own shape rules out: a held N with no first field, or a sealed N with an
+// attribute use or an emptiable content particle, which goshape.ChoiceRoot
+// gives a struct; or branchesOf's. Each declaration it reads is the first of
+// its name in e.decls, as declFields reads one.
+func choiceContentOf[C elementChild](e *emitter, t xsd.ComplexType, b value.Backend, name string, sealed bool, childOf func(sequenceTerm, value.Backend) (C, emittedType, fastdecline.Condition, error)) ([]choiceBranch[C], *heldChoice, fastdecline.Condition, error) {
 	terms, c, err := e.choiceOf(t)
 	if err != nil || c != 0 {
-		return choiceContent{}, c, err
+		return nil, nil, c, err
 	}
 	content, _ := t.ContentType().(xsd.ElementContent)
 	emptiable := e.schema.ParticleEmptiable(content.Particle)
@@ -7613,65 +7618,65 @@ func (e *emitter) choiceContentOf(t xsd.ComplexType, b value.Backend, name strin
 	case sealed:
 		uses, _, c, err := e.attributeUsesOf(t, b)
 		if err != nil || c != 0 {
-			return choiceContent{}, c, err
+			return nil, nil, c, err
 		}
 		if len(uses) > 0 || emptiable {
-			return choiceContent{}, 0, fmt.Errorf("choice type %s: the walk emitted a sealed interface for a type with an attribute use or an emptiable content particle", name)
+			return nil, nil, 0, fmt.Errorf("choice type %s: the walk emitted a sealed interface for a type with an attribute use or an emptiable content particle", name)
 		}
 	default:
 		i := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == name })
 		if i < 0 || len(e.decls[i].fields) == 0 {
-			return choiceContent{}, 0, fmt.Errorf("choice type %s: the walk emitted no struct holding its choice", name)
+			return nil, nil, 0, fmt.Errorf("choice type %s: the walk emitted no struct holding its choice", name)
 		}
 		shape, _ := goshape.ParticleShape(content.Particle.Occurs(), true)
 		prefix := shapedGoType(shape, "")
 		ifc = strings.TrimPrefix(e.decls[i].fields[0].goType, prefix)
 		uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, []string{prefix + ifc})
 		if err != nil || c != 0 {
-			return choiceContent{}, c, err
+			return nil, nil, c, err
 		}
 		if wildcard != nil {
-			return choiceContent{}, fastdecline.ChoiceAttributeWildcard, nil
+			return nil, nil, fastdecline.ChoiceAttributeWildcard, nil
 		}
 		held = &heldChoice{field: fields[0].name, uses: uses, emptiable: emptiable, repeated: shape == goshape.Slice}
 	}
-	branches, c, err := e.branchesOf(name, ifc, terms, b)
+	branches, c, err := branchesOf(e, name, ifc, terms, b, childOf)
 	if err != nil || c != 0 {
-		return choiceContent{}, c, err
+		return nil, nil, c, err
 	}
-	return choiceContent{branches: branches, held: held}, 0, nil
+	return branches, held, 0, nil
 }
 
 // branchesOf returns the choiceBranch of each of terms, the alternatives of a
 // choice whose sealed interface the walk named ifc, in a type it named name,
 // in order, and the zero Condition: its name the branch struct the walk's
-// record of ifc names at its position and its child the elementChild
-// elementChildOf gives the alternative, its field the one declFields reads
-// from that struct, of the Go type goshape.ParticleShape gives the
-// alternative's occurrence over the Go type elementChildOf gives, a
-// leafChild's leaf of a role other than idIdentity, declined on
-// ChoiceBranchID, and idrefIdentity, declined on ChoiceBranchIDREF, since
-// idrefTest reads N's fields alone and a branch value sits in none. One
-// alternative declined means no branches, on the Condition of the first test
-// it fails. Its error is a record the walk's own shape rules out, ifc with no
-// branch per alternative, or declFields'. Each declaration it reads is the
-// first of its name in e.decls, as declFields reads one. elementChild is a
-// closed sum, so the assertion is STYLE T2's sealed-sum exception.
-func (e *emitter) branchesOf(name, ifc string, terms []sequenceTerm, b value.Backend) ([]choiceBranch, fastdecline.Condition, error) {
+// record of ifc names at its position and its child the C childOf gives the
+// alternative, its field the one declFields reads from that struct, of the Go
+// type goshape.ParticleShape gives the alternative's occurrence over the Go
+// type childOf gives, a leafChild's leaf of a role other than idIdentity,
+// declined on ChoiceBranchID, and idrefIdentity, declined on
+// ChoiceBranchIDREF, since idrefTest reads N's fields alone and a branch value
+// sits in none. One alternative declined means no branches, on the Condition
+// of the first test it fails. Its error is a record the walk's own shape
+// rules out, ifc with no branch per alternative, or childOf's or declFields'.
+// Each declaration it reads is the first of its name in e.decls, as
+// declFields reads one. elementChild is a closed sum, so the assertion is
+// STYLE T2's sealed-sum exception.
+func branchesOf[C elementChild](e *emitter, name, ifc string, terms []sequenceTerm, b value.Backend, childOf func(sequenceTerm, value.Backend) (C, emittedType, fastdecline.Condition, error)) ([]choiceBranch[C], fastdecline.Condition, error) {
 	j := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == ifc })
 	if j < 0 || len(e.decls[j].branches) != len(terms) {
 		return nil, 0, fmt.Errorf("choice type %s: the walk emitted no sealed interface %s with a branch per alternative", name, ifc)
 	}
-	branches := make([]choiceBranch, len(terms))
+	branches := make([]choiceBranch[C], len(terms))
 	for i, s := range terms {
-		child, goType, c, err := e.elementChildOf(s, b)
+		child, goType, c, err := childOf(s, b)
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
-		if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idIdentity {
+		if leaf, isLeaf := any(child).(leafChild); isLeaf && leaf.identity() == idIdentity {
 			return nil, fastdecline.ChoiceBranchID, nil
 		}
-		if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idrefIdentity {
+		if leaf, isLeaf := any(child).(leafChild); isLeaf && leaf.identity() == idrefIdentity {
 			return nil, fastdecline.ChoiceBranchIDREF, nil
 		}
 		branch := e.decls[j].branches[i]
@@ -7679,7 +7684,7 @@ func (e *emitter) branchesOf(name, ifc string, terms []sequenceTerm, b value.Bac
 		if err != nil {
 			return nil, 0, err
 		}
-		branches[i] = choiceBranch{name: branch, child: fielded(child, fields[0].name)}
+		branches[i] = choiceBranch[C]{name: branch, child: fielded(child, fields[0].name)}
 	}
 	return branches, 0, nil
 }
