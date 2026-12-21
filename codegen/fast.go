@@ -893,22 +893,33 @@ func (c listRoot) reached(fastFunc) []function {
 
 // unionRoot is the content of a document element whose governing type is a
 // simple type of {variety} union (Datatypes §2.4.1.3): character content,
-// which decodeN, whose doc comment is header, maps through the chain of the
-// first of variants, in basic-member order, that accepts it, the ·active
-// basic member·'s, then matches, normalized by that chain's whiteSpace stage,
-// against each of patterns, and then tests against that variant's
-// enumeration stage, as the package doc's "# The Emitter seam" states. Only
-// unionRootOf constructs one, so variants is never empty.
+// which decodeN, whose doc comment is header, maps as its unionLeaf states.
+// Only unionRootOf constructs one.
 type unionRoot struct {
-	header   string
-	variants []unionVariant
+	header string
+	unionLeaf
+}
+
+// unionLeaf is how a decode function maps the character content of an
+// element whose governing type is a simple type of {variety} union (Datatypes
+// §2.4.1.3), typ as typeName names it: through the chain of the first of
+// variants, in basic-member order, that accepts it, the ·active basic
+// member·'s, then matching it, normalized by that chain's whiteSpace stage,
+// against each of patterns, and then testing it against that variant's
+// enumeration stage, as the package doc's "# The Emitter seam" states; iface
+// is the sealed interface unionType claimed for the type, each variant
+// implementing it. Only unionLeafOf constructs one, so variants is never
+// empty.
+type unionLeaf struct {
+	typ, iface string
+	variants   []unionVariant
 	// patterns are the type's pattern facets, one regular expression per
 	// derivation step in {facets} order, each compiled by patternOf from its
 	// step's values; nil where the type has none.
 	patterns []*regexp.Regexp
 }
 
-// unionVariant is one variant of a unionRoot: name, the Go name unionType
+// unionVariant is one variant of a unionLeaf: name, the Go name unionType
 // claimed for it, the leaf and stages atomicLeaf gives its basic member, and
 // members, the canonical forms of the members of the union's enumeration
 // facet whose ·primitive· is its basic member's, as unionEnumerationOf folds
@@ -932,20 +943,43 @@ func (unionRoot) site(name xsd.QName) (elementSite, fastdecline.Condition) {
 	return elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}}, 0
 }
 
-// reached returns each of c's variants' Emit functions, in basic-member
-// order.
+// reached returns c's unionLeaf's functions.
 func (c unionRoot) reached(fastFunc) []function {
-	fns := make([]function, len(c.variants))
-	for i, v := range c.variants {
+	return c.functions()
+}
+
+// functions returns each of u's variants' Emit functions, in basic-member
+// order.
+func (u unionLeaf) functions() []function {
+	fns := make([]function, len(u.variants))
+	for i, v := range u.variants {
 		fns[i] = v.leaf.function
 	}
 	return fns
 }
 
-// enumerated reports whether c's type has an enumeration facet: whether some
+// enumerated reports whether u's type has an enumeration facet: whether some
 // variant's members hold a form.
-func (c unionRoot) enumerated() bool {
-	return slices.ContainsFunc(c.variants, func(v unionVariant) bool { return len(v.members) > 0 })
+func (u unionLeaf) enumerated() bool {
+	return slices.ContainsFunc(u.variants, func(v unionVariant) bool { return len(v.members) > 0 })
+}
+
+// steps returns the steps a decode function of u returning result takes, as a
+// clause its doc comment states after "It": the mapping by the first chain
+// that accepts a lexical, then the pattern match where u has patterns, then
+// the enumeration test where u's type has an enumeration facet.
+func (u unionLeaf) steps(result string) string {
+	steps := []string{"maps a lexical of " + u.typ + " to a " + result + " by the first of its basic members' chains, in basic-member order, that accepts it"}
+	if len(u.patterns) > 0 {
+		steps = append(steps, "matches it, normalized by that chain's whiteSpace stage, against its type's pattern facets")
+	}
+	if u.enumerated() {
+		steps = append(steps, "tests that value against its type's enumeration facet")
+	}
+	if len(steps) > 1 {
+		steps[len(steps)-1] = "then " + steps[len(steps)-1]
+	}
+	return strings.Join(steps, ", ")
 }
 
 // listCheck is one of a listRoot's stages after its items: a stage testing
@@ -3525,12 +3559,14 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		}
 		listed = true
 	}
-	// decodeUnion renders c's decodeN, N n, as unionSource does: each
-	// variant's chain mapped by its leafFunction, a staged one named from the
-	// variant's name, and, where its members hold a form, the variant's
-	// enumerationChain by its own, named from that name and Enumeration, and
-	// c's patterns held by patternVariables' variables, named from n.
-	decodeUnion := func(c unionRoot, n string) {
+	// unionBody renders, as unionLeaf.unionBody does, the parameters, results
+	// and body of a decode function of c returning result, in a decode function
+	// of the fast function whose type is n: each variant's chain mapped by its
+	// leafFunction, a staged one named from the variant's name, and, where its
+	// members hold a form, the variant's enumerationChain by its own, named from
+	// that name and Enumeration, and c's patterns held by patternVariables'
+	// variables, named from n.
+	unionBody := func(c unionLeaf, n, result string) string {
 		variants := make([]string, len(c.variants))
 		enumerations := make([]string, len(c.variants))
 		for i, v := range c.variants {
@@ -3544,8 +3580,13 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 				replaced = replaced || v.whiteSpace() == replaceWS
 			}
 		}
-		decodes.WriteString(c.unionSource(n, variants, enumerations, patternVariables(c.patterns, n)))
 		imports = append(imports, xsderrPath)
+		return c.unionBody(result, variants, enumerations, patternVariables(c.patterns, n))
+	}
+	// decodeUnion renders c's decodeN, N n, whose doc comment is c's header,
+	// its parameters, results and body unionBody's.
+	decodeUnion := func(c unionRoot, n string) {
+		decodes.WriteString("\n" + c.header + "func decode" + n + unionBody(c.unionLeaf, n, n))
 	}
 	// startAppend notes that an AppendN is rendered, importing what every
 	// one's helpers use the first time.
@@ -3815,23 +3856,25 @@ func (c listRoot) decodeSource(n, item, parse string) (string, []string) {
 `, c.header, n, c.item.leaf.call(item, "item", "lookup"), checks.String(), match.String(), c.item.leaf.parameters()), imports
 }
 
-// unionSource renders the decodeN of c, a unionRoot whose type is n, the
-// chain of its i-th variant mapped by the function variants[i] and, where its
-// members hold a form, its enumerationChain by enumerations[i], "" where they
-// hold none, and c's patterns held by the variables patterns names, in order.
-// decodeN runs them in the order, and on the errors, the package doc's "# The
-// Emitter seam" states for a union's fast function: a variant whose function
-// returns a nil error is chosen, a pattern matches the lexical as its
-// whiteSpace stage normalizes it, and a variant of no enumeration function,
-// where c's type has an enumeration facet, fails it, charging
-// cvc-enumeration-valid; a value every variant's function rejects is charged
-// cvc-datatype-valid clause 2.3; and a failure returns N's zero value.
-func (c unionRoot) unionSource(n string, variants, enumerations, patterns []string) string {
+// unionBody renders the parameters, results and body of a decode function of
+// c returning result, the chain of c's i-th variant mapped by the function
+// variants[i] and, where its members hold a form, its enumerationChain by
+// enumerations[i], "" where they hold none, and c's patterns held by the
+// variables patterns names, in order. The function runs them in the order, and
+// on the errors, the package doc's "# The Emitter seam" states for a union's
+// fast function: a variant whose function returns a nil error is chosen, a
+// pattern matches the lexical as its whiteSpace stage normalizes it, and a
+// variant of no enumeration function, where c's type has an enumeration
+// facet, fails it, charging cvc-enumeration-valid; a value every variant's
+// function rejects is charged cvc-datatype-valid clause 2.3; and a failure
+// returns result's zero value. It names no function of its own, so the body
+// is the same from every caller.
+func (c unionLeaf) unionBody(result string, variants, enumerations, patterns []string) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "\n%sfunc decode%s(lexical []byte) (%[2]s, error) {\n\tvar zero %[2]s\n", c.header, n)
+	fmt.Fprintf(&b, "(lexical []byte) (%s, error) {\n\tvar zero %[1]s\n", result)
 	for i, v := range c.variants {
 		// failed is true where the enumeration facet fails every value of v,
-		// which decodeN then never returns, so it holds none.
+		// which the function then never returns, so it holds none.
 		failed := enumerations[i] == "" && c.enumerated()
 		switch {
 		case !failed:
@@ -6012,96 +6055,97 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 
 // unionRootOf returns the unionRoot of st, a simple type of {variety} union
 // governing the top-level element declaration decl, whose type the walk named
-// name, where the package doc's "# The Emitter seam" admits st: it has a
-// basic member, by goshape.BasicMembers' walk, the one unionType names the
-// variants by; facetedMember finds no facet on a union among its {member type
+// name, where unionLeafOf admits st under b, whatever the identity role of its
+// variants, which fastFunction tests; any other st is declined on unionLeafOf's
+// Condition. Its header names decl and its Loc, rendered against base, and
+// states the steps unionLeaf.steps gives for name.
+func (e *emitter) unionRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (unionRoot, fastdecline.Condition, error) {
+	u, c, err := e.unionLeafOf(st, b)
+	if err != nil || c != 0 {
+		return unionRoot{}, c, err
+	}
+	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(base, decl.Loc()), commentLines("It "+u.steps(name)+"."))
+	return unionRoot{header: header, unionLeaf: u}, 0, nil
+}
+
+// unionLeafOf returns the unionLeaf of st, a simple type of {variety} union,
+// where the package doc's "# The Emitter seam" admits st: it has a basic
+// member, by goshape.BasicMembers' walk, the one unionType names the variants
+// by; facetedMember finds no facet on a union among its {member type
 // definitions}, whose stages that walk does not keep; no basic member is a
 // list, and atomicLeaf admits each under b, whatever its identity role, which
-// fastFunction tests, a member atomicLeaf declines declining st on
-// atomicLeaf's Condition, and a member whose leaf is scoped, over xs:QName or
-// xs:NOTATION, on UnionScopedMember; patternOf compiles each of its pattern facets;
-// unionEnumerationOf folds its enumeration facet; and any other facet kind,
-// an assertion among them, declines st. Each variant's name is the one
-// unionType stored in e.unions, whose miss is an error, since the walk names
-// every union type a top-level declaration it reaches has. Its header names
-// decl and its Loc, rendered against base, and st, and states the steps
-// unionSource renders.
-func (e *emitter) unionRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (unionRoot, fastdecline.Condition, error) {
+// its callers test, a member atomicLeaf declines declining st on atomicLeaf's
+// Condition, and a member whose leaf is scoped, over xs:QName or xs:NOTATION,
+// on UnionScopedMember; patternOf compiles each of its pattern facets;
+// unionEnumerationOf folds its enumeration facet; and any other facet kind, an
+// assertion among them, declines st. Its iface and each variant's name are the
+// ones unionType stored in e.unions, whose miss is an error, since the walk
+// names every union type a declaration it reaches has.
+func (e *emitter) unionLeafOf(st *xsd.SimpleType, b value.Backend) (unionLeaf, fastdecline.Condition, error) {
 	members, err := goshape.BasicMembers(e.schema, st)
 	if err != nil {
-		return unionRoot{}, 0, err
+		return unionLeaf{}, 0, err
 	}
 	if len(members) == 0 {
-		return unionRoot{}, fastdecline.UnionNoMember, nil
+		return unionLeaf{}, fastdecline.UnionNoMember, nil
 	}
 	faceted, err := facetedMember(e.schema, st)
 	if err != nil {
-		return unionRoot{}, 0, err
+		return unionLeaf{}, 0, err
 	}
 	if faceted {
-		return unionRoot{}, fastdecline.UnionMemberFacets, nil
+		return unionLeaf{}, fastdecline.UnionMemberFacets, nil
 	}
 	names, claimed := e.unions[st]
 	if !claimed {
-		return unionRoot{}, 0, fmt.Errorf("simple type %s at %s: the walk claimed no variant names for the union", typeName(st), st.Loc())
+		return unionLeaf{}, 0, fmt.Errorf("simple type %s at %s: the walk claimed no variant names for the union", typeName(st), st.Loc())
 	}
-	var root unionRoot
+	u := unionLeaf{typ: typeName(st), iface: names.iface}
 	for i, m := range members {
 		variety, err := m.Variety(e.schema)
 		if err != nil {
-			return unionRoot{}, 0, err
+			return unionLeaf{}, 0, err
 		}
 		// {variety} is a closed sum, so the assertion is STYLE T2's sealed-sum
 		// exception.
 		if _, isList := variety.(xsd.List); isList {
-			return unionRoot{}, fastdecline.UnionListMember, nil
+			return unionLeaf{}, fastdecline.UnionListMember, nil
 		}
 		ls, c, err := e.atomicLeaf(m, b)
 		if err != nil || c != 0 {
-			return unionRoot{}, c, err
+			return unionLeaf{}, c, err
 		}
-		// unionSource passes no lookup to a variant's function.
+		// unionBody passes no lookup to a variant's function.
 		if ls.leaf.scoped() {
-			return unionRoot{}, fastdecline.UnionScopedMember, nil
+			return unionLeaf{}, fastdecline.UnionScopedMember, nil
 		}
-		root.variants = append(root.variants, unionVariant{name: names.variants[i], leafStages: ls})
+		u.variants = append(u.variants, unionVariant{name: names.variants[i], leafStages: ls})
 	}
 	eff, err := st.EffectiveFacets(e.schema)
 	if err != nil {
-		return unionRoot{}, 0, err
+		return unionLeaf{}, 0, err
 	}
 	for _, ef := range eff {
 		switch ef.Facet().Kind() {
 		case xsd.FacetPattern:
 			re, c := patternOf(ef.Facet().Values())
 			if c != 0 {
-				return unionRoot{}, c, nil
+				return unionLeaf{}, c, nil
 			}
-			root.patterns = append(root.patterns, re)
+			u.patterns = append(u.patterns, re)
 		case xsd.FacetEnumeration:
-			forms, c, err := e.unionEnumerationOf(root.variants, members, ef.Facet(), b)
+			forms, c, err := e.unionEnumerationOf(u.variants, members, ef.Facet(), b)
 			if err != nil || c != 0 {
-				return unionRoot{}, c, err
+				return unionLeaf{}, c, err
 			}
-			for i := range root.variants {
-				root.variants[i].members = forms[i]
+			for i := range u.variants {
+				u.variants[i].members = forms[i]
 			}
 		default:
-			return unionRoot{}, fastdecline.UnionFacet, nil
+			return unionLeaf{}, fastdecline.UnionFacet, nil
 		}
 	}
-	steps := []string{"maps a lexical of " + typeName(st) + " to a " + name + " by the first of its basic members' chains, in basic-member order, that accepts it"}
-	if len(root.patterns) > 0 {
-		steps = append(steps, "matches it, normalized by that chain's whiteSpace stage, against its type's pattern facets")
-	}
-	if root.enumerated() {
-		steps = append(steps, "tests that value against its type's enumeration facet")
-	}
-	if len(steps) > 1 {
-		steps[len(steps)-1] = "then " + steps[len(steps)-1]
-	}
-	root.header = fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(base, decl.Loc()), commentLines("It "+strings.Join(steps, ", ")+"."))
-	return root, 0, nil
+	return u, 0, nil
 }
 
 // facetedMember reports whether a union among the {member type definitions}
@@ -6260,7 +6304,7 @@ func (e *emitter) unionEnumerationOf(variants []unionVariant, members []*xsd.Sim
 // over xs:duration's datatype struct, of binary stages over []byte and of
 // float stages over float32 and float64. renderFast asks it for no stage of
 // no member, whose mapped or instant initializer would declare a function
-// that no member calls: unionSource fails such a variant's value itself, and
+// that no member calls: unionBody fails such a variant's value itself, and
 // unionEnumerationOf asks with no member for ok alone. ok is false for any
 // other ls, bool's and xs:dayTimeDuration's and xs:yearMonthDuration's
 // datatype structs', which have no enumeration stage. chainStages is a closed
