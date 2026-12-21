@@ -18,9 +18,10 @@
      whose optional @to of xs:string a keyref to kref's own key refers by;
      uref one item under a unique and refs under a keyref to it; kfirst items
      and refs of twoT, @id of xs:string and @n of xs:int, under a keyref over
-     both listed before the key it refers to; and kcross items of intT under
+     both listed before the key it refers to; kcross items of intT under
      a key and refs of shortT, whose @n is an xs:short, under a keyref to it,
-     which gets no DecodeN. -->
+     and udec uref's shape over @d of xs:decimal, whose Go type no stage
+     keys on, neither of which gets a DecodeN. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:u="urn:uniques"
            targetNamespace="urn:uniques" elementFormDefault="qualified">
   <xs:complexType name="itemT">
@@ -42,6 +43,10 @@
   <xs:complexType name="twoT">
     <xs:attribute name="id" type="xs:string"/>
     <xs:attribute name="n" type="xs:int"/>
+  </xs:complexType>
+
+  <xs:complexType name="decT">
+    <xs:attribute name="d" type="xs:decimal"/>
   </xs:complexType>
 
   <xs:complexType name="shortT">
@@ -361,6 +366,23 @@
     <xs:keyref name="ckr" refer="u:ck">
       <xs:selector xpath="u:ref"/>
       <xs:field xpath="@n"/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="udec">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:decT"/>
+        <xs:element name="ref" type="u:decT" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="dk">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@d"/>
+    </xs:unique>
+    <xs:keyref name="dkr" refer="u:dk">
+      <xs:selector xpath="u:ref"/>
+      <xs:field xpath="@d"/>
     </xs:keyref>
   </xs:element>
 </xs:schema>

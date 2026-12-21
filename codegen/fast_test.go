@@ -659,17 +659,20 @@ func TestEmitFastUniqueSelf(t *testing.T) {
 }
 
 // TestFastDeclinesUniques pins fastdecline.Declines over the uniques golden
-// package's schema, whose committed xsd_fast_gen.go holds no DecodeN for
-// these four: outer, whose particle refers to inner, which carries a unique;
-// wrap, whose strict wildcard's one candidate match is inner; kr, which
-// carries a keyref to keyed's key, another declaration's; and kcross, whose
-// keyref's member is an xs:short where its key's is an xs:int. It fails where
-// particleTerms admits a declaration with {identity-constraint definitions},
-// where wildcardContentOf's match loop takes one as a match, where
-// uniqueStageOf admits a keyref whose {referenced key} is not among its own
-// declaration's {identity-constraint definitions}, where it admits a keyref
-// member of a leaf type other than its key's, and where admissible declines a
-// key or a keyref, which keyed and the declarations after it carry.
+// package's schema, whose committed xsd_fast_gen.go holds no DecodeN for these
+// five: outer, whose particle refers to inner, which carries a unique; wrap,
+// whose strict wildcard's one candidate match is inner; kr, which carries a
+// keyref to keyed's key, another declaration's; kcross, whose keyref's member
+// is an xs:short where its key's is an xs:int; and udec, whose unique of one
+// target, over an xs:decimal, a keyref refers to. It fails where particleTerms
+// admits a declaration with {identity-constraint definitions}, where
+// wildcardContentOf's match loop takes one as a match, where uniqueStageOf
+// admits a keyref whose {referenced key} is not among its own declaration's
+// {identity-constraint definitions}, where it admits a keyref member of a leaf
+// type other than its key's, where it tests the Go type of a member only where
+// a document can hold two of a unique's or a key's targets, and where
+// admissible declines a key or a keyref, which keyed and the declarations
+// after it carry.
 func TestFastDeclinesUniques(t *testing.T) {
 	schema, err := xsdparser.Parse("uniques.xsd", xsdparser.WithResolver(loader.Dir(filepath.Join("internal", "fastpath", "uniques"))))
 	if err != nil {
@@ -685,6 +688,7 @@ func TestFastDeclinesUniques(t *testing.T) {
 		{Element: name("wrap"), Condition: fastdecline.WildcardNoMatch},
 		{Element: name("kr"), Condition: fastdecline.KeyrefElsewhere},
 		{Element: name("kcross"), Condition: fastdecline.KeyrefMemberTypes},
+		{Element: name("udec"), Condition: fastdecline.UniqueMemberGoType},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
