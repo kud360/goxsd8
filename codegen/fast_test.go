@@ -435,9 +435,8 @@ func TestEmitFastNone(t *testing.T) {
 		// particleOccurs; choice child nillable under dropping admissible's
 		// nillable test; choice nested ID leaf under dropping nestedChildOf's
 		// xs:ID leaf test; choice of sequence under particleTerms skipping a
-		// term particleDeclaration declines; choice group ref under
-		// choiceGroup following a <group ref> (goshape.ModelGroupTerm); and
-		// nested choice under sequenceOf admitting a choice.
+		// term particleDeclaration declines; and choice group ref under
+		// choiceGroup following a <group ref> (goshape.ModelGroupTerm).
 		{"choice twice", choiceDecl(` maxOccurs="2"`, `<xs:element name="i" type="xs:string"/>`, attribute), strict.New()},
 		{"choice flattened", choiceDecl(` maxOccurs="unbounded"`, child+`<xs:element name="j" type="xs:int"/>`, attribute), strict.New()},
 		{"empty choice", choiceDecl("", "", ""), strict.New()},
@@ -572,7 +571,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"nested ID attribute", nestedDecl(`<xs:sequence>` + child + `</xs:sequence><xs:attribute name="k" type="xs:ID"/>`), strict.New()},
 		{"nested IDREF attribute", nestedDecl(`<xs:sequence>` + child + `</xs:sequence><xs:attribute name="k" type="xs:IDREF"/>`), strict.New()},
 		{"nested assertion", nestedDecl(`<xs:sequence>` + child + `</xs:sequence>` + attribute + `<xs:assert test="true()"/>`), strict.New()},
-		{"nested choice", nestedDecl(`<xs:choice>` + child + `</xs:choice>`), strict.New()},
 		{"nested list leaf", nestedDecl(`<xs:sequence>` + childOf(`<xs:list itemType="xs:boolean"/>`) + `</xs:sequence>`), strict.New()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -1259,16 +1257,16 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 // declarations the earlier keeps the name: xs:boolean's root, reached first
 // directly, through an empty or element-only type's attribute use or particle,
 // a choice's alternative, a nested choice's alternative, a union particle's
-// variant, a nested type's particle or attribute use, a list's item, a strict
-// wildcard wrapper's atomic or list match or a lax one's atomic or list match,
-// or an empty, element-only or nested type's {attribute wildcard}'s declared
-// match v, keeps rand, and xs:string's declaration gets no DecodeS, and the
-// wrapper no match s. Within o, an attribute use's Emit function is reached
-// before a declared match's, so a use of xs:string keeps rand and v's match is
-// refused, DecodeO kept; and a declared match's before a particle's, so a
-// particle of xs:string, reached after v, declines o. An Emit function
-// importing both math/rand and crypto/rand declines its root alone. A literal
-// reached again, a restriction u of xs:boolean whose Emitter returns
+// variant, a nested type's particle, choice alternative or attribute use, a
+// list's item, a strict wildcard wrapper's atomic or list match or a lax one's
+// atomic or list match, or an empty, element-only or nested type's {attribute
+// wildcard}'s declared match v, keeps rand, and xs:string's declaration gets no
+// DecodeS, and the wrapper no match s. Within o, an attribute use's Emit
+// function is reached before a declared match's, so a use of xs:string keeps
+// rand and v's match is refused, DecodeO kept; and a declared match's before a
+// particle's, so a particle of xs:string, reached after v, declines o. An Emit
+// function importing both math/rand and crypto/rand declines its root alone. A
+// literal reached again, a restriction u of xs:boolean whose Emitter returns
 // xs:boolean's literal with crypto/rand added, is not judged again, since the
 // fast file renders it once under the imports it was first reached with, so
 // DecodeE stays. An EmitAppend function no AppendN calls is not reached: with
@@ -1319,6 +1317,9 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		// drops its choiceSlot arm.
 		{"nested choice, then a root", none, elementOnlyDecl("", `<xs:element name="i" type="xs:int"/><xs:choice><xs:element name="v" type="xs:boolean"/><xs:element name="j" type="xs:int"/></xs:choice>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"nested type, then a root", none, nestedDecl(`<xs:sequence><xs:element name="v" type="xs:boolean"/></xs:sequence>`) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
+		// The nested choice type row fails under the mutation of
+		// childFunctions that drops its nestedChoice arm.
+		{"nested choice type, then a root", none, nestedDecl(`<xs:choice><xs:element name="v" type="xs:boolean"/><xs:element name="j" type="xs:int"/></xs:choice>`) + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		// The union particle row fails under the mutation of childFunctions that
 		// drops its unionChild arm.
 		{"union particle, then a root", none, elementOnlyDecl("", `<xs:element name="v"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
@@ -1512,7 +1513,12 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // d, declining where sequenceTerms counts the alternatives among the names ahead of d; sci's an
 // xs:IDREF i and d, which branchesOf declines; shc's, after c, in a content sequence occurring at
 // most once, so held; snx's in the content sequence of NC, the type of its child n; and unc's,
-// after c, under a unique over c, whose site is the content's.
+// after c, under a unique over c, whose site is the content's. Each element from nca on holds a
+// child n of a nested type whose content particle's term is no sequence: nca's NA an all; ncg's NG
+// a choice whose alternative c is of the complex type C; ncr's NR and nci's NI a choice whose
+// alternative i is an xs:IDREF and an xs:ID; ncw's NW a choice beside whose alternative z sits a
+// skip wildcard; ncm's NM a mixed choice; ncy's NY a choice with an {attribute wildcard}; and unt's
+// NT a choice of two xs:boolean alternatives, after c, under a unique over c.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1636,6 +1642,22 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="NC"><xs:sequence><xs:element name="y" type="xs:boolean"/><xs:choice><xs:element name="z" type="xs:boolean"/><xs:element name="w" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType>
   <xs:element name="snx"><xs:complexType><xs:sequence><xs:element name="n" type="NC"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="unc"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType><xs:unique name="i29"><xs:selector xpath="."/><xs:field xpath="c"/></xs:unique></xs:element>
+  <xs:complexType name="NA"><xs:all><xs:element name="z" type="xs:boolean"/></xs:all></xs:complexType>
+  <xs:element name="nca"><xs:complexType><xs:sequence><xs:element name="n" type="NA"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NG"><xs:choice><xs:element name="c" type="C"/><xs:element name="z" type="xs:boolean"/></xs:choice></xs:complexType>
+  <xs:element name="ncg"><xs:complexType><xs:sequence><xs:element name="n" type="NG"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NR"><xs:choice><xs:element name="i" type="xs:IDREF"/><xs:element name="z" type="xs:boolean"/></xs:choice></xs:complexType>
+  <xs:element name="ncr"><xs:complexType><xs:sequence><xs:element name="n" type="NR"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NI"><xs:choice><xs:element name="i" type="xs:ID"/><xs:element name="z" type="xs:boolean"/></xs:choice></xs:complexType>
+  <xs:element name="nci"><xs:complexType><xs:sequence><xs:element name="n" type="NI"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NW"><xs:choice><xs:element name="z" type="xs:boolean"/><xs:any processContents="skip"/></xs:choice></xs:complexType>
+  <xs:element name="ncw"><xs:complexType><xs:sequence><xs:element name="n" type="NW"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NM" mixed="true"><xs:choice><xs:element name="z" type="xs:boolean"/><xs:element name="w" type="xs:boolean"/></xs:choice></xs:complexType>
+  <xs:element name="ncm"><xs:complexType><xs:sequence><xs:element name="n" type="NM"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NY"><xs:choice><xs:element name="z" type="xs:boolean"/><xs:element name="w" type="xs:boolean"/></xs:choice><xs:anyAttribute processContents="skip"/></xs:complexType>
+  <xs:element name="ncy"><xs:complexType><xs:sequence><xs:element name="n" type="NY"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NT"><xs:choice><xs:element name="z" type="xs:boolean"/><xs:element name="w" type="xs:boolean"/></xs:choice></xs:complexType>
+  <xs:element name="unt"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:element name="n" type="NT"/></xs:sequence></xs:complexType><xs:unique name="i33"><xs:selector xpath="."/><xs:field xpath="c"/></xs:unique></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -1748,6 +1770,14 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "shc"}, Condition: fastdecline.ElementOnlyHeldChoice},
 		{Element: xsd.QName{Local: "snx"}, Condition: fastdecline.NestedContentChoice},
 		{Element: xsd.QName{Local: "unc"}, Condition: fastdecline.UniqueNestedChoice},
+		{Element: xsd.QName{Local: "nca"}, Condition: fastdecline.NestedContentAll},
+		{Element: xsd.QName{Local: "ncg"}, Condition: fastdecline.NestedParticleComplex},
+		{Element: xsd.QName{Local: "ncr"}, Condition: fastdecline.ChoiceBranchIDREF},
+		{Element: xsd.QName{Local: "nci"}, Condition: fastdecline.ChoiceBranchID},
+		{Element: xsd.QName{Local: "ncw"}, Condition: fastdecline.TermWildcard},
+		{Element: xsd.QName{Local: "ncm"}, Condition: fastdecline.ChoiceMixed},
+		{Element: xsd.QName{Local: "ncy"}, Condition: fastdecline.ChoiceAttributeWildcard},
+		{Element: xsd.QName{Local: "unt"}, Condition: fastdecline.UniqueNestedChoiceType},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
@@ -3419,18 +3449,19 @@ func TestEmitFastAliasedDatatypes(t *testing.T) {
 // empty or element-only content with an {attribute wildcard}, a sequence or a
 // choice holding a child of a nested type T of either content with one, or a
 // sequence or a choice holding an element of xs:anyType itself, directly, in a
-// nested type, its held sequence's occurrence among them, or as a nested
-// choice's alternative, a's package holds DecodeW and c's, aliasing W, holds
-// none, since the raw-content structs W's field holds are a's. Beside its own y
-// of xs:int, c either declares no AnyElement and AnyAttribute or, its z of
-// xs:anyType needing them, declares its own; rendering c a DecodeW leaves the
-// first undefined and the second unassignable, and both fail the type check.
-// c's own o, whose particle is an <element ref> to shared.xsd's top of
-// xs:anyType, gets no DecodeO, since c aliases Top, while its own p, whose
-// particle is a ref to its own declaration of xs:anyType, gets its DecodeP. The
-// matches of a DecodeW c does not render reserve no name there, so c's staged
-// function for its own o's child q takes decodeOQ, though oQ, an xs:ID whose
-// root fastFunction declines, is W's match: reserving it gives decodeOQ2.
+// nested type, its held sequence's occurrence and its choice's alternative
+// among them, or as a nested choice's alternative, a's package holds DecodeW
+// and c's, aliasing W, holds none, since the raw-content structs W's field
+// holds are a's. Beside its own y of xs:int, c either declares no AnyElement
+// and AnyAttribute or, its z of xs:anyType needing them, declares its own;
+// rendering c a DecodeW leaves the first undefined and the second unassignable,
+// and both fail the type check. c's own o, whose particle is an <element ref>
+// to shared.xsd's top of xs:anyType, gets no DecodeO, since c aliases Top,
+// while its own p, whose particle is a ref to its own declaration of
+// xs:anyType, gets its DecodeP. The matches of a DecodeW c does not render
+// reserve no name there, so c's staged function for its own o's child q takes
+// decodeOQ, though oQ, an xs:ID whose root fastFunction declines, is W's match:
+// reserving it gives decodeOQ2.
 func TestEmitFastAliasedWildcard(t *testing.T) {
 	const q = `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`
 	const wrapper, anyAttribute = `<xs:sequence>` + strictAny + `</xs:sequence>`, `<xs:anyAttribute processContents="skip"/>`
@@ -3442,6 +3473,7 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 	const openEmpty, openContent = `<xs:complexType name="T">` + anyAttribute + `</xs:complexType>`, `<xs:complexType name="T">` + elementOnly + anyAttribute + `</xs:complexType>`
 	const openChoice = `<xs:choice><xs:element name="k" type="s:T" xmlns:s="urn:s"/><xs:element name="f" type="xs:int"/></xs:choice>`
 	const nestedChoice = `<xs:sequence><xs:element name="g" type="xs:int"/><xs:choice><xs:element name="e"/><xs:element name="f" type="xs:int"/></xs:choice></xs:sequence>`
+	const choiceType = `<xs:complexType name="T">` + anyChoice + `</xs:complexType>`
 	const top, refTop = `<xs:element name="top"/>`, `<xs:element name="o" xmlns:s="urn:s"><xs:complexType><xs:sequence><xs:element ref="s:top"/></xs:sequence></xs:complexType></xs:element><xs:element name="own"/><xs:element name="p"><xs:complexType><xs:sequence><xs:element ref="own"/></xs:sequence></xs:complexType></xs:element>`
 	for _, tc := range []struct {
 		name, w, shared, c string
@@ -3468,6 +3500,10 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 		{"xs:anyType nested choice alternative, no raw-content structs", nestedChoice, "", "", nil, []string{raw}},
 		{"xs:anyType nested choice alternative, raw-content structs of its own", nestedChoice, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
 		{"xs:anyType nested child, raw-content structs of its own", anyNested, nestedType, `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		// The nested choice type rows fail under the mutation of childHolders
+		// that drops its nestedChoice arm.
+		{"xs:anyType nested choice type alternative, no raw-content structs", anyNested, choiceType, "", nil, []string{raw}},
+		{"xs:anyType nested choice type alternative, raw-content structs of its own", anyNested, choiceType, `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
 		// The nested attribute wildcard rows each fail under the mutation of
 		// childHolders that ignores a nestedVariety's attributeWildcard, and
 		// the alternative row alone under the one that names, in
