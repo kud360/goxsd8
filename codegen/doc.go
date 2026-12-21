@@ -1135,9 +1135,9 @@
 // A backend's value.Mapping may carry a value.Emitter, whose doc states the
 // functions it writes. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds
 // a fast function only for a top-level element declaration that is not
-// abstract, is not nillable, has no {value constraint}, no keyref among its
-// {identity-constraint definitions} and a unique or a key among them only as
-// the paragraph on uniques and keys below admits, and no {type table} (§3.3.4.1
+// abstract, is not nillable, has no {value constraint}, a unique, a key or a
+// keyref among its {identity-constraint definitions} only as the paragraph on
+// uniques, keys and keyrefs below admits, and no {type table} (§3.3.4.1
 // key-selected-type), and whose {type definition}, then its one governing
 // type, is not a complex type with {abstract} true (cvc-type clause 2) and is
 // either
@@ -1332,18 +1332,29 @@
 // node whose type is neither a simple type nor of simple content, an attribute in the XML Schema
 // Instance namespace, or any attribute of an element whose type has an {attribute wildcard}; of a
 // key, every field selects a node at each element the selector selects that every document holds,
-// of no optional and no repeated particle; and, where a document can hold two elements the selector
-// selects, the nodes each {fields} member selects are of one leaf type whose Go type is bool, a
-// sized integer, or string. Its DecodeN decides cvc-identity-constraint (cvc-elt clause 6) once the
-// document is read: an element the selector selects with a field selecting no node is no member of
-// the qualified node set, which a unique skips and which leaves a key's document undecided (clause
-// 4.2.1), and two members whose key-sequences are equal member for member by Go's == leave the
-// document undecided (clause 4.1, and 4.2.2 of a key), which decides as codec's runtime path does
-// where the backend's values of one leaf type are equal or identical exactly when their Go values
-// are equal, as strict's are. It tests a key wherever a document can hold one element the selector
-// selects at which a {fields} member selects no node, or selects a node within an optional particle
-// below that element or an attribute whose use's {required} is false, and a unique or a key
-// wherever a document can hold two, at one of which each {fields} member selects a node.
+// of no optional and no repeated particle; and, where a document can hold two elements the
+// selector selects, the nodes each {fields} member selects are of one leaf type whose Go type is
+// bool, a sized integer, or string. A keyref is admitted where its {referenced key} is a unique or
+// a key among the same declaration's {identity-constraint definitions}, its {selector} and
+// {fields} meet the conditions above a unique's do but the last, and, where the keyref's selector
+// can select an element at which each of its {fields} members selects a node, the nodes its i-th
+// {fields} member and its {referenced key}'s select are all of one leaf type whose Go type is
+// bool, a sized integer, or string. Its DecodeN decides cvc-identity-constraint (cvc-elt clause 6)
+// once the document is read: an element the selector selects with a field selecting no node is no
+// member of the qualified node set, which a unique and a keyref skip and which leaves a key's
+// document undecided (clause 4.2.1), two members whose key-sequences are equal member for member
+// by Go's == leave the document undecided (clause 4.1, and 4.2.2 of a key), and, once the
+// {referenced key}'s members are read, a keyref's member whose key-sequence equals none of theirs
+// by Go's == leaves the document undecided (clause 4.3), which decides as codec's runtime path
+// does where the backend's values of one leaf type are equal or identical exactly when their Go
+// values are equal, as strict's are, and where the {referenced key}'s node table holds only the
+// members of its own qualified node set, as it does at a document element no element below which
+// is admitted with {identity-constraint definitions}. It tests a key wherever a document can hold
+// one element the selector selects at which a {fields} member selects no node, or selects a node
+// within an optional particle below that element or an attribute whose use's {required} is false,
+// a unique or a key wherever a document can hold two, at one of which each {fields} member selects
+// a node, or a keyref referring to it can select an element at which each of its own does, and
+// that keyref wherever it can.
 //
 // No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every valid instance of a
 // declaration with no {type table} whose {type definition} has {abstract} true carries ("An element declaration's governing
@@ -1621,9 +1632,9 @@
 // wildcard's field then holds the child raw, as codec.Decode holds a wildcard's
 // child, which "# xs:anyType" states. Of a simple or a complex type, each xs:IDREF
 // and xs:ENTITY value must meet the cvc-id and cvc-simple-type clause 3 conditions
-// stated above, and each unique and key the paragraph on uniques and keys above
-// admits the cvc-identity-constraint clause 4.1, 4.2.1 or 4.2.2 conditions stated
-// there. The error carries no violation and no rule ID.
+// stated above, and each unique, key and keyref the paragraph on uniques, keys and
+// keyrefs above admits the cvc-identity-constraint clause 4.1, 4.2.1, 4.2.2 or 4.3
+// conditions stated there. The error carries no violation and no rule ID.
 //
 // For each declaration given a fast function that has a namespace name and
 // whose type is either a simple type over bool or a sized integer, or a
@@ -1633,9 +1644,9 @@
 // occurring one or more times without bound, and whose {attribute uses} are
 // exactly one, optional, in README's order.xsd namespace layout, the
 // particle's element declaration having the declaration's namespace name and
-// the attribute declaration none, and no unique or key among whose
+// the attribute declaration none, and no unique, key or keyref among whose
 // {identity-constraint definitions} its DecodeN tests, as the paragraph on
-// uniques and keys above states, the fast file also declares the entry
+// uniques, keys and keyrefs above states, the fast file also declares the entry
 //
 //	func AppendN(dst []byte, v N) ([]byte, error)
 //
