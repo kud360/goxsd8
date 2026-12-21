@@ -110,7 +110,7 @@ const wantCounts = `fastcensus: 14 instance case(s) under %ROOT%
 === No Decode<N>, by declining condition: 3 row(s) ===
        4  atomicLeaf: a governing mapping with no Emitter
        2  admissible: {nillable} true
-       1  particleTerms: a bounded {max occurs} other than 1
+       1  particleOccurs: a bounded {max occurs} other than 1
 
 === Caveats ===
 `
@@ -154,7 +154,7 @@ atomicLeaf: a governing mapping with no Emitter (4):
 admissible: {nillable} true (2):
   S/g/instance/nil
   S/g/instance/nilfixed
-particleTerms: a bounded {max occurs} other than 1 (1):
+particleOccurs: a bounded {max occurs} other than 1 (1):
   S/g/instance/seq
 
 === Cases, by defect count ===
@@ -185,12 +185,12 @@ func withCaveats(head string, rep report) string {
 // (pcomplex twice). The caveat's check fails with its overlap clause reworded.
 // The equal and no-entry rows run codegen's Decode<N> and codec end to end. The
 // condition table counts each no-entry case under its own declaration's first
-// decline: seq under particleTerms' {max occurs}, though it shares its shape
+// decline: seq under particleOccurs' {max occurs}, though it shares its shape
 // family with pcomplex and twoleaves, counted under atomicLeaf's Emitter test
 // with pdecimal and plist; nil and nilfixed under admissible's {nillable},
 // nilfixed's {value constraint} tested after it and counted nowhere. Each run
 // fails with conditionOf reading the first Decline of a schema in place of the
-// case's declaration's, with particleTerms' {max occurs} decline naming its {min
+// case's declaration's, with particleOccurs' {max occurs} decline naming its {min
 // occurs} constant, with atomicLeaf's no-Emitter decline naming its
 // unmapped-chain constant, AtomicUnmappedChain, and, nilfixed alone moving, with
 // admissible's {nillable} and {value constraint} tests swapped. The punted row
