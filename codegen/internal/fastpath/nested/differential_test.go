@@ -175,6 +175,27 @@ var regexesRows = []contentRow{
 // contents.
 const regexesValid, regexesInvalid = 6, 12
 
+// opensRows are opens' contents, open+ seq? held?, each a child of a nested
+// type with a skip {attribute wildcard} (cvc-complex-type clause 2.2, cvc-wildcard):
+// open of Open, of empty content, its optional use k of xs:int, its wildcard
+// of ##local and urn:other; seq of OpenSeq, a{1,1}, its wildcard of ##other;
+// and held of OpenHeld, (a)+, held in its Sequence field, its wildcard of
+// ##any.
+var opensRows = []contentRow{
+	{`<open o:x="1" xmlns:o="urn:other"/>`, ""},
+	{`<open x="1" o:y="2" xmlns:o="urn:other"/>`, ""},
+	{`<open k="5" x="1"/>`, ""},
+	{`<open/><seq o:z="1" xmlns:o="urn:other"><a>1</a></seq><held x="2" o:z="3" xmlns:o="urn:other"><a>1</a><a>2</a></held>`, ""},
+	{`<open k="x"/>`, "cvc-attribute"},
+	{`<open n:x="1" xmlns:n="urn:nested"/>`, "cvc-complex-type"},
+	{`<open/><seq x="1"><a>1</a></seq>`, "cvc-complex-type"},
+	{`<open xsi:type="n:Open" xmlns:n="urn:nested"/>`, "decline"},
+	{`<open/><held><a>x</a></held>`, "cvc-type"},
+}
+
+// opensValid and opensInvalid are opensRows' valid and invalid contents.
+const opensValid, opensInvalid = 4, 5
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -234,13 +255,14 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []content
 	}}
 }
 
-// entries are the four entries of element-only content, in nested.xsd's
+// entries are the five entries of element-only content, in nested.xsd's
 // order.
 var entries = []entry{
 	entryOf("root", DecodeRoot, rootRows, rootValid, rootInvalid),
 	entryOf("pairs", DecodePairs, pairsRows, pairsValid, pairsInvalid),
 	entryOf("heads", DecodeHeads, headsRows, headsValid, headsInvalid),
 	entryOf("regexes", DecodeRegexes, regexesRows, regexesValid, regexesInvalid),
+	entryOf("opens", DecodeOpens, opensRows, opensValid, opensInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

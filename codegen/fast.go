@@ -7070,13 +7070,14 @@ func (e *emitter) anyTypeChildOf(s sequenceTerm) anyTypeChild {
 // child: its type's name read from the walk's own record, e.elements for an <element ref> particle's
 // top-level declaration and e.emitted at structScope's key for a named t of an inline declaration; a
 // nestedEmpty where t's content is empty ({variety} empty) and claimedUses admits its {attribute uses}
-// under b, and otherwise a nestedContent where sequenceOf admits t's content and gives no choiceTerm,
-// declining one on NestedContentChoice, since a nestedParticle is never a choiceSlot, each of its
-// particles the nestedParticle nestedParticleOf gives it, and nestedFields admits its {attribute uses}
-// under b, its held the heldOccurrence nestedFields gives where sequenceOf gives a heldOccurs, the
-// particles' fields then S's; and, of either, no member of role idIdentity or idrefIdentity, the uses
-// tested once after either arm, since idrefTest reads a document element's fields alone. nestedParticleOf
-// declines a complex type other than xs:anyType itself as a particle of t, so neither a nestedContent nor a
+// under b, its wildcard the attributeWildcard claimedUses gives, and otherwise a nestedContent where
+// sequenceOf admits t's content and gives no choiceTerm, declining one on NestedContentChoice, since a
+// nestedParticle is never a choiceSlot, each of its particles the nestedParticle nestedParticleOf gives it,
+// and nestedFields admits its {attribute uses} under b, its wildcard the attributeWildcard nestedFields
+// gives, its held the heldOccurrence nestedFields gives where sequenceOf gives a heldOccurs, the particles'
+// fields then S's; and, of either, no member of role idIdentity or idrefIdentity, the uses tested once
+// after either arm, since idrefTest reads a document element's fields alone. nestedParticleOf declines a
+// complex type other than xs:anyType itself as a particle of t, so neither a nestedContent nor a
 // nestedEmpty is ever nested inside a nestedContent. {content type} is a closed sum, so the switch on it is
 // STYLE T2's sealed-sum exception, and nestedParticle and contentTerm ones, so the assertions are too. Any
 // other s is declined on the Condition of the first test it fails, one whose inline declaration's t is
@@ -7107,10 +7108,7 @@ func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backe
 		if err != nil || c != 0 {
 			return nestedChild{}, c, err
 		}
-		if wildcard != nil {
-			return nestedChild{}, fastdecline.NestedEmptyAttributeWildcard, nil
-		}
-		nested = nestedEmpty{name: typ.name, uses: uses}
+		nested = nestedEmpty{name: typ.name, uses: uses, wildcard: wildcard}
 	default:
 		terms, held, c, err := e.sequenceOf(t)
 		if err != nil || c != 0 {
@@ -7140,13 +7138,10 @@ func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backe
 		if err != nil || c != 0 {
 			return nestedChild{}, c, err
 		}
-		if wildcard != nil {
-			return nestedChild{}, fastdecline.NestedAttributeWildcard, nil
-		}
 		for j, child := range children {
 			children[j] = fielded(child, fields[j].name)
 		}
-		nested = nestedContent{name: typ.name, children: children, uses: uses, held: h}
+		nested = nestedContent{name: typ.name, children: children, uses: uses, wildcard: wildcard, held: h}
 	}
 	if slices.ContainsFunc(nested.attributeUses(), func(u attributeUse) bool { return u.identity() == idIdentity }) {
 		return nestedChild{}, fastdecline.NestedUseID, nil
@@ -7700,8 +7695,8 @@ func (e *emitter) branchesOf(name, ifc string, terms []sequenceTerm, b value.Bac
 // t where it is not the zero Condition. Every complex type the fast file
 // admits reaches it but a choice the walk emits as its sealed interface,
 // which holds no field and which choiceContentOf reads through
-// attributeUsesOf, and only emptyContentOf and elementOnlyOf keep the
-// attributeWildcard: each other caller declines a non-nil one.
+// attributeUsesOf, and only emptyContentOf, elementOnlyOf and nestedChildOf
+// keep the attributeWildcard: each other caller declines a non-nil one.
 func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, kind, name string, want []string) ([]attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
 	uses, useTypes, c, err := e.attributeUsesOf(t, b)
 	if err != nil || c != 0 {
