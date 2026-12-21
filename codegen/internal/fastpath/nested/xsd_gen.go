@@ -66,3 +66,66 @@ type Req struct {
 
 // Flag is generated from complex type {urn:nested}Flag declared at nested.xsd:96:3.
 type Flag struct{}
+
+// Opens is generated from element {urn:nested}opens declared at nested.xsd:140:3.
+type Opens struct {
+	Open []Open
+	Seq  *OpenSeq
+	Held *OpenHeld
+}
+
+// Open is generated from complex type {urn:nested}Open declared at nested.xsd:121:3.
+type Open struct {
+	K            *int32
+	AnyAttribute []AnyAttribute
+}
+
+// OpenSeq is generated from complex type {urn:nested}OpenSeq declared at nested.xsd:126:3.
+type OpenSeq struct {
+	A            int32
+	AnyAttribute []AnyAttribute
+}
+
+// OpenHeld is generated from complex type {urn:nested}OpenHeld declared at nested.xsd:133:3.
+type OpenHeld struct {
+	Sequence     []OpenHeldSequence
+	AnyAttribute []AnyAttribute
+}
+
+// OpenHeldSequence is generated from complex type {urn:nested}OpenHeld declared at nested.xsd:133:3.
+type OpenHeldSequence struct {
+	A int32
+}
+
+// AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+// Text is the characters before the first of Children, "" for none.
+type AnyType struct {
+	Attributes []AnyAttribute
+	Namespaces []AnyNamespace
+	Text       string
+	Children   []AnyChild
+}
+
+// AnyAttribute is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+type AnyAttribute struct {
+	Space, Local, Value string
+}
+
+// AnyChild is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+// Tail is the characters after Element, before the next child or the end.
+type AnyChild struct {
+	Element AnyElement
+	Tail    string
+}
+
+// AnyElement is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+type AnyElement struct {
+	Space, Local string
+	Content      AnyType
+}
+
+// AnyNamespace is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
+// Prefix is "" for the default namespace; Space is the namespace name.
+type AnyNamespace struct {
+	Prefix, Space string
+}

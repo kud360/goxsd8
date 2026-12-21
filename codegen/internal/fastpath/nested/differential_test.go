@@ -175,6 +175,41 @@ var regexesRows = []contentRow{
 // contents.
 const regexesValid, regexesInvalid = 6, 12
 
+// opensRows are opens' contents, open+ seq? held?, each a child of a nested
+// type with a skip {attribute wildcard} (cvc-complex-type clause 2.2, cvc-wildcard):
+// open of Open, of empty content, its optional use k of xs:int, its wildcard
+// of ##local and urn:other; seq of OpenSeq, a{1,1}, its wildcard of ##other;
+// and held of OpenHeld, (a)+, held in its Sequence field, its wildcard of
+// ##any. Each guard row's comment names the mutation of the committed
+// xsd_fast_gen.go it fails under.
+var opensRows = []contentRow{
+	// Attributes the wildcard admits, held in document order: dropping the
+	// wildcard cases of decodeOpen, decodeOpenSeq and decodeOpenHeld, whose
+	// attribute switches then pass over every attribute no use claims, decides
+	// these four rows to values codec.Decode's differ from, and the sixth to
+	// eighth; admitting open, seq and held in DecodeOpens by admitted with
+	// their uses' names, in place of their expanded names alone, leaves these
+	// four undecided.
+	{`<open o:x="1" xmlns:o="urn:other"/>`, ""},
+	{`<open x="1" o:y="2" xmlns:o="urn:other"/>`, ""},
+	// k, which the wildcard admits too, is its use's (cvc-complex-type clause
+	// 2.1; the attribute use takes precedence): dropping decodeOpen's case of
+	// k decides this row to a value codec.Decode's differs from, and the fifth.
+	{`<open k="5" x="1"/>`, ""},
+	{`<open/><seq o:z="1" xmlns:o="urn:other"><a>1</a></seq><held x="2" o:z="3" xmlns:o="urn:other"><a>1</a><a>2</a></held>`, ""},
+	{`<open k="x"/>`, "cvc-attribute"},
+	// An attribute outside the {namespace constraint} (clause 2.2.2,
+	// cvc-wildcard-namespace): dropping the namespace tests of decodeOpen's
+	// and decodeOpenSeq's wildcard cases decides these two.
+	{`<open n:x="1" xmlns:n="urn:nested"/>`, "cvc-complex-type"},
+	{`<open/><seq x="1"><a>1</a></seq>`, "cvc-complex-type"},
+	{`<open xsi:type="n:Open" xmlns:n="urn:nested"/>`, "decline"},
+	{`<open/><held><a>x</a></held>`, "cvc-type"},
+}
+
+// opensValid and opensInvalid are opensRows' valid and invalid contents.
+const opensValid, opensInvalid = 4, 5
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -234,13 +269,14 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []content
 	}}
 }
 
-// entries are the four entries of element-only content, in nested.xsd's
+// entries are the five entries of element-only content, in nested.xsd's
 // order.
 var entries = []entry{
 	entryOf("root", DecodeRoot, rootRows, rootValid, rootInvalid),
 	entryOf("pairs", DecodePairs, pairsRows, pairsValid, pairsInvalid),
 	entryOf("heads", DecodeHeads, headsRows, headsValid, headsInvalid),
 	entryOf("regexes", DecodeRegexes, regexesRows, regexesValid, regexesInvalid),
+	entryOf("opens", DecodeOpens, opensRows, opensValid, opensInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
