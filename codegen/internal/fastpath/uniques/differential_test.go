@@ -347,6 +347,7 @@ var kacrossRows = []contentRow{
 // kacrossValid and kacrossInvalid are kacrossRows' valid and invalid
 // contents.
 const kacrossValid, kacrossInvalid = 1, 3
+
 // krefRows are kref's contents, item+ of itemT under the key kk over u:item
 // and @id, then ref* of refT, whose optional @to of xs:string the keyref kkr
 // over u:ref refers to kk by.
