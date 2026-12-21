@@ -1,7 +1,6 @@
 package strict_test
 
 import (
-	"math/big"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin/strict"
@@ -285,16 +284,17 @@ func TestPrecisionDecimalScale(t *testing.T) {
 
 // TestPrecisionDecimalLeastScale pins the value's LeastScale answers: the
 // finite rows, two past the host int, then a zero of three ·scale·s and the
-// specials. The last check mutates a returned result and reads the value again.
+// specials. Each finite row then mutates the returned result and asks the same
+// value again.
 func TestPrecisionDecimalLeastScale(t *testing.T) {
 	m := pdMapping(t)
-	least := func(lex string) (*big.Int, bool) {
+	leastScaled := func(lex string) value.LeastScaled {
 		t.Helper()
 		ls, ok := parsePD(t, m, lex).(value.LeastScaled)
 		if !ok {
 			t.Fatalf("value of %q does not implement value.LeastScaled", lex)
 		}
-		return ls.LeastScale()
+		return ls
 	}
 	cases := []struct{ lex, want string }{
 		{"1.5", "1"},
@@ -307,21 +307,21 @@ func TestPrecisionDecimalLeastScale(t *testing.T) {
 		{"1000E99999999999999999999999", "-100000000000000000000002"},
 	}
 	for _, c := range cases {
-		got, ok := least(c.lex)
+		ls := leastScaled(c.lex)
+		got, ok := ls.LeastScale()
 		if !ok || got.String() != c.want {
 			t.Errorf("LeastScale(%q) = (%v, %v), want (%s, true)", c.lex, got, ok, c.want)
+			continue
+		}
+		got.SetInt64(7)
+		if again, _ := ls.LeastScale(); again.String() != c.want {
+			t.Errorf("LeastScale(%q) after mutating an earlier result = %v, want %s", c.lex, again, c.want)
 		}
 	}
 	for _, lex := range []string{"0", "0.0", "-0E5", "INF", "-INF", "NaN"} {
-		if got, ok := least(lex); ok || got != nil {
+		if got, ok := leastScaled(lex).LeastScale(); ok || got != nil {
 			t.Errorf("LeastScale(%q) = (%v, %v), want (<nil>, false)", lex, got, ok)
 		}
-	}
-	ls := parsePD(t, m, "1.50").(value.LeastScaled)
-	first, _ := ls.LeastScale()
-	first.SetInt64(7)
-	if again, _ := ls.LeastScale(); again.String() != "1" {
-		t.Errorf("LeastScale after mutating an earlier result = %v, want 1", again)
 	}
 }
 

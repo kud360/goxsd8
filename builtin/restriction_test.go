@@ -564,11 +564,12 @@ func TestBoundOutsideBaseValueSpaceMessage(t *testing.T) {
 // ·scale· -2) is under maxScale -1. INF, whose ·scale· is absent, passes
 // clause 2 of cvc-maxScale-valid. minScale alone excludes no {value}: a finite
 // one equals values of every larger ·scale·, so 1.5 and 1.50 are accepted under
-// minScale 2, and INF passes clause 2. The maxExclusive 1.5 under maxScale 0 and
-// an equal maxExclusive is §4.3.8's carve-out, never asked of maxScale, though
-// the same bound without the base maxExclusive is rejected. 1.5 under minScale
-// 2 and totalDigits 2 stays accepted though no value equal to 1.5 passes both
-// facets: each is asked alone (the GAP(value) at checkBoundInBaseFacets, #4843).
+// minScale 2 and 1.5 under minScale 0, and INF passes clause 2. The maxExclusive
+// 1.5 under maxScale 0 and an equal maxExclusive is §4.3.8's carve-out, never
+// asked of maxScale, though the same bound without the base maxExclusive is
+// rejected. 1.5 under minScale 2 and totalDigits 2 stays accepted though no
+// value equal to 1.5 passes both facets: each is asked alone (the GAP(value) at
+// checkBoundInBaseFacets, #4843).
 func TestBoundOutsideBaseNonBoundFacets(t *testing.T) {
 	idx, backend := seededIndex(t)
 	checker := builtin.NewRestrictionChecker(backend)
@@ -652,6 +653,8 @@ func TestBoundOutsideBaseNonBoundFacets(t *testing.T) {
 			[][]xsd.Facet{{f(xsd.FacetMinScale, "2")}, {f(xsd.FacetMaxInclusive, "INF")}}, ""},
 		{"minInclusive 1.5 under minScale 2", "precisionDecimal",
 			[][]xsd.Facet{{f(xsd.FacetMinScale, "2")}, {f(xsd.FacetMinInclusive, "1.5")}}, ""},
+		{"minInclusive 1.5 under minScale 0", "precisionDecimal",
+			[][]xsd.Facet{{f(xsd.FacetMinScale, "0")}, {f(xsd.FacetMinInclusive, "1.5")}}, ""},
 		{"minInclusive 1.50 under minScale 2", "precisionDecimal",
 			[][]xsd.Facet{{f(xsd.FacetMinScale, "2")}, {f(xsd.FacetMinInclusive, "1.50")}}, ""},
 		{"maxExclusive 1.5 under maxScale 0 and maxExclusive 1.5", "precisionDecimal",
