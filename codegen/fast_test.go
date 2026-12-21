@@ -1463,7 +1463,10 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // nested type of empty content, itself; of ufy, the empty root itself; and of ufe, an attribute
 // of the element-only root, which has an {attribute wildcard}. uhs has a unique over the
 // children of its held sequence, shi and shr a held sequence of a child of xs:ID and of
-// xs:IDREF, and snh a child of the nested type NH, whose content sequence is held. The content
+// xs:IDREF, and, each a child h of a nested type whose content sequence is held, snhc's NHC
+// holding a choice, snhi's NHI a child of xs:ID, snhr's NHR one of xs:IDREF, snhg's NHG one of
+// the complex type C, snhw's NHW an {attribute wildcard}, and unh's NH, of a child of
+// xs:boolean, under a unique selecting h and its b, whose site sits in S. The content
 // particle of each element from sgr on occurs other than once: sgr's is a <group ref> occurring
 // at most twice, declining on its term before its occurrence; smn's an inline sequence
 // occurring at least twice; smx's one occurring at most twice; and sfl's one occurring without
@@ -1567,8 +1570,18 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="uhs"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType><xs:unique name="i24"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="shi"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:ID"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="shr"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:IDREF"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NHC"><xs:sequence maxOccurs="unbounded"><xs:element name="y" type="xs:boolean"/><xs:choice><xs:element name="z" type="xs:boolean"/><xs:element name="w" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType>
+  <xs:element name="snhc"><xs:complexType><xs:sequence><xs:element name="h" type="NHC"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NHI"><xs:sequence maxOccurs="unbounded"><xs:element name="b" type="xs:ID"/></xs:sequence></xs:complexType>
+  <xs:element name="snhi"><xs:complexType><xs:sequence><xs:element name="h" type="NHI"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NHR"><xs:sequence maxOccurs="unbounded"><xs:element name="b" type="xs:IDREF"/></xs:sequence></xs:complexType>
+  <xs:element name="snhr"><xs:complexType><xs:sequence><xs:element name="h" type="NHR"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NHG"><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="C"/></xs:sequence></xs:complexType>
+  <xs:element name="snhg"><xs:complexType><xs:sequence><xs:element name="h" type="NHG"/></xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="NHW"><xs:sequence maxOccurs="unbounded"><xs:element name="b" type="xs:boolean"/></xs:sequence><xs:anyAttribute processContents="skip"/></xs:complexType>
+  <xs:element name="snhw"><xs:complexType><xs:sequence><xs:element name="h" type="NHW"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="NH"><xs:sequence maxOccurs="unbounded"><xs:element name="b" type="xs:boolean"/></xs:sequence></xs:complexType>
-  <xs:element name="snh"><xs:complexType><xs:sequence><xs:element name="h" type="NH"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="unh"><xs:complexType><xs:sequence><xs:element name="h" type="NH"/></xs:sequence></xs:complexType><xs:unique name="i30"><xs:selector xpath="h"/><xs:field xpath="b"/></xs:unique></xs:element>
   <xs:group name="GR"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:group>
   <xs:element name="sgr"><xs:complexType><xs:group ref="GR" maxOccurs="2"/></xs:complexType></xs:element>
   <xs:element name="smn"><xs:complexType><xs:sequence minOccurs="2" maxOccurs="unbounded"><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
@@ -1670,7 +1683,12 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "uhs"}, Condition: fastdecline.UniqueHeldSequence},
 		{Element: xsd.QName{Local: "shi"}, Condition: fastdecline.ElementOnlyHeldID},
 		{Element: xsd.QName{Local: "shr"}, Condition: fastdecline.ElementOnlyHeldIDREF},
-		{Element: xsd.QName{Local: "snh"}, Condition: fastdecline.NestedContentHeld},
+		{Element: xsd.QName{Local: "snhc"}, Condition: fastdecline.NestedContentChoice},
+		{Element: xsd.QName{Local: "snhi"}, Condition: fastdecline.NestedChildID},
+		{Element: xsd.QName{Local: "snhr"}, Condition: fastdecline.NestedChildIDREF},
+		{Element: xsd.QName{Local: "snhg"}, Condition: fastdecline.NestedParticleComplex},
+		{Element: xsd.QName{Local: "snhw"}, Condition: fastdecline.NestedAttributeWildcard},
+		{Element: xsd.QName{Local: "unh"}, Condition: fastdecline.UniqueNestedHeld},
 		{Element: xsd.QName{Local: "sgr"}, Condition: fastdecline.SequenceNotGroup},
 		{Element: xsd.QName{Local: "smn"}, Condition: fastdecline.SequenceContentMinOccurs},
 		{Element: xsd.QName{Local: "smx"}, Condition: fastdecline.SequenceContentMaxOccurs},
@@ -3364,18 +3382,18 @@ func TestEmitFastAliasedDatatypes(t *testing.T) {
 // sentence: of a w both targets take from shared.xsd, a wrapper, a type of
 // empty or element-only content with an {attribute wildcard}, or a sequence or
 // a choice holding an element of xs:anyType itself, directly, in a nested
-// type or as a nested choice's alternative, a's package holds DecodeW and c's,
-// aliasing W, holds none, since the raw-content structs W's field holds are
-// a's. Beside its own y of xs:int, c either declares no AnyElement and
-// AnyAttribute or, its z of xs:anyType needing them, declares its own;
-// rendering c a DecodeW leaves the first undefined and the second unassignable,
-// and both fail the type check. c's own o, whose particle is an <element ref>
-// to shared.xsd's top of xs:anyType, gets no DecodeO, since c aliases Top,
-// while its own p, whose particle is a ref to its own declaration of
-// xs:anyType, gets its DecodeP. The matches of a DecodeW c does not render
-// reserve no name there, so c's staged function for its own o's child q takes
-// decodeOQ, though oQ, an xs:ID whose root fastFunction declines, is W's match:
-// reserving it gives decodeOQ2.
+// type, its held sequence's occurrence among them, or as a nested choice's
+// alternative, a's package holds DecodeW and c's, aliasing W, holds none, since
+// the raw-content structs W's field holds are a's. Beside its own y of xs:int,
+// c either declares no AnyElement and AnyAttribute or, its z of xs:anyType
+// needing them, declares its own; rendering c a DecodeW leaves the first
+// undefined and the second unassignable, and both fail the type check. c's own
+// o, whose particle is an <element ref> to shared.xsd's top of xs:anyType, gets
+// no DecodeO, since c aliases Top, while its own p, whose particle is a ref to
+// its own declaration of xs:anyType, gets its DecodeP. The matches of a DecodeW
+// c does not render reserve no name there, so c's staged function for its own
+// o's child q takes decodeOQ, though oQ, an xs:ID whose root fastFunction
+// declines, is W's match: reserving it gives decodeOQ2.
 func TestEmitFastAliasedWildcard(t *testing.T) {
 	const q = `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`
 	const wrapper, anyAttribute = `<xs:sequence>` + strictAny + `</xs:sequence>`, `<xs:anyAttribute processContents="skip"/>`
@@ -3416,6 +3434,10 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 		// The aliased occurrence row fails under the mutation of
 		// elementOnly.rawHolders that names N in place of S as the holder.
 		{"xs:anyType child of an aliased held sequence's occurrence", wrapper, `<xs:complexType name="T">` + heldAny + `</xs:complexType><xs:element name="u" type="T"/>`, `<xs:element name="o" type="s:T" xmlns:s="urn:s"/>`, nil, []string{"func DecodeO("}},
+		// The aliased nested occurrence row fails under the mutation of
+		// childHolders that names a held nestedContent's own struct, v's V, in
+		// place of S as the holder.
+		{"xs:anyType child of an aliased nested type's held occurrence", wrapper, `<xs:complexType name="T">` + heldAny + `</xs:complexType><xs:element name="u" type="T"/>`, `<xs:element name="v" type="s:T" xmlns:s="urn:s"/><xs:element name="o"><xs:complexType><xs:sequence><xs:element ref="v"/></xs:sequence></xs:complexType></xs:element>`, nil, []string{"func DecodeO("}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			docs := []schemaDoc{

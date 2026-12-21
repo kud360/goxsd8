@@ -233,6 +233,65 @@ var optEmptyRows = []contentRow{
 	{`<a/><b/><a/>`, "cvc-complex-content"},
 }
 
+// nestRepRows are nestRep's contents, h of hrep, whose content (v){1,unbounded}
+// Hrep holds as []HrepSequence.
+var nestRepRows = []contentRow{
+	// Two occurrences, two items in document order: merging the occurrences
+	// into one item decides it unequal.
+	{`<h><v>x</v><v>y</v></h>`, ""},
+	{`<h><v/></h>`, ""},
+	// h present and empty: deciding a {min occurs} 1 sequence with no
+	// occurrence decides it.
+	{`<h/>`, "cvc-complex-content"},
+	{`<h><w/></h>`, "cvc-complex-content"},
+	{`<h><v/>t</h>`, "cvc-complex-type"},
+	{``, "cvc-complex-content"},
+}
+
+// nestOptRows are nestOpt's contents, h of hopt, whose content (a b){0,1} Hopt
+// holds as *HoptSequence.
+var nestOptRows = []contentRow{
+	// h present with no child: a nil pointer, as codec.Decode's.
+	{`<h/>`, ""},
+	{`<h><a>x</a><b>y</b></h>`, ""},
+	{`<h><a/></h>`, "cvc-complex-content"},
+	{`<h><a/><b/><a/><b/></h>`, "cvc-complex-content"},
+}
+
+// nestAnyRows are nestAny's contents, h of hany, whose content (v){0,unbounded}
+// Hany holds as []HanySequence.
+var nestAnyRows = []contentRow{
+	// h present with no child: a nil slice, as codec.Decode's.
+	{`<h/>`, ""},
+	{`<h><v>x</v><v>y</v></h>`, ""},
+	{`<h><v/><w/></h>`, "cvc-complex-content"},
+}
+
+// nestRep2Rows are nestRep2's contents, h+ of hrep2, whose content
+// (a b){1,unbounded} Hrep2 holds as []Hrep2Sequence beside its attribute use.
+var nestRep2Rows = []contentRow{
+	{`<h><a/><b/></h>`, ""},
+	// Two occurrences of two particles: merging them into one item decides
+	// it unequal.
+	{`<h n="k"><a>w</a><b>x</b><a>y</a><b>z</b></h>`, ""},
+	// Two h, each its own occurrences: one h's occurrence carried into the
+	// next decides it unequal.
+	{`<h><a>w</a><b>x</b></h><h><a>y</a><b>z</b><a>u</a><b>t</b></h>`, ""},
+	// A partial last occurrence: accepting it decides it.
+	{`<h><a/><b/><a/></h>`, "cvc-complex-content"},
+	{`<h><a/><b/><b/></h>`, "cvc-complex-content"},
+	{`<h><b/><a/></h>`, "cvc-complex-content"},
+	{`<h/>`, "cvc-complex-content"},
+}
+
+// nestRawRows are nestRaw's contents, h of hraw, whose content
+// (r){1,unbounded}, r of xs:anyType itself, Hraw holds as []HrawSequence.
+var nestRawRows = []contentRow{
+	{`<h><r>t</r><r><q/></r></h>`, ""},
+	{`<h><r/></h>`, ""},
+	{`<h/>`, "cvc-complex-content"},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -290,7 +349,7 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []content
 	}}
 }
 
-// entries are the sixteen entries, in sequences.xsd's order.
+// entries are the twenty-one entries, in sequences.xsd's order.
 var entries = []entry{
 	entryOf("optFirst", DecodeOptFirst, optFirstRows),
 	entryOf("oneFirst", DecodeOneFirst, oneFirstRows),
@@ -308,6 +367,11 @@ var entries = []entry{
 	entryOf("rep3", DecodeRep3, rep3Rows),
 	entryOf("raws", DecodeRaws, rawsRows),
 	entryOf("optEmpty", DecodeOptEmpty, optEmptyRows),
+	entryOf("nestRep", DecodeNestRep, nestRepRows),
+	entryOf("nestOpt", DecodeNestOpt, nestOptRows),
+	entryOf("nestAny", DecodeNestAny, nestAnyRows),
+	entryOf("nestRep2", DecodeNestRep2, nestRep2Rows),
+	entryOf("nestRaw", DecodeNestRaw, nestRawRows),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

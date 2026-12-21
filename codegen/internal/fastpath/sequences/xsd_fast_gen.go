@@ -13,7 +13,7 @@ import (
 	"unicode/utf8"
 )
 
-// DecodeOptFirst is generated from element {urn:sequences}optFirst declared at sequences.xsd:11:3.
+// DecodeOptFirst is generated from element {urn:sequences}optFirst declared at sequences.xsd:13:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -82,7 +82,7 @@ func DecodeOptFirst(data []byte) (OptFirst, error) {
 	return v, nil
 }
 
-// DecodeOneFirst is generated from element {urn:sequences}oneFirst declared at sequences.xsd:19:3.
+// DecodeOneFirst is generated from element {urn:sequences}oneFirst declared at sequences.xsd:21:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -151,7 +151,7 @@ func DecodeOneFirst(data []byte) (OneFirst, error) {
 	return v, nil
 }
 
-// DecodeAnyFirst is generated from element {urn:sequences}anyFirst declared at sequences.xsd:27:3.
+// DecodeAnyFirst is generated from element {urn:sequences}anyFirst declared at sequences.xsd:29:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -220,7 +220,7 @@ func DecodeAnyFirst(data []byte) (AnyFirst, error) {
 	return v, nil
 }
 
-// DecodeOptLast is generated from element {urn:sequences}optLast declared at sequences.xsd:35:3.
+// DecodeOptLast is generated from element {urn:sequences}optLast declared at sequences.xsd:37:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -289,7 +289,7 @@ func DecodeOptLast(data []byte) (OptLast, error) {
 	return v, nil
 }
 
-// DecodeOneLast is generated from element {urn:sequences}oneLast declared at sequences.xsd:43:3.
+// DecodeOneLast is generated from element {urn:sequences}oneLast declared at sequences.xsd:45:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -358,7 +358,7 @@ func DecodeOneLast(data []byte) (OneLast, error) {
 	return v, nil
 }
 
-// DecodeAnyLast is generated from element {urn:sequences}anyLast declared at sequences.xsd:51:3.
+// DecodeAnyLast is generated from element {urn:sequences}anyLast declared at sequences.xsd:53:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -427,7 +427,7 @@ func DecodeAnyLast(data []byte) (AnyLast, error) {
 	return v, nil
 }
 
-// DecodeAllOpt is generated from element {urn:sequences}allOpt declared at sequences.xsd:60:3.
+// DecodeAllOpt is generated from element {urn:sequences}allOpt declared at sequences.xsd:62:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -493,7 +493,7 @@ func DecodeAllOpt(data []byte) (AllOpt, error) {
 	return v, nil
 }
 
-// DecodeTwoOpt is generated from element {urn:sequences}twoOpt declared at sequences.xsd:69:3.
+// DecodeTwoOpt is generated from element {urn:sequences}twoOpt declared at sequences.xsd:71:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -570,7 +570,7 @@ func DecodeTwoOpt(data []byte) (TwoOpt, error) {
 	return v, nil
 }
 
-// DecodeSkipMid is generated from element {urn:sequences}skipMid declared at sequences.xsd:79:3.
+// DecodeSkipMid is generated from element {urn:sequences}skipMid declared at sequences.xsd:81:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -647,7 +647,7 @@ func DecodeSkipMid(data []byte) (SkipMid, error) {
 	return v, nil
 }
 
-// DecodeRep is generated from element {urn:sequences}rep declared at sequences.xsd:89:3.
+// DecodeRep is generated from element {urn:sequences}rep declared at sequences.xsd:91:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -715,7 +715,7 @@ func DecodeRep(data []byte) (Rep, error) {
 	return v, nil
 }
 
-// DecodeRepAny is generated from element {urn:sequences}repAny declared at sequences.xsd:97:3.
+// DecodeRepAny is generated from element {urn:sequences}repAny declared at sequences.xsd:99:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -782,7 +782,7 @@ func DecodeRepAny(data []byte) (RepAny, error) {
 	return v, nil
 }
 
-// DecodeOpt2 is generated from element {urn:sequences}opt2 declared at sequences.xsd:105:3.
+// DecodeOpt2 is generated from element {urn:sequences}opt2 declared at sequences.xsd:107:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -856,7 +856,7 @@ func DecodeOpt2(data []byte) (Opt2, error) {
 	return v, nil
 }
 
-// DecodeRep2 is generated from element {urn:sequences}rep2 declared at sequences.xsd:114:3.
+// DecodeRep2 is generated from element {urn:sequences}rep2 declared at sequences.xsd:116:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -932,7 +932,7 @@ func DecodeRep2(data []byte) (Rep2, error) {
 	return v, nil
 }
 
-// DecodeRep3 is generated from element {urn:sequences}rep3 declared at sequences.xsd:124:3.
+// DecodeRep3 is generated from element {urn:sequences}rep3 declared at sequences.xsd:126:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1030,7 +1030,7 @@ func DecodeRep3(data []byte) (Rep3, error) {
 	return v, nil
 }
 
-// DecodeRaws is generated from element {urn:sequences}raws declared at sequences.xsd:136:3.
+// DecodeRaws is generated from element {urn:sequences}raws declared at sequences.xsd:138:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1114,7 +1114,7 @@ func DecodeRaws(data []byte) (Raws, error) {
 	return v, nil
 }
 
-// DecodeOptEmpty is generated from element {urn:sequences}optEmpty declared at sequences.xsd:150:3.
+// DecodeOptEmpty is generated from element {urn:sequences}optEmpty declared at sequences.xsd:152:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1176,6 +1176,261 @@ func DecodeOptEmpty(data []byte) (OptEmpty, error) {
 				v.B = &s
 			}
 		}
+	}
+	return v, nil
+}
+
+// DecodeNestRep is generated from element {urn:sequences}nestRep declared at sequences.xsd:166:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestRep(data []byte) (NestRep, error) {
+	var zero, v NestRep
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:sequences", "nestRep"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:sequences", "h"):
+				particle = 0
+				s, ok := decodeHrep(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.H = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestOpt is generated from element {urn:sequences}nestOpt declared at sequences.xsd:180:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestOpt(data []byte) (NestOpt, error) {
+	var zero, v NestOpt
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:sequences", "nestOpt"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:sequences", "h"):
+				particle = 0
+				s, ok := decodeHopt(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.H = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestAny is generated from element {urn:sequences}nestAny declared at sequences.xsd:194:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestAny(data []byte) (NestAny, error) {
+	var zero, v NestAny
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:sequences", "nestAny"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:sequences", "h"):
+				particle = 0
+				s, ok := decodeHany(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.H = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestRep2 is generated from element {urn:sequences}nestRep2 declared at sequences.xsd:210:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestRep2(data []byte) (NestRep2, error) {
+	var zero, v NestRep2
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:sequences", "nestRep2"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:sequences", "h", [2]string{"", "n"}):
+				particle = 0
+				s, ok := decodeHrep2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.H = append(v.H, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestRaw is generated from element {urn:sequences}nestRaw declared at sequences.xsd:224:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestRaw(data []byte) (NestRaw, error) {
+	var zero, v NestRaw
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:sequences", "nestRaw"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:sequences", "h"):
+				particle = 0
+				s, ok := decodeHraw(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.H = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -1248,6 +1503,339 @@ func decodePt(r *xmltree.Reader, n *xmltree.StartElement) (Pt, bool) {
 	if particle != 0 {
 		return zero, false
 	}
+	return v, true
+}
+
+// decodeHrep decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Hrep nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Hrep, for an element it does not decide, its
+// caller then reading r no further.
+func decodeHrep(r *xmltree.Reader, n *xmltree.StartElement) (Hrep, bool) {
+	var zero, v Hrep
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HrepSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:sequences", "v"):
+				particle = 0
+			case depth == 1 && particle >= 0 && admitted(n, "urn:sequences", "v"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = HrepSequence{}
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseOptFirst(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.V = s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	return v, true
+}
+
+// decodeHopt decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Hopt nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Hopt, for an element it does not decide, its
+// caller then reading r no further.
+func decodeHopt(r *xmltree.Reader, n *xmltree.StartElement) (Hopt, bool) {
+	var zero, v Hopt
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HoptSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:sequences", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:sequences", "b"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseOptFirst(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.A = s
+			case 1:
+				s, err := parseOptFirst(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.B = s
+			}
+		}
+	}
+	if particle >= 0 && particle < 1 {
+		return zero, false
+	}
+	if particle >= 1 {
+		v.Sequence = &occurrence
+	}
+	return v, true
+}
+
+// decodeHany decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Hany nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Hany, for an element it does not decide, its
+// caller then reading r no further.
+func decodeHany(r *xmltree.Reader, n *xmltree.StartElement) (Hany, bool) {
+	var zero, v Hany
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HanySequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:sequences", "v"):
+				particle = 0
+			case depth == 1 && particle >= 0 && admitted(n, "urn:sequences", "v"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = HanySequence{}
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseOptFirst(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.V = s
+			}
+		}
+	}
+	if particle >= 0 {
+		v.Sequence = append(v.Sequence, occurrence)
+	}
+	return v, true
+}
+
+// decodeHrep2 decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Hrep2 nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Hrep2, for an element it does not
+// decide, its caller then reading r no further.
+func decodeHrep2(r *xmltree.Reader, n *xmltree.StartElement) (Hrep2, bool) {
+	var zero, v Hrep2
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "n"}:
+			s, err := parseOptFirst([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.N = &s
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence Hrep2Sequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:sequences", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:sequences", "b"):
+				particle = 1
+			case depth == 1 && particle >= 1 && admitted(n, "urn:sequences", "a"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = Hrep2Sequence{}
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseOptFirst(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.A = s
+			case 1:
+				s, err := parseOptFirst(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.B = s
+			}
+		}
+	}
+	if particle < 1 {
+		return zero, false
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	return v, true
+}
+
+// decodeHraw decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Hraw nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Hraw, for an element it does not decide, its
+// caller then reading r no further.
+func decodeHraw(r *xmltree.Reader, n *xmltree.StartElement) (Hraw, bool) {
+	var zero, v Hraw
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HrawSequence
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:sequences" && n.Name().Local() == "r":
+				particle = 0
+				s, ok := rawContent(r, n)
+				if !ok {
+					return zero, false
+				}
+				occurrence.R = s
+				continue
+			case depth == 1 && particle >= 0 && n.Name().Space() == "urn:sequences" && n.Name().Local() == "r":
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = HrawSequence{}
+				particle = 0
+				s, ok := rawContent(r, n)
+				if !ok {
+					return zero, false
+				}
+				occurrence.R = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	v.Sequence = append(v.Sequence, occurrence)
 	return v, true
 }
 
@@ -1349,7 +1937,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:sequences", "optFirst"}, {"urn:sequences", "oneFirst"}, {"urn:sequences", "anyFirst"}, {"urn:sequences", "optLast"}, {"urn:sequences", "oneLast"}, {"urn:sequences", "anyLast"}, {"urn:sequences", "allOpt"}, {"urn:sequences", "twoOpt"}, {"urn:sequences", "skipMid"}, {"urn:sequences", "rep"}, {"urn:sequences", "repAny"}, {"urn:sequences", "opt2"}, {"urn:sequences", "rep2"}, {"urn:sequences", "rep3"}, {"urn:sequences", "raws"}, {"urn:sequences", "optEmpty"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:sequences", "optFirst"}, {"urn:sequences", "oneFirst"}, {"urn:sequences", "anyFirst"}, {"urn:sequences", "optLast"}, {"urn:sequences", "oneLast"}, {"urn:sequences", "anyLast"}, {"urn:sequences", "allOpt"}, {"urn:sequences", "twoOpt"}, {"urn:sequences", "skipMid"}, {"urn:sequences", "rep"}, {"urn:sequences", "repAny"}, {"urn:sequences", "opt2"}, {"urn:sequences", "rep2"}, {"urn:sequences", "rep3"}, {"urn:sequences", "raws"}, {"urn:sequences", "optEmpty"}, {"urn:sequences", "nestRep"}, {"urn:sequences", "nestOpt"}, {"urn:sequences", "nestAny"}, {"urn:sequences", "nestRep2"}, {"urn:sequences", "nestRaw"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)
