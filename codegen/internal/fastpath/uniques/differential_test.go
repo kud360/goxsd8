@@ -52,7 +52,7 @@ var uRows = []contentRow{
 	{`<item id="a"/><item id="b"/>`, ""},
 	{`<item id="a"/>`, ""},
 	// Items with no id, which codegen's doc "The Emitter seam" skips for a
-	// unique as its paragraph on uniques and keys states: keying unique0 by
+	// unique as its paragraph on uniques, keys and keyrefs states: keying unique0 by
 	// the pointer t1.Id, nil included, in place of skipping a nil one, leaves
 	// the first undecided and decides the two rows of a shared id below.
 	{`<item/><item/>`, ""},
@@ -149,8 +149,8 @@ const optValid, optInvalid = 4, 1
 
 // partRows are part's contents, x+ then y*, x of itemT and y of intT, under
 // the unique xs over u:x|u:y and @id, which no y has: a y is skipped, as
-// codegen's doc "The Emitter seam" states in its paragraph on uniques and
-// keys.
+// codegen's doc "The Emitter seam" states in its paragraph on uniques, keys
+// and keyrefs.
 var partRows = []contentRow{
 	{`<x id="a"/><y n="1"/><y n="1"/>`, ""},
 	{`<x id="a"/><x id="b"/><y/>`, ""},
@@ -285,6 +285,59 @@ var kabRows = []contentRow{
 // kabValid and kabInvalid are kabRows' valid and invalid contents.
 const kabValid, kabInvalid = 1, 2
 
+// krefRows are kref's contents, item+ of itemT under the key kk over u:item
+// and @id, then ref* of refT, whose optional @to of xs:string the keyref kkr
+// over u:ref refers to kk by.
+var krefRows = []contentRow{
+	{`<item id="a"/><item id="b"/><ref to="b"/><ref to="a"/>`, ""},
+	{`<item id="a"/>`, ""},
+	// A ref with no @to, no member of kkr's qualified node set: skipping it
+	// no more, as DecodeKref's key stage does an item with no @id, leaves it
+	// undecided.
+	{`<item id="a"/><ref/>`, ""},
+	// A ref whose @to no item's @id equals (clause 4.3): rendering no keyrefStage
+	// for kkr decides both.
+	{`<item id="a"/><ref to="b"/>`, "cvc-identity-constraint"},
+	{`<item id="a"/><ref to="a"/><ref to="c"/>`, "cvc-identity-constraint"},
+}
+
+// krefValid and krefInvalid are krefRows' valid and invalid contents.
+const krefValid, krefInvalid = 3, 2
+
+// urefRows are uref's contents, one item of itemT under the unique uk over
+// u:item and @id, then ref+ of refT under the keyref ukr to uk: uk's one
+// target has no stage of its own, and the keyref's needs its table.
+var urefRows = []contentRow{
+	{`<item id="a"/><ref to="a"/><ref to="a"/>`, ""},
+	{`<item/><ref/>`, ""},
+	// A ref whose @to the item's @id is not, and one where the item has no
+	// @id, which leaves uk's node table empty (clause 4.3): giving uk no stage
+	// where no second item can share its key-sequence decides both.
+	{`<item id="a"/><ref to="b"/>`, "cvc-identity-constraint"},
+	{`<item/><ref to="a"/>`, "cvc-identity-constraint"},
+}
+
+// urefValid and urefInvalid are urefRows' valid and invalid contents.
+const urefValid, urefInvalid = 2, 2
+
+// kfirstRows are kfirst's contents, item+ then ref*, each of twoT, @id of
+// xs:string and @n of xs:int, under the key fk over u:item, @id and @n, and
+// the keyref fkr to it over u:ref, listed before fk.
+var kfirstRows = []contentRow{
+	// Equal in xs:int's value space, not lexically.
+	{`<item id="a" n="1"/><ref id="a" n="01"/>`, ""},
+	// A ref with no @n, no member of fkr's qualified node set.
+	{`<item id="a" n="1"/><ref id="b"/>`, ""},
+	// Equal in one member alone (clause 4.3): keying fkr's lookup by its
+	// first member alone decides the first, and by its second alone the
+	// second.
+	{`<item id="a" n="1"/><ref id="a" n="2"/>`, "cvc-identity-constraint"},
+	{`<item id="a" n="1"/><ref id="b" n="1"/>`, "cvc-identity-constraint"},
+}
+
+// kfirstValid and kfirstInvalid are kfirstRows' valid and invalid contents.
+const kfirstValid, kfirstInvalid = 2, 2
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -364,6 +417,9 @@ var entries = []entry{
 	entryOf(`ke a="x"`, DecodeKe, keaRows, keaValid, keaInvalid),
 	entryOf("kint", DecodeKint, kintRows, kintValid, kintInvalid),
 	entryOf("kab", DecodeKab, kabRows, kabValid, kabInvalid),
+	entryOf("kref", DecodeKref, krefRows, krefValid, krefInvalid),
+	entryOf("uref", DecodeUref, urefRows, urefValid, urefInvalid),
+	entryOf("kfirst", DecodeKfirst, kfirstRows, kfirstValid, kfirstInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

@@ -2,138 +2,191 @@
 
 package uniques
 
-// U is generated from element {urn:uniques}u declared at uniques.xsd:50:3.
+import "math/big"
+
+// U is generated from element {urn:uniques}u declared at uniques.xsd:75:3.
 type U struct {
 	Item []ItemT
 }
 
-// ItemT is generated from complex type {urn:uniques}itemT declared at uniques.xsd:19:3.
+// ItemT is generated from complex type {urn:uniques}itemT declared at uniques.xsd:27:3.
 type ItemT struct {
 	Id *string
 }
 
-// Ints is generated from element {urn:uniques}ints declared at uniques.xsd:62:3.
+// Ints is generated from element {urn:uniques}ints declared at uniques.xsd:87:3.
 type Ints struct {
 	Item []IntT
 }
 
-// IntT is generated from complex type {urn:uniques}intT declared at uniques.xsd:23:3.
+// IntT is generated from complex type {urn:uniques}intT declared at uniques.xsd:31:3.
 type IntT struct {
 	N *int32
 }
 
-// Tokens is generated from element {urn:uniques}tokens declared at uniques.xsd:74:3.
+// Tokens is generated from element {urn:uniques}tokens declared at uniques.xsd:99:3.
 type Tokens struct {
 	Item []TokenT
 }
 
-// TokenT is generated from complex type {urn:uniques}tokenT declared at uniques.xsd:27:3.
+// TokenT is generated from complex type {urn:uniques}tokenT declared at uniques.xsd:35:3.
 type TokenT struct {
 	T *string
 }
 
-// Pairs is generated from element {urn:uniques}pairs declared at uniques.xsd:86:3.
+// Pairs is generated from element {urn:uniques}pairs declared at uniques.xsd:111:3.
 type Pairs struct {
 	P []PairT
 }
 
-// PairT is generated from complex type {urn:uniques}pairT declared at uniques.xsd:31:3.
+// PairT is generated from complex type {urn:uniques}pairT declared at uniques.xsd:56:3.
 type PairT struct {
 	A int32
 	B *string
 }
 
-// Deep is generated from element {urn:uniques}deep declared at uniques.xsd:99:3.
+// Deep is generated from element {urn:uniques}deep declared at uniques.xsd:124:3.
 type Deep struct {
 	G []GroupT
 }
 
-// GroupT is generated from complex type {urn:uniques}groupT declared at uniques.xsd:38:3.
+// GroupT is generated from complex type {urn:uniques}groupT declared at uniques.xsd:63:3.
 type GroupT struct {
 	E []int32
 }
 
-// Num is generated from element {urn:uniques}num declared at uniques.xsd:111:3.
+// Num is generated from element {urn:uniques}num declared at uniques.xsd:136:3.
 type Num int32
 
-// Opt is generated from element {urn:uniques}opt declared at uniques.xsd:113:3.
+// Opt is generated from element {urn:uniques}opt declared at uniques.xsd:138:3.
 type Opt struct {
 	A   *int32
 	Num *Num
 }
 
-// Part is generated from element {urn:uniques}part declared at uniques.xsd:126:3.
+// Part is generated from element {urn:uniques}part declared at uniques.xsd:151:3.
 type Part struct {
 	X []ItemT
 	Y []IntT
 }
 
-// None is generated from element {urn:uniques}none declared at uniques.xsd:139:3.
+// None is generated from element {urn:uniques}none declared at uniques.xsd:164:3.
 type None struct {
 	Item []ItemT
 }
 
-// Inner is generated from element {urn:uniques}inner declared at uniques.xsd:151:3.
+// Inner is generated from element {urn:uniques}inner declared at uniques.xsd:176:3.
 type Inner string
 
-// Outer is generated from element {urn:uniques}outer declared at uniques.xsd:158:3.
+// Outer is generated from element {urn:uniques}outer declared at uniques.xsd:183:3.
 type Outer struct {
 	Inner Inner
 }
 
-// Wrap is generated from element {urn:uniques}wrap declared at uniques.xsd:166:3.
+// Wrap is generated from element {urn:uniques}wrap declared at uniques.xsd:191:3.
 type Wrap struct {
 	Any AnyElement
 }
 
-// Keyed is generated from element {urn:uniques}keyed declared at uniques.xsd:174:3.
+// Keyed is generated from element {urn:uniques}keyed declared at uniques.xsd:199:3.
 type Keyed struct {
 	Item []ItemT
 }
 
-// One is generated from element {urn:uniques}one declared at uniques.xsd:186:3.
+// One is generated from element {urn:uniques}one declared at uniques.xsd:211:3.
 type One struct {
 	Item ItemT
 }
 
-// Uone is generated from element {urn:uniques}uone declared at uniques.xsd:198:3.
+// Uone is generated from element {urn:uniques}uone declared at uniques.xsd:223:3.
 type Uone struct {
 	Item ItemT
 }
 
-// Kpart is generated from element {urn:uniques}kpart declared at uniques.xsd:210:3.
+// Kpart is generated from element {urn:uniques}kpart declared at uniques.xsd:235:3.
 type Kpart struct {
 	X []ItemT
 	Y []IntT
 }
 
-// Kdeep is generated from element {urn:uniques}kdeep declared at uniques.xsd:223:3.
+// Kdeep is generated from element {urn:uniques}kdeep declared at uniques.xsd:248:3.
 type Kdeep struct {
 	G []HeldT
 }
 
-// HeldT is generated from complex type {urn:uniques}heldT declared at uniques.xsd:44:3.
+// HeldT is generated from complex type {urn:uniques}heldT declared at uniques.xsd:69:3.
 type HeldT struct {
 	E int32
 }
 
-// Ke is generated from element {urn:uniques}ke declared at uniques.xsd:235:3.
+// Ke is generated from element {urn:uniques}ke declared at uniques.xsd:260:3.
 type Ke struct {
 	A *string
 }
 
-// Kint is generated from element {urn:uniques}kint declared at uniques.xsd:245:3.
+// Kint is generated from element {urn:uniques}kint declared at uniques.xsd:270:3.
 type Kint int32
 
-// Kab is generated from element {urn:uniques}kab declared at uniques.xsd:252:3.
+// Kab is generated from element {urn:uniques}kab declared at uniques.xsd:277:3.
 type Kab struct {
 	A ItemT
 	B ItemT
 }
 
-// Kr is generated from element {urn:uniques}kr declared at uniques.xsd:265:3.
+// Kr is generated from element {urn:uniques}kr declared at uniques.xsd:290:3.
 type Kr struct {
 	Item []ItemT
+}
+
+// Kref is generated from element {urn:uniques}kref declared at uniques.xsd:302:3.
+type Kref struct {
+	Item []ItemT
+	Ref  []RefT
+}
+
+// RefT is generated from complex type {urn:uniques}refT declared at uniques.xsd:39:3.
+type RefT struct {
+	To *string
+}
+
+// Uref is generated from element {urn:uniques}uref declared at uniques.xsd:319:3.
+type Uref struct {
+	Item ItemT
+	Ref  []RefT
+}
+
+// Kfirst is generated from element {urn:uniques}kfirst declared at uniques.xsd:336:3.
+type Kfirst struct {
+	Item []TwoT
+	Ref  []TwoT
+}
+
+// TwoT is generated from complex type {urn:uniques}twoT declared at uniques.xsd:43:3.
+type TwoT struct {
+	Id *string
+	N  *int32
+}
+
+// Kcross is generated from element {urn:uniques}kcross declared at uniques.xsd:355:3.
+type Kcross struct {
+	Item []IntT
+	Ref  []ShortT
+}
+
+// ShortT is generated from complex type {urn:uniques}shortT declared at uniques.xsd:52:3.
+type ShortT struct {
+	N *int16
+}
+
+// Udec is generated from element {urn:uniques}udec declared at uniques.xsd:372:3.
+type Udec struct {
+	Item DecT
+	Ref  []DecT
+}
+
+// DecT is generated from complex type {urn:uniques}decT declared at uniques.xsd:48:3.
+type DecT struct {
+	D *big.Rat
 }
 
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
