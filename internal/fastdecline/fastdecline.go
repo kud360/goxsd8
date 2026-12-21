@@ -116,6 +116,9 @@ const (
 	NestedParticleComplex
 	LeafChildID
 	LeafChildIDREF
+	UnionChildID
+	UnionChildIDREF
+	UnionChildENTITY
 	SequenceNotElementOnly
 	SequenceMixed
 	SequenceOpenContent
@@ -247,7 +250,7 @@ var labels = [...]string{
 	UniqueSelectorUncompiled:     "uniqueStageOf: a {selector} icpath does not compile",
 	UniqueFieldUncompiled:        "uniqueStageOf: a {fields} member icpath does not compile",
 	UniqueKeyHeldShort:           "uniqueStageOf: an element a key's {selector} selects in every document, at which a {fields} member selects no node",
-	UniqueMemberTypes:            "uniqueStageOf: a {fields} member selecting nodes of two leaf types",
+	UniqueMemberTypes:            "uniqueStageOf: a {fields} member selecting nodes not all of one leaf type",
 	UniqueMemberGoType:           "uniqueStageOf: a member of a Go type other than string, bool or a sized integer",
 	UniqueFieldNodes:             "fieldNode: a field that can select more than one node",
 	UniqueFieldComplex:           "fieldNode: a field that can select a node of a type neither simple nor of simple content",
@@ -262,11 +265,11 @@ var labels = [...]string{
 	ListWhiteSpace:               "listRootOf: a whiteSpace facet other than collapse",
 	ListStampEnumeration:         "listRootOf: an enumeration facet over stamp stages",
 	ListFacet:                    "listRootOf: a facet of another kind",
-	UnionNoMember:                "unionRootOf: a union of no basic member",
-	UnionMemberFacets:            "unionRootOf: a member union with a facet of its own",
-	UnionListMember:              "unionRootOf: a basic member of {variety} list",
-	UnionScopedMember:            "unionRootOf: a basic member over xs:QName or xs:NOTATION",
-	UnionFacet:                   "unionRootOf: a facet other than pattern and enumeration",
+	UnionNoMember:                "unionLeafOf: a union of no basic member",
+	UnionMemberFacets:            "unionLeafOf: a member union with a facet of its own",
+	UnionListMember:              "unionLeafOf: a basic member of {variety} list",
+	UnionScopedMember:            "unionLeafOf: a basic member over xs:QName or xs:NOTATION",
+	UnionFacet:                   "unionLeafOf: a facet other than pattern and enumeration",
 	UnionEnumEmpty:               "unionEnumerationOf: an enumeration facet of no member",
 	UnionEnumVariant:             "unionEnumerationOf: a variant whose chain has no enumeration stage",
 	UnionEnumUndecided:           "unionEnumerationOf: a member whose validity against a basic member is undecided",
@@ -317,6 +320,9 @@ var labels = [...]string{
 	NestedParticleComplex:        "nestedParticleOf: a complex type other than xs:anyType itself",
 	LeafChildID:                  "leafChildOf: a converted child of role xs:ID",
 	LeafChildIDREF:               "leafChildOf: a converted child of role xs:IDREF",
+	UnionChildID:                 "unionChildOf: a union child of a basic member of role xs:ID",
+	UnionChildIDREF:              "unionChildOf: a union child of a basic member of role xs:IDREF",
+	UnionChildENTITY:             "unionChildOf: a union child of a basic member of role xs:ENTITY",
 	SequenceNotElementOnly:       "sequenceOf: content other than element-only or mixed",
 	SequenceMixed:                "sequenceOf: mixed content",
 	SequenceOpenContent:          "sequenceOf: an {open content}",
