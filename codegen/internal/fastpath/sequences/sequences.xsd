@@ -5,7 +5,9 @@
      first or last, the other particle occurring 1..unbounded. The last
      seven's sequence occurs otherwise: spliced where 0..1 and emptiable, and
      held, as *S or []S, where neither spliced nor flattened. The complex
-     type pt, raws' nested type, has a sequence occurring exactly once. -->
+     type pt, raws' nested type, has a sequence occurring exactly once. The
+     five after them each hold a child h of a nested type whose own content
+     sequence is held, as *S or []S, its holding struct the nested type's. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
            targetNamespace="urn:sequences" elementFormDefault="qualified">
   <xs:element name="optFirst">
@@ -152,6 +154,77 @@
       <xs:sequence minOccurs="0">
         <xs:element name="a" type="xs:string" minOccurs="0"/>
         <xs:element name="b" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- 1..unbounded, one particle, in the nested type hrep: []S. -->
+  <xs:complexType name="hrep">
+    <xs:sequence maxOccurs="unbounded">
+      <xs:element name="v" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="nestRep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="h" type="s:hrep" xmlns:s="urn:sequences"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- 0..1, two required particles, in the nested type hopt: *S. -->
+  <xs:complexType name="hopt">
+    <xs:sequence minOccurs="0">
+      <xs:element name="a" type="xs:string"/>
+      <xs:element name="b" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="nestOpt">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="h" type="s:hopt" xmlns:s="urn:sequences"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- 0..unbounded, one particle, in the nested type hany: []S, nil where
+       there is no occurrence. -->
+  <xs:complexType name="hany">
+    <xs:sequence minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="v" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="nestAny">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="h" type="s:hany" xmlns:s="urn:sequences"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- 1..unbounded, two required particles, in the nested type hrep2, an
+       attribute use beside them: []S, h itself repeated. -->
+  <xs:complexType name="hrep2">
+    <xs:sequence maxOccurs="unbounded">
+      <xs:element name="a" type="xs:string"/>
+      <xs:element name="b" type="xs:string"/>
+    </xs:sequence>
+    <xs:attribute name="n" type="xs:string"/>
+  </xs:complexType>
+  <xs:element name="nestRep2">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="h" type="s:hrep2" maxOccurs="unbounded" xmlns:s="urn:sequences"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- 1..unbounded, an element of xs:anyType itself, in the nested type
+       hraw: []S. -->
+  <xs:complexType name="hraw">
+    <xs:sequence maxOccurs="unbounded">
+      <xs:element name="r"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="nestRaw">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="h" type="s:hraw" xmlns:s="urn:sequences"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>

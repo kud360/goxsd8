@@ -22,6 +22,7 @@ const (
 	LengthNegative
 	UniqueHeldSequence
 	UniqueNestedChoice
+	UniqueNestedHeld
 	UniqueChoice
 	UniqueWildcard
 	DigitsValues
@@ -106,7 +107,6 @@ const (
 	ElementOnlyHeldIDREF
 	NestedAnonymous
 	NestedEmptyAttributeWildcard
-	NestedContentHeld
 	NestedContentChoice
 	NestedChildID
 	NestedChildIDREF
@@ -222,6 +222,7 @@ var labels = [...]string{
 	LengthNegative:               "lengthLimitOf: a negative {value}",
 	UniqueHeldSequence:           "site: a held sequence's content",
 	UniqueNestedChoice:           "site: a content sequence's nested choice",
+	UniqueNestedHeld:             "site: a nested type's held content sequence",
 	UniqueChoice:                 "site: a choice's content",
 	UniqueWildcard:               "wildcardSite: a wildcard wrapper's content",
 	DigitsValues:                 "digitsOf: a {value} other than one lexical",
@@ -306,7 +307,6 @@ var labels = [...]string{
 	ElementOnlyHeldIDREF:         "elementOnlyOf: a held sequence's child of role xs:IDREF",
 	NestedAnonymous:              "nestedChildOf: an anonymous complex type of an inline declaration",
 	NestedEmptyAttributeWildcard: "nestedChildOf: empty content with an {attribute wildcard}",
-	NestedContentHeld:            "nestedChildOf: a held content sequence",
 	NestedContentChoice:          "nestedChildOf: a content sequence's nested choice",
 	NestedChildID:                "nestedChildOf: a child of role xs:ID",
 	NestedChildIDREF:             "nestedChildOf: a child of role xs:IDREF",
