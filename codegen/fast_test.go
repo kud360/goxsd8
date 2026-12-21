@@ -1831,6 +1831,21 @@ func TestFastDeclinesScopedEnumeration(t *testing.T) {
 	}
 }
 
+// TestFastDeclinesNameAssertionUndecided pins MembersNameInvalid on a member
+// whose validity is undecided, not refused: C restricts B by an assertion, B
+// restricts A by the enumeration, and A restricts xs:QName by an assertion, so
+// EffectiveFacets holds C's assertion after B's enumeration, and nameMember's
+// value.ValidateLexical against A meets A's assertion, which
+// assertionsDeclined leaves undecided, before qnameFacets meets C's.
+func TestFastDeclinesNameAssertionUndecided(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:a"><xs:simpleType name="A"><xs:restriction base="xs:QName"><xs:assertion test="true()"/></xs:restriction></xs:simpleType><xs:simpleType name="B"><xs:restriction base="A"><xs:enumeration value="p:x"/></xs:restriction></xs:simpleType><xs:simpleType name="C"><xs:restriction base="B"><xs:assertion test="true()"/></xs:restriction></xs:simpleType><xs:element name="l" type="C"/></xs:schema>`)
+	got, err := fastdecline.Declines(schema, strict.New())
+	want := []fastdecline.Decline{{Element: xsd.QName{Local: "l"}, Condition: fastdecline.MembersNameInvalid}}
+	if err != nil || !slices.Equal(got, want) {
+		t.Errorf("fastdecline.Declines = %v, %v, want %v", got, err, want)
+	}
+}
+
 // everyPrefixBound is an edit of an xs:QName Mapping whose Parse binds every
 // prefix, to urn:any, whatever Context it is given: a Parse breaking
 // value.Context's doc, which charges a lexical of an unbound prefix.
@@ -2906,6 +2921,22 @@ func TestEmitFastEnumerationEmpty(t *testing.T) {
 	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
 	fast := read(t, filepath.Join(dir, fastFileName))
 	assertLines(t, fastFileName, fast, []string{"func decodeL(lexical []byte) (L, error) {", "\tif true {", "\tif v > 2147483647 || v < -2147483648 || (true) {"}, nil)
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+}
+
+// TestEmitFastQNameEnumerationEmpty pins qnameStages with no member: an
+// xs:QName restriction whose enumeration xsd.NewEnumerationFacet built with
+// none gets a fast function whose stage fails every value, as codec's runtime
+// path charges cvc-enumeration-valid on each.
+func TestEmitFastQNameEnumerationEmpty(t *testing.T) {
+	schema := constructed(t, xsd.QName{Local: "l"}, "QName", func(st *xsd.SimpleType) *xsd.SimpleType { return st }, xsd.NewEnumerationFacet(nil))
+	if _, err := codec.Decode[struct{ Space, Local string }](schema, strict.New(), []byte("<l>a</l>")); err == nil || !strings.Contains(err.Error(), "[cvc-enumeration-valid]") {
+		t.Errorf(`codec.Decode on "<l>a</l>": %v, want cvc-enumeration-valid charged`, err)
+	}
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, fastFileName, fast, []string{"func decodeL(lexical []byte, lookup func(prefix string) (space string, ok bool)) (L, error) {", "\tif true {"}, nil)
 	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 }
 

@@ -8732,6 +8732,7 @@ func memberName(lexical string, ctx value.Context) (xsd.QName, fastdecline.Condi
 // function.
 type assertionsDeclined struct{}
 
+// Evaluate declines every {test}, for the reason that codegen evaluates none at generation time.
 func (assertionsDeclined) Evaluate(value.Backend, xsd.TypeResolver, *xsd.SimpleType, xsd.XPathExpression, value.Value) value.AssertionAnswer {
 	return value.AssertionDeclinedBecause("codegen evaluates no assertion at generation time")
 }
