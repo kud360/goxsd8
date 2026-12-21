@@ -1203,10 +1203,11 @@
 //     particles, occurring exactly once and not flattened, counted as its own
 //     particles, each a choice's particle: each particle with {min occurs} 0
 //     or 1 and {max occurs} 1 or unbounded, or, where its term is an element
-//     declaration, a number above 1; each term an inline element declaration,
-//     or the top-level one an <element ref> names (§3.3.2.4 ref.elt.global)
-//     but a head whose ref's field "Substitution groups" makes a sealed
-//     interface, meeting the conditions above on a declaration and having no
+//     declaration, any {min occurs} and any {max occurs} but 0; each
+//     term an inline element declaration, or the top-level one an
+//     <element ref> names (§3.3.2.4 ref.elt.global) but a head whose
+//     ref's field "Substitution groups" makes a sealed interface,
+//     meeting the conditions above on a declaration and having no
 //     {identity-constraint definitions}, its one governing type a leaf type,
 //     which for an <element ref>, a choice's particle or a particle of a
 //     sequence not spliced neither is nor derives from xs:ID or xs:IDREF, a
@@ -1590,11 +1591,9 @@
 // no character information item, white space included (cvc-complex-type clause 1.1);
 // a comment, a processing instruction and an empty CDATA section are none. Of
 // element-only content, it must hold, of a sequence, for each particle in
-// {particles} order, consecutive children with the expanded name of its element
-// declaration: exactly one where its {min occurs} and {max occurs} are 1, at most
-// one where they are 0 and 1, any number where 0 and unbounded, and one or more
-// where 1 and unbounded, at most {max occurs} where 0 and a number above 1, and
-// between one and {max occurs} where 1 and a number above 1 (cvc-accept clauses 2.1
+// {particles} order, consecutive children with the expanded name of its
+// element declaration: at least {min occurs} of them and, where its
+// {max occurs} is a number, at most {max occurs} (cvc-accept clauses 2.1
 // and 2.2), and, of a sequence not spliced, one such run per occurrence, a child
 // whose particle precedes the previous child's, or is that particle and follows {max
 // occurs} children of it in that occurrence, opening the next occurrence, at most
@@ -1604,16 +1603,17 @@
 // the choice is emptiable, its run the children of one of its particles alone, as of
 // a choice with {max occurs} 1 below, N's field of its sealed interface then holding
 // that particle's branch value, nil where the run is empty, and, of a choice with
-// {max occurs} 1, the children of one particle alone, the one the first child's
-// expanded name names, exactly one where its {max occurs} is 1 and one or more where
-// it is unbounded, between one and {max occurs} where it is a number above 1,
-// whatever its {min occurs} (cvc-accept clause 3, Structures §3.8.4.1.2), or none
+// {max occurs} 1, the children of one particle alone, the one the
+// first child's expanded name names, at least one of them, at least
+// its {min occurs} and, where its {max occurs} is a number, at most
+// {max occurs} (cvc-accept clause 3, Structures §3.8.4.1.2), or none
 // where the choice is emptiable (§3.8.6.6 cos-choice-range, §3.9.6.3
 // cos-group-emptiable), N's sealed interface then nil and otherwise a value of that
-// particle's branch struct, and, of a choice with {max occurs} unbounded, children
-// each of any of its particles, each one occurrence (cvc-accept clause 3), at least
-// one unless the choice is emptiable, N's field holding its branch value per child
-// in document order and nil where there is none ("# Particles"), and no other child
+// particle's branch struct, and, of a choice with {max occurs} unbounded,
+// occurrences each of any one of its particles, each a run of its {max
+// occurs} children (cvc-accept clause 3), at least one unless the choice is
+// emptiable, N's field holding a branch value per occurrence in document
+// order and nil where there is none ("# Particles"), and no other child
 // (cvc-complex-type clause 1.4, cvc-complex-content, Structures §3.8.4.1.1), each
 // child of a leaf type carrying no attribute but those two and holding no element
 // (cvc-type clauses 3.1.1 and 3.1.2), and each child of a nested type meeting, as an

@@ -319,7 +319,7 @@ func TestDeclinesHookIsLinked(t *testing.T) {
 // rows each fail with their own arm of conditionOf's switch removed, u's by an
 // index panic.
 func TestConditionOfLabelsEachCase(t *testing.T) {
-	declines := []fastdecline.Decline{{Element: xsd.QName{Local: "a"}, Condition: fastdecline.ParticleMinOccurs}, {Element: xsd.QName{Local: "n"}, Condition: fastdecline.Nillable}}
+	declines := []fastdecline.Decline{{Element: xsd.QName{Local: "a"}, Condition: fastdecline.TermWildcard}, {Element: xsd.QName{Local: "n"}, Condition: fastdecline.Nillable}}
 	for _, tc := range []struct {
 		name  string
 		entry bool
