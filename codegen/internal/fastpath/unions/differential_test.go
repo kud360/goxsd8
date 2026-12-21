@@ -92,15 +92,15 @@ func shown(v any) string {
 }
 
 // row is one document content an entry is held to: codec, codecOutcome of
-// codec.Decode's error on it, and want, shown of the value DecodeN returns,
-// "" where it leaves the document undecided.
+// codec.Decode's error on it, and want, the value DecodeN returns as its
+// entry's check names it, "" where it leaves the document undecided.
 type row struct {
 	content, codec, want string
 }
 
 // entry is one element's DecodeN under test: the local name of its document
 // element, its rows, and check, which holds DecodeN to codec.Decode on doc,
-// called with branches, and returns shown of DecodeN's value, "" where it
+// as heldTo states, and returns its name for DecodeN's value, "" where it
 // decides nothing, and codecOutcome of codec.Decode's error.
 type entry struct {
 	local string
@@ -109,15 +109,22 @@ type entry struct {
 }
 
 // entryOf is the entry of decode, the DecodeN of N, whose union's variants
-// branches gives in basic-member order, as the package doc of codegen states
+// branches gives in basic-member order, its values named by shown.
+func entryOf[N any](local string, decode func([]byte) (N, error), branches codec.Option, rows []row) entry {
+	return heldTo(local, decode, []codec.Option{branches}, shown, rows)
+}
+
+// heldTo is the entry of decode, the DecodeN of N, whose values name names,
+// held to codec.Decode called with opts, the codec.WithBranches of each
+// sealed interface N is or holds, as the package doc of codegen states
 // codec.Decode needs: a nil error of decode must come with a value
 // reflect.DeepEqual to the one codec.Decode returns, with a nil error, and any
 // other error must wrap errors.ErrUnsupported and come with N's zero value.
-func entryOf[N any](local string, decode func([]byte) (N, error), branches codec.Option, rows []row) entry {
+func heldTo[N any](local string, decode func([]byte) (N, error), opts []codec.Option, name func(any) string, rows []row) entry {
 	return entry{local, rows, func(t testing.TB, schema *xsd.Schema, doc []byte) (string, string) {
 		t.Helper()
 		got, err := decode(doc)
-		want, cerr := codec.Decode[N](schema, strict.New(), doc, branches)
+		want, cerr := codec.Decode[N](schema, strict.New(), doc, opts...)
 		if err != nil {
 			if !errors.Is(err, errors.ErrUnsupported) || !reflect.DeepEqual(got, *new(N)) {
 				t.Errorf("%s: DecodeN returns (%#v, %v), want its zero value and an error wrapping errors.ErrUnsupported", doc, got, err)
@@ -127,7 +134,7 @@ func entryOf[N any](local string, decode func([]byte) (N, error), branches codec
 		if cerr != nil || !reflect.DeepEqual(got, *want) {
 			t.Errorf("%s: DecodeN decides %#v, codec.Decode gives (%v, %v)", doc, got, want, cerr)
 		}
-		return shown(got), codecOutcome(cerr)
+		return name(got), codecOutcome(cerr)
 	}}
 }
 
@@ -309,43 +316,11 @@ func childDocument(local, content string) []byte {
 	return []byte(`<` + local + ` xmlns="urn:unions">` + content + `</` + local + `>`)
 }
 
-// childRow is one content a child entry's document element holds: codec,
-// codecOutcome of codec.Decode's error on it, and want, the value DecodeN
-// returns as %#v prints it, "" where it leaves the document undecided.
-type childRow struct {
-	content, codec, want string
-}
-
-// childEntry is one complex type's DecodeN, a union-typed child among its
-// particles, under test: the local name of its document element, its rows,
-// and check, which holds DecodeN to codec.Decode on doc and returns %#v of
-// DecodeN's value, "" where it decides nothing, and codecOutcome of
-// codec.Decode's error.
-type childEntry struct {
-	local string
-	rows  []childRow
-	check func(t testing.TB, schema *xsd.Schema, doc []byte) (got, outcome string)
-}
-
-// childEntryOf is the childEntry of decode, the DecodeN of N, held to
-// codec.Decode called with opts, the codec.WithBranches of each sealed
-// interface N holds, as entryOf holds a root's.
-func childEntryOf[N any](local string, decode func([]byte) (N, error), opts []codec.Option, rows []childRow) childEntry {
-	return childEntry{local, rows, func(t testing.TB, schema *xsd.Schema, doc []byte) (string, string) {
-		t.Helper()
-		got, err := decode(doc)
-		want, cerr := codec.Decode[N](schema, strict.New(), doc, opts...)
-		if err != nil {
-			if !errors.Is(err, errors.ErrUnsupported) || !reflect.DeepEqual(got, *new(N)) {
-				t.Errorf("%s: DecodeN returns (%#v, %v), want its zero value and an error wrapping errors.ErrUnsupported", doc, got, err)
-			}
-			return "", codecOutcome(cerr)
-		}
-		if cerr != nil || !reflect.DeepEqual(got, *want) {
-			t.Errorf("%s: DecodeN decides %#v, codec.Decode gives (%v, %v)", doc, got, want, cerr)
-		}
-		return fmt.Sprintf("%#v", got), codecOutcome(cerr)
-	}}
+// childEntryOf is the entry of decode, the DecodeN of N, a complex type
+// holding a union-typed child, held to codec.Decode called with opts, its
+// values named as %#v prints them.
+func childEntryOf[N any](local string, decode func([]byte) (N, error), opts []codec.Option, rows []row) entry {
+	return heldTo(local, decode, opts, func(v any) string { return fmt.Sprintf("%#v", v) }, rows)
 }
 
 // The branches of each union's sealed interface a child entry's N holds, in
@@ -369,8 +344,8 @@ func kidsContent(a, o, r, s, f, e, anon string) string {
 // and repeated children (kids), a held sequence's (held), a root choice's
 // alternative (alt), a nested choice's (slot) and a nested type's particles
 // (nest). Each row's comment says what it guards.
-var childEntries = []childEntry{
-	childEntryOf("kids", DecodeKids, []codec.Option{ibBranches, siBranches, fiveBranches, secondBranches, anonBranches}, []childRow{
+var childEntries = []entry{
+	childEntryOf("kids", DecodeKids, []codec.Option{ibBranches, siBranches, fiveBranches, secondBranches, anonBranches}, []row{
 		// Both of IB's members accept a's 1: the first, xs:int, is the
 		// ·active basic member·, which a last-member choice misses. xs:string,
 		// SI's first member, accepts s's 5, which a last-member or a
@@ -395,23 +370,23 @@ var childEntries = []childEntry{
 		// A fourth r passes r's {max occurs} of 3.
 		{kidsContent(`<a>1</a>`, ``, `<r>1</r><r>2</r><r>3</r><r>4</r>`, `<s>5</s>`, `<f>5</f>`, `<e>abc</e>`, `<anon>1</anon>`), "cvc-complex-content", ""},
 	}),
-	childEntryOf("held", DecodeHeld, []codec.Option{ibBranches}, []childRow{
+	childEntryOf("held", DecodeHeld, []codec.Option{ibBranches}, []row{
 		{`<c>1</c><c>true</c>`, "", `unions.Held{Sequence:[]unions.HeldSequence{unions.HeldSequence{C:1}, unions.HeldSequence{C:true}}}`},
 		{`<c>maybe</c>`, datatypeValid, ""},
 	}),
-	childEntryOf("alt", DecodeAlt, []codec.Option{ibBranches, codec.WithBranches[Alt](AltX{}, AltY{})}, []childRow{
+	childEntryOf("alt", DecodeAlt, []codec.Option{ibBranches, codec.WithBranches[Alt](AltX{}, AltY{})}, []row{
 		{`<x>1</x>`, "", `unions.AltX{X:1}`},
 		{`<x>false</x>`, "", `unions.AltX{X:false}`},
 		{`<y>1</y>`, "", `unions.AltY{Y:"1"}`},
 		{`<x>maybe</x>`, datatypeValid, ""},
 	}),
-	childEntryOf("slot", DecodeSlot, []codec.Option{ibBranches, codec.WithBranches[SlotChoice](SlotChoiceX{}, SlotChoiceY{})}, []childRow{
+	childEntryOf("slot", DecodeSlot, []codec.Option{ibBranches, codec.WithBranches[SlotChoice](SlotChoiceX{}, SlotChoiceY{})}, []row{
 		{`<c>7</c><x>1</x>`, "", `unions.Slot{C:7, Choice:unions.SlotChoiceX{X:1}}`},
 		{`<c>7</c><x>0 </x>`, "", `unions.Slot{C:7, Choice:unions.SlotChoiceX{X:0}}`},
 		{`<c>7</c><y>z</y>`, "", `unions.Slot{C:7, Choice:unions.SlotChoiceY{Y:"z"}}`},
 		{`<c>7</c><x>maybe</x>`, datatypeValid, ""},
 	}),
-	childEntryOf("nest", DecodeNest, []codec.Option{ibBranches, siBranches}, []childRow{
+	childEntryOf("nest", DecodeNest, []codec.Option{ibBranches, siBranches}, []row{
 		{`<n><u>5</u><w>1</w><w>false</w></n>`, "", `unions.Nest{N:unions.Pair{U:"5", W:[]unions.IB{1, false}}}`},
 		{`<n><u>5</u></n>`, "", `unions.Nest{N:unions.Pair{U:"5", W:[]unions.IB(nil)}}`},
 		{`<n><u>5</u><w>maybe</w></n>`, datatypeValid, ""},
@@ -468,7 +443,7 @@ func TestChildDifferential(t *testing.T) {
 		}
 	}
 	for _, tmpl := range childTemplates {
-		i := slices.IndexFunc(childEntries, func(e childEntry) bool { return e.local == tmpl.local })
+		i := slices.IndexFunc(childEntries, func(e entry) bool { return e.local == tmpl.local })
 		for _, lexical := range append(lexicals, seeds...) {
 			var b strings.Builder
 			if err := xml.EscapeText(&b, []byte(lexical)); err != nil {
