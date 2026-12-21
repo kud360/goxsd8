@@ -64,13 +64,9 @@ const (
 // scale (3,0), (30,1), (300,2)) that nonetheless compare numerically equal
 // (PRINCIPLES 18). ·scale· is an unbounded integer held as a *big.Int (§3.1), so a
 // literal whose exponent lies past the host int is decided exactly, never charged
-// or wrapped, and no operation materialises 10^·scale·. It is value.Ordered with a
-// PARTIAL order (§3.1: NaN incomparable with everything including itself),
-// value.Eq, value.Identical (scale-sensitive), value.Scaled and value.DigitCounted
-// (totalDigits). It is deliberately NOT value.Lengthed/TimezoneAware: no
-// precisionDecimal-applicable facet needs them (§3.3). Nor is it value.Canonical:
-// a zero's canonical form can lie beyond this processor's capacity
-// (zeroCanonical), which only Mapping.Canonical's error can say.
+// or wrapped, and no operation materialises 10^·scale·. The capabilities it
+// implements, and those it deliberately does not, are the package doc's
+// xs:precisionDecimal bullet's.
 //
 // maxScale/minScale, precisionDecimal's two extension facets (§4.2/§4.3), are
 // enforced at instance validation by value/facets.go's scaleFacet, which reads
@@ -274,6 +270,18 @@ func (p precisionDecimalVal) Scale() (*big.Int, bool) {
 		return nil, false
 	}
 	return new(big.Int).Set(p.scale), true
+}
+
+// LeastScale is ·scale· less the coefficient's trailing zeros: an equal value
+// has the same ·numericalValue· (§3.1), so its coefficient can gain trailing
+// zeros, raising ·scale·, but lose only those it has.
+func (p precisionDecimalVal) LeastScale() (*big.Int, bool) {
+	if p.kind != pdNumeric || p.coefficient.Sign() == 0 {
+		return nil, false
+	}
+	digits := p.coefficient.String()
+	zeros := len(digits) - len(strings.TrimRight(digits, "0"))
+	return new(big.Int).Sub(p.scale, big.NewInt(int64(zeros))), true
 }
 
 // intOf returns n as an int when the host int holds it exactly, and ok false

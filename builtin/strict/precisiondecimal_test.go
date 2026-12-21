@@ -282,6 +282,49 @@ func TestPrecisionDecimalScale(t *testing.T) {
 	}
 }
 
+// TestPrecisionDecimalLeastScale pins the value's LeastScale answers: the
+// finite rows, two past the host int, then a zero of three ·scale·s and the
+// specials. Each finite row then mutates the returned result and asks the same
+// value again.
+func TestPrecisionDecimalLeastScale(t *testing.T) {
+	m := pdMapping(t)
+	leastScaled := func(lex string) value.LeastScaled {
+		t.Helper()
+		ls, ok := parsePD(t, m, lex).(value.LeastScaled)
+		if !ok {
+			t.Fatalf("value of %q does not implement value.LeastScaled", lex)
+		}
+		return ls
+	}
+	cases := []struct{ lex, want string }{
+		{"1.5", "1"},
+		{"1.50", "1"},
+		{"150", "-1"},
+		{"100", "-2"},
+		{"1E2", "-2"},
+		{"-1.50", "1"},
+		{"1E-99999999999999999999999", "99999999999999999999999"},
+		{"1000E99999999999999999999999", "-100000000000000000000002"},
+	}
+	for _, c := range cases {
+		ls := leastScaled(c.lex)
+		got, ok := ls.LeastScale()
+		if !ok || got.String() != c.want {
+			t.Errorf("LeastScale(%q) = (%v, %v), want (%s, true)", c.lex, got, ok, c.want)
+			continue
+		}
+		got.SetInt64(7)
+		if again, _ := ls.LeastScale(); again.String() != c.want {
+			t.Errorf("LeastScale(%q) after mutating an earlier result = %v, want %s", c.lex, again, c.want)
+		}
+	}
+	for _, lex := range []string{"0", "0.0", "-0E5", "INF", "-INF", "NaN"} {
+		if got, ok := leastScaled(lex).LeastScale(); ok || got != nil {
+			t.Errorf("LeastScale(%q) = (%v, %v), want (<nil>, false)", lex, got, ok)
+		}
+	}
+}
+
 // TestPrecisionDecimalTotalDigits pins cvc-totalDigits-valid's value (§4.1): the
 // coefficient's digit count INCLUDING trailing zeros (distinct from decimal), with
 // zero and the specials special-cased to 1 (unconditionally facet-valid, avoiding
