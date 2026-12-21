@@ -46,6 +46,82 @@ type YearOrDecimal YearOrDecimalUnion
 // DecimalYear is generated from element {urn:unions}decimalYear declared at unions.xsd:127:3.
 type DecimalYear DecimalYearUnion
 
+// Kids is generated from element {urn:unions}kids declared at unions.xsd:159:3.
+type Kids struct {
+	A    IB
+	O    IB
+	R    []IB
+	S    SI
+	F    StringFiveChild
+	E    SecondOnlyChild
+	Anon AnonUnion
+}
+
+// Held is generated from element {urn:unions}held declared at unions.xsd:176:3.
+type Held struct {
+	Sequence []HeldSequence
+}
+
+// HeldSequence is generated from element {urn:unions}held declared at unions.xsd:176:3.
+type HeldSequence struct {
+	C IB
+}
+
+// Alt is generated from element {urn:unions}alt declared at unions.xsd:183:3.
+type Alt interface {
+	isAlt()
+}
+
+// AltX is generated from element {urn:unions}x declared at unions.xsd:186:9.
+type AltX struct {
+	X IB
+}
+
+func (AltX) isAlt() {}
+
+// AltY is generated from element {urn:unions}y declared at unions.xsd:187:9.
+type AltY struct {
+	Y string
+}
+
+func (AltY) isAlt() {}
+
+// Slot is generated from element {urn:unions}slot declared at unions.xsd:191:3.
+type Slot struct {
+	C      int32
+	Choice SlotChoice
+}
+
+// SlotChoice is generated from element {urn:unions}slot declared at unions.xsd:191:3.
+type SlotChoice interface {
+	isSlotChoice()
+}
+
+// SlotChoiceX is generated from element {urn:unions}x declared at unions.xsd:196:11.
+type SlotChoiceX struct {
+	X IB
+}
+
+func (SlotChoiceX) isSlotChoice() {}
+
+// SlotChoiceY is generated from element {urn:unions}y declared at unions.xsd:197:11.
+type SlotChoiceY struct {
+	Y string
+}
+
+func (SlotChoiceY) isSlotChoice() {}
+
+// Nest is generated from element {urn:unions}nest declared at unions.xsd:208:3.
+type Nest struct {
+	N Pair
+}
+
+// Pair is generated from complex type {urn:unions}Pair declared at unions.xsd:202:3.
+type Pair struct {
+	U SI
+	W []IB
+}
+
 // IntOrBoolUnion is generated from simple type (anonymous) declared at unions.xsd:6:5.
 type IntOrBoolUnion interface {
 	isIntOrBoolUnion()
@@ -330,3 +406,78 @@ func (DecimalYearUnionGYear) isDecimalYearUnion() {}
 type DecimalYearUnionDecimal big.Rat
 
 func (DecimalYearUnionDecimal) isDecimalYearUnion() {}
+
+// IB is generated from simple type {urn:unions}IB declared at unions.xsd:137:3.
+type IB interface {
+	isIB()
+}
+
+// IBInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type IBInt int32
+
+func (IBInt) isIB() {}
+
+// IBBoolean is generated from simple type {http://www.w3.org/2001/XMLSchema}boolean.
+type IBBoolean bool
+
+func (IBBoolean) isIB() {}
+
+// SI is generated from simple type {urn:unions}SI declared at unions.xsd:140:3.
+type SI interface {
+	isSI()
+}
+
+// SIString is generated from simple type {http://www.w3.org/2001/XMLSchema}string.
+type SIString string
+
+func (SIString) isSI() {}
+
+// SIInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type SIInt int32
+
+func (SIInt) isSI() {}
+
+// StringFiveChild is generated from simple type {urn:unions}StringFiveChild declared at unions.xsd:143:3.
+type StringFiveChild interface {
+	isStringFiveChild()
+}
+
+// StringFiveChildString is generated from simple type {http://www.w3.org/2001/XMLSchema}string.
+type StringFiveChildString string
+
+func (StringFiveChildString) isStringFiveChild() {}
+
+// StringFiveChildInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type StringFiveChildInt int32
+
+func (StringFiveChildInt) isStringFiveChild() {}
+
+// SecondOnlyChild is generated from simple type {urn:unions}SecondOnlyChild declared at unions.xsd:151:3.
+type SecondOnlyChild interface {
+	isSecondOnlyChild()
+}
+
+// SecondOnlyChildInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type SecondOnlyChildInt int32
+
+func (SecondOnlyChildInt) isSecondOnlyChild() {}
+
+// SecondOnlyChildString is generated from simple type {http://www.w3.org/2001/XMLSchema}string.
+type SecondOnlyChildString string
+
+func (SecondOnlyChildString) isSecondOnlyChild() {}
+
+// AnonUnion is generated from simple type (anonymous) declared at unions.xsd:169:11.
+type AnonUnion interface {
+	isAnonUnion()
+}
+
+// AnonUnionBoolean is generated from simple type {http://www.w3.org/2001/XMLSchema}boolean.
+type AnonUnionBoolean bool
+
+func (AnonUnionBoolean) isAnonUnion() {}
+
+// AnonUnionInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type AnonUnionInt int32
+
+func (AnonUnionInt) isAnonUnion() {}

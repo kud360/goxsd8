@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math/big"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -137,7 +138,8 @@ const (
 	enumerationValid = "cvc-type: cvc-enumeration-valid"
 )
 
-// entries are the entries of unions.xsd, in its order. Each row's comment
+// entries are the entries of unions.xsd whose document element is of a
+// union type, in its order; childEntries holds the others. Each row's comment
 // says what it guards.
 var entries = []entry{
 	entryOf("intOrBool", DecodeIntOrBool, codec.WithBranches[IntOrBoolUnion](IntOrBoolUnionInt(0), IntOrBoolUnionBoolean(false)), []row{
@@ -297,6 +299,180 @@ func TestDifferential(t *testing.T) {
 		}
 		for _, lexical := range append(lexicals, seeds...) {
 			e.check(t, schema, document(t, e.local, lexical))
+		}
+	}
+}
+
+// childDocument is the document whose element, local in urn:unions, holds
+// content, as the document element of kids, held, alt, slot or nest.
+func childDocument(local, content string) []byte {
+	return []byte(`<` + local + ` xmlns="urn:unions">` + content + `</` + local + `>`)
+}
+
+// childRow is one content a child entry's document element holds: codec,
+// codecOutcome of codec.Decode's error on it, and want, the value DecodeN
+// returns as %#v prints it, "" where it leaves the document undecided.
+type childRow struct {
+	content, codec, want string
+}
+
+// childEntry is one complex type's DecodeN, a union-typed child among its
+// particles, under test: the local name of its document element, its rows,
+// and check, which holds DecodeN to codec.Decode on doc and returns %#v of
+// DecodeN's value, "" where it decides nothing, and codecOutcome of
+// codec.Decode's error.
+type childEntry struct {
+	local string
+	rows  []childRow
+	check func(t testing.TB, schema *xsd.Schema, doc []byte) (got, outcome string)
+}
+
+// childEntryOf is the childEntry of decode, the DecodeN of N, held to
+// codec.Decode called with opts, the codec.WithBranches of each sealed
+// interface N holds, as entryOf holds a root's.
+func childEntryOf[N any](local string, decode func([]byte) (N, error), opts []codec.Option, rows []childRow) childEntry {
+	return childEntry{local, rows, func(t testing.TB, schema *xsd.Schema, doc []byte) (string, string) {
+		t.Helper()
+		got, err := decode(doc)
+		want, cerr := codec.Decode[N](schema, strict.New(), doc, opts...)
+		if err != nil {
+			if !errors.Is(err, errors.ErrUnsupported) || !reflect.DeepEqual(got, *new(N)) {
+				t.Errorf("%s: DecodeN returns (%#v, %v), want its zero value and an error wrapping errors.ErrUnsupported", doc, got, err)
+			}
+			return "", codecOutcome(cerr)
+		}
+		if cerr != nil || !reflect.DeepEqual(got, *want) {
+			t.Errorf("%s: DecodeN decides %#v, codec.Decode gives (%v, %v)", doc, got, want, cerr)
+		}
+		return fmt.Sprintf("%#v", got), codecOutcome(cerr)
+	}}
+}
+
+// The branches of each union's sealed interface a child entry's N holds, in
+// basic-member order, and of each choice's, in {particles} order.
+var (
+	ibBranches     = codec.WithBranches[IB](IBInt(0), IBBoolean(false))
+	siBranches     = codec.WithBranches[SI](SIString(""), SIInt(0))
+	fiveBranches   = codec.WithBranches[StringFiveChild](StringFiveChildString(""), StringFiveChildInt(0))
+	secondBranches = codec.WithBranches[SecondOnlyChild](SecondOnlyChildInt(0), SecondOnlyChildString(""))
+	anonBranches   = codec.WithBranches[AnonUnion](AnonUnionBoolean(false), AnonUnionInt(0))
+)
+
+// kidsContent is a content of kids every child of which is valid, but for
+// the ones each row replaces: a, r, s, f, e and anon, o left out.
+func kidsContent(a, o, r, s, f, e, anon string) string {
+	return a + o + r + s + f + e + anon
+}
+
+// childEntries are the entries of unions.xsd whose document element holds a
+// union-typed child, in its order: a spliced sequence's required, optional
+// and repeated children (kids), a held sequence's (held), a root choice's
+// alternative (alt), a nested choice's (slot) and a nested type's particles
+// (nest). Each row's comment says what it guards.
+var childEntries = []childEntry{
+	childEntryOf("kids", DecodeKids, []codec.Option{ibBranches, siBranches, fiveBranches, secondBranches, anonBranches}, []childRow{
+		// Both of IB's members accept a's 1: the first, xs:int, is the
+		// ·active basic member·, which a last-member choice misses. xs:string,
+		// SI's first member, accepts s's 5, which a last-member or a
+		// most-specific choice gives to xs:int. AnonUnion's first member is
+		// xs:boolean, which accepts 1: a choice by IB's order, not the anonymous
+		// union's own, gives AnonUnionInt.
+		{kidsContent(`<a>1</a>`, ``, `<r>2</r>`, `<s>5</s>`, `<f>5</f>`, `<e>abc</e>`, `<anon>1</anon>`), "", `unions.Kids{A:1, O:unions.IB(nil), R:[]unions.IB{2}, S:"5", F:"5", E:"abc", Anon:true}`},
+		// The optional o is held bare, its absence the nil IB above.
+		{kidsContent(`<a> 5 </a>`, `<o>true</o>`, `<r>1</r><r>false</r><r>3</r>`, `<s> 5 </s>`, `<f>5</f>`, `<e>abc</e>`, `<anon>2</anon>`), "", `unions.Kids{A:5, O:true, R:[]unions.IB{1, false, 3}, S:" 5 ", F:"5", E:"abc", Anon:2}`},
+		// xs:string accepts f's " 5 ", which the union's pattern then
+		// rejects: a decoder that retries xs:int, whose whiteSpace collapses
+		// it to 5, after the pattern fails accepts it.
+		{kidsContent(`<a>1</a>`, ``, `<r>2</r>`, `<s>5</s>`, `<f> 5 </f>`, `<e>abc</e>`, `<anon>1</anon>`), patternValid, ""},
+		// The enumeration names a string only: xs:int, first, accepts e's 5,
+		// whose value no member equals; a decoder comparing against the
+		// first member's members only, or moving on to xs:string, decides it.
+		{kidsContent(`<a>1</a>`, ``, `<r>2</r>`, `<s>5</s>`, `<f>5</f>`, `<e>5</e>`, `<anon>1</anon>`), enumerationValid, ""},
+		{kidsContent(`<a>1</a>`, ``, `<r>2</r>`, `<s>5</s>`, `<f>5</f>`, `<e>abd</e>`, `<anon>1</anon>`), enumerationValid, ""},
+		{kidsContent(`<a>x</a>`, ``, `<r>2</r>`, `<s>5</s>`, `<f>5</f>`, `<e>abc</e>`, `<anon>1</anon>`), datatypeValid, ""},
+		// A fourth r passes r's {max occurs} of 3.
+		{kidsContent(`<a>1</a>`, ``, `<r>1</r><r>2</r><r>3</r><r>4</r>`, `<s>5</s>`, `<f>5</f>`, `<e>abc</e>`, `<anon>1</anon>`), "cvc-complex-content", ""},
+	}),
+	childEntryOf("held", DecodeHeld, []codec.Option{ibBranches}, []childRow{
+		{`<c>1</c><c>true</c>`, "", `unions.Held{Sequence:[]unions.HeldSequence{unions.HeldSequence{C:1}, unions.HeldSequence{C:true}}}`},
+		{`<c>maybe</c>`, datatypeValid, ""},
+	}),
+	childEntryOf("alt", DecodeAlt, []codec.Option{ibBranches, codec.WithBranches[Alt](AltX{}, AltY{})}, []childRow{
+		{`<x>1</x>`, "", `unions.AltX{X:1}`},
+		{`<x>false</x>`, "", `unions.AltX{X:false}`},
+		{`<y>1</y>`, "", `unions.AltY{Y:"1"}`},
+		{`<x>maybe</x>`, datatypeValid, ""},
+	}),
+	childEntryOf("slot", DecodeSlot, []codec.Option{ibBranches, codec.WithBranches[SlotChoice](SlotChoiceX{}, SlotChoiceY{})}, []childRow{
+		{`<c>7</c><x>1</x>`, "", `unions.Slot{C:7, Choice:unions.SlotChoiceX{X:1}}`},
+		{`<c>7</c><x>0 </x>`, "", `unions.Slot{C:7, Choice:unions.SlotChoiceX{X:0}}`},
+		{`<c>7</c><y>z</y>`, "", `unions.Slot{C:7, Choice:unions.SlotChoiceY{Y:"z"}}`},
+		{`<c>7</c><x>maybe</x>`, datatypeValid, ""},
+	}),
+	childEntryOf("nest", DecodeNest, []codec.Option{ibBranches, siBranches}, []childRow{
+		{`<n><u>5</u><w>1</w><w>false</w></n>`, "", `unions.Nest{N:unions.Pair{U:"5", W:[]unions.IB{1, false}}}`},
+		{`<n><u>5</u></n>`, "", `unions.Nest{N:unions.Pair{U:"5", W:[]unions.IB(nil)}}`},
+		{`<n><u>5</u><w>maybe</w></n>`, datatypeValid, ""},
+	}),
+}
+
+// TestDecodeChildren holds each child entry to codec.Decode on strict's
+// backend over its rows: each row's codec outcome is codec.Decode's, and
+// DecodeN decides the row's value, or leaves it undecided, as the row says.
+func TestDecodeChildren(t *testing.T) {
+	schema := parseSchema(t)
+	for _, e := range childEntries {
+		for _, r := range e.rows {
+			got, outcome := e.check(t, schema, childDocument(e.local, r.content))
+			if outcome != r.codec {
+				t.Errorf("%s %q: codec.Decode's outcome is %q, the row says %q", e.local, r.content, outcome, r.codec)
+			}
+			if got != r.want {
+				t.Errorf("%s %q: DecodeN decides %q, the row says %q", e.local, r.content, got, r.want)
+			}
+		}
+	}
+}
+
+// childTemplates are contents of the child entries, by local name, each of
+// whose %s TestChildDifferential replaces by a lexical in one union-typed
+// child, every other child valid.
+var childTemplates = []struct {
+	local, content string
+}{
+	{"kids", kidsContent(`<a>%s</a>`, ``, `<r>2</r>`, `<s>5</s>`, `<f>5</f>`, `<e>abc</e>`, `<anon>1</anon>`)},
+	{"kids", kidsContent(`<a>1</a>`, `<o>%s</o>`, `<r>2</r>`, `<s>5</s>`, `<f>5</f>`, `<e>abc</e>`, `<anon>1</anon>`)},
+	{"kids", kidsContent(`<a>1</a>`, ``, `<r>2</r><r>%s</r>`, `<s>5</s>`, `<f>5</f>`, `<e>abc</e>`, `<anon>1</anon>`)},
+	{"kids", kidsContent(`<a>1</a>`, ``, `<r>2</r>`, `<s>%s</s>`, `<f>5</f>`, `<e>abc</e>`, `<anon>1</anon>`)},
+	{"kids", kidsContent(`<a>1</a>`, ``, `<r>2</r>`, `<s>5</s>`, `<f>%s</f>`, `<e>abc</e>`, `<anon>1</anon>`)},
+	{"kids", kidsContent(`<a>1</a>`, ``, `<r>2</r>`, `<s>5</s>`, `<f>5</f>`, `<e>%s</e>`, `<anon>1</anon>`)},
+	{"kids", kidsContent(`<a>1</a>`, ``, `<r>2</r>`, `<s>5</s>`, `<f>5</f>`, `<e>abc</e>`, `<anon>%s</anon>`)},
+	{"held", `<c>1</c><c>%s</c>`},
+	{"alt", `<x>%s</x>`},
+	{"slot", `<c>7</c><x>%s</x>`},
+	{"nest", `<n><u>%s</u><w>%[1]s</w></n>`},
+}
+
+// TestChildDifferential holds every child entry to codec.Decode on strict's
+// backend over every template, its union-typed child holding each lexical of
+// entries' rows and each seed, escaped: a decided document's value is
+// codec.Decode's.
+func TestChildDifferential(t *testing.T) {
+	schema := parseSchema(t)
+	var lexicals []string
+	for _, e := range entries {
+		for _, r := range e.rows {
+			lexicals = append(lexicals, r.content)
+		}
+	}
+	for _, tmpl := range childTemplates {
+		i := slices.IndexFunc(childEntries, func(e childEntry) bool { return e.local == tmpl.local })
+		for _, lexical := range append(lexicals, seeds...) {
+			var b strings.Builder
+			if err := xml.EscapeText(&b, []byte(lexical)); err != nil {
+				t.Fatal(err)
+			}
+			childEntries[i].check(t, schema, childDocument(tmpl.local, fmt.Sprintf(tmpl.content, b.String())))
 		}
 	}
 }

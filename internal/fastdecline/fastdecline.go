@@ -116,6 +116,9 @@ const (
 	NestedParticleComplex
 	LeafChildID
 	LeafChildIDREF
+	UnionChildID
+	UnionChildIDREF
+	UnionChildENTITY
 	SequenceNotElementOnly
 	SequenceMixed
 	SequenceOpenContent
@@ -247,7 +250,7 @@ var labels = [...]string{
 	UniqueSelectorUncompiled:     "uniqueStageOf: a {selector} icpath does not compile",
 	UniqueFieldUncompiled:        "uniqueStageOf: a {fields} member icpath does not compile",
 	UniqueKeyHeldShort:           "uniqueStageOf: an element a key's {selector} selects in every document, at which a {fields} member selects no node",
-	UniqueMemberTypes:            "uniqueStageOf: a {fields} member selecting nodes of two leaf types",
+	UniqueMemberTypes:            "uniqueStageOf: a {fields} member selecting nodes not all of one leaf type",
 	UniqueMemberGoType:           "uniqueStageOf: a member of a Go type other than string, bool or a sized integer",
 	UniqueFieldNodes:             "fieldNode: a field that can select more than one node",
 	UniqueFieldComplex:           "fieldNode: a field that can select a node of a type neither simple nor of simple content",
@@ -317,6 +320,9 @@ var labels = [...]string{
 	NestedParticleComplex:        "nestedParticleOf: a complex type other than xs:anyType itself",
 	LeafChildID:                  "leafChildOf: a converted child of role xs:ID",
 	LeafChildIDREF:               "leafChildOf: a converted child of role xs:IDREF",
+	UnionChildID:                 "unionChildOf: a union child of a basic member of role xs:ID",
+	UnionChildIDREF:              "unionChildOf: a union child of a basic member of role xs:IDREF",
+	UnionChildENTITY:             "unionChildOf: a union child of a basic member of role xs:ENTITY",
 	SequenceNotElementOnly:       "sequenceOf: content other than element-only or mixed",
 	SequenceMixed:                "sequenceOf: mixed content",
 	SequenceOpenContent:          "sequenceOf: an {open content}",
