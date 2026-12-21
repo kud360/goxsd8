@@ -283,11 +283,9 @@ func TestPrecisionDecimalScale(t *testing.T) {
 	}
 }
 
-// TestPrecisionDecimalLeastScale pins value.LeastScaled: the least ·scale· of
-// any value equal to the parsed one, which is ·scale· less the coefficient's
-// trailing zeros (1.50 = 1.5, 100 = 1E2), whole past the host int, and absent
-// (nil, false) for a zero of any ·scale· and for the specials. The last check
-// mutates a returned ·scale· and reads the value again.
+// TestPrecisionDecimalLeastScale pins the value's LeastScale answers: the
+// finite rows, two past the host int, then a zero of three ·scale·s and the
+// specials. The last check mutates a returned result and reads the value again.
 func TestPrecisionDecimalLeastScale(t *testing.T) {
 	m := pdMapping(t)
 	least := func(lex string) (*big.Int, bool) {
