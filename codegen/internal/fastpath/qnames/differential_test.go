@@ -140,14 +140,15 @@ var pickRows = []row{
 // enumRows are enum's documents, of xs:QName restricted by an enumeration
 // whose one member t:a its <enumeration> element writes with t bound to urn:t,
 // so the member is {urn:t, a} (Datatypes §3.3.18). Each guard row's comment
-// names the mutation of the committed xsd_fast_gen.go it fails under.
+// names the mutations of the committed xsd_fast_gen.go it fails under.
 var enumRows = []row{
-	// Value equality on the expanded name: comparing the lexical with the
-	// member's, t:a, fails this row.
+	// Value equality on the expanded name. Comparing the lexical with the
+	// member's, t:a, in decodeEnum fails this row and the third; so does
+	// resolving t:a with the document's lookup, parseQ's.
 	{`<t:enum` + tns + ` xmlns:z="urn:t">z:a</t:enum>`, ""},
 	{`<enum xmlns="urn:qnames" xmlns:t="urn:t">t:a</enum>`, ""},
 	// The member's own lexical, its prefix bound to another namespace in the
-	// document: comparing the lexical with the member's fails this row.
+	// document: either mutation above fails this row.
 	{`<enum xmlns="urn:qnames" xmlns:t="urn:other">t:a</enum>`, "cvc-type: cvc-enumeration-valid"},
 	{`<t:enum` + tns + ` xmlns:z="urn:t">z:b</t:enum>`, "cvc-type: cvc-enumeration-valid"},
 	{`<t:enum` + tns + `>u:a</t:enum>`, "cvc-type: cvc-datatype-valid"},
@@ -156,14 +157,14 @@ var enumRows = []row{
 // defaultedRows are defaulted's documents, of xs:QName restricted by an
 // enumeration whose one member a its <enumeration> element writes under the
 // default namespace urn:s, so the member is {urn:s, a}. Each guard row's
-// comment names the mutation of the committed xsd_fast_gen.go it fails
+// comment names the mutations of the committed xsd_fast_gen.go it fails
 // under.
 var defaultedRows = []row{
 	{`<t:defaulted` + tns + ` xmlns="urn:s">a</t:defaulted>`, ""},
-	// An unprefixed name under another default namespace: resolving the
-	// member a with the document's lookup, parseQ's, in decodeDefaulted fails
-	// this row and the next; comparing the lexical with the member's fails
-	// both too.
+	// An unprefixed name under another default namespace, then under none:
+	// resolving the member a with the document's lookup, parseQ's, in
+	// decodeDefaulted fails this row and the next, and no other; so does
+	// comparing the lexical with the member's.
 	{`<t:defaulted` + tns + ` xmlns="urn:other">a</t:defaulted>`, "cvc-type: cvc-enumeration-valid"},
 	{`<t:defaulted` + tns + `>a</t:defaulted>`, "cvc-type: cvc-enumeration-valid"},
 }
@@ -179,16 +180,17 @@ var notaRows = []row{
 // namesRows are names' documents, of a list of xs:QName restricted by an
 // enumeration whose one member p:x q:y its <enumeration> element writes with
 // p bound to urn:a and q to urn:b, so the member is the list {urn:a, x}
-// {urn:b, y}. Each guard row's comment names the mutation of the committed
+// {urn:b, y}. Each guard row's comment names the mutations of the committed
 // xsd_fast_gen.go it fails under.
 var namesRows = []row{
 	{`<t:names` + tns + ` xmlns:p="urn:a" xmlns:q="urn:b">p:x q:y</t:names>`, ""},
-	// Other prefixes for the member's namespaces: comparing each item's
-	// lexical with the member's fails this row.
+	// Other prefixes for the member's namespaces. Comparing the collapsed
+	// lexical with the member's, p:x q:y, in decodeNames fails this row and
+	// the next, and no other; so does mapping each item of p:x q:y with the
+	// document's lookup.
 	{`<t:names` + tns + ` xmlns:a="urn:a" xmlns:b="urn:b">a:x b:y</t:names>`, ""},
-	// The member's lexicals under swapped bindings: resolving each item of
-	// the member with the document's lookup in decodeNames fails this row,
-	// and comparing lexicals fails it too.
+	// The member's lexicals under swapped bindings: either mutation above
+	// fails this row.
 	{`<t:names` + tns + ` xmlns:p="urn:b" xmlns:q="urn:a">p:x q:y</t:names>`, "cvc-type: cvc-enumeration-valid"},
 	{`<t:names` + tns + ` xmlns:p="urn:a">p:x</t:names>`, "cvc-type: cvc-enumeration-valid"},
 	{`<t:names` + tns + ` xmlns:p="urn:a" xmlns:q="urn:b">q:y p:x</t:names>`, "cvc-type: cvc-enumeration-valid"},
@@ -196,7 +198,10 @@ var namesRows = []row{
 
 // itemNamesRows are itemNames' documents, a list of Name, xs:QName restricted
 // by the members p:x, with p bound to urn:a, and q:y, with q bound to urn:b,
-// each by its own <enumeration> element.
+// each by its own <enumeration> element. Comparing the lexical with p:x and
+// q:y in decodeItemNamesItem fails the second and third rows and held's
+// first, and no other; so does resolving p:x and q:y with the document's
+// lookup, parseQ's.
 var itemNamesRows = []row{
 	{`<t:itemNames` + tns + ` xmlns:p="urn:a" xmlns:q="urn:b">p:x q:y</t:itemNames>`, ""},
 	{`<t:itemNames` + tns + ` xmlns:b="urn:b">b:y b:y</t:itemNames>`, ""},
