@@ -683,7 +683,7 @@ func minInclusiveRestrictionViolates(base xsd.FacetKind, ord Ordering) (clause i
 // still validate there.
 //
 // Each member carries its own namespace context — the bindings in scope where its
-// <enumeration> was written (§3.3.18) — threaded through the same memberContext
+// <enumeration> was written (§3.3.18) — threaded through the same [MemberContext]
 // newEnumFacet uses, so a QName/NOTATION member resolves its prefix against the
 // declaring schema's scope rather than against nothing.
 //
@@ -727,7 +727,7 @@ func (rc restrictionCheck) checkEnumerationRestriction(b Backend, r xsd.TypeReso
 		// ok=true; the second result is discarded deliberately.
 		members, _ := own.EnumerationMembers()
 		for _, em := range members {
-			_, err := ValidateLexical(b, r, rc.base, em.Lexical(), newMemberContext(em), assertionsUndecided{})
+			_, err := ValidateLexical(b, r, rc.base, em.Lexical(), MemberContext(em), assertionsUndecided{})
 			if IsFacetPrecondition(err) || IsAssertionDeclined(err) {
 				continue
 			}
