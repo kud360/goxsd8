@@ -124,6 +124,19 @@ type Scaled interface {
 	Scale() (scale *big.Int, ok bool)
 }
 
+// LeastScaled is a [Scaled] value whose equal values (Datatypes §2.2.2) do
+// not all share its ·scale·, as precisionDecimal's do not: 1.5 = 1.50.
+// CheckFacetRestriction asks a base maxScale facet of a derived bound {value}
+// through it, and never charges that facet against a {value} that does not
+// implement it.
+type LeastScaled interface {
+	// LeastScale returns the least ·scale· of any value equal to the receiver,
+	// as a fresh *big.Int the caller owns. ok false answers that none is
+	// least: a zero equals zeros of every ·scale·, and no value equal to NaN,
+	// INF or -INF carries one.
+	LeastScale() (scale *big.Int, ok bool)
+}
+
 // TimezoneAware is a date/time-family value the explicitTimezone facet
 // constrains (Datatypes §4.3.14).
 type TimezoneAware interface {

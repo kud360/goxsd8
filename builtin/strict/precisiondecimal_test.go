@@ -1,6 +1,7 @@
 package strict_test
 
 import (
+	"math/big"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin/strict"
@@ -279,6 +280,50 @@ func TestPrecisionDecimalScale(t *testing.T) {
 		if got, present := s.Scale(); present || got != nil {
 			t.Errorf("Scale(%q) = (%v, %v), want (nil, false) for a special value", lex, got, present)
 		}
+	}
+}
+
+// TestPrecisionDecimalLeastScale pins value.LeastScaled: the least ·scale· of
+// any value equal to the parsed one, which is ·scale· less the coefficient's
+// trailing zeros (1.50 = 1.5, 100 = 1E2), whole past the host int, and absent
+// (nil, false) for a zero of any ·scale· and for the specials. The last check
+// mutates a returned ·scale· and reads the value again.
+func TestPrecisionDecimalLeastScale(t *testing.T) {
+	m := pdMapping(t)
+	least := func(lex string) (*big.Int, bool) {
+		t.Helper()
+		ls, ok := parsePD(t, m, lex).(value.LeastScaled)
+		if !ok {
+			t.Fatalf("value of %q does not implement value.LeastScaled", lex)
+		}
+		return ls.LeastScale()
+	}
+	cases := []struct{ lex, want string }{
+		{"1.5", "1"},
+		{"1.50", "1"},
+		{"150", "-1"},
+		{"100", "-2"},
+		{"1E2", "-2"},
+		{"-1.50", "1"},
+		{"1E-99999999999999999999999", "99999999999999999999999"},
+		{"1000E99999999999999999999999", "-100000000000000000000002"},
+	}
+	for _, c := range cases {
+		got, ok := least(c.lex)
+		if !ok || got.String() != c.want {
+			t.Errorf("LeastScale(%q) = (%v, %v), want (%s, true)", c.lex, got, ok, c.want)
+		}
+	}
+	for _, lex := range []string{"0", "0.0", "-0E5", "INF", "-INF", "NaN"} {
+		if got, ok := least(lex); ok || got != nil {
+			t.Errorf("LeastScale(%q) = (%v, %v), want (<nil>, false)", lex, got, ok)
+		}
+	}
+	ls := parsePD(t, m, "1.50").(value.LeastScaled)
+	first, _ := ls.LeastScale()
+	first.SetInt64(7)
+	if again, _ := ls.LeastScale(); again.String() != "1" {
+		t.Errorf("LeastScale after mutating an earlier result = %v, want 1", again)
 	}
 }
 
