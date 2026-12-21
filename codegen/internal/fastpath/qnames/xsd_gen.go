@@ -58,7 +58,28 @@ type Wild struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Any is generated from element {urn:qnames}any declared at qnames.xsd:60:3.
+// Enum is generated from element {urn:qnames}enum declared at qnames.xsd:60:3.
+type Enum QName
+
+// Defaulted is generated from element {urn:qnames}defaulted declared at qnames.xsd:67:3.
+type Defaulted QName
+
+// Nota is generated from element {urn:qnames}nota declared at qnames.xsd:75:3.
+type Nota QName
+
+// Names is generated from element {urn:qnames}names declared at qnames.xsd:82:3.
+type Names []QName
+
+// ItemNames is generated from element {urn:qnames}itemNames declared at qnames.xsd:98:3.
+type ItemNames []QName
+
+// Held is generated from element {urn:qnames}held declared at qnames.xsd:103:3.
+type Held struct {
+	C QName
+	A *QName
+}
+
+// Any is generated from element {urn:qnames}any declared at qnames.xsd:111:3.
 type Any struct {
 	Any AnyElement
 }

@@ -575,7 +575,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"nested assertion", nestedDecl(`<xs:sequence>` + child + `</xs:sequence>` + attribute + `<xs:assert test="true()"/>`), strict.New()},
 		{"nested attribute wildcard", nestedDecl(`<xs:sequence>` + child + `</xs:sequence>` + attribute + `<xs:anyAttribute/>`), strict.New()},
 		{"nested choice", nestedDecl(`<xs:choice>` + child + `</xs:choice>`), strict.New()},
-		{"nested QName enumeration leaf", nestedDecl(`<xs:sequence><xs:element name="q"><xs:simpleType><xs:restriction base="xs:QName"><xs:enumeration value="xs:int"/></xs:restriction></xs:simpleType></xs:element></xs:sequence>`), strict.New()},
 		{"nested list leaf", nestedDecl(`<xs:sequence>` + childOf(`<xs:list itemType="xs:boolean"/>`) + `</xs:sequence>`), strict.New()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -1432,10 +1431,11 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // role xs:ID, xs:IDREF and xs:ENTITY, each after an xs:int one but uid; ul an xs:NMTOKENS
 // member; ua an assertion; um a member union Pos restricts with a pattern; ub an enumeration
 // over an xs:boolean variant; uf the member 1.5 of xs:int's ·primitive·, which its enumeration
-// stage does not admit; uq an xs:QName member. ql is a list of xs:QName with an enumeration, qe
-// and qa restrictions of xs:QName with an enumeration and an assertion, ne a restriction of
-// xs:NOTATION with an enumeration, which declines on it before its NOTATION test, and nt of
-// xs:NOTATION itself, which has none. g1's child g is of the nested type G, whose particle c is
+// stage does not admit; uq an xs:QName member. ql, a list of xs:QName with an enumeration, qe,
+// a restriction of xs:QName with an enumeration, and ne, a restriction of xs:NOTATION with an
+// enumeration naming the declared notation png, each get a DecodeN; qa, a restriction of xs:QName
+// with an assertion, declines on it, and nt, of xs:NOTATION itself, which has no enumeration, on
+// its NOTATION test. g1's child g is of the nested type G, whose particle c is
 // of the complex type C, which is no xs:anyType itself. key carries a key and then a keyref to
 // it, pic a particle carrying a unique, and each other element from uch on a unique, but ukh,
 // ukn, ukm and ukp a key, declining on its row's Condition: uch over a choice's child, uwc, uwm
@@ -1649,10 +1649,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "ub"}, Condition: fastdecline.UnionEnumVariant},
 		{Element: xsd.QName{Local: "uf"}, Condition: fastdecline.UnionEnumForm},
 		{Element: xsd.QName{Local: "uq"}, Condition: fastdecline.UnionScopedMember},
-		{Element: xsd.QName{Local: "ql"}, Condition: fastdecline.ListScopedEnumeration},
-		{Element: xsd.QName{Local: "qe"}, Condition: fastdecline.QNameEnumeration},
 		{Element: xsd.QName{Local: "qa"}, Condition: fastdecline.QNameFacet},
-		{Element: xsd.QName{Local: "ne"}, Condition: fastdecline.QNameEnumeration},
 		{Element: xsd.QName{Local: "nt"}, Condition: fastdecline.QNameNOTATION},
 		{Element: xsd.QName{Local: "g1"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "pic"}, Condition: fastdecline.ParticleIdentityConstraints},
@@ -1791,6 +1788,97 @@ func TestFastDeclinesUnionEnumeration(t *testing.T) {
 		}
 	}
 }
+
+// TestEmitFastQNameEnumerationImports pins the import a qnameStages' stage
+// needs of its own: under a backend whose xs:QName EmitScoped function
+// imports nothing, the fast file of an enumerated xs:QName root imports
+// xsderr for the stage's rule and type-checks with xsd_gen.go. Dropping
+// qnameStages' import from renderFast's chain fails the type check.
+func TestEmitFastQNameEnumerationImports(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="qe"><xs:simpleType><xs:restriction base="xs:QName"><xs:enumeration value="xs:int"/></xs:restriction></xs:simpleType></xs:element></xs:schema>`)
+	fn := "func(lexical []byte, lookup func(prefix string) (space string, ok bool)) (struct { Space string; Local string }, error) { return struct { Space string; Local string }{}, nil }"
+	b := value.Override(strict.New(), emitterBackend{"QName", scopedEmitter{fixedEmitter{fn, nil}}})
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: b}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, fastFileName, fast, []string{`	"github.com/kud360/goxsd8/xsderr"`, `	if v.Space != "http://www.w3.org/2001/XMLSchema" || v.Local != "int" {`}, nil)
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+}
+
+// TestFastDeclinesScopedEnumeration pins the Conditions an enumeration over
+// xs:QName or xs:NOTATION declines on, on schemas built through the
+// constructors, since the parser charges each member below
+// (src-enumeration-value, enumeration-valid-restriction): R, the type of the
+// element l, restricts xs:NOTATION, xs:QName, or a list of xs:QName by an
+// enumeration of one member, under strict or under strict with an xs:QName
+// Parse that binds every prefix. The NOTATION member png names no notation the
+// schema declares, which codec.Decode charges in the document <l>png</l>, and
+// which nameMember declines on. The members holding u:x, whose prefix no
+// binding declares, decline under strict on the Parse of foldMembers' walk for
+// the atomic R, and on nameListEnumerationOf's validity test for the list R;
+// under the Parse that binds every prefix, which breaks value.Context's doc,
+// both decline on memberName.
+func TestFastDeclinesScopedEnumeration(t *testing.T) {
+	enumeration := func(lexical string) xsd.Facet {
+		bindings := []xsd.NamespaceBinding{xsd.NewNamespaceBinding("p", "urn:a")}
+		return xsd.NewEnumerationFacet([]xsd.EnumerationMember{xsd.NewEnumerationMember(lexical, bindings, nil)})
+	}
+	itself := func(st *xsd.SimpleType) *xsd.SimpleType { return st }
+	bound := value.Override(strict.New(), editedBackend{"QName", everyPrefixBound})
+	for _, tc := range []struct {
+		name    string
+		schema  *xsd.Schema
+		backend value.Backend
+		want    fastdecline.Condition
+	}{
+		{"undeclared notation", constructed(t, xsd.QName{Local: "l"}, "NOTATION", itself, enumeration("png")), strict.New(), fastdecline.MembersNameInvalid},
+		{"unbound member", constructed(t, xsd.QName{Local: "l"}, "QName", itself, enumeration("u:x")), strict.New(), fastdecline.MembersUnparsed},
+		{"unbound member, every prefix bound", constructed(t, xsd.QName{Local: "l"}, "QName", itself, enumeration("u:x")), bound, fastdecline.NameUnresolved},
+		{"unbound list item", constructedList(t, "QName", enumeration("p:x u:x")), strict.New(), fastdecline.NameListItemInvalid},
+		{"unbound list item, every prefix bound", constructedList(t, "QName", enumeration("p:x u:x")), bound, fastdecline.NameUnresolved},
+	} {
+		got, err := fastdecline.Declines(tc.schema, tc.backend)
+		want := []fastdecline.Decline{{Element: xsd.QName{Local: "l"}, Condition: tc.want}}
+		if err != nil || !slices.Equal(got, want) {
+			t.Errorf("%s: fastdecline.Declines = %v, %v, want %v", tc.name, got, err, want)
+		}
+	}
+	schema := constructed(t, xsd.QName{Local: "l"}, "NOTATION", itself, enumeration("png"))
+	if _, err := codec.Decode[struct{ Space, Local string }](schema, strict.New(), []byte("<l>png</l>")); err == nil || !strings.Contains(err.Error(), "[cvc-datatype-valid]") {
+		t.Errorf(`codec.Decode on "<l>png</l>", whose notation png no declaration names: %v, want cvc-datatype-valid charged`, err)
+	}
+}
+
+// TestFastDeclinesNameAssertionUndecided pins MembersNameInvalid on a member
+// whose validity is undecided, not refused: C restricts B by an assertion, B
+// restricts A by the enumeration, and A restricts xs:QName by an assertion, so
+// EffectiveFacets holds C's assertion after B's enumeration, and nameMember's
+// value.ValidateLexical against A meets A's assertion, which
+// assertionsDeclined leaves undecided, before qnameFacets meets C's.
+func TestFastDeclinesNameAssertionUndecided(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:a"><xs:simpleType name="A"><xs:restriction base="xs:QName"><xs:assertion test="true()"/></xs:restriction></xs:simpleType><xs:simpleType name="B"><xs:restriction base="A"><xs:enumeration value="p:x"/></xs:restriction></xs:simpleType><xs:simpleType name="C"><xs:restriction base="B"><xs:assertion test="true()"/></xs:restriction></xs:simpleType><xs:element name="l" type="C"/></xs:schema>`)
+	got, err := fastdecline.Declines(schema, strict.New())
+	want := []fastdecline.Decline{{Element: xsd.QName{Local: "l"}, Condition: fastdecline.MembersNameInvalid}}
+	if err != nil || !slices.Equal(got, want) {
+		t.Errorf("fastdecline.Declines = %v, %v, want %v", got, err, want)
+	}
+}
+
+// everyPrefixBound is an edit of an xs:QName Mapping whose Parse binds every
+// prefix, to urn:any, whatever Context it is given: a Parse breaking
+// value.Context's doc, which charges a lexical of an unbound prefix.
+func everyPrefixBound(m value.Mapping) value.Mapping {
+	parse := m.Parse
+	m.Parse = func(lexical string, _ value.Context) (value.Value, error) {
+		return parse(lexical, boundEverywhere{})
+	}
+	return m
+}
+
+// boundEverywhere is a value.Context binding every prefix to urn:any.
+type boundEverywhere struct{}
+
+func (boundEverywhere) LookupNamespace(string) (string, bool) { return "urn:any", true }
 
 // TestImportName pins importName against the toolchain: for every
 // standard-library package outside internal and vendor trees, which
@@ -2249,8 +2337,8 @@ func TestEmitFastStringListPattern(t *testing.T) {
 func TestEmitFastListEnumerationUnmapped(t *testing.T) {
 	member := func(lexical string) xsd.EnumerationMember { return xsd.NewEnumerationMember(lexical, nil, nil) }
 	for _, schema := range []*xsd.Schema{
-		constructedIntList(t, xsd.NewEnumerationFacet([]xsd.EnumerationMember{member("1 x")})),
-		constructedIntList(t, xsd.NewEnumerationFacet([]xsd.EnumerationMember{member("101"), member("50")}), xsd.NewFacet(xsd.FacetMaxInclusive, []string{"100"}, false)),
+		constructedList(t, "int", xsd.NewEnumerationFacet([]xsd.EnumerationMember{member("1 x")})),
+		constructedList(t, "int", xsd.NewEnumerationFacet([]xsd.EnumerationMember{member("101"), member("50")}), xsd.NewFacet(xsd.FacetMaxInclusive, []string{"100"}, false)),
 	} {
 		if _, err := codec.Decode[[]int32](schema, strict.New(), []byte("<l>50</l>")); err == nil {
 			t.Error(`codec.Decode decodes "<l>50</l>"`)
@@ -2267,7 +2355,7 @@ func TestEmitFastListEnumerationUnmapped(t *testing.T) {
 // one gets a fast file holding the stage over no member, which no list equals,
 // and type-checks with xsd_gen.go.
 func TestEmitFastListEnumerationEmpty(t *testing.T) {
-	schema := constructedIntList(t, xsd.NewEnumerationFacet(nil))
+	schema := constructedList(t, "int", xsd.NewEnumerationFacet(nil))
 	dir := filepath.Join(moduleTempDir(t), "p")
 	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
 	fast := read(t, filepath.Join(dir, fastFileName))
@@ -2275,13 +2363,13 @@ func TestEmitFastListEnumerationEmpty(t *testing.T) {
 	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 }
 
-// constructedIntList builds through the xsd constructors, on strict's seeded
+// constructedList builds through the xsd constructors, on strict's seeded
 // builtins, a schema whose one element l has the type R restricting by facet
-// an anonymous list of xs:int or, given itemFacets, of the anonymous
-// restriction of xs:int by them.
-func constructedIntList(t *testing.T, facet xsd.Facet, itemFacets ...xsd.Facet) *xsd.Schema {
+// an anonymous list of the builtin named local in the XML Schema namespace
+// or, given itemFacets, of the anonymous restriction of that builtin by them.
+func constructedList(t *testing.T, local string, facet xsd.Facet, itemFacets ...xsd.Facet) *xsd.Schema {
 	t.Helper()
-	return constructed(t, xsd.QName{Local: "l"}, func(item *xsd.SimpleType) *xsd.SimpleType {
+	return constructed(t, xsd.QName{Local: "l"}, local, func(item *xsd.SimpleType) *xsd.SimpleType {
 		var err error
 		if len(itemFacets) > 0 {
 			item, err = xsd.NewSimpleType(xsderr.Loc{}, xsd.QName{}, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: item}, itemFacets, nil)
@@ -2299,24 +2387,27 @@ func constructedIntList(t *testing.T, facet xsd.Facet, itemFacets ...xsd.Facet) 
 }
 
 // constructed builds through the xsd constructors, on strict's seeded
-// builtins, a schema whose one element l has the type R restricting by facet
-// the type base returns given xs:int.
-func constructed(t *testing.T, element xsd.QName, base func(integer *xsd.SimpleType) *xsd.SimpleType, facet xsd.Facet) *xsd.Schema {
+// builtins, a schema whose one element, named element, has the type R
+// restricting by facet the type base returns given the builtin named local
+// in the XML Schema namespace. It declares no notation, and is built by
+// xsd.SchemaBuilder.Finalize, whose doc states which constraints it leaves
+// unchecked.
+func constructed(t *testing.T, element xsd.QName, local string, base func(builtin *xsd.SimpleType) *xsd.SimpleType, facet xsd.Facet) *xsd.Schema {
 	t.Helper()
 	seeded, err := builtin.Seed(strict.New())
 	if err != nil {
 		t.Fatal(err)
 	}
 	b := xsd.NewSchemaBuilder()
-	var integer *xsd.SimpleType
+	var named *xsd.SimpleType
 	for _, st := range seeded {
 		b.AddType(st)
-		if st.Name() == (xsd.QName{Space: xsd.XMLSchemaNS, Local: "int"}) {
-			integer = st
+		if st.Name() == (xsd.QName{Space: xsd.XMLSchemaNS, Local: local}) {
+			named = st
 		}
 	}
 	name := xsd.QName{Local: "R"}
-	r, err := xsd.NewSimpleType(xsderr.Loc{}, name, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: base(integer)},
+	r, err := xsd.NewSimpleType(xsderr.Loc{}, name, xsd.RestrictionDerivation{}, xsd.OwnedSimpleType{Definition: base(named)},
 		[]xsd.Facet{facet}, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -2837,7 +2928,7 @@ func TestDigitsOf(t *testing.T) {
 // namespace name urn:t, whose test no value passes, and type-checks with
 // xsd_gen.go.
 func TestEmitFastEnumerationEmpty(t *testing.T) {
-	schema := constructed(t, xsd.QName{Space: "urn:t", Local: "l"}, func(integer *xsd.SimpleType) *xsd.SimpleType { return integer }, xsd.NewEnumerationFacet(nil))
+	schema := constructed(t, xsd.QName{Space: "urn:t", Local: "l"}, "int", func(integer *xsd.SimpleType) *xsd.SimpleType { return integer }, xsd.NewEnumerationFacet(nil))
 	for _, lexical := range []string{"0", "1", "-5"} {
 		_, err := codec.Decode[int32](schema, strict.New(), []byte(`<l xmlns="urn:t">`+lexical+"</l>"))
 		if err == nil || !strings.Contains(err.Error(), "[cvc-enumeration-valid]") {
@@ -2848,6 +2939,22 @@ func TestEmitFastEnumerationEmpty(t *testing.T) {
 	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
 	fast := read(t, filepath.Join(dir, fastFileName))
 	assertLines(t, fastFileName, fast, []string{"func decodeL(lexical []byte) (L, error) {", "\tif true {", "\tif v > 2147483647 || v < -2147483648 || (true) {"}, nil)
+	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+}
+
+// TestEmitFastQNameEnumerationEmpty pins qnameStages with no member: an
+// xs:QName restriction whose enumeration xsd.NewEnumerationFacet built with
+// none gets a fast function whose stage fails every value, as codec's runtime
+// path charges cvc-enumeration-valid on each.
+func TestEmitFastQNameEnumerationEmpty(t *testing.T) {
+	schema := constructed(t, xsd.QName{Local: "l"}, "QName", func(st *xsd.SimpleType) *xsd.SimpleType { return st }, xsd.NewEnumerationFacet(nil))
+	if _, err := codec.Decode[struct{ Space, Local string }](schema, strict.New(), []byte("<l>a</l>")); err == nil || !strings.Contains(err.Error(), "[cvc-enumeration-valid]") {
+		t.Errorf(`codec.Decode on "<l>a</l>": %v, want cvc-enumeration-valid charged`, err)
+	}
+	dir := filepath.Join(moduleTempDir(t), "p")
+	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+	fast := read(t, filepath.Join(dir, fastFileName))
+	assertLines(t, fastFileName, fast, []string{"func decodeL(lexical []byte, lookup func(prefix string) (space string, ok bool)) (L, error) {", "\tif true {"}, nil)
 	checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
 }
 
@@ -2877,7 +2984,7 @@ func TestFoldMembersDeclaringMapping(t *testing.T) {
 		}
 		i := slices.IndexFunc(eff, func(ef xsd.EffectiveFacet) bool { return ef.Facet().Kind() == xsd.FacetEnumeration })
 		b := value.Override(strict.New(), plusBackend{name: xsd.QName{Local: tc.mapped}})
-		if members, c, err := foldMembers(schema, b, st, eff[i], canonicalIntegerForm); c != tc.c || err != nil || !slices.Equal(members, tc.want) {
+		if members, c, err := foldMembers(schema, b, st, eff[i], canonicalMember(canonicalIntegerForm)); c != tc.c || err != nil || !slices.Equal(members, tc.want) {
 			t.Errorf("foldMembers(%s's enumeration) = (%q, %v, %v), want (%q, %v, nil)", tc.declaring, members, c, err, tc.want, tc.c)
 		}
 	}
