@@ -1451,7 +1451,7 @@ func atMostOnce() xsd.Occurs {
 }
 
 // branchChildren returns each of branches' alternative, in order, a
-// choiceContent's or a choiceSlot's.
+// choiceContent's, a choiceSlot's or a nestedChoice's.
 func branchChildren[C elementChild](branches []choiceBranch[C]) []contentParticle {
 	children := make([]contentParticle, len(branches))
 	for i, b := range branches {
@@ -1461,8 +1461,8 @@ func branchChildren[C elementChild](branches []choiceBranch[C]) []contentParticl
 }
 
 // branchHolders returns childHolders' names for each of branches'
-// alternative, held by its branch struct, a choiceContent's or a
-// choiceSlot's.
+// alternative, held by its branch struct, a choiceContent's, a
+// choiceSlot's or a nestedChoice's.
 func branchHolders[C elementChild](branches []choiceBranch[C]) []string {
 	var holders []string
 	for _, b := range branches {
@@ -1953,17 +1953,19 @@ func childFunctions(fns []function, children []contentParticle) []function {
 // alternative in {particles} order; and held, how N holds the choice's sealed
 // interface, nil where the walk emitted N as that interface itself (goshape.ChoiceRoot),
 // so that a bare N has no attribute use and is never emptiable or repeated. Only
-// choiceContentOf constructs one, so branches is never empty and no two of its
-// alternatives share an expanded name.
+// fastFunction constructs one, from the branches and heldChoice choiceContentOf
+// gives, so branches is never empty and no two of its alternatives share an
+// expanded name.
 type choiceContent struct {
 	branches []choiceBranch[elementChild]
 	held     *heldChoice
 }
 
-// choiceBranch is one alternative of a choiceContent or a choiceSlot: name,
-// the branch struct the walk claimed for it, and child, the alternative at
-// goshape.BranchOccurs' occurrence, so never optional, its field the branch
-// struct's one field, a C, the sum of the children its choice may hold.
+// choiceBranch is one alternative of a choiceContent, a choiceSlot or a
+// nestedChoice: name, the branch struct the walk claimed for it, and child,
+// the alternative at goshape.BranchOccurs' occurrence, so never optional, its
+// field the branch struct's one field, a C, the sum of the children its choice
+// may hold.
 type choiceBranch[C elementChild] struct {
 	name  string
 	child C
