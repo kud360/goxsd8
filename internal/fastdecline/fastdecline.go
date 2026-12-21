@@ -317,7 +317,7 @@ var labels = [...]string{
 	NestedChildIDREF:            "nestedChildOf: a child of role xs:IDREF",
 	NestedUseID:                 "nestedChildOf: an attribute use of role xs:ID",
 	NestedUseIDREF:              "nestedChildOf: an attribute use of role xs:IDREF",
-	NestedParticleComplex:       "nestedParticleOf: a complex type other than xs:anyType itself",
+	NestedParticleComplex:       "innerParticleOf: a complex type other than xs:anyType itself",
 	LeafChildID:                 "leafChildOf: a converted child of role xs:ID",
 	LeafChildIDREF:              "leafChildOf: a converted child of role xs:IDREF",
 	UnionChildID:                "unionChildOf: a union child of a basic member of role xs:ID",

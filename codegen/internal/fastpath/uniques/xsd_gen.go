@@ -131,7 +131,42 @@ type Kab struct {
 	B ItemT
 }
 
-// Kr is generated from element {urn:uniques}kr declared at uniques.xsd:265:3.
+// Inward is generated from element {urn:uniques}inward declared at uniques.xsd:288:3.
+type Inward struct {
+	G []HostT
+}
+
+// HostT is generated from complex type {urn:uniques}hostT declared at uniques.xsd:270:3.
+type HostT struct {
+	H []ItemT
+}
+
+// Across is generated from element {urn:uniques}across declared at uniques.xsd:300:3.
+type Across struct {
+	G []FarT
+}
+
+// FarT is generated from complex type {urn:uniques}farT declared at uniques.xsd:276:3.
+type FarT struct {
+	H *PairT
+}
+
+// Kinward is generated from element {urn:uniques}kinward declared at uniques.xsd:312:3.
+type Kinward struct {
+	G []HostT
+}
+
+// Kacross is generated from element {urn:uniques}kacross declared at uniques.xsd:324:3.
+type Kacross struct {
+	G *NearT
+}
+
+// NearT is generated from complex type {urn:uniques}nearT declared at uniques.xsd:282:3.
+type NearT struct {
+	H *ItemT
+}
+
+// Kr is generated from element {urn:uniques}kr declared at uniques.xsd:336:3.
 type Kr struct {
 	Item []ItemT
 }

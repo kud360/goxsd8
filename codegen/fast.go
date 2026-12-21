@@ -7119,26 +7119,42 @@ func (e *emitter) heldOf(t xsd.ComplexType, b value.Backend, name string, occurs
 	return h, uses, wildcard, sequence, 0, nil
 }
 
-// childFunc gives a particle s, mapped under b, what elementChildOf documents
-// for it: its elementChild, the Go type each value its field holds is of, and
-// the zero Condition, or the Condition it declines s on. A function that reads
-// a content's particles takes one, which so fixes what each may be.
+// childFunc gives a particle s of one content, under b, the elementChild that
+// particle is, as childWithin states it; which of the functions of its shape a
+// content's particles are given by fixes how deep their nested types may nest.
 type childFunc func(s sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error)
 
-// elementChildOf returns the elementChild of s, its field unset, and the Go
-// type each value its field holds is of, and the zero Condition: an
-// anyTypeChild where s's governing type is xs:anyType itself, inline or by
-// <element ref>, its goType; a nestedChild where that type is any other
-// complex type and nestedChildOf admits it, with the emittedType nestedChildOf
-// gives; and otherwise what simpleChildOf gives s; for any other s, the
-// Condition the one it calls declines s on.
+// elementChildOf gives childWithin's answer for s, a particle of a document
+// element's own type: a nestedChild's own particles are nestedParticleOf's.
+// elementChildOf, nestedParticleOf and innerParticleOf are the chain that
+// bounds nesting to the depth the package doc's "# The Emitter seam"
+// states: none of the three reaches itself, so a type that reaches itself ends
+// at innerParticleOf's decline unless an earlier test declines it.
 func (e *emitter) elementChildOf(s sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
+	return e.childWithin(s, b, e.nestedParticleOf)
+}
+
+// nestedParticleOf gives childWithin's answer for s, a particle of the type of
+// a particle of a document element's own type: a nestedChild's own particles
+// are innerParticleOf's.
+func (e *emitter) nestedParticleOf(s sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
+	return e.childWithin(s, b, e.innerParticleOf)
+}
+
+// childWithin returns the elementChild of s, its field unset, and the Go type
+// each value its field holds is of, and the zero Condition: an anyTypeChild
+// where s's governing type is xs:anyType itself, inline or by <element ref>,
+// its goType; a nestedChild where that type is any other complex type and
+// nestedChildOf admits it, its own particles given by particleOf, with the
+// emittedType nestedChildOf gives; and otherwise what simpleChildOf gives s;
+// for any other s, the Condition the one it calls declines s on.
+func (e *emitter) childWithin(s sequenceTerm, b value.Backend, particleOf childFunc) (elementChild, emittedType, fastdecline.Condition, error) {
 	if goshape.AnyTypeItself(s.td) {
 		raw := e.anyTypeChildOf(s)
 		return raw, emittedType{name: raw.goType}, 0, nil
 	}
 	if nt, isComplex := s.td.(xsd.ComplexType); isComplex {
-		nested, typ, c, err := e.nestedChildOf(s, nt, b)
+		nested, typ, c, err := e.nestedChildOf(s, nt, b, particleOf)
 		if err != nil || c != 0 {
 			return nil, emittedType{}, c, err
 		}
@@ -7195,27 +7211,26 @@ func (e *emitter) anyTypeChildOf(s sequenceTerm) anyTypeChild {
 // inline declaration; a nestedEmpty where t's content is empty ({variety} empty) and claimedUses admits its
 // {attribute uses} under b, its wildcard the attributeWildcard claimedUses gives; a nestedChoice where t's
 // content particle's term is an inline choice (contentGroup) and choiceContentOf admits t over
-// nestedParticleOf, sealed where the walk's record is, its branches and heldChoice choiceContentOf's;
+// particleOf, sealed where the walk's record is, its branches and heldChoice choiceContentOf's;
 // a decline on NestedContentAll where that term is an all, which no nested type's decode function
 // reads; and otherwise a nestedContent where sequenceOf admits t's content and gives no choiceTerm,
 // declining one on NestedContentChoice, since an elementChild is never a choiceSlot, each of its
-// particles the elementChild nestedParticleOf gives it, and nestedFields admits its {attribute uses}
+// particles the elementChild particleOf gives it, and nestedFields admits its {attribute uses}
 // under b, its wildcard the attributeWildcard nestedFields gives, its held the heldOccurrence
 // nestedFields gives where sequenceOf gives a heldOccurs, the particles' fields then S's; and, of any of
 // them, no member of role idIdentity or idrefIdentity, the uses tested once after every arm, since
 // idrefTest reads a document element's fields alone. The term is read before mixed and {open content},
 // as fastFunction reads a document element's, so a mixed choice declines on choiceOf's ChoiceMixed, a
-// mixed all on NestedContentAll. nestedParticleOf declines a complex type other than xs:anyType itself
-// as a particle of t or an alternative of its choice, so no nestedVariety is ever nested inside another.
+// mixed all on NestedContentAll. particleOf alone decides whether a particle of t or an alternative of
+// its choice may be a nestedChild in its turn, so how deep nesting goes is the caller's to bound.
 // The content type and the model group term are closed sums, so the assertions are STYLE T2's
 // sealed-sum exception, and elementChild and contentTerm ones, so the assertions are too. Any other s
 // is declined on the Condition of the first test it fails, one whose inline declaration's t is anonymous
-// among them, since the walk keys that struct by its root-scoped path, which it keeps out of e.emitted.
-// t is never xs:anyType itself, which elementChildOf gives an anyTypeChild before it calls
-// nestedChildOf. Its error is any other named t of an inline declaration that e.emitted holds no struct
-// for, which the walk that emitted the particle's field rules out, or choiceContentOf's. Every lookup is
-// by key, never a range (STYLE D2).
-func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backend) (nestedChild, emittedType, fastdecline.Condition, error) {
+// among them, as the package doc's nested-type paragraph excludes it. t is never xs:anyType itself, which
+// childWithin gives an anyTypeChild before it calls nestedChildOf. Its error is any other named t of an
+// inline declaration that e.emitted holds no struct for, which the walk that emitted the particle's field
+// rules out, or that of a function it calls. Every lookup is by key, never a range (STYLE D2).
+func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backend, particleOf childFunc) (nestedChild, emittedType, fastdecline.Condition, error) {
 	var typ emittedType
 	switch {
 	case s.ref:
@@ -7242,7 +7257,7 @@ func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backe
 	case isGroup && group.Compositor() == xsd.CompositorAll:
 		return nestedChild{}, emittedType{}, fastdecline.NestedContentAll, nil
 	case isGroup && group.Compositor() == xsd.CompositorChoice:
-		branches, held, c, err := choiceContentOf(e, t, b, typ.name, typ.sealed, e.nestedParticleOf)
+		branches, held, c, err := choiceContentOf(e, t, b, typ.name, typ.sealed, particleOf)
 		if err != nil || c != 0 {
 			return nestedChild{}, emittedType{}, c, err
 		}
@@ -7259,7 +7274,7 @@ func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backe
 			if !isElement {
 				return nestedChild{}, emittedType{}, fastdecline.NestedContentChoice, nil
 			}
-			child, goType, c, err := e.nestedParticleOf(ns, b)
+			child, goType, c, err := particleOf(ns, b)
 			if err != nil || c != 0 {
 				return nestedChild{}, emittedType{}, c, err
 			}
@@ -7307,14 +7322,15 @@ func (e *emitter) nestedFields(t xsd.ComplexType, b value.Backend, name string, 
 	return &h, uses, wildcard, fields, 0, nil
 }
 
-// nestedParticleOf returns the elementChild of ns, a particle of a nested
-// type's content, its field unset, and the Go type each value its field holds
-// is of, and the zero Condition, the nested counterpart of elementChildOf: an
+// innerParticleOf returns the elementChild of ns, a particle of the content of
+// a nested type at the second level, the last, its field unset, and the Go
+// type each value its field holds is of, and the zero Condition: an
 // anyTypeChild where ns's governing type is xs:anyType itself, its goType, and
-// otherwise what simpleChildOf gives ns. A particle of any other complex type
-// is declined on NestedParticleComplex, as the package doc's nested-type
-// paragraph declines it, and any other ns on simpleChildOf's Condition.
-func (e *emitter) nestedParticleOf(ns sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
+// otherwise what simpleChildOf gives ns, so never a nestedChild. A particle of
+// any other complex type is declined on NestedParticleComplex, as the package
+// doc's nested-type paragraph declines it, and any other ns on
+// simpleChildOf's Condition.
+func (e *emitter) innerParticleOf(ns sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
 	if goshape.AnyTypeItself(ns.td) {
 		raw := e.anyTypeChildOf(ns)
 		return raw, emittedType{name: raw.goType}, 0, nil
@@ -7331,7 +7347,7 @@ func (e *emitter) nestedParticleOf(ns sequenceTerm, b value.Backend) (elementChi
 // simple type of {variety} union and unionChildOf admits s, its unionLeaf's
 // iface, sealed; and otherwise a leafChild where leafChildOf admits s, its
 // goType; any other s is declined on the Condition of the one it calls. It is
-// the one {variety} test elementChildOf and nestedParticleOf share, so
+// the one {variety} test childWithin and innerParticleOf share, so
 // neither sends a union to leafChildOf. {variety} is a closed sum, so the
 // assertion is STYLE T2's sealed-sum exception.
 func (e *emitter) simpleChildOf(s sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
