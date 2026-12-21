@@ -41,14 +41,14 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     numeric < +INF, NaN incomparable with everything including itself),
 //     [value.Eq] (scale-blind: 1.0 = 1.00), [value.Identical] (scale-SENSITIVE:
 //     3, 3.0, 3.00 are distinct and +0 ≠ −0, yet NaN ≡ NaN — PRINCIPLES 18),
-//     [value.Scaled] (·scale· kept verbatim), [value.DigitCounted] (totalDigits
-//     counts the coefficient's digits, trailing zeros included; fractionDigits is
-//     inert — not an applicable facet, §3.3). Deliberately NOT
-//     [value.Lengthed]/[value.TimezoneAware], and NOT [value.Canonical]: a zero
-//     whose ·scale· exceeds 2^20 has a canonical form beyond this processor's
-//     capacity (xmlschema11-2 §5.4), which only its [value.Mapping.Canonical]
-//     error can report. The maxScale/minScale facets are enforced by
-//     value/facets.go's scaleFacet through [value.Scaled].
+//     [value.Scaled] (·scale· kept verbatim), [value.LeastScaled],
+//     [value.DigitCounted] (totalDigits counts the coefficient's digits, trailing
+//     zeros included; fractionDigits is inert — not an applicable facet, §3.3).
+//     Deliberately NOT [value.Lengthed]/[value.TimezoneAware], and NOT
+//     [value.Canonical]: a zero whose ·scale· exceeds 2^20 has a canonical form
+//     beyond this processor's capacity (xmlschema11-2 §5.4), which only its
+//     [value.Mapping.Canonical] error can report. The maxScale/minScale facets
+//     are enforced by value/facets.go's scaleFacet through [value.Scaled].
 //   - xs:boolean — [value.Eq], [value.Identical] and [value.Canonical]. It is
 //     deliberately NOT [value.Ordered] (ordered=false, §3.3.2.3). Its
 //     Mapping carries a [value.Emitter] for bool.

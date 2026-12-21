@@ -1,6 +1,7 @@
 package value
 
 import (
+	"errors"
 	"math/big"
 	"testing"
 
@@ -62,6 +63,24 @@ func (s scaledStub) Scale() (*big.Int, bool) {
 // scaled is a scaledStub whose ·scale· is n.
 func scaled(n int64) scaledStub { return scaledStub{scale: big.NewInt(n)} }
 
+// A LeastScaled is a Scaled: its doc's "its ·scale·" is the one Scale reports.
+var _ Scaled = LeastScaled(nil)
+
+// leastScaledStub is a test-only LeastScaled: a scaledStub that also reports
+// least, the least ·scale· of an equal value, or, with a nil least, that none is
+// least.
+type leastScaledStub struct {
+	scaledStub
+	least *big.Int
+}
+
+func (s leastScaledStub) LeastScale() (*big.Int, bool) {
+	if s.least == nil {
+		return nil, false
+	}
+	return new(big.Int).Set(s.least), true
+}
+
 // TestScaleFacetCheckValue exercises both polarities of both scale facets
 // (cvc-maxScale-valid xsd-precisionDecimal.md §4.2.3, cvc-minScale-valid §4.3.3)
 // and the vacuous-pass clause: a special value whose ·scale· is absent is
@@ -108,6 +127,41 @@ func TestScaleFacetCheckValue(t *testing.T) {
 		}
 		if r, _ := xsderr.RuleOf(got); r != c.wantRule {
 			t.Errorf("%s: checkValue charged %s, want %s", c.name, r, c.wantRule)
+		}
+	}
+}
+
+// TestLeastScaleFacetCheckValue runs the bound cross-check's maxScale stage
+// over stubs under maxScale 0: it charges only a LeastScaled value whose least
+// ·scale· exceeds the {value}, never the value's own ·scale· (5 in every row),
+// and passes a value that is not LeastScaled or for which none is least. The
+// charged row pins its whole message.
+func TestLeastScaleFacetCheckValue(t *testing.T) {
+	lf, err := newLeastScaleFacet(xsd.NewFacet(xsd.FacetMaxScale, []string{"0"}, false))
+	if err != nil {
+		t.Fatalf("newLeastScaleFacet: %v", err)
+	}
+	cases := []struct {
+		name string
+		v    Value
+		want string // "" means accepted
+	}{
+		{"Scaled only", scaled(5), ""},
+		{"least 1", leastScaledStub{scaled(5), big.NewInt(1)}, `"1.50000" equals no value whose scale is at most 0, the maxScale facet's {value}, but cvc-maxScale-valid clause 1 admits only such a value`},
+		{"least 0", leastScaledStub{scaled(5), big.NewInt(0)}, ""},
+		{"none least", leastScaledStub{scaled(5), nil}, ""},
+	}
+	for _, c := range cases {
+		got := lf.checkValue(checked{v: c.v, normalized: "1.50000"})
+		if c.want == "" {
+			if got != nil {
+				t.Errorf("%s: checkValue = %v, want accept", c.name, got)
+			}
+			continue
+		}
+		var e *xsderr.Error
+		if !errors.As(got, &e) || e.Rule != ruleCvcMaxScaleValid || e.Msg != c.want {
+			t.Errorf("%s: checkValue = %v, want [%s] %s", c.name, got, ruleCvcMaxScaleValid, c.want)
 		}
 	}
 }
