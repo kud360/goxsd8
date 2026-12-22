@@ -142,7 +142,6 @@ const (
 	ParticleMinOccurs
 	ParticleDuplicateName
 	ParticleIdentityConstraints
-	ChoiceAttributeWildcard
 	ChoiceBranchID
 	ChoiceBranchIDREF
 	Assertions
@@ -347,7 +346,6 @@ var labels = [...]string{
 	ParticleMinOccurs:           "particleOccurs: {min occurs} above 1",
 	ParticleDuplicateName:       "particleTerms: two particles of one expanded name",
 	ParticleIdentityConstraints: "particleTerms: a declaration with identity-constraint definitions",
-	ChoiceAttributeWildcard:     "choiceContentOf: an {attribute wildcard}",
 	ChoiceBranchID:              "branchesOf: an alternative of role xs:ID",
 	ChoiceBranchIDREF:           "branchesOf: an alternative of role xs:IDREF",
 	Assertions:                  "attributeUsesOf: {assertions}",

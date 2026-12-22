@@ -1779,26 +1779,17 @@ func (nestedEmpty) isNestedVariety()                        {}
 // empty, no two sharing an expanded name; and held, how N holds the
 // interface, as a choiceContent's. Only nestedChildOf constructs one. It holds
 // its branches and held as fields and embeds no choiceContent, whose
-// isEntryContent would make it a document element's content, and it has no
-// {attribute wildcard}, which choiceContentOf declines.
+// isEntryContent would make it a document element's content.
 type nestedChoice struct {
 	name     string
 	branches []choiceBranch
 	held     *heldChoice
 }
 
-func (c nestedChoice) structName() string                  { return c.name }
-func (nestedChoice) attributeWildcard() *attributeWildcard { return nil }
-func (nestedChoice) isNestedVariety()                      {}
-
-// attributeUses returns the {attribute uses} of c's type, nil where c is
-// sealed.
-func (c nestedChoice) attributeUses() []attributeUse {
-	if c.held == nil {
-		return nil
-	}
-	return c.held.uses
-}
+func (c nestedChoice) structName() string                    { return c.name }
+func (c nestedChoice) attributeUses() []attributeUse         { return c.held.attributeUses() }
+func (c nestedChoice) attributeWildcard() *attributeWildcard { return c.held.attributeWildcard() }
+func (nestedChoice) isNestedVariety()                        {}
 
 // sealed reports whether the walk emitted c's type as the choice's sealed
 // interface itself, its held nil.
@@ -1942,10 +1933,10 @@ func childFunctions(fns []function, children []contentParticle) []function {
 // the shape the package doc's "# The Emitter seam" admits: branches, one per
 // alternative in {particles} order; and held, how N holds the choice's sealed
 // interface, nil where the walk emitted N as that interface itself (goshape.ChoiceRoot),
-// so that a bare N has no attribute use and is never emptiable or repeated. Only
-// fastFunction constructs one, from the branches and heldChoice choiceContentOf
-// gives, so branches is never empty and no two of its alternatives share an
-// expanded name.
+// so that a bare N has no attribute use and no {attribute wildcard} and is never
+// emptiable or repeated. Only fastFunction constructs one, from the branches and
+// heldChoice choiceContentOf gives, so branches is never empty and no two of its
+// alternatives share an expanded name.
 type choiceContent struct {
 	branches []choiceBranch
 	held     *heldChoice
@@ -1963,7 +1954,8 @@ type choiceBranch struct {
 // heldChoice is how the struct N holds a choiceContent's or a nestedChoice's
 // sealed interface: field, its first field, which holds the interface, or a
 // slice of it where repeated; uses, its {attribute uses} in that order, nil
-// where it has none; emptiable, whether its content particle is emptiable
+// where it has none; wildcard, its {attribute wildcard}, nil where it has
+// none; emptiable, whether its content particle is emptiable
 // (§3.8.6.6 cos-choice-range, §3.9.6.3 cos-group-emptiable), the nil
 // interface or nil slice then the empty match's value; and repeated, whether
 // that particle's {max occurs} is unbounded, each child then one occurrence
@@ -1971,15 +1963,39 @@ type choiceBranch struct {
 type heldChoice struct {
 	field               string
 	uses                []attributeUse
+	wildcard            *attributeWildcard
 	emptiable, repeated bool
+}
+
+// attributeUses returns the {attribute uses} of the type whose choice h
+// holds, nil where h is nil, the type a sealed N.
+func (h *heldChoice) attributeUses() []attributeUse {
+	if h == nil {
+		return nil
+	}
+	return h.uses
+}
+
+// attributeWildcard returns the {attribute wildcard} of the type whose choice
+// h holds, nil where it has none and where h is nil, the type a sealed N.
+func (h *heldChoice) attributeWildcard() *attributeWildcard {
+	if h == nil {
+		return nil
+	}
+	return h.wildcard
 }
 
 func (choiceContent) isEntryContent() {}
 
-// rawHolders returns branchHolders' names for c's branches: choiceContentOf
-// declines an {attribute wildcard}.
-func (c choiceContent) rawHolders(string) []string {
-	return branchHolders(c.branches)
+// rawHolders returns branchHolders' names for c's branches, followed by n
+// where c's type has an attributeWildcard, whose field holds values of the
+// raw-content struct the walk named for an attribute.
+func (c choiceContent) rawHolders(n string) []string {
+	holders := branchHolders(c.branches)
+	if c.held.attributeWildcard() != nil {
+		holders = append(holders, n)
+	}
+	return holders
 }
 
 // site answers UniqueChoice.
@@ -1987,19 +2003,12 @@ func (choiceContent) site(xsd.QName) (elementSite, fastdecline.Condition) {
 	return elementSite{}, fastdecline.UniqueChoice
 }
 
-// attributeUses returns the {attribute uses} of c's type, nil for a bare N.
-func (c choiceContent) attributeUses() []attributeUse {
-	if c.held == nil {
-		return nil
-	}
-	return c.held.uses
-}
-
 // reached returns, as DecodeN calls them, the function of each of c's uses'
-// leaves, then of each alternative's, as childFunctions lists them; a
-// choiceContent gets no AppendN.
+// leaves, then of each of its attributeWildcard's matches' leaves, then of
+// each alternative's, as childFunctions lists them; a choiceContent gets no
+// AppendN.
 func (c choiceContent) reached(fastFunc) []function {
-	return childFunctions(usesFunctions(c.attributeUses()), branchChildren(c.branches))
+	return childFunctions(append(usesFunctions(c.held.attributeUses()), c.held.attributeWildcard().functions()...), branchChildren(c.branches))
 }
 
 // emptyContent is the content of a document element whose governing type is a
@@ -2035,13 +2044,13 @@ func (c emptyContent) reached(fastFunc) []function {
 	return append(usesFunctions(c.uses), c.wildcard.functions()...)
 }
 
-// attributeWildcard is an emptyContent's, an elementOnly's or a
-// nestedVariety's {attribute wildcard} (§3.4.1) as its decode function
-// decides an attribute no attribute use claims: field, the last field of the
-// struct the walk emitted for the type, a slice of the raw-content struct the
-// walk named for an attribute; refused, the expanded names the decode
-// function leaves undecided whatever their namespace, and matches, those
-// whose value it checks before it holds it, each in the order
+// attributeWildcard is an emptyContent's, an elementOnly's, a
+// choiceContent's or a nestedVariety's {attribute wildcard} (§3.4.1) as its
+// decode function decides an attribute no attribute use claims: field, the
+// last field of the struct the walk emitted for the type, a slice of the
+// raw-content struct the walk named for an attribute; refused, the expanded
+// names the decode function leaves undecided whatever their namespace, and
+// matches, those whose value it checks before it holds it, each in the order
 // attributeWildcardOf lists them, so no name is in both; and namespaces, the
 // test of every other name. Only attributeWildcardOf constructs one.
 type attributeWildcard struct {
@@ -3650,7 +3659,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), raw.attribute)
 		case nestedChoice:
 			particles := particleFunctions(branchChildren(c.branches), c.name)
-			body = c.source(useFunctions(c.attributeUses(), c.name), particles, raw.anyType)
+			body = c.source(useFunctions(c.attributeUses(), c.name), wildcardFunctions(c.attributeWildcard(), c.name), particles, raw.attribute, raw.anyType)
 		}
 		name, fresh := allocate(body, "decode"+c.structName())
 		if fresh {
@@ -3790,8 +3799,9 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			children, wildcards = true, true
 		case choiceContent:
 			if entry {
-				uses := useFunctions(c.attributeUses(), f.name)
-				decodes.WriteString(f.choiceEntry(c, uses, particleFunctions(branchChildren(c.branches), f.name), raw.anyType))
+				uses := useFunctions(c.held.attributeUses(), f.name)
+				matches := wildcardFunctions(c.held.attributeWildcard(), f.name)
+				decodes.WriteString(f.choiceEntry(c, uses, matches, particleFunctions(branchChildren(c.branches), f.name), raw))
 				children = true
 			}
 		case elementOnly:
@@ -4359,16 +4369,21 @@ func (h heldOccurrence) complete(whole int, undecided string) string {
 }
 
 // choiceEntry renders the DecodeN of c, a choiceContent whose j-th attribute
-// use's leaf is mapped by the function uses[j] and whose i-th alternative by
+// use's leaf is mapped by the function uses[j], the k-th of its
+// attributeWildcard's matches' by matches[k], and whose i-th alternative by
 // particles[i], as elementOnlyEntry's are. It decides the documents the package
 // doc's "# The Emitter seam" states for a choice, and every other document
 // errUndecided with N's zero value. The document element's start tag is
-// admitted and its attributes read as startSource renders them, and its
-// children are matched as choiceSource renders it. The values of uses of role
-// idrefIdentity are then tested by idrefTest.
-func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string, anyType string) string {
-	locals, starts, ends, complete := choiceSource(c.branches, c.held, particles, entryUndecided, anyType)
-	buffer, loop := childSwitch("particle", fmt.Sprintf("\t\t\tcase depth == 0 && %s:\n%s", startAdmits(f.element, c.attributeUses(), false), startSource(c.attributeUses(), uses, "", entryUndecided))+starts, ends, entryUndecided, scopedChild(branchChildren(c.branches)), true)
+// admitted by startTest and its attributes read as startSource renders them,
+// with startTest's cases for c's attributeWildcard, where it has one, each
+// value of raw's struct attribute, and its children are matched as
+// choiceSource renders it, an anyTypeChild's value of raw's struct anyType.
+// The values of uses of role idrefIdentity are then tested by idrefTest.
+func (f fastFunc) choiceEntry(c choiceContent, uses, matches, particles []string, raw rawNames) string {
+	attributes := c.held.attributeUses()
+	locals, starts, ends, complete := choiceSource(c.branches, c.held, particles, entryUndecided, raw.anyType)
+	start, wildcard := f.startTest(attributes, c.held.attributeWildcard(), matches, raw.attribute)
+	buffer, loop := childSwitch("particle", fmt.Sprintf("\t\t\tcase depth == 0 && %s:\n%s", start, startSource(attributes, uses, wildcard, entryUndecided))+starts, ends, entryUndecided, scopedChild(branchChildren(c.branches)), true)
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[2]s, error) {
 	var zero, v %[2]s
@@ -4390,7 +4405,7 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, particles []string, anyType
 %[4]s	}
 %[5]s%[6]s	return v, nil
 }
-`, f.entryHeader("Decode", "decodes"), f.name, locals, loop, complete, idrefTest(nil, c.attributeUses()), buffer)
+`, f.entryHeader("Decode", "decodes"), f.name, locals, loop, complete, idrefTest(nil, attributes), buffer)
 }
 
 // choiceSource renders how a decode function of an element whose content is
@@ -4580,18 +4595,21 @@ func (c nestedContent) source(uses, matches, particles []string, attribute, anyT
 
 // source renders the parameters, results and body of the decode function of
 // c, a nestedChild's content, whose j-th attribute use's leaf is mapped by
-// uses[j] and whose i-th alternative's by particles[i], as choiceEntry's are.
-// Called with the Reader r and the start tag n r has just read, which its
-// caller's startAdmits admits with c's attribute uses, it reads n's
-// attributes as startSource renders them, then r through n's end tag,
-// matching n's children as choiceSource renders it, an anyTypeChild's value
-// of the raw-content struct anyType, and returns ok true with the value those
-// set, the bare sealed interface where c is sealed, where it decides the
-// element as the package doc's "# The Emitter seam" states for a nested
-// child, and c's zero value and ok false for every other element, a fault of
-// r's among them; its caller then reads r no further. Its source names no
-// declaration and no caller, so it is the same from every caller.
-func (c nestedChoice) source(uses, particles []string, anyType string) string {
+// uses[j], whose attributeWildcard's i-th match's leaf by matches[i], each
+// value of the raw-content struct attribute, and whose i-th alternative's by
+// particles[i], as choiceEntry's are. Called with the Reader r and the start
+// tag n r has just read, which its caller's startAdmits admits with c's
+// attribute uses, it reads n's attributes as startSource renders them, with
+// the cases wildcardCases renders for c's attributeWildcard, then r through
+// n's end tag, matching n's children as choiceSource renders it, an
+// anyTypeChild's value of the raw-content struct anyType, and returns ok true
+// with the value those set, the bare sealed interface where c is sealed,
+// where it decides the element as the package doc's "# The Emitter seam"
+// states for a nested child, and c's zero value and ok false for every other
+// element, a fault of r's among them; its caller then reads r no further. Its
+// source names no declaration and no caller, so it is the same from every
+// caller.
+func (c nestedChoice) source(uses, matches, particles []string, attribute, anyType string) string {
 	locals, starts, ends, complete := choiceSource(c.branches, c.held, particles, nestedUndecided, anyType)
 	// Only a leafChild's or a unionChild's start case falls through to depth++,
 	// and each renders an end case.
@@ -4612,7 +4630,7 @@ func (c nestedChoice) source(uses, particles []string, anyType string) string {
 %[4]s	}
 %[5]s	return v, true
 }
-`, c.name, startSource(c.attributeUses(), uses, "", nestedUndecided), locals, loop, complete, buffer)
+`, c.name, startSource(c.attributeUses(), uses, wildcardCases(c.attributeWildcard(), matches, attribute, nestedUndecided), nestedUndecided), locals, loop, complete, buffer)
 }
 
 // source renders the parameters, results and body of the decode function of
@@ -4910,9 +4928,9 @@ func startSource(uses []attributeUse, fns []string, wildcard, undecided string) 
 }
 
 // wildcardCases renders the cases startSource's attribute switch takes, after
-// the uses', for w, an emptyContent's, an elementOnly's or a nestedVariety's
-// attributeWildcard whose field holds values of the raw-content struct
-// attribute, none where w is nil: xsi:schemaLocation and
+// the uses', for w, an emptyContent's, an elementOnly's, a choiceContent's or
+// a nestedVariety's attributeWildcard whose field holds values of the
+// raw-content struct attribute, none where w is nil: xsi:schemaLocation and
 // xsi:noNamespaceSchemaLocation are passed over and xsi:type, xsi:nil and
 // each of w's refused names return undecided (cvc-complex-type clause 2 sets
 // the four apart), each of w's matches, its value checked by the function the
@@ -5499,8 +5517,8 @@ func stagedHeader(name string, ls leafStages) string {
 // particle, soleWildcard's shape, choiceContentOf, over elementChildOf, as one
 // whose content is an inline choice, choiceGroup's shape, its branches and
 // heldChoice the choiceContent's, and elementOnlyOf as any other, each
-// declining one with {assertions} through attributeUsesOf, and each but
-// emptyContentOf one with an {attribute wildcard}; and uniqueStageOf admits
+// declining one with {assertions} through attributeUsesOf, and
+// wildcardContentOf one with an {attribute wildcard}; and uniqueStageOf admits
 // each unique, key and keyref of decl over that content, its uniques the
 // stages it gives them. Its loc is decl's Loc, rendered against base.
 // {variety} is a closed sum, so each switch on it is STYLE T2's sealed-sum
@@ -7860,18 +7878,20 @@ func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) 
 // as a choice's sealed interface, the choiceBranch of each alternative of t's
 // content and the heldChoice of N, nil for a sealed N, where choiceOf admits
 // t's content and attributeUsesOf, or claimedUses for a held N, its {attribute
-// uses} under b, with no {attribute wildcard}, and branchesOf admits its
-// alternatives over childOf. Every name is read from the walk's records, never
-// built: the interface is N for a sealed N and the type of a held N's first
-// field otherwise, read through the Go type goshape.ParticleShape gives the
-// content particle's occurrence over a sealed interface, a slice where its
-// {max occurs} is unbounded, a first field of any other Go type then
-// claimedUses' error, and branchesOf reads its branches. One alternative or
-// attribute use declined means no branches. Its error is a record the walk's
-// own shape rules out: a held N with no first field, or a sealed N with an
-// attribute use or an emptiable content particle, which goshape.ChoiceRoot
-// gives a struct; or branchesOf's. Each declaration it reads is the first of
-// its name in e.decls, as declFields reads one.
+// uses} under b, and branchesOf admits its alternatives over childOf. A held
+// N's heldChoice keeps the attributeWildcard claimedUses gives; a sealed N's
+// type has none, since goshape.ChoiceRoot gives a type with one a struct.
+// Every name is read from the walk's records, never built: the interface is N
+// for a sealed N and the type of a held N's first field otherwise, read
+// through the Go type goshape.ParticleShape gives the content particle's
+// occurrence over a sealed interface, a slice where its {max occurs} is
+// unbounded, a first field of any other Go type then claimedUses' error, and
+// branchesOf reads its branches. One alternative or attribute use declined
+// means no branches. Its error is a record the walk's own shape rules out: a
+// held N with no first field, or a sealed N with an attribute use or an
+// emptiable content particle, which goshape.ChoiceRoot gives a struct; or
+// branchesOf's. Each declaration it reads is the first of its name in e.decls,
+// as declFields reads one.
 func choiceContentOf(e *emitter, t xsd.ComplexType, b value.Backend, name string, sealed bool, childOf childFunc) ([]choiceBranch, *heldChoice, fastdecline.Condition, error) {
 	terms, c, err := e.choiceOf(t)
 	if err != nil || c != 0 {
@@ -7902,10 +7922,7 @@ func choiceContentOf(e *emitter, t xsd.ComplexType, b value.Backend, name string
 		if err != nil || c != 0 {
 			return nil, nil, c, err
 		}
-		if wildcard != nil {
-			return nil, nil, fastdecline.ChoiceAttributeWildcard, nil
-		}
-		held = &heldChoice{field: fields[0].name, uses: uses, emptiable: emptiable, repeated: shape == goshape.Slice}
+		held = &heldChoice{field: fields[0].name, uses: uses, wildcard: wildcard, emptiable: emptiable, repeated: shape == goshape.Slice}
 	}
 	branches, c, err := branchesOf(e, name, ifc, terms, b, childOf)
 	if err != nil || c != 0 {
@@ -7966,8 +7983,9 @@ func branchesOf(e *emitter, name, ifc string, terms []sequenceTerm, b value.Back
 // t where it is not the zero Condition. Every complex type the fast file
 // admits reaches it but a choice the walk emits as its sealed interface,
 // which holds no field and which choiceContentOf reads through
-// attributeUsesOf, and only emptyContentOf, elementOnlyOf and nestedChildOf
-// keep the attributeWildcard: each other caller declines a non-nil one.
+// attributeUsesOf, and every caller keeps the attributeWildcard, or, heldOf
+// and nestedFields, passes it on to one that does, but wildcardContentOf,
+// which declines a non-nil one.
 func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, kind, name string, want []string) ([]attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
 	uses, useTypes, c, err := e.attributeUsesOf(t, b)
 	if err != nil || c != 0 {
