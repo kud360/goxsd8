@@ -1503,30 +1503,33 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // holds, umt over a child of xs:string and one of xs:token, umg and umn over repeated children of
 // xs:decimal and of xs:QName, whose Go types are big.Rat and xs:QName's datatype struct, and umq
 // over a child p whose @x is an xs:string and which has no @y, so is no member of the qualified
-// node set, and a child q whose @x is an xs:int, and umu over a repeated child of a union type,
-// whose site carries no leaf. Each element after umu but ufm, ufo and ufd has a unique of one
-// target, the document element or its one child, declining on a field that selects: of ufs, the
-// root of xs:boolean, @*, both xsi attributes every element may carry; of ufk, its one child of a
-// nested type of empty content, itself; of ufy, the empty root itself; of ufe, an attribute of the
-// element-only root, which has an {attribute wildcard}; and of ufh, the use b of its one child h,
-// of the nested type UW of empty content, which has an {attribute wildcard}. ufn, ufm, ufo and ufd
-// each get a DecodeN, whose unique of one target, the document element, has a field that can select
-// two nodes, counted at run time: a repeated child, two children, two attribute uses beside a
-// child, and two of an empty root. uhs, unh and xuh each get one too, under a unique whose path
-// crosses a held content sequence: the root's, that of its child h of NH, and that of h's child q
-// of XUHQ. shi and shr are a held sequence of a child of xs:ID and of xs:IDREF, and, each a child h
-// of a nested type whose content sequence is held, snhc's NHC holding a choice, snhi's NHI a child
-// of xs:ID, snhr's NHR one of xs:IDREF, and snhg's NHG one of the nested type CC. The content
-// particle of each element from sgr on occurs other than once: sgr's is a <group ref> occurring at
-// most twice, declining on its term before its occurrence; smn's an inline sequence occurring at
-// least twice; smx's one occurring at most twice; and sfl's one occurring without bound and
-// emptiable, which "# Particles" flattens. cmn, cmx, cbf and cfl are their choice twins: an inline
-// choice occurring at least twice, one occurring at most twice, and two occurring without bound
-// over a repeated alternative, which "# Particles" flattens, cbf's alternative c occurring at most
-// twice, so repeating, and cfl's without bound; cem and ceu are choices of no particle occurring at
-// most twice and without bound, which choiceOf declines on {particles} before their occurrence.
-// Each element from tsa on holds, after an element particle c, a model group particle of its
-// content sequence: tsa a choice occurring once whose alternative is a sequence, declining on
+// node set, and a child q whose @x is an xs:int, umu over a repeated child of a union type, whose
+// site carries no leaf, and umc over a repeated child's a|b, an xs:int and an xs:string. Each
+// element after umc but ufm, ufo and ufd has a unique of one target, the document element or its
+// one child, declining on a field that selects: of ufs, the root of xs:boolean, @*, both xsi
+// attributes every element may carry; of ufk, its one child of a nested type of empty content,
+// itself; of ufy, the empty root itself; of ufe, an attribute of the element-only root, which has
+// an {attribute wildcard}; of ufh, the use b of its one child h, of the nested type UW of empty
+// content, which has an {attribute wildcard}; of ufp, the empty root itself and @*, declining on
+// the complex node before the xsi attributes; and of ufq, @* of the empty root, which has an
+// {attribute wildcard}, declining on the xsi attributes before it. ufn, ufm, ufo and ufd each get a
+// DecodeN, whose unique of one target, the document element, has a field that can select two nodes,
+// counted at run time: a repeated child, two children, two attribute uses beside a child, and two
+// of an empty root. uhs, unh and xuh each get one too, under a unique whose path crosses a held
+// content sequence: the root's, that of its child h of NH, and that of h's child q of XUHQ. shi and
+// shr are a held sequence of a child of xs:ID and of xs:IDREF, and, each a child h of a nested type
+// whose content sequence is held, snhc's NHC holding a choice, snhi's NHI a child of xs:ID, snhr's
+// NHR one of xs:IDREF, and snhg's NHG one of the nested type CC. The content particle of each
+// element from sgr on occurs other than once: sgr's is a <group ref> occurring at most twice,
+// declining on its term before its occurrence; smn's an inline sequence occurring at least twice;
+// smx's one occurring at most twice; and sfl's one occurring without bound and emptiable, which "#
+// Particles" flattens. cmn, cmx, cbf and cfl are their choice twins: an inline choice occurring at
+// least twice, one occurring at most twice, and two occurring without bound over a repeated
+// alternative, which "# Particles" flattens, cbf's alternative c occurring at most twice, so
+// repeating, and cfl's without bound; cem and ceu are choices of no particle occurring at most
+// twice and without bound, which choiceOf declines on {particles} before their occurrence. Each
+// element from tsa on holds, after an element particle c, a model group particle of its content
+// sequence: tsa a choice occurring once whose alternative is a sequence, declining on
 // TermModelGroup; snm a sequence occurring at most twice, declining on SequenceNestedHeld, since
 // goshape.ParticleHold splices no group of {max occurs} other than 1; sne a sequence of no
 // particle; snf a choice whose alternative is an emptiable sequence, which "# Particles" flattens;
@@ -1631,6 +1634,8 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="QT"><xs:attribute name="x" type="xs:int"/><xs:attribute name="y" type="xs:int"/></xs:complexType>
   <xs:element name="umq"><xs:complexType><xs:sequence><xs:element name="p" type="PT" minOccurs="0"/><xs:element name="q" type="QT" minOccurs="0"/></xs:sequence></xs:complexType><xs:unique name="i11"><xs:selector xpath="p|q"/><xs:field xpath="@x"/><xs:field xpath="@y"/></xs:unique></xs:element>
   <xs:element name="umu"><xs:complexType><xs:sequence><xs:element name="c" maxOccurs="unbounded"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element></xs:sequence></xs:complexType><xs:unique name="i31"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="umc"><xs:complexType><xs:sequence><xs:element name="g" type="UC" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="i38"><xs:selector xpath="g"/><xs:field xpath="a|b"/></xs:unique></xs:element>
+  <xs:complexType name="UC"><xs:sequence><xs:element name="a" type="xs:int" minOccurs="0"/><xs:element name="b" type="xs:string" minOccurs="0"/></xs:sequence></xs:complexType>
   <xs:element name="ufm"><xs:complexType><xs:sequence><xs:element name="a" type="xs:boolean"/><xs:element name="b" type="xs:boolean"/></xs:sequence></xs:complexType><xs:unique name="i12"><xs:selector xpath="."/><xs:field xpath="a|b"/></xs:unique></xs:element>
   <xs:element name="ufo"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:attribute name="a" type="xs:boolean"/><xs:attribute name="b" type="xs:boolean"/></xs:complexType><xs:unique name="i13"><xs:selector xpath="."/><xs:field xpath="@a|@b"/></xs:unique></xs:element>
   <xs:element name="ufd"><xs:complexType><xs:attribute name="a" type="xs:boolean"/><xs:attribute name="b" type="xs:boolean"/></xs:complexType><xs:unique name="i14"><xs:selector xpath="."/><xs:field xpath="@a|@b"/></xs:unique></xs:element>
@@ -1641,6 +1646,8 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="ufe"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:anyAttribute processContents="skip"/></xs:complexType><xs:unique name="i18"><xs:selector xpath="."/><xs:field xpath="@a"/></xs:unique></xs:element>
   <xs:complexType name="UW"><xs:attribute name="b" type="xs:int"/><xs:anyAttribute processContents="skip"/></xs:complexType>
   <xs:element name="ufh"><xs:complexType><xs:sequence><xs:element name="h" type="UW"/></xs:sequence></xs:complexType><xs:unique name="i32"><xs:selector xpath="."/><xs:field xpath="h/@b"/></xs:unique></xs:element>
+  <xs:element name="ufp"><xs:complexType/><xs:unique name="i39"><xs:selector xpath="."/><xs:field xpath=".|@*"/></xs:unique></xs:element>
+  <xs:element name="ufq"><xs:complexType><xs:anyAttribute processContents="skip"/></xs:complexType><xs:unique name="i40"><xs:selector xpath="."/><xs:field xpath="@*"/></xs:unique></xs:element>
   <xs:element name="uhs"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType><xs:unique name="i24"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="shi"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:ID"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="shr"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:IDREF"/></xs:sequence></xs:complexType></xs:element>
@@ -1807,11 +1814,14 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "umn"}, Condition: fastdecline.UniqueMemberGoType},
 		{Element: xsd.QName{Local: "umq"}, Condition: fastdecline.UniqueMemberTypes},
 		{Element: xsd.QName{Local: "umu"}, Condition: fastdecline.UniqueMemberTypes},
+		{Element: xsd.QName{Local: "umc"}, Condition: fastdecline.UniqueMemberTypes},
 		{Element: xsd.QName{Local: "ufs"}, Condition: fastdecline.UniqueFieldXSI},
 		{Element: xsd.QName{Local: "ufk"}, Condition: fastdecline.UniqueFieldComplex},
 		{Element: xsd.QName{Local: "ufy"}, Condition: fastdecline.UniqueFieldComplex},
 		{Element: xsd.QName{Local: "ufe"}, Condition: fastdecline.UniqueFieldWildcard},
 		{Element: xsd.QName{Local: "ufh"}, Condition: fastdecline.UniqueFieldWildcard},
+		{Element: xsd.QName{Local: "ufp"}, Condition: fastdecline.UniqueFieldComplex},
+		{Element: xsd.QName{Local: "ufq"}, Condition: fastdecline.UniqueFieldXSI},
 		{Element: xsd.QName{Local: "shi"}, Condition: fastdecline.ElementOnlyHeldID},
 		{Element: xsd.QName{Local: "shr"}, Condition: fastdecline.ElementOnlyHeldIDREF},
 		{Element: xsd.QName{Local: "snhc"}, Condition: fastdecline.NestedContentChoice},
