@@ -493,6 +493,21 @@ type HbfSequence struct {
 	C *int32
 }
 
+// Nha is generated from element {urn:uniques}nha declared at uniques.xsd:922:3.
+type Nha struct {
+	N []N
+}
+
+// N is generated from element {urn:uniques}n declared at uniques.xsd:925:9.
+type N struct {
+	Sequence []NSequence
+}
+
+// NSequence is generated from element {urn:uniques}n declared at uniques.xsd:925:9.
+type NSequence struct {
+	C int32
+}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {

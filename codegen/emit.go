@@ -72,21 +72,20 @@ type emitter struct {
 	types typeNamer
 	decls []declaration
 	// emitted holds the type emitted for each named complex type a local
-	// element reaches, so that every later local element of that type shares
-	// it, and for each anonymous complex type nested in a named complex type
-	// or in a model group definition, and each type for one occurrence of a
-	// model group particle in either (occurrenceType), and each sealed
-	// interface over the governing types of a local element declaration in
-	// either (localTable), so that every element whose walk reaches that named
-	// type, and every <group ref> particle to that group, shares it; it is a
-	// lookup index only and never iterated (STYLE D2). scopedType,
-	// occurrenceType and localTable store an entry before walking its type's
-	// particles or branches, so a type that reaches itself reads it, and remove
-	// it when that walk fails, so that it holds only types emitted whole or
-	// still being walked. A top-level element's type is named from the element
-	// and is never stored, nor is a type nested in an anonymous top-level type
-	// outside a model group definition (scope.shared), and a branch struct is
-	// never stored: it rides with its interface.
+	// element reaches, each anonymous complex type of a local element or of a
+	// branch of an element's governing types (branchType), each type for one
+	// occurrence of a model group particle (occurrenceType) and each sealed
+	// interface over the governing types of a local element declaration
+	// (localTable), by the path the walk names it from (nestedKey): every walk
+	// that reaches a path under a named complex type or a model group
+	// definition again shares its type, and nestedChildOf reads a nested type's
+	// by its path, whatever that path's root. It is a lookup index only and
+	// never iterated (STYLE D2). scopedType, occurrenceType and localTable
+	// store an entry before walking its type's particles or branches, so a type
+	// that reaches itself reads it, and remove it when that walk fails, so that
+	// it holds only types emitted whole or still being walked. A top-level
+	// element's type is named from the element and is never stored, and a
+	// branch struct is never stored: it rides with its interface.
 	emitted map[nestedKey]emittedType
 	// elements holds the type emitted for each top-level element declaration,
 	// keyed by its expanded name and stored by elementType when the walk first
@@ -253,14 +252,6 @@ const (
 	groupRoot
 )
 
-// shared reports whether a type emitted under s is emitted once and shared by
-// every walk that reaches s's path (e.emitted): under a named complex type,
-// whichever elements have that type, and under a model group definition,
-// whichever particles reference it, each element declared in the group being
-// one component (§3.7.2). A top-level element's anonymous type is reached from
-// that element alone.
-func (s scope) shared() bool { return s.root != elementRoot }
-
 // steps returns the path's steps as the namer reads them: each step's local
 // name, a {type table} branch's step generated and every other declared.
 func (s scope) steps() []nameStep {
@@ -275,23 +266,25 @@ func (s scope) steps() []nameStep {
 }
 
 // nestedKey identifies a named complex type by its expanded name, and an
-// anonymous complex type nested in one or in a model group definition by the
-// steps along its path: the named type's or group's expanded name, then each
-// element's {target namespace} and {name} (§3.3.2.3), or each {type table}
+// anonymous complex type whose path starts at one, at a model group definition
+// or at a top-level element declaration by the steps along that path: the named
+// type's, group's or top-level element's expanded name, then each element's
+// {target namespace} and {name} (§3.3.2.3), or each {type table}
 // branch's slot and local name after a "|", which no Go-quoted string starts
 // with, each Go-quoted so that the concatenation is unambiguous and a named
 // type's one-name key differs from every nested type's, all after the path's
-// scopeRoot in decimal, so that a type and a group of one expanded name never
-// share a key; and the type for one occurrence of a model group particle in a
-// struct of either by that key and one quoted string more, its groupSite's
-// ordinals (groupKey). The key of an element's type leaves out every group
-// step between the element and its path's last element: two element
-// declarations of one expanded name in one content model's particle tree,
-// nested groups and referenced ones included, have one {type definition}
-// (§3.8.6.3 cos-element-consistent clause 1, checked at Finalize), so two
-// such declarations with anonymous types never share a path, and an
-// occurrence type is keyed by its position alone, never by its structure, so
-// two sibling groups never share one even when they are identical.
+// scopeRoot in decimal, so that a type, a group and an element of one expanded
+// name never share a key; and the type for one occurrence of a model group
+// particle in the struct of any of them by that struct's key and one quoted
+// string more, its groupSite's ordinals (groupKey). The key of an element's
+// type leaves out every group step between the element and its path's last
+// element: two element declarations of one expanded name in one content
+// model's particle tree, nested groups and referenced ones included, have one
+// {type definition} (§3.8.6.3 cos-element-consistent clause 1, checked at
+// Finalize), so two such declarations with anonymous types never share a path,
+// and an occurrence type is keyed by its position alone, never by its
+// structure, so two sibling groups never share one even when they are
+// identical.
 type nestedKey string
 
 // key returns the nestedKey of the struct whose path is s's.
@@ -1400,24 +1393,21 @@ func (e *emitter) groupField(nested scope, site groupSite, ordinal int, o origin
 // its own, generated from the declaration that path is named from — t when t is named
 // (typeOrigin), and o's element otherwise — and emitted after the struct holding its
 // field; its particles take their nested types' names from nested as if it were absent.
-// Under a named complex type or a model group definition (scope.shared) it is stored in
-// e.emitted under nested.groupKey of its site before its particles are walked, shared by
-// every later walk of nested's path, and removed when that walk fails, as scopedType
-// stores a type; flat is a function of the particle at that site (goshape.ParticleHold), so
-// every walk sharing the key reads one kind of type.
+// It is stored in e.emitted under nested.groupKey of its site before its particles are
+// walked, shared by every later walk of nested's path, and removed when that walk fails, as
+// scopedType stores a type; flat is a function of the particle at that site
+// (goshape.ParticleHold), so every walk sharing the key reads one kind of type.
 func (e *emitter) occurrenceType(nested scope, parent groupSite, ordinal int, o origin, t xsd.ComplexType, group xsd.ModelGroup, flat bool) (emittedType, error) {
 	site := parent.group(ordinal, group.Compositor())
 	key := nested.groupKey(site)
-	if typ, ok := e.emitted[key]; ok && nested.shared() {
+	if typ, ok := e.emitted[key]; ok {
 		return typ, nil
 	}
 	typ := emittedType{
 		name:   e.types.path(append(nested.steps(), generatedSteps(site.words...)...)),
 		sealed: flat || group.Compositor() == xsd.CompositorChoice,
 	}
-	if nested.shared() {
-		e.emitted[key] = typ
-	}
+	e.emitted[key] = typ
 	if t.Name() != (xsd.QName{}) {
 		o.from = e.typeOrigin(t).from
 	}
@@ -1426,9 +1416,7 @@ func (e *emitter) occurrenceType(nested scope, parent groupSite, ordinal int, o 
 		emitType = e.flattened
 	}
 	if err := emitType(typ, nested, site, o, t, group); err != nil {
-		if nested.shared() {
-			delete(e.emitted, key)
-		}
+		delete(e.emitted, key)
 		return emittedType{}, err
 	}
 	return typ, nil
@@ -2086,25 +2074,20 @@ func (e *emitter) substitutionType(head xsd.ElementDeclaration, members []xsd.El
 // declaration decl holds when governingTypes answers a sum, branches being its
 // answer, its parent's particles taking their names from parent: named and
 // keyed by localScope's path, the one an anonymous complex type of decl would
-// take, and emitted by tableType once per nestedKey under a shared scope
-// (scope.shared), stored before its branches are walked and removed when they
-// fail, as scopedType stores a struct. No struct is ever emitted at that
-// path: decl's own {type definition} is emitted only as a branch, under the
-// path one step longer.
+// take, and emitted by tableType once per nestedKey, stored before its
+// branches are walked and removed when they fail, as scopedType stores a
+// struct. No struct is ever emitted at that path: decl's own {type definition}
+// is emitted only as a branch, under the path one step longer.
 func (e *emitter) localTable(parent scope, decl xsd.ElementDeclaration, branches []goshape.GoverningType) (emittedType, error) {
 	ifc := localScope(parent, decl)
 	key := ifc.key()
-	if typ, ok := e.emitted[key]; ok && ifc.shared() {
+	if typ, ok := e.emitted[key]; ok {
 		return typ, nil
 	}
 	typ := emittedType{name: e.types.path(ifc.steps()), sealed: true}
-	if ifc.shared() {
-		e.emitted[key] = typ
-	}
+	e.emitted[key] = typ
 	if err := e.tableType(typ, ifc, decl, branches); err != nil {
-		if ifc.shared() {
-			delete(e.emitted, key)
-		}
+		delete(e.emitted, key)
 		return emittedType{}, err
 	}
 	return typ, nil
@@ -2274,20 +2257,20 @@ func (e *emitter) nestedType(parent scope, chain []valueNode, value bool, decl x
 // scopedType returns the type emitted for the complex type t, reached through
 // the element declaration decl, whose struct's scope is child and whose
 // declarations are generated from o, its arguments otherwise nestedType's.
-// Each named type, and each anonymous type under one or under a model group
-// definition, is emitted once per nestedKey, by the first element whose walk
+// Each type is emitted once per nestedKey, by the first element whose walk
 // reaches it, and later ones share it; its entry is stored before its body is
 // walked, and removed when that body fails, so that a later turn's walk, which
 // emit runs after a decline, enters the type again rather than sharing a type
 // never emitted, and so that a walk reaching the type again inside its own
 // body, through a <group ref> to the group that declares decl, ends there. A
 // shared type reached by a value field is walked again by valueCycle, which the
-// emitting walk does not do. The emitted lookup, the store and the removal run
-// only under a shared scope (scope.shared): a key whose path starts at a
-// top-level element is reached from that element alone.
+// emitting walk does not do. Only a path under a named complex type or a model
+// group definition is reached again: one that starts at a top-level element
+// declaration is walked for that declaration alone, once, and its entry serves
+// nestedChildOf's read.
 func (e *emitter) scopedType(child scope, o origin, chain []valueNode, value bool, decl xsd.ElementDeclaration, t xsd.ComplexType) (emittedType, error) {
 	key := child.key()
-	if typ, ok := e.emitted[key]; ok && child.shared() {
+	if typ, ok := e.emitted[key]; ok {
 		if !value || typ.sealed {
 			return typ, nil
 		}
@@ -2301,13 +2284,9 @@ func (e *emitter) scopedType(child scope, o origin, chain []valueNode, value boo
 	if err != nil {
 		return emittedType{}, err
 	}
-	if child.shared() {
-		e.emitted[key] = typ
-	}
+	e.emitted[key] = typ
 	if err := e.body(typ, child, next, o, t, content); err != nil {
-		if child.shared() {
-			delete(e.emitted, key)
-		}
+		delete(e.emitted, key)
 		return emittedType{}, err
 	}
 	return typ, nil

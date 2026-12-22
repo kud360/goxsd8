@@ -335,6 +335,221 @@ type HostAltRaw struct {
 
 func (HostAltRaw) isHostAlt() {}
 
+// Anons is generated from element {urn:nested}anons declared at nested.xsd:293:3.
+type Anons struct {
+	Seq    *Seq
+	Bare   *Bare
+	Either Either
+	Few    *Few
+	Outer  []Outer
+	Alt    Alt
+}
+
+// Seq is generated from element {urn:nested}seq declared at nested.xsd:296:9.
+type Seq struct {
+	A int32
+	B *string
+}
+
+// Bare is generated from element {urn:nested}bare declared at nested.xsd:304:9.
+type Bare struct {
+	K bool
+}
+
+// Either is generated from element {urn:nested}either declared at nested.xsd:309:9.
+type Either interface {
+	isEither()
+}
+
+// EitherA is generated from element {urn:nested}a declared at nested.xsd:312:15.
+type EitherA struct {
+	A int32
+}
+
+func (EitherA) isEither() {}
+
+// EitherB is generated from element {urn:nested}b declared at nested.xsd:313:15.
+type EitherB struct {
+	B string
+}
+
+func (EitherB) isEither() {}
+
+// Few is generated from element {urn:nested}few declared at nested.xsd:317:9.
+type Few struct {
+	Sequence []FewSequence
+}
+
+// FewSequence is generated from element {urn:nested}few declared at nested.xsd:317:9.
+type FewSequence struct {
+	A int32
+	B *string
+}
+
+// Outer is generated from element {urn:nested}outer declared at nested.xsd:325:9.
+type Outer struct {
+	Inner Inner
+}
+
+// Inner is generated from element {urn:nested}inner declared at nested.xsd:328:15.
+type Inner struct {
+	A int32
+}
+
+// Alt is generated from element {urn:nested}alt declared at nested.xsd:338:9.
+type Alt interface {
+	isAlt()
+}
+
+// AltIn is generated from element {urn:nested}in declared at nested.xsd:341:15.
+type AltIn struct {
+	In AnonsAltIn
+}
+
+func (AltIn) isAlt() {}
+
+// AnonsAltIn is generated from element {urn:nested}in declared at nested.xsd:341:15.
+type AnonsAltIn struct {
+	A int32
+}
+
+// AltB is generated from element {urn:nested}b declared at nested.xsd:348:15.
+type AltB struct {
+	B string
+}
+
+func (AltB) isAlt() {}
+
+// Owned is generated from element {urn:nested}owned declared at nested.xsd:372:3.
+type Owned struct {
+	Own Own
+}
+
+// Own is generated from element {urn:nested}own declared at nested.xsd:362:7.
+type Own struct {
+	A int32
+}
+
+// Owner is generated from element {urn:nested}owner declared at nested.xsd:374:3.
+type Owner struct {
+	H Owner2
+}
+
+// Owner2 is generated from complex type {urn:nested}Owner declared at nested.xsd:360:3.
+type Owner2 struct {
+	Own Own
+}
+
+// Grown is generated from element {urn:nested}grown declared at nested.xsd:382:3.
+type Grown struct {
+	Own Own
+	Add Add
+}
+
+// Add is generated from element {urn:nested}add declared at nested.xsd:387:13.
+type Add struct {
+	Z bool
+}
+
+// Forks is generated from element {urn:nested}forks declared at nested.xsd:405:3.
+type Forks struct {
+	Choice []ForksChoice
+}
+
+// ForksChoice is generated from element {urn:nested}forks declared at nested.xsd:405:3.
+type ForksChoice interface {
+	isForksChoice()
+}
+
+// ForksChoiceFork is generated from element {urn:nested}fork declared at nested.xsd:408:9.
+type ForksChoiceFork struct {
+	Fork ForksFork
+}
+
+func (ForksChoiceFork) isForksChoice() {}
+
+// ForksFork is generated from element {urn:nested}fork declared at nested.xsd:408:9.
+type ForksFork struct {
+	A int32
+}
+
+// ForksChoiceB is generated from element {urn:nested}b declared at nested.xsd:415:9.
+type ForksChoiceB struct {
+	B string
+}
+
+func (ForksChoiceB) isForksChoice() {}
+
+// Prongs is generated from element {urn:nested}prongs declared at nested.xsd:420:3.
+type Prongs struct {
+	C      int32
+	Choice ProngsChoice
+}
+
+// ProngsChoice is generated from element {urn:nested}prongs declared at nested.xsd:420:3.
+type ProngsChoice interface {
+	isProngsChoice()
+}
+
+// ProngsChoiceProng is generated from element {urn:nested}prong declared at nested.xsd:425:11.
+type ProngsChoiceProng struct {
+	Prong ProngsProng
+}
+
+func (ProngsChoiceProng) isProngsChoice() {}
+
+// ProngsProng is generated from element {urn:nested}prong declared at nested.xsd:425:11.
+type ProngsProng struct {
+	A int32
+}
+
+// ProngsChoiceB is generated from element {urn:nested}b declared at nested.xsd:432:11.
+type ProngsChoiceB struct {
+	B string
+}
+
+func (ProngsChoiceB) isProngsChoice() {}
+
+// Trios is generated from element {urn:nested}trios declared at nested.xsd:438:3.
+type Trios struct {
+	Sequence []TriosSequence
+}
+
+// TriosSequence is generated from element {urn:nested}trios declared at nested.xsd:438:3.
+type TriosSequence struct {
+	Trio Trio
+}
+
+// Trio is generated from element {urn:nested}trio declared at nested.xsd:441:9.
+type Trio struct {
+	A int32
+}
+
+// Trioed is generated from element {urn:nested}trioed declared at nested.xsd:452:3.
+type Trioed struct {
+	Trios Trios
+}
+
+// TwinA is generated from element {urn:nested}twinA declared at nested.xsd:462:3.
+type TwinA struct {
+	X TwinAX
+}
+
+// TwinAX is generated from element {urn:nested}x declared at nested.xsd:465:9.
+type TwinAX struct {
+	V int32
+}
+
+// TwinB is generated from element {urn:nested}twinB declared at nested.xsd:476:3.
+type TwinB struct {
+	X TwinBX
+}
+
+// TwinBX is generated from element {urn:nested}x declared at nested.xsd:479:9.
+type TwinBX struct {
+	V bool
+}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {

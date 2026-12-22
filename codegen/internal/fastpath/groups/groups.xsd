@@ -28,6 +28,10 @@
      names WG, a sequence of one lax wildcard, so that wrapper is a wildcard
      wrapper, particles00305m1.xsd's shape; and appendedRef's names OG,
      whose group is appended's nested sequence, and it gets an AppendN too.
+     AG, a sequence of c, of an anonymous type whose child e is of another,
+     is named by the one particle of refAnonymous' content sequence and by
+     contentAnonymous' content particle, and the two share the one struct
+     each anonymous type gives.
      -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:g="urn:groups"
            targetNamespace="urn:groups" elementFormDefault="qualified">
@@ -285,6 +289,37 @@
     <xs:complexType>
       <xs:group ref="g:OG"/>
       <xs:attribute name="level" type="xs:byte"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:group name="AG">
+    <xs:sequence>
+      <xs:element name="c">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="b" type="xs:boolean"/>
+            <xs:element name="e" minOccurs="0">
+              <xs:complexType>
+                <xs:attribute name="k" type="xs:int" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:group>
+
+  <xs:element name="refAnonymous">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:group ref="g:AG"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="contentAnonymous">
+    <xs:complexType>
+      <xs:group ref="g:AG"/>
     </xs:complexType>
   </xs:element>
 </xs:schema>

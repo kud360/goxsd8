@@ -709,7 +709,7 @@
   <!-- Each declaration from hs on has a path crossing a content sequence held
        as a struct field, a slice of its occurrences or a pointer to its one:
        the document element's own, slices in hs, hsf, hab, hkr, hkshort and hbf, a
-       pointer in hp and hpf; that of n's named type, a slice in nhs, nhsf and
+       pointer in hp and hpf; that of n's type, a slice in nhs, nhsf, nha and
        ghs, a pointer in nhp and nhpf; and both in hh. The selector crosses it
        in hs, hp, nhs, nhp, hkr and hkshort, and a field in the others. hab's
        field is of a or b, two sites of one occurrence; ghs's sequence is a
@@ -914,6 +914,25 @@
     </xs:complexType>
     <xs:unique name="hbfU">
       <xs:selector xpath="."/>
+      <xs:field xpath="u:c"/>
+    </xs:unique>
+  </xs:element>
+
+  <!-- nha is nhsf but for the type of its n, which is anonymous. -->
+  <xs:element name="nha">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence maxOccurs="unbounded">
+              <xs:element name="c" type="xs:int"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="nhaU">
+      <xs:selector xpath="u:n"/>
       <xs:field xpath="u:c"/>
     </xs:unique>
   </xs:element>
