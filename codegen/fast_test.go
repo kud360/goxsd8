@@ -1539,15 +1539,16 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // term is no sequence: nca's NA an all; ncg's NG a choice whose alternative c is of the nested type
 // CC; ncr's NR and nci's NI a choice whose alternative i is an xs:IDREF and an xs:ID; ncw's NW a
 // choice beside whose alternative z sits a skip wildcard; ncm's NM a mixed choice; and unt's NT a
-// choice of two xs:boolean alternatives, after c, under a unique over c. Each element from xr on declines below a child of a nested type: xr's XR reaches
-// itself directly, and xm's XM1 and XM2 reach each other; xa's child h is of the named type XA,
-// whose particle c is of an anonymous type, and xah's of XAH, whose particle q is of XA, so that the
-// anonymous type is a third level. The child h of each other one is of a nested type whose one
-// particle q is of a second one: xcc's a choice with an alternative of type C, a third level; xci's
-// and xcr's holding a child of xs:ID and of xs:IDREF, xui's and xur's an attribute use of either,
-// and xbi's and xbr's a choice with an alternative of either; and, under a unique, xuh's holding a
-// sequence occurring without bound, whose site would give two b of one q as at most one, xut's a
-// choice, and xuy's an element of xs:anyType itself, which the selector descends into.
+// choice of two xs:boolean alternatives, after c, under a unique over c. Each element from xr on
+// declines below a child of a nested type: xr's XR reaches itself directly, and xm's XM1 and XM2
+// reach each other; xa's child h is of the named type XA, whose particle c is of an anonymous type,
+// and xah's of XAH, whose particle q is of XA, so that the anonymous type is a third level. The
+// child h of each other one is of a nested type whose one particle q is of a second one: xcc's a
+// choice with an alternative of type C, a third level; xci's and xcr's holding a child of xs:ID and
+// of xs:IDREF, xui's and xur's an attribute use of either, and xbi's and xbr's a choice with an
+// alternative of either; and, under a unique, xuh's holding a sequence occurring without bound,
+// whose site would give two b of one q as at most one, xut's a choice, and xuy's an element of
+// xs:anyType itself, which the selector descends into.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
