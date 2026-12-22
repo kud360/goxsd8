@@ -1358,13 +1358,21 @@ type elementChild interface {
 	isElementChild()
 }
 
+// soloChild is an elementChild of one element declaration, whose field holds
+// that declaration's values themselves: any arm but a sumChild, sealed by
+// isSoloChild.
+type soloChild interface {
+	elementChild
+	isSoloChild()
+}
+
 // memberChild is the elementChild of a sumBranch: a leafChild, an anyTypeChild
 // or a nestedChild, sealed by isMemberChild, so never a sumChild, a group's
 // members being its declarations themselves, nor a unionChild, whose
 // declaration's type the walk emitted as a sealed interface, which
 // particleDeclaration declines on RefSealed.
 type memberChild interface {
-	elementChild
+	soloChild
 	isMemberChild()
 }
 
@@ -1554,6 +1562,7 @@ type leafChild struct {
 
 func (leafChild) isContentParticle() {}
 func (leafChild) isElementChild()    {}
+func (leafChild) isSoloChild()       {}
 func (leafChild) isMemberChild()     {}
 
 // site answers c's element, of its leaf.
@@ -1606,6 +1615,7 @@ type anyTypeChild struct {
 
 func (anyTypeChild) isContentParticle() {}
 func (anyTypeChild) isElementChild()    {}
+func (anyTypeChild) isSoloChild()       {}
 func (anyTypeChild) isMemberChild()     {}
 
 // site answers c's complex element, of xs:anyType's {attribute wildcard}, its
@@ -1637,6 +1647,7 @@ type unionChild struct {
 
 func (unionChild) isContentParticle() {}
 func (unionChild) isElementChild()    {}
+func (unionChild) isSoloChild()       {}
 
 // site answers c's element, of no one leaf: its value is of whichever
 // variant's leaf maps it, so it carries no leaf for uniqueStageOf to compare.
@@ -1702,6 +1713,7 @@ type nestedChild struct {
 
 func (nestedChild) isContentParticle() {}
 func (nestedChild) isElementChild()    {}
+func (nestedChild) isSoloChild()       {}
 func (nestedChild) isMemberChild()     {}
 
 // site answers c's complex element, of its nestedVariety's uses and
@@ -4378,22 +4390,24 @@ func (c choiceSlot) cases(i int, follows string, fns [][]string, undecided, anyT
 // particle at index i of an element's children, whose field is that of the
 // variable recv and whose values fns, its element of particleSource's, maps,
 // each undecided element returning undecided: sumChild.cases' for a sumChild,
-// and for any other elementCases', by its one function, setting the field by
-// childAssign. elementChild is a sealed sum, so the assertion is STYLE T2's
+// and for a soloChild elementCases', by its one function, setting the field by
+// childAssign. elementChild is a sealed sum, so the switch is STYLE T2's
 // sealed-sum exception.
 func childCases(c elementChild, i, label int, test, opens string, fns []string, recv, undecided, anyType string) (start, end string) {
-	if sum, isSum := c.(sumChild); isSum {
-		return sum.cases(i, label, test, opens, fns, recv, undecided, anyType)
+	switch c := c.(type) {
+	case sumChild:
+		start, end = c.cases(i, label, test, opens, fns, recv, undecided, anyType)
+	case soloChild:
+		start, end = elementCases(c, i, label, test, opens, fns[0], childAssign(c, recv, anyType), undecided)
 	}
-	return elementCases(c, i, label, test, opens, fns[0], childAssign(c, recv, anyType), undecided)
+	return start, end
 }
 
-// childAssign renders the statement setting the field of c, an elementChild
-// other than a sumChild, whose statement sumChild.cases renders, of the
-// variable recv to s, as c's own assign does, rawContent's value being of the
-// raw-content struct anyType. elementChild is a sealed sum, so the switch is
+// childAssign renders the statement setting the field of c of the variable
+// recv to s, as c's own assign does, rawContent's value being of the
+// raw-content struct anyType. soloChild is a sealed sum, so the switch is
 // STYLE T2's sealed-sum exception.
-func childAssign(c elementChild, recv, anyType string) string {
+func childAssign(c soloChild, recv, anyType string) string {
 	switch c := c.(type) {
 	case leafChild:
 		return c.assign(recv)
@@ -4407,8 +4421,8 @@ func childAssign(c elementChild, recv, anyType string) string {
 	return ""
 }
 
-// elementCases renders the cases of childCases for c, an elementChild other
-// than a sumChild, or a sumChild's member at that sumChild's index i, whose
+// elementCases renders the cases of childCases for c, a particle at index i, or
+// a sumChild's member at that sumChild's index i, whose
 // values fn maps as particleSource's fns do and set, a statement or more, stores
 // from the variable s: start, the case of the switch on a start tag n read at
 // depth 1 admitting a child for c where test, a Go boolean over the index
@@ -4424,9 +4438,9 @@ func childAssign(c elementChild, recv, anyType string) string {
 // alternative and a sumChild's member, of the switch on particle, or on choiceI
 // for that alternative or member for that member, running set on what fn maps
 // the child's character content to, a leafChild's tested by entityTest, "" for
-// the other arms. elementChild is a sealed sum, so the switch is STYLE T2's
+// the other arms. soloChild is a sealed sum, so the switch is STYLE T2's
 // sealed-sum exception.
-func elementCases(c elementChild, i, label int, test, opens, fn, set, undecided string) (start, end string) {
+func elementCases(c soloChild, i, label int, test, opens, fn, set, undecided string) (start, end string) {
 	p := c.occurrence()
 	guard := "depth == 1"
 	if test != "" {
