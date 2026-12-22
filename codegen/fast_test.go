@@ -1524,27 +1524,26 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // of it. Each element from sdc on holds a choice occurring once that sequenceTerms admits as a
 // Each of smt, sct and swt holds, after c, a particle occurring exactly twice that no
 // element declaration is the term of: smt a sequence and sct a choice, each declining on
-// SequenceNestedHeld, and swt a skip wildcard, on TermWildcard.
-// choiceTerm: sdc's alternatives c and d, after the element particle c, declining where
-// particleTerms tests the names admitted ahead of the alternatives; scd's d and e, before a second
-// d, declining where sequenceTerms counts the alternatives among the names ahead of d; sci's an
-// xs:IDREF i and d, which branchesOf declines; shc's, after c, in a content sequence occurring at
-// most once, so held; snx's in the content sequence of NC, the type of its child n; and unc's,
-// after c, under a unique over c, whose site is the content's. Each element from nca on holds a
-// child n of a nested type whose content particle's term is no sequence: nca's NA an all; ncg's NG
-// a choice whose alternative c is of the nested type CC; ncr's NR and nci's NI a choice whose
-// alternative i is an xs:IDREF and an xs:ID; ncw's NW a choice beside whose alternative z sits a
-// skip wildcard; ncm's NM a mixed choice; ncy's NY a choice with an {attribute wildcard}; and unt's
-// NT a choice of two xs:boolean alternatives, after c, under a unique over c. Each element from xr
-// on declines below a child of a nested type: xr's XR reaches itself directly, and xm's XM1 and XM2
-// reach each other; xa's child h is of the named type XA, whose particle c is of an anonymous type,
-// and xah's of XAH, whose particle q is of XA, so that the anonymous type is a third level. The
-// child h of each other one is of a nested type whose one particle q is of a second one: xcc's a
-// choice with an alternative of type C, a third level; xci's and xcr's holding a child of xs:ID and
-// of xs:IDREF, xui's and xur's an attribute use of either, and xbi's and xbr's a choice with an
-// alternative of either; and, under a unique, xuh's holding a sequence occurring without bound,
-// whose site would give two b of one q as at most one, xut's a choice, and xuy's an element of
-// xs:anyType itself, which the selector descends into.
+// SequenceNestedHeld, and swt a skip wildcard, on TermWildcard. choiceTerm: sdc's alternatives c and
+// d, after the element particle c, declining where particleTerms tests the names admitted ahead of
+// the alternatives; scd's d and e, before a second d, declining where sequenceTerms counts the
+// alternatives among the names ahead of d; sci's an xs:IDREF i and d, which branchesOf declines;
+// shc's, after c, in a content sequence occurring at most once, so held; snx's in the content
+// sequence of NC, the type of its child n; and unc's, after c, under a unique over c, whose site is
+// the content's. Each element from nca on holds a child n of a nested type whose content particle's
+// term is no sequence: nca's NA an all; ncg's NG a choice whose alternative c is of the nested type
+// CC; ncr's NR and nci's NI a choice whose alternative i is an xs:IDREF and an xs:ID; ncw's NW a
+// choice beside whose alternative z sits a skip wildcard; ncm's NM a mixed choice; ncy's NY a choice
+// with an {attribute wildcard}; and unt's NT a choice of two xs:boolean alternatives, after c, under
+// a unique over c. Each element from xr on declines below a child of a nested type: xr's XR reaches
+// itself directly, and xm's XM1 and XM2 reach each other; xa's child h is of the named type XA,
+// whose particle c is of an anonymous type, and xah's of XAH, whose particle q is of XA, so that the
+// anonymous type is a third level. The child h of each other one is of a nested type whose one
+// particle q is of a second one: xcc's a choice with an alternative of type C, a third level; xci's
+// and xcr's holding a child of xs:ID and of xs:IDREF, xui's and xur's an attribute use of either,
+// and xbi's and xbr's a choice with an alternative of either; and, under a unique, xuh's holding a
+// sequence occurring without bound, whose site would give two b of one q as at most one, xut's a
+// choice, and xuy's an element of xs:anyType itself, which the selector descends into.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
