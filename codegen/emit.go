@@ -1037,13 +1037,16 @@ func writeFields(b *strings.Builder, fields []goshape.DatatypeField) {
 // goSource spells t as Go source: as reflect's String spells it, which spells
 // math/big's types big.Int and big.Rat as "# Simple types" names them, but
 // for a slice of bytes, which String spells []uint8 and "# Simple types"
-// []byte, and for an unnamed struct, which String spells on one line and
-// goSource with one field per line, as writeFields writes them: format.Source
-// joins onto one line the body of a function literal whose result type is a
-// one-line struct.
+// []byte, and for an unnamed struct, or a pointer to one, which String spells
+// on one line and goSource with one field per line, as writeFields writes
+// them: format.Source joins onto one line the body of a function literal
+// whose result type is a one-line struct.
 func goSource(t reflect.Type) string {
 	if t == reflect.TypeFor[[]byte]() {
 		return "[]byte"
+	}
+	if t.Kind() == reflect.Pointer {
+		return "*" + goSource(t.Elem())
 	}
 	if t.Kind() != reflect.Struct || t.Name() != "" {
 		return t.String()

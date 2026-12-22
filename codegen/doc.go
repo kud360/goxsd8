@@ -1148,8 +1148,8 @@
 //     xs:yearMonthDuration or xs:dateTimeStamp, or a date or time datatype
 //     struct, xs:dateTime's, xs:time's, xs:date's, xs:gYearMonth's,
 //     xs:gYear's, xs:gMonthDay's, xs:gDay's or xs:gMonth's, or xs:QName's,
-//     which xs:NOTATION shares, or whose {primitive type definition} is
-//     xs:string or xs:anyURI;
+//     which xs:NOTATION shares, or xs:precisionDecimal's, or whose
+//     {primitive type definition} is xs:string or xs:anyURI;
 //   - a simple type of {variety} list whose {item type definition} is a leaf
 //     type and whose facets are none but a whiteSpace collapse, a pattern
 //     each of whose values regex.Translate translates and whose translations,
@@ -1176,13 +1176,13 @@
 //     {facets}, and whose facets are none but a pattern each of whose values
 //     regex.Translate translates and whose translations, joined, the
 //     standard-library regexp compiles, and an enumeration of at least one
-//     member, where no basic member is over bool or xs:dayTimeDuration's or
-//     xs:yearMonthDuration's datatype struct, whose chains have no
-//     enumeration stage, each member mapping, as the union's fast function
-//     (below) reads it, to a form that, over the Go type of each basic member
-//     of its {primitive type definition}, the sentence below on an
-//     enumeration's members admits, under that basic member's governing
-//     mapping where it names the type's own; or
+//     member, where no basic member is over bool or xs:dayTimeDuration's,
+//     xs:yearMonthDuration's or xs:precisionDecimal's datatype struct, whose
+//     chains have no enumeration stage, each member mapping, as the union's
+//     fast function (below) reads it, to a form that, over the Go type of
+//     each basic member of its {primitive type definition}, the sentence
+//     below on an enumeration's members admits, under that basic member's
+//     governing mapping where it names the type's own; or
 //   - a complex type with no {assertions} (cvc-complex-type clause 6), whose
 //     {attribute uses}, none or any number, each have no effective value
 //     constraint and a declaration outside the XML Schema Instance namespace
@@ -1223,12 +1223,35 @@
 // emits a function literal for that type's Go type, string for a type whose {primitive type definition}
 // is xs:string or xs:anyURI and, for a datatype struct, the unnamed struct of its fields, which any
 // struct xsd_gen.go declares for it converts from, but for xs:dateTimeStamp's the unnamed struct of
-// xs:dateTime's fields, which its chain narrows to xs:dateTimeStamp's (below), importing nothing
-// beyond the standard library and xsderr: by Emit, and, over xs:QName's datatype struct, by
-// EmitScoped, the Emitter being a value.ScopedEmitter, its function passed the namespace bindings in
-// scope at the element holding the lexical (Datatypes §3.3.18), a document element's or a child's
-// own for its character content, the element carrying an attribute for its value, and the one
-// element holding a list for each of its items.
+// xs:dateTime's fields, which its chain narrows to xs:dateTimeStamp's (below), and for
+// xs:precisionDecimal's the unnamed struct the next paragraph gives, importing nothing beyond the
+// standard library and xsderr: by Emit, and, over xs:QName's datatype struct, by EmitScoped, the
+// Emitter being a value.ScopedEmitter, its function passed the namespace bindings in scope at the
+// element holding the lexical (Datatypes §3.3.18), a document element's or a child's own for its
+// character content, the element carrying an attribute for its value, and the one element holding a
+// list for each of its items.
+//
+// xs:precisionDecimal's unnamed struct, the one target codegen asks its Mapping's Emitter for, is
+//
+//	struct {
+//		Signed *struct {
+//			Negative bool
+//			Finite   *struct {
+//				Coefficient big.Int
+//				Scale       big.Int
+//			}
+//		}
+//	}
+//
+// whose Signed is nil for notANumber, which has no ·sign·, and whose Signed.Finite is nil for an
+// infinity, which has no ·scale·, negativeInfinity where Negative holds and positiveInfinity
+// otherwise; any other value of it is the numerical one PrecisionDecimalValueNumerical holds under the
+// same three field names. No type xsd_gen.go declares converts from it, so each chain over it returns
+// the package's PrecisionDecimal, holding the arm of the value's case ("Simple types"), by one function
+// the fast file holds once. Where xsd_gen.go declares no PrecisionDecimal, as one whose
+// xs:precisionDecimal declarations are all top-level attributes', or all imported from an earlier
+// target, declares none, a chain returns the unnamed struct as it is: only an {attribute wildcard}'s
+// match, which discards its value (below), has one there.
 //
 // A nested type is a complex type the fourth bullet admits with empty content, or with
 // element-only content whose term is a sequence or a choice each of whose particles, counted as
@@ -1294,7 +1317,12 @@
 // type or the type of the top-level declaration an <element ref> names, as the DecodeN of a
 // wildcard wrapper, of a type the next paragraph admits an {attribute wildcard} on, or of a type
 // holding an element of xs:anyType itself does: the earlier target's package declares those
-// structs, and holds the DecodeN of each such declaration it declares.
+// structs, and holds the DecodeN of each such declaration it declares. Nor does it hold a DecodeN,
+// or the unexported function a simple type's calls, that fills such an imported type with a
+// PrecisionDecimal, whose sealed interface the arms of its own implement no more than they do
+// another package's: one whose declaration's type, or whose wildcard wrapper's match's, names,
+// through any number of the package's declarations, an imported type that so names
+// PrecisionDecimal.
 //
 // An {attribute wildcard} is admitted on a document element's complex type, or a nested type, of
 // empty content, or of element-only content whose term is a sequence or a choice, and on no wildcard
@@ -1376,15 +1404,15 @@
 // xs:ENTITY, xs:ENTITIES among them, and each of its values must be a name the HasUnparsedEntity of the Reader of package
 // github.com/kud360/goxsd8/parser/xmltree that read the document reports true for, the Reader codec's runtime path reads
 // [unparsedEntities] from (cvc-simple-type clause 3), a document holding one it reports false for being undecided. A simple
-// type over bool, or over xs:dayTimeDuration's or xs:yearMonthDuration's datatype struct, must have no facet but a
-// whiteSpace collapse and a pattern each of whose values regex.Translate translates and whose translations, joined, the
-// standard-library regexp compiles; one over xs:duration's datatype struct none but a whiteSpace collapse, such a pattern,
-// an enumeration, and a minInclusive, minExclusive, maxInclusive and maxExclusive whose {value}, folded by the Canonical of
-// the governing mapping package value's doc names for the facet, the type's own governing mapping parses and renders back by
-// its own Canonical with no error, a value beyond that mapping's capacity (Datatypes §5.4, value.Mapping) declining the type
-// as a form that mapping's Parse rejects does; and one over a date or time datatype struct none but those and an
-// explicitTimezone, which fails no value where its {value} is optional, as a whiteSpace collapse fails none (Datatypes
-// §4.3.6, §4.3.14.3 clause 3), and which a stage tests where it is required or prohibited (below); and one over
+// type over bool, or over xs:dayTimeDuration's, xs:yearMonthDuration's or xs:precisionDecimal's datatype struct, must have
+// no facet but a whiteSpace collapse and a pattern each of whose values regex.Translate translates and whose translations,
+// joined, the standard-library regexp compiles; one over xs:duration's datatype struct none but a whiteSpace collapse, such
+// a pattern, an enumeration, and a minInclusive, minExclusive, maxInclusive and maxExclusive whose {value}, folded by the
+// Canonical of the governing mapping package value's doc names for the facet, the type's own governing mapping parses and
+// renders back by its own Canonical with no error, a value beyond that mapping's capacity (Datatypes §5.4, value.Mapping)
+// declining the type as a form that mapping's Parse rejects does; and one over a date or time datatype struct none but those
+// and an explicitTimezone, which fails no value where its {value} is optional, as a whiteSpace collapse fails none
+// (Datatypes §4.3.6, §4.3.14.3 clause 3), and which a stage tests where it is required or prohibited (below); and one over
 // xs:dateTimeStamp's datatype struct none but those and an explicitTimezone required, which, with a whiteSpace collapse, are
 // the two facets Datatypes §3.4.28.2 fixes and timezone-valid-restriction (§4.3.14.4) keeps on every type derived from it,
 // and which its {facets}, in the order xsd.SimpleType.EffectiveFacets gives them, must hold ahead of every bound and
@@ -1448,21 +1476,22 @@
 // folded to a canonical decimal, and a stage per totalDigits and per fractionDigits; and, for a datatype struct, the
 // Emitter's function, whose value, the unnamed struct of its fields, the chain converts to the type xsd_gen.go declares for
 // an element whose governing type it is, and returns as it is for a complex type's child or attribute and for a list's item,
-// whose field or list takes it by assignment whichever package declares the struct, but, for xs:dateTimeStamp's, that
-// function returns the unnamed struct of xs:dateTime's fields, a stage then charges cvc-explicitTimezone-valid (Datatypes
-// §4.3.14.3 clause 1) where that value has no timezoneOffset, after the function's own cvc-datatype-valid, as codec's
-// runtime path charges both, then a stage per minInclusive, minExclusive, maxInclusive, maxExclusive and enumeration
-// compares that value as one of a date or time datatype struct does (below), after the timezone stage, the {facets} order
-// the sentence above on xs:dateTimeStamp's datatype struct requires, which codec's runtime path charges them in and
-// cvc-datatype-valid clause 3 leaves to it, ordering no value-based facet before another, and the chain then builds the
-// unnamed struct of xs:dateTimeStamp's fields from its fields, the timezoneOffset its pointer's value, which it converts or
-// returns as it would the function's value, and then, for a date or time datatype struct, a stage per minInclusive,
-// minExclusive, maxInclusive, maxExclusive and enumeration, in {facets} order, comparing that value with the bound's
-// {value}, or with each member, mapped from its canonical form by the same function when the package initializes, in the
-// order of Datatypes §D.2.1 on their timeOnTimeline (§E.3.4), exact for any year, so that where exactly one of the two has a
-// timezoneOffset, the order is the one imputing both +14:00 and -14:00 to the other gives, and where the two imputations
-// give different orders the value is incomparable with the {value} or the member, fails the bound, charged its rule
-// (cvc-minInclusive-valid, cvc-minExclusive-valid, cvc-maxInclusive-valid, cvc-maxExclusive-valid), and is
+// whose field or list takes it by assignment whichever package declares the struct, but, for xs:precisionDecimal's, the
+// chain converts that value to the package's PrecisionDecimal for each of these, as the paragraph on its unnamed struct
+// states, and, for xs:dateTimeStamp's, that function returns the unnamed struct of xs:dateTime's fields, a stage then
+// charges cvc-explicitTimezone-valid (Datatypes §4.3.14.3 clause 1) where that value has no timezoneOffset, after the
+// function's own cvc-datatype-valid, as codec's runtime path charges both, then a stage per minInclusive, minExclusive,
+// maxInclusive, maxExclusive and enumeration compares that value as one of a date or time datatype struct does (below),
+// after the timezone stage, the {facets} order the sentence above on xs:dateTimeStamp's datatype struct requires, which
+// codec's runtime path charges them in and cvc-datatype-valid clause 3 leaves to it, ordering no value-based facet before
+// another, and the chain then builds the unnamed struct of xs:dateTimeStamp's fields from its fields, the timezoneOffset its
+// pointer's value, which it converts or returns as it would the function's value, and then, for a date or time datatype
+// struct, a stage per minInclusive, minExclusive, maxInclusive, maxExclusive and enumeration, in {facets} order, comparing
+// that value with the bound's {value}, or with each member, mapped from its canonical form by the same function when the
+// package initializes, in the order of Datatypes §D.2.1 on their timeOnTimeline (§E.3.4), exact for any year, so that where
+// exactly one of the two has a timezoneOffset, the order is the one imputing both +14:00 and -14:00 to the other gives, and
+// where the two imputations give different orders the value is incomparable with the {value} or the member, fails the bound,
+// charged its rule (cvc-minInclusive-valid, cvc-minExclusive-valid, cvc-maxInclusive-valid, cvc-maxExclusive-valid), and is
 // equal to no member it is incomparable with, so a timezone-less value equals no timezoned member, while a value equals a
 // member of another timezoneOffset on the same timeline, which decides as codec's runtime path does wherever the backend's
 // values of the type are ordered, and equal, as §D.2.1 orders them, and identical only where they are equal, as strict's
@@ -1568,14 +1597,15 @@
 // unless xsd_gen.go declares a type named DecodeN or the wildcard wrapper paragraph above withholds
 // it. A nil error means codec.Decode[N], called with the target's Schema and Backend and, where N is
 // or holds a choice's or a union's sealed interface, the codec.WithBranches "# Complex types" states
-// for a choice's, and for a union's one value of each variant in basic-member order, and no other
-// option, returns a pointer to a value equal to the one DecodeN returns: of a list type, an N
-// holding no item where the content holds none, and a []byte an empty lexical maps to, each empty
-// and not nil, as codec.Decode's are, and each float32 and float64 of the same bits, any NaN
-// standing for any other, so -0 is not 0. Any other error wraps errors.ErrUnsupported and nothing
-// else, comes with the zero N and is no verdict on data: DecodeN returns it for every document it
-// does not decide, valid, invalid, ill-formed or one codec declines alike, and codec.Decode gives
-// the verdict. DecodeN reads data through the Reader of package
+// for a choice's, and for a union's one value of each variant in basic-member order, and, where it
+// is or holds a PrecisionDecimal, the codec.WithPrecisionDecimalArms of the package's four arms in
+// "Simple types"' order, and no other option, returns a pointer to a value equal to the one DecodeN
+// returns: of a list type, an N holding no item where the content holds none, and a []byte an empty
+// lexical maps to, each empty and not nil, as codec.Decode's are, and each float32 and float64 of
+// the same bits, any NaN standing for any other, so -0 is not 0. Any other error wraps
+// errors.ErrUnsupported and nothing else, comes with the zero N and is no verdict on data: DecodeN
+// returns it for every document it does not decide, valid, invalid, ill-formed or one codec declines
+// alike, and codec.Decode gives the verdict. DecodeN reads data through the Reader of package
 // github.com/kud360/goxsd8/parser/xmltree and decides a document only when it is well-formed, its
 // document element has the declaration's expanded name (cvc-elt clause 1), and no element in it but
 // a skip wildcard's child, held raw as the wildcard wrapper paragraph above states, carries xsi:nil

@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:p="urn:precisions"
+           targetNamespace="urn:precisions" elementFormDefault="qualified">
+  <xs:element name="amount" type="xs:precisionDecimal"/>
+  <xs:element name="cents">
+    <xs:simpleType>
+      <xs:restriction base="xs:precisionDecimal">
+        <xs:whiteSpace value="collapse"/>
+        <xs:pattern value="-?\d+\.\d\d"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="amounts">
+    <xs:simpleType>
+      <xs:list itemType="xs:precisionDecimal"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="atMostTwo">
+    <xs:simpleType>
+      <xs:restriction>
+        <xs:simpleType>
+          <xs:list itemType="xs:precisionDecimal"/>
+        </xs:simpleType>
+        <xs:maxLength value="2"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="either">
+    <xs:simpleType>
+      <xs:union memberTypes="xs:precisionDecimal xs:boolean"/>
+    </xs:simpleType>
+  </xs:element>
+  <xs:element name="pick">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="d" type="xs:precisionDecimal"/>
+        <xs:element name="b" type="xs:boolean"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="row">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="one" type="xs:precisionDecimal"/>
+        <xs:element name="some" type="xs:precisionDecimal" minOccurs="0"/>
+        <xs:element name="many" type="xs:precisionDecimal" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="must" type="xs:precisionDecimal" use="required"/>
+      <xs:attribute name="may" type="xs:precisionDecimal"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="refs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="p:amount"/>
+        <xs:element ref="p:total" minOccurs="0"/>
+        <xs:element ref="p:rate" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="total" type="xs:precisionDecimal"/>
+  <xs:element name="rate" type="xs:precisionDecimal"/>
+  <xs:element name="wrap">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any processContents="strict"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:attribute name="size" type="xs:precisionDecimal"/>
+  <xs:element name="open">
+    <xs:complexType>
+      <xs:anyAttribute processContents="strict"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -39,15 +39,15 @@ func instanceTest(name, doc string) string {
 // xs:boolean root (b.xml, and ns.xml, ent.xml, cd.xml and pi.xml, which
 // spell that root through a namespace declaration, an entity reference, a
 // CDATA section and processing instructions), and for a, a sequence of one
-// particle occurring at most twice (a.xml); find no Decode<N> (f.xml, an
-// xs:precisionDecimal root, whose Mapping strict gives no Emitter, n.xml, a
-// nillable xs:boolean one, ql.xml, a list of xs:precisionDecimal, qc.xml, a
-// sequence of two xs:precisionDecimal children, bq.xml, a sequence of an
-// xs:boolean child and an xs:precisionDecimal one, and nv.xml, a nillable
-// xs:boolean root with a {value constraint}, which codegen declines on its
-// {nillable} first); and lie outside the population: bad.xml, which does
-// not decode, and u.xml, whose document element no declaration names, which
-// decodes into the placeholder.
+// particle occurring at most twice (a.xml); find no Decode<N> (f.xml, a
+// root of P, a restriction of xs:precisionDecimal by an assertion, which
+// codegen evaluates none of, n.xml, a nillable xs:boolean one, ql.xml, a
+// list of P, qc.xml, a sequence of two P children, bq.xml, a sequence of an
+// xs:boolean child and a P one, and nv.xml, a nillable xs:boolean root with
+// a {value constraint}, which codegen declines on its {nillable} first);
+// and lie outside the population: bad.xml, which does not decode, and
+// u.xml, whose document element no declaration names, which decodes into
+// the placeholder.
 var censusSuite = map[string]string{
 	"suite.xml": `<testSuite xmlns:xlink="http://www.w3.org/1999/xlink"><testSetRef xlink:href="sets/s.testSet"/></testSuite>`,
 	"sets/s.testSet": `<testSet name="S" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -58,14 +58,15 @@ var censusSuite = map[string]string{
 		instanceTest("invalid", "bad.xml") + instanceTest("undeclared", "u.xml") + `</testGroup>
 </testSet>`,
 	"d/s.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="P"><xs:restriction base="xs:precisionDecimal"><xs:assertion test="true()"/></xs:restriction></xs:simpleType>
   <xs:element name="b" type="xs:boolean"/>
   <xs:element name="a"><xs:complexType><xs:sequence><xs:element name="c" type="xs:string" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="f" type="xs:precisionDecimal"/>
+  <xs:element name="f" type="P"/>
   <xs:element name="n" type="xs:boolean" nillable="true"/>
-  <xs:element name="ql"><xs:simpleType><xs:list itemType="xs:precisionDecimal"/></xs:simpleType></xs:element>
-  <xs:element name="qc"><xs:complexType><xs:sequence><xs:element name="q" type="xs:precisionDecimal"/><xs:element name="r" type="xs:precisionDecimal"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="ql"><xs:simpleType><xs:list itemType="P"/></xs:simpleType></xs:element>
+  <xs:element name="qc"><xs:complexType><xs:sequence><xs:element name="q" type="P"/><xs:element name="r" type="P"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="nv" type="xs:boolean" nillable="true" default="true"/>
-  <xs:element name="bq"><xs:complexType><xs:sequence><xs:element name="b" type="xs:boolean"/><xs:element name="q" type="xs:precisionDecimal"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="bq"><xs:complexType><xs:sequence><xs:element name="b" type="xs:boolean"/><xs:element name="q" type="P"/></xs:sequence></xs:complexType></xs:element>
 </xs:schema>`,
 	"d/b.xml":   `<b>true</b>`,
 	"d/ns.xml":  `<b xmlns:p="urn:p">true</b>`,
@@ -106,7 +107,7 @@ const wantCounts = `fastcensus: 14 instance case(s) under %ROOT%
        3  xs:boolean
 
 === No Decode<N>, by declining condition: 2 row(s) ===
-       4  atomicLeaf: a governing mapping with no Emitter
+       4  patternsAlone: a facet of another kind
        2  admissible: {nillable} true
 
 === Caveats ===
@@ -139,7 +140,7 @@ xs:boolean (3):
   S/g/instance/twoleaves
 
 === Cases, by declining condition ===
-atomicLeaf: a governing mapping with no Emitter (4):
+patternsAlone: a facet of another kind (4):
   S/g/instance/pcomplex
   S/g/instance/pdecimal
   S/g/instance/plist
@@ -176,12 +177,12 @@ func withCaveats(head string, rep report) string {
 // (pcomplex twice). The caveat's check fails with its overlap clause reworded.
 // The equal and no-entry rows run codegen's Decode<N> and codec end to end. The
 // condition table counts each no-entry case under its own declaration's first
-// decline: pcomplex and twoleaves, of complex types, under atomicLeaf's Emitter
+// decline: pcomplex and twoleaves, of complex types, under patternsAlone's facet
 // test with pdecimal and plist; nil and nilfixed under admissible's {nillable},
 // nilfixed's {value constraint} tested after it and counted nowhere. Each run
 // fails with conditionOf reading the first Decline of a schema in place of the
-// case's declaration's, with atomicLeaf's no-Emitter decline naming its
-// unmapped-chain constant, AtomicUnmappedChain, and, nilfixed alone moving, with
+// case's declaration's, with patternsAlone's facet decline naming its whiteSpace
+// constant, PatternsAloneWhiteSpace, and, nilfixed alone moving, with
 // admissible's {nillable} and {value constraint} tests swapped. The punted row
 // and the two defect rows, which no fixture of a correct fast path fills, are
 // package assess's TestDriveFastCountsEachRow and

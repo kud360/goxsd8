@@ -1,9 +1,15 @@
 package strict_test
 
 import (
+	"math"
+	"math/big"
+	"reflect"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin/strict"
+	"github.com/kud360/goxsd8/internal/goshape"
 	"github.com/kud360/goxsd8/value"
 	"github.com/kud360/goxsd8/xsd"
 	"github.com/kud360/goxsd8/xsderr"
@@ -359,5 +365,69 @@ func TestPrecisionDecimalCanonicalForeign(t *testing.T) {
 	}
 	if rule, ok := xsderr.RuleOf(err); !ok || rule != "cvc-datatype-valid" {
 		t.Errorf("Canonical(foreign): rule = %q (ok=%v), want cvc-datatype-valid", rule, ok)
+	}
+}
+
+// TestPrecisionDecimalEmitTargets pins New's xs:precisionDecimal bullet: Emit
+// answers ok for the struct goshape.PrecisionDecimalTarget gives alone, which
+// strict spells for itself, a function to it with the imports its source uses,
+// and false, without panicking, for a named struct of its one field, that
+// struct with a retyped Scale, a pointer to it, every Go type goshape gives an
+// atomic and nil; EmitAppend answers false for each of them; and the Emitter
+// is no value.ScopedEmitter.
+func TestPrecisionDecimalEmitTargets(t *testing.T) {
+	type named struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}
+	e := mappingFor(t, "precisionDecimal").Emitter
+	if e == nil {
+		t.Fatal("xs:precisionDecimal's Mapping carries no Emitter")
+	}
+	if _, scoped := e.(value.ScopedEmitter); scoped {
+		t.Errorf("xs:precisionDecimal's Emitter %T is a value.ScopedEmitter", e)
+	}
+	target := goshape.PrecisionDecimalTarget()
+	wantImports := []string{"bytes", "github.com/kud360/goxsd8/xsderr", "math/big"}
+	if fn, imports, ok := e.Emit(target); !ok || !strings.HasPrefix(fn, "func(lexical []byte) ("+target.String()+", error) {") || !slices.Equal(imports, wantImports) {
+		t.Errorf("Emit(%v) = (%q, %q, %v), want a function to it, %q, true", target, fn, imports, ok, wantImports)
+	}
+	others := []reflect.Type{
+		reflect.TypeFor[named](),
+		reflect.TypeFor[struct {
+			Signed *struct {
+				Negative bool
+				Finite   *struct {
+					Coefficient big.Int
+					Scale       int64
+				}
+			}
+		}](),
+		reflect.PointerTo(target),
+		nil,
+	}
+	for i := 1; i <= math.MaxUint8; i++ {
+		a := goshape.Atomic(i)
+		if s, ok := a.Scalar(); ok {
+			others = append(others, s)
+		}
+		if s, ok := a.Struct(); ok {
+			others = append(others, s)
+		}
+	}
+	for _, other := range others {
+		if fn, imports, ok := e.Emit(other); ok || fn != "" || imports != nil {
+			t.Errorf("Emit(%v) = (%q, %q, %v), want (\"\", nil, false)", other, fn, imports, ok)
+		}
+	}
+	for _, other := range append(others, target) {
+		if fn, imports, ok := e.EmitAppend(other); ok || fn != "" || imports != nil {
+			t.Errorf("EmitAppend(%v) = (%q, %q, %v), want (\"\", nil, false)", other, fn, imports, ok)
+		}
 	}
 }
