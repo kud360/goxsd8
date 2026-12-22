@@ -1,0 +1,281 @@
+<?xml version="1.0"?>
+<!-- Each document element, from once on, holds an <element ref> to the head
+     of a substitution group whose field is a sealed interface. h's group is h,
+     m and n, n restricting h's type to true; ah, abstract, has am, the
+     abstract ta and, through ta, tm; ch, of the complex type CT, has cm, of
+     its extension CE; lone, abstract, has no other declaration; wide, of
+     xs:anyType itself, has wl, of a leaf type, and wn, of CT; qh and qm are of
+     xs:QName; eh has em, of xs:ENTITY; and e1 has foo, beside which siblings
+     and beside hold a local, unqualified foo, MS elemZ020.xsd's shape. The ref
+     is the particle of a spliced sequence, once, optional, bounded and
+     unbounded, in once to loneOnly and in beside to entity, and of a held one
+     in held; a content choice's alternative in picked, runs and siblings; a
+     nested choice's in loneSlot and slot; and a particle of a nested type's
+     sequence in inner and innerLone, and of its choice in innerChoice. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:substitutions"
+           targetNamespace="urn:substitutions" elementFormDefault="qualified">
+  <xs:element name="h" type="xs:boolean"/>
+  <xs:element name="m" type="xs:boolean" substitutionGroup="s:h"/>
+  <xs:element name="n" substitutionGroup="s:h">
+    <xs:simpleType>
+      <xs:restriction base="xs:boolean">
+        <xs:pattern value="true"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+
+  <xs:element name="ah" type="xs:int" abstract="true"/>
+  <xs:element name="am" type="xs:int" substitutionGroup="s:ah"/>
+  <xs:element name="ta" type="xs:int" substitutionGroup="s:ah" abstract="true"/>
+  <xs:element name="tm" type="xs:int" substitutionGroup="s:ta"/>
+
+  <xs:complexType name="CT">
+    <xs:sequence>
+      <xs:element name="b" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="CE">
+    <xs:complexContent>
+      <xs:extension base="s:CT">
+        <xs:sequence>
+          <xs:element name="c" type="xs:int"/>
+        </xs:sequence>
+        <xs:attribute name="k" type="xs:string"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="ch" type="s:CT"/>
+  <xs:element name="cm" type="s:CE" substitutionGroup="s:ch"/>
+
+  <xs:element name="lone" type="xs:int" abstract="true"/>
+
+  <xs:element name="wide" type="xs:anyType"/>
+  <xs:element name="wl" type="xs:int" substitutionGroup="s:wide"/>
+  <xs:element name="wn" type="s:CT" substitutionGroup="s:wide"/>
+
+  <xs:element name="qh" type="xs:QName"/>
+  <xs:element name="qm" type="xs:QName" substitutionGroup="s:qh"/>
+
+  <xs:element name="eh" type="xs:string"/>
+  <xs:element name="em" type="xs:ENTITY" substitutionGroup="s:eh"/>
+
+  <xs:element name="e1" type="xs:boolean"/>
+  <xs:element name="foo" type="xs:boolean" substitutionGroup="s:e1"/>
+
+  <xs:element name="once">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:h"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="opt">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:h" minOccurs="0"/>
+        <xs:element name="i" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="many">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:h" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="twoToThree">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:h" minOccurs="2" maxOccurs="3"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="abstractHead">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:ah"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="abstractSibling">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:ah" minOccurs="2" maxOccurs="2"/>
+        <xs:element name="ta" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="abstractGap">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:ah" minOccurs="0"/>
+        <xs:element name="i" type="xs:int"/>
+        <xs:element name="ta" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="derived">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:ch" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="loneThen">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:lone" minOccurs="0"/>
+        <xs:element name="i" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="loneOnly">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:lone" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="loneSlot">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:element ref="s:lone" minOccurs="0"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element ref="s:h"/>
+        <xs:element name="i" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="picked">
+    <xs:complexType>
+      <xs:choice maxOccurs="3">
+        <xs:element ref="s:h"/>
+        <xs:element name="i" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="runs">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element ref="s:h" minOccurs="2" maxOccurs="2"/>
+        <xs:element name="i" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="siblings">
+    <xs:complexType>
+      <xs:choice maxOccurs="1000">
+        <xs:element ref="s:e1"/>
+        <xs:element name="foo" type="xs:int" form="unqualified"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="slot">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="i" type="xs:int"/>
+        <xs:choice>
+          <xs:element ref="s:h" maxOccurs="2"/>
+          <xs:element ref="s:ch"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="ST">
+    <xs:sequence>
+      <xs:element ref="s:h" maxOccurs="2"/>
+      <xs:element name="i" type="xs:int" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="inner">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" type="s:ST"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="PT">
+    <xs:choice>
+      <xs:element ref="s:h"/>
+      <xs:element name="i" type="xs:int"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="innerChoice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" type="s:PT"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="LT">
+    <xs:sequence>
+      <xs:element ref="s:lone" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="innerLone">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" type="s:LT"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="beside">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:e1" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="foo" type="xs:int" form="unqualified" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="blend">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:wide" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="names">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:qh" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="entity">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:eh" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

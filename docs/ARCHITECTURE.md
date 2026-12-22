@@ -346,6 +346,12 @@ Value implementations, parsing, validation, and generation live above them.
                                   whose test also imports codec, parser,
                                   loader, xsd and builtin/strict; nothing
                                   imports it)
+                 codegen/internal/fastpath/substitutions (codegen's golden
+                                  fast-path package: generated code importing
+                                  the standard library, xsderr and
+                                  parser/xmltree only, whose test also imports
+                                  codec, parser, loader, xsd and
+                                  builtin/strict; nothing imports it)
                  conformance     (harness + ratchet; repo infrastructure)
                  cmd/goxsd8      (the CLI; help, parse, validate and gen ship —
                                   validate over XML and JSON instances)

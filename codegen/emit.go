@@ -477,8 +477,8 @@ func walk(schema *xsd.Schema, types typeNamer) (*emitter, []*DeclineError, error
 // fields in order as claimFields names them, which declFields reads; it is nil
 // for every other declaration. branches holds, for a sealed interface sealedType
 // or substitutionType declares, the names of its branch structs, in particle
-// order or in group order, the first of which branchesOf reads; it is nil for
-// every other declaration.
+// order or in group order, which declBranches reads; it is nil for every other
+// declaration.
 type declaration struct {
 	name          string
 	before, after string
