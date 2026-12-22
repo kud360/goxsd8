@@ -1219,8 +1219,8 @@
 // a leaf type being a simple type the first bullet admits, and only when the governing mapping
 // of each such type but a list, and of a list's {item type definition}, carries an Emitter that
 // emits a function literal for that type's Go type, string for a type whose {primitive type definition}
-// is xs:string or xs:anyURI and, for a datatype struct, the unnamed struct of its fields, which the
-// struct xsd_gen.go declares converts from, but for xs:dateTimeStamp's the unnamed struct of
+// is xs:string or xs:anyURI and, for a datatype struct, the unnamed struct of its fields, which any
+// struct xsd_gen.go declares for it converts from, but for xs:dateTimeStamp's the unnamed struct of
 // xs:dateTime's fields, which its chain narrows to xs:dateTimeStamp's (below), importing nothing
 // beyond the standard library and xsderr: by Emit, and, over xs:QName's datatype struct, by
 // EmitScoped, the Emitter being a value.ScopedEmitter, its function passed the namespace bindings in
@@ -1307,19 +1307,17 @@
 // names is assessed against that declaration, its governing one (key-governing-ad clause 3,
 // cvc-resolve-instance, cvc-assess-attr). Where that declaration's {value constraint} is absent or a
 // default, which adds no check on a present attribute, and its {type definition} is a leaf type that
-// neither is nor derives from xs:ID, xs:IDREF or xs:ENTITY, that, over a datatype struct, is over
-// one xsd_gen.go declares a struct for, and whose facets and Emit function meet every condition the
-// next paragraph sets on a simple type, a DecodeN maps the attribute's normalized value as a use's
-// leaf of that type maps it, holds the attribute raw where that mapping accepts the value, never
-// what it maps it to, and is undecided where it rejects it (cvc-attribute clause 3). An attribute
-// any other declaration names is undecided, though the wildcard's type keeps its DecodeN, whichever
-// of these the declaration has: a fixed {value constraint} (cvc-attribute clause 4), a type that is
-// or derives from xs:ID, xs:IDREF or xs:ENTITY, a type that is no leaf type, a list, a union and
-// xs:anySimpleType among them, a type over xs:QName's datatype struct, a facet or an Emit function
-// the next paragraph declines a simple type for, or a datatype struct xsd_gen.go declares no struct
-// for, since no field it emits holds one. Any other attribute is decided by its namespace name
-// alone, so a match of a lax or strict wildcard no top-level declaration names is held raw, as
-// codec.Decode decodes it, uncharged.
+// neither is nor derives from xs:ID, xs:IDREF or xs:ENTITY, and whose facets and Emit function meet
+// every condition the next paragraph sets on a simple type, a DecodeN maps the attribute's
+// normalized value as a use's leaf of that type maps it, holds the attribute raw where that mapping
+// accepts the value, never what it maps it to, and is undecided where it rejects it (cvc-attribute
+// clause 3). An attribute any other declaration names is undecided, though the wildcard's type
+// keeps its DecodeN, whichever of these the declaration has: a fixed {value constraint}
+// (cvc-attribute clause 4), a type that is or derives from xs:ID, xs:IDREF or xs:ENTITY, a type
+// that is no leaf type, a list, a union and xs:anySimpleType among them, a type over xs:QName's
+// datatype struct, or a facet or an Emit function the next paragraph declines a simple type for.
+// Any other attribute is decided by its namespace name alone, so a match of a lax or strict
+// wildcard no top-level declaration names is held raw, as codec.Decode decodes it, uncharged.
 //
 // A unique or a key (§3.11.1) of the declaration given a fast function is admitted where its type
 // is no choice and no wildcard wrapper, its content sequence, spliced ("# Particles") or not, holds

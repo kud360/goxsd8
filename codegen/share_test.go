@@ -14,6 +14,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kud360/goxsd8/builtin/strict"
 	"github.com/kud360/goxsd8/loader"
 	xsdparser "github.com/kud360/goxsd8/parser"
 	"github.com/kud360/goxsd8/xsd"
@@ -349,6 +350,43 @@ func TestGenerateNillableRoot(t *testing.T) {
 		"type NoteAttributes = b.NoteAttributes",
 	}, []string{"Nillable", "Nilled", "Content"})
 	checkTogether(t, []string{"example.com/m/a", "example.com/m/b", "example.com/m/c"}, srcs)
+}
+
+// TestGenerateMatchNamesNoStruct pins that a later target's fast file names no
+// struct its package lacks for a declared match of a datatype struct: c takes
+// shared.xsd's e, of xs:date, from a, so c's xsd_gen.go declares no Date though
+// c's walk claimed that name, and its own o's strict wildcard admits on, of
+// xs:date, and yr, of xs:gYear, which neither walk claims a name for. c's
+// DecodeO holds a case for each, each mapped by a function whose header names
+// the datatype, and both packages type-check together. Spelling the header by
+// the claimed name leaves on's reading "Date's".
+func TestGenerateMatchNamesNoStruct(t *testing.T) {
+	docs := []schemaDoc{
+		{location: "shared.xsd", targetNamespace: "urn:s", body: `<xs:element name="e" type="xs:date"/>`},
+		{location: "a.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="x" type="xs:string"/>`},
+		{location: "c.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/>` +
+			`<xs:attribute name="on" type="xs:date"/><xs:attribute name="yr" type="xs:gYear"/>` +
+			`<xs:element name="o"><xs:complexType><xs:anyAttribute processContents="strict"/></xs:complexType></xs:element>`},
+	}
+	root := moduleTempDir(t)
+	targets := []Target{
+		{Schema: parseDocs(t, "a.xsd", docs), Dir: filepath.Join(root, "a"), Package: "a", Backend: strict.New()},
+		{Schema: parseDocs(t, "c.xsd", docs), Dir: filepath.Join(root, "c"), Package: "c", Backend: strict.New()},
+	}
+	srcs := generateAll(t, targets)
+	fast := []string{read(t, filepath.Join(targets[0].Dir, fastFileName)), read(t, filepath.Join(targets[1].Dir, fastFileName))}
+	assertLines(t, "a's file", srcs[0], []string{"type Date struct {"}, []string{"GYear"})
+	assertLines(t, "c's file", srcs[1], []string{"type E = a.E"}, []string{"Date", "GYear"})
+	assertLines(t, "c's fast file", fast[1], []string{
+		"\t\t\t\t\tcase [2]string{\"\", \"on\"}:",
+		"\t\t\t\t\tcase [2]string{\"\", \"yr\"}:",
+	}, []string{" Date's", "GYear"})
+	for _, header := range []string{"the unnamed struct of xs:date's fields.", "the unnamed struct of xs:gYear's fields."} {
+		if !strings.Contains(strings.ReplaceAll(fast[1], "\n// ", " "), header) {
+			t.Errorf("c's fast file has no header naming %q:\n%s", header, fast[1])
+		}
+	}
+	checkPackages(t, []string{"example.com/m/a", "example.com/m/c"}, [][]string{{srcs[0], fast[0]}, {srcs[1], fast[1]}})
 }
 
 // TestGenerateImportNames pins the import name rule: the third target imports

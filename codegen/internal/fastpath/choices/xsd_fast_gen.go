@@ -10,6 +10,7 @@ import (
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
+	"math/big"
 	"regexp"
 	"slices"
 	"strconv"
@@ -1019,7 +1020,7 @@ func DecodeSkipped(data []byte) (Skipped, error) {
 						}
 						v.K = &s
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:choices", "mark"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:choices", "mark"}, [2]string{"urn:choices", "when"}:
 						return zero, errUndecided
 					default:
 						if !slices.Contains([]string{"", "urn:other"}, a.Name().Space()) {
@@ -1109,6 +1110,11 @@ func DecodeMatched(data []byte) (Matched, error) {
 						return zero, errUndecided
 					case [2]string{"urn:choices", "mark"}:
 						if _, err := decodePickN([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:choices", "when"}:
+						if _, err := decodeMatchedAnyAttribute([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -1210,6 +1216,11 @@ func DecodeOptw(data []byte) (Optw, error) {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:choices", "when"}:
+						if _, err := decodeMatchedAnyAttribute([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					}
@@ -1302,6 +1313,11 @@ func DecodeManyw(data []byte) (Manyw, error) {
 						return zero, errUndecided
 					case [2]string{"urn:choices", "mark"}:
 						if _, err := decodePickN([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:choices", "when"}:
+						if _, err := decodeMatchedAnyAttribute([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -1752,6 +1768,139 @@ func decodePair(r *xmltree.Reader, n *xmltree.StartElement) (Pair, bool) {
 	return v, true
 }
 
+// parseMatched is the function an Emitter writes for struct { Year big.Int; Month uint8; Day uint8; TimezoneOffset *int16 }.
+func parseMatched(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}
+	// reject is the rejection of a lexical outside xs:date's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:date, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	// lit consumes c where it is the next byte, and reports whether it was.
+	lit := func(c byte) bool {
+		if i < len(lexical) && lexical[i] == c {
+			i++
+			return true
+		}
+		return false
+	}
+	// two consumes two digits and returns their value, ok false where the
+	// next two bytes are not both digits.
+	two := func() (uint8, bool) {
+		if len(lexical)-i < 2 || lexical[i] < '0' || lexical[i] > '9' || lexical[i+1] < '0' || lexical[i+1] > '9' {
+			return 0, false
+		}
+		i += 2
+		return (lexical[i-2]-'0')*10 + lexical[i-1] - '0', true
+	}
+	year := i
+	lit('-')
+	digits := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	if n := i - digits; n < 4 || n > 4 && lexical[digits] == '0' {
+		return zero, reject()
+	}
+	// SetString reads every run of digits, so its ok is not read; -0000 reads
+	// as 0000 does.
+	v.Year.SetString(string(lexical[year:i]), 10)
+	// leap is whether the year is a leap year (con-dateTime-dayValue): 400
+	// divides 10000, so its last four digits decide it, whatever its length
+	// and sign.
+	last := int(lexical[i-4]-'0')*1000 + int(lexical[i-3]-'0')*100 + int(lexical[i-2]-'0')*10 + int(lexical[i-1]-'0')
+	leap := last%4 == 0 && (last%100 != 0 || last%400 == 0)
+	if !lit('-') {
+		return zero, reject()
+	}
+	month, ok := two()
+	if !ok || month < 1 || month > 12 {
+		return zero, reject()
+	}
+	v.Month = month
+	if !lit('-') {
+		return zero, reject()
+	}
+	day, ok := two()
+	if !ok || day < 1 || day > 31 {
+		return zero, reject()
+	}
+	// daysIn returns the last day of month.
+	daysIn := func(month uint8) uint8 {
+		switch month {
+		case 4, 6, 9, 11:
+			return 30
+		case 2:
+			if leap {
+				return 29
+			}
+			return 28
+		}
+		return 31
+	}
+	if day > daysIn(v.Month) {
+		return zero, reject()
+	}
+	v.Day = day
+	if i < len(lexical) {
+		var offset int16
+		switch {
+		case lit('Z'):
+		case lit('+'), lit('-'):
+			negative := lexical[i-1] == '-'
+			hours, ok := two()
+			if !ok || hours > 14 || !lit(':') {
+				return zero, reject()
+			}
+			minutes, ok := two()
+			if !ok || minutes > 59 || hours == 14 && minutes != 0 {
+				return zero, reject()
+			}
+			offset = int16(hours)*60 + int16(minutes)
+			if negative {
+				offset = -offset
+			}
+		default:
+			return zero, reject()
+		}
+		v.TimezoneOffset = &offset
+	}
+	if i != len(lexical) {
+		return zero, reject()
+	}
+	return v, nil
+}
+
+// decodeMatchedAnyAttribute collapses the whiteSpace of a lexical, then maps it
+// to the unnamed struct of xs:date's fields.
+func decodeMatchedAnyAttribute(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseMatched(normalized)
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}(v), err
+}
+
 // decodeOpen decodes, from the start tag n the Reader r has just read through
 // its end tag, an element of type Open nested in a document element, as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -1772,6 +1921,11 @@ func decodeOpen(r *xmltree.Reader, n *xmltree.StartElement) (Open, bool) {
 			return zero, false
 		case [2]string{"urn:choices", "mark"}:
 			if _, err := decodePickN([]byte(a.Value())); err != nil {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:choices", "when"}:
+			if _, err := decodeMatchedAnyAttribute([]byte(a.Value())); err != nil {
 				return zero, false
 			}
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -1865,6 +2019,11 @@ func decodeOpenMany(r *xmltree.Reader, n *xmltree.StartElement) (OpenMany, bool)
 			return zero, false
 		case [2]string{"urn:choices", "mark"}:
 			if _, err := decodePickN([]byte(a.Value())); err != nil {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:choices", "when"}:
+			if _, err := decodeMatchedAnyAttribute([]byte(a.Value())); err != nil {
 				return zero, false
 			}
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -2146,7 +2305,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 	var zero AnyType
 	for _, a := range n.Attributes() {
 		name := [2]string{a.Name().Space(), a.Name().Local()}
-		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"urn:choices", "mark"}}, name) {
+		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"urn:choices", "mark"}, {"urn:choices", "when"}}, name) {
 			return zero, false
 		}
 	}
