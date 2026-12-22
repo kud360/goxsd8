@@ -1583,7 +1583,6 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // child of xs:ID and of xs:IDREF, xui's and xur's an attribute use of either, and xbi's and
 // xbr's a choice with an alternative of either; and, under a unique, xut's a choice, and
 // xuy's an element of xs:anyType itself, which the selector descends into.
-
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
