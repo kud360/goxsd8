@@ -2,420 +2,757 @@
 
 package bounds
 
-// Three is generated from element {urn:bounds}three declared at bounds.xsd:31:3.
+// Three is generated from element {urn:bounds}three declared at bounds.xsd:45:3.
 type Three struct {
 	A []string
 }
 
-// Upto is generated from element {urn:bounds}upto declared at bounds.xsd:39:3.
+// Upto is generated from element {urn:bounds}upto declared at bounds.xsd:53:3.
 type Upto struct {
 	A []string
 }
 
-// Spliced is generated from element {urn:bounds}spliced declared at bounds.xsd:47:3.
+// Spliced is generated from element {urn:bounds}spliced declared at bounds.xsd:61:3.
 type Spliced struct {
 	B string
 	A []string
 }
 
-// Pick is generated from element {urn:bounds}pick declared at bounds.xsd:58:3.
+// Pick is generated from element {urn:bounds}pick declared at bounds.xsd:72:3.
 type Pick interface {
 	isPick()
 }
 
-// PickA is generated from element {urn:bounds}a declared at bounds.xsd:61:9.
+// PickA is generated from element {urn:bounds}a declared at bounds.xsd:75:9.
 type PickA struct {
 	A []string
 }
 
 func (PickA) isPick() {}
 
-// PickC is generated from element {urn:bounds}c declared at bounds.xsd:62:9.
+// PickC is generated from element {urn:bounds}c declared at bounds.xsd:76:9.
 type PickC struct {
 	C int32
 }
 
 func (PickC) isPick() {}
 
-// Slot is generated from element {urn:bounds}slot declared at bounds.xsd:67:3.
+// Slot is generated from element {urn:bounds}slot declared at bounds.xsd:81:3.
 type Slot struct {
 	B      string
 	Choice SlotChoice
 }
 
-// SlotChoice is generated from element {urn:bounds}slot declared at bounds.xsd:67:3.
+// SlotChoice is generated from element {urn:bounds}slot declared at bounds.xsd:81:3.
 type SlotChoice interface {
 	isSlotChoice()
 }
 
-// SlotChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:72:11.
+// SlotChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:86:11.
 type SlotChoiceA struct {
 	A []string
 }
 
 func (SlotChoiceA) isSlotChoice() {}
 
-// SlotChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:73:11.
+// SlotChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:87:11.
 type SlotChoiceC struct {
 	C int32
 }
 
 func (SlotChoiceC) isSlotChoice() {}
 
-// Outer is generated from element {urn:bounds}outer declared at bounds.xsd:85:3.
+// Outer is generated from element {urn:bounds}outer declared at bounds.xsd:99:3.
 type Outer struct {
 	N NT
 }
 
-// NT is generated from complex type {urn:bounds}NT declared at bounds.xsd:79:3.
+// NT is generated from complex type {urn:bounds}NT declared at bounds.xsd:93:3.
 type NT struct {
 	A []string
 }
 
-// Kinds is generated from element {urn:bounds}kinds declared at bounds.xsd:93:3.
+// Kinds is generated from element {urn:bounds}kinds declared at bounds.xsd:107:3.
 type Kinds struct {
 	N []NT
 	R []AnyType
 }
 
-// Held is generated from element {urn:bounds}held declared at bounds.xsd:102:3.
+// Held is generated from element {urn:bounds}held declared at bounds.xsd:116:3.
 type Held struct {
 	Sequence []HeldSequence
 }
 
-// HeldSequence is generated from element {urn:bounds}held declared at bounds.xsd:102:3.
+// HeldSequence is generated from element {urn:bounds}held declared at bounds.xsd:116:3.
 type HeldSequence struct {
 	A []string
 	B string
 }
 
-// Range is generated from element {urn:bounds}range declared at bounds.xsd:111:3.
+// Range is generated from element {urn:bounds}range declared at bounds.xsd:125:3.
 type Range struct {
 	A []string
 }
 
-// Ahead is generated from element {urn:bounds}ahead declared at bounds.xsd:119:3.
+// Ahead is generated from element {urn:bounds}ahead declared at bounds.xsd:133:3.
 type Ahead struct {
 	A []string
 	B string
 }
 
-// Exact is generated from element {urn:bounds}exact declared at bounds.xsd:128:3.
+// Exact is generated from element {urn:bounds}exact declared at bounds.xsd:142:3.
 type Exact struct {
 	A []string
 }
 
-// Least is generated from element {urn:bounds}least declared at bounds.xsd:136:3.
+// Least is generated from element {urn:bounds}least declared at bounds.xsd:150:3.
 type Least struct {
 	A []string
 }
 
-// Triple is generated from element {urn:bounds}triple declared at bounds.xsd:144:3.
+// Triple is generated from element {urn:bounds}triple declared at bounds.xsd:158:3.
 type Triple struct {
 	A []string
 }
 
-// Amid is generated from element {urn:bounds}amid declared at bounds.xsd:152:3.
+// Amid is generated from element {urn:bounds}amid declared at bounds.xsd:166:3.
 type Amid struct {
 	B *string
 	A []string
 	C *int32
 }
 
-// Inner is generated from element {urn:bounds}inner declared at bounds.xsd:168:3.
+// Inner is generated from element {urn:bounds}inner declared at bounds.xsd:182:3.
 type Inner struct {
 	N ET
 }
 
-// ET is generated from complex type {urn:bounds}ET declared at bounds.xsd:162:3.
+// ET is generated from complex type {urn:bounds}ET declared at bounds.xsd:176:3.
 type ET struct {
 	A []string
 }
 
-// Deep is generated from element {urn:bounds}deep declared at bounds.xsd:182:3.
+// Deep is generated from element {urn:bounds}deep declared at bounds.xsd:196:3.
 type Deep struct {
 	N DT
 }
 
-// DT is generated from complex type {urn:bounds}DT declared at bounds.xsd:176:3.
+// DT is generated from complex type {urn:bounds}DT declared at bounds.xsd:190:3.
 type DT struct {
 	M []ET
 }
 
-// Duo is generated from element {urn:bounds}duo declared at bounds.xsd:190:3.
+// Duo is generated from element {urn:bounds}duo declared at bounds.xsd:204:3.
 type Duo interface {
 	isDuo()
 }
 
-// DuoA is generated from element {urn:bounds}a declared at bounds.xsd:193:9.
+// DuoA is generated from element {urn:bounds}a declared at bounds.xsd:207:9.
 type DuoA struct {
 	A []string
 }
 
 func (DuoA) isDuo() {}
 
-// DuoC is generated from element {urn:bounds}c declared at bounds.xsd:194:9.
+// DuoC is generated from element {urn:bounds}c declared at bounds.xsd:208:9.
 type DuoC struct {
 	C int32
 }
 
 func (DuoC) isDuo() {}
 
-// Maybe is generated from element {urn:bounds}maybe declared at bounds.xsd:199:3.
+// Maybe is generated from element {urn:bounds}maybe declared at bounds.xsd:213:3.
 type Maybe struct {
 	Choice MaybeChoice
 }
 
-// MaybeChoice is generated from element {urn:bounds}maybe declared at bounds.xsd:199:3.
+// MaybeChoice is generated from element {urn:bounds}maybe declared at bounds.xsd:213:3.
 type MaybeChoice interface {
 	isMaybeChoice()
 }
 
-// MaybeChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:202:9.
+// MaybeChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:216:9.
 type MaybeChoiceA struct {
 	A []string
 }
 
 func (MaybeChoiceA) isMaybeChoice() {}
 
-// MaybeChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:203:9.
+// MaybeChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:217:9.
 type MaybeChoiceC struct {
 	C int32
 }
 
 func (MaybeChoiceC) isMaybeChoice() {}
 
-// Before is generated from element {urn:bounds}before declared at bounds.xsd:208:3.
+// Before is generated from element {urn:bounds}before declared at bounds.xsd:222:3.
 type Before struct {
 	Choice BeforeChoice
 	D      string
 }
 
-// BeforeChoice is generated from element {urn:bounds}before declared at bounds.xsd:208:3.
+// BeforeChoice is generated from element {urn:bounds}before declared at bounds.xsd:222:3.
 type BeforeChoice interface {
 	isBeforeChoice()
 }
 
-// BeforeChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:212:11.
+// BeforeChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:226:11.
 type BeforeChoiceA struct {
 	A []string
 }
 
 func (BeforeChoiceA) isBeforeChoice() {}
 
-// BeforeChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:213:11.
+// BeforeChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:227:11.
 type BeforeChoiceC struct {
 	C int32
 }
 
 func (BeforeChoiceC) isBeforeChoice() {}
 
-// Blank is generated from element {urn:bounds}blank declared at bounds.xsd:220:3.
+// Blank is generated from element {urn:bounds}blank declared at bounds.xsd:234:3.
 type Blank struct {
 	Choice BlankChoice
 	D      string
 }
 
-// BlankChoice is generated from element {urn:bounds}blank declared at bounds.xsd:220:3.
+// BlankChoice is generated from element {urn:bounds}blank declared at bounds.xsd:234:3.
 type BlankChoice interface {
 	isBlankChoice()
 }
 
-// BlankChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:224:11.
+// BlankChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:238:11.
 type BlankChoiceA struct {
 	A []string
 }
 
 func (BlankChoiceA) isBlankChoice() {}
 
-// BlankChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:225:11.
+// BlankChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:239:11.
 type BlankChoiceC struct {
 	C int32
 }
 
 func (BlankChoiceC) isBlankChoice() {}
 
-// Group is generated from element {urn:bounds}group declared at bounds.xsd:232:3.
+// Group is generated from element {urn:bounds}group declared at bounds.xsd:246:3.
 type Group struct {
 	Sequence *GroupSequence
 }
 
-// GroupSequence is generated from element {urn:bounds}group declared at bounds.xsd:232:3.
+// GroupSequence is generated from element {urn:bounds}group declared at bounds.xsd:246:3.
 type GroupSequence struct {
 	A []string
 }
 
-// Groups is generated from element {urn:bounds}groups declared at bounds.xsd:240:3.
+// Groups is generated from element {urn:bounds}groups declared at bounds.xsd:254:3.
 type Groups struct {
 	Sequence []GroupsSequence
 }
 
-// GroupsSequence is generated from element {urn:bounds}groups declared at bounds.xsd:240:3.
+// GroupsSequence is generated from element {urn:bounds}groups declared at bounds.xsd:254:3.
 type GroupsSequence struct {
 	A []string
 }
 
-// Tails is generated from element {urn:bounds}tails declared at bounds.xsd:248:3.
+// Tails is generated from element {urn:bounds}tails declared at bounds.xsd:262:3.
 type Tails struct {
 	Sequence []TailsSequence
 }
 
-// TailsSequence is generated from element {urn:bounds}tails declared at bounds.xsd:248:3.
+// TailsSequence is generated from element {urn:bounds}tails declared at bounds.xsd:262:3.
 type TailsSequence struct {
 	A []string
 	B *string
 }
 
-// Spans is generated from element {urn:bounds}spans declared at bounds.xsd:257:3.
+// Spans is generated from element {urn:bounds}spans declared at bounds.xsd:271:3.
 type Spans struct {
 	Sequence []SpansSequence
 }
 
-// SpansSequence is generated from element {urn:bounds}spans declared at bounds.xsd:257:3.
+// SpansSequence is generated from element {urn:bounds}spans declared at bounds.xsd:271:3.
 type SpansSequence struct {
 	A []string
 	B string
 }
 
-// Runs is generated from element {urn:bounds}runs declared at bounds.xsd:266:3.
+// Runs is generated from element {urn:bounds}runs declared at bounds.xsd:280:3.
 type Runs struct {
 	Choice []RunsChoice
 }
 
-// RunsChoice is generated from element {urn:bounds}runs declared at bounds.xsd:266:3.
+// RunsChoice is generated from element {urn:bounds}runs declared at bounds.xsd:280:3.
 type RunsChoice interface {
 	isRunsChoice()
 }
 
-// RunsChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:269:9.
+// RunsChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:283:9.
 type RunsChoiceA struct {
 	A []string
 }
 
 func (RunsChoiceA) isRunsChoice() {}
 
-// RunsChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:270:9.
+// RunsChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:284:9.
 type RunsChoiceC struct {
 	C int32
 }
 
 func (RunsChoiceC) isRunsChoice() {}
 
-// Mixes is generated from element {urn:bounds}mixes declared at bounds.xsd:275:3.
+// Mixes is generated from element {urn:bounds}mixes declared at bounds.xsd:289:3.
 type Mixes struct {
 	Choice []MixesChoice
 }
 
-// MixesChoice is generated from element {urn:bounds}mixes declared at bounds.xsd:275:3.
+// MixesChoice is generated from element {urn:bounds}mixes declared at bounds.xsd:289:3.
 type MixesChoice interface {
 	isMixesChoice()
 }
 
-// MixesChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:278:9.
+// MixesChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:292:9.
 type MixesChoiceA struct {
 	A []string
 }
 
 func (MixesChoiceA) isMixesChoice() {}
 
-// MixesChoiceB is generated from element {urn:bounds}b declared at bounds.xsd:279:9.
+// MixesChoiceB is generated from element {urn:bounds}b declared at bounds.xsd:293:9.
 type MixesChoiceB struct {
 	B []string
 }
 
 func (MixesChoiceB) isMixesChoice() {}
 
-// MixesChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:280:9.
+// MixesChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:294:9.
 type MixesChoiceC struct {
 	C int32
 }
 
 func (MixesChoiceC) isMixesChoice() {}
 
-// Nested is generated from element {urn:bounds}nested declared at bounds.xsd:306:3.
+// Nested is generated from element {urn:bounds}nested declared at bounds.xsd:320:3.
 type Nested struct {
 	T *TT
 	U *UT
 	V VT
 }
 
-// TT is generated from complex type {urn:bounds}TT declared at bounds.xsd:285:3.
+// TT is generated from complex type {urn:bounds}TT declared at bounds.xsd:299:3.
 type TT struct {
 	Sequence []TTSequence
 }
 
-// TTSequence is generated from complex type {urn:bounds}TT declared at bounds.xsd:285:3.
+// TTSequence is generated from complex type {urn:bounds}TT declared at bounds.xsd:299:3.
 type TTSequence struct {
 	A []string
 	B *string
 }
 
-// UT is generated from complex type {urn:bounds}UT declared at bounds.xsd:292:3.
+// UT is generated from complex type {urn:bounds}UT declared at bounds.xsd:306:3.
 type UT struct {
 	Choice []UTChoice
 }
 
-// UTChoice is generated from complex type {urn:bounds}UT declared at bounds.xsd:292:3.
+// UTChoice is generated from complex type {urn:bounds}UT declared at bounds.xsd:306:3.
 type UTChoice interface {
 	isUTChoice()
 }
 
-// UTChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:294:7.
+// UTChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:308:7.
 type UTChoiceA struct {
 	A []string
 }
 
 func (UTChoiceA) isUTChoice() {}
 
-// UTChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:295:7.
+// UTChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:309:7.
 type UTChoiceC struct {
 	C int32
 }
 
 func (UTChoiceC) isUTChoice() {}
 
-// VT is generated from complex type {urn:bounds}VT declared at bounds.xsd:299:3.
+// VT is generated from complex type {urn:bounds}VT declared at bounds.xsd:313:3.
 type VT interface {
 	isVT()
 }
 
-// VTA is generated from element {urn:bounds}a declared at bounds.xsd:301:7.
+// VTA is generated from element {urn:bounds}a declared at bounds.xsd:315:7.
 type VTA struct {
 	A []string
 }
 
 func (VTA) isVT() {}
 
-// VTC is generated from element {urn:bounds}c declared at bounds.xsd:302:7.
+// VTC is generated from element {urn:bounds}c declared at bounds.xsd:316:7.
 type VTC struct {
 	C int32
 }
 
 func (VTC) isVT() {}
 
-// Forms is generated from element {urn:bounds}forms declared at bounds.xsd:316:3.
+// Forms is generated from element {urn:bounds}forms declared at bounds.xsd:330:3.
 type Forms struct {
 	Choice []FormsChoice
 }
 
-// FormsChoice is generated from element {urn:bounds}forms declared at bounds.xsd:316:3.
+// FormsChoice is generated from element {urn:bounds}forms declared at bounds.xsd:330:3.
 type FormsChoice interface {
 	isFormsChoice()
 }
 
-// FormsChoiceR is generated from element {urn:bounds}r declared at bounds.xsd:319:9.
+// FormsChoiceR is generated from element {urn:bounds}r declared at bounds.xsd:333:9.
 type FormsChoiceR struct {
 	R []AnyType
 }
 
 func (FormsChoiceR) isFormsChoice() {}
 
-// FormsChoiceN is generated from element {urn:bounds}n declared at bounds.xsd:320:9.
+// FormsChoiceN is generated from element {urn:bounds}n declared at bounds.xsd:334:9.
 type FormsChoiceN struct {
 	N []ET
 }
 
 func (FormsChoiceN) isFormsChoice() {}
+
+// Twice is generated from element {urn:bounds}twice declared at bounds.xsd:339:3.
+type Twice struct {
+	Sequence []TwiceSequence
+}
+
+// TwiceSequence is generated from element {urn:bounds}twice declared at bounds.xsd:339:3.
+type TwiceSequence struct {
+	A string
+	B string
+}
+
+// Some is generated from element {urn:bounds}some declared at bounds.xsd:348:3.
+type Some struct {
+	Sequence []SomeSequence
+}
+
+// SomeSequence is generated from element {urn:bounds}some declared at bounds.xsd:348:3.
+type SomeSequence struct {
+	A string
+	B *string
+}
+
+// Pairs is generated from element {urn:bounds}pairs declared at bounds.xsd:357:3.
+type Pairs struct {
+	Sequence []PairsSequence
+}
+
+// PairsSequence is generated from element {urn:bounds}pairs declared at bounds.xsd:357:3.
+type PairsSequence struct {
+	A string
+	B string
+}
+
+// Clumps is generated from element {urn:bounds}clumps declared at bounds.xsd:366:3.
+type Clumps struct {
+	Sequence []ClumpsSequence
+}
+
+// ClumpsSequence is generated from element {urn:bounds}clumps declared at bounds.xsd:366:3.
+type ClumpsSequence struct {
+	A []string
+}
+
+// Cubes is generated from element {urn:bounds}cubes declared at bounds.xsd:374:3.
+type Cubes struct {
+	Sequence []CubesSequence
+}
+
+// CubesSequence is generated from element {urn:bounds}cubes declared at bounds.xsd:374:3.
+type CubesSequence struct {
+	A string
+}
+
+// Marked is generated from element {urn:bounds}marked declared at bounds.xsd:382:3.
+type Marked struct {
+	Sequence []MarkedSequence
+	K        *string
+}
+
+// MarkedSequence is generated from element {urn:bounds}marked declared at bounds.xsd:382:3.
+type MarkedSequence struct {
+	A string
+}
+
+// Trio is generated from element {urn:bounds}trio declared at bounds.xsd:391:3.
+type Trio struct {
+	Choice []TrioChoice
+}
+
+// TrioChoice is generated from element {urn:bounds}trio declared at bounds.xsd:391:3.
+type TrioChoice interface {
+	isTrioChoice()
+}
+
+// TrioChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:394:9.
+type TrioChoiceA struct {
+	A string
+}
+
+func (TrioChoiceA) isTrioChoice() {}
+
+// TrioChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:395:9.
+type TrioChoiceC struct {
+	C int32
+}
+
+func (TrioChoiceC) isTrioChoice() {}
+
+// Couple is generated from element {urn:bounds}couple declared at bounds.xsd:400:3.
+type Couple struct {
+	Choice []CoupleChoice
+}
+
+// CoupleChoice is generated from element {urn:bounds}couple declared at bounds.xsd:400:3.
+type CoupleChoice interface {
+	isCoupleChoice()
+}
+
+// CoupleChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:403:9.
+type CoupleChoiceA struct {
+	A string
+}
+
+func (CoupleChoiceA) isCoupleChoice() {}
+
+// CoupleChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:404:9.
+type CoupleChoiceC struct {
+	C int32
+}
+
+func (CoupleChoiceC) isCoupleChoice() {}
+
+// Either is generated from element {urn:bounds}either declared at bounds.xsd:409:3.
+type Either struct {
+	Choice []EitherChoice
+}
+
+// EitherChoice is generated from element {urn:bounds}either declared at bounds.xsd:409:3.
+type EitherChoice interface {
+	isEitherChoice()
+}
+
+// EitherChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:412:9.
+type EitherChoiceA struct {
+	A []string
+}
+
+func (EitherChoiceA) isEitherChoice() {}
+
+// EitherChoiceB is generated from element {urn:bounds}b declared at bounds.xsd:413:9.
+type EitherChoiceB struct {
+	B string
+}
+
+func (EitherChoiceB) isEitherChoice() {}
+
+// Sparse is generated from element {urn:bounds}sparse declared at bounds.xsd:418:3.
+type Sparse struct {
+	Choice []SparseChoice
+}
+
+// SparseChoice is generated from element {urn:bounds}sparse declared at bounds.xsd:418:3.
+type SparseChoice interface {
+	isSparseChoice()
+}
+
+// SparseChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:421:9.
+type SparseChoiceA struct {
+	A string
+}
+
+func (SparseChoiceA) isSparseChoice() {}
+
+// SparseChoiceB is generated from element {urn:bounds}b declared at bounds.xsd:422:9.
+type SparseChoiceB struct {
+	B string
+}
+
+func (SparseChoiceB) isSparseChoice() {}
+
+// Lax is generated from element {urn:bounds}lax declared at bounds.xsd:427:3.
+type Lax struct {
+	Choice []LaxChoice
+}
+
+// LaxChoice is generated from element {urn:bounds}lax declared at bounds.xsd:427:3.
+type LaxChoice interface {
+	isLaxChoice()
+}
+
+// LaxChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:430:9.
+type LaxChoiceA struct {
+	A string
+}
+
+func (LaxChoiceA) isLaxChoice() {}
+
+// LaxChoiceB is generated from element {urn:bounds}b declared at bounds.xsd:431:9.
+type LaxChoiceB struct {
+	B string
+}
+
+func (LaxChoiceB) isLaxChoice() {}
+
+// Tagged is generated from element {urn:bounds}tagged declared at bounds.xsd:436:3.
+type Tagged struct {
+	Choice       []TaggedChoice
+	K            *string
+	AnyAttribute []AnyAttribute
+}
+
+// TaggedChoice is generated from element {urn:bounds}tagged declared at bounds.xsd:436:3.
+type TaggedChoice interface {
+	isTaggedChoice()
+}
+
+// TaggedChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:439:9.
+type TaggedChoiceA struct {
+	A string
+}
+
+func (TaggedChoiceA) isTaggedChoice() {}
+
+// TaggedChoiceB is generated from element {urn:bounds}b declared at bounds.xsd:440:9.
+type TaggedChoiceB struct {
+	B string
+}
+
+func (TaggedChoiceB) isTaggedChoice() {}
+
+// Assort is generated from element {urn:bounds}assort declared at bounds.xsd:447:3.
+type Assort struct {
+	Sequence []AssortSequence
+}
+
+// AssortSequence is generated from element {urn:bounds}assort declared at bounds.xsd:447:3.
+type AssortSequence struct {
+	U AssortUUnion
+	R AnyType
+	N ET
+	Q QName
+}
+
+// Medley is generated from element {urn:bounds}medley declared at bounds.xsd:462:3.
+type Medley struct {
+	Choice []MedleyChoice
+}
+
+// MedleyChoice is generated from element {urn:bounds}medley declared at bounds.xsd:462:3.
+type MedleyChoice interface {
+	isMedleyChoice()
+}
+
+// MedleyChoiceU is generated from element {urn:bounds}u declared at bounds.xsd:465:9.
+type MedleyChoiceU struct {
+	U MedleyUUnion
+}
+
+func (MedleyChoiceU) isMedleyChoice() {}
+
+// MedleyChoiceR is generated from element {urn:bounds}r declared at bounds.xsd:470:9.
+type MedleyChoiceR struct {
+	R AnyType
+}
+
+func (MedleyChoiceR) isMedleyChoice() {}
+
+// MedleyChoiceN is generated from element {urn:bounds}n declared at bounds.xsd:471:9.
+type MedleyChoiceN struct {
+	N ET
+}
+
+func (MedleyChoiceN) isMedleyChoice() {}
+
+// MedleyChoiceQ is generated from element {urn:bounds}q declared at bounds.xsd:472:9.
+type MedleyChoiceQ struct {
+	Q QName
+}
+
+func (MedleyChoiceQ) isMedleyChoice() {}
+
+// Within is generated from element {urn:bounds}within declared at bounds.xsd:497:3.
+type Within struct {
+	P *PT
+	Q *QT
+	S *ST
+}
+
+// PT is generated from complex type {urn:bounds}PT declared at bounds.xsd:477:3.
+type PT struct {
+	Sequence []PTSequence
+}
+
+// PTSequence is generated from complex type {urn:bounds}PT declared at bounds.xsd:477:3.
+type PTSequence struct {
+	A []string
+}
+
+// QT is generated from complex type {urn:bounds}QT declared at bounds.xsd:483:3.
+type QT struct {
+	Choice []QTChoice
+}
+
+// QTChoice is generated from complex type {urn:bounds}QT declared at bounds.xsd:483:3.
+type QTChoice interface {
+	isQTChoice()
+}
+
+// QTChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:485:7.
+type QTChoiceA struct {
+	A string
+}
+
+func (QTChoiceA) isQTChoice() {}
+
+// QTChoiceC is generated from element {urn:bounds}c declared at bounds.xsd:486:7.
+type QTChoiceC struct {
+	C int32
+}
+
+func (QTChoiceC) isQTChoice() {}
+
+// ST is generated from complex type {urn:bounds}ST declared at bounds.xsd:490:3.
+type ST struct {
+	Choice []STChoice
+}
+
+// STChoice is generated from complex type {urn:bounds}ST declared at bounds.xsd:490:3.
+type STChoice interface {
+	isSTChoice()
+}
+
+// STChoiceA is generated from element {urn:bounds}a declared at bounds.xsd:492:7.
+type STChoiceA struct {
+	A string
+}
+
+func (STChoiceA) isSTChoice() {}
+
+// STChoiceB is generated from element {urn:bounds}b declared at bounds.xsd:493:7.
+type STChoiceB struct {
+	B string
+}
+
+func (STChoiceB) isSTChoice() {}
+
+// Under is generated from element {urn:bounds}under declared at bounds.xsd:514:3.
+type Under struct {
+	N WT
+}
+
+// WT is generated from complex type {urn:bounds}WT declared at bounds.xsd:507:3.
+type WT struct {
+	P *PT
+	Q *QT
+}
 
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
@@ -449,3 +786,40 @@ type AnyElement struct {
 type AnyNamespace struct {
 	Prefix, Space string
 }
+
+// AssortUUnion is generated from simple type (anonymous) declared at bounds.xsd:451:11.
+type AssortUUnion interface {
+	isAssortUUnion()
+}
+
+// AssortUUnionInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type AssortUUnionInt int32
+
+func (AssortUUnionInt) isAssortUUnion() {}
+
+// AssortUUnionBoolean is generated from simple type {http://www.w3.org/2001/XMLSchema}boolean.
+type AssortUUnionBoolean bool
+
+func (AssortUUnionBoolean) isAssortUUnion() {}
+
+// QName is generated from datatype {http://www.w3.org/2001/XMLSchema}QName.
+// Space is the namespace name, "" for none.
+type QName struct {
+	Space string
+	Local string
+}
+
+// MedleyUUnion is generated from simple type (anonymous) declared at bounds.xsd:466:11.
+type MedleyUUnion interface {
+	isMedleyUUnion()
+}
+
+// MedleyUUnionInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type MedleyUUnionInt int32
+
+func (MedleyUUnionInt) isMedleyUUnion() {}
+
+// MedleyUUnionBoolean is generated from simple type {http://www.w3.org/2001/XMLSchema}boolean.
+type MedleyUUnionBoolean bool
+
+func (MedleyUUnionBoolean) isMedleyUUnion() {}
