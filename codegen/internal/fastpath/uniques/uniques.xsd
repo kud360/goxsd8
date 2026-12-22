@@ -457,20 +457,21 @@
     </xs:keyref>
   </xs:element>
 
-  <!-- Each declaration from many to altu has a {fields} member that can select
-       two nodes, which its DecodeN counts. many is over g children by their
-       own repeated e; solo over itself by its repeated e; alt over its g
-       children by their a or b, two sites; both over g children by a repeated
-       e and an optional b, two fields; short by e and @zz, which no g has, so
-       no g is a member of the qualified node set; and uneven over x and y
-       children, of which only x has the @n of its second field. kmany is many
-       under a key, krmany a keyref by e to the @n of items, and krshort one by
-       e and @zz to the a and b of its one p, both required and of xs:string,
-       which e, no member of whose key-sequences is compared, is not. downa and downb go
-       through two nested levels, the repeated particle the first in downa and
-       the second in downb. req and reqdeep count required attributes: two of
-       one optional item, and one of each repeated h. altu's field is of a
-       union-typed child or an xs:int one. -->
+  <!-- Each declaration from many to altu has a {fields} member that can
+       select two nodes, which its DecodeN counts. many is over g children by
+       their own repeated e; solo over itself by its repeated e; alt over its
+       g children by their a or b, two sites; both over g children by a
+       repeated e and an optional b, two fields; short by e and @zz, which no
+       g has, so no g is a member of the qualified node set; and uneven over x
+       and y children, of which only x has the @n of its second field. kmany
+       is many under a key, krmany a keyref by e to the @n of items, and
+       krshort one by e and @zz to the a and b of its optional p, both
+       required and of xs:string, which e, no member of whose key-sequences is
+       compared, is not. downa and downb go through two nested levels, the
+       repeated particle the first in downa and the second in downb. req and
+       reqdeep count required attributes: two of one optional item, and one of
+       each repeated h. altu's field is of a union-typed child or an xs:int
+       one. -->
   <xs:complexType name="altT">
     <xs:sequence>
       <xs:element name="a" type="xs:int" minOccurs="0"/>
@@ -624,7 +625,7 @@
   <xs:element name="krshort">
     <xs:complexType>
       <xs:sequence>
-        <xs:element name="p" type="u:fullT"/>
+        <xs:element name="p" type="u:fullT" minOccurs="0"/>
         <xs:element name="g" type="u:groupT" minOccurs="0" maxOccurs="unbounded"/>
       </xs:sequence>
     </xs:complexType>
@@ -705,12 +706,12 @@
     </xs:unique>
   </xs:element>
 
-  <!-- Each declaration from hs on has a path crossing a content sequence held as
-       a struct field, a slice of its occurrences or a pointer to its one: the
-       document element's own, slices in hs, hsf, hab, hkr and hkshort, a
+  <!-- Each declaration from hs on has a path crossing a content sequence held
+       as a struct field, a slice of its occurrences or a pointer to its one:
+       the document element's own, slices in hs, hsf, hab, hkr and hkshort, a
        pointer in hp and hpf; that of n's named type, a slice in nhs, nhsf and
-       ghs, a pointer in nhp and nhpf; and both in hh. The selector crosses it in
-       hs, hp, nhs, nhp, hkr and hkshort, and a field in the others. hab's
+       ghs, a pointer in nhp and nhpf; and both in hh. The selector crosses it
+       in hs, hp, nhs, nhp, hkr and hkshort, and a field in the others. hab's
        field is of a or b, two sites of one occurrence; ghs's sequence is a
        second nested level down; hkr's key and its keyref each cross it; and
        hkshort's key is over @id, which no c has. -->

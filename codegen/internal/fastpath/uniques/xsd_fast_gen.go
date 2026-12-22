@@ -1664,7 +1664,7 @@ func DecodeKfirst(data []byte) (Kfirst, error) {
 	return v, nil
 }
 
-// DecodeMany is generated from element {urn:uniques}many declared at uniques.xsd:519:3.
+// DecodeMany is generated from element {urn:uniques}many declared at uniques.xsd:520:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1736,7 +1736,7 @@ func DecodeMany(data []byte) (Many, error) {
 	return v, nil
 }
 
-// DecodeSolo is generated from element {urn:uniques}solo declared at uniques.xsd:531:3.
+// DecodeSolo is generated from element {urn:uniques}solo declared at uniques.xsd:532:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1808,7 +1808,7 @@ func DecodeSolo(data []byte) (Solo, error) {
 	return v, nil
 }
 
-// DecodeAlt is generated from element {urn:uniques}alt declared at uniques.xsd:543:3.
+// DecodeAlt is generated from element {urn:uniques}alt declared at uniques.xsd:544:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1889,7 +1889,7 @@ func DecodeAlt(data []byte) (Alt, error) {
 	return v, nil
 }
 
-// DecodeBoth is generated from element {urn:uniques}both declared at uniques.xsd:555:3.
+// DecodeBoth is generated from element {urn:uniques}both declared at uniques.xsd:556:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1967,7 +1967,7 @@ func DecodeBoth(data []byte) (Both, error) {
 	return v, nil
 }
 
-// DecodeShort is generated from element {urn:uniques}short declared at uniques.xsd:568:3.
+// DecodeShort is generated from element {urn:uniques}short declared at uniques.xsd:569:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2026,7 +2026,7 @@ func DecodeShort(data []byte) (Short, error) {
 	return v, nil
 }
 
-// DecodeUneven is generated from element {urn:uniques}uneven declared at uniques.xsd:581:3.
+// DecodeUneven is generated from element {urn:uniques}uneven declared at uniques.xsd:582:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2123,7 +2123,7 @@ func DecodeUneven(data []byte) (Uneven, error) {
 	return v, nil
 }
 
-// DecodeKmany is generated from element {urn:uniques}kmany declared at uniques.xsd:595:3.
+// DecodeKmany is generated from element {urn:uniques}kmany declared at uniques.xsd:596:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2199,7 +2199,7 @@ func DecodeKmany(data []byte) (Kmany, error) {
 	return v, nil
 }
 
-// DecodeKrmany is generated from element {urn:uniques}krmany declared at uniques.xsd:607:3.
+// DecodeKrmany is generated from element {urn:uniques}krmany declared at uniques.xsd:608:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2298,7 +2298,7 @@ func DecodeKrmany(data []byte) (Krmany, error) {
 	return v, nil
 }
 
-// DecodeKrshort is generated from element {urn:uniques}krshort declared at uniques.xsd:624:3.
+// DecodeKrshort is generated from element {urn:uniques}krshort declared at uniques.xsd:625:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2329,9 +2329,9 @@ func DecodeKrshort(data []byte) (Krshort, error) {
 				if !ok {
 					return zero, errUndecided
 				}
-				v.P = s
+				v.P = &s
 				continue
-			case depth == 1 && (particle == 0 || particle == 1) && admitted(n, "urn:uniques", "g"):
+			case depth == 1 && particle <= 1 && admitted(n, "urn:uniques", "g"):
 				particle = 1
 				s, ok := decodeGroupT(r, n)
 				if !ok {
@@ -2351,9 +2351,6 @@ func DecodeKrshort(data []byte) (Krshort, error) {
 			depth--
 		}
 	}
-	if particle < 0 {
-		return zero, errUndecided
-	}
 	for _, t1 := range v.G {
 		// A second node a {fields} member of the keyref {urn:uniques}krshortR selects
 		// at one element leaves the document undecided (cvc-identity-constraint clause
@@ -2369,7 +2366,7 @@ func DecodeKrshort(data []byte) (Krshort, error) {
 	return v, nil
 }
 
-// DecodeDowna is generated from element {urn:uniques}downa declared at uniques.xsd:643:3.
+// DecodeDowna is generated from element {urn:uniques}downa declared at uniques.xsd:644:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2444,7 +2441,7 @@ func DecodeDowna(data []byte) (Downa, error) {
 	return v, nil
 }
 
-// DecodeDownb is generated from element {urn:uniques}downb declared at uniques.xsd:655:3.
+// DecodeDownb is generated from element {urn:uniques}downb declared at uniques.xsd:656:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2519,7 +2516,7 @@ func DecodeDownb(data []byte) (Downb, error) {
 	return v, nil
 }
 
-// DecodeReq is generated from element {urn:uniques}req declared at uniques.xsd:667:3.
+// DecodeReq is generated from element {urn:uniques}req declared at uniques.xsd:668:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2580,7 +2577,7 @@ func DecodeReq(data []byte) (Req, error) {
 	return v, nil
 }
 
-// DecodeReqdeep is generated from element {urn:uniques}reqdeep declared at uniques.xsd:679:3.
+// DecodeReqdeep is generated from element {urn:uniques}reqdeep declared at uniques.xsd:680:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2640,7 +2637,7 @@ func DecodeReqdeep(data []byte) (Reqdeep, error) {
 	return v, nil
 }
 
-// DecodeAltu is generated from element {urn:uniques}altu declared at uniques.xsd:691:3.
+// DecodeAltu is generated from element {urn:uniques}altu declared at uniques.xsd:692:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2723,7 +2720,7 @@ func DecodeAltu(data []byte) (Altu, error) {
 	return v, nil
 }
 
-// DecodeHs is generated from element {urn:uniques}hs declared at uniques.xsd:743:3.
+// DecodeHs is generated from element {urn:uniques}hs declared at uniques.xsd:744:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2802,7 +2799,7 @@ func DecodeHs(data []byte) (Hs, error) {
 	return v, nil
 }
 
-// DecodeHsf is generated from element {urn:uniques}hsf declared at uniques.xsd:755:3.
+// DecodeHsf is generated from element {urn:uniques}hsf declared at uniques.xsd:756:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2881,7 +2878,7 @@ func DecodeHsf(data []byte) (Hsf, error) {
 	return v, nil
 }
 
-// DecodeHp is generated from element {urn:uniques}hp declared at uniques.xsd:767:3.
+// DecodeHp is generated from element {urn:uniques}hp declared at uniques.xsd:768:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2958,7 +2955,7 @@ func DecodeHp(data []byte) (Hp, error) {
 	return v, nil
 }
 
-// DecodeHpf is generated from element {urn:uniques}hpf declared at uniques.xsd:779:3.
+// DecodeHpf is generated from element {urn:uniques}hpf declared at uniques.xsd:780:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3035,7 +3032,7 @@ func DecodeHpf(data []byte) (Hpf, error) {
 	return v, nil
 }
 
-// DecodeHab is generated from element {urn:uniques}hab declared at uniques.xsd:791:3.
+// DecodeHab is generated from element {urn:uniques}hab declared at uniques.xsd:792:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3140,7 +3137,7 @@ func DecodeHab(data []byte) (Hab, error) {
 	return v, nil
 }
 
-// DecodeNhs is generated from element {urn:uniques}nhs declared at uniques.xsd:805:3.
+// DecodeNhs is generated from element {urn:uniques}nhs declared at uniques.xsd:806:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3201,7 +3198,7 @@ func DecodeNhs(data []byte) (Nhs, error) {
 	return v, nil
 }
 
-// DecodeNhsf is generated from element {urn:uniques}nhsf declared at uniques.xsd:817:3.
+// DecodeNhsf is generated from element {urn:uniques}nhsf declared at uniques.xsd:818:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3273,7 +3270,7 @@ func DecodeNhsf(data []byte) (Nhsf, error) {
 	return v, nil
 }
 
-// DecodeNhp is generated from element {urn:uniques}nhp declared at uniques.xsd:829:3.
+// DecodeNhp is generated from element {urn:uniques}nhp declared at uniques.xsd:830:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3338,7 +3335,7 @@ func DecodeNhp(data []byte) (Nhp, error) {
 	return v, nil
 }
 
-// DecodeNhpf is generated from element {urn:uniques}nhpf declared at uniques.xsd:841:3.
+// DecodeNhpf is generated from element {urn:uniques}nhpf declared at uniques.xsd:842:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3399,7 +3396,7 @@ func DecodeNhpf(data []byte) (Nhpf, error) {
 	return v, nil
 }
 
-// DecodeGhs is generated from element {urn:uniques}ghs declared at uniques.xsd:853:3.
+// DecodeGhs is generated from element {urn:uniques}ghs declared at uniques.xsd:854:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3471,7 +3468,7 @@ func DecodeGhs(data []byte) (Ghs, error) {
 	return v, nil
 }
 
-// DecodeHh is generated from element {urn:uniques}hh declared at uniques.xsd:865:3.
+// DecodeHh is generated from element {urn:uniques}hh declared at uniques.xsd:866:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3548,7 +3545,7 @@ func DecodeHh(data []byte) (Hh, error) {
 	return v, nil
 }
 
-// DecodeHkr is generated from element {urn:uniques}hkr declared at uniques.xsd:877:3.
+// DecodeHkr is generated from element {urn:uniques}hkr declared at uniques.xsd:878:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3648,7 +3645,7 @@ func DecodeHkr(data []byte) (Hkr, error) {
 	return v, nil
 }
 
-// DecodeHkshort is generated from element {urn:uniques}hkshort declared at uniques.xsd:894:3.
+// DecodeHkshort is generated from element {urn:uniques}hkshort declared at uniques.xsd:895:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package

@@ -488,7 +488,7 @@ const shortValid, shortInvalid = 1, 1
 // two fields u:e and @n, which no y has.
 var unevenRows = []contentRow{
 	// Three elements of one u:e, only the x a member of the qualified node
-	// set: keying a y, by its e alone, leaves it undecided.
+	// set: keying a y by its e and an @n of 0 leaves it undecided.
 	{`<x n="1"><e>1</e></x><y><e>1</e></y><y><e>1</e></y>`, ""},
 	// Two e of one y (clause 3): dropping the target y decides it.
 	{`<y><e>1</e><e>2</e></y>`, "cvc-identity-constraint"},
@@ -534,17 +534,18 @@ var krmanyRows = []contentRow{
 // krmanyValid and krmanyInvalid are krmanyRows' valid and invalid contents.
 const krmanyValid, krmanyInvalid = 2, 2
 
-// krshortRows are krshort's contents, one p of fullT, a then b, each of
-// xs:string, under the key krshortK over u:p and u:a and u:b, then g* of
+// krshortRows are krshort's contents, an optional p of fullT, a then b, each
+// of xs:string, under the key krshortK over u:p and u:a and u:b, then g* of
 // groupT under the keyref krshortR to it over u:g and u:e and @zz, which no g
-// has: the key has nothing to test, and the keyref clause 3 alone. e, of
-// xs:int, is of no leaf type of a's, which declines krshort on
-// fastdecline.KeyrefMemberTypes where uniqueStageOf compares the leaf types of
-// a keyref with no full target.
+// has: the key has nothing to test, a block for p among it, which
+// DecodeKrshort leaves out, and the keyref clause 3 alone. e, of xs:int, is of
+// no leaf type of a's, which declines krshort on fastdecline.KeyrefMemberTypes
+// where uniqueStageOf compares the leaf types of a keyref with no full target.
 var krshortRows = []contentRow{
-	// No g is a member of krshortR's qualified node set: looking up a
-	// key-sequence for one leaves it undecided.
+	// No g is a member of krshortR's qualified node set, so no value of one
+	// need be a key-sequence of krshortK's.
 	{`<p><a>1</a><b>x</b></p><g><e>1</e></g><g><e>2</e></g>`, ""},
+	{`<g><e>1</e></g>`, ""},
 	// Two e of one g (clause 3): dropping the target g at generation time, as
 	// one at which a member selects no node and none can select two is
 	// dropped, decides it.
@@ -552,7 +553,7 @@ var krshortRows = []contentRow{
 }
 
 // krshortValid and krshortInvalid are krshortRows' valid and invalid contents.
-const krshortValid, krshortInvalid = 1, 1
+const krshortValid, krshortInvalid = 2, 1
 
 // downaRows are downa's contents, g*, each of altsT, h* of altT, under the
 // unique downaU over u:g and u:h/u:a, whose first step repeats and second is
@@ -632,7 +633,7 @@ const altuValid, altuInvalid = 3, 1
 // []HsSequence, under the unique hsU over u:c and its own value.
 var hsRows = []contentRow{
 	{`<c>1</c><c>2</c>`, ""},
-	// One value in two occurrences (clause 4.1): taking the c of the first
+	// One value in two occurrences (clause 4.1): ranging over the first
 	// occurrence alone, or giving hsU no stage, as a unique of one target has
 	// none, decides it.
 	{`<c>1</c><c>1</c>`, "cvc-identity-constraint"},
@@ -645,9 +646,8 @@ const hsValid, hsInvalid = 1, 1
 // u:c, one node per occurrence.
 var hsfRows = []contentRow{
 	{`<c>1</c>`, ""},
-	// A c in each of two occurrences (clause 3): reading each step's own
-	// occurrence alone, under which c occurs once, renders no count and
-	// decides it.
+	// A c in each of two occurrences (clause 3): leaving DecodeHsf's second
+	// found0 test out decides it.
 	{`<c>1</c><c>2</c>`, "cvc-identity-constraint"},
 }
 
@@ -657,8 +657,8 @@ const hsfValid, hsfInvalid = 1, 1
 // hpRows are hp's contents, sequence{0,1}(c+), c of xs:int, held as
 // *HpSequence, under the unique hpU over u:c and its own value.
 var hpRows = []contentRow{
-	// No occurrence: testing v.HpSequence for nil no more in DecodeHp's
-	// unique0 stage panics on it.
+	// No occurrence: testing v.Sequence for nil no more in DecodeHp's unique0
+	// stage panics on it.
 	{``, ""},
 	{`<c>1</c><c>2</c>`, ""},
 	// Two equal c of the one occurrence (clause 4.1): deleting DecodeHp's
@@ -772,8 +772,8 @@ const hhValid, hhInvalid = 1, 2
 // under the key hkrK over u:c and its own value and the keyref hkrR to it over
 // u:d and its own.
 var hkrRows = []contentRow{
-	// A d that a later occurrence's c equals: testing hkrR within the walk of
-	// each occurrence leaves it undecided.
+	// A d that a later occurrence's c equals: looking the d of each occurrence
+	// up before the c of the next is read leaves it undecided.
 	{`<c>1</c><d>2</d><c>2</c><d>2</d>`, ""},
 	{`<c>1</c><c>1</c>`, "cvc-identity-constraint"},
 	// A d of no c's value (clause 4.3).
