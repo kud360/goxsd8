@@ -11,7 +11,13 @@
      unbounded, in once to loneOnly and in beside to entity, and of a held one
      in held; a content choice's alternative in picked, runs and siblings; a
      nested choice's in loneSlot and slot; and a particle of a nested type's
-     sequence in inner and innerLone, and of its choice in innerChoice. -->
+     sequence in inner and innerLone, and of its choice in innerChoice.
+     The nested types nameless and grouped hold it in are anonymous: in
+     nameless seq's is a sequence, pick's a choice, few's a held sequence and
+     that of outer's child in, a second level, a sequence; and grouped's is one
+     a group declares. top, of xs:anyType itself, has t1 and t2, each of an
+     anonymous type whose child e is of another, the b of one an xs:int and of
+     the other an xs:boolean. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:substitutions"
            targetNamespace="urn:substitutions" elementFormDefault="qualified">
   <xs:element name="h" type="xs:boolean"/>
@@ -61,6 +67,34 @@
 
   <xs:element name="e1" type="xs:boolean"/>
   <xs:element name="foo" type="xs:boolean" substitutionGroup="s:e1"/>
+
+  <xs:element name="top" type="xs:anyType"/>
+  <xs:element name="t1" substitutionGroup="s:top">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="e">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="b" type="xs:int"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="t2" substitutionGroup="s:top">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="e">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="b" type="xs:boolean"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 
   <xs:element name="once">
     <xs:complexType>
@@ -246,6 +280,69 @@
     </xs:complexType>
   </xs:element>
 
+  <xs:element name="nameless">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="seq" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element ref="s:h" maxOccurs="2"/>
+              <xs:element name="i" type="xs:int" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="pick" minOccurs="0">
+          <xs:complexType>
+            <xs:choice>
+              <xs:element ref="s:h"/>
+              <xs:element name="i" type="xs:int"/>
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="few" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence maxOccurs="2">
+              <xs:element ref="s:h"/>
+              <xs:element name="i" type="xs:int"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="outer" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="in">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element ref="s:h"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:group name="GT">
+    <xs:sequence>
+      <xs:element name="t">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element ref="s:h" maxOccurs="2"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:group>
+  <xs:element name="grouped">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:group ref="s:GT"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
   <xs:element name="beside">
     <xs:complexType>
       <xs:sequence>
@@ -259,6 +356,14 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element ref="s:wide" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="tops">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:top" maxOccurs="unbounded"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>

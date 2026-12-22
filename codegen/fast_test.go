@@ -542,7 +542,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"ref to abstract-typed element", `<xs:complexType name="A" abstract="true"><xs:sequence>` + child + `</xs:sequence></xs:complexType><xs:complexType name="M"><xs:complexContent><xs:extension base="A"/></xs:complexContent></xs:complexType><xs:element name="a" type="A"/>` + elementOnlyDecl("", `<xs:element ref="a"/>`, ""), strict.New()},
 		{"ref to union element", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:boolean xs:IDREF"/></xs:simpleType></xs:element>` + elementOnlyDecl("", `<xs:element ref="u"/>`, ""), strict.New()},
 		{"ref to nillable element", `<xs:element name="b" type="xs:boolean" nillable="true"/>` + elementOnlyDecl("", `<xs:element ref="b"/>`, ""), strict.New()},
-		{"nested empty anonymous", elementOnlyDecl("", `<xs:element name="c"><xs:complexType>`+attribute+`</xs:complexType></xs:element>`, ""), strict.New()},
 		{"nested empty ID attribute", nestedDecl(`<xs:attribute name="k" type="xs:ID"/>`), strict.New()},
 		{"nested empty IDREF attribute", nestedDecl(`<xs:attribute name="k" type="xs:IDREF"/>`), strict.New()},
 		{"nested empty assertion", nestedDecl(attribute + `<xs:assert test="true()"/>`), strict.New()},
@@ -551,7 +550,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"nested reaches itself, repeated", recursiveType + elementOnlyDecl("", `<xs:element name="r" type="T" maxOccurs="unbounded"/>`, ""), strict.New()},
 		{"nested depth 3", `<xs:complexType name="U"><xs:sequence>` + child + `</xs:sequence></xs:complexType>` + deeperType + nestedDecl(`<xs:sequence><xs:element name="v" type="V"/></xs:sequence>`), strict.New()},
 		{"nested anyType's shape depth 2", `<xs:complexType name="U" mixed="true"><xs:sequence><xs:any processContents="lax" minOccurs="0" maxOccurs="unbounded"/></xs:sequence><xs:anyAttribute processContents="lax"/></xs:complexType>` + nestedDecl(`<xs:sequence><xs:element name="u" type="U"/></xs:sequence>`), strict.New()},
-		{"nested anonymous", elementOnlyDecl("", `<xs:element name="c"><xs:complexType><xs:sequence>`+child+`</xs:sequence></xs:complexType></xs:element>`, ""), strict.New()},
 		{"nested ID leaf", nestedDecl(`<xs:sequence><xs:element name="i" type="xs:ID"/></xs:sequence>`), strict.New()},
 		{"nested IDREF leaf", nestedDecl(`<xs:sequence><xs:element name="i" type="xs:IDREF" minOccurs="0"/></xs:sequence>`), strict.New()},
 		{"nested ID attribute", nestedDecl(`<xs:sequence>` + child + `</xs:sequence><xs:attribute name="k" type="xs:ID"/>`), strict.New()},
@@ -1565,21 +1563,21 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // sits a skip wildcard; ncm's NM a mixed choice; and unt's NT a choice of two xs:boolean
 // alternatives, after c, under a unique over c. Each element from xr to xuy declines below a
 // child of a nested type: xr's XR reaches itself directly, and xm's XM1 and XM2 reach each
-// other; xa's child h is of the named type XA, whose particle c is of an anonymous type, and
-// xah's of XAH, whose particle q is of XA, so that the anonymous type is a third level. The
-// child h of each other one is of a nested type whose one particle q is of a second one:
-// xcc's a choice with an alternative of type C, a third level; xci's and xcr's holding a
-// child of xs:ID and of xs:IDREF, xui's and xur's an attribute use of either, and xbi's and
-// xbr's a choice with an alternative of either; and, under a unique, xut's a choice, and
-// xuy's an element of xs:anyType itself, which the selector descends into. Each element from
-// grc on reaches a <group ref>. grc's, in its content choice, and grs's, in a choice of its
-// content sequence, is an alternative, to the sequence group GS. grh's is to GS and occurs at
-// most twice, so held. grd's, to GS, and gre's, to the choice group GC, each follow an element
-// c, whose name their group declares, and each decline where particleTerms tests the names
-// admitted ahead of the <group ref>. gra's and that of grn's child n of NGA are the content
-// particle, to the all group GA. gro's is to a sequence of an element of an anonymous complex
-// type. grw's is to a sequence of one skip wildcard, whose <any> joins the particles of grw's
-// own sequence, so that soleWildcard finds none. gry's type YT holds, through GY, a child y of
+// other; xah's child h is of XAH, whose particle q is of XA, whose particle c is of an
+// anonymous type, a third level; and xai's and xar's child h is of an anonymous type holding
+// a child of xs:ID and of xs:IDREF. The child h of each other one is of a nested type whose
+// one particle q is of a second one: xcc's a choice with an alternative of type C, a third
+// level; xci's and xcr's holding a child of xs:ID and of xs:IDREF, xui's and xur's an
+// attribute use of either, and xbi's and xbr's a choice with an alternative of either; and,
+// under a unique, xut's a choice, and xuy's an element of xs:anyType itself, which the
+// selector descends into. Each element from grc on reaches a <group ref>. grc's, in its
+// content choice, and grs's, in a choice of its content sequence, is an alternative, to the
+// sequence group GS. grh's is to GS and occurs at most twice, so held. grd's, to GS, and
+// gre's, to the choice group GC, each follow an element c, whose name their group declares,
+// and each decline where particleTerms tests the names admitted ahead of the <group ref>.
+// gra's and that of grn's child n of NGA are the content particle, to the all group GA. grw's
+// is to a sequence of one skip wildcard, whose <any> joins the particles of grw's own
+// sequence, so that soleWildcard finds none. gry's type YT holds, through GY, a child y of
 // YT itself. Each element from gsi on reaches an <element ref> to the head of a substitution
 // group declared from sh to dm, whose Condition is one of its members': gsi's im is of xs:ID,
 // gsr's rm of xs:IDREF, gsl's lm is nillable, gsk's km carries a unique and gsz's zm is of a
@@ -1746,7 +1744,6 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="XM2"><xs:sequence><xs:element name="m" type="XM1" minOccurs="0"/></xs:sequence></xs:complexType>
   <xs:element name="xm"><xs:complexType><xs:sequence><xs:element name="m" type="XM1"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="XA"><xs:sequence><xs:element name="c"><xs:complexType><xs:sequence><xs:element name="b" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType>
-  <xs:element name="xa"><xs:complexType><xs:sequence><xs:element name="h" type="XA"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="XAH"><xs:sequence><xs:element name="q" type="XA"/></xs:sequence></xs:complexType>
   <xs:element name="xah"><xs:complexType><xs:sequence><xs:element name="h" type="XAH"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="XCCQ"><xs:choice><xs:element name="c" type="C"/><xs:element name="b" type="xs:boolean"/></xs:choice></xs:complexType>
@@ -1779,6 +1776,8 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="XUYQ"><xs:sequence><xs:element name="r" type="xs:anyType"/></xs:sequence></xs:complexType>
   <xs:complexType name="XUYH"><xs:sequence><xs:element name="q" type="XUYQ"/></xs:sequence></xs:complexType>
   <xs:element name="xuy"><xs:complexType><xs:sequence><xs:element name="h" type="XUYH"/></xs:sequence></xs:complexType><xs:unique name="i36"><xs:selector xpath="h/q/r/b"/><xs:field xpath="@k"/></xs:unique></xs:element>
+  <xs:element name="xai"><xs:complexType><xs:sequence><xs:element name="h"><xs:complexType><xs:sequence><xs:element name="i" type="xs:ID"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="xar"><xs:complexType><xs:sequence><xs:element name="h"><xs:complexType><xs:sequence><xs:element name="i" type="xs:IDREF"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType></xs:element>
   <xs:group name="GS"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:group>
   <xs:group name="GC"><xs:choice><xs:element name="c" type="xs:boolean"/><xs:element name="d" type="xs:boolean"/></xs:choice></xs:group>
   <xs:group name="GA"><xs:all><xs:element name="c" type="xs:boolean"/></xs:all></xs:group>
@@ -1790,8 +1789,6 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="gra"><xs:complexType><xs:group ref="GA"/></xs:complexType></xs:element>
   <xs:complexType name="NGA"><xs:group ref="GA"/></xs:complexType>
   <xs:element name="grn"><xs:complexType><xs:sequence><xs:element name="n" type="NGA"/></xs:sequence></xs:complexType></xs:element>
-  <xs:group name="GN"><xs:sequence><xs:element name="c"><xs:complexType><xs:sequence><xs:element name="b" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:group>
-  <xs:element name="gro"><xs:complexType><xs:sequence><xs:group ref="GN"/></xs:sequence></xs:complexType></xs:element>
   <xs:group name="GW"><xs:sequence><xs:any processContents="skip"/></xs:sequence></xs:group>
   <xs:element name="grw"><xs:complexType><xs:sequence><xs:group ref="GW"/></xs:sequence></xs:complexType></xs:element>
   <xs:group name="GY"><xs:sequence><xs:element name="y" type="YT" minOccurs="0"/></xs:sequence></xs:group>
@@ -1956,7 +1953,6 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		// elementChildOf states overflows the stack.
 		{Element: xsd.QName{Local: "xr"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "xm"}, Condition: fastdecline.NestedParticleComplex},
-		{Element: xsd.QName{Local: "xa"}, Condition: fastdecline.NestedAnonymous},
 		{Element: xsd.QName{Local: "xah"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "xcc"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "xci"}, Condition: fastdecline.NestedChildID},
@@ -1967,6 +1963,8 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "xbr"}, Condition: fastdecline.ChoiceBranchIDREF},
 		{Element: xsd.QName{Local: "xut"}, Condition: fastdecline.UniqueNestedChoiceType},
 		{Element: xsd.QName{Local: "xuy"}, Condition: fastdecline.UniqueRawContent},
+		{Element: xsd.QName{Local: "xai"}, Condition: fastdecline.NestedChildID},
+		{Element: xsd.QName{Local: "xar"}, Condition: fastdecline.NestedChildIDREF},
 		{Element: xsd.QName{Local: "grc"}, Condition: fastdecline.TermGroupRef},
 		{Element: xsd.QName{Local: "grs"}, Condition: fastdecline.TermGroupRef},
 		{Element: xsd.QName{Local: "grh"}, Condition: fastdecline.SequenceNestedHeld},
@@ -1974,7 +1972,6 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "gre"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "gra"}, Condition: fastdecline.SequenceNotSequence},
 		{Element: xsd.QName{Local: "grn"}, Condition: fastdecline.NestedContentAll},
-		{Element: xsd.QName{Local: "gro"}, Condition: fastdecline.NestedAnonymous},
 		{Element: xsd.QName{Local: "grw"}, Condition: fastdecline.TermWildcard},
 		{Element: xsd.QName{Local: "gry"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "va"}, Condition: fastdecline.AbstractDeclaration},

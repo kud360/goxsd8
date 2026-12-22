@@ -283,4 +283,207 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+
+  <!-- anons holds inline declarations of anonymous complex types, its own
+       type anonymous too: seq of a sequence of a and an optional b; bare of
+       empty content, with a required attribute use k; either of a choice,
+       the walk's sealed interface itself; few of a sequence occurring two or
+       three times, held in its struct's field; and outer, whose sequence and
+       whose choice alt each hold another, a second level. -->
+  <xs:element name="anons">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="seq" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="a" type="xs:int"/>
+              <xs:element name="b" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="bare" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="k" type="xs:boolean" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="either" minOccurs="0">
+          <xs:complexType>
+            <xs:choice>
+              <xs:element name="a" type="xs:int"/>
+              <xs:element name="b" type="xs:string"/>
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="few" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence minOccurs="2" maxOccurs="3">
+              <xs:element name="a" type="xs:int"/>
+              <xs:element name="b" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="outer" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="inner">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="a" type="xs:int"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="alt" minOccurs="0">
+          <xs:complexType>
+            <xs:choice>
+              <xs:element name="in">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="a" type="xs:int"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="b" type="xs:string"/>
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Owner is a named type declaring own, of an anonymous type: owned is of
+       Owner itself, owner holds a child of it, own then a second level, and
+       grown's anonymous type extends it by add, of an anonymous type of its
+       own. -->
+  <xs:complexType name="Owner">
+    <xs:sequence>
+      <xs:element name="own">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="a" type="xs:int"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="owned" type="n:Owner"/>
+
+  <xs:element name="owner">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="h" type="n:Owner"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="grown">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:extension base="n:Owner">
+          <xs:sequence>
+            <xs:element name="add">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="z" type="xs:boolean"/>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:extension>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Each of the next three holds an inline declaration of an anonymous
+       type, its own type anonymous too: forks as an alternative of a repeated
+       choice; prongs as one of a choice after its element c; and trios as the
+       particle of a sequence occurring two or three times. trioed holds trios
+       by <element ref>. -->
+  <xs:element name="forks">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="fork">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="a" type="xs:int"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="b" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="prongs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="xs:int"/>
+        <xs:choice>
+          <xs:element name="prong">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="a" type="xs:int"/>
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="b" type="xs:string"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="trios">
+    <xs:complexType>
+      <xs:sequence minOccurs="2" maxOccurs="3">
+        <xs:element name="trio">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="a" type="xs:int"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="trioed">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="n:trios"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- twinA and twinB each declare an x, one expanded name, of an anonymous
+       type of its own: the v of one an xs:int, of the other an xs:boolean. -->
+  <xs:element name="twinA">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="x">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="v" type="xs:int"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="twinB">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="x">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="v" type="xs:boolean"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

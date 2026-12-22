@@ -105,7 +105,6 @@ const (
 	ElementOnlyHeldChoice
 	ElementOnlyHeldID
 	ElementOnlyHeldIDREF
-	NestedAnonymous
 	NestedContentAll
 	NestedContentChoice
 	NestedChildID
@@ -303,7 +302,6 @@ var labels = [...]string{
 	ElementOnlyHeldChoice:       "elementOnlyOf: a held sequence's nested choice",
 	ElementOnlyHeldID:           "elementOnlyOf: a held sequence's child of role xs:ID",
 	ElementOnlyHeldIDREF:        "elementOnlyOf: a held sequence's child of role xs:IDREF",
-	NestedAnonymous:             "nestedChildOf: an anonymous complex type of an inline declaration",
 	NestedContentAll:            "nestedChildOf: a content particle whose term is an all",
 	NestedContentChoice:         "nestedChildOf: a content sequence's nested choice",
 	NestedChildID:               "nestedChildOf: a child of role xs:ID",

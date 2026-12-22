@@ -232,6 +232,34 @@ var innerLoneRows = []contentRow{
 	{`<t><lone>1</lone></t>`, "cvc-elt"},
 }
 
+// namelessRows are nameless' contents, sequence(seq?, pick?, few?, outer?),
+// each child of an anonymous type holding a ref to h: seq's sequence(h{1,2},
+// i?), pick's choice(h, i), few's sequence{1,2}(h, i), held, and outer's
+// sequence(in), in of the anonymous type sequence(h).
+var namelessRows = []contentRow{
+	{``, ""},
+	{`<seq><m>1</m><n>true</n><i>1</i></seq><pick><n>true</n></pick>` +
+		`<few><h>0</h><i>1</i><m>1</m><i>2</i></few><outer><in><m>0</m></in></outer>`, ""},
+	{`<pick><i>1</i></pick>`, ""},
+	{`<seq><n>false</n></seq>`, "cvc-type"},
+	{`<seq><m>1</m><n>true</n><h>1</h></seq>`, "cvc-complex-content"},
+	{`<pick><m>1</m><h>1</h></pick>`, "cvc-complex-content"},
+	{`<few><h>0</h><i>1</i><m>1</m></few>`, "cvc-complex-content"},
+	{`<few><h>0</h><i>1</i><m>1</m><i>2</i><n>true</n><i>3</i></few>`, "cvc-complex-content"},
+	{`<outer><in><n>false</n></in></outer>`, "cvc-type"},
+	{`<outer><in><h>1</h><m>1</m></in></outer>`, "cvc-complex-content"},
+	{`<outer><h>1</h></outer>`, "cvc-complex-content"},
+}
+
+// groupedRows are grouped's contents, GT's, sequence(t), t of the anonymous
+// type sequence(h{1,2}).
+var groupedRows = []contentRow{
+	{`<t><n>true</n><h>0</h></t>`, ""},
+	{`<t><n>false</n></t>`, "cvc-type"},
+	{`<t><m>1</m><n>true</n><h>1</h></t>`, "cvc-complex-content"},
+	{`<t/>`, "cvc-complex-content"},
+}
+
 // besideRows are beside's contents, sequence(e1*, foo?), foo siblings' local.
 var besideRows = []contentRow{
 	{`<foo>1</foo><e1>1</e1><foo xmlns="">7</foo>`, ""},
@@ -250,6 +278,18 @@ var blendRows = []contentRow{
 	{`<wn><b>x</b></wn>`, "cvc-type"},
 	{`<wl a="1">1</wl>`, "cvc-type"},
 	{`<wn>t<b>2</b></wn>`, "cvc-complex-type"},
+}
+
+// topsRows are tops' contents, sequence(top+), whose members t1 and t2 are
+// each of an anonymous type sequence(e), e of the anonymous type sequence(b),
+// b of xs:int under t1 and of xs:boolean under t2.
+var topsRows = []contentRow{
+	{`<t1><e><b>7</b></e></t1><t2><e><b>true</b></e></t2><top>t</top>`, ""},
+	{`<t2><e><b>0</b></e></t2><t1><e><b>0</b></e></t1>`, ""},
+	{`<t1><e><b>true</b></e></t1>`, "cvc-type"},
+	{`<t2><e><b>7</b></e></t2>`, "cvc-type"},
+	{`<t1><e/></t1>`, "cvc-complex-content"},
+	{`<t2/>`, "cvc-complex-content"},
 }
 
 // namesRows are names' contents, sequence(qh+), each value resolved under its
@@ -333,6 +373,7 @@ var (
 	chBranches   = codec.WithBranches[ChSubstitutionGroup](ChSubstitutionGroupCh{}, ChSubstitutionGroupCm{})
 	loneBranches = codec.WithBranches[LoneSubstitutionGroup]()
 	wideBranches = codec.WithBranches[WideSubstitutionGroup](WideSubstitutionGroupWide{}, WideSubstitutionGroupWl{}, WideSubstitutionGroupWn{})
+	topBranches  = codec.WithBranches[TopSubstitutionGroup](TopSubstitutionGroupTop{}, TopSubstitutionGroupT1{}, TopSubstitutionGroupT2{})
 	qhBranches   = codec.WithBranches[QhSubstitutionGroup](QhSubstitutionGroupQh{}, QhSubstitutionGroupQm{})
 	ehBranches   = codec.WithBranches[EhSubstitutionGroup](EhSubstitutionGroupEh{}, EhSubstitutionGroupEm{})
 	e1Branches   = codec.WithBranches[E1SubstitutionGroup](E1SubstitutionGroupE1{}, E1SubstitutionGroupFoo{})
@@ -359,8 +400,11 @@ var entries = []entry{
 	entryOf("inner", DecodeInner, innerRows, hBranches),
 	entryOf("innerChoice", DecodeInnerChoice, innerChoiceRows, hBranches, codec.WithBranches[PT](PTH{}, PTI{})),
 	entryOf("innerLone", DecodeInnerLone, innerLoneRows, loneBranches),
+	entryOf("nameless", DecodeNameless, namelessRows, hBranches, codec.WithBranches[Pick](PickH{}, PickI{})),
+	entryOf("grouped", DecodeGrouped, groupedRows, hBranches),
 	entryOf("beside", DecodeBeside, besideRows, e1Branches),
 	entryOf("blend", DecodeBlend, blendRows, wideBranches),
+	entryOf("tops", DecodeTops, topsRows, topBranches),
 	entryOf("names", DecodeNames, namesRows, qhBranches),
 	entryOf("entity", DecodeEntity, entityRows, ehBranches),
 }

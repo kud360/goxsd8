@@ -970,6 +970,658 @@ func DecodeDeeps(data []byte) (Deeps, error) {
 	return v, nil
 }
 
+// DecodeAnons is generated from element {urn:nested}anons declared at nested.xsd:293:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAnons(data []byte) (Anons, error) {
+	var zero, v Anons
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nested", "anons"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "seq"):
+				particle = 0
+				s, ok := decodeSeq(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Seq = &s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:nested", "bare", [2]string{"", "k"}):
+				particle = 1
+				s, ok := decodeBare(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Bare = &s
+				continue
+			case depth == 1 && particle <= 1 && admitted(n, "urn:nested", "either"):
+				particle = 2
+				s, ok := decodeEither(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Either = s
+				continue
+			case depth == 1 && particle <= 2 && admitted(n, "urn:nested", "few"):
+				particle = 3
+				s, ok := decodeFew(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Few = &s
+				continue
+			case depth == 1 && particle <= 4 && admitted(n, "urn:nested", "outer"):
+				particle = 4
+				s, ok := decodeOuter(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Outer = append(v.Outer, s)
+				continue
+			case depth == 1 && particle <= 4 && admitted(n, "urn:nested", "alt"):
+				particle = 5
+				s, ok := decodeAlt(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Alt = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeOwned is generated from element {urn:nested}owned declared at nested.xsd:372:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOwned(data []byte) (Owned, error) {
+	var zero, v Owned
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nested", "owned"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "own"):
+				particle = 0
+				s, ok := decodeOwn(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Own = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeOwner is generated from element {urn:nested}owner declared at nested.xsd:374:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOwner(data []byte) (Owner, error) {
+	var zero, v Owner
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nested", "owner"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "h"):
+				particle = 0
+				s, ok := decodeOwner2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.H = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeGrown is generated from element {urn:nested}grown declared at nested.xsd:382:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeGrown(data []byte) (Grown, error) {
+	var zero, v Grown
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nested", "grown"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "own"):
+				particle = 0
+				s, ok := decodeOwn(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Own = s
+				continue
+			case depth == 1 && particle == 0 && admitted(n, "urn:nested", "add"):
+				particle = 1
+				s, ok := decodeAdd(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Add = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 1 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeForks is generated from element {urn:nested}forks declared at nested.xsd:405:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeForks(data []byte) (Forks, error) {
+	var zero, v Forks
+	// bI holds the branch struct of the alternative at index I.
+	var b0 ForksChoiceFork
+	var b1 ForksChoiceB
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the alternative the
+	// children matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nested", "forks"):
+			case depth == 1 && admitted(n, "urn:nested", "fork"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				}
+				particle = 0
+				s, ok := decodeForksFork(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				b0.Fork = s
+				continue
+			case depth == 1 && admitted(n, "urn:nested", "b"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				}
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := parsePair2(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b1.B = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 0:
+		v.Choice = append(v.Choice, b0)
+	case 1:
+		v.Choice = append(v.Choice, b1)
+	}
+	return v, nil
+}
+
+// DecodeProngs is generated from element {urn:nested}prongs declared at nested.xsd:420:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeProngs(data []byte) (Prongs, error) {
+	var zero, v Prongs
+	// choice1 is the index of the alternative the choice at 1 holds, -1
+	// before its first child.
+	choice1 := -1
+	var c1b0 ProngsChoiceProng
+	var c1b1 ProngsChoiceB
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nested", "prongs"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "c"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:nested", "prong"):
+				choice1 = 0
+				particle = 1
+				s, ok := decodeProngsProng(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				c1b0.Prong = s
+				continue
+			case depth == 1 && particle == 0 && admitted(n, "urn:nested", "b"):
+				choice1 = 1
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.C = s
+			case 1:
+				switch choice1 {
+				case 1:
+					s, err := parsePair2(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c1b1.B = s
+				}
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, errUndecided
+	}
+	switch choice1 {
+	case 0:
+		v.Choice = c1b0
+	case 1:
+		v.Choice = c1b1
+	}
+	return v, nil
+}
+
+// DecodeTrios is generated from element {urn:nested}trios declared at nested.xsd:438:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTrios(data []byte) (Trios, error) {
+	var zero, v Trios
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence TriosSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nested", "trios"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "trio"):
+				particle = 0
+				s, ok := decodeTrio(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				occurrence.Trio = s
+				continue
+			case depth == 1 && particle >= 0 && len(v.Sequence)+1 < 3 && admitted(n, "urn:nested", "trio"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = TriosSequence{}
+				particle = 0
+				s, ok := decodeTrio(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				occurrence.Trio = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	if len(v.Sequence) < 2 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTrioed is generated from element {urn:nested}trioed declared at nested.xsd:452:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTrioed(data []byte) (Trioed, error) {
+	var zero, v Trioed
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nested", "trioed"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "trios"):
+				particle = 0
+				s, ok := decodeTrios(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Trios = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTwinA is generated from element {urn:nested}twinA declared at nested.xsd:462:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTwinA(data []byte) (TwinA, error) {
+	var zero, v TwinA
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nested", "twinA"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "x"):
+				particle = 0
+				s, ok := decodeTwinAX(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.X = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTwinB is generated from element {urn:nested}twinB declared at nested.xsd:476:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTwinB(data []byte) (TwinB, error) {
+	var zero, v TwinB
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nested", "twinB"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "x"):
+				particle = 0
+				s, ok := decodeTwinBX(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.X = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseComplexTest is the function an Emitter writes for uint16.
 func parseComplexTest(lexical []byte) (uint16, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -2362,6 +3014,987 @@ func decodeHostAlt(r *xmltree.Reader, n *xmltree.StartElement) (HostAlt, bool) {
 	return v, true
 }
 
+// decodeSeq decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Seq nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Seq, for an element it does not decide, its
+// caller then reading r no further.
+func decodeSeq(r *xmltree.Reader, n *xmltree.StartElement) (Seq, bool) {
+	var zero, v Seq
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:nested", "b"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			case 1:
+				s, err := parsePair2(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeBare decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Bare nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Bare, for an element it does not decide, its
+// caller then reading r no further.
+func decodeBare(r *xmltree.Reader, n *xmltree.StartElement) (Bare, bool) {
+	var zero, v Bare
+	// hasF is true once an attribute matched the required use of the
+	// field F (cvc-complex-type clause 3).
+	var hasK bool
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "k"}:
+			s, err := decodePairK([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.K = s
+			hasK = true
+		}
+	}
+	if !hasK {
+		return zero, false
+	}
+	for {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			if n.Data() != "" {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			return v, true
+		}
+	}
+}
+
+// decodeEither decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Either nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Either, for an element it does not
+// decide, its caller then reading r no further.
+func decodeEither(r *xmltree.Reader, n *xmltree.StartElement) (Either, bool) {
+	var zero, v Either
+	// bI holds the branch struct of the alternative at index I.
+	var b0 EitherA
+	var b1 EitherB
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the alternative the
+	// children matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "a"):
+				particle = 0
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "b"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairA(content)
+				if err != nil {
+					return zero, false
+				}
+				b0.A = s
+			case 1:
+				s, err := parsePair2(content)
+				if err != nil {
+					return zero, false
+				}
+				b1.B = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 0:
+		v = b0
+	case 1:
+		v = b1
+	}
+	return v, true
+}
+
+// decodeFew decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Few nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Few, for an element it does not decide, its
+// caller then reading r no further.
+func decodeFew(r *xmltree.Reader, n *xmltree.StartElement) (Few, bool) {
+	var zero, v Few
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence FewSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:nested", "b"):
+				particle = 1
+			case depth == 1 && particle >= 0 && len(v.Sequence)+1 < 3 && admitted(n, "urn:nested", "a"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = FewSequence{}
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairA(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.A = s
+			case 1:
+				s, err := parsePair2(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.B = &s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	if len(v.Sequence) < 2 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeInner decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Inner nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Inner, for an element it does not
+// decide, its caller then reading r no further.
+func decodeInner(r *xmltree.Reader, n *xmltree.StartElement) (Inner, bool) {
+	var zero, v Inner
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeOuter decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Outer nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Outer, for an element it does not
+// decide, its caller then reading r no further.
+func decodeOuter(r *xmltree.Reader, n *xmltree.StartElement) (Outer, bool) {
+	var zero, v Outer
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "inner"):
+				particle = 0
+				s, ok := decodeInner(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.Inner = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeAnonsAltIn decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type AnonsAltIn nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero AnonsAltIn, for an element
+// it does not decide, its caller then reading r no further.
+func decodeAnonsAltIn(r *xmltree.Reader, n *xmltree.StartElement) (AnonsAltIn, bool) {
+	var zero, v AnonsAltIn
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeAlt decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Alt nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Alt, for an element it does not decide, its
+// caller then reading r no further.
+func decodeAlt(r *xmltree.Reader, n *xmltree.StartElement) (Alt, bool) {
+	var zero, v Alt
+	// bI holds the branch struct of the alternative at index I.
+	var b0 AltIn
+	var b1 AltB
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the alternative the
+	// children matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "in"):
+				particle = 0
+				s, ok := decodeAnonsAltIn(r, n)
+				if !ok {
+					return zero, false
+				}
+				b0.In = s
+				continue
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "b"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := parsePair2(content)
+				if err != nil {
+					return zero, false
+				}
+				b1.B = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 0:
+		v = b0
+	case 1:
+		v = b1
+	}
+	return v, true
+}
+
+// decodeOwn decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Own nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Own, for an element it does not decide, its
+// caller then reading r no further.
+func decodeOwn(r *xmltree.Reader, n *xmltree.StartElement) (Own, bool) {
+	var zero, v Own
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeOwner2 decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Owner2 nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Owner2, for an element it does not
+// decide, its caller then reading r no further.
+func decodeOwner2(r *xmltree.Reader, n *xmltree.StartElement) (Owner2, bool) {
+	var zero, v Owner2
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "own"):
+				particle = 0
+				s, ok := decodeOwn(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.Own = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeAdd decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Add nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Add, for an element it does not decide, its
+// caller then reading r no further.
+func decodeAdd(r *xmltree.Reader, n *xmltree.StartElement) (Add, bool) {
+	var zero, v Add
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "z"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairK(content)
+				if err != nil {
+					return zero, false
+				}
+				v.Z = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeForksFork decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type ForksFork nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero ForksFork, for an element it
+// does not decide, its caller then reading r no further.
+func decodeForksFork(r *xmltree.Reader, n *xmltree.StartElement) (ForksFork, bool) {
+	var zero, v ForksFork
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeProngsProng decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type ProngsProng nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero ProngsProng, for an element
+// it does not decide, its caller then reading r no further.
+func decodeProngsProng(r *xmltree.Reader, n *xmltree.StartElement) (ProngsProng, bool) {
+	var zero, v ProngsProng
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeTrio decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Trio nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Trio, for an element it does not decide, its
+// caller then reading r no further.
+func decodeTrio(r *xmltree.Reader, n *xmltree.StartElement) (Trio, bool) {
+	var zero, v Trio
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "a"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeTrios decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Trios nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Trios, for an element it does not
+// decide, its caller then reading r no further.
+func decodeTrios(r *xmltree.Reader, n *xmltree.StartElement) (Trios, bool) {
+	var zero, v Trios
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence TriosSequence
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "trio"):
+				particle = 0
+				s, ok := decodeTrio(r, n)
+				if !ok {
+					return zero, false
+				}
+				occurrence.Trio = s
+				continue
+			case depth == 1 && particle >= 0 && len(v.Sequence)+1 < 3 && admitted(n, "urn:nested", "trio"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = TriosSequence{}
+				particle = 0
+				s, ok := decodeTrio(r, n)
+				if !ok {
+					return zero, false
+				}
+				occurrence.Trio = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	if len(v.Sequence) < 2 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeTwinAX decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type TwinAX nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero TwinAX, for an element it does not
+// decide, its caller then reading r no further.
+func decodeTwinAX(r *xmltree.Reader, n *xmltree.StartElement) (TwinAX, bool) {
+	var zero, v TwinAX
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "v"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.V = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeTwinBX decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type TwinBX nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero TwinBX, for an element it does not
+// decide, its caller then reading r no further.
+func decodeTwinBX(r *xmltree.Reader, n *xmltree.StartElement) (TwinBX, bool) {
+	var zero, v TwinBX
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nested", "v"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodePairK(content)
+				if err != nil {
+					return zero, false
+				}
+				v.V = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -2531,7 +4164,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:nested", "complexTest"}, {"urn:nested", "simpleTest"}, {"urn:nested", "root"}, {"urn:nested", "pairs"}, {"urn:nested", "head"}, {"urn:nested", "m"}, {"urn:nested", "heads"}, {"urn:nested", "mark"}, {"urn:nested", "regexes"}, {"urn:nested", "opens"}, {"urn:nested", "picks"}, {"urn:nested", "alts"}, {"urn:nested", "slots"}, {"urn:nested", "deeps"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:nested", "complexTest"}, {"urn:nested", "simpleTest"}, {"urn:nested", "root"}, {"urn:nested", "pairs"}, {"urn:nested", "head"}, {"urn:nested", "m"}, {"urn:nested", "heads"}, {"urn:nested", "mark"}, {"urn:nested", "regexes"}, {"urn:nested", "opens"}, {"urn:nested", "picks"}, {"urn:nested", "alts"}, {"urn:nested", "slots"}, {"urn:nested", "deeps"}, {"urn:nested", "anons"}, {"urn:nested", "owned"}, {"urn:nested", "owner"}, {"urn:nested", "grown"}, {"urn:nested", "forks"}, {"urn:nested", "prongs"}, {"urn:nested", "trios"}, {"urn:nested", "trioed"}, {"urn:nested", "twinA"}, {"urn:nested", "twinB"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)

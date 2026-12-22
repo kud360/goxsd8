@@ -1240,10 +1240,10 @@
 // declaration's own type has the nested type, another nested type, so nesting goes two levels
 // deep and a complex type that reaches itself is never one, no leaf of whose particles or
 // attribute uses is or derives from xs:ID or xs:IDREF, and which is the type of the top-level
-// declaration an <element ref> names, or of a member of the group of the head it names, or a
-// named type: the anonymous complex type of an inline declaration is never one, and neither is
-// one whose term is an all. A DecodeN decodes each child of a nested type by that type's own
-// function, which the fast file holds once however many DecodeN entries call it.
+// declaration an <element ref> names, or of a member of the group of the head it names, or an
+// inline declaration's, named or anonymous (cvc-elt clause 5.2.1, cvc-type clause 3.2); one
+// whose term is an all is never one. A DecodeN decodes each child of a nested type by that type's
+// own function, which the fast file holds once however many DecodeN entries call it.
 //
 // An element of xs:anyType itself, a particle of the declaration's own type or of a nested type,
 // inline or by <element ref>, or a member of one, is held raw as "# xs:anyType" states, as
