@@ -15,7 +15,17 @@
      one occurring one or more times over the emptiable alternative a; optr a
      choice occurring at most once over the repeated alternative a; and mixed
      a repeated choice of the nested pair, of Pair, beside the leaf a and r, of
-     xs:anyType itself. -->
+     xs:anyType itself. skipped to eitherw each hold a choice under an
+     attribute wildcard, beside an optional attribute use k of xs:int, which
+     the wildcard admits too, mark, of xs:int, the one top-level attribute
+     declaration: skipped's a skip one of the
+     no-namespace and urn:other names, over the one alternative a; matched's a
+     strict one of any name; optw's and manyw's a lax one, on a choice
+     occurring at most once and any number of times; bagw's child open the
+     nested type Open, matched's shape, its opens the nested OpenMany, a lax
+     one on a choice occurring one or more times, and its mid the nested Mid,
+     whose own child is an Open; and eitherw's alternatives are of Open and
+     OpenMany. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:c="urn:choices"
            targetNamespace="urn:choices" elementFormDefault="qualified">
   <xs:element name="pickA" type="xs:boolean"/>
@@ -143,6 +153,94 @@
         <xs:element name="pair" type="c:Pair"/>
         <xs:element name="a" type="xs:string"/>
         <xs:element name="r" type="xs:anyType"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:attribute name="mark" type="xs:int"/>
+
+  <xs:element name="skipped">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:string"/>
+      </xs:choice>
+      <xs:attribute name="k" type="xs:int"/>
+      <xs:anyAttribute namespace="##local urn:other" processContents="skip"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="matched">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:int"/>
+      </xs:choice>
+      <xs:attribute name="k" type="xs:int"/>
+      <xs:anyAttribute processContents="strict"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="optw">
+    <xs:complexType>
+      <xs:choice minOccurs="0">
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:int"/>
+      </xs:choice>
+      <xs:attribute name="k" type="xs:int"/>
+      <xs:anyAttribute processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="manyw">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:int"/>
+      </xs:choice>
+      <xs:attribute name="k" type="xs:int"/>
+      <xs:anyAttribute processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="Open">
+    <xs:choice>
+      <xs:element name="a" type="xs:string"/>
+      <xs:element name="b" type="xs:int"/>
+    </xs:choice>
+    <xs:attribute name="k" type="xs:int"/>
+    <xs:anyAttribute processContents="strict"/>
+  </xs:complexType>
+
+  <xs:complexType name="OpenMany">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="a" type="xs:string"/>
+      <xs:element name="b" type="xs:int"/>
+    </xs:choice>
+    <xs:attribute name="k" type="xs:int"/>
+    <xs:anyAttribute processContents="lax"/>
+  </xs:complexType>
+
+  <xs:complexType name="Mid">
+    <xs:sequence>
+      <xs:element name="open" type="c:Open"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="bagw">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="open" type="c:Open" minOccurs="0"/>
+        <xs:element name="opens" type="c:OpenMany" minOccurs="0"/>
+        <xs:element name="mid" type="c:Mid" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="eitherw">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="open" type="c:Open"/>
+        <xs:element name="opens" type="c:OpenMany"/>
       </xs:choice>
     </xs:complexType>
   </xs:element>
