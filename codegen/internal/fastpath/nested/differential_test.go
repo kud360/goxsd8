@@ -357,6 +357,148 @@ var deepsRows = []contentRow{
 // deepsValid and deepsInvalid are deepsRows' valid and invalid contents.
 const deepsValid, deepsInvalid = 14, 18
 
+// anonsRows are anons' contents, seq? bare? either? few? outer* alt?, each an
+// inline declaration of an anonymous complex type, in an anonymous one, whose
+// local validity cvc-complex-type decides as it decides a named type's: seq of
+// a{1,1} b?; bare of empty content with the required attribute use k; either
+// of the choice a | b, held bare as its sealed interface; few of a b?
+// occurring {2,3}, held as []FewSequence; outer of inner{1,1}, of a{1,1}, and
+// alt of in | b, in of a{1,1}, inner and in each of an anonymous type at the
+// second level.
+var anonsRows = []contentRow{
+	{``, ""},
+	{`<seq><a>1</a></seq>`, ""},
+	{`<seq><a>1</a><b>x</b></seq>`, ""},
+	{`<bare k="1"/>`, ""},
+	{`<either><a>1</a></either>`, ""},
+	{`<either><b>x</b></either>`, ""},
+	{`<few><a>1</a><b>x</b><a>2</a></few>`, ""},
+	{`<few><a>1</a><a>2</a><a>3</a></few>`, ""},
+	{`<outer><inner><a>1</a></inner></outer><outer><inner><a>2</a></inner></outer>`, ""},
+	{`<alt><in><a>1</a></in></alt>`, ""},
+	{`<alt><b>x</b></alt>`, ""},
+	{`<seq><b>x</b></seq>`, "cvc-complex-content"},
+	{`<seq><a>x</a></seq>`, "cvc-type"},
+	{`<seq>x<a>1</a></seq>`, "cvc-complex-type"},
+	// k absent (cvc-complex-type clause 3), and character data in empty
+	// content (clause 1.1).
+	{`<bare/>`, "cvc-complex-type"},
+	{`<bare k="1">x</bare>`, "cvc-complex-type"},
+	{`<either><a>1</a><b>x</b></either>`, "cvc-complex-content"},
+	{`<either/>`, "cvc-complex-content"},
+	// One occurrence of few's sequence, below its {min occurs}, and four,
+	// above its {max occurs}.
+	{`<few><a>1</a></few>`, "cvc-complex-content"},
+	{`<few><a>1</a><a>2</a><a>3</a><a>4</a></few>`, "cvc-complex-content"},
+	{`<outer/>`, "cvc-complex-content"},
+	{`<outer><inner/></outer>`, "cvc-complex-content"},
+	{`<alt><in><a>x</a></in></alt>`, "cvc-type"},
+	{`<alt><in/></alt>`, "cvc-complex-content"},
+}
+
+// anonsValid and anonsInvalid are anonsRows' valid and invalid contents.
+const anonsValid, anonsInvalid = 11, 13
+
+// ownedRows are owned's contents, own{1,1}, of the anonymous type, a{1,1}, of
+// a local declaration of the named type Owner.
+var ownedRows = []contentRow{
+	{`<own><a>1</a></own>`, ""},
+	{`<own/>`, "cvc-complex-content"},
+	{`<own><a>x</a></own>`, "cvc-type"},
+}
+
+// ownedValid and ownedInvalid are ownedRows' valid and invalid contents.
+const ownedValid, ownedInvalid = 1, 2
+
+// ownerRows are owner's contents, h{1,1} of Owner, whose own is so a second
+// level.
+var ownerRows = []contentRow{
+	{`<h><own><a>1</a></own></h>`, ""},
+	{`<h><own/></h>`, "cvc-complex-content"},
+}
+
+// ownerValid and ownerInvalid are ownerRows' valid and invalid contents.
+const ownerValid, ownerInvalid = 1, 1
+
+// grownRows are grown's contents, own add: own inherited from Owner, whose
+// struct every type extending Owner shares, and add grown's own, of an
+// anonymous type of z{1,1}, an xs:boolean.
+var grownRows = []contentRow{
+	{`<own><a>1</a></own><add><z>true</z></add>`, ""},
+	{`<own><a>true</a></own><add><z>true</z></add>`, "cvc-type"},
+	{`<own><a>1</a></own><add><z>x</z></add>`, "cvc-type"},
+	{`<own><a>1</a></own><add/>`, "cvc-complex-content"},
+}
+
+// grownValid and grownInvalid are grownRows' valid and invalid contents.
+const grownValid, grownInvalid = 1, 3
+
+// forksRows are forks' contents, (fork | b)+, fork of an anonymous type of
+// a{1,1}.
+var forksRows = []contentRow{
+	{`<fork><a>1</a></fork><b>x</b><fork><a>2</a></fork>`, ""},
+	{`<fork/>`, "cvc-complex-content"},
+	{`<b>x</b><fork><a>x</a></fork>`, "cvc-type"},
+}
+
+// forksValid and forksInvalid are forksRows' valid and invalid contents.
+const forksValid, forksInvalid = 1, 2
+
+// prongsRows are prongs' contents, c (prong | b), prong of an anonymous type
+// of a{1,1}.
+var prongsRows = []contentRow{
+	{`<c>1</c><prong><a>2</a></prong>`, ""},
+	{`<c>1</c><b>x</b>`, ""},
+	{`<c>1</c><prong/>`, "cvc-complex-content"},
+}
+
+// prongsValid and prongsInvalid are prongsRows' valid and invalid contents.
+const prongsValid, prongsInvalid = 2, 1
+
+// triosRows are trios' contents, trio occurring {2,3} as the one particle of
+// its content sequence, of an anonymous type of a{1,1}.
+var triosRows = []contentRow{
+	{`<trio><a>1</a></trio><trio><a>2</a></trio>`, ""},
+	{`<trio><a>1</a></trio>`, "cvc-complex-content"},
+	{`<trio><a>1</a></trio><trio/>`, "cvc-complex-content"},
+}
+
+// triosValid and triosInvalid are triosRows' valid and invalid contents.
+const triosValid, triosInvalid = 1, 2
+
+// trioedRows are trioed's contents, trios{1,1} by <element ref>, its trio a
+// second level.
+var trioedRows = []contentRow{
+	{`<trios><trio><a>1</a></trio><trio><a>2</a></trio></trios>`, ""},
+	{`<trios><trio><a>1</a></trio></trios>`, "cvc-complex-content"},
+	{`<trios><trio><a>1</a></trio><trio/></trios>`, "cvc-complex-content"},
+}
+
+// trioedValid and trioedInvalid are trioedRows' valid and invalid contents.
+const trioedValid, trioedInvalid = 1, 2
+
+// twinARows and twinBRows are twinA's and twinB's contents, each x{1,1}, of
+// one expanded name and an anonymous type of its own, v{1,1} an xs:int in
+// twinA's and an xs:boolean in twinB's. They fail, Generate returning an
+// error, where nestedChildOf reads a nested type's struct by its
+// declaration's name without its path from the top-level element.
+var twinARows = []contentRow{
+	{`<x><v>7</v></x>`, ""},
+	{`<x><v>true</v></x>`, "cvc-type"},
+}
+
+// twinAValid and twinAInvalid are twinARows' valid and invalid contents.
+const twinAValid, twinAInvalid = 1, 1
+
+// twinBRows are twinB's contents, as twinARows' comment states.
+var twinBRows = []contentRow{
+	{`<x><v>true</v></x>`, ""},
+	{`<x><v>7</v></x>`, "cvc-type"},
+}
+
+// twinBValid and twinBInvalid are twinBRows' valid and invalid contents.
+const twinBValid, twinBInvalid = 1, 1
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -418,8 +560,7 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []content
 	}}
 }
 
-// entries are the nine entries of element-only content, in nested.xsd's
-// order.
+// entries are the entries of element-only content, in nested.xsd's order.
 var entries = []entry{
 	entryOf("root", DecodeRoot, rootRows, rootValid, rootInvalid),
 	entryOf("pairs", DecodePairs, pairsRows, pairsValid, pairsInvalid),
@@ -430,6 +571,16 @@ var entries = []entry{
 	entryOf("alts", DecodeAlts, altsRows, altsValid, altsInvalid, codec.WithBranches[Alts](AltsPick{}, AltsMaybe{}), codec.WithBranches[Pick](PickA{}, PickB{}), codec.WithBranches[MaybeChoice](MaybeChoiceA{}, MaybeChoiceB{})),
 	entryOf("slots", DecodeSlots, slotsRows, slotsValid, slotsInvalid, codec.WithBranches[SlotsChoice](SlotsChoicePick{}, SlotsChoiceMaybe{}), codec.WithBranches[Pick](PickA{}, PickB{}), codec.WithBranches[MaybeChoice](MaybeChoiceA{}, MaybeChoiceB{})),
 	entryOf("deeps", DecodeDeeps, deepsRows, deepsValid, deepsInvalid, codec.WithBranches[HostAlt](HostAltIn{}, HostAltOpen{}, HostAltMaybe{}, HostAltRaw{}), codec.WithBranches[Pick](PickA{}, PickB{}), codec.WithBranches[MaybeChoice](MaybeChoiceA{}, MaybeChoiceB{}), codec.WithBranches[Raw](RawR{}, RawA{})),
+	entryOf("anons", DecodeAnons, anonsRows, anonsValid, anonsInvalid, codec.WithBranches[Either](EitherA{}, EitherB{}), codec.WithBranches[Alt](AltIn{}, AltB{})),
+	entryOf("owned", DecodeOwned, ownedRows, ownedValid, ownedInvalid),
+	entryOf("owner", DecodeOwner, ownerRows, ownerValid, ownerInvalid),
+	entryOf("grown", DecodeGrown, grownRows, grownValid, grownInvalid),
+	entryOf("forks", DecodeForks, forksRows, forksValid, forksInvalid, codec.WithBranches[ForksChoice](ForksChoiceFork{}, ForksChoiceB{})),
+	entryOf("prongs", DecodeProngs, prongsRows, prongsValid, prongsInvalid, codec.WithBranches[ProngsChoice](ProngsChoiceProng{}, ProngsChoiceB{})),
+	entryOf("trios", DecodeTrios, triosRows, triosValid, triosInvalid),
+	entryOf("trioed", DecodeTrioed, trioedRows, trioedValid, trioedInvalid),
+	entryOf("twinA", DecodeTwinA, twinARows, twinAValid, twinAInvalid),
+	entryOf("twinB", DecodeTwinB, twinBRows, twinBValid, twinBInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

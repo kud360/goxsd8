@@ -5664,6 +5664,7 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 			content = root
 		}
 	case xsd.ComplexType:
+		nested := structScope(scope{}, decl, t)
 		_, empty := t.ContentType().(xsd.EmptyContent)
 		_, _, wildcard := soleWildcard(t)
 		_, choice := choiceGroup(t)
@@ -5675,10 +5676,10 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 		case choice:
 			var branches []choiceBranch
 			var held *heldChoice
-			branches, held, c, err = choiceContentOf(e, t, b, name, e.elements[decl.Name()].sealed, e.elementChildOf)
+			branches, held, c, err = choiceContentOf(e, nested, t, b, name, e.elements[decl.Name()].sealed, e.elementChildOf)
 			content = choiceContent{branches: branches, held: held}
 		default:
-			content, c, err = e.elementOnlyOf(t, b, name)
+			content, c, err = e.elementOnlyOf(nested, t, b, name)
 		}
 	}
 	if err != nil {
@@ -7329,28 +7330,28 @@ func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b
 }
 
 // elementOnlyOf returns the elementOnly of t, the governing type of the
-// top-level element declaration whose type the walk named name, where
-// sequenceOf admits t's content and claimedUses its {attribute uses} under b,
-// its wildcard claimedUses' attributeWildcard: each sequenceTerm the
-// elementChild elementChildOf gives it, each field the one body claimed for
-// it, its Go type the one goshape.ParticleShape gives the particle's
-// occurrence over the Go type elementChildOf gives; and each choiceTerm a
-// choiceSlot, its field N's field at its position, read from the walk's record
-// of N in e.decls, whose Go type is the choice's sealed interface, and its
-// branches those branchesOf gives that interface's alternatives, its content a
-// splicedSequence of them. Where sequenceOf gives an occurrence, its content is
-// a heldSequence of the heldOccurrence heldOf gives, whose uses and wildcard
-// are N's, a choiceTerm is declined on ElementOnlyHeldChoice, since a
-// heldSequence's children are elementChild values, its source argued over
-// element particles alone, the particles' fields are S's, and a leafChild of
-// role idIdentity or idrefIdentity is declined on ElementOnlyHeldID or
-// ElementOnlyHeldIDREF, since idrefTest reads N's fields alone. One particle
-// or attribute use declined means no elementOnly. Its error is heldOf's, a
-// spliced sequence's N whose walk record has no field at a choiceTerm's
-// position, which the walk's own shape rules out, or declFields' or
-// branchesOf's. contentTerm is a closed sum, so the switch and the assertion
-// are STYLE T2's sealed-sum exception.
-func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string) (elementOnly, fastdecline.Condition, error) {
+// top-level element declaration whose type the walk named name and whose
+// struct's scope is parent (structScope), where sequenceOf admits t's content
+// and claimedUses its {attribute uses} under b, its wildcard claimedUses'
+// attributeWildcard: each sequenceTerm the elementChild elementChildOf gives
+// it, each field the one body claimed for it, its Go type the one
+// goshape.ParticleShape gives the particle's occurrence over the Go type
+// elementChildOf gives; and each choiceTerm a choiceSlot, its field N's field
+// at its position, read from the walk's record of N in e.decls, whose Go type
+// is the choice's sealed interface, and its branches those branchesOf gives
+// that interface's alternatives, its content a splicedSequence of them. Where
+// sequenceOf gives an occurrence, its content is a heldSequence of the
+// heldOccurrence heldOf gives, whose uses and wildcard are N's, a choiceTerm is
+// declined on ElementOnlyHeldChoice, since a heldSequence's children are
+// elementChild values, its source argued over element particles alone, the
+// particles' fields are S's, and a leafChild of role idIdentity or
+// idrefIdentity is declined on ElementOnlyHeldID or ElementOnlyHeldIDREF, since
+// idrefTest reads N's fields alone. One particle or attribute use declined
+// means no elementOnly. Its error is heldOf's, a spliced sequence's N whose
+// walk record has no field at a choiceTerm's position, which the walk's own
+// shape rules out, or declFields' or branchesOf's. contentTerm is a closed sum,
+// so the switch and the assertion are STYLE T2's sealed-sum exception.
+func (e *emitter) elementOnlyOf(parent scope, t xsd.ComplexType, b value.Backend, name string) (elementOnly, fastdecline.Condition, error) {
 	terms, held, c, err := e.sequenceOf(t)
 	if err != nil || c != 0 {
 		return elementOnly{}, c, err
@@ -7366,14 +7367,14 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 					return elementOnly{}, 0, fmt.Errorf("element-only type %s: the walk emitted no field holding its nested choice", name)
 				}
 				ifc := e.decls[i].fields[len(want)].goType
-				branches, c, err := branchesOf(e, name, ifc, s.alternatives, b, e.elementChildOf)
+				branches, c, err := branchesOf(e, parent, name, ifc, s.alternatives, b, e.elementChildOf)
 				if err != nil || c != 0 {
 					return elementOnly{}, c, err
 				}
 				children = append(children, choiceSlot{branches: branches, emptiable: s.emptiable})
 				want = append(want, ifc)
 			case sequenceTerm:
-				child, goType, c, err := e.elementChildOf(s, b)
+				child, goType, c, err := e.elementChildOf(parent, s, b)
 				if err != nil || c != 0 {
 					return elementOnly{}, c, err
 				}
@@ -7396,7 +7397,7 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 		if !isElement {
 			return elementOnly{}, fastdecline.ElementOnlyHeldChoice, nil
 		}
-		child, goType, c, err := e.elementChildOf(s, b)
+		child, goType, c, err := e.elementChildOf(parent, s, b)
 		if err != nil || c != 0 {
 			return elementOnly{}, c, err
 		}
@@ -7450,42 +7451,45 @@ func (e *emitter) heldOf(t xsd.ComplexType, b value.Backend, name string, occurs
 	return h, uses, wildcard, sequence, 0, nil
 }
 
-// childFunc gives a particle s of one content, under b, the elementChild that
-// particle is, as childWithin states it; which of the functions of its shape a
-// content's particles are given by fixes how deep their nested types may nest.
-type childFunc func(s sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error)
+// childFunc gives a particle s of one content, in the struct whose scope is
+// parent, under b, the elementChild that particle is, as childWithin states
+// it; which of the functions of its shape a content's particles are given by
+// fixes how deep their nested types may nest.
+type childFunc func(parent scope, s sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error)
 
 // elementChildOf gives childWithin's answer for s, a particle of a document
-// element's own type: a nestedChild's own particles are nestedParticleOf's.
-// elementChildOf, nestedParticleOf and innerParticleOf are the chain that
-// bounds nesting to the depth the package doc's "# The Emitter seam"
-// states: none of the three reaches itself, so a type that reaches itself ends
-// at innerParticleOf's decline unless an earlier test declines it.
-func (e *emitter) elementChildOf(s sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
-	return e.childWithin(s, b, e.nestedParticleOf)
+// element's own type, whose struct's scope is parent: a nestedChild's own
+// particles are nestedParticleOf's. elementChildOf, nestedParticleOf and
+// innerParticleOf are the chain that bounds nesting to the depth the package
+// doc's "# The Emitter seam" states: none of the three reaches itself, so a
+// type that reaches itself ends at innerParticleOf's decline unless an earlier
+// test declines it.
+func (e *emitter) elementChildOf(parent scope, s sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
+	return e.childWithin(parent, s, b, e.nestedParticleOf)
 }
 
 // nestedParticleOf gives childWithin's answer for s, a particle of the type of
-// a particle of a document element's own type: a nestedChild's own particles
-// are innerParticleOf's.
-func (e *emitter) nestedParticleOf(s sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
-	return e.childWithin(s, b, e.innerParticleOf)
+// a particle of a document element's own type, parent the scope of that
+// nested type's struct: a nestedChild's own particles are innerParticleOf's.
+func (e *emitter) nestedParticleOf(parent scope, s sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
+	return e.childWithin(parent, s, b, e.innerParticleOf)
 }
 
-// childWithin returns the elementChild of s, its field unset, and the Go type
-// each value its field holds is of, and the zero Condition: an anyTypeChild
-// where s's governing type is xs:anyType itself, inline or by <element ref>,
-// its goType; a nestedChild where that type is any other complex type and
-// nestedChildOf admits it, its own particles given by particleOf, with the
-// emittedType nestedChildOf gives; and otherwise what simpleChildOf gives s;
-// for any other s, the Condition the one it calls declines s on.
-func (e *emitter) childWithin(s sequenceTerm, b value.Backend, particleOf childFunc) (elementChild, emittedType, fastdecline.Condition, error) {
+// childWithin returns the elementChild of s, a particle in the struct whose
+// scope is parent, its field unset, and the Go type each value its field holds
+// is of, and the zero Condition: an anyTypeChild where s's governing type is
+// xs:anyType itself, inline or by <element ref>, its goType; a nestedChild
+// where that type is any other complex type and nestedChildOf admits it, its
+// own particles given by particleOf, with the emittedType nestedChildOf gives;
+// and otherwise what simpleChildOf gives s; for any other s, the Condition the
+// one it calls declines s on.
+func (e *emitter) childWithin(parent scope, s sequenceTerm, b value.Backend, particleOf childFunc) (elementChild, emittedType, fastdecline.Condition, error) {
 	if goshape.AnyTypeItself(s.td) {
 		raw := e.anyTypeChildOf(s)
 		return raw, emittedType{name: raw.goType}, 0, nil
 	}
 	if nt, isComplex := s.td.(xsd.ComplexType); isComplex {
-		nested, typ, c, err := e.nestedChildOf(s, nt, b, particleOf)
+		nested, typ, c, err := e.nestedChildOf(parent, s, nt, b, particleOf)
 		if err != nil || c != 0 {
 			return nil, emittedType{}, c, err
 		}
@@ -7534,46 +7538,41 @@ func (e *emitter) anyTypeChildOf(s sequenceTerm) anyTypeChild {
 	return child
 }
 
-// nestedChildOf returns the nestedChild of s, a particle whose governing type is t, a complex type, its
-// field unset, the emittedType the walk recorded for t, which carries whether it is a choice's sealed
-// interface (goshape.ChoiceRoot), and the zero Condition, where the package doc's "# The Emitter seam"
-// admits t for a nested child: its type's name read from the walk's own record, e.elements for an
-// <element ref> particle's top-level declaration and e.emitted at structScope's key for a named t of an
-// inline declaration; a nestedEmpty where t's content is empty ({variety} empty) and claimedUses admits its
-// {attribute uses} under b, its wildcard the attributeWildcard claimedUses gives; a nestedChoice where t's
-// content particle's term is an inline choice (contentGroup) and choiceContentOf admits t over
-// particleOf, sealed where the walk's record is, its branches and heldChoice choiceContentOf's;
-// a decline on NestedContentAll where that term is an all, which no nested type's decode function
-// reads; and otherwise a nestedContent where sequenceOf admits t's content and gives no choiceTerm,
-// declining one on NestedContentChoice, since an elementChild is never a choiceSlot, each of its
-// particles the elementChild particleOf gives it, and nestedFields admits its {attribute uses}
-// under b, its wildcard the attributeWildcard nestedFields gives, its held the heldOccurrence
-// nestedFields gives where sequenceOf gives an occurrence, the particles' fields then S's; and, of any of
-// them, no member of role idIdentity or idrefIdentity, the uses tested once after every arm, since
-// idrefTest reads a document element's fields alone. The term is read before mixed and {open content},
-// as fastFunction reads a document element's, so a mixed choice declines on choiceOf's ChoiceMixed, a
-// mixed all on NestedContentAll. particleOf alone decides whether a particle of t or an alternative of
-// its choice may be a nestedChild in its turn, so how deep nesting goes is the caller's to bound.
-// The content type and the model group term are closed sums, so the assertions are STYLE T2's
+// nestedChildOf returns the nestedChild of s, a particle in the struct whose scope is parent, whose
+// governing type is t, a complex type, named or anonymous, its field unset, the emittedType the walk
+// recorded for t, which carries whether it is a choice's sealed interface (goshape.ChoiceRoot), and the
+// zero Condition, where the package doc's "# The Emitter seam" admits t for a nested child: its type's
+// name read from the walk's own record, e.elements for an <element ref> particle's top-level declaration,
+// and, for an inline declaration, e.emitted at the key of structScope's scope for t under parent, the
+// path the walk named t's struct by (nestedType); a nestedEmpty where t's content is empty ({variety}
+// empty) and claimedUses admits its {attribute uses} under b, its wildcard the attributeWildcard
+// claimedUses gives; a nestedChoice where t's content particle's term is an inline choice (contentGroup)
+// and choiceContentOf admits t over particleOf, sealed where the walk's record is, its branches and
+// heldChoice choiceContentOf's; a decline on NestedContentAll where that term is an all, which no nested
+// type's decode function reads; and otherwise a nestedContent where sequenceOf admits t's content and
+// gives no choiceTerm, declining one on NestedContentChoice, since an elementChild is never a choiceSlot,
+// each of its particles the elementChild particleOf gives it in the scope of t's struct, and nestedFields
+// admits its {attribute uses} under b, its wildcard the attributeWildcard nestedFields gives, its held
+// the heldOccurrence nestedFields gives where sequenceOf gives an occurrence, the particles' fields then
+// S's; and, of any of them, no member of role idIdentity or idrefIdentity, the uses tested once after
+// every arm, since idrefTest reads a document element's fields alone. The term is read before mixed and
+// {open content}, as fastFunction reads a document element's, so a mixed choice declines on choiceOf's
+// ChoiceMixed, a mixed all on NestedContentAll. particleOf alone decides whether a particle of t or an
+// alternative of its choice may be a nestedChild in its turn, so how deep nesting goes is the caller's to
+// bound. The content type and the model group term are closed sums, so the assertions are STYLE T2's
 // sealed-sum exception, and elementChild and contentTerm ones, so the assertions are too. Any other s
-// is declined on the Condition of the first test it fails, one whose inline declaration's t is anonymous
-// among them, as the package doc's nested-type paragraph excludes it. t is never xs:anyType itself, which
-// childWithin gives an anyTypeChild before it calls nestedChildOf. Its error is any other named t of an
-// inline declaration that e.emitted holds no struct for, which the walk that emitted the particle's field
-// rules out, or that of a function it calls. Every lookup is by key, never a range (STYLE D2).
-func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backend, particleOf childFunc) (nestedChild, emittedType, fastdecline.Condition, error) {
-	var typ emittedType
-	switch {
-	case s.ref:
-		typ = e.elements[s.decl.Name()]
-	case t.Name() == (xsd.QName{}):
-		return nestedChild{}, emittedType{}, fastdecline.NestedAnonymous, nil
-	default:
-		var stored bool
-		typ, stored = e.emitted[structScope(scope{}, s.decl, t).key()]
-		if !stored {
-			return nestedChild{}, emittedType{}, 0, fmt.Errorf("element %s at %s: the walk stored no struct for its complex type %s", s.decl.Name().Display(), s.decl.Loc(), typeName(t))
-		}
+// is declined on the Condition of the first test it fails. t is never xs:anyType itself, which
+// childWithin gives an anyTypeChild before it calls nestedChildOf. Its error is a t the walk's record
+// holds no struct for, never a decline, since the walk that emitted the particle's field rules it out, or
+// that of a function it calls. Every lookup is by key, never a range (STYLE D2).
+func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType, b value.Backend, particleOf childFunc) (nestedChild, emittedType, fastdecline.Condition, error) {
+	nestedScope := structScope(parent, s.decl, t)
+	typ, stored := e.emitted[nestedScope.key()]
+	if s.ref {
+		typ, stored = e.elements[s.decl.Name()]
+	}
+	if !stored {
+		return nestedChild{}, emittedType{}, 0, fmt.Errorf("element %s at %s: the walk stored no struct for its complex type %s", s.decl.Name().Display(), s.decl.Loc(), typeName(t))
 	}
 	var nested nestedVariety
 	_, empty := t.ContentType().(xsd.EmptyContent)
@@ -7588,7 +7587,7 @@ func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backe
 	case isGroup && group.Compositor() == xsd.CompositorAll:
 		return nestedChild{}, emittedType{}, fastdecline.NestedContentAll, nil
 	case isGroup && group.Compositor() == xsd.CompositorChoice:
-		branches, held, c, err := choiceContentOf(e, t, b, typ.name, typ.sealed, particleOf)
+		branches, held, c, err := choiceContentOf(e, nestedScope, t, b, typ.name, typ.sealed, particleOf)
 		if err != nil || c != 0 {
 			return nestedChild{}, emittedType{}, c, err
 		}
@@ -7605,7 +7604,7 @@ func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backe
 			if !isElement {
 				return nestedChild{}, emittedType{}, fastdecline.NestedContentChoice, nil
 			}
-			child, goType, c, err := particleOf(ns, b)
+			child, goType, c, err := particleOf(nestedScope, ns, b)
 			if err != nil || c != 0 {
 				return nestedChild{}, emittedType{}, c, err
 			}
@@ -7660,8 +7659,9 @@ func (e *emitter) nestedFields(t xsd.ComplexType, b value.Backend, name string, 
 // otherwise what simpleChildOf gives ns, so never a nestedChild. A particle of
 // any other complex type is declined on NestedParticleComplex, as the package
 // doc's nested-type paragraph declines it, and any other ns on
-// simpleChildOf's Condition.
-func (e *emitter) innerParticleOf(ns sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
+// simpleChildOf's Condition. No answer of its own reads a struct by its path,
+// so it ignores the scope childFunc passes.
+func (e *emitter) innerParticleOf(_ scope, ns sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
 	if goshape.AnyTypeItself(ns.td) {
 		raw := e.anyTypeChildOf(ns)
 		return raw, emittedType{name: raw.goType}, 0, nil
@@ -8050,25 +8050,25 @@ func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) 
 }
 
 // choiceContentOf returns, for t, the governing type of the element
-// declaration whose type the walk named name, sealed where the walk emitted it
-// as a choice's sealed interface, the choiceBranch of each alternative of t's
-// content and the heldChoice of N, nil for a sealed N, where choiceOf admits
-// t's content and attributeUsesOf, or claimedUses for a held N, its {attribute
-// uses} under b, and branchesOf admits its alternatives over childOf. A held
-// N's heldChoice keeps the attributeWildcard claimedUses gives; a sealed N's
-// type has none, since goshape.ChoiceRoot gives a type with one a struct.
-// Every name is read from the walk's records, never built: the interface is N
-// for a sealed N and the type of a held N's first field otherwise, read
-// through the Go type goshape.ParticleShape gives the content particle's
-// occurrence over a sealed interface, a slice where its {max occurs} is above
-// 1 or unbounded, a first field of any other Go type then claimedUses' error, and
-// branchesOf reads its branches. One alternative or attribute use declined
-// means no branches. Its error is a record the walk's own shape rules out: a
-// held N with no first field, or a sealed N with an attribute use or an
-// emptiable content particle, which goshape.ChoiceRoot gives a struct; or
-// branchesOf's. Each declaration it reads is the first of its name in e.decls,
-// as declFields reads one.
-func choiceContentOf(e *emitter, t xsd.ComplexType, b value.Backend, name string, sealed bool, childOf childFunc) ([]choiceBranch, *heldChoice, fastdecline.Condition, error) {
+// declaration whose type the walk named name and whose struct's scope is
+// parent (structScope), sealed where the walk emitted it as a choice's sealed
+// interface, the choiceBranch of each alternative of t's content and the
+// heldChoice of N, nil for a sealed N, where choiceOf admits t's content and
+// attributeUsesOf, or claimedUses for a held N, its {attribute uses} under b,
+// and branchesOf admits its alternatives over childOf. A held N's heldChoice
+// keeps the attributeWildcard claimedUses gives; a sealed N's type has none,
+// since goshape.ChoiceRoot gives a type with one a struct. Every name is read
+// from the walk's records, never built: the interface is N for a sealed N and
+// the type of a held N's first field otherwise, read through the Go type
+// goshape.ParticleShape gives the content particle's occurrence over a sealed
+// interface, a slice where its {max occurs} is above 1 or unbounded, a first
+// field of any other Go type then claimedUses' error, and branchesOf reads its
+// branches. One alternative or attribute use declined means no branches. Its
+// error is a record the walk's own shape rules out: a held N with no first
+// field, or a sealed N with an attribute use or an emptiable content particle,
+// which goshape.ChoiceRoot gives a struct; or branchesOf's. Each declaration
+// it reads is the first of its name in e.decls, as declFields reads one.
+func choiceContentOf(e *emitter, parent scope, t xsd.ComplexType, b value.Backend, name string, sealed bool, childOf childFunc) ([]choiceBranch, *heldChoice, fastdecline.Condition, error) {
 	terms, c, err := e.choiceOf(t)
 	if err != nil || c != 0 {
 		return nil, nil, c, err
@@ -8103,7 +8103,7 @@ func choiceContentOf(e *emitter, t xsd.ComplexType, b value.Backend, name string
 		}
 		held = &heldChoice{slot: particle{field: fields[0].name, occurs: occurs}, uses: uses, wildcard: wildcard}
 	}
-	branches, c, err := branchesOf(e, name, ifc, terms, b, childOf)
+	branches, c, err := branchesOf(e, parent, name, ifc, terms, b, childOf)
 	if err != nil || c != 0 {
 		return nil, nil, c, err
 	}
@@ -8112,27 +8112,27 @@ func choiceContentOf(e *emitter, t xsd.ComplexType, b value.Backend, name string
 
 // branchesOf returns the choiceBranch of each of terms, the alternatives of a
 // choice whose sealed interface the walk named ifc, in a type it named name,
-// in order, and the zero Condition: its name the branch struct the walk's
-// record of ifc names at its position and its child the one childOf gives the
-// alternative, its field the one declFields reads from that struct, of the Go
-// type goshape.ParticleShape gives the alternative's occurrence over the Go
-// type childOf gives, a leafChild's leaf of a role other than idIdentity,
-// declined on ChoiceBranchID, and idrefIdentity, declined on
-// ChoiceBranchIDREF, since idrefTest reads N's fields alone and a branch value
-// sits in none. One alternative declined means no branches, on the Condition
-// of the first test it fails. Its error is a record the walk's own shape
-// rules out, ifc with no branch per alternative, or childOf's or declFields'.
-// Each declaration it reads is the first of its name in e.decls, as
-// declFields reads one. elementChild is a closed sum, so the assertion is
-// STYLE T2's sealed-sum exception.
-func branchesOf(e *emitter, name, ifc string, terms []sequenceTerm, b value.Backend, childOf childFunc) ([]choiceBranch, fastdecline.Condition, error) {
+// whose struct's scope is parent, in order, and the zero Condition: its name
+// the branch struct the walk's record of ifc names at its position and its
+// child the one childOf gives the alternative, its field the one declFields
+// reads from that struct, of the Go type goshape.ParticleShape gives the
+// alternative's occurrence over the Go type childOf gives, a leafChild's leaf
+// of a role other than idIdentity, declined on ChoiceBranchID, and
+// idrefIdentity, declined on ChoiceBranchIDREF, since idrefTest reads N's
+// fields alone and a branch value sits in none. One alternative declined means
+// no branches, on the Condition of the first test it fails. Its error is a
+// record the walk's own shape rules out, ifc with no branch per alternative,
+// or childOf's or declFields'. Each declaration it reads is the first of its
+// name in e.decls, as declFields reads one. elementChild is a closed sum, so
+// the assertion is STYLE T2's sealed-sum exception.
+func branchesOf(e *emitter, parent scope, name, ifc string, terms []sequenceTerm, b value.Backend, childOf childFunc) ([]choiceBranch, fastdecline.Condition, error) {
 	j := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == ifc })
 	if j < 0 || len(e.decls[j].branches) != len(terms) {
 		return nil, 0, fmt.Errorf("choice type %s: the walk emitted no sealed interface %s with a branch per alternative", name, ifc)
 	}
 	branches := make([]choiceBranch, len(terms))
 	for i, s := range terms {
-		child, goType, c, err := childOf(s, b)
+		child, goType, c, err := childOf(parent, s, b)
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
