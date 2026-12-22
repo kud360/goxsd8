@@ -829,7 +829,7 @@ func parseQ(lexical []byte, lookup func(prefix string) (space string, ok bool)) 
 }
 
 // decodeListItem collapses the whiteSpace of a lexical, then maps it to the
-// unnamed struct of QName's fields.
+// unnamed struct of xs:QName's fields.
 func decodeListItem(lexical []byte, lookup func(prefix string) (space string, ok bool)) (struct {
 	Space string
 	Local string
@@ -988,7 +988,7 @@ func parseNota(lexical []byte, lookup func(prefix string) (space string, ok bool
 }
 
 // decodeItemNamesItem collapses the whiteSpace of a lexical, maps it to the
-// unnamed struct of QName's fields, then tests that value against its type's
+// unnamed struct of xs:QName's fields, then tests that value against its type's
 // enumeration facet.
 func decodeItemNamesItem(lexical []byte, lookup func(prefix string) (space string, ok bool)) (struct {
 	Space string

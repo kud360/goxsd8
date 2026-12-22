@@ -293,8 +293,9 @@ const skippedValid, skippedInvalid = 3, 3
 
 // matchedRows are the attributes of the documents of matched, optw and manyw,
 // whose optional use k is of xs:int and whose {attribute wildcard} is any,
-// strict of matched and lax of the others, and names the declared match mark,
-// of xs:int. Each guard row's mutations are of each of DecodeMatched,
+// strict of matched and lax of the others, and names the declared matches
+// mark, of xs:int, and when, of xs:date, whose datatype struct xsd_gen.go
+// declares none of. Each guard row's mutations are of each of DecodeMatched,
 // DecodeOptw and DecodeManyw.
 var matchedRows = []contentRow{
 	{``, ""},
@@ -305,6 +306,11 @@ var matchedRows = []contentRow{
 	// A value the match's type rejects (cvc-attribute clause 3): dropping the
 	// match's case, so that the default case holds it, decides it.
 	{` c:mark="x" xmlns:c="urn:choices"`, "cvc-attribute"},
+	// The match of the undeclared datatype struct: refusing it for want of a
+	// declared struct leaves the first undecided, and dropping its value
+	// check, holding it unchecked, decides the second.
+	{` c:when=" 2020-01-02" xmlns:c="urn:choices"`, ""},
+	{` c:when="2020-13-01" xmlns:c="urn:choices"`, "cvc-attribute"},
 	// k is its use's (cvc-complex-type clause 2.1), and x, which no top-level
 	// declaration names, is held raw: dropping the case of k decides this row
 	// to a value codec.Decode's differs from, and the next, and dropping the
@@ -314,7 +320,7 @@ var matchedRows = []contentRow{
 }
 
 // matchedValid and matchedInvalid are matchedRows' valid and invalid rows.
-const matchedValid, matchedInvalid = 3, 2
+const matchedValid, matchedInvalid = 4, 3
 
 // bagwRows are bagw's contents, open? opens? mid?, open of the nested type
 // Open, a choice of a, an xs:string, and b, an xs:int, under matchedRows' use

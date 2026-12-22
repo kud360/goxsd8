@@ -252,16 +252,19 @@ const definedValid, definedInvalid = 1, 1
 // declarations of the schema's target namespace; "ungated" drops
 // AllowsAttributeWildcardName's answer; "namespace" admits a declared match
 // by AllowsNamespace alone; "constrained" refuses a declaration with any
-// {value constraint}; and "defaulted" holds a default declaration's default
-// in place of the value. Each row names those it fails under.
+// {value constraint}; "defaulted" holds a default declaration's default in
+// place of the value; and "claimed" refuses a match whose type is of a
+// datatype struct the walk claimed no name for. Each row names those it
+// fails under.
 
 // strictRows are strict's documents, whose {attribute wildcard} is
 // ##targetNamespace with {process contents} strict and notQName e:n. e:h,
 // which no top-level declaration names, is decided and held raw, as
-// codec.Decode decodes it uncharged. e:g, e:small, e:d and e:def are declared
-// matches, each decided where its value is valid against its declaration's
-// type (cvc-attribute clause 3) and held raw, and undecided where it is not;
-// the declarations strictHeld names stay undecided whatever their value.
+// codec.Decode decodes it uncharged. e:g, e:small, e:d, e:yr and e:def are
+// declared matches, each decided where its value is valid against its
+// declaration's type (cvc-attribute clause 3) and held raw, and undecided
+// where it is not; the declarations strictHeld names stay undecided
+// whatever their value.
 var strictRows = []documentRow{
 	{strTag + eBinding + ` e:h="1"/>`, ""},
 	// Fails under held and refused.
@@ -271,14 +274,18 @@ var strictRows = []documentRow{
 	// An xs:date match, of the datatype struct dated's use claims: fails
 	// under held and refused.
 	{strTag + eBinding + ` e:d=" 2020-01-02"/>`, ""},
+	// An xs:gYear match, of a datatype struct no field claims, so that
+	// xsd_gen.go declares none: fails under held, refused and claimed.
+	{strTag + eBinding + ` e:yr=" 2020"/>`, ""},
 	// e:def, whose declaration has a default {value constraint}, 3, which
 	// package codegen's doc admits under "The Emitter seam": fails under
 	// refused, constrained and defaulted.
 	{strTag + eBinding + ` e:def="7"/>`, ""},
 	// A value its declaration's type rejects (cvc-attribute clause 3): each
-	// of these three fails under unchecked.
+	// of these four fails under unchecked.
 	{strTag + eBinding + ` e:g="x"/>`, "cvc-attribute"},
 	{strTag + eBinding + ` e:d="2020-13-01"/>`, "cvc-attribute"},
+	{strTag + eBinding + ` e:yr="20"/>`, "cvc-attribute"},
 	{strTag + eBinding + ` e:def="x"/>`, "cvc-attribute"},
 	// 11 against e:small's maxInclusive 10: fails under unchecked and base.
 	{strTag + eBinding + ` e:small="11"/>`, "cvc-attribute"},
@@ -298,20 +305,19 @@ var strictRows = []documentRow{
 }
 
 // strictValid and strictInvalid are strictRows' valid and invalid documents.
-const strictValid, strictInvalid = 5, 9
+const strictValid, strictInvalid = 6, 10
 
 // strictHeld are strict's documents codec.Decode decodes and DecodeStrict
 // leaves undecided, as laxHeld are lax's: one valid match each of a
-// declaration whose type is a list (e:ints), a union (e:either),
-// xs:anySimpleType (e:any) or xs:QName (e:qn), each no leaf type, which
-// fail where a declaration of no leaf type is admitted, checked as
-// xs:string; of xs:ID (e:id), which fails where xs:ID is admitted; of a
+// declaration whose type is a list (e:ints), a union (e:either) or
+// xs:anySimpleType (e:any), each no leaf type, which fail where a declaration
+// of no leaf type is admitted, checked as xs:string; of xs:QName (e:qn),
+// which admitting fails to compile, wildcardCases passing its function no
+// lookup; of xs:ID (e:id), which fails where xs:ID is admitted; and of a
 // fixed {value constraint} (e:fix, " 05" equal to 5 in value space,
-// cvc-attribute clause 4), which fails where a fixed declaration is
-// admitted; and of xs:gYear (e:yr), a datatype struct no field claims, so
-// that the walk names none, which admitting fails Generate on. Every name
-// among them stays undecided without declining the type, which would leave
-// this package without DecodeStrict.
+// cvc-attribute clause 4), which fails where a fixed declaration is admitted.
+// Every name among them stays undecided without declining the type, which
+// would leave this package without DecodeStrict.
 var strictHeld = []string{
 	strTag + eBinding + ` e:ints="1 2"/>`,
 	strTag + eBinding + ` e:either="true"/>`,
@@ -319,7 +325,6 @@ var strictHeld = []string{
 	strTag + eBinding + ` e:qn="e:a"/>`,
 	strTag + eBinding + ` e:id="a"/>`,
 	strTag + eBinding + ` e:fix=" 05"/>`,
-	strTag + eBinding + ` e:yr="2020"/>`,
 }
 
 // laxRows are lax's documents, whose {attribute wildcard} is any with
@@ -331,11 +336,13 @@ var laxRows = []documentRow{
 	{laxTag + eBinding + ` e:g=" 5"/>`, ""},
 	{laxTag + eBinding + ` e:small="10"/>`, ""},
 	{laxTag + eBinding + ` e:d=" 2020-01-02"/>`, ""},
+	{laxTag + eBinding + ` e:yr=" 2020"/>`, ""},
 	{laxTag + eBinding + ` e:def="7"/>`, ""},
 	// Fails under held, refused and local.
 	{laxTag + iBinding + ` i:x=" 5"/>`, ""},
 	{laxTag + eBinding + ` e:g="x"/>`, "cvc-attribute"},
 	{laxTag + eBinding + ` e:d="2020-13-01"/>`, "cvc-attribute"},
+	{laxTag + eBinding + ` e:yr="20"/>`, "cvc-attribute"},
 	{laxTag + eBinding + ` e:def="x"/>`, "cvc-attribute"},
 	{laxTag + eBinding + ` e:small="11"/>`, "cvc-attribute"},
 	// Fails under unchecked.
@@ -346,7 +353,7 @@ var laxRows = []documentRow{
 }
 
 // laxValid and laxInvalid are laxRows' valid and invalid documents.
-const laxValid, laxInvalid = 6, 8
+const laxValid, laxInvalid = 7, 9
 
 // laxHeld are lax's documents codec.Decode decodes and DecodeLax leaves
 // undecided, as strictHeld are strict's.
@@ -357,7 +364,6 @@ var laxHeld = []string{
 	laxTag + eBinding + ` e:qn="e:a"/>`,
 	laxTag + eBinding + ` e:id="a"/>`,
 	laxTag + eBinding + ` e:fix=" 05"/>`,
-	laxTag + eBinding + ` e:yr="2020"/>`,
 }
 
 // strictOtherRows are strictOther's documents, whose {attribute wildcard} is
@@ -392,8 +398,9 @@ var laxTargetRows = []documentRow{
 const laxTargetValid, laxTargetInvalid = 1, 1
 
 // datedRows are dated's documents, whose type has empty content and an
-// optional use on of xs:date, the use by which the walk claims the name of
-// xs:date's datatype struct that strictRows' and laxRows' e:d matches read.
+// optional use on of xs:date, the use by which xsd_gen.go declares xs:date's
+// datatype struct, so that strictRows' and laxRows' e:d matches are of a
+// declared one and their e:yr matches of none.
 var datedRows = []documentRow{
 	{datedTag + ` on="2020-01-02"/>`, ""},
 	{datedTag + ` on="x"/>`, "cvc-attribute"},

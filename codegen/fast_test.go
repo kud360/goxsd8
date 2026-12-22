@@ -3196,7 +3196,10 @@ func TestFoldMembersDeclaringMapping(t *testing.T) {
 // datatype emits a function for that struct, by EmitScoped for QName's and
 // by Emit for every other; and it declines every other value,
 // precisionDecimal's datatype struct and every value no constant names
-// among them.
+// among them. datatypeOf maps the struct Struct gives each value back to that
+// value's own datatype, and answers false for each value's Scalar: omitting
+// AtomicDateTimeStamp or AtomicQName from the Atomics it searches fails the
+// former for that one.
 func TestFastTarget(t *testing.T) {
 	scalars := []goshape.Atomic{
 		goshape.AtomicString, goshape.AtomicBool, goshape.AtomicBigRat, goshape.AtomicBigInt,
@@ -3230,6 +3233,16 @@ func TestFastTarget(t *testing.T) {
 			count++
 		}
 		name, isStruct := a.Datatype()
+		if s, has := a.Struct(); has {
+			if got, found := datatypeOf(s); !found || got != name {
+				t.Errorf("datatypeOf(the struct of %v) = (%v, %v), want (%[1]v, true)", name, got, found)
+			}
+		}
+		if s, has := a.Scalar(); has {
+			if got, found := datatypeOf(s); found {
+				t.Errorf("datatypeOf(%v) = (%v, true), want false", s, got)
+			}
+		}
 		if !ok || !isStruct {
 			continue
 		}
@@ -3248,6 +3261,52 @@ func TestFastTarget(t *testing.T) {
 	}
 	if count != len(scalars)+len(datatypes) {
 		t.Errorf("fastTarget admits %d Atomic values, want %d", count, len(scalars)+len(datatypes))
+	}
+}
+
+// TestFieldType pins fieldType's three answers for the leafStages of an
+// atomic type, on an emitter that claimed a name for xs:date's and
+// xs:dateTimeStamp's datatype structs alone: the claimed name, read for a
+// stamp chain by its result, not by its leaf's target, xs:dateTime's struct;
+// goSource's spelling of a type that is no datatype struct; and an error
+// naming the type and the datatype where the walk claimed no name, for which
+// returning "" and no error fails the year row, and on an emitter that claimed
+// nothing the xs:date one.
+func TestFieldType(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:simpleType name="year"><xs:restriction base="xs:gYear"/></xs:simpleType></xs:schema>`)
+	builtin := func(local string) xsd.QName { return xsd.QName{Space: xsd.XMLSchemaNS, Local: local} }
+	claiming := &emitter{schema: schema, datatypes: map[xsd.QName]string{builtin("date"): "Date2", builtin("dateTimeStamp"): "Stamp"}}
+	for _, tc := range []struct {
+		name      string
+		typ       xsd.QName
+		e         *emitter
+		want, err string
+	}{
+		{"claimed", builtin("date"), claiming, "Date2", ""},
+		{"claimed stamp", builtin("dateTimeStamp"), claiming, "Stamp", ""},
+		{"no datatype struct", builtin("base64Binary"), claiming, "[]byte", ""},
+		{"unclaimed", xsd.QName{Local: "year"}, claiming, "", "simple type year at s.xsd:1:56: the walk claimed no name for the datatype struct of xs:gYear"},
+		{"nothing claimed", builtin("date"), &emitter{schema: schema}, "", "simple type xs:date at ?: the walk claimed no name for the datatype struct of xs:date"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			td, _ := schema.Type(tc.typ)
+			st, isSimple := td.(*xsd.SimpleType)
+			if !isSimple {
+				t.Fatalf("the schema holds no simple type %v", tc.typ)
+			}
+			ls, c, err := tc.e.atomicLeaf(st, strict.New())
+			if err != nil || c != 0 {
+				t.Fatalf("atomicLeaf(%v) = (_, %v, %v), want it admitted", tc.typ, c, err)
+			}
+			got, err := tc.e.fieldType(ls)
+			message := ""
+			if err != nil {
+				message = err.Error()
+			}
+			if got != tc.want || message != tc.err {
+				t.Errorf("fieldType = (%q, %q), want (%q, %q)", got, message, tc.want, tc.err)
+			}
+		})
 	}
 }
 

@@ -1070,7 +1070,7 @@ func parsePeriod(lexical []byte) (struct {
 var patternYearly = regexp.MustCompile("(?:\\A(?:P\\p{Nd}+Y|PT[^\\n\\r]*)\\z)")
 
 // decodeDurationsItem collapses the whiteSpace of a lexical, then maps it to
-// the unnamed struct of Duration's fields.
+// the unnamed struct of xs:duration's fields.
 func decodeDurationsItem(lexical []byte) (struct {
 	Months  big.Int
 	Seconds big.Rat
@@ -1162,8 +1162,8 @@ var membersChosen = func() []struct {
 }()
 
 // decodeMonthsItem collapses the whiteSpace of a lexical, maps it to the
-// unnamed struct of Duration's fields, then compares that value with the bounds
-// of its type's {facets} in the order of Datatypes §3.3.6.1.
+// unnamed struct of xs:duration's fields, then compares that value with the
+// bounds of its type's {facets} in the order of Datatypes §3.3.6.1.
 func decodeMonthsItem(lexical []byte) (struct {
 	Months  big.Int
 	Seconds big.Rat
@@ -1190,8 +1190,8 @@ func decodeMonthsItem(lexical []byte) (struct {
 }
 
 // decodeWindowAfter collapses the whiteSpace of a lexical, maps it to the
-// unnamed struct of Duration's fields, then compares that value with the bounds
-// of its type's {facets} in the order of Datatypes §3.3.6.1.
+// unnamed struct of xs:duration's fields, then compares that value with the
+// bounds of its type's {facets} in the order of Datatypes §3.3.6.1.
 func decodeWindowAfter(lexical []byte) (struct {
 	Months  big.Int
 	Seconds big.Rat
@@ -1411,7 +1411,7 @@ var patternTenure = regexp.MustCompile("(?:\\A(?:[^DT]*)\\z)")
 
 // decodeNoticesItem collapses the whiteSpace of a lexical, matches it against
 // its type's pattern facets, then maps it to the unnamed struct of
-// DayTimeDuration's fields.
+// xs:dayTimeDuration's fields.
 func decodeNoticesItem(lexical []byte) (struct {
 	Seconds big.Rat
 }, error) {
@@ -1430,7 +1430,7 @@ func decodeNoticesItem(lexical []byte) (struct {
 
 // decodeTenuresItem collapses the whiteSpace of a lexical, matches it against
 // its type's pattern facets, then maps it to the unnamed struct of
-// YearMonthDuration's fields.
+// xs:yearMonthDuration's fields.
 func decodeTenuresItem(lexical []byte) (struct {
 	Months big.Int
 }, error) {
