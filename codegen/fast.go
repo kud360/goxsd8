@@ -1,7 +1,6 @@
 package codegen
 
 import (
-	"errors"
 	"fmt"
 	"go/format"
 	"math/big"
@@ -32,11 +31,6 @@ const xmltreePath = "github.com/kud360/goxsd8/parser/xmltree"
 
 // xsderrPath is the one module package a fast function's source may import.
 const xsderrPath = "github.com/kud360/goxsd8/xsderr"
-
-// errUnclaimed is wrapped by atomicLeaf's error for a simple type of a
-// datatype struct the walk claimed no name for, which attributeMatchOf reads
-// as a refused name and every other caller as an internal error.
-var errUnclaimed = errors.New("the walk claimed no name for the datatype struct of")
 
 // collapseSource is the fast file's whiteSpace stage: rf-whiteSpace's collapse
 // (Datatypes §4.3.6) over a []byte, which writes no byte of its argument and
@@ -1002,8 +996,8 @@ type listCheck interface {
 	// names it.
 	facet() string
 	// source renders the stage in the decodeN of a list of type n whose items
-	// are mapped by item, an element of n being of the Go type item.declared,
-	// and, facets aside, by parse, their Emitter's function, returning
+	// are mapped by item, an element of n being of the Go type fieldType gives
+	// them, and, facets aside, by parse, their Emitter's function, returning
 	// item.target: decl, the package-level declaration its statements read,
 	// "" where they read none; test, the statements decodeN runs to test v,
 	// the list of its items, which return nil and an error charging the
@@ -1523,14 +1517,16 @@ func (p particle) assign(recv, value string) string {
 
 // leafChild is a particle whose element declaration's governing type is a leaf
 // type: the leaf and stages that map its character content, and goType, the Go
-// type each value its field holds is of: the leaf's declared type for an
-// inline declaration, and the type the walk emitted for the top-level
-// declaration an <element ref> particle names (§3.3.2.4 ref.elt.global),
-// which its leaf's value converts to.
+// type each value its field holds is of: fieldType's for an inline declaration,
+// and the type the walk emitted for the top-level declaration an <element ref>
+// particle names (§3.3.2.4 ref.elt.global). Only leafChildOf constructs one.
 type leafChild struct {
 	particle
 	leafStages
 	goType string
+	// converted reports whether goType is another type than fieldType's, one
+	// a decode function converts each mapped value to.
+	converted bool
 }
 
 func (leafChild) isContentParticle() {}
@@ -1541,18 +1537,11 @@ func (c leafChild) site() (elementSite, fastdecline.Condition) {
 	return elementSite{particle: c.particle, leaf: &c.leafStages}, 0
 }
 
-// converted reports whether c's field holds values of a type other than its
-// leaf's declared type, the type of an <element ref> particle's top-level
-// declaration, which a decode function converts each mapped value to.
-func (c leafChild) converted() bool {
-	return c.goType != c.leaf.declared
-}
-
-// pointed reports whether c's field holds a pointer to its leaf's declared
-// type and its leaf is a datatype struct: c optional, not repeated and not
-// converted.
+// pointed reports whether c's field holds a pointer to the struct xsd_gen.go
+// declares for its leaf's datatype struct: c optional, not repeated and not
+// converted, and its leaf's target a datatype struct.
 func (c leafChild) pointed() bool {
-	return c.optional() && !c.repeated() && !c.converted() && c.leaf.datatypeStruct()
+	return c.optional() && !c.repeated() && !c.converted && c.leaf.datatypeStruct()
 }
 
 // assign renders the statement setting c's field of the variable recv to s,
@@ -1562,7 +1551,7 @@ func (c leafChild) assign(recv string) string {
 	switch {
 	case c.pointed():
 		return fmt.Sprintf("pointTo(&%s.%s, s)", recv, c.field)
-	case !c.converted():
+	case !c.converted:
 		return c.particle.assign(recv, "s")
 	}
 	return c.convert(recv, c.goType)
@@ -2379,9 +2368,9 @@ func (u attributeUse) leaf() *leafStages {
 	return &m.leafStages
 }
 
-// pointed reports whether u's field holds a pointer to its leaf's declared
-// type and its leaf is a datatype struct: u not required and its mapping a
-// leafUse.
+// pointed reports whether u's field holds a pointer to the struct xsd_gen.go
+// declares for its leaf's datatype struct: u not required, its mapping a
+// leafUse, and that leaf's target a datatype struct.
 func (u attributeUse) pointed() bool {
 	ls := u.leaf()
 	return !u.required && ls != nil && ls.leaf.datatypeStruct()
@@ -2407,15 +2396,6 @@ type leaf struct {
 	function
 	// target is the Go type that function returns.
 	target reflect.Type
-	// declared is the Go source of the type the walk declared for the value
-	// the leaf's chain returns, which a field of an elementOnly's or a
-	// choiceContent's struct holds: for a datatype struct the name the walk
-	// claimed for it, which target, the unnamed struct it converts from or,
-	// for xs:dateTimeStamp's, xs:dateTime's, does not spell; for every other
-	// target goSource's spelling of it. A staged function returns its
-	// leafStages' result, never declared, as the package doc's "# The Emitter
-	// seam" states.
-	declared string
 	// appends is the Emitter's EmitAppend function for target, nil where
 	// emittedLeaf asked for none or the Emitter emits none it admits.
 	appends *function
@@ -2431,10 +2411,11 @@ func (l leaf) scoped() bool {
 	return l.target == t
 }
 
-// datatypeStruct reports whether l's target is a datatype struct: the one
-// target whose declared type goSource does not spell.
+// datatypeStruct reports whether l's target is a datatype struct, whether or
+// not the walk claimed a name for it.
 func (l leaf) datatypeStruct() bool {
-	return l.declared != goSource(l.target)
+	_, ok := datatypeOf(l.target)
+	return ok
 }
 
 // lookupParameter is the parameter after the lexical of each function mapping
@@ -5158,7 +5139,7 @@ func indexWithin(first, last int) string {
 // and {required} values fastFunction stored, appendable admitting each member's leaf; and ok false for every other
 // c, a c whose attribute use is a unionUse, whose field holds no leaf's value, among them, a c whose particle is a
 // nestedChild, a choiceSlot or a converted leafChild among them, since appendEntry passes each value of its field
-// to a function of its leaf's declared type, a c whose particle's {min occurs} is other than 1 or whose {max
+// to a function of its leaf's result, a c whose particle's {min occurs} is other than 1 or whose {max
 // occurs} is a number among them, since appendEntry writes every value of its field with no test of their count
 // but that there is one, a c with an attributeWildcard among them, since appendEntry writes no wildcard field, a c
 // whose content sequence is a heldSequence, since appendEntry writes N's own fields, and every c of an f with
@@ -5171,7 +5152,7 @@ func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 		return member{}, member{}, false
 	}
 	p, isLeaf := spliced.children[0].(leafChild)
-	if !isLeaf || !p.occurs.IsUnbounded() || p.occurs.Min() != 1 || p.converted() {
+	if !isLeaf || !p.occurs.IsUnbounded() || p.occurs.Min() != 1 || p.converted {
 		return member{}, member{}, false
 	}
 	u := c.uses[0]
@@ -5615,12 +5596,14 @@ func narrowed(from, to reflect.Type, x string) string {
 
 // stagedHeader renders the doc comment of the staged function name, which
 // maps the leaf of a member or of a listRoot's item to a value of ls's result
-// through ls's stages, the steps chainSteps states. It names no declaration: the
-// members and items of more than one declaration share it.
+// through ls's stages, the steps chainSteps states. It names no declaration,
+// the struct xsd_gen.go declares for a datatype struct among them, which it
+// names by the datatype: the members, matches and items of more than one
+// declaration share it, and its package may declare no such struct.
 func stagedHeader(name string, ls leafStages) string {
-	target := "a value of type " + ls.leaf.declared
-	if ls.leaf.datatypeStruct() {
-		target = "the unnamed struct of " + ls.leaf.declared + "'s fields"
+	target := "a value of type " + goSource(ls.result())
+	if datatype, isStruct := datatypeOf(ls.result()); isStruct {
+		target = "the unnamed struct of xs:" + datatype.Local + "'s fields"
 	}
 	return commentLines(name + " " + chainSteps(ls, "a lexical", target) + ".")
 }
@@ -6447,12 +6430,10 @@ func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, 
 // declines on AtomicUnion, a list on AtomicList, the absent {variety} of
 // xs:anySimpleType on AtomicAbsentVariety, and an atomic st whose chain
 // GoverningMapping answers ok false for on AtomicUnmappedChain. {variety} is a
-// closed sum, so the switch on it is STYLE T2's sealed-sum exception. The
-// leaf's declared type is the name the walk claimed for a's datatype struct,
-// read from e.datatypes, whose miss is an error wrapping errUnclaimed, since
-// the walk spells every simple type it reaches that is of a datatype struct by
-// that name, and a top-level attribute declaration's type it need not reach;
-// and goSource's spelling of the target for any other a.
+// closed sum, so the switch on it is STYLE T2's sealed-sum exception. It
+// admits a type of a datatype struct the walk claimed no name for as any
+// other, since the walk need not reach a top-level attribute declaration's
+// type: fieldType, which only a field's caller asks, fails on it.
 func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, fastdecline.Condition, error) {
 	variety, err := st.Variety(e.schema)
 	if err != nil {
@@ -6487,23 +6468,34 @@ func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, f
 	if c != 0 {
 		return leafStages{}, c, nil
 	}
-	declared := goSource(target)
-	if datatype, isStruct := a.Datatype(); isStruct {
-		name, claimed := e.datatypes[datatype]
-		if !claimed {
-			return leafStages{}, 0, fmt.Errorf("simple type %s at %s: %w %s", typeName(st), st.Loc(), errUnclaimed, datatype.Display())
-		}
-		declared = name
-	}
 	stages, patterns, c, err := facetStages(e.schema, b, st, a)
 	if err != nil || c != 0 {
 		return leafStages{}, c, err
 	}
-	l, c := emittedLeaf(m.Emitter, target, declared, e.withheld)
+	l, c := emittedLeaf(m.Emitter, target, e.withheld)
 	if c != 0 {
 		return leafStages{}, c, nil
 	}
 	return leafStages{simple: st, leaf: l, patterns: patterns, stages: stages}, 0, nil
+}
+
+// fieldType returns the Go source of the type a field of a struct of
+// xsd_gen.go holds a value of ls's simple type as: the name the walk claimed
+// for the datatype struct ls's result is, and goSource's spelling of any other
+// result. It is an internal error where the walk claimed no name for that
+// struct, since the walk claims one for every datatype struct a field holds.
+// ls is one atomicLeaf gives.
+func (e *emitter) fieldType(ls leafStages) (string, error) {
+	result := ls.result()
+	datatype, isStruct := datatypeOf(result)
+	if !isStruct {
+		return goSource(result), nil
+	}
+	name, claimed := e.datatypes[datatype]
+	if !claimed {
+		return "", fmt.Errorf("simple type %s at %s: the walk claimed no name for the datatype struct of %s", typeName(ls.simple), ls.simple.Loc(), datatype.Display())
+	}
+	return name, nil
 }
 
 // listRootOf returns the listRoot of st, a simple type of {variety} list
@@ -7711,10 +7703,11 @@ func (e *emitter) simpleChildOf(s sequenceTerm, b value.Backend) (elementChild, 
 }
 
 // leafChildOf returns the leafChild of s, its field unset, and the zero
-// Condition, where memberLeaf admits s's governing type under b: its goType the leaf's
-// declared type for an inline declaration and, for an <element ref>
-// particle, the type the walk emitted for the top-level declaration it names,
-// which e.elements holds. Any other s is declined on memberLeaf's Condition,
+// Condition, where memberLeaf admits s's governing type under b: its goType
+// fieldType's for an inline declaration and, for an <element ref> particle, the
+// type the walk emitted for the top-level declaration it names, which
+// e.elements holds, converted where that is another type; fieldType's error is
+// its own. Any other s is declined on memberLeaf's Condition,
 // and a converted one whose leaf has role idIdentity or idrefIdentity on
 // LeafChildID or LeafChildIDREF, since idrefTest compares an xs:ID or xs:IDREF
 // field's values with strings.
@@ -7723,14 +7716,19 @@ func (e *emitter) leafChildOf(s sequenceTerm, b value.Backend) (leafChild, fastd
 	if err != nil || c != 0 {
 		return leafChild{}, c, err
 	}
-	child := leafChild{particle: s.placed(), leafStages: ls, goType: ls.leaf.declared}
+	declared, err := e.fieldType(ls)
+	if err != nil {
+		return leafChild{}, 0, err
+	}
+	child := leafChild{particle: s.placed(), leafStages: ls, goType: declared}
 	if s.ref {
 		child.goType = e.elements[s.decl.Name()].name
+		child.converted = child.goType != declared
 	}
-	if child.converted() && ls.identity() == idIdentity {
+	if child.converted && ls.identity() == idIdentity {
 		return leafChild{}, fastdecline.LeafChildID, nil
 	}
-	if child.converted() && ls.identity() == idrefIdentity {
+	if child.converted && ls.identity() == idrefIdentity {
 		return leafChild{}, fastdecline.LeafChildIDREF, nil
 	}
 	return child, 0, nil
@@ -8253,9 +8251,11 @@ func (e *emitter) attributeWildcardOf(w xsd.Wildcard, uses []attributeUse, field
 // under b, whose Condition must be zero, whose leaf's identity role
 // noIdentity and whose leaf is not scoped, over xs:QName or xs:NOTATION, since
 // wildcardCases passes no lookup to a match's function; matched is false for
-// any other n, and where atomicLeaf's error wraps errUnclaimed, so a name it
-// refuses never declines the type. Its error is a declaration whose {type
-// definition} does not resolve, or any other memberLeaf error.
+// any other n, so a name it refuses never declines the type. It asks no
+// fieldType, a match's value being held raw, so a match whose type is of a
+// datatype struct the walk claimed no name for is admitted as any other. Its
+// error is a declaration whose {type definition} does not resolve, or
+// memberLeaf's.
 func (e *emitter) attributeMatchOf(w xsd.Wildcard, n xsd.QName, b value.Backend) (m attributeMatch, matched bool, err error) {
 	d, declared := e.schema.Attribute(n)
 	if !declared || !e.schema.AllowsAttributeWildcardName(w, n) {
@@ -8269,9 +8269,6 @@ func (e *emitter) attributeMatchOf(w xsd.Wildcard, n xsd.QName, b value.Backend)
 		return attributeMatch{}, false, fmt.Errorf("attribute %s at %s: its {type definition} does not resolve", d.Name().Display(), d.Loc())
 	}
 	ls, c, err := e.memberLeaf(atd, b)
-	if errors.Is(err, errUnclaimed) {
-		return attributeMatch{}, false, nil
-	}
 	if err != nil {
 		return attributeMatch{}, false, err
 	}
@@ -8368,14 +8365,14 @@ func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) ([]attribu
 // the zero Condition: a unionUse where td is a simple type of {variety} union
 // that unionLeafOf admits under b and whose unionLeaf's role is noIdentity,
 // the Go type that unionLeaf's iface, sealed; and otherwise a leafUse where
-// memberLeaf admits td under b, the Go type its leaf's declared one. A
-// unionLeaf of role idIdentity declines td on UnionUseID, of idrefIdentity on
-// UnionUseIDREF and of entityIdentity on UnionUseENTITY, since idrefTest and
-// entityTest read a string field's values and the use's field holds the
-// union's sealed interface, so a use of such a union reaches no caller of
-// attributeUsesOf. Any other td is declined on unionLeafOf's or memberLeaf's
-// Condition. {variety} is a closed sum, so the assertion is STYLE T2's
-// sealed-sum exception.
+// memberLeaf admits td under b, the Go type fieldType's, whose error is its
+// own. A unionLeaf of role idIdentity declines td on UnionUseID, of
+// idrefIdentity on UnionUseIDREF and of entityIdentity on UnionUseENTITY,
+// since idrefTest and entityTest read a string field's values and the use's
+// field holds the union's sealed interface, so a use of such a union reaches
+// no caller of attributeUsesOf. Any other td is declined on unionLeafOf's or
+// memberLeaf's Condition. {variety} is a closed sum, so the assertion is
+// STYLE T2's sealed-sum exception.
 func (e *emitter) useMappingOf(td xsd.TypeDefinition, b value.Backend) (useMapping, emittedType, fastdecline.Condition, error) {
 	if st, isSimple := td.(*xsd.SimpleType); isSimple {
 		variety, err := st.Variety(e.schema)
@@ -8403,7 +8400,11 @@ func (e *emitter) useMappingOf(td xsd.TypeDefinition, b value.Backend) (useMappi
 	if err != nil || c != 0 {
 		return nil, emittedType{}, c, err
 	}
-	return leafUse{ls}, emittedType{name: ls.leaf.declared}, 0, nil
+	name, err := e.fieldType(ls)
+	if err != nil {
+		return nil, emittedType{}, 0, err
+	}
+	return leafUse{ls}, emittedType{name: name}, 0, nil
 }
 
 // declFields returns the fields of the struct the walk emitted for the type
@@ -8484,15 +8485,14 @@ func inlineTerm(p xsd.Particle) xsd.Term {
 }
 
 // emittedLeaf returns the leaf of em's function for target, and the zero
-// Condition, where em emits one emitted admits and withheld does not hold, its
-// declared type being declared; and otherwise emitted's Condition, or
-// EmitWithheld. The function is em's Emit one, or, for a target a leaf's
-// scoped answers true for, its EmitScoped one, an em that is no
-// value.ScopedEmitter declining on EmitUnscoped. For a target sizedOrBool
-// admits, it also asks em for its append function, which the leaf carries
-// where emitted admits that one and withheld does not hold it; it asks for
-// none for any other target.
-func emittedLeaf(em value.Emitter, target reflect.Type, declared string, withheld []string) (leaf, fastdecline.Condition) {
+// Condition, where em emits one emitted admits and withheld does not hold;
+// and otherwise emitted's Condition, or EmitWithheld. The function is em's
+// Emit one, or, for a target a leaf's scoped answers true for, its
+// EmitScoped one, an em that is no value.ScopedEmitter declining on
+// EmitUnscoped. For a target sizedOrBool admits, it also asks em for its
+// append function, which the leaf carries where emitted admits that one
+// and withheld does not hold it; it asks for none for any other target.
+func emittedLeaf(em value.Emitter, target reflect.Type, withheld []string) (leaf, fastdecline.Condition) {
 	emit := em.Emit
 	if (leaf{target: target}).scoped() {
 		se, isScoped := em.(value.ScopedEmitter)
@@ -8508,7 +8508,7 @@ func emittedLeaf(em value.Emitter, target reflect.Type, declared string, withhel
 	if slices.Contains(withheld, literal) {
 		return leaf{}, fastdecline.EmitWithheld
 	}
-	l := leaf{function: function{literal: literal, imports: imports}, target: target, declared: declared}
+	l := leaf{function: function{literal: literal, imports: imports}, target: target}
 	if !sizedOrBool(target) {
 		return l, 0
 	}
@@ -9568,6 +9568,20 @@ func temporal(target reflect.Type) bool {
 		t, ok := a.Struct()
 		return ok && t == target
 	})
+}
+
+// datatypeOf returns the datatype whose datatype struct t is, xs:QName for
+// the one xs:NOTATION shares, and true, decided by identity with
+// goshape.Atomic.Struct, as temporal decides its own; or false for any other
+// t, PrecisionDecimal's among them, which no Struct gives and no fast function
+// covers.
+func datatypeOf(t reflect.Type) (xsd.QName, bool) {
+	for _, a := range slices.Concat(fastDatatypes, []goshape.Atomic{goshape.AtomicDateTimeStamp, goshape.AtomicQName}) {
+		if s, ok := a.Struct(); ok && s == t {
+			return a.Datatype()
+		}
+	}
+	return xsd.QName{}, false
 }
 
 // durationStruct reports whether target is xs:duration's datatype struct,

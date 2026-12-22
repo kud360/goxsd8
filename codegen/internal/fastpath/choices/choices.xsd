@@ -17,8 +17,8 @@
      a repeated choice of the nested pair, of Pair, beside the leaf a and r, of
      xs:anyType itself. skipped to eitherw each hold a choice under an
      attribute wildcard, beside an optional attribute use k of xs:int, which
-     the wildcard admits too, mark, of xs:int, the one top-level attribute
-     declaration: skipped's a skip one of the
+     the wildcard admits too, mark, of xs:int, one of the two top-level
+     attribute declarations, the other at the end: skipped's a skip one of the
      no-namespace and urn:other names, over the one alternative a; matched's a
      strict one of any name; optw's and manyw's a lax one, on a choice
      occurring at most once and any number of times; bagw's child open the
@@ -244,4 +244,7 @@
       </xs:choice>
     </xs:complexType>
   </xs:element>
+
+  <!-- when, of xs:date, whose datatype struct no field of a type here holds. -->
+  <xs:attribute name="when" type="xs:date"/>
 </xs:schema>

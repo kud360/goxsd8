@@ -1277,7 +1277,7 @@ func parseKinds(lexical []byte, lookup func(prefix string) (space string, ok boo
 }
 
 // decodeKindsQ collapses the whiteSpace of a lexical, then maps it to the
-// unnamed struct of QName's fields.
+// unnamed struct of xs:QName's fields.
 func decodeKindsQ(lexical []byte, lookup func(prefix string) (space string, ok bool)) (struct {
 	Space string
 	Local string
