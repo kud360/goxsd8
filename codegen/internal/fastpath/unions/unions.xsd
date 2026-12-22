@@ -212,4 +212,74 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+  <xs:simpleType name="DigitsUse">
+    <xs:restriction>
+      <xs:simpleType>
+        <xs:union memberTypes="xs:int xs:boolean"/>
+      </xs:simpleType>
+      <xs:pattern value="[0-9]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="YearUse">
+    <xs:restriction>
+      <xs:simpleType>
+        <xs:union memberTypes="xs:gYear xs:decimal"/>
+      </xs:simpleType>
+      <xs:enumeration value="2000.0"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:attribute name="top">
+    <xs:simpleType>
+      <xs:union memberTypes="xs:boolean xs:int"/>
+    </xs:simpleType>
+  </xs:attribute>
+  <xs:element name="uses">
+    <xs:complexType>
+      <xs:attribute name="a" type="IB" use="required"/>
+      <xs:attribute name="o" type="IB"/>
+      <xs:attribute name="s" type="SI"/>
+      <xs:attribute name="d" type="DigitsUse"/>
+      <xs:attribute name="f" type="StringFiveChild"/>
+      <xs:attribute name="e" type="SecondOnlyChild"/>
+      <xs:attribute name="y" type="YearUse"/>
+      <xs:attribute ref="top"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="both">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="IB" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="a" type="IB"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="altUse">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="x" type="xs:int"/>
+        <xs:element name="y" type="xs:string"/>
+      </xs:choice>
+      <xs:attribute name="a" type="IB"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Tagged">
+    <xs:attribute name="r" type="SI" use="required"/>
+    <xs:attribute name="o" type="IB"/>
+  </xs:complexType>
+  <xs:element name="nestUse">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="Tagged" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="keyed">
+    <xs:complexType>
+      <xs:attribute name="a" type="IB"/>
+    </xs:complexType>
+    <xs:key name="keyedByA">
+      <xs:selector xpath="."/>
+      <xs:field xpath="@a"/>
+    </xs:key>
+  </xs:element>
 </xs:schema>
