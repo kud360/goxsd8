@@ -1189,16 +1189,18 @@
 //     whose type is a leaf type or a union the third bullet admits, with no
 //     {attribute wildcard} but where the {attribute wildcard} paragraph below
 //     admits one, and whose content is either empty ({variety} empty) or
-//     element-only with no {open content}, its content particle's term either
-//     an inline sequence holding one or more particles, README's order.xsd
-//     holding one, the particle spliced or, whatever its occurrence, not
-//     flattened ("# Particles"), or, for the declaration's own type or a
-//     nested type (below), an inline choice holding one or more particles, the
-//     particle, whatever its occurrence, not flattened, a sequence's particles
-//     counted after "# Particles" splices each particle of it whose term is an
-//     inline sequence holding one or more particles, at any depth, its own
-//     particles then in its place, and, for the declaration's own type whose
-//     content particle is spliced, each particle of it whose term is an inline
+//     element-only with no {open content}, its content particle's term, a model
+//     group here and below being written inline or named by a <group ref>,
+//     whose own {min occurs} and {max occurs} are then the particle's (§3.7.2
+//     declare-namedModelGroup), either a sequence holding one or more
+//     particles, README's order.xsd holding one, the particle spliced or,
+//     whatever its occurrence, not flattened ("# Particles"), or, for the
+//     declaration's own type or a nested type (below), a choice holding one or
+//     more particles, the particle, whatever its occurrence, not flattened, a
+//     sequence's particles counted after "# Particles" splices each particle of
+//     it whose term is a sequence holding one or more particles, at any depth,
+//     its own particles then in its place, and, for the declaration's own type
+//     whose content particle is spliced, each particle of it whose term is a
 //     choice holding one or more particles, occurring exactly once and not
 //     flattened, counted as its own particles, each a choice's particle: each
 //     particle with {min occurs} 0 or 1 and {max occurs} 1 or unbounded, or,
@@ -1252,8 +1254,8 @@
 // undecided for.
 //
 // A wildcard wrapper is a complex type of element-only content, not mixed, with no {open content},
-// no attribute use and no {attribute wildcard}, its content particle occurring exactly once and its
-// term an inline sequence holding one particle alone, occurring exactly once, whose term is a
+// no attribute use and no {attribute wildcard}, its content particle occurring exactly once and
+// its term a sequence holding one particle alone, occurring exactly once, whose term is a
 // wildcard, whatever its {process contents} (§3.10.1) and {namespace constraint}: one beside
 // another particle makes no wildcard wrapper. Of a strict or a lax wildcard, its matches are the
 // top-level element declarations whose expanded name the wildcard admits, as
