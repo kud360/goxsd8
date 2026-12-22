@@ -1521,12 +1521,12 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // Particles" flattens; sno a sequence occurring at most once of a required element, held as *S; snc
 // a choice occurring at most once, held as its bare interface; and sdu a sequence of a second c,
 // which sequenceTerms splices and which declines where particleTerms tests the names admitted ahead
-// of it. Each element from sdc on holds a choice occurring once that sequenceTerms admits as a
-// Each of smt, sct and swt holds, after c, a particle occurring exactly twice that no
+// of it. Each of smt, sct and swt holds, after c, a particle occurring exactly twice that no
 // element declaration is the term of: smt a sequence and sct a choice, each declining on
-// SequenceNestedHeld, and swt a skip wildcard, on TermWildcard. choiceTerm: sdc's alternatives c and
-// d, after the element particle c, declining where particleTerms tests the names admitted ahead of
-// the alternatives; scd's d and e, before a second d, declining where sequenceTerms counts the
+// SequenceNestedHeld, and swt a skip wildcard, on TermWildcard. Each element from sdc on holds a
+// choice occurring once that sequenceTerms admits as a choiceTerm: sdc's alternatives c and d, after
+// the element particle c, declining where particleTerms tests the names admitted ahead of the
+// alternatives; scd's d and e, before a second d, declining where sequenceTerms counts the
 // alternatives among the names ahead of d; sci's an xs:IDREF i and d, which branchesOf declines;
 // shc's, after c, in a content sequence occurring at most once, so held; snx's in the content
 // sequence of NC, the type of its child n; and unc's, after c, under a unique over c, whose site is
