@@ -1367,13 +1367,12 @@ type contentParticle interface {
 }
 
 // choiceSlot is a particle of an elementOnly's content sequence whose term is
-// an inline choice occurring exactly once that "# Particles" does not
-// flatten: field, N's field holding the choice's bare sealed interface, nil
-// where no alternative is chosen; branches, one per alternative in
-// {particles} order, as a choiceContent's; and emptiable, whether the choice
-// is emptiable (§3.8.6.6 cos-choice-range, §3.9.6.3 cos-group-emptiable), the
-// slot then optional. It is never repeated. Only elementOnlyOf constructs
-// one.
+// a choice occurring exactly once that "# Particles" does not flatten: field,
+// N's field holding the choice's bare sealed interface, nil where no
+// alternative is chosen; branches, one per alternative in {particles} order,
+// as a choiceContent's; and emptiable, whether the choice is emptiable
+// (§3.8.6.6 cos-choice-range, §3.9.6.3 cos-group-emptiable), the slot then
+// optional. It is never repeated. Only elementOnlyOf constructs one.
 type choiceSlot struct {
 	field     string
 	branches  []choiceBranch
@@ -1753,15 +1752,15 @@ func (c nestedEmpty) attributeWildcard() *attributeWildcard { return c.wildcard 
 func (nestedEmpty) isNestedVariety()                        {}
 
 // nestedChoice is the content of a nestedChild's governing type, a complex
-// type of element-only content whose term is an inline choice, in the shape
-// the package doc's "# The Emitter seam" admits for a nested child: name, the
-// Go type the walk emitted for it, the choice's sealed interface where held is
-// nil (goshape.ChoiceRoot) and otherwise the struct N holding it; branches,
-// one per alternative in {particles} order, each child an elementChild, never
-// empty, no two sharing an expanded name; and held, how N holds the
-// interface, as a choiceContent's. Only nestedChildOf constructs one. It holds
-// its branches and held as fields and embeds no choiceContent, whose
-// isEntryContent would make it a document element's content.
+// type of element-only content whose term is a choice, in the shape the
+// package doc's "# The Emitter seam" admits for a nested child: name, the Go
+// type the walk emitted for it, the choice's sealed interface where held is nil
+// (goshape.ChoiceRoot) and otherwise the struct N holding it; branches, one per
+// alternative in {particles} order, each child an elementChild, never empty,
+// no two sharing an expanded name; and held, how N holds the interface, as a
+// choiceContent's. Only nestedChildOf constructs one. It holds its branches
+// and held as fields and embeds no choiceContent, whose isEntryContent would
+// make it a document element's content.
 type nestedChoice struct {
 	name     string
 	branches []choiceBranch
@@ -1910,10 +1909,10 @@ func childFunctions(fns []function, children []contentParticle) []function {
 }
 
 // choiceContent is the content of a document element whose governing type is
-// a complex type of element-only content whose term is an inline choice, in
-// the shape the package doc's "# The Emitter seam" admits: branches, one per
-// alternative in {particles} order; and held, how N holds the choice's sealed
-// interface, nil where the walk emitted N as that interface itself (goshape.ChoiceRoot),
+// a complex type of element-only content whose term is a choice, in the shape the
+// package doc's "# The Emitter seam" admits: branches, one per alternative in
+// {particles} order; and held, how N holds the choice's sealed interface, nil
+// where the walk emitted N as that interface itself (goshape.ChoiceRoot),
 // so that a bare N has no attribute use and no {attribute wildcard} and is never
 // emptiable or repeated. Only fastFunction constructs one, from the branches and
 // heldChoice choiceContentOf gives, so branches is never empty and no two of its
@@ -5621,14 +5620,13 @@ func stagedHeader(name string, ls leafStages) string {
 // it is a complex type, emptyContentOf as one of {variety} empty,
 // wildcardContentOf as one whose content is a sequence of one wildcard
 // particle, soleWildcard's shape, choiceContentOf, over elementChildOf, as one
-// whose content is an inline choice, choiceGroup's shape, its branches and
-// heldChoice the choiceContent's, and elementOnlyOf as any other, each
-// declining one with {assertions} through attributeUsesOf, and
-// wildcardContentOf one with an {attribute wildcard}; and uniqueStageOf admits
-// each unique, key and keyref of decl over that content, its uniques the
-// stages it gives them. Its loc is decl's Loc, rendered against base.
-// {variety} is a closed sum, so each switch on it is STYLE T2's sealed-sum
-// exception.
+// whose content is a choice, choiceGroup's shape, its branches and heldChoice
+// the choiceContent's, and elementOnlyOf as any other, each declining one with
+// {assertions} through attributeUsesOf, and wildcardContentOf one with an
+// {attribute wildcard}; and uniqueStageOf admits each unique, key and keyref
+// of decl over that content, its uniques the stages it gives them. Its loc is
+// decl's Loc, rendered against base. {variety} is a closed sum, so each switch
+// on it is STYLE T2's sealed-sum exception.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, base string) (f fastFunc, c fastdecline.Condition, err error) {
 	td, c, err := e.admissible(decl)
 	if err != nil || c != 0 {
@@ -5665,8 +5663,15 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 		}
 	case xsd.ComplexType:
 		_, empty := t.ContentType().(xsd.EmptyContent)
-		_, _, wildcard := soleWildcard(t)
-		_, choice := choiceGroup(t)
+		var wildcard, choice bool
+		_, _, wildcard, err = e.soleWildcard(t)
+		if err != nil {
+			return fastFunc{}, 0, err
+		}
+		_, choice, err = e.choiceGroup(t)
+		if err != nil {
+			return fastFunc{}, 0, err
+		}
 		switch {
 		case empty:
 			content, c, err = e.emptyContentOf(t, b, name)
@@ -7108,23 +7113,25 @@ func (e *emitter) emptyContentOf(t xsd.ComplexType, b value.Backend, name string
 
 // soleWildcard returns the one particle of t's content and its {term}, a
 // wildcard, ok true, where t is of element-only content whose content
-// particle's term is an inline sequence of exactly one particle and that
-// particle's term is a wildcard, mixed or not, whatever the occurrences, and
-// ok false for any other t: the shape fastFunction sends to
-// wildcardContentOf. The term is a closed sum, so the assertions are STYLE
-// T2's sealed-sum exception.
-func soleWildcard(t xsd.ComplexType) (xsd.Particle, xsd.Wildcard, bool) {
-	content, isElement := t.ContentType().(xsd.ElementContent)
-	if !isElement {
-		return xsd.Particle{}, xsd.Wildcard{}, false
+// particle's term (contentGroup) is a sequence of exactly one particle and
+// that particle's term is a wildcard, mixed or not, whatever the occurrences,
+// and ok false for any other t: the shape fastFunction sends to
+// wildcardContentOf. Where the one particle is a <group ref>, its group is not
+// read, so one to a sequence of one wildcard gives ok false, as that sequence
+// inline does. Its error is contentGroup's. The term is a closed sum, so the
+// assertions are STYLE T2's sealed-sum exception.
+func (e *emitter) soleWildcard(t xsd.ComplexType) (xsd.Particle, xsd.Wildcard, bool, error) {
+	content, err := e.contentGroup("complex type "+typeName(t), t)
+	if err != nil || content == nil {
+		return xsd.Particle{}, xsd.Wildcard{}, false, err
 	}
-	group, isGroup := inlineTerm(content.Particle).(xsd.ModelGroup)
-	if !isGroup || group.Compositor() != xsd.CompositorSequence || len(group.Particles()) != 1 {
-		return xsd.Particle{}, xsd.Wildcard{}, false
+	if content.group.Compositor() != xsd.CompositorSequence || len(content.group.Particles()) != 1 {
+		return xsd.Particle{}, xsd.Wildcard{}, false, nil
 	}
-	p := group.Particles()[0]
-	w, isWildcard := inlineTerm(p).(xsd.Wildcard)
-	return p, w, isWildcard
+	p := content.group.Particles()[0]
+	resolved, _ := p.Term().(xsd.ResolvedTerm)
+	w, isWildcard := resolved.Term.(xsd.Wildcard)
+	return p, w, isWildcard, nil
 }
 
 // wildcardContentOf returns the wildcardContent of t, the governing type of
@@ -7150,7 +7157,10 @@ func soleWildcard(t xsd.ComplexType) (xsd.Particle, xsd.Wildcard, bool) {
 // {process contents} are closed sums, so the assertion and the switch are STYLE
 // T2's sealed-sum exception.
 func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, name string) (wildcardContent, fastdecline.Condition, error) {
-	p, w, sole := soleWildcard(t)
+	p, w, sole, err := e.soleWildcard(t)
+	if err != nil {
+		return nil, 0, err
+	}
 	content, _ := t.ContentType().(xsd.ElementContent)
 	switch {
 	case !sole:
@@ -7541,26 +7551,26 @@ func (e *emitter) anyTypeChildOf(s sequenceTerm) anyTypeChild {
 // <element ref> particle's top-level declaration and e.emitted at structScope's key for a named t of an
 // inline declaration; a nestedEmpty where t's content is empty ({variety} empty) and claimedUses admits its
 // {attribute uses} under b, its wildcard the attributeWildcard claimedUses gives; a nestedChoice where t's
-// content particle's term is an inline choice (contentGroup) and choiceContentOf admits t over
-// particleOf, sealed where the walk's record is, its branches and heldChoice choiceContentOf's;
-// a decline on NestedContentAll where that term is an all, which no nested type's decode function
-// reads; and otherwise a nestedContent where sequenceOf admits t's content and gives no choiceTerm,
-// declining one on NestedContentChoice, since an elementChild is never a choiceSlot, each of its
-// particles the elementChild particleOf gives it, and nestedFields admits its {attribute uses}
-// under b, its wildcard the attributeWildcard nestedFields gives, its held the heldOccurrence
-// nestedFields gives where sequenceOf gives an occurrence, the particles' fields then S's; and, of any of
-// them, no member of role idIdentity or idrefIdentity, the uses tested once after every arm, since
-// idrefTest reads a document element's fields alone. The term is read before mixed and {open content},
-// as fastFunction reads a document element's, so a mixed choice declines on choiceOf's ChoiceMixed, a
-// mixed all on NestedContentAll. particleOf alone decides whether a particle of t or an alternative of
-// its choice may be a nestedChild in its turn, so how deep nesting goes is the caller's to bound.
-// The content type and the model group term are closed sums, so the assertions are STYLE T2's
-// sealed-sum exception, and elementChild and contentTerm ones, so the assertions are too. Any other s
-// is declined on the Condition of the first test it fails, one whose inline declaration's t is anonymous
-// among them, as the package doc's nested-type paragraph excludes it. t is never xs:anyType itself, which
-// childWithin gives an anyTypeChild before it calls nestedChildOf. Its error is any other named t of an
-// inline declaration that e.emitted holds no struct for, which the walk that emitted the particle's field
-// rules out, or that of a function it calls. Every lookup is by key, never a range (STYLE D2).
+// content particle's term is a choice (contentGroup) and choiceContentOf admits t over particleOf, sealed
+// where the walk's record is, its branches and heldChoice choiceContentOf's; a decline on
+// NestedContentAll where that term is an all, which no nested type's decode function reads; and
+// otherwise a nestedContent where sequenceOf admits t's content and gives no choiceTerm, declining one
+// on NestedContentChoice, since an elementChild is never a choiceSlot, each of its particles the
+// elementChild particleOf gives it, and nestedFields admits its {attribute uses} under b, its wildcard
+// the attributeWildcard nestedFields gives, its held the heldOccurrence nestedFields gives where
+// sequenceOf gives an occurrence, the particles' fields then S's; and, of any of them, no member of
+// role idIdentity or idrefIdentity, the uses tested once after every arm, since idrefTest reads a
+// document element's fields alone. The term is read before mixed and {open content}, as fastFunction
+// reads a document element's, so a mixed choice declines on choiceOf's ChoiceMixed, a mixed all on
+// NestedContentAll. particleOf alone decides whether a particle of t or an alternative of its choice
+// may be a nestedChild in its turn, so how deep nesting goes is the caller's to bound. The content
+// type, elementChild and contentTerm are closed sums, so the assertions are STYLE T2's sealed-sum
+// exception. Any other s is declined on the Condition of the first test it fails, one whose inline
+// declaration's t is anonymous among them, as the package doc's nested-type paragraph excludes it. t is
+// never xs:anyType itself, which childWithin gives an anyTypeChild before it calls nestedChildOf. Its
+// error is any other named t of an inline declaration that e.emitted holds no struct for, which the
+// walk that emitted the particle's field rules out, or that of a function it calls. Every lookup is by
+// key, never a range (STYLE D2).
 func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backend, particleOf childFunc) (nestedChild, emittedType, fastdecline.Condition, error) {
 	var typ emittedType
 	switch {
@@ -7577,7 +7587,10 @@ func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backe
 	}
 	var nested nestedVariety
 	_, empty := t.ContentType().(xsd.EmptyContent)
-	group, isGroup := contentGroup(t)
+	content, err := e.contentGroup("complex type "+typeName(t), t)
+	if err != nil {
+		return nestedChild{}, emittedType{}, 0, err
+	}
 	switch {
 	case empty:
 		uses, wildcard, _, c, err := e.claimedUses(t, b, "empty-content", typ.name, nil)
@@ -7585,9 +7598,9 @@ func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backe
 			return nestedChild{}, emittedType{}, c, err
 		}
 		nested = nestedEmpty{name: typ.name, uses: uses, wildcard: wildcard}
-	case isGroup && group.Compositor() == xsd.CompositorAll:
+	case content != nil && content.group.Compositor() == xsd.CompositorAll:
 		return nestedChild{}, emittedType{}, fastdecline.NestedContentAll, nil
-	case isGroup && group.Compositor() == xsd.CompositorChoice:
+	case content != nil && content.group.Compositor() == xsd.CompositorChoice:
 		branches, held, c, err := choiceContentOf(e, t, b, typ.name, typ.sealed, particleOf)
 		if err != nil || c != 0 {
 			return nestedChild{}, emittedType{}, c, err
@@ -7773,8 +7786,8 @@ type contentTerm interface {
 	isContentTerm()
 }
 
-// choiceTerm is a particle of a content sequence whose term is an inline
-// choice occurring exactly once that "# Particles" does not flatten
+// choiceTerm is a particle of a content sequence whose term is a choice
+// occurring exactly once that "# Particles" does not flatten
 // (goshape.ParticleHold answers OnceChoice): alternatives, the sequenceTerm of
 // each of its {particles} as choiceOf gives a root choice's, at the occurrence
 // goshape.BranchOccurs gives it; and emptiable, whether the choice is
@@ -7832,13 +7845,14 @@ func (s sequenceTerm) shaped(typ emittedType) string {
 // occurrence of t's content particle, and the zero Condition, where t, read
 // from its finalized component, is of element-only content in the shape the
 // package doc's "# The Emitter seam" admits: not mixed, no {open content}, its
-// content particle's term an inline sequence of one or more particles, which
+// content particle's term a sequence of one or more particles, which
 // sequenceTerms admits, and the content particle, whatever its occurrence, not
 // Flattened (goshape.ParticleHold). The occurrence is nil where ParticleHold
 // answers Spliced, as for a particle occurring exactly once, and otherwise the
 // particle's own; any other t is declined on the Condition of the first test it
-// fails, the hold tested after the term, whose inline model group ParticleHold
-// reads. Its error is ParticleHold's or sequenceTerms', or a particle
+// fails, the hold tested after the term, whose model group ParticleHold
+// reads. Its error is contentGroup's, ParticleHold's, naming t, or
+// sequenceTerms', which is given t's name and Loc, or a particle
 // ParticleHold neither splices nor flattens whose field ParticleShape gives
 // neither a pointer nor a slice, which {max occurs} 0, declined by the walk, and
 // "# Particles", splicing every sequence occurring exactly once, rule out.
@@ -7852,38 +7866,38 @@ func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, *xsd.Occurs, fas
 	case content.OpenContent != nil:
 		return nil, nil, fastdecline.SequenceOpenContent, nil
 	}
-	group, isGroup := inlineTerm(content.Particle).(xsd.ModelGroup)
+	subject := "complex type " + typeName(t)
+	p, err := e.contentGroup(subject, t)
 	switch {
-	case !isGroup:
-		return nil, nil, fastdecline.SequenceNotGroup, nil
-	case group.Compositor() != xsd.CompositorSequence:
+	case err != nil:
+		return nil, nil, 0, err
+	case p.group.Compositor() != xsd.CompositorSequence:
 		return nil, nil, fastdecline.SequenceNotSequence, nil
-	case len(group.Particles()) == 0:
+	case len(p.group.Particles()) == 0:
 		return nil, nil, fastdecline.SequenceEmpty, nil
 	}
-	occurs := content.Particle.Occurs()
-	hold, err := goshape.ParticleHold(e.schema, group, occurs)
+	hold, err := goshape.ParticleHold(e.schema, p.group, p.occurs)
 	if err != nil {
-		return nil, nil, 0, err
+		return nil, nil, 0, fmt.Errorf("%s at %s: %w", subject, t.Loc(), err)
 	}
 	if hold == goshape.Flattened {
 		return nil, nil, fastdecline.SequenceContentFlattened, nil
 	}
-	terms, c, err := e.sequenceTerms(group.Particles(), nil)
+	terms, c, err := e.sequenceTerms(subject, t.Loc(), p.group.Particles(), nil)
 	if err != nil || c != 0 || hold == goshape.Spliced {
 		return terms, nil, c, err
 	}
-	if shape, _ := goshape.ParticleShape(occurs, false); shape != goshape.Pointer && shape != goshape.Slice {
-		return nil, nil, 0, fmt.Errorf("complex type %s: goshape.ParticleHold holds a content sequence whose occurrences goshape.ParticleShape gives neither a pointer nor a slice", typeName(t))
+	if shape, _ := goshape.ParticleShape(p.occurs, false); shape != goshape.Pointer && shape != goshape.Slice {
+		return nil, nil, 0, fmt.Errorf("%s at %s: goshape.ParticleHold holds a content sequence whose occurrences goshape.ParticleShape gives neither a pointer nor a slice", subject, t.Loc())
 	}
-	return terms, &occurs, 0, nil
+	return terms, &p.occurs, 0, nil
 }
 
 // sequenceTerms returns the contentTerm of each of particles, a sequence's
 // {particles}, in order, and the zero Condition, where the package doc's "#
-// The Emitter seam" admits each: a particle whose term is no inline model
-// group is one particleTerms admits, at its own occurrence; and a particle
-// whose term is an inline model group of one or more particles is either a
+// The Emitter seam" admits each: a particle whose term is no model group
+// (modelGroupTerm) is one particleTerms admits, at its own occurrence; and a
+// particle whose term is a model group of one or more particles is either a
 // sequence "# Particles" splices (goshape.ParticleHold answers Spliced), whose
 // own particles sequenceTerms admits in its place, so that they join the
 // enclosing terms in {particles} order, or a choice occurring exactly once
@@ -7903,11 +7917,11 @@ func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, *xsd.Occurs, fas
 // or a slice of a struct of its own or the bare interface of an optional
 // choice, on SequenceNestedHeld, one of {max occurs} other than 1 among them,
 // which ParticleHold neither splices nor answers OnceChoice for. Its error is
-// ParticleHold's or particleTerms'. ParticleHold is asked only of a particle
-// inside a spliced one, never inside a Flattened one, which its doc requires.
-// The model group term is a closed sum, so the assertion is STYLE T2's
-// sealed-sum exception.
-func (e *emitter) sequenceTerms(particles []xsd.Particle, ahead []xsd.QName) ([]contentTerm, fastdecline.Condition, error) {
+// modelGroupTerm's, ParticleHold's or particleTerms', the first two naming
+// subject and loc, those of the complex type holding particles. ParticleHold
+// is asked only of a particle inside a spliced one, never inside a Flattened
+// one, which its doc requires.
+func (e *emitter) sequenceTerms(subject string, loc xsderr.Loc, particles []xsd.Particle, ahead []xsd.QName) ([]contentTerm, fastdecline.Condition, error) {
 	own := func(occurs xsd.Occurs) xsd.Occurs { return occurs }
 	var terms []contentTerm
 	for _, p := range particles {
@@ -7915,7 +7929,10 @@ func (e *emitter) sequenceTerms(particles []xsd.Particle, ahead []xsd.QName) ([]
 		for _, t := range terms {
 			names = append(names, t.names()...)
 		}
-		group, isGroup := inlineTerm(p).(xsd.ModelGroup)
+		group, isGroup, err := e.modelGroupTerm(subject, loc, p.Term())
+		if err != nil {
+			return nil, 0, err
+		}
 		if !isGroup {
 			one, c, err := e.particleTerms([]xsd.Particle{p}, own, names)
 			if err != nil || c != 0 {
@@ -7929,7 +7946,7 @@ func (e *emitter) sequenceTerms(particles []xsd.Particle, ahead []xsd.QName) ([]
 		}
 		hold, err := goshape.ParticleHold(e.schema, group, p.Occurs())
 		if err != nil {
-			return nil, 0, err
+			return nil, 0, fmt.Errorf("%s at %s: %w", subject, loc, err)
 		}
 		switch {
 		case hold == goshape.Flattened:
@@ -7944,7 +7961,7 @@ func (e *emitter) sequenceTerms(particles []xsd.Particle, ahead []xsd.QName) ([]
 		case hold != goshape.Spliced || group.Compositor() != xsd.CompositorSequence:
 			return nil, fastdecline.SequenceNestedHeld, nil
 		}
-		spliced, c, err := e.sequenceTerms(group.Particles(), names)
+		spliced, c, err := e.sequenceTerms(subject, loc, group.Particles(), names)
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
@@ -7953,27 +7970,16 @@ func (e *emitter) sequenceTerms(particles []xsd.Particle, ahead []xsd.QName) ([]
 	return terms, 0, nil
 }
 
-// choiceGroup returns the term of t's content particle, ok true, where
-// contentGroup gives it and it is an inline choice, whatever its occurrence
-// and its particles: the shape fastFunction sends to choiceContentOf.
-func choiceGroup(t xsd.ComplexType) (xsd.ModelGroup, bool) {
-	group, isGroup := contentGroup(t)
-	return group, isGroup && group.Compositor() == xsd.CompositorChoice
-}
-
-// contentGroup returns the term of t's content particle, ok true, where t is
-// of element-only content, mixed or not, and that term is an inline model
-// group, whatever its compositor, occurrence and particles: the one reading of
-// a content particle's compositor choiceGroup and nestedChildOf test. The
-// model group term is a closed sum, so the assertion is STYLE T2's sealed-sum
-// exception.
-func contentGroup(t xsd.ComplexType) (xsd.ModelGroup, bool) {
-	content, isElement := t.ContentType().(xsd.ElementContent)
-	if !isElement {
-		return xsd.ModelGroup{}, false
+// choiceGroup returns the group contentGroup gives t's content particle, ok
+// true, where that is a choice, whatever its occurrence and its particles, and
+// ok false for any other t: the shape fastFunction sends to choiceContentOf.
+// Its error is contentGroup's.
+func (e *emitter) choiceGroup(t xsd.ComplexType) (xsd.ModelGroup, bool, error) {
+	content, err := e.contentGroup("complex type "+typeName(t), t)
+	if err != nil || content == nil {
+		return xsd.ModelGroup{}, false, err
 	}
-	group, isGroup := inlineTerm(content.Particle).(xsd.ModelGroup)
-	return group, isGroup
+	return content.group, content.group.Compositor() == xsd.CompositorChoice, nil
 }
 
 // choiceOf returns the sequenceTerm of each alternative of t's content, in
@@ -7981,18 +7987,21 @@ func contentGroup(t xsd.ComplexType) (xsd.ModelGroup, bool) {
 // own, the one the walk's branch struct holds it at, and the zero Condition,
 // where t, read from its finalized component, is of element-only content in
 // the shape the package doc's "# The Emitter seam" admits for a choice: not
-// mixed, no {open content}, its term an inline choice (choiceGroup) of one or
-// more particles particleTerms admits, and its content particle occurring
-// exactly once or one, whatever its occurrence, goshape.ParticleHold does not
-// flatten; any other t is declined on the Condition of the first test it
-// fails, the {particles} tested before the occurrence, since ParticleHold
-// flattens no choice of none, which particleTerms would admit with no
-// alternative. ParticleHold is asked only of a content particle not occurring
-// exactly once: one occurring exactly once that "# Particles" flattens,
-// through an emptiable model group alternative, is declined by particleTerms.
-// Its error is ParticleHold's or particleTerms'.
+// mixed, no {open content}, its term a choice (choiceGroup) of one or more
+// particles particleTerms admits, and its content particle occurring exactly
+// once or one, whatever its occurrence, goshape.ParticleHold does not flatten;
+// any other t is declined on the Condition of the first test it fails, the
+// {particles} tested before the occurrence, since ParticleHold flattens no
+// choice of none, which particleTerms would admit with no alternative.
+// ParticleHold is asked only of a content particle not occurring exactly once:
+// one occurring exactly once that "# Particles" flattens, through an emptiable
+// model group alternative, is declined by particleTerms. Its error is
+// choiceGroup's, ParticleHold's, naming t, or particleTerms'.
 func (e *emitter) choiceOf(t xsd.ComplexType) ([]sequenceTerm, fastdecline.Condition, error) {
-	group, isChoice := choiceGroup(t)
+	group, isChoice, err := e.choiceGroup(t)
+	if err != nil {
+		return nil, 0, err
+	}
 	content, _ := t.ContentType().(xsd.ElementContent)
 	switch {
 	case !isChoice:
@@ -8010,7 +8019,7 @@ func (e *emitter) choiceOf(t xsd.ComplexType) ([]sequenceTerm, fastdecline.Condi
 	}
 	hold, err := goshape.ParticleHold(e.schema, group, occurs)
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, fmt.Errorf("complex type %s at %s: %w", typeName(t), t.Loc(), err)
 	}
 	if hold == goshape.Flattened {
 		return nil, fastdecline.ChoiceContentFlattened, nil
@@ -8472,16 +8481,6 @@ func (e *emitter) particleDeclaration(p xsd.Particle) (decl xsd.ElementDeclarati
 		return decl, true, 0, nil
 	}
 	return xsd.ElementDeclaration{}, false, fastdecline.TermGroupRef, nil
-}
-
-// inlineTerm returns the {term} of p where it is inline (xsd.ResolvedTerm),
-// and nil for an <element ref> or a <group ref>.
-func inlineTerm(p xsd.Particle) xsd.Term {
-	resolved, ok := p.Term().(xsd.ResolvedTerm)
-	if !ok {
-		return nil
-	}
-	return resolved.Term
 }
 
 // emittedLeaf returns the leaf of em's function for target, and the zero

@@ -424,15 +424,13 @@ func TestEmitFastNone(t *testing.T) {
 		// attributeUsesOf decline, and it and held choice assertion under
 		// dropping attributeUsesOf's {assertions} test; choice of ID and
 		// choice of IDREF under dropping branchesOf's test of that role;
-		// choice child nillable under dropping admissible's
-		// nillable test; choice nested ID leaf under dropping nestedChildOf's
-		// xs:ID leaf test; choice of sequence under particleTerms skipping a
-		// term particleDeclaration declines; and choice group ref under
-		// choiceGroup following a <group ref> (goshape.ModelGroupTerm).
+		// choice child nillable under dropping admissible's nillable test;
+		// choice nested ID leaf under dropping nestedChildOf's xs:ID leaf test;
+		// and choice of sequence under particleTerms skipping a term
+		// particleDeclaration declines.
 		{"choice flattened", choiceDecl(` maxOccurs="unbounded"`, child+`<xs:element name="j" type="xs:int"/>`, attribute), strict.New()},
 		{"empty choice", choiceDecl("", "", ""), strict.New()},
 		{"choice of sequence", choiceDecl("", `<xs:sequence>`+child+`</xs:sequence>`, ""), strict.New()},
-		{"choice group ref", `<xs:group name="g"><xs:choice>` + child + `</xs:choice></xs:group><xs:element name="o"><xs:complexType><xs:group ref="g"/></xs:complexType></xs:element>`, strict.New()},
 		{"choice mixed", `<xs:element name="o"><xs:complexType mixed="true"><xs:choice>` + child + `</xs:choice></xs:complexType></xs:element>`, strict.New()},
 		{"choice open content", `<xs:element name="o"><xs:complexType><xs:openContent><xs:any/></xs:openContent><xs:choice>` + child + `</xs:choice></xs:complexType></xs:element>`, strict.New()},
 		{"choice assertion", choiceDecl("", child, `<xs:assert test="true()"/>`), strict.New()},
@@ -441,7 +439,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"choice of IDREF", choiceDecl("", `<xs:element name="i" type="xs:IDREF"/>`, ""), strict.New()},
 		{"choice child nillable", choiceDecl("", `<xs:element name="i" type="xs:string" nillable="true"/>`, ""), strict.New()},
 		{"choice nested ID leaf", `<xs:complexType name="T"><xs:sequence><xs:element name="i" type="xs:ID"/></xs:sequence></xs:complexType>` + choiceDecl("", `<xs:element name="c" type="T"/>`, ""), strict.New()},
-		{"group ref", `<xs:group name="g"><xs:sequence>` + child + `</xs:sequence></xs:group><xs:element name="o"><xs:complexType><xs:group ref="g"/>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
 		{"second particle nillable", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded" nillable="true"/>`, attribute), strict.New()},
 		{"second particle default", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), strict.New()},
 		{"second particle unique", elementOnlyDecl("", child+`<xs:element name="j" type="xs:string" maxOccurs="unbounded"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`, attribute), strict.New()},
@@ -1536,10 +1533,9 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // of h's child q of XUHQ. shi and shr are a held sequence of a child of xs:ID and of
 // xs:IDREF, and, each a child h of a nested type whose content sequence is held, snhc's NHC
 // holding a choice, snhi's NHI a child of xs:ID, snhr's NHR one of xs:IDREF, and snhg's NHG
-// one of the nested type CC. The content particle of each element from sgr on occurs other
-// than once: sgr's is a <group ref> occurring at most twice, declining on its term before its
-// hold; and smx's and sfl's an inline sequence occurring at most twice and one without bound,
-// each emptiable, which "# Particles" flattens. cmx, cbf and cfl are their choice twins, one
+// one of the nested type CC. The content particle of each element from smx on occurs other
+// than once: smx's and sfl's a sequence occurring at most twice and one without bound, each
+// emptiable, which "# Particles" flattens. cmx, cbf and cfl are their choice twins, one
 // occurring at most twice and two without bound, each over a repeated alternative, which "#
 // Particles" flattens, cmx's and cbf's alternative c occurring at most twice, so repeating,
 // and cfl's without bound; cem and ceu are choices of no particle occurring at most twice and
@@ -1566,7 +1562,7 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // a choice whose alternative c is of the nested type CC; ncr's NR and nci's NI a choice whose
 // alternative i is an xs:IDREF and an xs:ID; ncw's NW a choice beside whose alternative z
 // sits a skip wildcard; ncm's NM a mixed choice; and unt's NT a choice of two xs:boolean
-// alternatives, after c, under a unique over c. Each element from xr on declines below a
+// alternatives, after c, under a unique over c. Each element from xr to xuy declines below a
 // child of a nested type: xr's XR reaches itself directly, and xm's XM1 and XM2 reach each
 // other; xa's child h is of the named type XA, whose particle c is of an anonymous type, and
 // xah's of XAH, whose particle q is of XA, so that the anonymous type is a third level. The
@@ -1574,7 +1570,16 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // xcc's a choice with an alternative of type C, a third level; xci's and xcr's holding a
 // child of xs:ID and of xs:IDREF, xui's and xur's an attribute use of either, and xbi's and
 // xbr's a choice with an alternative of either; and, under a unique, xut's a choice, and
-// xuy's an element of xs:anyType itself, which the selector descends into.
+// xuy's an element of xs:anyType itself, which the selector descends into. Each element from
+// grc on reaches a <group ref>. grc's, in its content choice, and grs's, in a choice of its
+// content sequence, is an alternative, to the sequence group GS. grh's is to GS and occurs at
+// most twice, so held. grd's, to GS, and gre's, to the choice group GC, each follow an element
+// c, whose name their group declares, and each decline where particleTerms tests the names
+// admitted ahead of the <group ref>. gra's and that of grn's child n of NGA are the content
+// particle, to the all group GA. gro's is to a sequence of an element of an anonymous complex
+// type. grw's is to a sequence of one skip wildcard, whose <any> joins the particles of grw's
+// own sequence, so that soleWildcard finds none. gry's type YT holds, through GY, a child y of
+// YT itself.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1689,8 +1694,6 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="snhg"><xs:complexType><xs:sequence><xs:element name="h" type="NHG"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="NH"><xs:sequence maxOccurs="unbounded"><xs:element name="b" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="unh"><xs:complexType><xs:sequence><xs:element name="h" type="NH"/></xs:sequence></xs:complexType><xs:unique name="i30"><xs:selector xpath="h"/><xs:field xpath="b"/></xs:unique></xs:element>
-  <xs:group name="GR"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:group>
-  <xs:element name="sgr"><xs:complexType><xs:group ref="GR" maxOccurs="2"/></xs:complexType></xs:element>
   <xs:element name="smx"><xs:complexType><xs:sequence maxOccurs="2"><xs:element name="c" type="xs:boolean" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sfl"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="cmx"><xs:complexType><xs:choice maxOccurs="2"><xs:element name="c" type="xs:boolean" maxOccurs="2"/></xs:choice></xs:complexType></xs:element>
@@ -1768,6 +1771,24 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="XUYQ"><xs:sequence><xs:element name="r" type="xs:anyType"/></xs:sequence></xs:complexType>
   <xs:complexType name="XUYH"><xs:sequence><xs:element name="q" type="XUYQ"/></xs:sequence></xs:complexType>
   <xs:element name="xuy"><xs:complexType><xs:sequence><xs:element name="h" type="XUYH"/></xs:sequence></xs:complexType><xs:unique name="i36"><xs:selector xpath="h/q/r/b"/><xs:field xpath="@k"/></xs:unique></xs:element>
+  <xs:group name="GS"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:group>
+  <xs:group name="GC"><xs:choice><xs:element name="c" type="xs:boolean"/><xs:element name="d" type="xs:boolean"/></xs:choice></xs:group>
+  <xs:group name="GA"><xs:all><xs:element name="c" type="xs:boolean"/></xs:all></xs:group>
+  <xs:element name="grc"><xs:complexType><xs:choice><xs:element name="d" type="xs:boolean"/><xs:group ref="GS"/></xs:choice></xs:complexType></xs:element>
+  <xs:element name="grs"><xs:complexType><xs:sequence><xs:element name="a" type="xs:boolean"/><xs:choice><xs:element name="d" type="xs:boolean"/><xs:group ref="GS"/></xs:choice></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="grh"><xs:complexType><xs:sequence><xs:element name="a" type="xs:boolean"/><xs:group ref="GS" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="grd"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:group ref="GS"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="gre"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:group ref="GC"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="gra"><xs:complexType><xs:group ref="GA"/></xs:complexType></xs:element>
+  <xs:complexType name="NGA"><xs:group ref="GA"/></xs:complexType>
+  <xs:element name="grn"><xs:complexType><xs:sequence><xs:element name="n" type="NGA"/></xs:sequence></xs:complexType></xs:element>
+  <xs:group name="GN"><xs:sequence><xs:element name="c"><xs:complexType><xs:sequence><xs:element name="b" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:group>
+  <xs:element name="gro"><xs:complexType><xs:sequence><xs:group ref="GN"/></xs:sequence></xs:complexType></xs:element>
+  <xs:group name="GW"><xs:sequence><xs:any processContents="skip"/></xs:sequence></xs:group>
+  <xs:element name="grw"><xs:complexType><xs:sequence><xs:group ref="GW"/></xs:sequence></xs:complexType></xs:element>
+  <xs:group name="GY"><xs:sequence><xs:element name="y" type="YT" minOccurs="0"/></xs:sequence></xs:group>
+  <xs:complexType name="YT"><xs:group ref="GY"/></xs:complexType>
+  <xs:element name="gry" type="YT"/>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -1862,7 +1883,6 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "snhi"}, Condition: fastdecline.NestedChildID},
 		{Element: xsd.QName{Local: "snhr"}, Condition: fastdecline.NestedChildIDREF},
 		{Element: xsd.QName{Local: "snhg"}, Condition: fastdecline.NestedParticleComplex},
-		{Element: xsd.QName{Local: "sgr"}, Condition: fastdecline.SequenceNotGroup},
 		{Element: xsd.QName{Local: "smx"}, Condition: fastdecline.SequenceContentFlattened},
 		{Element: xsd.QName{Local: "sfl"}, Condition: fastdecline.SequenceContentFlattened},
 		{Element: xsd.QName{Local: "cmx"}, Condition: fastdecline.ChoiceContentFlattened},
@@ -1908,9 +1928,63 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "xbr"}, Condition: fastdecline.ChoiceBranchIDREF},
 		{Element: xsd.QName{Local: "xut"}, Condition: fastdecline.UniqueNestedChoiceType},
 		{Element: xsd.QName{Local: "xuy"}, Condition: fastdecline.UniqueRawContent},
+		{Element: xsd.QName{Local: "grc"}, Condition: fastdecline.TermGroupRef},
+		{Element: xsd.QName{Local: "grs"}, Condition: fastdecline.TermGroupRef},
+		{Element: xsd.QName{Local: "grh"}, Condition: fastdecline.SequenceNestedHeld},
+		{Element: xsd.QName{Local: "grd"}, Condition: fastdecline.ParticleDuplicateName},
+		{Element: xsd.QName{Local: "gre"}, Condition: fastdecline.ParticleDuplicateName},
+		{Element: xsd.QName{Local: "gra"}, Condition: fastdecline.SequenceNotSequence},
+		{Element: xsd.QName{Local: "grn"}, Condition: fastdecline.NestedContentAll},
+		{Element: xsd.QName{Local: "gro"}, Condition: fastdecline.NestedAnonymous},
+		{Element: xsd.QName{Local: "grw"}, Condition: fastdecline.TermWildcard},
+		{Element: xsd.QName{Local: "gry"}, Condition: fastdecline.NestedParticleComplex},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
+	}
+}
+
+// TestFastUnresolvedGroupRef pins the error sequenceOf and choiceOf return for
+// a <group ref> that names no definition of their emitter's schema, whether
+// contentGroup, sequenceTerms or goshape.ParticleHold meets it first: each
+// names the complex type holding the particle and its Loc. Finalize rules one
+// out (src-resolve clause 1.5), so each type is read against a schema that
+// lacks the definition its own schema has.
+func TestFastUnresolvedGroupRef(t *testing.T) {
+	const ref = `<xs:group ref="g"/>`
+	sequenceOf := func(e *emitter, t xsd.ComplexType) (fastdecline.Condition, error) {
+		_, _, c, err := e.sequenceOf(t)
+		return c, err
+	}
+	choiceOf := func(e *emitter, t xsd.ComplexType) (fastdecline.Condition, error) {
+		_, c, err := e.choiceOf(t)
+		return c, err
+	}
+	for _, tc := range []struct {
+		name, content string
+		read          func(*emitter, xsd.ComplexType) (fastdecline.Condition, error)
+	}{
+		{"content particle of a sequence", ref, sequenceOf},
+		{"content particle of a choice", ref, choiceOf},
+		{"particle of a spliced sequence", `<xs:sequence><xs:sequence>` + ref + `</xs:sequence></xs:sequence>`, sequenceOf},
+		{"repeating nested choice's hold", `<xs:sequence><xs:choice maxOccurs="unbounded">` + ref + `</xs:choice></xs:sequence>`, sequenceOf},
+		{"repeating content sequence's hold", `<xs:sequence maxOccurs="unbounded">` + ref + `</xs:sequence>`, sequenceOf},
+		{"repeating content choice's hold", `<xs:choice maxOccurs="unbounded">` + ref + `</xs:choice>`, choiceOf},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:group name="g"><xs:sequence>`+child+`</xs:sequence></xs:group><xs:complexType name="T">`+tc.content+`</xs:complexType></xs:schema>`)
+			declared, _ := schema.Type(xsd.QName{Local: "T"})
+			ct, isComplex := declared.(xsd.ComplexType)
+			if !isComplex {
+				t.Fatalf("the schema declares no complex type T: %v", declared)
+			}
+			e := &emitter{schema: parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"/>`)}
+			c, err := tc.read(e, ct)
+			want := fmt.Sprintf("complex type T at %s: its <group ref> particle to g does not resolve", ct.Loc())
+			if err == nil || err.Error() != want || c != 0 {
+				t.Errorf("got (%v, %v), want the error %q", c, err, want)
+			}
+		})
 	}
 }
 

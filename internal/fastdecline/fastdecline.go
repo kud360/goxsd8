@@ -120,7 +120,6 @@ const (
 	SequenceNotElementOnly
 	SequenceMixed
 	SequenceOpenContent
-	SequenceNotGroup
 	SequenceNotSequence
 	SequenceEmpty
 	SequenceContentFlattened
@@ -319,14 +318,13 @@ var labels = [...]string{
 	SequenceNotElementOnly:      "sequenceOf: content other than element-only or mixed",
 	SequenceMixed:               "sequenceOf: mixed content",
 	SequenceOpenContent:         "sequenceOf: an {open content}",
-	SequenceNotGroup:            "sequenceOf: a content particle whose term is no inline model group",
 	SequenceNotSequence:         "sequenceOf: a model group other than a sequence",
 	SequenceEmpty:               "sequenceOf: a sequence of no particle",
 	SequenceContentFlattened:    "sequenceOf: a flattened content particle",
 	SequenceNestedEmpty:         "sequenceTerms: a nested model group of no particle",
 	SequenceNestedFlattened:     "sequenceTerms: a flattened nested model group",
 	SequenceNestedHeld:          "sequenceTerms: a nested model group held by its occurrence",
-	ChoiceNotChoice:             "choiceOf: no inline choice",
+	ChoiceNotChoice:             "choiceOf: no choice",
 	ChoiceMixed:                 "choiceOf: mixed content",
 	ChoiceOpenContent:           "choiceOf: an {open content}",
 	ChoiceEmpty:                 "choiceOf: a choice of no particle",
