@@ -708,13 +708,14 @@
 
   <!-- Each declaration from hs on has a path crossing a content sequence held
        as a struct field, a slice of its occurrences or a pointer to its one:
-       the document element's own, slices in hs, hsf, hab, hkr and hkshort, a
+       the document element's own, slices in hs, hsf, hab, hkr, hkshort and hbf, a
        pointer in hp and hpf; that of n's named type, a slice in nhs, nhsf and
        ghs, a pointer in nhp and nhpf; and both in hh. The selector crosses it
        in hs, hp, nhs, nhp, hkr and hkshort, and a field in the others. hab's
        field is of a or b, two sites of one occurrence; ghs's sequence is a
        second nested level down; hkr's key and its keyref each cross it; and
-       hkshort's key is over @id, which no c has. -->
+       hkshort's key is over @id, which no c has. hbf's sequence occurs two or
+       three times, and every other sliced one without bound. -->
 
   <xs:complexType name="slicedT">
     <xs:sequence maxOccurs="unbounded">
@@ -902,5 +903,18 @@
       <xs:selector xpath="u:c"/>
       <xs:field xpath="@id"/>
     </xs:key>
+  </xs:element>
+
+  <xs:element name="hbf">
+    <xs:complexType>
+      <xs:sequence minOccurs="2" maxOccurs="3">
+        <xs:element name="x" type="xs:int"/>
+        <xs:element name="c" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="hbfU">
+      <xs:selector xpath="."/>
+      <xs:field xpath="u:c"/>
+    </xs:unique>
   </xs:element>
 </xs:schema>

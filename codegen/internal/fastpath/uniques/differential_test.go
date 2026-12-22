@@ -794,6 +794,20 @@ var hkshortRows = []contentRow{
 // hkshortValid and hkshortInvalid are hkshortRows' valid and invalid contents.
 const hkshortValid, hkshortInvalid = 0, 2
 
+// hbfRows are hbf's contents, sequence{2,3}(x, c?), each of xs:int, held as
+// []HbfSequence, under the unique hbfU over hbf itself and u:c.
+var hbfRows = []contentRow{
+	{`<x>1</x><c>1</c><x>2</x>`, ""},
+	{`<x>1</x><x>2</x><x>3</x><c>1</c>`, ""},
+	// A c in each of two occurrences (clause 3): descend taking the step of a
+	// bounded held sequence as a pointer's in place of a slice's renders no
+	// count of its nodes.
+	{`<x>1</x><c>1</c><x>2</x><c>2</c>`, "cvc-identity-constraint"},
+}
+
+// hbfValid and hbfInvalid are hbfRows' valid and invalid contents.
+const hbfValid, hbfInvalid = 2, 1
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -909,6 +923,7 @@ var entries = []entry{
 	entryOf("hh", DecodeHh, hhRows, hhValid, hhInvalid),
 	entryOf("hkr", DecodeHkr, hkrRows, hkrValid, hkrInvalid),
 	entryOf("hkshort", DecodeHkshort, hkshortRows, hkshortValid, hkshortInvalid),
+	entryOf("hbf", DecodeHbf, hbfRows, hbfValid, hbfInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
