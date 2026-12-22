@@ -1318,13 +1318,14 @@ type heldSequence struct {
 }
 
 // heldOccurrence is how a struct holds the occurrences of a content sequence
-// "# Particles" neither splices nor flattens: field, the struct's first field,
-// which holds them; name, S, the struct the walk emitted for one occurrence,
-// whose fields hold the sequence's particles'; and occurs, the sequence's
-// occurrence. Only heldOf constructs one.
+// "# Particles" neither splices nor flattens: slot, a particle of no expanded
+// name, the struct's first field, which holds them, and the sequence's own
+// occurrence; and name, S, the struct the walk emitted for one occurrence,
+// whose fields hold the sequence's particles'. The slot is optional and not
+// repeated, *S, or repeated, []S. Only heldOf constructs one.
 type heldOccurrence struct {
-	field, name string
-	occurs      heldOccurs
+	slot particle
+	name string
 }
 
 func (heldSequence) isSequenceContent() {}
@@ -1340,64 +1341,6 @@ func asParticles(children []elementChild) []contentParticle {
 		particles[i] = c
 	}
 	return particles
-}
-
-// heldOccurs is the occurrence of a held content sequence, a heldOccurrence's, {min
-// occurs} and {max occurs}. A sequence occurring exactly once is spliced and
-// never held, so no value names it. The zero value is invalid (STYLE T1).
-type heldOccurs uint8
-
-// The heldOccurs.
-const (
-	heldOptional heldOccurs = iota + 1 // 0 and 1, *S
-	heldMany                           // 0 and unbounded, []S
-	heldSome                           // 1 and unbounded, []S, at least one
-)
-
-// heldOccursOf returns the heldOccurs of occurs, ok true, where its {min
-// occurs} is 0 or 1 and its {max occurs} 1 or unbounded, not both 1, and ok
-// false for any other occurs.
-func heldOccursOf(occurs xsd.Occurs) (o heldOccurs, ok bool) {
-	upper, bounded := occurs.Max()
-	switch {
-	case bounded && upper == 1 && occurs.Min() == 0:
-		return heldOptional, true
-	case !bounded && occurs.Min() == 0:
-		return heldMany, true
-	case !bounded && occurs.Min() == 1:
-		return heldSome, true
-	}
-	return 0, false
-}
-
-// shape returns the Shape of the struct's field holding the occurrences of a sequence
-// occurring as o: a pointer to S for heldOptional and a slice of S otherwise,
-// as goshape.ParticleShape gives it. It restates that answer over o's three
-// values because heldOf holds no xsd.Occurs to ask ParticleShape with;
-// claimedUses compares the Go type it gives with the one the walk emitted for
-// that struct's first field by ParticleShape, so the two disagree only as Generate's
-// error.
-func (o heldOccurs) shape() goshape.Shape {
-	if o == heldOptional {
-		return goshape.Pointer
-	}
-	return goshape.Slice
-}
-
-// step returns the nodeStep from the struct holding h's field to each
-// occurrence the field holds.
-func (h heldOccurrence) step() nodeStep {
-	return nodeStep{field: h.field, shape: h.occurs.shape()}
-}
-
-// assign renders the statement setting h's field of the variable recv to the
-// occurrence value, a variable of type S: its address for heldOptional, and
-// appended otherwise, as particle.assign renders a particle's.
-func (h heldOccurrence) assign(recv, value string) string {
-	if h.occurs == heldOptional {
-		return fmt.Sprintf("%s.%s = &%s", recv, h.field, value)
-	}
-	return fmt.Sprintf("%s.%s = append(%[1]s.%[2]s, %s)", recv, h.field, value)
 }
 
 // elementChild is one of an elementOnly's particles other than a choiceSlot,
@@ -1451,20 +1394,26 @@ func (choiceSlot) isContentParticle() {}
 // never repeated.
 func (c choiceSlot) occurrence() particle {
 	if c.emptiable {
-		return particle{field: c.field, occurs: atMostOnce()}
+		return particle{field: c.field, occurs: emptiableOccurs(goshape.ExactlyOnce())}
 	}
 	return particle{field: c.field, occurs: goshape.ExactlyOnce()}
 }
 
-// atMostOnce returns the occurrence 0..1, an emptiable choiceSlot's.
-// xsd.NewOccurs cannot reject a {min occurs} of 0 under a {max occurs} of 1,
-// so atMostOnce panics if it does.
-func atMostOnce() xsd.Occurs {
-	once, err := xsd.NewOccurs(xsderr.Loc{}, 0, 1)
+// emptiableOccurs returns the occurrence occurs of an emptiable choice with
+// {min occurs} 0, {max occurs} kept: that of an emptiable choiceSlot and of an
+// emptiable heldChoice, any number of whose occurrences may be missing, since
+// each matches empty (§3.9.6.3 cos-group-emptiable). xsd.NewOccurs and
+// xsd.NewUnboundedOccurs cannot reject a {min occurs} of 0, so emptiableOccurs
+// panics if they do.
+func emptiableOccurs(occurs xsd.Occurs) xsd.Occurs {
+	lowered, err := xsd.NewUnboundedOccurs(xsderr.Loc{}, 0)
+	if upper, bounded := occurs.Max(); bounded {
+		lowered, err = xsd.NewOccurs(xsderr.Loc{}, 0, upper)
+	}
 	if err != nil {
 		panic(err)
 	}
-	return once
+	return lowered
 }
 
 // branchChildren returns each of branches' alternative, in order, a
@@ -1490,12 +1439,14 @@ func branchHolders(branches []choiceBranch) []string {
 
 // particle is what each of an elementOnly's or a nestedContent's particles,
 // and each of a choiceContent's, a choiceSlot's or a nestedChoice's
-// alternatives, holds, a choiceSlot's own no expanded name: the expanded name
-// of its element declaration, the field of the struct that holds its values,
-// as the walk that wrote xsd_gen.go named it, and occurs, the {min occurs}
-// and {max occurs} its field holds it at, an alternative's as
-// goshape.BranchOccurs raises it and a document element's exactly once.
-// occurs is never 0..0, so the zero value is invalid (STYLE T1).
+// alternatives, holds, and what the slot of a heldOccurrence and of a
+// heldChoice is, a slot and a choiceSlot's own of no expanded name: the
+// expanded name of its element declaration, the field of the struct that holds
+// its values, as the walk that wrote xsd_gen.go named it, and occurs, the
+// {min occurs} and {max occurs} its field holds it at, an alternative's as
+// goshape.BranchOccurs raises it, an emptiable choice's as emptiableOccurs
+// lowers it and a document element's exactly once. occurs is never 0..0, so
+// the zero value is invalid (STYLE T1).
 type particle struct {
 	name   xsd.QName
 	field  string
@@ -1513,7 +1464,7 @@ func (p particle) optional() bool { return p.occurs.Min() == 0 }
 func (p particle) repeated() bool { return p.step().shape == goshape.Slice }
 
 // step returns the nodeStep from the struct holding p's field to each value
-// the field holds.
+// the field holds, a heldOccurrence's slot's to each occurrence.
 func (p particle) step() nodeStep {
 	shape, _ := goshape.ParticleShape(p.occurs, false)
 	return nodeStep{field: p.field, shape: shape}
@@ -1531,10 +1482,24 @@ func (p particle) room(recv string) string {
 	return fmt.Sprintf(" && len(%s.%s) < %d", recv, p.field, upper)
 }
 
+// opens renders the test that p's field of the variable recv, p the slot of a
+// heldOccurrence or a heldChoice, admits another occurrence beside those it
+// holds and the one in hand, not in it yet: that their number is below p's
+// {max occurs} (cvc-accept clause 3.2), "" where that is unbounded. Unlike
+// room, whose field already holds the whole run, it counts the one in hand.
+func (p particle) opens(recv string) string {
+	upper, bounded := p.occurs.Max()
+	if !bounded {
+		return ""
+	}
+	return fmt.Sprintf("len(%s.%s)+1 < %d", recv, p.field, upper)
+}
+
 // short renders, each line led by indent, the statement returning undecided
 // where p's field of the variable recv holds fewer values than p's {min
-// occurs} (cvc-accept clause 2.1), read once the run the field holds is over,
-// and "" where that is 0 or 1, which the index particle decides.
+// occurs} (cvc-accept clause 2.1, and clause 3.1 of a heldOccurrence's or a
+// heldChoice's slot), read once the field holds every value, and "" where that
+// is 0 or 1, which the index particle decides.
 func (p particle) short(recv, indent, undecided string) string {
 	if p.occurs.Min() <= 1 {
 		return ""
@@ -1979,20 +1944,20 @@ type choiceBranch struct {
 }
 
 // heldChoice is how the struct N holds a choiceContent's or a nestedChoice's
-// sealed interface: field, its first field, which holds the interface, or a
-// slice of it where repeated; uses, its {attribute uses} in that order, nil
-// where it has none; wildcard, its {attribute wildcard}, nil where it has
-// none; emptiable, whether its content particle is emptiable
-// (§3.8.6.6 cos-choice-range, §3.9.6.3 cos-group-emptiable), the nil
-// interface or nil slice then the empty match's value; and repeated, whether
-// that particle's {max occurs} is unbounded, each occurrence then one run of an
-// alternative's {max occurs} children, whose branch value the field appends in
-// document order ("# Particles").
+// sealed interface: slot, a particle of no expanded name, N's first field,
+// which holds the interface, or a slice of it where slot is repeated, and the
+// content particle's occurrence, as emptiableOccurs lowers it where that
+// particle is emptiable (§3.8.6.6 cos-choice-range, §3.9.6.3
+// cos-group-emptiable), so that slot is optional exactly where it is, the nil
+// interface or nil slice then the empty match's value; uses, N's {attribute
+// uses} in that order, nil where it has none; and wildcard, its {attribute
+// wildcard}, nil where it has none. Where slot is repeated, each occurrence
+// is one run of an alternative's {max occurs} children, whose branch value
+// the field appends in document order ("# Particles").
 type heldChoice struct {
-	field               string
-	uses                []attributeUse
-	wildcard            *attributeWildcard
-	emptiable, repeated bool
+	slot     particle
+	uses     []attributeUse
+	wildcard *attributeWildcard
 }
 
 // attributeUses returns the {attribute uses} of the type whose choice h
@@ -4387,22 +4352,25 @@ func (h heldSequence) source(fns []string, undecided, anyType string) (locals, s
 // the variable occurrence of type S, which locals declares and which holds each
 // particle's field in place of v, followed in starts by heldOpens' cases; and
 // complete, h's own, in place of particleSource's. A child no case of that
-// occurrence admits opens the next where h is repeated, the occurrence
-// complete, every particle after the index optional and each particle's field
-// holding its {min occurs} (heldShort), and the child's particle
-// preceded by optional particles alone, the occurrence then set into v as
-// assign renders it, and the next one, from S's zero value, holding the child,
-// the index then the child's particle's; once the element's end tag is read,
-// complete tests the last occurrence likewise and sets it into v, and holds
-// none where there is none and h's {min occurs} is 0, v's field then nil. A
-// child that may both continue an occurrence and open the next would need every
-// particle but its own emptiable and its own of a {max occurs} above its {min
-// occurs}, or every particle emptiable, the repeating edge and the emptiable
-// repeat "# Particles" flattens, which sequenceOf declines; one whose
-// particle's {min occurs} and {max occurs} are one number above 1 continues
-// below it (particle.room) and opens only at it. So the two cases never meet
-// and each valid element has the one partition the rule finds (cvc-accept
-// clause 3). children are elementChild values, never a choiceSlot, so
+// occurrence admits opens the next where h's slot is repeated and its {max
+// occurs} admits one more (particle.opens), the occurrence complete, every
+// particle after the index optional and each particle's field holding its {min
+// occurs} (heldShort), and the child's particle preceded by optional particles
+// alone, the occurrence then set into v as particle.assign renders it, and the
+// next one, from S's zero value, holding the child, the index then the child's
+// particle's; once the element's end tag is read, complete tests the last
+// occurrence likewise and sets it into v, and holds none where there is none and
+// h's {min occurs} is 0, v's field then nil, and tests that v's field holds h's
+// {min occurs} (particle.short), so that an element of too many occurrences or
+// too few is undecided (cvc-accept clauses 3.1 and 3.2), its children counted
+// within one occurrence alone. A child that may both continue an occurrence and
+// open the next would need every particle but its own emptiable and its own of a
+// {max occurs} above its {min occurs}, or every particle emptiable, the repeating
+// edge and the emptiable repeat "# Particles" flattens, which sequenceOf
+// declines; one whose particle's {min occurs} and {max occurs} are one number
+// above 1 continues below it (particle.room) and opens only at it. So the two
+// cases never meet and each valid element has the one partition the rule finds
+// (cvc-accept clause 3). children are elementChild values, never a choiceSlot, so
 // particleSource declares no locals for them.
 func heldSource(h heldOccurrence, children []elementChild, fns []string, undecided, anyType string) (locals, starts, ends, complete string) {
 	_, starts, ends, _ = particleSource(asParticles(children), fns, "occurrence", undecided, anyType)
@@ -4434,21 +4402,27 @@ func heldShort(children []elementChild, indent, undecided string) string {
 
 // heldOpens renders the cases of a decode function's switch on a start tag n
 // read at depth 1 admitting a child that opens the next of h's occurrences of
-// children, as heldSource states it, none where h is heldOptional: for each of
-// children preceded by optional particles alone, the case childCases renders
-// for it, testing that the index particle is at least whole, the index of the
-// last particle that is not optional, and, before it sets particle, running
-// heldShort's tests, setting the variable occurrence into v as assign renders
-// it and then to S's zero value. The values of children's fields are mapped by
-// fns, as particleSource's are.
+// children, as heldSource states it, none where h's slot is not repeated: for
+// each of children preceded by optional particles alone, the case childCases
+// renders for it, testing that the index particle is at least whole, the index
+// of the last particle that is not optional, and particle.opens' test of h's
+// slot, and, before it sets particle, running heldShort's tests, setting the
+// variable occurrence into v as particle.assign renders it and then to S's zero
+// value. "# Particles" flattens a repeated emptiable sequence, so whole is an
+// index and an occurrence is always in hand there. The values of children's
+// fields are mapped by fns, as particleSource's are.
 func heldOpens(h heldOccurrence, children []elementChild, whole int, fns []string, undecided, anyType string) string {
-	if h.occurs == heldOptional {
+	if !h.slot.repeated() {
 		return ""
 	}
-	next := fmt.Sprintf("%s\t\t\t\t%s\n\t\t\t\toccurrence = %s{}\n", heldShort(children, "\t\t\t\t", undecided), h.assign("v", "occurrence"), h.name)
+	test := fmt.Sprintf("particle >= %d", whole)
+	if more := h.slot.opens("v"); more != "" {
+		test += " && " + more
+	}
+	next := fmt.Sprintf("%s\t\t\t\t%s\n\t\t\t\toccurrence = %s{}\n", heldShort(children, "\t\t\t\t", undecided), h.slot.assign("v", "occurrence"), h.name)
 	var b strings.Builder
 	for i, c := range children {
-		start, _ := childCases(c, i, i, fmt.Sprintf("particle >= %d", whole), next, fns[i], "occurrence", undecided, anyType)
+		start, _ := childCases(c, i, i, test, next, fns[i], "occurrence", undecided, anyType)
 		b.WriteString(start)
 		if !c.occurrence().optional() {
 			break
@@ -4461,13 +4435,14 @@ func heldOpens(h heldOccurrence, children []elementChild, whole int, fns []strin
 // end tag, of the last of h's occurrences, as heldSource states it, whole
 // being the index of the last particle that is not optional and short
 // heldShort's tests: undecided where the index particle is below whole or short
-// is, and the variable occurrence then set into v as assign renders it; where
-// h's {min occurs} is 0, an index of -1, no occurrence, is decided too, v's
-// field left nil.
+// is, and the variable occurrence then set into v as particle.assign renders
+// it, v's field, which then holds every occurrence, tested by particle.short;
+// where h's {min occurs} is 0, an index of -1, no occurrence, is decided too,
+// v's field left nil.
 func (h heldOccurrence) complete(whole int, short, undecided string) string {
-	set := h.assign("v", "occurrence")
-	if h.occurs == heldSome {
-		return fmt.Sprintf("\tif particle < %d {\n\t\treturn %s\n\t}\n%s\t%s\n", whole, undecided, short, set)
+	set := h.slot.assign("v", "occurrence")
+	if !h.slot.optional() {
+		return fmt.Sprintf("\tif particle < %d {\n\t\treturn %s\n\t}\n%s\t%s\n%s", whole, undecided, short, set, h.slot.short("v", "\t", undecided))
 	}
 	partial := ""
 	if whole > 0 {
@@ -4527,27 +4502,33 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, matches, particles []string
 // cases of the switch on particle childCases renders for a leafChild or a
 // unionChild alternative; and complete, the test once the element's end tag is
 // read, followed by branchStore's switch. The index particle is -1 before the
-// first child; a child matching alternative i is admitted where particle is
-// -1, or is i, alternative i is repeated and its field of bI holds fewer
-// values than its {max occurs} (particle.room; cvc-accept clause 3 with n 1,
-// §3.8.4.1.2 Choices, and clause 2.2), and any other child is undecided,
-// which no two alternatives sharing an expanded name makes sound. Where held
-// is repeated, every alternative of {max occurs} above 1 has it as its {min
-// occurs}, since every other one repeats and flattens the choice (choiceOf), so
-// each occurrence is a run of its alternative's {max occurs} children
-// (cvc-accept clause 3): a child matching alternative i, i repeated, continues
-// the occurrence where particle is i and bI has room, by a start case ahead of
-// the rest, and any other child matching an alternative opens the next, its
-// start case first testing and storing the previous occurrence's branch value
-// as branchStore renders it, before the index becomes the child's. Once the
-// element's end tag is read, particle -1 is undecided unless held is
-// emptiable, the interface, or the slice, then nil, and otherwise branchStore
-// tests and stores bI, i being particle.
+// first child; where held's slot is not repeated, a child matching alternative
+// i is admitted where particle is -1, or is i, alternative i is repeated and its
+// field of bI holds fewer values than its {max occurs} (particle.room;
+// cvc-accept clause 3 with n 1, §3.8.4.1.2 Choices, and clause 2.2), and any
+// other child is undecided, which no two alternatives sharing an expanded name
+// makes sound. Where held's slot is repeated, every alternative of {max occurs}
+// above 1 has it as its {min occurs}, since every other one repeats and flattens
+// the choice (choiceOf), so each occurrence is a run of its alternative's {max
+// occurs} children (cvc-accept clause 3): a child matching alternative i, i
+// repeated, continues the occurrence where particle is i and bI has room, by a
+// start case ahead of the rest, and any other child matching an alternative
+// opens the next where the slot's {max occurs} admits one more (particle.opens,
+// which admits the first occurrence too, since a repeated slot's {max occurs}
+// is above 1), its start case first testing and storing the previous
+// occurrence's branch value as branchStore renders it, before the index becomes
+// the child's. Once the element's end tag is read, particle -1 is undecided
+// unless held's slot is optional, the interface, or the slice, then nil, and
+// otherwise branchStore tests and stores bI, i being particle, and the slot's
+// field, which then holds every occurrence, is tested for its {min occurs}
+// (particle.short; cvc-accept clause 3.1), 0 of an emptiable choice, whose
+// missing occurrences match empty.
 func choiceSource(branches []choiceBranch, held *heldChoice, particles []string, undecided, anyType string) (locals, starts, ends, complete string) {
 	var l, st, e strings.Builder
-	repeated := held != nil && held.repeated
-	flush := ""
+	repeated := held != nil && held.slot.repeated()
+	flush, next := "", ""
 	if repeated {
+		next = held.slot.opens("v")
 		flush = branchStore(branches, held, "\t\t\t\t", undecided)
 	}
 	for i, b := range branches {
@@ -4556,7 +4537,7 @@ func choiceSource(branches []choiceBranch, held *heldChoice, particles []string,
 		test := "particle == -1"
 		switch {
 		case repeated:
-			test = ""
+			test = next
 			if p.repeated() {
 				more, _ := childCases(b.child, i, i, fmt.Sprintf("particle == %d%s", i, p.room(recv)), "", particles[i], recv, undecided, anyType)
 				st.WriteString(more)
@@ -4570,17 +4551,21 @@ func choiceSource(branches []choiceBranch, held *heldChoice, particles []string,
 		fmt.Fprintf(&l, "\tvar %s %s\n", recv, b.name)
 	}
 	complete = fmt.Sprintf("\tif particle == -1 {\n\t\treturn %s\n\t}\n", undecided)
-	if held != nil && held.emptiable {
+	if held != nil && held.slot.optional() {
 		complete = ""
 	}
-	return l.String(), st.String(), e.String(), complete + branchStore(branches, held, "\t", undecided)
+	complete += branchStore(branches, held, "\t", undecided)
+	if held != nil {
+		complete += held.slot.short("v", "\t", undecided)
+	}
+	return l.String(), st.String(), e.String(), complete
 }
 
 // branchStore renders, each line led by indent, the switch on the index
 // variable particle that stores bI, the branch value of the alternative at
 // index I of branches, into the interface held in the variable v as held gives:
-// v itself where held is nil, a bare N, its held field for any other, appended
-// to it where held is repeated, bI then set to its zero value where its field is
+// v itself where held is nil, a bare N, its slot's field for any other, appended
+// to it where that slot is repeated, bI then set to its zero value where its field is
 // a slice, for the alternative's next run; particle -1, no alternative, stores
 // nothing. A bI whose field holds fewer values than its alternative's {min
 // occurs} returns undecided first (particle.short).
@@ -4592,12 +4577,12 @@ func branchStore(branches []choiceBranch, held *heldChoice, indent, undecided st
 		p := b.child.occurrence()
 		store := "v = " + recv
 		switch {
-		case held != nil && held.repeated:
-			store = fmt.Sprintf("v.%s = append(v.%[1]s, %s)", held.field, recv)
+		case held != nil && held.slot.repeated():
+			store = fmt.Sprintf("v.%s = append(v.%[1]s, %s)", held.slot.field, recv)
 		case held != nil:
-			store = fmt.Sprintf("v.%s = %s", held.field, recv)
+			store = fmt.Sprintf("v.%s = %s", held.slot.field, recv)
 		}
-		if held != nil && held.repeated && p.repeated() {
+		if held != nil && held.slot.repeated() && p.repeated() {
 			store += fmt.Sprintf("\n%s\t%s = %s{}", indent, recv, b.name)
 		}
 		fmt.Fprintf(&s, "%scase %d:\n%s%[1]s\t%[4]s\n", indent, i, p.short(recv, indent+"\t", undecided), store)
@@ -5898,7 +5883,7 @@ func selections(x icpath.Expr, s elementSite) []selected {
 // own particle's, as selections orders them.
 func descend(live icpath.Live, s elementSite, steps []nodeStep, out []selected) []selected {
 	if s.held != nil {
-		steps = append(slices.Clone(steps), s.held.step())
+		steps = append(slices.Clone(steps), s.held.slot.step())
 	}
 	for _, c := range s.children {
 		next, sel := live.Advance(c.name)
@@ -7361,7 +7346,7 @@ func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b
 // choiceSlot, its field N's field at its position, read from the walk's record
 // of N in e.decls, whose Go type is the choice's sealed interface, and its
 // branches those branchesOf gives that interface's alternatives, its content a
-// splicedSequence of them. Where sequenceOf gives a heldOccurs, its content is
+// splicedSequence of them. Where sequenceOf gives an occurrence, its content is
 // a heldSequence of the heldOccurrence heldOf gives, whose uses and wildcard
 // are N's, a choiceTerm is declined on ElementOnlyHeldChoice, since a
 // heldSequence's children are elementChild values, its source argued over
@@ -7447,25 +7432,25 @@ func (e *emitter) elementOnlyOf(t xsd.ComplexType, b value.Backend, name string)
 // of the Go types want; the attributeUse and attributeWildcard claimedUses
 // gives t under b; S's fields, which hold the particles'; and the zero
 // Condition: its field is the first field of name's struct and its name S,
-// the Go type that field holds by occurs' shape, both read from the walk's
-// record of name in e.decls, as choiceContentOf reads a held choice's
-// interface, and S's fields are those declFields reads. claimedUses' Condition
-// declines t. Its error is a struct whose walk record has no first field, or
-// one not of that shape, which the walk's own shape rules out, or
-// declFields'.
-func (e *emitter) heldOf(t xsd.ComplexType, b value.Backend, name string, occurs heldOccurs, want []string) (heldOccurrence, []attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
+// the Go type that field holds by the Shape of occurs (particle.step), both
+// read from the walk's record of name in e.decls, as choiceContentOf reads a
+// held choice's interface, and S's fields are those declFields reads.
+// claimedUses' Condition declines t. Its error is a struct whose walk record
+// has no first field, or one not of that shape, which the walk's own shape
+// rules out, or declFields'.
+func (e *emitter) heldOf(t xsd.ComplexType, b value.Backend, name string, occurs xsd.Occurs, want []string) (heldOccurrence, []attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
 	i := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == name })
 	if i < 0 || len(e.decls[i].fields) == 0 {
 		return heldOccurrence{}, nil, nil, nil, 0, fmt.Errorf("element-only type %s: the walk emitted no struct holding its sequence", name)
 	}
-	h := heldOccurrence{occurs: occurs}
-	prefix := shapedGoType(occurs.shape(), "")
+	h := heldOccurrence{slot: particle{occurs: occurs}}
+	prefix := shapedGoType(h.slot.step().shape, "")
 	h.name = strings.TrimPrefix(e.decls[i].fields[0].goType, prefix)
 	uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, []string{prefix + h.name})
 	if err != nil || c != 0 {
 		return heldOccurrence{}, nil, nil, nil, c, err
 	}
-	h.field = fields[0].name
+	h.slot.field = fields[0].name
 	sequence, err := e.declFields("held sequence", h.name, want)
 	if err != nil {
 		return heldOccurrence{}, nil, nil, nil, 0, err
@@ -7571,7 +7556,7 @@ func (e *emitter) anyTypeChildOf(s sequenceTerm) anyTypeChild {
 // declining one on NestedContentChoice, since an elementChild is never a choiceSlot, each of its
 // particles the elementChild particleOf gives it, and nestedFields admits its {attribute uses}
 // under b, its wildcard the attributeWildcard nestedFields gives, its held the heldOccurrence
-// nestedFields gives where sequenceOf gives a heldOccurs, the particles' fields then S's; and, of any of
+// nestedFields gives where sequenceOf gives an occurrence, the particles' fields then S's; and, of any of
 // them, no member of role idIdentity or idrefIdentity, the uses tested once after every arm, since
 // idrefTest reads a document element's fields alone. The term is read before mixed and {open content},
 // as fastFunction reads a document element's, so a mixed choice declines on choiceOf's ChoiceMixed, a
@@ -7661,10 +7646,10 @@ func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backe
 
 // nestedFields returns, for t, a nested type of element-only content the
 // walk named name whose particles' fields are of the Go types want, what
-// claimedUses gives where held, its content sequence's heldOccurs, is nil, the
-// heldOccurrence nil, and otherwise the heldOccurrence and what else heldOf
-// gives for held, the fields then S's.
-func (e *emitter) nestedFields(t xsd.ComplexType, b value.Backend, name string, held *heldOccurs, want []string) (*heldOccurrence, []attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
+// claimedUses gives where held, its content particle's occurrence as
+// sequenceOf gives it, is nil, the heldOccurrence nil, and otherwise the
+// heldOccurrence and what else heldOf gives for held, the fields then S's.
+func (e *emitter) nestedFields(t xsd.ComplexType, b value.Backend, name string, held *xsd.Occurs, want []string) (*heldOccurrence, []attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
 	if held == nil {
 		uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, want)
 		return nil, uses, wildcard, fields, c, err
@@ -7846,21 +7831,20 @@ func (s sequenceTerm) shaped(typ emittedType) string {
 
 // sequenceOf returns the contentTerm of each particle of t's content, in
 // {particles} order, a spliced nested sequence's in its place, the
-// heldOccurs of t's content particle, and the zero Condition, where t, read
+// occurrence of t's content particle, and the zero Condition, where t, read
 // from its finalized component, is of element-only content in the shape the
 // package doc's "# The Emitter seam" admits: not mixed, no {open content}, its
 // content particle's term an inline sequence of one or more particles, which
-// sequenceTerms admits, and the content particle with {min occurs} 0 or 1 and
-// {max occurs} 1 or unbounded and not Flattened (goshape.ParticleHold). The
-// heldOccurs is nil where ParticleHold answers Spliced, as for a particle
-// occurring exactly once, and otherwise the particle's own; any other t is
-// declined on the Condition of the first test it fails, the occurrence tested
-// after the term, whose inline model group ParticleHold reads. Its error is
-// ParticleHold's or sequenceTerms', or a particle ParticleHold neither splices
-// nor flattens whose occurrence heldOccursOf names none, which the occurrence
-// tests and "# Particles", splicing every sequence occurring exactly once, rule
-// out.
-func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, *heldOccurs, fastdecline.Condition, error) {
+// sequenceTerms admits, and the content particle, whatever its occurrence, not
+// Flattened (goshape.ParticleHold). The occurrence is nil where ParticleHold
+// answers Spliced, as for a particle occurring exactly once, and otherwise the
+// particle's own; any other t is declined on the Condition of the first test it
+// fails, the hold tested after the term, whose inline model group ParticleHold
+// reads. Its error is ParticleHold's or sequenceTerms', or a particle
+// ParticleHold neither splices nor flattens whose field ParticleShape gives
+// neither a pointer nor a slice, which {max occurs} 0, declined by the walk, and
+// "# Particles", splicing every sequence occurring exactly once, rule out.
+func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, *xsd.Occurs, fastdecline.Condition, error) {
 	content, isElement := t.ContentType().(xsd.ElementContent)
 	switch {
 	case !isElement:
@@ -7871,8 +7855,6 @@ func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, *heldOccurs, fas
 		return nil, nil, fastdecline.SequenceOpenContent, nil
 	}
 	group, isGroup := inlineTerm(content.Particle).(xsd.ModelGroup)
-	occurs := content.Particle.Occurs()
-	upper, bounded := occurs.Max()
 	switch {
 	case !isGroup:
 		return nil, nil, fastdecline.SequenceNotGroup, nil
@@ -7880,11 +7862,8 @@ func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, *heldOccurs, fas
 		return nil, nil, fastdecline.SequenceNotSequence, nil
 	case len(group.Particles()) == 0:
 		return nil, nil, fastdecline.SequenceEmpty, nil
-	case occurs.Min() > 1:
-		return nil, nil, fastdecline.SequenceContentMinOccurs, nil
-	case bounded && upper != 1:
-		return nil, nil, fastdecline.SequenceContentMaxOccurs, nil
 	}
+	occurs := content.Particle.Occurs()
 	hold, err := goshape.ParticleHold(e.schema, group, occurs)
 	if err != nil {
 		return nil, nil, 0, err
@@ -7896,11 +7875,10 @@ func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, *heldOccurs, fas
 	if err != nil || c != 0 || hold == goshape.Spliced {
 		return terms, nil, c, err
 	}
-	o, ok := heldOccursOf(occurs)
-	if !ok {
-		return nil, nil, 0, fmt.Errorf("complex type %s: goshape.ParticleHold holds a content sequence of an occurrence no heldOccurs names", typeName(t))
+	if shape, _ := goshape.ParticleShape(occurs, false); shape != goshape.Pointer && shape != goshape.Slice {
+		return nil, nil, 0, fmt.Errorf("complex type %s: goshape.ParticleHold holds a content sequence whose occurrences goshape.ParticleShape gives neither a pointer nor a slice", typeName(t))
 	}
-	return terms, &o, 0, nil
+	return terms, &occurs, 0, nil
 }
 
 // sequenceTerms returns the contentTerm of each of particles, a sequence's
@@ -8007,15 +7985,14 @@ func contentGroup(t xsd.ComplexType) (xsd.ModelGroup, bool) {
 // the shape the package doc's "# The Emitter seam" admits for a choice: not
 // mixed, no {open content}, its term an inline choice (choiceGroup) of one or
 // more particles particleTerms admits, and its content particle occurring
-// exactly once or with {min occurs} 0 or 1 and {max occurs} 1 or unbounded,
-// which goshape.ParticleHold does not flatten; any other t is declined on the
-// Condition of the first test it fails, the {particles} tested before the
-// occurrence, since ParticleHold flattens no choice of none, which
-// particleTerms would admit with no alternative. ParticleHold is asked only
-// of a content particle not occurring exactly once: one occurring exactly
-// once that "# Particles" flattens, through an emptiable model group
-// alternative, is declined by particleTerms. Its error is ParticleHold's or
-// particleTerms'.
+// exactly once or one, whatever its occurrence, goshape.ParticleHold does not
+// flatten; any other t is declined on the Condition of the first test it
+// fails, the {particles} tested before the occurrence, since ParticleHold
+// flattens no choice of none, which particleTerms would admit with no
+// alternative. ParticleHold is asked only of a content particle not occurring
+// exactly once: one occurring exactly once that "# Particles" flattens,
+// through an emptiable model group alternative, is declined by particleTerms.
+// Its error is ParticleHold's or particleTerms'.
 func (e *emitter) choiceOf(t xsd.ComplexType) ([]sequenceTerm, fastdecline.Condition, error) {
 	group, isChoice := choiceGroup(t)
 	content, _ := t.ContentType().(xsd.ElementContent)
@@ -8032,12 +8009,6 @@ func (e *emitter) choiceOf(t xsd.ComplexType) ([]sequenceTerm, fastdecline.Condi
 	occurs := content.Particle.Occurs()
 	if occurs == goshape.ExactlyOnce() {
 		return e.particleTerms(group.Particles(), goshape.BranchOccurs, nil)
-	}
-	if occurs.Min() > 1 {
-		return nil, fastdecline.ChoiceContentMinOccurs, nil
-	}
-	if upper, bounded := occurs.Max(); bounded && upper != 1 {
-		return nil, fastdecline.ChoiceContentMaxOccurs, nil
 	}
 	hold, err := goshape.ParticleHold(e.schema, group, occurs)
 	if err != nil {
@@ -8091,8 +8062,8 @@ func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) 
 // Every name is read from the walk's records, never built: the interface is N
 // for a sealed N and the type of a held N's first field otherwise, read
 // through the Go type goshape.ParticleShape gives the content particle's
-// occurrence over a sealed interface, a slice where its {max occurs} is
-// unbounded, a first field of any other Go type then claimedUses' error, and
+// occurrence over a sealed interface, a slice where its {max occurs} is above
+// 1 or unbounded, a first field of any other Go type then claimedUses' error, and
 // branchesOf reads its branches. One alternative or attribute use declined
 // means no branches. Its error is a record the walk's own shape rules out: a
 // held N with no first field, or a sealed N with an attribute use or an
@@ -8105,7 +8076,7 @@ func choiceContentOf(e *emitter, t xsd.ComplexType, b value.Backend, name string
 		return nil, nil, c, err
 	}
 	content, _ := t.ContentType().(xsd.ElementContent)
-	emptiable := e.schema.ParticleEmptiable(content.Particle)
+	emptiable, occurs := e.schema.ParticleEmptiable(content.Particle), content.Particle.Occurs()
 	ifc := name
 	var held *heldChoice
 	switch {
@@ -8122,14 +8093,17 @@ func choiceContentOf(e *emitter, t xsd.ComplexType, b value.Backend, name string
 		if i < 0 || len(e.decls[i].fields) == 0 {
 			return nil, nil, 0, fmt.Errorf("choice type %s: the walk emitted no struct holding its choice", name)
 		}
-		shape, _ := goshape.ParticleShape(content.Particle.Occurs(), true)
+		shape, _ := goshape.ParticleShape(occurs, true)
 		prefix := shapedGoType(shape, "")
 		ifc = strings.TrimPrefix(e.decls[i].fields[0].goType, prefix)
 		uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, []string{prefix + ifc})
 		if err != nil || c != 0 {
 			return nil, nil, c, err
 		}
-		held = &heldChoice{field: fields[0].name, uses: uses, wildcard: wildcard, emptiable: emptiable, repeated: shape == goshape.Slice}
+		if emptiable {
+			occurs = emptiableOccurs(occurs)
+		}
+		held = &heldChoice{slot: particle{field: fields[0].name, occurs: occurs}, uses: uses, wildcard: wildcard}
 	}
 	branches, c, err := branchesOf(e, name, ifc, terms, b, childOf)
 	if err != nil || c != 0 {
