@@ -401,6 +401,233 @@ var kfirstRows = []contentRow{
 // kfirstValid and kfirstInvalid are kfirstRows' valid and invalid contents.
 const kfirstValid, kfirstInvalid = 2, 2
 
+// manyRows are many's contents, g*, each of groupT, e* of xs:int, under the
+// unique manyU over u:g and u:e, a field that can select more than one node
+// (cvc-identity-constraint clause 3).
+var manyRows = []contentRow{
+	{`<g><e>1</e></g><g><e>2</e></g>`, ""},
+	// Two e of one g, distinct, so no two members share a key-sequence:
+	// leaving DecodeMany's second found0 test out decides it.
+	{`<g><e>1</e><e>2</e></g>`, "cvc-identity-constraint"},
+	// One value in two g (clause 4.1): deleting DecodeMany's unique0 test
+	// decides it.
+	{`<g><e>1</e></g><g><e>01</e></g>`, "cvc-identity-constraint"},
+	// Two g of no e, neither a member of the qualified node set: returning
+	// errUndecided where found0 is false leaves it undecided, and so does
+	// keying unique0 by m0 whatever found0 holds, which one such g does not
+	// show.
+	{`<g/><g/>`, ""},
+}
+
+// manyValid and manyInvalid are manyRows' valid and invalid contents.
+const manyValid, manyInvalid = 2, 2
+
+// soloRows are solo's contents, e+ of xs:int, under the unique soloU over solo
+// itself and u:e: one target, which no other can share a key-sequence with, so
+// its stage counts alone.
+var soloRows = []contentRow{
+	{`<e>1</e>`, ""},
+	// Giving soloU no stage, as uone's unique of one target has none, decides
+	// both.
+	{`<e>1</e><e>2</e>`, "cvc-identity-constraint"},
+	{`<e>1</e><e>1</e>`, "cvc-identity-constraint"},
+}
+
+// soloValid and soloInvalid are soloRows' valid and invalid contents.
+const soloValid, soloInvalid = 1, 2
+
+// altRows are alt's contents, g*, each of altT, a? then b? of xs:int, under
+// the unique altU over u:g and u:a|u:b, two sites of one node each.
+var altRows = []contentRow{
+	{`<g><a>1</a></g><g><b>2</b></g>`, ""},
+	{`<g/><g/>`, ""},
+	// Both in one g (clause 3): leaving DecodeAlt's second found0 test out
+	// decides it.
+	{`<g><a>1</a><b>2</b></g>`, "cvc-identity-constraint"},
+	// The a of one g equal to the b of another (clause 4.1): deleting
+	// DecodeAlt's unique0 test decides it.
+	{`<g><a>1</a></g><g><b>1</b></g>`, "cvc-identity-constraint"},
+}
+
+// altValid and altInvalid are altRows' valid and invalid contents.
+const altValid, altInvalid = 2, 2
+
+// bothRows are both's contents, g*, each of mixT, e* of xs:int then an
+// optional b of xs:string, under the unique bothU over u:g and the two fields
+// u:e and u:b.
+var bothRows = []contentRow{
+	{`<g><e>1</e><b>x</b></g><g><e>1</e><b>y</b></g>`, ""},
+	{`<g><e>1</e></g><g><e>1</e></g>`, ""},
+	{`<g><b>x</b></g><g><b>x</b></g>`, ""},
+	// Two e and no b (clause 3): counting e only where t1.B is present in
+	// DecodeBoth, the skip before the count, decides it.
+	{`<g><e>1</e><e>2</e></g>`, "cvc-identity-constraint"},
+	// Both fields equal (clause 4.1): deleting DecodeBoth's unique0 test
+	// decides it.
+	{`<g><e>1</e><b>x</b></g><g><e>1</e><b>x</b></g>`, "cvc-identity-constraint"},
+}
+
+// bothValid and bothInvalid are bothRows' valid and invalid contents.
+const bothValid, bothInvalid = 3, 2
+
+// shortRows are short's contents, many's under the unique shortU over u:g and
+// the two fields u:e and @zz, which no g has: no g is a member of the
+// qualified node set, and each is one of the target node set.
+var shortRows = []contentRow{
+	{`<g><e>1</e></g><g><e>1</e></g>`, ""},
+	// Two e (clause 3): dropping the target g, at which @zz selects no node,
+	// at generation time decides it.
+	{`<g><e>1</e><e>2</e></g>`, "cvc-identity-constraint"},
+}
+
+// shortValid and shortInvalid are shortRows' valid and invalid contents.
+const shortValid, shortInvalid = 1, 1
+
+// unevenRows are uneven's contents, x* then y*, each holding e* of xs:int, x
+// with an optional @n of xs:int, under the unique unevenU over u:x|u:y and the
+// two fields u:e and @n, which no y has.
+var unevenRows = []contentRow{
+	// Three elements of one u:e, only the x a member of the qualified node
+	// set: keying a y, by its e alone, leaves it undecided.
+	{`<x n="1"><e>1</e></x><y><e>1</e></y><y><e>1</e></y>`, ""},
+	// Two e of one y (clause 3): dropping the target y decides it.
+	{`<y><e>1</e><e>2</e></y>`, "cvc-identity-constraint"},
+	{`<x><e>1</e><e>2</e></x>`, "cvc-identity-constraint"},
+	{`<x n="1"><e>1</e></x><x n="1"><e>1</e></x>`, "cvc-identity-constraint"},
+}
+
+// unevenValid and unevenInvalid are unevenRows' valid and invalid contents.
+const unevenValid, unevenInvalid = 1, 3
+
+// kmanyRows are kmany's contents, many's under the key kmanyK in place of the
+// unique manyU.
+var kmanyRows = []contentRow{
+	{`<g><e>1</e></g><g><e>2</e></g>`, ""},
+	{``, ""},
+	// Two e of one g (clause 3): leaving DecodeKmany's second found0 test out
+	// decides it.
+	{`<g><e>1</e><e>2</e></g>`, "cvc-identity-constraint"},
+	// A g of no e (clause 4.2.1): skipping it, as DecodeMany does, decides it.
+	{`<g><e>1</e></g><g/>`, "cvc-identity-constraint"},
+	// One value in two g (clause 4.2.2).
+	{`<g><e>1</e></g><g><e>1</e></g>`, "cvc-identity-constraint"},
+}
+
+// kmanyValid and kmanyInvalid are kmanyRows' valid and invalid contents.
+const kmanyValid, kmanyInvalid = 2, 3
+
+// krmanyRows are krmany's contents, item+ of intT under the key krmanyK over
+// u:item and @n, then g*, each of groupT, under the keyref krmanyR to it over
+// u:g and u:e.
+var krmanyRows = []contentRow{
+	{`<item n="1"/><item n="2"/><g><e>1</e></g><g><e>1</e></g>`, ""},
+	// A g of no e, no member of krmanyR's qualified node set: returning
+	// errUndecided where found0 is false leaves it undecided.
+	{`<item n="1"/><g/>`, ""},
+	// Two e of one g, each the @n of an item (clause 3): leaving the second
+	// found0 test out of krmanyR's stage decides it.
+	{`<item n="1"/><item n="2"/><g><e>1</e><e>2</e></g>`, "cvc-identity-constraint"},
+	// An e that is no item's @n (clause 4.3).
+	{`<item n="1"/><g><e>2</e></g>`, "cvc-identity-constraint"},
+}
+
+// krmanyValid and krmanyInvalid are krmanyRows' valid and invalid contents.
+const krmanyValid, krmanyInvalid = 2, 2
+
+// krshortRows are krshort's contents, one p of fullT, a then b, each of
+// xs:string, under the key krshortK over u:p and u:a and u:b, then g* of
+// groupT under the keyref krshortR to it over u:g and u:e and @zz, which no g
+// has: the key has nothing to test, and the keyref clause 3 alone. e, of
+// xs:int, is of no leaf type of a's, which declines krshort on
+// fastdecline.KeyrefMemberTypes where uniqueStageOf compares the leaf types of
+// a keyref with no full target.
+var krshortRows = []contentRow{
+	// No g is a member of krshortR's qualified node set: looking up a
+	// key-sequence for one leaves it undecided.
+	{`<p><a>1</a><b>x</b></p><g><e>1</e></g><g><e>2</e></g>`, ""},
+	// Two e of one g (clause 3): dropping the target g at generation time, as
+	// one at which a member selects no node and none can select two is
+	// dropped, decides it.
+	{`<p><a>1</a><b>x</b></p><g><e>1</e><e>2</e></g>`, "cvc-identity-constraint"},
+}
+
+// krshortValid and krshortInvalid are krshortRows' valid and invalid contents.
+const krshortValid, krshortInvalid = 1, 1
+
+// downaRows are downa's contents, g*, each of altsT, h* of altT, under the
+// unique downaU over u:g and u:h/u:a, whose first step repeats and second is
+// optional.
+var downaRows = []contentRow{
+	{`<g><h><a>1</a></h></g><g><h><a>2</a></h></g>`, ""},
+	// One a among three h: counting each h, whether or not it holds an a,
+	// leaves it undecided.
+	{`<g><h><b>1</b></h><h><a>1</a></h><h/></g><g/>`, ""},
+	// An a in each of two h (clause 3): starting the count again at each h
+	// decides it.
+	{`<g><h><a>1</a></h><h><a>2</a></h></g>`, "cvc-identity-constraint"},
+	{`<g><h><a>1</a></h></g><g><h/><h><a>1</a></h></g>`, "cvc-identity-constraint"},
+}
+
+// downaValid and downaInvalid are downaRows' valid and invalid contents.
+const downaValid, downaInvalid = 2, 2
+
+// downbRows are downb's contents, g*, each of groupsT, an optional h of
+// groupT, e* of xs:int, under the unique downbU over u:g and u:h/u:e, whose
+// first step is optional and second repeats.
+var downbRows = []contentRow{
+	{`<g><h><e>1</e></h></g><g><h><e>2</e></h></g>`, ""},
+	{`<g/><g><h/></g><g/>`, ""},
+	// Two e of one g's h (clause 3): leaving DecodeDownb's second found0 test
+	// out decides it.
+	{`<g><h><e>1</e><e>2</e></h></g>`, "cvc-identity-constraint"},
+	{`<g><h><e>1</e></h></g><g><h><e>1</e></h></g>`, "cvc-identity-constraint"},
+}
+
+// downbValid and downbInvalid are downbRows' valid and invalid contents.
+const downbValid, downbInvalid = 2, 2
+
+// reqRows are req's contents, an optional item of reqT, whose @a and @b are
+// both required, under the unique reqU over u:item and @a|@b: a count of one
+// target that reads no value of the item, which its statements therefore bind
+// to no variable.
+var reqRows = []contentRow{
+	{``, ""},
+	// Every item holds both (clause 3): giving reqU no stage decides it.
+	{`<item a="1" b="2"/>`, "cvc-identity-constraint"},
+}
+
+// reqValid and reqInvalid are reqRows' valid and invalid contents.
+const reqValid, reqInvalid = 1, 1
+
+// reqdeepRows are reqdeep's contents, h* of reqT, under the unique reqdeepU
+// over reqdeep itself and u:h/@a, a count ranging over h and reading no value
+// of one.
+var reqdeepRows = []contentRow{
+	{``, ""},
+	{`<h a="1" b="2"/>`, ""},
+	// Two h, so two @a (clause 3).
+	{`<h a="1" b="2"/><h a="2" b="2"/>`, "cvc-identity-constraint"},
+}
+
+// reqdeepValid and reqdeepInvalid are reqdeepRows' valid and invalid contents.
+const reqdeepValid, reqdeepInvalid = 2, 1
+
+// altuRows are altu's contents, an optional a of a union of xs:int and
+// xs:boolean, held as a bare sealed interface, then an optional b of xs:int,
+// under the unique altuU over altu itself and u:a|u:b: a count of nodes of no
+// one leaf type, none's value read.
+var altuRows = []contentRow{
+	{`<a>true</a>`, ""},
+	{`<b>1</b>`, ""},
+	{``, ""},
+	// Both (clause 3): deleting either site from DecodeAltu's count decides
+	// it.
+	{`<a>1</a><b>2</b>`, "cvc-identity-constraint"},
+}
+
+// altuValid and altuInvalid are altuRows' valid and invalid contents.
+const altuValid, altuInvalid = 3, 1
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -423,8 +650,9 @@ func codecOutcome(err error) string {
 
 // checkEntry fails unless decode, the entry DecodeT, keeps on doc both arms
 // of the entry contract package codegen's doc states under "The Emitter
-// seam", and reports whether decode decided doc.
-func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T, error), doc []byte) bool {
+// seam", codec.Decode called with options, the WithBranches option of each
+// sealed interface T holds, and reports whether decode decided doc.
+func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T, error), options []codec.Option, doc []byte) bool {
 	t.Helper()
 	got, err := decode(doc)
 	if err != nil {
@@ -434,7 +662,7 @@ func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T,
 		}
 		return false
 	}
-	want, cerr := codec.Decode[T](schema, strict.New(), doc)
+	want, cerr := codec.Decode[T](schema, strict.New(), doc, options...)
 	if cerr != nil || !reflect.DeepEqual(got, *want) {
 		t.Errorf("%q: the entry of %T decides %+v, codec.Decode gives (%+v, %v)", doc, got, got, want, cerr)
 	}
@@ -452,11 +680,12 @@ type entry struct {
 	check          func(t testing.TB, schema *xsd.Schema, doc []byte) (decided bool, outcome string)
 }
 
-// entryOf is the entry of decode, the Decode function of T.
-func entryOf[T any](local string, decode func([]byte) (T, error), rows []contentRow, valid, invalid int) entry {
+// entryOf is the entry of decode, the Decode function of T, whose sealed
+// interfaces' branches the options give.
+func entryOf[T any](local string, decode func([]byte) (T, error), rows []contentRow, valid, invalid int, options ...codec.Option) entry {
 	return entry{local, rows, valid, invalid, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
-		_, err := codec.Decode[T](schema, strict.New(), doc)
-		return checkEntry(t, schema, decode, doc), codecOutcome(err)
+		_, err := codec.Decode[T](schema, strict.New(), doc, options...)
+		return checkEntry(t, schema, decode, options, doc), codecOutcome(err)
 	}}
 }
 
@@ -487,6 +716,20 @@ var entries = []entry{
 	entryOf("kref", DecodeKref, krefRows, krefValid, krefInvalid),
 	entryOf("uref", DecodeUref, urefRows, urefValid, urefInvalid),
 	entryOf("kfirst", DecodeKfirst, kfirstRows, kfirstValid, kfirstInvalid),
+	entryOf("many", DecodeMany, manyRows, manyValid, manyInvalid),
+	entryOf("solo", DecodeSolo, soloRows, soloValid, soloInvalid),
+	entryOf("alt", DecodeAlt, altRows, altValid, altInvalid),
+	entryOf("both", DecodeBoth, bothRows, bothValid, bothInvalid),
+	entryOf("short", DecodeShort, shortRows, shortValid, shortInvalid),
+	entryOf("uneven", DecodeUneven, unevenRows, unevenValid, unevenInvalid),
+	entryOf("kmany", DecodeKmany, kmanyRows, kmanyValid, kmanyInvalid),
+	entryOf("krmany", DecodeKrmany, krmanyRows, krmanyValid, krmanyInvalid),
+	entryOf("krshort", DecodeKrshort, krshortRows, krshortValid, krshortInvalid),
+	entryOf("downa", DecodeDowna, downaRows, downaValid, downaInvalid),
+	entryOf("downb", DecodeDownb, downbRows, downbValid, downbInvalid),
+	entryOf("req", DecodeReq, reqRows, reqValid, reqInvalid),
+	entryOf("reqdeep", DecodeReqdeep, reqdeepRows, reqdeepValid, reqdeepInvalid),
+	entryOf("altu", DecodeAltu, altuRows, altuValid, altuInvalid, codec.WithBranches[AUnion](AUnionInt(0), AUnionBoolean(false))),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

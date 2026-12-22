@@ -456,4 +456,252 @@
       <xs:field xpath="@d"/>
     </xs:keyref>
   </xs:element>
+
+  <!-- Each declaration from many to altu has a {fields} member that can select
+       two nodes, which its DecodeN counts. many is over g children by their
+       own repeated e; solo over itself by its repeated e; alt over its g
+       children by their a or b, two sites; both over g children by a repeated
+       e and an optional b, two fields; short by e and @zz, which no g has, so
+       no g is a member of the qualified node set; and uneven over x and y
+       children, of which only x has the @n of its second field. kmany is many
+       under a key, krmany a keyref by e to the @n of items, and krshort one by
+       e and @zz to the a and b of its one p, both required and of xs:string,
+       which e, no member of whose key-sequences is compared, is not. downa and downb go
+       through two nested levels, the repeated particle the first in downa and
+       the second in downb. req and reqdeep count required attributes: two of
+       one optional item, and one of each repeated h. altu's field is of a
+       union-typed child or an xs:int one. -->
+  <xs:complexType name="altT">
+    <xs:sequence>
+      <xs:element name="a" type="xs:int" minOccurs="0"/>
+      <xs:element name="b" type="xs:int" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="mixT">
+    <xs:sequence>
+      <xs:element name="e" type="xs:int" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="b" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="numberedT">
+    <xs:sequence>
+      <xs:element name="e" type="xs:int" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="n" type="xs:int"/>
+  </xs:complexType>
+
+  <xs:complexType name="fullT">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string"/>
+      <xs:element name="b" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="altsT">
+    <xs:sequence>
+      <xs:element name="h" type="u:altT" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="groupsT">
+    <xs:sequence>
+      <xs:element name="h" type="u:groupT" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="reqT">
+    <xs:attribute name="a" type="xs:int" use="required"/>
+    <xs:attribute name="b" type="xs:int" use="required"/>
+  </xs:complexType>
+
+  <xs:element name="many">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:groupT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="manyU">
+      <xs:selector xpath="u:g"/>
+      <xs:field xpath="u:e"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="solo">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="e" type="xs:int" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="soloU">
+      <xs:selector xpath="."/>
+      <xs:field xpath="u:e"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="alt">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:altT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="altU">
+      <xs:selector xpath="u:g"/>
+      <xs:field xpath="u:a|u:b"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="both">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:mixT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="bothU">
+      <xs:selector xpath="u:g"/>
+      <xs:field xpath="u:e"/>
+      <xs:field xpath="u:b"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="short">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:groupT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="shortU">
+      <xs:selector xpath="u:g"/>
+      <xs:field xpath="u:e"/>
+      <xs:field xpath="@zz"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="uneven">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="x" type="u:numberedT" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="y" type="u:groupT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="unevenU">
+      <xs:selector xpath="u:x|u:y"/>
+      <xs:field xpath="u:e"/>
+      <xs:field xpath="@n"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="kmany">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:groupT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="kmanyK">
+      <xs:selector xpath="u:g"/>
+      <xs:field xpath="u:e"/>
+    </xs:key>
+  </xs:element>
+
+  <xs:element name="krmany">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:intT" maxOccurs="unbounded"/>
+        <xs:element name="g" type="u:groupT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="krmanyK">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@n"/>
+    </xs:key>
+    <xs:keyref name="krmanyR" refer="u:krmanyK">
+      <xs:selector xpath="u:g"/>
+      <xs:field xpath="u:e"/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="krshort">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="p" type="u:fullT"/>
+        <xs:element name="g" type="u:groupT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="krshortK">
+      <xs:selector xpath="u:p"/>
+      <xs:field xpath="u:a"/>
+      <xs:field xpath="u:b"/>
+    </xs:key>
+    <xs:keyref name="krshortR" refer="u:krshortK">
+      <xs:selector xpath="u:g"/>
+      <xs:field xpath="u:e"/>
+      <xs:field xpath="@zz"/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="downa">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:altsT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="downaU">
+      <xs:selector xpath="u:g"/>
+      <xs:field xpath="u:h/u:a"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="downb">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:groupsT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="downbU">
+      <xs:selector xpath="u:g"/>
+      <xs:field xpath="u:h/u:e"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="req">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="item" type="u:reqT" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="reqU">
+      <xs:selector xpath="u:item"/>
+      <xs:field xpath="@a|@b"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="reqdeep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="h" type="u:reqT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="reqdeepU">
+      <xs:selector xpath="."/>
+      <xs:field xpath="u:h/@a"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="altu">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" minOccurs="0">
+          <xs:simpleType>
+            <xs:union memberTypes="xs:int xs:boolean"/>
+          </xs:simpleType>
+        </xs:element>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="altuU">
+      <xs:selector xpath="."/>
+      <xs:field xpath="u:a|u:b"/>
+    </xs:unique>
+  </xs:element>
 </xs:schema>

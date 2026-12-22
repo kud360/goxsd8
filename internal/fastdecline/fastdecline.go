@@ -50,7 +50,6 @@ const (
 	UniqueMemberTypes
 	KeyrefMemberTypes
 	UniqueMemberGoType
-	UniqueFieldNodes
 	UniqueFieldComplex
 	UniqueFieldXSI
 	UniqueFieldWildcard
@@ -255,7 +254,6 @@ var labels = [...]string{
 	UniqueMemberTypes:           "uniqueStageOf: a {fields} member selecting nodes not all of one leaf type",
 	KeyrefMemberTypes:           "uniqueStageOf: a keyref {fields} member selecting a node whose leaf type is not its {referenced key}'s member's",
 	UniqueMemberGoType:          "uniqueStageOf: a member of a Go type other than string, bool or a sized integer",
-	UniqueFieldNodes:            "fieldNode: a field that can select more than one node",
 	UniqueFieldComplex:          "fieldNode: a field that can select a node of a type neither simple nor of simple content",
 	UniqueFieldXSI:              "fieldNode: a field that can select an attribute in the XML Schema Instance namespace",
 	UniqueFieldWildcard:         "fieldNode: a field that can select an attribute of an element with an {attribute wildcard}",

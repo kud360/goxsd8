@@ -224,6 +224,120 @@ type DecT struct {
 	D *big.Rat
 }
 
+// Many is generated from element {urn:uniques}many declared at uniques.xsd:519:3.
+type Many struct {
+	G []GroupT
+}
+
+// Solo is generated from element {urn:uniques}solo declared at uniques.xsd:531:3.
+type Solo struct {
+	E []int32
+}
+
+// Alt is generated from element {urn:uniques}alt declared at uniques.xsd:543:3.
+type Alt struct {
+	G []AltT
+}
+
+// AltT is generated from complex type {urn:uniques}altT declared at uniques.xsd:474:3.
+type AltT struct {
+	A *int32
+	B *int32
+}
+
+// Both is generated from element {urn:uniques}both declared at uniques.xsd:555:3.
+type Both struct {
+	G []MixT
+}
+
+// MixT is generated from complex type {urn:uniques}mixT declared at uniques.xsd:481:3.
+type MixT struct {
+	E []int32
+	B *string
+}
+
+// Short is generated from element {urn:uniques}short declared at uniques.xsd:568:3.
+type Short struct {
+	G []GroupT
+}
+
+// Uneven is generated from element {urn:uniques}uneven declared at uniques.xsd:581:3.
+type Uneven struct {
+	X []NumberedT
+	Y []GroupT
+}
+
+// NumberedT is generated from complex type {urn:uniques}numberedT declared at uniques.xsd:488:3.
+type NumberedT struct {
+	E []int32
+	N *int32
+}
+
+// Kmany is generated from element {urn:uniques}kmany declared at uniques.xsd:595:3.
+type Kmany struct {
+	G []GroupT
+}
+
+// Krmany is generated from element {urn:uniques}krmany declared at uniques.xsd:607:3.
+type Krmany struct {
+	Item []IntT
+	G    []GroupT
+}
+
+// Krshort is generated from element {urn:uniques}krshort declared at uniques.xsd:624:3.
+type Krshort struct {
+	P FullT
+	G []GroupT
+}
+
+// FullT is generated from complex type {urn:uniques}fullT declared at uniques.xsd:495:3.
+type FullT struct {
+	A string
+	B string
+}
+
+// Downa is generated from element {urn:uniques}downa declared at uniques.xsd:643:3.
+type Downa struct {
+	G []AltsT
+}
+
+// AltsT is generated from complex type {urn:uniques}altsT declared at uniques.xsd:502:3.
+type AltsT struct {
+	H []AltT
+}
+
+// Downb is generated from element {urn:uniques}downb declared at uniques.xsd:655:3.
+type Downb struct {
+	G []GroupsT
+}
+
+// GroupsT is generated from complex type {urn:uniques}groupsT declared at uniques.xsd:508:3.
+type GroupsT struct {
+	H *GroupT
+}
+
+// Req is generated from element {urn:uniques}req declared at uniques.xsd:667:3.
+type Req struct {
+	Item *ReqT
+}
+
+// ReqT is generated from complex type {urn:uniques}reqT declared at uniques.xsd:514:3.
+type ReqT struct {
+	A int32
+	B int32
+}
+
+// Reqdeep is generated from element {urn:uniques}reqdeep declared at uniques.xsd:679:3.
+type Reqdeep struct {
+	H []ReqT
+}
+
+// Altu is generated from element {urn:uniques}altu declared at uniques.xsd:691:3.
+type Altu struct {
+	A AUnion
+	B *int32
+}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {
@@ -256,3 +370,18 @@ type AnyElement struct {
 type AnyNamespace struct {
 	Prefix, Space string
 }
+
+// AUnion is generated from simple type (anonymous) declared at uniques.xsd:695:11.
+type AUnion interface {
+	isAUnion()
+}
+
+// AUnionInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type AUnionInt int32
+
+func (AUnionInt) isAUnion() {}
+
+// AUnionBoolean is generated from simple type {http://www.w3.org/2001/XMLSchema}boolean.
+type AUnionBoolean bool
+
+func (AUnionBoolean) isAUnion() {}
