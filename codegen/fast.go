@@ -7556,7 +7556,7 @@ func (e *emitter) anyTypeChildOf(s sequenceTerm) anyTypeChild {
 // and, for an inline declaration, e.emitted at the key of structScope's scope for t under parent, the
 // path the walk named t's struct by (nestedType); a nestedEmpty where t's content is empty ({variety}
 // empty) and claimedUses admits its {attribute uses} under b, its wildcard the attributeWildcard
-// claimedUses gives; a nestedChoice where t's content particle's term is an inline choice (contentGroup)
+// claimedUses gives; a nestedChoice where t's content particle's term is a choice (contentGroup)
 // and choiceContentOf admits t over particleOf, sealed where the walk's record is, its branches and
 // heldChoice choiceContentOf's; a decline on NestedContentAll where that term is an all, which no nested
 // type's decode function reads; and otherwise a nestedContent where sequenceOf admits t's content and
@@ -7569,12 +7569,12 @@ func (e *emitter) anyTypeChildOf(s sequenceTerm) anyTypeChild {
 // {open content}, as fastFunction reads a document element's, so a mixed choice declines on choiceOf's
 // ChoiceMixed, a mixed all on NestedContentAll. particleOf alone decides whether a particle of t or an
 // alternative of its choice may be a nestedChild in its turn, so how deep nesting goes is the caller's to
-// bound. The content type and the model group term are closed sums, so the assertions are STYLE T2's
-// sealed-sum exception, and elementChild and contentTerm ones, so the assertions are too. Any other s
-// is declined on the Condition of the first test it fails. t is never xs:anyType itself, which
-// childWithin gives an anyTypeChild before it calls nestedChildOf. Its error is a t the walk's record
-// holds no struct for, never a decline, since the walk that emitted the particle's field rules it out, or
-// that of a function it calls. Every lookup is by key, never a range (STYLE D2).
+// bound. The content type, elementChild and contentTerm are closed sums, so the assertions are STYLE
+// T2's sealed-sum exception. Any other s is declined on the Condition of the first test it fails. t is
+// never xs:anyType itself, which childWithin gives an anyTypeChild before it calls nestedChildOf. Its
+// error is a t the walk's record holds no struct for, never a decline, since the walk that emitted the
+// particle's field rules it out, or that of a function it calls. Every lookup is by key, never a range
+// (STYLE D2).
 func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType, b value.Backend, particleOf childFunc) (nestedChild, emittedType, fastdecline.Condition, error) {
 	nestedScope := structScope(parent, s.decl, t)
 	typ, stored := e.emitted[nestedScope.key()]

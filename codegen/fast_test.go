@@ -1569,15 +1569,15 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // level; xci's and xcr's holding a child of xs:ID and of xs:IDREF, xui's and xur's an
 // attribute use of either, and xbi's and xbr's a choice with an alternative of either; and,
 // under a unique, xut's a choice, and xuy's an element of xs:anyType itself, which the
-// selector descends into. Each element from
-// grc on reaches a <group ref>. grc's, in its content choice, and grs's, in a choice of its
-// content sequence, is an alternative, to the sequence group GS. grh's is to GS and occurs at
-// most twice, so held. grd's, to GS, and gre's, to the choice group GC, each follow an element
-// c, whose name their group declares, and each decline where particleTerms tests the names
-// admitted ahead of the <group ref>. gra's and that of grn's child n of NGA are the content
-// particle, to the all group GA. grw's is to a sequence of one skip wildcard, whose <any> joins the particles of grw's
-// own sequence, so that soleWildcard finds none. gry's type YT holds, through GY, a child y of
-// YT itself.
+// selector descends into. Each element from grc on reaches a <group ref>. grc's, in its
+// content choice, and grs's, in a choice of its content sequence, is an alternative, to the
+// sequence group GS. grh's is to GS and occurs at most twice, so held. grd's, to GS, and
+// gre's, to the choice group GC, each follow an element c, whose name their group declares,
+// and each decline where particleTerms tests the names admitted ahead of the <group ref>.
+// gra's and that of grn's child n of NGA are the content particle, to the all group GA. grw's
+// is to a sequence of one skip wildcard, whose <any> joins the particles of grw's own
+// sequence, so that soleWildcard finds none. gry's type YT holds, through GY, a child y of YT
+// itself.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
