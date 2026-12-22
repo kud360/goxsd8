@@ -13,7 +13,8 @@
      range's sequence holds a 2..3; ahead's a 2..3 and then b; exact's a 2..2;
      least's a 2..unbounded and triple's a 3..unbounded; amid's b 0..1, a 2..2
      and c 0..1; inner holds n of the named type ET, whose content sequence
-     holds a 2..2; duo's content is a choice of a 2..2 and c, and maybe's one
+     holds a 2..2, and deep holds n of the named type DT, whose content
+     sequence holds m 2..2 of ET, a second level; duo's content is a choice of a 2..2 and c, and maybe's one
      occurring 0..1; before's sequence holds a choice occurring exactly once of
      a 2..2 and c and then d, and blank's one of a 2..2 and c 0..1, which is
      emptiable, and then d; group's content sequence, of a 2..2, occurs 0..1;
@@ -168,6 +169,20 @@
     <xs:complexType>
       <xs:sequence>
         <xs:element name="n" type="t:ET"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="DT">
+    <xs:sequence>
+      <xs:element name="m" type="t:ET" minOccurs="2" maxOccurs="2"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="deep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="t:DT"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>
