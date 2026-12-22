@@ -8,7 +8,24 @@
      the named type NT, whose content sequence holds a 1..2; kinds holds n
      of NT 1..2 and r of xs:anyType itself 0..2; and held's
      content sequence, of a 1..2 and then b, occurs without bound and is held
-     as []HeldSequence. -->
+     as []HeldSequence.
+     Each from range on holds an element particle of {min occurs} above 1:
+     range's sequence holds a 2..3; ahead's a 2..3 and then b; exact's a 2..2;
+     least's a 2..unbounded and triple's a 3..unbounded; amid's b 0..1, a 2..2
+     and c 0..1; inner holds n of the named type ET, whose content sequence
+     holds a 2..2, and deep holds n of the named type DT, whose content
+     sequence holds m 2..2 of ET, a second level; duo's content is a choice of a 2..2 and c, and maybe's one
+     occurring 0..1; before's sequence holds a choice occurring exactly once of
+     a 2..2 and c and then d, and blank's one of a 2..2 and c 0..1, which is
+     emptiable, and then d; group's content sequence, of a 2..2, occurs 0..1;
+     groups', of a 2..2, tails', of a 2..2 and then b 0..1, and spans', of a
+     2..3 and then b, the last 0..unbounded, occur without bound; runs' content
+     is a choice occurring without bound of a 2..2 and c, and mixes' one
+     0..unbounded of a 2..2, b 3..3 and c; nested holds t, of the named type
+     TT, whose content is tails', u, of UT, whose content is runs', and v, of
+     VT, whose content is duo's, each 0..1; and forms' content is a choice
+     occurring without bound of r of xs:anyType itself 2..2 and n of ET
+     2..2. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:bounds"
            targetNamespace="urn:bounds" elementFormDefault="qualified">
   <xs:element name="three">
@@ -88,6 +105,220 @@
         <xs:element name="a" type="xs:string" maxOccurs="2"/>
         <xs:element name="b" type="xs:string"/>
       </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="range">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="3"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="ahead">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="3"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="exact">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="least">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="triple">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string" minOccurs="3" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="amid">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="b" type="xs:string" minOccurs="0"/>
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+        <xs:element name="c" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="ET">
+    <xs:sequence>
+      <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="inner">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="t:ET"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="DT">
+    <xs:sequence>
+      <xs:element name="m" type="t:ET" minOccurs="2" maxOccurs="2"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="deep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="t:DT"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="duo">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+        <xs:element name="c" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="maybe">
+    <xs:complexType>
+      <xs:choice minOccurs="0">
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+        <xs:element name="c" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="before">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:choice>
+        <xs:element name="d" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="blank">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+          <xs:element name="c" type="xs:int" minOccurs="0"/>
+        </xs:choice>
+        <xs:element name="d" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="group">
+    <xs:complexType>
+      <xs:sequence minOccurs="0">
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="groups">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="tails">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+        <xs:element name="b" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="spans">
+    <xs:complexType>
+      <xs:sequence minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="3"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="runs">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+        <xs:element name="c" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="mixes">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+        <xs:element name="b" type="xs:string" minOccurs="3" maxOccurs="3"/>
+        <xs:element name="c" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="TT">
+    <xs:sequence maxOccurs="unbounded">
+      <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+      <xs:element name="b" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="UT">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+      <xs:element name="c" type="xs:int"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="VT">
+    <xs:choice>
+      <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="2"/>
+      <xs:element name="c" type="xs:int"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:element name="nested">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" type="t:TT" minOccurs="0"/>
+        <xs:element name="u" type="t:UT" minOccurs="0"/>
+        <xs:element name="v" type="t:VT" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="forms">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="r" minOccurs="2" maxOccurs="2"/>
+        <xs:element name="n" type="t:ET" minOccurs="2" maxOccurs="2"/>
+      </xs:choice>
     </xs:complexType>
   </xs:element>
 </xs:schema>

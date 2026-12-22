@@ -430,12 +430,11 @@ func TestEmitFastNone(t *testing.T) {
 		// attributeUsesOf decline, and it and held choice assertion under
 		// dropping attributeUsesOf's {assertions} test; choice of ID and
 		// choice of IDREF under dropping branchesOf's test of that role;
-		// choice child min 2 under particleTerms skipping particleOccurs;
-		// choice child nillable under dropping admissible's nillable test;
-		// choice nested ID leaf under dropping nestedChildOf's xs:ID leaf
-		// test; choice of sequence under particleTerms skipping a term
-		// particleDeclaration declines; and choice group ref under choiceGroup
-		// following a <group ref> (goshape.ModelGroupTerm).
+		// choice child nillable under dropping admissible's
+		// nillable test; choice nested ID leaf under dropping nestedChildOf's
+		// xs:ID leaf test; choice of sequence under particleTerms skipping a
+		// term particleDeclaration declines; and choice group ref under
+		// choiceGroup following a <group ref> (goshape.ModelGroupTerm).
 		{"choice twice", choiceDecl(` maxOccurs="2"`, `<xs:element name="i" type="xs:string"/>`, attribute), strict.New()},
 		{"choice flattened", choiceDecl(` maxOccurs="unbounded"`, child+`<xs:element name="j" type="xs:int"/>`, attribute), strict.New()},
 		{"empty choice", choiceDecl("", "", ""), strict.New()},
@@ -447,7 +446,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"held choice assertion", choiceDecl("", child, attribute+`<xs:assert test="true()"/>`), strict.New()},
 		{"choice of ID", choiceDecl("", `<xs:element name="i" type="xs:ID"/>`, ""), strict.New()},
 		{"choice of IDREF", choiceDecl("", `<xs:element name="i" type="xs:IDREF"/>`, ""), strict.New()},
-		{"choice child min 2", choiceDecl("", `<xs:element name="i" type="xs:string" minOccurs="2" maxOccurs="unbounded"/>`, ""), strict.New()},
 		{"choice child nillable", choiceDecl("", `<xs:element name="i" type="xs:string" nillable="true"/>`, ""), strict.New()},
 		{"choice nested ID leaf", `<xs:complexType name="T"><xs:sequence><xs:element name="i" type="xs:ID"/></xs:sequence></xs:complexType>` + choiceDecl("", `<xs:element name="c" type="T"/>`, ""), strict.New()},
 		{"group ref", `<xs:group name="g"><xs:sequence>` + child + `</xs:sequence></xs:group><xs:element name="o"><xs:complexType><xs:group ref="g"/>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
@@ -457,7 +455,6 @@ func TestEmitFastNone(t *testing.T) {
 		{"second particle type table", elementOnlyDecl("", child+`<xs:element name="j" type="xs:int" maxOccurs="unbounded"><xs:alternative test="@x" type="xs:short"/></xs:element>`, attribute), strict.New()},
 		{"second particle pattern Translate refuses", elementOnlyDecl("", child+`<xs:element name="j" maxOccurs="unbounded"><xs:simpleType>`+refusedString+`</xs:simpleType></xs:element>`, attribute), strict.New()},
 		{"repeated name", elementOnlyDecl("", child+second+child, attribute), strict.New()},
-		{"child min 2", elementOnlyDecl("", `<xs:element name="i" type="xs:string" minOccurs="2" maxOccurs="unbounded"/>`, attribute), strict.New()},
 		{"wildcard beside a particle", idDecl + elementOnlyDecl("", strictAny+child, ""), strict.New()},
 		{"wildcard minOccurs 0", idDecl + elementOnlyDecl("", `<xs:any processContents="strict" minOccurs="0"/>`, ""), strict.New()},
 		{"wildcard maxOccurs 2", idDecl + elementOnlyDecl("", `<xs:any processContents="strict" maxOccurs="2"/>`, ""), strict.New()},
@@ -478,7 +475,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"wildcard match abstract alone", `<xs:element name="i" type="xs:ID" abstract="true"/>` + elementOnlyDecl("", strictAny, ""), strict.New()},
 		{"wildcard match nillable alone", `<xs:element name="i" type="xs:ID" nillable="true"/>` + elementOnlyDecl("", strictAny, ""), strict.New()},
 		{"wildcard match union alone", `<xs:element name="u"><xs:simpleType><xs:union memberTypes="xs:ID"/></xs:simpleType></xs:element>` + elementOnlyDecl("", strictAny, ""), strict.New()},
-		{"wildcard entry withheld", idDecl + elementOnlyDecl("", strictAny, "") + `<xs:element name="decodeO"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean" minOccurs="2" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>`, strict.New()},
+		{"wildcard entry withheld", idDecl + elementOnlyDecl("", strictAny, "") + `<xs:element name="decodeO"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element>`, strict.New()},
 		{"wildcard match list of IDREF alone", restrictList("xs:IDREF", "") + elementOnlyDecl("", strictAny, ""), strict.New()},
 		{"wildcard match IDREFS alone", `<xs:element name="l" type="xs:IDREFS"/>` + elementOnlyDecl("", strictAny, ""), strict.New()},
 		{"wildcard match list of union alone", `<xs:element name="l"><xs:simpleType><xs:list><xs:simpleType><xs:union memberTypes="xs:ID"/></xs:simpleType></xs:list></xs:simpleType></xs:element>` + elementOnlyDecl("", strictAny, ""), strict.New()},
@@ -916,6 +913,7 @@ func TestEmitFastElementOnly(t *testing.T) {
 		{"README, attribute wildcard", readmeLayout, child, attribute + `<xs:anyAttribute/>`, false},
 		{"README, child 0..1", readmeLayout, `<xs:element name="i" type="xs:string" minOccurs="0"/>`, attribute, false},
 		{"README, child 1..1", readmeLayout, `<xs:element name="i" type="xs:string"/>`, attribute, false},
+		{"README, child 2..unbounded", readmeLayout, `<xs:element name="i" type="xs:string" minOccurs="2" maxOccurs="unbounded"/>`, attribute, false},
 		{"README, child 0..unbounded", readmeLayout, `<xs:element name="i" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>`, attribute, false},
 		{"elements unqualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t">`, child, attribute, false},
 		{"attributes qualified", `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:t" attributeFormDefault="qualified">`, child, attribute, false},
@@ -1460,10 +1458,9 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 
 // declinesSchema declares one top-level element per row of TestFastDeclinesNameEachCondition:
 // ok, which the fast file admits, and one declining on each Condition its row names. nv is
-// nillable with a {value constraint}, declining on the first, and min occurs twice at most and
-// twice at least, declining on {min occurs}. un's union attribute use declines on AtomicUnion, lc's
-// list child on AtomicList, asm, of xs:anySimpleType, whose {variety} is absent, on
-// AtomicAbsentVariety, aat, of xs:anyAtomicType, whose chain strict maps no type of, on
+// nillable with a {value constraint}, declining on the first. un's union attribute use declines on
+// AtomicUnion, lc's list child on AtomicList, asm, of xs:anySimpleType, whose {variety} is absent,
+// on AtomicAbsentVariety, aat, of xs:anyAtomicType, whose chain strict maps no type of, on
 // AtomicUnmappedChain, and pd, of xs:precisionDecimal, whose Mapping strict gives no Emitter,
 // on AtomicNoEmitter. tw holds an element particle and, beside it, an <xs:any>, declining on
 // TermWildcard, and tm a choice of an element particle and a sequence, which is a choice's
@@ -1521,35 +1518,36 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // twice, and two occurring without bound over a repeated alternative, which "# Particles" flattens,
 // cbf's alternative c occurring at most twice, so repeating, and cfl's without bound; cem and ceu
 // are choices of no particle occurring at most twice and without bound, which choiceOf declines on
-// {particles} before their occurrence. Each element from tsa on holds, after an element particle c,
-// a model group particle of its content sequence: tsa a choice occurring once whose alternative is
-// a sequence, declining on TermModelGroup; snm a sequence occurring at most twice, declining on
+// {particles} before their occurrence. Each element from tsa to sdu holds, after an element particle
+// c, a model group particle of its content sequence: tsa a choice occurring once whose alternative
+// is a sequence, declining on TermModelGroup; snm a sequence occurring at most twice, declining on
 // SequenceNestedHeld, since goshape.ParticleHold splices no group of {max occurs} other than 1; sne
 // a sequence of no particle; snf a choice whose alternative is an emptiable sequence, which "#
 // Particles" flattens; sno a sequence occurring at most once of a required element, held as *S; snc
 // a choice occurring at most once, held as its bare interface; and sdu a sequence of a second c,
 // which sequenceTerms splices and which declines where particleTerms tests the names admitted ahead
-// of it. Each element from sdc on holds a choice occurring once that sequenceTerms admits as a
-// choiceTerm: sdc's alternatives c and d, after the element particle c, declining where
-// particleTerms tests the names admitted ahead of the alternatives; scd's d and e, before a second
-// d, declining where sequenceTerms counts the alternatives among the names ahead of d; sci's an
-// xs:IDREF i and d, which branchesOf declines; shc's, after c, in a content sequence occurring at
-// most once, so held; snx's in the content sequence of NC, the type of its child n; and unc's,
-// after c, under a unique over c, whose site is the content's. Each element from nca on holds a
-// child n of a nested type whose content particle's term is no sequence: nca's NA an all; ncg's NG
-// a choice whose alternative c is of the nested type CC; ncr's NR and nci's NI a choice whose
-// alternative i is an xs:IDREF and an xs:ID; ncw's NW a choice beside whose alternative z sits a
-// skip wildcard; ncm's NM a mixed choice; and unt's NT a choice of two xs:boolean alternatives,
-// after c, under a unique over c. Each element from xr on declines below a child of a nested type:
-// xr's XR reaches itself directly, and xm's XM1 and XM2 reach each other; xa's child h is of the
-// named type XA, whose particle c is of an anonymous type, and xah's of XAH, whose particle q is of
-// XA, so that the anonymous type is a third level. The child h of each other one is of a nested
-// type whose one particle q is of a second one: xcc's a choice with an alternative of type C, a
-// third level; xci's and xcr's holding a child of xs:ID and of xs:IDREF, xui's and xur's an
-// attribute use of either, and xbi's and xbr's a choice with an alternative of either; and, under a
-// unique, xuh's holding a sequence occurring without bound, whose site would give two b of one q as
-// at most one, xut's a choice, and xuy's an element of xs:anyType itself, which the selector
-// descends into.
+// of it. Each of smt, sct and swt holds, after c, a particle occurring exactly twice that no
+// element declaration is the term of: smt a sequence and sct a choice, each declining on
+// SequenceNestedHeld, and swt a skip wildcard, on TermWildcard. Each element from sdc on holds a
+// choice occurring once that sequenceTerms admits as a choiceTerm: sdc's alternatives c and d, after
+// the element particle c, declining where particleTerms tests the names admitted ahead of the
+// alternatives; scd's d and e, before a second d, declining where sequenceTerms counts the
+// alternatives among the names ahead of d; sci's an xs:IDREF i and d, which branchesOf declines;
+// shc's, after c, in a content sequence occurring at most once, so held; snx's in the content
+// sequence of NC, the type of its child n; and unc's, after c, under a unique over c, whose site is
+// the content's. Each element from nca on holds a child n of a nested type whose content particle's
+// term is no sequence: nca's NA an all; ncg's NG a choice whose alternative c is of the nested type
+// CC; ncr's NR and nci's NI a choice whose alternative i is an xs:IDREF and an xs:ID; ncw's NW a
+// choice beside whose alternative z sits a skip wildcard; ncm's NM a mixed choice; and unt's NT a
+// choice of two xs:boolean alternatives, after c, under a unique over c. Each element from xr on declines below a child of a nested type: xr's XR reaches
+// itself directly, and xm's XM1 and XM2 reach each other; xa's child h is of the named type XA,
+// whose particle c is of an anonymous type, and xah's of XAH, whose particle q is of XA, so that the
+// anonymous type is a third level. The child h of each other one is of a nested type whose one
+// particle q is of a second one: xcc's a choice with an alternative of type C, a third level; xci's
+// and xcr's holding a child of xs:ID and of xs:IDREF, xui's and xur's an attribute use of either,
+// and xbi's and xbr's a choice with an alternative of either; and, under a unique, xuh's holding a
+// sequence occurring without bound, whose site would give two b of one q as at most one, xut's a
+// choice, and xuy's an element of xs:anyType itself, which the selector descends into.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1568,7 +1566,6 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="all"><xs:complexType><xs:all><xs:element name="c" type="xs:boolean"/></xs:all></xs:complexType></xs:element>
   <xs:element name="sc"><xs:complexType><xs:simpleContent><xs:extension base="xs:boolean"/></xs:simpleContent></xs:complexType></xs:element>
   <xs:element name="mx"><xs:complexType mixed="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="min"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean" minOccurs="2" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="as"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element>
   <xs:element name="tw"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:any processContents="skip"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="tm"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:choice></xs:complexType></xs:element>
@@ -1667,6 +1664,9 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="sno"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:sequence minOccurs="0"><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:sequence></xs:complexType></xs:element>
   <xs:element name="snc"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice minOccurs="0"><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sdu"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="smt"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:sequence minOccurs="2" maxOccurs="2"><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="sct"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice minOccurs="2" maxOccurs="2"><xs:element name="d" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="swt"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:any minOccurs="2" maxOccurs="2" processContents="skip"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sdc"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="c" type="xs:boolean"/><xs:element name="d" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:element name="scd"><xs:complexType><xs:sequence><xs:choice><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:choice><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sci"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="i" type="xs:IDREF"/><xs:element name="d" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
@@ -1755,7 +1755,6 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "all"}, Condition: fastdecline.SequenceNotSequence},
 		{Element: xsd.QName{Local: "sc"}, Condition: fastdecline.SequenceNotElementOnly},
 		{Element: xsd.QName{Local: "mx"}, Condition: fastdecline.SequenceMixed},
-		{Element: xsd.QName{Local: "min"}, Condition: fastdecline.ParticleMinOccurs},
 		{Element: xsd.QName{Local: "as"}, Condition: fastdecline.Assertions},
 		{Element: xsd.QName{Local: "tw"}, Condition: fastdecline.TermWildcard},
 		{Element: xsd.QName{Local: "tm"}, Condition: fastdecline.TermModelGroup},
@@ -1833,6 +1832,9 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "sno"}, Condition: fastdecline.SequenceNestedHeld},
 		{Element: xsd.QName{Local: "snc"}, Condition: fastdecline.SequenceNestedHeld},
 		{Element: xsd.QName{Local: "sdu"}, Condition: fastdecline.ParticleDuplicateName},
+		{Element: xsd.QName{Local: "smt"}, Condition: fastdecline.SequenceNestedHeld},
+		{Element: xsd.QName{Local: "sct"}, Condition: fastdecline.SequenceNestedHeld},
+		{Element: xsd.QName{Local: "swt"}, Condition: fastdecline.TermWildcard},
 		{Element: xsd.QName{Local: "sdc"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "scd"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "sci"}, Condition: fastdecline.ChoiceBranchIDREF},
@@ -2282,8 +2284,8 @@ func TestEmitFastBuiltEmptySequence(t *testing.T) {
 // TestEmitFastElementOnlyCollision pins renderFast's collision rule, each
 // entry gated on its own name: in readmeLayout, o's entry DecodeO would
 // redeclare the type DecodeO of the element decodeO, and AppendO the type
-// AppendO of appendO, neither of which gets a fast function, its one particle
-// z occurring twice at least, so the fast file holds the other entry alone,
+// AppendO of appendO, neither of which gets a fast function, its complex type
+// having an assertion, so the fast file holds the other entry alone,
 // and the package type-checks.
 func TestEmitFastElementOnlyCollision(t *testing.T) {
 	for _, tc := range []struct {
@@ -2293,7 +2295,7 @@ func TestEmitFastElementOnlyCollision(t *testing.T) {
 		{"appendO", "func AppendO(", "func DecodeO(data []byte) (O, error) {"},
 	} {
 		t.Run(tc.element, func(t *testing.T) {
-			schema := parseString(t, readmeLayout+elementOnlyDecl("", child, attribute)+`<xs:element name="`+tc.element+`"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean" minOccurs="2" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element></xs:schema>`)
+			schema := parseString(t, readmeLayout+elementOnlyDecl("", child, attribute)+`<xs:element name="`+tc.element+`"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element></xs:schema>`)
 			dir := filepath.Join(moduleTempDir(t), "p")
 			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
 			fast := read(t, filepath.Join(dir, fastFileName))
@@ -2308,10 +2310,10 @@ func TestEmitFastElementOnlyCollision(t *testing.T) {
 // TestEmitFastElementOnlyWithheld pins the fast file of a target whose one
 // fast function contributes nothing: in readmeLayout, o, of child and no use,
 // gets no AppendO, and its DecodeO would redeclare the type DecodeO of the
-// element decodeO, which gets no fast function, its one particle z occurring
-// twice at least, so Generate writes no xsd_fast_gen.go.
+// element decodeO, which gets no fast function, its complex type having an
+// assertion, so Generate writes no xsd_fast_gen.go.
 func TestEmitFastElementOnlyWithheld(t *testing.T) {
-	schema := parseString(t, readmeLayout+elementOnlyDecl("", child, "")+`<xs:element name="decodeO"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean" minOccurs="2" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element></xs:schema>`)
+	schema := parseString(t, readmeLayout+elementOnlyDecl("", child, "")+`<xs:element name="decodeO"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element></xs:schema>`)
 	if src := fastSource(t, schema, strict.New()); src != nil {
 		t.Errorf("Generate writes xsd_fast_gen.go, want none:\n%s", src)
 	}
@@ -2414,12 +2416,12 @@ func TestEmitFastCountImport(t *testing.T) {
 // enumeration stage brings: a list of xs:boolean, whose Emitter's function
 // imports nothing, restricted by an enumeration, whose entry DecodeL would
 // redeclare the type DecodeL of the element decodeL, which gets no fast
-// function, its one particle z occurring twice at least, gets a fast file
+// function, its complex type having an assertion, gets a fast file
 // holding decodeL and no entry, whose entrySource would import slices, and
 // type-checks with xsd_gen.go, so the stage imports slices and xsderr itself.
 func TestEmitFastListEnumerationImport(t *testing.T) {
 	fn := "func(lexical []byte) (bool, error) {\n\treturn string(lexical) == \"true\", nil\n}"
-	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrictList("xs:boolean", `<xs:enumeration value="true false"/>`)+`<xs:element name="decodeL"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean" minOccurs="2" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element></xs:schema>`)
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+restrictList("xs:boolean", `<xs:enumeration value="true false"/>`)+`<xs:element name="decodeL"><xs:complexType><xs:sequence><xs:element name="z" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element></xs:schema>`)
 	dir := filepath.Join(moduleTempDir(t), "p")
 	src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: value.Override(strict.New(), emitterBackend{"boolean", fixedEmitter{fn, nil}})}))
 	fast := read(t, filepath.Join(dir, fastFileName))
