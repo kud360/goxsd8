@@ -21,8 +21,6 @@ const (
 	LengthUnparsed
 	LengthNegative
 	UniqueNestedChoiceType
-	UniqueNestedHeld
-	UniqueHeldSequence
 	UniqueNestedChoice
 	UniqueChoice
 	UniqueWildcard
@@ -50,7 +48,6 @@ const (
 	UniqueMemberTypes
 	KeyrefMemberTypes
 	UniqueMemberGoType
-	UniqueFieldNodes
 	UniqueFieldComplex
 	UniqueFieldXSI
 	UniqueFieldWildcard
@@ -227,8 +224,6 @@ var labels = [...]string{
 	LengthUnparsed:              "lengthLimitOf: a {value} that does not parse as an int",
 	LengthNegative:              "lengthLimitOf: a negative {value}",
 	UniqueNestedChoiceType:      "site: a nested type's choice content",
-	UniqueNestedHeld:            "site: a nested type's held content sequence",
-	UniqueHeldSequence:          "site: a held sequence's content",
 	UniqueNestedChoice:          "site: a content sequence's nested choice",
 	UniqueChoice:                "site: a choice's content",
 	UniqueWildcard:              "wildcardSite: a wildcard wrapper's content",
@@ -256,7 +251,6 @@ var labels = [...]string{
 	UniqueMemberTypes:           "uniqueStageOf: a {fields} member selecting nodes not all of one leaf type",
 	KeyrefMemberTypes:           "uniqueStageOf: a keyref {fields} member selecting a node whose leaf type is not its {referenced key}'s member's",
 	UniqueMemberGoType:          "uniqueStageOf: a member of a Go type other than string, bool or a sized integer",
-	UniqueFieldNodes:            "fieldNode: a field that can select more than one node",
 	UniqueFieldComplex:          "fieldNode: a field that can select a node of a type neither simple nor of simple content",
 	UniqueFieldXSI:              "fieldNode: a field that can select an attribute in the XML Schema Instance namespace",
 	UniqueFieldWildcard:         "fieldNode: a field that can select an attribute of an element with an {attribute wildcard}",
