@@ -2,199 +2,339 @@
 
 package groups
 
-// Spliced is generated from element {urn:groups}spliced declared at groups.xsd:22:3.
+// Spliced is generated from element {urn:groups}spliced declared at groups.xsd:34:3.
 type Spliced struct {
 	A string
 	B int32
 	C string
 }
 
-// Deep is generated from element {urn:groups}deep declared at groups.xsd:34:3.
+// Deep is generated from element {urn:groups}deep declared at groups.xsd:46:3.
 type Deep struct {
 	A *string
 	B []string
 	C *string
 }
 
-// OptSplice is generated from element {urn:groups}optSplice declared at groups.xsd:48:3.
+// OptSplice is generated from element {urn:groups}optSplice declared at groups.xsd:60:3.
 type OptSplice struct {
 	A string
 	B *string
 	C *string
 }
 
-// Held is generated from element {urn:groups}held declared at groups.xsd:60:3.
+// Held is generated from element {urn:groups}held declared at groups.xsd:72:3.
 type Held struct {
 	Sequence *HeldSequence
 }
 
-// HeldSequence is generated from element {urn:groups}held declared at groups.xsd:60:3.
+// HeldSequence is generated from element {urn:groups}held declared at groups.xsd:72:3.
 type HeldSequence struct {
 	A string
 	B string
 }
 
-// Outer is generated from element {urn:groups}outer declared at groups.xsd:80:3.
+// Outer is generated from element {urn:groups}outer declared at groups.xsd:92:3.
 type Outer struct {
 	N NT
 }
 
-// NT is generated from complex type {urn:groups}NT declared at groups.xsd:71:3.
+// NT is generated from complex type {urn:groups}NT declared at groups.xsd:83:3.
 type NT struct {
 	Y string
 	Z *int32
 }
 
-// Appended is generated from element {urn:groups}appended declared at groups.xsd:88:3.
+// Appended is generated from element {urn:groups}appended declared at groups.xsd:100:3.
 type Appended struct {
 	On    []bool
 	Level *int8
 }
 
-// Pick is generated from element {urn:groups}pick declared at groups.xsd:99:3.
+// Pick is generated from element {urn:groups}pick declared at groups.xsd:111:3.
 type Pick struct {
 	A      string
 	Choice PickChoice
 }
 
-// PickChoice is generated from element {urn:groups}pick declared at groups.xsd:99:3.
+// PickChoice is generated from element {urn:groups}pick declared at groups.xsd:111:3.
 type PickChoice interface {
 	isPickChoice()
 }
 
-// PickChoiceB is generated from element {urn:groups}b declared at groups.xsd:104:11.
+// PickChoiceB is generated from element {urn:groups}b declared at groups.xsd:116:11.
 type PickChoiceB struct {
 	B string
 }
 
 func (PickChoiceB) isPickChoice() {}
 
-// PickChoiceC is generated from element {urn:groups}c declared at groups.xsd:105:11.
+// PickChoiceC is generated from element {urn:groups}c declared at groups.xsd:117:11.
 type PickChoiceC struct {
 	C int32
 }
 
 func (PickChoiceC) isPickChoice() {}
 
-// Emptiable is generated from element {urn:groups}emptiable declared at groups.xsd:111:3.
+// Emptiable is generated from element {urn:groups}emptiable declared at groups.xsd:123:3.
 type Emptiable struct {
 	A      string
 	Choice EmptiableChoice
 }
 
-// EmptiableChoice is generated from element {urn:groups}emptiable declared at groups.xsd:111:3.
+// EmptiableChoice is generated from element {urn:groups}emptiable declared at groups.xsd:123:3.
 type EmptiableChoice interface {
 	isEmptiableChoice()
 }
 
-// EmptiableChoiceB is generated from element {urn:groups}b declared at groups.xsd:116:11.
+// EmptiableChoiceB is generated from element {urn:groups}b declared at groups.xsd:128:11.
 type EmptiableChoiceB struct {
 	B string
 }
 
 func (EmptiableChoiceB) isEmptiableChoice() {}
 
-// EmptiableChoiceC is generated from element {urn:groups}c declared at groups.xsd:117:11.
+// EmptiableChoiceC is generated from element {urn:groups}c declared at groups.xsd:129:11.
 type EmptiableChoiceC struct {
 	C int32
 }
 
 func (EmptiableChoiceC) isEmptiableChoice() {}
 
-// Ext is generated from element {urn:groups}ext declared at groups.xsd:130:3.
+// Ext is generated from element {urn:groups}ext declared at groups.xsd:142:3.
 type Ext struct {
 	Choice  ExtChoice
 	Choice2 ExtChoice2
 }
 
-// ExtChoice is generated from element {urn:groups}ext declared at groups.xsd:130:3.
+// ExtChoice is generated from element {urn:groups}ext declared at groups.xsd:142:3.
 type ExtChoice interface {
 	isExtChoice()
 }
 
-// ExtChoiceX is generated from element {urn:groups}x declared at groups.xsd:125:7.
+// ExtChoiceX is generated from element {urn:groups}x declared at groups.xsd:137:7.
 type ExtChoiceX struct {
 	X string
 }
 
 func (ExtChoiceX) isExtChoice() {}
 
-// ExtChoiceY is generated from element {urn:groups}y declared at groups.xsd:126:7.
+// ExtChoiceY is generated from element {urn:groups}y declared at groups.xsd:138:7.
 type ExtChoiceY struct {
 	Y string
 }
 
 func (ExtChoiceY) isExtChoice() {}
 
-// ExtChoice2 is generated from element {urn:groups}ext declared at groups.xsd:130:3.
+// ExtChoice2 is generated from element {urn:groups}ext declared at groups.xsd:142:3.
 type ExtChoice2 interface {
 	isExtChoice2()
 }
 
-// ExtChoice2Z is generated from element {urn:groups}z declared at groups.xsd:135:13.
+// ExtChoice2Z is generated from element {urn:groups}z declared at groups.xsd:147:13.
 type ExtChoice2Z struct {
 	Z int32
 }
 
 func (ExtChoice2Z) isExtChoice2() {}
 
-// Around is generated from element {urn:groups}around declared at groups.xsd:142:3.
+// Around is generated from element {urn:groups}around declared at groups.xsd:154:3.
 type Around struct {
 	A      *string
 	Choice AroundChoice
 	D      *string
 }
 
-// AroundChoice is generated from element {urn:groups}around declared at groups.xsd:142:3.
+// AroundChoice is generated from element {urn:groups}around declared at groups.xsd:154:3.
 type AroundChoice interface {
 	isAroundChoice()
 }
 
-// AroundChoiceB is generated from element {urn:groups}b declared at groups.xsd:147:11.
+// AroundChoiceB is generated from element {urn:groups}b declared at groups.xsd:159:11.
 type AroundChoiceB struct {
 	B []string
 }
 
 func (AroundChoiceB) isAroundChoice() {}
 
-// AroundChoiceC is generated from element {urn:groups}c declared at groups.xsd:148:11.
+// AroundChoiceC is generated from element {urn:groups}c declared at groups.xsd:160:11.
 type AroundChoiceC struct {
 	C int32
 }
 
 func (AroundChoiceC) isAroundChoice() {}
 
-// Kinds is generated from element {urn:groups}kinds declared at groups.xsd:155:3.
+// Kinds is generated from element {urn:groups}kinds declared at groups.xsd:167:3.
 type Kinds struct {
 	Choice KindsChoice
 	E      string
 }
 
-// KindsChoice is generated from element {urn:groups}kinds declared at groups.xsd:155:3.
+// KindsChoice is generated from element {urn:groups}kinds declared at groups.xsd:167:3.
 type KindsChoice interface {
 	isKindsChoice()
 }
 
-// KindsChoiceN is generated from element {urn:groups}n declared at groups.xsd:159:11.
+// KindsChoiceN is generated from element {urn:groups}n declared at groups.xsd:171:11.
 type KindsChoiceN struct {
 	N NT
 }
 
 func (KindsChoiceN) isKindsChoice() {}
 
-// KindsChoiceR is generated from element {urn:groups}r declared at groups.xsd:160:11.
+// KindsChoiceR is generated from element {urn:groups}r declared at groups.xsd:172:11.
 type KindsChoiceR struct {
 	R AnyType
 }
 
 func (KindsChoiceR) isKindsChoice() {}
 
-// KindsChoiceQ is generated from element {urn:groups}q declared at groups.xsd:161:11.
+// KindsChoiceQ is generated from element {urn:groups}q declared at groups.xsd:173:11.
 type KindsChoiceQ struct {
 	Q QName
 }
 
 func (KindsChoiceQ) isKindsChoice() {}
+
+// RefSequence is generated from element {urn:groups}refSequence declared at groups.xsd:210:3.
+type RefSequence struct {
+	A string
+	B *string
+	C CUnion
+	D *string
+}
+
+// RefChoice is generated from element {urn:groups}refChoice declared at groups.xsd:220:3.
+type RefChoice struct {
+	A      string
+	Choice RefChoiceChoice
+	D      *string
+}
+
+// RefChoiceChoice is generated from element {urn:groups}refChoice declared at groups.xsd:220:3.
+type RefChoiceChoice interface {
+	isRefChoiceChoice()
+}
+
+// RefChoiceChoiceB is generated from element {urn:groups}b declared at groups.xsd:193:7.
+type RefChoiceChoiceB struct {
+	B string
+}
+
+func (RefChoiceChoiceB) isRefChoiceChoice() {}
+
+// RefChoiceChoiceC is generated from element {urn:groups}c declared at groups.xsd:194:7.
+type RefChoiceChoiceC struct {
+	C int32
+}
+
+func (RefChoiceChoiceC) isRefChoiceChoice() {}
+
+// ContentSequence is generated from element {urn:groups}contentSequence declared at groups.xsd:230:3.
+type ContentSequence struct {
+	B *string
+	C CUnion
+}
+
+// ContentChoice is generated from element {urn:groups}contentChoice declared at groups.xsd:236:3.
+type ContentChoice interface {
+	isContentChoice()
+}
+
+// ContentChoiceB is generated from element {urn:groups}b declared at groups.xsd:193:7.
+type ContentChoiceB struct {
+	B string
+}
+
+func (ContentChoiceB) isContentChoice() {}
+
+// ContentChoiceC is generated from element {urn:groups}c declared at groups.xsd:194:7.
+type ContentChoiceC struct {
+	C int32
+}
+
+func (ContentChoiceC) isContentChoice() {}
+
+// ManySequence is generated from element {urn:groups}manySequence declared at groups.xsd:242:3.
+type ManySequence struct {
+	Sequence []ManySequenceSequence
+}
+
+// ManySequenceSequence is generated from element {urn:groups}manySequence declared at groups.xsd:242:3.
+type ManySequenceSequence struct {
+	B *string
+	C CUnion
+}
+
+// ManyChoice is generated from element {urn:groups}manyChoice declared at groups.xsd:248:3.
+type ManyChoice struct {
+	Choice []ManyChoiceChoice
+}
+
+// ManyChoiceChoice is generated from element {urn:groups}manyChoice declared at groups.xsd:248:3.
+type ManyChoiceChoice interface {
+	isManyChoiceChoice()
+}
+
+// ManyChoiceChoiceB is generated from element {urn:groups}b declared at groups.xsd:193:7.
+type ManyChoiceChoiceB struct {
+	B string
+}
+
+func (ManyChoiceChoiceB) isManyChoiceChoice() {}
+
+// ManyChoiceChoiceC is generated from element {urn:groups}c declared at groups.xsd:194:7.
+type ManyChoiceChoiceC struct {
+	C int32
+}
+
+func (ManyChoiceChoiceC) isManyChoiceChoice() {}
+
+// NestedSequence is generated from element {urn:groups}nestedSequence declared at groups.xsd:258:3.
+type NestedSequence struct {
+	N ST
+}
+
+// ST is generated from complex type {urn:groups}ST declared at groups.xsd:254:3.
+type ST struct {
+	B *string
+	C CUnion
+}
+
+// NestedChoice is generated from element {urn:groups}nestedChoice declared at groups.xsd:270:3.
+type NestedChoice struct {
+	N CT
+}
+
+// CT is generated from complex type {urn:groups}CT declared at groups.xsd:266:3.
+type CT interface {
+	isCT()
+}
+
+// CTB is generated from element {urn:groups}b declared at groups.xsd:193:7.
+type CTB struct {
+	B string
+}
+
+func (CTB) isCT() {}
+
+// CTC is generated from element {urn:groups}c declared at groups.xsd:194:7.
+type CTC struct {
+	C int32
+}
+
+func (CTC) isCT() {}
+
+// Wrapper is generated from element {urn:groups}wrapper declared at groups.xsd:278:3.
+type Wrapper struct {
+	Any AnyElement
+}
+
+// AppendedRef is generated from element {urn:groups}appendedRef declared at groups.xsd:284:3.
+type AppendedRef struct {
+	On    []bool
+	Level *int8
+}
 
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
@@ -235,3 +375,18 @@ type QName struct {
 	Space string
 	Local string
 }
+
+// CUnion is generated from simple type (anonymous) declared at groups.xsd:184:9.
+type CUnion interface {
+	isCUnion()
+}
+
+// CUnionInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type CUnionInt int32
+
+func (CUnionInt) isCUnion() {}
+
+// CUnionBoolean is generated from simple type {http://www.w3.org/2001/XMLSchema}boolean.
+type CUnionBoolean bool
+
+func (CUnionBoolean) isCUnion() {}

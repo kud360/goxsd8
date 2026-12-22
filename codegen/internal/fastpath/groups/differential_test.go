@@ -96,7 +96,7 @@ var outerRows = []contentRow{
 }
 
 // appendedRows are appended's contents, sequence(sequence(on+)), on of
-// xs:boolean.
+// xs:boolean, and appendedRef's, OG, sequence(on+).
 var appendedRows = []contentRow{
 	{`<on>true</on>`, ""},
 	{`<on>1</on><on>false</on>`, ""},
@@ -170,6 +170,87 @@ var kindsRows = []contentRow{
 	{`<r/><q>l</q><e/>`, "cvc-complex-content"},
 }
 
+// refSequenceRows are refSequence's contents, sequence(a, SG, d?), SG, sequence(b?,
+// c), spliced in the ref's place, c of a union of xs:int and xs:boolean.
+var refSequenceRows = []contentRow{
+	{`<a>x</a><b>y</b><c>1</c><d>z</d>`, ""},
+	{`<a/><c>true</c>`, ""},
+	{`<a/><b/>`, "cvc-complex-content"},
+	{`<c>1</c><a/>`, "cvc-complex-content"},
+	{`<a/><c>1</c><c>1</c>`, "cvc-complex-content"},
+	{`<a/><c>x</c>`, "cvc-type"},
+}
+
+// refChoiceRows are refChoice's contents, sequence(a, CG, d?), CG, choice(b, c).
+var refChoiceRows = []contentRow{
+	{`<a>x</a><b>y</b><d>z</d>`, ""},
+	{`<a/><c>1</c>`, ""},
+	{`<a/><d/>`, "cvc-complex-content"},
+	{`<a/><b/><c>1</c>`, "cvc-complex-content"},
+	{`<a/><c>x</c>`, "cvc-type"},
+}
+
+// contentSequenceRows are contentSequence's contents, SG's.
+var contentSequenceRows = []contentRow{
+	{`<b>y</b><c>false</c>`, ""},
+	{`<c>1</c>`, ""},
+	{``, "cvc-complex-content"},
+	{`<c>1</c><c>2</c>`, "cvc-complex-content"},
+}
+
+// contentChoiceRows are contentChoice's contents, CG's.
+var contentChoiceRows = []contentRow{
+	{`<b>y</b>`, ""},
+	{`<c>1</c>`, ""},
+	{``, "cvc-complex-content"},
+	{`<b/><c>1</c>`, "cvc-complex-content"},
+}
+
+// manySequenceRows are manySequence's contents, two to four occurrences of SG,
+// the ref's {min occurs} and {max occurs}.
+var manySequenceRows = []contentRow{
+	{`<c>1</c><b/><c>true</c>`, ""},
+	{`<b/><c>1</c><c>2</c><c>3</c><b>y</b><c>4</c>`, ""},
+	{`<c>1</c>`, "cvc-complex-content"},
+	{`<c>1</c><c>2</c><b/>`, "cvc-complex-content"},
+	{`<c>1</c><c>2</c><c>3</c><c>4</c><c>5</c>`, "cvc-complex-content"},
+}
+
+// manyChoiceRows are manyChoice's contents, two to four occurrences of CG.
+var manyChoiceRows = []contentRow{
+	{`<c>1</c><b>y</b>`, ""},
+	{`<b/><b/><c>1</c><b/>`, ""},
+	{`<b/>`, "cvc-complex-content"},
+	{`<b/><b/><b/><b/><c>1</c>`, "cvc-complex-content"},
+}
+
+// nestedSequenceRows are nestedSequence's contents, sequence(n), n of ST,
+// whose content is SG's.
+var nestedSequenceRows = []contentRow{
+	{`<n><b>y</b><c>1</c></n>`, ""},
+	{`<n><c>true</c></n>`, ""},
+	{`<n/>`, "cvc-complex-content"},
+	{`<n><c>1</c><b/></n>`, "cvc-complex-content"},
+}
+
+// nestedChoiceRows are nestedChoice's contents, sequence(n), n of CT, whose
+// content is CG's.
+var nestedChoiceRows = []contentRow{
+	{`<n><b>y</b></n>`, ""},
+	{`<n><c>1</c></n>`, ""},
+	{`<n/>`, "cvc-complex-content"},
+	{`<n><b/><c>1</c></n>`, "cvc-complex-content"},
+}
+
+// wrapperRows are wrapper's contents, one child a lax wildcard admits, held
+// raw where no declaration names it.
+var wrapperRows = []contentRow{
+	{`<z k="1">t</z>`, ""},
+	{`<z xmlns="urn:z"/>`, ""},
+	{``, "cvc-complex-content"},
+	{`<z/><z/>`, "cvc-complex-content"},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -229,6 +310,9 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []content
 	}}
 }
 
+// unionBranches are the branches of CUnion, the union of SG's element c.
+var unionBranches = codec.WithBranches[CUnion](CUnionInt(0), CUnionBoolean(false))
+
 // entries are the entries, in groups.xsd's order.
 var entries = []entry{
 	entryOf("spliced", DecodeSpliced, splicedRows),
@@ -242,6 +326,16 @@ var entries = []entry{
 	entryOf("ext", DecodeExt, extRows, codec.WithBranches[ExtChoice](ExtChoiceX{}, ExtChoiceY{}), codec.WithBranches[ExtChoice2](ExtChoice2Z{})),
 	entryOf("around", DecodeAround, aroundRows, codec.WithBranches[AroundChoice](AroundChoiceB{}, AroundChoiceC{})),
 	entryOf("kinds", DecodeKinds, kindsRows, codec.WithBranches[KindsChoice](KindsChoiceN{}, KindsChoiceR{}, KindsChoiceQ{})),
+	entryOf("refSequence", DecodeRefSequence, refSequenceRows, unionBranches),
+	entryOf("refChoice", DecodeRefChoice, refChoiceRows, codec.WithBranches[RefChoiceChoice](RefChoiceChoiceB{}, RefChoiceChoiceC{})),
+	entryOf("contentSequence", DecodeContentSequence, contentSequenceRows, unionBranches),
+	entryOf("contentChoice", DecodeContentChoice, contentChoiceRows, codec.WithBranches[ContentChoice](ContentChoiceB{}, ContentChoiceC{})),
+	entryOf("manySequence", DecodeManySequence, manySequenceRows, unionBranches),
+	entryOf("manyChoice", DecodeManyChoice, manyChoiceRows, codec.WithBranches[ManyChoiceChoice](ManyChoiceChoiceB{}, ManyChoiceChoiceC{})),
+	entryOf("nestedSequence", DecodeNestedSequence, nestedSequenceRows, unionBranches),
+	entryOf("nestedChoice", DecodeNestedChoice, nestedChoiceRows, codec.WithBranches[CT](CTB{}, CTC{})),
+	entryOf("wrapper", DecodeWrapper, wrapperRows),
+	entryOf("appendedRef", DecodeAppendedRef, appendedRows),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
@@ -288,35 +382,49 @@ func FuzzDecode(f *testing.F) {
 	})
 }
 
-// appendedName is the expanded name of groups.xsd's element appended, the name
-// codec.Append writes an Appended under.
-var appendedName = xsd.QName{Space: "urn:groups", Local: "appended"}
-
-// level returns a pointer to n, an Appended's Level.
+// level returns a pointer to n, a Level field's value.
 func level(n int8) *int8 { return &n }
 
-// TestAppendAppended holds AppendAppended, which the fast file declares for a
-// sequence whose one particle a spliced sequence gives, to codec.Append on
-// strict's backend: each value codec.Append writes it writes to the same bytes
-// after a dst prefix, and each other it leaves unwritten, dst unextended and
-// an error wrapping errors.ErrUnsupported.
-func TestAppendAppended(t *testing.T) {
+// checkAppend holds write, the entry AppendT the fast file declares for the
+// element local, to codec.Append on strict's backend over values: each value
+// codec.Append writes it writes to the same bytes after a dst prefix, and each
+// other it leaves unwritten, dst unextended and an error wrapping
+// errors.ErrUnsupported.
+func checkAppend[T any](t *testing.T, local string, write func([]byte, T) ([]byte, error), values []T) {
+	t.Helper()
 	schema := parseSchema(t)
 	const prefix = "PRE"
-	for _, v := range []Appended{
+	for _, v := range values {
+		want, cerr := codec.Append(nil, schema, strict.New(), xsd.QName{Space: "urn:groups", Local: local}, v)
+		dst := append(make([]byte, 0, 64), prefix...)
+		got, err := write(dst, v)
+		switch {
+		case cerr == nil && (err != nil || string(got) != prefix+string(want)):
+			t.Errorf("%T%+v: the entry gives (%q, %v), codec.Append gives %q", v, v, got, err, want)
+		case cerr != nil && (!errors.Is(err, errors.ErrUnsupported) || string(got) != prefix):
+			t.Errorf("%T%+v: the entry gives (%q, %v), want dst unextended and an error wrapping errors.ErrUnsupported, as codec.Append errs %v", v, v, got, err, cerr)
+		}
+	}
+}
+
+// TestAppendAppended runs checkAppend on AppendAppended, declared for a
+// sequence whose one particle a spliced sequence gives.
+func TestAppendAppended(t *testing.T) {
+	checkAppend(t, "appended", AppendAppended, []Appended{
 		{On: []bool{true}},
 		{On: []bool{false, true}, Level: level(-128)},
 		{},
 		{Level: level(1)},
-	} {
-		want, cerr := codec.Append(nil, schema, strict.New(), appendedName, v)
-		dst := append(make([]byte, 0, 64), prefix...)
-		got, err := AppendAppended(dst, v)
-		switch {
-		case cerr == nil && (err != nil || string(got) != prefix+string(want)):
-			t.Errorf("%+v: AppendAppended = (%q, %v), codec.Append gives %q", v, got, err, want)
-		case cerr != nil && (!errors.Is(err, errors.ErrUnsupported) || string(got) != prefix):
-			t.Errorf("%+v: AppendAppended = (%q, %v), want dst unextended and an error wrapping errors.ErrUnsupported, as codec.Append errs %v", v, got, err, cerr)
-		}
-	}
+	})
+}
+
+// TestAppendAppendedRef runs checkAppend on AppendAppendedRef, declared for a
+// sequence a <group ref> content particle names.
+func TestAppendAppendedRef(t *testing.T) {
+	checkAppend(t, "appendedRef", AppendAppendedRef, []AppendedRef{
+		{On: []bool{true}},
+		{On: []bool{false, true}, Level: level(-128)},
+		{},
+		{Level: level(1)},
+	})
 }
