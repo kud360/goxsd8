@@ -3648,13 +3648,16 @@ func TestEmitFastImportNames(t *testing.T) {
 // document: c imports shared.xsd from a, aliasing B = a.B and E = a.E, and its
 // fast file still declares DecodeB and decodeB over the alias, and DecodeE of
 // e, of empty content with no {attribute wildcard}, whose DecodeN only an
-// {attribute wildcard} withholds, beside DecodeY of its own y; a's and c's
-// files type-check together.
+// {attribute wildcard} withholds, beside DecodeY of its own y. c's DecodeG of
+// shared.xsd's g and DecodeO of its own o, each a ref to the head h of
+// shared.xsd's substitution group, store the branch structs c aliases. a's and
+// c's files type-check together.
 func TestEmitFastAliasedEntry(t *testing.T) {
+	const refH = `<xs:sequence><xs:element ref="s:h" xmlns:s="urn:s"/></xs:sequence>`
 	docs := []schemaDoc{
-		{location: "shared.xsd", targetNamespace: "urn:s", body: `<xs:element name="b" type="xs:boolean"/><xs:element name="e"><xs:complexType/></xs:element>`},
+		{location: "shared.xsd", targetNamespace: "urn:s", body: `<xs:element name="b" type="xs:boolean"/><xs:element name="e"><xs:complexType/></xs:element><xs:element name="h" type="xs:int"/><xs:element name="m" type="xs:int" substitutionGroup="s:h" xmlns:s="urn:s"/><xs:element name="g"><xs:complexType>` + refH + `</xs:complexType></xs:element>`},
 		{location: "a.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="x" type="xs:string"/>`},
-		{location: "c.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="y" type="xs:int"/>`},
+		{location: "c.xsd", body: `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/><xs:element name="y" type="xs:int"/><xs:element name="o"><xs:complexType>` + refH + `</xs:complexType></xs:element>`},
 	}
 	root := moduleTempDir(t)
 	targets := []Target{
@@ -3663,12 +3666,14 @@ func TestEmitFastAliasedEntry(t *testing.T) {
 	}
 	srcs := generateAll(t, targets)
 	fast := []string{read(t, filepath.Join(targets[0].Dir, fastFileName)), read(t, filepath.Join(targets[1].Dir, fastFileName))}
-	assertLines(t, "c's file", srcs[1], []string{"type B = a.B", "type E = a.E"}, nil)
+	assertLines(t, "c's file", srcs[1], []string{"type B = a.B", "type E = a.E", "type HSubstitutionGroupM = a.HSubstitutionGroupM"}, nil)
 	assertLines(t, "c's fast file", fast[1], []string{
 		"func DecodeB(data []byte) (B, error) {",
 		"func decodeB(lexical []byte) (B, error) {",
 		"func DecodeE(data []byte) (E, error) {",
+		"func DecodeG(data []byte) (G, error) {",
 		"func DecodeY(data []byte) (Y, error) {",
+		"func DecodeO(data []byte) (O, error) {",
 	}, nil)
 	checkPackages(t, []string{"example.com/m/a", "example.com/m/c"}, [][]string{{srcs[0], fast[0]}, {srcs[1], fast[1]}})
 }
