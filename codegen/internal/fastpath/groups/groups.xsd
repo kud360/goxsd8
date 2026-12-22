@@ -26,7 +26,7 @@
      manyChoice; and as the content particle of ST and CT, the types of the
      child n of nestedSequence and nestedChoice. wrapper's content particle
      names WG, a sequence of one lax wildcard, so that wrapper is a wildcard
-     wrapper, MS particles00305m1.xsd's shape; and appendedRef's names OG,
+     wrapper, particles00305m1.xsd's shape; and appendedRef's names OG,
      whose group is appended's nested sequence, and it gets an AppendN too.
      -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:g="urn:groups"
