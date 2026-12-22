@@ -8118,10 +8118,12 @@ func (sumTerm) isChildTerm()   {}
 
 // names returns the expanded name of t's head, abstract or not, and then of
 // each other member, in group order. An abstract declaration of the group other
-// than the head is not among them, so another particle may have its name: a
-// child naming it matches no member, and cos-nonambig (§3.8.6.4) lets no child
-// go to both particles, so a document giving t's particle such a child, which
-// codec.Decode charges, leaves the other one's children or t's own short.
+// than the head is not among them, so another particle may have its name. A
+// child naming it matches no member, only that other particle, and cos-nonambig
+// (§3.8.6.4) lets no child go to both, so a document giving t's particle such a
+// child, which codec.Decode charges, is undecided: no start case admits the
+// child, a required particle ahead of the other being unmet or the other's own
+// place past or full, or the other takes it and t's own children end short.
 func (t sumTerm) names() []xsd.QName {
 	names := []xsd.QName{t.head.Name()}
 	for _, m := range t.members {
