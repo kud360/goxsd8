@@ -25,9 +25,10 @@ func parseSchema(t testing.TB) *xsd.Schema {
 }
 
 // contentRow is one content TestDecode compares an entry and codec.Decode
-// on, inside a document element of the entry's declaration, and
-// codec.Decode's outcome on that document, as codecOutcome names it: "" for
-// a valid one, and otherwise the rule of codec's first violation.
+// on, inside a document element of the entry's declaration, or, of an entry
+// carriedOf gives, the attributes that element carries, and codec.Decode's
+// outcome on that document, as codecOutcome names it: "" for a valid one, and
+// otherwise the rule of codec's first violation.
 type contentRow struct {
 	content, codec string
 }
@@ -264,6 +265,106 @@ var mixedRows = []contentRow{
 // mixedValid and mixedInvalid are mixedRows' valid and invalid contents.
 const mixedValid, mixedInvalid = 3, 2
 
+// skippedRows are the attributes of skipped's documents, whose optional use k
+// is of xs:int and whose {attribute wildcard} is a skip one of the namespace
+// names absent and urn:other, over an a of xs:string.
+var skippedRows = []contentRow{
+	{``, ""},
+	// Attributes the wildcard admits, held raw in document order: dropping
+	// the append of DecodeSkipped's default case decides this row and the
+	// next to values codec.Decode's differ from.
+	{` x="1" o:y=" 2 " xmlns:o="urn:other"`, ""},
+	// k, which the wildcard admits too, is its use's (cvc-complex-type clause
+	// 2.1): dropping DecodeSkipped's case of k decides this row to a value
+	// codec.Decode's differs from, and the next.
+	{` k="5" x="1"`, ""},
+	{` k="x"`, "cvc-attribute"},
+	// A namespace name outside the {namespace constraint} (clause 2.2.2,
+	// cvc-wildcard-namespace): dropping the namespace test of DecodeSkipped's
+	// default case decides it.
+	{` n:x="1" xmlns:n="urn:nope"`, "cvc-complex-type"},
+	// mark, declared in the target namespace, which the constraint does not
+	// allow.
+	{` c:mark="1" xmlns:c="urn:choices"`, "cvc-complex-type"},
+}
+
+// skippedValid and skippedInvalid are skippedRows' valid and invalid rows.
+const skippedValid, skippedInvalid = 3, 3
+
+// matchedRows are the attributes of the documents of matched, optw and manyw,
+// whose optional use k is of xs:int and whose {attribute wildcard} is any,
+// strict of matched and lax of the others, and names the declared match mark,
+// of xs:int. Each guard row's mutations are of each of DecodeMatched,
+// DecodeOptw and DecodeManyw.
+var matchedRows = []contentRow{
+	{``, ""},
+	// The declared match, held raw, never as the value it maps to: dropping
+	// the append of its case decides this row to a value codec.Decode's
+	// differs from.
+	{` c:mark=" 5 " xmlns:c="urn:choices"`, ""},
+	// A value the match's type rejects (cvc-attribute clause 3): dropping the
+	// match's case, so that the default case holds it, decides it.
+	{` c:mark="x" xmlns:c="urn:choices"`, "cvc-attribute"},
+	// k is its use's (cvc-complex-type clause 2.1), and x, which no top-level
+	// declaration names, is held raw: dropping the case of k decides this row
+	// to a value codec.Decode's differs from, and the next, and dropping the
+	// default case's append decides this row to one.
+	{` k="5" x="1"`, ""},
+	{` k="x"`, "cvc-attribute"},
+}
+
+// matchedValid and matchedInvalid are matchedRows' valid and invalid rows.
+const matchedValid, matchedInvalid = 3, 2
+
+// bagwRows are bagw's contents, open? opens? mid?, open of the nested type
+// Open, a choice of a, an xs:string, and b, an xs:int, under matchedRows' use
+// k and strict {attribute wildcard}; opens of OpenMany, that choice occurring
+// one or more times under a lax one; and mid of Mid, whose one child is an
+// Open.
+var bagwRows = []contentRow{
+	{``, ""},
+	// The use guard on the nested type, at each level: dropping decodeOpen's
+	// case of k decides this row, the next two and eitherwRows' first to
+	// values codec.Decode does not give; admitting open in DecodeBagw by
+	// admitted with its use's name, in place of its expanded name alone,
+	// leaves this row and the fifth undecided, and in decodeMid the next.
+	{`<open k="5" x="1"><a>s</a></open>`, ""},
+	{`<mid><open k="5" x="1"><b>1</b></open></mid>`, ""},
+	{`<open k="x"><a>s</a></open>`, "cvc-attribute"},
+	// The declared match, held raw: dropping the append of decodeOpen's
+	// case of mark decides it to a value codec.Decode's differs from.
+	{`<open c:mark=" 5 " xmlns:c="urn:choices"><a>s</a></open>`, ""},
+	// A value the match's type rejects, at each level: dropping decodeOpen's
+	// case of mark, so that its default case holds it, decides both, and
+	// eitherwRows' third.
+	{`<open c:mark="x" xmlns:c="urn:choices"><a>s</a></open>`, "cvc-attribute"},
+	{`<mid><open c:mark="x" xmlns:c="urn:choices"><a>s</a></open></mid>`, "cvc-attribute"},
+	// The repeated nested choice: dropping decodeOpenMany's case of k decides
+	// the first to a value codec.Decode's differs from, and dropping its case
+	// of mark decides the second.
+	{`<opens k="5" x="1"><a>s</a><b>1</b></opens>`, ""},
+	{`<opens c:mark="x" xmlns:c="urn:choices"><a>s</a></opens>`, "cvc-attribute"},
+	{`<open x="1"/>`, "cvc-complex-content"},
+}
+
+// bagwValid and bagwInvalid are bagwRows' valid and invalid contents.
+const bagwValid, bagwInvalid = 5, 5
+
+// eitherwRows are eitherw's contents, open | opens, bagwRows' nested types
+// each the alternative of a choice.
+var eitherwRows = []contentRow{
+	// Admitting open in DecodeEitherw by admitted with its use's name leaves
+	// it undecided.
+	{`<open k="5" x="1"><a>s</a></open>`, ""},
+	// Dropping the append of decodeOpenMany's case of mark decides it to a
+	// value codec.Decode's differs from.
+	{`<opens c:mark="5" xmlns:c="urn:choices"><b>1</b><a>s</a></opens>`, ""},
+	{`<open c:mark="x" xmlns:c="urn:choices"><a>s</a></open>`, "cvc-attribute"},
+}
+
+// eitherwValid and eitherwInvalid are eitherwRows' valid and invalid contents.
+const eitherwValid, eitherwInvalid = 2, 1
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -286,9 +387,9 @@ func codecOutcome(err error) string {
 
 // checkEntry fails unless decode, the entry DecodeT, keeps on doc both arms
 // of the entry contract package codegen's doc states under "The Emitter
-// seam", codec.Decode called with branches, the WithBranches option of the
+// seam", codec.Decode called with branches, the WithBranches option of each
 // sealed interface T is or holds, and reports whether decode decided doc.
-func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T, error), branches codec.Option, doc []byte) bool {
+func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T, error), branches []codec.Option, doc []byte) bool {
 	t.Helper()
 	got, err := decode(doc)
 	if err != nil {
@@ -298,29 +399,43 @@ func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T,
 		}
 		return false
 	}
-	want, cerr := codec.Decode[T](schema, strict.New(), doc, branches)
+	want, cerr := codec.Decode[T](schema, strict.New(), doc, branches...)
 	if cerr != nil || !reflect.DeepEqual(got, *want) {
 		t.Errorf("%q: the entry of %T decides %#v, codec.Decode gives (%#v, %v)", doc, got, got, want, cerr)
 	}
 	return true
 }
 
-// entry is one declaration's entry under test: the local name of its
-// document element, the attributes it carries, its rows, the counts of their
-// valid and invalid contents, and check, which runs checkEntry on doc and
-// names codec.Decode's outcome on it.
+// entry is one declaration's entry under test: name, the local name of its
+// document element and the attributes each of its documents carries; its
+// rows, the counts of the valid and the invalid ones, and document, which
+// gives a row's document; and check, which runs checkEntry on doc and names
+// codec.Decode's outcome on it.
 type entry struct {
-	local, attrs   string
+	name           string
 	rows           []contentRow
 	valid, invalid int
+	document       func(row string) []byte
 	check          func(t testing.TB, schema *xsd.Schema, doc []byte) (decided bool, outcome string)
 }
 
 // entryOf is the entry of decode, the Decode function of T, whose sealed
-// interface's branches the option branches gives.
+// interface's branches the option branches gives, each row a content.
 func entryOf[T any](local, attrs string, decode func([]byte) (T, error), branches codec.Option, rows []contentRow, valid, invalid int) entry {
-	return entry{local, attrs, rows, valid, invalid, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
-		_, err := codec.Decode[T](schema, strict.New(), doc, branches)
+	return checkedOf(local+attrs, decode, []codec.Option{branches}, rows, valid, invalid, func(row string) []byte { return document(local, attrs, row) })
+}
+
+// carriedOf is entryOf's entry but for its rows, each the attributes the
+// document element carries, holding content.
+func carriedOf[T any](local, content string, decode func([]byte) (T, error), branches codec.Option, rows []contentRow, valid, invalid int) entry {
+	return checkedOf(local, decode, []codec.Option{branches}, rows, valid, invalid, func(row string) []byte { return document(local, row, content) })
+}
+
+// checkedOf is the entry of decode, the Decode function of T, the branches of
+// whose sealed interfaces the options branches give.
+func checkedOf[T any](name string, decode func([]byte) (T, error), branches []codec.Option, rows []contentRow, valid, invalid int, document func(row string) []byte) entry {
+	return entry{name, rows, valid, invalid, document, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
+		_, err := codec.Decode[T](schema, strict.New(), doc, branches...)
 		return checkEntry(t, schema, decode, branches, doc), codecOutcome(err)
 	}}
 }
@@ -340,6 +455,19 @@ var entries = []entry{
 	entryOf("empt", "", DecodeEmpt, codec.WithBranches[EmptChoice](EmptChoiceA{}, EmptChoiceB{}), emptRows, emptValid, emptInvalid),
 	entryOf("optr", "", DecodeOptr, codec.WithBranches[OptrChoice](OptrChoiceA{}, OptrChoiceB{}), optrRows, optrValid, optrInvalid),
 	entryOf("mixed", "", DecodeMixed, codec.WithBranches[MixedChoice](MixedChoicePair{}, MixedChoiceA{}, MixedChoiceR{}), mixedRows, mixedValid, mixedInvalid),
+	carriedOf("skipped", `<a>s</a>`, DecodeSkipped, codec.WithBranches[SkippedChoice](SkippedChoiceA{}), skippedRows, skippedValid, skippedInvalid),
+	carriedOf("matched", `<b>1</b>`, DecodeMatched, codec.WithBranches[MatchedChoice](MatchedChoiceA{}, MatchedChoiceB{}), matchedRows, matchedValid, matchedInvalid),
+	carriedOf("optw", ``, DecodeOptw, codec.WithBranches[OptwChoice](OptwChoiceA{}, OptwChoiceB{}), matchedRows, matchedValid, matchedInvalid),
+	carriedOf("manyw", `<a>s</a><b>1</b>`, DecodeManyw, codec.WithBranches[ManywChoice](ManywChoiceA{}, ManywChoiceB{}), matchedRows, matchedValid, matchedInvalid),
+	checkedOf("bagw", DecodeBagw, openBranches, bagwRows, bagwValid, bagwInvalid, func(row string) []byte { return document("bagw", "", row) }),
+	checkedOf("eitherw", DecodeEitherw, append(openBranches, codec.WithBranches[Eitherw](EitherwOpen{}, EitherwOpens{})), eitherwRows, eitherwValid, eitherwInvalid, func(row string) []byte { return document("eitherw", "", row) }),
+}
+
+// openBranches are the options of the sealed interfaces Open and OpenMany
+// hold.
+var openBranches = []codec.Option{
+	codec.WithBranches[OpenChoice](OpenChoiceA{}, OpenChoiceB{}),
+	codec.WithBranches[OpenManyChoice](OpenManyChoiceA{}, OpenManyChoiceB{}),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
@@ -354,11 +482,11 @@ func TestDecode(t *testing.T) {
 			contents[i] = row.content
 		}
 		if distinct := len(slices.Compact(slices.Sorted(slices.Values(contents)))); distinct != len(contents) {
-			t.Errorf("%s: %d distinct contents among %d rows", e.local, distinct, len(contents))
+			t.Errorf("%s: %d distinct contents among %d rows", e.name, distinct, len(contents))
 		}
 		var decided, undecided int
 		for _, row := range e.rows {
-			doc := document(e.local, e.attrs, row.content)
+			doc := e.document(row.content)
 			isDecided, outcome := e.check(t, schema, doc)
 			if outcome != row.codec {
 				t.Errorf("%q: codec.Decode's outcome is %q, the row says %q", doc, outcome, row.codec)
@@ -367,15 +495,15 @@ func TestDecode(t *testing.T) {
 			case row.codec == "" && isDecided:
 				decided++
 			case row.codec == "":
-				t.Errorf("%q: %s's entry does not decide a document codec.Decode decodes", doc, e.local)
+				t.Errorf("%q: %s's entry does not decide a document codec.Decode decodes", doc, e.name)
 			case !isDecided:
 				undecided++
 			}
 		}
 		if decided != e.valid || undecided != e.invalid || len(e.rows) != e.valid+e.invalid {
-			t.Errorf("%s: %d rows, %d valid decided and %d invalid undecided, want %d and %d", e.local, len(e.rows), decided, undecided, e.valid, e.invalid)
+			t.Errorf("%s: %d rows, %d valid decided and %d invalid undecided, want %d and %d", e.name, len(e.rows), decided, undecided, e.valid, e.invalid)
 		}
-		t.Logf("%s%s: %d valid rows decided of %d; %d invalid rows undecided of %d", e.local, e.attrs, decided, e.valid, undecided, e.invalid)
+		t.Logf("%s: %d valid rows decided of %d; %d invalid rows undecided of %d", e.name, decided, e.valid, undecided, e.invalid)
 	}
 }
 
@@ -385,7 +513,7 @@ func TestDecode(t *testing.T) {
 func FuzzDecode(f *testing.F) {
 	for _, e := range entries {
 		for _, row := range e.rows {
-			f.Add(document(e.local, e.attrs, row.content))
+			f.Add(e.document(row.content))
 		}
 	}
 	schema := parseSchema(f)
