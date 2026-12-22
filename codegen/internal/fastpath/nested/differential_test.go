@@ -455,8 +455,8 @@ var prongsRows = []contentRow{
 // prongsValid and prongsInvalid are prongsRows' valid and invalid contents.
 const prongsValid, prongsInvalid = 2, 1
 
-// triosRows are trios' contents, trio occurring {2,3} as the one particle of
-// its content sequence, of an anonymous type of a{1,1}.
+// triosRows are trios' contents, a content sequence occurring {2,3}, its one
+// particle trio{1,1} of an anonymous type of a{1,1}.
 var triosRows = []contentRow{
 	{`<trio><a>1</a></trio><trio><a>2</a></trio>`, ""},
 	{`<trio><a>1</a></trio>`, "cvc-complex-content"},
