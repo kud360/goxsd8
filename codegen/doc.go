@@ -1323,39 +1323,42 @@
 // codec.Decode decodes it, uncharged.
 //
 // A unique or a key (§3.11.1) of the declaration given a fast function is admitted where its type
-// is no choice and no wildcard wrapper, its content sequence is spliced ("# Particles") and holds
-// no nested choice, the content of each nested type among its particles, at either level,
-// is empty or a spliced sequence, never a choice, and it holds no element of xs:anyType
-// itself, as a particle of its own or of a nested type, package icpath compiles its
-// {selector} and each of its {fields}, and, evaluated over the expanded names the
-// document element, its attribute uses and the elements below it, with theirs, may have,
-// no field can select, at an element the selector selects, more than one node, a
-// node whose type is neither a simple type nor of simple content, an attribute in the XML Schema
-// Instance namespace, or any attribute of an element whose type has an {attribute wildcard}; of a
-// key, every field selects a node at each element the selector selects that every document holds,
-// of no optional and no repeated particle; and, where a document can hold two elements the
-// selector selects, the nodes each {fields} member selects are of one leaf type whose Go type is
-// bool, a sized integer, or string. A keyref is admitted where its {referenced key} is a unique or
-// a key among the same declaration's {identity-constraint definitions}, its {selector} and
-// {fields} meet the conditions above a unique's do but the last, and, where the keyref's selector
-// can select an element at which each of its {fields} members selects a node, the nodes its i-th
-// {fields} member and its {referenced key}'s select are all of one leaf type whose Go type is
-// bool, a sized integer, or string. Its DecodeN decides cvc-identity-constraint (cvc-elt clause 6)
-// once the document is read: an element the selector selects with a field selecting no node is no
-// member of the qualified node set, which a unique and a keyref skip and which leaves a key's
-// document undecided (clause 4.2.1), two members whose key-sequences are equal member for member
-// by Go's == leave the document undecided (clause 4.1, and 4.2.2 of a key), and, once the
-// {referenced key}'s members are read, a keyref's member whose key-sequence equals none of theirs
-// by Go's == leaves the document undecided (clause 4.3), which decides as codec's runtime path
-// does where the backend's values of one leaf type are equal or identical exactly when their Go
-// values are equal, as strict's are, and where the {referenced key}'s node table holds only the
-// members of its own qualified node set, as it does at a document element no element below which
-// is admitted with {identity-constraint definitions}. It tests a key wherever a document can hold
-// one element the selector selects at which a {fields} member selects no node, or selects a node
-// within an optional particle below that element or an attribute whose use's {required} is false,
-// a unique or a key wherever a document can hold two, at one of which each {fields} member selects
-// a node, or a keyref referring to it can select an element at which each of its own does, and
-// that keyref wherever it can.
+// is no choice and no wildcard wrapper, its content sequence, spliced ("# Particles") or not, holds
+// no nested choice, the content of each nested type among its particles, at either level, is empty
+// or a sequence, never a choice, and it holds no element of xs:anyType itself, as a particle of its
+// own or of a nested type, package icpath compiles its {selector} and each of its {fields}, and,
+// evaluated over the expanded names the document element, its attribute uses and the elements below
+// it, with theirs, may have, no field can select, at an element the selector selects, a node whose
+// type is neither a simple type nor of simple content, an attribute in the XML Schema Instance
+// namespace, or any attribute of an element whose type has an {attribute wildcard}; of a key, every
+// field can select a node at each element the selector selects that every document holds, of no
+// optional and no repeated particle and in no sequence that is not spliced; and, where a document
+// can hold two elements the selector selects, the nodes each {fields} member selects are of one
+// leaf type whose Go type is bool, a sized integer, or string. A keyref is admitted where its
+// {referenced key} is a unique or a key among the same declaration's {identity-constraint
+// definitions}, its {selector} and {fields} meet the conditions above a unique's do but the last,
+// and, where the keyref's selector can select an element at which each of its {fields} members can
+// select a node, the nodes its i-th {fields} member and its {referenced key}'s select are all of
+// one leaf type whose Go type is bool, a sized integer, or string. Its DecodeN decides
+// cvc-identity-constraint (cvc-elt clause 6) once the document is read: at an element the selector
+// selects, of a unique, a key or a keyref, a field selecting a second node leaves the document
+// undecided (clause 3), whether or not another field selects one there; past that test, an element
+// with a field selecting no node is no member of the qualified node set, which a unique and a
+// keyref skip and which leaves a key's document undecided (clause 4.2.1), two members whose
+// key-sequences are equal member for member by Go's == leave the document undecided (clause 4.1,
+// and 4.2.2 of a key), and, once the {referenced key}'s members are read, a keyref's member whose
+// key-sequence equals none of theirs by Go's == leaves the document undecided (clause 4.3), which
+// decides as codec's runtime path does where the backend's values of one leaf type are equal or
+// identical exactly when their Go values are equal, as strict's are, and where the {referenced
+// key}'s node table holds only the members of its own qualified node set, as it does at a document
+// element no element below which is admitted with {identity-constraint definitions}. It tests any
+// of the three wherever a document can hold one element its selector selects at which a {fields}
+// member can select two nodes, a key wherever one can hold one element the selector selects at
+// which a {fields} member selects no node, or selects a node within an optional particle, or a
+// sequence that is not spliced, below that element or an attribute whose use's {required} is false,
+// a unique or a key wherever a document can hold two, at one of which each {fields} member can
+// select a node, or a keyref referring to it can select an element at which each of its own can,
+// and that keyref wherever it can.
 //
 // No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every valid instance of a
 // declaration with no {type table} whose {type definition} has {abstract} true carries ("An element declaration's governing
@@ -1633,8 +1636,8 @@
 // child, which "# xs:anyType" states. Of a simple or a complex type, each xs:IDREF
 // and xs:ENTITY value must meet the cvc-id and cvc-simple-type clause 3 conditions
 // stated above, and each unique, key and keyref the paragraph on uniques, keys and
-// keyrefs above admits the cvc-identity-constraint clause 4.1, 4.2.1, 4.2.2 or 4.3
-// conditions stated there. The error carries no violation and no rule ID.
+// keyrefs above admits the cvc-identity-constraint clause 3, 4.1, 4.2.1, 4.2.2 or
+// 4.3 conditions stated there. The error carries no violation and no rule ID.
 //
 // For each declaration given a fast function that has a namespace name and
 // whose type is either a simple type over bool or a sized integer, or a
