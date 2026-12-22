@@ -449,7 +449,7 @@ func DecodeStrict(data []byte) (Strict, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:i", "x"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:i", "x"}:
 						return zero, errUndecided
 					case [2]string{"urn:empties", "g"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -463,6 +463,11 @@ func DecodeStrict(data []byte) (Strict, error) {
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "d"}:
 						if _, err := decodeStrictAnyAttribute2([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "yr"}:
+						if _, err := decodeStrictAnyAttribute3([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -518,7 +523,7 @@ func DecodeLax(data []byte) (Lax, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}:
 						return zero, errUndecided
 					case [2]string{"urn:empties", "g"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -532,6 +537,11 @@ func DecodeLax(data []byte) (Lax, error) {
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "d"}:
 						if _, err := decodeStrictAnyAttribute2([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "yr"}:
+						if _, err := decodeStrictAnyAttribute3([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -643,7 +653,7 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:i", "x"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:i", "x"}:
 						return zero, errUndecided
 					case [2]string{"urn:empties", "g"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -662,6 +672,11 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "d"}:
 						if _, err := decodeStrictAnyAttribute2([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "yr"}:
+						if _, err := decodeStrictAnyAttribute3([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -991,7 +1006,7 @@ func parseStrict(lexical []byte) (struct {
 }
 
 // decodeStrictAnyAttribute2 collapses the whiteSpace of a lexical, then maps it
-// to the unnamed struct of Date's fields.
+// to the unnamed struct of xs:date's fields.
 func decodeStrictAnyAttribute2(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8
@@ -1004,6 +1019,94 @@ func decodeStrictAnyAttribute2(lexical []byte) (struct {
 		Year           big.Int
 		Month          uint8
 		Day            uint8
+		TimezoneOffset *int16
+	}(v), err
+}
+
+// parseStrict2 is the function an Emitter writes for struct { Year big.Int; TimezoneOffset *int16 }.
+func parseStrict2(lexical []byte) (struct {
+	Year           big.Int
+	TimezoneOffset *int16
+}, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct {
+		Year           big.Int
+		TimezoneOffset *int16
+	}
+	// reject is the rejection of a lexical outside xs:gYear's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:gYear, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	// lit consumes c where it is the next byte, and reports whether it was.
+	lit := func(c byte) bool {
+		if i < len(lexical) && lexical[i] == c {
+			i++
+			return true
+		}
+		return false
+	}
+	// two consumes two digits and returns their value, ok false where the
+	// next two bytes are not both digits.
+	two := func() (uint8, bool) {
+		if len(lexical)-i < 2 || lexical[i] < '0' || lexical[i] > '9' || lexical[i+1] < '0' || lexical[i+1] > '9' {
+			return 0, false
+		}
+		i += 2
+		return (lexical[i-2]-'0')*10 + lexical[i-1] - '0', true
+	}
+	year := i
+	lit('-')
+	digits := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	if n := i - digits; n < 4 || n > 4 && lexical[digits] == '0' {
+		return zero, reject()
+	}
+	// SetString reads every run of digits, so its ok is not read; -0000 reads
+	// as 0000 does.
+	v.Year.SetString(string(lexical[year:i]), 10)
+	if i < len(lexical) {
+		var offset int16
+		switch {
+		case lit('Z'):
+		case lit('+'), lit('-'):
+			negative := lexical[i-1] == '-'
+			hours, ok := two()
+			if !ok || hours > 14 || !lit(':') {
+				return zero, reject()
+			}
+			minutes, ok := two()
+			if !ok || minutes > 59 || hours == 14 && minutes != 0 {
+				return zero, reject()
+			}
+			offset = int16(hours)*60 + int16(minutes)
+			if negative {
+				offset = -offset
+			}
+		default:
+			return zero, reject()
+		}
+		v.TimezoneOffset = &offset
+	}
+	if i != len(lexical) {
+		return zero, reject()
+	}
+	return v, nil
+}
+
+// decodeStrictAnyAttribute3 collapses the whiteSpace of a lexical, then maps it
+// to the unnamed struct of xs:gYear's fields.
+func decodeStrictAnyAttribute3(lexical []byte) (struct {
+	Year           big.Int
+	TimezoneOffset *int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseStrict2(normalized)
+	return struct {
+		Year           big.Int
 		TimezoneOffset *int16
 	}(v), err
 }

@@ -1985,7 +1985,7 @@ func parseMixed(lexical []byte) (struct {
 }
 
 // decodeMixedUnionDate collapses the whiteSpace of a lexical, then maps it to
-// the unnamed struct of Date's fields.
+// the unnamed struct of xs:date's fields.
 func decodeMixedUnionDate(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8
@@ -2017,8 +2017,8 @@ var membersMixedUnionDateEnumeration = func() []temporalValue {
 }()
 
 // decodeMixedUnionDateEnumeration collapses the whiteSpace of a lexical, maps
-// it to the unnamed struct of Date's fields, then compares that value with the
-// enumeration of its type's {facets} in the order of Datatypes §D.2.1.
+// it to the unnamed struct of xs:date's fields, then compares that value with
+// the enumeration of its type's {facets} in the order of Datatypes §D.2.1.
 func decodeMixedUnionDateEnumeration(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8
@@ -2235,7 +2235,7 @@ func parseMixed2(lexical []byte) (struct {
 // decodeMixedUnionDateTimeStamp collapses the whiteSpace of a lexical, maps it
 // to the unnamed struct of xs:dateTime's fields, tests that value against its
 // type's explicitTimezone facet, then copies its fields to the unnamed struct
-// of DateTimeStamp's fields.
+// of xs:dateTimeStamp's fields.
 func decodeMixedUnionDateTimeStamp(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8
@@ -2293,7 +2293,7 @@ var membersMixedUnionDateTimeStampEnumeration = func() []temporalValue {
 // lexical, maps it to the unnamed struct of xs:dateTime's fields, tests that
 // value against its type's explicitTimezone facet, compares that value with the
 // enumeration of its type's {facets} in the order of Datatypes §D.2.1, then
-// copies its fields to the unnamed struct of DateTimeStamp's fields.
+// copies its fields to the unnamed struct of xs:dateTimeStamp's fields.
 func decodeMixedUnionDateTimeStampEnumeration(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8
@@ -2436,7 +2436,7 @@ func parseMixed3(lexical []byte) (struct {
 }
 
 // decodeMixedUnionDuration collapses the whiteSpace of a lexical, then maps it
-// to the unnamed struct of Duration's fields.
+// to the unnamed struct of xs:duration's fields.
 func decodeMixedUnionDuration(lexical []byte) (struct {
 	Months  big.Int
 	Seconds big.Rat
@@ -2472,8 +2472,8 @@ var membersMixedUnionDurationEnumeration = func() []struct {
 }()
 
 // decodeMixedUnionDurationEnumeration collapses the whiteSpace of a lexical,
-// maps it to the unnamed struct of Duration's fields, then compares that value
-// with the members of its type's enumeration facet by identity.
+// maps it to the unnamed struct of xs:duration's fields, then compares that
+// value with the members of its type's enumeration facet by identity.
 func decodeMixedUnionDurationEnumeration(lexical []byte) (struct {
 	Months  big.Int
 	Seconds big.Rat
@@ -2740,7 +2740,7 @@ func parseYearOrDecimal(lexical []byte) (struct {
 }
 
 // decodeYearOrDecimalUnionGYear collapses the whiteSpace of a lexical, then
-// maps it to the unnamed struct of GYear's fields.
+// maps it to the unnamed struct of xs:gYear's fields.
 func decodeYearOrDecimalUnionGYear(lexical []byte) (struct {
 	Year           big.Int
 	TimezoneOffset *int16
@@ -2768,9 +2768,9 @@ var membersYearOrDecimalUnionGYearEnumeration = func() []temporalValue {
 }()
 
 // decodeYearOrDecimalUnionGYearEnumeration collapses the whiteSpace of a
-// lexical, maps it to the unnamed struct of GYear's fields, then compares that
-// value with the enumeration of its type's {facets} in the order of Datatypes
-// §D.2.1.
+// lexical, maps it to the unnamed struct of xs:gYear's fields, then compares
+// that value with the enumeration of its type's {facets} in the order of
+// Datatypes §D.2.1.
 func decodeYearOrDecimalUnionGYearEnumeration(lexical []byte) (struct {
 	Year           big.Int
 	TimezoneOffset *int16

@@ -4282,7 +4282,7 @@ func parseMonth(lexical []byte) (struct {
 }
 
 // decodeDatesItem collapses the whiteSpace of a lexical, then maps it to the
-// unnamed struct of Date's fields.
+// unnamed struct of xs:date's fields.
 func decodeDatesItem(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8
@@ -4300,7 +4300,7 @@ func decodeDatesItem(lexical []byte) (struct {
 }
 
 // decodeYearsItem collapses the whiteSpace of a lexical, then maps it to the
-// unnamed struct of GYear's fields.
+// unnamed struct of xs:gYear's fields.
 func decodeYearsItem(lexical []byte) (struct {
 	Year           big.Int
 	TimezoneOffset *int16
@@ -4314,7 +4314,7 @@ func decodeYearsItem(lexical []byte) (struct {
 }
 
 // decodeWindowEvery collapses the whiteSpace of a lexical, then maps it to the
-// unnamed struct of GDay's fields.
+// unnamed struct of xs:gDay's fields.
 func decodeWindowEvery(lexical []byte) (struct {
 	Day            uint8
 	TimezoneOffset *int16
@@ -4328,7 +4328,7 @@ func decodeWindowEvery(lexical []byte) (struct {
 }
 
 // decodeWindowOpens collapses the whiteSpace of a lexical, then maps it to the
-// unnamed struct of DateTime's fields.
+// unnamed struct of xs:dateTime's fields.
 func decodeWindowOpens(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8
@@ -4352,7 +4352,7 @@ func decodeWindowOpens(lexical []byte) (struct {
 }
 
 // decodeWindowAt collapses the whiteSpace of a lexical, then maps it to the
-// unnamed struct of Time2's fields.
+// unnamed struct of xs:time's fields.
 func decodeWindowAt(lexical []byte) (struct {
 	Hour           uint8
 	Minute         uint8
@@ -4370,7 +4370,7 @@ func decodeWindowAt(lexical []byte) (struct {
 }
 
 // decodeWindowMonths collapses the whiteSpace of a lexical, then maps it to the
-// unnamed struct of GYearMonth's fields.
+// unnamed struct of xs:gYearMonth's fields.
 func decodeWindowMonths(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8
@@ -4546,8 +4546,8 @@ var boundDeadlinesItem = func() temporalValue {
 }()
 
 // decodeDeadlinesItem collapses the whiteSpace of a lexical, maps it to the
-// unnamed struct of Date's fields, then compares that value with the bounds of
-// its type's {facets} in the order of Datatypes §D.2.1.
+// unnamed struct of xs:date's fields, then compares that value with the bounds
+// of its type's {facets} in the order of Datatypes §D.2.1.
 func decodeDeadlinesItem(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8
@@ -4581,8 +4581,8 @@ func decodeDeadlinesItem(lexical []byte) (struct {
 }
 
 // decodeScheduleOpens collapses the whiteSpace of a lexical, maps it to the
-// unnamed struct of DateTime's fields, then compares that value with the bounds
-// of its type's {facets} in the order of Datatypes §D.2.1.
+// unnamed struct of xs:dateTime's fields, then compares that value with the
+// bounds of its type's {facets} in the order of Datatypes §D.2.1.
 func decodeScheduleOpens(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8
@@ -4778,7 +4778,7 @@ var membersLocalNewYear = func() []temporalValue {
 var patternPlainDaysItem = regexp.MustCompile("(?:\\A(?:\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}(?:-00:00)?)\\z)")
 
 // decodePlainDaysItem collapses the whiteSpace of a lexical, matches it against
-// its type's pattern facets, then maps it to the unnamed struct of Date's
+// its type's pattern facets, then maps it to the unnamed struct of xs:date's
 // fields.
 func decodePlainDaysItem(lexical []byte) (struct {
 	Year           big.Int
@@ -4820,8 +4820,8 @@ var membersAgendaDay = func() []temporalValue {
 }()
 
 // decodeAgendaDay collapses the whiteSpace of a lexical, maps it to the unnamed
-// struct of GDay's fields, then compares that value with the enumeration of its
-// type's {facets} in the order of Datatypes §D.2.1.
+// struct of xs:gDay's fields, then compares that value with the enumeration of
+// its type's {facets} in the order of Datatypes §D.2.1.
 func decodeAgendaDay(lexical []byte) (struct {
 	Day            uint8
 	TimezoneOffset *int16
@@ -4865,7 +4865,7 @@ var membersAgendaWhen = func() []temporalValue {
 }()
 
 // decodeAgendaWhen collapses the whiteSpace of a lexical, maps it to the
-// unnamed struct of Time2's fields, then compares that value with the
+// unnamed struct of xs:time's fields, then compares that value with the
 // enumeration of its type's {facets} in the order of Datatypes §D.2.1.
 func decodeAgendaWhen(lexical []byte) (struct {
 	Hour           uint8
@@ -4904,7 +4904,7 @@ func decodeAgendaWhen(lexical []byte) (struct {
 // decodeStampsItem collapses the whiteSpace of a lexical, maps it to the
 // unnamed struct of xs:dateTime's fields, tests that value against its type's
 // explicitTimezone facet, then copies its fields to the unnamed struct of
-// DateTimeStamp's fields.
+// xs:dateTimeStamp's fields.
 func decodeStampsItem(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8
@@ -4977,7 +4977,7 @@ var membersShift = func() []temporalValue {
 // fields, tests that value against its type's explicitTimezone facet, compares
 // that value with the bounds and enumeration of its type's {facets} in the
 // order of Datatypes §D.2.1, then copies its fields to the unnamed struct of
-// DateTimeStamp's fields.
+// xs:dateTimeStamp's fields.
 func decodeShiftsItem(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8
@@ -5058,8 +5058,8 @@ var patternStampZulu = regexp.MustCompile("(?:\\A(?:[^\\n\\r]*Z)\\z)")
 var patternStampOnes = regexp.MustCompile("(?:\\A(?:1[^\\n\\r]*)\\z)")
 
 // decodeZoneRequiredDateTimesItem collapses the whiteSpace of a lexical, maps
-// it to the unnamed struct of DateTime's fields, then tests that value against
-// its type's explicitTimezone facet.
+// it to the unnamed struct of xs:dateTime's fields, then tests that value
+// against its type's explicitTimezone facet.
 func decodeZoneRequiredDateTimesItem(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8
@@ -5100,8 +5100,8 @@ func decodeZoneRequiredDateTimesItem(lexical []byte) (struct {
 }
 
 // decodeZoneProhibitedDateTimesItem collapses the whiteSpace of a lexical, maps
-// it to the unnamed struct of DateTime's fields, then tests that value against
-// its type's explicitTimezone facet.
+// it to the unnamed struct of xs:dateTime's fields, then tests that value
+// against its type's explicitTimezone facet.
 func decodeZoneProhibitedDateTimesItem(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8

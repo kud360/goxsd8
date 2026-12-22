@@ -4141,7 +4141,7 @@ func parseAssort(lexical []byte, lookup func(prefix string) (space string, ok bo
 }
 
 // decodeAssortQ collapses the whiteSpace of a lexical, then maps it to the
-// unnamed struct of QName's fields.
+// unnamed struct of xs:QName's fields.
 func decodeAssortQ(lexical []byte, lookup func(prefix string) (space string, ok bool)) (struct {
 	Space string
 	Local string

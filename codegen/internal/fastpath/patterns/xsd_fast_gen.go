@@ -1356,7 +1356,7 @@ func decodeLogDone(lexical []byte) (bool, error) {
 var patternLogAt = regexp.MustCompile("(?:\\A(?:\\p{Nd}{4}-\\p{Nd}\\p{Nd}-\\p{Nd}\\p{Nd}T\\p{Nd}\\p{Nd}:\\p{Nd}\\p{Nd}:\\p{Nd}\\p{Nd}Z)\\z)")
 
 // decodeLogAt collapses the whiteSpace of a lexical, matches it against its
-// type's pattern facets, then maps it to the unnamed struct of DateTime's
+// type's pattern facets, then maps it to the unnamed struct of xs:dateTime's
 // fields.
 func decodeLogAt(lexical []byte) (struct {
 	Year           big.Int
