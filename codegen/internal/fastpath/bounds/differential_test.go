@@ -300,6 +300,15 @@ var innerRows = []contentRow{
 	{`<n><a>1</a><a>2</a><a>3</a></n>`, "cvc-complex-content"}, // upper
 }
 
+// deepRows are deep's contents, sequence(n), n of the named type DT,
+// sequence(m{2,2}), m of ET, sequence(a{2,2}), a nested type at the second
+// level: the first rejected row is short there, the second at the first.
+var deepRows = []contentRow{
+	{`<n><m><a>1</a><a>2</a></m><m><a>3</a><a>4</a></m></n>`, ""},
+	{`<n><m><a>1</a></m><m><a>2</a><a>3</a></m></n>`, "cvc-complex-content"}, // lower
+	{`<n><m><a>1</a><a>2</a></m></n>`, "cvc-complex-content"},                // lower
+}
+
 // nestedRows are nested's contents, sequence(t{0,1}, u{0,1}, v{0,1}), t of the
 // named type TT, whose content is that of tails, u of UT, whose content is
 // that of runs, and v of VT, whose content is that of duo.
@@ -410,6 +419,7 @@ var entries = []entry{
 	entryOf("triple", DecodeTriple, tripleRows),
 	entryOf("amid", DecodeAmid, amidRows),
 	entryOf("inner", DecodeInner, innerRows),
+	entryOf("deep", DecodeDeep, deepRows),
 	entryOf("duo", DecodeDuo, duoRows, codec.WithBranches[Duo](DuoA{}, DuoC{})),
 	entryOf("maybe", DecodeMaybe, maybeRows, codec.WithBranches[MaybeChoice](MaybeChoiceA{}, MaybeChoiceC{})),
 	entryOf("before", DecodeBefore, beforeRows, codec.WithBranches[BeforeChoice](BeforeChoiceA{}, BeforeChoiceC{})),

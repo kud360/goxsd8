@@ -4335,7 +4335,7 @@ func heldWhole(children []elementChild) int {
 
 // heldShort renders, each line led by indent, particle.short's statement for
 // each of children, whose fields the variable occurrence holds.
-func heldShort[P elementChild](children []P, indent, undecided string) string {
+func heldShort(children []elementChild, indent, undecided string) string {
 	var b strings.Builder
 	for _, c := range children {
 		b.WriteString(c.occurrence().short("occurrence", indent, undecided))
