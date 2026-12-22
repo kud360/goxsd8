@@ -266,10 +266,10 @@ func (s scope) steps() []nameStep {
 }
 
 // nestedKey identifies a named complex type by its expanded name, and an
-// anonymous complex type nested in one, in a model group definition or in a
-// top-level element declaration's anonymous type by the steps along its path:
-// the named type's, group's or top-level element's expanded name, then each
-// element's {target namespace} and {name} (§3.3.2.3), or each {type table}
+// anonymous complex type whose path starts at one, at a model group definition
+// or at a top-level element declaration by the steps along that path: the named
+// type's, group's or top-level element's expanded name, then each element's
+// {target namespace} and {name} (§3.3.2.3), or each {type table}
 // branch's slot and local name after a "|", which no Go-quoted string starts
 // with, each Go-quoted so that the concatenation is unambiguous and a named
 // type's one-name key differs from every nested type's, all after the path's
