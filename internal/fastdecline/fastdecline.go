@@ -123,8 +123,6 @@ const (
 	SequenceNotGroup
 	SequenceNotSequence
 	SequenceEmpty
-	SequenceContentMinOccurs
-	SequenceContentMaxOccurs
 	SequenceContentFlattened
 	SequenceNestedEmpty
 	SequenceNestedFlattened
@@ -133,8 +131,6 @@ const (
 	ChoiceMixed
 	ChoiceOpenContent
 	ChoiceEmpty
-	ChoiceContentMinOccurs
-	ChoiceContentMaxOccurs
 	ChoiceContentFlattened
 	ParticleDuplicateName
 	ParticleIdentityConstraints
@@ -323,8 +319,6 @@ var labels = [...]string{
 	SequenceNotGroup:            "sequenceOf: a content particle whose term is no inline model group",
 	SequenceNotSequence:         "sequenceOf: a model group other than a sequence",
 	SequenceEmpty:               "sequenceOf: a sequence of no particle",
-	SequenceContentMinOccurs:    "sequenceOf: a content particle of {min occurs} above 1",
-	SequenceContentMaxOccurs:    "sequenceOf: a content particle of a bounded {max occurs} other than 1",
 	SequenceContentFlattened:    "sequenceOf: a flattened content particle",
 	SequenceNestedEmpty:         "sequenceTerms: a nested model group of no particle",
 	SequenceNestedFlattened:     "sequenceTerms: a flattened nested model group",
@@ -333,8 +327,6 @@ var labels = [...]string{
 	ChoiceMixed:                 "choiceOf: mixed content",
 	ChoiceOpenContent:           "choiceOf: an {open content}",
 	ChoiceEmpty:                 "choiceOf: a choice of no particle",
-	ChoiceContentMinOccurs:      "choiceOf: a content particle of {min occurs} above 1",
-	ChoiceContentMaxOccurs:      "choiceOf: a content particle of a bounded {max occurs} other than 1",
 	ChoiceContentFlattened:      "choiceOf: a flattened content particle",
 	ParticleDuplicateName:       "particleTerms: two particles of one expanded name",
 	ParticleIdentityConstraints: "particleTerms: a declaration with identity-constraint definitions",

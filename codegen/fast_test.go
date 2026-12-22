@@ -415,16 +415,10 @@ func TestEmitFastNone(t *testing.T) {
 		{"empty content attribute fixed", emptyDecl(`<xs:attribute name="k" type="xs:string" fixed="d"/>`), strict.New()},
 		{"empty content attribute pattern Translate refuses", emptyDecl(attributeOf(refusedString)), strict.New()},
 		{"empty content attribute boolean nil Emitter", emptyDecl(boolAttribute), value.Override(strict.New(), emitterBackend{local: "boolean"})},
-		// sequence occurs twice, of a particle occurring once, which no
-		// "# Particles" gate flattens, fails under dropping sequenceOf's
-		// bounded {max occurs} test.
-		{"sequence occurs twice", `<xs:element name="o"><xs:complexType><xs:sequence maxOccurs="2"><xs:element name="i" type="xs:string"/></xs:sequence>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
-		// The choice rows fail each under its own mutation: choice twice,
-		// whose one alternative occurs once, so that no "# Particles" gate
-		// flattens it, under dropping choiceOf's bounded {max occurs} test;
-		// choice flattened, repeated over a repeated alternative, under
-		// dropping choiceOf's flattened test, Generate then erring on a walk
-		// record of no branch per alternative; empty choice its {particles}
+		// The choice rows fail each under its own mutation: choice
+		// flattened, repeated over a repeated alternative, under dropping
+		// choiceOf's flattened test, Generate then erring on a walk record of
+		// no branch per alternative; empty choice its {particles}
 		// test, choice mixed its mixed test, choice open content its {open
 		// content} test; choice assertion under ignoring a bare choice's
 		// attributeUsesOf decline, and it and held choice assertion under
@@ -435,7 +429,6 @@ func TestEmitFastNone(t *testing.T) {
 		// xs:ID leaf test; choice of sequence under particleTerms skipping a
 		// term particleDeclaration declines; and choice group ref under
 		// choiceGroup following a <group ref> (goshape.ModelGroupTerm).
-		{"choice twice", choiceDecl(` maxOccurs="2"`, `<xs:element name="i" type="xs:string"/>`, attribute), strict.New()},
 		{"choice flattened", choiceDecl(` maxOccurs="unbounded"`, child+`<xs:element name="j" type="xs:int"/>`, attribute), strict.New()},
 		{"empty choice", choiceDecl("", "", ""), strict.New()},
 		{"choice of sequence", choiceDecl("", `<xs:sequence>`+child+`</xs:sequence>`, ""), strict.New()},
@@ -1526,12 +1519,11 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // whose content sequence is held, snhc's NHC holding a choice, snhi's NHI a child of xs:ID, snhr's
 // NHR one of xs:IDREF, and snhg's NHG one of the nested type CC. The content particle of each
 // element from sgr on occurs other than once: sgr's is a <group ref> occurring at most twice,
-// declining on its term before its occurrence; smn's an inline sequence occurring at least twice;
-// smx's one occurring at most twice; and sfl's one occurring without bound and emptiable, which "#
-// Particles" flattens. cmn, cmx, cbf and cfl are their choice twins: an inline choice occurring at
-// least twice, one occurring at most twice, and two occurring without bound over a repeated
-// alternative, which "# Particles" flattens, cbf's alternative c occurring at most twice, so
-// repeating, and cfl's without bound; cem and ceu are choices of no particle occurring at most
+// declining on its term before its hold; and smx's and sfl's an inline sequence occurring at most
+// twice and one without bound, each emptiable, which "# Particles" flattens. cmx, cbf and cfl are
+// their choice twins, one occurring at most twice and two without bound, each over a repeated
+// alternative, which "# Particles" flattens, cmx's and cbf's alternative c occurring at most twice,
+// so repeating, and cfl's without bound; cem and ceu are choices of no particle occurring at most
 // twice and without bound, which choiceOf declines on {particles} before their occurrence. Each
 // element from tsa to sdu holds, after an element particle c, a model group particle of its content
 // sequence: tsa a choice occurring once whose alternative is a sequence, declining on
@@ -1669,11 +1661,9 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="unh"><xs:complexType><xs:sequence><xs:element name="h" type="NH"/></xs:sequence></xs:complexType><xs:unique name="i30"><xs:selector xpath="h"/><xs:field xpath="b"/></xs:unique></xs:element>
   <xs:group name="GR"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:group>
   <xs:element name="sgr"><xs:complexType><xs:group ref="GR" maxOccurs="2"/></xs:complexType></xs:element>
-  <xs:element name="smn"><xs:complexType><xs:sequence minOccurs="2" maxOccurs="unbounded"><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="smx"><xs:complexType><xs:sequence maxOccurs="2"><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="smx"><xs:complexType><xs:sequence maxOccurs="2"><xs:element name="c" type="xs:boolean" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sfl"><xs:complexType><xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" minOccurs="0"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="cmn"><xs:complexType><xs:choice minOccurs="2" maxOccurs="unbounded"><xs:element name="c" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
-  <xs:element name="cmx"><xs:complexType><xs:choice maxOccurs="2"><xs:element name="c" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
+  <xs:element name="cmx"><xs:complexType><xs:choice maxOccurs="2"><xs:element name="c" type="xs:boolean" maxOccurs="2"/></xs:choice></xs:complexType></xs:element>
   <xs:element name="cbf"><xs:complexType><xs:choice maxOccurs="unbounded"><xs:element name="c" type="xs:boolean" maxOccurs="2"/><xs:element name="d" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
   <xs:element name="cfl"><xs:complexType><xs:choice maxOccurs="unbounded"><xs:element name="a" type="xs:boolean" maxOccurs="unbounded"/><xs:element name="b" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
   <xs:element name="cem"><xs:complexType><xs:choice maxOccurs="2"/></xs:complexType></xs:element>
@@ -1835,11 +1825,9 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "snhr"}, Condition: fastdecline.NestedChildIDREF},
 		{Element: xsd.QName{Local: "snhg"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "sgr"}, Condition: fastdecline.SequenceNotGroup},
-		{Element: xsd.QName{Local: "smn"}, Condition: fastdecline.SequenceContentMinOccurs},
-		{Element: xsd.QName{Local: "smx"}, Condition: fastdecline.SequenceContentMaxOccurs},
+		{Element: xsd.QName{Local: "smx"}, Condition: fastdecline.SequenceContentFlattened},
 		{Element: xsd.QName{Local: "sfl"}, Condition: fastdecline.SequenceContentFlattened},
-		{Element: xsd.QName{Local: "cmn"}, Condition: fastdecline.ChoiceContentMinOccurs},
-		{Element: xsd.QName{Local: "cmx"}, Condition: fastdecline.ChoiceContentMaxOccurs},
+		{Element: xsd.QName{Local: "cmx"}, Condition: fastdecline.ChoiceContentFlattened},
 		{Element: xsd.QName{Local: "cbf"}, Condition: fastdecline.ChoiceContentFlattened},
 		{Element: xsd.QName{Local: "cfl"}, Condition: fastdecline.ChoiceContentFlattened},
 		{Element: xsd.QName{Local: "cem"}, Condition: fastdecline.ChoiceEmpty},

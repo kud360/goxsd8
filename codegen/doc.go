@@ -1191,10 +1191,9 @@
 //     either empty ({variety} empty) or element-only with no {open content},
 //     its content particle's term either an inline sequence holding one or
 //     more particles, README's order.xsd holding one, the particle spliced
-//     ("# Particles") or with {min occurs} 0 or 1 and {max occurs} 1 or
-//     unbounded and not flattened, or, for the declaration's own type or a
-//     nested type (below), an inline choice holding one or more particles, the
-//     particle with {min occurs} 0 or 1 and {max occurs} 1 or unbounded and
+//     or, whatever its occurrence, not flattened ("# Particles"), or, for the
+//     declaration's own type or a nested type (below), an inline choice
+//     holding one or more particles, the particle, whatever its occurrence,
 //     not flattened, a sequence's particles counted after "# Particles"
 //     splices each particle of it whose term is an inline sequence holding one
 //     or more particles, at any depth, its own particles then in its place,
@@ -1600,9 +1599,9 @@
 // {max occurs} is a number, at most {max occurs} (cvc-accept clauses 2.1
 // and 2.2), and, of a sequence not spliced, one such run per occurrence, a child
 // whose particle precedes the previous child's, or is that particle and follows {max
-// occurs} children of it in that occurrence, opening the next occurrence, at most
-// one occurrence where its {max occurs} is 1 and at least one where its {min occurs}
-// is 1 (cvc-accept clause 3), N's field nil where there is none, and, of a nested
+// occurs} children of it in that occurrence, opening the next occurrence, at least
+// {min occurs} occurrences and, where its {max occurs} is a number, at most {max
+// occurs} (cvc-accept clause 3), N's field nil where there is none, and, of a nested
 // choice (above), one particle of the sequence, which may be absent exactly where
 // the choice is emptiable, its run the children of one of its particles alone, as of
 // a choice with {max occurs} 1 below, N's field of its sealed interface then holding
@@ -1613,11 +1612,12 @@
 // {max occurs} (cvc-accept clause 3, Structures §3.8.4.1.2), or none
 // where the choice is emptiable (§3.8.6.6 cos-choice-range, §3.9.6.3
 // cos-group-emptiable), N's sealed interface then nil and otherwise a value of that
-// particle's branch struct, and, of a choice with {max occurs} unbounded,
-// occurrences each of any one of its particles, each a run of its {max
-// occurs} children (cvc-accept clause 3), at least one unless the choice is
-// emptiable, N's field holding a branch value per occurrence in document
-// order and nil where there is none ("# Particles"), and no other child
+// particle's branch struct, and, of a choice with {max occurs} above 1 or unbounded,
+// occurrences each of any one of its particles, each a run of its {max occurs}
+// children, at least {min occurs} occurrences unless the choice is emptiable, whose
+// missing ones match empty, and, where its {max occurs} is a number, at most {max
+// occurs} (cvc-accept clause 3), N's field holding a branch value per occurrence in
+// document order and nil where there is none ("# Particles"), and no other child
 // (cvc-complex-type clause 1.4, cvc-complex-content, Structures §3.8.4.1.1), each
 // child of a leaf type carrying no attribute but those two and holding no element
 // (cvc-type clauses 3.1.1 and 3.1.2), and each child of a nested type meeting, as an
