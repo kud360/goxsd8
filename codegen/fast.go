@@ -807,11 +807,12 @@ type entryContent interface {
 	isEntryContent()
 }
 
-// usesFunctions returns the function of each of uses' leaves, in order.
+// usesFunctions returns the Emit functions of each of uses' mappings, in
+// order.
 func usesFunctions(uses []attributeUse) []function {
-	fns := make([]function, len(uses))
-	for i, u := range uses {
-		fns[i] = u.leaf.function
+	var fns []function
+	for _, u := range uses {
+		fns = append(fns, u.mapping.functions()...)
 	}
 	return fns
 }
@@ -2239,10 +2240,9 @@ type listMatch struct {
 
 func (listMatch) isMatchContent() {}
 
-// member is the attribute declaration of one of an elementOnly's, a choiceContent's, a
-// nestedVariety's or an emptyContent's attribute uses, or the element declaration of the
-// leafChild appends reads: its expanded name, the field of the struct that holds its
-// values, as the walk that wrote xsd_gen.go named it, and the leaf and stages that map
+// member is the attribute declaration of the attribute use, or the element declaration of
+// the leafChild, that appends reads: its expanded name, the field of the struct that holds
+// its values, as the walk that wrote xsd_gen.go named it, and the leaf and stages that map
 // its normalized value or character content.
 type member struct {
 	name  xsd.QName
@@ -2333,19 +2333,64 @@ const (
 )
 
 // attributeUse is one of an elementOnly's, a choiceContent's, a
-// nestedVariety's or an emptyContent's attribute uses: the member of
-// its attribute declaration and its {required} (cvc-complex-type
-// clause 3), which also decides its field's Go type
-// (goshape.AttributeShape).
+// nestedVariety's or an emptyContent's attribute uses: its attribute
+// declaration's expanded name, the field of the struct that holds its value,
+// as the walk that wrote xsd_gen.go named it, its {required}
+// (cvc-complex-type clause 3), which goshape.AttributeShape reads for the
+// field's Go type, and mapping, how a decode function maps its normalized
+// value.
 type attributeUse struct {
-	member
+	name     xsd.QName
+	field    string
 	required bool
+	mapping  useMapping
+}
+
+// useMapping is how a decode function maps the normalized value of an
+// attributeUse, by the {variety} of its type (Datatypes §2.4.1): a leafUse,
+// sealed by isUseMapping, the sealed sum STYLE T2 allows a schema-closed set.
+type useMapping interface {
+	// functions returns the Emit functions the mapping calls, in the order it
+	// calls them.
+	functions() []function
+	isUseMapping()
+}
+
+// leafUse is the useMapping of an attribute use whose type is a leaf type:
+// that leaf and its stages. It is a type of its own because leafStages is
+// embedded in other structs, which would take the marker from it.
+type leafUse struct {
+	leafStages
+}
+
+func (leafUse) isUseMapping() {}
+
+// functions returns m's leaf's function.
+func (m leafUse) functions() []function { return []function{m.leaf.function} }
+
+// leaf returns the leaf and stages u's value is mapped by where u's mapping is
+// a leafUse, and nil for any other. useMapping is a closed sum, so the
+// assertion is STYLE T2's sealed-sum exception.
+func (u attributeUse) leaf() *leafStages {
+	m, isLeaf := u.mapping.(leafUse)
+	if !isLeaf {
+		return nil
+	}
+	return &m.leafStages
 }
 
 // pointed reports whether u's field holds a pointer to its leaf's declared
-// type and its leaf is a datatype struct: u not required.
+// type and its leaf is a datatype struct: u not required and its mapping a
+// leafUse.
 func (u attributeUse) pointed() bool {
-	return !u.required && u.leaf.datatypeStruct()
+	ls := u.leaf()
+	return !u.required && ls != nil && ls.leaf.datatypeStruct()
+}
+
+// hasRole reports whether u's mapping is a leafUse of identity role role.
+func (u attributeUse) hasRole(role identity) bool {
+	ls := u.leaf()
+	return ls != nil && ls.identity() == role
 }
 
 // function is the source of a function literal an Emitter writes, and the
@@ -3610,12 +3655,18 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// pointers is true once a rendered decode function stores a pointed
 	// leafChild's or attributeUse's value through pointTo.
 	var pointers bool
-	// useFunctions returns the name of the function mapping each of uses'
-	// leaves in the DecodeN of the fast function whose type is n, in order.
+	// useFunctions returns the name of the function mapping the value of each
+	// of uses in a decode function of the fast function or nestedVariety whose
+	// type is n, in order: a leafUse's leafFunction, named from n and the use's
+	// field. useMapping is a sealed sum, so the switch is STYLE T2's
+	// exception.
 	useFunctions := func(uses []attributeUse, n string) []string {
 		fns := make([]string, len(uses))
 		for j, u := range uses {
-			fns[j] = leafFunction(u.leafStages, n, "decode"+n+u.field)
+			switch m := u.mapping.(type) {
+			case leafUse:
+				fns[j] = leafFunction(m.leafStages, n, "decode"+n+u.field)
+			}
 			pointers = pointers || u.pointed()
 		}
 		return fns
@@ -4931,14 +4982,20 @@ func startSource(uses []attributeUse, fns []string, wildcard, undecided string) 
 	var attributes strings.Builder
 	var present []string
 	for j, u := range uses {
+		var call, entity string
 		store := fmt.Sprintf("v.%s = &s", u.field)
+		switch m := u.mapping.(type) {
+		case leafUse:
+			call = m.leaf.call(fns[j], "[]byte(a.Value())", "n.LookupPrefix")
+			entity = entityTest(m.leafStages, "s", undecided, 6)
+		}
 		switch {
 		case u.required:
 			store = fmt.Sprintf("v.%s = s", u.field)
 		case u.pointed():
 			store = fmt.Sprintf("pointTo(&v.%s, s)", u.field)
 		}
-		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n\t\t\t\t\t\ts, err := %s\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn %s\n\t\t\t\t\t\t}\n%s\t\t\t\t\t\t%s\n", u.name.Space, u.name.Local, u.leaf.call(fns[j], "[]byte(a.Value())", "n.LookupPrefix"), undecided, entityTest(u.leafStages, "s", undecided, 6), store)
+		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n\t\t\t\t\t\ts, err := %s\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn %s\n\t\t\t\t\t\t}\n%s\t\t\t\t\t\t%s\n", u.name.Space, u.name.Local, call, undecided, entity, store)
 		if u.required {
 			fmt.Fprintf(&attributes, "\t\t\t\t\t\thas%s = true\n", u.field)
 			present = append(present, "has"+u.field)
@@ -5030,7 +5087,9 @@ func idrefTest(children []contentParticle, uses []attributeUse) string {
 		}
 	}
 	for _, u := range uses {
-		add(u.leafStages, u.field, !u.required, false)
+		if ls := u.leaf(); ls != nil {
+			add(*ls, u.field, !u.required, false)
+		}
 	}
 	if refs.Len() == 0 {
 		return ""
@@ -5081,7 +5140,12 @@ func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 	if !isLeaf || !p.occurs.IsUnbounded() || p.occurs.Min() != 1 || p.converted() {
 		return member{}, member{}, false
 	}
-	child, attr = member{name: p.name, field: p.field, leafStages: p.leafStages}, c.uses[0].member
+	u := c.uses[0]
+	ls := u.leaf()
+	if ls == nil {
+		return member{}, member{}, false
+	}
+	child, attr = member{name: p.name, field: p.field, leafStages: p.leafStages}, member{name: u.name, field: u.field, leafStages: *ls}
 	_, childOK := appendable(child.leafStages)
 	_, attrOK := appendable(attr.leafStages)
 	ok = childOK && attrOK &&
@@ -6043,7 +6107,7 @@ func fieldNode(fx icpath.Expr, t elementSite) (uniqueField, *leafStages, bool, f
 		for j := range n.site.uses {
 			if n.sel.SelectsAttribute(n.site.uses[j].name) {
 				nodes = append(nodes, uniqueField{steps: n.steps, use: &n.site.uses[j]})
-				leaves = append(leaves, &n.site.uses[j].leafStages)
+				leaves = append(leaves, n.site.uses[j].leaf())
 			}
 		}
 		for _, a := range xsiAttributes {
@@ -7445,10 +7509,10 @@ func (e *emitter) nestedChildOf(s sequenceTerm, t xsd.ComplexType, b value.Backe
 		}
 		nested = nestedContent{name: typ.name, children: children, uses: uses, wildcard: wildcard, held: h}
 	}
-	if slices.ContainsFunc(nested.attributeUses(), func(u attributeUse) bool { return u.identity() == idIdentity }) {
+	if slices.ContainsFunc(nested.attributeUses(), func(u attributeUse) bool { return u.hasRole(idIdentity) }) {
 		return nestedChild{}, emittedType{}, fastdecline.NestedUseID, nil
 	}
-	if slices.ContainsFunc(nested.attributeUses(), func(u attributeUse) bool { return u.identity() == idrefIdentity }) {
+	if slices.ContainsFunc(nested.attributeUses(), func(u attributeUse) bool { return u.hasRole(idrefIdentity) }) {
 		return nestedChild{}, emittedType{}, fastdecline.NestedUseIDREF, nil
 	}
 	return nestedChild{particle: s.placed(), nested: nested}, typ, 0, nil
@@ -8182,7 +8246,7 @@ func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) ([]attribu
 			return nil, nil, c, err
 		}
 		want = append(want, shapedGoType(goshape.AttributeShape(e.schema, u, false), ls.leaf.declared))
-		uses = append(uses, attributeUse{member: member{name: attr.Name(), leafStages: ls}, required: u.Required()})
+		uses = append(uses, attributeUse{name: attr.Name(), required: u.Required(), mapping: leafUse{ls}})
 	}
 	return uses, want, 0, nil
 }
