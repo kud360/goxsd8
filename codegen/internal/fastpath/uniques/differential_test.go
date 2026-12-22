@@ -285,6 +285,69 @@ var kabRows = []contentRow{
 // kabValid and kabInvalid are kabRows' valid and invalid contents.
 const kabValid, kabInvalid = 1, 2
 
+// inwardRows are inward's contents, g+, each of hostT, h* of itemT, under the
+// unique hs over u:g/u:h, a second level of nested type, and its @id.
+var inwardRows = []contentRow{
+	{`<g><h id="a"/><h id="b"/></g><g><h id="c"/></g>`, ""},
+	{`<g><h/><h/></g><g/>`, ""},
+	// Two h of one id in one g, and in two (clause 4.1): ranging over the
+	// first g alone, in place of each, decides the second, and deleting
+	// DecodeInward's unique0 stage both.
+	{`<g><h id="a"/><h id="a"/></g>`, "cvc-identity-constraint"},
+	{`<g><h id="a"/></g><g><h id="b"/><h id="a"/></g>`, "cvc-identity-constraint"},
+}
+
+// inwardValid and inwardInvalid are inwardRows' valid and invalid contents.
+const inwardValid, inwardInvalid = 2, 2
+
+// acrossRows are across's contents, g+, each of farT, h? of pairT, a of xs:int
+// then an optional b of xs:string, under the unique gs over u:g and u:h/u:b,
+// whose path steps through two optional particles.
+var acrossRows = []contentRow{
+	{`<g><h><a>1</a><b>x</b></h></g><g><h><a>1</a><b>y</b></h></g>`, ""},
+	// A g with no h, and one whose h has no b, both skipped: testing t1.H for
+	// nil no more in DecodeAcross's unique0 stage panics on it.
+	{`<g/><g/>`, ""},
+	{`<g><h><a>1</a></h></g><g><h><a>1</a></h></g>`, ""},
+	// Two g of one u:h/u:b (clause 4.1): deleting DecodeAcross's unique0
+	// stage decides it.
+	{`<g><h><a>1</a><b>x</b></h></g><g/><g><h><a>2</a><b>x</b></h></g>`, "cvc-identity-constraint"},
+}
+
+// acrossValid and acrossInvalid are acrossRows' valid and invalid contents.
+const acrossValid, acrossInvalid = 3, 1
+
+// kinwardRows are kinward's contents, inward's under the key hsKey in place of
+// the unique hs.
+var kinwardRows = []contentRow{
+	{`<g><h id="a"/><h id="b"/></g>`, ""},
+	{`<g/>`, ""},
+	// An h with no id (clause 4.2.1): skipping it, as DecodeInward does,
+	// decides it.
+	{`<g><h id="a"/><h/></g>`, "cvc-identity-constraint"},
+	{`<g><h id="a"/></g><g><h id="a"/></g>`, "cvc-identity-constraint"},
+}
+
+// kinwardValid and kinwardInvalid are kinwardRows' valid and invalid
+// contents.
+const kinwardValid, kinwardInvalid = 2, 2
+
+// kacrossRows are kacross's contents, g? of nearT, h? of itemT, under the key
+// farKey over the document element itself and u:g/u:h/@id, a node absent
+// where any of the three is (clause 4.2.1): dropping the nil test of v.G.H
+// from DecodeKacross's stage panics on the third row, and deleting the stage
+// decides the last three.
+var kacrossRows = []contentRow{
+	{`<g><h id="a"/></g>`, ""},
+	{``, "cvc-identity-constraint"},
+	{`<g/>`, "cvc-identity-constraint"},
+	{`<g><h/></g>`, "cvc-identity-constraint"},
+}
+
+// kacrossValid and kacrossInvalid are kacrossRows' valid and invalid
+// contents.
+const kacrossValid, kacrossInvalid = 1, 3
+
 // krefRows are kref's contents, item+ of itemT under the key kk over u:item
 // and @id, then ref* of refT, whose optional @to of xs:string the keyref kkr
 // over u:ref refers to kk by.
@@ -417,6 +480,10 @@ var entries = []entry{
 	entryOf(`ke a="x"`, DecodeKe, keaRows, keaValid, keaInvalid),
 	entryOf("kint", DecodeKint, kintRows, kintValid, kintInvalid),
 	entryOf("kab", DecodeKab, kabRows, kabValid, kabInvalid),
+	entryOf("inward", DecodeInward, inwardRows, inwardValid, inwardInvalid),
+	entryOf("across", DecodeAcross, acrossRows, acrossValid, acrossInvalid),
+	entryOf("kinward", DecodeKinward, kinwardRows, kinwardValid, kinwardInvalid),
+	entryOf("kacross", DecodeKacross, kacrossRows, kacrossValid, kacrossInvalid),
 	entryOf("kref", DecodeKref, krefRows, krefValid, krefInvalid),
 	entryOf("uref", DecodeUref, urefRows, urefValid, urefInvalid),
 	entryOf("kfirst", DecodeKfirst, kfirstRows, kfirstValid, kfirstInvalid),

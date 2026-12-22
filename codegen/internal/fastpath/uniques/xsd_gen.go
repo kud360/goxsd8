@@ -133,12 +133,47 @@ type Kab struct {
 	B ItemT
 }
 
-// Kr is generated from element {urn:uniques}kr declared at uniques.xsd:290:3.
+// Inward is generated from element {urn:uniques}inward declared at uniques.xsd:313:3.
+type Inward struct {
+	G []HostT
+}
+
+// HostT is generated from complex type {urn:uniques}hostT declared at uniques.xsd:295:3.
+type HostT struct {
+	H []ItemT
+}
+
+// Across is generated from element {urn:uniques}across declared at uniques.xsd:325:3.
+type Across struct {
+	G []FarT
+}
+
+// FarT is generated from complex type {urn:uniques}farT declared at uniques.xsd:301:3.
+type FarT struct {
+	H *PairT
+}
+
+// Kinward is generated from element {urn:uniques}kinward declared at uniques.xsd:337:3.
+type Kinward struct {
+	G []HostT
+}
+
+// Kacross is generated from element {urn:uniques}kacross declared at uniques.xsd:349:3.
+type Kacross struct {
+	G *NearT
+}
+
+// NearT is generated from complex type {urn:uniques}nearT declared at uniques.xsd:307:3.
+type NearT struct {
+	H *ItemT
+}
+
+// Kr is generated from element {urn:uniques}kr declared at uniques.xsd:361:3.
 type Kr struct {
 	Item []ItemT
 }
 
-// Kref is generated from element {urn:uniques}kref declared at uniques.xsd:302:3.
+// Kref is generated from element {urn:uniques}kref declared at uniques.xsd:373:3.
 type Kref struct {
 	Item []ItemT
 	Ref  []RefT
@@ -149,13 +184,13 @@ type RefT struct {
 	To *string
 }
 
-// Uref is generated from element {urn:uniques}uref declared at uniques.xsd:319:3.
+// Uref is generated from element {urn:uniques}uref declared at uniques.xsd:390:3.
 type Uref struct {
 	Item ItemT
 	Ref  []RefT
 }
 
-// Kfirst is generated from element {urn:uniques}kfirst declared at uniques.xsd:336:3.
+// Kfirst is generated from element {urn:uniques}kfirst declared at uniques.xsd:407:3.
 type Kfirst struct {
 	Item []TwoT
 	Ref  []TwoT
@@ -167,7 +202,7 @@ type TwoT struct {
 	N  *int32
 }
 
-// Kcross is generated from element {urn:uniques}kcross declared at uniques.xsd:355:3.
+// Kcross is generated from element {urn:uniques}kcross declared at uniques.xsd:426:3.
 type Kcross struct {
 	Item []IntT
 	Ref  []ShortT
@@ -178,7 +213,7 @@ type ShortT struct {
 	N *int16
 }
 
-// Udec is generated from element {urn:uniques}udec declared at uniques.xsd:372:3.
+// Udec is generated from element {urn:uniques}udec declared at uniques.xsd:443:3.
 type Udec struct {
 	Item DecT
 	Ref  []DecT

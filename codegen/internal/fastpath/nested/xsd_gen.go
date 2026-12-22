@@ -262,6 +262,79 @@ type SlotsChoiceMaybe struct {
 
 func (SlotsChoiceMaybe) isSlotsChoice() {}
 
+// Deeps is generated from element {urn:nested}deeps declared at nested.xsd:276:3.
+type Deeps struct {
+	Host *Host
+	Opt  *HostOpt
+	Reps *HostReps
+	Alt  HostAlt
+}
+
+// Host is generated from complex type {urn:nested}Host declared at nested.xsd:242:3.
+type Host struct {
+	One  Pair
+	More *Pair
+	Open []Open
+	Mark *Mark
+	Held *OpenHeld
+	Pick Pick
+}
+
+// HostOpt is generated from complex type {urn:nested}HostOpt declared at nested.xsd:253:3.
+type HostOpt struct {
+	Sequence *HostOptSequence
+}
+
+// HostOptSequence is generated from complex type {urn:nested}HostOpt declared at nested.xsd:253:3.
+type HostOptSequence struct {
+	N  int32
+	In *Pair
+}
+
+// HostReps is generated from complex type {urn:nested}HostReps declared at nested.xsd:260:3.
+type HostReps struct {
+	Sequence []HostRepsSequence
+}
+
+// HostRepsSequence is generated from complex type {urn:nested}HostReps declared at nested.xsd:260:3.
+type HostRepsSequence struct {
+	N  int32
+	In *Pair
+}
+
+// HostAlt is generated from complex type {urn:nested}HostAlt declared at nested.xsd:267:3.
+type HostAlt interface {
+	isHostAlt()
+}
+
+// HostAltIn is generated from element {urn:nested}in declared at nested.xsd:269:7.
+type HostAltIn struct {
+	In Pair
+}
+
+func (HostAltIn) isHostAlt() {}
+
+// HostAltOpen is generated from element {urn:nested}open declared at nested.xsd:270:7.
+type HostAltOpen struct {
+	Open Open
+}
+
+func (HostAltOpen) isHostAlt() {}
+
+// HostAltMaybe is generated from element {urn:nested}maybe declared at nested.xsd:271:7.
+type HostAltMaybe struct {
+	Maybe Maybe
+}
+
+func (HostAltMaybe) isHostAlt() {}
+
+// HostAltRaw is generated from element {urn:nested}raw declared at nested.xsd:272:7.
+type HostAltRaw struct {
+	Raw Raw
+}
+
+func (HostAltRaw) isHostAlt() {}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {

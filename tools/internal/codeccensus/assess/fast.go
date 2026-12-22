@@ -372,8 +372,7 @@ func particleShape(schema *xsd.Schema, p xsd.Particle) (string, error) {
 // ref> and <group ref> resolved and substitution-group members included;
 // where such a contained declaration's type is complex, the same three are
 // read from it, but for its own contained declarations of complex type. The
-// read thus goes two levels of element declarations deep, as a fast file's
-// nesting goes one level (codegen's doc "# The Emitter seam"), and stops
+// read thus goes two levels of element declarations deep and stops
 // there, on a recursive content model too, with no visited set (STYLE D4).
 // No {type table}'s alternatives, wildcard, {attribute wildcard} or {open
 // content} is read. A declaration reaching no simple type has no leaf, and
