@@ -122,6 +122,65 @@ type Pair struct {
 	W []IB
 }
 
+// Uses is generated from element {urn:unions}uses declared at unions.xsd:236:3.
+type Uses struct {
+	A   IB
+	O   IB
+	S   SI
+	D   DigitsUse
+	F   StringFiveChild
+	E   SecondOnlyChild
+	Y   YearUse
+	Top TopUnion
+}
+
+// Both is generated from element {urn:unions}both declared at unions.xsd:248:3.
+type Both struct {
+	C []IB
+	A IB
+}
+
+// AltUse is generated from element {urn:unions}altUse declared at unions.xsd:256:3.
+type AltUse struct {
+	Choice AltUseChoice
+	A      IB
+}
+
+// AltUseChoice is generated from element {urn:unions}altUse declared at unions.xsd:256:3.
+type AltUseChoice interface {
+	isAltUseChoice()
+}
+
+// AltUseChoiceX is generated from element {urn:unions}x declared at unions.xsd:259:9.
+type AltUseChoiceX struct {
+	X int32
+}
+
+func (AltUseChoiceX) isAltUseChoice() {}
+
+// AltUseChoiceY is generated from element {urn:unions}y declared at unions.xsd:260:9.
+type AltUseChoiceY struct {
+	Y string
+}
+
+func (AltUseChoiceY) isAltUseChoice() {}
+
+// NestUse is generated from element {urn:unions}nestUse declared at unions.xsd:269:3.
+type NestUse struct {
+	N []Tagged
+}
+
+// Tagged is generated from complex type {urn:unions}Tagged declared at unions.xsd:265:3.
+type Tagged struct {
+	R SI
+	O IB
+}
+
+// Keyed is generated from element {urn:unions}keyed declared at unions.xsd:276:3.
+type Keyed struct {
+	A IB
+}
+
 // IntOrBoolUnion is generated from simple type (anonymous) declared at unions.xsd:6:5.
 type IntOrBoolUnion interface {
 	isIntOrBoolUnion()
@@ -481,3 +540,48 @@ func (AnonUnionBoolean) isAnonUnion() {}
 type AnonUnionInt int32
 
 func (AnonUnionInt) isAnonUnion() {}
+
+// DigitsUse is generated from simple type {urn:unions}DigitsUse declared at unions.xsd:215:3.
+type DigitsUse interface {
+	isDigitsUse()
+}
+
+// DigitsUseInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type DigitsUseInt int32
+
+func (DigitsUseInt) isDigitsUse() {}
+
+// DigitsUseBoolean is generated from simple type {http://www.w3.org/2001/XMLSchema}boolean.
+type DigitsUseBoolean bool
+
+func (DigitsUseBoolean) isDigitsUse() {}
+
+// YearUse is generated from simple type {urn:unions}YearUse declared at unions.xsd:223:3.
+type YearUse interface {
+	isYearUse()
+}
+
+// YearUseGYear is generated from simple type {http://www.w3.org/2001/XMLSchema}gYear.
+type YearUseGYear GYear
+
+func (YearUseGYear) isYearUse() {}
+
+// YearUseDecimal is generated from simple type {http://www.w3.org/2001/XMLSchema}decimal.
+type YearUseDecimal big.Rat
+
+func (YearUseDecimal) isYearUse() {}
+
+// TopUnion is generated from simple type (anonymous) declared at unions.xsd:232:5.
+type TopUnion interface {
+	isTopUnion()
+}
+
+// TopUnionBoolean is generated from simple type {http://www.w3.org/2001/XMLSchema}boolean.
+type TopUnionBoolean bool
+
+func (TopUnionBoolean) isTopUnion() {}
+
+// TopUnionInt is generated from simple type {http://www.w3.org/2001/XMLSchema}int.
+type TopUnionInt int32
+
+func (TopUnionInt) isTopUnion() {}

@@ -139,6 +139,9 @@ const (
 	Assertions
 	UseXSI
 	UseValueConstraint
+	UnionUseID
+	UnionUseIDREF
+	UnionUseENTITY
 	TermWildcard
 	TermModelGroup
 	RefSubstitutionSum
@@ -335,6 +338,9 @@ var labels = [...]string{
 	Assertions:                  "attributeUsesOf: {assertions}",
 	UseXSI:                      "attributeUsesOf: an attribute use in the XML Schema Instance namespace",
 	UseValueConstraint:          "attributeUsesOf: an attribute use with a {value constraint}",
+	UnionUseID:                  "useMappingOf: an attribute use of a union of a basic member of role xs:ID",
+	UnionUseIDREF:               "useMappingOf: an attribute use of a union of a basic member of role xs:IDREF",
+	UnionUseENTITY:              "useMappingOf: an attribute use of a union of a basic member of role xs:ENTITY",
 	TermWildcard:                "particleDeclaration: an inline wildcard term",
 	TermModelGroup:              "particleDeclaration: an inline model group term",
 	RefSubstitutionSum:          "particleDeclaration: an <element ref> to a substitution sum",
