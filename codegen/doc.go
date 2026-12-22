@@ -1296,8 +1296,8 @@
 // structs, and holds the DecodeN of each such declaration it declares.
 //
 // An {attribute wildcard} is admitted on a document element's complex type, or a nested type, of
-// empty content, or of element-only content whose term is a sequence, and on no wildcard wrapper or
-// choice, whatever its {process contents} and {namespace constraint} (§3.10.1). A DecodeN decides an
+// empty content, or of element-only content whose term is a sequence or a choice, and on no wildcard
+// wrapper, whatever its {process contents} and {namespace constraint} (§3.10.1). A DecodeN decides an
 // attribute no use claims (cvc-complex-type clause 2.1) as xsd.Schema.AllowsAttributeWildcardName
 // answers for the wildcard and its expanded name (clause 2.2, cvc-wildcard, §3.10.4.1), or leaves
 // the document undecided: an attribute the wildcard admits is held raw, its expanded name and value

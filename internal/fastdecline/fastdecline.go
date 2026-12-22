@@ -138,7 +138,6 @@ const (
 	ChoiceContentFlattened
 	ParticleDuplicateName
 	ParticleIdentityConstraints
-	ChoiceAttributeWildcard
 	ChoiceBranchID
 	ChoiceBranchIDREF
 	Assertions
@@ -339,7 +338,6 @@ var labels = [...]string{
 	ChoiceContentFlattened:      "choiceOf: a flattened content particle",
 	ParticleDuplicateName:       "particleTerms: two particles of one expanded name",
 	ParticleIdentityConstraints: "particleTerms: a declaration with identity-constraint definitions",
-	ChoiceAttributeWildcard:     "choiceContentOf: an {attribute wildcard}",
 	ChoiceBranchID:              "branchesOf: an alternative of role xs:ID",
 	ChoiceBranchIDREF:           "branchesOf: an alternative of role xs:IDREF",
 	Assertions:                  "attributeUsesOf: {assertions}",
