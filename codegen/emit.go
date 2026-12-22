@@ -72,10 +72,11 @@ type emitter struct {
 	types typeNamer
 	decls []declaration
 	// emitted holds the type emitted for each named complex type a local
-	// element reaches and for each anonymous complex type of a local element,
-	// each type for one occurrence of a model group particle (occurrenceType)
-	// and each sealed interface over the governing types of a local element
-	// declaration (localTable), by the path the walk names it from: every walk
+	// element reaches, each anonymous complex type of a local element or of a
+	// branch of an element's governing types (branchType), each type for one
+	// occurrence of a model group particle (occurrenceType) and each sealed
+	// interface over the governing types of a local element declaration
+	// (localTable), by the path the walk names it from (nestedKey): every walk
 	// that reaches a path under a named complex type or a model group
 	// definition again shares its type, and nestedChildOf reads a nested type's
 	// by its path, whatever that path's root. It is a lookup index only and
