@@ -642,17 +642,17 @@ const refusedString = `<xs:restriction base="xs:string"><xs:pattern value="\d{0,
 // is an xs:int, and a repeated c, whose @x is an xs:string, a key over a
 // and a2 and a keyref to it over b|c's @x and @y, which neither has, so
 // that the keyref has no target though the @x nodes it selects are of two
-// leaf types. Each fails where admissible declines a unique or a key, both
-// keyref rows also where uniqueStageOf gives a keyref of no target a
-// keyrefStage, keyref no target mixed also where it tests a keyref's leaf
-// types as a unique's where a document can hold two of its selected
-// elements, qname and key qname also where uniqueStageOf tests a member's
-// Go type for at most one target, and beside also where uniqueStageOf emits
-// a stage for at most one target, which no simple root's DecodeN renders,
-// and where fieldNode returns the repeated b, which the field does not
-// select, as a node it can select. No stage is a DecodeO holding neither
-// unique0, the set of one comparing key-sequences, nor found0, the count of
-// one testing for a second node.
+// leaf types. Each fails where admissible declines a unique or a key, and
+// where uniqueStageOf tests the leaves or the key-sequences of a unique or
+// a key no document holds two selected elements of; keyref no target mixed
+// also where uniqueStageOf keeps the elements b and c as the keyref's
+// targets, ranging over them for nothing, and where it tests a keyref's
+// leaf types as a unique's where a document can hold two of its selected
+// elements; and beside also where fieldNode returns the repeated b, which
+// the field does not select, as a node it can select. No stage is a
+// DecodeO holding neither unique0, the set of a stage comparing
+// key-sequences, nor found0, the count of one testing for a second node,
+// nor a range over v's values.
 func TestEmitFastUniqueSelf(t *testing.T) {
 	for _, tc := range []struct{ name, body string }{
 		{"self", `<xs:element name="o" type="xs:boolean"><xs:unique name="u"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique></xs:element>`},
@@ -665,7 +665,7 @@ func TestEmitFastUniqueSelf(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
-			assertLines(t, fastFileName, string(fastSource(t, schema, strict.New())), []string{"func DecodeO(data []byte) (O, error) {"}, []string{"unique0", "found0"})
+			assertLines(t, fastFileName, string(fastSource(t, schema, strict.New())), []string{"func DecodeO(data []byte) (O, error) {"}, []string{"unique0", "found0", "for range"})
 		})
 	}
 }
@@ -1174,9 +1174,11 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 // AppendO, since codec.Append rejects two children of one value; one over the
 // document element itself, which no document holds two of, gets AppendO,
 // and one over it by the child, of which it can hold two, whose DecodeO
-// tests clause 3 alone, none, since codec.Append rejects a value of two. A
-// child of order.xsd's shape but for its {max occurs}, 3, gets no AppendO,
-// whose loop writes every value its field holds with no test of their count.
+// tests clause 3 alone, none, since codec.Append rejects a value of two.
+// One over the document element with a keyref to it at which no {fields}
+// member selects a node, which so has no target, gets AppendO. A child of
+// order.xsd's shape but for its {max occurs}, 3, gets no AppendO, whose
+// loop writes every value its field holds with no test of their count.
 func TestEmitFastAppendGates(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
@@ -1219,6 +1221,7 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"ENTITY child, ENTITY attribute", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:ENTITY" maxOccurs="unbounded"/>`, `<xs:attribute name="k" type="xs:ENTITY"/>`), "O", strict.New(), false},
 		{"unique over the children", readmeLayout, uniqueDecl(`<xs:selector xpath="*"/><xs:field xpath="."/>`), "O", strict.New(), false},
 		{"unique over itself", readmeLayout, uniqueDecl(`<xs:selector xpath="."/><xs:field xpath="@k"/>`), "O", strict.New(), true},
+		{"keyref of no target", readmeLayout, strings.Replace(uniqueDecl(`<xs:selector xpath="."/><xs:field xpath="@k"/>`), "</xs:unique>", `</xs:unique><xs:keyref name="r" refer="t:u" xmlns:t="urn:t"><xs:selector xpath="."/><xs:field xpath="@zz"/></xs:keyref>`, 1), "O", strict.New(), true},
 		{"unique over itself by the child", readmeLayout, uniqueDecl(`<xs:selector xpath="."/><xs:field xpath="*"/>`), "O", strict.New(), false},
 		{"held sequence", readmeLayout, `<xs:element name="o"><xs:complexType><xs:sequence minOccurs="0">` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, "O", strict.New(), false},
 		{"bounded child", readmeLayout, elementOnlyDecl("", strings.Replace(child, "unbounded", "3", 1), attribute), "O", strict.New(), false},
