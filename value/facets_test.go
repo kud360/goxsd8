@@ -166,6 +166,59 @@ func TestLeastScaleFacetCheckValue(t *testing.T) {
 	}
 }
 
+// TestLeastDigitsFacetCheckValue runs the bound cross-check's totalDigits stage
+// over stubs under totalDigits 2. A value that is not Scaled is answered by its
+// own digit count, and one that is not DigitCounted by cos-applicable-facets;
+// a Scaled one is charged only where it is LeastScaled and its count less
+// (·scale· - least ·scale·) exceeds the {value}. Each charged row pins its
+// whole message.
+func TestLeastDigitsFacetCheckValue(t *testing.T) {
+	lf, err := newLeastDigitsFacet(xsd.NewFacet(xsd.FacetTotalDigits, []string{"2"}, false))
+	if err != nil {
+		t.Fatalf("newLeastDigitsFacet: %v", err)
+	}
+	type countedScaled struct {
+		digitsStub
+		scaledStub
+	}
+	type countedLeastScaled struct {
+		digitsStub
+		leastScaledStub
+	}
+	three := digitsStub{total: 3}
+	cases := []struct {
+		name     string
+		v        Value
+		wantRule xsderr.Rule // "" means accepted
+		wantMsg  string
+	}{
+		{"not Scaled, own count 3", three, ruleCvcTotalDigitsValid,
+			`"1.25" has 3 totalDigits, exceeding facet limit 2, which cvc-totalDigits-valid forbids`},
+		{"not Scaled, own count 2", digitsStub{total: 2}, "", ""},
+		{"Scaled only, own count 3", countedScaled{three, scaled(2)}, "", ""},
+		{"own count 3, scale 2, least 1", countedLeastScaled{three, leastScaledStub{scaled(2), big.NewInt(1)}}, "", ""},
+		{"own count 3, scale 2, least 2", countedLeastScaled{three, leastScaledStub{scaled(2), big.NewInt(2)}}, ruleCvcTotalDigitsValid,
+			`"1.25" equals no value whose digit count is at most 2, the totalDigits facet's {value}, but cvc-totalDigits-valid clause 2 admits only such a value`},
+		{"own count 3, none least", countedLeastScaled{three, leastScaledStub{scaled(2), nil}}, "", ""},
+		{"own count 3, no scale beside a least", countedLeastScaled{three, leastScaledStub{scaledStub{}, big.NewInt(2)}}, "", ""},
+		{"LeastScaled, not DigitCounted", leastScaledStub{scaled(2), big.NewInt(2)}, ruleCosApplicableFacets,
+			`the totalDigits facet, whose {value} is "2", is not applicable to the type of a candidate that is not DigitCounted (value.leastScaledStub), but cos-applicable-facets allows in {facets} only the facets applicable to the type`},
+	}
+	for _, c := range cases {
+		got := lf.checkValue(checked{v: c.v, normalized: "1.25"})
+		if c.wantRule == "" {
+			if got != nil {
+				t.Errorf("%s: checkValue = %v, want accept", c.name, got)
+			}
+			continue
+		}
+		var e *xsderr.Error
+		if !errors.As(got, &e) || e.Rule != c.wantRule || e.Msg != c.wantMsg {
+			t.Errorf("%s: checkValue = %v, want [%s] %s", c.name, got, c.wantRule, c.wantMsg)
+		}
+	}
+}
+
 // plainBackend maps every name it holds to a Mapping whose Parse yields the literal
 // itself — a bare Go string, a Value implementing NONE of the facet capabilities
 // (no Ordered, Lengthed, DigitCounted, Scaled or TimezoneAware). It is how a test

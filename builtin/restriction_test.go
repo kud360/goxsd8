@@ -553,7 +553,7 @@ func TestBoundOutsideBaseValueSpaceMessage(t *testing.T) {
 // §4.3.8/§4.3.9's carve-out; the maxExclusive row over an equal base maxInclusive,
 // and the maxInclusive row over an equal base maxInclusive, are not carved.
 //
-// The precisionDecimal rows run a base maxScale or minScale facet. A bound
+// The precisionDecimal rows run a base maxScale, minScale or totalDigits facet. A bound
 // {value} must be equal to some value in the base's value space, and "equal" is
 // the equality relation, not identity (xmlschema11-2.md:243), which for
 // precisionDecimal compares ·numericalValue· alone (xsd-precisionDecimal.md:91):
@@ -567,9 +567,20 @@ func TestBoundOutsideBaseValueSpaceMessage(t *testing.T) {
 // minScale 2 and 1.5 under minScale 0, and INF passes clause 2. The maxExclusive
 // 1.5 under maxScale 0 and an equal maxExclusive is §4.3.8's carve-out, never
 // asked of maxScale, though the same bound without the base maxExclusive is
-// rejected. 1.5 under minScale 2 and totalDigits 2 stays accepted though no
-// value equal to 1.5 passes both facets: each is asked alone (the GAP(value) at
-// checkBoundInBaseFacets, #4843).
+// rejected.
+//
+// totalDigits t excludes a finite nonzero {value} only when every equal value's
+// digit count exceeds t (cvc-totalDigits-valid clause 2,
+// xsd-precisionDecimal.md:150): under totalDigits 2, 1.50 and -1.50 are accepted
+// by their equals 1.5 and -1.5, 150 by 1.5E2, and 1500E99999999999999999999999 by
+// 15 at a ·scale· past int64's range, while 1.25 and 1.250, whose equals have at
+// least 3 digits, are rejected. 0.00 and INF pass clause 1. The maxExclusive 1.25
+// under an equal maxExclusive is §4.3.8's carve-out. xs:decimal's equality is
+// identity, so its 1.5 and 1.25 rows are answered by the {value}'s own digits.
+//
+// GAP(value): 1.5 and 1.50 under minScale 2 and totalDigits 2 are accepted
+// though no value equal to either passes both facets, since
+// checkBoundInBaseFacets asks each alone (#4843).
 func TestBoundOutsideBaseNonBoundFacets(t *testing.T) {
 	idx, backend := seededIndex(t)
 	checker := builtin.NewRestrictionChecker(backend)
@@ -675,6 +686,32 @@ func TestBoundOutsideBaseNonBoundFacets(t *testing.T) {
 			[][]xsd.Facet{{f(xsd.FacetMaxScale, "1")}, {f(xsd.FacetMaxInclusive, "-1.25")}}, "cos-st-restricts"},
 		{"maxInclusive 1.5 under minScale 2 and totalDigits 2", "precisionDecimal",
 			[][]xsd.Facet{{f(xsd.FacetMinScale, "2"), f(xsd.FacetTotalDigits, "2")}, {f(xsd.FacetMaxInclusive, "1.5")}}, ""},
+		{"maxInclusive 1.5 under totalDigits 2", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2")}, {f(xsd.FacetMaxInclusive, "1.5")}}, ""},
+		{"maxInclusive 1.25 under totalDigits 2", "decimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2")}, {f(xsd.FacetMaxInclusive, "1.25")}}, "cos-st-restricts"},
+		{"maxInclusive 1.50 under totalDigits 2", "precisionDecimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2")}, {f(xsd.FacetMaxInclusive, "1.50")}}, ""},
+		{"maxInclusive 150 under totalDigits 2", "precisionDecimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2")}, {f(xsd.FacetMaxInclusive, "150")}}, ""},
+		{"maxInclusive 1.5E2 under totalDigits 2", "precisionDecimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2")}, {f(xsd.FacetMaxInclusive, "1.5E2")}}, ""},
+		{"maxInclusive 1500E99999999999999999999999 under totalDigits 2", "precisionDecimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2")}, {f(xsd.FacetMaxInclusive, "1500E99999999999999999999999")}}, ""},
+		{"minInclusive -1.50 under totalDigits 2", "precisionDecimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2")}, {f(xsd.FacetMinInclusive, "-1.50")}}, ""},
+		{"maxInclusive 1.25 under totalDigits 2", "precisionDecimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2")}, {f(xsd.FacetMaxInclusive, "1.25")}}, "cos-st-restricts"},
+		{"maxInclusive 1.250 under totalDigits 2", "precisionDecimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2")}, {f(xsd.FacetMaxInclusive, "1.250")}}, "cos-st-restricts"},
+		{"maxInclusive 0.00 under totalDigits 1", "precisionDecimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "1")}, {f(xsd.FacetMaxInclusive, "0.00")}}, ""},
+		{"maxInclusive INF under totalDigits 1", "precisionDecimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "1")}, {f(xsd.FacetMaxInclusive, "INF")}}, ""},
+		{"maxExclusive 1.25 under totalDigits 2 and maxExclusive 1.25", "precisionDecimal",
+			[][]xsd.Facet{{f(xsd.FacetTotalDigits, "2"), f(xsd.FacetMaxExclusive, "1.25")}, {f(xsd.FacetMaxExclusive, "1.25")}}, ""},
+		{"maxInclusive 1.50 under minScale 2 and totalDigits 2", "precisionDecimal",
+			[][]xsd.Facet{{f(xsd.FacetMinScale, "2"), f(xsd.FacetTotalDigits, "2")}, {f(xsd.FacetMaxInclusive, "1.50")}}, ""},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

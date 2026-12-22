@@ -2,6 +2,7 @@ package value
 
 import (
 	"errors"
+	"math/big"
 	"slices"
 	"strings"
 
@@ -489,7 +490,8 @@ func (rc restrictionCheck) checkBoundInBaseFacets(b Backend, r xsd.TypeResolver,
 }
 
 // baseValueFacet builds baseEff[i] as compile builds it, save a maxScale
-// facet, built as leastScaleFacet, when its kind is one of the base facets
+// facet, built as leastScaleFacet, and a totalDigits facet, built as
+// leastDigitsFacet, when its kind is one of the base facets
 // CheckFacetRestriction's bound bullet names that neither bounds nor patterns
 // the value space. It answers false for any other kind and for a facet that
 // cannot be built, which checkBoundInBaseFacets' doc states the reason to
@@ -501,7 +503,9 @@ func (rc restrictionCheck) baseValueFacet(b Backend, r xsd.TypeResolver, baseEff
 	switch f.Kind() {
 	case xsd.FacetEnumeration:
 		vf, err = newEnumFacet(b, r, rc.base, f, newFacetOrigin(rc.base, baseEff, i), assertionsUndecided{})
-	case xsd.FacetTotalDigits, xsd.FacetFractionDigits:
+	case xsd.FacetTotalDigits:
+		vf, err = newLeastDigitsFacet(f)
+	case xsd.FacetFractionDigits:
 		vf, err = newDigitsFacet(f)
 	case xsd.FacetExplicitTimezone:
 		vf, err = newExplicitTimezoneFacet(f)
@@ -544,6 +548,53 @@ func (lf leastScaleFacet) checkValue(c checked) error {
 	if lf.limit.cmpBig(least) < 0 {
 		return xsderr.New(ruleCvcMaxScaleValid, xsderr.Loc{},
 			"%q equals no value whose scale is at most %s, the maxScale facet's {value}, but cvc-maxScale-valid clause 1 admits only such a value", c.normalized, lf.limit)
+	}
+	return nil
+}
+
+// leastDigitsFacet is a base totalDigits facet as checkBoundInBaseFacets asks
+// it of a bound {value}: of the fewest digits an equal value has, for
+// leastScaleFacet's reason. At one ·numericalValue· the count
+// cvc-totalDigits-valid clause 2 limits is ·scale· plus a constant, so it is
+// fewest at the least ·scale·. A {value} for which none is least passes: clause
+// 1 admits a zero, NaN and the infinities. One that is not LeastScaled is
+// answered as LeastScaled's doc states.
+type leastDigitsFacet struct {
+	limit integerLiteral
+}
+
+// newLeastDigitsFacet reads a totalDigits facet's {value} as newDigitsFacet does.
+func newLeastDigitsFacet(f xsd.Facet) (leastDigitsFacet, error) {
+	n, err := facetCount(f, ruleCvcTotalDigitsValid)
+	if err != nil {
+		return leastDigitsFacet{}, err
+	}
+	return leastDigitsFacet{limit: n}, nil
+}
+
+func (lf leastDigitsFacet) checkValue(c checked) error {
+	dc, counted := c.v.(DigitCounted)
+	sc, scaled := c.v.(Scaled)
+	if !counted || !scaled {
+		return digitsFacet{limit: lf.limit, kind: xsd.FacetTotalDigits}.checkValue(c)
+	}
+	ls, ok := sc.(LeastScaled)
+	if !ok {
+		return nil
+	}
+	least, ok := ls.LeastScale()
+	if !ok {
+		return nil
+	}
+	scale, ok := ls.Scale()
+	if !ok {
+		return nil
+	}
+	fewest := new(big.Int).Sub(least, scale)
+	fewest.Add(fewest, big.NewInt(int64(dc.TotalDigits())))
+	if lf.limit.cmpBig(fewest) < 0 {
+		return xsderr.New(ruleCvcTotalDigitsValid, xsderr.Loc{},
+			"%q equals no value whose digit count is at most %s, the totalDigits facet's {value}, but cvc-totalDigits-valid clause 2 admits only such a value", c.normalized, lf.limit)
 	}
 	return nil
 }
