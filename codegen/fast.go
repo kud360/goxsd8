@@ -4422,24 +4422,24 @@ func childAssign(c soloChild, recv, anyType string) string {
 }
 
 // elementCases renders the cases of childCases for c, a particle at index i, or
-// a sumChild's member at that sumChild's index i, whose
-// values fn maps as particleSource's fns do and set, a statement or more, stores
-// from the variable s: start, the case of the switch on a start tag n read at
-// depth 1 admitting a child for c where test, a Go boolean over the index
-// variable particle, holds, whatever the index where test is "", by startAdmits
-// with c's expanded name and, for a nestedChild, its type's attribute uses, open
-// where its type has an attributeWildcard, whose decode function then tests its
-// attributes, and, for an anyTypeChild, open, rawContent testing its attributes,
-// running opens, statements rendered ahead of the rest, "" for none, setting
-// particle to i and, for an anyTypeChild or a nestedChild, running set on what
-// fn, called on the Reader r and n, returns, that function reading through the
-// child's end tag, so the switch on particle never meets i; and end, for a
-// leafChild or a unionChild, the case labelled label, i but for a choiceSlot's
-// alternative and a sumChild's member, of the switch on particle, or on choiceI
-// for that alternative or member for that member, running set on what fn maps
-// the child's character content to, a leafChild's tested by entityTest, "" for
-// the other arms. soloChild is a sealed sum, so the switch is STYLE T2's
-// sealed-sum exception.
+// a sumChild's member at that sumChild's index i, whose values fn maps as
+// particleSource's fns do and set, a statement or more, stores from the variable
+// s: start, the case of the switch on a start tag n read at depth 1 admitting a
+// child for c where test, a Go boolean over the index variable particle, holds,
+// whatever the index where test is "", by startAdmits with c's expanded name
+// and, for a nestedChild, its type's attribute uses, open where its type has an
+// attributeWildcard, whose decode function then tests its attributes, and, for
+// an anyTypeChild, open, rawContent testing its attributes, running opens,
+// statements rendered ahead of the rest, "" for none, setting particle to i and,
+// for an anyTypeChild or a nestedChild, running set on what fn, called on the
+// Reader r and n, returns, that function reading through the child's end tag, so
+// the switch on particle never meets i; and end, for a leafChild or a
+// unionChild, the case labelled label, i but for a choiceSlot's alternative and
+// a sumChild's member, of the switch on particle, or on choiceI for that
+// alternative or member for that member, running set on what fn maps the child's
+// character content to, a leafChild's tested by entityTest, "" for the other
+// arms. soloChild is a sealed sum, so the switch is STYLE T2's sealed-sum
+// exception.
 func elementCases(c soloChild, i, label int, test, opens, fn, set, undecided string) (start, end string) {
 	p := c.occurrence()
 	guard := "depth == 1"
