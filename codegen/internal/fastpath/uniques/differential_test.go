@@ -628,6 +628,172 @@ var altuRows = []contentRow{
 // altuValid and altuInvalid are altuRows' valid and invalid contents.
 const altuValid, altuInvalid = 3, 1
 
+// hsRows are hs's contents, sequence{1,unbounded}(c), c of xs:int, held as
+// []HsSequence, under the unique hsU over u:c and its own value.
+var hsRows = []contentRow{
+	{`<c>1</c><c>2</c>`, ""},
+	// One value in two occurrences (clause 4.1): taking the c of the first
+	// occurrence alone, or giving hsU no stage, as a unique of one target has
+	// none, decides it.
+	{`<c>1</c><c>1</c>`, "cvc-identity-constraint"},
+}
+
+// hsValid and hsInvalid are hsRows' valid and invalid contents.
+const hsValid, hsInvalid = 1, 1
+
+// hsfRows are hsf's contents, hs's under the unique hsfU over hsf itself and
+// u:c, one node per occurrence.
+var hsfRows = []contentRow{
+	{`<c>1</c>`, ""},
+	// A c in each of two occurrences (clause 3): reading each step's own
+	// occurrence alone, under which c occurs once, renders no count and
+	// decides it.
+	{`<c>1</c><c>2</c>`, "cvc-identity-constraint"},
+}
+
+// hsfValid and hsfInvalid are hsfRows' valid and invalid contents.
+const hsfValid, hsfInvalid = 1, 1
+
+// hpRows are hp's contents, sequence{0,1}(c+), c of xs:int, held as
+// *HpSequence, under the unique hpU over u:c and its own value.
+var hpRows = []contentRow{
+	// No occurrence: testing v.HpSequence for nil no more in DecodeHp's
+	// unique0 stage panics on it.
+	{``, ""},
+	{`<c>1</c><c>2</c>`, ""},
+	// Two equal c of the one occurrence (clause 4.1): deleting DecodeHp's
+	// unique0 test decides it.
+	{`<c>1</c><c>1</c>`, "cvc-identity-constraint"},
+}
+
+// hpValid and hpInvalid are hpRows' valid and invalid contents.
+const hpValid, hpInvalid = 2, 1
+
+// hpfRows are hpf's contents, hp's under the unique hpfU over hpf itself and
+// u:c.
+var hpfRows = []contentRow{
+	{``, ""},
+	{`<c>1</c>`, ""},
+	// Two c of the one occurrence (clause 3).
+	{`<c>1</c><c>2</c>`, "cvc-identity-constraint"},
+}
+
+// hpfValid and hpfInvalid are hpfRows' valid and invalid contents.
+const hpfValid, hpfInvalid = 2, 1
+
+// habRows are hab's contents, sequence{1,unbounded}(x, a?, b?), each of
+// xs:int, under the unique habU over hab itself and u:a|u:b, two sites across
+// the occurrences.
+var habRows = []contentRow{
+	{`<x>1</x><x>2</x><b>1</b><x>3</x>`, ""},
+	{`<x>1</x><a>1</a><b>2</b>`, "cvc-identity-constraint"},
+	// The b of one occurrence and the a of the next (clause 3): starting the
+	// count again at each occurrence decides it.
+	{`<x>1</x><b>2</b><x>2</x><a>1</a>`, "cvc-identity-constraint"},
+}
+
+// habValid and habInvalid are habRows' valid and invalid contents.
+const habValid, habInvalid = 1, 2
+
+// nhsRows are nhs's contents, n*, each of slicedT, sequence{1,unbounded}(c), c
+// of xs:int, under the unique nhsU over u:n/u:c and its own value.
+var nhsRows = []contentRow{
+	{`<n><c>1</c><c>2</c></n><n><c>3</c></n>`, ""},
+	// One value in two occurrences of one n (clause 4.1).
+	{`<n><c>1</c><c>1</c></n>`, "cvc-identity-constraint"},
+	{`<n><c>1</c></n><n><c>2</c><c>1</c></n>`, "cvc-identity-constraint"},
+}
+
+// nhsValid and nhsInvalid are nhsRows' valid and invalid contents.
+const nhsValid, nhsInvalid = 1, 2
+
+// nhsfRows are nhsf's contents, nhs's under the unique nhsfU over u:n and u:c.
+var nhsfRows = []contentRow{
+	{`<n><c>1</c></n><n><c>2</c></n>`, ""},
+	// A c in each of two occurrences of one n (clause 3).
+	{`<n><c>1</c><c>2</c></n>`, "cvc-identity-constraint"},
+	{`<n><c>1</c></n><n><c>1</c></n>`, "cvc-identity-constraint"},
+}
+
+// nhsfValid and nhsfInvalid are nhsfRows' valid and invalid contents.
+const nhsfValid, nhsfInvalid = 1, 2
+
+// nhpRows are nhp's contents, an optional n of pointedT, sequence{0,1}(c+), c
+// of xs:int, under the unique nhpU over u:n/u:c and its own value.
+var nhpRows = []contentRow{
+	{``, ""},
+	{`<n/>`, ""},
+	{`<n><c>1</c><c>2</c></n>`, ""},
+	// Two equal c of n's one occurrence (clause 4.1).
+	{`<n><c>1</c><c>1</c></n>`, "cvc-identity-constraint"},
+}
+
+// nhpValid and nhpInvalid are nhpRows' valid and invalid contents.
+const nhpValid, nhpInvalid = 3, 1
+
+// nhpfRows are nhpf's contents, n*, each of pointedOneT, sequence{0,1}(c?, d),
+// each of xs:int, under the unique nhpfU over u:n and u:c, one node at most,
+// which no count is rendered for.
+var nhpfRows = []contentRow{
+	// An n of no occurrence and one whose occurrence has no c, each skipped:
+	// testing the occurrence for nil no more panics on it.
+	{`<n/><n/><n><d>1</d></n><n><c>1</c><d>1</d></n>`, ""},
+	{`<n><c>1</c><d>1</d></n><n><c>1</c><d>2</d></n>`, "cvc-identity-constraint"},
+}
+
+// nhpfValid and nhpfInvalid are nhpfRows' valid and invalid contents.
+const nhpfValid, nhpfInvalid = 1, 1
+
+// ghsRows are ghs's contents, g*, each of slicedInT, one n of slicedT, under
+// the unique ghsU over u:g and u:n/u:c, whose sequence is held two levels
+// down.
+var ghsRows = []contentRow{
+	{`<g><n><c>1</c></n></g><g><n><c>2</c></n></g>`, ""},
+	// Two occurrences of one g's n (clause 3).
+	{`<g><n><c>1</c><c>2</c></n></g>`, "cvc-identity-constraint"},
+}
+
+// ghsValid and ghsInvalid are ghsRows' valid and invalid contents.
+const ghsValid, ghsInvalid = 1, 1
+
+// hhRows are hh's contents, sequence{1,unbounded}(n), n of slicedT, under the
+// unique hhU over hh itself and u:n/u:c, a path crossing two held sequences.
+var hhRows = []contentRow{
+	{`<n><c>1</c></n>`, ""},
+	// Two occurrences of n's sequence, and then of hh's own (clause 3).
+	{`<n><c>1</c><c>2</c></n>`, "cvc-identity-constraint"},
+	{`<n><c>1</c></n><n><c>1</c></n>`, "cvc-identity-constraint"},
+}
+
+// hhValid and hhInvalid are hhRows' valid and invalid contents.
+const hhValid, hhInvalid = 1, 2
+
+// hkrRows are hkr's contents, sequence{1,unbounded}(c, d?), each of xs:int,
+// under the key hkrK over u:c and its own value and the keyref hkrR to it over
+// u:d and its own.
+var hkrRows = []contentRow{
+	// A d that a later occurrence's c equals: testing hkrR within the walk of
+	// each occurrence leaves it undecided.
+	{`<c>1</c><d>2</d><c>2</c><d>2</d>`, ""},
+	{`<c>1</c><c>1</c>`, "cvc-identity-constraint"},
+	// A d of no c's value (clause 4.3).
+	{`<c>1</c><c>2</c><d>3</d>`, "cvc-identity-constraint"},
+}
+
+// hkrValid and hkrInvalid are hkrRows' valid and invalid contents.
+const hkrValid, hkrInvalid = 1, 2
+
+// hkshortRows are hkshort's contents, hs's under the key hkshortK over u:c and
+// @id, which no c has: every document holds a c, and none is valid (clause
+// 4.2.1).
+var hkshortRows = []contentRow{
+	{`<c>1</c>`, "cvc-identity-constraint"},
+	{`<c>1</c><c>2</c>`, "cvc-identity-constraint"},
+}
+
+// hkshortValid and hkshortInvalid are hkshortRows' valid and invalid contents.
+const hkshortValid, hkshortInvalid = 0, 2
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -730,6 +896,19 @@ var entries = []entry{
 	entryOf("req", DecodeReq, reqRows, reqValid, reqInvalid),
 	entryOf("reqdeep", DecodeReqdeep, reqdeepRows, reqdeepValid, reqdeepInvalid),
 	entryOf("altu", DecodeAltu, altuRows, altuValid, altuInvalid, codec.WithBranches[AUnion](AUnionInt(0), AUnionBoolean(false))),
+	entryOf("hs", DecodeHs, hsRows, hsValid, hsInvalid),
+	entryOf("hsf", DecodeHsf, hsfRows, hsfValid, hsfInvalid),
+	entryOf("hp", DecodeHp, hpRows, hpValid, hpInvalid),
+	entryOf("hpf", DecodeHpf, hpfRows, hpfValid, hpfInvalid),
+	entryOf("hab", DecodeHab, habRows, habValid, habInvalid),
+	entryOf("nhs", DecodeNhs, nhsRows, nhsValid, nhsInvalid),
+	entryOf("nhsf", DecodeNhsf, nhsfRows, nhsfValid, nhsfInvalid),
+	entryOf("nhp", DecodeNhp, nhpRows, nhpValid, nhpInvalid),
+	entryOf("nhpf", DecodeNhpf, nhpfRows, nhpfValid, nhpfInvalid),
+	entryOf("ghs", DecodeGhs, ghsRows, ghsValid, ghsInvalid),
+	entryOf("hh", DecodeHh, hhRows, hhValid, hhInvalid),
+	entryOf("hkr", DecodeHkr, hkrRows, hkrValid, hkrInvalid),
+	entryOf("hkshort", DecodeHkshort, hkshortRows, hkshortValid, hkshortInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

@@ -338,6 +338,150 @@ type Altu struct {
 	B *int32
 }
 
+// Hs is generated from element {urn:uniques}hs declared at uniques.xsd:743:3.
+type Hs struct {
+	Sequence []HsSequence
+}
+
+// HsSequence is generated from element {urn:uniques}hs declared at uniques.xsd:743:3.
+type HsSequence struct {
+	C int32
+}
+
+// Hsf is generated from element {urn:uniques}hsf declared at uniques.xsd:755:3.
+type Hsf struct {
+	Sequence []HsfSequence
+}
+
+// HsfSequence is generated from element {urn:uniques}hsf declared at uniques.xsd:755:3.
+type HsfSequence struct {
+	C int32
+}
+
+// Hp is generated from element {urn:uniques}hp declared at uniques.xsd:767:3.
+type Hp struct {
+	Sequence *HpSequence
+}
+
+// HpSequence is generated from element {urn:uniques}hp declared at uniques.xsd:767:3.
+type HpSequence struct {
+	C []int32
+}
+
+// Hpf is generated from element {urn:uniques}hpf declared at uniques.xsd:779:3.
+type Hpf struct {
+	Sequence *HpfSequence
+}
+
+// HpfSequence is generated from element {urn:uniques}hpf declared at uniques.xsd:779:3.
+type HpfSequence struct {
+	C []int32
+}
+
+// Hab is generated from element {urn:uniques}hab declared at uniques.xsd:791:3.
+type Hab struct {
+	Sequence []HabSequence
+}
+
+// HabSequence is generated from element {urn:uniques}hab declared at uniques.xsd:791:3.
+type HabSequence struct {
+	X int32
+	A *int32
+	B *int32
+}
+
+// Nhs is generated from element {urn:uniques}nhs declared at uniques.xsd:805:3.
+type Nhs struct {
+	N []SlicedT
+}
+
+// SlicedT is generated from complex type {urn:uniques}slicedT declared at uniques.xsd:718:3.
+type SlicedT struct {
+	Sequence []SlicedTSequence
+}
+
+// SlicedTSequence is generated from complex type {urn:uniques}slicedT declared at uniques.xsd:718:3.
+type SlicedTSequence struct {
+	C int32
+}
+
+// Nhsf is generated from element {urn:uniques}nhsf declared at uniques.xsd:817:3.
+type Nhsf struct {
+	N []SlicedT
+}
+
+// Nhp is generated from element {urn:uniques}nhp declared at uniques.xsd:829:3.
+type Nhp struct {
+	N *PointedT
+}
+
+// PointedT is generated from complex type {urn:uniques}pointedT declared at uniques.xsd:724:3.
+type PointedT struct {
+	Sequence *PointedTSequence
+}
+
+// PointedTSequence is generated from complex type {urn:uniques}pointedT declared at uniques.xsd:724:3.
+type PointedTSequence struct {
+	C []int32
+}
+
+// Nhpf is generated from element {urn:uniques}nhpf declared at uniques.xsd:841:3.
+type Nhpf struct {
+	N []PointedOneT
+}
+
+// PointedOneT is generated from complex type {urn:uniques}pointedOneT declared at uniques.xsd:730:3.
+type PointedOneT struct {
+	Sequence *PointedOneTSequence
+}
+
+// PointedOneTSequence is generated from complex type {urn:uniques}pointedOneT declared at uniques.xsd:730:3.
+type PointedOneTSequence struct {
+	C *int32
+	D int32
+}
+
+// Ghs is generated from element {urn:uniques}ghs declared at uniques.xsd:853:3.
+type Ghs struct {
+	G []SlicedInT
+}
+
+// SlicedInT is generated from complex type {urn:uniques}slicedInT declared at uniques.xsd:737:3.
+type SlicedInT struct {
+	N SlicedT
+}
+
+// Hh is generated from element {urn:uniques}hh declared at uniques.xsd:865:3.
+type Hh struct {
+	Sequence []HhSequence
+}
+
+// HhSequence is generated from element {urn:uniques}hh declared at uniques.xsd:865:3.
+type HhSequence struct {
+	N SlicedT
+}
+
+// Hkr is generated from element {urn:uniques}hkr declared at uniques.xsd:877:3.
+type Hkr struct {
+	Sequence []HkrSequence
+}
+
+// HkrSequence is generated from element {urn:uniques}hkr declared at uniques.xsd:877:3.
+type HkrSequence struct {
+	C int32
+	D *int32
+}
+
+// Hkshort is generated from element {urn:uniques}hkshort declared at uniques.xsd:894:3.
+type Hkshort struct {
+	Sequence []HkshortSequence
+}
+
+// HkshortSequence is generated from element {urn:uniques}hkshort declared at uniques.xsd:894:3.
+type HkshortSequence struct {
+	C int32
+}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {

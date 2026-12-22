@@ -1512,21 +1512,21 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // of the nested type UW of empty content, which has an {attribute wildcard}. ufn, ufm, ufo and ufd
 // each get a DecodeN, whose unique of one target, the document element, has a field that can select
 // two nodes, counted at run time: a repeated child, two children, two attribute uses beside a
-// child, and two of an empty root. uhs has a unique over the children of its held sequence, shi and
-// shr a held sequence of a child of xs:ID and of xs:IDREF, and, each a child h of a nested type
-// whose content sequence is held, snhc's NHC holding a choice, snhi's NHI a child of xs:ID, snhr's
-// NHR one of xs:IDREF, snhg's NHG one of the nested type CC, and unh's NH, of a child of
-// xs:boolean, under a unique selecting h and its b, whose site sits in S. The content particle of
-// each element from sgr on occurs other than once: sgr's is a <group ref> occurring at most twice,
-// declining on its term before its occurrence; smn's an inline sequence occurring at least twice;
-// smx's one occurring at most twice; and sfl's one occurring without bound and emptiable, which "#
-// Particles" flattens. cmn, cmx, cbf and cfl are their choice twins: an inline choice occurring at
-// least twice, one occurring at most twice, and two occurring without bound over a repeated
-// alternative, which "# Particles" flattens, cbf's alternative c occurring at most twice, so
-// repeating, and cfl's without bound; cem and ceu are choices of no particle occurring at most
-// twice and without bound, which choiceOf declines on {particles} before their occurrence. Each
-// element from tsa on holds, after an element particle c, a model group particle of its content
-// sequence: tsa a choice occurring once whose alternative is a sequence, declining on
+// child, and two of an empty root. uhs, unh and xuh each get one too, under a unique whose path
+// crosses a held content sequence: the root's, that of its child h of NH, and that of h's child q
+// of XUHQ. shi and shr are a held sequence of a child of xs:ID and of xs:IDREF, and, each a child h
+// of a nested type whose content sequence is held, snhc's NHC holding a choice, snhi's NHI a child
+// of xs:ID, snhr's NHR one of xs:IDREF, and snhg's NHG one of the nested type CC. The content
+// particle of each element from sgr on occurs other than once: sgr's is a <group ref> occurring at
+// most twice, declining on its term before its occurrence; smn's an inline sequence occurring at
+// least twice; smx's one occurring at most twice; and sfl's one occurring without bound and
+// emptiable, which "# Particles" flattens. cmn, cmx, cbf and cfl are their choice twins: an inline
+// choice occurring at least twice, one occurring at most twice, and two occurring without bound
+// over a repeated alternative, which "# Particles" flattens, cbf's alternative c occurring at most
+// twice, so repeating, and cfl's without bound; cem and ceu are choices of no particle occurring at
+// most twice and without bound, which choiceOf declines on {particles} before their occurrence.
+// Each element from tsa on holds, after an element particle c, a model group particle of its
+// content sequence: tsa a choice occurring once whose alternative is a sequence, declining on
 // TermModelGroup; snm a sequence occurring at most twice, declining on SequenceNestedHeld, since
 // goshape.ParticleHold splices no group of {max occurs} other than 1; sne a sequence of no
 // particle; snf a choice whose alternative is an emptiable sequence, which "# Particles" flattens;
@@ -1551,9 +1551,8 @@ func TestEmitFastEmitterImportNamesBound(t *testing.T) {
 // one is of a nested type whose one particle q is of a second one: xcc's a choice with an
 // alternative of type C, a third level; xci's and xcr's holding a child of xs:ID and of xs:IDREF,
 // xui's and xur's an attribute use of either, and xbi's and xbr's a choice with an alternative of
-// either; and, under a unique, xuh's holding a sequence occurring without bound, whose site would
-// give two b of one q as at most one, xut's a choice, and xuy's an element of xs:anyType itself,
-// which the selector descends into.
+// either; and, under a unique, xut's a choice, and xuy's an element of xs:anyType itself, which the
+// selector descends into.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1813,14 +1812,12 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "ufy"}, Condition: fastdecline.UniqueFieldComplex},
 		{Element: xsd.QName{Local: "ufe"}, Condition: fastdecline.UniqueFieldWildcard},
 		{Element: xsd.QName{Local: "ufh"}, Condition: fastdecline.UniqueFieldWildcard},
-		{Element: xsd.QName{Local: "uhs"}, Condition: fastdecline.UniqueHeldSequence},
 		{Element: xsd.QName{Local: "shi"}, Condition: fastdecline.ElementOnlyHeldID},
 		{Element: xsd.QName{Local: "shr"}, Condition: fastdecline.ElementOnlyHeldIDREF},
 		{Element: xsd.QName{Local: "snhc"}, Condition: fastdecline.NestedContentChoice},
 		{Element: xsd.QName{Local: "snhi"}, Condition: fastdecline.NestedChildID},
 		{Element: xsd.QName{Local: "snhr"}, Condition: fastdecline.NestedChildIDREF},
 		{Element: xsd.QName{Local: "snhg"}, Condition: fastdecline.NestedParticleComplex},
-		{Element: xsd.QName{Local: "unh"}, Condition: fastdecline.UniqueNestedHeld},
 		{Element: xsd.QName{Local: "sgr"}, Condition: fastdecline.SequenceNotGroup},
 		{Element: xsd.QName{Local: "smn"}, Condition: fastdecline.SequenceContentMinOccurs},
 		{Element: xsd.QName{Local: "smx"}, Condition: fastdecline.SequenceContentMaxOccurs},
@@ -1865,7 +1862,6 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "xur"}, Condition: fastdecline.NestedUseIDREF},
 		{Element: xsd.QName{Local: "xbi"}, Condition: fastdecline.ChoiceBranchID},
 		{Element: xsd.QName{Local: "xbr"}, Condition: fastdecline.ChoiceBranchIDREF},
-		{Element: xsd.QName{Local: "xuh"}, Condition: fastdecline.UniqueNestedHeld},
 		{Element: xsd.QName{Local: "xut"}, Condition: fastdecline.UniqueNestedChoiceType},
 		{Element: xsd.QName{Local: "xuy"}, Condition: fastdecline.UniqueRawContent},
 	}

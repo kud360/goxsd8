@@ -704,4 +704,202 @@
       <xs:field xpath="u:a|u:b"/>
     </xs:unique>
   </xs:element>
+
+  <!-- Each declaration from hs on has a path crossing a content sequence held as
+       a struct field, a slice of its occurrences or a pointer to its one: the
+       document element's own, slices in hs, hsf, hab, hkr and hkshort, a
+       pointer in hp and hpf; that of n's named type, a slice in nhs, nhsf and
+       ghs, a pointer in nhp and nhpf; and both in hh. The selector crosses it in
+       hs, hp, nhs, nhp, hkr and hkshort, and a field in the others. hab's
+       field is of a or b, two sites of one occurrence; ghs's sequence is a
+       second nested level down; hkr's key and its keyref each cross it; and
+       hkshort's key is over @id, which no c has. -->
+
+  <xs:complexType name="slicedT">
+    <xs:sequence maxOccurs="unbounded">
+      <xs:element name="c" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="pointedT">
+    <xs:sequence minOccurs="0">
+      <xs:element name="c" type="xs:int" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="pointedOneT">
+    <xs:sequence minOccurs="0">
+      <xs:element name="c" type="xs:int" minOccurs="0"/>
+      <xs:element name="d" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="slicedInT">
+    <xs:sequence>
+      <xs:element name="n" type="u:slicedT"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="hs">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="c" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="hsU">
+      <xs:selector xpath="u:c"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="hsf">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="c" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="hsfU">
+      <xs:selector xpath="."/>
+      <xs:field xpath="u:c"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="hp">
+    <xs:complexType>
+      <xs:sequence minOccurs="0">
+        <xs:element name="c" type="xs:int" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="hpU">
+      <xs:selector xpath="u:c"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="hpf">
+    <xs:complexType>
+      <xs:sequence minOccurs="0">
+        <xs:element name="c" type="xs:int" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="hpfU">
+      <xs:selector xpath="."/>
+      <xs:field xpath="u:c"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="hab">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="x" type="xs:int"/>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="habU">
+      <xs:selector xpath="."/>
+      <xs:field xpath="u:a|u:b"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="nhs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="u:slicedT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="nhsU">
+      <xs:selector xpath="u:n/u:c"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="nhsf">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="u:slicedT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="nhsfU">
+      <xs:selector xpath="u:n"/>
+      <xs:field xpath="u:c"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="nhp">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="u:pointedT" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="nhpU">
+      <xs:selector xpath="u:n/u:c"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="nhpf">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="u:pointedOneT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="nhpfU">
+      <xs:selector xpath="u:n"/>
+      <xs:field xpath="u:c"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="ghs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="g" type="u:slicedInT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="ghsU">
+      <xs:selector xpath="u:g"/>
+      <xs:field xpath="u:n/u:c"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="hh">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="n" type="u:slicedT"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="hhU">
+      <xs:selector xpath="."/>
+      <xs:field xpath="u:n/u:c"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="hkr">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="c" type="xs:int"/>
+        <xs:element name="d" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="hkrK">
+      <xs:selector xpath="u:c"/>
+      <xs:field xpath="."/>
+    </xs:key>
+    <xs:keyref name="hkrR" refer="u:hkrK">
+      <xs:selector xpath="u:d"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+
+  <xs:element name="hkshort">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="c" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="hkshortK">
+      <xs:selector xpath="u:c"/>
+      <xs:field xpath="@id"/>
+    </xs:key>
+  </xs:element>
 </xs:schema>

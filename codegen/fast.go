@@ -798,8 +798,7 @@ type entryContent interface {
 	// site returns the elementSite of the document element of this content,
 	// named name, and the zero Condition, which uniqueStageOf reads; a
 	// choiceContent, whose children sit in a sealed branch, answers
-	// UniqueChoice, an elementOnly whose content is a heldSequence
-	// UniqueHeldSequence, one holding a choiceSlot, whose alternatives'
+	// UniqueChoice, an elementOnly holding a choiceSlot, whose alternatives'
 	// children sit in a branch too, UniqueNestedChoice, one holding a
 	// nestedChild whose site a Condition declines, that Condition, and a
 	// wildcardContent, whose child's name a wildcard admits, UniqueWildcard.
@@ -1372,6 +1371,12 @@ func (o heldOccurs) shape() goshape.Shape {
 	return goshape.Slice
 }
 
+// step returns the nodeStep from the struct holding h's field to each
+// occurrence the field holds.
+func (h heldOccurrence) step() nodeStep {
+	return nodeStep{field: h.field, shape: h.occurs.shape()}
+}
+
 // assign renders the statement setting h's field of the variable recv to the
 // occurrence value, a variable of type S: its address for heldOptional, and
 // appended otherwise, as particle.assign renders a particle's.
@@ -1661,23 +1666,18 @@ func (nestedChild) isElementChild()    {}
 // site answers c's complex element, of its nestedVariety's uses and
 // attributeWildcard, its children each of a nestedContent's particles' site,
 // or, for a nestedContent, the first Condition other than the zero one that a
-// particle's site returns; UniqueNestedChoiceType where c's variety is a
-// nestedChoice, whose alternatives' children sit in a branch struct; and
-// UniqueNestedHeld where it is a nestedContent that is held, since each
-// particle's site reads the particle's own occurrence alone, which would give
-// a child of a repeated sequence as occurring at most once. So a unique or a
-// key is declined for either at every depth a nestedChild sits at.
-// nestedVariety is a closed sum, so the switch is STYLE T2's sealed-sum
-// exception.
+// particle's site returns, and its held that of a nestedContent; and
+// UniqueNestedChoiceType where c's variety is a nestedChoice, whose
+// alternatives' children sit in a branch struct, so that a unique or a key is
+// declined for one at every depth a nestedChild sits at. nestedVariety is a
+// closed sum, so the switch is STYLE T2's sealed-sum exception.
 func (c nestedChild) site() (elementSite, fastdecline.Condition) {
 	s := elementSite{particle: c.particle, complex: true, uses: c.nested.attributeUses(), wildcard: c.nested.attributeWildcard() != nil}
 	switch n := c.nested.(type) {
 	case nestedChoice:
 		return elementSite{}, fastdecline.UniqueNestedChoiceType
 	case nestedContent:
-		if n.held != nil {
-			return elementSite{}, fastdecline.UniqueNestedHeld
-		}
+		s.held = n.held
 		for _, p := range n.children {
 			child, declined := p.site()
 			if declined != 0 {
@@ -1864,31 +1864,29 @@ func childHolders(children []contentParticle, holder string) []string {
 
 // site answers a complex document element of c's uses and attributeWildcard,
 // its children each particle's site, or the first Condition other than the
-// zero one that a particle's site returns; UniqueHeldSequence where c's
-// content is a heldSequence, for the reason nestedChild.site answers
-// UniqueNestedHeld; and UniqueNestedChoice where one of its particles is a
-// choiceSlot, whose alternatives' children sit in a branch struct, as
-// choiceContent's site answers UniqueChoice. sequenceContent and
-// contentParticle are closed sums, so the assertions are STYLE T2's sealed-sum
-// exception.
+// zero one that a particle's site returns; its held a heldSequence's
+// heldOccurrence, nil for a splicedSequence; and UniqueNestedChoice where one
+// of its particles is a choiceSlot, whose alternatives' children sit in a
+// branch struct, as choiceContent's site answers UniqueChoice. sequenceContent
+// and contentParticle are closed sums, so the assertions are STYLE T2's
+// sealed-sum exception.
 func (c elementOnly) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	spliced, isSpliced := c.content.(splicedSequence)
-	if !isSpliced {
-		return elementSite{}, fastdecline.UniqueHeldSequence
+	s := elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}, complex: true, uses: c.uses, wildcard: c.wildcard != nil}
+	if h, isHeld := c.content.(heldSequence); isHeld {
+		s.held = &h.heldOccurrence
 	}
-	children := make([]elementSite, len(spliced.children))
-	for i, p := range spliced.children {
+	for _, p := range c.content.particles() {
 		child, isElement := p.(elementChild)
 		if !isElement {
 			return elementSite{}, fastdecline.UniqueNestedChoice
 		}
-		s, declined := child.site()
+		below, declined := child.site()
 		if declined != 0 {
 			return elementSite{}, declined
 		}
-		children[i] = s
+		s.children = append(s.children, below)
 	}
-	return elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}, complex: true, uses: c.uses, wildcard: c.wildcard != nil, children: children}, 0
+	return s, 0
 }
 
 // reached returns, as DecodeN calls them, the function of each of c's uses'
@@ -5638,8 +5636,11 @@ func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, f
 // with its own; complex, whether its type is complex; uses, its
 // type's {attribute uses} in that order; wildcard, whether its type has an
 // {attribute wildcard}; raw, whether its content is held raw, an anyTypeChild's,
-// whose elements, at any depth, no site lists; and children, the elements its
-// particles admit, in {particles} order, each a level below it.
+// whose elements, at any depth, no site lists; held, how its struct holds the
+// occurrences of its content sequence, each child then in one of them, nil
+// where the struct holds each child itself: no element of its own, so no name
+// a path can select; and children, the elements its particles admit, in
+// {particles} order, each a level below it.
 type elementSite struct {
 	particle
 	leaf     *leafStages
@@ -5647,6 +5648,7 @@ type elementSite struct {
 	uses     []attributeUse
 	wildcard bool
 	raw      bool
+	held     *heldOccurrence
 	children []elementSite
 }
 
@@ -5656,10 +5658,11 @@ func (s elementSite) holdsRaw() bool {
 }
 
 // nodeStep is one step of the path from the value v of a document element's
-// type to the value of an element below it, as xsd_gen.go lays v out: field,
-// the field holding what the step reaches; and shape, the Shape of that field,
-// Pointer for every optional particle not repeated, a unionChild's among them,
-// whose field is a sealed interface, nil where none is.
+// type to the value of an element below it, as xsd_gen.go lays v out, to the
+// values of a particle or to the occurrences of a held content sequence:
+// field, the field holding what the step reaches; and shape, the Shape of
+// that field, Pointer for every optional particle not repeated, a unionChild's
+// among them, whose field is a sealed interface, nil where none is.
 type nodeStep struct {
 	field string
 	shape goshape.Shape
@@ -5738,8 +5741,12 @@ func selections(x icpath.Expr, s elementSite) []selected {
 }
 
 // descend appends to out what live selects at each child of s and below, each
-// reached by steps and then its own particle's step, as selections orders them.
+// reached by steps, then the step of s's held, where it has one, and then its
+// own particle's, as selections orders them.
 func descend(live icpath.Live, s elementSite, steps []nodeStep, out []selected) []selected {
+	if s.held != nil {
+		steps = append(slices.Clone(steps), s.held.step())
+	}
 	for _, c := range s.children {
 		next, sel := live.Advance(c.name)
 		path := append(slices.Clone(steps), c.step())

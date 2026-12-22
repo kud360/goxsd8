@@ -2723,6 +2723,1005 @@ func DecodeAltu(data []byte) (Altu, error) {
 	return v, nil
 }
 
+// DecodeHs is generated from element {urn:uniques}hs declared at uniques.xsd:743:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHs(data []byte) (Hs, error) {
+	var zero, v Hs
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HsSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:uniques", "hs"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:uniques", "c"):
+				particle = 0
+			case depth == 1 && particle >= 0 && admitted(n, "urn:uniques", "c"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = HsSequence{}
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				occurrence.C = s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	// unique0 holds the key-sequence of each member of the qualified node set of
+	// the unique {urn:uniques}hsU read so far: a second member of one leaves the
+	// document undecided (cvc-identity-constraint clause 4.1).
+	unique0 := map[int32]bool{}
+	for _, t1 := range v.Sequence {
+		k := int32(t1.C)
+		if unique0[k] {
+			return zero, errUndecided
+		}
+		unique0[k] = true
+	}
+	return v, nil
+}
+
+// DecodeHsf is generated from element {urn:uniques}hsf declared at uniques.xsd:755:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHsf(data []byte) (Hsf, error) {
+	var zero, v Hsf
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HsfSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:uniques", "hsf"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:uniques", "c"):
+				particle = 0
+			case depth == 1 && particle >= 0 && admitted(n, "urn:uniques", "c"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = HsfSequence{}
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				occurrence.C = s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	{
+		// A second node a {fields} member of the unique {urn:uniques}hsfU selects at
+		// one element leaves the document undecided (cvc-identity-constraint clause 3).
+		found0 := false
+		for range v.Sequence {
+			if found0 {
+				return zero, errUndecided
+			}
+			found0 = true
+		}
+	}
+	return v, nil
+}
+
+// DecodeHp is generated from element {urn:uniques}hp declared at uniques.xsd:767:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHp(data []byte) (Hp, error) {
+	var zero, v Hp
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HpSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:uniques", "hp"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:uniques", "c"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				occurrence.C = append(occurrence.C, s)
+			}
+		}
+	}
+	if particle >= 0 {
+		v.Sequence = &occurrence
+	}
+	// unique0 holds the key-sequence of each member of the qualified node set of
+	// the unique {urn:uniques}hpU read so far: a second member of one leaves the
+	// document undecided (cvc-identity-constraint clause 4.1).
+	unique0 := map[int32]bool{}
+	if v.Sequence != nil {
+		t1 := *v.Sequence
+		for _, t2 := range t1.C {
+			k := int32(t2)
+			if unique0[k] {
+				return zero, errUndecided
+			}
+			unique0[k] = true
+		}
+	}
+	return v, nil
+}
+
+// DecodeHpf is generated from element {urn:uniques}hpf declared at uniques.xsd:779:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHpf(data []byte) (Hpf, error) {
+	var zero, v Hpf
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HpfSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:uniques", "hpf"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:uniques", "c"):
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				occurrence.C = append(occurrence.C, s)
+			}
+		}
+	}
+	if particle >= 0 {
+		v.Sequence = &occurrence
+	}
+	{
+		// A second node a {fields} member of the unique {urn:uniques}hpfU selects at
+		// one element leaves the document undecided (cvc-identity-constraint clause 3).
+		found0 := false
+		if v.Sequence != nil {
+			f1 := *v.Sequence
+			for range f1.C {
+				if found0 {
+					return zero, errUndecided
+				}
+				found0 = true
+			}
+		}
+	}
+	return v, nil
+}
+
+// DecodeHab is generated from element {urn:uniques}hab declared at uniques.xsd:791:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHab(data []byte) (Hab, error) {
+	var zero, v Hab
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HabSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:uniques", "hab"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:uniques", "x"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:uniques", "a"):
+				particle = 1
+			case depth == 1 && (particle == 0 || particle == 1) && admitted(n, "urn:uniques", "b"):
+				particle = 2
+			case depth == 1 && particle >= 0 && admitted(n, "urn:uniques", "x"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = HabSequence{}
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				occurrence.X = s
+			case 1:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				occurrence.A = &s
+			case 2:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				occurrence.B = &s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	{
+		// A second node a {fields} member of the unique {urn:uniques}habU selects at
+		// one element leaves the document undecided (cvc-identity-constraint clause 3).
+		found0 := false
+		for _, f1 := range v.Sequence {
+			if f1.A != nil {
+				if found0 {
+					return zero, errUndecided
+				}
+				found0 = true
+			}
+		}
+		for _, f1 := range v.Sequence {
+			if f1.B != nil {
+				if found0 {
+					return zero, errUndecided
+				}
+				found0 = true
+			}
+		}
+	}
+	return v, nil
+}
+
+// DecodeNhs is generated from element {urn:uniques}nhs declared at uniques.xsd:805:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNhs(data []byte) (Nhs, error) {
+	var zero, v Nhs
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:uniques", "nhs"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:uniques", "n"):
+				particle = 0
+				s, ok := decodeSlicedT(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.N = append(v.N, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	// unique0 holds the key-sequence of each member of the qualified node set of
+	// the unique {urn:uniques}nhsU read so far: a second member of one leaves the
+	// document undecided (cvc-identity-constraint clause 4.1).
+	unique0 := map[int32]bool{}
+	for _, t1 := range v.N {
+		for _, t2 := range t1.Sequence {
+			k := int32(t2.C)
+			if unique0[k] {
+				return zero, errUndecided
+			}
+			unique0[k] = true
+		}
+	}
+	return v, nil
+}
+
+// DecodeNhsf is generated from element {urn:uniques}nhsf declared at uniques.xsd:817:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNhsf(data []byte) (Nhsf, error) {
+	var zero, v Nhsf
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:uniques", "nhsf"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:uniques", "n"):
+				particle = 0
+				s, ok := decodeSlicedT(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.N = append(v.N, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	// unique0 holds the key-sequence of each member of the qualified node set of
+	// the unique {urn:uniques}nhsfU read so far: a second member of one leaves the
+	// document undecided (cvc-identity-constraint clause 4.1).
+	unique0 := map[int32]bool{}
+	for _, t1 := range v.N {
+		// A second node a {fields} member of the unique {urn:uniques}nhsfU selects at
+		// one element leaves the document undecided (cvc-identity-constraint clause 3).
+		found0 := false
+		var m0 int32
+		for _, f1 := range t1.Sequence {
+			if found0 {
+				return zero, errUndecided
+			}
+			found0 = true
+			m0 = int32(f1.C)
+		}
+		if found0 {
+			k := m0
+			if unique0[k] {
+				return zero, errUndecided
+			}
+			unique0[k] = true
+		}
+	}
+	return v, nil
+}
+
+// DecodeNhp is generated from element {urn:uniques}nhp declared at uniques.xsd:829:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNhp(data []byte) (Nhp, error) {
+	var zero, v Nhp
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:uniques", "nhp"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:uniques", "n"):
+				particle = 0
+				s, ok := decodePointedT(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.N = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	// unique0 holds the key-sequence of each member of the qualified node set of
+	// the unique {urn:uniques}nhpU read so far: a second member of one leaves the
+	// document undecided (cvc-identity-constraint clause 4.1).
+	unique0 := map[int32]bool{}
+	if v.N != nil {
+		t1 := *v.N
+		if t1.Sequence != nil {
+			t2 := *t1.Sequence
+			for _, t3 := range t2.C {
+				k := int32(t3)
+				if unique0[k] {
+					return zero, errUndecided
+				}
+				unique0[k] = true
+			}
+		}
+	}
+	return v, nil
+}
+
+// DecodeNhpf is generated from element {urn:uniques}nhpf declared at uniques.xsd:841:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNhpf(data []byte) (Nhpf, error) {
+	var zero, v Nhpf
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:uniques", "nhpf"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:uniques", "n"):
+				particle = 0
+				s, ok := decodePointedOneT(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.N = append(v.N, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	// unique0 holds the key-sequence of each member of the qualified node set of
+	// the unique {urn:uniques}nhpfU read so far: a second member of one leaves the
+	// document undecided (cvc-identity-constraint clause 4.1).
+	unique0 := map[int32]bool{}
+	for _, t1 := range v.N {
+		if t1.Sequence != nil && t1.Sequence.C != nil {
+			k := int32(*t1.Sequence.C)
+			if unique0[k] {
+				return zero, errUndecided
+			}
+			unique0[k] = true
+		}
+	}
+	return v, nil
+}
+
+// DecodeGhs is generated from element {urn:uniques}ghs declared at uniques.xsd:853:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeGhs(data []byte) (Ghs, error) {
+	var zero, v Ghs
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:uniques", "ghs"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:uniques", "g"):
+				particle = 0
+				s, ok := decodeSlicedInT(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.G = append(v.G, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	// unique0 holds the key-sequence of each member of the qualified node set of
+	// the unique {urn:uniques}ghsU read so far: a second member of one leaves the
+	// document undecided (cvc-identity-constraint clause 4.1).
+	unique0 := map[int32]bool{}
+	for _, t1 := range v.G {
+		// A second node a {fields} member of the unique {urn:uniques}ghsU selects at
+		// one element leaves the document undecided (cvc-identity-constraint clause 3).
+		found0 := false
+		var m0 int32
+		for _, f2 := range t1.N.Sequence {
+			if found0 {
+				return zero, errUndecided
+			}
+			found0 = true
+			m0 = int32(f2.C)
+		}
+		if found0 {
+			k := m0
+			if unique0[k] {
+				return zero, errUndecided
+			}
+			unique0[k] = true
+		}
+	}
+	return v, nil
+}
+
+// DecodeHh is generated from element {urn:uniques}hh declared at uniques.xsd:865:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHh(data []byte) (Hh, error) {
+	var zero, v Hh
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HhSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:uniques", "hh"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:uniques", "n"):
+				particle = 0
+				s, ok := decodeSlicedT(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				occurrence.N = s
+				continue
+			case depth == 1 && particle >= 0 && admitted(n, "urn:uniques", "n"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = HhSequence{}
+				particle = 0
+				s, ok := decodeSlicedT(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				occurrence.N = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	{
+		// A second node a {fields} member of the unique {urn:uniques}hhU selects at one
+		// element leaves the document undecided (cvc-identity-constraint clause 3).
+		found0 := false
+		for _, f1 := range v.Sequence {
+			for range f1.N.Sequence {
+				if found0 {
+					return zero, errUndecided
+				}
+				found0 = true
+			}
+		}
+	}
+	return v, nil
+}
+
+// DecodeHkr is generated from element {urn:uniques}hkr declared at uniques.xsd:877:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHkr(data []byte) (Hkr, error) {
+	var zero, v Hkr
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HkrSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:uniques", "hkr"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:uniques", "c"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:uniques", "d"):
+				particle = 1
+			case depth == 1 && particle >= 0 && admitted(n, "urn:uniques", "c"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = HkrSequence{}
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				occurrence.C = s
+			case 1:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				occurrence.D = &s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	// unique0 holds the key-sequence of each member of the qualified node set of
+	// the key {urn:uniques}hkrK read so far: a second member of one leaves the
+	// document undecided (cvc-identity-constraint clause 4.2.2).
+	unique0 := map[int32]bool{}
+	for _, t1 := range v.Sequence {
+		k := int32(t1.C)
+		if unique0[k] {
+			return zero, errUndecided
+		}
+		unique0[k] = true
+	}
+	// Each member of the qualified node set of the keyref {urn:uniques}hkrR must
+	// have a key-sequence unique0 holds: one of no member of the node table of its
+	// {referenced key} leaves the document undecided (cvc-identity-constraint
+	// clause 4.3).
+	for _, t1 := range v.Sequence {
+		if t1.D != nil {
+			t2 := *t1.D
+			k := int32(t2)
+			if !unique0[k] {
+				return zero, errUndecided
+			}
+		}
+	}
+	return v, nil
+}
+
+// DecodeHkshort is generated from element {urn:uniques}hkshort declared at uniques.xsd:894:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHkshort(data []byte) (Hkshort, error) {
+	var zero, v Hkshort
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HkshortSequence
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:uniques", "hkshort"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:uniques", "c"):
+				particle = 0
+			case depth == 1 && particle >= 0 && admitted(n, "urn:uniques", "c"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = HkshortSequence{}
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				occurrence.C = s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	for range v.Sequence {
+		// An element the key {urn:uniques}hkshortK selects at which a {fields} member
+		// selects no node leaves the document undecided (cvc-identity-constraint clause
+		// 4.2.1).
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseItemT is the function an Emitter writes for string.
 func parseItemT(lexical []byte) (string, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -3730,6 +4729,241 @@ func decodeAUnion(lexical []byte) (AUnion, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
 	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// decodeSlicedT decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type SlicedT nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero SlicedT, for an element it does not
+// decide, its caller then reading r no further.
+func decodeSlicedT(r *xmltree.Reader, n *xmltree.StartElement) (SlicedT, bool) {
+	var zero, v SlicedT
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence SlicedTSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:uniques", "c"):
+				particle = 0
+			case depth == 1 && particle >= 0 && admitted(n, "urn:uniques", "c"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = SlicedTSequence{}
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.C = s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	return v, true
+}
+
+// decodePointedT decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type PointedT nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero PointedT, for an element it
+// does not decide, its caller then reading r no further.
+func decodePointedT(r *xmltree.Reader, n *xmltree.StartElement) (PointedT, bool) {
+	var zero, v PointedT
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence PointedTSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:uniques", "c"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.C = append(occurrence.C, s)
+			}
+		}
+	}
+	if particle >= 0 {
+		v.Sequence = &occurrence
+	}
+	return v, true
+}
+
+// decodePointedOneT decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type PointedOneT nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero PointedOneT, for an element
+// it does not decide, its caller then reading r no further.
+func decodePointedOneT(r *xmltree.Reader, n *xmltree.StartElement) (PointedOneT, bool) {
+	var zero, v PointedOneT
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence PointedOneTSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:uniques", "c"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:uniques", "d"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.C = &s
+			case 1:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.D = s
+			}
+		}
+	}
+	if particle >= 0 && particle < 1 {
+		return zero, false
+	}
+	if particle >= 1 {
+		v.Sequence = &occurrence
+	}
+	return v, true
+}
+
+// decodeSlicedInT decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type SlicedInT nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero SlicedInT, for an element it
+// does not decide, its caller then reading r no further.
+func decodeSlicedInT(r *xmltree.Reader, n *xmltree.StartElement) (SlicedInT, bool) {
+	var zero, v SlicedInT
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:uniques", "n"):
+				particle = 0
+				s, ok := decodeSlicedT(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.N = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
 }
 
 // errUndecided is the error of each Decode function on a document it does

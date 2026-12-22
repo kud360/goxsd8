@@ -21,8 +21,6 @@ const (
 	LengthUnparsed
 	LengthNegative
 	UniqueNestedChoiceType
-	UniqueNestedHeld
-	UniqueHeldSequence
 	UniqueNestedChoice
 	UniqueChoice
 	UniqueWildcard
@@ -225,8 +223,6 @@ var labels = [...]string{
 	LengthUnparsed:              "lengthLimitOf: a {value} that does not parse as an int",
 	LengthNegative:              "lengthLimitOf: a negative {value}",
 	UniqueNestedChoiceType:      "site: a nested type's choice content",
-	UniqueNestedHeld:            "site: a nested type's held content sequence",
-	UniqueHeldSequence:          "site: a held sequence's content",
 	UniqueNestedChoice:          "site: a content sequence's nested choice",
 	UniqueChoice:                "site: a choice's content",
 	UniqueWildcard:              "wildcardSite: a wildcard wrapper's content",
