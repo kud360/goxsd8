@@ -126,9 +126,10 @@ type Scaled interface {
 
 // LeastScaled is a [Scaled] value whose equal values (Datatypes §2.2.2) do
 // not all share its ·scale·, as precisionDecimal's do not: 1.5 = 1.50.
-// CheckFacetRestriction asks a base maxScale facet of a derived bound {value}
-// through it, and never charges that facet against a {value} that does not
-// implement it.
+// CheckFacetRestriction asks a base maxScale or totalDigits facet of a derived
+// bound {value} through it. Against a bound {value} that does not implement it, a
+// base maxScale facet is never charged, and a base totalDigits facet is charged
+// only where the {value} is not Scaled, by its own TotalDigits.
 type LeastScaled interface {
 	Scaled
 	// LeastScale returns the least ·scale· of any value equal to the receiver,
