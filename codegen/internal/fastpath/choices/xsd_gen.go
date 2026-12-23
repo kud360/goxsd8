@@ -833,6 +833,67 @@ type GrpanyA struct {
 
 func (GrpanyA) isGrpany() {}
 
+// Laxboth is generated from element {urn:choices}laxboth declared at choices.xsd:462:3.
+type Laxboth struct {
+	Choice       WildOpenChoice
+	AnyAttribute []AnyAttribute
+}
+
+// WildOpenChoice is generated from complex type {urn:choices}WildOpen declared at choices.xsd:454:3.
+type WildOpenChoice interface {
+	isWildOpenChoice()
+}
+
+// WildOpenChoiceA is generated from element {urn:choices}a declared at choices.xsd:456:7.
+type WildOpenChoiceA struct {
+	A int32
+}
+
+func (WildOpenChoiceA) isWildOpenChoice() {}
+
+// WildOpenChoiceAny is generated from complex type {urn:choices}WildOpen declared at choices.xsd:454:3.
+type WildOpenChoiceAny struct {
+	Any AnyElement
+}
+
+func (WildOpenChoiceAny) isWildOpenChoice() {}
+
+// Skipboth is generated from element {urn:choices}skipboth declared at choices.xsd:464:3.
+type Skipboth struct {
+	Choice       SkipbothChoice
+	AnyAttribute []AnyAttribute
+}
+
+// SkipbothChoice is generated from element {urn:choices}skipboth declared at choices.xsd:464:3.
+type SkipbothChoice interface {
+	isSkipbothChoice()
+}
+
+// SkipbothChoiceA is generated from element {urn:choices}a declared at choices.xsd:467:9.
+type SkipbothChoiceA struct {
+	A int32
+}
+
+func (SkipbothChoiceA) isSkipbothChoice() {}
+
+// SkipbothChoiceAny is generated from element {urn:choices}skipboth declared at choices.xsd:464:3.
+type SkipbothChoiceAny struct {
+	Any AnyElement
+}
+
+func (SkipbothChoiceAny) isSkipbothChoice() {}
+
+// Nestboth is generated from element {urn:choices}nestboth declared at choices.xsd:474:3.
+type Nestboth struct {
+	M []WildOpen
+}
+
+// WildOpen is generated from complex type {urn:choices}WildOpen declared at choices.xsd:454:3.
+type WildOpen struct {
+	Choice       WildOpenChoice
+	AnyAttribute []AnyAttribute
+}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {

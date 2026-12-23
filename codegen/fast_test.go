@@ -2353,10 +2353,10 @@ func TestAppendableBounds(t *testing.T) {
 		{"int8 127 exclusive", int8Leaf, bound{upper: true, strict: true, canonical: "127"}, true},
 		{"int8 128 exclusive", int8Leaf, bound{upper: true, strict: true, canonical: "128"}, false},
 		{"no append function", leaf{target: reflect.TypeFor[int8]()}, bound{canonical: "0"}, false},
-		{"int8 enumeration", int8Leaf, enumeration{members: []string{"-128", "0", "127"}}, true},
-		{"int8 empty enumeration", int8Leaf, enumeration{}, true},
-		{"int8 enumeration 128", int8Leaf, enumeration{members: []string{"0", "128"}}, false},
-		{"uint8 enumeration -1", uint8Leaf, enumeration{members: []string{"-1", "0"}}, false},
+		{"int8 enumeration", int8Leaf, enumeration{members: facetMembers{"-128", "0", "127"}}, true},
+		{"int8 empty enumeration", int8Leaf, enumeration{members: facetMembers{}}, true},
+		{"int8 enumeration 128", int8Leaf, enumeration{members: facetMembers{"0", "128"}}, false},
+		{"uint8 enumeration -1", uint8Leaf, enumeration{members: facetMembers{"-1", "0"}}, false},
 		{"int8 totalDigits", int8Leaf, digits{limit: 3}, false},
 	} {
 		stages, ok := appendable(leafStages{leaf: tc.l, stages: integerStages{stages: []valueStage{tc.s}}})
@@ -2388,9 +2388,9 @@ func TestAppendableBounds(t *testing.T) {
 // where an enumeration stage comes first.
 func TestChainStepsDurations(t *testing.T) {
 	stages := []durationStage{
-		mappedEnumeration{members: []string{"P1Y"}},
+		mappedEnumeration{members: facetMembers{"P1Y"}},
 		durationBound{bound{upper: true, canonical: "P2Y"}},
-		mappedEnumeration{members: []string{"P1M"}},
+		mappedEnumeration{members: facetMembers{"P1M"}},
 		durationBound{bound{canonical: "P1D"}},
 	}
 	ls := leafStages{leaf: leaf{target: reflect.TypeFor[int8]()}, stages: durationStages{stages: stages}}
@@ -2398,6 +2398,59 @@ func TestChainStepsDurations(t *testing.T) {
 	want := "then compares that value with the members of its type's enumeration facet by identity and the bounds of its type's {facets} in the order of Datatypes §3.3.6.1"
 	if !strings.HasSuffix(got, want) {
 		t.Errorf("chainSteps = %q, want it to end %q", got, want)
+	}
+}
+
+// TestEmitFastFixedMatchUnfolded pins what fixedChain does where the {value} of
+// a top-level attribute declaration's fixed {value constraint} folds to no
+// form its chain's enumeration stage admits: a lax {attribute wildcard} refuses
+// the declaration's name, f, and its type keeps its DecodeO. The first row is
+// f admitted under strict, unedited; each other row's comment names the test of
+// fixedChain, or of what it calls, whose deletion admits f.
+func TestEmitFastFixedMatchUnfolded(t *testing.T) {
+	const match, refused = `case [2]string{"", "f"}:`, `, [2]string{"", "f"}:`
+	edited := func(local string, edit func(value.Mapping) value.Mapping) value.Backend {
+		return value.Override(strict.New(), editedBackend{local, edit})
+	}
+	for _, tc := range []struct {
+		name, typ, fixed string
+		b                value.Backend
+		admitted         bool
+	}{
+		{"admitted", "xs:int", "5", strict.New(), true},
+		// ValidDefault's two: of xs:int's bounds, which fault on a value of no
+		// order, and which reject 99999999999, what the edited Parse gives for 5.
+		{"undecided", "xs:int", "5", edited("decimal", unordered), false},
+		{"decided invalid", "xs:int", "5", edited("decimal", func(m value.Mapping) value.Mapping {
+			parse := m.Parse
+			m.Parse = func(l string, ctx value.Context) (value.Value, error) {
+				if l == "5" {
+					l = "99999999999"
+				}
+				return parse(l, ctx)
+			}
+			return m
+		}), false},
+		// canonicalMember's, of no Canonical and of one that errs.
+		{"no Canonical", "xs:string", "a", edited("string", canonicalBy(nil)), false},
+		{"Canonical refuses", "xs:string", "a", edited("string", canonicalBy(func(value.Value) (string, error) { return "", errors.New("refused") })), false},
+		// enumerationForms', of a form no canonical integer or decimal, and of
+		// one the type's own mapping does not parse back.
+		{"no canonical integer", "xs:int", "1", edited("decimal", leadingZero(t)), false},
+		{"no canonical decimal", "xs:decimal", "1.5", edited("decimal", leadingZero(t)), false},
+		{"form unparsed", "xs:double", "1.50", edited("double", refusing("1.5E0")), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:attribute name="f" type="`+tc.typ+`" fixed="`+tc.fixed+`"/>`+emptyDecl(`<xs:anyAttribute processContents="lax"/>`)+`</xs:schema>`)
+			src := string(fastSource(t, schema, tc.b))
+			assertLines(t, fastFileName, src, []string{"func DecodeO(data []byte) (O, error) {"}, nil)
+			if got := strings.Contains(src, match); got != tc.admitted {
+				t.Errorf("a match's case for f rendered: %t, want %t:\n%s", got, tc.admitted, src)
+			}
+			if got := strings.Contains(src, refused); got == tc.admitted {
+				t.Errorf("f among the refused names: %t, want %t:\n%s", got, !tc.admitted, src)
+			}
+		})
 	}
 }
 

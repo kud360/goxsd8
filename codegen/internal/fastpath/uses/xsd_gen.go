@@ -35,10 +35,43 @@ type Wild struct {
 	AnyAttribute []AnyAttribute
 }
 
-// LaxWild is generated from element {urn:uses}laxWild declared at uses.xsd:48:3.
+// LaxWild is generated from element {urn:uses}laxWild declared at uses.xsd:52:3.
 type LaxWild struct {
 	A            []string
 	AnyAttribute []AnyAttribute
+}
+
+// LaxNest is generated from element {urn:uses}laxNest declared at uses.xsd:66:3.
+type LaxNest struct {
+	C            []LaxCell
+	AnyAttribute []AnyAttribute
+}
+
+// LaxCell is generated from complex type {urn:uses}LaxCell declared at uses.xsd:60:3.
+type LaxCell struct {
+	AnyAttribute []AnyAttribute
+}
+
+// StrictNest is generated from element {urn:uses}strictNest declared at uses.xsd:74:3.
+type StrictNest struct {
+	C            []StrictCell
+	AnyAttribute []AnyAttribute
+}
+
+// StrictCell is generated from complex type {urn:uses}StrictCell declared at uses.xsd:63:3.
+type StrictCell struct {
+	AnyAttribute []AnyAttribute
+}
+
+// LaxHeld is generated from element {urn:uses}laxHeld declared at uses.xsd:82:3.
+type LaxHeld struct {
+	Sequence     []LaxHeldSequence
+	AnyAttribute []AnyAttribute
+}
+
+// LaxHeldSequence is generated from element {urn:uses}laxHeld declared at uses.xsd:82:3.
+type LaxHeldSequence struct {
+	A string
 }
 
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.

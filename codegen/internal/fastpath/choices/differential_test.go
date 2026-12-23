@@ -294,9 +294,10 @@ const skippedValid, skippedInvalid = 3, 3
 // matchedRows are the attributes of the documents of matched, optw and manyw,
 // whose optional use k is of xs:int and whose {attribute wildcard} is any,
 // strict of matched and lax of the others, and names the declared matches
-// mark, of xs:int, and when, of xs:date, whose datatype struct xsd_gen.go
-// declares none of. Each guard row's mutations are of each of DecodeMatched,
-// DecodeOptw and DecodeManyw.
+// mark, of xs:int, when, of xs:date, whose datatype struct xsd_gen.go
+// declares none of, id, of xs:ID, idr, of xs:IDREF, and fix, of a fixed 5,
+// which eitherwRows and laxbothRows test. Each guard row's mutations are of
+// each of DecodeMatched, DecodeOptw and DecodeManyw.
 var matchedRows = []contentRow{
 	{``, ""},
 	// The declared match, held raw, never as the value it maps to: dropping
@@ -317,10 +318,15 @@ var matchedRows = []contentRow{
 	// default case's append decides this row to one.
 	{` k="5" x="1"`, ""},
 	{` k="x"`, "cvc-attribute"},
+	// An xs:IDREF match of an xs:ID one, and of none (cvc-id clause 1):
+	// dropping matchedIDs from the closure identified leaves the first
+	// undecided, and dropping the test of matchedIDREFs decides the second.
+	{` c:id="a" c:idr="a" xmlns:c="urn:choices"`, ""},
+	{` c:idr="b" xmlns:c="urn:choices"`, "cvc-id"},
 }
 
 // matchedValid and matchedInvalid are matchedRows' valid and invalid rows.
-const matchedValid, matchedInvalid = 4, 3
+const matchedValid, matchedInvalid = 5, 4
 
 // bagwRows are bagw's contents, open? opens? mid?, open of the nested type
 // Open, a choice of a, an xs:string, and b, an xs:int, under matchedRows' use
@@ -351,10 +357,14 @@ var bagwRows = []contentRow{
 	{`<opens k="5" x="1"><a>s</a><b>1</b></opens>`, ""},
 	{`<opens c:mark="x" xmlns:c="urn:choices"><a>s</a></opens>`, "cvc-attribute"},
 	{`<open x="1"/>`, "cvc-complex-content"},
+	// The nested matches of xs:ID, whose DecodeN joins none: two elements
+	// bound by one ID (cvc-id clause 2). Deleting decodeOpen's refusal of
+	// c:id, so that its default case holds it, decides it.
+	{`<open c:id="a" xmlns:c="urn:choices"><a>s</a></open><mid><open c:id="a" xmlns:c="urn:choices"><a>s</a></open></mid>`, "cvc-id"},
 }
 
 // bagwValid and bagwInvalid are bagwRows' valid and invalid contents.
-const bagwValid, bagwInvalid = 5, 5
+const bagwValid, bagwInvalid = 5, 6
 
 // eitherwRows are eitherw's contents, open | opens, bagwRows' nested types
 // each the alternative of a choice.
@@ -366,10 +376,18 @@ var eitherwRows = []contentRow{
 	// value codec.Decode's differs from.
 	{`<opens c:mark="5" xmlns:c="urn:choices"><b>1</b><a>s</a></opens>`, ""},
 	{`<open c:mark="x" xmlns:c="urn:choices"><a>s</a></open>`, "cvc-attribute"},
+	// The match of a fixed 5 (cvc-attribute clause 4), on each nested type:
+	// refusing its name leaves the first and the third undecided, and dropping
+	// its comparison from the function each calls decides the second and the
+	// fourth.
+	{`<open c:fix=" 05" xmlns:c="urn:choices"><a>s</a></open>`, ""},
+	{`<open c:fix="6" xmlns:c="urn:choices"><a>s</a></open>`, "cvc-attribute"},
+	{`<opens c:fix=" 05" xmlns:c="urn:choices"><a>s</a></opens>`, ""},
+	{`<opens c:fix="6" xmlns:c="urn:choices"><a>s</a></opens>`, "cvc-attribute"},
 }
 
 // eitherwValid and eitherwInvalid are eitherwRows' valid and invalid contents.
-const eitherwValid, eitherwInvalid = 2, 1
+const eitherwValid, eitherwInvalid = 4, 3
 
 // anyfirstRows are anyfirst's contents, one lax wildcard | a, a of xs:int. Each
 // row below of a wildcard alternative names the mutation of codegen's fast.go,
@@ -602,6 +620,55 @@ var grpanyRows = []contentRow{
 	{`<num>1</num>`, "cvc-complex-content"},
 }
 
+// laxbothRows are laxboth's documents, as bothOf reads a row: a | one lax
+// wildcard child, a of xs:int, under a lax {attribute wildcard} whose declared
+// matches are matchedRows'.
+var laxbothRows = []contentRow{
+	// The attributes' matches beside a child the wildcard alternative takes, a
+	// match of it and one held raw: refusing the name of a match of role xs:ID
+	// leaves these three undecided, and of a fixed one the second.
+	{` c:id="a" c:idr="a"><num>1</num>`, ""},
+	{` c:id="a" c:idr=" a" c:fix=" 05"><b k="1">t</b>`, ""},
+	{` c:id="a"><a>1</a>`, ""},
+	// cvc-id clause 1 and cvc-attribute clause 4 under such a child: passing
+	// choiceEntry's idrefTest no wildcard decides the first, and dropping the
+	// comparison from fixedChain the second.
+	{` c:idr="b"><num>1</num>`, "cvc-id"},
+	{` c:fix="6"><b/>`, "cvc-attribute"},
+	// An ID on the raw child too, two elements bound by one (cvc-id clause 2):
+	// rawContentOf rendering no laxAttributeTest decides it.
+	{` c:id="a"><b c:id="a"/>`, "cvc-id"},
+}
+
+// laxbothHeld are laxboth's documents codec.Decode decodes and DecodeLaxboth
+// leaves undecided: an IDREF bound by the raw child's ID, and by the child nid,
+// of xs:ID.
+var laxbothHeld = []string{` c:idr="a"><b c:id="a"/>`, ` c:idr="a"><nid>a</nid>`}
+
+// skipbothRows are skipboth's documents, laxboth's but for a skip wildcard
+// child and a strict {attribute wildcard}.
+var skipbothRows = []contentRow{
+	{` c:id="a" c:idr="a" c:fix=" 05"><b/>`, ""},
+	// The child's c:id is unassessed (cvc-assess-elt clause 2), so it repeats no
+	// ID, and in the next binds none.
+	{` c:id="a"><b c:id="a"/>`, ""},
+	{` c:idr="a"><b c:id="a"/>`, "cvc-id"},
+	{` c:fix="6"><b/>`, "cvc-attribute"},
+}
+
+// nestbothRows are nestboth's documents, one or more m, each of laxboth's type.
+var nestbothRows = []contentRow{
+	{`><m c:fix=" 05"><num>1</num></m><m><b/></m>`, ""},
+	{`><m c:fix="6"><b/></m>`, "cvc-attribute"},
+	{`><m c:id="a"><b/></m><m c:id="a"><num>1</num></m>`, "cvc-id"},
+	{`><m c:idr="a"><b/></m>`, "cvc-id"},
+}
+
+// nestbothHeld are nestboth's documents codec.Decode decodes and DecodeNestboth
+// leaves undecided: a nested type's match of role xs:ID, whose name
+// attributeMatchOf refuses.
+var nestbothHeld = []string{`><m c:id="a"><b/></m>`}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -687,6 +754,16 @@ func wildOf[T any](local string, decode func([]byte) (T, error), branches []code
 	return e
 }
 
+// bothOf is wildOf's entry but for its rows and held, each the rest of the
+// document element's start tag, which binds the prefix c too, and its content.
+func bothOf[T any](local string, decode func([]byte) (T, error), branches codec.Option, rows []contentRow, valid, invalid int, held ...string) entry {
+	e := checkedOf(local, decode, []codec.Option{branches}, rows, valid, invalid, func(row string) []byte {
+		return []byte(`<` + local + ` xmlns="urn:choices" xmlns:c="urn:choices"` + row + `</` + local + `>`)
+	})
+	e.held = held
+	return e
+}
+
 // entries are the entries of choice content, in choices.xsd's order.
 var entries = []entry{
 	entryOf("pick", "", DecodePick, codec.WithBranches[Pick](PickA2{}, PickB{}, PickN{}), pickRows, pickValid, pickInvalid),
@@ -725,6 +802,9 @@ var entries = []entry{
 	wildOf("refany", DecodeRefany, []codec.Option{codec.WithBranches[Refany](RefanySh{}, RefanyAny{}), codec.WithBranches[ShSubstitutionGroup](ShSubstitutionGroupSh{}, ShSubstitutionGroupSm{})}, refanyRows, 3, 2),
 	wildOf("optany", DecodeOptany, []codec.Option{codec.WithBranches[OptanyChoice](OptanyChoiceA{}, OptanyChoiceAny{})}, optanyRows, 4, 1),
 	wildOf("grpany", DecodeGrpany, []codec.Option{codec.WithBranches[Grpany](GrpanyAny{}, GrpanyA{})}, grpanyRows, 2, 1),
+	bothOf("laxboth", DecodeLaxboth, codec.WithBranches[WildOpenChoice](WildOpenChoiceA{}, WildOpenChoiceAny{}), laxbothRows, 3, 3, laxbothHeld...),
+	bothOf("skipboth", DecodeSkipboth, codec.WithBranches[SkipbothChoice](SkipbothChoiceA{}, SkipbothChoiceAny{}), skipbothRows, 2, 2),
+	bothOf("nestboth", DecodeNestboth, codec.WithBranches[WildOpenChoice](WildOpenChoiceA{}, WildOpenChoiceAny{}), nestbothRows, 1, 3, nestbothHeld...),
 }
 
 // wildFirst is the option of the sealed interface the type WildFirst is.
