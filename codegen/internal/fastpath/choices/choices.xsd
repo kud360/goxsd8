@@ -479,6 +479,20 @@
     </xs:complexType>
   </xs:element>
 
+  <!-- chained holds a choice occurring at most twice of one or two a, which "#
+       Particles" flattens, under linked's attribute uses and a lax {attribute
+       wildcard}. -->
+  <xs:element name="chained">
+    <xs:complexType>
+      <xs:choice maxOccurs="2">
+        <xs:element name="a" type="xs:string" maxOccurs="2"/>
+      </xs:choice>
+      <xs:attribute name="id" type="xs:ID"/>
+      <xs:attribute name="to" type="xs:IDREF"/>
+      <xs:anyAttribute processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
+
   <!-- when, of xs:date, whose datatype struct no field of a type here holds. -->
   <xs:attribute name="when" type="xs:date"/>
   <!-- id, of xs:ID, idr, of xs:IDREF, and fix, of a fixed {value constraint}. -->

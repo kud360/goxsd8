@@ -669,6 +669,21 @@ var nestbothRows = []contentRow{
 // attributeMatchOf refuses.
 var nestbothHeld = []string{`><m c:id="a"><b/></m>`}
 
+// chainedRows are the attributes of the documents of chained: its uses id, of
+// xs:ID, and to, of xs:IDREF, and c:id and c:idr, declared matches of its
+// {attribute wildcard} of the same types. Dropping flattenedEntry's idrefTest
+// decides each rejected row.
+var chainedRows = []contentRow{
+	{` id="x" to="x"`, ""},
+	{` to="x" c:id="x" xmlns:c="urn:choices"`, ""},
+	{` id="x" c:idr="x" xmlns:c="urn:choices"`, ""},
+	{` id="x" to="y"`, "cvc-id"},
+	{` id="x" c:idr="y" xmlns:c="urn:choices"`, "cvc-id"},
+}
+
+// chainedValid and chainedInvalid are chainedRows' valid and invalid rows.
+const chainedValid, chainedInvalid = 3, 2
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -805,6 +820,7 @@ var entries = []entry{
 	bothOf("laxboth", DecodeLaxboth, codec.WithBranches[WildOpenChoice](WildOpenChoiceA{}, WildOpenChoiceAny{}), laxbothRows, 3, 3, laxbothHeld...),
 	bothOf("skipboth", DecodeSkipboth, codec.WithBranches[SkipbothChoice](SkipbothChoiceA{}, SkipbothChoiceAny{}), skipbothRows, 2, 2),
 	bothOf("nestboth", DecodeNestboth, codec.WithBranches[WildOpenChoice](WildOpenChoiceA{}, WildOpenChoiceAny{}), nestbothRows, 1, 3, nestbothHeld...),
+	carriedOf("chained", `<a/><a/>`, DecodeChained, codec.WithBranches[ChainedChoice](ChainedChoiceA{}), chainedRows, chainedValid, chainedInvalid),
 }
 
 // wildFirst is the option of the sealed interface the type WildFirst is.

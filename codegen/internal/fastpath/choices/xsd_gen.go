@@ -894,6 +894,26 @@ type WildOpen struct {
 	AnyAttribute []AnyAttribute
 }
 
+// Chained is generated from element {urn:choices}chained declared at choices.xsd:485:3.
+type Chained struct {
+	Choice       []ChainedChoice
+	Id           *string
+	To           *string
+	AnyAttribute []AnyAttribute
+}
+
+// ChainedChoice is generated from element {urn:choices}chained declared at choices.xsd:485:3.
+type ChainedChoice interface {
+	isChainedChoice()
+}
+
+// ChainedChoiceA is generated from element {urn:choices}a declared at choices.xsd:488:9.
+type ChainedChoiceA struct {
+	A string
+}
+
+func (ChainedChoiceA) isChainedChoice() {}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {
