@@ -37,7 +37,6 @@ const (
 	RootID
 	RootIDREF
 	AbstractDeclaration
-	Nillable
 	ValueConstraint
 	TypeTable
 	AbstractType
@@ -45,6 +44,7 @@ const (
 	UniqueRawContent
 	UniqueSelectorUncompiled
 	UniqueFieldUncompiled
+	UniqueKeyNillable
 	UniqueKeyHeldShort
 	UniqueMemberTypes
 	KeyrefMemberTypes
@@ -106,6 +106,8 @@ const (
 	ElementOnlyHeldChoice
 	ElementOnlyHeldID
 	ElementOnlyHeldIDREF
+	NillableChildID
+	NillableChildIDREF
 	AlternativeNoMatch
 	NestedContentAll
 	NestedContentChoice
@@ -134,6 +136,7 @@ const (
 	ChoiceContentFlattened
 	ParticleDuplicateName
 	ParticleIdentityConstraints
+	SumMemberNillable
 	ChoiceBranchID
 	ChoiceBranchIDREF
 	Assertions
@@ -239,7 +242,6 @@ var labels = [...]string{
 	RootID:                      "fastFunction: an atomic root of role xs:ID",
 	RootIDREF:                   "fastFunction: an atomic root of role xs:IDREF",
 	AbstractDeclaration:         "admissible: {abstract} true",
-	Nillable:                    "admissible: {nillable} true",
 	ValueConstraint:             "admissible: a {value constraint}",
 	TypeTable:                   "admissible: a {type table}",
 	AbstractType:                "admissible: a complex type with {abstract} true",
@@ -247,6 +249,7 @@ var labels = [...]string{
 	UniqueRawContent:            "uniqueStageOf: content holding an element of xs:anyType itself",
 	UniqueSelectorUncompiled:    "uniqueStageOf: a {selector} icpath does not compile",
 	UniqueFieldUncompiled:       "uniqueStageOf: a {fields} member icpath does not compile",
+	UniqueKeyNillable:           "uniqueStageOf: a key's {fields} member selecting an element with {nillable} true",
 	UniqueKeyHeldShort:          "uniqueStageOf: an element a key's {selector} selects in every document, at which a {fields} member selects no node",
 	UniqueMemberTypes:           "uniqueStageOf: a {fields} member selecting nodes not all of one leaf type",
 	KeyrefMemberTypes:           "uniqueStageOf: a keyref {fields} member selecting a node whose leaf type is not its {referenced key}'s member's",
@@ -308,6 +311,8 @@ var labels = [...]string{
 	ElementOnlyHeldChoice:       "elementOnlyOf: a held sequence's nested choice",
 	ElementOnlyHeldID:           "elementOnlyOf: a held sequence's or all's child of role xs:ID",
 	ElementOnlyHeldIDREF:        "elementOnlyOf: a held sequence's or all's child of role xs:IDREF",
+	NillableChildID:             "nillableChildOf: a nillable child of role xs:ID",
+	NillableChildIDREF:          "nillableChildOf: a nillable child of role xs:IDREF",
 	AlternativeNoMatch:          "wildcardChildOf: a choice alternative's strict or lax wildcard with no match",
 	NestedContentAll:            "nestedChildOf: a content particle whose term is an all",
 	NestedContentChoice:         "nestedChildOf: a content sequence's nested choice",
@@ -336,6 +341,7 @@ var labels = [...]string{
 	ChoiceContentFlattened:      "choiceOf: a flattened content particle",
 	ParticleDuplicateName:       "particleTerms: two particles of one expanded name",
 	ParticleIdentityConstraints: "particleTerms: a declaration with identity-constraint definitions",
+	SumMemberNillable:           "particleTerms: a substitution group's member with {nillable} true",
 	ChoiceBranchID:              "branchesOf: an alternative of role xs:ID",
 	ChoiceBranchIDREF:           "branchesOf: an alternative of role xs:IDREF",
 	Assertions:                  "attributeUsesOf: {assertions}",

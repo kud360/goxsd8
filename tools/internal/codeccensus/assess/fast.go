@@ -41,20 +41,21 @@ type FastSummary struct {
 	NoEntryLeaves []Tally
 	// Punted holds one Tally per declaration shape of the cases whose
 	// Decode<N> returned an error that errors.Is reports as
-	// errors.ErrUnsupported, with the zero N, in the order the cases first
-	// met each.
+	// errors.ErrUnsupported, with the zero value of the type it returns,
+	// in the order the cases first met each.
 	Punted []Tally
 	// Unequal holds the cases whose Decode<N> returned no error and a value
 	// deepequal.Equal does not report equal to codec.Decode's.
 	Unequal []string
 	// Failed holds the cases whose Decode<N> panicked, or returned an error
 	// errors.Is does not report as errors.ErrUnsupported, or one it does
-	// beside a value other than the zero N: codec.Decode decoded each.
+	// beside a value other than that zero one: codec.Decode decoded each.
 	Failed []string
 }
 
 // FastCodecFor returns [CodecFor]'s Codec of T under bound, which also calls
-// entry, the generated Decode<N> whose N is T, on a case's instance.
+// entry, a generated Decode<N>, on a case's instance: T is N, or, of a
+// nillable declaration, the package's Nillable over it.
 func FastCodecFor[T any](entry func(data []byte) (T, error), bound ...codec.Option) Codec {
 	k := CodecFor[T](bound...)
 	k.fast = func(data []byte) (any, error) { return entry(data) }
@@ -138,25 +139,25 @@ const (
 	fastEqual fastOutcome = iota + 1
 	// fastNoEntry: the Codec carries no Decode<N>.
 	fastNoEntry
-	// fastPunted: an error wrapping errors.ErrUnsupported, with the zero N.
+	// fastPunted: an error wrapping errors.ErrUnsupported, with the zero T.
 	fastPunted
 	// fastUnequal: no error, and a value unequal to codec's.
 	fastUnequal
 	// fastFailed: a panic, any other error, or an errors.ErrUnsupported
-	// beside a value other than the zero N.
+	// beside a value other than the zero T.
 	fastFailed
 )
 
 // fastOutcomeOf classifies k's Decode<N> on data against v, the *T k's
-// decode returned for data. The equality is deepequal.Equal of the N
+// decode returned for data. The equality is deepequal.Equal of the T
 // Decode<N> returns and *v, as its package doc states it, and not the round
-// trip's same. It differs from a fast golden's differential
-// (checkEntry) in that v comes from codec.Decode under k's bound options and
-// codec.WithURI, where checkEntry calls codec.Decode with the options
-// codegen's doc "# The Emitter seam" states the entry's agreement under,
-// which pass no codec.WithURI. A punt is checked to come with the zero N, by
-// isZero, as that section requires; that its error wraps
-// errors.ErrUnsupported "and nothing else" is not checked.
+// trip's same. It differs from a fast golden's differential (checkEntry) in
+// that v comes from codec.Decode under k's bound options and codec.WithURI,
+// where checkEntry calls codec.Decode with the options codegen's doc "# The
+// Emitter seam" states the entry's agreement under, which pass no
+// codec.WithURI. A punt is checked to come with the zero T, by isZero, as
+// that section requires; that its error wraps errors.ErrUnsupported "and
+// nothing else" is not checked.
 func fastOutcomeOf(k Codec, data []byte, v any) fastOutcome {
 	if k.fast == nil {
 		return fastNoEntry
@@ -190,8 +191,8 @@ func callFast(fast func([]byte) (any, error), data []byte) (v any, err error, pa
 	return v, err, false
 }
 
-// isZero reports whether v, an N boxed as an any, is N's zero value, as
-// deepequal.Equal compares them; an N that is an interface type boxes its
+// isZero reports whether v, a T boxed as an any, is T's zero value, as
+// deepequal.Equal compares them; a T that is an interface type boxes its
 // zero value as nil.
 func isZero(v any) bool {
 	rv := reflect.ValueOf(v)

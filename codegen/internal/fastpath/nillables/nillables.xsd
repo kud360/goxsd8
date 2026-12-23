@@ -1,0 +1,258 @@
+<?xml version="1.0"?>
+<!-- The nillable golden of the fast path: element declarations with {nillable}
+     true as document elements and as particles, whose values are Nillable. The
+     elements nillable, nilled and content take the names Nillable, Nilled and
+     Content the family is claimed under, so that it and its arms carry
+     suffixes no source spells. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="urn:nillables" targetNamespace="urn:nillables" elementFormDefault="qualified">
+  <xs:attribute name="gid" type="xs:ID"/>
+  <xs:attribute name="gref" type="xs:IDREF"/>
+  <!-- A simple root, which wrap's wildcard matches and fields' ref names. -->
+  <xs:element name="nillable" type="xs:int" nillable="true"/>
+  <!-- A required particle and one of {min occurs} 2, a required and an optional use. -->
+  <xs:element name="nilled" nillable="true">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:int" minOccurs="2" maxOccurs="3"/>
+      </xs:sequence>
+      <xs:attribute name="k" type="xs:int" use="required"/>
+      <xs:attribute name="d" type="xs:date"/>
+    </xs:complexType>
+  </xs:element>
+  <!-- A choice the walk emits as its sealed interface. -->
+  <xs:element name="content" type="bare" nillable="true"/>
+  <xs:complexType name="bare">
+    <xs:choice>
+      <xs:element name="x" type="xs:string"/>
+      <xs:element name="y" type="xs:int"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="listed" nillable="true">
+    <xs:simpleType><xs:list itemType="xs:int"/></xs:simpleType>
+  </xs:element>
+  <xs:element name="either" nillable="true">
+    <xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>
+  </xs:element>
+  <xs:element name="entity" type="xs:ENTITY" nillable="true"/>
+  <xs:element name="qname" type="xs:QName" nillable="true"/>
+  <xs:element name="everything" nillable="true">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:int" nillable="true"/>
+      </xs:all>
+      <xs:attribute name="k" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="empty" nillable="true">
+    <xs:complexType>
+      <xs:attribute name="id" type="xs:ID"/>
+      <xs:attribute name="ref" type="xs:IDREF"/>
+      <xs:anyAttribute processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="held" nillable="true">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:int" nillable="true" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="pick" nillable="true">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:int" nillable="true" maxOccurs="2"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:choice>
+      <xs:attribute name="k" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  <!-- A wildcard wrapper, itself nillable, each match held raw. -->
+  <xs:element name="wrap" nillable="true">
+    <xs:complexType>
+      <xs:sequence><xs:any namespace="##targetNamespace" processContents="strict"/></xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- A nillable particle of each content and occurrence. -->
+  <xs:complexType name="priced">
+    <xs:sequence><xs:element name="v" type="xs:decimal"/></xs:sequence>
+    <xs:attribute name="cur" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:element name="fields">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="req" type="xs:int" nillable="true"/>
+        <xs:element name="opt" type="xs:string" nillable="true" minOccurs="0"/>
+        <xs:element name="rep" type="xs:int" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element ref="nillable" minOccurs="0"/>
+        <xs:element name="day" type="xs:date" nillable="true" minOccurs="0"/>
+        <xs:element name="price" type="priced" nillable="true" minOccurs="0"/>
+        <xs:element name="either" nillable="true" minOccurs="0">
+          <xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>
+        </xs:element>
+        <xs:element name="bare" type="bare" nillable="true" minOccurs="0"/>
+        <xs:element name="none" nillable="true" minOccurs="0"><xs:complexType/></xs:element>
+        <xs:element name="qname" type="xs:QName" nillable="true" minOccurs="0"/>
+        <xs:element name="entity" type="xs:ENTITY" nillable="true" minOccurs="0"/>
+        <xs:element name="any" type="xs:anyType" nillable="true" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- A nillable alternative of a content choice and of a nested one. -->
+  <xs:element name="alternative">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:int" nillable="true"/>
+        <xs:element name="b" type="priced" nillable="true"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="slot">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="z" type="xs:int"/>
+        <xs:choice>
+          <xs:element name="a" type="xs:int" nillable="true"/>
+          <xs:element name="b" type="xs:string"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- One type with an {attribute wildcard}, of a nillable and of a plain child. -->
+  <xs:complexType name="open">
+    <xs:sequence><xs:element name="v" type="xs:int" minOccurs="0"/></xs:sequence>
+    <xs:anyAttribute processContents="lax"/>
+  </xs:complexType>
+  <xs:element name="shared">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="open" nillable="true" minOccurs="0"/>
+        <xs:element name="p" type="open" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- A nillable particle at each nested level, an xs:anyType child and a
+       wildcard alternative below one. -->
+  <xs:complexType name="inner">
+    <xs:sequence><xs:element name="v" type="xs:int" nillable="true"/><xs:element name="raw" type="xs:anyType" minOccurs="0"/></xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="outer">
+    <xs:sequence><xs:element name="i" type="inner" nillable="true"/></xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="wild">
+    <xs:choice><xs:element name="w" type="xs:int"/><xs:any namespace="##targetNamespace" processContents="strict"/></xs:choice>
+  </xs:complexType>
+  <xs:element name="deep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="o" type="outer" nillable="true"/>
+        <xs:element name="w" type="wild" nillable="true" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- Identity constraints over nillable elements. -->
+  <xs:element name="uc">
+    <xs:complexType>
+      <xs:sequence><xs:element name="c" type="xs:string" nillable="true" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+    </xs:complexType>
+    <xs:unique name="ucU"><xs:selector xpath="c" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="."/></xs:unique>
+  </xs:element>
+  <xs:complexType name="two">
+    <xs:sequence>
+      <xs:element name="c" type="xs:int" nillable="true" minOccurs="0"/>
+      <xs:element name="d" type="xs:int" nillable="true" minOccurs="0"/>
+      <xs:element name="e" type="xs:int" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="un">
+    <xs:complexType>
+      <xs:sequence><xs:element name="p" type="two" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+    </xs:complexType>
+    <xs:unique name="unU"><xs:selector xpath="p" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="c|d|e" xpathDefaultNamespace="##targetNamespace"/></xs:unique>
+  </xs:element>
+  <xs:element name="us">
+    <xs:complexType>
+      <xs:sequence><xs:element name="p" type="two" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+    </xs:complexType>
+    <xs:unique name="usU"><xs:selector xpath="p" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="c" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="e" xpathDefaultNamespace="##targetNamespace"/></xs:unique>
+  </xs:element>
+  <xs:element name="un1">
+    <xs:complexType>
+      <xs:sequence><xs:element name="c" type="xs:int" nillable="true" minOccurs="0"/><xs:element name="d" type="xs:string" nillable="true" minOccurs="0"/></xs:sequence>
+    </xs:complexType>
+    <xs:unique name="un1U"><xs:selector xpath="."/><xs:field xpath="c|d" xpathDefaultNamespace="##targetNamespace"/></xs:unique>
+  </xs:element>
+  <xs:complexType name="keyed">
+    <xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence>
+    <xs:attribute name="k" type="xs:int"/>
+    <xs:attribute name="r" type="xs:int" use="required"/>
+  </xs:complexType>
+  <xs:element name="ua">
+    <xs:complexType>
+      <xs:sequence><xs:element name="p" type="keyed" nillable="true" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+    </xs:complexType>
+    <xs:unique name="uaK"><xs:selector xpath="p" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="@k"/></xs:unique>
+    <xs:key name="uaR"><xs:selector xpath="p" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="@r"/></xs:key>
+  </xs:element>
+  <xs:element name="ub">
+    <xs:complexType>
+      <xs:sequence><xs:element name="p" type="keyed" nillable="true" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+    </xs:complexType>
+    <xs:unique name="ubU"><xs:selector xpath="p" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="@k|@r"/></xs:unique>
+  </xs:element>
+  <!-- Paths through a nillable element: ut's selector, uf's field, and kroot's
+       and uroot's document element. -->
+  <xs:element name="ut">
+    <xs:complexType>
+      <xs:sequence><xs:element name="p" type="keyed" nillable="true" minOccurs="0" maxOccurs="unbounded"/><xs:element name="q" type="keyed" nillable="true" minOccurs="0"/></xs:sequence>
+    </xs:complexType>
+    <xs:unique name="utU"><xs:selector xpath="p/v|q/v" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="."/></xs:unique>
+  </xs:element>
+  <xs:element name="uf">
+    <xs:complexType>
+      <xs:sequence><xs:element name="p" type="keyed" nillable="true" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+    </xs:complexType>
+    <xs:unique name="ufU"><xs:selector xpath="p" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="v" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="@r"/></xs:unique>
+  </xs:element>
+  <xs:element name="kroot" nillable="true">
+    <xs:complexType>
+      <xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence>
+      <xs:attribute name="k" type="xs:int"/>
+    </xs:complexType>
+    <xs:key name="krootK"><xs:selector xpath="."/><xs:field xpath="v" xpathDefaultNamespace="##targetNamespace"/></xs:key>
+  </xs:element>
+  <xs:element name="krootk" nillable="true">
+    <xs:complexType>
+      <xs:sequence><xs:element name="v" type="xs:int"/></xs:sequence>
+      <xs:attribute name="k" type="xs:int"/>
+    </xs:complexType>
+    <xs:key name="krootkK"><xs:selector xpath="."/><xs:field xpath="@k"/></xs:key>
+  </xs:element>
+  <xs:element name="uroot" nillable="true">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded"><xs:element name="c" type="xs:int" nillable="true"/><xs:element name="d" type="xs:int" minOccurs="0"/></xs:sequence>
+    </xs:complexType>
+    <xs:unique name="urootU"><xs:selector xpath="c|d" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="."/></xs:unique>
+  </xs:element>
+  <xs:element name="uempty" nillable="true">
+    <xs:complexType><xs:attribute name="a" type="xs:int"/><xs:attribute name="b" type="xs:int"/></xs:complexType>
+    <xs:unique name="uemptyU"><xs:selector xpath="."/><xs:field xpath="@a|@b"/></xs:unique>
+  </xs:element>
+  <!-- A keyref over a nillable field, to a unique over one. -->
+  <xs:element name="kr">
+    <xs:complexType>
+      <xs:sequence><xs:element name="a" type="xs:string" nillable="true" minOccurs="0" maxOccurs="unbounded"/><xs:element name="b" type="xs:string" nillable="true" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+    </xs:complexType>
+    <xs:unique name="krU"><xs:selector xpath="a" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="."/></xs:unique>
+    <xs:keyref name="krR" refer="krU"><xs:selector xpath="b" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="."/></xs:keyref>
+  </xs:element>
+  <!-- Substitution group whose member of xs:anyType is nillable, which holds no
+       Nillable. -->
+  <xs:element name="head" type="xs:anyType"/>
+  <xs:element name="member" type="xs:anyType" substitutionGroup="head" nillable="true"/>
+  <xs:element name="sum">
+    <xs:complexType><xs:sequence><xs:element ref="head" maxOccurs="2"/></xs:sequence></xs:complexType>
+  </xs:element>
+</xs:schema>
