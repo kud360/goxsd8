@@ -73,6 +73,7 @@ var fastGoldens = []struct {
 	{"specials", filepath.Join("internal", "fastpath", "specials"), strict.New()},
 	{"precisions", filepath.Join("internal", "fastpath", "precisions"), strict.New()},
 	{"substitutions", filepath.Join("internal", "fastpath", "substitutions"), strict.New()},
+	{"alls", filepath.Join("internal", "fastpath", "alls"), strict.New()},
 }
 
 // faultingBoolFunction is the bool function of faultingBool's Emitter: a
@@ -1165,7 +1166,7 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 // whose loop writes every value its field holds with no test of their count. A
 // child of xs:int beside an attribute of a union type, whose field holds no one
 // leaf's value, gets no AppendO, though the union's each basic member is
-// appendable.
+// appendable. An all of order.xsd's one child gets a DecodeO and no AppendO.
 func TestEmitFastAppendGates(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
@@ -1214,6 +1215,7 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"special child", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:anySimpleType" maxOccurs="unbounded"/>`, attribute), "O", strict.New(), true},
 		{"special attribute", readmeLayout, elementOnlyDecl("", child, `<xs:attribute name="k"/>`), "O", strict.New(), true},
 		{"held sequence", readmeLayout, `<xs:element name="o"><xs:complexType><xs:sequence minOccurs="0">` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, "O", strict.New(), false},
+		{"all", readmeLayout, `<xs:element name="o"><xs:complexType><xs:all>` + child + `</xs:all>` + attribute + `</xs:complexType></xs:element>`, "O", strict.New(), false},
 		{"union attribute", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:int" maxOccurs="unbounded"/>`, attributeOf(`<xs:union memberTypes="xs:int xs:boolean"/>`)), "O", strict.New(), false},
 		{"bounded child", readmeLayout, elementOnlyDecl("", strings.Replace(child, "unbounded", "3", 1), attribute), "O", strict.New(), false},
 	} {
@@ -1625,8 +1627,8 @@ func TestFastSpecialBackends(t *testing.T) {
 // on reaches a <group ref>. grc's, in its content choice, and grs's, in a choice of its content sequence, is
 // an alternative, to the sequence group GS. grh's is to GS and occurs at most twice, so held. grd's, to GS,
 // and gre's, to the choice group GC, each follow an element c, whose name their group declares, and each
-// decline where particleTerms tests the names admitted ahead of the <group ref>. gra's and that of grn's
-// child n of NGA are the content particle, to the all group GA. grw's is to a sequence of one skip wildcard,
+// decline where particleTerms tests the names admitted ahead of the <group ref>. That of grn's
+// child n of NGA is the content particle, to the all group GA. grw's is to a sequence of one skip wildcard,
 // whose <any> joins the particles of grw's own sequence, so that soleWildcard finds none. gry's type YT
 // holds, through GY, a child y of YT itself. Each element from gsi on reaches an <element ref> to the head of
 // a substitution group declared from sh to dm, whose Condition is one of its members': gsi's im is of xs:ID,
@@ -1635,7 +1637,9 @@ func TestFastSpecialBackends(t *testing.T) {
 // and gsn's holds a child n of a nested type that does. gsf's holds a ref to the member sm after the one to
 // its head sh, and gst's before it; gsa's a local va after the ref to the abstract head va; and gsc's a local
 // sm after a choice whose alternative is the ref. gsd's ref is at the second nested level, its members of the
-// complex type C.
+// complex type C. Each element from aw on has an all for its content particle's term: aw's holds a wildcard
+// after c; ae's is the <group ref> to GE, an all of no particle, which an's holds after c; and ahi's and
+// ahr's, of one child of xs:ID and of xs:IDREF, occur at most once, so held.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -1661,7 +1665,6 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="pdle"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="xs:precisionDecimal"/></xs:simpleType><xs:enumeration value="1"/></xs:restriction></xs:simpleType></xs:element>
   <xs:element name="pdum"><xs:complexType><xs:sequence><xs:element name="c" type="xs:precisionDecimal" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="ipd"><xs:selector xpath="c"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="id" type="xs:ID"/>
-  <xs:element name="all"><xs:complexType><xs:all><xs:element name="c" type="xs:boolean"/></xs:all></xs:complexType></xs:element>
   <xs:element name="sc"><xs:complexType><xs:simpleContent><xs:extension base="xs:boolean"/></xs:simpleContent></xs:complexType></xs:element>
   <xs:element name="mx"><xs:complexType mixed="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="as"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:assert test="true()"/></xs:complexType></xs:element>
@@ -1853,7 +1856,6 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="grh"><xs:complexType><xs:sequence><xs:element name="a" type="xs:boolean"/><xs:group ref="GS" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="grd"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:group ref="GS"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="gre"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:group ref="GC"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="gra"><xs:complexType><xs:group ref="GA"/></xs:complexType></xs:element>
   <xs:complexType name="NGA"><xs:group ref="GA"/></xs:complexType>
   <xs:element name="grn"><xs:complexType><xs:sequence><xs:element name="n" type="NGA"/></xs:sequence></xs:complexType></xs:element>
   <xs:group name="GW"><xs:sequence><xs:any processContents="skip"/></xs:sequence></xs:group>
@@ -1892,6 +1894,12 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="GSD"><xs:sequence><xs:element ref="dh"/></xs:sequence></xs:complexType>
   <xs:complexType name="GSH"><xs:sequence><xs:element name="q" type="GSD"/></xs:sequence></xs:complexType>
   <xs:element name="gsd"><xs:complexType><xs:sequence><xs:element name="h" type="GSH"/></xs:sequence></xs:complexType></xs:element>
+  <xs:group name="GE"><xs:all/></xs:group>
+  <xs:element name="aw"><xs:complexType><xs:all><xs:element name="c" type="xs:boolean"/><xs:any namespace="##other" processContents="skip"/></xs:all></xs:complexType></xs:element>
+  <xs:element name="ae"><xs:complexType><xs:group ref="GE"/></xs:complexType></xs:element>
+  <xs:element name="an"><xs:complexType><xs:all><xs:element name="c" type="xs:boolean"/><xs:group ref="GE"/></xs:all></xs:complexType></xs:element>
+  <xs:element name="ahi"><xs:complexType><xs:all minOccurs="0"><xs:element name="c" type="xs:ID"/></xs:all></xs:complexType></xs:element>
+  <xs:element name="ahr"><xs:complexType><xs:all minOccurs="0"><xs:element name="c" type="xs:IDREF"/></xs:all></xs:complexType></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -1926,7 +1934,6 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "pdle"}, Condition: fastdecline.MemberFormUncovered},
 		{Element: xsd.QName{Local: "pdum"}, Condition: fastdecline.UniqueMemberGoType},
 		{Element: xsd.QName{Local: "id"}, Condition: fastdecline.RootID},
-		{Element: xsd.QName{Local: "all"}, Condition: fastdecline.SequenceNotSequence},
 		{Element: xsd.QName{Local: "sc"}, Condition: fastdecline.SequenceNotElementOnly},
 		{Element: xsd.QName{Local: "mx"}, Condition: fastdecline.SequenceMixed},
 		{Element: xsd.QName{Local: "as"}, Condition: fastdecline.Assertions},
@@ -2051,7 +2058,6 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "grh"}, Condition: fastdecline.SequenceNestedHeld},
 		{Element: xsd.QName{Local: "grd"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "gre"}, Condition: fastdecline.ParticleDuplicateName},
-		{Element: xsd.QName{Local: "gra"}, Condition: fastdecline.SequenceNotSequence},
 		{Element: xsd.QName{Local: "grn"}, Condition: fastdecline.NestedContentAll},
 		{Element: xsd.QName{Local: "grw"}, Condition: fastdecline.TermSequenceWildcard},
 		{Element: xsd.QName{Local: "gry"}, Condition: fastdecline.NestedParticleComplex},
@@ -2071,6 +2077,11 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "gsa"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "gsc"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "gsd"}, Condition: fastdecline.NestedParticleComplex},
+		{Element: xsd.QName{Local: "aw"}, Condition: fastdecline.TermSequenceWildcard},
+		{Element: xsd.QName{Local: "ae"}, Condition: fastdecline.SequenceEmpty},
+		{Element: xsd.QName{Local: "an"}, Condition: fastdecline.SequenceNestedEmpty},
+		{Element: xsd.QName{Local: "ahi"}, Condition: fastdecline.ElementOnlyHeldID},
+		{Element: xsd.QName{Local: "ahr"}, Condition: fastdecline.ElementOnlyHeldIDREF},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
@@ -2099,7 +2110,7 @@ func TestFastDeclinesNoEmitter(t *testing.T) {
 func TestFastUnresolvedGroupRef(t *testing.T) {
 	const ref = `<xs:group ref="g"/>`
 	sequenceOf := func(e *emitter, t xsd.ComplexType) (fastdecline.Condition, error) {
-		_, _, c, err := e.sequenceOf(t)
+		_, _, _, c, err := e.sequenceOf(t)
 		return c, err
 	}
 	choiceOf := func(e *emitter, t xsd.ComplexType) (fastdecline.Condition, error) {
@@ -3905,6 +3916,7 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 	const anyChild, anyChoice = `<xs:sequence><xs:element name="e"/></xs:sequence>`, `<xs:choice><xs:element name="e"/><xs:element name="f" type="xs:int"/></xs:choice>`
 	const nestedType, anyNested = `<xs:complexType name="T"><xs:sequence><xs:element name="e" minOccurs="0"/></xs:sequence></xs:complexType>`, `<xs:sequence><xs:element name="k" type="s:T" xmlns:s="urn:s"/></xs:sequence>`
 	const heldAny = `<xs:sequence maxOccurs="unbounded"><xs:element name="e"/></xs:sequence>`
+	const heldAnyAll = `<xs:all minOccurs="0"><xs:element name="e"/></xs:all>`
 	const openEmpty, openContent = `<xs:complexType name="T">` + anyAttribute + `</xs:complexType>`, `<xs:complexType name="T">` + elementOnly + anyAttribute + `</xs:complexType>`
 	const openChoice = `<xs:choice><xs:element name="k" type="s:T" xmlns:s="urn:s"/><xs:element name="f" type="xs:int"/></xs:choice>`
 	const nestedChoice = `<xs:sequence><xs:element name="g" type="xs:int"/><xs:choice><xs:element name="e"/><xs:element name="f" type="xs:int"/></xs:choice></xs:sequence>`
@@ -3975,9 +3987,11 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 		{"ref to an aliased substitution head of an xs:anyType member", sumContent, sumTop, `<xs:element name="o" xmlns:s="urn:s"><xs:complexType><xs:sequence><xs:element ref="s:top"/></xs:sequence></xs:complexType></xs:element>`, nil, []string{"func DecodeO("}},
 		{"ref to an aliased xs:anyType declaration", wrapper, top, refTop, []string{"func DecodeP(data []byte) (P, error) {", "\t\t\t\tv.Own = Own(s)"}, []string{"func DecodeO("}},
 		{"xs:anyType child of a held sequence, no raw-content structs", heldAny, "", "", nil, []string{raw}},
-		// The aliased occurrence row fails under the mutation of
-		// elementOnly.rawHolders that names N in place of S as the holder.
+		// The aliased occurrence rows, a held sequence's and a held all's, fail
+		// under the mutation of elementOnly.rawHolders that names N in place of
+		// S as the holder.
 		{"xs:anyType child of an aliased held sequence's occurrence", wrapper, `<xs:complexType name="T">` + heldAny + `</xs:complexType><xs:element name="u" type="T"/>`, `<xs:element name="o" type="s:T" xmlns:s="urn:s"/>`, nil, []string{"func DecodeO("}},
+		{"xs:anyType child of an aliased held all's occurrence", wrapper, `<xs:complexType name="T">` + heldAnyAll + `</xs:complexType><xs:element name="u" type="T"/>`, `<xs:element name="o" type="s:T" xmlns:s="urn:s"/>`, nil, []string{"func DecodeO("}},
 		// The aliased nested occurrence row fails under the mutation of
 		// childHolders that names a held nestedContent's own struct, v's V, in
 		// place of S as the holder.
