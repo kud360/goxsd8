@@ -253,13 +253,13 @@ import path from your module, `example.com/consumer/internal/order` in a
 module `example.com/consumer`, by the rule the `gen` paragraph of
 `goxsd8 -help` states. `gen` compiles each `-schema` on `builtin/strict` and
 passes that backend to `codegen.Generate` as `Target.Backend`, whose
-mappings' Emitters write the fast functions: a backend whose mappings carry
-no Emitter gives none (`go doc github.com/kud360/goxsd8/codegen`, "The
-Emitter seam", which also states what the fast file imports). Where `gen`
-writes `xsd_fast_gen.go` beside `xsd_gen.go`, as it does for `order.xsd`,
-that file imports packages of goxsd8 itself, so your module takes the
-`go get` line below before it builds the package, as a program that imports
-the library does.
+mappings' Emitters write the functions by which the fast functions map a
+lexical to a value, but for a special type's, which `codegen` writes itself
+(`go doc github.com/kud360/goxsd8/codegen`, "The Emitter seam", which also
+states what the fast file imports). Where `gen` writes `xsd_fast_gen.go`
+beside `xsd_gen.go`, as it does for `order.xsd`, that file imports packages
+of goxsd8 itself, so your module takes the `go get` line below before it
+builds the package, as a program that imports the library does.
 
 ### Library
 
@@ -497,8 +497,8 @@ value constraints and wildcard constraints), as "What you get" states.
 resolved against the working directory, to lie at or below a go.mod, whose module path
 and `Dir`'s path below it give the package's import path (`Target.Dir`'s
 doc), so the program runs in its module's root or any directory below it.
-`Target.Backend` gives `Generate` the value backend whose mappings write the
-fast file `xsd_fast_gen.go` beside `xsd_gen.go`: pass the one the schema was
+`Target.Backend` gives `Generate` the value backend it writes the fast file
+`xsd_fast_gen.go` beside `xsd_gen.go` from: pass the one the schema was
 parsed with, here `backend` (`go doc github.com/kud360/goxsd8/codegen
 Target`). Continuing the program, add
 `github.com/kud360/goxsd8/codegen` to the imports:
