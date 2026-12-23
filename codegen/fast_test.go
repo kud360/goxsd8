@@ -2226,8 +2226,8 @@ func TestImportName(t *testing.T) {
 // enumeration, where its target holds each member, none among them, and
 // declined where one member lies past either end of it. A digits stage, which
 // has no appendTest capability, declines the leaf, and so does a pattern
-// beside a bound its target holds, and so do temporal stages and duration
-// stages beside an append function.
+// beside a bound its target holds, and so do temporal stages, duration
+// stages and precisionDecimal stages beside an append function.
 func TestAppendableBounds(t *testing.T) {
 	int8Leaf := leaf{target: reflect.TypeFor[int8](), appends: &function{literal: "func(dst []byte, v int8) []byte { return dst }"}}
 	uint8Leaf := leaf{target: reflect.TypeFor[uint8](), appends: &function{literal: "func(dst []byte, v uint8) []byte { return dst }"}}
@@ -2270,6 +2270,10 @@ func TestAppendableBounds(t *testing.T) {
 	durational := leafStages{leaf: int8Leaf, stages: durationStages{stages: []durationStage{durationBound{bound{upper: true, canonical: "P1Y"}}}}}
 	if stages, ok := appendable(durational); ok {
 		t.Errorf("duration stages: appendable = (%v, %v), want ok false", stages, ok)
+	}
+	precise := leafStages{leaf: int8Leaf, stages: precisionDecimalStages{}}
+	if stages, ok := appendable(precise); ok {
+		t.Errorf("precisionDecimal stages: appendable = (%v, %v), want ok false", stages, ok)
 	}
 }
 
@@ -3305,7 +3309,7 @@ func TestFoldMembersDeclaringMapping(t *testing.T) {
 // it admits exactly the sixteen of scalars, string, bool, big.Rat, big.Int,
 // the eight sized integers, hexBinary's and base64Binary's []byte and
 // float's float32 and double's float64, each with the Go type Scalar gives
-// it, and the thirteen of datatypes, the three duration and the date and time
+// it, and the fourteen of datatypes, the three duration and the date and time
 // datatype structs and QName's, each with the unnamed struct Struct gives
 // it, and dateTimeStamp's, with dateTime's, and precisionDecimal's, with
 // goshape.PrecisionDecimalTarget's, and strict's Emitter of its datatype
@@ -3877,13 +3881,14 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 
 // TestEmitFastPrecisionDecimalUndeclared pins that a chain over
 // xs:precisionDecimal converts only where xsd_gen.go declares PrecisionDecimal
-// (the package doc's "# The Emitter seam"): each p holds an o of a strict
-// <xs:anyAttribute>, which matches the attribute ga of xs:precisionDecimal and
-// discards its value, and declares no PrecisionDecimal, and its two files
-// type-check. In the first row no walk claims the name, and a chain that always
-// converts fails it, naming the type; in the second p's walk claims it for
-// shared.xsd's h, which p takes from a, and a chain that converts where the walk
-// claimed it fails it.
+// (the package doc's "# The Emitter seam"): each row's last package holds an o
+// of a strict <xs:anyAttribute>, which matches the attribute ga of
+// xs:precisionDecimal and discards its value, and declares no
+// PrecisionDecimal, and its two files type-check. In the first row no walk
+// claims the name; in the second that package's walk claims it for
+// shared.xsd's h, which it takes from a. A chain that always converts fails
+// both, and one that converts where the walk claimed the name the second
+// alone.
 func TestEmitFastPrecisionDecimalUndeclared(t *testing.T) {
 	const match = `<xs:attribute name="ga" type="xs:precisionDecimal"/><xs:element name="o"><xs:complexType><xs:anyAttribute processContents="strict"/></xs:complexType></xs:element>`
 	const include = `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/>`

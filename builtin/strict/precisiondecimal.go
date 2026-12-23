@@ -527,12 +527,10 @@ var precisionDecimalTarget = reflect.TypeFor[struct {
 // reads the lexical by precisionDecimalLexical's grammar (§3.2, pDecimalRep),
 // byte by byte, without a regular expression, rejects every other lexical
 // under parsePrecisionDecimal's Rule and message (cvc-datatype-valid clause
-// 2.1), and maps one it accepts as ·precisionDecimalLexicalMap· does
-// (f-precDecLexmap): NaN to a nil Signed; INF, +INF and -INF to one with a nil
-// Finite; and any other, of either ·sign·, zero's too, to its digits read as
-// one integer and a ·scale· of its fraction's length less its exponent. That
-// exponent is read whole and no power of ten is built, so its magnitude is
-// unbounded and costs its own length alone.
+// 2.1), and maps one it accepts to the value ·precisionDecimalLexicalMap· gives
+// it (f-precDecLexmap), as package codegen's doc states precisionDecimalTarget
+// holds one. It reads the exponent whole and builds no power of ten, so an
+// exponent's magnitude is unbounded and costs its own length alone.
 func (precisionDecimalEmitter) Emit(target reflect.Type) (fn string, imports []string, ok bool) {
 	if target != precisionDecimalTarget {
 		return "", nil, false

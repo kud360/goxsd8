@@ -54,18 +54,49 @@ type Refs struct {
 	Rate   []Rate
 }
 
-// Total is generated from element {urn:precisions}total declared at precisions.xsd:61:3.
+// Nest is generated from element {urn:precisions}nest declared at precisions.xsd:67:3.
+type Nest struct {
+	In     Inner
+	Choice NestChoice
+}
+
+// Inner is generated from complex type {urn:precisions}Inner declared at precisions.xsd:61:3.
+type Inner struct {
+	D PrecisionDecimal
+	A *PrecisionDecimal
+}
+
+// NestChoice is generated from element {urn:precisions}nest declared at precisions.xsd:67:3.
+type NestChoice interface {
+	isNestChoice()
+}
+
+// NestChoiceD is generated from element {urn:precisions}d declared at precisions.xsd:72:11.
+type NestChoiceD struct {
+	D PrecisionDecimal
+}
+
+func (NestChoiceD) isNestChoice() {}
+
+// NestChoiceB is generated from element {urn:precisions}b declared at precisions.xsd:73:11.
+type NestChoiceB struct {
+	B bool
+}
+
+func (NestChoiceB) isNestChoice() {}
+
+// Total is generated from element {urn:precisions}total declared at precisions.xsd:78:3.
 type Total PrecisionDecimal
 
-// Rate is generated from element {urn:precisions}rate declared at precisions.xsd:62:3.
+// Rate is generated from element {urn:precisions}rate declared at precisions.xsd:79:3.
 type Rate PrecisionDecimal
 
-// Wrap is generated from element {urn:precisions}wrap declared at precisions.xsd:63:3.
+// Wrap is generated from element {urn:precisions}wrap declared at precisions.xsd:80:3.
 type Wrap struct {
 	Any AnyElement
 }
 
-// Open is generated from element {urn:precisions}open declared at precisions.xsd:71:3.
+// Open is generated from element {urn:precisions}open declared at precisions.xsd:88:3.
 type Open struct {
 	AnyAttribute []AnyAttribute
 }

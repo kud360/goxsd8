@@ -23,11 +23,13 @@ const typeRule xsderr.Rule = "cvc-type"
 
 // options are the codec.Options the entry contract package codegen's doc
 // states under "The Emitter seam" names for this package's types: the arms of
-// PrecisionDecimal, the branches of either's union and those of pick's choice.
+// PrecisionDecimal, the branches of either's union and those of pick's and
+// nest's choices.
 var options = []codec.Option{
 	codec.WithPrecisionDecimalArms[PrecisionDecimalValue](PrecisionDecimalValueNumerical{}, PrecisionDecimalValuePositiveInfinity{}, PrecisionDecimalValueNegativeInfinity{}, PrecisionDecimalValueNotANumber{}),
 	codec.WithBranches[EitherUnion](EitherUnionPrecisionDecimal{}, EitherUnionBoolean(false)),
 	codec.WithBranches[Pick](PickD{}, PickB{}),
+	codec.WithBranches[NestChoice](NestChoiceD{}, NestChoiceB{}),
 }
 
 // parseSchema parses this package's precisions.xsd on strict's backend.
@@ -138,6 +140,7 @@ var (
 	pick      = elementOf("pick", nil, DecodePick)
 	row       = elementOf("row", nil, DecodeRow)
 	refs      = elementOf("refs", nil, DecodeRefs)
+	nest      = elementOf("nest", nil, DecodeNest)
 	wrap      = elementOf("wrap", nil, DecodeWrap)
 	open      = elementOf("open", nil, DecodeOpen)
 )
@@ -146,8 +149,9 @@ var (
 // admission of xs:precisionDecimal opens: the root, a list's item, a
 // maxLength list's, a union's content, a choice's branch, a child occurring
 // once, one optional and one repeated, an <element ref> of each occurrence, an
-// attribute use required and one optional, and a match of a strict wildcard and
-// of a strict {attribute wildcard}.
+// attribute use required and one optional, a nested type's child and attribute
+// use, a nested choice's alternative, and a match of a strict wildcard and of a
+// strict {attribute wildcard}.
 var sites = []struct {
 	name, doc string
 	el        element
@@ -165,6 +169,9 @@ var sites = []struct {
 	{"ref", `<refs xmlns="urn:precisions"><amount>L</amount></refs>`, refs},
 	{"optional ref", `<refs xmlns="urn:precisions"><amount>1</amount><total>L</total></refs>`, refs},
 	{"repeated ref", `<refs xmlns="urn:precisions"><amount>1</amount><rate>2</rate><rate>L</rate></refs>`, refs},
+	{"nested type's child", `<nest xmlns="urn:precisions"><in><d>L</d></in><b>1</b></nest>`, nest},
+	{"nested type's attribute", `<nest xmlns="urn:precisions"><in a="L"><d>1</d></in><b>1</b></nest>`, nest},
+	{"nested choice's alternative", `<nest xmlns="urn:precisions"><in><d>1</d></in><d>L</d></nest>`, nest},
 	{"wildcard match", `<wrap xmlns="urn:precisions"><amount>L</amount></wrap>`, wrap},
 	{"attribute wildcard match", `<open xmlns="urn:precisions" xmlns:p="urn:precisions" p:size="L"/>`, open},
 }

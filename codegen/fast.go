@@ -2683,7 +2683,7 @@ const precisionDecimalTargetName = "xs:precisionDecimal's unnamed struct"
 // goshape.PrecisionDecimalTarget's struct, to the arm of n's PrecisionDecimal
 // the package doc's "# The Emitter seam" gives each of its four cases.
 func (n precisionDecimalNames) source() string {
-	doc := commentLines("precisionDecimalOf returns the " + n.wrapper + " of v, whose value is the arm of v's case: notANumber where Signed is nil, an infinity, by its sign, where Signed.Finite is, and the numerical value otherwise.")
+	doc := commentLines("precisionDecimalOf returns v, a value an Emitter's function maps a lexical of xs:precisionDecimal to, as a " + n.wrapper + ", its arm the one package github.com/kud360/goxsd8/codegen's doc states under \"The Emitter seam\".")
 	return "\n" + doc + fmt.Sprintf(`func precisionDecimalOf(v %[1]s) %[2]s {
 	switch {
 	case v.Signed == nil:

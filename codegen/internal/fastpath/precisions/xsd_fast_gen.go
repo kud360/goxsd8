@@ -450,7 +450,100 @@ func DecodeRefs(data []byte) (Refs, error) {
 	return v, nil
 }
 
-// DecodeTotal is generated from element {urn:precisions}total declared at precisions.xsd:61:3.
+// DecodeNest is generated from element {urn:precisions}nest declared at precisions.xsd:67:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNest(data []byte) (Nest, error) {
+	var zero, v Nest
+	// choice1 is the index of the alternative the choice at 1 holds, -1
+	// before its first child.
+	choice1 := -1
+	var c1b0 NestChoiceD
+	var c1b1 NestChoiceB
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:precisions", "nest"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:precisions", "in", [2]string{"", "a"}):
+				particle = 0
+				s, ok := decodeInner(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.In = s
+				continue
+			case depth == 1 && particle == 0 && admitted(n, "urn:precisions", "d"):
+				choice1 = 0
+				particle = 1
+			case depth == 1 && particle == 0 && admitted(n, "urn:precisions", "b"):
+				choice1 = 1
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				switch choice1 {
+				case 0:
+					s, err := decodeAmountsItem(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c1b0.D = s
+				case 1:
+					s, err := decodeEitherUnionBoolean(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					c1b1.B = s
+				}
+			}
+		}
+	}
+	if particle != 1 {
+		return zero, errUndecided
+	}
+	switch choice1 {
+	case 0:
+		v.Choice = c1b0
+	case 1:
+		v.Choice = c1b1
+	}
+	return v, nil
+}
+
+// DecodeTotal is generated from element {urn:precisions}total declared at precisions.xsd:78:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -468,7 +561,7 @@ func DecodeTotal(data []byte) (Total, error) {
 	return v, nil
 }
 
-// decodeTotal is generated from element {urn:precisions}total declared at precisions.xsd:61:3.
+// decodeTotal is generated from element {urn:precisions}total declared at precisions.xsd:78:3.
 // It collapses the whiteSpace of a lexical of xs:precisionDecimal, maps it to
 // xs:precisionDecimal's unnamed struct, then converts that value to a Total.
 func decodeTotal(lexical []byte) (Total, error) {
@@ -481,7 +574,7 @@ func decodeTotal(lexical []byte) (Total, error) {
 	return Total(precisionDecimalOf(v)), nil
 }
 
-// DecodeRate is generated from element {urn:precisions}rate declared at precisions.xsd:62:3.
+// DecodeRate is generated from element {urn:precisions}rate declared at precisions.xsd:79:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -499,7 +592,7 @@ func DecodeRate(data []byte) (Rate, error) {
 	return v, nil
 }
 
-// decodeRate is generated from element {urn:precisions}rate declared at precisions.xsd:62:3.
+// decodeRate is generated from element {urn:precisions}rate declared at precisions.xsd:79:3.
 // It collapses the whiteSpace of a lexical of xs:precisionDecimal, maps it to
 // xs:precisionDecimal's unnamed struct, then converts that value to a Rate.
 func decodeRate(lexical []byte) (Rate, error) {
@@ -512,7 +605,7 @@ func decodeRate(lexical []byte) (Rate, error) {
 	return Rate(precisionDecimalOf(v)), nil
 }
 
-// DecodeWrap is generated from element {urn:precisions}wrap declared at precisions.xsd:63:3.
+// DecodeWrap is generated from element {urn:precisions}wrap declared at precisions.xsd:80:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -613,7 +706,7 @@ func DecodeWrap(data []byte) (Wrap, error) {
 	return v, nil
 }
 
-// DecodeOpen is generated from element {urn:precisions}open declared at precisions.xsd:71:3.
+// DecodeOpen is generated from element {urn:precisions}open declared at precisions.xsd:88:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -772,6 +865,72 @@ func decodeEitherUnionBoolean(lexical []byte) (bool, error) {
 	return bool(v), err
 }
 
+// decodeInner decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Inner nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Inner, for an element it does not
+// decide, its caller then reading r no further.
+func decodeInner(r *xmltree.Reader, n *xmltree.StartElement) (Inner, bool) {
+	var zero, v Inner
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "a"}:
+			s, err := decodeAmountsItem([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			pointTo(&v.A, s)
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:precisions", "d"):
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeAmountsItem(content)
+				if err != nil {
+					return zero, false
+				}
+				v.D = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -874,9 +1033,9 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 	return e
 }
 
-// precisionDecimalOf returns the PrecisionDecimal of v, whose value is the arm
-// of v's case: notANumber where Signed is nil, an infinity, by its sign, where
-// Signed.Finite is, and the numerical value otherwise.
+// precisionDecimalOf returns v, a value an Emitter's function maps a lexical of
+// xs:precisionDecimal to, as a PrecisionDecimal, its arm the one package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam".
 func precisionDecimalOf(v struct {
 	Signed *struct {
 		Negative bool
