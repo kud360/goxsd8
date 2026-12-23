@@ -5982,10 +5982,10 @@ func branchStore(branches []choiceBranch, held *heldChoice, indent, undecided st
 // child by particles[i], as elementOnlyEntry's are, a wildcardChild by its own
 // decode function. It decides the documents the package doc's "# The Emitter
 // seam" states for a flattened sequence or choice, and every other document
-// errUndecided with N's zero value: its children are matched as
+// errUndecided with the zero value of f's result: its children are matched as
 // flattenedReach.matching renders it, and the values of uses and of matches of
 // role idrefIdentity are then tested by idrefTest, a branch holding none,
-// since branchesOf declines one.
+// since branchesOf, and nillableChildOf of a nillable child, decline one.
 func (f fastFunc) flattenedEntry(c flattenedContent, uses, matches []string, particles [][]string, raw rawNames) string {
 	m := c.reach.matching(particles, entryUndecided, raw.anyType)
 	m.complete += idrefTest(nil, c.uses, c.wildcard)

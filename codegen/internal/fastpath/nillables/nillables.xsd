@@ -324,6 +324,58 @@
     <xs:unique name="vrootU"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique>
     <xs:keyref name="vrootR" refer="vrootU"><xs:selector xpath="."/><xs:field xpath="@unit"/></xs:keyref>
   </xs:element>
+  <!-- Content "# Particles" flattens, a branch value per child: a nillable
+       document element of a sequence, with uses of xs:ID and xs:IDREF and an
+       {attribute wildcard}, and one of a choice, with a required use; and two
+       types, of an emptiable sequence and of a choice, each of a document
+       element that is not nillable and of children at both nested levels. -->
+  <xs:element name="runs" nillable="true">
+    <xs:complexType>
+      <xs:sequence minOccurs="2" maxOccurs="2">
+        <xs:element name="a" type="xs:int" nillable="true" maxOccurs="2"/>
+        <xs:element name="p" type="priced" nillable="true" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:ID"/>
+      <xs:attribute name="ref" type="xs:IDREF"/>
+      <xs:anyAttribute processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="bursts" nillable="true">
+    <xs:complexType>
+      <xs:choice maxOccurs="2">
+        <xs:element name="a" type="xs:string" nillable="true" minOccurs="2" maxOccurs="3"/>
+        <xs:element name="m" type="money" nillable="true" minOccurs="2" maxOccurs="3"/>
+      </xs:choice>
+      <xs:attribute name="k" type="xs:int" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="loose">
+    <xs:sequence maxOccurs="unbounded">
+      <xs:element name="a" type="xs:int" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="p" type="priced" nillable="true" minOccurs="0"/>
+    </xs:sequence>
+    <xs:anyAttribute processContents="lax"/>
+  </xs:complexType>
+  <xs:complexType name="heaped">
+    <xs:choice minOccurs="2" maxOccurs="2">
+      <xs:element name="a" type="xs:int" nillable="true" maxOccurs="2"/>
+      <xs:element name="b" type="xs:int" maxOccurs="2"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="stream" type="loose"/>
+  <xs:element name="heap" type="heaped"/>
+  <xs:element name="flats">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="s" type="loose" nillable="true" minOccurs="0"/>
+        <xs:element name="t" type="loose" minOccurs="0"/>
+        <xs:element name="h" type="heaped" nillable="true" minOccurs="0"/>
+        <xs:element name="in" minOccurs="0">
+          <xs:complexType><xs:sequence><xs:element name="h" type="heaped" nillable="true"/></xs:sequence></xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
   <!-- Substitution group whose member of xs:anyType is nillable, which holds no
        Nillable. -->
   <xs:element name="head" type="xs:anyType"/>

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -457,6 +458,74 @@ var (
 	}
 )
 
+// The flattened rows: a content "# Particles" flattens holds a branch value per
+// child, a nillable one's holding its Nillable, and a nilled element of one is
+// nilled whatever its content's occurrences.
+var (
+	// runsRows are runs', (a{1,2}, p?){2,2} of a nillable a and p, with uses id and
+	// ref, of xs:ID and xs:IDREF, and an {attribute wildcard}.
+	runsRows = []row{
+		{`id="x" ref="x"`, `<a>1</a><a xsi:nil="true"/>`, ""},
+		{``, `<a xsi:nil="1"/><p cur="EUR" xsi:nil="true"/><a>1</a><a xsi:nil="false">2</a><p cur="EUR"><v>1</v></p>`, ""},
+		// The next two are undecided where the test of the occurrences runs on a
+		// nilled element (cvc-complex-type clause 1).
+		{`xsi:nil="true"`, ``, ""},
+		{`xsi:nil="true" id="x" ref="x" o="1" t:gid="y" t:gref="y"`, `<!--c-->`, ""},
+		{``, ``, "cvc-complex-content"},
+		{`xsi:nil="false"`, `<a xsi:nil="true"/>`, "cvc-complex-content"},
+		{`xsi:nil="true"`, `<a>1</a><a>2</a>`, "cvc-elt"},
+		{`xsi:nil="true"`, ` `, "cvc-elt"},
+		{`xsi:nil="x"`, `<a>1</a><a>2</a>`, "cvc-elt"},
+		{``, `<a>1</a><a xsi:nil="true">2</a>`, "cvc-elt"},
+		{``, `<a>1</a><p xsi:nil="true"/><a>2</a>`, "cvc-complex-type"},
+		// The next two are decided where a nilled document element's IDREF values
+		// are left untested.
+		{`xsi:nil="true" id="x" ref="y"`, ``, "cvc-id"},
+		{`xsi:nil="true" id="x" t:gref="y"`, ``, "cvc-id"},
+		{`id="x" ref="y"`, `<a>1</a><a>2</a>`, "cvc-id"},
+	}
+	// burstsRows are bursts', (a{2,3} | m{2,3}){1,2} of a nillable a and m, m of
+	// simple content, with a required k.
+	burstsRows = []row{
+		{`k="1"`, `<a xsi:nil="true"/><a/><m cur="EUR">1</m><m cur="EUR" xsi:nil="true"/>`, ""},
+		{`k="1" xsi:nil="0"`, `<m cur="EUR" xsi:nil="1"/><m cur="EUR" xsi:nil="1"/>`, ""},
+		{`k="1" xsi:nil="true"`, ``, ""},
+		{`k="1"`, ``, "cvc-complex-content"},
+		{`k="1"`, `<a xsi:nil="true"/>`, "cvc-complex-content"},
+		{`k="1" xsi:nil="true"`, `<a/><a/>`, "cvc-elt"},
+		// Decided where a nilled element's attributes are left unread.
+		{`xsi:nil="true"`, ``, "cvc-complex-type"},
+	}
+	// streamRows are stream's, not nillable, (a*, p?)+ of a nillable a and p.
+	streamRows = []row{
+		{``, ``, ""},
+		{`o="1"`, `<p cur="EUR" xsi:nil="true"/><a xsi:nil="true"/><a>1</a>`, ""},
+		{``, `<a xsi:nil="true"> </a>`, "cvc-elt"},
+		{`xsi:nil="false"`, `<a>1</a>`, "cvc-elt"},
+	}
+	// heapRows are heap's, not nillable, (a{1,2} | b{1,2}){2,2} of a nillable a.
+	heapRows = []row{
+		{``, `<a xsi:nil="true"/><b>1</b>`, ""},
+		{``, `<a>1</a><a xsi:nil="true"/>`, ""},
+		{``, `<a xsi:nil="true"/>`, "cvc-complex-content"},
+		{``, `<b xsi:nil="false">1</b><a>1</a>`, "cvc-elt"},
+		{`xsi:nil="true"`, ``, "cvc-elt"},
+	}
+	// flatsRows are flats', whose s, h and in's h are nillable and of stream's and
+	// heap's types, and whose t, of s's type, is not nillable.
+	flatsRows = []row{
+		{``, `<s xsi:nil="true" o="1"/><t o="2"><a xsi:nil="true"/></t><h xsi:nil="true"/>`, ""},
+		{``, `<s xsi:nil="false" o="1"><a>1</a><p cur="EUR" xsi:nil="true"/></s><h><b>1</b><a xsi:nil="1"/></h>`, ""},
+		{``, `<in><h xsi:nil="true"/></in>`, ""},
+		{``, `<in><h><a xsi:nil="true"/><a xsi:nil="true"/></h></in>`, ""},
+		{``, `<h/>`, "cvc-complex-content"},
+		{``, `<h><a xsi:nil="true"/></h>`, "cvc-complex-content"},
+		{``, `<h xsi:nil="true"><a>1</a><a>1</a></h>`, "cvc-elt"},
+		// Decided where the type of s and t has one decode function.
+		{``, `<t xsi:nil="false"><a>1</a></t>`, "cvc-elt"},
+	}
+)
+
 // sumRows are sum's, a head and its nillable member, both of xs:anyType itself.
 var sumRows = []row{
 	{``, `<head>x</head><member>y</member>`, ""},
@@ -544,6 +613,13 @@ var (
 	moneys = arms[Money, MoneyAttributes]()
 )
 
+// looses and heaps are the options of the sealed interfaces the flattened
+// contents of the types loose and heaped hold.
+var (
+	looses = codec.WithBranches[LooseSequence](LooseSequenceA{}, LooseSequenceP{})
+	heaps  = codec.WithBranches[HeapedChoice](HeapedChoiceA{}, HeapedChoiceB{})
+)
+
 // entries are the entries, in nillables.xsd's order.
 var entries = []entry{
 	entryOf("nillable", DecodeNillable, nillableRows, arms[Nillable, struct{}]()),
@@ -586,6 +662,11 @@ var entries = []entry{
 	entryOf("vf", DecodeVf, vfRows, moneys),
 	entryOf("vc", DecodeVc, vcRows, moneys),
 	entryOf("vroot", DecodeVroot, vrootRows, arms[Vroot, VrootAttributes]()),
+	entryOf("runs", DecodeRuns, runsRows, arms[Runs, RunsAttributes](), ints, arms[Priced, PricedAttributes](), codec.WithBranches[RunsSequence](RunsSequenceA{}, RunsSequenceP{})),
+	entryOf("bursts", DecodeBursts, burstsRows, arms[Bursts, BurstsAttributes](), strs, moneys, codec.WithBranches[BurstsChoice](BurstsChoiceA{}, BurstsChoiceM{})),
+	entryOf("stream", DecodeStream, streamRows, ints, arms[Priced, PricedAttributes](), looses),
+	entryOf("heap", DecodeHeap, heapRows, ints, heaps),
+	entryOf("flats", DecodeFlats, flatsRows, ints, arms[Priced, PricedAttributes](), arms[Loose, LooseAttributes](), arms[Heaped, struct{}](), looses, heaps),
 	entryOf("sum", DecodeSum, sumRows, codec.WithBranches[HeadSubstitutionGroup](HeadSubstitutionGroupHead{}, HeadSubstitutionGroupMember{})),
 }
 
@@ -624,7 +705,7 @@ func TestDecode(t *testing.T) {
 // element there, no well-formed document, is not.
 func TestDecodeEpilogue(t *testing.T) {
 	schema := parseSchema(t)
-	for _, local := range []string{"nillable", "wrap", "uempty", "text"} {
+	for _, local := range []string{"nillable", "wrap", "uempty", "text", "runs"} {
 		e := entries[slices.IndexFunc(entries, func(e entry) bool { return e.local == local })]
 		doc := string(document(local, row{attrs: `xsi:nil="true"`}))
 		if decided, _ := e.check(t, schema, []byte(doc+"<!--c-->\n")); !decided {
@@ -682,6 +763,63 @@ func TestDecodeEveryNil(t *testing.T) {
 	t.Logf("%d of %d documents decided", decided, docs)
 	if decided == 0 || decided == docs {
 		t.Errorf("%d of %d documents decided, want some and not all", decided, docs)
+	}
+}
+
+// TestDecodeFlattenedWords holds each flattened content's entry to codec.Decode
+// over every word of up to longest of its letters, each a child nilled, not
+// nilled or of a declaration that is not nillable, N in it the child's position:
+// each document codec.Decode decodes is decided to its value and every other one
+// undecided. The longest words reach one child past the most the content admits
+// where that is bounded.
+func TestDecodeFlattenedWords(t *testing.T) {
+	schema := parseSchema(t)
+	const a, nilled, p, nilledP = `<a>N</a>`, `<a xsi:nil="true"/>`, `<p cur="N"><v>N</v></p>`, `<p cur="N" xsi:nil="true"/>`
+	for _, w := range []struct {
+		local, attrs, wrap string
+		letters            []string
+		longest            int
+	}{
+		{"runs", ``, "N", []string{a, nilled, nilledP}, 7},
+		{"runs", `xsi:nil="true"`, "N", []string{a, nilled}, 2},
+		{"bursts", `k="1"`, "N", []string{a, nilled, `<m cur="N" xsi:nil="true"/>`}, 7},
+		{"stream", ``, "N", []string{a, nilled, p, nilledP, `<z/>`}, 4},
+		{"heap", ``, "N", []string{a, nilled, `<b>N</b>`}, 5},
+		{"flats", ``, `<s xsi:nil="false">N</s>`, []string{a, nilled, nilledP, `<z/>`}, 4},
+		{"flats", ``, `<h>N</h>`, []string{a, nilled, `<b>N</b>`}, 5},
+		{"flats", ``, `<in><h>N</h></in>`, []string{a, nilled, `<b>N</b>`}, 5},
+	} {
+		e := entries[slices.IndexFunc(entries, func(e entry) bool { return e.local == w.local })]
+		var decided, undecided int
+		contents := []string{""}
+		for position := 0; ; position++ {
+			for _, content := range contents {
+				doc := document(w.local, row{attrs: w.attrs, content: strings.Replace(w.wrap, "N", content, 1)})
+				isDecided, outcome := e.check(t, schema, doc)
+				if isDecided != (outcome == "") {
+					t.Errorf("%q: decided is %t, codec.Decode's outcome %q", doc, isDecided, outcome)
+				}
+				if isDecided {
+					decided++
+					continue
+				}
+				undecided++
+			}
+			if position == w.longest {
+				break
+			}
+			longer := make([]string, 0, len(contents)*len(w.letters))
+			for _, content := range contents {
+				for _, letter := range w.letters {
+					longer = append(longer, content+strings.ReplaceAll(letter, "N", strconv.Itoa(position)))
+				}
+			}
+			contents = longer
+		}
+		if decided == 0 || undecided == 0 {
+			t.Errorf("%s under %s: %d words decided and %d undecided, want some of each", w.local, w.wrap, decided, undecided)
+		}
+		t.Logf("%s under %s: %d words decided and %d undecided", w.local, w.wrap, decided, undecided)
 	}
 }
 

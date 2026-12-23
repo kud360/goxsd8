@@ -353,7 +353,7 @@ type Values struct {
 	T   Nillable2[Tagged, TaggedAttributes]
 	P   *Tagged
 	Ent Nillable2[Ent, struct{}]
-	In  *In
+	In  *ValuesIn
 }
 
 // Money is generated from complex type {urn:nillables}money declared at nillables.xsd:254:3.
@@ -374,8 +374,8 @@ type Ent struct {
 	Value string
 }
 
-// In is generated from element {urn:nillables}in declared at nillables.xsd:291:9.
-type In struct {
+// ValuesIn is generated from element {urn:nillables}in declared at nillables.xsd:291:9.
+type ValuesIn struct {
 	M Nillable2[Money, MoneyAttributes]
 }
 
@@ -408,30 +408,155 @@ type Vroot struct {
 	Unit  *int32
 }
 
-// Head is generated from element {urn:nillables}head declared at nillables.xsd:329:3.
+// Runs is generated from element {urn:nillables}runs declared at nillables.xsd:332:3.
+type Runs struct {
+	Sequence     []RunsSequence
+	Id           *string
+	Ref          *string
+	AnyAttribute []AnyAttribute
+}
+
+// RunsSequence is generated from element {urn:nillables}runs declared at nillables.xsd:332:3.
+type RunsSequence interface {
+	isRunsSequence()
+}
+
+// RunsSequenceA is generated from element {urn:nillables}a declared at nillables.xsd:335:9.
+type RunsSequenceA struct {
+	A Nillable2[int32, struct{}]
+}
+
+func (RunsSequenceA) isRunsSequence() {}
+
+// RunsSequenceP is generated from element {urn:nillables}p declared at nillables.xsd:336:9.
+type RunsSequenceP struct {
+	P Nillable2[Priced, PricedAttributes]
+}
+
+func (RunsSequenceP) isRunsSequence() {}
+
+// Bursts is generated from element {urn:nillables}bursts declared at nillables.xsd:343:3.
+type Bursts struct {
+	Choice []BurstsChoice
+	K      int32
+}
+
+// BurstsChoice is generated from element {urn:nillables}bursts declared at nillables.xsd:343:3.
+type BurstsChoice interface {
+	isBurstsChoice()
+}
+
+// BurstsChoiceA is generated from element {urn:nillables}a declared at nillables.xsd:346:9.
+type BurstsChoiceA struct {
+	A Nillable2[string, struct{}]
+}
+
+func (BurstsChoiceA) isBurstsChoice() {}
+
+// BurstsChoiceM is generated from element {urn:nillables}m declared at nillables.xsd:347:9.
+type BurstsChoiceM struct {
+	M Nillable2[Money, MoneyAttributes]
+}
+
+func (BurstsChoiceM) isBurstsChoice() {}
+
+// Stream is generated from element {urn:nillables}stream declared at nillables.xsd:365:3.
+type Stream struct {
+	Sequence     []LooseSequence
+	AnyAttribute []AnyAttribute
+}
+
+// LooseSequence is generated from complex type {urn:nillables}loose declared at nillables.xsd:352:3.
+type LooseSequence interface {
+	isLooseSequence()
+}
+
+// LooseSequenceA is generated from element {urn:nillables}a declared at nillables.xsd:354:7.
+type LooseSequenceA struct {
+	A Nillable2[int32, struct{}]
+}
+
+func (LooseSequenceA) isLooseSequence() {}
+
+// LooseSequenceP is generated from element {urn:nillables}p declared at nillables.xsd:355:7.
+type LooseSequenceP struct {
+	P Nillable2[Priced, PricedAttributes]
+}
+
+func (LooseSequenceP) isLooseSequence() {}
+
+// Heap is generated from element {urn:nillables}heap declared at nillables.xsd:366:3.
+type Heap struct {
+	Choice []HeapedChoice
+}
+
+// HeapedChoice is generated from complex type {urn:nillables}heaped declared at nillables.xsd:359:3.
+type HeapedChoice interface {
+	isHeapedChoice()
+}
+
+// HeapedChoiceA is generated from element {urn:nillables}a declared at nillables.xsd:361:7.
+type HeapedChoiceA struct {
+	A Nillable2[int32, struct{}]
+}
+
+func (HeapedChoiceA) isHeapedChoice() {}
+
+// HeapedChoiceB is generated from element {urn:nillables}b declared at nillables.xsd:362:7.
+type HeapedChoiceB struct {
+	B int32
+}
+
+func (HeapedChoiceB) isHeapedChoice() {}
+
+// Flats is generated from element {urn:nillables}flats declared at nillables.xsd:367:3.
+type Flats struct {
+	S  Nillable2[Loose, LooseAttributes]
+	T  *Loose
+	H  Nillable2[Heaped, struct{}]
+	In *FlatsIn
+}
+
+// Loose is generated from complex type {urn:nillables}loose declared at nillables.xsd:352:3.
+type Loose struct {
+	Sequence     []LooseSequence
+	AnyAttribute []AnyAttribute
+}
+
+// Heaped is generated from complex type {urn:nillables}heaped declared at nillables.xsd:359:3.
+type Heaped struct {
+	Choice []HeapedChoice
+}
+
+// FlatsIn is generated from element {urn:nillables}in declared at nillables.xsd:373:9.
+type FlatsIn struct {
+	H Nillable2[Heaped, struct{}]
+}
+
+// Head is generated from element {urn:nillables}head declared at nillables.xsd:381:3.
 type Head AnyType
 
-// Member is generated from element {urn:nillables}member declared at nillables.xsd:330:3.
+// Member is generated from element {urn:nillables}member declared at nillables.xsd:382:3.
 type Member AnyType
 
-// Sum is generated from element {urn:nillables}sum declared at nillables.xsd:331:3.
+// Sum is generated from element {urn:nillables}sum declared at nillables.xsd:383:3.
 type Sum struct {
 	Head []HeadSubstitutionGroup
 }
 
-// HeadSubstitutionGroup is generated from the substitution group of element {urn:nillables}head declared at nillables.xsd:329:3.
+// HeadSubstitutionGroup is generated from the substitution group of element {urn:nillables}head declared at nillables.xsd:381:3.
 type HeadSubstitutionGroup interface {
 	isHeadSubstitutionGroup()
 }
 
-// HeadSubstitutionGroupHead is generated from element {urn:nillables}head declared at nillables.xsd:329:3.
+// HeadSubstitutionGroupHead is generated from element {urn:nillables}head declared at nillables.xsd:381:3.
 type HeadSubstitutionGroupHead struct {
 	Head Head
 }
 
 func (HeadSubstitutionGroupHead) isHeadSubstitutionGroup() {}
 
-// HeadSubstitutionGroupMember is generated from element {urn:nillables}member declared at nillables.xsd:330:3.
+// HeadSubstitutionGroupMember is generated from element {urn:nillables}member declared at nillables.xsd:382:3.
 type HeadSubstitutionGroupMember struct {
 	Member Member
 }
@@ -633,4 +758,24 @@ type TaggedAttributes struct {
 type VrootAttributes struct {
 	Cur  string
 	Unit *int32
+}
+
+// RunsAttributes is generated from element {urn:nillables}runs declared at nillables.xsd:332:3.
+// It holds the attribute fields of Runs, which a nilled element keeps.
+type RunsAttributes struct {
+	Id           *string
+	Ref          *string
+	AnyAttribute []AnyAttribute
+}
+
+// BurstsAttributes is generated from element {urn:nillables}bursts declared at nillables.xsd:343:3.
+// It holds the attribute fields of Bursts, which a nilled element keeps.
+type BurstsAttributes struct {
+	K int32
+}
+
+// LooseAttributes is generated from complex type {urn:nillables}loose declared at nillables.xsd:352:3.
+// It holds the attribute fields of Loose, which a nilled element keeps.
+type LooseAttributes struct {
+	AnyAttribute []AnyAttribute
 }
