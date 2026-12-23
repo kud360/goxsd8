@@ -125,7 +125,6 @@ const (
 	UnionChildENTITY
 	SequenceMixed
 	SequenceOpenContent
-	SequenceNotSequence
 	SequenceEmpty
 	SequenceContentFlattened
 	SequenceNestedEmpty
@@ -312,8 +311,8 @@ var labels = [...]string{
 	MatchENTITY:                 "matchContentOf: a match of role xs:ENTITY",
 	MatchScoped:                 "matchContentOf: a match over xs:QName or xs:NOTATION",
 	ElementOnlyHeldChoice:       "elementOnlyOf: a held sequence's nested choice",
-	ElementOnlyHeldID:           "elementOnlyOf: a held sequence's child of role xs:ID",
-	ElementOnlyHeldIDREF:        "elementOnlyOf: a held sequence's child of role xs:IDREF",
+	ElementOnlyHeldID:           "elementOnlyOf: a held sequence's or all's child of role xs:ID",
+	ElementOnlyHeldIDREF:        "elementOnlyOf: a held sequence's or all's child of role xs:IDREF",
 	AlternativeNoMatch:          "wildcardChildOf: a choice alternative's strict or lax wildcard with no match",
 	NestedValueID:               "nestedChildOf: simple content of role xs:ID",
 	NestedValueIDREF:            "nestedChildOf: simple content of role xs:IDREF",
@@ -331,8 +330,7 @@ var labels = [...]string{
 	UnionChildENTITY:            "unionChildOf: a union child of a basic member of role xs:ENTITY",
 	SequenceMixed:               "sequenceOf: mixed content",
 	SequenceOpenContent:         "sequenceOf: an {open content}",
-	SequenceNotSequence:         "sequenceOf: a model group other than a sequence",
-	SequenceEmpty:               "sequenceOf: a sequence of no particle",
+	SequenceEmpty:               "sequenceOf: a sequence or an all of no particle",
 	SequenceContentFlattened:    "sequenceOf: a flattened content particle",
 	SequenceNestedEmpty:         "sequenceTerms: a nested model group of no particle",
 	SequenceNestedFlattened:     "sequenceTerms: a flattened nested model group",
@@ -352,7 +350,7 @@ var labels = [...]string{
 	UnionUseID:                  "useMappingOf: an attribute use of a union of a basic member of role xs:ID",
 	UnionUseIDREF:               "useMappingOf: an attribute use of a union of a basic member of role xs:IDREF",
 	UnionUseENTITY:              "useMappingOf: an attribute use of a union of a basic member of role xs:ENTITY",
-	TermSequenceWildcard:        "particleDeclaration: a wildcard at a content sequence's position, or an alternative of a choice inside one",
+	TermSequenceWildcard:        "particleDeclaration: a wildcard at a content sequence's or all's position, or an alternative of a choice inside a sequence",
 	TermModelGroup:              "particleDeclaration: an inline model group term",
 	RefSealed:                   "particleDeclaration: an <element ref> whose type is a sealed interface",
 	TermGroupRef:                "particleDeclaration: a <group ref> term",
