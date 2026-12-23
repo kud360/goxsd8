@@ -339,6 +339,15 @@ var nilsRows = []documentRow{
 	{``, `<m/><n xsi:nil="true" b="1"/>`, "cvc-identity-constraint", nil},
 }
 
+// twosRows are twos' documents, whose child n is under a unique whose one
+// field selects its @a and its @b, each defaulted, so always two nodes: a
+// uniqueField.optional true of a supplied use writes a DecodeTwos that does not
+// compile, since its test reads no value of n.
+var twosRows = []documentRow{
+	{``, ``, "", nil},
+	{``, `<n/>`, "cvc-identity-constraint", nil},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -425,6 +434,7 @@ var entries = []entry{
 	entryOf("line", DecodeLine, lineRows),
 	entryOf("nil", DecodeNil, nilRows, codec.WithBranches[Nillable[Nil, NilAttributes]](Nilled[Nil, NilAttributes]{}, Content[Nil, NilAttributes]{})),
 	entryOf("nils", DecodeNils, nilsRows, codec.WithBranches[Nillable[K, KAttributes]](Nilled[K, KAttributes]{}, Content[K, KAttributes]{}), codec.WithBranches[Nillable[NilsN, NilsNAttributes]](Nilled[NilsN, NilsNAttributes]{}, Content[NilsN, NilsNAttributes]{})),
+	entryOf("twos", DecodeTwos, twosRows),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
