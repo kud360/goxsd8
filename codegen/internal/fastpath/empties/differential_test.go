@@ -270,10 +270,10 @@ const definedValid, definedInvalid = 1, 1
 // ##targetNamespace with {process contents} strict and notQName e:n. e:h,
 // which no top-level declaration names, is decided and held raw, as
 // codec.Decode decodes it uncharged. e:g, e:small, e:d, e:yr, e:def and
-// those matchRows name are declared matches, each decided where its value is
-// valid against its declaration (cvc-attribute) and held raw, and undecided
-// where it is not; the declarations matchHeld names stay undecided whatever
-// their value.
+// e:any and those matchRows name are declared matches, each decided where its
+// value is valid against its declaration (cvc-attribute) and held raw, and
+// undecided where it is not; the declarations matchHeld names stay undecided
+// whatever their value.
 var strictRows = append([]documentRow{
 	{strTag + eBinding + ` e:h="1"/>`, ""},
 	// Fails under held and refused.
@@ -290,6 +290,8 @@ var strictRows = append([]documentRow{
 	// package codegen's doc admits under "The Emitter seam": fails under
 	// refused, constrained and defaulted.
 	{strTag + eBinding + ` e:def="7"/>`, ""},
+	// A match of a special type, xs:anySimpleType: fails under refused.
+	{strTag + eBinding + ` e:any="x"/>`, ""},
 	// A value its declaration's type rejects (cvc-attribute clause 3): each
 	// of these four fails under unchecked.
 	{strTag + eBinding + ` e:g="x"/>`, "cvc-attribute"},
@@ -308,7 +310,7 @@ var strictRows = append([]documentRow{
 }, matchRows(strTag+eBinding)...)
 
 // strictValid and strictInvalid are strictRows' valid and invalid documents.
-const strictValid, strictInvalid = 6 + matchValid, 8 + matchInvalid
+const strictValid, strictInvalid = 7 + matchValid, 8 + matchInvalid
 
 // matchRows are documents of the start tag tag, which strict's and lax's open
 // binding e, each carrying declared matches whose type is or derives from
@@ -406,12 +408,15 @@ const matchValid, matchInvalid = 24, 19
 
 // matchHeld are the documents of the start tag tag, matchRows' one, that
 // codec.Decode decodes and the entry leaves undecided: one valid match each of
-// a declaration whose type is a list (e:ints), a union (e:either) or
-// xs:anySimpleType (e:any), each no leaf type, which fail where a declaration
-// of no leaf type is admitted, checked as xs:string; of xs:QName (e:qn), which
-// admitting fails to compile, wildcardCases passing its function no lookup;
-// and of a fixed {value constraint} over each kind of leaf with no enumeration
-// stage, xs:boolean (e:fbool), xs:dayTimeDuration (e:fdtd),
+// a declaration whose type is a list (e:ints) or a union (e:either), each no
+// leaf type, which fail where a declaration of no leaf type is admitted,
+// checked as xs:string; of xs:QName (e:qn), which admitting fails to compile,
+// wildcardCases passing its function no lookup; and of a fixed {value
+// constraint} over xs:anySimpleType (e:fany, which names no type and is fixed
+// 1), one of the {value}'s own lexical, which fails where the {value} of a
+// special type is compared as a string, and one of 01, which xs:decimal maps
+// to the same value, both failing under unfixed; and over each kind of leaf
+// with no enumeration stage, xs:boolean (e:fbool), xs:dayTimeDuration (e:fdtd),
 // xs:yearMonthDuration (e:fymd) and xs:precisionDecimal (e:fpd), each a value
 // equal to the fixed one of another lexical, which fail under unfixed. Every
 // name among them stays undecided without declining the type, which would
@@ -420,12 +425,13 @@ func matchHeld(tag string) []string {
 	return []string{
 		tag + ` e:ints="1 2"/>`,
 		tag + ` e:either="true"/>`,
-		tag + ` e:any="x"/>`,
 		tag + ` e:qn="e:a"/>`,
+		tag + ` e:fany="1"/>`,
+		tag + ` e:fany="01"/>`,
 		tag + ` e:fbool="1"/>`,
 		tag + ` e:fdtd="PT60M"/>`,
 		tag + ` e:fymd="P12M"/>`,
-		tag + ` e:fpd="1"/>`,
+		tag + ` e:fpd="1.0"/>`,
 	}
 }
 
@@ -440,6 +446,7 @@ var laxRows = append([]documentRow{
 	{laxTag + eBinding + ` e:d=" 2020-01-02"/>`, ""},
 	{laxTag + eBinding + ` e:yr=" 2020"/>`, ""},
 	{laxTag + eBinding + ` e:def="7"/>`, ""},
+	{laxTag + eBinding + ` e:any="x"/>`, ""},
 	// Fails under held, refused and local.
 	{laxTag + iBinding + ` i:x=" 5"/>`, ""},
 	{laxTag + eBinding + ` e:g="x"/>`, "cvc-attribute"},
@@ -453,7 +460,7 @@ var laxRows = append([]documentRow{
 }, matchRows(laxTag+eBinding)...)
 
 // laxValid and laxInvalid are laxRows' valid and invalid documents.
-const laxValid, laxInvalid = 7 + matchValid, 7 + matchInvalid
+const laxValid, laxInvalid = 8 + matchValid, 7 + matchInvalid
 
 // strictOtherRows are strictOther's documents, whose {attribute wildcard} is
 // ##other with {process contents} strict: i:x, a declared match in urn:i, is

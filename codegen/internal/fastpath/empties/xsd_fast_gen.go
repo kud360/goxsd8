@@ -185,7 +185,7 @@ func DecodeRef(data []byte) (Ref, error) {
 	return v, nil
 }
 
-// DecodeSkipped is generated from element {urn:empties}skipped declared at empties.xsd:90:3.
+// DecodeSkipped is generated from element {urn:empties}skipped declared at empties.xsd:91:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -237,7 +237,7 @@ func DecodeSkipped(data []byte) (Skipped, error) {
 	return v, nil
 }
 
-// DecodeOther is generated from element {urn:empties}other declared at empties.xsd:96:3.
+// DecodeOther is generated from element {urn:empties}other declared at empties.xsd:97:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -262,7 +262,7 @@ func DecodeOther(data []byte) (Other, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "id2"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "fstr"}, [2]string{"urn:empties", "ftok"}, [2]string{"urn:empties", "fdec"}, [2]string{"urn:empties", "fdbl"}, [2]string{"urn:empties", "fnan"}, [2]string{"urn:empties", "fhex"}, [2]string{"urn:empties", "fyr"}, [2]string{"urn:empties", "fday"}, [2]string{"urn:empties", "fdt"}, [2]string{"urn:empties", "fst"}, [2]string{"urn:empties", "fdur"}, [2]string{"urn:empties", "fid"}, [2]string{"urn:empties", "fidr"}, [2]string{"urn:empties", "fown"}, [2]string{"urn:empties", "fenum"}, [2]string{"urn:empties", "zero"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:empties", "def"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "id2"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "fstr"}, [2]string{"urn:empties", "ftok"}, [2]string{"urn:empties", "fdec"}, [2]string{"urn:empties", "fdbl"}, [2]string{"urn:empties", "fnan"}, [2]string{"urn:empties", "fhex"}, [2]string{"urn:empties", "fyr"}, [2]string{"urn:empties", "fday"}, [2]string{"urn:empties", "fdt"}, [2]string{"urn:empties", "fst"}, [2]string{"urn:empties", "fdur"}, [2]string{"urn:empties", "fid"}, [2]string{"urn:empties", "fidr"}, [2]string{"urn:empties", "fown"}, [2]string{"urn:empties", "fenum"}, [2]string{"urn:empties", "zero"}, [2]string{"urn:empties", "fany"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:empties", "def"}:
 						return zero, errUndecided
 					default:
 						if slices.Contains([]string{"", "urn:empties"}, a.Name().Space()) {
@@ -286,7 +286,7 @@ func DecodeOther(data []byte) (Other, error) {
 	return v, nil
 }
 
-// DecodeListed is generated from element {urn:empties}listed declared at empties.xsd:101:3.
+// DecodeListed is generated from element {urn:empties}listed declared at empties.xsd:102:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -311,7 +311,7 @@ func DecodeListed(data []byte) (Listed, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "id2"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "fstr"}, [2]string{"urn:empties", "ftok"}, [2]string{"urn:empties", "fdec"}, [2]string{"urn:empties", "fdbl"}, [2]string{"urn:empties", "fnan"}, [2]string{"urn:empties", "fhex"}, [2]string{"urn:empties", "fyr"}, [2]string{"urn:empties", "fday"}, [2]string{"urn:empties", "fdt"}, [2]string{"urn:empties", "fst"}, [2]string{"urn:empties", "fdur"}, [2]string{"urn:empties", "fid"}, [2]string{"urn:empties", "fidr"}, [2]string{"urn:empties", "fown"}, [2]string{"urn:empties", "fenum"}, [2]string{"urn:empties", "zero"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:empties", "def"}, [2]string{"urn:i", "x"}, [2]string{"urn:i", "id"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "id2"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "fstr"}, [2]string{"urn:empties", "ftok"}, [2]string{"urn:empties", "fdec"}, [2]string{"urn:empties", "fdbl"}, [2]string{"urn:empties", "fnan"}, [2]string{"urn:empties", "fhex"}, [2]string{"urn:empties", "fyr"}, [2]string{"urn:empties", "fday"}, [2]string{"urn:empties", "fdt"}, [2]string{"urn:empties", "fst"}, [2]string{"urn:empties", "fdur"}, [2]string{"urn:empties", "fid"}, [2]string{"urn:empties", "fidr"}, [2]string{"urn:empties", "fown"}, [2]string{"urn:empties", "fenum"}, [2]string{"urn:empties", "zero"}, [2]string{"urn:empties", "fany"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:empties", "def"}, [2]string{"urn:i", "x"}, [2]string{"urn:i", "id"}:
 						return zero, errUndecided
 					default:
 						if !slices.Contains([]string{"urn:goxsd8:other", "urn:b"}, a.Name().Space()) {
@@ -335,7 +335,7 @@ func DecodeListed(data []byte) (Listed, error) {
 	return v, nil
 }
 
-// DecodeNotq is generated from element {urn:empties}notq declared at empties.xsd:106:3.
+// DecodeNotq is generated from element {urn:empties}notq declared at empties.xsd:107:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -381,7 +381,7 @@ func DecodeNotq(data []byte) (Notq, error) {
 	return v, nil
 }
 
-// DecodeDefined is generated from element {urn:empties}defined declared at empties.xsd:111:3.
+// DecodeDefined is generated from element {urn:empties}defined declared at empties.xsd:112:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -406,7 +406,7 @@ func DecodeDefined(data []byte) (Defined, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "id2"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "fstr"}, [2]string{"urn:empties", "ftok"}, [2]string{"urn:empties", "fdec"}, [2]string{"urn:empties", "fdbl"}, [2]string{"urn:empties", "fnan"}, [2]string{"urn:empties", "fhex"}, [2]string{"urn:empties", "fyr"}, [2]string{"urn:empties", "fday"}, [2]string{"urn:empties", "fdt"}, [2]string{"urn:empties", "fst"}, [2]string{"urn:empties", "fdur"}, [2]string{"urn:empties", "fid"}, [2]string{"urn:empties", "fidr"}, [2]string{"urn:empties", "fown"}, [2]string{"urn:empties", "fenum"}, [2]string{"urn:empties", "zero"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:empties", "def"}, [2]string{"urn:i", "x"}, [2]string{"urn:i", "id"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "id2"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "fstr"}, [2]string{"urn:empties", "ftok"}, [2]string{"urn:empties", "fdec"}, [2]string{"urn:empties", "fdbl"}, [2]string{"urn:empties", "fnan"}, [2]string{"urn:empties", "fhex"}, [2]string{"urn:empties", "fyr"}, [2]string{"urn:empties", "fday"}, [2]string{"urn:empties", "fdt"}, [2]string{"urn:empties", "fst"}, [2]string{"urn:empties", "fdur"}, [2]string{"urn:empties", "fid"}, [2]string{"urn:empties", "fidr"}, [2]string{"urn:empties", "fown"}, [2]string{"urn:empties", "fenum"}, [2]string{"urn:empties", "zero"}, [2]string{"urn:empties", "fany"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:empties", "def"}, [2]string{"urn:i", "x"}, [2]string{"urn:i", "id"}:
 						return zero, errUndecided
 					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -427,7 +427,7 @@ func DecodeDefined(data []byte) (Defined, error) {
 	return v, nil
 }
 
-// DecodeStrict is generated from element {urn:empties}strict declared at empties.xsd:116:3.
+// DecodeStrict is generated from element {urn:empties}strict declared at empties.xsd:117:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -456,7 +456,7 @@ func DecodeStrict(data []byte) (Strict, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:i", "x"}, [2]string{"urn:i", "id"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fany"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:i", "x"}, [2]string{"urn:i", "id"}:
 						return zero, errUndecided
 					case [2]string{"urn:empties", "g"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -475,6 +475,11 @@ func DecodeStrict(data []byte) (Strict, error) {
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "yr"}:
 						if _, err := decodeStrictAnyAttribute3([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "any"}:
+						if _, err := parseStrict3([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -633,7 +638,7 @@ func DecodeStrict(data []byte) (Strict, error) {
 	return v, nil
 }
 
-// DecodeLax is generated from element {urn:empties}lax declared at empties.xsd:121:3.
+// DecodeLax is generated from element {urn:empties}lax declared at empties.xsd:122:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -662,7 +667,7 @@ func DecodeLax(data []byte) (Lax, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fany"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}:
 						return zero, errUndecided
 					case [2]string{"urn:empties", "g"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -681,6 +686,11 @@ func DecodeLax(data []byte) (Lax, error) {
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "yr"}:
 						if _, err := decodeStrictAnyAttribute3([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "any"}:
+						if _, err := parseStrict3([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -848,7 +858,7 @@ func DecodeLax(data []byte) (Lax, error) {
 	return v, nil
 }
 
-// DecodeStrictOther is generated from element {urn:empties}strictOther declared at empties.xsd:126:3.
+// DecodeStrictOther is generated from element {urn:empties}strictOther declared at empties.xsd:127:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -875,7 +885,7 @@ func DecodeStrictOther(data []byte) (StrictOther, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "id2"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "fstr"}, [2]string{"urn:empties", "ftok"}, [2]string{"urn:empties", "fdec"}, [2]string{"urn:empties", "fdbl"}, [2]string{"urn:empties", "fnan"}, [2]string{"urn:empties", "fhex"}, [2]string{"urn:empties", "fyr"}, [2]string{"urn:empties", "fday"}, [2]string{"urn:empties", "fdt"}, [2]string{"urn:empties", "fst"}, [2]string{"urn:empties", "fdur"}, [2]string{"urn:empties", "fid"}, [2]string{"urn:empties", "fidr"}, [2]string{"urn:empties", "fown"}, [2]string{"urn:empties", "fenum"}, [2]string{"urn:empties", "zero"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:empties", "def"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "id2"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "fstr"}, [2]string{"urn:empties", "ftok"}, [2]string{"urn:empties", "fdec"}, [2]string{"urn:empties", "fdbl"}, [2]string{"urn:empties", "fnan"}, [2]string{"urn:empties", "fhex"}, [2]string{"urn:empties", "fyr"}, [2]string{"urn:empties", "fday"}, [2]string{"urn:empties", "fdt"}, [2]string{"urn:empties", "fst"}, [2]string{"urn:empties", "fdur"}, [2]string{"urn:empties", "fid"}, [2]string{"urn:empties", "fidr"}, [2]string{"urn:empties", "fown"}, [2]string{"urn:empties", "fenum"}, [2]string{"urn:empties", "zero"}, [2]string{"urn:empties", "fany"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:empties", "def"}:
 						return zero, errUndecided
 					case [2]string{"urn:i", "x"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -911,7 +921,7 @@ func DecodeStrictOther(data []byte) (StrictOther, error) {
 	return v, nil
 }
 
-// DecodeLaxTarget is generated from element {urn:empties}laxTarget declared at empties.xsd:131:3.
+// DecodeLaxTarget is generated from element {urn:empties}laxTarget declared at empties.xsd:132:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -940,7 +950,7 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:i", "x"}, [2]string{"urn:i", "id"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fany"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:i", "x"}, [2]string{"urn:i", "id"}:
 						return zero, errUndecided
 					case [2]string{"urn:empties", "g"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -964,6 +974,11 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "yr"}:
 						if _, err := decodeStrictAnyAttribute3([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "any"}:
+						if _, err := parseStrict3([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -1122,7 +1137,7 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 	return v, nil
 }
 
-// DecodeStrictRef is generated from element {urn:empties}strictRef declared at empties.xsd:136:3.
+// DecodeStrictRef is generated from element {urn:empties}strictRef declared at empties.xsd:137:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1163,7 +1178,7 @@ func DecodeStrictRef(data []byte) (StrictRef, error) {
 						}
 						v.To = &s
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fany"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}:
 						return zero, errUndecided
 					case [2]string{"urn:empties", "g"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -1187,6 +1202,11 @@ func DecodeStrictRef(data []byte) (StrictRef, error) {
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "yr"}:
 						if _, err := decodeStrictAnyAttribute3([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "any"}:
+						if _, err := parseStrict3([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -1358,7 +1378,7 @@ func DecodeStrictRef(data []byte) (StrictRef, error) {
 	return v, nil
 }
 
-// DecodeLaxRef is generated from element {urn:empties}laxRef declared at empties.xsd:143:3.
+// DecodeLaxRef is generated from element {urn:empties}laxRef declared at empties.xsd:144:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1399,7 +1419,7 @@ func DecodeLaxRef(data []byte) (LaxRef, error) {
 						}
 						v.To = &s
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fany"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}:
 						return zero, errUndecided
 					case [2]string{"urn:empties", "g"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -1423,6 +1443,11 @@ func DecodeLaxRef(data []byte) (LaxRef, error) {
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "yr"}:
 						if _, err := decodeStrictAnyAttribute3([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "any"}:
+						if _, err := parseStrict3([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -1594,7 +1619,7 @@ func DecodeLaxRef(data []byte) (LaxRef, error) {
 	return v, nil
 }
 
-// DecodeDated is generated from element {urn:empties}dated declared at empties.xsd:150:3.
+// DecodeDated is generated from element {urn:empties}dated declared at empties.xsd:151:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1998,6 +2023,11 @@ func decodeStrictAnyAttribute3(lexical []byte) (struct {
 	}(v), err
 }
 
+// parseStrict3 returns lexical as a string, unchanged.
+func parseStrict3(lexical []byte) (string, error) {
+	return string(lexical), nil
+}
+
 // decodeStrictAnyAttribute4 collapses the whiteSpace of a lexical, matches it
 // against xs:integer's pattern, maps it to a value of type int32, returning the
 // mapping's rejection, then compares it with the bounds of its type's {facets}
@@ -2063,8 +2093,8 @@ func decodeStrictAnyAttribute6(lexical []byte) (string, error) {
 	return string(v), nil
 }
 
-// parseStrict3 is the function an Emitter writes for big.Rat.
-func parseStrict3(lexical []byte) (big.Rat, error) {
+// parseStrict4 is the function an Emitter writes for big.Rat.
+func parseStrict4(lexical []byte) (big.Rat, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
 	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
@@ -2106,7 +2136,7 @@ func parseStrict3(lexical []byte) (big.Rat, error) {
 func decodeStrictAnyAttribute7(lexical []byte) (big.Rat, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero big.Rat
-	v, err := parseStrict3(normalized)
+	v, err := parseStrict4(normalized)
 	if err != nil {
 		return zero, err
 	}
@@ -2118,8 +2148,8 @@ func decodeStrictAnyAttribute7(lexical []byte) (big.Rat, error) {
 	return big.Rat(v), nil
 }
 
-// parseStrict4 is the function an Emitter writes for float64.
-func parseStrict4(lexical []byte) (float64, error) {
+// parseStrict5 is the function an Emitter writes for float64.
+func parseStrict5(lexical []byte) (float64, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
 	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 	switch string(lexical) {
@@ -2164,11 +2194,11 @@ func parseStrict4(lexical []byte) (float64, error) {
 }
 
 // membersStrictAnyAttribute is the {value} of an attribute declaration's fixed
-// {value constraint}, its canonical form mapped by parseStrict4 at package
+// {value constraint}, its canonical form mapped by parseStrict5 at package
 // initialization.
 var membersStrictAnyAttribute = func() []float64 {
 	member := func(form string) float64 {
-		v, err := parseStrict4([]byte(form))
+		v, err := parseStrict5([]byte(form))
 		if err != nil {
 			panic(err)
 		}
@@ -2183,7 +2213,7 @@ var membersStrictAnyAttribute = func() []float64 {
 func decodeStrictAnyAttribute8(lexical []byte) (float64, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero float64
-	v, err := parseStrict4(normalized)
+	v, err := parseStrict5(normalized)
 	if err != nil {
 		return zero, err
 	}
@@ -2196,11 +2226,11 @@ func decodeStrictAnyAttribute8(lexical []byte) (float64, error) {
 }
 
 // membersStrictAnyAttribute2 is the {value} of an attribute declaration's fixed
-// {value constraint}, its canonical form mapped by parseStrict4 at package
+// {value constraint}, its canonical form mapped by parseStrict5 at package
 // initialization.
 var membersStrictAnyAttribute2 = func() []float64 {
 	member := func(form string) float64 {
-		v, err := parseStrict4([]byte(form))
+		v, err := parseStrict5([]byte(form))
 		if err != nil {
 			panic(err)
 		}
@@ -2215,7 +2245,7 @@ var membersStrictAnyAttribute2 = func() []float64 {
 func decodeStrictAnyAttribute9(lexical []byte) (float64, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero float64
-	v, err := parseStrict4(normalized)
+	v, err := parseStrict5(normalized)
 	if err != nil {
 		return zero, err
 	}
@@ -2227,8 +2257,8 @@ func decodeStrictAnyAttribute9(lexical []byte) (float64, error) {
 	return float64(v), nil
 }
 
-// parseStrict5 is the function an Emitter writes for []uint8.
-func parseStrict5(lexical []byte) ([]byte, error) {
+// parseStrict6 is the function an Emitter writes for []uint8.
+func parseStrict6(lexical []byte) ([]byte, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
 	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 	v := make([]byte, len(lexical)/2)
@@ -2241,11 +2271,11 @@ func parseStrict5(lexical []byte) ([]byte, error) {
 }
 
 // membersStrictAnyAttribute3 is the {value} of an attribute declaration's fixed
-// {value constraint}, its canonical form mapped by parseStrict5 at package
+// {value constraint}, its canonical form mapped by parseStrict6 at package
 // initialization.
 var membersStrictAnyAttribute3 = func() [][]byte {
 	member := func(form string) []byte {
-		v, err := parseStrict5([]byte(form))
+		v, err := parseStrict6([]byte(form))
 		if err != nil {
 			panic(err)
 		}
@@ -2260,7 +2290,7 @@ var membersStrictAnyAttribute3 = func() [][]byte {
 func decodeStrictAnyAttribute10(lexical []byte) ([]byte, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero []byte
-	v, err := parseStrict5(normalized)
+	v, err := parseStrict6(normalized)
 	if err != nil {
 		return zero, err
 	}
@@ -2370,8 +2400,8 @@ func decodeStrictAnyAttribute12(lexical []byte) (struct {
 	}(v), nil
 }
 
-// parseStrict6 is the function an Emitter writes for struct { Year big.Int; Month uint8; Day uint8; Hour uint8; Minute uint8; Second big.Rat; TimezoneOffset *int16 }.
-func parseStrict6(lexical []byte) (struct {
+// parseStrict7 is the function an Emitter writes for struct { Year big.Int; Month uint8; Day uint8; Hour uint8; Minute uint8; Second big.Rat; TimezoneOffset *int16 }.
+func parseStrict7(lexical []byte) (struct {
 	Year           big.Int
 	Month          uint8
 	Day            uint8
@@ -2551,10 +2581,10 @@ func parseStrict6(lexical []byte) (struct {
 
 // membersStrictAnyAttribute6 is the {value} of an attribute declaration's fixed
 // {value constraint} of a date or time type, its canonical form mapped by
-// parseStrict6 at package initialization.
+// parseStrict7 at package initialization.
 var membersStrictAnyAttribute6 = func() []temporalValue {
 	member := func(form string) temporalValue {
-		v, err := parseStrict6([]byte(form))
+		v, err := parseStrict7([]byte(form))
 		if err != nil {
 			panic(err)
 		}
@@ -2586,7 +2616,7 @@ func decodeStrictAnyAttribute13(lexical []byte) (struct {
 		Second         big.Rat
 		TimezoneOffset *int16
 	}
-	v, err := parseStrict6(normalized)
+	v, err := parseStrict7(normalized)
 	if err != nil {
 		return zero, err
 	}
@@ -2634,7 +2664,7 @@ func decodeStrictAnyAttribute14(lexical []byte) (struct {
 		Second         big.Rat
 		TimezoneOffset int16
 	}
-	v, err := parseStrict6(normalized)
+	v, err := parseStrict7(normalized)
 	if err != nil {
 		return zero, err
 	}
@@ -2663,8 +2693,8 @@ func decodeStrictAnyAttribute14(lexical []byte) (struct {
 	}{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
 }
 
-// parseStrict7 is the function an Emitter writes for struct { Months big.Int; Seconds big.Rat }.
-func parseStrict7(lexical []byte) (struct {
+// parseStrict8 is the function an Emitter writes for struct { Months big.Int; Seconds big.Rat }.
+func parseStrict8(lexical []byte) (struct {
 	Months  big.Int
 	Seconds big.Rat
 }, error) {
@@ -2757,7 +2787,7 @@ func parseStrict7(lexical []byte) (struct {
 }
 
 // membersStrictAnyAttribute7 is the {value} of an attribute declaration's fixed
-// {value constraint}, its canonical form mapped by parseStrict7 at package
+// {value constraint}, its canonical form mapped by parseStrict8 at package
 // initialization.
 var membersStrictAnyAttribute7 = func() []struct {
 	Months  big.Int
@@ -2767,7 +2797,7 @@ var membersStrictAnyAttribute7 = func() []struct {
 		Months  big.Int
 		Seconds big.Rat
 	} {
-		v, err := parseStrict7([]byte(form))
+		v, err := parseStrict8([]byte(form))
 		if err != nil {
 			panic(err)
 		}
@@ -2791,7 +2821,7 @@ func decodeStrictAnyAttribute15(lexical []byte) (struct {
 		Months  big.Int
 		Seconds big.Rat
 	}
-	v, err := parseStrict7(normalized)
+	v, err := parseStrict8(normalized)
 	if err != nil {
 		return zero, err
 	}
@@ -2897,10 +2927,10 @@ func decodeStrictAnyAttribute18(lexical []byte) (string, error) {
 }
 
 // membersStrictAnyAttribute8 is the {value} of an enumeration facet, each
-// member's canonical form mapped by parseStrict4 at package initialization.
+// member's canonical form mapped by parseStrict5 at package initialization.
 var membersStrictAnyAttribute8 = func() []float64 {
 	member := func(form string) float64 {
-		v, err := parseStrict4([]byte(form))
+		v, err := parseStrict5([]byte(form))
 		if err != nil {
 			panic(err)
 		}
@@ -2915,7 +2945,7 @@ var membersStrictAnyAttribute8 = func() []float64 {
 func decodeStrictAnyAttribute19(lexical []byte) (float64, error) {
 	normalized := collapseWhiteSpace(lexical)
 	var zero float64
-	v, err := parseStrict4(normalized)
+	v, err := parseStrict5(normalized)
 	if err != nil {
 		return zero, err
 	}

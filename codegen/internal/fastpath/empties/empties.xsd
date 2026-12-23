@@ -82,6 +82,7 @@
       </xs:restriction>
     </xs:simpleType>
   </xs:attribute>
+  <xs:attribute name="fany" fixed="1"/>
   <xs:attribute name="fbool" type="xs:boolean" fixed="true"/>
   <xs:attribute name="fdtd" type="xs:dayTimeDuration" fixed="PT1H"/>
   <xs:attribute name="fymd" type="xs:yearMonthDuration" fixed="P1Y"/>
