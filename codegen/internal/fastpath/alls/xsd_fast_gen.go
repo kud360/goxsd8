@@ -1141,7 +1141,7 @@ func DecodeLinked(data []byte) (Linked, error) {
 	if !seen[0] || !seen[1] {
 		return zero, errUndecided
 	}
-	// identified reports whether a field of an xs:ID leaf holds id.
+	// identified reports whether an xs:ID value of the document is id.
 	identified := func(id string) bool {
 		return v.I == id
 	}

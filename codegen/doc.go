@@ -1367,19 +1367,31 @@
 // fixed at generation time: an attribute a {disallowed names} member names, or a top-level attribute
 // declaration the wildcard does not admit, is undecided. Of a lax or strict wildcard, an attribute a
 // top-level attribute declaration names is assessed against that declaration, its governing one
-// (key-governing-ad clause 3, cvc-resolve-instance, cvc-assess-attr). Where that declaration's {value
-// constraint} is absent or a default, which adds no check on a present attribute, and its {type
-// definition} is a leaf type that neither is nor derives from xs:ID, xs:IDREF or xs:ENTITY, and whose
-// facets and Emit function meet every condition the next paragraph sets on a simple type, a DecodeN
-// maps the attribute's normalized value as a use's leaf of that type maps it, holds the attribute raw
+// (key-governing-ad clause 3, cvc-resolve-instance, cvc-assess-attr). Where that declaration's {type
+// definition} is a leaf type, but one over xs:QName's datatype struct, whose facets and Emit
+// function meet every condition the paragraph on facets below sets on a simple type, a DecodeN maps
+// the attribute's normalized value as a use's leaf of that type maps it, holds the attribute raw
 // where that mapping accepts the value, never what it maps it to, and is undecided where it rejects
-// it (cvc-attribute clause 3). An attribute any other declaration names is undecided, though the
-// wildcard's type keeps its DecodeN, whichever of these the declaration has: a fixed {value
-// constraint} (cvc-attribute clause 4), a type that is or derives from xs:ID, xs:IDREF or xs:ENTITY,
-// a type that is no leaf type, a list and a union among them, a type over xs:QName's datatype struct,
-// or a facet or an Emit function the next paragraph declines a simple type for. Any other attribute
-// is decided by its namespace name alone, so a match of a lax or strict wildcard no top-level
-// declaration names is held raw, as codec.Decode decodes it, uncharged.
+// it (cvc-attribute clause 3). A default {value constraint} adds no check on a present attribute. Of
+// a fixed one, a last stage of the mapping, after the Emitter's function and every stage of the
+// type's own, whatever the type, rejects a value not equal or identical to its {value} (clause 4),
+// folded to its canonical form at generation time, and compares the two as an enumeration of the
+// type compares a value with a member (below), so " 05" is held of a fixed 5 over xs:int. A type
+// that is or derives from xs:ENTITY must have the value name an unparsed entity, as a use's must
+// (below). On a document element, the value of a match whose type is or derives from xs:ID or
+// xs:IDREF joins those of the document element's own leaves in deciding cvc-id (below), by what the
+// mapping gives and not the raw value held. An attribute any other declaration names is undecided,
+// though the wildcard's type keeps its DecodeN, whichever of these the declaration has: a type that
+// is no leaf type, a list and a union among them; a type over xs:QName's datatype struct; a facet or
+// an Emit function that paragraph declines a simple type for; on a nested type, a type that is or
+// derives from xs:ID or xs:IDREF, whose cvc-id bindings are the whole document's; or a fixed {value
+// constraint} over a special type, a declaration's that names none among them, whose lexical mapping
+// is no function (Datatypes §3.2.1.2, §3.2.2.2), so that no one form of the {value} stands for it,
+// over bool or xs:dayTimeDuration's, xs:yearMonthDuration's or xs:precisionDecimal's datatype
+// struct, whose chains have no enumeration stage, or one whose {value} is not decided valid against
+// the type or folds to no form that stage admits. Any other attribute is decided by its namespace
+// name alone, so a match of a lax or strict wildcard no top-level declaration names is held raw, as
+// codec.Decode decodes it, uncharged.
 //
 // A unique or a key (§3.11.1) of the declaration given a fast function is admitted where its type
 // is no choice and no wildcard wrapper, its content sequence or all, spliced ("# Particles") or
