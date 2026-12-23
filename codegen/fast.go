@@ -2592,8 +2592,9 @@ type stringStages struct {
 	// whiteSpace is the stage ahead of the pattern stages.
 	whiteSpace whiteSpace
 	// stages are the stages of the length, minLength, maxLength and
-	// enumeration facets, in {facets} order, each testing the string the
-	// Emitter's function returned.
+	// enumeration facets, in {facets} order, then withEnumeration's one,
+	// where it gives one, each testing the string the Emitter's function
+	// returned.
 	stages []stringStage
 	// identity is the builtin identityRole finds on the type's {base type
 	// definition} chain, which no stage tests: the package doc's "# The
@@ -2620,15 +2621,15 @@ const (
 func (stringStages) isChainStages() {}
 
 // stringStage is one stage a string chain runs on v, the string the Emitter's
-// function returned, at its {facets} position among the others: a
-// characterLimit or a stringEnumeration.
+// function returned, at its {facets} position among the others, a
+// fixedValue's after them all: a characterLimit or a stringEnumeration.
 type stringStage interface {
 	// stringStage renders the stage, test, which returns the zero value and an
-	// error charging the facet's rule where v fails it, and the import paths
-	// test uses.
+	// error charging the rule of what it tests where v fails it, and the
+	// import paths test uses.
 	stringStage() (test string, imports []string)
-	// facet names the kind of facet the stage tests, as a doc comment names
-	// it.
+	// facet names the kind of facet the stage tests, fixedKind for a
+	// fixedValue's, as a doc comment names it.
 	facet() string
 }
 
@@ -2954,9 +2955,9 @@ func stagesOf[S mappedStage](stages []S) []mappedStage {
 
 // mappedStage is one stage a binary, float, temporal, stamp or duration chain runs on
 // v, the value the Emitter's function returned, at its {facets} position among
-// the others: an octetLimit, a floatBound, a mappedEnumeration, an instantBound, an
-// instantEnumeration, a timezoneStage or a durationBound. It is a capability, not a sum: chain
-// renders every one alike.
+// the others, a fixedValue's after them all: an octetLimit, a floatBound, a
+// mappedEnumeration, an instantBound, an instantEnumeration, a timezoneStage or a
+// durationBound. It is a capability, not a sum: chain renders every one alike.
 type mappedStage interface {
 	// variable renders the initializer of the package-level variable the
 	// stage reads, which maps canonical forms by parse, the chain's Emitter
@@ -2965,12 +2966,12 @@ type mappedStage interface {
 	// from; and holds, what its doc comment says it holds.
 	variable(parse string, target reflect.Type) (initializer, candidate, holds string)
 	// mappedStage renders the stage, test, which returns the zero value and
-	// an error charging the facet's rule, quoting the normalized lexical,
+	// an error charging the rule of what it tests, quoting the normalized lexical,
 	// where v, of target, fails it, name being the variable chain named for
 	// variable's initializer, and the import paths test uses.
 	mappedStage(name string, target reflect.Type) (test string, imports []string)
-	// facet names the kind of facet the stage tests, as a doc comment names
-	// it.
+	// facet names the kind of facet the stage tests, fixedKind for a
+	// fixedValue's, as a doc comment names it.
 	facet() string
 }
 
@@ -3212,14 +3213,15 @@ type valueStage interface {
 	// stage renders the stage, which tests the normalized lexical with the
 	// fast file's countDigits where counts reports true and with compare, its
 	// compareInteger or compareDecimal, where it reports false, and returns
-	// the zero value and an error charging the facet's rule where it fails.
+	// the zero value and an error charging the rule of what it tests where it
+	// fails.
 	stage(compare string) string
 	// counts reports whether the stage calls countDigits rather than its
 	// chain's comparison: true for a digits stage, false for a bound and an
 	// enumeration.
 	counts() bool
 	// facet names what a doc comment says the stage compares a value with:
-	// "bounds" for a bound, "enumeration" for an enumeration, and
+	// "bounds" for a bound, its members' facet for an enumeration, and
 	// "totalDigits" or "fractionDigits" for a digits stage.
 	facet() string
 }
@@ -7907,7 +7909,7 @@ func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b
 // elementChild values, its source argued over element particles alone, the
 // particles' fields are S's, and a leafChild of role idIdentity or
 // idrefIdentity is declined on ElementOnlyHeldID or ElementOnlyHeldIDREF, since
-// idrefTest reads N's fields alone. One particle or attribute use declined
+// idrefTest reads no field of S's. One particle or attribute use declined
 // means no elementOnly. Its error is heldOf's, a spliced sequence's N whose
 // walk record has no field at a choiceTerm's position, which the walk's own
 // shape rules out, or declFields' or branchesOf's. contentTerm is a closed sum,
@@ -8165,7 +8167,7 @@ func (e *emitter) anyTypeChildOf(s sequenceTerm) anyTypeChild {
 // and nestedFields admits its {attribute uses} under b, its wildcard the attributeWildcard nestedFields
 // gives, its held the heldOccurrence nestedFields gives where sequenceOf gives an occurrence, the
 // particles' fields then S's; and, of any of them, no member of role idIdentity or idrefIdentity, the uses
-// tested once after every arm, since idrefTest reads a document element's fields alone. The term is read
+// tested once after every arm, since idrefTest reads no field of a nested type's. The term is read
 // before mixed and {open content}, as fastFunction reads a document element's, so a mixed choice declines
 // on choiceOf's ChoiceMixed, a mixed all on NestedContentAll. particleOf alone decides whether a particle
 // of t or an alternative of its choice may be a nestedChild in its turn, so how deep nesting goes is the
@@ -8812,11 +8814,11 @@ func choiceContentOf(e *emitter, parent scope, t xsd.ComplexType, b value.Backen
 // the alternative's occurrence over the Go type termChildOf gives, a
 // leafChild's leaf of a role other than idIdentity, declined on
 // ChoiceBranchID, and idrefIdentity, declined on ChoiceBranchIDREF, since
-// idrefTest reads N's fields alone and a branch value sits in none. One
-// alternative declined means no branches, on the Condition of the first test
-// it fails. Its error is a record the walk's own shape rules out,
-// declBranches', or childOf's or declFields'. elementChild is a closed sum, so
-// the assertion is STYLE T2's sealed-sum exception.
+// idrefTest reads no field of a branch value's. One alternative declined
+// means no branches, on the Condition of the first test it fails. Its error is
+// a record the walk's own shape rules out, declBranches', or childOf's or
+// declFields'. elementChild is a closed sum, so the assertion is STYLE T2's
+// sealed-sum exception.
 func branchesOf(e *emitter, parent scope, name, ifc string, terms []childTerm, b value.Backend, childOf childFunc) ([]choiceBranch, fastdecline.Condition, error) {
 	names, err := e.declBranches(ifc, len(terms))
 	if err != nil {
