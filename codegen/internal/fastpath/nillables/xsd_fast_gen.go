@@ -2697,7 +2697,843 @@ func DecodeKr(data []byte) (Kr, error) {
 	return v, nil
 }
 
-// DecodeSum is generated from element {urn:nillables}sum declared at nillables.xsd:255:3.
+// DecodeAmount is generated from element {urn:nillables}amount declared at nillables.xsd:265:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAmount(data []byte) (Nillable2[Amount, AmountAttributes], error) {
+	// w is the document element's value: its Nilled arm once a nilled one is read,
+	// and its Content arm, holding v, once any other passes the tests below.
+	var zero, w Nillable2[Amount, AmountAttributes]
+	var v Amount
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	var content []byte
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nillables", "amount", [2]string{"", "cur"}, [2]string{"", "id"}, [2]string{"", "ref"}, [2]string{xsiNamespace, "nil"}):
+				nilled, ok := isNilled(n)
+				if !ok {
+					return zero, errUndecided
+				}
+				if nilled {
+					var v AmountAttributes
+					// hasF is true once an attribute matched the required use of the
+					// field F (cvc-complex-type clause 3).
+					var hasCur bool
+					for _, a := range n.Attributes() {
+						switch [2]string{a.Name().Space(), a.Name().Local()} {
+						case [2]string{"", "cur"}:
+							s, err := parseNilled22([]byte(a.Value()))
+							if err != nil {
+								return zero, errUndecided
+							}
+							v.Cur = s
+							hasCur = true
+						case [2]string{"", "id"}:
+							s, err := decodeEmptyId([]byte(a.Value()))
+							if err != nil {
+								return zero, errUndecided
+							}
+							v.Id = &s
+						case [2]string{"", "ref"}:
+							s, err := decodeEmptyId([]byte(a.Value()))
+							if err != nil {
+								return zero, errUndecided
+							}
+							v.Ref = &s
+						}
+					}
+					if !hasCur {
+						return zero, errUndecided
+					}
+					if !noContent(r) {
+						return zero, errUndecided
+					}
+					// identified reports whether an xs:ID value of the document is id.
+					identified := func(id string) bool {
+						return v.Id != nil && *v.Id == id
+					}
+					if v.Ref != nil && !identified(*v.Ref) {
+						return zero, errUndecided
+					}
+					w = Nilled[Amount, AmountAttributes]{Attributes: v}
+					continue
+				}
+				// hasF is true once an attribute matched the required use of the
+				// field F (cvc-complex-type clause 3).
+				var hasCur bool
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "cur"}:
+						s, err := parseNilled22([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Cur = s
+						hasCur = true
+					case [2]string{"", "id"}:
+						s, err := decodeEmptyId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Id = &s
+					case [2]string{"", "ref"}:
+						s, err := decodeEmptyId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Ref = &s
+					}
+				}
+				if !hasCur {
+					return zero, errUndecided
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if w == nil {
+		s, err := decodeNilled2K(content)
+		if err != nil {
+			return zero, errUndecided
+		}
+		v.Value = s
+		// identified reports whether an xs:ID value of the document is id.
+		identified := func(id string) bool {
+			return v.Id != nil && *v.Id == id
+		}
+		if v.Ref != nil && !identified(*v.Ref) {
+			return zero, errUndecided
+		}
+		w = Content[Amount, AmountAttributes]{Content: v}
+	}
+	return w, nil
+}
+
+// DecodeText is generated from element {urn:nillables}text declared at nillables.xsd:276:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeText(data []byte) (Nillable2[Text, struct{}], error) {
+	// w is the document element's value: its Nilled arm once a nilled one is read,
+	// and its Content arm, holding v, once any other passes the tests below.
+	var zero, w Nillable2[Text, struct{}]
+	var v Text
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	var content []byte
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nillables", "text", [2]string{xsiNamespace, "nil"}):
+				nilled, ok := isNilled(n)
+				if !ok {
+					return zero, errUndecided
+				}
+				if nilled {
+					var v struct{}
+					if !noContent(r) {
+						return zero, errUndecided
+					}
+					w = Nilled[Text, struct{}]{Attributes: v}
+					continue
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if w == nil {
+		s, err := parseNilled22(content)
+		if err != nil {
+			return zero, errUndecided
+		}
+		v.Value = s
+		w = Content[Text, struct{}]{Content: v}
+	}
+	return w, nil
+}
+
+// DecodeTerm is generated from element {urn:nillables}term declared at nillables.xsd:279:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTerm(data []byte) (Nillable2[Term, TermAttributes], error) {
+	// w is the document element's value: its Nilled arm once a nilled one is read,
+	// and its Content arm, holding v, once any other passes the tests below.
+	var zero, w Nillable2[Term, TermAttributes]
+	var v Term
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	var matchedIDs []string
+	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	var matchedIDREFs []string
+	// root is the document element's start tag.
+	var root *xmltree.StartElement
+	var content []byte
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "term":
+				nilled, ok := isNilled(n)
+				if !ok {
+					return zero, errUndecided
+				}
+				if nilled {
+					var v TermAttributes
+					for _, a := range n.Attributes() {
+						switch [2]string{a.Name().Space(), a.Name().Local()} {
+						case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
+						case [2]string{xsiNamespace, "type"}:
+							return zero, errUndecided
+						case [2]string{"urn:nillables", "gid"}:
+							s, err := decodeEmptyId([]byte(a.Value()))
+							if err != nil {
+								return zero, errUndecided
+							}
+							matchedIDs = append(matchedIDs, s)
+							v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+						case [2]string{"urn:nillables", "gref"}:
+							s, err := decodeEmptyId([]byte(a.Value()))
+							if err != nil {
+								return zero, errUndecided
+							}
+							matchedIDREFs = append(matchedIDREFs, s)
+							v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+						default:
+							v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+						}
+					}
+					if !noContent(r) {
+						return zero, errUndecided
+					}
+					// identified reports whether an xs:ID value of the document is id.
+					identified := func(id string) bool {
+						return slices.Contains(matchedIDs, id)
+					}
+					for _, ref := range matchedIDREFs {
+						if !identified(ref) {
+							return zero, errUndecided
+						}
+					}
+					w = Nilled[Term, TermAttributes]{Attributes: v}
+					continue
+				}
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
+					case [2]string{xsiNamespace, "type"}:
+						return zero, errUndecided
+					case [2]string{"urn:nillables", "gid"}:
+						s, err := decodeEmptyId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:nillables", "gref"}:
+						s, err := decodeEmptyId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDREFs = append(matchedIDREFs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					default:
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					}
+				}
+			default:
+				return zero, errUndecided
+			}
+			root = n
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if w == nil {
+		s, err := decodeFieldsQname(content, root.LookupPrefix)
+		if err != nil {
+			return zero, errUndecided
+		}
+		v.Value = s
+		// identified reports whether an xs:ID value of the document is id.
+		identified := func(id string) bool {
+			return slices.Contains(matchedIDs, id)
+		}
+		for _, ref := range matchedIDREFs {
+			if !identified(ref) {
+				return zero, errUndecided
+			}
+		}
+		w = Content[Term, TermAttributes]{Content: v}
+	}
+	return w, nil
+}
+
+// DecodeValues is generated from element {urn:nillables}values declared at nillables.xsd:282:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeValues(data []byte) (Values, error) {
+	var zero, v Values
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nillables", "values"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:nillables", "m", [2]string{"", "cur"}, [2]string{"", "unit"}, [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeValuesMNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.M = append(v.M, s)
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:nillables" && n.Name().Local() == "t":
+				particle = 1
+				s, ok := decodeValuesTNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.T = s
+				continue
+			case depth == 1 && particle <= 1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "p":
+				particle = 2
+				s, ok := decodeTagged2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.P = &s
+				continue
+			case depth == 1 && particle <= 2 && admitted(n, "urn:nillables", "ent", [2]string{xsiNamespace, "nil"}):
+				particle = 3
+				s, ok := decodeValuesEntNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Ent = s
+				continue
+			case depth == 1 && particle <= 3 && admitted(n, "urn:nillables", "in"):
+				particle = 4
+				s, ok := decodeIn(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.In = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeVu is generated from element {urn:nillables}vu declared at nillables.xsd:300:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeVu(data []byte) (Vu, error) {
+	var zero, v Vu
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nillables", "vu"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:nillables", "m", [2]string{"", "cur"}, [2]string{"", "unit"}, [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeValuesMNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.M = append(v.M, s)
+				continue
+			case depth == 1 && particle <= 1 && admitted(n, "urn:nillables", "r", [2]string{"", "cur"}, [2]string{"", "unit"}, [2]string{xsiNamespace, "nil"}):
+				particle = 1
+				s, ok := decodeValuesMNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.R = append(v.R, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	// unique0 holds the key-sequence of each member of the qualified node set of
+	// the unique {urn:nillables}vuU read so far: a second member of one leaves the
+	// document undecided (cvc-identity-constraint clause 4.1).
+	unique0 := map[int32]bool{}
+	for _, t1 := range v.M {
+		valued0 := false
+		var m0 int32
+		if c, ok := t1.(Content[Money, MoneyAttributes]); ok {
+			m0 = int32(c.Content.Value)
+			valued0 = true
+		}
+		if valued0 {
+			k := m0
+			if unique0[k] {
+				return zero, errUndecided
+			}
+			unique0[k] = true
+		}
+	}
+	// Each member of the qualified node set of the keyref {urn:nillables}vuR must
+	// have a key-sequence unique0 holds: one of no member of the node table of its
+	// {referenced key} leaves the document undecided (cvc-identity-constraint
+	// clause 4.3).
+	for _, t1 := range v.R {
+		valued0 := false
+		var m0 int32
+		if c, ok := t1.(Content[Money, MoneyAttributes]); ok {
+			m0 = int32(c.Content.Value)
+			valued0 = true
+		}
+		if valued0 {
+			k := m0
+			if !unique0[k] {
+				return zero, errUndecided
+			}
+		}
+	}
+	// unique1 holds the key-sequence of each member of the qualified node set of
+	// the unique {urn:nillables}vuA read so far: a second member of one leaves the
+	// document undecided (cvc-identity-constraint clause 4.1).
+	unique1 := map[int32]bool{}
+	for _, t1 := range v.M {
+		found0 := false
+		var m0 int32
+		switch e := t1.(type) {
+		case Content[Money, MoneyAttributes]:
+			if e.Content.Unit != nil {
+				found0 = true
+				m0 = int32(*e.Content.Unit)
+			}
+		case Nilled[Money, MoneyAttributes]:
+			if e.Attributes.Unit != nil {
+				found0 = true
+				m0 = int32(*e.Attributes.Unit)
+			}
+		}
+		if found0 {
+			k := m0
+			if unique1[k] {
+				return zero, errUndecided
+			}
+			unique1[k] = true
+		}
+	}
+	return v, nil
+}
+
+// DecodeVf is generated from element {urn:nillables}vf declared at nillables.xsd:311:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeVf(data []byte) (Vf, error) {
+	var zero, v Vf
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nillables", "vf"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:nillables", "p"):
+				particle = 0
+				s, ok := decodeMoneys(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.P = append(v.P, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	// unique0 holds the key-sequence of each member of the qualified node set of
+	// the unique {urn:nillables}vfU read so far: a second member of one leaves the
+	// document undecided (cvc-identity-constraint clause 4.1).
+	unique0 := map[int32]bool{}
+	for _, t1 := range v.P {
+		valued0 := false
+		var m0 int32
+		if t1.A != nil {
+			f1 := t1.A
+			if c, ok := f1.(Content[Money, MoneyAttributes]); ok {
+				m0 = int32(c.Content.Value)
+				valued0 = true
+			}
+		}
+		if valued0 {
+			k := m0
+			if unique0[k] {
+				return zero, errUndecided
+			}
+			unique0[k] = true
+		}
+	}
+	return v, nil
+}
+
+// DecodeVc is generated from element {urn:nillables}vc declared at nillables.xsd:317:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeVc(data []byte) (Vc, error) {
+	var zero, v Vc
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nillables", "vc"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:nillables", "p"):
+				particle = 0
+				s, ok := decodeMoneys(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.P = append(v.P, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	// unique0 holds the key-sequence of each member of the qualified node set of
+	// the unique {urn:nillables}vcU read so far: a second member of one leaves the
+	// document undecided (cvc-identity-constraint clause 4.1).
+	unique0 := map[int32]bool{}
+	for _, t1 := range v.P {
+		// A second node a {fields} member of the unique {urn:nillables}vcU selects at
+		// one element leaves the document undecided (cvc-identity-constraint clause 3).
+		found0 := false
+		valued0 := false
+		var m0 int32
+		if t1.A != nil {
+			f1 := t1.A
+			if found0 {
+				return zero, errUndecided
+			}
+			found0 = true
+			if c, ok := f1.(Content[Money, MoneyAttributes]); ok {
+				m0 = int32(c.Content.Value)
+				valued0 = true
+			}
+		}
+		if t1.B != nil {
+			f1 := t1.B
+			if found0 {
+				return zero, errUndecided
+			}
+			found0 = true
+			if c, ok := f1.(Content[Money, MoneyAttributes]); ok {
+				m0 = int32(c.Content.Value)
+				valued0 = true
+			}
+		}
+		if valued0 {
+			k := m0
+			if unique0[k] {
+				return zero, errUndecided
+			}
+			unique0[k] = true
+		}
+	}
+	return v, nil
+}
+
+// DecodeVroot is generated from element {urn:nillables}vroot declared at nillables.xsd:323:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeVroot(data []byte) (Nillable2[Vroot, VrootAttributes], error) {
+	// w is the document element's value: its Nilled arm once a nilled one is read,
+	// and its Content arm, holding v, once any other passes the tests below.
+	var zero, w Nillable2[Vroot, VrootAttributes]
+	var v Vroot
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	var content []byte
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:nillables", "vroot", [2]string{"", "cur"}, [2]string{"", "unit"}, [2]string{xsiNamespace, "nil"}):
+				nilled, ok := isNilled(n)
+				if !ok {
+					return zero, errUndecided
+				}
+				if nilled {
+					var v VrootAttributes
+					// hasF is true once an attribute matched the required use of the
+					// field F (cvc-complex-type clause 3).
+					var hasCur bool
+					for _, a := range n.Attributes() {
+						switch [2]string{a.Name().Space(), a.Name().Local()} {
+						case [2]string{"", "cur"}:
+							s, err := parseNilled22([]byte(a.Value()))
+							if err != nil {
+								return zero, errUndecided
+							}
+							v.Cur = s
+							hasCur = true
+						case [2]string{"", "unit"}:
+							s, err := decodeNilled2K([]byte(a.Value()))
+							if err != nil {
+								return zero, errUndecided
+							}
+							v.Unit = &s
+						}
+					}
+					if !hasCur {
+						return zero, errUndecided
+					}
+					if !noContent(r) {
+						return zero, errUndecided
+					}
+					w = Nilled[Vroot, VrootAttributes]{Attributes: v}
+					continue
+				}
+				// hasF is true once an attribute matched the required use of the
+				// field F (cvc-complex-type clause 3).
+				var hasCur bool
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "cur"}:
+						s, err := parseNilled22([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Cur = s
+						hasCur = true
+					case [2]string{"", "unit"}:
+						s, err := decodeNilled2K([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Unit = &s
+					}
+				}
+				if !hasCur {
+					return zero, errUndecided
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if w == nil {
+		s, err := decodeNilled2K(content)
+		if err != nil {
+			return zero, errUndecided
+		}
+		v.Value = s
+		w = Content[Vroot, VrootAttributes]{Content: v}
+	}
+	// unique0 holds the key-sequence of each member of the qualified node set of
+	// the unique {urn:nillables}vrootU read so far: a second member of one leaves
+	// the document undecided (cvc-identity-constraint clause 4.1).
+	unique0 := map[int32]bool{}
+	{
+		valued0 := false
+		var m0 int32
+		if c, ok := w.(Content[Vroot, VrootAttributes]); ok {
+			m0 = int32(c.Content.Value)
+			valued0 = true
+		}
+		if valued0 {
+			k := m0
+			if unique0[k] {
+				return zero, errUndecided
+			}
+			unique0[k] = true
+		}
+	}
+	// Each member of the qualified node set of the keyref {urn:nillables}vrootR
+	// must have a key-sequence unique0 holds: one of no member of the node table of
+	// its {referenced key} leaves the document undecided (cvc-identity-constraint
+	// clause 4.3).
+	{
+		found0 := false
+		var m0 int32
+		switch e := w.(type) {
+		case Content[Vroot, VrootAttributes]:
+			if e.Content.Unit != nil {
+				found0 = true
+				m0 = int32(*e.Content.Unit)
+			}
+		case Nilled[Vroot, VrootAttributes]:
+			if e.Attributes.Unit != nil {
+				found0 = true
+				m0 = int32(*e.Attributes.Unit)
+			}
+		}
+		if found0 {
+			k := m0
+			if !unique0[k] {
+				return zero, errUndecided
+			}
+		}
+	}
+	return w, nil
+}
+
+// DecodeSum is generated from element {urn:nillables}sum declared at nillables.xsd:331:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4282,6 +5118,376 @@ func decodeUaPNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable2[Ke
 	return c, true
 }
 
+// decodeMoney decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Money nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Money, for an element it does not
+// decide, its caller then reading r no further.
+func decodeMoney(r *xmltree.Reader, n *xmltree.StartElement) (Money, bool) {
+	var zero, v Money
+	// hasF is true once an attribute matched the required use of the
+	// field F (cvc-complex-type clause 3).
+	var hasCur bool
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "cur"}:
+			s, err := parseNilled22([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Cur = s
+			hasCur = true
+		case [2]string{"", "unit"}:
+			s, err := decodeNilled2K([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.Unit = &s
+		}
+	}
+	if !hasCur {
+		return zero, false
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodeNilled2K(content)
+			if err != nil {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeValuesMNillable decodes, from the start tag n the Reader r has just
+// read through its end tag, a child of a nillable element declaration, nilled
+// or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable2[Money,
+// MoneyAttributes], for a child it does not decide, its caller then reading r
+// no further.
+func decodeValuesMNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable2[Money, MoneyAttributes], bool) {
+	var zero Nillable2[Money, MoneyAttributes]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v MoneyAttributes
+		// hasF is true once an attribute matched the required use of the
+		// field F (cvc-complex-type clause 3).
+		var hasCur bool
+		for _, a := range n.Attributes() {
+			switch [2]string{a.Name().Space(), a.Name().Local()} {
+			case [2]string{"", "cur"}:
+				s, err := parseNilled22([]byte(a.Value()))
+				if err != nil {
+					return zero, false
+				}
+				v.Cur = s
+				hasCur = true
+			case [2]string{"", "unit"}:
+				s, err := decodeNilled2K([]byte(a.Value()))
+				if err != nil {
+					return zero, false
+				}
+				v.Unit = &s
+			}
+		}
+		if !hasCur {
+			return zero, false
+		}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[Money, MoneyAttributes]{Attributes: v}, true
+	}
+	s, ok := decodeMoney(r, n)
+	if !ok {
+		return zero, false
+	}
+	var c Content[Money, MoneyAttributes]
+	c.Content = s
+	return c, true
+}
+
+// decodeTagged decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Tagged nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Tagged, for an element it does not
+// decide, its caller then reading r no further.
+func decodeTagged(r *xmltree.Reader, n *xmltree.StartElement) (Tagged, bool) {
+	var zero, v Tagged
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{"urn:nillables", "gid"}, [2]string{"urn:nillables", "gref"}:
+			return zero, false
+		default:
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		}
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodeFieldsQname(content, n.LookupPrefix)
+			if err != nil {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeValuesTNillable decodes, from the start tag n the Reader r has just
+// read through its end tag, a child of a nillable element declaration, nilled
+// or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable2[Tagged,
+// TaggedAttributes], for a child it does not decide, its caller then reading r
+// no further.
+func decodeValuesTNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable2[Tagged, TaggedAttributes], bool) {
+	var zero Nillable2[Tagged, TaggedAttributes]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v TaggedAttributes
+		for _, a := range n.Attributes() {
+			switch [2]string{a.Name().Space(), a.Name().Local()} {
+			case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
+			case [2]string{xsiNamespace, "type"}, [2]string{"urn:nillables", "gid"}, [2]string{"urn:nillables", "gref"}:
+				return zero, false
+			default:
+				v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+			}
+		}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[Tagged, TaggedAttributes]{Attributes: v}, true
+	}
+	s, ok := decodeTagged(r, n)
+	if !ok {
+		return zero, false
+	}
+	var c Content[Tagged, TaggedAttributes]
+	c.Content = s
+	return c, true
+}
+
+// decodeTagged2 decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type Tagged nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Tagged, for an element it does not
+// decide, its caller then reading r no further.
+func decodeTagged2(r *xmltree.Reader, n *xmltree.StartElement) (Tagged, bool) {
+	var zero, v Tagged
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:nillables", "gid"}, [2]string{"urn:nillables", "gref"}:
+			return zero, false
+		default:
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		}
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodeFieldsQname(content, n.LookupPrefix)
+			if err != nil {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeEnt decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Ent nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero Ent, for an element it does not decide, its
+// caller then reading r no further.
+func decodeEnt(r *xmltree.Reader, n *xmltree.StartElement) (Ent, bool) {
+	var zero, v Ent
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodeEmptyId(content)
+			if err != nil {
+				return zero, false
+			}
+			if !r.HasUnparsedEntity(s) {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeValuesEntNillable decodes, from the start tag n the Reader r has just
+// read through its end tag, a child of a nillable element declaration, nilled
+// or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable2[Ent, struct{}], for
+// a child it does not decide, its caller then reading r no further.
+func decodeValuesEntNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable2[Ent, struct{}], bool) {
+	var zero Nillable2[Ent, struct{}]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v struct{}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[Ent, struct{}]{Attributes: v}, true
+	}
+	s, ok := decodeEnt(r, n)
+	if !ok {
+		return zero, false
+	}
+	var c Content[Ent, struct{}]
+	c.Content = s
+	return c, true
+}
+
+// decodeIn decodes, from the start tag n the Reader r has just read through its
+// end tag, an element of type In nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero In, for an element it does not decide, its
+// caller then reading r no further.
+func decodeIn(r *xmltree.Reader, n *xmltree.StartElement) (In, bool) {
+	var zero, v In
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nillables", "m", [2]string{"", "cur"}, [2]string{"", "unit"}, [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeValuesMNillable(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.M = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeMoneys decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type Moneys nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero Moneys, for an element it does not
+// decide, its caller then reading r no further.
+func decodeMoneys(r *xmltree.Reader, n *xmltree.StartElement) (Moneys, bool) {
+	var zero, v Moneys
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:nillables", "a", [2]string{"", "cur"}, [2]string{"", "unit"}, [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeValuesMNillable(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.A = s
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:nillables", "b", [2]string{"", "cur"}, [2]string{"", "unit"}, [2]string{xsiNamespace, "nil"}):
+				particle = 1
+				s, ok := decodeValuesMNillable(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.B = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, true
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -4421,7 +5627,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:nillables", "nillable"}, {"urn:nillables", "nilled"}, {"urn:nillables", "content"}, {"urn:nillables", "listed"}, {"urn:nillables", "either"}, {"urn:nillables", "entity"}, {"urn:nillables", "qname"}, {"urn:nillables", "everything"}, {"urn:nillables", "empty"}, {"urn:nillables", "held"}, {"urn:nillables", "pick"}, {"urn:nillables", "wrap"}, {"urn:nillables", "fields"}, {"urn:nillables", "alternative"}, {"urn:nillables", "slot"}, {"urn:nillables", "shared"}, {"urn:nillables", "deep"}, {"urn:nillables", "uc"}, {"urn:nillables", "un"}, {"urn:nillables", "us"}, {"urn:nillables", "un1"}, {"urn:nillables", "ua"}, {"urn:nillables", "ub"}, {"urn:nillables", "ut"}, {"urn:nillables", "uf"}, {"urn:nillables", "kroot"}, {"urn:nillables", "krootk"}, {"urn:nillables", "uroot"}, {"urn:nillables", "uempty"}, {"urn:nillables", "kr"}, {"urn:nillables", "sum"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:nillables", "nillable"}, {"urn:nillables", "nilled"}, {"urn:nillables", "content"}, {"urn:nillables", "listed"}, {"urn:nillables", "either"}, {"urn:nillables", "entity"}, {"urn:nillables", "qname"}, {"urn:nillables", "everything"}, {"urn:nillables", "empty"}, {"urn:nillables", "held"}, {"urn:nillables", "pick"}, {"urn:nillables", "wrap"}, {"urn:nillables", "fields"}, {"urn:nillables", "alternative"}, {"urn:nillables", "slot"}, {"urn:nillables", "shared"}, {"urn:nillables", "deep"}, {"urn:nillables", "uc"}, {"urn:nillables", "un"}, {"urn:nillables", "us"}, {"urn:nillables", "un1"}, {"urn:nillables", "ua"}, {"urn:nillables", "ub"}, {"urn:nillables", "ut"}, {"urn:nillables", "uf"}, {"urn:nillables", "kroot"}, {"urn:nillables", "krootk"}, {"urn:nillables", "uroot"}, {"urn:nillables", "uempty"}, {"urn:nillables", "kr"}, {"urn:nillables", "amount"}, {"urn:nillables", "text"}, {"urn:nillables", "term"}, {"urn:nillables", "values"}, {"urn:nillables", "vu"}, {"urn:nillables", "vf"}, {"urn:nillables", "vc"}, {"urn:nillables", "vroot"}, {"urn:nillables", "sum"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)

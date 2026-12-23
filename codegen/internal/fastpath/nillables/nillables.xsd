@@ -248,6 +248,82 @@
     <xs:unique name="krU"><xs:selector xpath="a" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="."/></xs:unique>
     <xs:keyref name="krR" refer="krU"><xs:selector xpath="b" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="."/></xs:keyref>
   </xs:element>
+  <!-- Simple content, which a nilled element has no value of: roots with a
+       required use and an xs:ID and an xs:IDREF one, with none, and over
+       xs:QName with an {attribute wildcard}. -->
+  <xs:complexType name="money">
+    <xs:simpleContent>
+      <xs:extension base="xs:int">
+        <xs:attribute name="cur" type="xs:string" use="required"/>
+        <xs:attribute name="unit" type="xs:int"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="tagged">
+    <xs:simpleContent><xs:extension base="xs:QName"><xs:anyAttribute processContents="lax"/></xs:extension></xs:simpleContent>
+  </xs:complexType>
+  <xs:element name="amount" nillable="true">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:int">
+          <xs:attribute name="cur" type="xs:string" use="required"/>
+          <xs:attribute name="id" type="xs:ID"/>
+          <xs:attribute name="ref" type="xs:IDREF"/>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="text" nillable="true">
+    <xs:complexType><xs:simpleContent><xs:extension base="xs:string"/></xs:simpleContent></xs:complexType>
+  </xs:element>
+  <xs:element name="term" type="tagged" nillable="true"/>
+  <!-- Children of simple content, repeated, optional and of a type a plain
+       child shares, and one at the second nested level. -->
+  <xs:element name="values">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="m" type="money" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="t" type="tagged" nillable="true" minOccurs="0"/>
+        <xs:element name="p" type="tagged" minOccurs="0"/>
+        <xs:element name="ent" nillable="true" minOccurs="0">
+          <xs:complexType><xs:simpleContent><xs:extension base="xs:ENTITY"/></xs:simpleContent></xs:complexType>
+        </xs:element>
+        <xs:element name="in" minOccurs="0">
+          <xs:complexType><xs:sequence><xs:element name="m" type="money" nillable="true"/></xs:sequence></xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- {fields} members selecting a nillable element of simple content: each m
+       itself, a p's one, optional, a p's one of two, and the document
+       element. -->
+  <xs:element name="vu">
+    <xs:complexType>
+      <xs:sequence><xs:element name="m" type="money" nillable="true" minOccurs="0" maxOccurs="unbounded"/><xs:element name="r" type="money" nillable="true" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+    </xs:complexType>
+    <xs:unique name="vuU"><xs:selector xpath="m" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="."/></xs:unique>
+    <xs:keyref name="vuR" refer="vuU"><xs:selector xpath="r" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="."/></xs:keyref>
+    <xs:unique name="vuA"><xs:selector xpath="m" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="@unit"/></xs:unique>
+  </xs:element>
+  <xs:complexType name="moneys">
+    <xs:sequence><xs:element name="a" type="money" nillable="true" minOccurs="0"/><xs:element name="b" type="money" nillable="true" minOccurs="0"/></xs:sequence>
+  </xs:complexType>
+  <xs:element name="vf">
+    <xs:complexType>
+      <xs:sequence><xs:element name="p" type="moneys" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+    </xs:complexType>
+    <xs:unique name="vfU"><xs:selector xpath="p" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="a" xpathDefaultNamespace="##targetNamespace"/></xs:unique>
+  </xs:element>
+  <xs:element name="vc">
+    <xs:complexType>
+      <xs:sequence><xs:element name="p" type="moneys" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+    </xs:complexType>
+    <xs:unique name="vcU"><xs:selector xpath="p" xpathDefaultNamespace="##targetNamespace"/><xs:field xpath="a|b" xpathDefaultNamespace="##targetNamespace"/></xs:unique>
+  </xs:element>
+  <xs:element name="vroot" type="money" nillable="true">
+    <xs:unique name="vrootU"><xs:selector xpath="."/><xs:field xpath="."/></xs:unique>
+    <xs:keyref name="vrootR" refer="vrootU"><xs:selector xpath="."/><xs:field xpath="@unit"/></xs:keyref>
+  </xs:element>
   <!-- Substitution group whose member of xs:anyType is nillable, which holds no
        Nillable. -->
   <xs:element name="head" type="xs:anyType"/>

@@ -7500,9 +7500,9 @@ type uniqueNode interface{ isUniqueNode() }
 type plainNode struct{}
 
 // nillableNode is that element, of the nillable declaration wrap is of: a node
-// of the field whether nilled or not (cvc-identity-constraint clause 3), whose
-// value, the one value, that element's elementSite.value, reaches from its
-// Content arm's field, joins the key-sequence only where it is not nilled.
+// of the field whether nilled or not (cvc-identity-constraint clause 3), which
+// joins the key-sequence only where it is not nilled, by what value, that
+// element's elementSite.value, reaches from its Content arm's field.
 type nillableNode struct {
 	wrap  nillableWrap
 	value []nodeStep

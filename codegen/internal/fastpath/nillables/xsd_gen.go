@@ -328,30 +328,110 @@ type Kr struct {
 	B []Nillable2[string, struct{}]
 }
 
-// Head is generated from element {urn:nillables}head declared at nillables.xsd:253:3.
+// Amount is generated from element {urn:nillables}amount declared at nillables.xsd:265:3.
+type Amount struct {
+	Value int32
+	Cur   string
+	Id    *string
+	Ref   *string
+}
+
+// Text is generated from element {urn:nillables}text declared at nillables.xsd:276:3.
+type Text struct {
+	Value string
+}
+
+// Term is generated from element {urn:nillables}term declared at nillables.xsd:279:3.
+type Term struct {
+	Value        QName
+	AnyAttribute []AnyAttribute
+}
+
+// Values is generated from element {urn:nillables}values declared at nillables.xsd:282:3.
+type Values struct {
+	M   []Nillable2[Money, MoneyAttributes]
+	T   Nillable2[Tagged, TaggedAttributes]
+	P   *Tagged
+	Ent Nillable2[Ent, struct{}]
+	In  *In
+}
+
+// Money is generated from complex type {urn:nillables}money declared at nillables.xsd:254:3.
+type Money struct {
+	Value int32
+	Cur   string
+	Unit  *int32
+}
+
+// Tagged is generated from complex type {urn:nillables}tagged declared at nillables.xsd:262:3.
+type Tagged struct {
+	Value        QName
+	AnyAttribute []AnyAttribute
+}
+
+// Ent is generated from element {urn:nillables}ent declared at nillables.xsd:288:9.
+type Ent struct {
+	Value string
+}
+
+// In is generated from element {urn:nillables}in declared at nillables.xsd:291:9.
+type In struct {
+	M Nillable2[Money, MoneyAttributes]
+}
+
+// Vu is generated from element {urn:nillables}vu declared at nillables.xsd:300:3.
+type Vu struct {
+	M []Nillable2[Money, MoneyAttributes]
+	R []Nillable2[Money, MoneyAttributes]
+}
+
+// Vf is generated from element {urn:nillables}vf declared at nillables.xsd:311:3.
+type Vf struct {
+	P []Moneys
+}
+
+// Moneys is generated from complex type {urn:nillables}moneys declared at nillables.xsd:308:3.
+type Moneys struct {
+	A Nillable2[Money, MoneyAttributes]
+	B Nillable2[Money, MoneyAttributes]
+}
+
+// Vc is generated from element {urn:nillables}vc declared at nillables.xsd:317:3.
+type Vc struct {
+	P []Moneys
+}
+
+// Vroot is generated from element {urn:nillables}vroot declared at nillables.xsd:323:3.
+type Vroot struct {
+	Value int32
+	Cur   string
+	Unit  *int32
+}
+
+// Head is generated from element {urn:nillables}head declared at nillables.xsd:329:3.
 type Head AnyType
 
-// Member is generated from element {urn:nillables}member declared at nillables.xsd:254:3.
+// Member is generated from element {urn:nillables}member declared at nillables.xsd:330:3.
 type Member AnyType
 
-// Sum is generated from element {urn:nillables}sum declared at nillables.xsd:255:3.
+// Sum is generated from element {urn:nillables}sum declared at nillables.xsd:331:3.
 type Sum struct {
 	Head []HeadSubstitutionGroup
 }
 
-// HeadSubstitutionGroup is generated from the substitution group of element {urn:nillables}head declared at nillables.xsd:253:3.
+// HeadSubstitutionGroup is generated from the substitution group of element {urn:nillables}head declared at nillables.xsd:329:3.
 type HeadSubstitutionGroup interface {
 	isHeadSubstitutionGroup()
 }
 
-// HeadSubstitutionGroupHead is generated from element {urn:nillables}head declared at nillables.xsd:253:3.
+// HeadSubstitutionGroupHead is generated from element {urn:nillables}head declared at nillables.xsd:329:3.
 type HeadSubstitutionGroupHead struct {
 	Head Head
 }
 
 func (HeadSubstitutionGroupHead) isHeadSubstitutionGroup() {}
 
-// HeadSubstitutionGroupMember is generated from element {urn:nillables}member declared at nillables.xsd:254:3.
+// HeadSubstitutionGroupMember is generated from element {urn:nillables}member declared at nillables.xsd:330:3.
 type HeadSubstitutionGroupMember struct {
 	Member Member
 }
@@ -519,4 +599,38 @@ type KrootkAttributes struct {
 type UemptyAttributes struct {
 	A *int32
 	B *int32
+}
+
+// AmountAttributes is generated from element {urn:nillables}amount declared at nillables.xsd:265:3.
+// It holds the attribute fields of Amount, which a nilled element keeps.
+type AmountAttributes struct {
+	Cur string
+	Id  *string
+	Ref *string
+}
+
+// TermAttributes is generated from element {urn:nillables}term declared at nillables.xsd:279:3.
+// It holds the attribute fields of Term, which a nilled element keeps.
+type TermAttributes struct {
+	AnyAttribute []AnyAttribute
+}
+
+// MoneyAttributes is generated from complex type {urn:nillables}money declared at nillables.xsd:254:3.
+// It holds the attribute fields of Money, which a nilled element keeps.
+type MoneyAttributes struct {
+	Cur  string
+	Unit *int32
+}
+
+// TaggedAttributes is generated from complex type {urn:nillables}tagged declared at nillables.xsd:262:3.
+// It holds the attribute fields of Tagged, which a nilled element keeps.
+type TaggedAttributes struct {
+	AnyAttribute []AnyAttribute
+}
+
+// VrootAttributes is generated from element {urn:nillables}vroot declared at nillables.xsd:323:3.
+// It holds the attribute fields of Vroot, which a nilled element keeps.
+type VrootAttributes struct {
+	Cur  string
+	Unit *int32
 }

@@ -247,6 +247,67 @@ var deepRows = []row{
 	{``, `<o/>`, "cvc-complex-content"},
 }
 
+// The simple content rows: a nilled element of simple content has no value
+// (cvc-complex-type clause 1), and its attributes are still assessed.
+var (
+	// amountRows are amount's, over xs:int, with a required cur and an optional id
+	// and ref, of xs:ID and xs:IDREF.
+	amountRows = []row{
+		{`cur="EUR" id="x" ref="x"`, ` 5 `, ""},
+		{`cur="EUR" xsi:nil="false"`, `5`, ""},
+		// The next two are undecided where a nilled element's empty content is
+		// mapped as xs:int's.
+		{`cur="EUR" xsi:nil="true"`, ``, ""},
+		{`xsi:nil=" 1 " id="x" ref="x" cur="EUR"`, `<!--c--><![CDATA[]]>`, ""},
+		{`cur="EUR"`, ``, "cvc-complex-type"},
+		{`cur="EUR" xsi:nil="0"`, ``, "cvc-complex-type"},
+		{`cur="EUR" xsi:nil="true"`, `5`, "cvc-elt"},
+		{`cur="EUR" xsi:nil="true"`, ` `, "cvc-elt"},
+		{`cur="EUR" xsi:nil="x"`, `5`, "cvc-elt"},
+		{`xsi:nil="true" cur="EUR" z="1"`, ``, "cvc-complex-type"},
+		// The next two are decided where a nilled element's attributes are left
+		// unread, the second where its IDREF alone is untested too.
+		{`xsi:nil="true"`, ``, "cvc-complex-type"},
+		{`xsi:nil="true" cur="EUR" id="x" ref="y"`, ``, "cvc-id"},
+		{`cur="EUR" id="x" ref="y"`, `5`, "cvc-id"},
+	}
+	// textRows are text's, over xs:string, with no attribute use.
+	textRows = []row{
+		{``, ``, ""},
+		{`xsi:nil="true"`, ``, ""},
+		{`xsi:nil="false"`, ` x `, ""},
+		{`xsi:nil="true"`, ` `, "cvc-elt"},
+		{`xsi:nil="true" k="1"`, ``, "cvc-complex-type"},
+	}
+	// termRows are term's, over xs:QName, with an {attribute wildcard}.
+	termRows = []row{
+		{`o="1"`, `t:a`, ""},
+		{`xsi:nil="false" t:gid="x"`, `t:a`, ""},
+		{`xsi:nil="true" o="1" t:gid="x" t:gref="x"`, ``, ""},
+		{`xsi:nil="false"`, `u:a`, "cvc-complex-type"},
+		{`xsi:nil="true" t:gid="x" t:gref="y"`, ``, "cvc-id"},
+	}
+	// valuesRows are values', whose m, t, ent and in's m are nillable and of simple
+	// content, and whose p, of t's type, is not nillable.
+	valuesRows = []row{
+		{``, `<m cur="EUR">5</m><m cur="EUR" xsi:nil="true"/><m cur="EUR" unit="2" xsi:nil="0">6</m><m cur="EUR" unit="3" xsi:nil="1"/>`, ""},
+		{``, `<t o="1">t:a</t><p o="2">t:b</p>`, ""},
+		{``, `<t o="1" xsi:nil="true"/><p xmlns:u="urn:u">u:b</p>`, ""},
+		{``, `<t xmlns:u="urn:u" xsi:nil="false" o="1">u:a</t>`, ""},
+		{``, `<ent>pic</ent><in><m cur="EUR" xsi:nil="true"/></in>`, ""},
+		{``, `<ent xsi:nil="true"/><in><m cur="EUR">1</m></in>`, ""},
+		{``, `<m cur="EUR"/>`, "cvc-complex-type"},
+		{``, `<m xsi:nil="true"/>`, "cvc-complex-type"},
+		{``, `<m xsi:nil="true" cur="EUR" unit="x"/>`, "cvc-attribute"},
+		{``, `<m xsi:nil="true" cur="EUR">5</m>`, "cvc-elt"},
+		{``, `<m xsi:nil="true" cur="EUR"> </m>`, "cvc-elt"},
+		{``, `<m xsi:nil="x" cur="EUR">5</m>`, "cvc-elt"},
+		{``, `<ent>other</ent>`, "cvc-complex-type"},
+		// Decided where t's type has one decode function for t and p.
+		{``, `<p xsi:nil="false">t:b</p>`, "cvc-elt"},
+	}
+)
+
 // The identity rows: a nilled element is a node of a field
 // (cvc-identity-constraint clause 3) with no value in a key-sequence.
 var (
@@ -356,6 +417,44 @@ var (
 		// Decided where a nilled a enters the node table as the empty string.
 		{``, `<a xsi:nil="true"/><b/>`, "cvc-identity-constraint"},
 	}
+	// vuRows are vu's, nillable m* and r* of simple content under a unique over m,
+	// a keyref to it over r and a unique over m's @unit.
+	vuRows = []row{
+		{``, `<m cur="a">1</m><m cur="a">2</m><r cur="a">1</r><r cur="b">1</r>`, ""},
+		// Undecided where a nilled m has the zero value, a member of the set.
+		{``, `<m cur="a" xsi:nil="true"/><m cur="a" xsi:nil="true"/><m cur="a">0</m>`, ""},
+		{``, `<r cur="a" xsi:nil="true"/>`, ""},
+		{``, `<m cur="a" unit="1" xsi:nil="true"/><m cur="a" unit="2">1</m>`, ""},
+		{``, `<m cur="a">1</m><m cur="b">1</m>`, "cvc-identity-constraint"},
+		{``, `<m cur="a" xsi:nil="true"/><r cur="a">0</r>`, "cvc-identity-constraint"},
+		{``, `<m cur="a">1</m><r cur="a">2</r>`, "cvc-identity-constraint"},
+		{``, `<m cur="a" unit="1" xsi:nil="true"/><m cur="a" unit="1">1</m>`, "cvc-identity-constraint"},
+	}
+	// vfRows are vf's, p* of optional nillable a and b of simple content under a
+	// unique over p's a, and vcRows vc's, under one over p's a|b.
+	vfRows = []row{
+		{``, `<p><a cur="a">1</a></p><p><a cur="a">2</a></p><p/><p/>`, ""},
+		{``, `<p><a cur="a" xsi:nil="true"/></p><p><a cur="a" xsi:nil="true"/></p><p><a cur="a">0</a></p>`, ""},
+		{``, `<p><a cur="a">1</a></p><p><a cur="b">1</a></p>`, "cvc-identity-constraint"},
+	}
+	vcRows = []row{
+		{``, `<p><a cur="a">1</a></p><p><b cur="a">2</b></p><p><b cur="a" xsi:nil="true"/></p>`, ""},
+		{``, `<p><a cur="a" xsi:nil="true"/></p><p><b cur="a">0</b></p>`, ""},
+		{``, `<p><a cur="a">1</a></p><p><b cur="a">1</b></p>`, "cvc-identity-constraint"},
+		// The next two are decided where a nilled node is not counted.
+		{``, `<p><a cur="a" xsi:nil="true"/><b cur="a">1</b></p>`, "cvc-identity-constraint"},
+		{``, `<p><a cur="a" xsi:nil="true"/><b cur="a" xsi:nil="true"/></p>`, "cvc-identity-constraint"},
+	}
+	// vrootRows are vroot's, a nillable document element of simple content under a
+	// unique over itself and a keyref to it over its @unit.
+	vrootRows = []row{
+		{`cur="a" unit="5"`, `5`, ""},
+		{`cur="a"`, `5`, ""},
+		{`cur="a" xsi:nil="true"`, ``, ""},
+		{`cur="a" unit="6"`, `5`, "cvc-identity-constraint"},
+		// Decided where a nilled document element's value is the zero one.
+		{`cur="a" unit="0" xsi:nil="true"`, ``, "cvc-identity-constraint"},
+	}
 )
 
 // sumRows are sum's, a head and its nillable member, both of xs:anyType itself.
@@ -439,9 +538,10 @@ func arms[T, A any]() codec.Option {
 
 // ints, strs and keys are the arms of the instantiations several entries hold.
 var (
-	ints = arms[int32, struct{}]()
-	strs = arms[string, struct{}]()
-	keys = arms[Keyed, KeyedAttributes]()
+	ints   = arms[int32, struct{}]()
+	strs   = arms[string, struct{}]()
+	keys   = arms[Keyed, KeyedAttributes]()
+	moneys = arms[Money, MoneyAttributes]()
 )
 
 // entries are the entries, in nillables.xsd's order.
@@ -478,6 +578,14 @@ var entries = []entry{
 	entryOf("uroot", DecodeUroot, urootRows, arms[Uroot, struct{}](), ints),
 	entryOf("uempty", DecodeUempty, uemptyRows, arms[Uempty, UemptyAttributes]()),
 	entryOf("kr", DecodeKr, krRows, strs),
+	entryOf("amount", DecodeAmount, amountRows, arms[Amount, AmountAttributes]()),
+	entryOf("text", DecodeText, textRows, arms[Text, struct{}]()),
+	entryOf("term", DecodeTerm, termRows, arms[Term, TermAttributes]()),
+	entryOf("values", DecodeValues, valuesRows, moneys, arms[Tagged, TaggedAttributes](), arms[Ent, struct{}]()),
+	entryOf("vu", DecodeVu, vuRows, moneys),
+	entryOf("vf", DecodeVf, vfRows, moneys),
+	entryOf("vc", DecodeVc, vcRows, moneys),
+	entryOf("vroot", DecodeVroot, vrootRows, arms[Vroot, VrootAttributes]()),
 	entryOf("sum", DecodeSum, sumRows, codec.WithBranches[HeadSubstitutionGroup](HeadSubstitutionGroupHead{}, HeadSubstitutionGroupMember{})),
 }
 
@@ -516,7 +624,7 @@ func TestDecode(t *testing.T) {
 // element there, no well-formed document, is not.
 func TestDecodeEpilogue(t *testing.T) {
 	schema := parseSchema(t)
-	for _, local := range []string{"nillable", "wrap", "uempty"} {
+	for _, local := range []string{"nillable", "wrap", "uempty", "text"} {
 		e := entries[slices.IndexFunc(entries, func(e entry) bool { return e.local == local })]
 		doc := string(document(local, row{attrs: `xsi:nil="true"`}))
 		if decided, _ := e.check(t, schema, []byte(doc+"<!--c-->\n")); !decided {
