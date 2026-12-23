@@ -48,7 +48,7 @@ type documentRow struct {
 
 // document is the document whose element, local in urn:constraints, carries
 // row's attributes and holds its content, the prefix c bound to
-// urn:constraints.
+// urn:constraints and xsi to the XML Schema Instance namespace.
 func document(local string, row documentRow) []byte {
 	var dtd string
 	if len(row.entities) > 0 {
@@ -58,7 +58,7 @@ func document(local string, row documentRow) []byte {
 		}
 		dtd += `]>`
 	}
-	return []byte(dtd + `<` + local + ` xmlns="urn:constraints" xmlns:c="urn:constraints"` + row.attributes + `>` + row.content + `</` + local + `>`)
+	return []byte(dtd + `<` + local + ` xmlns="urn:constraints" xmlns:c="urn:constraints" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"` + row.attributes + `>` + row.content + `</` + local + `>`)
 }
 
 // strsRows are strs' documents: d of the default a "b\, f and r fixed a b.
@@ -307,6 +307,38 @@ var lineRows = []documentRow{
 	{``, ``, "cvc-complex-content", nil},
 }
 
+// nilRows are nil's documents, nillable, d of the default 5, f fixed 1 and the
+// xs:ID i of the default a: a nilled element's absent attributes are supplied
+// as any other's are.
+var nilRows = []documentRow{
+	{``, `<a>1</a>`, "", nil},
+	// These two fail under zeroed.
+	{` xsi:nil="true"`, ``, "", nil},
+	{` xsi:nil="true" r="a"`, ``, "", nil},
+	{` xsi:nil="true" d="6" f="01" i="b" r="b"`, ``, "", nil},
+	// Fails under unfixed.
+	{` xsi:nil="true" f="2"`, ``, "cvc-au", nil},
+	{` xsi:nil="true" i="b" r="a"`, ``, "cvc-id", nil},
+	{` xsi:nil="true" d="x"`, ``, "cvc-attribute", nil},
+}
+
+// nilsRows are nils' documents, whose nillable children m are under a key over
+// their @k, of the default 5, and whose nillable child n is under a unique
+// whose one field selects its @a, of the default 5, and its optional @b: a
+// nilled element's supplied attribute is a node of its field.
+var nilsRows = []documentRow{
+	{``, `<m xsi:nil="true"/>`, "", nil},
+	{``, `<m/><m xsi:nil="true" k="6"/>`, "", nil},
+	// Fails under zeroed, m's two values then equal.
+	{``, `<m xsi:nil="true"/><m k="0"/>`, "", nil},
+	{``, `<m/><m xsi:nil="true"/>`, "cvc-identity-constraint", nil},
+	{``, `<m xsi:nil="true"/><m xsi:nil="true" k="5"/>`, "cvc-identity-constraint", nil},
+	{``, `<m/><n xsi:nil="true"/>`, "", nil},
+	{``, `<m/><n/>`, "", nil},
+	{``, `<m/><n b="1"/>`, "cvc-identity-constraint", nil},
+	{``, `<m/><n xsi:nil="true" b="1"/>`, "cvc-identity-constraint", nil},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -391,6 +423,8 @@ var entries = []entry{
 	entryOf("price", DecodePrice, priceRows),
 	entryOf("wild", DecodeWild, wildRows),
 	entryOf("line", DecodeLine, lineRows),
+	entryOf("nil", DecodeNil, nilRows, codec.WithBranches[Nillable[Nil, NilAttributes]](Nilled[Nil, NilAttributes]{}, Content[Nil, NilAttributes]{})),
+	entryOf("nils", DecodeNils, nilsRows, codec.WithBranches[Nillable[K, KAttributes]](Nilled[K, KAttributes]{}, Content[K, KAttributes]{}), codec.WithBranches[Nillable[NilsN, NilsNAttributes]](Nilled[NilsN, NilsNAttributes]{}, Content[NilsN, NilsNAttributes]{})),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

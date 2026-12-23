@@ -16,7 +16,10 @@
      both is under a unique whose field selects a defaulted @a and an
      optional @b. pick is a choice, price simple content and wild an empty
      type with an {attribute wildcard}, each beside a default; and line is of
-     order.xsd's shape but for its attribute's default. -->
+     order.xsd's shape but for its attribute's default. nil is nillable, with
+     a default, a fixed value and an xs:ID's default; and nils' nillable child
+     m is under a key over its defaulted @k, and its nillable child n under a
+     unique whose field selects a defaulted @a and an optional @b. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:c="urn:constraints"
            targetNamespace="urn:constraints" elementFormDefault="qualified">
   <xs:attribute name="gd" type="xs:int" default="7"/>
@@ -219,5 +222,37 @@
       </xs:sequence>
       <xs:attribute name="k" type="xs:string" default="d"/>
     </xs:complexType>
+  </xs:element>
+  <xs:element name="nil" nillable="true">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+      </xs:sequence>
+      <xs:attribute name="d" type="xs:int" default="5"/>
+      <xs:attribute name="f" type="xs:int" fixed="1"/>
+      <xs:attribute name="i" type="xs:ID" default="a"/>
+      <xs:attribute name="r" type="xs:IDREF"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nils">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="m" type="c:K" nillable="true" maxOccurs="unbounded"/>
+        <xs:element name="n" nillable="true" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="a" type="xs:int" default="5"/>
+            <xs:attribute name="b" type="xs:int"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="nilsK">
+      <xs:selector xpath="c:m"/>
+      <xs:field xpath="@k"/>
+    </xs:key>
+    <xs:unique name="nilsAB">
+      <xs:selector xpath="c:n"/>
+      <xs:field xpath="@a|@b"/>
+    </xs:unique>
   </xs:element>
 </xs:schema>
