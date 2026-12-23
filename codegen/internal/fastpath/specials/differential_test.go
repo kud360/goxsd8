@@ -26,10 +26,11 @@ func parseSchema(t testing.TB) *xsd.Schema {
 
 // spaced is a lexical holding white space at each end and within, a TAB, LF
 // and CR among it, each written by a character reference, which neither XML
-// attribute-value normalization nor line-end handling touches. Each row of it
-// but wrap's and tagged's, whose values are held raw, never mapped, fails
+// attribute-value normalization nor line-end handling touches. Each row of
+// it but wrap's and tagged's, whose values are held raw, never mapped, fails
 // under a specialFunction that collapses the lexical (key-nv, Structures
-// §3.1.4, preserves an xs:anySimpleType item's).
+// §3.1.4, preserves an xs:anySimpleType item's), other's by its child z, its
+// any and atom held raw too.
 const spaced = "  a &#9;&#10;&#13; b  "
 
 // documentRow is one document TestDecode compares an entry and codec.Decode
@@ -113,6 +114,16 @@ var wrapRows = []documentRow{
 	{``, `<atom>` + spaced + `</atom>`, ""},
 	{``, `<any><x/></any>`, "cvc-type"},
 	{``, `<any/><any/>`, "cvc-complex-content"},
+}
+
+// otherRows are other's documents, choice(any, z)+ of a strict wildcard whose
+// matches are any and atom, each held raw, and a child z of xs:anySimpleType.
+var otherRows = []documentRow{
+	{``, `<any>` + spaced + `</any><z>` + spaced + `</z><atom>` + spaced + `</atom>`, ""},
+	{``, `<any/>`, ""},
+	{``, `<any><x/></any>`, "cvc-type"},
+	{``, `<atom k="1">x</atom>`, "cvc-type"},
+	{``, `<u/>`, "cvc-assess-elt"},
 }
 
 // taggedRows are tagged's documents, whose strict attribute wildcard has the
@@ -225,6 +236,7 @@ var entries = []entry{
 	entryOf("outer", DecodeOuter, outerRows),
 	entryOf("pick", DecodePick, pickRows, codec.WithBranches[Pick](PickA{}, PickB{})),
 	entryOf("wrap", DecodeWrap, wrapRows),
+	entryOf("other", DecodeOther, otherRows, codec.WithBranches[OtherChoice](OtherChoiceAny{}, OtherChoiceZ{})),
 	entryOf("tagged", DecodeTagged, taggedRows),
 	entryOf("line", DecodeLine, lineRows),
 	entryOf("plain", DecodePlain, lineRows),

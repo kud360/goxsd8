@@ -132,10 +132,10 @@ var wrapRows = []documentRow{
 	// applied to the match, id then no match, leaves it undecided.
 	{wrapTag + xsiBinding + ` xsi:schemaLocation="urn:wildcards ids.xsd">` + "\n   <id>_manufacturers_information.world_th</id>\n</wrap>", ""},
 	{wrapTag + `><id> horganiz </id></wrap>`, ""},
-	// nistData/list/ID's shape: a list of xs:ID, whose items bind nothing
-	// (§3.17.5.2 key-eas clause 3), so two equal ones break no cvc-id
-	// clause. Declining a list match, ids then no match, leaves each
-	// undecided.
+	// nistData/list/ID's shape: a list of xs:ID, whose items each bind
+	// the document element (§3.17.5.2 key-eas clause 3), so two equal
+	// ones break no cvc-id clause. Declining a list match, ids then no
+	// match, leaves each undecided.
 	{wrapTag + `><ids>a b</ids></wrap>`, ""},
 	{wrapTag + `><ids> a  a </ids></wrap>`, ""},
 	{wrapTag + `><ids/></wrap>`, ""},
@@ -281,6 +281,28 @@ var laxdefinedRows = []documentRow{
 	{`<laxdefined><free>t</free></laxdefined>`, "cvc-complex-content"},
 }
 
+// wrsRows and wrlRows are the documents of wrs and wrl, whose base's particle
+// before, of xs:int, is a before child's locally declared type
+// (key-ldt-elem case 3), and whose wildcard, wrs's strict and wrl's lax, the
+// top-level before, of xs:string, governs that child under. Admitting before
+// as a match without wildcardDecisionOf's locallyAdmits test decides each
+// invalid row.
+var (
+	wrsRows = []documentRow{
+		{`<wrs><after>x</after></wrs>`, ""},
+		{`<wrs><before>1</before></wrs>`, "cvc-complex-type"},
+	}
+	wrlRows = []documentRow{
+		{`<wrl><after>x</after></wrl>`, ""},
+		{`<wrl><before>1</before></wrl>`, "cvc-complex-type"},
+	}
+)
+
+// wqRows are wq's documents, whose base's ref to before makes the top-level
+// before's own type a before child's locally declared type: declining before
+// because it has one, whatever it is, leaves the row undecided.
+var wqRows = []documentRow{{`<wq><before>x</before></wq>`, ""}}
+
 // beforeRows, afterRows, numsRows and stampRows are the documents of the
 // root entries of before and after, each of xs:string, nums, a list of
 // xs:int, and stamp, of xs:dateTimeStamp.
@@ -351,7 +373,7 @@ func entryOf[T any](name string, decode func([]byte) (T, error), rows []document
 	}}
 }
 
-// entries are the eleven entries, in the schema's declaration order.
+// entries are the fourteen entries, in the schema's declaration order.
 var entries = []entry{
 	entryOf("before", DecodeBefore, beforeRows, 1, 1),
 	entryOf("out", DecodeOut, outRows, outValid, outInvalid, outHeld...),
@@ -363,6 +385,9 @@ var entries = []entry{
 	entryOf("skip", DecodeSkip, skipRows, 2, 4, skipHeld...),
 	entryOf("undeclared", DecodeUndeclared, undeclaredRows, 1, 1),
 	entryOf("laxdefined", DecodeLaxdefined, laxdefinedRows, 1, 1),
+	entryOf("wrs", DecodeWrs, wrsRows, 1, 1),
+	entryOf("wrl", DecodeWrl, wrlRows, 1, 1),
+	entryOf("wq", DecodeWq, wqRows, 1, 0),
 	entryOf("wrap", DecodeWrap, wrapRows, wrapValid, wrapInvalid),
 }
 

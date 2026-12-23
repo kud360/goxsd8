@@ -9,7 +9,8 @@
      and repeated; outer's child n is of the nested type NT, which has an
      untyped use k and a child c of xs:anySimpleType; and pick is a choice of a
      and b, one of each special type. wrap is a strict wildcard's wrapper,
-     whose matches are any and atom, and tagged has a strict attribute wildcard
+     whose matches are any and atom, as those of the strict wildcard
+     alternative of other, a repeated choice beside z, are, and tagged has a strict attribute wildcard
      whose declared matches are g and h, one of each special type. line, plain
      and mixed are of order.xsd's shape, one repeated child and one optional
      attribute, both of xs:anySimpleType in line, both of xs:anyAtomicType in
@@ -69,6 +70,14 @@
       <xs:sequence>
         <xs:any processContents="strict"/>
       </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="other">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:any processContents="strict"/>
+        <xs:element name="z" type="xs:anySimpleType"/>
+      </xs:choice>
     </xs:complexType>
   </xs:element>
   <xs:element name="tagged">

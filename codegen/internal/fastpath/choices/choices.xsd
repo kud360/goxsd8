@@ -25,7 +25,26 @@
      nested type Open, matched's shape, its opens the nested OpenMany, a lax
      one on a choice occurring one or more times, and its mid the nested Mid,
      whose own child is an Open; and eitherw's alternatives are of Open and
-     OpenMany. -->
+     OpenMany. num to loose are top-level declarations a wildcard alternative
+     can admit: num and txt, of xs:int and xs:string, are matches; nid, of
+     xs:ID, nids, a list of it, and cpx, of the complex Pair, are none; and
+     loose is of xs:anyType itself. Each element from anyfirst on holds a
+     choice with a wildcard alternative: anyfirst's a lax one ahead of the
+     element a, WildFirst, which nestany's m has at the first nested level,
+     repeated, and deepany's at the second; anylast's a skip one after a;
+     anymany's a lax ##other one in a choice occurring at most three times;
+     anyrun's a skip one of two or three children; strictany's a strict one;
+     shadow's a lax one, repeated, beside local declarations of txt, of
+     xs:int, and of a, which no top-level declaration names; unshadow's
+     restricts that type to its wildcard alone; sibany's, defany's and
+     notany's a skip one whose notQName is ##definedSibling, ##defined and the
+     names num and gone, the last one no declaration has; twoany's two, a lax
+     ##other one and a skip ##targetNamespace one; pairany's a skip ##other
+     one of two children, in a choice occurring any number of times; refany's
+     a skip one beside a ref to the head sh of a substitution group of sm and
+     the abstract sb; optany's a skip one of none to two children; and
+     grpany's a lax ##other one ahead of a, in the choice of the group
+     WildGroup. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:c="urn:choices"
            targetNamespace="urn:choices" elementFormDefault="qualified">
   <xs:element name="pickA" type="xs:boolean"/>
@@ -242,6 +261,221 @@
         <xs:element name="open" type="c:Open"/>
         <xs:element name="opens" type="c:OpenMany"/>
       </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="num" type="xs:int"/>
+
+  <xs:element name="txt" type="xs:string"/>
+
+  <xs:element name="nid" type="xs:ID"/>
+
+  <xs:element name="nids">
+    <xs:simpleType>
+      <xs:list itemType="xs:ID"/>
+    </xs:simpleType>
+  </xs:element>
+
+  <xs:element name="cpx" type="c:Pair"/>
+
+  <xs:element name="loose"/>
+
+  <xs:complexType name="WildFirst">
+    <xs:choice>
+      <xs:any processContents="lax"/>
+      <xs:element name="a" type="xs:int"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:element name="anyfirst" type="c:WildFirst"/>
+
+  <xs:element name="nestany">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="m" type="c:WildFirst" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="WildMid">
+    <xs:sequence>
+      <xs:element name="m" type="c:WildFirst"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="deepany">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="mid" type="c:WildMid"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="anylast">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="anymany">
+    <xs:complexType>
+      <xs:choice maxOccurs="3">
+        <xs:element name="a" type="xs:int"/>
+        <xs:any namespace="##other" processContents="lax"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="anyrun">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip" minOccurs="2" maxOccurs="3"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="strictany">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="strict"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="Shadow">
+    <xs:choice>
+      <xs:element name="txt" type="xs:int"/>
+      <xs:element name="a" type="xs:int"/>
+      <xs:any processContents="lax" maxOccurs="unbounded"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:element name="shadow" type="c:Shadow"/>
+
+  <xs:element name="unshadow">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:restriction base="c:Shadow">
+          <xs:choice>
+            <xs:any processContents="lax" maxOccurs="unbounded"/>
+          </xs:choice>
+        </xs:restriction>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="sibany">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip" notQName="##definedSibling" maxOccurs="unbounded"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="defany">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip" notQName="##defined"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="notany">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip" notQName="c:num c:gone"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="twoany">
+    <xs:complexType>
+      <xs:choice>
+        <xs:any namespace="##other" processContents="lax"/>
+        <xs:any namespace="##targetNamespace" processContents="skip"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="pairany">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="a" type="xs:int"/>
+        <xs:any namespace="##other" processContents="skip" minOccurs="2" maxOccurs="2"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="sh" type="xs:int"/>
+
+  <xs:element name="sm" type="xs:int" substitutionGroup="c:sh"/>
+
+  <xs:element name="sb" type="xs:int" substitutionGroup="c:sh" abstract="true"/>
+
+  <xs:element name="refany">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element ref="c:sh"/>
+        <xs:any processContents="skip"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="optany">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip" minOccurs="0" maxOccurs="2"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:group name="WildGroup">
+    <xs:choice>
+      <xs:any namespace="##other" processContents="lax"/>
+      <xs:element name="a" type="xs:int"/>
+    </xs:choice>
+  </xs:group>
+
+  <xs:element name="grpany">
+    <xs:complexType>
+      <xs:group ref="c:WildGroup"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="WildOpen">
+    <xs:choice>
+      <xs:element name="a" type="xs:int"/>
+      <xs:any processContents="lax"/>
+    </xs:choice>
+    <xs:anyAttribute processContents="lax"/>
+  </xs:complexType>
+
+  <xs:element name="laxboth" type="c:WildOpen"/>
+
+  <xs:element name="skipboth">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip"/>
+      </xs:choice>
+      <xs:anyAttribute processContents="strict"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="nestboth">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="m" type="c:WildOpen" maxOccurs="unbounded"/>
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
 
