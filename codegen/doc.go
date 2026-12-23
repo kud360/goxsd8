@@ -1330,7 +1330,7 @@
 // DecodeN of each such declaration it declares. Nor does it hold a DecodeN, or the unexported
 // function a simple type's calls, that fills such an imported type with a PrecisionDecimal, whose
 // sealed interface the arms of its own implement no more than they do another package's: one whose
-// declaration's type, or a match's of whose wildcard wrapper or of a wildcard alternative it holds,
+// declaration's type, or the type of a match of whose wildcard wrapper or wildcard alternative,
 // names, through any number of the package's declarations, an imported type that so names
 // PrecisionDecimal.
 //
