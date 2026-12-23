@@ -4112,7 +4112,7 @@ func TestEmitFastPrecisionDecimalAliased(t *testing.T) {
 			of("line", `<xs:sequence><xs:element name="c"><xs:complexType>`+alternative+`</xs:complexType></xs:element></xs:sequence>`) +
 			of("two", `<xs:sequence><xs:element name="c"><xs:complexType><xs:sequence><xs:element name="v" type="V"/></xs:sequence></xs:complexType></xs:element></xs:sequence>`) +
 			`<xs:element name="sh" type="V"/><xs:element name="sm" type="V" substitutionGroup="sh"/>` +
-			`<xs:complexType name="V">` + alternative + `</xs:complexType>` +
+			`<xs:complexType name="V">` + alternative + `<xs:attribute name="k" type="xs:int"/></xs:complexType>` +
 			of("sum", `<xs:sequence><xs:element ref="sh"/></xs:sequence>`) +
 			of("slot", `<xs:sequence><xs:choice><xs:element name="c" type="V"/><xs:element name="d" type="xs:int"/></xs:choice></xs:sequence>`)},
 	}, []string{"a.xsd", "b.xsd"})
