@@ -38,23 +38,25 @@ func instanceTest(name, doc string) string {
 // cases fast-decode equal through the Decode<N> codegen writes for b, an
 // xs:boolean root (b.xml, and ns.xml, ent.xml, cd.xml and pi.xml, which
 // spell that root through a namespace declaration, an entity reference, a
-// CDATA section and processing instructions), and for a, a sequence of one
-// particle occurring at most twice (a.xml); find no Decode<N> (f.xml, a
-// root of P, a restriction of xs:precisionDecimal by an assertion, which
-// codegen evaluates none of, n.xml, a nillable xs:boolean one, ql.xml, a
-// list of P, qc.xml, a sequence of two P children, bq.xml, a sequence of an
-// xs:boolean child and a P one, and nv.xml, a nillable xs:boolean root with
-// a {value constraint}, which codegen declines on its {nillable} first);
-// and lie outside the population: bad.xml, which does not decode, and
-// u.xml, whose document element no declaration names, which decodes into
-// the placeholder.
+// CDATA section and processing instructions), for a, a sequence of one
+// particle occurring at most twice (a.xml), for n, a nillable xs:boolean
+// root (n.xml), and for content, a nillable root with an attribute, nilled,
+// whose own type takes a suffix beside Nillable's arm Content (co.xml);
+// find no Decode<N> (f.xml, a root of P, a restriction of
+// xs:precisionDecimal by an assertion, which codegen evaluates none of,
+// ql.xml, a list of P, qc.xml, a sequence of two P children, bq.xml, a
+// sequence of an xs:boolean child and a P one, and nv.xml, a nillable
+// xs:boolean root with a {value constraint}, which codegen declines on
+// that); and lie outside the population: bad.xml, which does not decode,
+// and u.xml, whose document element no declaration names, which decodes
+// into the placeholder.
 var censusSuite = map[string]string{
 	"suite.xml": `<testSuite xmlns:xlink="http://www.w3.org/1999/xlink"><testSetRef xlink:href="sets/s.testSet"/></testSuite>`,
 	"sets/s.testSet": `<testSet name="S" xmlns:xlink="http://www.w3.org/1999/xlink">
   <testGroup name="g"><schemaTest name="s"><schemaDocument xlink:href="../d/s.xsd"/><expected validity="valid"/></schemaTest>` +
 		instanceTest("equal", "b.xml") + instanceTest("xmlns", "ns.xml") + instanceTest("entity", "ent.xml") + instanceTest("cdata", "cd.xml") +
 		instanceTest("pi", "pi.xml") + instanceTest("seq", "a.xml") + instanceTest("pdecimal", "f.xml") + instanceTest("nil", "n.xml") +
-		instanceTest("plist", "ql.xml") + instanceTest("pcomplex", "qc.xml") + instanceTest("twoleaves", "bq.xml") + instanceTest("nilfixed", "nv.xml") +
+		instanceTest("plist", "ql.xml") + instanceTest("pcomplex", "qc.xml") + instanceTest("twoleaves", "bq.xml") + instanceTest("nildefault", "nv.xml") + instanceTest("nilled", "co.xml") +
 		instanceTest("invalid", "bad.xml") + instanceTest("undeclared", "u.xml") + `</testGroup>
 </testSet>`,
 	"d/s.xsd": `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
@@ -63,6 +65,7 @@ var censusSuite = map[string]string{
   <xs:element name="a"><xs:complexType><xs:sequence><xs:element name="c" type="xs:string" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="f" type="P"/>
   <xs:element name="n" type="xs:boolean" nillable="true"/>
+  <xs:element name="content" nillable="true"><xs:complexType><xs:attribute name="k" type="xs:string"/></xs:complexType></xs:element>
   <xs:element name="ql"><xs:simpleType><xs:list itemType="P"/></xs:simpleType></xs:element>
   <xs:element name="qc"><xs:complexType><xs:sequence><xs:element name="q" type="P"/><xs:element name="r" type="P"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="nv" type="xs:boolean" nillable="true" default="true"/>
@@ -80,35 +83,35 @@ var censusSuite = map[string]string{
 	"d/qc.xml":  `<qc><q>1</q><r>2</r></qc>`,
 	"d/bq.xml":  `<bq><b>true</b><q>1</q></bq>`,
 	"d/nv.xml":  `<nv>true</nv>`,
+	"d/co.xml":  `<content k="v" xsi:nil="true" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"/>`,
 	"d/bad.xml": `<b>maybe</b>`,
 	"d/u.xml":   `<u/>`,
 }
 
 // wantCounts is the report's head over censusSuite: every count, and its
 // table's rows.
-const wantCounts = `fastcensus: 14 instance case(s) under %ROOT%
-  schema generates: 14
-  decoded: 12
-  fast-decoded equal: 6
+const wantCounts = `fastcensus: 15 instance case(s) under %ROOT%
+  schema generates: 15
+  decoded: 13
+  fast-decoded equal: 8
   punted: 0
-  no Decode<N>: 6
+  no Decode<N>: 5
   fast-decoded unequal: 0
   fast error, codec decodes: 0
 
-=== First punt, by declaration shape: 5 row(s) ===
+=== First punt, by declaration shape: 4 row(s) ===
        2  complex type, element-only content, sequence of 2 or more particles, no attribute use
-       1  simple type, atomic, from xs:boolean; nillable
        1  simple type, atomic, from xs:boolean; nillable; a value constraint
        1  simple type, atomic, from xs:precisionDecimal
        1  simple type, list
 
 === No Decode<N>, by leaf datatype: 2 row(s) ===
        4  xs:precisionDecimal
-       3  xs:boolean
+       2  xs:boolean
 
 === No Decode<N>, by declining condition: 2 row(s) ===
        4  patternsAlone: a facet of another kind
-       2  admissible: {nillable} true
+       1  admissible: a {value constraint}
 
 === Caveats ===
 `
@@ -119,10 +122,8 @@ const wantPaths = `
 complex type, element-only content, sequence of 2 or more particles, no attribute use (2):
   S/g/instance/pcomplex
   S/g/instance/twoleaves
-simple type, atomic, from xs:boolean; nillable (1):
-  S/g/instance/nil
 simple type, atomic, from xs:boolean; nillable; a value constraint (1):
-  S/g/instance/nilfixed
+  S/g/instance/nildefault
 simple type, atomic, from xs:precisionDecimal (1):
   S/g/instance/pdecimal
 simple type, list (1):
@@ -134,9 +135,8 @@ xs:precisionDecimal (4):
   S/g/instance/pdecimal
   S/g/instance/plist
   S/g/instance/twoleaves
-xs:boolean (3):
-  S/g/instance/nil
-  S/g/instance/nilfixed
+xs:boolean (2):
+  S/g/instance/nildefault
   S/g/instance/twoleaves
 
 === Cases, by declining condition ===
@@ -145,9 +145,8 @@ patternsAlone: a facet of another kind (4):
   S/g/instance/pdecimal
   S/g/instance/plist
   S/g/instance/twoleaves
-admissible: {nillable} true (2):
-  S/g/instance/nil
-  S/g/instance/nilfixed
+admissible: a {value constraint} (1):
+  S/g/instance/nildefault
 
 === Cases, by defect count ===
 fast-decoded unequal (0):
@@ -178,15 +177,15 @@ func withCaveats(head string, rep report) string {
 // The equal and no-entry rows run codegen's Decode<N> and codec end to end. The
 // condition table counts each no-entry case under its own declaration's first
 // decline: pcomplex and twoleaves, of complex types, under patternsAlone's facet
-// test with pdecimal and plist; nil and nilfixed under admissible's {nillable},
-// nilfixed's {value constraint} tested after it and counted nowhere. Each run
-// fails with conditionOf reading the first Decline of a schema in place of the
-// case's declaration's, with patternsAlone's facet decline naming its whiteSpace
-// constant, PatternsAloneWhiteSpace, and, nilfixed alone moving, with
-// admissible's {nillable} and {value constraint} tests swapped. The punted row
-// and the two defect rows, which no fixture of a correct fast path fills, are
-// package assess's TestDriveFastCountsEachRow and
-// TestReportPrintsEachMergedCount's.
+// test with pdecimal and plist; and nildefault under admissible's {value
+// constraint}. nil and nilled are equal through the entries of nillable
+// declarations, whose Nillable each returns: both runs fail to build a driver
+// spelling an entry by its type. Each run fails with conditionOf reading the
+// first Decline of a schema in place of the case's declaration's, with
+// patternsAlone's facet decline naming its whiteSpace constant,
+// PatternsAloneWhiteSpace. The punted row and the two defect rows, which no
+// fixture of a correct fast path fills, are package assess's
+// TestDriveFastCountsEachRow and TestReportPrintsEachMergedCount's.
 func TestCensusCounts(t *testing.T) {
 	root := writeTree(t, censusSuite)
 	plain := withCaveats(strings.ReplaceAll(wantCounts, "%ROOT%", root), report{Population: codeccensus.Population{Placeholder: 1}})

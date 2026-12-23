@@ -176,7 +176,8 @@ func (b boundNillable) isNilled(start *xmltree.StartElement) (bool, error) {
 // not nilled", and no value constraint supplied to it (cvc-elt clause 5.1);
 // then it reads r up to start's end tag. A character or element child there
 // is a plain error, since validation charged it first (cvc-elt clause
-// 3.2.3.1).
+// 3.2.3.1); an empty CDATA section, which r reads as character data of length
+// zero, is neither.
 func (b boundNillable) nilledValue(r *xmltree.Reader, start *xmltree.StartElement) (reflect.Value, error) {
 	arm := reflect.New(b.nilled).Elem()
 	if err := b.sum.fillAttributes(start, arm.Field(0)); err != nil {
@@ -187,15 +188,25 @@ func (b boundNillable) nilledValue(r *xmltree.Reader, start *xmltree.StartElemen
 		if err != nil {
 			return reflect.Value{}, err
 		}
-		switch tok.(type) {
+		switch tok := tok.(type) {
 		case *xmltree.EndElement:
 			v := reflect.New(b.t).Elem()
 			v.Set(arm)
 			return v, nil
-		case *xmltree.StartElement, *xmltree.CharData:
-			return reflect.Value{}, fmt.Errorf("codec: %s: the nilled element %s has a character or element child (cvc-elt clause 3.2.3.1)", start.Loc(), expanded(start.Name()).Display())
+		case *xmltree.CharData:
+			if tok.Data() == "" {
+				continue
+			}
+			return reflect.Value{}, nilledChild(start)
+		case *xmltree.StartElement:
+			return reflect.Value{}, nilledChild(start)
 		}
 	}
+}
+
+// nilledChild is nilledValue's error for a child of the nilled element start.
+func nilledChild(start *xmltree.StartElement) error {
+	return fmt.Errorf("codec: %s: the nilled element %s has a character or element child (cvc-elt clause 3.2.3.1)", start.Loc(), expanded(start.Name()).Display())
 }
 
 // contentValue returns a new value of b.t holding the Content arm, its

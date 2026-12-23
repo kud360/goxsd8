@@ -149,9 +149,10 @@ func TestOwnTypeRendersAnAbsoluteLoc(t *testing.T) {
 // driver source declaring one WithBranches per other non-generic interface
 // and one WithPrecisionDecimalArms of the arms in file order for the Value
 // interface, in file order, bound to each codec of that package alone, each
-// codec whose package declares its Decode<N> made by FastCodecFor of it and
-// every other by DeclinedCodecFor of its decline, quoted, and a main calling
-// the entry driverSource is given with those codecs.
+// codec with an entry made by FastCodecFor of it, a Nillable's named for
+// another type among them, and every other by DeclinedCodecFor of its
+// decline, quoted, and a main calling the entry driverSource is given with
+// those codecs.
 func TestDriverSourceBindsBranches(t *testing.T) {
 	const src = `package p0
 
@@ -219,14 +220,14 @@ func (DQ) isD() {}
 	if !reflect.DeepEqual(sealed, want) {
 		t.Errorf("sealedInterfaces = %+v, want %+v", sealed, want)
 	}
-	codecs := []codecDecl{{typ: "p0.R", decline: "r"}, {typ: "p1.S", decline: `s "q"`}, {typ: "p0.X", decline: "x"}, {typ: "p1.F"}, {typ: "p0.G"}}
+	codecs := []codecDecl{{typ: "p0.R", decline: "r"}, {typ: "p1.S", decline: `s "q"`}, {typ: "p0.X", decline: "x"}, {typ: "p1.F", entry: "p1.DecodeF"}, {typ: "p0.G", entry: "p0.DecodeG"}, {typ: "p0.Nillable[p0.H2, struct{}]", entry: "p0.DecodeH2"}}
 	got := string(driverSource(batch{packages: []genPackage{{name: "p0", sealed: sealed}, {name: "p1"}}, codecs: codecs}, "DriveEncode"))
 	for _, line := range []string{
 		"\t\"github.com/kud360/goxsd8/codec\"\n",
 		"var p0Branches = []codec.Option{\n\tcodec.WithBranches[p0.R](*new(p0.RA), *new(p0.RB)),\n\tcodec.WithBranches[p0.U](*new(p0.UInt)),\n" +
 			"\tcodec.WithPrecisionDecimalArms[p0.D](*new(p0.DN), *new(p0.DP), *new(p0.DM), *new(p0.DQ)),\n}\n",
 		"\tassess.DeclinedCodecFor[p0.R](\"r\", p0Branches...),\n\tassess.DeclinedCodecFor[p1.S](\"s \\\"q\\\"\"),\n\tassess.DeclinedCodecFor[p0.X](\"x\", p0Branches...),\n" +
-			"\tassess.FastCodecFor(p1.DecodeF),\n\tassess.FastCodecFor(p0.DecodeG, p0Branches...),\n",
+			"\tassess.FastCodecFor(p1.DecodeF),\n\tassess.FastCodecFor(p0.DecodeG, p0Branches...),\n\tassess.FastCodecFor(p0.DecodeH2, p0Branches...),\n",
 		"\tif err := assess.DriveEncode(os.Stdin, os.Stdout, codecs); err != nil {\n",
 	} {
 		if !strings.Contains(got, line) {
@@ -239,15 +240,16 @@ func (DQ) isD() {}
 }
 
 // TestHasEntryMatchesTheDeclarationsEntry generates a schema declaring b, an
-// xs:boolean root codegen gives a Decode<N>, and c, a nillable one it gives none,
-// with the strict backend, and pins hasEntry on that fast file and on two
-// hand-written ones: b's entry is found, c has none, a DecodeB whose header
-// records another declaration is not b's, and a method named DecodeB is no entry.
-// The third row fails with hasEntry's header test removed, and the fourth with its
-// receiver test removed.
+// xs:boolean root, and c, a nillable one, each of which codegen gives a Decode<N>,
+// and d, one with a {value constraint} it gives none, with the strict backend, and
+// pins hasEntry on that fast file and on two hand-written ones: b's and c's
+// entries are found, d has none, a DecodeB whose header records another
+// declaration is not b's, and a method named DecodeB is no entry. The fourth row
+// fails with hasEntry's header test removed, and the fifth with its receiver test
+// removed.
 func TestHasEntryMatchesTheDeclarationsEntry(t *testing.T) {
 	root := writeTree(t, map[string]string{
-		"s.xsd":      `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"/><xs:element name="c" type="xs:boolean" nillable="true"/></xs:schema>`,
+		"s.xsd":      `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"/><xs:element name="c" type="xs:boolean" nillable="true"/><xs:element name="d" type="xs:boolean" default="true"/></xs:schema>`,
 		"out/go.mod": "module census\n",
 	})
 	schema, err := parser.Parse("s.xsd", parser.WithResolver(loader.Dir(root)))
@@ -290,7 +292,8 @@ func TestHasEntryMatchesTheDeclarationsEntry(t *testing.T) {
 		want       bool
 	}{
 		{"b's entry", generated, "b", "B", true},
-		{"c has none", generated, "c", "C", false},
+		{"c's entry", generated, "c", "C", true},
+		{"d has none", generated, "d", "D", false},
 		{"another declaration's header", parse("other.go"), "b", "B", false},
 		{"a method", parse("method.go"), "b", "B", false},
 		{"no fast file", generatedFile{}, "b", "B", false},
@@ -319,7 +322,7 @@ func TestDeclinesHookIsLinked(t *testing.T) {
 // rows each fail with their own arm of conditionOf's switch removed, u's by an
 // index panic.
 func TestConditionOfLabelsEachCase(t *testing.T) {
-	declines := []fastdecline.Decline{{Element: xsd.QName{Local: "a"}, Condition: fastdecline.TermSequenceWildcard}, {Element: xsd.QName{Local: "n"}, Condition: fastdecline.Nillable}}
+	declines := []fastdecline.Decline{{Element: xsd.QName{Local: "a"}, Condition: fastdecline.TermSequenceWildcard}, {Element: xsd.QName{Local: "n"}, Condition: fastdecline.ValueConstraint}}
 	for _, tc := range []struct {
 		name  string
 		entry bool
@@ -327,7 +330,7 @@ func TestConditionOfLabelsEachCase(t *testing.T) {
 		fails bool
 	}{
 		{"b", true, "", false},
-		{"n", false, fastdecline.Nillable.String(), false},
+		{"n", false, fastdecline.ValueConstraint.String(), false},
 		{"u", false, NoCondition, false},
 		{"a", true, "", true},
 	} {

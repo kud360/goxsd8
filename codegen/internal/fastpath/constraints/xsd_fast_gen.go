@@ -2166,22 +2166,10 @@ func decodeN(r *xmltree.Reader, n *xmltree.StartElement) (N, bool) {
 		}
 		v.D = s
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // decodeM decodes, from the start tag n the Reader r has just read through its
@@ -3290,22 +3278,10 @@ func decodeK(r *xmltree.Reader, n *xmltree.StartElement) (K, bool) {
 		}
 		v.K = s
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // decodePriceCur collapses the whiteSpace of a lexical, then maps it to a value
@@ -3361,6 +3337,30 @@ func whiteSpaceOnly(data string) bool {
 		}
 	}
 	return true
+}
+
+// noContent reports whether the element whose start tag the Reader r has just
+// read holds no element and no character, white space included, reading r
+// through its end tag: a comment, a processing instruction and an empty CDATA
+// section are none. It is false for any other and where r faults, its caller
+// then reading r no further.
+func noContent(r *xmltree.Reader) bool {
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return false
+		case *xmltree.CharData:
+			if t.Data() != "" {
+				return false
+			}
+		case *xmltree.EndElement:
+			return true
+		}
+	}
 }
 
 // precisionDecimalOf returns v, a value an Emitter's function maps a lexical of
