@@ -383,6 +383,36 @@ func DecodeCm(data []byte) (Cm, error) {
 	return v, nil
 }
 
+// DecodeWide is generated from element {urn:substitutions}wide declared at substitutions.xsd:58:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeWide(data []byte) (Wide, error) {
+	var zero, v Wide
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:substitutions" && n.Name().Local() == "wide") {
+				return zero, errUndecided
+			}
+			c, ok := rawContent(r, n)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = Wide(c)
+		}
+	}
+}
+
 // DecodeWl is generated from element {urn:substitutions}wl declared at substitutions.xsd:59:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
@@ -694,6 +724,36 @@ func AppendFoo(dst []byte, v Foo) ([]byte, error) {
 	out = append(out, "\">"...)
 	out = canonicalH(out, bool(v))
 	return append(out, "</foo>"...), nil
+}
+
+// DecodeTop is generated from element {urn:substitutions}top declared at substitutions.xsd:71:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTop(data []byte) (Top, error) {
+	var zero, v Top
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:substitutions" && n.Name().Local() == "top") {
+				return zero, errUndecided
+			}
+			c, ok := rawContent(r, n)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = Top(c)
+		}
+	}
 }
 
 // DecodeT1 is generated from element {urn:substitutions}t1 declared at substitutions.xsd:72:3.

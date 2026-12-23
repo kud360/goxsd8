@@ -1764,6 +1764,36 @@ func DecodeCpx(data []byte) (Cpx, error) {
 	return v, nil
 }
 
+// DecodeLoose is generated from element {urn:choices}loose declared at choices.xsd:281:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLoose(data []byte) (Loose, error) {
+	var zero, v Loose
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:choices" && n.Name().Local() == "loose") {
+				return zero, errUndecided
+			}
+			c, ok := rawContent(r, n)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = Loose(c)
+		}
+	}
+}
+
 // decodeSh is generated from element {urn:choices}sh declared at choices.xsd:417:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Sh, returning the mapping's rejection,

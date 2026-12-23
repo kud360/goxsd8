@@ -74,6 +74,36 @@ func AppendN(dst []byte, v N) ([]byte, error) {
 	return append(out, "</n>"...), nil
 }
 
+// DecodeW is generated from element {urn:opens}w declared at opencontents.xsd:27:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeW(data []byte) (W, error) {
+	var zero, v W
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:opens" && n.Name().Local() == "w") {
+				return zero, errUndecided
+			}
+			c, ok := rawContent(r, n)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = W(c)
+		}
+	}
+}
+
 // DecodeNn is generated from element {urn:opens}nn declared at opencontents.xsd:29:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The

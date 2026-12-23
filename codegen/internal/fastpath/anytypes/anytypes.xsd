@@ -1,8 +1,9 @@
 <?xml version="1.0"?>
-<!-- Children of type xs:anyType itself, each held raw as AnyType. top, a
-     top-level declaration with no type, is xs:anyType's too, and n a
-     top-level attribute declaration: a descendant of an xs:anyType child
-     named top, or carrying n, is governed by that declaration
+<!-- Children and document elements of type xs:anyType itself, each held raw
+     as AnyType. top, a top-level declaration with no type, is xs:anyType's
+     too, as typed is by name; num is a top-level declaration of xs:int, and
+     n a top-level attribute declaration: a descendant of an xs:anyType
+     element named top or num, or carrying n, is governed by that declaration
      (key-governing-ed and key-governing-ad clause 3); abs, of {abstract}
      true, fix, of a fixed value, and uq, of a unique over its x children's
      k, are no type's either, and a raw hold follows none of them. seq holds one
@@ -17,6 +18,10 @@
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:a="urn:anytypes"
            targetNamespace="urn:anytypes" elementFormDefault="qualified">
   <xs:element name="top"/>
+
+  <xs:element name="typed" type="xs:anyType"/>
+
+  <xs:element name="num" type="xs:int"/>
 
   <xs:element name="abs" abstract="true"/>
 
