@@ -519,6 +519,305 @@ var underRows = []contentRow{
 	{`<n><q><c>1</c><c>2</c><c>3</c></q></n>`, "cvc-complex-content"},                                         // past
 }
 
+// The rows of each entry from doubles on hold children of a content sequence or
+// choice "# Particles" flattens, which a partition into occurrences of its
+// group must take (cvc-accept clause 3). A valid row marked greedy is undecided
+// under runStep counting most as it counts least, an occurrence closed only
+// where its run is full; and a rejected one marked short is decided under
+// divides answering false, one marked few under complete testing neither the
+// index nor most, and one marked past under complete testing no least.
+
+// doublesRows are doubles' contents, sequence{2,3}(e{1,2}), held as []DoublesSequence.
+var doublesRows = []contentRow{
+	{`<e>1</e><e>2</e>`, ""}, // greedy
+	{`<e>1</e><e>2</e><e>3</e><e>4</e><e>5</e><e>6</e>`, ""},
+	{`<e>1</e>`, "cvc-complex-content"},                                                 // few
+	{`<e>1</e><e>2</e><e>3</e><e>4</e><e>5</e><e>6</e><e>7</e>`, "cvc-complex-content"}, // past
+	{``, "cvc-complex-content"},                                                         // few
+}
+
+// paddedRows are padded's contents, sequence{2,2}(a{1,2}, b{0,1}).
+var paddedRows = []contentRow{
+	{`<a>1</a><a>2</a><b>3</b>`, ""}, // greedy
+	{`<a>1</a><b>2</b><a>3</a><a>4</a><b>5</b>`, ""},
+	{`<a>1</a>`, "cvc-complex-content"}, // few
+	{`<a>1</a><b>2</b><b>3</b>`, "cvc-complex-content"},
+	{`<a>1</a><b>2</b><a>3</a><b>4</b><a>5</a>`, "cvc-complex-content"}, // past
+	{`<b>1</b><a>2</a>`, "cvc-complex-content"},
+}
+
+// streamRows are stream's contents, sequence{2,unbounded}(a{1,unbounded}).
+var streamRows = []contentRow{
+	{`<a>1</a><a>2</a>`, ""},                         // greedy
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a>`, ""}, // greedy
+	{`<a>1</a>`, "cvc-complex-content"},              // few
+}
+
+// burstsRows are bursts' contents, choice{0,unbounded}(a{3,5}, b{3,5}): the six a are
+// undecided where a run's length is held to one occurrence's.
+var burstsRows = []contentRow{
+	{``, ""},
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a><a>6</a>`, ""},
+	{`<a>1</a><a>2</a><a>3</a><b>4</b><b>5</b><b>6</b><b>7</b><a>8</a><a>9</a><a>10</a>`, ""},
+	{`<a>1</a><a>2</a>`, "cvc-complex-content"},                         // short
+	{`<a>1</a><a>2</a><b>3</b><b>4</b><b>5</b>`, "cvc-complex-content"}, // short
+	{`<a>1</a><a>2</a><a>3</a><b>4</b><b>5</b>`, "cvc-complex-content"}, // short
+}
+
+// hollowRows are hollow's contents, sequence{1,2}(a{0,3}), whose occurrences may be empty.
+var hollowRows = []contentRow{
+	{``, ""},
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a><a>6</a>`, ""},
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a><a>6</a><a>7</a>`, "cvc-complex-content"}, // past
+}
+
+// surgeRows are surge's contents, choice{1,unbounded}(a{1,unbounded}, b).
+var surgeRows = []contentRow{
+	{`<a>1</a><a>2</a><b>3</b><a>4</a><b>5</b>`, ""},
+	{`<b>1</b>`, ""},
+	{``, "cvc-complex-content"}, // few
+}
+
+// quadsRows are quads' contents, sequence{1,2}(e{3,4}), whose children
+// number 3, 4, 6, 7 or 8: the five e are decided where their number is held
+// to the least and the greatest alone.
+var quadsRows = []contentRow{
+	{`<e>1</e><e>2</e><e>3</e>`, ""},
+	{`<e>1</e><e>2</e><e>3</e><e>4</e><e>5</e><e>6</e>`, ""},
+	{`<e>1</e><e>2</e><e>3</e><e>4</e><e>5</e><e>6</e><e>7</e><e>8</e>`, ""},
+	{`<e>1</e><e>2</e>`, "cvc-complex-content"},                                                         // short
+	{`<e>1</e><e>2</e><e>3</e><e>4</e><e>5</e>`, "cvc-complex-content"},                                 // short
+	{`<e>1</e><e>2</e><e>3</e><e>4</e><e>5</e><e>6</e><e>7</e><e>8</e><e>9</e>`, "cvc-complex-content"}, // past
+	{``, "cvc-complex-content"},                                                                         // few
+}
+
+// pacesRows are paces' contents, sequence{2,3}(a{2,3}).
+var pacesRows = []contentRow{
+	{`<a>1</a><a>2</a><a>3</a><a>4</a>`, ""},
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a><a>6</a><a>7</a><a>8</a><a>9</a>`, ""},
+	{`<a>1</a><a>2</a><a>3</a>`, "cvc-complex-content"},                                                          // few
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a><a>6</a><a>7</a><a>8</a><a>9</a><a>10</a>`, "cvc-complex-content"}, // past
+	{``, "cvc-complex-content"},                                                                                  // few
+}
+
+// crowdsRows are crowds' contents, sequence{1,700}(e{1,2}), held as
+// []CrowdsSequence, whose twin of {max occurs} 70000 no Matcher tracks,
+// codec.Decode then decoding no document of it.
+var crowdsRows = []contentRow{
+	{`<e>1</e>`, ""},
+	{`<e>1</e><e>2</e><e>3</e>`, ""},
+	{``, "cvc-complex-content"}, // few
+}
+
+// vacantRows are vacant's contents, sequence{1,2}(c{0,1}).
+var vacantRows = []contentRow{
+	{``, ""},
+	{`<c>1</c><c>2</c>`, ""},
+	{`<c>1</c><c>2</c><c>3</c>`, "cvc-complex-content"}, // past
+}
+
+// blanksRows are blanks' contents, sequence{1,unbounded}(c{0,1}).
+var blanksRows = []contentRow{
+	{``, ""},
+	{`<c>1</c><c>2</c><c>3</c><c>4</c><c>5</c>`, ""},
+	{`<a>1</a>`, "cvc-complex-content"},
+}
+
+// solosRows are solos' contents, choice{1,2}(c{1,2}).
+var solosRows = []contentRow{
+	{`<c>1</c>`, ""},
+	{`<c>1</c><c>2</c><c>3</c><c>4</c>`, ""},
+	{``, "cvc-complex-content"}, // few
+	{`<c>1</c><c>2</c><c>3</c><c>4</c><c>5</c>`, "cvc-complex-content"}, // past
+}
+
+// blendsRows are blends' contents, choice{1,unbounded}(a{1,2}, b).
+var blendsRows = []contentRow{
+	{`<a>1</a><a>2</a><a>3</a><b>4</b><b>5</b><a>6</a>`, ""},
+	{``, "cvc-complex-content"}, // few
+	{`<a>1</a><c>2</c>`, "cvc-complex-content"},
+}
+
+// swingsRows are swings' contents, sequence{1,2}(a{0,2}, b{0,1}): the b a b a b are decided
+// where a child whose particle precedes the last one's opens no occurrence.
+var swingsRows = []contentRow{
+	{``, ""},
+	{`<a>1</a><b>2</b><a>3</a><b>4</b>`, ""},
+	{`<b>1</b><a>2</a><b>3</b><a>4</a><b>5</b>`, "cvc-complex-content"}, // past
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a>`, "cvc-complex-content"}, // past
+	{`<a>1</a><a>2</a><b>3</b>`, ""},
+}
+
+// flanksRows are flanks' contents, sequence{2,3}(a{0,1}, b{1,2}, c{0,1}): the b a b are
+// undecided where no a may follow a b.
+var flanksRows = []contentRow{
+	{`<b>1</b><a>2</a><b>3</b>`, ""},
+	{`<b>1</b><b>2</b>`, ""}, // greedy
+	{`<a>1</a><b>2</b><c>3</c><a>4</a><b>5</b><b>6</b><c>7</c><b>8</b>`, ""},
+	{`<b>1</b>`, "cvc-complex-content"},                 // few
+	{`<b>1</b><b>2</b><a>3</a>`, "cvc-complex-content"}, // few
+	{`<b>1</b><a>2</a><c>3</c><b>4</b>`, "cvc-complex-content"},
+	{`<b>1</b><c>2</c><c>3</c><b>4</b>`, "cvc-complex-content"},
+	{`<b>1</b><c>2</c><b>3</b><c>4</c><b>5</b><c>6</c><b>7</b>`, "cvc-complex-content"}, // past
+}
+
+// talliesRows are tallies' contents, choice{1,unbounded}(a{3,4}, b): the a a a a a b are
+// decided where the last run alone is held to whole occurrences.
+var talliesRows = []contentRow{
+	{`<a>1</a><a>2</a><a>3</a><b>4</b>`, ""},
+	{`<b>1</b><a>2</a><a>3</a><a>4</a><a>5</a><a>6</a><a>7</a><a>8</a>`, ""},
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a><b>6</b>`, "cvc-complex-content"}, // short
+	{`<a>1</a><a>2</a><b>3</b>`, "cvc-complex-content"},                         // short
+	{`<b>1</b><a>2</a><a>3</a>`, "cvc-complex-content"},                         // short
+}
+
+// bordersRows are borders' contents, sequence{0,2}(a{0,2}, b{2,3}, c{0,unbounded}).
+var bordersRows = []contentRow{
+	{``, ""},
+	{`<a>1</a><a>2</a><b>3</b><b>4</b><c>5</c><c>6</c><a>7</a><a>8</a><b>9</b><b>10</b><b>11</b>`, ""},
+	{`<b>1</b><b>2</b><b>3</b><b>4</b>`, ""},
+	{`<a>1</a><b>2</b><b>3</b>`, ""},
+	{`<a>1</a><b>2</b>`, "cvc-complex-content"},         // short
+	{`<b>1</b><b>2</b><a>3</a>`, "cvc-complex-content"}, // few
+	{`<a>1</a><a>2</a><a>3</a><b>4</b><b>5</b>`, "cvc-complex-content"},
+	{`<a>1</a>`, "cvc-complex-content"}, // few
+	{`<b>1</b><a>2</a><c>3</c><b>4</b><b>5</b>`, "cvc-complex-content"},
+	{`<b>1</b><b>2</b><c>3</c><c>4</c><c>5</c><c>6</c><a>7</a><b>8</b><c>9</c><c>10</c>`, "cvc-complex-content"}, // short
+	{`<b>1</b><b>2</b><c>3</c><b>4</b><b>5</b><c>6</c><b>7</b><b>8</b>`, "cvc-complex-content"},                  // past
+}
+
+// slackRows are slack's contents, choice{2,2}(a{0,unbounded}, b{2,3}), emptiable: its {min
+// occurs} left untested, the empty one and the ones filling one occurrence are
+// decided.
+var slackRows = []contentRow{
+	{``, ""},
+	{`<a>1</a><a>2</a><a>3</a><a>4</a>`, ""},
+	{`<b>1</b><b>2</b><b>3</b>`, ""},
+	{`<a>1</a><a>2</a><b>3</b><b>4</b>`, ""},
+	{`<b>1</b><b>2</b><b>3</b><b>4</b><b>5</b>`, ""},
+	{`<a>1</a><b>2</b><a>3</a>`, "cvc-complex-content"},
+	{`<a>1</a><b>2</b><b>3</b><a>4</a>`, "cvc-complex-content"},                         // past
+	{`<b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b>`, "cvc-complex-content"}, // past
+}
+
+// lapsesRows are lapses' contents, sequence{2,2}(a{0,unbounded}, b{0,1}, c{0,2}).
+var lapsesRows = []contentRow{
+	{``, ""},
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><b>5</b><c>6</c><c>7</c><a>8</a><a>9</a><b>10</b><c>11</c><c>12</c>`, ""},
+	{`<c>1</c><c>2</c><c>3</c><c>4</c>`, ""},
+	{`<b>1</b><b>2</b>`, ""},
+	{`<c>1</c><c>2</c><c>3</c><c>4</c><c>5</c>`, "cvc-complex-content"}, // past
+	{`<b>1</b><b>2</b><b>3</b>`, "cvc-complex-content"},                 // past
+	{`<a>1</a><c>2</c><a>3</a><c>4</c><a>5</a>`, "cvc-complex-content"}, // past
+}
+
+// labelsRows are labels' contents, sequence{2,2}(a{1,2}), under its attribute k and one its skip
+// {attribute wildcard} admits.
+var labelsRows = []contentRow{
+	{`<a>1</a><a>2</a>`, ""}, // greedy
+	{`<a>1</a><a>2</a><a>3</a><a>4</a>`, ""},
+	{`<a>1</a>`, "cvc-complex-content"},                                 // few
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a>`, "cvc-complex-content"}, // past
+}
+
+// badgesRows are badges' contents, choice{1,2}(a{1,2}, b), under labels' attributes.
+var badgesRows = []contentRow{
+	{`<a>1</a><b>2</b>`, ""},
+	{`<a>1</a><a>2</a><a>3</a>`, ""},
+	{``, "cvc-complex-content"},                         // few
+	{`<a>1</a><b>2</b><a>3</a>`, "cvc-complex-content"}, // past
+}
+
+// jumbleRows are jumble's contents, choice{2,3}(u{1,2}, r{1,2}, n, q), each as assort's.
+var jumbleRows = []contentRow{
+	{`<u>1</u><u>true</u>`, ""}, // greedy
+	{`<u>1</u><u>1</u><r k="v">t<w/></r><r k="v">t<w/></r><q xmlns:p="urn:p">p:x</q>`, ""},
+	{`<n><a>1</a><a>2</a></n><q xmlns:p="urn:p">p:x</q>`, ""},
+	{`<q xmlns:p="urn:p">p:x</q>`, "cvc-complex-content"},                                                  // few
+	{`<r k="v">t<w/></r>`, "cvc-complex-content"},                                                          // few
+	{`<u>1</u><r k="v">t<w/></r><n><a>1</a><a>2</a></n><q xmlns:p="urn:p">p:x</q>`, "cvc-complex-content"}, // past
+	{`<n><a>1</a><a>2</a></n><n><a>1</a></n>`, "cvc-complex-content"},
+}
+
+// husksRows are husks' contents, sequence{1,unbounded}(r{0,1}, n{0,1}), r and n as assort's.
+var husksRows = []contentRow{
+	{``, ""},
+	{`<n><a>1</a><a>2</a></n><r k="v">t<w/></r><r k="v">t<w/></r><n><a>1</a><a>2</a></n><n><a>1</a><a>2</a></n>`, ""},
+	{`<r k="v">t<w/></r><b/>`, "cvc-complex-content"},
+}
+
+// standsRows are stands' contents, choice{2,3}(head{1,2}, b, bare{1,2}), head and bare each a
+// ref, a child naming the member of head's group one of head's run.
+var standsRows = []contentRow{
+	{`<head>1.5</head><member>2</member>`, ""}, // greedy
+	{`<member>2</member><head>1.5</head><member>2</member><head>1.5</head><head>1.5</head><member>2</member>`, ""},
+	{`<b>1</b><b>2</b>`, ""},
+	{`<head>1.5</head>`, "cvc-complex-content"}, // few
+	{`<head>1.5</head><member>2</member><b>1</b><member>2</member><b>2</b>`, "cvc-complex-content"}, // past
+	{`<bare>1</bare><b>1</b>`, "cvc-elt"},
+}
+
+// guestsRows are guests' contents, choice{1,2}(a{1,2}, any{1,2}), the wildcard of urn:bounds'
+// other namespaces, its child held raw.
+var guestsRows = []contentRow{
+	{`<a>1</a><o xmlns="urn:o"><p/></o>`, ""},
+	{`<o xmlns="urn:o"><p/></o><o xmlns="urn:o"><p/></o><o xmlns="urn:o"><p/></o>`, ""},
+	{``, "cvc-complex-content"}, // few
+	{`<o xmlns="urn:o"><p/></o><o xmlns="urn:o"><p/></o><a>1</a><a>2</a><o xmlns="urn:o"><p/></o>`, "cvc-complex-content"}, // past
+}
+
+// insideRows are inside's contents, sequence(f{0,1}, g{0,1}, h{0,1}), f of the
+// named type FT, sequence{2,3}(a{1,2}, b{0,1}), g of GT, choice{1,2}(a{2,3},
+// b{0,1}), and h of HT, sequence{0,unbounded}(r{0,2}, n{0,1}), r and n as
+// assort's.
+var insideRows = []contentRow{
+	{`<f><a>1</a><a>2</a><b>3</b></f>`, ""},                                                    // greedy
+	{`<f><a>1</a></f>`, "cvc-complex-content"},                                                 // few
+	{`<f><a>1</a><b>2</b><a>3</a><b>4</b><a>5</a><b>6</b><a>7</a></f>`, "cvc-complex-content"}, // past
+	{`<g></g>`, ""},
+	{`<g><a>1</a><a>2</a><a>3</a><a>4</a><a>5</a><a>6</a></g>`, ""},
+	{`<g><a>1</a></g>`, "cvc-complex-content"}, // short
+	{`<g><b>1</b><a>2</a><b>3</b></g>`, "cvc-complex-content"},
+	{`<g><b>1</b><a>2</a><a>3</a><b>4</b></g>`, "cvc-complex-content"}, // past
+	{`<h></h>`, ""},
+	{`<h><r k="v">t<w/></r><r k="v">t<w/></r><r k="v">t<w/></r><n><a>1</a><a>2</a></n><n><a>1</a><a>2</a></n></h>`, ""},
+	{`<h><a>1</a></h>`, "cvc-complex-content"},
+}
+
+// beneathRows are beneath's contents, sequence(n), n of the named type IT, a sequence of f and
+// g, a second level down.
+var beneathRows = []contentRow{
+	{`<n><f><a>1</a><a>2</a><b>3</b></f></n>`, ""},                                                    // greedy
+	{`<n><f><a>1</a></f></n>`, "cvc-complex-content"},                                                 // few
+	{`<n><f><a>1</a><b>2</b><a>3</a><b>4</b><a>5</a><b>6</b><a>7</a></f></n>`, "cvc-complex-content"}, // past
+	{`<n><g></g></n>`, ""},
+	{`<n><g><a>1</a><a>2</a><a>3</a><a>4</a><a>5</a><a>6</a></g></n>`, ""},
+	{`<n><g><a>1</a></g></n>`, "cvc-complex-content"}, // short
+	{`<n><g><b>1</b><a>2</a><b>3</b></g></n>`, "cvc-complex-content"},
+	{`<n><g><b>1</b><a>2</a><a>3</a><b>4</b></g></n>`, "cvc-complex-content"}, // past
+}
+
+// layersRows are layers' contents, sequence{1,2}(j{1,2}), j of the named type JT, choice{1,2}(
+// f{1,2}, d), f of FT.
+var layersRows = []contentRow{
+	{`<j><d>1</d></j>`, ""},
+	{`<j><f><a>1</a><a>2</a><b>3</b></f><f><a>1</a><a>2</a><b>3</b></f><f><a>1</a><a>2</a><b>3</b></f></j><j><d>1</d><f><a>1</a><a>2</a><b>3</b></f></j><j><d>1</d><d>1</d></j>`, ""}, // greedy
+	{``, "cvc-complex-content"}, // few
+	{`<j><d>1</d><f><a>1</a><a>2</a><b>3</b></f><d>1</d></j>`, "cvc-complex-content"},                      // past
+	{`<j><f><a>1</a></f></j>`, "cvc-complex-content"},                                                      // few
+	{`<j><d>1</d></j><j><d>1</d></j><j><d>1</d></j><j><d>1</d></j><j><d>1</d></j>`, "cvc-complex-content"}, // past
+}
+
+// gaugesRows are gauges' contents, sequence{2,2}(a{1,2}), a of the named type KT, of simple
+// content, so each branch value holds a KT.
+var gaugesRows = []contentRow{
+	{`<a k="v">1</a><a>2</a>`, ""},
+	{`<a>1</a><a>2</a><a k="v">3</a>`, ""},
+	{`<a>1</a>`, "cvc-complex-content"},
+	{`<a>x</a><a>2</a>`, "cvc-complex-type"},
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a>`, "cvc-complex-content"},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -624,6 +923,35 @@ var entries = []entry{
 	entryOf("medley", DecodeMedley, medleyRows, codec.WithBranches[MedleyChoice](MedleyChoiceU{}, MedleyChoiceR{}, MedleyChoiceN{}, MedleyChoiceQ{}), codec.WithBranches[MedleyUUnion](MedleyUUnionInt(0), MedleyUUnionBoolean(false))),
 	entryOf("within", DecodeWithin, withinRows, codec.WithBranches[QTChoice](QTChoiceA{}, QTChoiceC{}), codec.WithBranches[STChoice](STChoiceA{}, STChoiceB{})),
 	entryOf("under", DecodeUnder, underRows, codec.WithBranches[QTChoice](QTChoiceA{}, QTChoiceC{})),
+	entryOf("doubles", DecodeDoubles, doublesRows, codec.WithBranches[DoublesSequence](DoublesSequenceE{})),
+	entryOf("padded", DecodePadded, paddedRows, codec.WithBranches[PaddedSequence](PaddedSequenceA{}, PaddedSequenceB{})),
+	entryOf("stream", DecodeStream, streamRows, codec.WithBranches[StreamSequence](StreamSequenceA{})),
+	entryOf("bursts", DecodeBursts, burstsRows, codec.WithBranches[BurstsChoice](BurstsChoiceA{}, BurstsChoiceB{})),
+	entryOf("hollow", DecodeHollow, hollowRows, codec.WithBranches[HollowSequence](HollowSequenceA{})),
+	entryOf("surge", DecodeSurge, surgeRows, codec.WithBranches[SurgeChoice](SurgeChoiceA{}, SurgeChoiceB{})),
+	entryOf("quads", DecodeQuads, quadsRows, codec.WithBranches[QuadsSequence](QuadsSequenceE{})),
+	entryOf("paces", DecodePaces, pacesRows, codec.WithBranches[PacesSequence](PacesSequenceA{})),
+	entryOf("crowds", DecodeCrowds, crowdsRows, codec.WithBranches[CrowdsSequence](CrowdsSequenceE{})),
+	entryOf("vacant", DecodeVacant, vacantRows, codec.WithBranches[VacantSequence](VacantSequenceC{})),
+	entryOf("blanks", DecodeBlanks, blanksRows, codec.WithBranches[BlanksSequence](BlanksSequenceC{})),
+	entryOf("solos", DecodeSolos, solosRows, codec.WithBranches[SolosChoice](SolosChoiceC{})),
+	entryOf("blends", DecodeBlends, blendsRows, codec.WithBranches[BlendsChoice](BlendsChoiceA{}, BlendsChoiceB{})),
+	entryOf("swings", DecodeSwings, swingsRows, codec.WithBranches[SwingsSequence](SwingsSequenceA{}, SwingsSequenceB{})),
+	entryOf("flanks", DecodeFlanks, flanksRows, codec.WithBranches[FlanksSequence](FlanksSequenceA{}, FlanksSequenceB{}, FlanksSequenceC{})),
+	entryOf("tallies", DecodeTallies, talliesRows, codec.WithBranches[TalliesChoice](TalliesChoiceA{}, TalliesChoiceB{})),
+	entryOf("borders", DecodeBorders, bordersRows, codec.WithBranches[BordersSequence](BordersSequenceA{}, BordersSequenceB{}, BordersSequenceC{})),
+	entryOf("slack", DecodeSlack, slackRows, codec.WithBranches[SlackChoice](SlackChoiceA{}, SlackChoiceB{})),
+	entryOf("lapses", DecodeLapses, lapsesRows, codec.WithBranches[LapsesSequence](LapsesSequenceA{}, LapsesSequenceB{}, LapsesSequenceC{})),
+	entryOf(`labels k="1" x="2"`, DecodeLabels, labelsRows, codec.WithBranches[LabelsSequence](LabelsSequenceA{})),
+	entryOf(`badges k="1" x="2"`, DecodeBadges, badgesRows, codec.WithBranches[BadgesChoice](BadgesChoiceA{}, BadgesChoiceB{})),
+	entryOf("jumble", DecodeJumble, jumbleRows, codec.WithBranches[JumbleChoice](JumbleChoiceU{}, JumbleChoiceR{}, JumbleChoiceN{}, JumbleChoiceQ{}), codec.WithBranches[JumbleUUnion](JumbleUUnionInt(0), JumbleUUnionBoolean(false))),
+	entryOf("husks", DecodeHusks, husksRows, codec.WithBranches[HusksSequence](HusksSequenceR{}, HusksSequenceN{})),
+	entryOf("stands", DecodeStands, standsRows, codec.WithBranches[StandsChoice](StandsChoiceHead{}, StandsChoiceB{}, StandsChoiceBare{}), codec.WithBranches[HeadSubstitutionGroup](HeadSubstitutionGroupHead{}, HeadSubstitutionGroupMember{}), codec.WithBranches[BareSubstitutionGroup]()),
+	entryOf("guests", DecodeGuests, guestsRows, codec.WithBranches[GuestsChoice](GuestsChoiceA{}, GuestsChoiceAny{})),
+	entryOf("inside", DecodeInside, insideRows, codec.WithBranches[FTSequence](FTSequenceA{}, FTSequenceB{}), codec.WithBranches[GTChoice](GTChoiceA{}, GTChoiceB{}), codec.WithBranches[HTSequence](HTSequenceR{}, HTSequenceN{})),
+	entryOf("beneath", DecodeBeneath, beneathRows, codec.WithBranches[FTSequence](FTSequenceA{}, FTSequenceB{}), codec.WithBranches[GTChoice](GTChoiceA{}, GTChoiceB{})),
+	entryOf("layers", DecodeLayers, layersRows, codec.WithBranches[LayersSequence](LayersSequenceJ{}), codec.WithBranches[JTChoice](JTChoiceF{}, JTChoiceD{}), codec.WithBranches[FTSequence](FTSequenceA{}, FTSequenceB{})),
+	entryOf("gauges", DecodeGauges, gaugesRows, codec.WithBranches[GaugesSequence](GaugesSequenceA{})),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
@@ -665,7 +993,7 @@ func TestDecode(t *testing.T) {
 // its {min occurs} is above 0, one short of it.
 func TestDecodeWords(t *testing.T) {
 	schema := parseSchema(t)
-	const a, b, c = "<a>%d</a>", "<b>%d</b>", "<c>%d</c>"
+	const a, b, c, e = "<a>%d</a>", "<b>%d</b>", "<c>%d</c>", "<e>%d</e>"
 	kinds := []string{"<u>%[1]d</u>", "<r>%[1]d</r>", "<n><a>%[1]d</a><a/></n>", `<q xmlns:p="urn:p">p:x%[1]d</q>`}
 	words := []struct {
 		local, wrap string
@@ -691,6 +1019,39 @@ func TestDecodeWords(t *testing.T) {
 		{"within", "<s>%s</s>", []string{a, b}, 5},
 		{"under", "<n><p>%s</p></n>", []string{a, b}, 9},
 		{"under", "<n><q>%s</q></n>", []string{a, c}, 4},
+		{"doubles", "%s", []string{e}, 7},
+		{"padded", "%s", []string{a, b}, 7},
+		{"stream", "%s", []string{a, b}, 5},
+		{"bursts", "%s", []string{a, b}, 9},
+		{"hollow", "%s", []string{a, b}, 7},
+		{"surge", "%s", []string{a, b}, 5},
+		{"quads", "%s", []string{e}, 9},
+		{"paces", "%s", []string{a}, 10},
+		{"crowds", "%s", []string{e}, 4},
+		{"vacant", "%s", []string{c}, 3},
+		{"blanks", "%s", []string{a, c}, 4},
+		{"solos", "%s", []string{c}, 5},
+		{"blends", "%s", []string{a, b}, 6},
+		{"swings", "%s", []string{a, b}, 7},
+		{"flanks", "%s", []string{a, b, c}, 7},
+		{"tallies", "%s", []string{a, b}, 9},
+		{"borders", "%s", []string{a, b, c}, 7},
+		{"slack", "%s", []string{a, b}, 7},
+		{"lapses", "%s", []string{a, b, c}, 6},
+		{"labels", "%s", []string{a, b}, 5},
+		{"badges", "%s", []string{a, b}, 5},
+		{"jumble", "%s", kinds, 5},
+		{"husks", "%s", []string{kinds[1], kinds[2], a}, 4},
+		{"stands", "%s", []string{"<head>%d</head>", "<member>%d</member>", b, "<bare>%d</bare>"}, 5},
+		{"guests", "%s", []string{a, `<o xmlns="urn:o">%d</o>`, b}, 5},
+		{"inside", "<f>%s</f>", []string{a, b}, 7},
+		{"inside", "<g>%s</g>", []string{a, b}, 7},
+		{"beneath", "<n><f>%s</f></n>", []string{a, b}, 7},
+		{"beneath", "<n><g>%s</g></n>", []string{a, b}, 7},
+		{"inside", "<h>%s</h>", []string{kinds[1], kinds[2], a}, 4},
+		{"layers", "%s", []string{"<j><d>%d</d></j>", "<j><f><a>%d</a><a/><b/></f></j>", "<j/>"}, 5},
+		{"layers", "<j>%s</j>", []string{"<d>%d</d>", "<f><a>%d</a><a/><b/></f>", "<f><a>%d</a></f>"}, 5},
+		{"gauges", "%s", []string{`<a k="v">%d</a>`, "<a>x%d</a>"}, 5},
 	}
 	from := slices.IndexFunc(entries, func(e entry) bool { return e.local == "twice" })
 	covered := make([]string, 0, len(words))

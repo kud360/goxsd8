@@ -22,8 +22,10 @@ const (
 	LengthNegative
 	UniqueSubstitutionSum
 	UniqueNestedChoiceType
+	UniqueNestedFlattenedType
 	UniqueNestedChoice
 	UniqueChoice
+	UniqueFlattened
 	UniqueWildcard
 	DigitsValues
 	DigitsUnparsed
@@ -123,10 +125,11 @@ const (
 	UnionChildID
 	UnionChildIDREF
 	UnionChildENTITY
+	ContentNoMatcher
 	SequenceMixed
 	SequenceOpenContent
 	SequenceEmpty
-	SequenceContentFlattened
+	SequenceFlattenedGroup
 	SequenceNestedEmpty
 	SequenceNestedFlattened
 	SequenceNestedHeld
@@ -134,11 +137,11 @@ const (
 	ChoiceMixed
 	ChoiceOpenContent
 	ChoiceEmpty
-	ChoiceContentFlattened
 	ParticleDuplicateName
 	ParticleIdentityConstraints
 	ChoiceBranchID
 	ChoiceBranchIDREF
+	FlattenedSharedBranch
 	Assertions
 	UseXSI
 	UseValueConstraint
@@ -227,8 +230,10 @@ var labels = [...]string{
 	LengthNegative:              "lengthLimitOf: a negative {value}",
 	UniqueSubstitutionSum:       "site: an <element ref> to a substitution sum",
 	UniqueNestedChoiceType:      "site: a nested type's choice content",
+	UniqueNestedFlattenedType:   "site: a nested type's flattened content",
 	UniqueNestedChoice:          "site: a content sequence's nested choice",
 	UniqueChoice:                "site: a choice's content",
+	UniqueFlattened:             "site: a flattened content",
 	UniqueWildcard:              "wildcardSite: a child a wildcard admits",
 	DigitsValues:                "digitsOf: a {value} other than one lexical",
 	DigitsUnparsed:              "digitsOf: a {value} that does not parse as an int32",
@@ -328,10 +333,11 @@ var labels = [...]string{
 	UnionChildID:                "unionChildOf: a union child of a basic member of role xs:ID",
 	UnionChildIDREF:             "unionChildOf: a union child of a basic member of role xs:IDREF",
 	UnionChildENTITY:            "unionChildOf: a union child of a basic member of role xs:ENTITY",
+	ContentNoMatcher:            "contentTracked: no content matcher",
 	SequenceMixed:               "sequenceOf: mixed content",
 	SequenceOpenContent:         "sequenceOf: an {open content}",
 	SequenceEmpty:               "sequenceOf: a sequence or an all of no particle",
-	SequenceContentFlattened:    "sequenceOf: a flattened content particle",
+	SequenceFlattenedGroup:      "sequenceOf: a model group in a flattened content sequence",
 	SequenceNestedEmpty:         "sequenceTerms: a nested model group of no particle",
 	SequenceNestedFlattened:     "sequenceTerms: a flattened nested model group",
 	SequenceNestedHeld:          "sequenceTerms: a nested model group held by its occurrence",
@@ -339,11 +345,11 @@ var labels = [...]string{
 	ChoiceMixed:                 "choiceOf: mixed content",
 	ChoiceOpenContent:           "choiceOf: an {open content}",
 	ChoiceEmpty:                 "choiceOf: a choice of no particle",
-	ChoiceContentFlattened:      "choiceOf: a flattened content particle",
 	ParticleDuplicateName:       "particleTerms: two particles of one expanded name",
 	ParticleIdentityConstraints: "particleTerms: a declaration with identity-constraint definitions",
 	ChoiceBranchID:              "branchesOf: an alternative of role xs:ID",
 	ChoiceBranchIDREF:           "branchesOf: an alternative of role xs:IDREF",
+	FlattenedSharedBranch:       "flattenedReachOf: two branch structs of one field name",
 	Assertions:                  "attributeUsesOf: {assertions}",
 	UseXSI:                      "attributeUsesOf: an attribute use in the XML Schema Instance namespace",
 	UseValueConstraint:          "attributeUsesOf: an attribute use with a {value constraint}",

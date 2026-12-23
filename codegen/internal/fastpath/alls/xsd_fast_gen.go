@@ -1499,6 +1499,79 @@ func DecodeKeyHeld(data []byte) (KeyHeld, error) {
 	return v, nil
 }
 
+// DecodeRuns is generated from element {urn:alls}runs declared at alls.xsd:214:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeRuns(data []byte) (Runs, error) {
+	var zero, v Runs
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// seen holds, at the index of each particle, whether a child matched it.
+	var seen [2]bool
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:alls", "runs"):
+			case depth == 1 && !seen[0] && admitted(n, "urn:alls", "f"):
+				particle = 0
+				seen[particle] = true
+				s, ok := decodeFL(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.F = s
+				continue
+			case depth == 1 && !seen[1] && admitted(n, "urn:alls", "b"):
+				particle = 1
+				seen[particle] = true
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := parseThree(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = s
+			}
+		}
+	}
+	if !seen[0] || !seen[1] {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
 // parseThree is the function an Emitter writes for string.
 func parseThree(lexical []byte) (string, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -1667,6 +1740,88 @@ func decodeLinkedI(lexical []byte) (string, error) {
 	return string(v), err
 }
 
+// decodeFL decodes, from the start tag n the Reader r has just read through its
+// end tag, an element of type FL nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero FL, for an element it does not decide, its
+// caller then reading r no further.
+func decodeFL(r *xmltree.Reader, n *xmltree.StartElement) (FL, bool) {
+	var zero, v FL
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// run counts the consecutive children of the last child's particle.
+	var run int
+	// least is the least number of occurrences the children fill.
+	var least int
+	// most is the greatest number of occurrences the children fill.
+	var most int
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && admitted(n, "urn:alls", "x"):
+				if particle != 0 {
+					run = 0
+				}
+				if run%2 == 0 {
+					least++
+				}
+				run++
+				most++
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:alls", "y"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parseThree(content)
+				if err != nil {
+					return zero, false
+				}
+				var item FLSequenceX
+				item.X = s
+				v.Sequence = append(v.Sequence, item)
+			case 1:
+				s, err := parseThree(content)
+				if err != nil {
+					return zero, false
+				}
+				var item FLSequenceY
+				item.Y = s
+				v.Sequence = append(v.Sequence, item)
+			}
+		}
+	}
+	if least > 2 || most < 2 {
+		return zero, false
+	}
+	return v, true
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -1799,7 +1954,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:alls", "three"}, {"urn:alls", "many"}, {"urn:alls", "some"}, {"urn:alls", "any"}, {"urn:alls", "optional"}, {"urn:alls", "optionalMany"}, {"urn:alls", "emptiable"}, {"urn:alls", "grouped"}, {"urn:alls", "regrouped"}, {"urn:alls", "merged"}, {"urn:alls", "h"}, {"urn:alls", "m"}, {"urn:alls", "headed"}, {"urn:alls", "none"}, {"urn:alls", "lone"}, {"urn:alls", "loneOptional"}, {"urn:alls", "whole"}, {"urn:alls", "linked"}, {"urn:alls", "open"}, {"urn:alls", "unique"}, {"urn:alls", "uniqueHeld"}, {"urn:alls", "keyHeld"}, {"urn:alls", "runs"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)

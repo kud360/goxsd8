@@ -235,6 +235,17 @@ var keyHeldRows = []contentRow{
 	{`<x>1</x>`, "cvc-complex-content"},
 }
 
+// runsRows are runs' contents, all(f, b), f of the nested type FL, (x{1,2}, y?){2,2},
+// flattened, so held as one FLSequence value per child.
+var runsRows = []contentRow{
+	{`<b/><f><x>1</x><x>2</x><y>3</y></f>`, ""},
+	{`<f><x>1</x><y>2</y><x>3</x></f><b/>`, ""},
+	{`<f><x>1</x></f><b/>`, "cvc-complex-content"},
+	{`<b/><f><x/><y/><x/><y/><x/></f>`, "cvc-complex-content"},
+	{`<f><x/><x/></f><b/><f><x/><x/></f>`, "cvc-complex-content"},
+	{`<f><x/><x/></f>`, "cvc-complex-content"},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -330,6 +341,7 @@ var entries = []entry{
 	entryOf("unique", DecodeUnique, uniqueRows, xy),
 	entryOf("uniqueHeld", DecodeUniqueHeld, uniqueHeldRows, xy),
 	entryOf("keyHeld", DecodeKeyHeld, keyHeldRows, xy),
+	entryOf("runs", DecodeRuns, runsRows, []string{`<f><x>1</x><x>2</x><y>3</y></f>`, `<f><x>1</x></f>`, `<b/>`}, codec.WithBranches[FLSequence](FLSequenceX{}, FLSequenceY{})),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

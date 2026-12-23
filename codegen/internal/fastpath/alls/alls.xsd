@@ -203,4 +203,20 @@
       <xs:field xpath="l:y"/>
     </xs:key>
   </xs:element>
+  <!-- runs holds, beside b, a child f of the nested type FL, whose content
+       sequence occurs exactly twice over the repeated x and is flattened. -->
+  <xs:complexType name="FL">
+    <xs:sequence minOccurs="2" maxOccurs="2">
+      <xs:element name="x" type="xs:string" maxOccurs="2"/>
+      <xs:element name="y" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="runs">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="f" type="l:FL"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>
