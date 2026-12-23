@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
-<!-- urn:i's top-level attribute declaration x, which empties.xsd's lax and
-     strictOther wildcards admit as a declared match in a namespace other
-     than the target's. -->
+<!-- urn:i's top-level attribute declarations x and id, which empties.xsd's
+     lax, strictRef, laxRef and strictOther wildcards admit as declared
+     matches in a namespace other than the target's. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:i">
   <xs:attribute name="x" type="xs:int"/>
+  <xs:attribute name="id" type="xs:ID"/>
 </xs:schema>

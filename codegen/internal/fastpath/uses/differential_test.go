@@ -38,7 +38,14 @@ const (
 	reqsTag = `<reqs xmlns="urn:uses"`
 	wildTag = `<wild xmlns="urn:uses"`
 	laxTag  = `<laxWild xmlns="urn:uses"`
+	// The tags binding u to urn:uses too, for the attributes the matches of
+	// their {attribute wildcard} name.
+	heldTag = `<laxHeld xmlns="urn:uses" xmlns:u="urn:uses"`
 )
+
+// entityDTD declares the notation n and the unparsed entity a, for nestRows'
+// xs:ENTITY rows.
+const entityDTD = `<!DOCTYPE nest [<!NOTATION n SYSTEM "n"><!ENTITY a SYSTEM "a.bin" NDATA n>]>`
 
 // documentRow is one document TestDecode compares an entry and codec.Decode
 // on, and codec.Decode's outcome on it, as codecOutcome names it.
@@ -172,6 +179,72 @@ var laxWildRows = []documentRow{
 // documents.
 const laxWildValid, laxWildInvalid = 2, 1
 
+// nestDocument is the document of laxNest or strictNest, the document element
+// local, carrying attrs and holding content, u bound to urn:uses.
+func nestDocument(local, attrs, content string) string {
+	return `<` + local + ` xmlns="urn:uses" xmlns:u="urn:uses"` + attrs + `>` + content + `</` + local + `>`
+}
+
+// nestRows are the documents of local, laxNest or strictNest, whose type holds
+// any number of children c of a nested type of empty content, LaxCell or
+// StrictCell, each type under an {attribute wildcard} of any whose declared
+// matches are u:g, u:id of xs:ID, u:idr of xs:IDREF, u:ent of xs:ENTITY and
+// u:fix of a fixed 5 over xs:int. Each guard row names the mutation of codegen
+// it fails under.
+func nestRows(local string) []documentRow {
+	return []documentRow{
+		// The document element's matches join idrefTest, as an emptyContent's:
+		// dropping matchedIDs from its closure identified leaves the first
+		// undecided, and dropping the matches from elementOnlyEntry's idrefTest
+		// decides the second.
+		{nestDocument(local, ` u:id="a" u:idr="a"`, `<c/>`), ""},
+		{nestDocument(local, ` u:idr="b"`, `<c/>`), "cvc-id"},
+		// A nested type's match of a fixed declaration (cvc-attribute clause
+		// 4): refusing it at a nested type fails the first, and dropping its
+		// stage the second.
+		{nestDocument(local, ``, `<c u:fix=" 05"/>`), ""},
+		{nestDocument(local, ``, `<c u:fix="6"/>`), "cvc-attribute"},
+		// A nested type's xs:ENTITY match: refusing it at a nested type fails
+		// the first, and dropping its entityTest the second.
+		{entityDTD + nestDocument(local, ``, `<c u:ent="a"/>`), ""},
+		{entityDTD + nestDocument(local, ``, `<c u:ent="b"/>`), "cvc-attribute"},
+		// A nested type's xs:ID and xs:IDREF matches, whose bindings are the
+		// document's to join: two elements bound by one ID (cvc-id clause 2),
+		// in two children and in the document element and a child, and an IDREF
+		// no ID matches (clause 1). Holding a nested match of either unjoined
+		// decides all three.
+		{nestDocument(local, ``, `<c u:id="a"/><c u:id="a"/>`), "cvc-id"},
+		{nestDocument(local, ` u:id="a"`, `<c u:id="a"/>`), "cvc-id"},
+		{nestDocument(local, ``, `<c u:idr="a"/>`), "cvc-id"},
+	}
+}
+
+// nestValid and nestInvalid are nestRows' valid and invalid documents.
+const nestValid, nestInvalid = 3, 6
+
+// nestHeld are documents of local, nestRows' one, codec.Decode decodes and the
+// entry leaves undecided: a nested type's xs:ID match alone, and its xs:IDREF
+// match of the document element's ID. Both fail where a nested match of either
+// is held unjoined.
+func nestHeld(local string) []string {
+	return []string{
+		nestDocument(local, ``, `<c u:id="a"/>`),
+		nestDocument(local, ` u:id="a"`, `<c u:idr="a"/>`),
+	}
+}
+
+// laxHeldRows are laxHeld's documents, whose content sequence occurs once or
+// twice and is held as a slice, beside a lax {attribute wildcard} of any: the
+// first two of nestRows, each failing where its twin does.
+var laxHeldRows = []documentRow{
+	{heldTag + ` u:id="a" u:idr="a"><a/><a/></laxHeld>`, ""},
+	{heldTag + ` u:idr="b"><a/><a/></laxHeld>`, "cvc-id"},
+}
+
+// laxHeldValid and laxHeldInvalid are laxHeldRows' valid and invalid
+// documents.
+const laxHeldValid, laxHeldInvalid = 1, 1
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -213,24 +286,26 @@ func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T,
 }
 
 // entry is one declaration's entry under test: its rows, the counts of their
-// valid and invalid documents, and check, which runs checkEntry on doc and
+// valid and invalid documents, held, the documents codec.Decode decodes and
+// the entry leaves undecided, and check, which runs checkEntry on doc and
 // names codec.Decode's outcome on it.
 type entry struct {
 	name           string
 	rows           []documentRow
 	valid, invalid int
+	held           []string
 	check          func(t testing.TB, schema *xsd.Schema, doc []byte) (decided bool, outcome string)
 }
 
 // entryOf is the entry of decode, the Decode function of T.
-func entryOf[T any](name string, decode func([]byte) (T, error), rows []documentRow, valid, invalid int) entry {
-	return entry{name, rows, valid, invalid, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
+func entryOf[T any](name string, decode func([]byte) (T, error), rows []documentRow, valid, invalid int, held ...string) entry {
+	return entry{name, rows, valid, invalid, held, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
 		_, err := codec.Decode[T](schema, strict.New(), doc)
 		return checkEntry(t, schema, decode, doc), codecOutcome(err)
 	}}
 }
 
-// entries are the six entries, in uses.xsd's order.
+// entries are the nine entries, in uses.xsd's order.
 var entries = []entry{
 	entryOf("zero", DecodeZero, zeroRows, zeroValid, zeroInvalid),
 	entryOf("two", DecodeTwo, twoRows, twoValid, twoInvalid),
@@ -238,12 +313,16 @@ var entries = []entry{
 	entryOf("reqs", DecodeReqs, reqsRows, reqsValid, reqsInvalid),
 	entryOf("wild", DecodeWild, wildRows, wildValid, wildInvalid),
 	entryOf("laxWild", DecodeLaxWild, laxWildRows, laxWildValid, laxWildInvalid),
+	entryOf("laxNest", DecodeLaxNest, nestRows("laxNest"), nestValid, nestInvalid, nestHeld("laxNest")...),
+	entryOf("strictNest", DecodeStrictNest, nestRows("strictNest"), nestValid, nestInvalid, nestHeld("strictNest")...),
+	entryOf("laxHeld", DecodeLaxHeld, laxHeldRows, laxHeldValid, laxHeldInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
-// own rows, every row among them a distinct document: each row's codec
-// outcome is codec.Decode's, each of its valid documents is decided and
-// each invalid one undecided.
+// own rows and held documents, every one among them a distinct document:
+// each row's codec outcome is codec.Decode's, each of its valid documents is
+// decided and each invalid one undecided, and each held document is one
+// codec.Decode decodes and the entry leaves undecided.
 func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
 	var docs []string
@@ -251,6 +330,7 @@ func TestDecode(t *testing.T) {
 		for _, row := range e.rows {
 			docs = append(docs, row.doc)
 		}
+		docs = append(docs, e.held...)
 	}
 	if distinct := len(slices.Compact(slices.Sorted(slices.Values(docs)))); distinct != len(docs) {
 		t.Fatalf("%d distinct documents among %d rows", distinct, len(docs))
@@ -274,17 +354,26 @@ func TestDecode(t *testing.T) {
 		if decided != e.valid || undecided != e.invalid || len(e.rows) != e.valid+e.invalid {
 			t.Errorf("%s: %d rows, %d valid decided and %d invalid undecided, want %d and %d", e.name, len(e.rows), decided, undecided, e.valid, e.invalid)
 		}
-		t.Logf("%s: %d valid rows decided of %d; %d invalid rows undecided of %d", e.name, decided, e.valid, undecided, e.invalid)
+		for _, doc := range e.held {
+			isDecided, outcome := e.check(t, schema, []byte(doc))
+			if outcome != "" || isDecided {
+				t.Errorf("%q: codec.Decode's outcome is %q and %s's entry decides it %t, want \"\" and false", doc, outcome, e.name, isDecided)
+			}
+		}
+		t.Logf("%s: %d valid rows decided of %d; %d invalid rows undecided of %d; %d held", e.name, decided, e.valid, undecided, e.invalid, len(e.held))
 	}
 }
 
 // FuzzDecode runs every entry's check on fuzzed documents from every entry's
-// rows; an entry leaves a document of another root undecided, which
-// checkEntry accepts.
+// rows and held documents; an entry leaves a document of another root
+// undecided, which checkEntry accepts.
 func FuzzDecode(f *testing.F) {
 	for _, e := range entries {
 		for _, row := range e.rows {
 			f.Add([]byte(row.doc))
+		}
+		for _, doc := range e.held {
+			f.Add([]byte(doc))
 		}
 	}
 	schema := parseSchema(f)

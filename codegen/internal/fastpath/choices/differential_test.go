@@ -294,9 +294,9 @@ const skippedValid, skippedInvalid = 3, 3
 // matchedRows are the attributes of the documents of matched, optw and manyw,
 // whose optional use k is of xs:int and whose {attribute wildcard} is any,
 // strict of matched and lax of the others, and names the declared matches
-// mark, of xs:int, and when, of xs:date, whose datatype struct xsd_gen.go
-// declares none of. Each guard row's mutations are of each of DecodeMatched,
-// DecodeOptw and DecodeManyw.
+// mark, of xs:int, when, of xs:date, whose datatype struct xsd_gen.go
+// declares none of, id, of xs:ID, and idr, of xs:IDREF. Each guard row's
+// mutations are of each of DecodeMatched, DecodeOptw and DecodeManyw.
 var matchedRows = []contentRow{
 	{``, ""},
 	// The declared match, held raw, never as the value it maps to: dropping
@@ -317,10 +317,15 @@ var matchedRows = []contentRow{
 	// default case's append decides this row to one.
 	{` k="5" x="1"`, ""},
 	{` k="x"`, "cvc-attribute"},
+	// An xs:IDREF match of an xs:ID one, and of none (cvc-id clause 1):
+	// dropping matchedIDs from the closure identified leaves the first
+	// undecided, and dropping the test of matchedIDREFs decides the second.
+	{` c:id="a" c:idr="a" xmlns:c="urn:choices"`, ""},
+	{` c:idr="b" xmlns:c="urn:choices"`, "cvc-id"},
 }
 
 // matchedValid and matchedInvalid are matchedRows' valid and invalid rows.
-const matchedValid, matchedInvalid = 4, 3
+const matchedValid, matchedInvalid = 5, 4
 
 // bagwRows are bagw's contents, open? opens? mid?, open of the nested type
 // Open, a choice of a, an xs:string, and b, an xs:int, under matchedRows' use
@@ -351,10 +356,14 @@ var bagwRows = []contentRow{
 	{`<opens k="5" x="1"><a>s</a><b>1</b></opens>`, ""},
 	{`<opens c:mark="x" xmlns:c="urn:choices"><a>s</a></opens>`, "cvc-attribute"},
 	{`<open x="1"/>`, "cvc-complex-content"},
+	// The nested matches of xs:ID, whose DecodeN joins none: two elements
+	// bound by one ID (cvc-id clause 2). Deleting decodeOpen's refusal of
+	// c:id, so that its default case holds it, decides it.
+	{`<open c:id="a" xmlns:c="urn:choices"><a>s</a></open><mid><open c:id="a" xmlns:c="urn:choices"><a>s</a></open></mid>`, "cvc-id"},
 }
 
 // bagwValid and bagwInvalid are bagwRows' valid and invalid contents.
-const bagwValid, bagwInvalid = 5, 5
+const bagwValid, bagwInvalid = 5, 6
 
 // eitherwRows are eitherw's contents, open | opens, bagwRows' nested types
 // each the alternative of a choice.
@@ -366,10 +375,18 @@ var eitherwRows = []contentRow{
 	// value codec.Decode's differs from.
 	{`<opens c:mark="5" xmlns:c="urn:choices"><b>1</b><a>s</a></opens>`, ""},
 	{`<open c:mark="x" xmlns:c="urn:choices"><a>s</a></open>`, "cvc-attribute"},
+	// The match of a fixed 5 (cvc-attribute clause 4), on each nested type:
+	// refusing its name leaves the first and the third undecided, and dropping
+	// its comparison from the function each calls decides the second and the
+	// fourth.
+	{`<open c:fix=" 05" xmlns:c="urn:choices"><a>s</a></open>`, ""},
+	{`<open c:fix="6" xmlns:c="urn:choices"><a>s</a></open>`, "cvc-attribute"},
+	{`<opens c:fix=" 05" xmlns:c="urn:choices"><a>s</a></opens>`, ""},
+	{`<opens c:fix="6" xmlns:c="urn:choices"><a>s</a></opens>`, "cvc-attribute"},
 }
 
 // eitherwValid and eitherwInvalid are eitherwRows' valid and invalid contents.
-const eitherwValid, eitherwInvalid = 2, 1
+const eitherwValid, eitherwInvalid = 4, 3
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged

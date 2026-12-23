@@ -44,7 +44,48 @@
   <xs:attribute name="id" type="xs:ID"/>
   <xs:attribute name="idr" type="xs:IDREF"/>
   <xs:attribute name="ent" type="xs:ENTITY"/>
+  <xs:attribute name="id2" type="xs:ID"/>
   <xs:attribute name="fix" type="xs:int" fixed="5"/>
+  <xs:attribute name="fstr" type="xs:string" fixed="a b"/>
+  <xs:attribute name="ftok" type="xs:token" fixed="a b"/>
+  <xs:attribute name="fdec" type="xs:decimal" fixed="1.50"/>
+  <xs:attribute name="fdbl" type="xs:double" fixed="0"/>
+  <xs:attribute name="fnan" type="xs:double" fixed="NaN"/>
+  <xs:attribute name="fhex" type="xs:hexBinary" fixed="0A"/>
+  <xs:attribute name="fyr" type="xs:gYear" fixed="2020"/>
+  <xs:attribute name="fday" type="xs:date" fixed="2020-01-02Z"/>
+  <xs:attribute name="fdt" type="xs:dateTime" fixed="2020-01-02T12:00:00Z"/>
+  <xs:attribute name="fst" type="xs:dateTimeStamp" fixed="2020-01-02T12:00:00Z"/>
+  <xs:attribute name="fdur" type="xs:duration" fixed="PT1H"/>
+  <xs:attribute name="fid" type="xs:ID" fixed="a"/>
+  <xs:attribute name="fidr" type="xs:IDREF" fixed="a"/>
+  <xs:attribute name="fown" fixed="5">
+    <xs:simpleType>
+      <xs:restriction base="xs:int">
+        <xs:maxInclusive value="10"/>
+        <xs:pattern value="[0-9]{1,2}"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:attribute>
+  <xs:attribute name="fenum" fixed="a">
+    <xs:simpleType>
+      <xs:restriction base="xs:string">
+        <xs:enumeration value="a"/>
+        <xs:enumeration value="b"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:attribute>
+  <xs:attribute name="zero">
+    <xs:simpleType>
+      <xs:restriction base="xs:double">
+        <xs:enumeration value="0"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:attribute>
+  <xs:attribute name="fbool" type="xs:boolean" fixed="true"/>
+  <xs:attribute name="fdtd" type="xs:dayTimeDuration" fixed="PT1H"/>
+  <xs:attribute name="fymd" type="xs:yearMonthDuration" fixed="P1Y"/>
+  <xs:attribute name="fpd" type="xs:precisionDecimal" fixed="1"/>
   <xs:attribute name="def" type="xs:int" default="3"/>
   <xs:element name="skipped">
     <xs:complexType>
@@ -90,6 +131,20 @@
   <xs:element name="laxTarget">
     <xs:complexType>
       <xs:anyAttribute namespace="##targetNamespace" processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="strictRef">
+    <xs:complexType>
+      <xs:attribute name="myid" type="xs:ID"/>
+      <xs:attribute name="to" type="xs:IDREF"/>
+      <xs:anyAttribute processContents="strict"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="laxRef">
+    <xs:complexType>
+      <xs:attribute name="myid" type="xs:ID"/>
+      <xs:attribute name="to" type="xs:IDREF"/>
+      <xs:anyAttribute processContents="lax"/>
     </xs:complexType>
   </xs:element>
   <xs:element name="dated">

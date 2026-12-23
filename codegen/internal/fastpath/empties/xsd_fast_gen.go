@@ -5,14 +5,17 @@ package empties
 import (
 	"bytes"
 	"cmp"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"github.com/kud360/goxsd8/parser/xmltree"
 	"github.com/kud360/goxsd8/xsderr"
 	"io"
+	"math"
 	"math/big"
 	"regexp"
 	"slices"
+	"strconv"
 	"unicode/utf8"
 )
 
@@ -172,7 +175,7 @@ func DecodeRef(data []byte) (Ref, error) {
 			depth--
 		}
 	}
-	// identified reports whether a field of an xs:ID leaf holds id.
+	// identified reports whether an xs:ID value of the document is id.
 	identified := func(id string) bool {
 		return v.Id != nil && *v.Id == id
 	}
@@ -182,7 +185,7 @@ func DecodeRef(data []byte) (Ref, error) {
 	return v, nil
 }
 
-// DecodeSkipped is generated from element {urn:empties}skipped declared at empties.xsd:49:3.
+// DecodeSkipped is generated from element {urn:empties}skipped declared at empties.xsd:90:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -234,7 +237,7 @@ func DecodeSkipped(data []byte) (Skipped, error) {
 	return v, nil
 }
 
-// DecodeOther is generated from element {urn:empties}other declared at empties.xsd:55:3.
+// DecodeOther is generated from element {urn:empties}other declared at empties.xsd:96:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -259,7 +262,7 @@ func DecodeOther(data []byte) (Other, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "def"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "id2"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "fstr"}, [2]string{"urn:empties", "ftok"}, [2]string{"urn:empties", "fdec"}, [2]string{"urn:empties", "fdbl"}, [2]string{"urn:empties", "fnan"}, [2]string{"urn:empties", "fhex"}, [2]string{"urn:empties", "fyr"}, [2]string{"urn:empties", "fday"}, [2]string{"urn:empties", "fdt"}, [2]string{"urn:empties", "fst"}, [2]string{"urn:empties", "fdur"}, [2]string{"urn:empties", "fid"}, [2]string{"urn:empties", "fidr"}, [2]string{"urn:empties", "fown"}, [2]string{"urn:empties", "fenum"}, [2]string{"urn:empties", "zero"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:empties", "def"}:
 						return zero, errUndecided
 					default:
 						if slices.Contains([]string{"", "urn:empties"}, a.Name().Space()) {
@@ -283,7 +286,7 @@ func DecodeOther(data []byte) (Other, error) {
 	return v, nil
 }
 
-// DecodeListed is generated from element {urn:empties}listed declared at empties.xsd:60:3.
+// DecodeListed is generated from element {urn:empties}listed declared at empties.xsd:101:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -308,7 +311,7 @@ func DecodeListed(data []byte) (Listed, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "def"}, [2]string{"urn:i", "x"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "id2"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "fstr"}, [2]string{"urn:empties", "ftok"}, [2]string{"urn:empties", "fdec"}, [2]string{"urn:empties", "fdbl"}, [2]string{"urn:empties", "fnan"}, [2]string{"urn:empties", "fhex"}, [2]string{"urn:empties", "fyr"}, [2]string{"urn:empties", "fday"}, [2]string{"urn:empties", "fdt"}, [2]string{"urn:empties", "fst"}, [2]string{"urn:empties", "fdur"}, [2]string{"urn:empties", "fid"}, [2]string{"urn:empties", "fidr"}, [2]string{"urn:empties", "fown"}, [2]string{"urn:empties", "fenum"}, [2]string{"urn:empties", "zero"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:empties", "def"}, [2]string{"urn:i", "x"}, [2]string{"urn:i", "id"}:
 						return zero, errUndecided
 					default:
 						if !slices.Contains([]string{"urn:goxsd8:other", "urn:b"}, a.Name().Space()) {
@@ -332,7 +335,7 @@ func DecodeListed(data []byte) (Listed, error) {
 	return v, nil
 }
 
-// DecodeNotq is generated from element {urn:empties}notq declared at empties.xsd:65:3.
+// DecodeNotq is generated from element {urn:empties}notq declared at empties.xsd:106:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -378,7 +381,7 @@ func DecodeNotq(data []byte) (Notq, error) {
 	return v, nil
 }
 
-// DecodeDefined is generated from element {urn:empties}defined declared at empties.xsd:70:3.
+// DecodeDefined is generated from element {urn:empties}defined declared at empties.xsd:111:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -403,7 +406,7 @@ func DecodeDefined(data []byte) (Defined, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "def"}, [2]string{"urn:i", "x"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "id2"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "fstr"}, [2]string{"urn:empties", "ftok"}, [2]string{"urn:empties", "fdec"}, [2]string{"urn:empties", "fdbl"}, [2]string{"urn:empties", "fnan"}, [2]string{"urn:empties", "fhex"}, [2]string{"urn:empties", "fyr"}, [2]string{"urn:empties", "fday"}, [2]string{"urn:empties", "fdt"}, [2]string{"urn:empties", "fst"}, [2]string{"urn:empties", "fdur"}, [2]string{"urn:empties", "fid"}, [2]string{"urn:empties", "fidr"}, [2]string{"urn:empties", "fown"}, [2]string{"urn:empties", "fenum"}, [2]string{"urn:empties", "zero"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:empties", "def"}, [2]string{"urn:i", "x"}, [2]string{"urn:i", "id"}:
 						return zero, errUndecided
 					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -424,13 +427,17 @@ func DecodeDefined(data []byte) (Defined, error) {
 	return v, nil
 }
 
-// DecodeStrict is generated from element {urn:empties}strict declared at empties.xsd:75:3.
+// DecodeStrict is generated from element {urn:empties}strict declared at empties.xsd:116:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStrict(data []byte) (Strict, error) {
 	var zero, v Strict
+	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	var matchedIDs []string
+	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -449,7 +456,7 @@ func DecodeStrict(data []byte) (Strict, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:i", "x"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:i", "x"}, [2]string{"urn:i", "id"}:
 						return zero, errUndecided
 					case [2]string{"urn:empties", "g"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -468,6 +475,125 @@ func DecodeStrict(data []byte) (Strict, error) {
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "yr"}:
 						if _, err := decodeStrictAnyAttribute3([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "id"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "idr"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDREFs = append(matchedIDREFs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "ent"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						if !r.HasUnparsedEntity(s) {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "id2"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fix"}:
+						if _, err := decodeStrictAnyAttribute4([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fstr"}:
+						if _, err := decodeStrictAnyAttribute5([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "ftok"}:
+						if _, err := decodeStrictAnyAttribute6([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdec"}:
+						if _, err := decodeStrictAnyAttribute7([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdbl"}:
+						if _, err := decodeStrictAnyAttribute8([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fnan"}:
+						if _, err := decodeStrictAnyAttribute9([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fhex"}:
+						if _, err := decodeStrictAnyAttribute10([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fyr"}:
+						if _, err := decodeStrictAnyAttribute11([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fday"}:
+						if _, err := decodeStrictAnyAttribute12([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdt"}:
+						if _, err := decodeStrictAnyAttribute13([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fst"}:
+						if _, err := decodeStrictAnyAttribute14([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdur"}:
+						if _, err := decodeStrictAnyAttribute15([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fid"}:
+						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fidr"}:
+						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDREFs = append(matchedIDREFs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fown"}:
+						if _, err := decodeStrictAnyAttribute17([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fenum"}:
+						if _, err := decodeStrictAnyAttribute18([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "zero"}:
+						if _, err := decodeStrictAnyAttribute19([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -495,16 +621,29 @@ func DecodeStrict(data []byte) (Strict, error) {
 			depth--
 		}
 	}
+	// identified reports whether an xs:ID value of the document is id.
+	identified := func(id string) bool {
+		return slices.Contains(matchedIDs, id)
+	}
+	for _, ref := range matchedIDREFs {
+		if !identified(ref) {
+			return zero, errUndecided
+		}
+	}
 	return v, nil
 }
 
-// DecodeLax is generated from element {urn:empties}lax declared at empties.xsd:80:3.
+// DecodeLax is generated from element {urn:empties}lax declared at empties.xsd:121:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLax(data []byte) (Lax, error) {
 	var zero, v Lax
+	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	var matchedIDs []string
+	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -523,7 +662,7 @@ func DecodeLax(data []byte) (Lax, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}:
 						return zero, errUndecided
 					case [2]string{"urn:empties", "g"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -545,6 +684,125 @@ func DecodeLax(data []byte) (Lax, error) {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "id"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "idr"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDREFs = append(matchedIDREFs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "ent"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						if !r.HasUnparsedEntity(s) {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "id2"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fix"}:
+						if _, err := decodeStrictAnyAttribute4([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fstr"}:
+						if _, err := decodeStrictAnyAttribute5([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "ftok"}:
+						if _, err := decodeStrictAnyAttribute6([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdec"}:
+						if _, err := decodeStrictAnyAttribute7([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdbl"}:
+						if _, err := decodeStrictAnyAttribute8([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fnan"}:
+						if _, err := decodeStrictAnyAttribute9([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fhex"}:
+						if _, err := decodeStrictAnyAttribute10([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fyr"}:
+						if _, err := decodeStrictAnyAttribute11([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fday"}:
+						if _, err := decodeStrictAnyAttribute12([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdt"}:
+						if _, err := decodeStrictAnyAttribute13([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fst"}:
+						if _, err := decodeStrictAnyAttribute14([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdur"}:
+						if _, err := decodeStrictAnyAttribute15([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fid"}:
+						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fidr"}:
+						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDREFs = append(matchedIDREFs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fown"}:
+						if _, err := decodeStrictAnyAttribute17([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fenum"}:
+						if _, err := decodeStrictAnyAttribute18([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "zero"}:
+						if _, err := decodeStrictAnyAttribute19([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "def"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
 							return zero, errUndecided
@@ -554,6 +812,13 @@ func DecodeLax(data []byte) (Lax, error) {
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:i", "id"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -571,16 +836,27 @@ func DecodeLax(data []byte) (Lax, error) {
 			depth--
 		}
 	}
+	// identified reports whether an xs:ID value of the document is id.
+	identified := func(id string) bool {
+		return slices.Contains(matchedIDs, id)
+	}
+	for _, ref := range matchedIDREFs {
+		if !identified(ref) {
+			return zero, errUndecided
+		}
+	}
 	return v, nil
 }
 
-// DecodeStrictOther is generated from element {urn:empties}strictOther declared at empties.xsd:85:3.
+// DecodeStrictOther is generated from element {urn:empties}strictOther declared at empties.xsd:126:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStrictOther(data []byte) (StrictOther, error) {
 	var zero, v StrictOther
+	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	var matchedIDs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -599,12 +875,19 @@ func DecodeStrictOther(data []byte) (StrictOther, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "def"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "g"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "small"}, [2]string{"urn:empties", "d"}, [2]string{"urn:empties", "yr"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "id2"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:empties", "fstr"}, [2]string{"urn:empties", "ftok"}, [2]string{"urn:empties", "fdec"}, [2]string{"urn:empties", "fdbl"}, [2]string{"urn:empties", "fnan"}, [2]string{"urn:empties", "fhex"}, [2]string{"urn:empties", "fyr"}, [2]string{"urn:empties", "fday"}, [2]string{"urn:empties", "fdt"}, [2]string{"urn:empties", "fst"}, [2]string{"urn:empties", "fdur"}, [2]string{"urn:empties", "fid"}, [2]string{"urn:empties", "fidr"}, [2]string{"urn:empties", "fown"}, [2]string{"urn:empties", "fenum"}, [2]string{"urn:empties", "zero"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:empties", "def"}:
 						return zero, errUndecided
 					case [2]string{"urn:i", "x"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:i", "id"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					default:
 						if slices.Contains([]string{"", "urn:empties"}, a.Name().Space()) {
@@ -628,13 +911,17 @@ func DecodeStrictOther(data []byte) (StrictOther, error) {
 	return v, nil
 }
 
-// DecodeLaxTarget is generated from element {urn:empties}laxTarget declared at empties.xsd:90:3.
+// DecodeLaxTarget is generated from element {urn:empties}laxTarget declared at empties.xsd:131:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 	var zero, v LaxTarget
+	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	var matchedIDs []string
+	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -653,7 +940,7 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:i", "x"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}, [2]string{"urn:i", "x"}, [2]string{"urn:i", "id"}:
 						return zero, errUndecided
 					case [2]string{"urn:empties", "g"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -680,6 +967,125 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "id"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "idr"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDREFs = append(matchedIDREFs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "ent"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						if !r.HasUnparsedEntity(s) {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "id2"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fix"}:
+						if _, err := decodeStrictAnyAttribute4([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fstr"}:
+						if _, err := decodeStrictAnyAttribute5([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "ftok"}:
+						if _, err := decodeStrictAnyAttribute6([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdec"}:
+						if _, err := decodeStrictAnyAttribute7([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdbl"}:
+						if _, err := decodeStrictAnyAttribute8([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fnan"}:
+						if _, err := decodeStrictAnyAttribute9([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fhex"}:
+						if _, err := decodeStrictAnyAttribute10([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fyr"}:
+						if _, err := decodeStrictAnyAttribute11([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fday"}:
+						if _, err := decodeStrictAnyAttribute12([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdt"}:
+						if _, err := decodeStrictAnyAttribute13([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fst"}:
+						if _, err := decodeStrictAnyAttribute14([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdur"}:
+						if _, err := decodeStrictAnyAttribute15([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fid"}:
+						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fidr"}:
+						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDREFs = append(matchedIDREFs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fown"}:
+						if _, err := decodeStrictAnyAttribute17([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fenum"}:
+						if _, err := decodeStrictAnyAttribute18([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "zero"}:
+						if _, err := decodeStrictAnyAttribute19([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "def"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
 							return zero, errUndecided
@@ -704,10 +1110,491 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 			depth--
 		}
 	}
+	// identified reports whether an xs:ID value of the document is id.
+	identified := func(id string) bool {
+		return slices.Contains(matchedIDs, id)
+	}
+	for _, ref := range matchedIDREFs {
+		if !identified(ref) {
+			return zero, errUndecided
+		}
+	}
 	return v, nil
 }
 
-// DecodeDated is generated from element {urn:empties}dated declared at empties.xsd:95:3.
+// DecodeStrictRef is generated from element {urn:empties}strictRef declared at empties.xsd:136:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeStrictRef(data []byte) (StrictRef, error) {
+	var zero, v StrictRef
+	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	var matchedIDs []string
+	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	var matchedIDREFs []string
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && n.Name().Space() == "urn:empties" && n.Name().Local() == "strictRef":
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "myid"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Myid = &s
+					case [2]string{"", "to"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.To = &s
+					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}:
+						return zero, errUndecided
+					case [2]string{"urn:empties", "g"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "n"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "small"}:
+						if _, err := decodeStrictAnyAttribute([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "d"}:
+						if _, err := decodeStrictAnyAttribute2([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "yr"}:
+						if _, err := decodeStrictAnyAttribute3([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "id"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "idr"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDREFs = append(matchedIDREFs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "ent"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						if !r.HasUnparsedEntity(s) {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "id2"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fix"}:
+						if _, err := decodeStrictAnyAttribute4([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fstr"}:
+						if _, err := decodeStrictAnyAttribute5([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "ftok"}:
+						if _, err := decodeStrictAnyAttribute6([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdec"}:
+						if _, err := decodeStrictAnyAttribute7([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdbl"}:
+						if _, err := decodeStrictAnyAttribute8([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fnan"}:
+						if _, err := decodeStrictAnyAttribute9([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fhex"}:
+						if _, err := decodeStrictAnyAttribute10([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fyr"}:
+						if _, err := decodeStrictAnyAttribute11([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fday"}:
+						if _, err := decodeStrictAnyAttribute12([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdt"}:
+						if _, err := decodeStrictAnyAttribute13([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fst"}:
+						if _, err := decodeStrictAnyAttribute14([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdur"}:
+						if _, err := decodeStrictAnyAttribute15([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fid"}:
+						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fidr"}:
+						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDREFs = append(matchedIDREFs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fown"}:
+						if _, err := decodeStrictAnyAttribute17([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fenum"}:
+						if _, err := decodeStrictAnyAttribute18([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "zero"}:
+						if _, err := decodeStrictAnyAttribute19([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "def"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:i", "x"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:i", "id"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					default:
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					}
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	// identified reports whether an xs:ID value of the document is id.
+	identified := func(id string) bool {
+		return v.Myid != nil && *v.Myid == id ||
+			slices.Contains(matchedIDs, id)
+	}
+	if v.To != nil && !identified(*v.To) {
+		return zero, errUndecided
+	}
+	for _, ref := range matchedIDREFs {
+		if !identified(ref) {
+			return zero, errUndecided
+		}
+	}
+	return v, nil
+}
+
+// DecodeLaxRef is generated from element {urn:empties}laxRef declared at empties.xsd:143:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLaxRef(data []byte) (LaxRef, error) {
+	var zero, v LaxRef
+	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	var matchedIDs []string
+	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	var matchedIDREFs []string
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element and 1 in it.
+	depth := 0
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && n.Name().Space() == "urn:empties" && n.Name().Local() == "laxRef":
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "myid"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Myid = &s
+					case [2]string{"", "to"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.To = &s
+					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fbool"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}:
+						return zero, errUndecided
+					case [2]string{"urn:empties", "g"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "n"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "small"}:
+						if _, err := decodeStrictAnyAttribute([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "d"}:
+						if _, err := decodeStrictAnyAttribute2([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "yr"}:
+						if _, err := decodeStrictAnyAttribute3([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "id"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "idr"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDREFs = append(matchedIDREFs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "ent"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						if !r.HasUnparsedEntity(s) {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "id2"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fix"}:
+						if _, err := decodeStrictAnyAttribute4([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fstr"}:
+						if _, err := decodeStrictAnyAttribute5([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "ftok"}:
+						if _, err := decodeStrictAnyAttribute6([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdec"}:
+						if _, err := decodeStrictAnyAttribute7([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdbl"}:
+						if _, err := decodeStrictAnyAttribute8([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fnan"}:
+						if _, err := decodeStrictAnyAttribute9([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fhex"}:
+						if _, err := decodeStrictAnyAttribute10([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fyr"}:
+						if _, err := decodeStrictAnyAttribute11([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fday"}:
+						if _, err := decodeStrictAnyAttribute12([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdt"}:
+						if _, err := decodeStrictAnyAttribute13([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fst"}:
+						if _, err := decodeStrictAnyAttribute14([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fdur"}:
+						if _, err := decodeStrictAnyAttribute15([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fid"}:
+						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fidr"}:
+						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDREFs = append(matchedIDREFs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fown"}:
+						if _, err := decodeStrictAnyAttribute17([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "fenum"}:
+						if _, err := decodeStrictAnyAttribute18([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "zero"}:
+						if _, err := decodeStrictAnyAttribute19([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "def"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:i", "x"}:
+						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:i", "id"}:
+						s, err := decodeRefId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					default:
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					}
+				}
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && n.Data() != "" {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	// identified reports whether an xs:ID value of the document is id.
+	identified := func(id string) bool {
+		return v.Myid != nil && *v.Myid == id ||
+			slices.Contains(matchedIDs, id)
+	}
+	if v.To != nil && !identified(*v.To) {
+		return zero, errUndecided
+	}
+	for _, ref := range matchedIDREFs {
+		if !identified(ref) {
+			return zero, errUndecided
+		}
+	}
+	return v, nil
+}
+
+// DecodeDated is generated from element {urn:empties}dated declared at empties.xsd:150:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1111,6 +1998,935 @@ func decodeStrictAnyAttribute3(lexical []byte) (struct {
 	}(v), err
 }
 
+// decodeStrictAnyAttribute4 collapses the whiteSpace of a lexical, matches it
+// against xs:integer's pattern, maps it to a value of type int32, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}
+// and its attribute declaration's fixed {value constraint}.
+func decodeStrictAnyAttribute4(lexical []byte) (int32, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero int32
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseAttrs(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if compareInteger(normalized, "5") != 0 {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", normalized)
+	}
+	return int32(v), err
+}
+
+// decodeStrictAnyAttribute5 maps a lexical to a value of type string, then
+// tests that value against its attribute declaration's fixed {value
+// constraint}.
+func decodeStrictAnyAttribute5(lexical []byte) (string, error) {
+	var zero string
+	v, err := parseAttrs2(lexical)
+	if err != nil {
+		return zero, err
+	}
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if v != "a b" {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", v)
+	}
+	return string(v), nil
+}
+
+// decodeStrictAnyAttribute6 collapses the whiteSpace of a lexical, maps it to a
+// value of type string, then tests that value against its attribute
+// declaration's fixed {value constraint}.
+func decodeStrictAnyAttribute6(lexical []byte) (string, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero string
+	v, err := parseAttrs2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if v != "a b" {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", v)
+	}
+	return string(v), nil
+}
+
+// parseStrict3 is the function an Emitter writes for big.Rat.
+func parseStrict3(lexical []byte) (big.Rat, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
+	// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
+	i, negative := 0, false
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		negative = lexical[i] == '-'
+		i++
+	}
+	start := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	digits, fraction := lexical[start:i], lexical[i:i]
+	if i < len(lexical) && lexical[i] == '.' {
+		i++
+		point := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		fraction = lexical[point:i]
+	}
+	if i != len(lexical) || len(digits)+len(fraction) == 0 {
+		return big.Rat{}, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	var v big.Rat
+	if _, ok := v.SetString(string(lexical[start:])); !ok {
+		return big.Rat{}, fmt.Errorf("big.Rat does not read %q", lexical[start:])
+	}
+	if negative {
+		v.Neg(&v)
+	}
+	return v, nil
+}
+
+// decodeStrictAnyAttribute7 collapses the whiteSpace of a lexical, maps it to a
+// value of type big.Rat, then compares that value with its attribute
+// declaration's fixed {value constraint}.
+func decodeStrictAnyAttribute7(lexical []byte) (big.Rat, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero big.Rat
+	v, err := parseStrict3(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if compareDecimal(normalized, "1.5") != 0 {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", normalized)
+	}
+	return big.Rat(v), nil
+}
+
+// parseStrict4 is the function an Emitter writes for float64.
+func parseStrict4(lexical []byte) (float64, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	switch string(lexical) {
+	case "INF", "+INF":
+		return float64(math.Inf(1)), nil
+	case "-INF":
+		return float64(math.Inf(-1)), nil
+	case "NaN":
+		return float64(math.NaN()), nil
+	}
+	// i is the index of the byte read next and digits counts the mantissa's
+	// digits; exponent counts the exponent's, and is 1 where there is none.
+	i, digits, exponent := 0, 0, 1
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		i++
+	}
+	for ; i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9'; i++ {
+		digits++
+	}
+	if i < len(lexical) && lexical[i] == '.' {
+		for i++; i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9'; i++ {
+			digits++
+		}
+	}
+	if i < len(lexical) && (lexical[i] == 'E' || lexical[i] == 'e') {
+		i, exponent = i+1, 0
+		if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+			i++
+		}
+		for ; i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9'; i++ {
+			exponent++
+		}
+	}
+	if digits == 0 || exponent == 0 || i < len(lexical) {
+		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:double, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	// strconv.ParseFloat reads every numeral the bytes above admit, so its
+	// one error is strconv.ErrRange, beside the ±Inf or signed zero a
+	// magnitude beyond the range rounds to.
+	v, _ := strconv.ParseFloat(string(lexical), 64)
+	return float64(v), nil
+}
+
+// membersStrictAnyAttribute is the {value} of an attribute declaration's fixed
+// {value constraint}, its canonical form mapped by parseStrict4 at package
+// initialization.
+var membersStrictAnyAttribute = func() []float64 {
+	member := func(form string) float64 {
+		v, err := parseStrict4([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []float64{member("0.0E0")}
+}()
+
+// decodeStrictAnyAttribute8 collapses the whiteSpace of a lexical, maps it to a
+// value of type float64, then compares that value with its attribute
+// declaration's fixed {value constraint} in the float value space.
+func decodeStrictAnyAttribute8(lexical []byte) (float64, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero float64
+	v, err := parseStrict4(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if !slices.ContainsFunc(membersStrictAnyAttribute, func(m float64) bool { return v == m || v != v && m != m }) {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", normalized)
+	}
+	return float64(v), nil
+}
+
+// membersStrictAnyAttribute2 is the {value} of an attribute declaration's fixed
+// {value constraint}, its canonical form mapped by parseStrict4 at package
+// initialization.
+var membersStrictAnyAttribute2 = func() []float64 {
+	member := func(form string) float64 {
+		v, err := parseStrict4([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []float64{member("NaN")}
+}()
+
+// decodeStrictAnyAttribute9 collapses the whiteSpace of a lexical, maps it to a
+// value of type float64, then compares that value with its attribute
+// declaration's fixed {value constraint} in the float value space.
+func decodeStrictAnyAttribute9(lexical []byte) (float64, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero float64
+	v, err := parseStrict4(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if !slices.ContainsFunc(membersStrictAnyAttribute2, func(m float64) bool { return v == m || v != v && m != m }) {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", normalized)
+	}
+	return float64(v), nil
+}
+
+// parseStrict5 is the function an Emitter writes for []uint8.
+func parseStrict5(lexical []byte) ([]byte, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	v := make([]byte, len(lexical)/2)
+	// hex.Decode reads exactly [0-9a-fA-F] in pairs, and fails a lexical of
+	// odd length after decoding the pairs ahead of its last digit.
+	if _, err := hex.Decode(v, lexical); err != nil {
+		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:hexBinary, an even count of [0-9a-fA-F], which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	return v, nil
+}
+
+// membersStrictAnyAttribute3 is the {value} of an attribute declaration's fixed
+// {value constraint}, its canonical form mapped by parseStrict5 at package
+// initialization.
+var membersStrictAnyAttribute3 = func() [][]byte {
+	member := func(form string) []byte {
+		v, err := parseStrict5([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return [][]byte{member("0A")}
+}()
+
+// decodeStrictAnyAttribute10 collapses the whiteSpace of a lexical, maps it to
+// a value of type []byte, then tests that value against its attribute
+// declaration's fixed {value constraint}.
+func decodeStrictAnyAttribute10(lexical []byte) ([]byte, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero []byte
+	v, err := parseStrict5(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if !slices.ContainsFunc(membersStrictAnyAttribute3, func(m []byte) bool { return bytes.Equal(v, m) }) {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", normalized)
+	}
+	return []byte(v), nil
+}
+
+// membersStrictAnyAttribute4 is the {value} of an attribute declaration's fixed
+// {value constraint} of a date or time type, its canonical form mapped by
+// parseStrict2 at package initialization.
+var membersStrictAnyAttribute4 = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseStrict2([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("2020")}
+}()
+
+// decodeStrictAnyAttribute11 collapses the whiteSpace of a lexical, maps it to
+// the unnamed struct of xs:gYear's fields, then compares that value with its
+// attribute declaration's fixed {value constraint} in the order of Datatypes
+// §D.2.1.
+func decodeStrictAnyAttribute11(lexical []byte) (struct {
+	Year           big.Int
+	TimezoneOffset *int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Year           big.Int
+		TimezoneOffset *int16
+	}
+	v, err := parseStrict2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, nil, nil, nil, nil, nil, v.TimezoneOffset)
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if !slices.ContainsFunc(membersStrictAnyAttribute4, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", normalized)
+	}
+	return struct {
+		Year           big.Int
+		TimezoneOffset *int16
+	}(v), nil
+}
+
+// membersStrictAnyAttribute5 is the {value} of an attribute declaration's fixed
+// {value constraint} of a date or time type, its canonical form mapped by
+// parseStrict at package initialization.
+var membersStrictAnyAttribute5 = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseStrict([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("2020-01-02Z")}
+}()
+
+// decodeStrictAnyAttribute12 collapses the whiteSpace of a lexical, maps it to
+// the unnamed struct of xs:date's fields, then compares that value with its
+// attribute declaration's fixed {value constraint} in the order of Datatypes
+// §D.2.1.
+func decodeStrictAnyAttribute12(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}
+	v, err := parseStrict(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, nil, nil, nil, v.TimezoneOffset)
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if !slices.ContainsFunc(membersStrictAnyAttribute5, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", normalized)
+	}
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}(v), nil
+}
+
+// parseStrict6 is the function an Emitter writes for struct { Year big.Int; Month uint8; Day uint8; Hour uint8; Minute uint8; Second big.Rat; TimezoneOffset *int16 }.
+func parseStrict6(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset *int16
+}, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}
+	// reject is the rejection of a lexical outside xs:dateTime's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:dateTime, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	// lit consumes c where it is the next byte, and reports whether it was.
+	lit := func(c byte) bool {
+		if i < len(lexical) && lexical[i] == c {
+			i++
+			return true
+		}
+		return false
+	}
+	// two consumes two digits and returns their value, ok false where the
+	// next two bytes are not both digits.
+	two := func() (uint8, bool) {
+		if len(lexical)-i < 2 || lexical[i] < '0' || lexical[i] > '9' || lexical[i+1] < '0' || lexical[i+1] > '9' {
+			return 0, false
+		}
+		i += 2
+		return (lexical[i-2]-'0')*10 + lexical[i-1] - '0', true
+	}
+	year := i
+	lit('-')
+	digits := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	if n := i - digits; n < 4 || n > 4 && lexical[digits] == '0' {
+		return zero, reject()
+	}
+	// SetString reads every run of digits, so its ok is not read; -0000 reads
+	// as 0000 does.
+	v.Year.SetString(string(lexical[year:i]), 10)
+	// leap is whether the year is a leap year (con-dateTime-dayValue): 400
+	// divides 10000, so its last four digits decide it, whatever its length
+	// and sign.
+	last := int(lexical[i-4]-'0')*1000 + int(lexical[i-3]-'0')*100 + int(lexical[i-2]-'0')*10 + int(lexical[i-1]-'0')
+	leap := last%4 == 0 && (last%100 != 0 || last%400 == 0)
+	if !lit('-') {
+		return zero, reject()
+	}
+	month, ok := two()
+	if !ok || month < 1 || month > 12 {
+		return zero, reject()
+	}
+	v.Month = month
+	if !lit('-') {
+		return zero, reject()
+	}
+	day, ok := two()
+	if !ok || day < 1 || day > 31 {
+		return zero, reject()
+	}
+	// daysIn returns the last day of month.
+	daysIn := func(month uint8) uint8 {
+		switch month {
+		case 4, 6, 9, 11:
+			return 30
+		case 2:
+			if leap {
+				return 29
+			}
+			return 28
+		}
+		return 31
+	}
+	if day > daysIn(v.Month) {
+		return zero, reject()
+	}
+	v.Day = day
+	if !lit('T') {
+		return zero, reject()
+	}
+	hour, ok := two()
+	if !ok || hour > 24 || !lit(':') {
+		return zero, reject()
+	}
+	minute, ok := two()
+	if !ok || minute > 59 || !lit(':') {
+		return zero, reject()
+	}
+	second := i
+	if s, ok := two(); !ok || s > 59 {
+		return zero, reject()
+	}
+	end := i
+	if lit('.') {
+		fraction := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		if i == fraction {
+			return zero, reject()
+		}
+		end = i
+		for lexical[end-1] == '0' {
+			end--
+		}
+		if lexical[end-1] == '.' {
+			end--
+		}
+	}
+	// An endOfDayFrag is 24:00:00 with no nonzero fractional digit.
+	if hour == 24 && (minute != 0 || end != second+2 || lexical[second] != '0' || lexical[second+1] != '0') {
+		return zero, reject()
+	}
+	// SetString reads every secondFrag, so its ok is not read.
+	v.Second.SetString(string(lexical[second:end]))
+	v.Minute = minute
+	if hour < 24 {
+		v.Hour = hour
+	}
+	if hour == 24 {
+		switch {
+		case v.Day < daysIn(v.Month):
+			v.Day++
+		case v.Month < 12:
+			v.Month, v.Day = v.Month+1, 1
+		default:
+			// The next year is read by SetString into a zero big.Int from the
+			// form Canonical renders it in, as the year itself is.
+			var next big.Int
+			next.Add(&v.Year, big.NewInt(1))
+			v.Year = big.Int{}
+			v.Year.SetString(next.String(), 10)
+			v.Month, v.Day = 1, 1
+		}
+	}
+	if i < len(lexical) {
+		var offset int16
+		switch {
+		case lit('Z'):
+		case lit('+'), lit('-'):
+			negative := lexical[i-1] == '-'
+			hours, ok := two()
+			if !ok || hours > 14 || !lit(':') {
+				return zero, reject()
+			}
+			minutes, ok := two()
+			if !ok || minutes > 59 || hours == 14 && minutes != 0 {
+				return zero, reject()
+			}
+			offset = int16(hours)*60 + int16(minutes)
+			if negative {
+				offset = -offset
+			}
+		default:
+			return zero, reject()
+		}
+		v.TimezoneOffset = &offset
+	}
+	if i != len(lexical) {
+		return zero, reject()
+	}
+	return v, nil
+}
+
+// membersStrictAnyAttribute6 is the {value} of an attribute declaration's fixed
+// {value constraint} of a date or time type, its canonical form mapped by
+// parseStrict6 at package initialization.
+var membersStrictAnyAttribute6 = func() []temporalValue {
+	member := func(form string) temporalValue {
+		v, err := parseStrict6([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return temporalValue{instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset), v.TimezoneOffset != nil}
+	}
+	return []temporalValue{member("2020-01-02T12:00:00Z")}
+}()
+
+// decodeStrictAnyAttribute13 collapses the whiteSpace of a lexical, maps it to
+// the unnamed struct of xs:dateTime's fields, then compares that value with its
+// attribute declaration's fixed {value constraint} in the order of Datatypes
+// §D.2.1.
+func decodeStrictAnyAttribute13(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset *int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}
+	v, err := parseStrict6(normalized)
+	if err != nil {
+		return zero, err
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if !slices.ContainsFunc(membersStrictAnyAttribute6, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", normalized)
+	}
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset *int16
+	}(v), nil
+}
+
+// decodeStrictAnyAttribute14 collapses the whiteSpace of a lexical, maps it to
+// the unnamed struct of xs:dateTime's fields, tests that value against its
+// type's explicitTimezone facet, compares that value with its attribute
+// declaration's fixed {value constraint} in the order of Datatypes §D.2.1,
+// then copies its fields to the unnamed struct of xs:dateTimeStamp's fields.
+func decodeStrictAnyAttribute14(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	Hour           uint8
+	Minute         uint8
+	Second         big.Rat
+	TimezoneOffset int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset int16
+	}
+	v, err := parseStrict6(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleExplicitTimezoneValid is explicitTimezone Valid (Datatypes §4.3.14.3).
+	const ruleExplicitTimezoneValid xsderr.Rule = "cvc-explicitTimezone-valid"
+	if v.TimezoneOffset == nil {
+		return zero, xsderr.New(ruleExplicitTimezoneValid, xsderr.Loc{}, "the dateTime %q has no timezoneOffset, but cvc-explicitTimezone-valid clause 1 requires one, its type's explicitTimezone being required", normalized)
+	}
+	at := instant(&v.Year, &v.Month, &v.Day, &v.Hour, &v.Minute, &v.Second, v.TimezoneOffset)
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if !slices.ContainsFunc(membersStrictAnyAttribute6, func(m temporalValue) bool {
+		order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned)
+		return ok && order == 0
+	}) {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", normalized)
+	}
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		Hour           uint8
+		Minute         uint8
+		Second         big.Rat
+		TimezoneOffset int16
+	}{Year: v.Year, Month: v.Month, Day: v.Day, Hour: v.Hour, Minute: v.Minute, Second: v.Second, TimezoneOffset: *v.TimezoneOffset}, nil
+}
+
+// parseStrict7 is the function an Emitter writes for struct { Months big.Int; Seconds big.Rat }.
+func parseStrict7(lexical []byte) (struct {
+	Months  big.Int
+	Seconds big.Rat
+}, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	var v, zero struct {
+		Months  big.Int
+		Seconds big.Rat
+	}
+	// reject is the rejection of a lexical outside xs:duration's lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:duration, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	i := 0
+	negative := len(lexical) > 0 && lexical[0] == '-'
+	if negative {
+		i++
+	}
+	if i == len(lexical) || lexical[i] != 'P' {
+		return zero, reject()
+	}
+	i++
+	// designators are the fields' designators in the order they follow one
+	// another, 'T' between D and H, and weights what one of each weighs, in
+	// months for Y and M and in seconds for the others.
+	const designators = "YMDHMS"
+	weights := [...]int64{12, 1, 86400, 3600, 60, 1}
+	// next is the index in designators of the first the next field may
+	// carry, fields counts the fields read since 'P' or since 'T', and afterT
+	// is whether a 'T' has been read.
+	next, fields, afterT := 0, 0, false
+	var seconds big.Rat
+	for i < len(lexical) {
+		if lexical[i] == 'T' && !afterT {
+			i, next, fields, afterT = i+1, 3, 0, true
+			continue
+		}
+		start := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		if i == start {
+			return zero, reject()
+		}
+		fraction := i < len(lexical) && lexical[i] == '.'
+		if fraction {
+			i++
+			digits := i
+			for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+				i++
+			}
+			if i == digits {
+				return zero, reject()
+			}
+		}
+		if i == len(lexical) {
+			return zero, reject()
+		}
+		k := next
+		for k < len(designators) && designators[k] != lexical[i] {
+			k++
+		}
+		// An hour, a minute or a second ahead of a 'T' is no field, nor is a
+		// fraction on any field but the second.
+		if k == len(designators) || !afterT && k >= 3 || fraction && k != 5 {
+			return zero, reject()
+		}
+		var r big.Rat
+		// SetString reads every numeral the steps above admit, so its ok is
+		// not read.
+		r.SetString(string(lexical[start:i]))
+		i, next, fields = i+1, k+1, fields+1
+		if k < 2 {
+			v.Months.Add(&v.Months, new(big.Int).Mul(r.Num(), big.NewInt(weights[k])))
+			continue
+		}
+		seconds.Add(&seconds, r.Mul(&r, new(big.Rat).SetInt64(weights[k])))
+	}
+	if fields == 0 {
+		return zero, reject()
+	}
+	if negative {
+		v.Months.Neg(&v.Months)
+		seconds.Neg(&seconds)
+	}
+	// Seconds is read by SetString into a zero value from RatString's form,
+	// whose every form SetString reads, so its ok is not read.
+	v.Seconds.SetString(seconds.RatString())
+	return v, nil
+}
+
+// membersStrictAnyAttribute7 is the {value} of an attribute declaration's fixed
+// {value constraint}, its canonical form mapped by parseStrict7 at package
+// initialization.
+var membersStrictAnyAttribute7 = func() []struct {
+	Months  big.Int
+	Seconds big.Rat
+} {
+	member := func(form string) struct {
+		Months  big.Int
+		Seconds big.Rat
+	} {
+		v, err := parseStrict7([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Months  big.Int
+		Seconds big.Rat
+	}{member("PT1H")}
+}()
+
+// decodeStrictAnyAttribute15 collapses the whiteSpace of a lexical, maps it to
+// the unnamed struct of xs:duration's fields, then compares that value with its
+// attribute declaration's fixed {value constraint} by identity.
+func decodeStrictAnyAttribute15(lexical []byte) (struct {
+	Months  big.Int
+	Seconds big.Rat
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero struct {
+		Months  big.Int
+		Seconds big.Rat
+	}
+	v, err := parseStrict7(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if !slices.ContainsFunc(membersStrictAnyAttribute7, func(m struct {
+		Months  big.Int
+		Seconds big.Rat
+	}) bool {
+		return v.Months.Cmp(&m.Months) == 0 && v.Seconds.Cmp(&m.Seconds) == 0
+	}) {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", normalized)
+	}
+	return struct {
+		Months  big.Int
+		Seconds big.Rat
+	}(v), nil
+}
+
+// decodeStrictAnyAttribute16 collapses the whiteSpace of a lexical, matches it
+// against its type's pattern facets, maps it to a value of type string, then
+// tests that value against its attribute declaration's fixed {value
+// constraint}.
+func decodeStrictAnyAttribute16(lexical []byte) (string, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero string
+	if !patternRefId.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	if !patternRefId2.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseAttrs2(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if v != "a" {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", v)
+	}
+	return string(v), nil
+}
+
+// patternStrictAnyAttribute is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternStrictAnyAttribute = regexp.MustCompile("(?:\\A(?:[0-9]{1,2})\\z)")
+
+// decodeStrictAnyAttribute17 collapses the whiteSpace of a lexical, matches it
+// against xs:integer's pattern and its type's other pattern facets, maps it to
+// a value of type int32, returning the mapping's rejection, then compares it
+// with the bounds of its type's {facets} and its attribute declaration's fixed
+// {value constraint}.
+func decodeStrictAnyAttribute17(lexical []byte) (int32, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero int32
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	if !patternStrictAnyAttribute.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseAttrs(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "10") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 10, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if compareInteger(normalized, "5") != 0 {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", normalized)
+	}
+	return int32(v), err
+}
+
+// decodeStrictAnyAttribute18 maps a lexical to a value of type string, tests
+// that value against its type's enumeration facet, then tests that value
+// against its attribute declaration's fixed {value constraint}.
+func decodeStrictAnyAttribute18(lexical []byte) (string, error) {
+	var zero string
+	v, err := parseAttrs2(lexical)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if v != "a" && v != "b" {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", v)
+	}
+	// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).
+	const ruleAttribute xsderr.Rule = "cvc-attribute"
+	if v != "a" {
+		return zero, xsderr.New(ruleAttribute, xsderr.Loc{}, "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value", v)
+	}
+	return string(v), nil
+}
+
+// membersStrictAnyAttribute8 is the {value} of an enumeration facet, each
+// member's canonical form mapped by parseStrict4 at package initialization.
+var membersStrictAnyAttribute8 = func() []float64 {
+	member := func(form string) float64 {
+		v, err := parseStrict4([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []float64{member("0.0E0")}
+}()
+
+// decodeStrictAnyAttribute19 collapses the whiteSpace of a lexical, maps it to
+// a value of type float64, then compares that value with the enumeration of its
+// type's {facets} in the float value space.
+func decodeStrictAnyAttribute19(lexical []byte) (float64, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero float64
+	v, err := parseStrict4(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersStrictAnyAttribute8, func(m float64) bool { return v == m || v != v && m != m }) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return float64(v), nil
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -1166,6 +2982,93 @@ const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
 // ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
 const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
 
+// instant answers timeOnTimeline (vp-dt-timeOnTimeline, Datatypes §E.3.4) of
+// the value whose properties are given, a nil pointer being an absent one, as
+// seconds from 1970-01-01T00:00:00Z: each absent property filled from
+// 1972-12-31T00:00:00, an absent day being the last of the (year, month) it
+// fills, and the timezoneOffset, in minutes, subtracted where present. The
+// year and the seconds are exact, so no year overflows.
+func instant(year *big.Int, month, day, hour, minute *uint8, second *big.Rat, offset *int16) *big.Rat {
+	y := big.NewInt(1972)
+	if year != nil {
+		y = year
+	}
+	m := int64(12)
+	if month != nil {
+		m = int64(*month)
+	}
+	divides := func(n int64) bool { return new(big.Int).Rem(y, big.NewInt(n)).Sign() == 0 }
+	d := int64(31)
+	switch {
+	case day != nil:
+		d = int64(*day)
+	case m == 4 || m == 6 || m == 9 || m == 11:
+		d = 30
+	case m == 2 && divides(4) && (!divides(100) || divides(400)):
+		d = 29
+	case m == 2:
+		d = 28
+	}
+	// The day count runs from 1970-01-01 in the proleptic Gregorian
+	// calendar, its years taken from March so that a leap day ends one, each
+	// era of 400 years holding 146097 days.
+	shifted := new(big.Int).Set(y)
+	march := m - 3
+	if m <= 2 {
+		shifted.Sub(shifted, big.NewInt(1))
+		march = m + 9
+	}
+	era, rem := new(big.Int).DivMod(shifted, big.NewInt(400), new(big.Int))
+	yoe := rem.Int64()
+	doe := yoe*365 + yoe/4 - yoe/100 + (153*march+2)/5 + d - 1
+	days := new(big.Int).Mul(era, big.NewInt(146097))
+	days.Add(days, big.NewInt(doe-719468))
+	at := new(big.Rat).SetInt(days.Mul(days, big.NewInt(86400)))
+	if hour != nil {
+		at.Add(at, big.NewRat(int64(*hour)*3600, 1))
+	}
+	if minute != nil {
+		at.Add(at, big.NewRat(int64(*minute)*60, 1))
+	}
+	if second != nil {
+		at.Add(at, second)
+	}
+	if offset != nil {
+		at.Sub(at, big.NewRat(int64(*offset)*60, 1))
+	}
+	return at
+}
+
+// temporalValue is a value of a date or time type as compareInstant compares
+// it: its timeOnTimeline, as instant answers it, and whether it carries a
+// timezoneOffset.
+type temporalValue struct {
+	at    *big.Rat
+	zoned bool
+}
+
+// compareInstant answers -1, 0 or +1, ok true, as the value whose
+// timeOnTimeline is v is less than, equal to or greater than the bound or
+// member whose timeOnTimeline is bound, in the order of Datatypes §D.2.1, vZoned and
+// boundZoned stating which of the two carries a timezoneOffset. Where both or
+// neither do, it is their timelines' order. Where one does, the other is
+// imputed +14:00 and -14:00, each of which moves v 14 hours against bound one
+// way or the other, and the order is the one both imputations give; ok is
+// false, the two incomparable, where they give different ones, one of them
+// equal among them.
+func compareInstant(v, bound *big.Rat, vZoned, boundZoned bool) (order int, ok bool) {
+	if vZoned == boundZoned {
+		return v.Cmp(bound), true
+	}
+	window := big.NewRat(14*60*60, 1)
+	early := new(big.Rat).Sub(v, window).Cmp(bound)
+	late := new(big.Rat).Add(v, window).Cmp(bound)
+	if early != late {
+		return 0, false
+	}
+	return early, true
+}
+
 // compareInteger answers -1, 0 or +1 as the value of lexical, which matches
 // integerPattern, is less than, equal to or greater than bound, a canonical
 // integer. It reads sign and digits and converts neither, so no magnitude
@@ -1202,6 +3105,69 @@ func compareInteger(lexical []byte, bound string) int {
 		}
 	}
 	return 0
+}
+
+// compareDecimal answers -1, 0 or +1 as the value of lexical, which is in
+// xs:decimal's lexical space, is less than, equal to or greater than bound, a
+// canonical decimal. It reads sign, integer digits and fractional digits and
+// converts none, so no magnitude overflows: leading integer zeros and trailing
+// fractional zeros stripped, a longer integer part is the greater magnitude,
+// equal ones compare digit by digit and then their fractions likewise, a
+// fraction extending another being the greater, and zero has no sign.
+func compareDecimal(lexical []byte, bound string) int {
+	negative := lexical[0] == '-'
+	if negative || lexical[0] == '+' {
+		lexical = lexical[1:]
+	}
+	whole, fraction := lexical, lexical[len(lexical):]
+	for i, c := range lexical {
+		if c == '.' {
+			whole, fraction = lexical[:i], lexical[i+1:]
+		}
+	}
+	for len(whole) > 0 && whole[0] == '0' {
+		whole = whole[1:]
+	}
+	for len(fraction) > 0 && fraction[len(fraction)-1] == '0' {
+		fraction = fraction[:len(fraction)-1]
+	}
+	if len(whole) == 0 && len(fraction) == 0 {
+		negative = false
+	}
+	boundNegative := bound[0] == '-'
+	if boundNegative {
+		bound = bound[1:]
+	}
+	boundWhole, boundFraction := bound, ""
+	for i := range len(bound) {
+		if bound[i] == '.' {
+			boundWhole, boundFraction = bound[:i], bound[i+1:]
+		}
+	}
+	if boundWhole == "0" {
+		boundWhole = ""
+	}
+	sign := 1
+	if negative {
+		sign = -1
+	}
+	if negative != boundNegative {
+		return sign
+	}
+	if len(whole) != len(boundWhole) {
+		return sign * cmp.Compare(len(whole), len(boundWhole))
+	}
+	for i := range len(whole) {
+		if whole[i] != boundWhole[i] {
+			return sign * cmp.Compare(whole[i], boundWhole[i])
+		}
+	}
+	for i := range min(len(fraction), len(boundFraction)) {
+		if fraction[i] != boundFraction[i] {
+			return sign * cmp.Compare(fraction[i], boundFraction[i])
+		}
+	}
+	return sign * cmp.Compare(len(fraction), len(boundFraction))
 }
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,
