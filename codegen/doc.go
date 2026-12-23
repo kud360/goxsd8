@@ -1385,8 +1385,9 @@
 // particle's substitution group, whether or not that particle takes it; and, conservatively, one
 // naming a particle's declaration where xsd.Matcher.Next, given 16 children of that name, alone or
 // behind one child of each name a particle admits, in order, attributes none to the {open content},
-// and any document holding a child that names a particle while the one before it holds fewer
-// children than its {min occurs}, where that is above 1.
+// and any document holding, of a sequence, a child that names a particle while a particle before it,
+// or the alternative a nested choice before it holds, has one or more children but fewer than its
+// {min occurs}, where that is above 1, and every particle between the two is emptiable.
 //
 // An {attribute wildcard} is admitted on a document element's complex type, or a nested type, of
 // empty or simple content, or of element-only content whose term is a sequence or a choice, or, of a
