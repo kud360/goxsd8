@@ -3136,22 +3136,10 @@ func decodeTagged(r *xmltree.Reader, n *xmltree.StartElement) (Tagged, bool) {
 	if !hasR {
 		return zero, false
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // errUndecided is the error of each Decode function on a document it does
@@ -3185,11 +3173,10 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 // rootContent returns the character content of data's document element, its
 // start tag and the Reader that read data to its end, ok true, when data is a
 // well-formed document whose document element has the expanded name
-// {space}local (cvc-elt clause 1), carries no attribute but
-// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil
-// nor xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
-// element (cvc-type clause 3.1.2); ok is false for any other data.
-func rootContent(data []byte, space, local string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
+// {space}local (cvc-elt clause 1), carries no attribute but those admitted
+// passes over given uses (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and
+// holds no element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string, uses ...[2]string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
 	r = xmltree.NewReader("", bytes.NewReader(data))
 	inRoot := false
 	for {
@@ -3202,7 +3189,7 @@ func rootContent(data []byte, space, local string) (content []byte, root *xmltre
 		}
 		switch n := n.(type) {
 		case *xmltree.StartElement:
-			if inRoot || !admitted(n, space, local) {
+			if inRoot || !admitted(n, space, local, uses...) {
 				return nil, nil, nil, false
 			}
 			root, inRoot = n, true
@@ -3225,6 +3212,30 @@ func whiteSpaceOnly(data string) bool {
 		}
 	}
 	return true
+}
+
+// noContent reports whether the element whose start tag the Reader r has just
+// read holds no element and no character, white space included, reading r
+// through its end tag: a comment, a processing instruction and an empty CDATA
+// section are none. It is false for any other and where r faults, its caller
+// then reading r no further.
+func noContent(r *xmltree.Reader) bool {
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return false
+		case *xmltree.CharData:
+			if t.Data() != "" {
+				return false
+			}
+		case *xmltree.EndElement:
+			return true
+		}
+	}
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).
