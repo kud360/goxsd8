@@ -4076,14 +4076,15 @@ func generateShared(t *testing.T, docs []schemaDoc, roots []string) (srcs, fast 
 // is of T, of ref, of an <element ref> to r, of kid and of deep, of a child of
 // T and of a child of a type holding one, and of wild, whose strict wildcard
 // matches r; nor, each for a strict wildcard alternative matching r, of alt,
-// whose own choice holds it, of line, at the nested level, of sh and, through
-// its members, of sum, and of slot, in a branch of a choice its sequence
-// holds. It holds DecodeN and decodeN of its own k, DecodeOwn of its child
-// and attribute of xs:precisionDecimal, DecodeOf of an element of type T,
-// whose fields b's own Of declares again, DecodeNear, whose strict wildcard
-// matches k and no declaration of shared.xsd, and DecodeN of shared.xsd's n,
-// of xs:int, which reaches no PrecisionDecimal. Both packages type-check
-// together, which each function withheld fails where b holds it.
+// whose own choice holds it, of line and two, at the first and second nested
+// level, of sh and, through its members, of sum, and of slot, in a branch of
+// a choice its sequence holds. It holds DecodeN and decodeN of its own k,
+// DecodeOwn of its child and attribute of xs:precisionDecimal, DecodeOf of an
+// element of type T, whose fields b's own Of declares again, DecodeNear,
+// whose strict wildcard matches k and no declaration of shared.xsd, and
+// DecodeN of shared.xsd's n, of xs:int, which reaches no PrecisionDecimal.
+// Both packages type-check together, which each function withheld fails where
+// b holds it.
 func TestEmitFastPrecisionDecimalAliased(t *testing.T) {
 	const (
 		include     = `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/>`
@@ -4109,6 +4110,7 @@ func TestEmitFastPrecisionDecimalAliased(t *testing.T) {
 			of("wild", `<xs:sequence>`+strictAny+`</xs:sequence>`) +
 			of("alt", alternative) +
 			of("line", `<xs:sequence><xs:element name="c"><xs:complexType>`+alternative+`</xs:complexType></xs:element></xs:sequence>`) +
+			of("two", `<xs:sequence><xs:element name="c"><xs:complexType><xs:sequence><xs:element name="v" type="V"/></xs:sequence></xs:complexType></xs:element></xs:sequence>`) +
 			`<xs:element name="sh" type="V"/><xs:element name="sm" type="V" substitutionGroup="sh"/>` +
 			`<xs:complexType name="V">` + alternative + `</xs:complexType>` +
 			of("sum", `<xs:sequence><xs:element ref="sh"/></xs:sequence>`) +
@@ -4116,7 +4118,7 @@ func TestEmitFastPrecisionDecimalAliased(t *testing.T) {
 	}, []string{"a.xsd", "b.xsd"})
 	assertLines(t, "b's file", srcs[1], []string{"type R = a.R", "type L = a.L", "type T = a.T", "type M = a.M", "type K PrecisionDecimal", "type PrecisionDecimal struct {"}, nil)
 	var withheld []string
-	for _, n := range []string{"R", "L", "M", "Ref", "Kid", "Deep", "Wild", "Alt", "Line", "Sh", "Sum", "Slot"} {
+	for _, n := range []string{"R", "L", "M", "Ref", "Kid", "Deep", "Wild", "Alt", "Line", "Two", "Sh", "Sum", "Slot"} {
 		withheld = append(withheld, "func Decode"+n+"(", "func decode"+n+"(")
 	}
 	assertLines(t, "b's fast file", fast[1], []string{
