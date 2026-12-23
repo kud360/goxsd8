@@ -521,11 +521,11 @@ var underRows = []contentRow{
 
 // The rows of each entry from doubles on hold children of a content sequence or
 // choice "# Particles" flattens, which a partition into occurrences of its
-// group must take (cvc-accept clause 3). A row marked greedy is undecided under
-// closing an occurrence only where its run is full, so that each run fills as
-// few as it can; one marked short is decided under testing no {min occurs} of a
-// run's; and one marked few, or past, is decided under testing no {min occurs},
-// or no {max occurs}, of the content's.
+// group must take (cvc-accept clause 3). A valid row marked greedy is undecided
+// under runStep counting most as it counts least, an occurrence closed only
+// where its run is full; and a rejected one marked short is decided under
+// divides answering false, one marked few under complete testing neither the
+// index nor most, and one marked past under complete testing no least.
 
 // doublesRows are doubles' contents, sequence{2,3}(e{1,2}), held as []DoublesSequence.
 var doublesRows = []contentRow{
@@ -585,10 +585,19 @@ var quadsRows = []contentRow{
 	{`<e>1</e><e>2</e><e>3</e>`, ""},
 	{`<e>1</e><e>2</e><e>3</e><e>4</e><e>5</e><e>6</e>`, ""},
 	{`<e>1</e><e>2</e><e>3</e><e>4</e><e>5</e><e>6</e><e>7</e><e>8</e>`, ""},
-	{`<e>1</e><e>2</e>`, "cvc-complex-content"}, // short
-	{`<e>1</e><e>2</e><e>3</e><e>4</e><e>5</e>`, "cvc-complex-content"},
+	{`<e>1</e><e>2</e>`, "cvc-complex-content"},                                                         // short
+	{`<e>1</e><e>2</e><e>3</e><e>4</e><e>5</e>`, "cvc-complex-content"},                                 // short
 	{`<e>1</e><e>2</e><e>3</e><e>4</e><e>5</e><e>6</e><e>7</e><e>8</e><e>9</e>`, "cvc-complex-content"}, // past
-	{``, "cvc-complex-content"},
+	{``, "cvc-complex-content"},                                                                         // few
+}
+
+// pacesRows are paces' contents, sequence{2,3}(a{2,3}).
+var pacesRows = []contentRow{
+	{`<a>1</a><a>2</a><a>3</a><a>4</a>`, ""},
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a><a>6</a><a>7</a><a>8</a><a>9</a>`, ""},
+	{`<a>1</a><a>2</a><a>3</a>`, "cvc-complex-content"},                                                          // few
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a><a>6</a><a>7</a><a>8</a><a>9</a><a>10</a>`, "cvc-complex-content"}, // past
+	{``, "cvc-complex-content"},                                                                                  // few
 }
 
 // crowdsRows are crowds' contents, sequence{1,700}(e{1,2}), held as
@@ -634,8 +643,8 @@ var blendsRows = []contentRow{
 var swingsRows = []contentRow{
 	{``, ""},
 	{`<a>1</a><b>2</b><a>3</a><b>4</b>`, ""},
-	{`<b>1</b><a>2</a><b>3</b><a>4</a><b>5</b>`, "cvc-complex-content"},
-	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a>`, "cvc-complex-content"},
+	{`<b>1</b><a>2</a><b>3</b><a>4</a><b>5</b>`, "cvc-complex-content"}, // past
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a>`, "cvc-complex-content"}, // past
 	{`<a>1</a><a>2</a><b>3</b>`, ""},
 }
 
@@ -645,8 +654,8 @@ var flanksRows = []contentRow{
 	{`<b>1</b><a>2</a><b>3</b>`, ""},
 	{`<b>1</b><b>2</b>`, ""}, // greedy
 	{`<a>1</a><b>2</b><c>3</c><a>4</a><b>5</b><b>6</b><c>7</c><b>8</b>`, ""},
-	{`<b>1</b>`, "cvc-complex-content"}, // few
-	{`<b>1</b><b>2</b><a>3</a>`, "cvc-complex-content"},
+	{`<b>1</b>`, "cvc-complex-content"},                 // few
+	{`<b>1</b><b>2</b><a>3</a>`, "cvc-complex-content"}, // few
 	{`<b>1</b><a>2</a><c>3</c><b>4</b>`, "cvc-complex-content"},
 	{`<b>1</b><c>2</c><c>3</c><b>4</b>`, "cvc-complex-content"},
 	{`<b>1</b><c>2</c><b>3</b><c>4</c><b>5</b><c>6</c><b>7</b>`, "cvc-complex-content"}, // past
@@ -657,9 +666,9 @@ var flanksRows = []contentRow{
 var talliesRows = []contentRow{
 	{`<a>1</a><a>2</a><a>3</a><b>4</b>`, ""},
 	{`<b>1</b><a>2</a><a>3</a><a>4</a><a>5</a><a>6</a><a>7</a><a>8</a>`, ""},
-	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a><b>6</b>`, "cvc-complex-content"},
-	{`<a>1</a><a>2</a><b>3</b>`, "cvc-complex-content"}, // short
-	{`<b>1</b><a>2</a><a>3</a>`, "cvc-complex-content"}, // short
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a><b>6</b>`, "cvc-complex-content"}, // short
+	{`<a>1</a><a>2</a><b>3</b>`, "cvc-complex-content"},                         // short
+	{`<b>1</b><a>2</a><a>3</a>`, "cvc-complex-content"},                         // short
 }
 
 // bordersRows are borders' contents, sequence{0,2}(a{0,2}, b{2,3}, c{0,unbounded}).
@@ -668,10 +677,10 @@ var bordersRows = []contentRow{
 	{`<a>1</a><a>2</a><b>3</b><b>4</b><c>5</c><c>6</c><a>7</a><a>8</a><b>9</b><b>10</b><b>11</b>`, ""},
 	{`<b>1</b><b>2</b><b>3</b><b>4</b>`, ""},
 	{`<a>1</a><b>2</b><b>3</b>`, ""},
-	{`<a>1</a><b>2</b>`, "cvc-complex-content"}, // short
-	{`<b>1</b><b>2</b><a>3</a>`, "cvc-complex-content"},
+	{`<a>1</a><b>2</b>`, "cvc-complex-content"},         // short
+	{`<b>1</b><b>2</b><a>3</a>`, "cvc-complex-content"}, // few
 	{`<a>1</a><a>2</a><a>3</a><b>4</b><b>5</b>`, "cvc-complex-content"},
-	{`<a>1</a>`, "cvc-complex-content"},
+	{`<a>1</a>`, "cvc-complex-content"}, // few
 	{`<b>1</b><a>2</a><c>3</c><b>4</b><b>5</b>`, "cvc-complex-content"},
 	{`<b>1</b><b>2</b><c>3</c><c>4</c><c>5</c><c>6</c><a>7</a><b>8</b><c>9</c><c>10</c>`, "cvc-complex-content"}, // short
 	{`<b>1</b><b>2</b><c>3</c><b>4</b><b>5</b><c>6</c><b>7</b><b>8</b>`, "cvc-complex-content"},                  // past
@@ -686,7 +695,7 @@ var slackRows = []contentRow{
 	{`<b>1</b><b>2</b><b>3</b>`, ""},
 	{`<a>1</a><a>2</a><b>3</b><b>4</b>`, ""},
 	{`<b>1</b><b>2</b><b>3</b><b>4</b><b>5</b>`, ""},
-	{`<a>1</a><b>2</b><a>3</a>`, "cvc-complex-content"},                                 // short
+	{`<a>1</a><b>2</b><a>3</a>`, "cvc-complex-content"},
 	{`<a>1</a><b>2</b><b>3</b><a>4</a>`, "cvc-complex-content"},                         // past
 	{`<b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b>`, "cvc-complex-content"}, // past
 }
@@ -767,8 +776,8 @@ var insideRows = []contentRow{
 	{`<f><a>1</a><b>2</b><a>3</a><b>4</b><a>5</a><b>6</b><a>7</a></f>`, "cvc-complex-content"}, // past
 	{`<g></g>`, ""},
 	{`<g><a>1</a><a>2</a><a>3</a><a>4</a><a>5</a><a>6</a></g>`, ""},
-	{`<g><a>1</a></g>`, "cvc-complex-content"},                         // short
-	{`<g><b>1</b><a>2</a><b>3</b></g>`, "cvc-complex-content"},         // short
+	{`<g><a>1</a></g>`, "cvc-complex-content"}, // short
+	{`<g><b>1</b><a>2</a><b>3</b></g>`, "cvc-complex-content"},
 	{`<g><b>1</b><a>2</a><a>3</a><b>4</b></g>`, "cvc-complex-content"}, // past
 	{`<h></h>`, ""},
 	{`<h><r k="v">t<w/></r><r k="v">t<w/></r><r k="v">t<w/></r><n><a>1</a><a>2</a></n><n><a>1</a><a>2</a></n></h>`, ""},
@@ -783,8 +792,8 @@ var beneathRows = []contentRow{
 	{`<n><f><a>1</a><b>2</b><a>3</a><b>4</b><a>5</a><b>6</b><a>7</a></f></n>`, "cvc-complex-content"}, // past
 	{`<n><g></g></n>`, ""},
 	{`<n><g><a>1</a><a>2</a><a>3</a><a>4</a><a>5</a><a>6</a></g></n>`, ""},
-	{`<n><g><a>1</a></g></n>`, "cvc-complex-content"},                         // short
-	{`<n><g><b>1</b><a>2</a><b>3</b></g></n>`, "cvc-complex-content"},         // short
+	{`<n><g><a>1</a></g></n>`, "cvc-complex-content"}, // short
+	{`<n><g><b>1</b><a>2</a><b>3</b></g></n>`, "cvc-complex-content"},
 	{`<n><g><b>1</b><a>2</a><a>3</a><b>4</b></g></n>`, "cvc-complex-content"}, // past
 }
 
@@ -792,7 +801,7 @@ var beneathRows = []contentRow{
 // f{1,2}, d), f of FT.
 var layersRows = []contentRow{
 	{`<j><d>1</d></j>`, ""},
-	{`<j><f><a>1</a><a>2</a><b>3</b></f><f><a>1</a><a>2</a><b>3</b></f><f><a>1</a><a>2</a><b>3</b></f></j><j><d>1</d><f><a>1</a><a>2</a><b>3</b></f></j><j><d>1</d><d>1</d></j>`, ""},
+	{`<j><f><a>1</a><a>2</a><b>3</b></f><f><a>1</a><a>2</a><b>3</b></f><f><a>1</a><a>2</a><b>3</b></f></j><j><d>1</d><f><a>1</a><a>2</a><b>3</b></f></j><j><d>1</d><d>1</d></j>`, ""}, // greedy
 	{``, "cvc-complex-content"}, // few
 	{`<j><d>1</d><f><a>1</a><a>2</a><b>3</b></f><d>1</d></j>`, "cvc-complex-content"},                      // past
 	{`<j><f><a>1</a></f></j>`, "cvc-complex-content"},                                                      // few
@@ -911,6 +920,7 @@ var entries = []entry{
 	entryOf("hollow", DecodeHollow, hollowRows, codec.WithBranches[HollowSequence](HollowSequenceA{})),
 	entryOf("surge", DecodeSurge, surgeRows, codec.WithBranches[SurgeChoice](SurgeChoiceA{}, SurgeChoiceB{})),
 	entryOf("quads", DecodeQuads, quadsRows, codec.WithBranches[QuadsSequence](QuadsSequenceE{})),
+	entryOf("paces", DecodePaces, pacesRows, codec.WithBranches[PacesSequence](PacesSequenceA{})),
 	entryOf("crowds", DecodeCrowds, crowdsRows, codec.WithBranches[CrowdsSequence](CrowdsSequenceE{})),
 	entryOf("vacant", DecodeVacant, vacantRows, codec.WithBranches[VacantSequence](VacantSequenceC{})),
 	entryOf("blanks", DecodeBlanks, blanksRows, codec.WithBranches[BlanksSequence](BlanksSequenceC{})),
@@ -1005,6 +1015,7 @@ func TestDecodeWords(t *testing.T) {
 		{"hollow", "%s", []string{a, b}, 7},
 		{"surge", "%s", []string{a, b}, 5},
 		{"quads", "%s", []string{e}, 9},
+		{"paces", "%s", []string{a}, 10},
 		{"crowds", "%s", []string{e}, 4},
 		{"vacant", "%s", []string{c}, 3},
 		{"blanks", "%s", []string{a, c}, 4},

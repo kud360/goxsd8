@@ -5417,8 +5417,9 @@ func (f fastFunc) flattenedEntry(c flattenedContent, uses, matches []string, par
 // tag is read, when complete tests that some number from least to most is one
 // r's {min occurs} and {max occurs} admit, or, of an emptiable group, whose
 // missing occurrences match empty (cvc-accept clause 3.3), that least is at
-// most that {max occurs}. index declares the variables a test or a statement
-// reads and no other, particle among them, which no start case then sets.
+// most that {max occurs}. index declares those of these variables, and of
+// particle and run, that a test or a statement reads; where none reads particle,
+// no start case sets it.
 func (r flattenedReach) matching(fns [][]string, undecided, anyType string) childMatching {
 	children := branchChildren(r.choices())
 	complete := r.complete(undecided)

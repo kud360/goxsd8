@@ -1368,9 +1368,9 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		{"choice, a declared match before an alternative", none, v + choiceDecl("", child, laxAnyAttribute) + b, both("math/rand"), []string{decode("B")}, []string{decode("O"), match}},
 		// The flattened content rows each fail under the mutation of
 		// flattenedContent.reached that drops the branches' functions, the
-		// first, or the matches', the others, the use row alone under the one
-		// that puts them before the uses', and the branch row alone under the
-		// one that puts them after the branches'.
+		// first and the last, or the matches', all but the first, the use row
+		// alone under the one that puts them before the uses', and the branch
+		// row alone under the one that puts them after the branches'.
 		{"flattened content, then a root", none, choiceDecl(` maxOccurs="2"`, `<xs:element name="v" type="xs:boolean" maxOccurs="2"/>`, "") + s, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
 		{"flattened content attribute wildcard's declared match, then a root", none, v + choiceDecl(` maxOccurs="2"`, intRun, laxAnyAttribute) + s, both("math/rand"), []string{decode("O"), match}, []string{decode("S"), "func parseS("}},
 		{"flattened content, a use before a declared match", none, v + choiceDecl(` maxOccurs="2"`, intRun, attribute+laxAnyAttribute), both("math/rand"), []string{decode("O")}, []string{match}},
