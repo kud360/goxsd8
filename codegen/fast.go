@@ -650,19 +650,14 @@ func rawSkippedOf(raw rawNames) string {
 	return fmt.Sprintf(rawContentSource, raw.anyType, raw.child, raw.element, "", "", "rawSkipped", rawSkippedRefusals)
 }
 
-// leafContentSource is the read a wildcardChild's decode function makes of a
-// child naming one of its matches.
-const leafContentSource = `
-// leafContent returns, from the start tag n the Reader r has just read through
-// its end tag, the character content of n's element, ok true, where that
-// element carries no attribute but xsi:schemaLocation and
-// xsi:noNamespaceSchemaLocation (cvc-type clause 3.1.1) and holds no element
-// (cvc-type clause 3.1.2); ok is false for any other and where r faults, its
-// caller then reading r no further.
-func leafContent(r *xmltree.Reader, n *xmltree.StartElement) (content []byte, ok bool) {
-	if !admitted(n, n.Name().Space(), n.Name().Local()) {
-		return nil, false
-	}
+// characterContentSource is the read leafContent makes of a child's character
+// content.
+const characterContentSource = `
+// characterContent returns the character content of the element whose start tag
+// the Reader r has just read, reading r through its end tag, ok true, where that
+// element holds no element (cvc-type clause 3.1.2); ok is false for any other
+// and where r faults, its caller then reading r no further.
+func characterContent(r *xmltree.Reader) (content []byte, ok bool) {
 	for {
 		t, err := r.Token()
 		if err != nil {
@@ -677,6 +672,51 @@ func leafContent(r *xmltree.Reader, n *xmltree.StartElement) (content []byte, ok
 			return content, true
 		}
 	}
+}
+`
+
+// noContentSource is the read a nestedEmpty's decode function makes of its
+// element's content.
+const noContentSource = `
+// noContent reports whether the element whose start tag the Reader r has just
+// read holds no element and no character, white space included, reading r
+// through its end tag: a comment, a processing instruction and an empty CDATA
+// section are none. It is false for any other and where r faults, its caller
+// then reading r no further.
+func noContent(r *xmltree.Reader) bool {
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return false
+		case *xmltree.CharData:
+			if t.Data() != "" {
+				return false
+			}
+		case *xmltree.EndElement:
+			return true
+		}
+	}
+}
+`
+
+// leafContentSource is the read a wildcardChild's decode function makes of a
+// child naming one of its matches.
+const leafContentSource = `
+// leafContent returns, from the start tag n the Reader r has just read through
+// its end tag, the character content of n's element, ok true, where that
+// element carries no attribute but xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation (cvc-type clause 3.1.1) and holds no element
+// (cvc-type clause 3.1.2); ok is false for any other and where r faults, its
+// caller then reading r no further.
+func leafContent(r *xmltree.Reader, n *xmltree.StartElement) (content []byte, ok bool) {
+	if !admitted(n, n.Name().Space(), n.Name().Local()) {
+		return nil, false
+	}
+	return characterContent(r)
 }
 `
 
@@ -3837,19 +3877,20 @@ func importName(path string) string {
 // choiceContent's or a wildcardContent's is, pointTo where a rendered decode function stores a pointed leafChild's or attributeUse's value, rawElement,
 // formatted with raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is, or the decode function of a wildcardChild with a
 // match, rawContent or rawSkipped is rendered, rawContent, formatted by rawContentOf with raw and lax, where a rendered decode function holds an anyTypeChild
-// or a wildcardChild's laxWildcard, rawSkipped, formatted by rawSkippedOf with raw, where one holds a wildcardChild's skipWildcard, leafContent where one holds
-// a wildcardChild with a match, precisionDecimalOf, rendered with precision, the names the walk claimed for PrecisionDecimal's group, where a rendered chain
-// has precisionDecimal stages, which it drops where declared holds no PrecisionDecimal, nextItem and countItems where a listRoot's decodeN is, the pattern rule
-// where a rendered chain has integer stages or a rendered listRoot, unionRoot or chain, or a rendered unionChild's or unionUse's decode function, has patterns,
-// integerPattern where a rendered chain has integer stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float,
-// temporal, stamp or duration chain a bound, compareInteger where an integer chain has one and compareDecimal where a decimal chain does, instant where a chain
-// has temporal stages or stamp stages that are not empty, a listRoot whose item is a date or time datatype struct an enumeration, or a duration chain a bound,
-// temporalValue and compareInstant where one of the first two is, compareDuration where the last is, countDigits and the digits rules where a rendered chain
-// has a digits stage, collapseWhiteSpace where a rendered chain's whiteSpace is collapse or the decodeN of a listRoot that has patterns, or the decodeN of a
-// unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is collapse, is rendered,
-// replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has
-// patterns and a variant whose whiteSpace stage is replace is, and isWhiteSpace where an elementOnly's, a choiceContent's or a wildcardContent's DecodeN, a
-// listRoot's decodeN, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source fault.
+// or a wildcardChild's laxWildcard, rawSkipped, formatted by rawSkippedOf with raw, where one holds a wildcardChild's skipWildcard, leafContent and
+// characterContent where one holds a wildcardChild with a match, noContent where a nestedEmpty's decode function is rendered, precisionDecimalOf, rendered with
+// precision, the names the walk claimed for PrecisionDecimal's group, where a rendered chain has precisionDecimal stages, which it drops where declared holds
+// no PrecisionDecimal, nextItem and countItems where a listRoot's decodeN is, the pattern rule where a rendered chain has integer stages or a rendered
+// listRoot, unionRoot or chain, or a rendered unionChild's or unionUse's decode function, has patterns, integerPattern where a rendered chain has integer
+// stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float, temporal, stamp or duration chain a bound,
+// compareInteger where an integer chain has one and compareDecimal where a decimal chain does, instant where a chain has temporal stages or stamp stages that
+// are not empty, a listRoot whose item is a date or time datatype struct an enumeration, or a duration chain a bound, temporalValue and compareInstant where
+// one of the first two is, compareDuration where the last is, countDigits and the digits rules where a rendered chain has a digits stage, collapseWhiteSpace
+// where a rendered chain's whiteSpace is collapse or the decodeN of a listRoot that has patterns, or the decodeN of a unionRoot or the decode function of a
+// unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is collapse, is rendered, replaceWhiteSpace where a rendered chain's
+// whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace
+// stage is replace is, and isWhiteSpace where an elementOnly's, a choiceContent's or a wildcardContent's DecodeN, a listRoot's decodeN, collapseWhiteSpace or
+// replaceWhiteSpace is. Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw rawNames, precision precisionDecimalNames, lax laxNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	// rendered reports whether f's DecodeN is rendered, the one test the
@@ -4219,6 +4260,9 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// wildcardContent's DecodeN or that of a wildcardChild with a match; and
 	// matched once that wildcardChild's calls leafContent.
 	var held, skipped, wildcards, matched bool
+	// emptied is true once a rendered decode function calls noContent, a
+	// nestedEmpty's.
+	var emptied bool
 	// wildcardFunction returns the name of the decode function of c, a
 	// wildcardChild, which it renders, and its matches' decodeNs, the first time
 	// a decode function of the fast function or nestedVariety whose type is n
@@ -4268,6 +4312,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			particles := particleFunctions(c.particles(), c.name)
 			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), particles, raw.attribute, raw.anyType)
 		case nestedEmpty:
+			emptied = true
 			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), raw.attribute)
 		case nestedChoice:
 			particles := particleFunctions(branchChildren(c.branches), c.name)
@@ -4459,7 +4504,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	for _, s := range []struct {
 		emit   bool
 		source string
-	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {pointers, pointToSource}, {wildcards || held || skipped, fmt.Sprintf(rawElementSource, raw.element, raw.attribute, raw.namespace)}, {held, rawContentOf(raw, lax)}, {skipped, rawSkippedOf(raw)}, {matched, leafContentSource}, {armed, precision.source()}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {replaced, replaceSource}, {collapsed || replaced || children || listed, whiteSpaceSource}} {
+	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {pointers, pointToSource}, {wildcards || held || skipped, fmt.Sprintf(rawElementSource, raw.element, raw.attribute, raw.namespace)}, {held, rawContentOf(raw, lax)}, {skipped, rawSkippedOf(raw)}, {matched, leafContentSource}, {matched, characterContentSource}, {emptied, noContentSource}, {armed, precision.source()}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {replaced, replaceSource}, {collapsed || replaced || children || listed, whiteSpaceSource}} {
 		if s.emit {
 			src.WriteString(s.source)
 		}
@@ -5490,33 +5535,20 @@ func (c nestedChoice) source(uses, matches []string, particles [][]string, attri
 // Called with the Reader r and the start tag n r has just read, which its
 // caller's startAdmits admits with c's attribute uses, it reads n's attributes
 // as startSource renders them, with the cases wildcardCases renders for c's
-// attributeWildcard, then r through n's end tag, testing what n holds as
-// emptyContentEntry tests what its document element holds, and returns ok true
-// with the value startSource sets where it decides the element as the package
-// doc's "# The Emitter seam" states for a nested child, and c's zero value and
-// ok false for every other element, a fault of r's among them; its caller then
-// reads r no further. No start tag is admitted inside n, so the first end tag
-// r reads is n's own. Its source names no declaration and no caller, so it is
-// the same from every caller.
+// attributeWildcard, then r through n's end tag, testing what n holds by
+// noContent, as emptyContentEntry tests what its document element holds, and
+// returns ok true with the value startSource sets where it decides the element
+// as the package doc's "# The Emitter seam" states for a nested child, and c's
+// zero value and ok false for every other element, a fault of r's among them;
+// its caller then reads r no further. Its source names no declaration and no
+// caller, so it is the same from every caller.
 func (c nestedEmpty) source(uses, matches []string, attribute string) string {
 	return fmt.Sprintf(`(r *xmltree.Reader, n *xmltree.StartElement) (%[1]s, bool) {
 	var zero, v %[1]s
-%[2]s	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+%[2]s	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 `, c.name, startSource(c.uses, uses, wildcardCases(c.wildcard, matches, attribute, nestedUndecided), nestedUndecided))
 }

@@ -3675,22 +3675,10 @@ func decodeRegex(r *xmltree.Reader, n *xmltree.StartElement) (Regex, bool) {
 			v.Att = &s
 		}
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // decodePair decodes, from the start tag n the Reader r has just read through
@@ -4925,6 +4913,14 @@ func leafContent(r *xmltree.Reader, n *xmltree.StartElement) (content []byte, ok
 	if !admitted(n, n.Name().Space(), n.Name().Local()) {
 		return nil, false
 	}
+	return characterContent(r)
+}
+
+// characterContent returns the character content of the element whose start tag
+// the Reader r has just read, reading r through its end tag, ok true, where that
+// element holds no element (cvc-type clause 3.1.2); ok is false for any other
+// and where r faults, its caller then reading r no further.
+func characterContent(r *xmltree.Reader) (content []byte, ok bool) {
 	for {
 		t, err := r.Token()
 		if err != nil {
@@ -4937,6 +4933,30 @@ func leafContent(r *xmltree.Reader, n *xmltree.StartElement) (content []byte, ok
 			content = append(content, t.Data()...)
 		case *xmltree.EndElement:
 			return content, true
+		}
+	}
+}
+
+// noContent reports whether the element whose start tag the Reader r has just
+// read holds no element and no character, white space included, reading r
+// through its end tag: a comment, a processing instruction and an empty CDATA
+// section are none. It is false for any other and where r faults, its caller
+// then reading r no further.
+func noContent(r *xmltree.Reader) bool {
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return false
+		case *xmltree.CharData:
+			if t.Data() != "" {
+				return false
+			}
+		case *xmltree.EndElement:
+			return true
 		}
 	}
 }

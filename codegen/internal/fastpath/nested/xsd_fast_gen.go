@@ -2017,22 +2017,10 @@ func decodeRegex(r *xmltree.Reader, n *xmltree.StartElement) (Regex, bool) {
 			v.Att = &s
 		}
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // decodeReq decodes, from the start tag n the Reader r has just read through
@@ -2059,22 +2047,10 @@ func decodeReq(r *xmltree.Reader, n *xmltree.StartElement) (Req, bool) {
 	if !hasK {
 		return zero, false
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // decodeMark decodes, from the start tag n the Reader r has just read through
@@ -2094,22 +2070,10 @@ func decodeMark(r *xmltree.Reader, n *xmltree.StartElement) (Mark, bool) {
 			v.N = &s
 		}
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // decodeFlag decodes, from the start tag n the Reader r has just read through
@@ -2119,22 +2083,10 @@ func decodeMark(r *xmltree.Reader, n *xmltree.StartElement) (Mark, bool) {
 // caller then reading r no further.
 func decodeFlag(r *xmltree.Reader, n *xmltree.StartElement) (Flag, bool) {
 	var zero, v Flag
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // decodeOpen decodes, from the start tag n the Reader r has just read through
@@ -2162,22 +2114,10 @@ func decodeOpen(r *xmltree.Reader, n *xmltree.StartElement) (Open, bool) {
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		}
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // decodeOpenSeq decodes, from the start tag n the Reader r has just read
@@ -3102,22 +3042,10 @@ func decodeBare(r *xmltree.Reader, n *xmltree.StartElement) (Bare, bool) {
 	if !hasK {
 		return zero, false
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // decodeEither decodes, from the start tag n the Reader r has just read through
@@ -4178,6 +4106,30 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.EndElement:
 			*tail = string(text)
 			return v, true
+		}
+	}
+}
+
+// noContent reports whether the element whose start tag the Reader r has just
+// read holds no element and no character, white space included, reading r
+// through its end tag: a comment, a processing instruction and an empty CDATA
+// section are none. It is false for any other and where r faults, its caller
+// then reading r no further.
+func noContent(r *xmltree.Reader) bool {
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return false
+		case *xmltree.CharData:
+			if t.Data() != "" {
+				return false
+			}
+		case *xmltree.EndElement:
+			return true
 		}
 	}
 }
