@@ -33,10 +33,11 @@ type contentRow struct {
 	content, codec string
 }
 
-// document is the document whose element, local in urn:opens, holds content,
+// document is the document whose element, local in urn:opens, carries
+// attributes, their source led by a space, "" for none, and holds content,
 // binding the prefix q to a namespace no schema names and the prefix xsi.
-func document(local, content string) []byte {
-	return []byte(`<` + local + ` xmlns="urn:opens" xmlns:q="urn:q" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">` + content + `</` + local + `>`)
+func document(local, attributes, content string) []byte {
+	return []byte(`<` + local + ` xmlns="urn:opens" xmlns:q="urn:q" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"` + attributes + `>` + content + `</` + local + `>`)
 }
 
 // otherFreeRows are otherFree's contents, a, b? among children of ##other, lax.
@@ -90,6 +91,9 @@ var laxFreeRows = []contentRow{
 	{`<n>1</n><n> 2 </n>`, ""},
 	{`<n>x</n>`, "cvc-type"},
 	{`<w>x</w><a>1</a>`, ""},
+	{`<nn>1</nn>`, ""},
+	{`<nn/>`, "cvc-type"},
+	{`<nn xsi:nil="true">1</nn>`, "cvc-elt"},
 	{`<zz xsi:type="q:t"/>`, "cvc-attribute"},
 }
 var laxEndRows = []contentRow{
@@ -102,7 +106,7 @@ var laxEndRows = []contentRow{
 
 // laxHeld are laxFree's and laxEnd's contents codec.Decode decodes and their
 // entries leave undecided.
-var laxHeld = []string{`<a>1</a><a>2</a>`, `<zz/><nid>i</nid>`, `<zz><n>1</n></zz>`}
+var laxHeld = []string{`<a>1</a><a>2</a>`, `<zz/><nid>i</nid>`, `<zz><n>1</n></zz>`, `<nn xsi:nil="true"/>`}
 
 // strictFreeRows are strictFree's contents, a? among children of any name, strict.
 var strictFreeRows = []contentRow{
@@ -272,6 +276,69 @@ var nestEndRows = []contentRow{
 	{`<t><q:x/></t>`, "cvc-complex-content"},
 }
 
+// nilFreeRows are the contents of a nilFree that is not nilled, skipFree's, and
+// nilFreeNilled those of a nilled one, which holds no child, the {open
+// content}'s among them (cvc-elt clause 3.2.3.1).
+var nilFreeRows = []contentRow{
+	{`<z/><a>1</a><a>x</a>`, ""},
+	{`<a>x</a>`, "cvc-type"},
+}
+var nilFreeNilled = []contentRow{
+	{``, ""},
+	{`<!--c-->`, ""},
+	{`<z/>`, "cvc-elt"},
+	{`<a>1</a><z/>`, "cvc-elt"},
+	{` `, "cvc-elt"},
+}
+
+// nilEndRows are the contents of a nilEnd that is not nilled, otherEnd's, and
+// nilEndNilled those of a nilled one, whose a is not tested (cvc-complex-type
+// clause 1).
+var nilEndRows = []contentRow{
+	{`<a>1</a><q:x/>`, ""},
+	{`<a>1</a><q:x/><b>2</b>`, "cvc-complex-content"},
+	{``, "cvc-complex-content"},
+}
+var nilEndNilled = []contentRow{
+	{``, ""},
+	{`<q:x/>`, "cvc-elt"},
+}
+
+// nilNestRows are nilNest's contents, t+, each nillable of skipFree's shape,
+// and nilNestEndRows nilNestEnd's, one nillable t of otherEnd's with an
+// {attribute wildcard}.
+var nilNestRows = []contentRow{
+	{`<t xsi:nil="true"/><t><z/><a>1</a><a>x</a></t><t xsi:nil="false"><z/></t>`, ""},
+	{`<t xsi:nil="true"><z/></t>`, "cvc-elt"},
+	{`<t xsi:nil="0"><a>x</a></t>`, "cvc-type"},
+	{`<t xsi:nil="true" k="v"/>`, "cvc-complex-type"},
+}
+var nilNestEndRows = []contentRow{
+	{`<t xsi:nil="true" k="v"/>`, ""},
+	{`<t k="v" xsi:nil="0"><a>1</a><q:x/></t>`, ""},
+	{`<t xsi:nil="true"><q:x/></t>`, "cvc-elt"},
+	{`<t xsi:nil="false"><q:x/></t>`, "cvc-complex-content"},
+	{`<t><a>1</a><q:x/><b>2</b></t>`, "cvc-complex-content"},
+}
+
+// nilBesideRows are nilBeside's contents, a?, of xs:int, and f?, of empty
+// content with an {attribute wildcard}, each nillable, among children of any
+// name, skip, and nilBesideEndRows nilBesideEnd's, the same of {mode} suffix: a
+// child of either the {open content} takes is held raw, its xsi:nil unread.
+var nilBesideRows = []contentRow{
+	{`<z/><a xsi:nil="true"/><z/><a xsi:nil="true">x</a>`, ""},
+	{`<a>1</a><f xsi:nil="1" k="v"/><f xsi:nil="x">t</f>`, ""},
+	{`<z/><a xsi:nil="true">1</a>`, "cvc-elt"},
+	{`<z/><a xsi:nil="true" k="v"/>`, "cvc-type"},
+	{`<a xsi:nil="true"/><f xsi:nil="true">t</f>`, "cvc-elt"},
+}
+var nilBesideEndRows = []contentRow{
+	{`<a xsi:nil="true"/><z/><f xsi:nil="x">t</f>`, ""},
+	{`<z/><a xsi:nil="true">x</a>`, ""},
+	{`<a xsi:nil="true">1</a><z/>`, "cvc-elt"},
+	{`<a xsi:nil="true" k="v"/><z/>`, "cvc-type"},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -314,24 +381,44 @@ func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T,
 }
 
 // entry is one declaration's entry under test: the local name of its document
-// element; its rows; held, the contents codec.Decode decodes and the entry
+// element; attributes, those that element carries, as document takes them; its
+// rows; held, the contents codec.Decode decodes and the entry
 // leaves undecided; and check, which runs checkEntry on doc and names
 // codec.Decode's outcome on it.
 type entry struct {
-	local string
-	rows  []contentRow
-	held  []string
-	check func(t testing.TB, schema *xsd.Schema, doc []byte) (decided bool, outcome string)
+	local      string
+	attributes string
+	rows       []contentRow
+	held       []string
+	check      func(t testing.TB, schema *xsd.Schema, doc []byte) (decided bool, outcome string)
 }
 
 // entryOf is the entry of decode, the Decode function of T, codec.Decode called
 // with options.
 func entryOf[T any](local string, decode func([]byte) (T, error), rows []contentRow, held []string, options ...codec.Option) entry {
-	return entry{local, rows, held, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
+	return entry{local, "", rows, held, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
 		_, err := codec.Decode[T](schema, strict.New(), doc, options...)
 		return checkEntry(t, schema, decode, options, doc), codecOutcome(err)
 	}}
 }
+
+// nilled is e, of a nillable declaration, on a nilled document element, whose
+// rows are rows.
+func nilled(e entry, rows []contentRow) entry {
+	return entry{e.local, ` xsi:nil="true"`, rows, nil, e.check}
+}
+
+// arms are the codec.WithBranches of the instantiation of Nillable over T and A.
+func arms[T, A any]() codec.Option {
+	return codec.WithBranches[Nillable[T, A]](Nilled[T, A]{}, Content[T, A]{})
+}
+
+// nilFree and nilEnd are the entries of a nillable declaration, whose nilled
+// document elements entries holds too.
+var (
+	nilFree = entryOf("nilFree", DecodeNilFree, nilFreeRows, nil, arms[NilFree, struct{}]())
+	nilEnd  = entryOf("nilEnd", DecodeNilEnd, nilEndRows, nil, arms[NilEnd, NilEndAttributes]())
+)
 
 // entries are the entries of a type with an {open content}, in
 // opencontents.xsd's order.
@@ -363,6 +450,14 @@ var entries = []entry{
 	entryOf("nest", DecodeNest, nestRows, nil),
 	entryOf("deep", DecodeDeep, deepRows, nil),
 	entryOf("nestEnd", DecodeNestEnd, nestEndRows, nil),
+	nilFree,
+	nilled(nilFree, nilFreeNilled),
+	nilEnd,
+	nilled(nilEnd, nilEndNilled),
+	entryOf("nilNest", DecodeNilNest, nilNestRows, nil, arms[Free, struct{}]()),
+	entryOf("nilNestEnd", DecodeNilNestEnd, nilNestEndRows, nil, arms[NilNestEndT, NilNestEndTAttributes]()),
+	entryOf("nilBeside", DecodeNilBeside, nilBesideRows, nil, arms[int32, struct{}](), arms[NilBesideF, NilBesideFAttributes]()),
+	entryOf("nilBesideEnd", DecodeNilBesideEnd, nilBesideEndRows, nil, arms[int32, struct{}](), arms[NilBesideEndF, NilBesideEndFAttributes]()),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its own
@@ -373,7 +468,7 @@ func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
 	for _, e := range entries {
 		for _, row := range e.rows {
-			doc := document(e.local, row.content)
+			doc := document(e.local, e.attributes, row.content)
 			decided, outcome := e.check(t, schema, doc)
 			if outcome != row.codec {
 				t.Errorf("%q: codec.Decode's outcome is %q, the row says %q", doc, outcome, row.codec)
@@ -383,7 +478,7 @@ func TestDecode(t *testing.T) {
 			}
 		}
 		for _, content := range e.held {
-			doc := document(e.local, content)
+			doc := document(e.local, e.attributes, content)
 			if decided, outcome := e.check(t, schema, doc); decided || outcome != "" {
 				t.Errorf("%q: %s's entry decides it: %t; codec.Decode's outcome is %q, want undecided and none", doc, e.local, decided, outcome)
 			}
@@ -407,21 +502,21 @@ func words(letters []string, n int) []string {
 }
 
 // letters are the children TestDecodeWords strings together: a, valid, with an
-// attribute and of a value that is no xs:int; b; a foreign element; and one in
-// no namespace.
-var letters = []string{`<a>1</a>`, `<a k="v">1</a>`, `<a>x</a>`, `<b>1</b>`, `<q:x/>`, `<x xmlns=""/>`}
+// attribute, of a value that is no xs:int, nilled, and nilled of that value; b;
+// a foreign element; and one in no namespace.
+var letters = []string{`<a>1</a>`, `<a k="v">1</a>`, `<a>x</a>`, `<a xsi:nil="true"/>`, `<a xsi:nil="true">x</a>`, `<b>1</b>`, `<q:x/>`, `<x xmlns=""/>`}
 
 // TestDecodeWords holds each entry to codec.Decode over every word of at most
 // three letters: none decides a document codec.Decode charges, or to another
 // value, and all but those of partial, whose open contents are lax or strict
 // and admit the name of a letter, leave undecided none codec.Decode decodes.
 func TestDecodeWords(t *testing.T) {
-	partial := []string{"laxFree", "laxEnd", "strictFree", "narrowed"}
+	partial := []string{"laxFree", "laxEnd", "strictFree", "misfit", "shadowed", "narrowed"}
 	schema := parseSchema(t)
 	for _, e := range entries {
 		var decodes, held int
 		for _, word := range words(letters, 3) {
-			doc := document(e.local, word)
+			doc := document(e.local, e.attributes, word)
 			decided, outcome := e.check(t, schema, doc)
 			if outcome != "" {
 				continue
@@ -445,7 +540,7 @@ func TestDecodeWords(t *testing.T) {
 func FuzzDecode(f *testing.F) {
 	for _, e := range entries {
 		for _, row := range e.rows {
-			f.Add(document(e.local, row.content))
+			f.Add(document(e.local, e.attributes, row.content))
 		}
 	}
 	schema := parseSchema(f)

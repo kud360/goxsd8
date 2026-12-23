@@ -2,204 +2,207 @@
 
 package opencontents
 
-// N is generated from element {urn:opens}n declared at opencontents.xsd:23:3.
+// N is generated from element {urn:opens}n declared at opencontents.xsd:26:3.
 type N int32
 
-// W is generated from element {urn:opens}w declared at opencontents.xsd:24:3.
+// W is generated from element {urn:opens}w declared at opencontents.xsd:27:3.
 type W AnyType
 
-// Nid is generated from element {urn:opens}nid declared at opencontents.xsd:25:3.
+// Nid is generated from element {urn:opens}nid declared at opencontents.xsd:28:3.
 type Nid string
 
-// G is generated from element {urn:opens}g declared at opencontents.xsd:26:3.
+// Nn is generated from element {urn:opens}nn declared at opencontents.xsd:29:3.
+type Nn int32
+
+// G is generated from element {urn:opens}g declared at opencontents.xsd:30:3.
 type G int32
 
-// Gm is generated from element {urn:opens}gm declared at opencontents.xsd:27:3.
+// Gm is generated from element {urn:opens}gm declared at opencontents.xsd:31:3.
 type Gm int32
 
-// OtherFree is generated from element {urn:opens}otherFree declared at opencontents.xsd:29:3.
+// OtherFree is generated from element {urn:opens}otherFree declared at opencontents.xsd:33:3.
 type OtherFree struct {
 	A           int32
 	B           *int32
 	OpenContent []AnyElement
 }
 
-// OtherEnd is generated from element {urn:opens}otherEnd declared at opencontents.xsd:38:3.
+// OtherEnd is generated from element {urn:opens}otherEnd declared at opencontents.xsd:42:3.
 type OtherEnd struct {
 	A           int32
 	B           *int32
 	OpenContent []AnyElement
 }
 
-// SkipFree is generated from element {urn:opens}skipFree declared at opencontents.xsd:47:3.
+// SkipFree is generated from element {urn:opens}skipFree declared at opencontents.xsd:51:3.
 type SkipFree struct {
 	A           *int32
 	OpenContent []AnyElement
 }
 
-// SkipEnd is generated from element {urn:opens}skipEnd declared at opencontents.xsd:55:3.
+// SkipEnd is generated from element {urn:opens}skipEnd declared at opencontents.xsd:59:3.
 type SkipEnd struct {
 	A           *int32
 	OpenContent []AnyElement
 }
 
-// LaxFree is generated from element {urn:opens}laxFree declared at opencontents.xsd:63:3.
+// LaxFree is generated from element {urn:opens}laxFree declared at opencontents.xsd:67:3.
 type LaxFree struct {
 	A           *int32
 	OpenContent []AnyElement
 }
 
-// LaxEnd is generated from element {urn:opens}laxEnd declared at opencontents.xsd:71:3.
+// LaxEnd is generated from element {urn:opens}laxEnd declared at opencontents.xsd:75:3.
 type LaxEnd struct {
 	A           *int32
 	OpenContent []AnyElement
 }
 
-// StrictFree is generated from element {urn:opens}strictFree declared at opencontents.xsd:79:3.
+// StrictFree is generated from element {urn:opens}strictFree declared at opencontents.xsd:83:3.
 type StrictFree struct {
 	A           *int32
 	OpenContent []AnyElement
 }
 
-// Misfit is generated from element {urn:opens}misfit declared at opencontents.xsd:87:3.
+// Misfit is generated from element {urn:opens}misfit declared at opencontents.xsd:91:3.
 type Misfit struct {
 	N           *bool
 	OpenContent []AnyElement
 }
 
-// Shadowed is generated from element {urn:opens}shadowed declared at opencontents.xsd:95:3.
+// Shadowed is generated from element {urn:opens}shadowed declared at opencontents.xsd:99:3.
 type Shadowed struct {
 	W           *int32
 	OpenContent []AnyElement
 }
 
-// Narrowed is generated from element {urn:opens}narrowed declared at opencontents.xsd:110:3.
+// Narrowed is generated from element {urn:opens}narrowed declared at opencontents.xsd:114:3.
 type Narrowed struct {
 	B           *int32
 	OpenContent []AnyElement
 }
 
-// KeptEnd is generated from element {urn:opens}keptEnd declared at opencontents.xsd:128:3.
+// KeptEnd is generated from element {urn:opens}keptEnd declared at opencontents.xsd:132:3.
 type KeptEnd struct {
 	A           int32
 	B           int32
 	OpenContent []AnyElement
 }
 
-// Kinds is generated from element {urn:opens}kinds declared at opencontents.xsd:139:3.
+// Kinds is generated from element {urn:opens}kinds declared at opencontents.xsd:143:3.
 type Kinds struct {
 	U           UUnion
 	E           *E
 	R           *AnyType
-	F           *F
+	F           *KindsF
 	OpenContent []AnyElement
 }
 
-// E is generated from element {urn:opens}e declared at opencontents.xsd:146:9.
+// E is generated from element {urn:opens}e declared at opencontents.xsd:150:9.
 type E struct{}
 
-// F is generated from element {urn:opens}f declared at opencontents.xsd:148:9.
-type F struct {
+// KindsF is generated from element {urn:opens}f declared at opencontents.xsd:152:9.
+type KindsF struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Summed is generated from element {urn:opens}summed declared at opencontents.xsd:154:3.
+// Summed is generated from element {urn:opens}summed declared at opencontents.xsd:158:3.
 type Summed struct {
 	G           GSubstitutionGroup
 	OpenContent []AnyElement
 }
 
-// GSubstitutionGroup is generated from the substitution group of element {urn:opens}g declared at opencontents.xsd:26:3.
+// GSubstitutionGroup is generated from the substitution group of element {urn:opens}g declared at opencontents.xsd:30:3.
 type GSubstitutionGroup interface {
 	isGSubstitutionGroup()
 }
 
-// GSubstitutionGroupG is generated from element {urn:opens}g declared at opencontents.xsd:26:3.
+// GSubstitutionGroupG is generated from element {urn:opens}g declared at opencontents.xsd:30:3.
 type GSubstitutionGroupG struct {
 	G G
 }
 
 func (GSubstitutionGroupG) isGSubstitutionGroup() {}
 
-// GSubstitutionGroupGm is generated from element {urn:opens}gm declared at opencontents.xsd:27:3.
+// GSubstitutionGroupGm is generated from element {urn:opens}gm declared at opencontents.xsd:31:3.
 type GSubstitutionGroupGm struct {
 	Gm Gm
 }
 
 func (GSubstitutionGroupGm) isGSubstitutionGroup() {}
 
-// Chosen is generated from element {urn:opens}chosen declared at opencontents.xsd:162:3.
+// Chosen is generated from element {urn:opens}chosen declared at opencontents.xsd:166:3.
 type Chosen struct {
 	A           *int32
 	Choice      ChosenChoice
 	OpenContent []AnyElement
 }
 
-// ChosenChoice is generated from element {urn:opens}chosen declared at opencontents.xsd:162:3.
+// ChosenChoice is generated from element {urn:opens}chosen declared at opencontents.xsd:166:3.
 type ChosenChoice interface {
 	isChosenChoice()
 }
 
-// ChosenChoiceC is generated from element {urn:opens}c declared at opencontents.xsd:168:11.
+// ChosenChoiceC is generated from element {urn:opens}c declared at opencontents.xsd:172:11.
 type ChosenChoiceC struct {
 	C int32
 }
 
 func (ChosenChoiceC) isChosenChoice() {}
 
-// ChosenChoiceD is generated from element {urn:opens}d declared at opencontents.xsd:169:11.
+// ChosenChoiceD is generated from element {urn:opens}d declared at opencontents.xsd:173:11.
 type ChosenChoiceD struct {
 	D []int32
 }
 
 func (ChosenChoiceD) isChosenChoice() {}
 
-// Runs is generated from element {urn:opens}runs declared at opencontents.xsd:174:3.
+// Runs is generated from element {urn:opens}runs declared at opencontents.xsd:178:3.
 type Runs struct {
 	A           []int32
 	B           []int32
 	OpenContent []AnyElement
 }
 
-// Trail is generated from element {urn:opens}trail declared at opencontents.xsd:183:3.
+// Trail is generated from element {urn:opens}trail declared at opencontents.xsd:187:3.
 type Trail struct {
 	A           []int32
 	B           *int32
 	OpenContent []AnyElement
 }
 
-// Late is generated from element {urn:opens}late declared at opencontents.xsd:192:3.
+// Late is generated from element {urn:opens}late declared at opencontents.xsd:196:3.
 type Late struct {
 	A           int32
 	B           []int32
 	OpenContent []AnyElement
 }
 
-// Wide is generated from element {urn:opens}wide declared at opencontents.xsd:201:3.
+// Wide is generated from element {urn:opens}wide declared at opencontents.xsd:205:3.
 type Wide struct {
 	A           []int32
 	OpenContent []AnyElement
 }
 
-// Wider is generated from element {urn:opens}wider declared at opencontents.xsd:209:3.
+// Wider is generated from element {urn:opens}wider declared at opencontents.xsd:213:3.
 type Wider struct {
 	A           []int32
 	OpenContent []AnyElement
 }
 
-// Defined is generated from element {urn:opens}defined declared at opencontents.xsd:217:3.
+// Defined is generated from element {urn:opens}defined declared at opencontents.xsd:221:3.
 type Defined struct {
 	A           *int32
 	OpenContent []AnyElement
 }
 
-// Sibling is generated from element {urn:opens}sibling declared at opencontents.xsd:225:3.
+// Sibling is generated from element {urn:opens}sibling declared at opencontents.xsd:229:3.
 type Sibling struct {
 	A           *int32
 	OpenContent []AnyElement
 }
 
-// Named is generated from element {urn:opens}named declared at opencontents.xsd:233:3.
+// Named is generated from element {urn:opens}named declared at opencontents.xsd:237:3.
 type Named struct {
 	OpenContent  int32
 	OpenContent2 []AnyElement
@@ -207,51 +210,107 @@ type Named struct {
 	AnyAttribute []AnyAttribute
 }
 
-// AllFree is generated from element {urn:opens}allFree declared at opencontents.xsd:243:3.
+// AllFree is generated from element {urn:opens}allFree declared at opencontents.xsd:247:3.
 type AllFree struct {
 	A           int32
 	B           *int32
 	OpenContent []AnyElement
 }
 
-// AllEnd is generated from element {urn:opens}allEnd declared at opencontents.xsd:252:3.
+// AllEnd is generated from element {urn:opens}allEnd declared at opencontents.xsd:256:3.
 type AllEnd struct {
 	A           int32
 	B           *int32
 	OpenContent []AnyElement
 }
 
-// Nest is generated from element {urn:opens}nest declared at opencontents.xsd:267:3.
+// Nest is generated from element {urn:opens}nest declared at opencontents.xsd:271:3.
 type Nest struct {
 	T []Free
 }
 
-// Free is generated from complex type {urn:opens}Free declared at opencontents.xsd:261:3.
+// Free is generated from complex type {urn:opens}Free declared at opencontents.xsd:265:3.
 type Free struct {
 	A           *int32
 	OpenContent []AnyElement
 }
 
-// Deep is generated from element {urn:opens}deep declared at opencontents.xsd:274:3.
+// Deep is generated from element {urn:opens}deep declared at opencontents.xsd:278:3.
 type Deep struct {
 	V V
 }
 
-// V is generated from element {urn:opens}v declared at opencontents.xsd:277:9.
+// V is generated from element {urn:opens}v declared at opencontents.xsd:281:9.
 type V struct {
 	T Free
 }
 
-// NestEnd is generated from element {urn:opens}nestEnd declared at opencontents.xsd:287:3.
+// NestEnd is generated from element {urn:opens}nestEnd declared at opencontents.xsd:291:3.
 type NestEnd struct {
-	T T
+	T NestEndT
 }
 
-// T is generated from element {urn:opens}t declared at opencontents.xsd:290:9.
-type T struct {
+// NestEndT is generated from element {urn:opens}t declared at opencontents.xsd:294:9.
+type NestEndT struct {
 	A           int32
 	B           *int32
 	OpenContent []AnyElement
+}
+
+// NilFree is generated from element {urn:opens}nilFree declared at opencontents.xsd:306:3.
+type NilFree struct {
+	A           *int32
+	OpenContent []AnyElement
+}
+
+// NilEnd is generated from element {urn:opens}nilEnd declared at opencontents.xsd:314:3.
+type NilEnd struct {
+	A           int32
+	B           *int32
+	OpenContent []AnyElement
+	K           *int32
+}
+
+// NilNest is generated from element {urn:opens}nilNest declared at opencontents.xsd:324:3.
+type NilNest struct {
+	T []Nillable[Free, struct{}]
+}
+
+// NilNestEnd is generated from element {urn:opens}nilNestEnd declared at opencontents.xsd:331:3.
+type NilNestEnd struct {
+	T Nillable[NilNestEndT, NilNestEndTAttributes]
+}
+
+// NilNestEndT is generated from element {urn:opens}t declared at opencontents.xsd:334:9.
+type NilNestEndT struct {
+	A            int32
+	B            *int32
+	OpenContent  []AnyElement
+	AnyAttribute []AnyAttribute
+}
+
+// NilBeside is generated from element {urn:opens}nilBeside declared at opencontents.xsd:347:3.
+type NilBeside struct {
+	A           Nillable[int32, struct{}]
+	F           Nillable[NilBesideF, NilBesideFAttributes]
+	OpenContent []AnyElement
+}
+
+// NilBesideF is generated from element {urn:opens}f declared at opencontents.xsd:352:9.
+type NilBesideF struct {
+	AnyAttribute []AnyAttribute
+}
+
+// NilBesideEnd is generated from element {urn:opens}nilBesideEnd declared at opencontents.xsd:358:3.
+type NilBesideEnd struct {
+	A           Nillable[int32, struct{}]
+	F           Nillable[NilBesideEndF, NilBesideEndFAttributes]
+	OpenContent []AnyElement
+}
+
+// NilBesideEndF is generated from element {urn:opens}f declared at opencontents.xsd:363:9.
+type NilBesideEndF struct {
+	AnyAttribute []AnyAttribute
 }
 
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
@@ -287,7 +346,26 @@ type AnyNamespace struct {
 	Prefix, Space string
 }
 
-// UUnion is generated from simple type (anonymous) declared at opencontents.xsd:144:11.
+// Nillable is generated for nillable elements: a nilled element or one with content.
+type Nillable[T, A any] interface {
+	isNillable(T, A)
+}
+
+// Nilled is generated for nillable elements: a nilled element, with no character or element children, holding its attributes (cvc-elt 3.2.3).
+type Nilled[T, A any] struct {
+	Attributes A
+}
+
+func (Nilled[T, A]) isNillable(T, A) {}
+
+// Content is generated for nillable elements: an element that is not nilled, holding its content.
+type Content[T, A any] struct {
+	Content T
+}
+
+func (Content[T, A]) isNillable(T, A) {}
+
+// UUnion is generated from simple type (anonymous) declared at opencontents.xsd:148:11.
 type UUnion interface {
 	isUUnion()
 }
@@ -301,3 +379,27 @@ func (UUnionInt) isUUnion() {}
 type UUnionBoolean bool
 
 func (UUnionBoolean) isUUnion() {}
+
+// NilEndAttributes is generated from element {urn:opens}nilEnd declared at opencontents.xsd:314:3.
+// It holds the attribute fields of NilEnd, which a nilled element keeps.
+type NilEndAttributes struct {
+	K *int32
+}
+
+// NilNestEndTAttributes is generated from element {urn:opens}t declared at opencontents.xsd:334:9.
+// It holds the attribute fields of NilNestEndT, which a nilled element keeps.
+type NilNestEndTAttributes struct {
+	AnyAttribute []AnyAttribute
+}
+
+// NilBesideFAttributes is generated from element {urn:opens}f declared at opencontents.xsd:352:9.
+// It holds the attribute fields of NilBesideF, which a nilled element keeps.
+type NilBesideFAttributes struct {
+	AnyAttribute []AnyAttribute
+}
+
+// NilBesideEndFAttributes is generated from element {urn:opens}f declared at opencontents.xsd:363:9.
+// It holds the attribute fields of NilBesideEndF, which a nilled element keeps.
+type NilBesideEndFAttributes struct {
+	AnyAttribute []AnyAttribute
+}

@@ -17,12 +17,16 @@
      keyword (3.10.1 {disallowed names}). named's local element openContent
      takes the field name OpenContent. nest and nestEnd hold t, whose type has
      the {open content}, and deep holds it a level below. strictFree's is
-     strict. -->
+     strict. nn, a top-level declaration an open content's child may name, is
+     nillable, as are nilFree and nilEnd themselves, nilNest's and nilNestEnd's
+     t, whose type has the {open content}, and nilBeside's and nilBesideEnd's a
+     and f, which stand beside it. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:o="urn:opens"
            targetNamespace="urn:opens" elementFormDefault="qualified">
   <xs:element name="n" type="xs:int"/>
   <xs:element name="w"/>
   <xs:element name="nid" type="xs:ID"/>
+  <xs:element name="nn" type="xs:int" nillable="true"/>
   <xs:element name="g" type="xs:int"/>
   <xs:element name="gm" type="xs:int" substitutionGroup="o:g"/>
   <xs:element name="ga" type="xs:int" substitutionGroup="o:g" abstract="true"/>
@@ -295,6 +299,69 @@
               <xs:element name="b" type="xs:int" minOccurs="0"/>
             </xs:sequence>
           </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nilFree" nillable="true">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nilEnd" nillable="true">
+    <xs:complexType>
+      <xs:openContent mode="suffix"><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="k" type="xs:int"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nilNest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" type="o:Free" nillable="true" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nilNestEnd">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" nillable="true">
+          <xs:complexType>
+            <xs:openContent mode="suffix"><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+            <xs:sequence>
+              <xs:element name="a" type="xs:int"/>
+              <xs:element name="b" type="xs:int" minOccurs="0"/>
+            </xs:sequence>
+            <xs:anyAttribute processContents="skip"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nilBeside">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" nillable="true" minOccurs="0"/>
+        <xs:element name="f" nillable="true" minOccurs="0">
+          <xs:complexType><xs:anyAttribute processContents="skip"/></xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nilBesideEnd">
+    <xs:complexType>
+      <xs:openContent mode="suffix"><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" nillable="true" minOccurs="0"/>
+        <xs:element name="f" nillable="true" minOccurs="0">
+          <xs:complexType><xs:anyAttribute processContents="skip"/></xs:complexType>
         </xs:element>
       </xs:sequence>
     </xs:complexType>

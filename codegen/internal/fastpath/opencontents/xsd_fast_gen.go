@@ -15,7 +15,7 @@ import (
 	"strconv"
 )
 
-// DecodeN is generated from element {urn:opens}n declared at opencontents.xsd:23:3.
+// DecodeN is generated from element {urn:opens}n declared at opencontents.xsd:26:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -33,7 +33,7 @@ func DecodeN(data []byte) (N, error) {
 	return v, nil
 }
 
-// decodeN is generated from element {urn:opens}n declared at opencontents.xsd:23:3.
+// decodeN is generated from element {urn:opens}n declared at opencontents.xsd:26:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a N, returning the mapping's rejection, then
 // compares it with the bounds of its type's {facets}.
@@ -58,7 +58,7 @@ func decodeN(lexical []byte) (N, error) {
 	return N(v), err
 }
 
-// AppendN is generated from element {urn:opens}n declared at opencontents.xsd:23:3.
+// AppendN is generated from element {urn:opens}n declared at opencontents.xsd:26:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -74,7 +74,57 @@ func AppendN(dst []byte, v N) ([]byte, error) {
 	return append(out, "</n>"...), nil
 }
 
-// DecodeG is generated from element {urn:opens}g declared at opencontents.xsd:26:3.
+// DecodeNn is generated from element {urn:opens}nn declared at opencontents.xsd:29:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNn(data []byte) (Nillable[Nn, struct{}], error) {
+	var zero Nillable[Nn, struct{}]
+	lexical, root, _, ok := rootContent(data, "urn:opens", "nn", [2]string{xsiNamespace, "nil"})
+	if !ok {
+		return zero, errUndecided
+	}
+	nilled, ok := isNilled(root)
+	if !ok || nilled && len(lexical) > 0 {
+		return zero, errUndecided
+	}
+	if nilled {
+		return Nilled[Nn, struct{}]{}, nil
+	}
+	v, err := decodeNn(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return Content[Nn, struct{}]{Content: v}, nil
+}
+
+// decodeNn is generated from element {urn:opens}nn declared at opencontents.xsd:29:3.
+// It collapses the whiteSpace of a lexical of xs:int, matches it against
+// xs:integer's pattern, maps it to a Nn, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
+func decodeNn(lexical []byte) (Nn, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Nn
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseN(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return Nn(v), err
+}
+
+// DecodeG is generated from element {urn:opens}g declared at opencontents.xsd:30:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -92,7 +142,7 @@ func DecodeG(data []byte) (G, error) {
 	return v, nil
 }
 
-// decodeG is generated from element {urn:opens}g declared at opencontents.xsd:26:3.
+// decodeG is generated from element {urn:opens}g declared at opencontents.xsd:30:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a G, returning the mapping's rejection, then
 // compares it with the bounds of its type's {facets}.
@@ -117,7 +167,7 @@ func decodeG(lexical []byte) (G, error) {
 	return G(v), err
 }
 
-// AppendG is generated from element {urn:opens}g declared at opencontents.xsd:26:3.
+// AppendG is generated from element {urn:opens}g declared at opencontents.xsd:30:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -133,7 +183,7 @@ func AppendG(dst []byte, v G) ([]byte, error) {
 	return append(out, "</g>"...), nil
 }
 
-// DecodeGm is generated from element {urn:opens}gm declared at opencontents.xsd:27:3.
+// DecodeGm is generated from element {urn:opens}gm declared at opencontents.xsd:31:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -151,7 +201,7 @@ func DecodeGm(data []byte) (Gm, error) {
 	return v, nil
 }
 
-// decodeGm is generated from element {urn:opens}gm declared at opencontents.xsd:27:3.
+// decodeGm is generated from element {urn:opens}gm declared at opencontents.xsd:31:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Gm, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets}.
@@ -176,7 +226,7 @@ func decodeGm(lexical []byte) (Gm, error) {
 	return Gm(v), err
 }
 
-// AppendGm is generated from element {urn:opens}gm declared at opencontents.xsd:27:3.
+// AppendGm is generated from element {urn:opens}gm declared at opencontents.xsd:31:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -192,7 +242,7 @@ func AppendGm(dst []byte, v Gm) ([]byte, error) {
 	return append(out, "</gm>"...), nil
 }
 
-// DecodeOtherFree is generated from element {urn:opens}otherFree declared at opencontents.xsd:29:3.
+// DecodeOtherFree is generated from element {urn:opens}otherFree declared at opencontents.xsd:33:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -226,7 +276,7 @@ func DecodeOtherFree(data []byte) (OtherFree, error) {
 				particle = 1
 			case depth == 1 && particle == 0 && n.Name().Space() == "urn:opens" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
 				s, ok := decodeOtherFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -272,7 +322,7 @@ func DecodeOtherFree(data []byte) (OtherFree, error) {
 	return v, nil
 }
 
-// DecodeOtherEnd is generated from element {urn:opens}otherEnd declared at opencontents.xsd:38:3.
+// DecodeOtherEnd is generated from element {urn:opens}otherEnd declared at opencontents.xsd:42:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -298,7 +348,7 @@ func DecodeOtherEnd(data []byte) (OtherEnd, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:opens", "otherEnd"):
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
+			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
 				s, ok := decodeOtherFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -315,7 +365,7 @@ func DecodeOtherEnd(data []byte) (OtherEnd, error) {
 				particle = 1
 			case depth == 1 && particle == 0 && n.Name().Space() == "urn:opens" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
 				s, ok := decodeOtherFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -361,7 +411,7 @@ func DecodeOtherEnd(data []byte) (OtherEnd, error) {
 	return v, nil
 }
 
-// DecodeSkipFree is generated from element {urn:opens}skipFree declared at opencontents.xsd:47:3.
+// DecodeSkipFree is generated from element {urn:opens}skipFree declared at opencontents.xsd:51:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -428,7 +478,7 @@ func DecodeSkipFree(data []byte) (SkipFree, error) {
 	return v, nil
 }
 
-// DecodeSkipEnd is generated from element {urn:opens}skipEnd declared at opencontents.xsd:55:3.
+// DecodeSkipEnd is generated from element {urn:opens}skipEnd declared at opencontents.xsd:59:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -502,7 +552,7 @@ func DecodeSkipEnd(data []byte) (SkipEnd, error) {
 	return v, nil
 }
 
-// DecodeLaxFree is generated from element {urn:opens}laxFree declared at opencontents.xsd:63:3.
+// DecodeLaxFree is generated from element {urn:opens}laxFree declared at opencontents.xsd:67:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -532,7 +582,7 @@ func DecodeLaxFree(data []byte) (LaxFree, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "nid"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "nid"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeLaxFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -569,7 +619,7 @@ func DecodeLaxFree(data []byte) (LaxFree, error) {
 	return v, nil
 }
 
-// DecodeLaxEnd is generated from element {urn:opens}laxEnd declared at opencontents.xsd:71:3.
+// DecodeLaxEnd is generated from element {urn:opens}laxEnd declared at opencontents.xsd:75:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -595,7 +645,7 @@ func DecodeLaxEnd(data []byte) (LaxEnd, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:opens", "laxEnd"):
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:opens", "nid"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:opens", "nid"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeLaxFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -608,7 +658,7 @@ func DecodeLaxEnd(data []byte) (LaxEnd, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "nid"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "nid"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeLaxFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -645,7 +695,7 @@ func DecodeLaxEnd(data []byte) (LaxEnd, error) {
 	return v, nil
 }
 
-// DecodeStrictFree is generated from element {urn:opens}strictFree declared at opencontents.xsd:79:3.
+// DecodeStrictFree is generated from element {urn:opens}strictFree declared at opencontents.xsd:83:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -675,7 +725,7 @@ func DecodeStrictFree(data []byte) (StrictFree, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "g"}, {"urn:opens", "gm"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				s, ok := decodeStrictFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -712,7 +762,7 @@ func DecodeStrictFree(data []byte) (StrictFree, error) {
 	return v, nil
 }
 
-// DecodeMisfit is generated from element {urn:opens}misfit declared at opencontents.xsd:87:3.
+// DecodeMisfit is generated from element {urn:opens}misfit declared at opencontents.xsd:91:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -742,7 +792,7 @@ func DecodeMisfit(data []byte) (Misfit, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "n":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "nid"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "nid"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeMisfitOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -768,7 +818,7 @@ func DecodeMisfit(data []byte) (Misfit, error) {
 			}
 			switch particle {
 			case 0:
-				s, err := decodeMisfitN(content)
+				s, err := decodeXsiNil(content)
 				if err != nil {
 					return zero, errUndecided
 				}
@@ -779,7 +829,7 @@ func DecodeMisfit(data []byte) (Misfit, error) {
 	return v, nil
 }
 
-// DecodeShadowed is generated from element {urn:opens}shadowed declared at opencontents.xsd:95:3.
+// DecodeShadowed is generated from element {urn:opens}shadowed declared at opencontents.xsd:99:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -809,7 +859,7 @@ func DecodeShadowed(data []byte) (Shadowed, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "w":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "nid"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "w"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "nid"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "w"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeLaxFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -846,7 +896,7 @@ func DecodeShadowed(data []byte) (Shadowed, error) {
 	return v, nil
 }
 
-// DecodeNarrowed is generated from element {urn:opens}narrowed declared at opencontents.xsd:110:3.
+// DecodeNarrowed is generated from element {urn:opens}narrowed declared at opencontents.xsd:114:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -876,7 +926,7 @@ func DecodeNarrowed(data []byte) (Narrowed, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "nid"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "b"}, {"urn:opens", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "nid"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "b"}, {"urn:opens", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeLaxFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -913,7 +963,7 @@ func DecodeNarrowed(data []byte) (Narrowed, error) {
 	return v, nil
 }
 
-// DecodeKeptEnd is generated from element {urn:opens}keptEnd declared at opencontents.xsd:128:3.
+// DecodeKeptEnd is generated from element {urn:opens}keptEnd declared at opencontents.xsd:132:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -939,7 +989,7 @@ func DecodeKeptEnd(data []byte) (KeptEnd, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:opens", "keptEnd"):
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
+			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
 				s, ok := decodeOtherFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -956,7 +1006,7 @@ func DecodeKeptEnd(data []byte) (KeptEnd, error) {
 				particle = 1
 			case depth == 1 && particle == 0 && n.Name().Space() == "urn:opens" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
 				s, ok := decodeOtherFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -1002,7 +1052,7 @@ func DecodeKeptEnd(data []byte) (KeptEnd, error) {
 	return v, nil
 }
 
-// DecodeKinds is generated from element {urn:opens}kinds declared at opencontents.xsd:139:3.
+// DecodeKinds is generated from element {urn:opens}kinds declared at opencontents.xsd:143:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1052,7 +1102,7 @@ func DecodeKinds(data []byte) (Kinds, error) {
 				continue
 			case depth == 1 && particle <= 2 && n.Name().Space() == "urn:opens" && n.Name().Local() == "f":
 				particle = 3
-				s, ok := decodeF(r, n)
+				s, ok := decodeKindsF(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1095,7 +1145,7 @@ func DecodeKinds(data []byte) (Kinds, error) {
 	return v, nil
 }
 
-// DecodeSummed is generated from element {urn:opens}summed declared at opencontents.xsd:154:3.
+// DecodeSummed is generated from element {urn:opens}summed declared at opencontents.xsd:158:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1184,7 +1234,7 @@ func DecodeSummed(data []byte) (Summed, error) {
 	return v, nil
 }
 
-// DecodeChosen is generated from element {urn:opens}chosen declared at opencontents.xsd:162:3.
+// DecodeChosen is generated from element {urn:opens}chosen declared at opencontents.xsd:166:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1290,7 +1340,7 @@ func DecodeChosen(data []byte) (Chosen, error) {
 	return v, nil
 }
 
-// DecodeRuns is generated from element {urn:opens}runs declared at opencontents.xsd:174:3.
+// DecodeRuns is generated from element {urn:opens}runs declared at opencontents.xsd:178:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1373,7 +1423,7 @@ func DecodeRuns(data []byte) (Runs, error) {
 	return v, nil
 }
 
-// DecodeTrail is generated from element {urn:opens}trail declared at opencontents.xsd:183:3.
+// DecodeTrail is generated from element {urn:opens}trail declared at opencontents.xsd:187:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1453,7 +1503,7 @@ func DecodeTrail(data []byte) (Trail, error) {
 	return v, nil
 }
 
-// DecodeLate is generated from element {urn:opens}late declared at opencontents.xsd:192:3.
+// DecodeLate is generated from element {urn:opens}late declared at opencontents.xsd:196:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1533,7 +1583,7 @@ func DecodeLate(data []byte) (Late, error) {
 	return v, nil
 }
 
-// DecodeWide is generated from element {urn:opens}wide declared at opencontents.xsd:201:3.
+// DecodeWide is generated from element {urn:opens}wide declared at opencontents.xsd:205:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1600,7 +1650,7 @@ func DecodeWide(data []byte) (Wide, error) {
 	return v, nil
 }
 
-// DecodeWider is generated from element {urn:opens}wider declared at opencontents.xsd:209:3.
+// DecodeWider is generated from element {urn:opens}wider declared at opencontents.xsd:213:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1667,7 +1717,7 @@ func DecodeWider(data []byte) (Wider, error) {
 	return v, nil
 }
 
-// DecodeDefined is generated from element {urn:opens}defined declared at opencontents.xsd:217:3.
+// DecodeDefined is generated from element {urn:opens}defined declared at opencontents.xsd:221:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1697,7 +1747,7 @@ func DecodeDefined(data []byte) (Defined, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeSkipFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -1734,7 +1784,7 @@ func DecodeDefined(data []byte) (Defined, error) {
 	return v, nil
 }
 
-// DecodeSibling is generated from element {urn:opens}sibling declared at opencontents.xsd:225:3.
+// DecodeSibling is generated from element {urn:opens}sibling declared at opencontents.xsd:229:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1801,7 +1851,7 @@ func DecodeSibling(data []byte) (Sibling, error) {
 	return v, nil
 }
 
-// DecodeNamed is generated from element {urn:opens}named declared at opencontents.xsd:233:3.
+// DecodeNamed is generated from element {urn:opens}named declared at opencontents.xsd:237:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1842,7 +1892,7 @@ func DecodeNamed(data []byte) (Named, error) {
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					}
 				}
-			case depth == 1 && len(v.OpenContent2) > 0 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "openContent"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
+			case depth == 1 && len(v.OpenContent2) > 0 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "openContent"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
 				s, ok := decodeOtherFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -1855,7 +1905,7 @@ func DecodeNamed(data []byte) (Named, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "openContent":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "openContent"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "openContent"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
 				s, ok := decodeOtherFreeOpenContent(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -1895,7 +1945,7 @@ func DecodeNamed(data []byte) (Named, error) {
 	return v, nil
 }
 
-// DecodeAllFree is generated from element {urn:opens}allFree declared at opencontents.xsd:243:3.
+// DecodeAllFree is generated from element {urn:opens}allFree declared at opencontents.xsd:247:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1979,7 +2029,7 @@ func DecodeAllFree(data []byte) (AllFree, error) {
 	return v, nil
 }
 
-// DecodeAllEnd is generated from element {urn:opens}allEnd declared at opencontents.xsd:252:3.
+// DecodeAllEnd is generated from element {urn:opens}allEnd declared at opencontents.xsd:256:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2070,7 +2120,7 @@ func DecodeAllEnd(data []byte) (AllEnd, error) {
 	return v, nil
 }
 
-// DecodeNest is generated from element {urn:opens}nest declared at opencontents.xsd:267:3.
+// DecodeNest is generated from element {urn:opens}nest declared at opencontents.xsd:271:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2121,7 +2171,7 @@ func DecodeNest(data []byte) (Nest, error) {
 	return v, nil
 }
 
-// DecodeDeep is generated from element {urn:opens}deep declared at opencontents.xsd:274:3.
+// DecodeDeep is generated from element {urn:opens}deep declared at opencontents.xsd:278:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2172,7 +2222,7 @@ func DecodeDeep(data []byte) (Deep, error) {
 	return v, nil
 }
 
-// DecodeNestEnd is generated from element {urn:opens}nestEnd declared at opencontents.xsd:287:3.
+// DecodeNestEnd is generated from element {urn:opens}nestEnd declared at opencontents.xsd:291:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2199,7 +2249,7 @@ func DecodeNestEnd(data []byte) (NestEnd, error) {
 			case depth == 0 && admitted(n, "urn:opens", "nestEnd"):
 			case depth == 1 && particle == -1 && admitted(n, "urn:opens", "t"):
 				particle = 0
-				s, ok := decodeT(r, n)
+				s, ok := decodeNestEndT(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2219,6 +2269,457 @@ func DecodeNestEnd(data []byte) (NestEnd, error) {
 	}
 	if particle != 0 {
 		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNilFree is generated from element {urn:opens}nilFree declared at opencontents.xsd:306:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNilFree(data []byte) (Nillable[NilFree, struct{}], error) {
+	// w is the document element's value: its Nilled arm once a nilled one is read,
+	// and its Content arm, holding v, once any other passes the tests below.
+	var zero, w Nillable[NilFree, struct{}]
+	var v NilFree
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:opens", "nilFree", [2]string{xsiNamespace, "nil"}):
+				nilled, ok := isNilled(n)
+				if !ok {
+					return zero, errUndecided
+				}
+				if nilled {
+					var v struct{}
+					if !noContent(r) {
+						return zero, errUndecided
+					}
+					w = Nilled[NilFree, struct{}]{Attributes: v}
+					continue
+				}
+			case depth == 1 && particle == -1 && admitted(n, "urn:opens", "a"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1:
+				s, ok := decodeSkipFreeOpenContent(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeOtherFreeA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.A = &s
+			}
+		}
+	}
+	if w == nil {
+		w = Content[NilFree, struct{}]{Content: v}
+	}
+	return w, nil
+}
+
+// DecodeNilEnd is generated from element {urn:opens}nilEnd declared at opencontents.xsd:314:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNilEnd(data []byte) (Nillable[NilEnd, NilEndAttributes], error) {
+	// w is the document element's value: its Nilled arm once a nilled one is read,
+	// and its Content arm, holding v, once any other passes the tests below.
+	var zero, w Nillable[NilEnd, NilEndAttributes]
+	var v NilEnd
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:opens", "nilEnd", [2]string{"", "k"}, [2]string{xsiNamespace, "nil"}):
+				nilled, ok := isNilled(n)
+				if !ok {
+					return zero, errUndecided
+				}
+				if nilled {
+					var v NilEndAttributes
+					for _, a := range n.Attributes() {
+						switch [2]string{a.Name().Space(), a.Name().Local()} {
+						case [2]string{"", "k"}:
+							s, err := decodeOtherFreeA([]byte(a.Value()))
+							if err != nil {
+								return zero, errUndecided
+							}
+							v.K = &s
+						}
+					}
+					if !noContent(r) {
+						return zero, errUndecided
+					}
+					w = Nilled[NilEnd, NilEndAttributes]{Attributes: v}
+					continue
+				}
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "k"}:
+						s, err := decodeOtherFreeA([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.K = &s
+					}
+				}
+			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
+				s, ok := decodeOtherFreeOpenContent(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			case depth == 1 && len(v.OpenContent) > 0:
+				return zero, errUndecided
+			case depth == 1 && particle == -1 && admitted(n, "urn:opens", "a"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && particle == 0 && admitted(n, "urn:opens", "b"):
+				particle = 1
+			case depth == 1 && particle == 0 && n.Name().Space() == "urn:opens" && n.Name().Local() == "b":
+				return zero, errUndecided
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
+				s, ok := decodeOtherFreeOpenContent(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeOtherFreeA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.A = s
+			case 1:
+				s, err := decodeOtherFreeA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.B = &s
+			}
+		}
+	}
+	if w == nil {
+		if particle < 0 {
+			return zero, errUndecided
+		}
+		w = Content[NilEnd, NilEndAttributes]{Content: v}
+	}
+	return w, nil
+}
+
+// DecodeNilNest is generated from element {urn:opens}nilNest declared at opencontents.xsd:324:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNilNest(data []byte) (NilNest, error) {
+	var zero, v NilNest
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:opens", "nilNest"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:opens", "t", [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeNilNestTNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.T = append(v.T, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNilNestEnd is generated from element {urn:opens}nilNestEnd declared at opencontents.xsd:331:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNilNestEnd(data []byte) (NilNestEnd, error) {
+	var zero, v NilNestEnd
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:opens", "nilNestEnd"):
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "t":
+				particle = 0
+				s, ok := decodeNilNestEndTNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.T = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNilBeside is generated from element {urn:opens}nilBeside declared at opencontents.xsd:347:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNilBeside(data []byte) (NilBeside, error) {
+	var zero, v NilBeside
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:opens", "nilBeside"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:opens", "a", [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeNilBesideANillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.A = s
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:opens" && n.Name().Local() == "f":
+				particle = 1
+				s, ok := decodeNilBesideFNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.F = s
+				continue
+			case depth == 1:
+				s, ok := decodeSkipFreeOpenContent(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	return v, nil
+}
+
+// DecodeNilBesideEnd is generated from element {urn:opens}nilBesideEnd declared at opencontents.xsd:358:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNilBesideEnd(data []byte) (NilBesideEnd, error) {
+	var zero, v NilBesideEnd
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:opens", "nilBesideEnd"):
+			case depth == 1 && len(v.OpenContent) > 0:
+				s, ok := decodeSkipFreeOpenContent(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			case depth == 1 && particle == -1 && admitted(n, "urn:opens", "a", [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeNilBesideANillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.A = s
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:opens" && n.Name().Local() == "f":
+				particle = 1
+				s, ok := decodeNilBesideEndFNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.F = s
+				continue
+			case depth == 1:
+				s, ok := decodeSkipFreeOpenContent(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
 	}
 	return v, nil
 }
@@ -2276,6 +2777,27 @@ func parseN(lexical []byte) (int32, error) {
 // canonicalN is the function an Emitter's EmitAppend writes for int32.
 func canonicalN(dst []byte, v int32) []byte {
 	return strconv.AppendInt(dst, int64(v), 10)
+}
+
+// parseXsiNil is the function an Emitter writes for bool.
+func parseXsiNil(lexical []byte) (bool, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	switch string(lexical) {
+	case "true", "1":
+		return true, nil
+	case "false", "0":
+		return false, nil
+	}
+	return false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:boolean, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+}
+
+// decodeXsiNil collapses the whiteSpace of a lexical, then maps it to a value
+// of type bool.
+func decodeXsiNil(lexical []byte) (bool, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseXsiNil(normalized)
+	return bool(v), err
 }
 
 // decodeOtherFreeA collapses the whiteSpace of a lexical, matches it against
@@ -2349,6 +2871,17 @@ func decodeLaxFreeOpenContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyEl
 		v := rawElement(n)
 		v.Content.Text = string(content)
 		return v, true
+	case [2]string{"urn:opens", "nn"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeNn(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
 	case [2]string{"urn:opens", "g"}:
 		content, ok := leafContent(r, n)
 		if !ok {
@@ -2398,6 +2931,17 @@ func decodeStrictFreeOpenContent(r *xmltree.Reader, n *xmltree.StartElement) (An
 		v := rawElement(n)
 		v.Content.Text = string(content)
 		return v, true
+	case [2]string{"urn:opens", "nn"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeNn(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
 	case [2]string{"urn:opens", "g"}:
 		content, ok := leafContent(r, n)
 		if !ok {
@@ -2424,27 +2968,6 @@ func decodeStrictFreeOpenContent(r *xmltree.Reader, n *xmltree.StartElement) (An
 	return zero, false
 }
 
-// parseMisfit is the function an Emitter writes for bool.
-func parseMisfit(lexical []byte) (bool, error) {
-	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
-	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
-	switch string(lexical) {
-	case "true", "1":
-		return true, nil
-	case "false", "0":
-		return false, nil
-	}
-	return false, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:boolean, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
-}
-
-// decodeMisfitN collapses the whiteSpace of a lexical, then maps it to a value
-// of type bool.
-func decodeMisfitN(lexical []byte) (bool, error) {
-	normalized := collapseWhiteSpace(lexical)
-	v, err := parseMisfit(normalized)
-	return bool(v), err
-}
-
 // decodeMisfitOpenContent decodes, from the start tag n the Reader r has just
 // read through its end tag, a child a choice's wildcard admits, held raw as
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
@@ -2453,6 +2976,17 @@ func decodeMisfitN(lexical []byte) (bool, error) {
 func decodeMisfitOpenContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool) {
 	var zero AnyElement
 	switch [2]string{n.Name().Space(), n.Name().Local()} {
+	case [2]string{"urn:opens", "nn"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeNn(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
 	case [2]string{"urn:opens", "g"}:
 		content, ok := leafContent(r, n)
 		if !ok {
@@ -2495,7 +3029,7 @@ func decodeUUnion(lexical []byte) (UUnion, error) {
 	if _, rejected := xsderr.RuleOf(err); !rejected {
 		return zero, err
 	}
-	v1, err := decodeMisfitN(lexical)
+	v1, err := decodeXsiNil(lexical)
 	if err == nil {
 		return UUnionBoolean(v1), nil
 	}
@@ -2520,13 +3054,13 @@ func decodeE(r *xmltree.Reader, n *xmltree.StartElement) (E, bool) {
 	return v, true
 }
 
-// decodeF decodes, from the start tag n the Reader r has just read through its
-// end tag, an element of type F nested in a document element, as package
-// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
-// answers ok false, and the zero F, for an element it does not decide, its
-// caller then reading r no further.
-func decodeF(r *xmltree.Reader, n *xmltree.StartElement) (F, bool) {
-	var zero, v F
+// decodeKindsF decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type KindsF nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero KindsF, for an element it does not
+// decide, its caller then reading r no further.
+func decodeKindsF(r *xmltree.Reader, n *xmltree.StartElement) (KindsF, bool) {
+	var zero, v KindsF
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
@@ -2649,13 +3183,13 @@ func decodeV(r *xmltree.Reader, n *xmltree.StartElement) (V, bool) {
 	return v, true
 }
 
-// decodeT decodes, from the start tag n the Reader r has just read through its
-// end tag, an element of type T nested in a document element, as package
-// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
-// answers ok false, and the zero T, for an element it does not decide, its
-// caller then reading r no further.
-func decodeT(r *xmltree.Reader, n *xmltree.StartElement) (T, bool) {
-	var zero, v T
+// decodeNestEndT decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type NestEndT nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NestEndT, for an element it
+// does not decide, its caller then reading r no further.
+func decodeNestEndT(r *xmltree.Reader, n *xmltree.StartElement) (NestEndT, bool) {
+	var zero, v NestEndT
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
 	// particle is the index, in {particles} order, of the particle the last
@@ -2670,7 +3204,7 @@ func decodeT(r *xmltree.Reader, n *xmltree.StartElement) (T, bool) {
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
+			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
 				s, ok := decodeOtherFreeOpenContent(r, n)
 				if !ok {
 					return zero, false
@@ -2687,7 +3221,7 @@ func decodeT(r *xmltree.Reader, n *xmltree.StartElement) (T, bool) {
 				particle = 1
 			case depth == 1 && particle == 0 && n.Name().Space() == "urn:opens" && n.Name().Local() == "b":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
 				s, ok := decodeOtherFreeOpenContent(r, n)
 				if !ok {
 					return zero, false
@@ -2731,6 +3265,312 @@ func decodeT(r *xmltree.Reader, n *xmltree.StartElement) (T, bool) {
 		return zero, false
 	}
 	return v, true
+}
+
+// decodeNilNestTNillable decodes, from the start tag n the Reader r has just
+// read through its end tag, a child of a nillable element declaration, nilled
+// or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable[Free, struct{}], for
+// a child it does not decide, its caller then reading r no further.
+func decodeNilNestTNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable[Free, struct{}], bool) {
+	var zero Nillable[Free, struct{}]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v struct{}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[Free, struct{}]{Attributes: v}, true
+	}
+	s, ok := decodeFree(r, n)
+	if !ok {
+		return zero, false
+	}
+	var c Content[Free, struct{}]
+	c.Content = s
+	return c, true
+}
+
+// decodeNilNestEndT decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type NilNestEndT nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NilNestEndT, for an element
+// it does not decide, its caller then reading r no further.
+func decodeNilNestEndT(r *xmltree.Reader, n *xmltree.StartElement) (NilNestEndT, bool) {
+	var zero, v NilNestEndT
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
+		case [2]string{xsiNamespace, "type"}:
+			return zero, false
+		default:
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
+				s, ok := decodeOtherFreeOpenContent(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			case depth == 1 && len(v.OpenContent) > 0:
+				return zero, false
+			case depth == 1 && particle == -1 && admitted(n, "urn:opens", "a"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:opens" && n.Name().Local() == "a":
+				return zero, false
+			case depth == 1 && particle == 0 && admitted(n, "urn:opens", "b"):
+				particle = 1
+			case depth == 1 && particle == 0 && n.Name().Space() == "urn:opens" && n.Name().Local() == "b":
+				return zero, false
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "w"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}, {"urn:opens", "a"}, {"urn:opens", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:opens"}, n.Name().Space())):
+				s, ok := decodeOtherFreeOpenContent(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeOtherFreeA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			case 1:
+				s, err := decodeOtherFreeA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.B = &s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNilNestEndTNillable decodes, from the start tag n the Reader r has just
+// read through its end tag, a child of a nillable element declaration, nilled
+// or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable[NilNestEndT,
+// NilNestEndTAttributes], for a child it does not decide, its caller then
+// reading r no further.
+func decodeNilNestEndTNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable[NilNestEndT, NilNestEndTAttributes], bool) {
+	var zero Nillable[NilNestEndT, NilNestEndTAttributes]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v NilNestEndTAttributes
+		for _, a := range n.Attributes() {
+			switch [2]string{a.Name().Space(), a.Name().Local()} {
+			case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
+			case [2]string{xsiNamespace, "type"}:
+				return zero, false
+			default:
+				v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+			}
+		}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[NilNestEndT, NilNestEndTAttributes]{Attributes: v}, true
+	}
+	s, ok := decodeNilNestEndT(r, n)
+	if !ok {
+		return zero, false
+	}
+	var c Content[NilNestEndT, NilNestEndTAttributes]
+	c.Content = s
+	return c, true
+}
+
+// decodeNilBesideANillable decodes, from the start tag n the Reader r has just
+// read through its end tag, a child of a nillable element declaration, nilled
+// or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable[int32, struct{}],
+// for a child it does not decide, its caller then reading r no further.
+func decodeNilBesideANillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable[int32, struct{}], bool) {
+	var zero Nillable[int32, struct{}]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v struct{}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[int32, struct{}]{Attributes: v}, true
+	}
+	content, ok := characterContent(r)
+	if !ok {
+		return zero, false
+	}
+	s, err := decodeOtherFreeA(content)
+	if err != nil {
+		return zero, false
+	}
+	var c Content[int32, struct{}]
+	c.Content = s
+	return c, true
+}
+
+// decodeNilBesideF decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type NilBesideF nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NilBesideF, for an element
+// it does not decide, its caller then reading r no further.
+func decodeNilBesideF(r *xmltree.Reader, n *xmltree.StartElement) (NilBesideF, bool) {
+	var zero, v NilBesideF
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
+		case [2]string{xsiNamespace, "type"}:
+			return zero, false
+		default:
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		}
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNilBesideFNillable decodes, from the start tag n the Reader r has just
+// read through its end tag, a child of a nillable element declaration, nilled
+// or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable[NilBesideF,
+// NilBesideFAttributes], for a child it does not decide, its caller then
+// reading r no further.
+func decodeNilBesideFNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable[NilBesideF, NilBesideFAttributes], bool) {
+	var zero Nillable[NilBesideF, NilBesideFAttributes]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v NilBesideFAttributes
+		for _, a := range n.Attributes() {
+			switch [2]string{a.Name().Space(), a.Name().Local()} {
+			case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
+			case [2]string{xsiNamespace, "type"}:
+				return zero, false
+			default:
+				v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+			}
+		}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[NilBesideF, NilBesideFAttributes]{Attributes: v}, true
+	}
+	s, ok := decodeNilBesideF(r, n)
+	if !ok {
+		return zero, false
+	}
+	var c Content[NilBesideF, NilBesideFAttributes]
+	c.Content = s
+	return c, true
+}
+
+// decodeNilBesideEndF decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type NilBesideEndF nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero NilBesideEndF, for an
+// element it does not decide, its caller then reading r no further.
+func decodeNilBesideEndF(r *xmltree.Reader, n *xmltree.StartElement) (NilBesideEndF, bool) {
+	var zero, v NilBesideEndF
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
+		case [2]string{xsiNamespace, "type"}:
+			return zero, false
+		default:
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		}
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeNilBesideEndFNillable decodes, from the start tag n the Reader r has
+// just read through its end tag, a child of a nillable element declaration,
+// nilled or not, as package github.com/kud360/goxsd8/codegen's doc states under
+// "The Emitter seam". It answers ok false, and the nil Nillable[NilBesideEndF,
+// NilBesideEndFAttributes], for a child it does not decide, its caller then
+// reading r no further.
+func decodeNilBesideEndFNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable[NilBesideEndF, NilBesideEndFAttributes], bool) {
+	var zero Nillable[NilBesideEndF, NilBesideEndFAttributes]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v NilBesideEndFAttributes
+		for _, a := range n.Attributes() {
+			switch [2]string{a.Name().Space(), a.Name().Local()} {
+			case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
+			case [2]string{xsiNamespace, "type"}:
+				return zero, false
+			default:
+				v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+			}
+		}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[NilBesideEndF, NilBesideEndFAttributes]{Attributes: v}, true
+	}
+	s, ok := decodeNilBesideEndF(r, n)
+	if !ok {
+		return zero, false
+	}
+	var c Content[NilBesideEndF, NilBesideEndFAttributes]
+	c.Content = s
+	return c, true
 }
 
 // errUndecided is the error of each Decode function on a document it does
@@ -2901,7 +3741,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "nid"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:opens", "n"}, {"urn:opens", "nid"}, {"urn:opens", "nn"}, {"urn:opens", "g"}, {"urn:opens", "gm"}, {"urn:opens", "ga"}, {"urn:opens", "otherFree"}, {"urn:opens", "otherEnd"}, {"urn:opens", "skipFree"}, {"urn:opens", "skipEnd"}, {"urn:opens", "laxFree"}, {"urn:opens", "laxEnd"}, {"urn:opens", "strictFree"}, {"urn:opens", "misfit"}, {"urn:opens", "shadowed"}, {"urn:opens", "narrowed"}, {"urn:opens", "keptEnd"}, {"urn:opens", "kinds"}, {"urn:opens", "summed"}, {"urn:opens", "chosen"}, {"urn:opens", "runs"}, {"urn:opens", "trail"}, {"urn:opens", "late"}, {"urn:opens", "wide"}, {"urn:opens", "wider"}, {"urn:opens", "defined"}, {"urn:opens", "sibling"}, {"urn:opens", "named"}, {"urn:opens", "allFree"}, {"urn:opens", "allEnd"}, {"urn:opens", "nest"}, {"urn:opens", "deep"}, {"urn:opens", "nestEnd"}, {"urn:opens", "nilFree"}, {"urn:opens", "nilEnd"}, {"urn:opens", "nilNest"}, {"urn:opens", "nilNestEnd"}, {"urn:opens", "nilBeside"}, {"urn:opens", "nilBesideEnd"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)
@@ -2994,6 +3834,20 @@ func characterContent(r *xmltree.Reader) (content []byte, ok bool) {
 			return content, true
 		}
 	}
+}
+
+// isNilled reports whether an element of a declaration with {nillable} true
+// whose start tag is e is nilled (key-nilled, Structures §3.3.4.3): whether e
+// carries xsi:nil whose value, mapped as an xs:boolean's, is true. ok is false
+// where that mapping rejects the value.
+func isNilled(e *xmltree.StartElement) (nilled, ok bool) {
+	for _, a := range e.Attributes() {
+		if a.Name().Space() == xsiNamespace && a.Name().Local() == "nil" {
+			v, err := decodeXsiNil([]byte(a.Value()))
+			return v, err == nil
+		}
+	}
+	return false, true
 }
 
 // noContent reports whether the element whose start tag the Reader r has just
