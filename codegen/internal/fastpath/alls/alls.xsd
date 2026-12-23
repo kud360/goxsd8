@@ -1,0 +1,222 @@
+<?xml version="1.0"?>
+<!-- Each element declaration's content particle's term is an all (Structures
+     3.8.4.1.3 All-groups), whose children arrive in any order: three's two
+     required particles and one optional; many's, some's and any's particle a,
+     repeated 2..3, 1..unbounded and 0..unbounded beside a b. optional's and
+     optionalMany's all occurs at most once and is not emptiable, so
+     it is held as *S; emptiable's occurs at most once and is emptiable, so it
+     is spliced. grouped's is the <group ref> to AG itself, and regrouped's
+     holds one beside c; merged extends the all of BT by an all, one all of
+     both (3.4.2.3.3 clause 4.2.3.2). headed holds an <element ref> to the
+     head h of a substitution group beside b; lone and loneOptional hold a
+     ref to an abstract head whose group holds no other declaration, 1..1 and
+     0..1, which no child matches. whole's particles are of the nested type
+     NT and of xs:anyType itself, whose children no end case reads. linked
+     holds an xs:ID and an xs:IDREF child; open's type has an attribute use
+     and an {attribute wildcard}. unique's spliced and uniqueHeld's held all
+     each hold a repeated x under a unique over it, and keyHeld's held one a y
+     under a key over keyHeld itself. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:l="urn:alls"
+           targetNamespace="urn:alls" elementFormDefault="qualified">
+  <xs:element name="three">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:int"/>
+        <xs:element name="c" type="xs:string" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="many">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="3"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="some">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:string" maxOccurs="unbounded"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="any">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="optional">
+    <xs:complexType>
+      <xs:all minOccurs="0">
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="optionalMany">
+    <xs:complexType>
+      <xs:all minOccurs="0">
+        <xs:element name="a" type="xs:string" minOccurs="2" maxOccurs="3"/>
+        <xs:element name="b" type="xs:string" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="emptiable">
+    <xs:complexType>
+      <xs:all minOccurs="0">
+        <xs:element name="a" type="xs:string" minOccurs="0"/>
+        <xs:element name="b" type="xs:string" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:group name="AG">
+    <xs:all>
+      <xs:element name="a" type="xs:string"/>
+      <xs:element name="b" type="xs:string" minOccurs="0"/>
+    </xs:all>
+  </xs:group>
+  <xs:element name="grouped">
+    <xs:complexType>
+      <xs:group ref="l:AG"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="regrouped">
+    <xs:complexType>
+      <xs:all>
+        <xs:group ref="l:AG"/>
+        <xs:element name="c" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="BT">
+    <xs:all>
+      <xs:element name="a" type="xs:string"/>
+      <xs:element name="b" type="xs:string" minOccurs="0"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:element name="merged">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:extension base="l:BT">
+          <xs:all>
+            <xs:element name="c" type="xs:string"/>
+          </xs:all>
+        </xs:extension>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="h" type="xs:string"/>
+  <xs:element name="m" type="xs:string" substitutionGroup="l:h"/>
+  <xs:element name="headed">
+    <xs:complexType>
+      <xs:all>
+        <xs:element ref="l:h"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="none" type="xs:string" abstract="true"/>
+  <xs:element name="lone">
+    <xs:complexType>
+      <xs:all>
+        <xs:element ref="l:none"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="loneOptional">
+    <xs:complexType>
+      <xs:all>
+        <xs:element ref="l:none" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="NT">
+    <xs:sequence>
+      <xs:element name="x" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="whole">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="n" type="l:NT"/>
+        <xs:element name="r"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="linked">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="i" type="xs:ID"/>
+        <xs:element name="k" type="xs:IDREF"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="open">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="xs:string"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:all>
+      <xs:attribute name="u" type="xs:string"/>
+      <xs:anyAttribute processContents="skip"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="unique">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="x" type="xs:int" maxOccurs="unbounded"/>
+        <xs:element name="y" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+    <xs:unique name="uniqueU">
+      <xs:selector xpath="l:x"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+  <xs:element name="uniqueHeld">
+    <xs:complexType>
+      <xs:all minOccurs="0">
+        <xs:element name="x" type="xs:int" maxOccurs="unbounded"/>
+        <xs:element name="y" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+    <xs:unique name="uniqueHeldU">
+      <xs:selector xpath="l:x"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+  <xs:element name="keyHeld">
+    <xs:complexType>
+      <xs:all minOccurs="0">
+        <xs:element name="x" type="xs:int" minOccurs="0"/>
+        <xs:element name="y" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+    <xs:key name="keyHeldK">
+      <xs:selector xpath="."/>
+      <xs:field xpath="l:y"/>
+    </xs:key>
+  </xs:element>
+  <!-- runs holds, beside b, a child f of the nested type FL, whose content
+       sequence occurs exactly twice over the repeated x and is flattened. -->
+  <xs:complexType name="FL">
+    <xs:sequence minOccurs="2" maxOccurs="2">
+      <xs:element name="x" type="xs:string" maxOccurs="2"/>
+      <xs:element name="y" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="runs">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="f" type="l:FL"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
