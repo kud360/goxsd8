@@ -251,6 +251,20 @@ var wrapperRows = []contentRow{
 	{`<z/><z/>`, "cvc-complex-content"},
 }
 
+// anonymousRows are refAnonymous' and contentAnonymous' contents, AG's,
+// sequence(c), c of the anonymous type sequence(b, e?), e of the anonymous
+// type of empty content whose attribute k is required.
+var anonymousRows = []contentRow{
+	{`<c><b>true</b></c>`, ""},
+	{`<c><b>0</b><e k="7"/></c>`, ""},
+	{``, "cvc-complex-content"},
+	{`<c/>`, "cvc-complex-content"},
+	{`<c><b>1</b><b>1</b></c>`, "cvc-complex-content"},
+	{`<c><b>x</b></c>`, "cvc-type"},
+	{`<c><b>1</b><e/></c>`, "cvc-complex-type"},
+	{`<c><b>1</b><e k="7">t</e></c>`, "cvc-complex-type"},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -336,6 +350,8 @@ var entries = []entry{
 	entryOf("nestedChoice", DecodeNestedChoice, nestedChoiceRows, codec.WithBranches[CT](CTB{}, CTC{})),
 	entryOf("wrapper", DecodeWrapper, wrapperRows),
 	entryOf("appendedRef", DecodeAppendedRef, appendedRows),
+	entryOf("refAnonymous", DecodeRefAnonymous, anonymousRows),
+	entryOf("contentAnonymous", DecodeContentAnonymous, anonymousRows),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

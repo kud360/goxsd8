@@ -3811,6 +3811,78 @@ func DecodeHbf(data []byte) (Hbf, error) {
 	return v, nil
 }
 
+// DecodeNha is generated from element {urn:uniques}nha declared at uniques.xsd:922:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNha(data []byte) (Nha, error) {
+	var zero, v Nha
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:uniques", "nha"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:uniques", "n"):
+				particle = 0
+				s, ok := decodeN(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.N = append(v.N, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	// unique0 holds the key-sequence of each member of the qualified node set of
+	// the unique {urn:uniques}nhaU read so far: a second member of one leaves the
+	// document undecided (cvc-identity-constraint clause 4.1).
+	unique0 := map[int32]bool{}
+	for _, t1 := range v.N {
+		// A second node a {fields} member of the unique {urn:uniques}nhaU selects at
+		// one element leaves the document undecided (cvc-identity-constraint clause 3).
+		found0 := false
+		var m0 int32
+		for _, f1 := range t1.Sequence {
+			if found0 {
+				return zero, errUndecided
+			}
+			found0 = true
+			m0 = int32(f1.C)
+		}
+		if found0 {
+			k := m0
+			if unique0[k] {
+				return zero, errUndecided
+			}
+			unique0[k] = true
+		}
+	}
+	return v, nil
+}
+
 // parseItemT is the function an Emitter writes for string.
 func parseItemT(lexical []byte) (string, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
@@ -5052,6 +5124,69 @@ func decodeSlicedInT(r *xmltree.Reader, n *xmltree.StartElement) (SlicedInT, boo
 	if particle != 0 {
 		return zero, false
 	}
+	return v, true
+}
+
+// decodeN decodes, from the start tag n the Reader r has just read through its
+// end tag, an element of type N nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero N, for an element it does not decide, its
+// caller then reading r no further.
+func decodeN(r *xmltree.Reader, n *xmltree.StartElement) (N, bool) {
+	var zero, v N
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence NSequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:uniques", "c"):
+				particle = 0
+			case depth == 1 && particle >= 0 && admitted(n, "urn:uniques", "c"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = NSequence{}
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIntTN(content)
+				if err != nil {
+					return zero, false
+				}
+				occurrence.C = s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	v.Sequence = append(v.Sequence, occurrence)
 	return v, true
 }
 

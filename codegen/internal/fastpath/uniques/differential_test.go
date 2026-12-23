@@ -808,6 +808,18 @@ var hbfRows = []contentRow{
 // hbfValid and hbfInvalid are hbfRows' valid and invalid contents.
 const hbfValid, hbfInvalid = 2, 1
 
+// nhaRows are nha's contents, n*, each of an anonymous type of slicedT's
+// sequence{1,unbounded}(c), c of xs:int, under the unique nhaU over u:n and u:c.
+var nhaRows = []contentRow{
+	{`<n><c>1</c></n><n><c>2</c></n>`, ""},
+	// A c in each of two occurrences of one n (clause 3).
+	{`<n><c>1</c><c>2</c></n>`, "cvc-identity-constraint"},
+	{`<n><c>1</c></n><n><c>1</c></n>`, "cvc-identity-constraint"},
+}
+
+// nhaValid and nhaInvalid are nhaRows' valid and invalid contents.
+const nhaValid, nhaInvalid = 1, 2
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -924,6 +936,7 @@ var entries = []entry{
 	entryOf("hkr", DecodeHkr, hkrRows, hkrValid, hkrInvalid),
 	entryOf("hkshort", DecodeHkshort, hkshortRows, hkshortValid, hkshortInvalid),
 	entryOf("hbf", DecodeHbf, hbfRows, hbfValid, hbfInvalid),
+	entryOf("nha", DecodeNha, nhaRows, nhaValid, nhaInvalid),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
