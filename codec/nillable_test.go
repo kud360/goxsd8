@@ -243,6 +243,9 @@ func TestDecodeNillable(t *testing.T) {
 		{"a choice's alternative, nilled", nilAltSchema, `<s:a xsi:nil="true"/>`,
 			into[struct{ Choice nilPick }](nilArms[string, struct{}](), WithBranches[nilPick](nilPickA{}, nilPickB{})),
 			struct{ Choice nilPick }{Choice: nilPickA{A: nilled[string, struct{}]{}}}},
+		{"a choice's alternative, nilled, holding an empty CDATA section", nilAltSchema, `<s:a xsi:nil="true"><![CDATA[]]></s:a>`,
+			into[struct{ Choice nilPick }](nilArms[string, struct{}](), WithBranches[nilPick](nilPickA{}, nilPickB{})),
+			struct{ Choice nilPick }{Choice: nilPickA{A: nilled[string, struct{}]{}}}},
 		{"a choice's alternative, not nilled", nilAltSchema, `<s:a>v</s:a>`,
 			into[struct{ Choice nilPick }](nilArms[string, struct{}](), WithBranches[nilPick](nilPickA{}, nilPickB{})),
 			struct{ Choice nilPick }{Choice: nilPickA{A: content[string, struct{}]{Content: "v"}}}},
@@ -339,6 +342,11 @@ func TestDecodeNillableRoot(t *testing.T) {
 		{"simple, not nilled", nilRootSimpleSchema, "", "5", into[nillable[nilRootSimple, struct{}]](nilArms[nilRootSimple, struct{}]()),
 			nillable[nilRootSimple, struct{}](content[nilRootSimple, struct{}]{Content: 5})},
 		{"simple, nilled", nilRootSimpleSchema, ` xsi:nil="true"`, "", into[nillable[nilRootSimple, struct{}]](nilArms[nilRootSimple, struct{}]()),
+			nillable[nilRootSimple, struct{}](nilled[nilRootSimple, struct{}]{})},
+		// An empty CDATA section is no character child (clause 3.2.3.1):
+		// reading its token as one fails this row and
+		// TestDecodeNillable's.
+		{"simple, nilled, holding an empty CDATA section and a comment", nilRootSimpleSchema, ` xsi:nil="true"`, "<![CDATA[]]><!--c-->", into[nillable[nilRootSimple, struct{}]](nilArms[nilRootSimple, struct{}]()),
 			nillable[nilRootSimple, struct{}](nilled[nilRootSimple, struct{}]{})},
 		{"complex, not nilled", nilRootComplexSchema, ` xsi:nil="false"`, "<s:a>x</s:a>",
 			into[nillable[nilRootComplex, nilRootComplexAttributes]](nilArms[nilRootComplex, nilRootComplexAttributes]()),
