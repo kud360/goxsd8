@@ -99,14 +99,16 @@ const (
 	WildcardParticleOccurs
 	WildcardAttributeUses
 	WildcardAttributeWildcard
-	WildcardNoMatcher
 	WildcardNoMatch
+	WildcardNoMatcher
+	MatchID
 	MatchIDREF
 	MatchENTITY
 	MatchScoped
 	ElementOnlyHeldChoice
 	ElementOnlyHeldID
 	ElementOnlyHeldIDREF
+	AlternativeNoMatch
 	NestedValueID
 	NestedValueIDREF
 	NestedContentAll
@@ -144,7 +146,7 @@ const (
 	UnionUseID
 	UnionUseIDREF
 	UnionUseENTITY
-	TermWildcard
+	TermSequenceWildcard
 	TermModelGroup
 	RefSealed
 	TermGroupRef
@@ -228,7 +230,7 @@ var labels = [...]string{
 	UniqueNestedChoiceType:      "site: a nested type's choice content",
 	UniqueNestedChoice:          "site: a content sequence's nested choice",
 	UniqueChoice:                "site: a choice's content",
-	UniqueWildcard:              "wildcardSite: a wildcard wrapper's content",
+	UniqueWildcard:              "wildcardSite: a child a wildcard admits",
 	DigitsValues:                "digitsOf: a {value} other than one lexical",
 	DigitsUnparsed:              "digitsOf: a {value} that does not parse as an int32",
 	DigitsNegative:              "digitsOf: a negative {value}",
@@ -303,14 +305,16 @@ var labels = [...]string{
 	WildcardParticleOccurs:      "wildcardContentOf: a wildcard particle not occurring exactly once",
 	WildcardAttributeUses:       "wildcardContentOf: an attribute use",
 	WildcardAttributeWildcard:   "wildcardContentOf: an {attribute wildcard}",
-	WildcardNoMatcher:           "wildcardContentOf: no content matcher",
 	WildcardNoMatch:             "wildcardContentOf: a strict or lax wildcard with no match",
+	WildcardNoMatcher:           "attributesTo: no content matcher",
+	MatchID:                     "matchContentOf: a choice alternative's match of role xs:ID",
 	MatchIDREF:                  "matchContentOf: a match of role xs:IDREF",
 	MatchENTITY:                 "matchContentOf: a match of role xs:ENTITY",
 	MatchScoped:                 "matchContentOf: a match over xs:QName or xs:NOTATION",
 	ElementOnlyHeldChoice:       "elementOnlyOf: a held sequence's nested choice",
 	ElementOnlyHeldID:           "elementOnlyOf: a held sequence's child of role xs:ID",
 	ElementOnlyHeldIDREF:        "elementOnlyOf: a held sequence's child of role xs:IDREF",
+	AlternativeNoMatch:          "wildcardChildOf: a choice alternative's strict or lax wildcard with no match",
 	NestedValueID:               "nestedChildOf: simple content of role xs:ID",
 	NestedValueIDREF:            "nestedChildOf: simple content of role xs:IDREF",
 	NestedContentAll:            "nestedChildOf: a content particle whose term is an all",
@@ -348,7 +352,7 @@ var labels = [...]string{
 	UnionUseID:                  "useMappingOf: an attribute use of a union of a basic member of role xs:ID",
 	UnionUseIDREF:               "useMappingOf: an attribute use of a union of a basic member of role xs:IDREF",
 	UnionUseENTITY:              "useMappingOf: an attribute use of a union of a basic member of role xs:ENTITY",
-	TermWildcard:                "particleDeclaration: an inline wildcard term",
+	TermSequenceWildcard:        "particleDeclaration: a wildcard at a content sequence's position, or an alternative of a choice inside one",
 	TermModelGroup:              "particleDeclaration: an inline model group term",
 	RefSealed:                   "particleDeclaration: an <element ref> whose type is a sealed interface",
 	TermGroupRef:                "particleDeclaration: a <group ref> term",

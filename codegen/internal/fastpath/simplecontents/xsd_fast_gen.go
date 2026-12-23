@@ -16,7 +16,7 @@ import (
 	"unicode/utf8"
 )
 
-// DecodeSize is generated from element {urn:simplecontents}size declared at simplecontents.xsd:40:3.
+// DecodeSize is generated from element {urn:simplecontents}size declared at simplecontents.xsd:42:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -82,7 +82,7 @@ func DecodeSize(data []byte) (Size, error) {
 	return v, nil
 }
 
-// DecodeCapped is generated from element {urn:simplecontents}capped declared at simplecontents.xsd:41:3.
+// DecodeCapped is generated from element {urn:simplecontents}capped declared at simplecontents.xsd:43:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -148,7 +148,7 @@ func DecodeCapped(data []byte) (Capped, error) {
 	return v, nil
 }
 
-// DecodeBoth is generated from element {urn:simplecontents}both declared at simplecontents.xsd:50:3.
+// DecodeBoth is generated from element {urn:simplecontents}both declared at simplecontents.xsd:52:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -208,7 +208,7 @@ func DecodeBoth(data []byte) (Both, error) {
 	return v, nil
 }
 
-// DecodeStr is generated from element {urn:simplecontents}str declared at simplecontents.xsd:59:3.
+// DecodeStr is generated from element {urn:simplecontents}str declared at simplecontents.xsd:61:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -251,7 +251,7 @@ func DecodeStr(data []byte) (Str, error) {
 	return v, nil
 }
 
-// DecodeTok is generated from element {urn:simplecontents}tok declared at simplecontents.xsd:66:3.
+// DecodeTok is generated from element {urn:simplecontents}tok declared at simplecontents.xsd:68:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -294,7 +294,7 @@ func DecodeTok(data []byte) (Tok, error) {
 	return v, nil
 }
 
-// DecodeAny is generated from element {urn:simplecontents}any declared at simplecontents.xsd:73:3.
+// DecodeAny is generated from element {urn:simplecontents}any declared at simplecontents.xsd:75:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -337,7 +337,7 @@ func DecodeAny(data []byte) (Any, error) {
 	return v, nil
 }
 
-// DecodeName is generated from element {urn:simplecontents}name declared at simplecontents.xsd:80:3.
+// DecodeName is generated from element {urn:simplecontents}name declared at simplecontents.xsd:82:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -383,7 +383,7 @@ func DecodeName(data []byte) (Name, error) {
 	return v, nil
 }
 
-// DecodeExact is generated from element {urn:simplecontents}exact declared at simplecontents.xsd:87:3.
+// DecodeExact is generated from element {urn:simplecontents}exact declared at simplecontents.xsd:89:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -426,7 +426,7 @@ func DecodeExact(data []byte) (Exact, error) {
 	return v, nil
 }
 
-// DecodeEnt is generated from element {urn:simplecontents}ent declared at simplecontents.xsd:94:3.
+// DecodeEnt is generated from element {urn:simplecontents}ent declared at simplecontents.xsd:96:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -472,7 +472,7 @@ func DecodeEnt(data []byte) (Ent, error) {
 	return v, nil
 }
 
-// DecodeIds is generated from element {urn:simplecontents}ids declared at simplecontents.xsd:101:3.
+// DecodeIds is generated from element {urn:simplecontents}ids declared at simplecontents.xsd:103:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -538,7 +538,7 @@ func DecodeIds(data []byte) (Ids, error) {
 	return v, nil
 }
 
-// DecodeOpen is generated from element {urn:simplecontents}open declared at simplecontents.xsd:111:3.
+// DecodeOpen is generated from element {urn:simplecontents}open declared at simplecontents.xsd:113:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -599,7 +599,7 @@ func DecodeOpen(data []byte) (Open, error) {
 	return v, nil
 }
 
-// DecodeOuter is generated from element {urn:simplecontents}outer declared at simplecontents.xsd:122:3.
+// DecodeOuter is generated from element {urn:simplecontents}outer declared at simplecontents.xsd:124:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -714,7 +714,7 @@ func DecodeOuter(data []byte) (Outer, error) {
 	return v, nil
 }
 
-// DecodeDeep is generated from element {urn:simplecontents}deep declared at simplecontents.xsd:185:3.
+// DecodeDeep is generated from element {urn:simplecontents}deep declared at simplecontents.xsd:187:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -741,7 +741,7 @@ func DecodeDeep(data []byte) (Deep, error) {
 			case depth == 0 && admitted(n, "urn:simplecontents", "deep"):
 			case depth == 1 && particle == -1 && admitted(n, "urn:simplecontents", "n"):
 				particle = 0
-				s, ok := decodeN(r, n)
+				s, ok := decodeDeepN(r, n)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -765,7 +765,7 @@ func DecodeDeep(data []byte) (Deep, error) {
 	return v, nil
 }
 
-// DecodePick is generated from element {urn:simplecontents}pick declared at simplecontents.xsd:205:3.
+// DecodePick is generated from element {urn:simplecontents}pick declared at simplecontents.xsd:207:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -833,7 +833,110 @@ func DecodePick(data []byte) (Pick, error) {
 	return v, nil
 }
 
-// DecodeH is generated from element {urn:simplecontents}h declared at simplecontents.xsd:213:3.
+// DecodeWide is generated from element {urn:simplecontents}wide declared at simplecontents.xsd:215:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeWide(data []byte) (Wide, error) {
+	var zero, v Wide
+	// bI holds the branch struct of the alternative at index I.
+	var b0 WideChoiceAny
+	var b1 WideChoiceA
+	var b2 WideChoiceN
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the alternative the
+	// children matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:simplecontents", "wide"):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:simplecontents", "size"}, {"urn:simplecontents", "capped"}, {"urn:simplecontents", "both"}, {"urn:simplecontents", "str"}, {"urn:simplecontents", "tok"}, {"urn:simplecontents", "any"}, {"urn:simplecontents", "name"}, {"urn:simplecontents", "exact"}, {"urn:simplecontents", "ent"}, {"urn:simplecontents", "ids"}, {"urn:simplecontents", "open"}, {"urn:simplecontents", "outer"}, {"urn:simplecontents", "deep"}, {"urn:simplecontents", "pick"}, {"urn:simplecontents", "wide"}, {"urn:simplecontents", "h"}, {"urn:simplecontents", "m"}, {"urn:simplecontents", "group"}, {"urn:simplecontents", "vals"}, {"urn:simplecontents", "opt"}, {"urn:simplecontents", "link"}, {"urn:simplecontents", "twin"}, {"urn:simplecontents", "rep"}, {"urn:simplecontents", "held"}, {"urn:simplecontents", "short"}, {"urn:simplecontents", "self"}, {"urn:simplecontents", "tags"}, {"urn:simplecontents", "some"}, {"urn:simplecontents", "a"}, {"urn:simplecontents", "n"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:simplecontents"}, n.Name().Space())):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				}
+				particle = 0
+				s, ok := decodeWideAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				b0.Any = s
+				continue
+			case depth == 1 && admitted(n, "urn:simplecontents", "a", [2]string{"", "cur"}, [2]string{"", "unit"}):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				}
+				particle = 1
+				s, ok := decodeSizeT(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				b1.A = s
+				continue
+			case depth == 1 && admitted(n, "urn:simplecontents", "n"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				}
+				particle = 2
+				s, ok := decodeWideN(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				b2.N = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 0:
+		v.Choice = append(v.Choice, b0)
+	case 1:
+		v.Choice = append(v.Choice, b1)
+	case 2:
+		v.Choice = append(v.Choice, b2)
+	}
+	return v, nil
+}
+
+// DecodeH is generated from element {urn:simplecontents}h declared at simplecontents.xsd:231:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -876,7 +979,7 @@ func DecodeH(data []byte) (H, error) {
 	return v, nil
 }
 
-// DecodeM is generated from element {urn:simplecontents}m declared at simplecontents.xsd:214:3.
+// DecodeM is generated from element {urn:simplecontents}m declared at simplecontents.xsd:232:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -929,7 +1032,7 @@ func DecodeM(data []byte) (M, error) {
 	return v, nil
 }
 
-// DecodeGroup is generated from element {urn:simplecontents}group declared at simplecontents.xsd:223:3.
+// DecodeGroup is generated from element {urn:simplecontents}group declared at simplecontents.xsd:241:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -992,7 +1095,7 @@ func DecodeGroup(data []byte) (Group, error) {
 	return v, nil
 }
 
-// DecodeVals is generated from element {urn:simplecontents}vals declared at simplecontents.xsd:231:3.
+// DecodeVals is generated from element {urn:simplecontents}vals declared at simplecontents.xsd:249:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1051,7 +1154,7 @@ func DecodeVals(data []byte) (Vals, error) {
 	return v, nil
 }
 
-// DecodeOpt is generated from element {urn:simplecontents}opt declared at simplecontents.xsd:242:3.
+// DecodeOpt is generated from element {urn:simplecontents}opt declared at simplecontents.xsd:260:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1119,7 +1222,7 @@ func DecodeOpt(data []byte) (Opt, error) {
 	return v, nil
 }
 
-// DecodeLink is generated from element {urn:simplecontents}link declared at simplecontents.xsd:259:3.
+// DecodeLink is generated from element {urn:simplecontents}link declared at simplecontents.xsd:277:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1199,7 +1302,7 @@ func DecodeLink(data []byte) (Link, error) {
 	return v, nil
 }
 
-// DecodeTwin is generated from element {urn:simplecontents}twin declared at simplecontents.xsd:283:3.
+// DecodeTwin is generated from element {urn:simplecontents}twin declared at simplecontents.xsd:301:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1284,7 +1387,7 @@ func DecodeTwin(data []byte) (Twin, error) {
 	return v, nil
 }
 
-// DecodeRep is generated from element {urn:simplecontents}rep declared at simplecontents.xsd:301:3.
+// DecodeRep is generated from element {urn:simplecontents}rep declared at simplecontents.xsd:319:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1360,7 +1463,7 @@ func DecodeRep(data []byte) (Rep, error) {
 	return v, nil
 }
 
-// DecodeHeld is generated from element {urn:simplecontents}held declared at simplecontents.xsd:318:3.
+// DecodeHeld is generated from element {urn:simplecontents}held declared at simplecontents.xsd:336:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1453,7 +1556,7 @@ func DecodeHeld(data []byte) (Held, error) {
 	return v, nil
 }
 
-// DecodeShort is generated from element {urn:simplecontents}short declared at simplecontents.xsd:330:3.
+// DecodeShort is generated from element {urn:simplecontents}short declared at simplecontents.xsd:348:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1517,7 +1620,7 @@ func DecodeShort(data []byte) (Short, error) {
 	return v, nil
 }
 
-// DecodeSelf is generated from element {urn:simplecontents}self declared at simplecontents.xsd:348:3.
+// DecodeSelf is generated from element {urn:simplecontents}self declared at simplecontents.xsd:366:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1581,7 +1684,7 @@ func DecodeSelf(data []byte) (Self, error) {
 	return v, nil
 }
 
-// DecodeTags is generated from element {urn:simplecontents}tags declared at simplecontents.xsd:358:3.
+// DecodeTags is generated from element {urn:simplecontents}tags declared at simplecontents.xsd:376:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1645,7 +1748,7 @@ func DecodeTags(data []byte) (Tags, error) {
 	return v, nil
 }
 
-// DecodeSome is generated from element {urn:simplecontents}some declared at simplecontents.xsd:377:3.
+// DecodeSome is generated from element {urn:simplecontents}some declared at simplecontents.xsd:395:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2505,13 +2608,13 @@ func decodeND(r *xmltree.Reader, n *xmltree.StartElement) (ND, bool) {
 	}
 }
 
-// decodeN decodes, from the start tag n the Reader r has just read through its
-// end tag, an element of type N nested in a document element, as package
-// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
-// answers ok false, and the zero N, for an element it does not decide, its
-// caller then reading r no further.
-func decodeN(r *xmltree.Reader, n *xmltree.StartElement) (N, bool) {
-	var zero, v N
+// decodeDeepN decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type DeepN nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero DeepN, for an element it does not
+// decide, its caller then reading r no further.
+func decodeDeepN(r *xmltree.Reader, n *xmltree.StartElement) (DeepN, bool) {
+	var zero, v DeepN
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
 	// particle is the index, in {particles} order, of the particle the last
@@ -2554,6 +2657,96 @@ func decodeN(r *xmltree.Reader, n *xmltree.StartElement) (N, bool) {
 	}
 	if particle < 0 {
 		return zero, false
+	}
+	return v, true
+}
+
+// decodeWideAny decodes, from the start tag n the Reader r has just read
+// through its end tag, a child a choice's wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
+func decodeWideAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool) {
+	var zero AnyElement
+	content, ok := rawContent(r, n)
+	if !ok {
+		return zero, false
+	}
+	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
+}
+
+// decodeWideNAny decodes, from the start tag n the Reader r has just read
+// through its end tag, a child a choice's wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
+func decodeWideNAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool) {
+	var zero AnyElement
+	content, ok := rawSkipped(r, n)
+	if !ok {
+		return zero, false
+	}
+	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
+}
+
+// decodeWideN decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type WideN nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero WideN, for an element it does not
+// decide, its caller then reading r no further.
+func decodeWideN(r *xmltree.Reader, n *xmltree.StartElement) (WideN, bool) {
+	var zero, v WideN
+	// bI holds the branch struct of the alternative at index I.
+	var b0 WideNAny
+	var b1 WideNV
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the alternative the
+	// children matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:simplecontents", "v"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 0
+				s, ok := decodeWideNAny(r, n)
+				if !ok {
+					return zero, false
+				}
+				b0.Any = s
+				continue
+			case depth == 1 && particle == -1 && admitted(n, "urn:simplecontents", "v"):
+				particle = 1
+				s, ok := decodeIntT(r, n)
+				if !ok {
+					return zero, false
+				}
+				b1.V = s
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 0:
+		v = b0
+	case 1:
+		v = b1
 	}
 	return v, true
 }
@@ -2944,6 +3137,126 @@ func whiteSpaceOnly(data string) bool {
 		}
 	}
 	return true
+}
+
+// rawElement returns the AnyElement holding the start tag n raw, as codec.Decode
+// holds a wildcard's child and package github.com/kud360/goxsd8/codegen's doc
+// states under "xs:anyType": its expanded name, attributes and in-scope
+// namespace bindings, its Text and Children left empty.
+func rawElement(n *xmltree.StartElement) AnyElement {
+	e := AnyElement{Space: n.Name().Space(), Local: n.Name().Local()}
+	for _, a := range n.Attributes() {
+		e.Content.Attributes = append(e.Content.Attributes, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+	}
+	if space, _ := n.LookupPrefix(""); space != "" {
+		e.Content.Namespaces = append(e.Content.Namespaces, AnyNamespace{Space: space})
+	}
+	for _, b := range n.InScopePrefixes() {
+		if b.Prefix() == "xml" {
+			continue
+		}
+		e.Content.Namespaces = append(e.Content.Namespaces, AnyNamespace{Prefix: b.Prefix(), Space: b.URI()})
+	}
+	return e
+}
+
+// rawContent returns, from the start tag n the Reader r has just read through
+// its end tag, the AnyType holding n's content raw, as codec.Decode holds the
+// content of an element of type xs:anyType and package
+// github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
+// Attributes and Namespaces rawElement holds, Text, the character data
+// before the first child, and one AnyChild per child, its Element holding the
+// child's expanded name and its content as rawContent holds n's, and its Tail
+// the character data after it, before the next child or n's end tag, each
+// adjacent run of character data joined. It answers ok false, and the zero
+// AnyType, where n or an element in it carries an attribute in the XML Schema
+// Instance namespace but xsi:schemaLocation and xsi:noNamespaceSchemaLocation,
+// or one a top-level attribute declaration names, where an element in n has
+// the expanded name of a top-level element declaration, its governing one
+// (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
+// doc, under "# The Emitter seam", does not hold raw, and where r faults, its
+// caller then reading r no further.
+func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
+	var zero AnyType
+	for _, a := range n.Attributes() {
+		name := [2]string{a.Name().Space(), a.Name().Local()}
+		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" {
+			return zero, false
+		}
+	}
+	v := rawElement(n).Content
+	// text gathers the character data due at tail: v's Text, then the last
+	// child's Tail.
+	var text []byte
+	tail := &v.Text
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.CharData:
+			text = append(text, t.Data()...)
+		case *xmltree.StartElement:
+			if slices.Contains([][2]string{{"urn:simplecontents", "size"}, {"urn:simplecontents", "capped"}, {"urn:simplecontents", "both"}, {"urn:simplecontents", "str"}, {"urn:simplecontents", "tok"}, {"urn:simplecontents", "any"}, {"urn:simplecontents", "name"}, {"urn:simplecontents", "exact"}, {"urn:simplecontents", "ent"}, {"urn:simplecontents", "ids"}, {"urn:simplecontents", "open"}, {"urn:simplecontents", "outer"}, {"urn:simplecontents", "deep"}, {"urn:simplecontents", "pick"}, {"urn:simplecontents", "wide"}, {"urn:simplecontents", "h"}, {"urn:simplecontents", "m"}, {"urn:simplecontents", "group"}, {"urn:simplecontents", "vals"}, {"urn:simplecontents", "opt"}, {"urn:simplecontents", "link"}, {"urn:simplecontents", "twin"}, {"urn:simplecontents", "rep"}, {"urn:simplecontents", "held"}, {"urn:simplecontents", "short"}, {"urn:simplecontents", "self"}, {"urn:simplecontents", "tags"}, {"urn:simplecontents", "some"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+				return zero, false
+			}
+			*tail = string(text)
+			text = text[:0]
+			c, ok := rawContent(r, t)
+			if !ok {
+				return zero, false
+			}
+			v.Children = append(v.Children, AnyChild{Element: AnyElement{Space: t.Name().Space(), Local: t.Name().Local(), Content: c}})
+			tail = &v.Children[len(v.Children)-1].Tail
+		case *xmltree.EndElement:
+			*tail = string(text)
+			return v, true
+		}
+	}
+}
+
+// rawSkipped returns, from the start tag n the Reader r has just read through
+// its end tag, the AnyType holding n's content raw, as codec.Decode holds the
+// content of an element of type xs:anyType and package
+// github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
+// Attributes and Namespaces rawElement holds, Text, the character data
+// before the first child, and one AnyChild per child, its Element holding the
+// child's expanded name and its content as rawSkipped holds n's, and its Tail
+// the character data after it, before the next child or n's end tag, each
+// adjacent run of character data joined. It answers ok false, and the zero
+// AnyType, where r faults, its caller then reading r no further. It tests no
+// attribute and no expanded name: a skip wildcard's child and each element in
+// it are not assessed (cvc-assess-elt clause 2).
+func rawSkipped(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
+	var zero AnyType
+	v := rawElement(n).Content
+	// text gathers the character data due at tail: v's Text, then the last
+	// child's Tail.
+	var text []byte
+	tail := &v.Text
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.CharData:
+			text = append(text, t.Data()...)
+		case *xmltree.StartElement:
+			*tail = string(text)
+			text = text[:0]
+			c, ok := rawSkipped(r, t)
+			if !ok {
+				return zero, false
+			}
+			v.Children = append(v.Children, AnyChild{Element: AnyElement{Space: t.Name().Space(), Local: t.Name().Local(), Content: c}})
+			tail = &v.Children[len(v.Children)-1].Tail
+		case *xmltree.EndElement:
+			*tail = string(text)
+			return v, true
+		}
+	}
 }
 
 // precisionDecimalOf returns v, a value an Emitter's function maps a lexical of

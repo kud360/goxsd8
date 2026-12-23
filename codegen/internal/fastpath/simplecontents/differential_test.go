@@ -194,6 +194,17 @@ var pickRows = []documentRow{
 	{``, `<c>x</c>`, "cvc-complex-type"},
 }
 
+// wideRows are wide's documents, choice(any, a, n)+, n of choice(any, v), a and
+// v of simple content each behind a wildcard, wide's lax and of ##other and
+// n's skip: the v of x fails under wildcardChild.admits taking every name.
+var wideRows = []documentRow{
+	{``, a7 + `<o:z o:k="1">x<o:y/></o:z><n><v> 1 </v></n><n><h k="2">x</h></n><n><o:v>x</o:v></n>`, ""},
+	{``, `<a cur="e">x</a>`, "cvc-complex-type"},
+	{``, `<n><v>x</v></n>`, "cvc-complex-type"},
+	{``, `<n><v>1<v/></v></n>`, "cvc-complex-type"},
+	{``, `<v>1</v>`, "cvc-complex-content"},
+}
+
 // rootRows are h's and self's documents, xs:int alone.
 var rootRows = []documentRow{
 	{``, `1`, ""},
@@ -364,6 +375,7 @@ var entries = []entry{
 	entryOf("outer", DecodeOuter, outerRows, arms),
 	entryOf("deep", DecodeDeep, deepRows),
 	entryOf("pick", DecodePick, pickRows, codec.WithBranches[Pick](PickA{}, PickC{})),
+	entryOf("wide", DecodeWide, wideRows, codec.WithBranches[WideChoice](WideChoiceAny{}, WideChoiceA{}, WideChoiceN{}), codec.WithBranches[WideN](WideNAny{}, WideNV{})),
 	entryOf("h", DecodeH, rootRows),
 	entryOf("m", DecodeM, mRows),
 	entryOf("group", DecodeGroup, groupRows, groupBranches),

@@ -70,7 +70,7 @@ The clusters of five or more:
 | declining condition | cases | held by |
 |---|---:|---|
 | `nestedChildOf`: an anonymous complex type of an inline declaration | 146 | **#4865**, after #4895 |
-| `particleDeclaration`: an inline wildcard term | 128 | **#4859** |
+| `particleDeclaration`: an inline wildcard term, which #4859 splits | 128 | **#4859**, a sequence position **#4911** |
 | `sequenceOf`: a content particle whose term is no inline model group | 125 | **#4870** |
 | `sequenceOf`: content other than element-only or mixed | 114 | **#4895** |
 | `atomicLeaf`: a simple type of absent {variety} (xs:anySimpleType) | 97 | **#4896** |

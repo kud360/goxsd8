@@ -1279,7 +1279,8 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 // alternative, a nested choice's alternative, a union particle's or union
 // attribute use's variant, a nested type's particle, choice alternative, each
 // at either level, or attribute use, a list's item, a strict wildcard wrapper's
-// atomic or list match or a lax one's atomic or list match, or an empty,
+// atomic or list match or a lax one's atomic or list match, a content choice's
+// or a nested type's choice's wildcard alternative's match, or an empty,
 // element-only, choice or nested type's {attribute wildcard}'s declared match
 // v, keeps rand, and xs:string's declaration gets no DecodeS, and the wrapper
 // no match s. Within o, an attribute use's Emit function is reached before a
@@ -1356,6 +1357,10 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		{"wildcard list match", none, w + restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("W"), decode("L")}, []string{decode("S"), "func decodeS("}},
 		{"lax wildcard matches", none, lax + b + s, both("math/rand"), []string{decode("W"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
 		{"lax wildcard list match", none, lax + restrictList("xs:boolean", "") + s, both("math/rand"), []string{decode("W"), decode("L")}, []string{decode("S"), "func decodeS("}},
+		// The wildcard alternative rows fail under the mutation of
+		// childFunctions that drops its wildcardChild arm.
+		{"wildcard alternative's matches", none, choiceDecl("", strictAny, "") + b + s, both("math/rand"), []string{decode("O"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
+		{"nested type's wildcard alternative's matches", none, nestedDecl(`<xs:choice>`+strictAny+`</xs:choice>`) + b + s, both("math/rand"), []string{decode("O"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
 		// The substitution group row fails under the mutation of childFunctions
 		// that drops its sumChild arm.
 		{"ref to substitution head, then a root", none, elementOnlyDecl("", `<xs:element ref="h"/>`, "") + s + `<xs:element name="h" type="xs:boolean"/><xs:element name="m" type="xs:boolean" substitutionGroup="h"/>`, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
@@ -1544,9 +1549,9 @@ func TestFastSpecialBackends(t *testing.T) {
 // an {attribute wildcard}, under a unique whose field selects an attribute of it; pdue is a union root with
 // an enumeration over an xs:precisionDecimal variant, pdle a list root of xs:precisionDecimal with one, and
 // pdum a unique over a repeated child of it. tw holds an element particle and, beside it, an <xs:any>,
-// declining on TermWildcard, and tm a choice of an element particle and a sequence, which is a choice's
-// alternative, declining on TermModelGroup. tzl restates xs:dateTimeStamp's explicitTimezone after its own
-// enumeration, which its {facets} then hold ahead of it. Each element from uid to uq is a union root
+// declining on TermSequenceWildcard, and tm a choice of an element particle and a sequence, which is a
+// choice's alternative, declining on TermModelGroup. tzl restates xs:dateTimeStamp's explicitTimezone after
+// its own enumeration, which its {facets} then hold ahead of it. Each element from uid to uq is a union root
 // declining on its row's Condition: uid, uidr and uent a basic member of role xs:ID, xs:IDREF and xs:ENTITY,
 // each after an xs:int one but uid; ul an xs:NMTOKENS member; ua an assertion; um a member union Pos
 // restricts with a pattern; ub an enumeration over an xs:boolean variant; uf the member 1.5 of xs:int's
@@ -1616,18 +1621,21 @@ func TestFastSpecialBackends(t *testing.T) {
 // at most once, held as its bare interface; and sdu a sequence of a second c, which sequenceTerms splices and
 // which declines where particleTerms tests the names admitted ahead of it. Each of smt, sct and swt holds,
 // after c, a particle occurring exactly twice that no element declaration is the term of: smt a sequence and
-// sct a choice, each declining on SequenceNestedHeld, and swt a skip wildcard, on TermWildcard. Each element
-// from sdc on holds a choice occurring once that sequenceTerms admits as a choiceTerm: sdc's alternatives c
-// and d, after the element particle c, declining where particleTerms tests the names admitted ahead of the
+// sct a choice, each declining on SequenceNestedHeld, and swt a skip wildcard, on TermSequenceWildcard, as
+// scw does, which holds, after c, a choice occurring once with a skip wildcard alternative. Each element from
+// sdc on holds a choice occurring once that sequenceTerms admits as a choiceTerm: sdc's alternatives c and d,
+// after the element particle c, declining where particleTerms tests the names admitted ahead of the
 // alternatives; scd's d and e, before a second d, declining where sequenceTerms counts the alternatives among
 // the names ahead of d; sci's an xs:IDREF i and d, which branchesOf declines; shc's, after c, in a content
 // sequence occurring at most once, so held; snx's in the content sequence of NC, the type of its child n; and
 // unc's, after c, under a unique over c, whose site is the content's. Each element from nca on holds a child
 // n of a nested type whose content particle's term is no sequence: nca's NA an all; ncg's NG a choice whose
 // alternative c is of the nested type CC; ncr's NR and nci's NI a choice whose alternative i is an xs:IDREF
-// and an xs:ID; ncw's NW a choice beside whose alternative z sits a skip wildcard; ncm's NM a mixed choice;
-// and unt's NT a choice of two xs:boolean alternatives, after c, under a unique over c. Each element from xr
-// to xuy declines below a child of a nested type: xr's XR reaches itself directly, and xm's XM1 and XM2 reach
+// and an xs:ID; ncw's NW a choice beside whose alternative z sit a strict ##other wildcard, which no
+// top-level declaration matches, and a skip ##local one, which every declaration's name goes to, so that
+// attributesTo reading any wildcard's answer as the first one's admits ncw; ncm's NM a mixed choice; and
+// unt's NT a choice of two xs:boolean alternatives, after c, under a unique over c. Each element from xr to
+// xuy declines below a child of a nested type: xr's XR reaches itself directly, and xm's XM1 and XM2 reach
 // each other; xah's child h is of XAH, whose particle q is of XA, whose particle c is of an anonymous type, a
 // third level; and xai's and xar's child h is of an anonymous type holding a child of xs:ID and of xs:IDREF.
 // The child h of each other one is of a nested type whose one particle q is of a second one: xcc's a choice
@@ -1806,6 +1814,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="smt"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:sequence minOccurs="2" maxOccurs="2"><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sct"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice minOccurs="2" maxOccurs="2"><xs:element name="d" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:element name="swt"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:any minOccurs="2" maxOccurs="2" processContents="skip"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="scw"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="d" type="xs:boolean"/><xs:any processContents="skip"/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sdc"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="c" type="xs:boolean"/><xs:element name="d" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
   <xs:element name="scd"><xs:complexType><xs:sequence><xs:choice><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:choice><xs:element name="d" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
   <xs:element name="sci"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:choice><xs:element name="i" type="xs:IDREF"/><xs:element name="d" type="xs:boolean"/></xs:choice></xs:sequence></xs:complexType></xs:element>
@@ -1821,7 +1830,7 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="ncr"><xs:complexType><xs:sequence><xs:element name="n" type="NR"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="NI"><xs:choice><xs:element name="i" type="xs:ID"/><xs:element name="z" type="xs:boolean"/></xs:choice></xs:complexType>
   <xs:element name="nci"><xs:complexType><xs:sequence><xs:element name="n" type="NI"/></xs:sequence></xs:complexType></xs:element>
-  <xs:complexType name="NW"><xs:choice><xs:element name="z" type="xs:boolean"/><xs:any processContents="skip"/></xs:choice></xs:complexType>
+  <xs:complexType name="NW"><xs:choice><xs:element name="z" type="xs:boolean"/><xs:any namespace="##other" processContents="strict"/><xs:any namespace="##local" processContents="skip"/></xs:choice></xs:complexType>
   <xs:element name="ncw"><xs:complexType><xs:sequence><xs:element name="n" type="NW"/></xs:sequence></xs:complexType></xs:element>
   <xs:complexType name="NM" mixed="true"><xs:choice><xs:element name="z" type="xs:boolean"/><xs:element name="w" type="xs:boolean"/></xs:choice></xs:complexType>
   <xs:element name="ncm"><xs:complexType><xs:sequence><xs:element name="n" type="NM"/></xs:sequence></xs:complexType></xs:element>
@@ -1959,7 +1968,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "nsfw"}, Condition: fastdecline.UniqueFieldWildcard},
 		{Element: xsd.QName{Local: "mx"}, Condition: fastdecline.SequenceMixed},
 		{Element: xsd.QName{Local: "as"}, Condition: fastdecline.Assertions},
-		{Element: xsd.QName{Local: "tw"}, Condition: fastdecline.TermWildcard},
+		{Element: xsd.QName{Local: "tw"}, Condition: fastdecline.TermSequenceWildcard},
 		{Element: xsd.QName{Local: "tm"}, Condition: fastdecline.TermModelGroup},
 		{Element: xsd.QName{Local: "tzl"}, Condition: fastdecline.StampTimezoneAfterStage},
 		{Element: xsd.QName{Local: "uid"}, Condition: fastdecline.UnionMemberID},
@@ -2044,7 +2053,8 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "sdu"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "smt"}, Condition: fastdecline.SequenceNestedHeld},
 		{Element: xsd.QName{Local: "sct"}, Condition: fastdecline.SequenceNestedHeld},
-		{Element: xsd.QName{Local: "swt"}, Condition: fastdecline.TermWildcard},
+		{Element: xsd.QName{Local: "swt"}, Condition: fastdecline.TermSequenceWildcard},
+		{Element: xsd.QName{Local: "scw"}, Condition: fastdecline.TermSequenceWildcard},
 		{Element: xsd.QName{Local: "sdc"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "scd"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "sci"}, Condition: fastdecline.ChoiceBranchIDREF},
@@ -2055,7 +2065,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "ncg"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "ncr"}, Condition: fastdecline.ChoiceBranchIDREF},
 		{Element: xsd.QName{Local: "nci"}, Condition: fastdecline.ChoiceBranchID},
-		{Element: xsd.QName{Local: "ncw"}, Condition: fastdecline.TermWildcard},
+		{Element: xsd.QName{Local: "ncw"}, Condition: fastdecline.AlternativeNoMatch},
 		{Element: xsd.QName{Local: "ncm"}, Condition: fastdecline.ChoiceMixed},
 		{Element: xsd.QName{Local: "unt"}, Condition: fastdecline.UniqueNestedChoiceType},
 		// Building xr's or xm's type without the bound of the chain
@@ -2081,7 +2091,7 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "gre"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "gra"}, Condition: fastdecline.SequenceNotSequence},
 		{Element: xsd.QName{Local: "grn"}, Condition: fastdecline.NestedContentAll},
-		{Element: xsd.QName{Local: "grw"}, Condition: fastdecline.TermWildcard},
+		{Element: xsd.QName{Local: "grw"}, Condition: fastdecline.TermSequenceWildcard},
 		{Element: xsd.QName{Local: "gry"}, Condition: fastdecline.NestedParticleComplex},
 		{Element: xsd.QName{Local: "va"}, Condition: fastdecline.AbstractDeclaration},
 		{Element: xsd.QName{Local: "im"}, Condition: fastdecline.RootID},
@@ -3905,29 +3915,31 @@ func TestEmitFastAliasedDatatypes(t *testing.T) {
 // sentence: of a w both targets take from shared.xsd, a wrapper, a type of
 // empty, simple or element-only content with an {attribute wildcard}, a
 // sequence or a choice holding a child of a nested type T of any of the three
-// with one, or a sequence or a choice holding an element of xs:anyType itself,
-// directly, in a nested type, its held sequence's occurrence and its choice's
-// alternative among them, as a nested choice's alternative or as a member of a
-// substitution group, or such a T whose own child is of a nested type Q of
-// either kind, a's package holds DecodeW and c's, aliasing W, holds none, since
-// the raw-content structs W's field holds are a's. Beside its own y of xs:int,
-// c either declares no AnyElement and AnyAttribute or, its z of xs:anyType
-// needing them, declares its own; rendering c a DecodeW leaves the first
-// undefined and the second unassignable, and both fail the type check. c's own
-// o, whose particle is an <element ref> to shared.xsd's top of xs:anyType, gets
-// no DecodeO, since c aliases Top, while its own p, whose particle is a ref to
-// its own declaration of xs:anyType, gets its DecodeP; nor does an o whose ref
-// is to the head of shared.xsd's substitution group of an xs:anyType member,
-// since c aliases that member's branch struct. The matches of a DecodeW c does
-// not render reserve no name there, so c's staged function for its own o's
-// child q takes decodeOQ, though oQ, an xs:ID whose root fastFunction declines,
-// is W's match: reserving it gives decodeOQ2.
+// with one, a choice holding a wildcard, its own or a nested type's, or a
+// sequence or a choice holding an element of xs:anyType itself, directly, in a
+// nested type, its held sequence's occurrence and its choice's alternative
+// among them, as a nested choice's alternative or as a member of a substitution
+// group, or such a T whose own child is of a nested type Q of either kind, a's
+// package holds DecodeW and c's, aliasing W, holds none, since the raw-content
+// structs W's field holds are a's. Beside its own y of xs:int, c either
+// declares no AnyElement and AnyAttribute or, its z of xs:anyType needing them,
+// declares its own; rendering c a DecodeW leaves the first undefined and the
+// second unassignable, and both fail the type check. c's own o, whose particle
+// is an <element ref> to shared.xsd's top of xs:anyType, gets no DecodeO, since
+// c aliases Top, while its own p, whose particle is a ref to its own
+// declaration of xs:anyType, gets its DecodeP; nor does an o whose ref is to
+// the head of shared.xsd's substitution group of an xs:anyType member, since c
+// aliases that member's branch struct. The matches of a DecodeW c does not
+// render reserve no name there, so c's staged function for its own o's child q
+// takes decodeOQ, though oQ, an xs:ID whose root fastFunction declines, is W's
+// match: reserving it gives decodeOQ2.
 func TestEmitFastAliasedWildcard(t *testing.T) {
 	const q = `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`
 	const wrapper, anyAttribute = `<xs:sequence>` + strictAny + `</xs:sequence>`, `<xs:anyAttribute processContents="skip"/>`
 	const raw = "func rawElement("
 	const elementOnly = `<xs:sequence><xs:element name="e" type="xs:boolean"/></xs:sequence>`
 	const elementChoice = `<xs:choice><xs:element name="e" type="xs:boolean"/></xs:choice>`
+	const skipChoice = `<xs:choice><xs:element name="e" type="xs:boolean"/><xs:any processContents="skip"/></xs:choice>`
 	const anyChild, anyChoice = `<xs:sequence><xs:element name="e"/></xs:sequence>`, `<xs:choice><xs:element name="e"/><xs:element name="f" type="xs:int"/></xs:choice>`
 	const nestedType, anyNested = `<xs:complexType name="T"><xs:sequence><xs:element name="e" minOccurs="0"/></xs:sequence></xs:complexType>`, `<xs:sequence><xs:element name="k" type="s:T" xmlns:s="urn:s"/></xs:sequence>`
 	const heldAny = `<xs:sequence maxOccurs="unbounded"><xs:element name="e"/></xs:sequence>`
@@ -3986,6 +3998,11 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 		{"nested element-only attribute wildcard, no raw-content structs", anyNested, openContent, "", nil, []string{raw}},
 		{"nested empty attribute wildcard alternative, no raw-content structs", openChoice, openEmpty, "", nil, []string{raw}},
 		{"nested choice type attribute wildcard, no raw-content structs", anyNested, openChoiceType, "", nil, []string{raw}},
+		// The wildcard alternative rows fail under the mutation of childHolders
+		// that drops its wildcardChild arm.
+		{"wildcard alternative, no raw-content structs", skipChoice, "", "", nil, []string{raw}},
+		{"wildcard alternative, raw-content structs of its own", skipChoice, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"nested type's wildcard alternative, no raw-content structs", anyNested, `<xs:complexType name="T">` + skipChoice + `</xs:complexType>`, "", nil, []string{raw}},
 		// The second-level rows, T's particle of a nested type Q, fail under
 		// the mutation of childHolders that skips a nestedChild among a
 		// nestedContent's particles.
@@ -4095,23 +4112,29 @@ func generateShared(t *testing.T, docs []schemaDoc, roots []string) (srcs, fast 
 
 // TestEmitFastPrecisionDecimalAliased pins the package doc's "# The Emitter
 // seam" withholding of a function that fills a type imported from an earlier
-// target with a PrecisionDecimal: b takes shared.xsd's r, l, m, v, T and S from
+// target with a PrecisionDecimal: b takes shared.xsd's r, l, m, sv, T and S from
 // a and declares its own PrecisionDecimal for k, whose arms implement no
 // interface of a's. b holds neither DecodeN nor decodeN of r, a root of
 // xs:precisionDecimal, and of l, a list of it; and no DecodeN of m, whose
 // children are of T and S, of ref, of an <element ref> to r, of kid and of
-// deep, of a child of T and of a child of a type holding one, of v, of simple
+// deep, of a child of T and of a child of a type holding one, of sv, of simple
 // content extending xs:precisionDecimal, of sub, whose child is of S, of the
-// same content, and of wild, whose strict wildcard matches r. It holds DecodeN
-// and decodeN of its own k, DecodeOwn of its child and attribute of
-// xs:precisionDecimal, DecodeOf of an element of type T, whose fields b's own
-// Of declares again, DecodeNear, whose strict wildcard matches k and no
+// same content, and of wild, whose strict wildcard matches r; nor, each for a
+// strict wildcard alternative matching r, of alt, whose own choice holds it, of
+// line and two, at the first and second nested level, of sh and, through its
+// members, of sum, and of slot, in a branch of a choice its sequence holds. It
+// holds DecodeN and decodeN of its own k, DecodeOwn of its child and attribute
+// of xs:precisionDecimal, DecodeOf of an element of type T, whose fields b's
+// own Of declares again, DecodeNear, whose strict wildcard matches k and no
 // declaration of shared.xsd, DecodeVal of its own simple content extending
 // xs:precisionDecimal, and DecodeN of shared.xsd's n, of xs:int, which reaches
 // no PrecisionDecimal. Both packages type-check together, which each function
 // withheld fails where b holds it.
 func TestEmitFastPrecisionDecimalAliased(t *testing.T) {
-	const include = `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/>`
+	const (
+		include     = `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/>`
+		alternative = `<xs:choice><xs:any namespace="urn:s" processContents="strict"/><xs:element name="z" type="xs:int"/></xs:choice>`
+	)
 	of := func(name, content string) string {
 		return `<xs:element name="` + name + `" xmlns:s="urn:s"><xs:complexType>` + content + `</xs:complexType></xs:element>`
 	}
@@ -4120,7 +4143,7 @@ func TestEmitFastPrecisionDecimalAliased(t *testing.T) {
 			`<xs:element name="l"><xs:simpleType><xs:list itemType="xs:precisionDecimal"/></xs:simpleType></xs:element>` +
 			`<xs:complexType name="T"><xs:sequence><xs:element name="c" type="xs:precisionDecimal"/></xs:sequence></xs:complexType>` +
 			`<xs:element name="m"><xs:complexType><xs:sequence><xs:element name="t" type="T"/><xs:element name="s" type="S"/></xs:sequence></xs:complexType></xs:element>` +
-			`<xs:complexType name="S">` + simpleBody("xs:precisionDecimal", "") + `</xs:complexType><xs:element name="v"><xs:complexType>` + simpleBody("xs:precisionDecimal", "") + `</xs:complexType></xs:element>`},
+			`<xs:complexType name="S">` + simpleBody("xs:precisionDecimal", "") + `</xs:complexType><xs:element name="sv"><xs:complexType>` + simpleBody("xs:precisionDecimal", "") + `</xs:complexType></xs:element>`},
 		{location: "a.xsd", body: include},
 		{location: "b.xsd", body: include + `<xs:element name="k" type="xs:precisionDecimal"/>` +
 			of("own", `<xs:sequence><xs:element name="c" type="xs:precisionDecimal"/></xs:sequence><xs:attribute name="d" type="xs:precisionDecimal"/>`) +
@@ -4132,11 +4155,18 @@ func TestEmitFastPrecisionDecimalAliased(t *testing.T) {
 			`<xs:element name="of" type="s:T" xmlns:s="urn:s"/>` +
 			of("val", simpleBody("xs:precisionDecimal", "")) +
 			of("sub", `<xs:sequence><xs:element name="c" type="s:S"/></xs:sequence>`) +
-			of("wild", `<xs:sequence>`+strictAny+`</xs:sequence>`)},
+			of("wild", `<xs:sequence>`+strictAny+`</xs:sequence>`) +
+			of("alt", alternative) +
+			of("line", `<xs:sequence><xs:element name="c"><xs:complexType>`+alternative+`</xs:complexType></xs:element></xs:sequence>`) +
+			of("two", `<xs:sequence><xs:element name="c"><xs:complexType><xs:sequence><xs:element name="v" type="V"/></xs:sequence></xs:complexType></xs:element></xs:sequence>`) +
+			`<xs:element name="sh" type="V"/><xs:element name="sm" type="V" substitutionGroup="sh"/>` +
+			`<xs:complexType name="V">` + alternative + `<xs:attribute name="k" type="xs:int"/></xs:complexType>` +
+			of("sum", `<xs:sequence><xs:element ref="sh"/></xs:sequence>`) +
+			of("slot", `<xs:sequence><xs:choice><xs:element name="c" type="V"/><xs:element name="d" type="xs:int"/></xs:choice></xs:sequence>`)},
 	}, []string{"a.xsd", "b.xsd"})
-	assertLines(t, "b's file", srcs[1], []string{"type R = a.R", "type L = a.L", "type T = a.T", "type M = a.M", "type S = a.S", "type V = a.V", "type K PrecisionDecimal", "type PrecisionDecimal struct {"}, nil)
+	assertLines(t, "b's file", srcs[1], []string{"type R = a.R", "type L = a.L", "type T = a.T", "type M = a.M", "type S = a.S", "type Sv = a.Sv", "type K PrecisionDecimal", "type PrecisionDecimal struct {"}, nil)
 	var withheld []string
-	for _, n := range []string{"R", "L", "M", "Ref", "Kid", "Deep", "Wild", "V", "Sub"} {
+	for _, n := range []string{"R", "L", "M", "Ref", "Kid", "Deep", "Wild", "Sv", "Sub", "Alt", "Line", "Two", "Sh", "Sum", "Slot"} {
 		withheld = append(withheld, "func Decode"+n+"(", "func decode"+n+"(")
 	}
 	assertLines(t, "b's fast file", fast[1], []string{
@@ -4163,29 +4193,32 @@ func TestEmitFastImports(t *testing.T) {
 
 // TestEmitFastWildcard pins the wildcardContent fastFunction admits, the
 // admission TestEmitFastNone's wildcard rows each break one condition of:
-// each row's o, a sequence of one strict wildcard but in the last four rows,
-// under strict's backend gets its DecodeO, holding the row's lines and none
-// of its absent ones, type-checking with xsd_gen.go. A lax wildcard holds a
-// child no match names raw, refusing every top-level declaration's name but
-// one it attributes that rawFollowed reports, with a match or none; on a
-// named base it is decided as a strict one, its matches alone; and a skip
-// wildcard holds every child raw, with no match and no refused name where its
-// Matcher attributes every one. A match is a top-level declaration the
-// Matcher attributes to the wildcard, so the notQName row holds no case for
-// s; a list of xs:ID is a match, its decodeN a listRoot's; a match's decodeN
-// is reserved ahead of every staged function, so o's staged function for q,
-// whose candidate is decodeOQ, is decodeOQ2; and a match's decodeN is
-// rendered once however many entries reach it, so the rows whose string or
-// list declaration gets a root entry as well, ahead of o and behind it, or
-// which a second wrapper matches too, hold it once, the duplicate failing the
-// type check.
+// each row's o, a sequence of one strict wildcard but in the last seven rows,
+// a choice of one wildcard in the last three, under strict's backend gets its
+// DecodeO, holding the row's lines and none of its absent ones, type-checking
+// with xsd_gen.go. A lax wildcard holds a child no match names raw, refusing
+// every top-level declaration's name but one it attributes that rawFollowed
+// reports, with a match or none; on a named base it is decided as a strict
+// one, its matches alone; and a skip wildcard holds every child raw, with no
+// match and no refused name where its Matcher attributes every one. A match
+// is a top-level declaration the Matcher attributes to the wildcard, so the
+// notQName row holds no case for s; a list of xs:ID is a match, its decodeN a
+// listRoot's; a match's decodeN is reserved ahead of every staged function,
+// so o's staged function for q, whose candidate is decodeOQ, is decodeOQ2;
+// and a match's decodeN is rendered once however many entries reach it, so
+// the rows whose string or list declaration gets a root entry as well, ahead
+// of o and behind it, or which a second wrapper matches too, hold it once,
+// the duplicate failing the type check.
 func TestEmitFastWildcard(t *testing.T) {
 	const (
-		decode = "func DecodeO(data []byte) (O, error) {"
-		raw    = "func rawElement(n *xmltree.StartElement) AnyElement {"
-		matchI = "\t\t\tcase depth == 1 && match == -1 && admitted(n, \"\", \"i\"):\n\t\t\t\tmatch = 0\n\t\t\t\tv.Any = rawElement(n)"
-		endI   = "\t\t\tcase 0:\n\t\t\t\tif _, err := decodeI(content); err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.Any.Content.Text = string(content)"
-		laxRaw = "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif slices.Contains([][2]string{{\"\", \"i\"}, {\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tname := [2]string{a.Name().Space(), a.Name().Local()}\n\t\t\t\t\tif name[0] == xsiNamespace && name[1] != \"schemaLocation\" && name[1] != \"noNamespaceSchemaLocation\" {\n\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tmatch = 1\n\t\t\t\tv.Any = rawElement(n)"
+		decode  = "func DecodeO(data []byte) (O, error) {"
+		raw     = "func rawElement(n *xmltree.StartElement) AnyElement {"
+		leaf    = "func leafContent(r *xmltree.Reader, n *xmltree.StartElement) (content []byte, ok bool) {"
+		rawed   = "func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {"
+		skipped = "func rawSkipped(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {"
+		matchI  = "\t\t\tcase depth == 1 && match == -1 && admitted(n, \"\", \"i\"):\n\t\t\t\tmatch = 0\n\t\t\t\tv.Any = rawElement(n)"
+		endI    = "\t\t\tcase 0:\n\t\t\t\tif _, err := decodeI(content); err != nil {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tv.Any.Content.Text = string(content)"
+		laxRaw  = "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif slices.Contains([][2]string{{\"\", \"i\"}, {\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tname := [2]string{a.Name().Space(), a.Name().Local()}\n\t\t\t\t\tif name[0] == xsiNamespace && name[1] != \"schemaLocation\" && name[1] != \"noNamespaceSchemaLocation\" {\n\t\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tmatch = 1\n\t\t\t\tv.Any = rawElement(n)"
 	)
 	wrapper := func(name string) string {
 		return `<xs:element name="` + name + `"><xs:complexType><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`
@@ -4206,6 +4239,13 @@ func TestEmitFastWildcard(t *testing.T) {
 		{"lax no match", elementOnlyDecl("", laxAny, ""), []string{decode, "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tif slices.Contains([][2]string{{\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()}) {"}, []string{"func decodeI("}, nil},
 		{"lax named base", idDecl + laxBase + `<xs:element name="o">` + laxRestriction + `</xs:element>`, []string{decode, matchI, endI}, []string{"case depth == 1 && match == -1:\n"}, nil},
 		{"skip", idDecl + elementOnlyDecl("", `<xs:any processContents="skip"/>`, ""), []string{decode, "\t\t\tcase depth == 1 && match == -1:\n\t\t\t\tmatch = 0\n\t\t\t\tv.Any = rawElement(n)", "\t\t\tcase 0:\n\t\t\t\tv.Any.Content.Text = string(content)"}, []string{"func decodeI(", `admitted(n, "", "i")`}, nil},
+		// Each wildcard alternative alone in its schema, so that every helper its
+		// decode function calls is one that function renders: dropping
+		// wildcardFunction's setting of wildcards and matched fails the first's
+		// type check, of held the second's and of skipped the third's.
+		{"strict alternative", `<xs:element name="s" type="xs:string"/>` + choiceDecl("", strictAny, ""), []string{decode, raw, leaf, "\t\t\tcase depth == 1 && particle == -1 && slices.Contains([][2]string{{\"\", \"s\"}}, [2]string{n.Name().Space(), n.Name().Local()}):"}, []string{rawed, skipped}, []string{"func decodeS("}},
+		{"lax alternative", choiceDecl("", laxAny, ""), []string{decode, raw, rawed, "\t\t\tcase depth == 1 && particle == -1 && !(slices.Contains([][2]string{{\"\", \"o\"}}, [2]string{n.Name().Space(), n.Name().Local()})):"}, []string{leaf, skipped}, nil},
+		{"skip alternative", choiceDecl("", `<xs:any processContents="skip"/>`, ""), []string{decode, raw, skipped, "\t\t\tcase depth == 1 && particle == -1:"}, []string{leaf, rawed}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)

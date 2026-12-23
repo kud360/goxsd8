@@ -154,6 +154,9 @@ type emitter struct {
 	// from the declaration it is admitting, which emittedLeaf treats as
 	// functions their Emitter does not emit; nil outside admitted.
 	withheld []string
+	// base is the directory headerLoc renders each Loc of the fast file's
+	// headers against, which fastFunctions sets; "" in any other walk.
+	base string
 }
 
 // nillableNames is the names claimed for the generic sealed interface
@@ -1544,7 +1547,7 @@ func (e *emitter) vacuousParticle(subject string, loc xsderr.Loc, p xsd.Particle
 // {max occurs} 0 of the complex type subject names at loc, its term named as
 // field names it: "a wildcard", or the element declaration's expanded name.
 func (e *emitter) vacuousBasic(subject string, loc xsderr.Loc, p xsd.Particle) error {
-	if wildcardTerm(p.Term()) {
+	if isWildcardTerm(p.Term()) {
 		return decline(loc, constructVacuousParticle, "a wildcard", subject)
 	}
 	decl, err := e.elementTerm(subject, loc, p.Term())
@@ -1729,11 +1732,11 @@ func (e *emitter) sealedType(name string, nested scope, site groupSite, o origin
 // interface's name and what its branch header renders as generated from: for
 // an element declaration, local or the top-level one an <element ref>
 // particle names (elementTerm), its local name and elementFrom's rendering;
-// for a wildcard (wildcardTerm), which has no {name} (§3.10.1), the word any
+// for a wildcard (isWildcardTerm), which has no {name} (§3.10.1), the word any
 // and o's from; for a model group, inline or a <group ref> (modelGroupTerm),
 // which only sealedType passes, its compositor and o's from.
 func (e *emitter) alternative(o origin, t xsd.ComplexType, p xsd.Particle) (word string, from provenance, err error) {
-	if wildcardTerm(p.Term()) {
+	if isWildcardTerm(p.Term()) {
 		return "any", o.from, nil
 	}
 	group, isGroup, err := e.modelGroupTerm(o.subject, t.Loc(), p.Term())
@@ -1836,7 +1839,7 @@ type fieldSpec struct {
 // particle's field holds MixedChild (mixedChildType, claimed before the field's
 // type is computed) over the type the rules below give, and a wildcard particle's
 // AnyChild in place of AnyElement; a model group particle's field is not wrapped.
-// The field of a wildcard particle (wildcardTerm) is named from the local name
+// The field of a wildcard particle (isWildcardTerm) is named from the local name
 // any and holds the raw-content struct AnyElement (anyTypeType) by p's occurrence
 // (occursGoType), whatever the wildcard's {namespace constraint} and {process
 // contents}, which it never reads; that path never calls shape, contentGroup,
@@ -1869,7 +1872,7 @@ type fieldSpec struct {
 // occurrence, since the field holds an interface or AnyType, whose walk ends at once.
 func (e *emitter) field(nested scope, site groupSite, ordinal int, chain []valueNode, o origin, t xsd.ComplexType, p xsd.Particle) (fieldSpec, error) {
 	subject, loc := o.subject, t.Loc()
-	if wildcardTerm(p.Term()) {
+	if isWildcardTerm(p.Term()) {
 		e.anyTypeType()
 		item := e.raw.element
 		if goshape.Mixed(t) {
@@ -1976,11 +1979,11 @@ func shapedGoType(s goshape.Shape, v string) string {
 	}
 }
 
-// wildcardTerm reports whether a particle's term is a wildcard (§3.10.1): an
+// isWildcardTerm reports whether a particle's term is a wildcard (§3.10.1): an
 // xsd.ResolvedTerm whose Term is an xsd.Wildcard. The particle term is a
 // closed sum, so this assertion is STYLE T2's sealed-sum exception, as
 // elementTerm's switch is.
-func wildcardTerm(term xsd.TermOrRef) bool {
+func isWildcardTerm(term xsd.TermOrRef) bool {
 	resolved, ok := term.(xsd.ResolvedTerm)
 	if !ok {
 		return false
@@ -2317,7 +2320,7 @@ func (e *emitter) claimScope(child scope) string {
 // that declares decl ({scope}.{parent}, §3.3.2.3 dcl.elt.local) when decl has
 // one, and parent's path followed by decl's expanded name otherwise. The
 // {parent} is a closed sum, so the switch is STYLE T2's sealed-sum exception,
-// as wildcardTerm's assertion is.
+// as isWildcardTerm's assertion is.
 func localScope(parent scope, decl xsd.ElementDeclaration) scope {
 	if sp, ok := decl.Scope().Parent(); ok {
 		switch owner := sp.(type) {
@@ -2486,7 +2489,7 @@ func reacher(decl xsd.ElementDeclaration) string {
 // other than exactly once, and a step whose first node (valueNodes) is in e.acyclic, end the walk: a content particle
 // goshape.ParticleHold answers Spliced for though it occurs other than exactly once is emptiable, so no element particle among its
 // spliced particles occurs exactly once, and it never steps to an element of type xs:anyType, whose AnyType reaches itself only
-// through slices. A wildcard particle (wildcardTerm) is a leaf, passed before elementTerm: its field holds AnyElement, which
+// through slices. A wildcard particle (isWildcardTerm) is a leaf, passed before elementTerm: its field holds AnyElement, which
 // reaches AnyType, which reaches itself only through the slice Children. So is an <element ref> particle to a head
 // goshape.SubstitutionSum answers a sum for, passed after elementTerm: its field holds the group's sealed interface
 // (substitutionType). So is an element particle whose declaration governingTypes answers a sum for, passed after that: its
@@ -2527,7 +2530,7 @@ func (e *emitter) valueCycle(chain []valueNode, decl xsd.ElementDeclaration, nes
 		return nil
 	}
 	for _, p := range particles {
-		if p.Occurs() != goshape.ExactlyOnce() || wildcardTerm(p.Term()) {
+		if p.Occurs() != goshape.ExactlyOnce() || isWildcardTerm(p.Term()) {
 			continue
 		}
 		if _, isGroup, err := e.modelGroupTerm(subject, t.Loc(), p.Term()); err != nil || isGroup {
@@ -2564,7 +2567,7 @@ func (e *emitter) valueCycle(chain []valueNode, decl xsd.ElementDeclaration, nes
 // elementTerm returns the element declaration a particle of a model group
 // holds as its term: a local declaration, or the top-level one an <element ref>
 // particle names (§3.3.2.4 ref.elt.global), followed through
-// [xsd.Schema.Element]. A wildcard (wildcardTerm) or a model group, inline or
+// [xsd.Schema.Element]. A wildcard (isWildcardTerm) or a model group, inline or
 // the {model group} a <group ref> names (modelGroupTerm), is an error, never a
 // decline: every caller routes both elsewhere first (field's wildcard and
 // group arms, alternative's, valueCycle's leaf skips). subject and loc name

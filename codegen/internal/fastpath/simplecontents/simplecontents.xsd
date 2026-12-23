@@ -9,8 +9,10 @@
      named and anonymous, single, optional and repeated, over xs:int, xs:string,
      xs:QName, xs:date, xs:precisionDecimal and xs:ENTITY, one with an
      {attribute wildcard} and one with a required attribute; deep holds one at
-     the second level; pick is a choice of two, and group a ref to the head h,
-     whose own type and whose member m's are of simple content. Each element from
+     the second level; pick is a choice of two, and wide one of a and n beside a
+     lax wildcard, n's own type a choice of one beside a skip wildcard; and group
+     a ref to the head h, whose own type and whose member m's are of simple
+     content. Each element from
      vals on carries a unique, or a key and keyrefs, at least one of whose
      {fields} selects a node of an element of simple content: vals a unique over
      its repeated v's own values; opt a key over its p children's optional v;
@@ -207,6 +209,22 @@
       <xs:choice>
         <xs:element name="a" type="s:sizeT"/>
         <xs:element name="c" type="s:intT" maxOccurs="2"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wide">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:any namespace="##other" processContents="lax"/>
+        <xs:element name="a" type="s:sizeT"/>
+        <xs:element name="n">
+          <xs:complexType>
+            <xs:choice>
+              <xs:any processContents="skip"/>
+              <xs:element name="v" type="s:intT"/>
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
       </xs:choice>
     </xs:complexType>
   </xs:element>
