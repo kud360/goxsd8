@@ -111,7 +111,9 @@ type Emitter interface {
 	// type package codegen's doc names under "The Emitter seam", bool for
 	// xs:boolean. On a lexical Parse rejects, the function returns an
 	// *xsderr.Error of the same Rule; on any other it returns the value
-	// package codec's conversion of Parse's value to target gives, and a
+	// package codec's conversion of Parse's value to target gives, or, for the
+	// target of xs:precisionDecimal, to which codec converts nothing, the
+	// value package codegen's doc gives Parse's under that heading, and a
 	// conversion fault is a plain error. For target string, ok true also
 	// states that Canonical renders the value Parse maps any lexical it
 	// accepts as that lexical. The function receives no [Context], so the

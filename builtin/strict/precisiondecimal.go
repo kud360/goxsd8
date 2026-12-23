@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"reflect"
 	"regexp"
 	"strings"
 
@@ -25,6 +26,11 @@ import (
 // separate: they are distinct lexical spaces (§3.2 vs §3.3.4.2/§3.3.5.2) whose spec
 // citations must not be coupled through a shared variable.
 var precisionDecimalLexical = regexp.MustCompile(`^((\+|-)?([0-9]+(\.[0-9]*)?|\.[0-9]+)([Ee](\+|-)?[0-9]+)?|(\+|-)?INF|NaN)$`)
+
+// precisionDecimalRejection is the message parsePrecisionDecimal and
+// precisionDecimalEmitter's function give a lexical outside
+// xs:precisionDecimal's lexical space, formatted with that lexical.
+const precisionDecimalRejection = "%q is not in the lexical space of xs:precisionDecimal, which cvc-datatype-valid clause 2.1 requires it to be in"
 
 // pdKind is the discriminated-union tag of a precisionDecimal value: the numeric
 // arm carries a (coefficient, scale, sign) triple, while the three special values
@@ -95,7 +101,7 @@ type precisionDecimalVal struct {
 func parsePrecisionDecimal(lexical string, _ value.Context) (value.Value, error) {
 	if !precisionDecimalLexical.MatchString(lexical) {
 		return nil, xsderr.New(ruleDatatypeValid, xsderr.Loc{},
-			"%q is not in the lexical space of xs:precisionDecimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+			precisionDecimalRejection, lexical)
 	}
 
 	// specialRepValue (step 1, otherwise clause): only these four literals.
@@ -497,3 +503,109 @@ func (p precisionDecimalVal) scientificCanonical(digits string) string {
 	}
 	return mantissa + strings.Repeat("0", len(digits)-1-frac) + exp
 }
+
+// precisionDecimalEmitter is the [value.Emitter] of xs:precisionDecimal's
+// Mapping: the function it emits maps a lexical to precisionDecimalTarget.
+type precisionDecimalEmitter struct{}
+
+// precisionDecimalTarget is the one target precisionDecimalEmitter's Emit
+// answers for, whose shape package codegen's doc states under "The Emitter
+// seam". It is spelled here, not read from the internal/goshape function that
+// answers it, whose package's own test imports this one;
+// TestPrecisionDecimalEmitTargets holds the two equal.
+var precisionDecimalTarget = reflect.TypeFor[struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+}]()
+
+// Emit answers ok only for precisionDecimalTarget. The function it emits
+// reads the lexical by precisionDecimalLexical's grammar (§3.2, pDecimalRep),
+// byte by byte, without a regular expression, rejects every other lexical
+// under parsePrecisionDecimal's Rule and message (cvc-datatype-valid clause
+// 2.1), and maps one it accepts to the value ·precisionDecimalLexicalMap· gives
+// it (f-precDecLexmap), as package codegen's doc states precisionDecimalTarget
+// holds one. It reads the exponent whole and builds no power of ten, so an
+// exponent's magnitude is unbounded and costs its own length alone.
+func (precisionDecimalEmitter) Emit(target reflect.Type) (fn string, imports []string, ok bool) {
+	if target != precisionDecimalTarget {
+		return "", nil, false
+	}
+	return fmt.Sprintf(precisionDecimalSource, target, ruleDatatypeValid, precisionDecimalRejection), []string{"bytes", "github.com/kud360/goxsd8/xsderr", "math/big"}, true
+}
+
+// EmitAppend emits none for any target: a value of precisionDecimalTarget may
+// hold a zero whose canonical form is beyond this processor's capacity
+// (zeroCanonical), so no function could keep [value.Emitter]'s promise for ok
+// true that it cannot fail.
+func (precisionDecimalEmitter) EmitAppend(reflect.Type) (fn string, imports []string, ok bool) {
+	return "", nil, false
+}
+
+// precisionDecimalSource is the source of precisionDecimalEmitter's function,
+// formatted with precisionDecimalTarget, ruleDatatypeValid and
+// precisionDecimalRejection.
+const precisionDecimalSource = `func(lexical []byte) (%[1]s, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = %[2]q
+	// value is the result type, and signed and finite the two it nests.
+	type finite = struct {
+		Coefficient big.Int
+		Scale       big.Int
+	}
+	type signed = struct {
+		Negative bool
+		Finite   *finite
+	}
+	type value = struct{ Signed *signed }
+	// reject is the rejection of a lexical outside xs:precisionDecimal's
+	// lexical space.
+	reject := func() error {
+		return xsderr.New(ruleDatatypeValid, xsderr.Loc{}, %[3]q, lexical)
+	}
+	switch string(lexical) {
+	case "NaN":
+		return value{}, nil
+	case "INF", "+INF", "-INF":
+		return value{Signed: &signed{Negative: lexical[0] == '-'}}, nil
+	}
+	// unsigned is b without the one sign it may open with.
+	unsigned := func(b []byte) []byte {
+		if len(b) > 0 && (b[0] == '+' || b[0] == '-') {
+			return b[1:]
+		}
+		return b
+	}
+	digits := func(b []byte) bool {
+		for _, c := range b {
+			if c < '0' || c > '9' {
+				return false
+			}
+		}
+		return true
+	}
+	numeral := unsigned(lexical)
+	// SetString reads every run of digits the steps below admit, so its ok is
+	// not read.
+	var exponent big.Int
+	if i := bytes.IndexAny(numeral, "eE"); i >= 0 {
+		e := numeral[i+1:]
+		if n := unsigned(e); len(n) == 0 || !digits(n) {
+			return value{}, reject()
+		}
+		exponent.SetString(string(e), 10)
+		numeral = numeral[:i]
+	}
+	whole, fraction, _ := bytes.Cut(numeral, []byte("."))
+	if len(whole)+len(fraction) == 0 || !digits(whole) || !digits(fraction) {
+		return value{}, reject()
+	}
+	v := value{Signed: &signed{Negative: lexical[0] == '-', Finite: new(finite)}}
+	v.Signed.Finite.Coefficient.SetString(string(whole)+string(fraction), 10)
+	v.Signed.Finite.Scale.Sub(big.NewInt(int64(len(fraction))), &exponent)
+	return v, nil
+}`

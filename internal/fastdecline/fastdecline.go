@@ -150,6 +150,10 @@ const (
 	EmitRefused
 	EmitNotFunction
 	EmitForeignImport
+	PrecisionDecimalBound
+	PrecisionDecimalEnumeration
+	PrecisionDecimalTotalDigits
+	PrecisionDecimalScale
 	PatternsAloneWhiteSpace
 	PatternsAloneFacet
 	QNameWhiteSpace
@@ -347,6 +351,10 @@ var labels = [...]string{
 	EmitRefused:                 "emitted: an Emitter answering ok false",
 	EmitNotFunction:             "emitted: an Emitter answering no function literal",
 	EmitForeignImport:           "emitted: an Emitter function importing a foreign path",
+	PrecisionDecimalBound:       "precisionDecimalPatterns: a minInclusive, minExclusive, maxInclusive or maxExclusive facet over xs:precisionDecimal",
+	PrecisionDecimalEnumeration: "precisionDecimalPatterns: an enumeration facet over xs:precisionDecimal",
+	PrecisionDecimalTotalDigits: "precisionDecimalPatterns: a totalDigits facet over xs:precisionDecimal",
+	PrecisionDecimalScale:       "precisionDecimalPatterns: a minScale or maxScale facet over xs:precisionDecimal",
 	PatternsAloneWhiteSpace:     "patternsAlone: a whiteSpace facet other than collapse",
 	PatternsAloneFacet:          "patternsAlone: a facet of another kind",
 	QNameWhiteSpace:             "qnameFacets: a whiteSpace facet other than collapse",

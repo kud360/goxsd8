@@ -3,6 +3,7 @@ package goshape
 import (
 	"math"
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -106,4 +107,36 @@ func constant(a Atomic) bool {
 		return true
 	}
 	return false
+}
+
+// TestPrecisionDecimalTarget holds PrecisionDecimalTarget to NumericalFields:
+// the structs its Signed and its Finite point to have, but for the pointer
+// Finite, exactly NumericalFields' fields, each once, by name and Go type, so
+// that renaming or retyping one side's field alone, or adding one, fails it.
+func TestPrecisionDecimalTarget(t *testing.T) {
+	// pointee is the struct st's field name points to.
+	pointee := func(st reflect.Type, name string) reflect.Type {
+		f, ok := st.FieldByName(name)
+		if !ok || f.Type.Kind() != reflect.Pointer || f.Type.Elem().Kind() != reflect.Struct {
+			t.Fatalf("%v has no field %s that is a pointer to a struct", st, name)
+		}
+		return f.Type.Elem()
+	}
+	target := PrecisionDecimalTarget()
+	if target.Name() != "" || target.NumField() != 1 {
+		t.Errorf("PrecisionDecimalTarget gives %v, want an unnamed struct of one field", target)
+	}
+	signed := pointee(target, "Signed")
+	finite := pointee(signed, "Finite")
+	var got []DatatypeField
+	for _, st := range []reflect.Type{finite, signed} {
+		for f := range st.Fields() {
+			if f.Name != "Finite" {
+				got = append(got, DatatypeField{Name: f.Name, Type: f.Type})
+			}
+		}
+	}
+	if want := NumericalFields(); !slices.Equal(got, want) {
+		t.Errorf("PrecisionDecimalTarget holds the fields %v, where NumericalFields gives %v", got, want)
+	}
 }

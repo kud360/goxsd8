@@ -144,14 +144,15 @@ func TestBooleanReject(t *testing.T) {
 }
 
 // TestEmitterCarriers pins New's doc: of every builtin type strict maps,
-// xs:boolean's, xs:decimal's, xs:string's, xs:anyURI's, xs:float's,
-// xs:double's, xs:hexBinary's, xs:base64Binary's, xs:duration's,
-// xs:dayTimeDuration's and xs:yearMonthDuration's Mappings, the eight date
-// and time datatypes' of temporalTargets, xs:dateTimeStamp's, dateTime's
-// aliased, and xs:QName's and xs:NOTATION's alone carry a value.Emitter.
+// xs:boolean's, xs:decimal's, xs:precisionDecimal's, xs:string's,
+// xs:anyURI's, xs:float's, xs:double's, xs:hexBinary's, xs:base64Binary's,
+// xs:duration's, xs:dayTimeDuration's and xs:yearMonthDuration's Mappings,
+// the eight date and time datatypes' of temporalTargets,
+// xs:dateTimeStamp's, dateTime's aliased, and xs:QName's and xs:NOTATION's
+// alone carry a value.Emitter.
 func TestEmitterCarriers(t *testing.T) {
 	backend := strict.New()
-	carriers := []string{"boolean", "decimal", "string", "anyURI", "float", "double", "hexBinary", "base64Binary", "duration", "dayTimeDuration", "yearMonthDuration", "dateTimeStamp", "QName", "NOTATION"}
+	carriers := []string{"boolean", "decimal", "precisionDecimal", "string", "anyURI", "float", "double", "hexBinary", "base64Binary", "duration", "dayTimeDuration", "yearMonthDuration", "dateTimeStamp", "QName", "NOTATION"}
 	for _, tc := range temporalTargets {
 		carriers = append(carriers, tc.local)
 	}
