@@ -1,0 +1,223 @@
+<?xml version="1.0"?>
+<!-- Each element's type, or its child's, has attribute uses with an effective
+     value constraint. strs, ints and anys have one use of each of three, d
+     with a default, f optional and fixed, and r required and fixed, over
+     xs:string, xs:integer and no type, so xs:anySimpleType. refs reads the
+     constraints of the global declarations gd and gf, over reads the default
+     of its own <ref> to gd, own the fixed value of its own to gf, and must
+     requires gd, whose default then supplies nothing. outer's child m, of M,
+     and m's child n, of N, have one each at the two nested levels. bools has
+     a fixed true, a fixed false and a default; kinds a default of a struct, a
+     sealed interface or a number each; flts fixed xs:double and xs:float
+     values; faceted a fixed value beside a pattern; and unis a default of a
+     union that its second member type takes. ids supplies an xs:ID, fids a
+     fixed one, idrefs an xs:IDREF and ents an xs:ENTITY. rows is under a
+     unique, and keys under a key and a keyref to it, over a defaulted @k;
+     both is under a unique whose field selects a defaulted @a and an
+     optional @b. pick is a choice, price simple content and wild an empty
+     type with an {attribute wildcard}, each beside a default; and line is of
+     order.xsd's shape but for its attribute's default. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:c="urn:constraints"
+           targetNamespace="urn:constraints" elementFormDefault="qualified">
+  <xs:attribute name="gd" type="xs:int" default="7"/>
+  <xs:attribute name="gf" type="xs:int" fixed="7"/>
+  <xs:element name="strs">
+    <xs:complexType>
+      <xs:attribute name="d" type="xs:string" default="a &quot;b\"/>
+      <xs:attribute name="f" type="xs:string" fixed="a b"/>
+      <xs:attribute name="r" type="xs:string" use="required" fixed="a b"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ints">
+    <xs:complexType>
+      <xs:attribute name="d" type="xs:integer" default="05"/>
+      <xs:attribute name="f" type="xs:integer" fixed="1"/>
+      <xs:attribute name="r" type="xs:integer" use="required" fixed="1"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="anys">
+    <xs:complexType>
+      <xs:attribute name="d" default=" 1 "/>
+      <xs:attribute name="f" fixed="1"/>
+      <xs:attribute name="r" use="required" fixed="1"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="refs">
+    <xs:complexType>
+      <xs:attribute ref="c:gd"/>
+      <xs:attribute ref="c:gf"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="over">
+    <xs:complexType>
+      <xs:attribute ref="c:gd" default="9"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="own">
+    <xs:complexType>
+      <xs:attribute ref="c:gf" fixed="7"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="must">
+    <xs:complexType>
+      <xs:attribute ref="c:gd" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="N">
+    <xs:attribute name="k" type="xs:int" fixed="1"/>
+    <xs:attribute name="d" type="xs:string" default="x"/>
+  </xs:complexType>
+  <xs:complexType name="M">
+    <xs:sequence>
+      <xs:element name="n" type="c:N" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="k" type="xs:int" default="5"/>
+  </xs:complexType>
+  <xs:element name="outer">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="m" type="c:M" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="bools">
+    <xs:complexType>
+      <xs:attribute name="t" type="xs:boolean" fixed="true"/>
+      <xs:attribute name="f" type="xs:boolean" fixed="0"/>
+      <xs:attribute name="d" type="xs:boolean" default="1"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="kinds">
+    <xs:complexType>
+      <xs:attribute name="date" type="xs:date" default="2020-01-02Z"/>
+      <xs:attribute name="dtd" type="xs:dayTimeDuration" default="PT60M"/>
+      <xs:attribute name="ymd" type="xs:yearMonthDuration" default="P12M"/>
+      <xs:attribute name="pd" type="xs:precisionDecimal" default="1.0"/>
+      <xs:attribute name="dec" type="xs:decimal" fixed="1.50"/>
+      <xs:attribute name="hex" type="xs:hexBinary" fixed="0a"/>
+      <xs:attribute name="dur" type="xs:duration" fixed="PT1H"/>
+      <xs:attribute name="atom" type="xs:anyAtomicType" fixed="1"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="flts">
+    <xs:complexType>
+      <xs:attribute name="zero" type="xs:double" fixed="0"/>
+      <xs:attribute name="nan" type="xs:float" fixed="NaN"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="faceted">
+    <xs:complexType>
+      <xs:attribute name="k" fixed="5">
+        <xs:simpleType>
+          <xs:restriction base="xs:int">
+            <xs:pattern value="[0-9]{1,2}"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="unis">
+    <xs:complexType>
+      <xs:attribute name="u" default="true">
+        <xs:simpleType>
+          <xs:union memberTypes="xs:int xs:boolean"/>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ids">
+    <xs:complexType>
+      <xs:attribute name="i" type="xs:ID" default="a"/>
+      <xs:attribute name="r" type="xs:IDREF"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="fids">
+    <xs:complexType>
+      <xs:attribute name="i" type="xs:ID" fixed="a"/>
+      <xs:attribute name="r" type="xs:IDREF"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="idrefs">
+    <xs:complexType>
+      <xs:attribute name="i" type="xs:ID"/>
+      <xs:attribute name="r" type="xs:IDREF" default="a"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ents">
+    <xs:complexType>
+      <xs:attribute name="e" type="xs:ENTITY" default="a"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="K">
+    <xs:attribute name="k" type="xs:int" default="5"/>
+  </xs:complexType>
+  <xs:element name="rows">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="m" type="c:K" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="rowsK">
+      <xs:selector xpath="c:m"/>
+      <xs:field xpath="@k"/>
+    </xs:unique>
+  </xs:element>
+  <xs:element name="keys">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="m" type="c:K" maxOccurs="unbounded"/>
+        <xs:element name="q" type="c:K" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="keysK">
+      <xs:selector xpath="c:m"/>
+      <xs:field xpath="@k"/>
+    </xs:key>
+    <xs:keyref name="keysR" refer="c:keysK">
+      <xs:selector xpath="c:q"/>
+      <xs:field xpath="@k"/>
+    </xs:keyref>
+  </xs:element>
+  <xs:element name="both">
+    <xs:complexType>
+      <xs:attribute name="a" type="xs:int" default="5"/>
+      <xs:attribute name="b" type="xs:int"/>
+    </xs:complexType>
+    <xs:unique name="bothAB">
+      <xs:selector xpath="."/>
+      <xs:field xpath="@a|@b"/>
+    </xs:unique>
+  </xs:element>
+  <xs:element name="pick">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:choice>
+      <xs:attribute name="k" type="xs:int" default="5"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="price">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:decimal">
+          <xs:attribute name="cur" type="xs:token" default=" US  D "/>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wild">
+    <xs:complexType>
+      <xs:attribute name="k" type="xs:int" default="5"/>
+      <xs:anyAttribute processContents="skip"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="line">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="i" type="xs:string" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="k" type="xs:string" default="d"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
