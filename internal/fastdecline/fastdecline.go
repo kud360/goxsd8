@@ -97,8 +97,8 @@ const (
 	WildcardParticleOccurs
 	WildcardAttributeUses
 	WildcardAttributeWildcard
-	WildcardNoMatcher
 	WildcardNoMatch
+	WildcardNoMatcher
 	MatchIDREF
 	MatchENTITY
 	MatchScoped
@@ -294,8 +294,8 @@ var labels = [...]string{
 	WildcardParticleOccurs:      "wildcardContentOf: a wildcard particle not occurring exactly once",
 	WildcardAttributeUses:       "wildcardContentOf: an attribute use",
 	WildcardAttributeWildcard:   "wildcardContentOf: an {attribute wildcard}",
-	WildcardNoMatcher:           "wildcardContentOf: no content matcher",
 	WildcardNoMatch:             "wildcardContentOf: a strict or lax wildcard with no match",
+	WildcardNoMatcher:           "attributesTo: no content matcher",
 	MatchIDREF:                  "matchContentOf: a match of role xs:IDREF",
 	MatchENTITY:                 "matchContentOf: a match of role xs:ENTITY",
 	MatchScoped:                 "matchContentOf: a match over xs:QName or xs:NOTATION",

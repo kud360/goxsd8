@@ -1267,7 +1267,10 @@
 // conditions above on a declaration and have no {identity-constraint definitions} and whose one
 // governing type is a leaf type, or a list the second bullet admits, that neither is nor derives
 // from xs:IDREF or xs:ENTITY, nor has an {item type definition} that does, and neither is nor has
-// one over xs:QName's datatype struct. A match is the governing declaration of a child naming it
+// one over xs:QName's datatype struct, and is validly substitutable, as
+// xsd.Schema.ValidlySubstitutable answers with no blocking keyword, for the locally declared type
+// xsd.Schema.LocallyDeclaredElementType gives the expanded name within the type, where it gives one
+// (cvc-complex-type clause 5). A match is the governing declaration of a child naming it
 // (key-governing-ed clause 3, cvc-resolve-instance), against which the child is strictly assessed
 // (cvc-assess-elt clause 1), and an xs:ID value of it binds the document element, the validation
 // root (§3.17.5.2 sic-id), and an xs:ID item of a list binds nothing (key-eas clause 3), so neither
