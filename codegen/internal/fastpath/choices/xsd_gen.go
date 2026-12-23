@@ -2,456 +2,836 @@
 
 package choices
 
-// PickA is generated from element {urn:choices}pickA declared at choices.xsd:31:3.
+// PickA is generated from element {urn:choices}pickA declared at choices.xsd:50:3.
 type PickA bool
 
-// Pick is generated from element {urn:choices}pick declared at choices.xsd:33:3.
+// Pick is generated from element {urn:choices}pick declared at choices.xsd:52:3.
 type Pick interface {
 	isPick()
 }
 
-// PickA2 is generated from element {urn:choices}a declared at choices.xsd:36:9.
+// PickA2 is generated from element {urn:choices}a declared at choices.xsd:55:9.
 type PickA2 struct {
 	A string
 }
 
 func (PickA2) isPick() {}
 
-// PickB is generated from element {urn:choices}b declared at choices.xsd:37:9.
+// PickB is generated from element {urn:choices}b declared at choices.xsd:56:9.
 type PickB struct {
 	B string
 }
 
 func (PickB) isPick() {}
 
-// PickN is generated from element {urn:choices}n declared at choices.xsd:38:9.
+// PickN is generated from element {urn:choices}n declared at choices.xsd:57:9.
 type PickN struct {
 	N []int32
 }
 
 func (PickN) isPick() {}
 
-// Opt is generated from element {urn:choices}opt declared at choices.xsd:43:3.
+// Opt is generated from element {urn:choices}opt declared at choices.xsd:62:3.
 type Opt struct {
 	Choice OptChoice
 }
 
-// OptChoice is generated from element {urn:choices}opt declared at choices.xsd:43:3.
+// OptChoice is generated from element {urn:choices}opt declared at choices.xsd:62:3.
 type OptChoice interface {
 	isOptChoice()
 }
 
-// OptChoiceA is generated from element {urn:choices}a declared at choices.xsd:46:9.
+// OptChoiceA is generated from element {urn:choices}a declared at choices.xsd:65:9.
 type OptChoiceA struct {
 	A string
 }
 
 func (OptChoiceA) isOptChoice() {}
 
-// OptChoiceB is generated from element {urn:choices}b declared at choices.xsd:47:9.
+// OptChoiceB is generated from element {urn:choices}b declared at choices.xsd:66:9.
 type OptChoiceB struct {
 	B int32
 }
 
 func (OptChoiceB) isOptChoice() {}
 
-// Tagged is generated from element {urn:choices}tagged declared at choices.xsd:52:3.
+// Tagged is generated from element {urn:choices}tagged declared at choices.xsd:71:3.
 type Tagged struct {
 	Choice TaggedChoice
 	K      *string
 }
 
-// TaggedChoice is generated from element {urn:choices}tagged declared at choices.xsd:52:3.
+// TaggedChoice is generated from element {urn:choices}tagged declared at choices.xsd:71:3.
 type TaggedChoice interface {
 	isTaggedChoice()
 }
 
-// TaggedChoiceI is generated from element {urn:choices}i declared at choices.xsd:55:9.
+// TaggedChoiceI is generated from element {urn:choices}i declared at choices.xsd:74:9.
 type TaggedChoiceI struct {
 	I []string
 }
 
 func (TaggedChoiceI) isTaggedChoice() {}
 
-// Linked is generated from element {urn:choices}linked declared at choices.xsd:61:3.
+// Linked is generated from element {urn:choices}linked declared at choices.xsd:80:3.
 type Linked struct {
 	Choice LinkedChoice
 	Id     *string
 	To     *string
 }
 
-// LinkedChoice is generated from element {urn:choices}linked declared at choices.xsd:61:3.
+// LinkedChoice is generated from element {urn:choices}linked declared at choices.xsd:80:3.
 type LinkedChoice interface {
 	isLinkedChoice()
 }
 
-// LinkedChoiceA is generated from element {urn:choices}a declared at choices.xsd:64:9.
+// LinkedChoiceA is generated from element {urn:choices}a declared at choices.xsd:83:9.
 type LinkedChoiceA struct {
 	A string
 }
 
 func (LinkedChoiceA) isLinkedChoice() {}
 
-// Nest is generated from element {urn:choices}nest declared at choices.xsd:96:3.
+// Nest is generated from element {urn:choices}nest declared at choices.xsd:115:3.
 type Nest interface {
 	isNest()
 }
 
-// NestElem is generated from element {urn:choices}elem declared at choices.xsd:99:9.
+// NestElem is generated from element {urn:choices}elem declared at choices.xsd:118:9.
 type NestElem struct {
 	Elem []Regex
 }
 
 func (NestElem) isNest() {}
 
-// Regex is generated from complex type {urn:choices}Regex declared at choices.xsd:79:3.
+// Regex is generated from complex type {urn:choices}Regex declared at choices.xsd:98:3.
 type Regex struct {
 	Att *string
 }
 
-// NestPair is generated from element {urn:choices}pair declared at choices.xsd:100:9.
+// NestPair is generated from element {urn:choices}pair declared at choices.xsd:119:9.
 type NestPair struct {
 	Pair Pair
 }
 
 func (NestPair) isNest() {}
 
-// Pair is generated from complex type {urn:choices}Pair declared at choices.xsd:89:3.
+// Pair is generated from complex type {urn:choices}Pair declared at choices.xsd:108:3.
 type Pair struct {
 	X int32
 	Y *string
 }
 
-// Optc is generated from element {urn:choices}optc declared at choices.xsd:105:3.
+// Optc is generated from element {urn:choices}optc declared at choices.xsd:124:3.
 type Optc struct {
 	Choice OptcChoice
 }
 
-// OptcChoice is generated from element {urn:choices}optc declared at choices.xsd:105:3.
+// OptcChoice is generated from element {urn:choices}optc declared at choices.xsd:124:3.
 type OptcChoice interface {
 	isOptcChoice()
 }
 
-// OptcChoiceA is generated from element {urn:choices}a declared at choices.xsd:108:9.
+// OptcChoiceA is generated from element {urn:choices}a declared at choices.xsd:127:9.
 type OptcChoiceA struct {
 	A string
 }
 
 func (OptcChoiceA) isOptcChoice() {}
 
-// OptcChoiceB is generated from element {urn:choices}b declared at choices.xsd:109:9.
+// OptcChoiceB is generated from element {urn:choices}b declared at choices.xsd:128:9.
 type OptcChoiceB struct {
 	B int32
 }
 
 func (OptcChoiceB) isOptcChoice() {}
 
-// Many is generated from element {urn:choices}many declared at choices.xsd:114:3.
+// Many is generated from element {urn:choices}many declared at choices.xsd:133:3.
 type Many struct {
 	Choice []ManyChoice
 }
 
-// ManyChoice is generated from element {urn:choices}many declared at choices.xsd:114:3.
+// ManyChoice is generated from element {urn:choices}many declared at choices.xsd:133:3.
 type ManyChoice interface {
 	isManyChoice()
 }
 
-// ManyChoiceA is generated from element {urn:choices}a declared at choices.xsd:117:9.
+// ManyChoiceA is generated from element {urn:choices}a declared at choices.xsd:136:9.
 type ManyChoiceA struct {
 	A string
 }
 
 func (ManyChoiceA) isManyChoice() {}
 
-// ManyChoiceB is generated from element {urn:choices}b declared at choices.xsd:118:9.
+// ManyChoiceB is generated from element {urn:choices}b declared at choices.xsd:137:9.
 type ManyChoiceB struct {
 	B int32
 }
 
 func (ManyChoiceB) isManyChoice() {}
 
-// Some is generated from element {urn:choices}some declared at choices.xsd:123:3.
+// Some is generated from element {urn:choices}some declared at choices.xsd:142:3.
 type Some struct {
 	Choice []SomeChoice
 }
 
-// SomeChoice is generated from element {urn:choices}some declared at choices.xsd:123:3.
+// SomeChoice is generated from element {urn:choices}some declared at choices.xsd:142:3.
 type SomeChoice interface {
 	isSomeChoice()
 }
 
-// SomeChoiceA is generated from element {urn:choices}a declared at choices.xsd:126:9.
+// SomeChoiceA is generated from element {urn:choices}a declared at choices.xsd:145:9.
 type SomeChoiceA struct {
 	A string
 }
 
 func (SomeChoiceA) isSomeChoice() {}
 
-// SomeChoiceB is generated from element {urn:choices}b declared at choices.xsd:127:9.
+// SomeChoiceB is generated from element {urn:choices}b declared at choices.xsd:146:9.
 type SomeChoiceB struct {
 	B int32
 }
 
 func (SomeChoiceB) isSomeChoice() {}
 
-// Empt is generated from element {urn:choices}empt declared at choices.xsd:132:3.
+// Empt is generated from element {urn:choices}empt declared at choices.xsd:151:3.
 type Empt struct {
 	Choice []EmptChoice
 }
 
-// EmptChoice is generated from element {urn:choices}empt declared at choices.xsd:132:3.
+// EmptChoice is generated from element {urn:choices}empt declared at choices.xsd:151:3.
 type EmptChoice interface {
 	isEmptChoice()
 }
 
-// EmptChoiceA is generated from element {urn:choices}a declared at choices.xsd:135:9.
+// EmptChoiceA is generated from element {urn:choices}a declared at choices.xsd:154:9.
 type EmptChoiceA struct {
 	A string
 }
 
 func (EmptChoiceA) isEmptChoice() {}
 
-// EmptChoiceB is generated from element {urn:choices}b declared at choices.xsd:136:9.
+// EmptChoiceB is generated from element {urn:choices}b declared at choices.xsd:155:9.
 type EmptChoiceB struct {
 	B int32
 }
 
 func (EmptChoiceB) isEmptChoice() {}
 
-// Optr is generated from element {urn:choices}optr declared at choices.xsd:141:3.
+// Optr is generated from element {urn:choices}optr declared at choices.xsd:160:3.
 type Optr struct {
 	Choice OptrChoice
 }
 
-// OptrChoice is generated from element {urn:choices}optr declared at choices.xsd:141:3.
+// OptrChoice is generated from element {urn:choices}optr declared at choices.xsd:160:3.
 type OptrChoice interface {
 	isOptrChoice()
 }
 
-// OptrChoiceA is generated from element {urn:choices}a declared at choices.xsd:144:9.
+// OptrChoiceA is generated from element {urn:choices}a declared at choices.xsd:163:9.
 type OptrChoiceA struct {
 	A []string
 }
 
 func (OptrChoiceA) isOptrChoice() {}
 
-// OptrChoiceB is generated from element {urn:choices}b declared at choices.xsd:145:9.
+// OptrChoiceB is generated from element {urn:choices}b declared at choices.xsd:164:9.
 type OptrChoiceB struct {
 	B int32
 }
 
 func (OptrChoiceB) isOptrChoice() {}
 
-// Mixed is generated from element {urn:choices}mixed declared at choices.xsd:150:3.
+// Mixed is generated from element {urn:choices}mixed declared at choices.xsd:169:3.
 type Mixed struct {
 	Choice []MixedChoice
 }
 
-// MixedChoice is generated from element {urn:choices}mixed declared at choices.xsd:150:3.
+// MixedChoice is generated from element {urn:choices}mixed declared at choices.xsd:169:3.
 type MixedChoice interface {
 	isMixedChoice()
 }
 
-// MixedChoicePair is generated from element {urn:choices}pair declared at choices.xsd:153:9.
+// MixedChoicePair is generated from element {urn:choices}pair declared at choices.xsd:172:9.
 type MixedChoicePair struct {
 	Pair Pair
 }
 
 func (MixedChoicePair) isMixedChoice() {}
 
-// MixedChoiceA is generated from element {urn:choices}a declared at choices.xsd:154:9.
+// MixedChoiceA is generated from element {urn:choices}a declared at choices.xsd:173:9.
 type MixedChoiceA struct {
 	A string
 }
 
 func (MixedChoiceA) isMixedChoice() {}
 
-// MixedChoiceR is generated from element {urn:choices}r declared at choices.xsd:155:9.
+// MixedChoiceR is generated from element {urn:choices}r declared at choices.xsd:174:9.
 type MixedChoiceR struct {
 	R AnyType
 }
 
 func (MixedChoiceR) isMixedChoice() {}
 
-// Skipped is generated from element {urn:choices}skipped declared at choices.xsd:162:3.
+// Skipped is generated from element {urn:choices}skipped declared at choices.xsd:181:3.
 type Skipped struct {
 	Choice       SkippedChoice
 	K            *int32
 	AnyAttribute []AnyAttribute
 }
 
-// SkippedChoice is generated from element {urn:choices}skipped declared at choices.xsd:162:3.
+// SkippedChoice is generated from element {urn:choices}skipped declared at choices.xsd:181:3.
 type SkippedChoice interface {
 	isSkippedChoice()
 }
 
-// SkippedChoiceA is generated from element {urn:choices}a declared at choices.xsd:165:9.
+// SkippedChoiceA is generated from element {urn:choices}a declared at choices.xsd:184:9.
 type SkippedChoiceA struct {
 	A string
 }
 
 func (SkippedChoiceA) isSkippedChoice() {}
 
-// Matched is generated from element {urn:choices}matched declared at choices.xsd:172:3.
+// Matched is generated from element {urn:choices}matched declared at choices.xsd:191:3.
 type Matched struct {
 	Choice       MatchedChoice
 	K            *int32
 	AnyAttribute []AnyAttribute
 }
 
-// MatchedChoice is generated from element {urn:choices}matched declared at choices.xsd:172:3.
+// MatchedChoice is generated from element {urn:choices}matched declared at choices.xsd:191:3.
 type MatchedChoice interface {
 	isMatchedChoice()
 }
 
-// MatchedChoiceA is generated from element {urn:choices}a declared at choices.xsd:175:9.
+// MatchedChoiceA is generated from element {urn:choices}a declared at choices.xsd:194:9.
 type MatchedChoiceA struct {
 	A string
 }
 
 func (MatchedChoiceA) isMatchedChoice() {}
 
-// MatchedChoiceB is generated from element {urn:choices}b declared at choices.xsd:176:9.
+// MatchedChoiceB is generated from element {urn:choices}b declared at choices.xsd:195:9.
 type MatchedChoiceB struct {
 	B int32
 }
 
 func (MatchedChoiceB) isMatchedChoice() {}
 
-// Optw is generated from element {urn:choices}optw declared at choices.xsd:183:3.
+// Optw is generated from element {urn:choices}optw declared at choices.xsd:202:3.
 type Optw struct {
 	Choice       OptwChoice
 	K            *int32
 	AnyAttribute []AnyAttribute
 }
 
-// OptwChoice is generated from element {urn:choices}optw declared at choices.xsd:183:3.
+// OptwChoice is generated from element {urn:choices}optw declared at choices.xsd:202:3.
 type OptwChoice interface {
 	isOptwChoice()
 }
 
-// OptwChoiceA is generated from element {urn:choices}a declared at choices.xsd:186:9.
+// OptwChoiceA is generated from element {urn:choices}a declared at choices.xsd:205:9.
 type OptwChoiceA struct {
 	A string
 }
 
 func (OptwChoiceA) isOptwChoice() {}
 
-// OptwChoiceB is generated from element {urn:choices}b declared at choices.xsd:187:9.
+// OptwChoiceB is generated from element {urn:choices}b declared at choices.xsd:206:9.
 type OptwChoiceB struct {
 	B int32
 }
 
 func (OptwChoiceB) isOptwChoice() {}
 
-// Manyw is generated from element {urn:choices}manyw declared at choices.xsd:194:3.
+// Manyw is generated from element {urn:choices}manyw declared at choices.xsd:213:3.
 type Manyw struct {
 	Choice       []ManywChoice
 	K            *int32
 	AnyAttribute []AnyAttribute
 }
 
-// ManywChoice is generated from element {urn:choices}manyw declared at choices.xsd:194:3.
+// ManywChoice is generated from element {urn:choices}manyw declared at choices.xsd:213:3.
 type ManywChoice interface {
 	isManywChoice()
 }
 
-// ManywChoiceA is generated from element {urn:choices}a declared at choices.xsd:197:9.
+// ManywChoiceA is generated from element {urn:choices}a declared at choices.xsd:216:9.
 type ManywChoiceA struct {
 	A string
 }
 
 func (ManywChoiceA) isManywChoice() {}
 
-// ManywChoiceB is generated from element {urn:choices}b declared at choices.xsd:198:9.
+// ManywChoiceB is generated from element {urn:choices}b declared at choices.xsd:217:9.
 type ManywChoiceB struct {
 	B int32
 }
 
 func (ManywChoiceB) isManywChoice() {}
 
-// Bagw is generated from element {urn:choices}bagw declared at choices.xsd:229:3.
+// Bagw is generated from element {urn:choices}bagw declared at choices.xsd:248:3.
 type Bagw struct {
 	Open  *Open
 	Opens *OpenMany
 	Mid   *Mid
 }
 
-// Open is generated from complex type {urn:choices}Open declared at choices.xsd:205:3.
+// Open is generated from complex type {urn:choices}Open declared at choices.xsd:224:3.
 type Open struct {
 	Choice       OpenChoice
 	K            *int32
 	AnyAttribute []AnyAttribute
 }
 
-// OpenChoice is generated from complex type {urn:choices}Open declared at choices.xsd:205:3.
+// OpenChoice is generated from complex type {urn:choices}Open declared at choices.xsd:224:3.
 type OpenChoice interface {
 	isOpenChoice()
 }
 
-// OpenChoiceA is generated from element {urn:choices}a declared at choices.xsd:207:7.
+// OpenChoiceA is generated from element {urn:choices}a declared at choices.xsd:226:7.
 type OpenChoiceA struct {
 	A string
 }
 
 func (OpenChoiceA) isOpenChoice() {}
 
-// OpenChoiceB is generated from element {urn:choices}b declared at choices.xsd:208:7.
+// OpenChoiceB is generated from element {urn:choices}b declared at choices.xsd:227:7.
 type OpenChoiceB struct {
 	B int32
 }
 
 func (OpenChoiceB) isOpenChoice() {}
 
-// OpenMany is generated from complex type {urn:choices}OpenMany declared at choices.xsd:214:3.
+// OpenMany is generated from complex type {urn:choices}OpenMany declared at choices.xsd:233:3.
 type OpenMany struct {
 	Choice       []OpenManyChoice
 	K            *int32
 	AnyAttribute []AnyAttribute
 }
 
-// OpenManyChoice is generated from complex type {urn:choices}OpenMany declared at choices.xsd:214:3.
+// OpenManyChoice is generated from complex type {urn:choices}OpenMany declared at choices.xsd:233:3.
 type OpenManyChoice interface {
 	isOpenManyChoice()
 }
 
-// OpenManyChoiceA is generated from element {urn:choices}a declared at choices.xsd:216:7.
+// OpenManyChoiceA is generated from element {urn:choices}a declared at choices.xsd:235:7.
 type OpenManyChoiceA struct {
 	A string
 }
 
 func (OpenManyChoiceA) isOpenManyChoice() {}
 
-// OpenManyChoiceB is generated from element {urn:choices}b declared at choices.xsd:217:7.
+// OpenManyChoiceB is generated from element {urn:choices}b declared at choices.xsd:236:7.
 type OpenManyChoiceB struct {
 	B int32
 }
 
 func (OpenManyChoiceB) isOpenManyChoice() {}
 
-// Mid is generated from complex type {urn:choices}Mid declared at choices.xsd:223:3.
+// Mid is generated from complex type {urn:choices}Mid declared at choices.xsd:242:3.
 type Mid struct {
 	Open Open
 }
 
-// Eitherw is generated from element {urn:choices}eitherw declared at choices.xsd:239:3.
+// Eitherw is generated from element {urn:choices}eitherw declared at choices.xsd:258:3.
 type Eitherw interface {
 	isEitherw()
 }
 
-// EitherwOpen is generated from element {urn:choices}open declared at choices.xsd:242:9.
+// EitherwOpen is generated from element {urn:choices}open declared at choices.xsd:261:9.
 type EitherwOpen struct {
 	Open Open
 }
 
 func (EitherwOpen) isEitherw() {}
 
-// EitherwOpens is generated from element {urn:choices}opens declared at choices.xsd:243:9.
+// EitherwOpens is generated from element {urn:choices}opens declared at choices.xsd:262:9.
 type EitherwOpens struct {
 	Opens OpenMany
 }
 
 func (EitherwOpens) isEitherw() {}
+
+// Num is generated from element {urn:choices}num declared at choices.xsd:267:3.
+type Num int32
+
+// Txt is generated from element {urn:choices}txt declared at choices.xsd:269:3.
+type Txt string
+
+// Nid is generated from element {urn:choices}nid declared at choices.xsd:271:3.
+type Nid string
+
+// Nids is generated from element {urn:choices}nids declared at choices.xsd:273:3.
+type Nids []string
+
+// Cpx is generated from element {urn:choices}cpx declared at choices.xsd:279:3.
+type Cpx struct {
+	X int32
+	Y *string
+}
+
+// Loose is generated from element {urn:choices}loose declared at choices.xsd:281:3.
+type Loose AnyType
+
+// Anyfirst is generated from element {urn:choices}anyfirst declared at choices.xsd:290:3.
+type Anyfirst interface {
+	isAnyfirst()
+}
+
+// AnyfirstAny is generated from element {urn:choices}anyfirst declared at choices.xsd:290:3.
+type AnyfirstAny struct {
+	Any AnyElement
+}
+
+func (AnyfirstAny) isAnyfirst() {}
+
+// AnyfirstA is generated from element {urn:choices}a declared at choices.xsd:286:7.
+type AnyfirstA struct {
+	A int32
+}
+
+func (AnyfirstA) isAnyfirst() {}
+
+// Nestany is generated from element {urn:choices}nestany declared at choices.xsd:292:3.
+type Nestany struct {
+	M []WildFirst
+}
+
+// WildFirst is generated from complex type {urn:choices}WildFirst declared at choices.xsd:283:3.
+type WildFirst interface {
+	isWildFirst()
+}
+
+// WildFirstAny is generated from complex type {urn:choices}WildFirst declared at choices.xsd:283:3.
+type WildFirstAny struct {
+	Any AnyElement
+}
+
+func (WildFirstAny) isWildFirst() {}
+
+// WildFirstA is generated from element {urn:choices}a declared at choices.xsd:286:7.
+type WildFirstA struct {
+	A int32
+}
+
+func (WildFirstA) isWildFirst() {}
+
+// Deepany is generated from element {urn:choices}deepany declared at choices.xsd:306:3.
+type Deepany struct {
+	Mid WildMid
+}
+
+// WildMid is generated from complex type {urn:choices}WildMid declared at choices.xsd:300:3.
+type WildMid struct {
+	M WildFirst
+}
+
+// Anylast is generated from element {urn:choices}anylast declared at choices.xsd:314:3.
+type Anylast interface {
+	isAnylast()
+}
+
+// AnylastA is generated from element {urn:choices}a declared at choices.xsd:317:9.
+type AnylastA struct {
+	A int32
+}
+
+func (AnylastA) isAnylast() {}
+
+// AnylastAny is generated from element {urn:choices}anylast declared at choices.xsd:314:3.
+type AnylastAny struct {
+	Any AnyElement
+}
+
+func (AnylastAny) isAnylast() {}
+
+// Anymany is generated from element {urn:choices}anymany declared at choices.xsd:323:3.
+type Anymany struct {
+	Choice []AnymanyChoice
+}
+
+// AnymanyChoice is generated from element {urn:choices}anymany declared at choices.xsd:323:3.
+type AnymanyChoice interface {
+	isAnymanyChoice()
+}
+
+// AnymanyChoiceA is generated from element {urn:choices}a declared at choices.xsd:326:9.
+type AnymanyChoiceA struct {
+	A int32
+}
+
+func (AnymanyChoiceA) isAnymanyChoice() {}
+
+// AnymanyChoiceAny is generated from element {urn:choices}anymany declared at choices.xsd:323:3.
+type AnymanyChoiceAny struct {
+	Any AnyElement
+}
+
+func (AnymanyChoiceAny) isAnymanyChoice() {}
+
+// Anyrun is generated from element {urn:choices}anyrun declared at choices.xsd:332:3.
+type Anyrun interface {
+	isAnyrun()
+}
+
+// AnyrunA is generated from element {urn:choices}a declared at choices.xsd:335:9.
+type AnyrunA struct {
+	A int32
+}
+
+func (AnyrunA) isAnyrun() {}
+
+// AnyrunAny is generated from element {urn:choices}anyrun declared at choices.xsd:332:3.
+type AnyrunAny struct {
+	Any []AnyElement
+}
+
+func (AnyrunAny) isAnyrun() {}
+
+// Strictany is generated from element {urn:choices}strictany declared at choices.xsd:341:3.
+type Strictany interface {
+	isStrictany()
+}
+
+// StrictanyA is generated from element {urn:choices}a declared at choices.xsd:344:9.
+type StrictanyA struct {
+	A int32
+}
+
+func (StrictanyA) isStrictany() {}
+
+// StrictanyAny is generated from element {urn:choices}strictany declared at choices.xsd:341:3.
+type StrictanyAny struct {
+	Any AnyElement
+}
+
+func (StrictanyAny) isStrictany() {}
+
+// Shadow is generated from element {urn:choices}shadow declared at choices.xsd:358:3.
+type Shadow interface {
+	isShadow()
+}
+
+// ShadowTxt is generated from element {urn:choices}txt declared at choices.xsd:352:7.
+type ShadowTxt struct {
+	Txt int32
+}
+
+func (ShadowTxt) isShadow() {}
+
+// ShadowA is generated from element {urn:choices}a declared at choices.xsd:353:7.
+type ShadowA struct {
+	A int32
+}
+
+func (ShadowA) isShadow() {}
+
+// ShadowAny is generated from element {urn:choices}shadow declared at choices.xsd:358:3.
+type ShadowAny struct {
+	Any []AnyElement
+}
+
+func (ShadowAny) isShadow() {}
+
+// Unshadow is generated from element {urn:choices}unshadow declared at choices.xsd:360:3.
+type Unshadow interface {
+	isUnshadow()
+}
+
+// UnshadowAny is generated from element {urn:choices}unshadow declared at choices.xsd:360:3.
+type UnshadowAny struct {
+	Any []AnyElement
+}
+
+func (UnshadowAny) isUnshadow() {}
+
+// Sibany is generated from element {urn:choices}sibany declared at choices.xsd:372:3.
+type Sibany interface {
+	isSibany()
+}
+
+// SibanyA is generated from element {urn:choices}a declared at choices.xsd:375:9.
+type SibanyA struct {
+	A int32
+}
+
+func (SibanyA) isSibany() {}
+
+// SibanyAny is generated from element {urn:choices}sibany declared at choices.xsd:372:3.
+type SibanyAny struct {
+	Any []AnyElement
+}
+
+func (SibanyAny) isSibany() {}
+
+// Defany is generated from element {urn:choices}defany declared at choices.xsd:381:3.
+type Defany interface {
+	isDefany()
+}
+
+// DefanyA is generated from element {urn:choices}a declared at choices.xsd:384:9.
+type DefanyA struct {
+	A int32
+}
+
+func (DefanyA) isDefany() {}
+
+// DefanyAny is generated from element {urn:choices}defany declared at choices.xsd:381:3.
+type DefanyAny struct {
+	Any AnyElement
+}
+
+func (DefanyAny) isDefany() {}
+
+// Notany is generated from element {urn:choices}notany declared at choices.xsd:390:3.
+type Notany interface {
+	isNotany()
+}
+
+// NotanyA is generated from element {urn:choices}a declared at choices.xsd:393:9.
+type NotanyA struct {
+	A int32
+}
+
+func (NotanyA) isNotany() {}
+
+// NotanyAny is generated from element {urn:choices}notany declared at choices.xsd:390:3.
+type NotanyAny struct {
+	Any AnyElement
+}
+
+func (NotanyAny) isNotany() {}
+
+// Twoany is generated from element {urn:choices}twoany declared at choices.xsd:399:3.
+type Twoany interface {
+	isTwoany()
+}
+
+// TwoanyAny is generated from element {urn:choices}twoany declared at choices.xsd:399:3.
+type TwoanyAny struct {
+	Any AnyElement
+}
+
+func (TwoanyAny) isTwoany() {}
+
+// TwoanyAny2 is generated from element {urn:choices}twoany declared at choices.xsd:399:3.
+type TwoanyAny2 struct {
+	Any AnyElement
+}
+
+func (TwoanyAny2) isTwoany() {}
+
+// Pairany is generated from element {urn:choices}pairany declared at choices.xsd:408:3.
+type Pairany struct {
+	Choice []PairanyChoice
+}
+
+// PairanyChoice is generated from element {urn:choices}pairany declared at choices.xsd:408:3.
+type PairanyChoice interface {
+	isPairanyChoice()
+}
+
+// PairanyChoiceA is generated from element {urn:choices}a declared at choices.xsd:411:9.
+type PairanyChoiceA struct {
+	A int32
+}
+
+func (PairanyChoiceA) isPairanyChoice() {}
+
+// PairanyChoiceAny is generated from element {urn:choices}pairany declared at choices.xsd:408:3.
+type PairanyChoiceAny struct {
+	Any []AnyElement
+}
+
+func (PairanyChoiceAny) isPairanyChoice() {}
+
+// Sh is generated from element {urn:choices}sh declared at choices.xsd:417:3.
+type Sh int32
+
+// Sm is generated from element {urn:choices}sm declared at choices.xsd:419:3.
+type Sm int32
+
+// Refany is generated from element {urn:choices}refany declared at choices.xsd:423:3.
+type Refany interface {
+	isRefany()
+}
+
+// RefanySh is generated from element {urn:choices}sh declared at choices.xsd:417:3.
+type RefanySh struct {
+	Sh ShSubstitutionGroup
+}
+
+func (RefanySh) isRefany() {}
+
+// ShSubstitutionGroup is generated from the substitution group of element {urn:choices}sh declared at choices.xsd:417:3.
+type ShSubstitutionGroup interface {
+	isShSubstitutionGroup()
+}
+
+// ShSubstitutionGroupSh is generated from element {urn:choices}sh declared at choices.xsd:417:3.
+type ShSubstitutionGroupSh struct {
+	Sh Sh
+}
+
+func (ShSubstitutionGroupSh) isShSubstitutionGroup() {}
+
+// ShSubstitutionGroupSm is generated from element {urn:choices}sm declared at choices.xsd:419:3.
+type ShSubstitutionGroupSm struct {
+	Sm Sm
+}
+
+func (ShSubstitutionGroupSm) isShSubstitutionGroup() {}
+
+// RefanyAny is generated from element {urn:choices}refany declared at choices.xsd:423:3.
+type RefanyAny struct {
+	Any AnyElement
+}
+
+func (RefanyAny) isRefany() {}
+
+// Optany is generated from element {urn:choices}optany declared at choices.xsd:432:3.
+type Optany struct {
+	Choice OptanyChoice
+}
+
+// OptanyChoice is generated from element {urn:choices}optany declared at choices.xsd:432:3.
+type OptanyChoice interface {
+	isOptanyChoice()
+}
+
+// OptanyChoiceA is generated from element {urn:choices}a declared at choices.xsd:435:9.
+type OptanyChoiceA struct {
+	A int32
+}
+
+func (OptanyChoiceA) isOptanyChoice() {}
+
+// OptanyChoiceAny is generated from element {urn:choices}optany declared at choices.xsd:432:3.
+type OptanyChoiceAny struct {
+	Any []AnyElement
+}
+
+func (OptanyChoiceAny) isOptanyChoice() {}
+
+// Grpany is generated from element {urn:choices}grpany declared at choices.xsd:448:3.
+type Grpany interface {
+	isGrpany()
+}
+
+// GrpanyAny is generated from element {urn:choices}grpany declared at choices.xsd:448:3.
+type GrpanyAny struct {
+	Any AnyElement
+}
+
+func (GrpanyAny) isGrpany() {}
+
+// GrpanyA is generated from element {urn:choices}a declared at choices.xsd:444:7.
+type GrpanyA struct {
+	A int32
+}
+
+func (GrpanyA) isGrpany() {}
 
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.

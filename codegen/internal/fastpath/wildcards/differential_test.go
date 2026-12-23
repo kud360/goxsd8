@@ -132,10 +132,10 @@ var wrapRows = []documentRow{
 	// applied to the match, id then no match, leaves it undecided.
 	{wrapTag + xsiBinding + ` xsi:schemaLocation="urn:wildcards ids.xsd">` + "\n   <id>_manufacturers_information.world_th</id>\n</wrap>", ""},
 	{wrapTag + `><id> horganiz </id></wrap>`, ""},
-	// nistData/list/ID's shape: a list of xs:ID, whose items bind nothing
-	// (§3.17.5.2 key-eas clause 3), so two equal ones break no cvc-id
-	// clause. Declining a list match, ids then no match, leaves each
-	// undecided.
+	// nistData/list/ID's shape: a list of xs:ID, whose items each bind
+	// the document element (§3.17.5.2 key-eas clause 3), so two equal
+	// ones break no cvc-id clause. Declining a list match, ids then no
+	// match, leaves each undecided.
 	{wrapTag + `><ids>a b</ids></wrap>`, ""},
 	{wrapTag + `><ids> a  a </ids></wrap>`, ""},
 	{wrapTag + `><ids/></wrap>`, ""},

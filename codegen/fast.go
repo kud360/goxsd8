@@ -444,9 +444,11 @@ func countDigits(lexical []byte) (total, fraction int) {
 // GAP(xml): admitted, an elementOnly's, a choiceContent's or an
 // emptyContent's DecodeN after it, the decode function of each nestedVariety
 // an elementOnly's or a choiceContent's DecodeN calls, the rawElement a
-// wildcardContent's DecodeN holds its child by and the laxAttributeTest its
-// raw case makes of that child, and rawContent, which holds an anyTypeChild's
-// element and each element in it by rawElement after its own
+// wildcardContent's DecodeN, or a wildcardChild's decode function, holds a
+// child by, the laxAttributeTest the first makes of one in its raw case and
+// the admitted leafContent calls for the second, and rawContent and
+// rawSkipped, which hold an anyTypeChild's or a wildcardChild's element and
+// each element in it by rawElement, rawContent after its own
 // laxAttributeTest, read the attributes the Reader reports, which hold no
 // attribute default (package github.com/kud360/goxsd8/parser/xmltree's doc),
 // so a Decode function decides a document whose DOCTYPE defaults an attribute
@@ -537,8 +539,9 @@ func whiteSpaceOnly(data string) bool {
 `
 
 // rawElementSource is the start of the raw hold the DecodeN of each
-// wildcardContent makes of its child, and rawContent of each element it holds,
-// formatted with the names the walk claimed for AnyElement, AnyAttribute and
+// wildcardContent makes of its child, a wildcardChild's decode function of a
+// match's, and rawContent and rawSkipped of each element they hold, formatted
+// with the names the walk claimed for AnyElement, AnyAttribute and
 // AnyNamespace, in that order: the fields codec.Decode fills from the start
 // tag of a wildcard's child, read as codec's rawShape.readContent and
 // rawNamespaces read them.
@@ -565,29 +568,26 @@ func rawElement(n *xmltree.StartElement) %[1]s {
 }
 `
 
-// rawContentSource is the raw hold of each anyTypeChild's element, which
-// rawContentOf formats with the names the walk claimed for AnyType, AnyChild
-// and AnyElement, in that order, then with the statements leaving undecided a
-// start tag n whose attributes laxAttributeTest refuses and a start tag t in
-// n whose expanded name laxNames' elements lists.
+// rawContentSource is the raw hold of an element whose content the fast file
+// holds at any depth, rendered as rawContent, for each anyTypeChild's element
+// and each a wildcardChild's laxWildcard holds, by rawContentOf, and as
+// rawSkipped, for each a wildcardChild's skipWildcard holds, by rawSkippedOf:
+// formatted with the names the walk claimed for AnyType, AnyChild and
+// AnyElement, in that order, then with the statements leaving undecided a
+// start tag n and a start tag t in n, "" for none, the function's name and
+// the end of its doc comment, which states what those statements test.
 const rawContentSource = `
-// rawContent returns, from the start tag n the Reader r has just read through
+// %[6]s returns, from the start tag n the Reader r has just read through
 // its end tag, the %[1]s holding n's content raw, as codec.Decode holds the
 // content of an element of type xs:anyType and package
 // github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
 // Attributes and Namespaces rawElement holds, Text, the character data
 // before the first child, and one %[2]s per child, its Element holding the
-// child's expanded name and its content as rawContent holds n's, and its Tail
+// child's expanded name and its content as %[6]s holds n's, and its Tail
 // the character data after it, before the next child or n's end tag, each
 // adjacent run of character data joined. It answers ok false, and the zero
-// %[1]s, where n or an element in it carries an attribute in the XML Schema
-// Instance namespace but xsi:schemaLocation and xsi:noNamespaceSchemaLocation,
-// or one a top-level attribute declaration names, where an element in n has
-// the expanded name of a top-level element declaration, its governing one
-// (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
-// doc, under "# The Emitter seam", does not hold raw, and where r faults, its
-// caller then reading r no further.
-func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (%[1]s, bool) {
+// %[1]s, %[7]s
+func %[6]s(r *xmltree.Reader, n *xmltree.StartElement) (%[1]s, bool) {
 	var zero %[1]s
 %[4]s	v := rawElement(n).Content
 	// text gathers the character data due at tail: v's Text, then the last
@@ -605,7 +605,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (%[1]s, bool) {
 		case *xmltree.StartElement:
 %[5]s			*tail = string(text)
 			text = text[:0]
-			c, ok := rawContent(r, t)
+			c, ok := %[6]s(r, t)
 			if !ok {
 				return zero, false
 			}
@@ -619,16 +619,66 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (%[1]s, bool) {
 }
 `
 
-// rawContentOf returns rawContentSource formatted with raw's names and the
-// tests of lax's names: laxAttributeTest's of its attributes on n, and, where
-// it lists any element, namedIn's of them on t.
+// rawContentRefusals ends rawContent's doc comment.
+const rawContentRefusals = `where n or an element in it carries an attribute in the XML Schema
+// Instance namespace but xsi:schemaLocation and xsi:noNamespaceSchemaLocation,
+// or one a top-level attribute declaration names, where an element in n has
+// the expanded name of a top-level element declaration, its governing one
+// (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
+// doc, under "# The Emitter seam", does not hold raw, and where r faults, its
+// caller then reading r no further.`
+
+// rawSkippedRefusals ends rawSkipped's doc comment.
+const rawSkippedRefusals = `where r faults, its caller then reading r no further. It tests no
+// attribute and no expanded name: a skip wildcard's child and each element in
+// it are not assessed (cvc-assess-elt clause 2).`
+
+// rawContentOf returns rawContentSource formatted as rawContent, with raw's
+// names and the tests of lax's names: laxAttributeTest's of its attributes on
+// n, and, where it lists any element, namedIn's of them on t.
 func rawContentOf(raw rawNames, lax laxNames) string {
 	refuse := ""
 	if named := namedIn(lax.elements, "t"); named != "" {
 		refuse = fmt.Sprintf("\t\t\tif %s {\n\t\t\t\treturn %s\n\t\t\t}\n", named, nestedUndecided)
 	}
-	return fmt.Sprintf(rawContentSource, raw.anyType, raw.child, raw.element, laxAttributeTest(lax.attributes, nestedUndecided), refuse)
+	return fmt.Sprintf(rawContentSource, raw.anyType, raw.child, raw.element, laxAttributeTest(lax.attributes, nestedUndecided), refuse, "rawContent", rawContentRefusals)
 }
+
+// rawSkippedOf returns rawContentSource formatted as rawSkipped, with raw's
+// names and no test.
+func rawSkippedOf(raw rawNames) string {
+	return fmt.Sprintf(rawContentSource, raw.anyType, raw.child, raw.element, "", "", "rawSkipped", rawSkippedRefusals)
+}
+
+// leafContentSource is the read a wildcardChild's decode function makes of a
+// child naming one of its matches.
+const leafContentSource = `
+// leafContent returns, from the start tag n the Reader r has just read through
+// its end tag, the character content of n's element, ok true, where that
+// element carries no attribute but xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation (cvc-type clause 3.1.1) and holds no element
+// (cvc-type clause 3.1.2); ok is false for any other and where r faults, its
+// caller then reading r no further.
+func leafContent(r *xmltree.Reader, n *xmltree.StartElement) (content []byte, ok bool) {
+	if !admitted(n, n.Name().Space(), n.Name().Local()) {
+		return nil, false
+	}
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return nil, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return nil, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			return content, true
+		}
+	}
+}
+`
 
 // listSource is the split the decodeN of each listRoot makes of its lexical.
 const listSource = `
@@ -777,10 +827,11 @@ func (f fastFunc) entryHeader(prefix, verb string) string {
 // allows a schema-closed set.
 type entryContent interface {
 	// reached returns the Emitter functions renderFast renders for f, whose
-	// content it is, in the order it first renders them, counting DecodeN
-	// and a wildcardContent's matches as rendered and AppendN as rendered
-	// wherever the package doc's "# The Emitter seam" gives f one but for the
-	// names xsd_gen.go declares, which fastFunctions does not know.
+	// content it is, in the order it first renders them, counting DecodeN and
+	// the matches of each wildcard it decides a child of as rendered and
+	// AppendN as rendered wherever the package doc's "# The Emitter seam"
+	// gives f one but for the names xsd_gen.go declares, which fastFunctions
+	// does not know.
 	reached(f fastFunc) []function
 	// rawHolders returns the names of the types, n among them where it is
 	// one, whose values the DecodeN of a document element of this content, n
@@ -810,11 +861,11 @@ func usesFunctions(uses []attributeUse) []function {
 	return fns
 }
 
-// simpleRoot is the content of a document element whose governing type is a
-// simple type of {variety} other than list and union, or of a wildcardContent's child
-// matching a declaration of that type: character content, which decodeN,
-// whose doc comment is header, maps through the leaf and stages atomicLeaf
-// gives the type, N the type the walk named for the declaration.
+// simpleRoot is the content of a document element whose governing type is a simple
+// type of {variety} other than list and union, or of a wildcard's child matching a
+// declaration of that type: character content, which decodeN, whose doc comment is
+// header, maps through the leaf and stages atomicLeaf gives the type, N the type the
+// walk named for the declaration.
 type simpleRoot struct {
 	header string
 	leafStages
@@ -850,11 +901,11 @@ func (f fastFunc) rootAppends(c simpleRoot) ([]appendTest, bool) {
 }
 
 // listRoot is the content of a document element whose governing type is a
-// simple type of {variety} list (Datatypes §2.4.1.2), or of a
-// wildcardContent's child matching a declaration of that type: character
-// content, which decodeN, whose doc comment is header, matches, its whiteSpace
-// collapsed, against each of patterns, splits into items at each run of XML
-// 1.0's S, maps each through item, and tests against each of checks in turn.
+// simple type of {variety} list (Datatypes §2.4.1.2), or of a wildcard's child
+// matching a declaration of that type: character content, which decodeN, whose
+// doc comment is header, matches, its whiteSpace collapsed, against each of
+// patterns, splits into items at each run of XML 1.0's S, maps each through
+// item, and tests against each of checks in turn.
 type listRoot struct {
 	header string
 	item   leafStages
@@ -1340,27 +1391,29 @@ func asParticles(children []elementChild) []contentParticle {
 
 // elementChild is one of an elementOnly's particles other than a choiceSlot,
 // or a choiceBranch's alternative: a sumChild, of a substitution group's
-// interface, or, by the governing type of its one element declaration, a
-// leafChild, of a leaf type, a unionChild, of a simple type of {variety}
-// union, an anyTypeChild, of xs:anyType itself, or a nestedChild, of any other
-// complex type, sealed by isElementChild, the sealed sum STYLE T2 allows a
-// schema-closed set. A nestedContent's particles and a nestedChoice's
-// alternatives are elementChild values too, held by value and built before the
-// nestedChild holding them, so no nestedChild holds itself. How deep they nest
-// is not these types' to state: the functions that build one bound it to the
-// depth the package doc's "# The Emitter seam" states.
+// interface, a wildcardChild, of a choice's wildcard, or, by the governing
+// type of its one element declaration, a leafChild, of a leaf type, a
+// unionChild, of a simple type of {variety} union, an anyTypeChild, of
+// xs:anyType itself, or a nestedChild, of any other complex type, sealed by
+// isElementChild, the sealed sum STYLE T2 allows a schema-closed set. A
+// nestedContent's particles and a nestedChoice's alternatives are elementChild
+// values too, held by value and built before the nestedChild holding them, so
+// no nestedChild holds itself. How deep they nest is not these types' to
+// state: the functions that build one bound it to the depth the package doc's
+// "# The Emitter seam" states.
 type elementChild interface {
 	contentParticle
 	// site returns the elementSite of the child, a level below its parent,
-	// and the zero Condition, or, for a sumChild and a nestedChild, the
-	// Condition its own doc states, the elementSite then its zero value.
+	// and the zero Condition, or, for a sumChild, a wildcardChild and a
+	// nestedChild, the Condition its own doc states, the elementSite then
+	// its zero value.
 	site() (elementSite, fastdecline.Condition)
 	isElementChild()
 }
 
 // soloChild is an elementChild of one element declaration, whose field holds
-// that declaration's values themselves: any arm but a sumChild, sealed by
-// isSoloChild.
+// that declaration's values themselves: any arm but a sumChild and a
+// wildcardChild, sealed by isSoloChild.
 type soloChild interface {
 	elementChild
 	isSoloChild()
@@ -1453,13 +1506,14 @@ func branchHolders(branches []choiceBranch) []string {
 // particle is what each of an elementOnly's or a nestedContent's particles,
 // each of a choiceContent's, a choiceSlot's or a nestedChoice's alternatives
 // and each of a sumChild's members holds, and what the slot of a heldOccurrence
-// and of a heldChoice is, a slot, a choiceSlot's own and a sumChild's of no
-// expanded name: the expanded name of its element declaration, the field of the
-// struct that holds its values, as the walk that wrote xsd_gen.go named it, and
-// occurs, the {min occurs} and {max occurs} its field holds it at, an
-// alternative's as goshape.BranchOccurs raises it, an emptiable choice's as
-// emptiableOccurs lowers it and a document element's and a sumChild's member's
-// exactly once. occurs is never 0..0, so the zero value is invalid (STYLE T1).
+// and of a heldChoice is, a slot, a choiceSlot's own, a sumChild's and a
+// wildcardChild's of no expanded name: the expanded name of its element
+// declaration, the field of the struct that holds its values, as the walk that
+// wrote xsd_gen.go named it, and occurs, the {min occurs} and {max occurs} its
+// field holds it at, an alternative's as goshape.BranchOccurs raises it, an
+// emptiable choice's as emptiableOccurs lowers it and a document element's and
+// a sumChild's member's exactly once. occurs is never 0..0, so the zero value
+// is invalid (STYLE T1).
 type particle struct {
 	name   xsd.QName
 	field  string
@@ -1659,6 +1713,97 @@ func (c unionChild) site() (elementSite, fastdecline.Condition) {
 // variable recv to s, the value c's decode function mapped.
 func (c unionChild) assign(recv string) string { return c.assignSealed(recv, "s") }
 
+// wildcardChild is an alternative of a content choice whose term is a wildcard:
+// its particle, of no expanded name, which each child the wildcard admits has
+// instead, its field holding each such child raw, as a value of the
+// raw-content struct the walk named for an element; and decision, how its
+// decode function, which reads the child through its end tag, decides one. It
+// is no soloChild, being of no element declaration. Only wildcardChildOf
+// constructs one.
+type wildcardChild struct {
+	particle
+	decision wildcardDecision
+}
+
+func (wildcardChild) isContentParticle() {}
+func (wildcardChild) isElementChild()    {}
+
+// site answers UniqueWildcard, unread, since choiceContent's site and
+// nestedChild's decline a choice before they read an alternative.
+func (wildcardChild) site() (elementSite, fastdecline.Condition) {
+	return wildcardSite()
+}
+
+// admits renders the test a start case for c makes of a start tag n: that n's
+// expanded name is one of the decision's matches' or, for a laxWildcard or a
+// skipWildcard, one its rawChild does not refuse, "" where the decision takes
+// every name. Neither holds a name a new Matcher attributes to another
+// alternative, so no two alternatives' start cases admit one child, whichever
+// comes first. wildcardDecision is a sealed sum, so the switch is STYLE T2's
+// sealed-sum exception.
+func (c wildcardChild) admits() string {
+	matches := c.decision.matchList()
+	names := make([]xsd.QName, len(matches))
+	for i, m := range matches {
+		names[i] = m.name
+	}
+	var raw rawChild
+	switch d := c.decision.(type) {
+	case matchWildcard:
+		return namedIn(names, "n")
+	case laxWildcard:
+		raw = d.raw
+	case skipWildcard:
+		raw = d.raw
+	}
+	// The wildcard admits a match's name, so its raw test refuses it by
+	// refused alone.
+	raw.refused = slices.DeleteFunc(slices.Clone(raw.refused), func(n xsd.QName) bool { return slices.Contains(names, n) })
+	refuses := raw.refuses()
+	if refuses == "" {
+		return ""
+	}
+	return "!(" + refuses + ")"
+}
+
+// cases renders the start case of childCases for c, a particle at index i, whose
+// child fn reads through its end tag, as wholeCase does; it has no end case.
+func (c wildcardChild) cases(i int, test, opens, fn, recv, undecided string) string {
+	return wholeCase(test, c.admits(), opens, i, fn, c.assign(recv, "s"), undecided)
+}
+
+// source renders the parameters, results and body of c's decode function,
+// whose raw-content structs raw names. Called with the Reader r and the start
+// tag n r has just read, which admits admits, it returns ok true with n's
+// element held raw where the element names a match, leafContent gives its
+// character content and the match's decodeN accepts that, its value discarded,
+// and, for any other, where rawContent of a laxWildcard, or rawSkipped of a
+// skipWildcard, returns its content; and the zero value and ok false for every
+// other element. wildcardDecision is a sealed sum, so the switch is STYLE T2's
+// sealed-sum exception.
+func (c wildcardChild) source(raw rawNames) string {
+	var matches strings.Builder
+	for _, m := range c.decision.matchList() {
+		fmt.Fprintf(&matches, "\tcase [2]string{%q, %q}:\n\t\tcontent, ok := leafContent(r, n)\n\t\tif !ok {\n\t\t\treturn zero, false\n\t\t}\n\t\tif _, err := decode%s(content); err != nil {\n\t\t\treturn zero, false\n\t\t}\n\t\tv := rawElement(n)\n\t\tv.Content.Text = string(content)\n\t\treturn v, true\n", m.name.Space, m.name.Local, m.typ)
+	}
+	matched := ""
+	if matches.Len() > 0 {
+		matched = fmt.Sprintf("\tswitch [2]string{n.Name().Space(), n.Name().Local()} {\n%s\t}\n", matches.String())
+	}
+	held := func(fn string) string {
+		return fmt.Sprintf("\tcontent, ok := %s(r, n)\n\tif !ok {\n\t\treturn zero, false\n\t}\n\treturn %s{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true\n", fn, raw.element)
+	}
+	rest := "\treturn zero, false\n"
+	switch c.decision.(type) {
+	case laxWildcard:
+		rest = held("rawContent")
+	case skipWildcard:
+		rest = held("rawSkipped")
+	case matchWildcard:
+	}
+	return fmt.Sprintf("(r *xmltree.Reader, n *xmltree.StartElement) (%[1]s, bool) {\n\tvar zero %[1]s\n%[2]s%[3]s}\n", raw.element, matched, rest)
+}
+
 // sumChild is an <element ref> particle whose field holds the sealed interface
 // the walk emitted over the substitution group of the head it names
 // (goshape.SubstitutionSum): its particle, of no expanded name, which each of
@@ -1830,11 +1975,11 @@ func (nestedEmpty) isNestedVariety()                        {}
 // package doc's "# The Emitter seam" admits for a nested child: name, the Go
 // type the walk emitted for it, the choice's sealed interface where held is nil
 // (goshape.ChoiceRoot) and otherwise the struct N holding it; branches, one per
-// alternative in {particles} order, each child an elementChild, never empty,
-// no two sharing an expanded name; and held, how N holds the interface, as a
-// choiceContent's. Only nestedChildOf constructs one. It holds its branches
-// and held as fields and embeds no choiceContent, whose isEntryContent would
-// make it a document element's content.
+// alternative in {particles} order, each child an elementChild, never empty, no
+// two of whose start cases admit one expanded name; and held, how N holds the
+// interface, as a choiceContent's. Only nestedChildOf constructs one. It holds
+// its branches and held as fields and embeds no choiceContent, whose
+// isEntryContent would make it a document element's content.
 type nestedChoice struct {
 	name     string
 	branches []choiceBranch
@@ -1872,22 +2017,26 @@ func (c elementOnly) rawHolders(n string) []string {
 
 // childHolders returns, for each of children, the particles of a struct
 // holder, in order: holder and its goType for an anyTypeChild, whose field
-// holds values of the raw-content struct AnyType, converted to goType; for a
-// nestedChild, its nestedVariety's structName where that variety has an
-// attributeWildcard, whose field holds values of the raw-content struct the
-// walk named for an attribute, followed, where the variety is a nestedContent,
-// by childHolders' names for that content's particles, held by its holder,
-// and, where it is a nestedChoice, by branchHolders' names for its branches;
-// for a sumChild, childHolders' names for each member, held by its branch
-// struct; and, for a choiceSlot, childHolders' names for each alternative,
-// held by its branch struct. contentParticle and nestedVariety are closed
-// sums, so the switches are STYLE T2's sealed-sum exception.
+// holds values of the raw-content struct AnyType, converted to goType; holder
+// for a wildcardChild, whose field holds values of the raw-content struct
+// AnyElement; for a nestedChild, its nestedVariety's structName where that
+// variety has an attributeWildcard, whose field holds values of the
+// raw-content struct the walk named for an attribute, followed, where the
+// variety is a nestedContent, by childHolders' names for that content's
+// particles, held by its holder, and, where it is a nestedChoice, by
+// branchHolders' names for its branches; for a sumChild, childHolders' names
+// for each member, held by its branch struct; and, for a choiceSlot,
+// childHolders' names for each alternative, held by its branch struct.
+// contentParticle and nestedVariety are closed sums, so the switches are STYLE
+// T2's sealed-sum exception.
 func childHolders(children []contentParticle, holder string) []string {
 	var holders []string
 	for _, c := range children {
 		switch c := c.(type) {
 		case anyTypeChild:
 			holders = append(holders, holder, c.goType)
+		case wildcardChild:
+			holders = append(holders, holder)
 		case nestedChild:
 			if c.nested.attributeWildcard() != nil {
 				holders = append(holders, c.nested.structName())
@@ -1959,7 +2108,8 @@ func (c elementOnly) reached(f fastFunc) []function {
 
 // childFunctions returns fns followed by the function of each of children's
 // leaves, as a decode function calls them: a leafChild's own, a unionChild's
-// variants' in basic-member order, none of an anyTypeChild's, a nestedChild's
+// variants' in basic-member order, none of an anyTypeChild's, a
+// wildcardChild's matches', as matchFunctions lists them, a nestedChild's
 // nestedContent's particles' or nestedChoice's alternatives' before its uses',
 // and its uses' before its attributeWildcard's matches', a sumChild's members'
 // in group order, and a choiceSlot's alternatives' in {particles} order.
@@ -1981,6 +2131,8 @@ func childFunctions(fns []function, children []contentParticle) []function {
 			}
 			fns = append(fns, usesFunctions(p.nested.attributeUses())...)
 			fns = append(fns, p.nested.attributeWildcard().functions()...)
+		case wildcardChild:
+			fns = append(fns, matchFunctions(p.decision)...)
 		case sumChild:
 			fns = childFunctions(fns, p.members())
 		case choiceSlot:
@@ -1998,7 +2150,7 @@ func childFunctions(fns []function, children []contentParticle) []function {
 // so that a bare N has no attribute use and no {attribute wildcard} and is never
 // emptiable or repeated. Only fastFunction constructs one, from the branches and
 // heldChoice choiceContentOf gives, so branches is never empty and no two of its
-// alternatives share an expanded name.
+// alternatives' start cases admit one expanded name.
 type choiceContent struct {
 	branches []choiceBranch
 	held     *heldChoice
@@ -2208,7 +2360,7 @@ func (matchWildcard) isWildcardDecision()          {}
 // seam" states: matches, empty or not; and raw, that child's name test. The
 // expanded names laxAttributeTest refuses on that child beside the XML Schema
 // Instance namespace's are laxNames' attributes, which renderFast passes
-// wildcardEntry.
+// wildcardEntry and rawContentOf.
 type laxWildcard struct {
 	matches []wildcardMatch
 	raw     rawChild
@@ -2227,7 +2379,8 @@ type skipWildcard struct {
 func (skipWildcard) matchList() []wildcardMatch { return nil }
 func (skipWildcard) isWildcardDecision()        {}
 
-// wildcardSite answers UniqueWildcard, the site of a wildcardContent.
+// wildcardSite answers UniqueWildcard, the site of a wildcardContent and of a
+// wildcardChild.
 func wildcardSite() (elementSite, fastdecline.Condition) {
 	return elementSite{}, fastdecline.UniqueWildcard
 }
@@ -2239,6 +2392,16 @@ func wildcardSite() (elementSite, fastdecline.Condition) {
 type rawChild struct {
 	refused    []xsd.QName
 	namespaces namespaceTest
+}
+
+// refuses renders the Go boolean expression true of a start tag n whose
+// expanded name r does not admit, "" where r admits every one.
+func (r rawChild) refuses() string {
+	named, unnamed := namedIn(r.refused, "n"), r.namespaces.refuses("n.Name().Space()")
+	if named != "" && unnamed != "" {
+		return named + " || " + unnamed
+	}
+	return named + unnamed
 }
 
 // matchFunctions returns the Emit function of each of c's matchList's leaves,
@@ -3305,6 +3468,7 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fa
 	if err != nil {
 		return nil, rawNames{}, laxNames{}, nil, err
 	}
+	e.base = base
 	if len(declines) > 0 {
 		return nil, rawNames{}, laxNames{}, nil, declines[0]
 	}
@@ -3312,7 +3476,7 @@ func fastFunctions(schema *xsd.Schema, b value.Backend, base string) (funcs []fa
 	// reach (entryContent.reached), one per literal.
 	var reached []function
 	for _, decl := range schema.Elements() {
-		f, c, err := e.admitted(decl, b, base, &reached)
+		f, c, err := e.admitted(decl, b, &reached)
 		if err != nil {
 			return nil, rawNames{}, laxNames{}, nil, err
 		}
@@ -3357,11 +3521,11 @@ func init() {
 // would otherwise be asked forever (TestEmitFastEmitterImportNamesBound). A
 // decline is the Condition of the ask that returns: that ask's fastFunction
 // decline, or AskBound where the bound is met.
-func (e *emitter) admitted(decl xsd.ElementDeclaration, b value.Backend, base string, reached *[]function) (fastFunc, fastdecline.Condition, error) {
+func (e *emitter) admitted(decl xsd.ElementDeclaration, b value.Backend, reached *[]function) (fastFunc, fastdecline.Condition, error) {
 	defer func() { e.withheld = nil }()
 	first := -1
 	for {
-		f, c, err := e.fastFunction(decl, b, base)
+		f, c, err := e.fastFunction(decl, b)
 		if err != nil {
 			return fastFunc{}, 0, err
 		}
@@ -3425,32 +3589,36 @@ func importName(path string) string {
 // renderFast returns the source of the fast file of the package pkg holding funcs, or nil when it renders no function: for each, in order, the exported entry
 // DecodeN, unless declared, the names of the package's declarations in xsd_gen.go, holds DecodeN or aliases, the names of those declarations it aliases from an
 // earlier target's package, holds a name the content's rawHolders returns for N, a wildcardContent's N among them, since the raw-content structs its DecodeN
-// fills are that package's, then, for a simpleRoot, a listRoot or a unionRoot, the unexported decodeN, rendered either way, for a wildcardContent whose DecodeN
-// is rendered, the decodeN of each of its matches, N the type the walk named for the match's declaration, each decodeN rendered once however many entries reach
-// it, a root's own included, and, for a simpleRoot whose leaf appendable admits and carries an append function and whose declaration has a namespace name, or
-// an elementOnly that appends admits, the exported entry AppendN, unless declared holds AppendN; each distinct function an Emitter writes for a leaf they call,
-// its Emit, EmitScoped or EmitAppend function, once, as its own function; for each distinct nestedVariety of an elementOnly's or a choiceContent's nestedChild
-// whose DecodeN is rendered, its decode function, once, as its own function; for each distinct unionLeaf of a unionChild or a unionUse a rendered decode
-// function holds, its decode function, once, as its own function; and, for each distinct leaf of an elementOnly's, a choiceContent's, a nestedVariety's or an
-// emptyContent's member, of a listRoot's item or of a unionLeaf's variant that is not bare, and of each enumerationChain of such a variant, that a rendered
-// decode function calls, its stages and that function, once, as its own staged function; each distinct pattern of a rendered chain or unionLeaf, once, as a
-// variable of its own; and each distinct bound of a rendered chain's temporal, stamp, float or duration stages, and each distinct member list of its binary,
-// float, temporal, stamp or duration stages, once, as a variable of its own. One allocator names the last six kinds: it first reserves each simpleRoot's,
-// listRoot's and unionRoot's decodeN, and each decodeN of a match of a wildcardContent whose DecodeN is rendered, then names a nestedVariety's decode function
-// decodeT, T its type, a unionChild's or a unionUse's decode function decodeI, I its sealed interface, an Emit or EmitScoped function parseN, an EmitAppend
-// function canonicalN, a staged function decodeNF, a pattern variable patternN, a bound variable boundN and a member list variable membersN, of a simpleRoot's
-// chain, or patternNF, boundNF and membersNF, of a staged function's, N the type of the first fast function or nestedVariety, or the sealed interface of the
-// first unionLeaf's decode function, that calls it and F the field of the first member whose leaf it maps, or Item where that is a listRoot's item, but a
-// unionLeaf's variant's staged function decodeV and its enumerationChain's decodeVEnumeration, V the variant's name, with patternV and patternVEnumeration, and
-// so on, of their chains, and a unionRoot's own pattern variable patternN, and a unionChild's or a unionUse's patternI, unless a function or variable of other
-// source holds that name, in which case it appends the least integer from 2 that frees it. The helpers the rendered functions call follow: entrySource's where
-// a DecodeN is rendered, appendSource's and escapeSource's where an AppendN is, nonCharSource's where an AppendN writes a leaf of target string, rootContent
-// where a simpleRoot's, a listRoot's or a unionRoot's DecodeN is, whiteSpaceOnly where an elementOnly's, a choiceContent's or a wildcardContent's is, pointTo
-// where a rendered decode function stores a pointed leafChild's or attributeUse's value, rawElement, formatted with raw, the names the walk claimed for the
-// raw-content structs, where a wildcardContent's is or rawContent is rendered, rawContent, formatted by rawContentOf with raw and lax, where a rendered decode
-// function holds an anyTypeChild, nextItem and countItems where a listRoot's decodeN is, the pattern rule where a rendered chain has integer stages or a
-// rendered listRoot, unionRoot or chain, or a rendered unionChild's or unionUse's decode function, has patterns, integerPattern where a rendered chain has
-// integer stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float, temporal, stamp or duration chain a bound,
+// fills are that package's, then, for a simpleRoot, a listRoot or a unionRoot, the unexported decodeN, rendered either way, for a wildcardContent, or for an
+// elementOnly or a choiceContent holding a wildcardChild at any depth, whose DecodeN is rendered, the decodeN of each of its matches, N the type the walk named
+// for the match's declaration, each decodeN rendered once however many entries reach it, a root's own included, and, for a simpleRoot whose leaf appendable
+// admits and carries an append function and whose declaration has a namespace name, or an elementOnly that appends admits, the exported entry AppendN, unless
+// declared holds AppendN; each distinct function an Emitter writes for a leaf they call, its Emit, EmitScoped or EmitAppend function, once, as its own
+// function; for each distinct nestedVariety of an elementOnly's or a choiceContent's nestedChild whose DecodeN is rendered, its decode function, once, as its
+// own function; for each distinct wildcardChild a rendered decode function holds, its decode function, once, as its own function; for each distinct unionLeaf
+// of a unionChild or a unionUse a rendered decode function holds, its decode function, once, as its own function; and, for each distinct leaf of an
+// elementOnly's, a choiceContent's, a nestedVariety's or an emptyContent's member, of a listRoot's item or of a unionLeaf's variant that is not bare, and of
+// each enumerationChain of such a variant, that a rendered decode function calls, its stages and that function, once, as its own staged function; each distinct
+// pattern of a rendered chain or unionLeaf, once, as a variable of its own; and each distinct bound of a rendered chain's temporal, stamp, float or duration
+// stages, and each distinct member list of its binary, float, temporal, stamp or duration stages, once, as a variable of its own. One allocator names the last
+// seven kinds: it first reserves each simpleRoot's, listRoot's and unionRoot's decodeN, and each decodeN of a match of a wildcardContent whose DecodeN is
+// rendered, one of a wildcardChild being a simpleRoot's or a listRoot's itself, then names a nestedVariety's decode function decodeT, T its type, a
+// unionChild's or a unionUse's decode function decodeI, I its sealed interface, an Emit or EmitScoped function parseN, an EmitAppend function canonicalN, a
+// wildcardChild's decode function and a staged function decodeNF, a pattern variable patternN, a bound variable boundN and a member list variable membersN, of
+// a simpleRoot's chain, or patternNF, boundNF and membersNF, of a staged function's, N the type of the first fast function or nestedVariety, or the sealed
+// interface of the first unionLeaf's decode function, that calls it and F the field of the wildcardChild or of the first member whose leaf it maps, or Item
+// where that is a listRoot's item, but a unionLeaf's variant's staged function decodeV and its enumerationChain's decodeVEnumeration, V the variant's name,
+// with patternV and patternVEnumeration, and so on, of their chains, and a unionRoot's own pattern variable patternN, and a unionChild's or a unionUse's
+// patternI, unless a function or variable of other source holds that name, in which case it appends the least integer from 2 that frees it. The helpers the
+// rendered functions call follow: entrySource's where a DecodeN is rendered, appendSource's and escapeSource's where an AppendN is, nonCharSource's where an
+// AppendN writes a leaf of target string, rootContent where a simpleRoot's, a listRoot's or a unionRoot's DecodeN is, whiteSpaceOnly where an elementOnly's, a
+// choiceContent's or a wildcardContent's is, pointTo where a rendered decode function stores a pointed leafChild's or attributeUse's value, rawElement,
+// formatted with raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is, or the decode function of a wildcardChild with a
+// match, rawContent or rawSkipped is rendered, rawContent, formatted by rawContentOf with raw and lax, where a rendered decode function holds an anyTypeChild
+// or a wildcardChild's laxWildcard, rawSkipped, formatted by rawSkippedOf with raw, where one holds a wildcardChild's skipWildcard, leafContent where one holds
+// a wildcardChild with a match, nextItem and countItems where a listRoot's decodeN is, the pattern rule where a rendered chain has integer stages or a rendered
+// listRoot, unionRoot or chain, or a rendered unionChild's or unionUse's decode function, has patterns, integerPattern where a rendered chain has integer
+// stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float, temporal, stamp or duration chain a bound,
 // compareInteger where an integer chain has one and compareDecimal where a decimal chain does, instant where a chain has temporal stages or stamp stages that
 // are not empty, a listRoot whose item is a date or time datatype struct an enumeration, or a duration chain a bound, temporalValue and compareInstant where
 // one of the first two is, compareDuration where the last is, countDigits and the digits rules where a rendered chain has a digits stage, collapseWhiteSpace
@@ -3462,7 +3630,8 @@ func importName(path string) string {
 func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw rawNames, lax laxNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	// rendered reports whether f's DecodeN is rendered, the one test the
-	// reservation of a wildcardContent's matches and every arm's entry read.
+	// reservation of a wildcardContent's matches and every arm's entry
+	// read.
 	rendered := func(f fastFunc) bool {
 		if slices.Contains(declared, "Decode"+f.name) {
 			return false
@@ -3476,7 +3645,11 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// regexp.MustCompile expression of a pattern variable, and its name. The
 	// reserved decodeNs hold no source: a simpleRoot's, a listRoot's or a
 	// unionRoot's, and each of a wildcardContent's matches' whose DecodeN is
-	// rendered, once however many reach it.
+	// rendered, once however many reach it. A wildcardChild's match needs no
+	// reservation of its own: with no xs:ID, xs:IDREF or xs:ENTITY role, no
+	// scoped leaf and no {identity-constraint definitions}, its declaration
+	// is one fastFunction gives a root, reaching only functions the match
+	// reached.
 	var named [][2]string
 	reserve := func(n string) {
 		if !slices.Contains(named, [2]string{"", "decode" + n}) {
@@ -3743,21 +3916,96 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		}
 		return fns
 	}
-	// held is true once a rendered decode function holds an anyTypeChild's
-	// element raw through rawContent.
-	var held bool
+	// listed is true once a listRoot's decodeN is rendered.
+	var listed bool
+	// decoded holds the type N of each decodeN rendered so far, in the order
+	// they were; decodeAtomic and decodeList render c's decodeN, N n, the
+	// first time a simpleRoot or a listRoot, or a wildcard's atomicMatch or
+	// listMatch, reaches it, so that a declaration that is both a document
+	// element's and a match's has one.
+	var decoded []string
+	decodeAtomic := func(c simpleRoot, n string) {
+		if slices.Contains(decoded, n) {
+			return
+		}
+		decoded = append(decoded, n)
+		fmt.Fprintf(&decodes, "\n%sfunc decode%s(%s) (%[2]s, error) {\n%[4]s", c.header, n, c.leaf.parameters(), chain(c.leafStages, parse(c.leaf, n), n, n))
+	}
+	decodeList := func(c listRoot, n string) {
+		if slices.Contains(decoded, n) {
+			return
+		}
+		decoded = append(decoded, n)
+		item := leafFunction(c.item, n, "decode"+n+"Item")
+		timed = timed || temporal(c.item.leaf.target) && slices.ContainsFunc(c.checks, func(lc listCheck) bool {
+			_, ok := lc.(enumStage)
+			return ok
+		})
+		src, paths := c.decodeSource(n, item, parse(c.item.leaf, n))
+		decodes.WriteString(src)
+		imports = append(imports, paths...)
+		if len(c.patterns) > 0 {
+			collapsed, patterned = true, true
+		}
+		listed = true
+	}
+	// decodeMatches renders, by decodeAtomic or decodeList, the decodeN of each
+	// of matches. matchContent is a sealed sum, so the switch is STYLE T2's
+	// exception.
+	decodeMatches := func(matches []wildcardMatch) {
+		for _, m := range matches {
+			switch mc := m.content.(type) {
+			case atomicMatch:
+				decodeAtomic(mc.atomic, m.typ)
+			case listMatch:
+				decodeList(mc.list, m.typ)
+			}
+		}
+	}
+	// held is true once a rendered decode function holds an element raw
+	// through rawContent, an anyTypeChild's or a wildcardChild's laxWildcard's;
+	// skipped once one does through rawSkipped, a wildcardChild's
+	// skipWildcard's; wildcards once one calls rawElement of itself, a
+	// wildcardContent's DecodeN or that of a wildcardChild with a match; and
+	// matched once that wildcardChild's calls leafContent.
+	var held, skipped, wildcards, matched bool
+	// wildcardFunction returns the name of the decode function of c, a
+	// wildcardChild, which it renders, and its matches' decodeNs, the first time
+	// a decode function of the fast function or nestedVariety whose type is n
+	// calls it. wildcardDecision is a sealed sum, so the switch is STYLE T2's
+	// exception.
+	wildcardFunction := func(c wildcardChild, n string) string {
+		matches := c.decision.matchList()
+		decodeMatches(matches)
+		if len(matches) > 0 {
+			wildcards, matched = true, true
+		}
+		switch c.decision.(type) {
+		case laxWildcard:
+			held = true
+		case skipWildcard:
+			skipped = true
+		case matchWildcard:
+		}
+		body := c.source(raw)
+		name, fresh := allocate(body, "decode"+n+c.field)
+		if fresh {
+			fmt.Fprintf(&parses, "\n%sfunc %s%s", wildcardHeader(name, raw.element), name, body)
+		}
+		return name
+	}
 	// particleFunctions returns the names of the functions mapping each of
 	// children in a decode function of the fast function or nestedVariety
 	// whose type is n, one element per elementChild, in order, a choiceSlot's
 	// alternatives' in its place: one name for each arm but a sumChild, whose
 	// element holds one per member, in group order, each named as that member's
 	// own would be: a leafChild's leafFunction, named from n and its field, a
-	// unionChild's unionFunction, an anyTypeChild's rawContent, and a
-	// nestedChild's nestedFunction, which calls particleFunctions on a nestedContent's
-	// particles or a nestedChoice's alternatives, so that their leaves'
-	// functions are named from that content's type as a DecodeN's are from N
-	// and its source is the same from every caller. contentParticle is a
-	// sealed sum, so the switch is STYLE T2's exception.
+	// unionChild's unionFunction, an anyTypeChild's rawContent, a wildcardChild's
+	// wildcardFunction, and a nestedChild's nestedFunction, which calls
+	// particleFunctions on a nestedContent's particles or a nestedChoice's
+	// alternatives, so that their leaves' functions are named from that content's type
+	// as a DecodeN's are from N and its source is the same from every caller.
+	// contentParticle is a sealed sum, so the switch is STYLE T2's exception.
 	var particleFunctions func(children []contentParticle, n string) [][]string
 	// nestedFunction returns the name of the decode function of c, a
 	// nestedChild's content, which it renders the first time a DecodeN calls
@@ -3793,6 +4041,8 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			case anyTypeChild:
 				fns = append(fns, []string{"rawContent"})
 				held = true
+			case wildcardChild:
+				fns = append(fns, []string{wildcardFunction(p, n)})
 			case nestedChild:
 				fns = append(fns, []string{nestedFunction(p.nested)})
 			case sumChild:
@@ -3803,38 +4053,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		}
 		return fns
 	}
-	var roots, listed, children, wildcards, appended, nonChar bool
-	// decoded holds the type N of each decodeN rendered so far, in the order
-	// they were; decodeAtomic and decodeList render c's decodeN, N n, the
-	// first time a simpleRoot or a listRoot, or a wildcardContent's
-	// atomicMatch or listMatch, reaches it, so that a declaration that is both
-	// a document element's and a match's has one.
-	var decoded []string
-	decodeAtomic := func(c simpleRoot, n string) {
-		if slices.Contains(decoded, n) {
-			return
-		}
-		decoded = append(decoded, n)
-		fmt.Fprintf(&decodes, "\n%sfunc decode%s(%s) (%[2]s, error) {\n%[4]s", c.header, n, c.leaf.parameters(), chain(c.leafStages, parse(c.leaf, n), n, n))
-	}
-	decodeList := func(c listRoot, n string) {
-		if slices.Contains(decoded, n) {
-			return
-		}
-		decoded = append(decoded, n)
-		item := leafFunction(c.item, n, "decode"+n+"Item")
-		timed = timed || temporal(c.item.leaf.target) && slices.ContainsFunc(c.checks, func(lc listCheck) bool {
-			_, ok := lc.(enumStage)
-			return ok
-		})
-		src, paths := c.decodeSource(n, item, parse(c.item.leaf, n))
-		decodes.WriteString(src)
-		imports = append(imports, paths...)
-		if len(c.patterns) > 0 {
-			collapsed, patterned = true, true
-		}
-		listed = true
-	}
+	var roots, children, appended, nonChar bool
 	// decodeUnion renders c's decodeN, N n, whose doc comment is c's header,
 	// its parameters, results and body unionBody's.
 	decodeUnion := func(c unionRoot, n string) {
@@ -3904,14 +4123,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 				continue
 			}
 			decodes.WriteString(f.wildcardEntry(c, lax.attributes))
-			for _, m := range c.decision.matchList() {
-				switch mc := m.content.(type) {
-				case atomicMatch:
-					decodeAtomic(mc.atomic, m.typ)
-				case listMatch:
-					decodeList(mc.list, m.typ)
-				}
-			}
+			decodeMatches(c.decision.matchList())
 			children, wildcards = true, true
 		case choiceContent:
 			if entry {
@@ -3996,7 +4208,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	for _, s := range []struct {
 		emit   bool
 		source string
-	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {pointers, pointToSource}, {wildcards || held, fmt.Sprintf(rawElementSource, raw.element, raw.attribute, raw.namespace)}, {held, rawContentOf(raw, lax)}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {replaced, replaceSource}, {collapsed || replaced || children || listed, whiteSpaceSource}} {
+	}{{appended, appendSource}, {nonChar, nonCharSource}, {appended, escapeSource}, {roots, rootContentSource}, {children, elementOnlySource}, {pointers, pointToSource}, {wildcards || held || skipped, fmt.Sprintf(rawElementSource, raw.element, raw.attribute, raw.namespace)}, {held, rawContentOf(raw, lax)}, {skipped, rawSkippedOf(raw)}, {matched, leafContentSource}, {listed, listSource}, {stages != "", stages}, {collapsed, collapseSource}, {replaced, replaceSource}, {collapsed || replaced || children || listed, whiteSpaceSource}} {
 		if s.emit {
 			src.WriteString(s.source)
 		}
@@ -4384,13 +4596,16 @@ func (c choiceSlot) cases(i int, follows string, fns [][]string, undecided, anyT
 // particle at index i of an element's children, whose field is that of the
 // variable recv and whose values fns, its element of particleSource's, maps,
 // each undecided element returning undecided: sumChild.cases' for a sumChild,
-// and for a soloChild elementCases', by its one function, setting the field by
+// wildcardChild.cases' start for a wildcardChild, which has no end, and for a
+// soloChild elementCases', by its one function, setting the field by
 // childAssign. elementChild is a sealed sum, so the switch is STYLE T2's
 // sealed-sum exception.
 func childCases(c elementChild, i, label int, test, opens string, fns []string, recv, undecided, anyType string) (start, end string) {
 	switch c := c.(type) {
 	case sumChild:
 		start, end = c.cases(i, label, test, opens, fns, recv, undecided, anyType)
+	case wildcardChild:
+		start = c.cases(i, test, opens, fns[0], recv, undecided)
 	case soloChild:
 		start, end = elementCases(c, i, label, test, opens, fns[0], childAssign(c, recv, anyType), undecided)
 	}
@@ -4436,17 +4651,13 @@ func childAssign(c soloChild, recv, anyType string) string {
 // exception.
 func elementCases(c soloChild, i, label int, test, opens, fn, set, undecided string) (start, end string) {
 	p := c.occurrence()
-	guard := "depth == 1"
-	if test != "" {
-		guard += " && " + test
-	}
 	// leaf is the start case of a child whose character content an end case
 	// maps, a leafChild's or a unionChild's; whole that of one fn reads
 	// through its end tag, an anyTypeChild's or a nestedChild's, uses and open
 	// being what startAdmits takes.
-	leaf := fmt.Sprintf("\t\t\tcase %s && %s:\n%s\t\t\t\tparticle = %d\n", guard, startAdmits(p.name, nil, false), opens, i)
+	leaf := startCase(test, startAdmits(p.name, nil, false), opens, i)
 	whole := func(uses []attributeUse, open bool) string {
-		return fmt.Sprintf("\t\t\tcase %s && %s:\n%s\t\t\t\tparticle = %d\n\t\t\t\ts, ok := %s(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n\t\t\t\tcontinue\n", guard, startAdmits(p.name, uses, open), opens, i, fn, undecided, set)
+		return wholeCase(test, startAdmits(p.name, uses, open), opens, i, fn, set, undecided)
 	}
 	switch c := c.(type) {
 	case leafChild:
@@ -4461,6 +4672,28 @@ func elementCases(c soloChild, i, label int, test, opens, fn, set, undecided str
 		start = whole(c.nested.attributeUses(), c.nested.attributeWildcard() != nil)
 	}
 	return start, end
+}
+
+// startCase renders the head of a case of the switch on a start tag n read at
+// depth 1, admitting a child for the particle at index i where test and admits,
+// each a Go boolean or "" for none, hold: opens and then the setting of the
+// index variable particle to i.
+func startCase(test, admits, opens string, i int) string {
+	guard := "depth == 1"
+	for _, conjunct := range []string{test, admits} {
+		if conjunct != "" {
+			guard += " && " + conjunct
+		}
+	}
+	return fmt.Sprintf("\t\t\tcase %s:\n%s\t\t\t\tparticle = %d\n", guard, opens, i)
+}
+
+// wholeCase renders startCase's case and its rest for a child that fn, called
+// on the Reader r and n, reads through its end tag: set, run on the variable s
+// fn returns, ok true, the case returning undecided where ok is false and
+// otherwise continuing the loop.
+func wholeCase(test, admits, opens string, i int, fn, set, undecided string) string {
+	return startCase(test, admits, opens, i) + fmt.Sprintf("\t\t\t\ts, ok := %s(r, n)\n\t\t\t\tif !ok {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n\t\t\t\tcontinue\n", fn, undecided, set)
 }
 
 // cases renders the cases of childCases for c, a sumChild at index i, whose
@@ -4605,14 +4838,15 @@ func (h heldOccurrence) complete(whole int, short, undecided string) string {
 // choiceEntry renders the DecodeN of c, a choiceContent whose j-th attribute
 // use's value is mapped by the function uses[j], the k-th of its
 // attributeWildcard's matches' leaf by matches[k], and whose i-th alternative by
-// particles[i], as elementOnlyEntry's are. It decides the documents the package
-// doc's "# The Emitter seam" states for a choice, and every other document
-// errUndecided with N's zero value. The document element's start tag is
-// admitted by startTest and its attributes read as startSource renders them,
-// with startTest's cases for c's attributeWildcard, where it has one, each
-// value of raw's struct attribute, and its children are matched as
-// choiceSource renders it, an anyTypeChild's value of raw's struct anyType.
-// The values of uses of role idrefIdentity are then tested by idrefTest.
+// particles[i], as elementOnlyEntry's are, a wildcardChild by its own decode
+// function. It decides the documents the package doc's "# The Emitter seam"
+// states for a choice, and every other document errUndecided with N's zero
+// value. The document element's start tag is admitted by startTest and its
+// attributes read as startSource renders them, with startTest's cases for c's
+// attributeWildcard, where it has one, each value of raw's struct attribute, and
+// its children are matched as choiceSource renders it, an anyTypeChild's value
+// of raw's struct anyType. The values of uses of role idrefIdentity are then
+// tested by idrefTest.
 func (f fastFunc) choiceEntry(c choiceContent, uses, matches []string, particles [][]string, raw rawNames) string {
 	attributes := c.held.attributeUses()
 	locals, starts, ends, complete := choiceSource(c.branches, c.held, particles, entryUndecided, raw.anyType)
@@ -4657,23 +4891,23 @@ func (f fastFunc) choiceEntry(c choiceContent, uses, matches []string, particles
 // i is admitted where particle is -1, or is i, alternative i is repeated and its
 // field of bI holds fewer values than its {max occurs} (particle.room;
 // cvc-accept clause 3 with n 1, §3.8.4.1.2 Choices, and clause 2.2), and any
-// other child is undecided, which no two alternatives sharing an expanded name
-// makes sound. Where held's slot is repeated, every alternative of {max occurs}
-// above 1 has it as its {min occurs}, since every other one repeats and flattens
-// the choice (choiceOf), so each occurrence is a run of its alternative's {max
-// occurs} children (cvc-accept clause 3): a child matching alternative i, i
-// repeated, continues the occurrence where particle is i and bI has room, by a
-// start case ahead of the rest, and any other child matching an alternative
-// opens the next where the slot's {max occurs} admits one more (particle.opens,
-// which admits the first occurrence too, since a repeated slot's {max occurs}
-// is above 1), its start case first testing and storing the previous
-// occurrence's branch value as branchStore renders it, before the index becomes
-// the child's. Once the element's end tag is read, particle -1 is undecided
-// unless held's slot is optional, the interface, or the slice, then nil, and
-// otherwise branchStore tests and stores bI, i being particle, and the slot's
-// field, which then holds every occurrence, is tested for its {min occurs}
-// (particle.short; cvc-accept clause 3.1), 0 of an emptiable choice, whose
-// missing occurrences match empty.
+// other child is undecided, which no two alternatives' start cases admitting one
+// expanded name makes sound. Where held's slot is repeated, every alternative of
+// {max occurs} above 1 has it as its {min occurs}, since every other one repeats
+// and flattens the choice (choiceOf), so each occurrence is a run of its
+// alternative's {max occurs} children (cvc-accept clause 3): a child matching
+// alternative i, i repeated, continues the occurrence where particle is i and bI
+// has room, by a start case ahead of the rest, and any other child matching an
+// alternative opens the next where the slot's {max occurs} admits one more
+// (particle.opens, which admits the first occurrence too, since a repeated
+// slot's {max occurs} is above 1), its start case first testing and storing the
+// previous occurrence's branch value as branchStore renders it, before the index
+// becomes the child's. Once the element's end tag is read, particle -1 is
+// undecided unless held's slot is optional, the interface, or the slice, then
+// nil, and otherwise branchStore tests and stores bI, i being particle, and the
+// slot's field, which then holds every occurrence, is tested for its {min
+// occurs} (particle.short; cvc-accept clause 3.1), 0 of an emptiable choice,
+// whose missing occurrences match empty.
 func choiceSource(branches []choiceBranch, held *heldChoice, particles [][]string, undecided, anyType string) (locals, starts, ends, complete string) {
 	var l, st, e strings.Builder
 	repeated := held != nil && held.slot.repeated()
@@ -4959,6 +5193,13 @@ func nestedHeader(name, typ string) string {
 	return commentLines(name + " decodes, from the start tag n the Reader r has just read through its end tag, an element of type " + typ + " nested in a document element, as package github.com/kud360/goxsd8/codegen's doc states under \"The Emitter seam\". It answers ok false, and the zero " + typ + ", for an element it does not decide, its caller then reading r no further.")
 }
 
+// wildcardHeader renders the doc comment of name, the decode function of a
+// wildcardChild, which its source method renders, whose value is of the
+// raw-content struct element.
+func wildcardHeader(name, element string) string {
+	return commentLines(name + " decodes, from the start tag n the Reader r has just read through its end tag, a child a choice's wildcard admits, held raw as package github.com/kud360/goxsd8/codegen's doc states under \"The Emitter seam\". It answers ok false, and the zero " + element + ", for a child it does not decide, its caller then reading r no further.")
+}
+
 // emptyContentEntry renders the DecodeN of c, an emptyContent whose j-th
 // attribute use's value is mapped by the function uses[j], as renderFast's
 // useFunctions names it, and the leaf of the k-th of its attributeWildcard's
@@ -5076,21 +5317,13 @@ func (f fastFunc) wildcardEntry(c wildcardContent, attributes []xsd.QName) strin
 // rawCase renders the case a laxWildcard's or a skipWildcard's DecodeN takes
 // for the child no match's case took, the index match then set to index and
 // the field holding what rawElement makes of its start tag: a child whose
-// expanded name raw refuses, or whose namespace name raw's namespace test
-// does not admit, returns undecided, and then attributeTest, the statements
+// expanded name raw refuses returns undecided, and then attributeTest, the statements
 // laxAttributeTest renders or none, runs.
 func rawCase(raw rawChild, attributeTest string, index int, field string) string {
-	var tests []string
-	if named := namedIn(raw.refused, "n"); named != "" {
-		tests = append(tests, named)
-	}
-	if refuses := raw.namespaces.refuses("n.Name().Space()"); refuses != "" {
-		tests = append(tests, refuses)
-	}
 	var s strings.Builder
 	s.WriteString("\t\t\tcase depth == 1 && match == -1:\n")
-	if len(tests) > 0 {
-		fmt.Fprintf(&s, "\t\t\t\tif %s {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n", strings.Join(tests, " || "))
+	if refuses := raw.refuses(); refuses != "" {
+		fmt.Fprintf(&s, "\t\t\t\tif %s {\n\t\t\t\t\treturn zero, errUndecided\n\t\t\t\t}\n", refuses)
 	}
 	s.WriteString(attributeTest)
 	fmt.Fprintf(&s, "\t\t\t\tmatch = %d\n\t\t\t\tv.%s = rawElement(n)\n", index, field)
@@ -5819,9 +6052,9 @@ func stagedHeader(name string, ls leafStages) string {
 // {assertions} through attributeUsesOf, and wildcardContentOf one with an
 // {attribute wildcard}; and uniqueStageOf admits each unique, key and keyref
 // of decl over that content, its uniques the stages it gives them. Its loc is
-// decl's Loc, rendered against base. {variety} is a closed sum, so each switch
-// on it is STYLE T2's sealed-sum exception.
-func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, base string) (f fastFunc, c fastdecline.Condition, err error) {
+// decl's Loc, rendered against e.base. {variety} is a closed sum, so each
+// switch on it is STYLE T2's sealed-sum exception.
+func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f fastFunc, c fastdecline.Condition, err error) {
 	td, c, err := e.admissible(decl)
 	if err != nil || c != 0 {
 		return fastFunc{}, c, err
@@ -5838,12 +6071,12 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 		switch variety.(type) {
 		case xsd.List:
 			var root listRoot
-			root, c, err = e.listRootOf(decl, t, b, base, name)
+			root, c, err = e.listRootOf(decl, t, b, name)
 			c = rootRole(c, root.item.identity(), fastdecline.RootListItemID, fastdecline.RootListItemIDREF)
 			content = root
 		case xsd.Union:
 			var root unionRoot
-			root, c, err = e.unionRootOf(decl, t, b, base, name)
+			root, c, err = e.unionRootOf(decl, t, b, name)
 			c = rootRole(c, root.role(), fastdecline.UnionMemberID, fastdecline.UnionMemberIDREF)
 			if c == 0 && root.role() == entityIdentity {
 				c = fastdecline.UnionMemberENTITY
@@ -5851,7 +6084,7 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 			content = root
 		default:
 			var root simpleRoot
-			root, c, err = e.simpleRootOf(decl, t, b, base, name)
+			root, c, err = e.simpleRootOf(decl, t, b, name)
 			c = rootRole(c, root.identity(), fastdecline.RootID, fastdecline.RootIDREF)
 			content = root
 		}
@@ -5871,7 +6104,7 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 		case empty:
 			content, c, err = e.emptyContentOf(t, b, name)
 		case wildcard:
-			content, c, err = e.wildcardContentOf(t, b, base, name)
+			content, c, err = e.wildcardContentOf(t, b, name)
 		case choice:
 			var branches []choiceBranch
 			var held *heldChoice
@@ -5891,7 +6124,7 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend, bas
 	if c != 0 {
 		return fastFunc{}, c, nil
 	}
-	return fastFunc{name: name, element: decl.Name(), loc: headerLoc(base, decl.Loc()), content: content, uniques: uniques}, 0, nil
+	return fastFunc{name: name, element: decl.Name(), loc: headerLoc(e.base, decl.Loc()), content: content, uniques: uniques}, 0, nil
 }
 
 // rootRole returns c where it declines, and otherwise the Condition of a
@@ -6610,14 +6843,14 @@ func countSource(j int, nodes []uniqueField, cur, member string) string {
 // atomicLeaf admits st under b, whatever st's identity role: fastFunction
 // declines a role the package doc's "# The Emitter seam" declines at a
 // document element, and matchContentOf one it declines for a wildcard's
-// match. Its header names decl and its Loc, rendered against base, and st,
-// and states the stages of st's chain as chainSteps does.
-func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (simpleRoot, fastdecline.Condition, error) {
+// match. Its header names decl and its Loc, rendered against e.base, and
+// st, and states the stages of st's chain as chainSteps does.
+func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, name string) (simpleRoot, fastdecline.Condition, error) {
 	ls, c, err := e.atomicLeaf(st, b)
 	if err != nil || c != 0 {
 		return simpleRoot{}, c, err
 	}
-	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(base, decl.Loc()), commentLines("It "+chainSteps(ls, "a lexical of "+typeName(st), "a "+name)+"."))
+	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(e.base, decl.Loc()), commentLines("It "+chainSteps(ls, "a lexical of "+typeName(st), "a "+name)+"."))
 	return simpleRoot{header: header, leafStages: ls}, 0, nil
 }
 
@@ -6709,9 +6942,9 @@ func (e *emitter) fieldType(ls leafStages) (string, error) {
 // nameListEnumerationOf resolves each, which declines st where its item's
 // chain is stamp stages; a whiteSpace facet must be collapse, and any other
 // facet kind declines st. Its header names decl and its Loc, rendered against
-// base, and st, and states the stages decodeSource renders, the facet kinds
+// e.base, and st, and states the stages decodeSource renders, the facet kinds
 // of its checks in their first order.
-func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (listRoot, fastdecline.Condition, error) {
+func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, name string) (listRoot, fastdecline.Condition, error) {
 	item, err := st.Item(e.schema)
 	if err != nil {
 		return listRoot{}, 0, err
@@ -6786,7 +7019,7 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 	}
 	last := len(steps) - 1
 	steps[last] = "then " + steps[last]
-	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(base, decl.Loc()), commentLines("It "+strings.Join(steps, ", ")+"."))
+	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(e.base, decl.Loc()), commentLines("It "+strings.Join(steps, ", ")+"."))
 	return listRoot{header: header, item: ls, checks: checks, patterns: patterns}, 0, nil
 }
 
@@ -6794,14 +7027,14 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 // governing the top-level element declaration decl, whose type the walk named
 // name, where unionLeafOf admits st under b, whatever the identity role of its
 // variants, which fastFunction tests; any other st is declined on unionLeafOf's
-// Condition. Its header names decl and its Loc, rendered against base, and
+// Condition. Its header names decl and its Loc, rendered against e.base, and
 // states the steps unionLeaf.steps gives for name.
-func (e *emitter) unionRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base, name string) (unionRoot, fastdecline.Condition, error) {
+func (e *emitter) unionRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, name string) (unionRoot, fastdecline.Condition, error) {
 	u, c, err := e.unionLeafOf(st, b)
 	if err != nil || c != 0 {
 		return unionRoot{}, c, err
 	}
-	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(base, decl.Loc()), commentLines("It "+u.steps(name)+"."))
+	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(e.base, decl.Loc()), commentLines("It "+u.steps(name)+"."))
 	return unionRoot{header: header, unionLeaf: u}, 0, nil
 }
 
@@ -7338,7 +7571,7 @@ func (e *emitter) soleWildcard(t xsd.ComplexType) (xsd.Particle, xsd.Wildcard, b
 // wildcardDecisionOf, asked of that particle, the first of t's content
 // sequence, decides its wildcard's child, WildcardNoMatch declining one it
 // reports has no match.
-func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, name string) (wildcardContent, fastdecline.Condition, error) {
+func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, name string) (wildcardContent, fastdecline.Condition, error) {
 	p, w, sole, err := e.soleWildcard(t)
 	if err != nil {
 		return wildcardContent{}, 0, err
@@ -7365,7 +7598,7 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, na
 	case wildcard != nil:
 		return wildcardContent{}, fastdecline.WildcardAttributeWildcard, nil
 	}
-	decision, c, err := e.wildcardDecisionOf(t, w, 0, b, base)
+	decision, c, err := e.wildcardDecisionOf(t, w, 0, true, b)
 	switch {
 	case err != nil, c != 0:
 		return wildcardContent{}, c, err
@@ -7377,24 +7610,26 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, base, na
 
 // wildcardDecisionOf returns the wildcardDecision of w, the {term} of the
 // particle at index of the content model group of t, a sequence of that one
-// particle, by w's {process contents}: a skipWildcard where skip, a laxWildcard
-// where lax and anyTypeBased reports t, and otherwise a matchWildcard, which
-// needs a match, a nil decision, the zero Condition and a nil error reporting
-// that it has none. A declaration is a match of a strict or a lax w where
-// attributesTo reports its expanded name for the particle, admissible admits it,
-// it has no {identity-constraint definitions}, whose stage uniqueStageOf emits
-// for a document element alone, matchContentOf admits its governing type, a
-// simple type, under b, its header rendered against base, an idIdentity one
-// among them, as the package doc's "# The Emitter seam" states, and
-// locallyAdmits reports that type for a child of its name in an element of type
-// t. A raw child's refused names are listed from e.schema.Elements(), each
-// declaration's name where w is lax, but one attributesTo reports that
-// rawFollowed does too, and, where skip, each attributesTo does not report, then
-// each of w's DisallowedNames, first occurrence kept; namespaceTestOf tests any
-// other name. Matches and names follow the schema's declaration order (STYLE
-// D2). Its Condition is attributesTo's. {process contents} is a closed sum, so
-// the switch is STYLE T2's sealed-sum exception.
-func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, index int, b value.Backend, base string) (wildcardDecision, fastdecline.Condition, error) {
+// particle or a choice, by w's {process contents}: a skipWildcard where skip, a
+// laxWildcard where lax and anyTypeBased reports t, and otherwise a
+// matchWildcard, which needs a match, a nil decision, the zero Condition and a
+// nil error reporting that it has none. A declaration is a match of a strict or
+// a lax w where attributesTo reports its expanded name for the particle,
+// admissible admits it, it has no {identity-constraint definitions}, whose stage
+// uniqueStageOf emits for a document element alone, matchContentOf admits its
+// governing type, a simple type, under b, one of role idIdentity among them only
+// where ids is true, and locallyAdmits reports that type for a child of its name
+// in an element of type t. A raw child's refused names are listed from
+// e.schema.Elements(), each declaration's name where w is lax, but one
+// attributesTo reports that rawFollowed does too, and, where skip, each
+// attributesTo does not report, then each of w's DisallowedNames, then the name
+// of each of t's ContainedElementDeclarations attributesTo does not report, a
+// local declaration's, which no top-level list holds, among them, first
+// occurrence kept; namespaceTestOf tests any other name. Matches and names
+// follow the schema's declaration order (STYLE D2). Its Condition is
+// attributesTo's. {process contents} is a closed sum, so the switch is STYLE
+// T2's sealed-sum exception.
+func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, index int, ids bool, b value.Backend) (wildcardDecision, fastdecline.Condition, error) {
 	process := w.ProcessContents()
 	var matches []wildcardMatch
 	var refused []xsd.QName
@@ -7432,7 +7667,7 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, index in
 		if !admitted {
 			continue
 		}
-		mc, c, err := e.matchContentOf(d, st, b, base)
+		mc, c, err := e.matchContentOf(d, st, ids, b)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -7440,7 +7675,17 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, index in
 			matches = append(matches, wildcardMatch{name: d.Name(), typ: e.elements[d.Name()].name, content: mc})
 		}
 	}
-	for _, n := range w.NamespaceConstraint().DisallowedNames() {
+	others := w.NamespaceConstraint().DisallowedNames()
+	for _, d := range e.schema.ContainedElementDeclarations(t) {
+		attributed, c := e.attributesTo(t, index, d.Name())
+		if c != 0 {
+			return nil, c, nil
+		}
+		if !attributed {
+			others = append(others, d.Name())
+		}
+	}
+	for _, n := range others {
 		if !slices.Contains(refused, n) {
 			refused = append(refused, n)
 		}
@@ -7460,8 +7705,14 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, index in
 // attributesTo reports whether t's Matcher, fresh, attributes an element named
 // name to the wildcard particle at index of t's content model group, reading
 // the position beside the answer, since another particle's wildcard answers
-// alike; a t with no Matcher is declined on WildcardNoMatcher. Attribution is a
-// closed sum, so the assertion is STYLE T2's sealed-sum exception.
+// alike; a t with no Matcher is declined on WildcardNoMatcher. A name it
+// reports is the particle's wherever that is live, since cvc-wildcard
+// (§3.10.4.1) reads no position and each other alternative of a choice, which
+// could take the name ahead of it (cos-nonambig §3.8.6.4), is live at the
+// start. A name an element alternative takes there may still be the wildcard's
+// after an earlier child, that alternative then no longer live, so its caller
+// leaves such a child undecided. Attribution is a closed sum, so the assertion
+// is STYLE T2's sealed-sum exception.
 func (e *emitter) attributesTo(t xsd.ComplexType, index int, name xsd.QName) (bool, fastdecline.Condition) {
 	m, ok := e.schema.ContentMatcher(t)
 	if !ok {
@@ -7542,16 +7793,16 @@ func anyTypeBased(t xsd.ComplexType) bool {
 }
 
 // matchContentOf returns the matchContent of st, the governing type of d, a
-// top-level element declaration a wildcardContent's wildcard admits, and the
-// zero Condition, where d is a match, and otherwise the Condition of the first
-// test it fails: listRootOf admits st as a simple type of {variety}
-// list, or simpleRootOf as any other, under b, its header rendered against
-// base, the identity role of the type, or of its {item type definition},
-// being neither idrefIdentity nor entityIdentity, and its leaf, or its item's,
-// not scoped, over xs:QName or xs:NOTATION, since wildcardEntry's child
-// passes no lookup to its match's function. {variety} is a closed sum, so the
-// switch on it is STYLE T2's sealed-sum exception.
-func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, base string) (matchContent, fastdecline.Condition, error) {
+// top-level element declaration a wildcard admits, and the zero Condition,
+// where d is a match, and otherwise the Condition of the first test it fails:
+// listRootOf admits st as a simple type of {variety} list, or simpleRootOf as
+// any other, under b, its header rendered against e.base, the identity role
+// of the type, or of its {item type definition}, being neither idrefIdentity
+// nor entityIdentity, nor, where ids is false, idIdentity, and its leaf, or
+// its item's, not scoped, over xs:QName or xs:NOTATION, since no decode
+// function passes a match's decodeN a lookup. {variety} is a closed sum, so
+// the switch on it is STYLE T2's sealed-sum exception.
+func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, ids bool, b value.Backend) (matchContent, fastdecline.Condition, error) {
 	variety, err := st.Variety(e.schema)
 	if err != nil {
 		return nil, 0, err
@@ -7563,16 +7814,18 @@ func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b
 	switch variety.(type) {
 	case xsd.List:
 		var root listRoot
-		root, c, err = e.listRootOf(d, st, b, base, typ)
+		root, c, err = e.listRootOf(d, st, b, typ)
 		ls, mc = root.item, listMatch{list: root}
 	default:
 		var root simpleRoot
-		root, c, err = e.simpleRootOf(d, st, b, base, typ)
+		root, c, err = e.simpleRootOf(d, st, b, typ)
 		ls, mc = root.leafStages, atomicMatch{atomic: root}
 	}
 	switch {
 	case err != nil, c != 0:
 		return nil, c, err
+	case ls.identity() == idIdentity && !ids:
+		return nil, fastdecline.MatchID, nil
 	case ls.identity() == idrefIdentity:
 		return nil, fastdecline.MatchIDREF, nil
 	case ls.identity() == entityIdentity:
@@ -7753,15 +8006,20 @@ func (e *emitter) childWithin(parent scope, s sequenceTerm, b value.Backend, par
 }
 
 // termChildOf returns, for t, a particle in the struct whose scope is parent,
-// under b, what childOf gives a sequenceTerm and what sumChildOf gives a
-// sumTerm over childOf. childTerm is a sealed sum, so the assertion is STYLE
-// T2's sealed-sum exception.
+// under b, what childOf gives a sequenceTerm, what sumChildOf gives a sumTerm
+// over childOf and what wildcardChildOf gives a wildcardTerm. childTerm is a
+// sealed sum, so the switch is STYLE T2's sealed-sum exception; its error is
+// theirs, or that of a t of no arm of it, which the sum rules out.
 func (e *emitter) termChildOf(parent scope, t childTerm, b value.Backend, childOf childFunc) (elementChild, emittedType, fastdecline.Condition, error) {
-	if s, isOne := t.(sequenceTerm); isOne {
-		return childOf(parent, s, b)
+	switch t := t.(type) {
+	case sequenceTerm:
+		return childOf(parent, t, b)
+	case sumTerm:
+		return e.sumChildOf(parent, t, b, childOf)
+	case wildcardTerm:
+		return e.wildcardChildOf(t, b)
 	}
-	sum, _ := t.(sumTerm)
-	return e.sumChildOf(parent, sum, b, childOf)
+	return nil, emittedType{}, 0, fmt.Errorf("a particle's term is a %T, which no elementChild holds", t)
 }
 
 // sumChildOf returns the sumChild of t, a particle in the struct whose scope is
@@ -7800,6 +8058,28 @@ func (e *emitter) sumChildOf(parent scope, t sumTerm, b value.Backend, childOf c
 	return sum, emittedType{name: ifc, sealed: true}, 0, nil
 }
 
+// wildcardChildOf returns the wildcardChild of t, its field unset, the
+// raw-content struct the walk named for an element, which its field holds
+// values of, and the zero Condition, where wildcardDecisionOf, under b, admitting
+// no xs:ID declaration as a match, decides a child t's wildcard admits; one it
+// reports has no match is declined on AlternativeNoMatch, and any other on
+// wildcardDecisionOf's Condition. A child of an xs:ID match, or of a list of
+// them, would bind its value to its parent (§3.17.5.2 sic-id), which in a nested
+// type is one of several elements, and a decode function tests no two ID values
+// against each other (cvc-id clause 2); a document element's own alternative
+// declines one too, as branchesOf declines an alternative of xs:ID on
+// ChoiceBranchID at both.
+func (e *emitter) wildcardChildOf(t wildcardTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
+	decision, c, err := e.wildcardDecisionOf(t.within, t.wildcard, t.index, false, b)
+	switch {
+	case err != nil, c != 0:
+		return nil, emittedType{}, c, err
+	case decision == nil:
+		return nil, emittedType{}, fastdecline.AlternativeNoMatch, nil
+	}
+	return wildcardChild{particle: particle{occurs: t.occurs}, decision: decision}, emittedType{name: e.raw.element}, 0, nil
+}
+
 // fielded returns c with its field set to field, its arm, and so the
 // interface C it is held as, unchanged. contentParticle is a sealed sum, so
 // the switch is STYLE T2's sealed-sum exception, and each arm's value is a C,
@@ -7814,6 +8094,9 @@ func fielded[C contentParticle](c C, field string) C {
 		p.field = field
 		set = p
 	case anyTypeChild:
+		p.field = field
+		set = p
+	case wildcardChild:
 		p.field = field
 		set = p
 	case nestedChild:
@@ -8082,9 +8365,10 @@ type contentTerm interface {
 
 // childTerm is one element particle of a sequence sequenceOf admits, or one
 // alternative of a choice choiceOf admits or of a choiceTerm: a sequenceTerm,
-// of one element declaration, or a sumTerm, of a substitution group, sealed by
-// isChildTerm, the sealed sum STYLE T2 allows a schema-closed set. Only
-// particleDeclaration constructs one.
+// of one element declaration, a sumTerm, of a substitution group, or, among
+// choiceOf's alone, a wildcardTerm, of a wildcard, sealed by isChildTerm, the
+// sealed sum STYLE T2 allows a schema-closed set. Only particleDeclaration
+// constructs one.
 type childTerm interface {
 	contentTerm
 	// shaped returns the Go type of the field of the term whose values are of
@@ -8099,9 +8383,9 @@ type childTerm interface {
 // choiceTerm is a particle of a content sequence whose term is a choice
 // occurring exactly once that "# Particles" does not flatten
 // (goshape.ParticleHold answers OnceChoice): alternatives, the childTerm of
-// each of its {particles} as choiceOf gives a root choice's, at the occurrence
-// goshape.BranchOccurs gives it; and emptiable, whether the choice is
-// emptiable (xsd.Schema.ParticleEmptiable).
+// each of its {particles}, never a wildcardTerm, as choiceOf gives a root
+// choice's, at the occurrence goshape.BranchOccurs gives it; and emptiable,
+// whether the choice is emptiable (xsd.Schema.ParticleEmptiable).
 type choiceTerm struct {
 	alternatives []childTerm
 	emptiable    bool
@@ -8188,6 +8472,31 @@ func (t sumTerm) shaped(typ emittedType) string {
 	return goType
 }
 
+// wildcardTerm is a childTerm whose {term} is a wildcard, an alternative of a
+// content choice: wildcard; within, the complex type whose content choice
+// holds it; index, its particle's position in that choice's {particles},
+// whether the choice is inline or named by a <group ref>, by which
+// xsd.Matcher.NextParticle tells its answer from another alternative's; and the
+// occurrence its field holds it at, as a sequenceTerm's.
+type wildcardTerm struct {
+	wildcard xsd.Wildcard
+	within   xsd.ComplexType
+	index    int
+	occurs   xsd.Occurs
+}
+
+func (wildcardTerm) isContentTerm() {}
+func (wildcardTerm) isChildTerm()   {}
+
+// names returns none: a wildcard is no element declaration, and the names it
+// admits are those no other alternative's is, by wildcardDecisionOf.
+func (wildcardTerm) names() []xsd.QName { return nil }
+
+func (t wildcardTerm) shaped(typ emittedType) string {
+	goType, _ := occursGoType(typ, t.occurs)
+	return goType
+}
+
 // sequenceOf returns the contentTerm of each particle of t's content, in
 // {particles} order, a spliced nested sequence's in its place, the
 // occurrence of t's content particle, and the zero Condition, where t, read
@@ -8251,16 +8560,18 @@ func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, *xsd.Occurs, fas
 // enclosing terms in {particles} order, or a choice occurring exactly once
 // ParticleHold does not flatten (OnceChoice), one choiceTerm, each alternative
 // one particleTerms admits at the occurrence goshape.BranchOccurs gives it, as
-// choiceOf admits a root choice's. No two element declarations among the terms,
-// a choiceTerm's alternatives included, nor any with ahead, the names admitted
-// ahead of particles, share an expanded name, which particleTerms tests. A
-// spliced sequence's language is its particles' in order (§3.8.4.1.1,
-// cvc-accept clause 3 with n 1, or, for one with {min occurs} 0, emptiable, its
-// absence and its empty match one sequence), and a choiceTerm's is its
-// alternatives' union (§3.8.4.1.2). Any other particles are declined on the
-// Condition of the first test a particle fails, in order: a model group
-// particle of no particle on SequenceNestedEmpty, which would leave a document
-// element's or a nested type's particles empty; one "# Particles" flattens on
+// choiceOf admits a root choice's but for a wildcard, which particleDeclaration
+// declines on TermSequenceWildcard there as at the sequence's own position. No
+// two element declarations among the terms, a choiceTerm's alternatives
+// included, nor any with ahead, the names admitted ahead of particles, share an
+// expanded name, which particleTerms tests. A spliced sequence's language is
+// its particles' in order (§3.8.4.1.1, cvc-accept clause 3 with n 1, or, for
+// one with {min occurs} 0, emptiable, its absence and its empty match one
+// sequence), and a choiceTerm's is its alternatives' union (§3.8.4.1.2). Any
+// other particles are declined on the Condition of the first test a particle
+// fails, in order: a model group particle of no particle on
+// SequenceNestedEmpty, which would leave a document element's or a nested
+// type's particles empty; one "# Particles" flattens on
 // SequenceNestedFlattened; and any other, held by its occurrence as a pointer
 // or a slice of a struct of its own or the bare interface of an optional
 // choice, on SequenceNestedHeld, one of {max occurs} other than 1 among them,
@@ -8282,7 +8593,7 @@ func (e *emitter) sequenceTerms(subject string, loc xsderr.Loc, particles []xsd.
 			return nil, 0, err
 		}
 		if !isGroup {
-			one, c, err := e.particleTerms([]xsd.Particle{p}, own, names)
+			one, c, err := e.particleTerms([]xsd.Particle{p}, own, names, nil)
 			if err != nil || c != 0 {
 				return nil, c, err
 			}
@@ -8300,7 +8611,7 @@ func (e *emitter) sequenceTerms(subject string, loc xsderr.Loc, particles []xsd.
 		case hold == goshape.Flattened:
 			return nil, fastdecline.SequenceNestedFlattened, nil
 		case hold == goshape.OnceChoice:
-			alternatives, c, err := e.particleTerms(group.Particles(), goshape.BranchOccurs, names)
+			alternatives, c, err := e.particleTerms(group.Particles(), goshape.BranchOccurs, names, nil)
 			if err != nil || c != 0 {
 				return nil, c, err
 			}
@@ -8363,7 +8674,7 @@ func (e *emitter) choiceOf(t xsd.ComplexType) ([]childTerm, fastdecline.Conditio
 	}
 	occurs := content.Particle.Occurs()
 	if occurs == goshape.ExactlyOnce() {
-		return e.particleTerms(group.Particles(), goshape.BranchOccurs, nil)
+		return e.particleTerms(group.Particles(), goshape.BranchOccurs, nil, &t)
 	}
 	hold, err := goshape.ParticleHold(e.schema, group, occurs)
 	if err != nil {
@@ -8372,7 +8683,7 @@ func (e *emitter) choiceOf(t xsd.ComplexType) ([]childTerm, fastdecline.Conditio
 	if hold == goshape.Flattened {
 		return nil, fastdecline.ChoiceContentFlattened, nil
 	}
-	return e.particleTerms(group.Particles(), goshape.BranchOccurs, nil)
+	return e.particleTerms(group.Particles(), goshape.BranchOccurs, nil, &t)
 }
 
 // particleTerms returns the childTerm of each of particles, in order, its
@@ -8382,11 +8693,13 @@ func (e *emitter) choiceOf(t xsd.ComplexType) ([]childTerm, fastdecline.Conditio
 // passes admissible and has no {identity-constraint definitions}, whose stage
 // uniqueStageOf emits for a document element alone, and no two of them share an
 // expanded name (names), nor any with ahead, the names admitted ahead of
-// particles, nil for a choice's alternatives; and otherwise the Condition of the
-// first test a particle fails, in order, a sumTerm's members tested in group
-// order. childTerm is a sealed sum, so the switch is STYLE T2's sealed-sum
-// exception.
-func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) xsd.Occurs, ahead []xsd.QName) ([]childTerm, fastdecline.Condition, error) {
+// particles, nil for a content choice's alternatives; choice is the complex type
+// whose content choice's {particles} particles are, nil for any other particles,
+// which particleDeclaration reads with each one's position; and otherwise the
+// Condition of the first test a particle fails, in order, a sumTerm's members
+// tested in group order. childTerm is a sealed sum, so the switch is STYLE T2's
+// sealed-sum exception.
+func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) xsd.Occurs, ahead []xsd.QName, choice *xsd.ComplexType) ([]childTerm, fastdecline.Condition, error) {
 	// typed returns s with its governing type, where its declaration passes
 	// the two tests.
 	typed := func(s sequenceTerm) (sequenceTerm, fastdecline.Condition, error) {
@@ -8402,8 +8715,8 @@ func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) 
 	}
 	terms := make([]childTerm, 0, len(particles))
 	taken := slices.Clone(ahead)
-	for _, p := range particles {
-		term, c, err := e.particleDeclaration(p)
+	for k, p := range particles {
+		term, c, err := e.particleDeclaration(p, choice, k)
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
@@ -8428,6 +8741,9 @@ func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) 
 					return nil, c, err
 				}
 			}
+			t.occurs = occurs
+			terms = append(terms, t)
+		case wildcardTerm:
 			t.occurs = occurs
 			terms = append(terms, t)
 		}
@@ -8825,30 +9141,35 @@ func goTypes(fields []goField) []string {
 }
 
 // particleDeclaration returns the childTerm of p, a particle of a sequence or a
-// choice particleTerms reads, its governing types and occurrence unset, which
-// particleTerms sets, and the zero Condition, where the package doc's "# The
-// Emitter seam" admits its {term}: a sequenceTerm of an inline element
+// choice particleTerms reads, index its position in the content choice of
+// *choice where choice is not nil, its governing types and occurrence unset,
+// which particleTerms sets, and the zero Condition, where the package doc's "#
+// The Emitter seam" admits its {term}: a sequenceTerm of an inline element
 // declaration, ref false, or of the top-level one an <element ref> particle
 // names (§3.3.2.4 ref.elt.global), ref true, where goshape.SubstitutionSum, the
 // walk's one decider of a ref field's type (refType), answers no sum for it,
 // and otherwise a sumTerm of the members it answers, each ref true and
 // occurring exactly once; the type the walk emitted for the declaration, or for
-// each member, which e.elements holds, is not a sealed interface. Any other
-// term, a wildcard, a model group and a <group ref> among them, is declined on
+// each member, which e.elements holds, is not a sealed interface; or a
+// wildcardTerm of an inline wildcard, where choice is not nil. Any other term, a
+// wildcard elsewhere, a model group and a <group ref> among them, is declined on
 // the Condition of the test it fails: an inline {term} (Structures §3.9.1) that
-// is a wildcard on TermWildcard, one that is a model group on TermModelGroup. No
-// property of an abstract head is read but its group. Its error is a
-// ref that names no top-level declaration, or one the walk emitted no type
-// for, which the walk that emitted the particle's field rules out. The term
+// is a wildcard on TermSequenceWildcard, one that is a model group on
+// TermModelGroup. No property of an abstract head is read but its group. Its
+// error is a ref that names no top-level declaration, or one the walk emitted no
+// type for, which the walk that emitted the particle's field rules out. The term
 // and the inline {term} are closed sums, so the switches are STYLE T2's
 // sealed-sum exception, as elementTerm's is; NewParticle rejects a nil inline
 // {term} (p-props-correct clause 1).
-func (e *emitter) particleDeclaration(p xsd.Particle) (childTerm, fastdecline.Condition, error) {
+func (e *emitter) particleDeclaration(p xsd.Particle, choice *xsd.ComplexType, index int) (childTerm, fastdecline.Condition, error) {
 	switch term := p.Term().(type) {
 	case xsd.ResolvedTerm:
 		switch inline := term.Term.(type) {
 		case xsd.Wildcard:
-			return nil, fastdecline.TermWildcard, nil
+			if choice == nil {
+				return nil, fastdecline.TermSequenceWildcard, nil
+			}
+			return wildcardTerm{wildcard: inline, within: *choice, index: index}, 0, nil
 		case xsd.ModelGroup:
 			return nil, fastdecline.TermModelGroup, nil
 		case xsd.ElementDeclaration:
