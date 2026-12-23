@@ -459,6 +459,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"wildcard attribute wildcard", idDecl + elementOnlyDecl("", strictAny, `<xs:anyAttribute/>`), strict.New()},
 		{"wildcard assertion", idDecl + elementOnlyDecl("", strictAny, `<xs:assert test="true()"/>`), strict.New()},
 		{"wildcard mixed", idDecl + elementOnlyDecl(` mixed="true"`, strictAny, ""), strict.New()},
+		{"wildcard anyType's shape", `<xs:complexType name="U" mixed="true"><xs:sequence><xs:any processContents="lax" minOccurs="0" maxOccurs="unbounded"/></xs:sequence><xs:anyAttribute processContents="lax"/></xs:complexType><xs:element name="o" type="U"/>`, strict.New()},
 		{"wildcard open content", idDecl + `<xs:element name="o"><xs:complexType><xs:openContent><xs:any/></xs:openContent><xs:sequence>` + strictAny + `</xs:sequence></xs:complexType></xs:element>`, strict.New()},
 		{"wildcard sequence occurs twice", idDecl + `<xs:element name="o"><xs:complexType><xs:sequence maxOccurs="2">` + strictAny + `</xs:sequence></xs:complexType></xs:element>`, strict.New()},
 		{"wildcard choice", idDecl + `<xs:element name="o"><xs:complexType><xs:choice>` + strictAny + `</xs:choice></xs:complexType></xs:element>`, strict.New()},
@@ -1574,10 +1575,11 @@ func TestFastSpecialBackends(t *testing.T) {
 // test. g1's child g is of the nested type G, whose child c is of CC, whose own child c, at a third level, is
 // of type C. key carries a key and then a keyref to it, each over itself, a simple root, whose site carries
 // no leaf for the keyref's member to share with the key's, pic a particle carrying a unique, and each other
-// element from uch on a unique, but ukh, ukn, ukm, ukp, umk and umr a key, declining on its row's Condition:
-// uch over a choice's child, uwc, uwm and uwl over a skip, a strict and a lax wildcard wrapper's, the strict
-// one matching ok, ura and urn with a selector into an element of xs:anyType itself, ura's child a and the
-// particle r of urn's child n, of the nested type RT, usu and ufu with a selector and a field of the Wildcard
+// element from uch on a unique, but urk, ukh, ukn, ukm, ukp, umk and umr a key, declining on its row's
+// Condition: uch over a choice's child, uwc, uwm and uwl over a skip, a strict and a lax wildcard wrapper's,
+// the strict one matching ok, ura and urn with a selector into an element of xs:anyType itself, ura's child a
+// and the particle r of urn's child n, of the nested type RT, uro and urk, itself of xs:anyType, urk under a
+// key and a keyref to it, with a selector into it, usu and ufu with a selector and a field of the Wildcard
 // *:c, which icpath does not compile, ufc with a field selecting the complex document element, ufx one
 // selecting xsi:schemaLocation, ufw one selecting an attribute of an element with an {attribute wildcard},
 // ukh one over @x of its root of xs:boolean, which every document holds and which has no @x, ukn one over the
@@ -1746,6 +1748,8 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="ura"><xs:complexType><xs:sequence><xs:element name="a" type="xs:anyType"/></xs:sequence></xs:complexType><xs:unique name="i22"><xs:selector xpath="a/b"/><xs:field xpath="@k"/></xs:unique></xs:element>
   <xs:complexType name="RT"><xs:sequence><xs:element name="r" type="xs:anyType"/></xs:sequence></xs:complexType>
   <xs:element name="urn"><xs:complexType><xs:sequence><xs:element name="n" type="RT"/></xs:sequence></xs:complexType><xs:unique name="i23"><xs:selector xpath="n/r/b"/><xs:field xpath="@k"/></xs:unique></xs:element>
+  <xs:element name="uro"><xs:unique name="i49"><xs:selector xpath="a"/><xs:field xpath="@q"/></xs:unique></xs:element>
+  <xs:element name="urk" type="xs:anyType"><xs:key name="i50"><xs:selector xpath="a"/><xs:field xpath="@q"/></xs:key><xs:keyref name="i51" refer="i50"><xs:selector xpath="b"/><xs:field xpath="@q"/></xs:keyref></xs:element>
   <xs:element name="usu" type="xs:boolean"><xs:unique name="i3"><xs:selector xpath="*:c"/><xs:field xpath="."/></xs:unique></xs:element>
   <xs:element name="ufu" type="xs:boolean"><xs:unique name="i4"><xs:selector xpath="."/><xs:field xpath="*:c"/></xs:unique></xs:element>
   <xs:element name="ufn"><xs:complexType><xs:sequence><xs:element name="c" type="xs:boolean" maxOccurs="unbounded"/></xs:sequence></xs:complexType><xs:unique name="i5"><xs:selector xpath="."/><xs:field xpath="c"/></xs:unique></xs:element>
@@ -2011,6 +2015,8 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "uwl"}, Condition: fastdecline.UniqueWildcard},
 		{Element: xsd.QName{Local: "ura"}, Condition: fastdecline.UniqueRawContent},
 		{Element: xsd.QName{Local: "urn"}, Condition: fastdecline.UniqueRawContent},
+		{Element: xsd.QName{Local: "uro"}, Condition: fastdecline.UniqueRawContent},
+		{Element: xsd.QName{Local: "urk"}, Condition: fastdecline.UniqueRawContent},
 		{Element: xsd.QName{Local: "usu"}, Condition: fastdecline.UniqueSelectorUncompiled},
 		{Element: xsd.QName{Local: "ufu"}, Condition: fastdecline.UniqueFieldUncompiled},
 		{Element: xsd.QName{Local: "ufc"}, Condition: fastdecline.UniqueFieldComplex},
@@ -3987,20 +3993,21 @@ func TestEmitFastAliasedDatatypes(t *testing.T) {
 // package holds DecodeW and c's, aliasing W, holds none, since the raw-content
 // structs W's field holds are a's. Beside its own y of xs:int, c either
 // declares no AnyElement and AnyAttribute or, its z of xs:anyType needing them,
-// declares its own; rendering c a DecodeW leaves the first undefined and the
-// second unassignable, and both fail the type check. c's own o, whose particle
-// is an <element ref> to shared.xsd's top of xs:anyType, gets no DecodeO, since
-// c aliases Top, while its own p, whose particle is a ref to its own
-// declaration of xs:anyType, gets its DecodeP; nor does an o whose ref is to
-// the head of shared.xsd's substitution group of an xs:anyType member, since c
-// aliases that member's branch struct. The matches of a DecodeW c does not
-// render reserve no name there, so c's staged function for its own o's child q
-// takes decodeOQ, though oQ, an xs:ID whose root fastFunction declines, is W's
-// match: reserving it gives decodeOQ2.
+// declares its own and gets a DecodeZ; rendering c a DecodeW leaves the first
+// undefined and the second unassignable, and both fail the type check. c's own
+// o, whose particle is an <element ref> to shared.xsd's top of xs:anyType, gets
+// no DecodeO, since c aliases Top, while its own p, whose particle is a ref to
+// its own declaration of xs:anyType, gets its DecodeP, nor does c get a
+// DecodeTop, for the same reason; nor does an o whose ref is to the head of
+// shared.xsd's substitution group of an xs:anyType member, since c aliases that
+// member's branch struct. The matches of a DecodeW c does not render reserve no
+// name there, so c's staged function for its own o's child q takes decodeOQ,
+// though oQ, an xs:ID whose root fastFunction declines, is W's match: reserving
+// it gives decodeOQ2.
 func TestEmitFastAliasedWildcard(t *testing.T) {
 	const q = `<xs:element name="q"><xs:simpleType><xs:restriction base="xs:int"><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType></xs:element>`
 	const wrapper, anyAttribute = `<xs:sequence>` + strictAny + `</xs:sequence>`, `<xs:anyAttribute processContents="skip"/>`
-	const raw = "func rawElement("
+	const raw, decodeZ = "func rawElement(", "func DecodeZ(data []byte) (Z, error) {"
 	const elementOnly = `<xs:sequence><xs:element name="e" type="xs:boolean"/></xs:sequence>`
 	const elementChoice = `<xs:choice><xs:element name="e" type="xs:boolean"/></xs:choice>`
 	const skipChoice = `<xs:choice><xs:element name="e" type="xs:boolean"/><xs:any processContents="skip"/></xs:choice>`
@@ -4021,44 +4028,44 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 		lines, absent      []string
 	}{
 		{"no raw-content structs", wrapper, "", "", nil, []string{raw}},
-		{"raw-content structs of its own", wrapper, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"raw-content structs of its own", wrapper, "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		{"match name unreserved", wrapper, `<xs:element name="oQ" type="xs:ID"/>`, elementOnlyDecl("", q, ""), []string{"func decodeOQ(lexical []byte) (int32, error) {"}, []string{raw}},
 		{"attribute wildcard, no raw-content structs", anyAttribute, "", "", nil, []string{raw}},
-		{"attribute wildcard, raw-content structs of its own", anyAttribute, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"attribute wildcard, raw-content structs of its own", anyAttribute, "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		// The element-only rows fail under the mutation of renderFast's
 		// rendered that tests an emptyContent's attributeWildcard alone.
 		{"element-only attribute wildcard, no raw-content structs", elementOnly + anyAttribute, "", "", nil, []string{raw}},
-		{"element-only attribute wildcard, raw-content structs of its own", elementOnly + anyAttribute, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"element-only attribute wildcard, raw-content structs of its own", elementOnly + anyAttribute, "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		// The choice row fails under the mutation of choiceContent.rawHolders
 		// that ignores the attributeWildcard.
 		{"choice attribute wildcard, no raw-content structs", elementChoice + anyAttribute, "", "", nil, []string{raw}},
 		// The simple content rows fail under the mutation of
 		// simpleContentRoot.rawHolders that ignores the attributeWildcard.
 		{"simple content attribute wildcard, no raw-content structs", simpleBody("xs:int", anyAttribute), "", "", nil, []string{raw}},
-		{"simple content attribute wildcard, raw-content structs of its own", simpleBody("xs:int", anyAttribute), "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"simple content attribute wildcard, raw-content structs of its own", simpleBody("xs:int", anyAttribute), "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		// The xs:anyType rows each fail under the mutation of renderFast's
 		// rendered that reads the attributeWildcard alone.
 		{"xs:anyType child, no raw-content structs", anyChild, "", "", nil, []string{raw}},
-		{"xs:anyType child, raw-content structs of its own", anyChild, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"xs:anyType child, raw-content structs of its own", anyChild, "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		{"xs:anyType alternative, no raw-content structs", anyChoice, "", "", nil, []string{raw}},
-		{"xs:anyType alternative, raw-content structs of its own", anyChoice, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"xs:anyType alternative, raw-content structs of its own", anyChoice, "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		{"xs:anyType nested child, no raw-content structs", anyNested, nestedType, "", nil, []string{raw}},
 		// The nested choice rows fail under the mutation of childHolders
 		// that drops its choiceSlot arm.
 		{"xs:anyType nested choice alternative, no raw-content structs", nestedChoice, "", "", nil, []string{raw}},
-		{"xs:anyType nested choice alternative, raw-content structs of its own", nestedChoice, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
-		{"xs:anyType nested child, raw-content structs of its own", anyNested, nestedType, `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"xs:anyType nested choice alternative, raw-content structs of its own", nestedChoice, "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
+		{"xs:anyType nested child, raw-content structs of its own", anyNested, nestedType, `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		// The nested choice type rows fail under the mutation of childHolders
 		// that drops its nestedChoice arm.
 		{"xs:anyType nested choice type alternative, no raw-content structs", anyNested, choiceType, "", nil, []string{raw}},
-		{"xs:anyType nested choice type alternative, raw-content structs of its own", anyNested, choiceType, `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"xs:anyType nested choice type alternative, raw-content structs of its own", anyNested, choiceType, `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		// The nested attribute wildcard rows each fail under the mutation of
 		// childHolders that ignores a nestedVariety's attributeWildcard, and
 		// the alternative row alone under the one that names, in
 		// elementOnly.rawHolders alone, the struct of each of its particles'
 		// nestedVariety that has one.
 		{"nested empty attribute wildcard, no raw-content structs", anyNested, openEmpty, "", nil, []string{raw}},
-		{"nested empty attribute wildcard, raw-content structs of its own", anyNested, openEmpty, `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"nested empty attribute wildcard, raw-content structs of its own", anyNested, openEmpty, `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		{"nested simple content attribute wildcard, no raw-content structs", anyNested, `<xs:complexType name="T">` + simpleBody("xs:int", anyAttribute) + `</xs:complexType>`, "", nil, []string{raw}},
 		{"nested element-only attribute wildcard, no raw-content structs", anyNested, openContent, "", nil, []string{raw}},
 		{"nested empty attribute wildcard alternative, no raw-content structs", openChoice, openEmpty, "", nil, []string{raw}},
@@ -4066,7 +4073,7 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 		// The wildcard alternative rows fail under the mutation of childHolders
 		// that drops its wildcardChild arm.
 		{"wildcard alternative, no raw-content structs", skipChoice, "", "", nil, []string{raw}},
-		{"wildcard alternative, raw-content structs of its own", skipChoice, "", `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"wildcard alternative, raw-content structs of its own", skipChoice, "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		{"nested type's wildcard alternative, no raw-content structs", anyNested, `<xs:complexType name="T">` + skipChoice + `</xs:complexType>`, "", nil, []string{raw}},
 		// The second-level rows, T's particle of a nested type Q, fail under
 		// the mutation of childHolders that skips a nestedChild among a
@@ -4079,9 +4086,12 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 		// The substitution group rows fail under the mutation of childHolders
 		// that drops its sumChild arm.
 		{"substitution group of an xs:anyType member, no raw-content structs", sumContent, sumTop, "", nil, []string{raw}},
-		{"substitution group of an xs:anyType member, raw-content structs of its own", sumContent, sumTop, `<xs:element name="z" type="xs:anyType"/>`, nil, []string{raw}},
+		{"substitution group of an xs:anyType member, raw-content structs of its own", sumContent, sumTop, `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		{"ref to an aliased substitution head of an xs:anyType member", sumContent, sumTop, `<xs:element name="o" xmlns:s="urn:s"><xs:complexType><xs:sequence><xs:element ref="s:top"/></xs:sequence></xs:complexType></xs:element>`, nil, []string{"func DecodeO("}},
 		{"ref to an aliased xs:anyType declaration", wrapper, top, refTop, []string{"func DecodeP(data []byte) (P, error) {", "\t\t\t\tv.Own = Own(s)"}, []string{"func DecodeO("}},
+		// The aliased declaration row fails under the mutation of
+		// anyTypeRoot.rawHolders that returns nil.
+		{"aliased xs:anyType declaration", wrapper, top, "", nil, []string{"func DecodeTop(", raw}},
 		{"xs:anyType child of a held sequence, no raw-content structs", heldAny, "", "", nil, []string{raw}},
 		// The aliased occurrence rows, a held sequence's and a held all's, fail
 		// under the mutation of elementOnly.rawHolders that names N in place of
