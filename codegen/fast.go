@@ -8378,8 +8378,8 @@ func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, i
 // occurrence, its content is a splicedSequence of them. Where sequenceOf gives
 // one, the uses and wildcard are N's, the particles' fields are S's and a
 // leafChild of role idIdentity or idrefIdentity is declined on
-// ElementOnlyHeldID or ElementOnlyHeldIDREF, since idrefTest reads N's fields
-// alone; its content is then, of a sequence, a heldSequence of the
+// ElementOnlyHeldID or ElementOnlyHeldIDREF, since idrefTest reads no field of
+// S's; its content is then, of a sequence, a heldSequence of the
 // heldOccurrence claimedFields gives, a choiceTerm declined on
 // ElementOnlyHeldChoice, since a heldSequence's children are elementChild
 // values, its source argued over element particles alone. Of an all, its
@@ -8761,12 +8761,12 @@ func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType,
 	return nestedChild{particle: s.placed(), nested: nested}, typ, 0, nil
 }
 
-// claimedFields returns, for t, a type of element-only content, a document
-// element's of the one elementOnlyOf reads or a nested type, the walk named
-// name whose particles' fields are of the Go types want, what claimedUses gives
-// where held, its content particle's occurrence as sequenceOf gives it, is nil,
-// the heldOccurrence nil, and otherwise the heldOccurrence and what else heldOf
-// gives for held, the fields then S's.
+// claimedFields returns, for t, a type of element-only content the walk named
+// name, governing elements at the position pos, whose particles' fields are of
+// the Go types want, what claimedUses gives where held, its content particle's
+// occurrence as sequenceOf gives it, is nil, the heldOccurrence nil, and
+// otherwise the heldOccurrence and what else heldOf gives for held, the fields
+// then S's.
 func (e *emitter) claimedFields(t xsd.ComplexType, b value.Backend, pos position, name string, held *xsd.Occurs, want []string) (*heldOccurrence, []attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
 	if held == nil {
 		uses, wildcard, fields, c, err := e.claimedUses(t, b, pos, "element-only", name, want)
