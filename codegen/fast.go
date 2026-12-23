@@ -1485,11 +1485,12 @@ type memberChild interface {
 	isMemberChild()
 }
 
-// contentParticle is one of an elementOnly's or a nestedContent's particles:
-// an elementChild, or a choiceSlot, which only a splicedSequence's children hold,
-// sealed by isContentParticle, the sealed sum STYLE T2 allows a schema-closed
-// set. Every elementChild is one, so a choiceBranch's child and a
-// nestedContent's particle, being elementChild values, are never a choiceSlot.
+// contentParticle is one of an elementOnly's or a nestedContent's particles, or
+// its openContent's child, which is none (takers): an elementChild, or a
+// choiceSlot, which only a splicedSequence's children hold, sealed by
+// isContentParticle, the sealed sum STYLE T2 allows a schema-closed set. Every
+// elementChild is one, so a choiceBranch's child and a nestedContent's
+// particle, being elementChild values, are never a choiceSlot.
 type contentParticle interface {
 	occurrence() particle
 	isContentParticle()
@@ -1562,16 +1563,16 @@ func branchHolders(branches []choiceBranch) []string {
 
 // particle is what each of an elementOnly's or a nestedContent's particles,
 // each of a choiceContent's, a choiceSlot's or a nestedChoice's alternatives,
-// each of a flattenedReach's branches' children and each of a sumChild's
-// members holds, and what the slot of a heldOccurrence and of a heldChoice is,
-// a slot, a choiceSlot's own, a sumChild's and a wildcardChild's of no expanded
-// name: the expanded name of its element declaration, the field of the struct
-// that holds its values, as the walk that wrote xsd_gen.go named it, and
-// occurs, the {min occurs} and {max occurs} its field holds it at, an
-// alternative's as goshape.BranchOccurs raises it, an emptiable choice's as
-// emptiableOccurs lowers it and a document element's, a sumChild's member's and
-// a flattenedReach's branch's child's exactly once. occurs is never 0..0, so
-// the zero value is invalid (STYLE T1).
+// each of a flattenedReach's branches' children, each of a sumChild's members
+// and an openContent's child holds, and what the slot of a heldOccurrence and
+// of a heldChoice is, a slot, a choiceSlot's own, a sumChild's and a
+// wildcardChild's of no expanded name: the expanded name of its element
+// declaration, the field of the struct that holds its values, as the walk that
+// wrote xsd_gen.go named it, and occurs, the {min occurs} and {max occurs} its
+// field holds it at, an alternative's as goshape.BranchOccurs raises it, an
+// emptiable choice's as emptiableOccurs lowers it and a document element's, a
+// sumChild's member's and a flattenedReach's branch's child's exactly once.
+// occurs is never 0..0, so the zero value is invalid (STYLE T1).
 type particle struct {
 	name   xsd.QName
 	field  string
@@ -9210,8 +9211,9 @@ func (e *emitter) rawFollowed(d xsd.ElementDeclaration) (bool, error) {
 }
 
 // anyTypeBased reports whether t's {base type definition} is xs:anyType, the
-// condition the package doc's "# The Emitter seam" sets a lax wildcard whose
-// DecodeN holds a child raw.
+// condition the package doc's "# The Emitter seam" sets a lax wildcard, a
+// particle's {term}, whose DecodeN holds a child raw; it sets none on an {open
+// content}'s.
 func anyTypeBased(t xsd.ComplexType) bool {
 	ref, isRef := t.Base().(xsd.TypeDefinitionRef)
 	return isRef && ref.Name == anyTypeName
@@ -9380,14 +9382,14 @@ func (e *emitter) elementOnlyOf(parent scope, t xsd.ComplexType, b value.Backend
 
 // heldOf returns the heldOccurrence of the content sequence or all of t, the complex type the
 // walk named name, which goshape.ParticleHold answers Occurrence for, occurring as t's content
-// particle does, whose particles' fields are of the Go types want; the attributeUse and
-// attributeWildcard claimedUses gives t under b at the position pos; S's fields, which hold the
-// particles'; and the zero Condition: its field is the first field of name's struct and its name S,
-// the Go type that field holds by the Shape of that occurrence (particle.step), both read from the
-// walk's record of name in e.decls, as choiceContentOf reads a held choice's interface, and S's
-// fields are those declFields reads. claimedUses' Condition declines t. Its error is a struct whose
-// walk record has no first field, or one not of that shape, which the walk's own shape rules out, or
-// declFields'.
+// particle does, whose particles' fields, and then its open-content field, are of the Go types want
+// (openWant); the attributeUse and attributeWildcard claimedUses gives t under b at the position
+// pos; S's fields, which hold the particles'; and the zero Condition: its field is the first field
+// of name's struct and its name S, the Go type that field holds by the Shape of that occurrence
+// (particle.step), both read from the walk's record of name in e.decls, as choiceContentOf reads a
+// held choice's interface, and S's fields are those declFields reads. claimedUses' Condition
+// declines t. Its error is a struct whose walk record has no first field, or one not of that shape,
+// which the walk's own shape rules out, or declFields'.
 func (e *emitter) heldOf(t xsd.ComplexType, b value.Backend, pos position, name string, want []string) (heldOccurrence, []attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
 	i := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == name })
 	if i < 0 || len(e.decls[i].fields) == 0 {
@@ -10567,12 +10569,13 @@ const (
 // which attributeUsesOf admits under b, each its field; the attributeWildcard
 // attributeWildcardOf gives t's {attribute wildcard} at pos, the position of
 // the elements t governs, its field the struct's last, nil where t has none;
-// and the fields of the particles ahead of them, whose Go types are want: the
-// fields body claimed for the struct the walk emitted for t under the name
-// name, a complex type whose content kind names, which declFields reads; its
-// Condition is attributeUsesOf's, which declines t where it is not the zero
-// Condition. Every complex type the fast file admits reaches it but a choice
-// the walk emits as its sealed interface, which holds no field and which
+// and the fields ahead of them, the particles' and then t's open-content
+// field, whose Go types are want (openWant): the fields body claimed for the
+// struct the walk emitted for t under the name name, a complex type whose
+// content kind names, which declFields reads; its Condition is
+// attributeUsesOf's, which declines t where it is not the zero Condition.
+// Every complex type the fast file admits reaches it but a choice the walk
+// emits as its sealed interface, which holds no field and which
 // choiceContentOf reads through attributeUsesOf, and every caller keeps the
 // attributeWildcard, or, heldOf, claimedFields and flattenedReachOf, passes it
 // on to one that does, but wildcardContentOf, which declines a non-nil one.
