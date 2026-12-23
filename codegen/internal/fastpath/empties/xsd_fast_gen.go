@@ -449,7 +449,7 @@ func DecodeStrict(data []byte) (Strict, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:i", "x"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:i", "x"}:
 						return zero, errUndecided
 					case [2]string{"urn:empties", "g"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -468,6 +468,11 @@ func DecodeStrict(data []byte) (Strict, error) {
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "yr"}:
 						if _, err := decodeStrictAnyAttribute3([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "any"}:
+						if _, err := parseStrict3([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -523,7 +528,7 @@ func DecodeLax(data []byte) (Lax, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "n"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}:
 						return zero, errUndecided
 					case [2]string{"urn:empties", "g"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -542,6 +547,11 @@ func DecodeLax(data []byte) (Lax, error) {
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "yr"}:
 						if _, err := decodeStrictAnyAttribute3([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "any"}:
+						if _, err := parseStrict3([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -653,7 +663,7 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 				for _, a := range n.Attributes() {
 					switch [2]string{a.Name().Space(), a.Name().Local()} {
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "any"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:i", "x"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "id"}, [2]string{"urn:empties", "idr"}, [2]string{"urn:empties", "ent"}, [2]string{"urn:empties", "fix"}, [2]string{"urn:i", "x"}:
 						return zero, errUndecided
 					case [2]string{"urn:empties", "g"}:
 						if _, err := decodeAttrsR([]byte(a.Value())); err != nil {
@@ -677,6 +687,11 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "yr"}:
 						if _, err := decodeStrictAnyAttribute3([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:empties", "any"}:
+						if _, err := parseStrict3([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -1109,6 +1124,11 @@ func decodeStrictAnyAttribute3(lexical []byte) (struct {
 		Year           big.Int
 		TimezoneOffset *int16
 	}(v), err
+}
+
+// parseStrict3 returns lexical as a string, unchanged.
+func parseStrict3(lexical []byte) (string, error) {
+	return string(lexical), nil
 }
 
 // errUndecided is the error of each Decode function on a document it does

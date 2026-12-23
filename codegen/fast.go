@@ -2355,9 +2355,9 @@ func (ls leafStages) identity() identity {
 	return s.identity
 }
 
-// bare reports whether ls maps a lexical through the Emitter's function alone:
-// a stringStages whose whiteSpace is preserve and which has no pattern stage,
-// no length stage and no enumeration stage.
+// bare reports whether ls maps a lexical through its leaf's function alone, as
+// a special type's does: a stringStages whose whiteSpace is preserve and which
+// has no pattern stage, no length stage and no enumeration stage.
 func (ls leafStages) bare() bool {
 	s, isString := ls.stages.(stringStages)
 	return isString && s.whiteSpace == preserveWS && len(ls.patterns) == 0 && len(s.stages) == 0
@@ -2466,17 +2466,27 @@ func (u attributeUse) hasRole(role identity) bool {
 	return ls != nil && ls.identity() == role
 }
 
-// function is the source of a function literal an Emitter writes, and the
-// import paths it uses.
+// function is the source of a function literal, and the import paths it uses:
+// one an Emitter writes, or specialFunction. A comment of this file that
+// speaks of a leaf's Emitter's function, or of its Emit function, and does not
+// name specialFunction, speaks of both.
 type function struct {
 	literal string
 	imports []string
 }
 
-// leaf is one Emitter's functions for one target.
+// specialFunction is the function of the leaf atomicLeaf gives a special type,
+// as the package doc's "# The Emitter seam" states it, which no Emitter writes
+// one for, no mapping of a backend governing it. It normalizes no white space
+// of the lexical: key-nv (Structures §3.1.4) preserves an xs:anySimpleType
+// item's, and codec decodes an xs:anyAtomicType one alike.
+var specialFunction = function{literal: "func(lexical []byte) (string, error) {\n\treturn string(lexical), nil\n}"}
+
+// leaf is one Emitter's functions for one target, or specialFunction for
+// string.
 type leaf struct {
 	// function is the Emitter's Emit function, or, where scoped, its
-	// EmitScoped function.
+	// EmitScoped function, or, of a special type, specialFunction.
 	function
 	// target is the Go type that function returns.
 	target reflect.Type
@@ -3519,11 +3529,11 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	var imports []string
 	// named holds each function and pattern variable the allocator named, in
 	// the order it named them: the source it renders, which is the literal
-	// of an Emitter's function, the stages of a staged function or the
-	// regexp.MustCompile expression of a pattern variable, and its name. The
-	// reserved decodeNs hold no source: a simpleRoot's, a listRoot's or a
-	// unionRoot's, and each of a wildcardContent's matches' whose DecodeN is
-	// rendered, once however many reach it.
+	// of an Emitter's function or of specialFunction, the stages of a staged
+	// function or the regexp.MustCompile expression of a pattern variable, and
+	// its name. The reserved decodeNs hold no source: a simpleRoot's, a
+	// listRoot's or a unionRoot's, and each of a wildcardContent's matches'
+	// whose DecodeN is rendered, once however many reach it.
 	var named [][2]string
 	reserve := func(n string) {
 		if !slices.Contains(named, [2]string{"", "decode" + n}) {
@@ -3556,17 +3566,23 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		named = append(named, [2]string{source, name})
 		return name, true
 	}
-	// emit renders fn, an Emitter's function, as its own function, named by
-	// allocate from candidate, the first time a fast function calls it, its
-	// doc comment stating that the Emitter's method writes it for target, and
-	// returns that function's name.
+	// emit renders fn, an Emitter's function or specialFunction, as its own
+	// function, named by allocate from candidate, the first time a fast
+	// function calls it, its doc comment stating that the Emitter's method
+	// writes it for target, or, of a fn of specialFunction's literal, which
+	// allocate names once whether or not an Emitter writes it too, what it
+	// returns; and returns that function's name.
 	emit := func(fn function, candidate, method string, target reflect.Type) string {
 		name, fresh := allocate(fn.literal, candidate)
 		if !fresh {
 			return name
 		}
 		body, _ := strings.CutPrefix(fn.literal, "func")
-		fmt.Fprintf(&parses, "\n// %s is the function an Emitter%s writes for %s.\nfunc %[1]s%[4]s\n", name, method, target, body)
+		does := fmt.Sprintf("is the function an Emitter%s writes for %s", method, target)
+		if fn.literal == specialFunction.literal {
+			does = "returns lexical as a string, unchanged"
+		}
+		fmt.Fprintf(&parses, "\n// %s %s.\nfunc %[1]s%[3]s\n", name, does, body)
 		imports = append(imports, fn.imports...)
 		return name
 	}
@@ -3917,8 +3933,9 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	}
 	// called returns the name of the function an AppendN of the fast function
 	// whose type is n calls on m's value: for a leaf of target string, the
-	// Emitter's function, whose acceptance stands for codec.Append's check,
-	// and for any other, its append function.
+	// Emitter's function, whose acceptance stands for codec.Append's check, or
+	// specialFunction, which accepts every string, as codec.Append does
+	// one of a special type, and for any other, its append function.
 	called := func(m member, n string) string {
 		if m.leaf.target == reflect.TypeFor[string]() {
 			nonChar = true
@@ -5434,10 +5451,10 @@ func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 // names them, writing the values and bytes the package doc's "# The Emitter
 // seam" states, and answering dst and errUnwritten for every other value: one
 // whose field of child is empty, one holding a string indexNonChar or that
-// leaf's Emitter's function rejects, or one holding an integer that fails a
-// value stage appendable gives its leaf, a bound or an enumeration. The value
-// stage tests precede the first byte written; a string's tests precede that
-// string's bytes.
+// leaf's Emitter's function rejects, specialFunction rejecting none, or one
+// holding an integer that fails a value stage appendable gives its leaf, a
+// bound or an enumeration. The value stage tests precede the first byte
+// written; a string's tests precede that string's bytes.
 func (f fastFunc) appendEntry(child, attr member, callAttr, callChild string) string {
 	str := reflect.TypeFor[string]()
 	var bounded, attrBody, childBody string
@@ -6236,18 +6253,21 @@ type uniqueField struct {
 // one by identity (fastdecline.UniqueMemberTypes); where a keyref with a full
 // target refers to a unique or a key, every node the i-th {fields} member of
 // either can select is of one leaf, that leaf's simple type one by identity
-// (fastdecline.KeyrefMemberTypes); and, in either case, that leaf's Go type is
-// bool, a sized integer or string, whose {primitive type definition}
-// stringStagesOf admits only as xs:string or xs:anyURI. Any other member
-// declines decl on the Condition of the first test it fails, in that order,
-// the last three tested of a unique or a key once it and every keyref
-// referring to it are walked. It gives a unique or a key a stage only where a
-// keyref with a target refers to it, or uniqueTarget.tests reports true of
-// one of its targets; a unique or a keyref has a target only at an element at
-// which each {fields} member can select a node, since any other is no member
-// of the qualified node set, or one can select two, which
-// cvc-identity-constraint clause 3 bars at every member of the target node
-// set.
+// (fastdecline.KeyrefMemberTypes); in either case, that leaf's Go type is
+// bool, a sized integer or string (fastdecline.UniqueMemberGoType); and, where
+// the stage compares key-sequences, its members not nil, no such leaf is of a
+// special type (fastdecline.UniqueMemberSpecial), whose lexical mapping is no
+// function (Datatypes §3.2.1.2, §3.2.2.2), so that no Go == of its string
+// decides whether two values are equal: codec's runtime path leaves two whose
+// lexicals differ undecided. Any other member declines decl on the Condition
+// of the first test it fails, in that order, the last four tested of a unique
+// or a key once it and every keyref referring to it are walked. It gives a
+// unique or a key a stage only where a keyref with a target refers to it, or
+// uniqueTarget.tests reports true of one of its targets; a unique or a keyref
+// has a target only at an element at which each {fields} member can select a
+// node, since any other is no member of the qualified node set, or one can
+// select two, which cvc-identity-constraint clause 3 bars at every member of
+// the target node set.
 func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueStage, fastdecline.Condition) {
 	ics := decl.IdentityConstraints()
 	if len(ics) == 0 {
@@ -6392,6 +6412,9 @@ func uniqueStageOf(decl xsd.ElementDeclaration, content entryContent) ([]uniqueS
 				members = append(members, target)
 			}
 			if compared || slices.ContainsFunc(u.targets, uniqueTarget.full) {
+				if slices.ContainsFunc(population, func(ls []*leafStages) bool { return len(ls) > 0 && ls[0].simple.IsSpecial() }) {
+					return nil, fastdecline.UniqueMemberSpecial
+				}
 				u.members = members
 			}
 		}
@@ -6707,19 +6730,25 @@ func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, 
 }
 
 // atomicLeaf returns the leaf of the simple type st and the stages chained
-// around it, where the package doc's "# The Emitter seam" admits st: its
-// governing mapping under b carries an Emitter, its Go type passes
-// fastTarget, its facets pass facetStages, and the Emitter passes emittedLeaf.
-// It reads st's {variety} (Structures §3.16.1) before value.GoverningMapping,
-// and both before goshape.AtomicType, which errs on an ungoverned st: a union
-// declines on AtomicUnion, a list on AtomicList, the absent {variety} of
-// xs:anySimpleType on AtomicAbsentVariety, and an atomic st whose chain
+// around it, where the package doc's "# The Emitter seam" admits st. A special
+// type, known by identity (xsd.SimpleType.IsSpecial) ahead of its {variety},
+// it admits whatever b maps: its leaf is specialFunction, for string, and its
+// chain, a stringStages of whiteSpace preserve, has no stage, so it maps a
+// lexical to itself, as codec does. Any other st it admits where its governing
+// mapping under b carries an Emitter, its Go type passes fastTarget, its
+// facets pass facetStages, and the Emitter passes emittedLeaf. It reads st's
+// {variety} (Structures §3.16.1) before value.GoverningMapping, and both
+// before goshape.AtomicType, which errs on an ungoverned st: a union declines
+// on AtomicUnion, a list on AtomicList, and an atomic st whose chain
 // GoverningMapping answers ok false for on AtomicUnmappedChain. {variety} is a
 // closed sum, so the switch on it is STYLE T2's sealed-sum exception. It
 // admits a type of a datatype struct the walk claimed no name for as any
 // other, since the walk need not reach a top-level attribute declaration's
 // type: fieldType, which only a field's caller asks, fails on it.
 func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, fastdecline.Condition, error) {
+	if st.IsSpecial() {
+		return leafStages{simple: st, leaf: leaf{function: specialFunction, target: reflect.TypeFor[string]()}, stages: stringStages{whiteSpace: preserveWS}}, 0, nil
+	}
 	variety, err := st.Variety(e.schema)
 	if err != nil {
 		return leafStages{}, 0, err
@@ -6729,8 +6758,6 @@ func (e *emitter) atomicLeaf(st *xsd.SimpleType, b value.Backend) (leafStages, f
 		return leafStages{}, fastdecline.AtomicUnion, nil
 	case xsd.List:
 		return leafStages{}, fastdecline.AtomicList, nil
-	case nil:
-		return leafStages{}, fastdecline.AtomicAbsentVariety, nil
 	}
 	m, governed, err := value.GoverningMapping(b, e.schema, st)
 	if err != nil {
@@ -9991,8 +10018,7 @@ func (assertionsDeclined) Evaluate(value.Backend, xsd.TypeResolver, *xsd.SimpleT
 // admitted by identity, not by their Kind, which would admit any string, struct, slice or
 // float Scalar. []byte is AtomicHexBinary's and AtomicBase64Binary's, float32
 // AtomicFloat32's and float64 AtomicFloat64's. string is AtomicString's, which goshape
-// also gives the special types, so stringStagesOf, not fastTarget, admits only
-// xs:string's and xs:anyURI's derivations.
+// also gives the special types, which atomicLeaf admits before it asks fastTarget.
 func fastTarget(a goshape.Atomic) (reflect.Type, fastdecline.Condition) {
 	if slices.Contains(fastDatatypes, a) {
 		t, ok := a.Struct()
