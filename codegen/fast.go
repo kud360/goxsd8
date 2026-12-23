@@ -5124,21 +5124,28 @@ func (c choiceSlot) cases(i int, follows string, fns [][]string, undecided, anyT
 }
 
 // receiver is the variable whose field a start or an end case sets to a
-// child's value: name, the variable; and, for one the case declares itself, a
-// flattenedReach's, declare, its declaration, and store, the statement storing
-// it once its field is set, each "" for a variable the whole decode function
-// declares.
+// child's value: name, the variable; and item, the branch struct and the slice
+// field of a variable the case declares itself, a flattenedReach's, nil for a
+// variable the whole decode function declares.
 type receiver struct {
-	name, declare, store string
+	name string
+	item *branchItem
 }
 
-// set renders assign, the statement setting a field of r's variable, between
-// r's declaration and its store.
+// branchItem is a flattenedReach's receiver: branch, the branch struct its
+// variable is of, and field, the field of v it is appended to.
+type branchItem struct {
+	branch, field string
+}
+
+// set renders assign, the statement setting a field of r's variable, between,
+// where r has an item, the variable's declaration and the statement appending
+// it to the item's field.
 func (r receiver) set(assign string) string {
-	if r.declare == "" {
+	if r.item == nil {
 		return assign
 	}
-	return r.declare + "\n\t\t\t\t" + assign + "\n\t\t\t\t" + r.store
+	return fmt.Sprintf("var %[1]s %[2]s\n\t\t\t\t%[3]s\n\t\t\t\tv.%[4]s = append(v.%[4]s, %[1]s)", r.name, r.item.branch, assign, r.item.field)
 }
 
 // childCases renders the cases a decode function's switches take for c, a
@@ -5624,8 +5631,9 @@ func (f fastFunc) flattenedEntry(c flattenedContent, uses, matches []string, par
 //     {max occurs} j, of length n, fills whole occurrences where n is a sum of
 //     numbers from i to j: of ceil(n/j) of them at the least and of floor(n/i)
 //     at the most, and of every number between, none where the first exceeds
-//     the second. Of a choice, an occurrence holds children of one
-//     alternative, so each run is split so apart from the others.
+//     the second; an unbounded j sets the least at one, and an i of 0 sets no
+//     greatest. Of a choice, an occurrence holds children of one alternative,
+//     so each run is split so apart from the others.
 //   - Of a sequence that is not emptiable, one particle alone, that of index
 //     closing, is not optional, since "# Particles" flattens such a sequence
 //     for a repeating particle all others beside which are emptiable: each
@@ -5663,7 +5671,7 @@ func (r flattenedReach) matching(fns [][]string, undecided, anyType string) chil
 			if !placed {
 				mark = ""
 			}
-			item := receiver{name: "item", declare: "var item " + b.name, store: fmt.Sprintf("v.%s = append(v.%[1]s, item)", r.field)}
+			item := receiver{name: "item", item: &branchItem{branch: b.name, field: r.field}}
 			start, end := childCases(b.child, mark, k, tests[k], opens[k], fns[k], item, undecided, anyType)
 			starts += start
 			ends += end
@@ -5671,11 +5679,10 @@ func (r flattenedReach) matching(fns [][]string, undecided, anyType string) chil
 		return starts, ends
 	}
 	starts, ends := cases(true)
-	var index string
-	if ends != "" || strings.Contains(read, "particle") {
-		index = indexDeclaration
-	} else {
+	index := indexDeclaration
+	if ends == "" && !strings.Contains(read, "particle") {
 		starts, _ = cases(false)
+		index = ""
 	}
 	for _, v := range []struct{ name, declaration string }{
 		{"run", "\t// run counts the consecutive children of the last child's particle.\n\tvar run int\n"},
