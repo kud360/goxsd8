@@ -1,0 +1,389 @@
+<?xml version="1.0"?>
+<!-- Each element is, or holds, an element of a complex type of simple content.
+     The roots: size extends xs:int with a required and an optional attribute,
+     and capped restricts size's type with a facet; both has an attribute named
+     value beside its value field; str, tok and any extend xs:string, xs:token
+     and xs:anySimpleType; name extends xs:QName, exact xs:precisionDecimal,
+     ent xs:ENTITY; ids has an xs:ID and an xs:IDREF attribute; and open an
+     {attribute wildcard}. outer holds a child of simple content of each kind:
+     named and anonymous, single, optional and repeated, over xs:int, xs:string,
+     xs:QName, xs:date, xs:precisionDecimal and xs:ENTITY, one with an
+     {attribute wildcard} and one with a required attribute; deep holds one at
+     the second level; pick is a choice of two, and group a ref to the head h,
+     whose own type and whose member m's are of simple content. Each element from
+     vals on carries a unique, or a key and keyrefs, at least one of whose
+     {fields} selects a node of an element of simple content: vals a unique over
+     its repeated v's own values; opt a key over its p children's optional v;
+     link a key over its i children and a keyref to it over its r children;
+     twin a unique over its p children by a|b, both optional; rep one by a
+     repeated c; held one over the v of each occurrence of its repeating content
+     sequence; short one over its p children by the v in the optional content
+     sequence of each; self a key and a keyref to it over itself; tags one over
+     its t children's id attribute; and some one over its a of xs:int and its b
+     of simple content extending xs:int. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:simplecontents"
+           targetNamespace="urn:simplecontents" elementFormDefault="qualified">
+  <xs:complexType name="sizeT">
+    <xs:simpleContent>
+      <xs:extension base="xs:int">
+        <xs:attribute name="cur" type="xs:string" use="required"/>
+        <xs:attribute name="unit" type="xs:int"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="intT">
+    <xs:simpleContent>
+      <xs:extension base="xs:int"/>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:element name="size" type="s:sizeT"/>
+  <xs:element name="capped">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:restriction base="s:sizeT">
+          <xs:maxInclusive value="10"/>
+        </xs:restriction>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="both">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:int">
+          <xs:attribute name="value" type="xs:int" use="required"/>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="str">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:string"/>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="tok">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:token"/>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="any">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:anySimpleType"/>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="name">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:QName"/>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="exact">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:precisionDecimal"/>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ent">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:ENTITY"/>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ids">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:int">
+          <xs:attribute name="id" type="xs:ID"/>
+          <xs:attribute name="to" type="xs:IDREF"/>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="open">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:int">
+          <xs:attribute name="k" type="xs:int"/>
+          <xs:anyAttribute namespace="urn:o" processContents="skip"/>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="outer">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="s:sizeT"/>
+        <xs:element name="b" minOccurs="0">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:int">
+                <xs:attribute name="value" type="xs:int"/>
+              </xs:extension>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="c" type="s:intT" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="d" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:string">
+                <xs:attribute name="k" type="xs:string"/>
+              </xs:extension>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="q" minOccurs="0">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:QName"/>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="t" minOccurs="0">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:date"/>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="p" minOccurs="0">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:precisionDecimal"/>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="e" minOccurs="0">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:ENTITY"/>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="w" minOccurs="0">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:int">
+                <xs:anyAttribute namespace="urn:o" processContents="skip"/>
+              </xs:extension>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="deep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="a" type="s:sizeT"/>
+              <xs:element name="d" minOccurs="0">
+                <xs:complexType>
+                  <xs:simpleContent>
+                    <xs:extension base="xs:string"/>
+                  </xs:simpleContent>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="pick">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="s:sizeT"/>
+        <xs:element name="c" type="s:intT" maxOccurs="2"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="h" type="s:intT"/>
+  <xs:element name="m" substitutionGroup="s:h">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="s:intT">
+          <xs:attribute name="k" type="xs:int"/>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="group">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="s:h" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="vals">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="s:intT" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="valsU">
+      <xs:selector xpath="s:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+  <xs:element name="opt">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="p" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="v" type="s:intT" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="optK">
+      <xs:selector xpath="s:p"/>
+      <xs:field xpath="s:v"/>
+    </xs:key>
+  </xs:element>
+  <xs:element name="link">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="i" type="s:intT" maxOccurs="unbounded"/>
+        <xs:element name="r" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:int">
+                <xs:attribute name="k" type="xs:int"/>
+              </xs:extension>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="linkK">
+      <xs:selector xpath="s:i"/>
+      <xs:field xpath="."/>
+    </xs:key>
+    <xs:keyref name="linkR" refer="s:linkK">
+      <xs:selector xpath="s:r"/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+  <xs:element name="twin">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="p" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="a" type="s:intT" minOccurs="0"/>
+              <xs:element name="b" type="s:intT" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="twinU">
+      <xs:selector xpath="s:p"/>
+      <xs:field xpath="s:a|s:b"/>
+    </xs:unique>
+  </xs:element>
+  <xs:element name="rep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="p" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="c" type="s:intT" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="repU">
+      <xs:selector xpath="s:p"/>
+      <xs:field xpath="s:c"/>
+    </xs:unique>
+  </xs:element>
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="v" type="s:intT"/>
+        <xs:element name="w" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="heldU">
+      <xs:selector xpath="s:v"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+  <xs:element name="short">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="p" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence minOccurs="0">
+              <xs:element name="v" type="s:intT"/>
+              <xs:element name="w" type="xs:string"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="shortU">
+      <xs:selector xpath="s:p"/>
+      <xs:field xpath="s:v"/>
+    </xs:unique>
+  </xs:element>
+  <xs:element name="self" type="s:intT">
+    <xs:key name="selfK">
+      <xs:selector xpath="."/>
+      <xs:field xpath="."/>
+    </xs:key>
+    <xs:keyref name="selfR" refer="s:selfK">
+      <xs:selector xpath="."/>
+      <xs:field xpath="."/>
+    </xs:keyref>
+  </xs:element>
+  <xs:element name="tags">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:int">
+                <xs:attribute name="id" type="xs:int"/>
+              </xs:extension>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="tagsU">
+      <xs:selector xpath="s:t"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+  <xs:element name="some">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="s:intT"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="someU">
+      <xs:selector xpath="s:a|s:b"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+</xs:schema>
