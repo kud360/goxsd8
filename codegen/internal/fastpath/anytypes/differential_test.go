@@ -259,22 +259,26 @@ func (r rootRow) document(local string) []byte {
 	return []byte(strings.NewReplacer("<r", "<"+local+bindings, "<x:r", "<x:"+local, "</r>", "</"+local+">", "<!DOCTYPE r", "<!DOCTYPE "+local, "<!ATTLIST r", "<!ATTLIST "+local).Replace(r.doc))
 }
 
-// rootRows are the documents of a document element of xs:anyType itself. Each
-// comment names the mutation of codegen's anyTypeEntry, or of the rawContent
-// it calls, under which the rows below it fail.
+// rootRows are the documents of a document element of xs:anyType itself. The
+// rows ahead of the first comment name no mutation; the DOCTYPE of the third
+// defaults an attribute, which neither side reads (#2073). Each comment names
+// the mutation of codegen's anyTypeEntry, or of the rawContent it calls, under
+// which each row between it and the next comment fails.
 var rootRows = []rootRow{
 	{`<r/>`, "", true},
 	{`<r><typed><q/></typed></r>`, "", true},
+	{`<!DOCTYPE r [<!ATTLIST r a:n CDATA "x">]><r/>`, "", true},
+	{`<r>`, "xml-wf", false},
+	// A comment, a processing instruction or white space outside the document
+	// element undecided.
 	{"<?p x?><!--c-->\n<r/>\n<!--d--><?p y?>\n", "", true},
-	// The first run of character data dropped where it is white space.
+	// White-space character data dropped.
 	{`<r> </r>`, "", true},
 	// An attribute, or a child's Tail, dropped.
 	{`<r q="1">t<c/>u</r>`, "", true},
 	// An attribute dropped.
 	{`<r xsi:schemaLocation="urn:a a.xsd"/>`, "", true},
 	{`<r xsi:noNamespaceSchemaLocation="a.xsd"/>`, "", true},
-	// An attribute default, which neither reads (#2073).
-	{`<!DOCTYPE r [<!ATTLIST r a:n CDATA "x">]><r/>`, "", true},
 	// No test of a child's expanded name. The first is valid, its decline
 	// conservative.
 	{`<r><num>1</num></r>`, "", false},
@@ -294,10 +298,11 @@ var rootRows = []rootRow{
 	{`<r/><r/>`, "xml-wf", false},
 	{`<r/>x`, "xml-wf", false},
 	{`<r/><`, "xml-wf", false},
-	{`<r>`, "xml-wf", false},
+	// A fault of the Reader taken for the end of the document.
 	{``, "xml-wf", false},
-	// No test of the document element's expanded name, of its local name and
-	// of its namespace name.
+	// No test of the document element's expanded name; the first fails under
+	// one of the namespace name alone, the second under one of the local name
+	// alone.
 	{`<zz xmlns="urn:anytypes"/>`, "cvc-assess-elt", false},
 	{`<x:r xmlns:x="urn:x"/>`, "cvc-assess-elt", false},
 }
