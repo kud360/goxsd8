@@ -248,13 +248,21 @@ var wideRows = []documentRow{
 // content.
 var eachRows = []documentRow{
 	{``, a7 + `<v>1</v><d>x</d>`, ""},
+	// The next two fail under elementOnlyOf giving an all a splicedSequence,
+	// read by its positional index.
 	{``, `<d>  </d><v> 2 </v><a cur="e" unit="3">7</a><d/>`, ""},
 	{``, `<v>2</v>` + a7, ""},
 	{``, a7, ""},
+	// The next three fail under simpleContent.store ignoring the error of the
+	// function it calls, the one after them under nestedSimple.source reading
+	// past a start tag.
 	{``, `<v>x</v>` + a7, "cvc-complex-type"},
 	{``, `<v/>` + a7, "cvc-complex-type"},
 	{``, `<v>1</v><a cur="e">x</a>`, "cvc-complex-type"},
 	{``, `<v>1<v/></v>` + a7, "cvc-complex-type"},
+	// The next two fail under allSource testing no {max occurs}, of an
+	// unrepeated particle and of a repeated one, and the last under it testing
+	// no particle's presence.
 	{``, `<v>1</v>` + a7 + `<v>2</v>`, "cvc-complex-content"},
 	{``, `<d/>` + a7 + `<d/><d/>`, "cvc-complex-content"},
 	{``, `<v>1</v>`, "cvc-complex-content"},
@@ -349,7 +357,7 @@ var someRows = []documentRow{
 }
 
 // onceRows are once's documents, all{0,1}(v{1,unbounded}, w), a unique over
-// v's values.
+// v's values: the duplicate fails under the stage's equality test deleted.
 var onceRows = []documentRow{
 	{``, ``, ""},
 	{``, `<v>1</v><w/><v>2</v>`, ""},
