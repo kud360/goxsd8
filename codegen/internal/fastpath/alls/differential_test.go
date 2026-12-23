@@ -44,13 +44,20 @@ func document(local, content string) []byte {
 // threeRows are three's contents, all(a, b, c?).
 var threeRows = []contentRow{
 	{`<a>x</a><b>1</b><c>y</c>`, ""},
+	// Reading an all by a sequence's positional index leaves undecided this row,
+	// the next, the last valid one, and each other entry's valid row whose
+	// children are out of {particles} order.
 	{`<c>y</c><b>1</b><a>x</a>`, ""},
 	{`<b>1</b><c>y</c><a>x</a>`, ""},
 	{`<a>x</a><b>1</b>`, ""},
 	{`<b>1</b><a>x</a>`, ""},
+	// Each of the next three is decided where no {max occurs} is tested
+	// (cvc-accept clause 2.2).
 	{`<a/><b>1</b><a/>`, "cvc-complex-content"},
 	{`<a/><a/><b>1</b>`, "cvc-complex-content"},
 	{`<c/><c/><a/><b>1</b>`, "cvc-complex-content"},
+	// Each of the next three is decided where every particle is read as optional
+	// (cvc-accept clause 2.1).
 	{`<b>1</b>`, "cvc-complex-content"},
 	{`<c/><a/>`, "cvc-complex-content"},
 	{``, "cvc-complex-content"},
@@ -63,7 +70,10 @@ var manyRows = []contentRow{
 	{`<a>x</a><b/><a>y</a>`, ""},
 	{`<a>x</a><a>y</a><b/><a>z</a>`, ""},
 	{`<b/><a/><a/>`, ""},
+	// Four a, split by b: decided where a repeated particle's {max occurs} is not
+	// tested.
 	{`<a/><a/><b/><a/><a/>`, "cvc-complex-content"},
+	// One a: decided where only its presence is tested, not its {min occurs}.
 	{`<a/><b/>`, "cvc-complex-content"},
 	{`<b/>`, "cvc-complex-content"},
 	{`<a/><a/>`, "cvc-complex-content"},
@@ -73,6 +83,8 @@ var manyRows = []contentRow{
 var someRows = []contentRow{
 	{`<a>v</a><b/><a>w</a><a>x</a><a>y</a>`, ""},
 	{`<b/><a/>`, ""},
+	// No a: decided where presence is tested of an unrepeated particle alone,
+	// since particle.short renders no test of a {min occurs} of 1.
 	{`<b/>`, "cvc-complex-content"},
 	{`<a/>`, "cvc-complex-content"},
 	{`<b/><a/><b/>`, "cvc-complex-content"},
@@ -88,12 +100,16 @@ var anyRows = []contentRow{
 
 // optionalRows are optional's contents, all{0,1}(a, b), held as *OptionalAll.
 var optionalRows = []contentRow{
+	// No child, no occurrence: running the end tests whatever seen holds leaves
+	// this row and the next undecided.
 	{``, ""},
-	{`
-`, ""},
+	{"\n", ""},
 	{`<a>x</a><b>y</b>`, ""},
 	{`<b>y</b><a>x</a>`, ""},
+	// Decided where the presence of an unrepeated particle's child does not bar
+	// another: an all occurs at most once.
 	{`<a/><b/><a/><b/>`, "cvc-complex-content"},
+	// Each of the next two is decided where every particle is read as optional.
 	{`<a/>`, "cvc-complex-content"},
 	{`<b/>`, "cvc-complex-content"},
 }
@@ -104,6 +120,7 @@ var optionalManyRows = []contentRow{
 	{``, ""},
 	{`<a>x</a><b/><a>y</a>`, ""},
 	{`<a/><a/>`, ""},
+	// One a: decided where only its presence is tested.
 	{`<b/><a/>`, "cvc-complex-content"},
 	{`<b/>`, "cvc-complex-content"},
 	{`<a/><a/><a/><b/><a/>`, "cvc-complex-content"},
@@ -145,6 +162,8 @@ var mergedRows = []contentRow{
 var headedRows = []contentRow{
 	{`<m>x</m><b/>`, ""},
 	{`<b/><h>x</h>`, ""},
+	// This row and the next are decided where no test counts the members'
+	// children together.
 	{`<h/><b/><m/>`, "cvc-complex-content"},
 	{`<m/><m/><b/>`, "cvc-complex-content"},
 	{`<b/>`, "cvc-complex-content"},
@@ -191,6 +210,7 @@ var openRows = []contentRow{
 // over x and its value.
 var uniqueRows = []contentRow{
 	{`<x>1</x><y/><x>2</x>`, ""},
+	// Two x equal in value (cvc-identity-constraint clause 4.1).
 	{`<x>1</x><y/><x>01</x>`, "cvc-identity-constraint"},
 	{`<y/>`, "cvc-complex-content"},
 }
@@ -209,6 +229,8 @@ var uniqueHeldRows = []contentRow{
 var keyHeldRows = []contentRow{
 	{`<y>v</y><x>1</x>`, ""},
 	{`<y/>`, ""},
+	// No occurrence, so no y for the key's field to select
+	// (cvc-identity-constraint clause 4.2.1).
 	{``, "cvc-identity-constraint"},
 	{`<x>1</x>`, "cvc-complex-content"},
 }
