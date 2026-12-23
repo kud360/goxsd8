@@ -91,6 +91,7 @@ var laxFreeRows = []contentRow{
 	{`<n>1</n><n> 2 </n>`, ""},
 	{`<n>x</n>`, "cvc-type"},
 	{`<w>x</w><a>1</a>`, ""},
+	{`<w><n>x</n></w>`, "cvc-type"},
 	{`<nn>1</nn>`, ""},
 	{`<nn/>`, "cvc-type"},
 	{`<nn xsi:nil="true">1</nn>`, "cvc-elt"},
@@ -98,6 +99,7 @@ var laxFreeRows = []contentRow{
 }
 var laxEndRows = []contentRow{
 	{`<a>1</a><zz>x</zz>`, ""},
+	{`<a>1</a><w k="v">t<w/>u</w>`, ""},
 	{`<a>1</a><a>x</a>`, "cvc-type"},
 	{`<zz/><a>x</a>`, "cvc-type"},
 	{`<n>1</n>`, ""},
@@ -107,6 +109,17 @@ var laxEndRows = []contentRow{
 // laxHeld are laxFree's and laxEnd's contents codec.Decode decodes and their
 // entries leave undecided.
 var laxHeld = []string{`<a>1</a><a>2</a>`, `<zz/><nid>i</nid>`, `<zz><n>1</n></zz>`, `<nn xsi:nil="true"/>`}
+
+// wRows are the contents of w, of xs:anyType itself, and wHeld those
+// codec.Decode decodes and DecodeW leaves undecided: a child naming w is held
+// raw, and one naming n, skipFree or laxFree, which no raw hold follows, is
+// undecided, valid or not.
+var wRows = []contentRow{
+	{`t<w k="v"/>u<q:x/>`, ""},
+	{`<laxFree/><n>x</n>`, "cvc-type"},
+	{`<skipFree><a>x</a></skipFree>`, "cvc-type"},
+}
+var wHeld = []string{`<n>1</n>`, `<laxFree><zz/></laxFree>`}
 
 // strictFreeRows are strictFree's contents, a? among children of any name, strict.
 var strictFreeRows = []contentRow{
@@ -420,16 +433,17 @@ var (
 	nilEnd  = entryOf("nilEnd", DecodeNilEnd, nilEndRows, nil, arms[NilEnd, NilEndAttributes]())
 )
 
-// entries are the entries of a type with an {open content}, in
+// entries are the entries of w and of each type with an {open content}, in
 // opencontents.xsd's order.
 var entries = []entry{
+	entryOf("w", DecodeW, wRows, wHeld),
 	entryOf("otherFree", DecodeOtherFree, otherFreeRows, nil),
 	entryOf("otherEnd", DecodeOtherEnd, otherEndRows, nil),
 	entryOf("skipFree", DecodeSkipFree, skipFreeRows, nil),
 	entryOf("skipEnd", DecodeSkipEnd, skipEndRows, nil),
 	entryOf("laxFree", DecodeLaxFree, laxFreeRows, laxHeld),
 	entryOf("laxEnd", DecodeLaxEnd, laxEndRows, laxHeld),
-	entryOf("strictFree", DecodeStrictFree, strictFreeRows, []string{`<zz/>`}),
+	entryOf("strictFree", DecodeStrictFree, strictFreeRows, []string{`<zz/>`, `<w>x</w>`}),
 	entryOf("misfit", DecodeMisfit, misfitRows, []string{`<n>true</n><n>1</n>`}),
 	entryOf("shadowed", DecodeShadowed, shadowedRows, []string{`<w>1</w><w>2</w>`}),
 	entryOf("narrowed", DecodeNarrowed, narrowedRows, []string{`<a>1</a>`}),
@@ -508,10 +522,11 @@ var letters = []string{`<a>1</a>`, `<a k="v">1</a>`, `<a>x</a>`, `<a xsi:nil="tr
 
 // TestDecodeWords holds each entry to codec.Decode over every word of at most
 // three letters: none decides a document codec.Decode charges, or to another
-// value, and all but those of partial, whose open contents are lax or strict
-// and admit the name of a letter, leave undecided none codec.Decode decodes.
+// value, and all but those of partial, w, which holds no element carrying
+// xsi:nil, and those whose open contents are lax or strict and admit the name
+// of a letter, leave undecided none codec.Decode decodes.
 func TestDecodeWords(t *testing.T) {
-	partial := []string{"laxFree", "laxEnd", "strictFree", "misfit", "shadowed", "narrowed"}
+	partial := []string{"w", "laxFree", "laxEnd", "strictFree", "misfit", "shadowed", "narrowed"}
 	schema := parseSchema(t)
 	for _, e := range entries {
 		var decodes, held int
