@@ -1493,6 +1493,29 @@ type JTChoiceD struct {
 
 func (JTChoiceD) isJTChoice() {}
 
+// Gauges is generated from element {urn:bounds}gauges declared at bounds.xsd:852:3.
+type Gauges struct {
+	Sequence []GaugesSequence
+}
+
+// GaugesSequence is generated from element {urn:bounds}gauges declared at bounds.xsd:852:3.
+type GaugesSequence interface {
+	isGaugesSequence()
+}
+
+// GaugesSequenceA is generated from element {urn:bounds}a declared at bounds.xsd:855:9.
+type GaugesSequenceA struct {
+	A KT
+}
+
+func (GaugesSequenceA) isGaugesSequence() {}
+
+// KT is generated from complex type {urn:bounds}KT declared at bounds.xsd:844:3.
+type KT struct {
+	Value int32
+	K     *string
+}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {

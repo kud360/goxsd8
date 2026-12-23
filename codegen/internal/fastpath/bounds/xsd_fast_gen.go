@@ -5707,7 +5707,7 @@ func DecodeGuests(data []byte) (Guests, error) {
 				}
 				run++
 				particle = 0
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:bounds", "three"}, {"urn:bounds", "upto"}, {"urn:bounds", "spliced"}, {"urn:bounds", "pick"}, {"urn:bounds", "slot"}, {"urn:bounds", "outer"}, {"urn:bounds", "kinds"}, {"urn:bounds", "held"}, {"urn:bounds", "range"}, {"urn:bounds", "ahead"}, {"urn:bounds", "exact"}, {"urn:bounds", "least"}, {"urn:bounds", "triple"}, {"urn:bounds", "amid"}, {"urn:bounds", "inner"}, {"urn:bounds", "deep"}, {"urn:bounds", "duo"}, {"urn:bounds", "maybe"}, {"urn:bounds", "before"}, {"urn:bounds", "blank"}, {"urn:bounds", "group"}, {"urn:bounds", "groups"}, {"urn:bounds", "tails"}, {"urn:bounds", "spans"}, {"urn:bounds", "runs"}, {"urn:bounds", "mixes"}, {"urn:bounds", "nested"}, {"urn:bounds", "forms"}, {"urn:bounds", "twice"}, {"urn:bounds", "some"}, {"urn:bounds", "pairs"}, {"urn:bounds", "clumps"}, {"urn:bounds", "cubes"}, {"urn:bounds", "marked"}, {"urn:bounds", "trio"}, {"urn:bounds", "couple"}, {"urn:bounds", "either"}, {"urn:bounds", "sparse"}, {"urn:bounds", "lax"}, {"urn:bounds", "tagged"}, {"urn:bounds", "assort"}, {"urn:bounds", "medley"}, {"urn:bounds", "within"}, {"urn:bounds", "under"}, {"urn:bounds", "doubles"}, {"urn:bounds", "padded"}, {"urn:bounds", "stream"}, {"urn:bounds", "bursts"}, {"urn:bounds", "hollow"}, {"urn:bounds", "surge"}, {"urn:bounds", "quads"}, {"urn:bounds", "paces"}, {"urn:bounds", "crowds"}, {"urn:bounds", "vacant"}, {"urn:bounds", "blanks"}, {"urn:bounds", "solos"}, {"urn:bounds", "blends"}, {"urn:bounds", "swings"}, {"urn:bounds", "flanks"}, {"urn:bounds", "tallies"}, {"urn:bounds", "borders"}, {"urn:bounds", "slack"}, {"urn:bounds", "lapses"}, {"urn:bounds", "labels"}, {"urn:bounds", "badges"}, {"urn:bounds", "jumble"}, {"urn:bounds", "husks"}, {"urn:bounds", "head"}, {"urn:bounds", "member"}, {"urn:bounds", "bare"}, {"urn:bounds", "stands"}, {"urn:bounds", "guests"}, {"urn:bounds", "inside"}, {"urn:bounds", "beneath"}, {"urn:bounds", "layers"}, {"urn:bounds", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:bounds"}, n.Name().Space())):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:bounds", "three"}, {"urn:bounds", "upto"}, {"urn:bounds", "spliced"}, {"urn:bounds", "pick"}, {"urn:bounds", "slot"}, {"urn:bounds", "outer"}, {"urn:bounds", "kinds"}, {"urn:bounds", "held"}, {"urn:bounds", "range"}, {"urn:bounds", "ahead"}, {"urn:bounds", "exact"}, {"urn:bounds", "least"}, {"urn:bounds", "triple"}, {"urn:bounds", "amid"}, {"urn:bounds", "inner"}, {"urn:bounds", "deep"}, {"urn:bounds", "duo"}, {"urn:bounds", "maybe"}, {"urn:bounds", "before"}, {"urn:bounds", "blank"}, {"urn:bounds", "group"}, {"urn:bounds", "groups"}, {"urn:bounds", "tails"}, {"urn:bounds", "spans"}, {"urn:bounds", "runs"}, {"urn:bounds", "mixes"}, {"urn:bounds", "nested"}, {"urn:bounds", "forms"}, {"urn:bounds", "twice"}, {"urn:bounds", "some"}, {"urn:bounds", "pairs"}, {"urn:bounds", "clumps"}, {"urn:bounds", "cubes"}, {"urn:bounds", "marked"}, {"urn:bounds", "trio"}, {"urn:bounds", "couple"}, {"urn:bounds", "either"}, {"urn:bounds", "sparse"}, {"urn:bounds", "lax"}, {"urn:bounds", "tagged"}, {"urn:bounds", "assort"}, {"urn:bounds", "medley"}, {"urn:bounds", "within"}, {"urn:bounds", "under"}, {"urn:bounds", "doubles"}, {"urn:bounds", "padded"}, {"urn:bounds", "stream"}, {"urn:bounds", "bursts"}, {"urn:bounds", "hollow"}, {"urn:bounds", "surge"}, {"urn:bounds", "quads"}, {"urn:bounds", "paces"}, {"urn:bounds", "crowds"}, {"urn:bounds", "vacant"}, {"urn:bounds", "blanks"}, {"urn:bounds", "solos"}, {"urn:bounds", "blends"}, {"urn:bounds", "swings"}, {"urn:bounds", "flanks"}, {"urn:bounds", "tallies"}, {"urn:bounds", "borders"}, {"urn:bounds", "slack"}, {"urn:bounds", "lapses"}, {"urn:bounds", "labels"}, {"urn:bounds", "badges"}, {"urn:bounds", "jumble"}, {"urn:bounds", "husks"}, {"urn:bounds", "head"}, {"urn:bounds", "member"}, {"urn:bounds", "bare"}, {"urn:bounds", "stands"}, {"urn:bounds", "guests"}, {"urn:bounds", "inside"}, {"urn:bounds", "beneath"}, {"urn:bounds", "layers"}, {"urn:bounds", "gauges"}, {"urn:bounds", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:bounds"}, n.Name().Space())):
 				if particle != 1 {
 					run = 0
 				}
@@ -5933,6 +5933,73 @@ func DecodeLayers(data []byte) (Layers, error) {
 		}
 	}
 	if particle < 0 || least > 2 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeGauges is generated from element {urn:bounds}gauges declared at bounds.xsd:852:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeGauges(data []byte) (Gauges, error) {
+	var zero, v Gauges
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// run counts the consecutive children of the last child's particle.
+	var run int
+	// least is the least number of occurrences the children fill.
+	var least int
+	// most is the greatest number of occurrences the children fill.
+	var most int
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:bounds", "gauges"):
+			case depth == 1 && admitted(n, "urn:bounds", "a", [2]string{"", "k"}):
+				if particle != 0 {
+					run = 0
+				}
+				if run%2 == 0 {
+					least++
+				}
+				run++
+				most++
+				particle = 0
+				s, ok := decodeKT(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				var item GaugesSequenceA
+				item.A = s
+				v.Sequence = append(v.Sequence, item)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if least > 2 || most < 2 {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -7300,6 +7367,45 @@ func decodeJT(r *xmltree.Reader, n *xmltree.StartElement) (JT, bool) {
 	return v, true
 }
 
+// decodeKT decodes, from the start tag n the Reader r has just read through its
+// end tag, an element of type KT nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero KT, for an element it does not decide, its
+// caller then reading r no further.
+func decodeKT(r *xmltree.Reader, n *xmltree.StartElement) (KT, bool) {
+	var zero, v KT
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "k"}:
+			s, err := parseThree([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.K = &s
+		}
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodePickC(content)
+			if err != nil {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -7469,7 +7575,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:bounds", "three"}, {"urn:bounds", "upto"}, {"urn:bounds", "spliced"}, {"urn:bounds", "pick"}, {"urn:bounds", "slot"}, {"urn:bounds", "outer"}, {"urn:bounds", "kinds"}, {"urn:bounds", "held"}, {"urn:bounds", "range"}, {"urn:bounds", "ahead"}, {"urn:bounds", "exact"}, {"urn:bounds", "least"}, {"urn:bounds", "triple"}, {"urn:bounds", "amid"}, {"urn:bounds", "inner"}, {"urn:bounds", "deep"}, {"urn:bounds", "duo"}, {"urn:bounds", "maybe"}, {"urn:bounds", "before"}, {"urn:bounds", "blank"}, {"urn:bounds", "group"}, {"urn:bounds", "groups"}, {"urn:bounds", "tails"}, {"urn:bounds", "spans"}, {"urn:bounds", "runs"}, {"urn:bounds", "mixes"}, {"urn:bounds", "nested"}, {"urn:bounds", "forms"}, {"urn:bounds", "twice"}, {"urn:bounds", "some"}, {"urn:bounds", "pairs"}, {"urn:bounds", "clumps"}, {"urn:bounds", "cubes"}, {"urn:bounds", "marked"}, {"urn:bounds", "trio"}, {"urn:bounds", "couple"}, {"urn:bounds", "either"}, {"urn:bounds", "sparse"}, {"urn:bounds", "lax"}, {"urn:bounds", "tagged"}, {"urn:bounds", "assort"}, {"urn:bounds", "medley"}, {"urn:bounds", "within"}, {"urn:bounds", "under"}, {"urn:bounds", "doubles"}, {"urn:bounds", "padded"}, {"urn:bounds", "stream"}, {"urn:bounds", "bursts"}, {"urn:bounds", "hollow"}, {"urn:bounds", "surge"}, {"urn:bounds", "quads"}, {"urn:bounds", "paces"}, {"urn:bounds", "crowds"}, {"urn:bounds", "vacant"}, {"urn:bounds", "blanks"}, {"urn:bounds", "solos"}, {"urn:bounds", "blends"}, {"urn:bounds", "swings"}, {"urn:bounds", "flanks"}, {"urn:bounds", "tallies"}, {"urn:bounds", "borders"}, {"urn:bounds", "slack"}, {"urn:bounds", "lapses"}, {"urn:bounds", "labels"}, {"urn:bounds", "badges"}, {"urn:bounds", "jumble"}, {"urn:bounds", "husks"}, {"urn:bounds", "head"}, {"urn:bounds", "member"}, {"urn:bounds", "bare"}, {"urn:bounds", "stands"}, {"urn:bounds", "guests"}, {"urn:bounds", "inside"}, {"urn:bounds", "beneath"}, {"urn:bounds", "layers"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:bounds", "three"}, {"urn:bounds", "upto"}, {"urn:bounds", "spliced"}, {"urn:bounds", "pick"}, {"urn:bounds", "slot"}, {"urn:bounds", "outer"}, {"urn:bounds", "kinds"}, {"urn:bounds", "held"}, {"urn:bounds", "range"}, {"urn:bounds", "ahead"}, {"urn:bounds", "exact"}, {"urn:bounds", "least"}, {"urn:bounds", "triple"}, {"urn:bounds", "amid"}, {"urn:bounds", "inner"}, {"urn:bounds", "deep"}, {"urn:bounds", "duo"}, {"urn:bounds", "maybe"}, {"urn:bounds", "before"}, {"urn:bounds", "blank"}, {"urn:bounds", "group"}, {"urn:bounds", "groups"}, {"urn:bounds", "tails"}, {"urn:bounds", "spans"}, {"urn:bounds", "runs"}, {"urn:bounds", "mixes"}, {"urn:bounds", "nested"}, {"urn:bounds", "forms"}, {"urn:bounds", "twice"}, {"urn:bounds", "some"}, {"urn:bounds", "pairs"}, {"urn:bounds", "clumps"}, {"urn:bounds", "cubes"}, {"urn:bounds", "marked"}, {"urn:bounds", "trio"}, {"urn:bounds", "couple"}, {"urn:bounds", "either"}, {"urn:bounds", "sparse"}, {"urn:bounds", "lax"}, {"urn:bounds", "tagged"}, {"urn:bounds", "assort"}, {"urn:bounds", "medley"}, {"urn:bounds", "within"}, {"urn:bounds", "under"}, {"urn:bounds", "doubles"}, {"urn:bounds", "padded"}, {"urn:bounds", "stream"}, {"urn:bounds", "bursts"}, {"urn:bounds", "hollow"}, {"urn:bounds", "surge"}, {"urn:bounds", "quads"}, {"urn:bounds", "paces"}, {"urn:bounds", "crowds"}, {"urn:bounds", "vacant"}, {"urn:bounds", "blanks"}, {"urn:bounds", "solos"}, {"urn:bounds", "blends"}, {"urn:bounds", "swings"}, {"urn:bounds", "flanks"}, {"urn:bounds", "tallies"}, {"urn:bounds", "borders"}, {"urn:bounds", "slack"}, {"urn:bounds", "lapses"}, {"urn:bounds", "labels"}, {"urn:bounds", "badges"}, {"urn:bounds", "jumble"}, {"urn:bounds", "husks"}, {"urn:bounds", "head"}, {"urn:bounds", "member"}, {"urn:bounds", "bare"}, {"urn:bounds", "stands"}, {"urn:bounds", "guests"}, {"urn:bounds", "inside"}, {"urn:bounds", "beneath"}, {"urn:bounds", "layers"}, {"urn:bounds", "gauges"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)

@@ -808,6 +808,16 @@ var layersRows = []contentRow{
 	{`<j><d>1</d></j><j><d>1</d></j><j><d>1</d></j><j><d>1</d></j><j><d>1</d></j>`, "cvc-complex-content"}, // past
 }
 
+// gaugesRows are gauges' contents, sequence{2,2}(a{1,2}), a of the named type KT, of simple
+// content, so each branch value holds a KT.
+var gaugesRows = []contentRow{
+	{`<a k="v">1</a><a>2</a>`, ""},
+	{`<a>1</a><a>2</a><a k="v">3</a>`, ""},
+	{`<a>1</a>`, "cvc-complex-content"},
+	{`<a>x</a><a>2</a>`, "cvc-complex-type"},
+	{`<a>1</a><a>2</a><a>3</a><a>4</a><a>5</a>`, "cvc-complex-content"},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -941,6 +951,7 @@ var entries = []entry{
 	entryOf("inside", DecodeInside, insideRows, codec.WithBranches[FTSequence](FTSequenceA{}, FTSequenceB{}), codec.WithBranches[GTChoice](GTChoiceA{}, GTChoiceB{}), codec.WithBranches[HTSequence](HTSequenceR{}, HTSequenceN{})),
 	entryOf("beneath", DecodeBeneath, beneathRows, codec.WithBranches[FTSequence](FTSequenceA{}, FTSequenceB{}), codec.WithBranches[GTChoice](GTChoiceA{}, GTChoiceB{})),
 	entryOf("layers", DecodeLayers, layersRows, codec.WithBranches[LayersSequence](LayersSequenceJ{}), codec.WithBranches[JTChoice](JTChoiceF{}, JTChoiceD{}), codec.WithBranches[FTSequence](FTSequenceA{}, FTSequenceB{})),
+	entryOf("gauges", DecodeGauges, gaugesRows, codec.WithBranches[GaugesSequence](GaugesSequenceA{})),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
@@ -1040,6 +1051,7 @@ func TestDecodeWords(t *testing.T) {
 		{"inside", "<h>%s</h>", []string{kinds[1], kinds[2], a}, 4},
 		{"layers", "%s", []string{"<j><d>%d</d></j>", "<j><f><a>%d</a><a/><b/></f></j>", "<j/>"}, 5},
 		{"layers", "<j>%s</j>", []string{"<d>%d</d>", "<f><a>%d</a><a/><b/></f>", "<f><a>%d</a></f>"}, 5},
+		{"gauges", "%s", []string{`<a k="v">%d</a>`, "<a>x%d</a>"}, 5},
 	}
 	from := slices.IndexFunc(entries, func(e entry) bool { return e.local == "twice" })
 	covered := make([]string, 0, len(words))

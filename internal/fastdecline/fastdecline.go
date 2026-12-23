@@ -38,6 +38,8 @@ const (
 	UnionMemberENTITY
 	RootID
 	RootIDREF
+	RootValueID
+	RootValueIDREF
 	AbstractDeclaration
 	Nillable
 	ValueConstraint
@@ -109,6 +111,8 @@ const (
 	ElementOnlyHeldID
 	ElementOnlyHeldIDREF
 	AlternativeNoMatch
+	NestedValueID
+	NestedValueIDREF
 	NestedContentAll
 	NestedContentChoice
 	NestedChildID
@@ -122,7 +126,6 @@ const (
 	UnionChildIDREF
 	UnionChildENTITY
 	ContentNoMatcher
-	SequenceNotElementOnly
 	SequenceMixed
 	SequenceOpenContent
 	SequenceEmpty
@@ -243,6 +246,8 @@ var labels = [...]string{
 	UnionMemberENTITY:           "fastFunction: a union root of a basic member of role xs:ENTITY",
 	RootID:                      "fastFunction: an atomic root of role xs:ID",
 	RootIDREF:                   "fastFunction: an atomic root of role xs:IDREF",
+	RootValueID:                 "fastFunction: simple content of role xs:ID",
+	RootValueIDREF:              "fastFunction: simple content of role xs:IDREF",
 	AbstractDeclaration:         "admissible: {abstract} true",
 	Nillable:                    "admissible: {nillable} true",
 	ValueConstraint:             "admissible: a {value constraint}",
@@ -314,6 +319,8 @@ var labels = [...]string{
 	ElementOnlyHeldID:           "elementOnlyOf: a held sequence's or all's child of role xs:ID",
 	ElementOnlyHeldIDREF:        "elementOnlyOf: a held sequence's or all's child of role xs:IDREF",
 	AlternativeNoMatch:          "wildcardChildOf: a choice alternative's strict or lax wildcard with no match",
+	NestedValueID:               "nestedChildOf: simple content of role xs:ID",
+	NestedValueIDREF:            "nestedChildOf: simple content of role xs:IDREF",
 	NestedContentAll:            "nestedChildOf: a content particle whose term is an all",
 	NestedContentChoice:         "nestedChildOf: a content sequence's nested choice",
 	NestedChildID:               "nestedChildOf: a child of role xs:ID",
@@ -327,7 +334,6 @@ var labels = [...]string{
 	UnionChildIDREF:             "unionChildOf: a union child of a basic member of role xs:IDREF",
 	UnionChildENTITY:            "unionChildOf: a union child of a basic member of role xs:ENTITY",
 	ContentNoMatcher:            "contentTracked: no content matcher",
-	SequenceNotElementOnly:      "sequenceOf: content other than element-only or mixed",
 	SequenceMixed:               "sequenceOf: mixed content",
 	SequenceOpenContent:         "sequenceOf: an {open content}",
 	SequenceEmpty:               "sequenceOf: a sequence or an all of no particle",

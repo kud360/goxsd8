@@ -839,4 +839,21 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+
+  <!-- gauges' sequence 2..2 of a 1..2, a of KT, a type of simple content. -->
+  <xs:complexType name="KT">
+    <xs:simpleContent>
+      <xs:extension base="xs:int">
+        <xs:attribute name="k" type="xs:string"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:element name="gauges">
+    <xs:complexType>
+      <xs:sequence minOccurs="2" maxOccurs="2">
+        <xs:element name="a" type="t:KT" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>
