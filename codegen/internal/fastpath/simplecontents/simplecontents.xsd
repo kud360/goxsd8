@@ -5,7 +5,9 @@
      value beside its value field; str, tok and any extend xs:string, xs:token
      and xs:anySimpleType; name extends xs:QName, exact xs:precisionDecimal,
      ent xs:ENTITY; ids has an xs:ID and an xs:IDREF attribute; and open an
-     {attribute wildcard}. outer holds a child of simple content of each kind:
+     {attribute wildcard}; refs has ids' two attributes and a lax one, which
+     admits the four top-level attribute declarations, and nest holds a
+     repeated m of simple content under a strict one. outer holds a child of simple content of each kind:
      named and anonymous, single, optional and repeated, over xs:int, xs:string,
      xs:QName, xs:date, xs:precisionDecimal and xs:ENTITY, one with an
      {attribute wildcard} and one with a required attribute; deep holds one at
@@ -25,6 +27,11 @@
      of simple content extending xs:int. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:simplecontents"
            targetNamespace="urn:simplecontents" elementFormDefault="qualified">
+  <xs:attribute name="wid" type="xs:ID"/>
+  <xs:attribute name="wref" type="xs:IDREF"/>
+  <xs:attribute name="went" type="xs:ENTITY"/>
+  <xs:attribute name="wfix" type="xs:int" fixed="5"/>
+
   <xs:complexType name="sizeT">
     <xs:simpleContent>
       <xs:extension base="xs:int">
@@ -118,6 +125,33 @@
           <xs:anyAttribute namespace="urn:o" processContents="skip"/>
         </xs:extension>
       </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="refs">
+    <xs:complexType>
+      <xs:simpleContent>
+        <xs:extension base="xs:int">
+          <xs:attribute name="id" type="xs:ID"/>
+          <xs:attribute name="to" type="xs:IDREF"/>
+          <xs:anyAttribute processContents="lax"/>
+        </xs:extension>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="m" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:int">
+                <xs:anyAttribute processContents="strict"/>
+              </xs:extension>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
 

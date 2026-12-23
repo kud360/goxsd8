@@ -4,71 +4,90 @@ package simplecontents
 
 import "math/big"
 
-// Size is generated from element {urn:simplecontents}size declared at simplecontents.xsd:42:3.
+// Size is generated from element {urn:simplecontents}size declared at simplecontents.xsd:49:3.
 type Size struct {
 	Value int32
 	Cur   string
 	Unit  *int32
 }
 
-// Capped is generated from element {urn:simplecontents}capped declared at simplecontents.xsd:43:3.
+// Capped is generated from element {urn:simplecontents}capped declared at simplecontents.xsd:50:3.
 type Capped struct {
 	Value int32
 	Cur   string
 	Unit  *int32
 }
 
-// Both is generated from element {urn:simplecontents}both declared at simplecontents.xsd:52:3.
+// Both is generated from element {urn:simplecontents}both declared at simplecontents.xsd:59:3.
 type Both struct {
 	Value  int32
 	Value2 int32
 }
 
-// Str is generated from element {urn:simplecontents}str declared at simplecontents.xsd:61:3.
+// Str is generated from element {urn:simplecontents}str declared at simplecontents.xsd:68:3.
 type Str struct {
 	Value string
 }
 
-// Tok is generated from element {urn:simplecontents}tok declared at simplecontents.xsd:68:3.
+// Tok is generated from element {urn:simplecontents}tok declared at simplecontents.xsd:75:3.
 type Tok struct {
 	Value string
 }
 
-// Any is generated from element {urn:simplecontents}any declared at simplecontents.xsd:75:3.
+// Any is generated from element {urn:simplecontents}any declared at simplecontents.xsd:82:3.
 type Any struct {
 	Value string
 }
 
-// Name is generated from element {urn:simplecontents}name declared at simplecontents.xsd:82:3.
+// Name is generated from element {urn:simplecontents}name declared at simplecontents.xsd:89:3.
 type Name struct {
 	Value QName
 }
 
-// Exact is generated from element {urn:simplecontents}exact declared at simplecontents.xsd:89:3.
+// Exact is generated from element {urn:simplecontents}exact declared at simplecontents.xsd:96:3.
 type Exact struct {
 	Value PrecisionDecimal
 }
 
-// Ent is generated from element {urn:simplecontents}ent declared at simplecontents.xsd:96:3.
+// Ent is generated from element {urn:simplecontents}ent declared at simplecontents.xsd:103:3.
 type Ent struct {
 	Value string
 }
 
-// Ids is generated from element {urn:simplecontents}ids declared at simplecontents.xsd:103:3.
+// Ids is generated from element {urn:simplecontents}ids declared at simplecontents.xsd:110:3.
 type Ids struct {
 	Value int32
 	Id    *string
 	To    *string
 }
 
-// Open is generated from element {urn:simplecontents}open declared at simplecontents.xsd:113:3.
+// Open is generated from element {urn:simplecontents}open declared at simplecontents.xsd:120:3.
 type Open struct {
 	Value        int32
 	K            *int32
 	AnyAttribute []AnyAttribute
 }
 
-// Outer is generated from element {urn:simplecontents}outer declared at simplecontents.xsd:124:3.
+// Refs is generated from element {urn:simplecontents}refs declared at simplecontents.xsd:131:3.
+type Refs struct {
+	Value        int32
+	Id           *string
+	To           *string
+	AnyAttribute []AnyAttribute
+}
+
+// Nest is generated from element {urn:simplecontents}nest declared at simplecontents.xsd:142:3.
+type Nest struct {
+	M []NestM
+}
+
+// NestM is generated from element {urn:simplecontents}m declared at simplecontents.xsd:145:9.
+type NestM struct {
+	Value        int32
+	AnyAttribute []AnyAttribute
+}
+
+// Outer is generated from element {urn:simplecontents}outer declared at simplecontents.xsd:158:3.
 type Outer struct {
 	A SizeT
 	B *B
@@ -81,268 +100,268 @@ type Outer struct {
 	W *W
 }
 
-// SizeT is generated from complex type {urn:simplecontents}sizeT declared at simplecontents.xsd:28:3.
+// SizeT is generated from complex type {urn:simplecontents}sizeT declared at simplecontents.xsd:35:3.
 type SizeT struct {
 	Value int32
 	Cur   string
 	Unit  *int32
 }
 
-// B is generated from element {urn:simplecontents}b declared at simplecontents.xsd:128:9.
+// B is generated from element {urn:simplecontents}b declared at simplecontents.xsd:162:9.
 type B struct {
 	Value  int32
 	Value2 *int32
 }
 
-// IntT is generated from complex type {urn:simplecontents}intT declared at simplecontents.xsd:36:3.
+// IntT is generated from complex type {urn:simplecontents}intT declared at simplecontents.xsd:43:3.
 type IntT struct {
 	Value int32
 }
 
-// OuterD is generated from element {urn:simplecontents}d declared at simplecontents.xsd:138:9.
+// OuterD is generated from element {urn:simplecontents}d declared at simplecontents.xsd:172:9.
 type OuterD struct {
 	Value string
 	K     *string
 }
 
-// Q is generated from element {urn:simplecontents}q declared at simplecontents.xsd:147:9.
+// Q is generated from element {urn:simplecontents}q declared at simplecontents.xsd:181:9.
 type Q struct {
 	Value QName
 }
 
-// OuterT is generated from element {urn:simplecontents}t declared at simplecontents.xsd:154:9.
+// OuterT is generated from element {urn:simplecontents}t declared at simplecontents.xsd:188:9.
 type OuterT struct {
 	Value Date
 }
 
-// OuterP is generated from element {urn:simplecontents}p declared at simplecontents.xsd:161:9.
+// OuterP is generated from element {urn:simplecontents}p declared at simplecontents.xsd:195:9.
 type OuterP struct {
 	Value PrecisionDecimal
 }
 
-// E is generated from element {urn:simplecontents}e declared at simplecontents.xsd:168:9.
+// E is generated from element {urn:simplecontents}e declared at simplecontents.xsd:202:9.
 type E struct {
 	Value string
 }
 
-// W is generated from element {urn:simplecontents}w declared at simplecontents.xsd:175:9.
+// W is generated from element {urn:simplecontents}w declared at simplecontents.xsd:209:9.
 type W struct {
 	Value        int32
 	AnyAttribute []AnyAttribute
 }
 
-// Deep is generated from element {urn:simplecontents}deep declared at simplecontents.xsd:187:3.
+// Deep is generated from element {urn:simplecontents}deep declared at simplecontents.xsd:221:3.
 type Deep struct {
 	N DeepN
 }
 
-// DeepN is generated from element {urn:simplecontents}n declared at simplecontents.xsd:190:9.
+// DeepN is generated from element {urn:simplecontents}n declared at simplecontents.xsd:224:9.
 type DeepN struct {
 	A SizeT
 	D *ND
 }
 
-// ND is generated from element {urn:simplecontents}d declared at simplecontents.xsd:194:15.
+// ND is generated from element {urn:simplecontents}d declared at simplecontents.xsd:228:15.
 type ND struct {
 	Value string
 }
 
-// Pick is generated from element {urn:simplecontents}pick declared at simplecontents.xsd:207:3.
+// Pick is generated from element {urn:simplecontents}pick declared at simplecontents.xsd:241:3.
 type Pick interface {
 	isPick()
 }
 
-// PickA is generated from element {urn:simplecontents}a declared at simplecontents.xsd:210:9.
+// PickA is generated from element {urn:simplecontents}a declared at simplecontents.xsd:244:9.
 type PickA struct {
 	A SizeT
 }
 
 func (PickA) isPick() {}
 
-// PickC is generated from element {urn:simplecontents}c declared at simplecontents.xsd:211:9.
+// PickC is generated from element {urn:simplecontents}c declared at simplecontents.xsd:245:9.
 type PickC struct {
 	C []IntT
 }
 
 func (PickC) isPick() {}
 
-// Wide is generated from element {urn:simplecontents}wide declared at simplecontents.xsd:215:3.
+// Wide is generated from element {urn:simplecontents}wide declared at simplecontents.xsd:249:3.
 type Wide struct {
 	Choice []WideChoice
 }
 
-// WideChoice is generated from element {urn:simplecontents}wide declared at simplecontents.xsd:215:3.
+// WideChoice is generated from element {urn:simplecontents}wide declared at simplecontents.xsd:249:3.
 type WideChoice interface {
 	isWideChoice()
 }
 
-// WideChoiceAny is generated from element {urn:simplecontents}wide declared at simplecontents.xsd:215:3.
+// WideChoiceAny is generated from element {urn:simplecontents}wide declared at simplecontents.xsd:249:3.
 type WideChoiceAny struct {
 	Any AnyElement
 }
 
 func (WideChoiceAny) isWideChoice() {}
 
-// WideChoiceA is generated from element {urn:simplecontents}a declared at simplecontents.xsd:219:9.
+// WideChoiceA is generated from element {urn:simplecontents}a declared at simplecontents.xsd:253:9.
 type WideChoiceA struct {
 	A SizeT
 }
 
 func (WideChoiceA) isWideChoice() {}
 
-// WideChoiceN is generated from element {urn:simplecontents}n declared at simplecontents.xsd:220:9.
+// WideChoiceN is generated from element {urn:simplecontents}n declared at simplecontents.xsd:254:9.
 type WideChoiceN struct {
 	N WideN
 }
 
 func (WideChoiceN) isWideChoice() {}
 
-// WideN is generated from element {urn:simplecontents}n declared at simplecontents.xsd:220:9.
+// WideN is generated from element {urn:simplecontents}n declared at simplecontents.xsd:254:9.
 type WideN interface {
 	isWideN()
 }
 
-// WideNAny is generated from element {urn:simplecontents}n declared at simplecontents.xsd:220:9.
+// WideNAny is generated from element {urn:simplecontents}n declared at simplecontents.xsd:254:9.
 type WideNAny struct {
 	Any AnyElement
 }
 
 func (WideNAny) isWideN() {}
 
-// WideNV is generated from element {urn:simplecontents}v declared at simplecontents.xsd:224:15.
+// WideNV is generated from element {urn:simplecontents}v declared at simplecontents.xsd:258:15.
 type WideNV struct {
 	V IntT
 }
 
 func (WideNV) isWideN() {}
 
-// H is generated from element {urn:simplecontents}h declared at simplecontents.xsd:231:3.
+// H is generated from element {urn:simplecontents}h declared at simplecontents.xsd:265:3.
 type H struct {
 	Value int32
 }
 
-// M is generated from element {urn:simplecontents}m declared at simplecontents.xsd:232:3.
+// M is generated from element {urn:simplecontents}m declared at simplecontents.xsd:266:3.
 type M struct {
 	Value int32
 	K     *int32
 }
 
-// Group is generated from element {urn:simplecontents}group declared at simplecontents.xsd:241:3.
+// Group is generated from element {urn:simplecontents}group declared at simplecontents.xsd:275:3.
 type Group struct {
 	H []HSubstitutionGroup
 }
 
-// HSubstitutionGroup is generated from the substitution group of element {urn:simplecontents}h declared at simplecontents.xsd:231:3.
+// HSubstitutionGroup is generated from the substitution group of element {urn:simplecontents}h declared at simplecontents.xsd:265:3.
 type HSubstitutionGroup interface {
 	isHSubstitutionGroup()
 }
 
-// HSubstitutionGroupH is generated from element {urn:simplecontents}h declared at simplecontents.xsd:231:3.
+// HSubstitutionGroupH is generated from element {urn:simplecontents}h declared at simplecontents.xsd:265:3.
 type HSubstitutionGroupH struct {
 	H H
 }
 
 func (HSubstitutionGroupH) isHSubstitutionGroup() {}
 
-// HSubstitutionGroupM is generated from element {urn:simplecontents}m declared at simplecontents.xsd:232:3.
+// HSubstitutionGroupM is generated from element {urn:simplecontents}m declared at simplecontents.xsd:266:3.
 type HSubstitutionGroupM struct {
 	M M
 }
 
 func (HSubstitutionGroupM) isHSubstitutionGroup() {}
 
-// Vals is generated from element {urn:simplecontents}vals declared at simplecontents.xsd:249:3.
+// Vals is generated from element {urn:simplecontents}vals declared at simplecontents.xsd:283:3.
 type Vals struct {
 	V []IntT
 }
 
-// Opt is generated from element {urn:simplecontents}opt declared at simplecontents.xsd:260:3.
+// Opt is generated from element {urn:simplecontents}opt declared at simplecontents.xsd:294:3.
 type Opt struct {
 	P []OptP
 }
 
-// OptP is generated from element {urn:simplecontents}p declared at simplecontents.xsd:263:9.
+// OptP is generated from element {urn:simplecontents}p declared at simplecontents.xsd:297:9.
 type OptP struct {
 	V *IntT
 }
 
-// Link is generated from element {urn:simplecontents}link declared at simplecontents.xsd:277:3.
+// Link is generated from element {urn:simplecontents}link declared at simplecontents.xsd:311:3.
 type Link struct {
 	I []IntT
 	R []R
 }
 
-// R is generated from element {urn:simplecontents}r declared at simplecontents.xsd:281:9.
+// R is generated from element {urn:simplecontents}r declared at simplecontents.xsd:315:9.
 type R struct {
 	Value int32
 	K     *int32
 }
 
-// Twin is generated from element {urn:simplecontents}twin declared at simplecontents.xsd:301:3.
+// Twin is generated from element {urn:simplecontents}twin declared at simplecontents.xsd:335:3.
 type Twin struct {
 	P []TwinP
 }
 
-// TwinP is generated from element {urn:simplecontents}p declared at simplecontents.xsd:304:9.
+// TwinP is generated from element {urn:simplecontents}p declared at simplecontents.xsd:338:9.
 type TwinP struct {
 	A *IntT
 	B *IntT
 }
 
-// Rep is generated from element {urn:simplecontents}rep declared at simplecontents.xsd:319:3.
+// Rep is generated from element {urn:simplecontents}rep declared at simplecontents.xsd:353:3.
 type Rep struct {
 	P []RepP
 }
 
-// RepP is generated from element {urn:simplecontents}p declared at simplecontents.xsd:322:9.
+// RepP is generated from element {urn:simplecontents}p declared at simplecontents.xsd:356:9.
 type RepP struct {
 	C []IntT
 }
 
-// Held is generated from element {urn:simplecontents}held declared at simplecontents.xsd:336:3.
+// Held is generated from element {urn:simplecontents}held declared at simplecontents.xsd:370:3.
 type Held struct {
 	Sequence []HeldSequence
 }
 
-// HeldSequence is generated from element {urn:simplecontents}held declared at simplecontents.xsd:336:3.
+// HeldSequence is generated from element {urn:simplecontents}held declared at simplecontents.xsd:370:3.
 type HeldSequence struct {
 	V IntT
 	W string
 }
 
-// Short is generated from element {urn:simplecontents}short declared at simplecontents.xsd:348:3.
+// Short is generated from element {urn:simplecontents}short declared at simplecontents.xsd:382:3.
 type Short struct {
 	P []ShortP
 }
 
-// ShortP is generated from element {urn:simplecontents}p declared at simplecontents.xsd:351:9.
+// ShortP is generated from element {urn:simplecontents}p declared at simplecontents.xsd:385:9.
 type ShortP struct {
 	Sequence *PSequence
 }
 
-// PSequence is generated from element {urn:simplecontents}p declared at simplecontents.xsd:351:9.
+// PSequence is generated from element {urn:simplecontents}p declared at simplecontents.xsd:385:9.
 type PSequence struct {
 	V IntT
 	W string
 }
 
-// Self is generated from element {urn:simplecontents}self declared at simplecontents.xsd:366:3.
+// Self is generated from element {urn:simplecontents}self declared at simplecontents.xsd:400:3.
 type Self struct {
 	Value int32
 }
 
-// Tags is generated from element {urn:simplecontents}tags declared at simplecontents.xsd:376:3.
+// Tags is generated from element {urn:simplecontents}tags declared at simplecontents.xsd:410:3.
 type Tags struct {
 	T []TagsT
 }
 
-// TagsT is generated from element {urn:simplecontents}t declared at simplecontents.xsd:379:9.
+// TagsT is generated from element {urn:simplecontents}t declared at simplecontents.xsd:413:9.
 type TagsT struct {
 	Value int32
 	Id    *int32
 }
 
-// Some is generated from element {urn:simplecontents}some declared at simplecontents.xsd:395:3.
+// Some is generated from element {urn:simplecontents}some declared at simplecontents.xsd:429:3.
 type Some struct {
 	A int32
 	B IntT
