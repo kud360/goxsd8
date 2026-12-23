@@ -1843,7 +1843,7 @@ func DecodeAnyfirst(data []byte) (Anyfirst, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:choices", "anyfirst"):
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeAnyfirstAny(r, n)
 				if !ok {
@@ -2109,7 +2109,7 @@ func DecodeAnymany(data []byte) (Anymany, error) {
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 0
-			case depth == 1 && len(v.Choice)+1 < 3 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
+			case depth == 1 && len(v.Choice)+1 < 3 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -2355,7 +2355,7 @@ func DecodeShadow(data []byte) (Shadow, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
 				particle = 1
-			case depth == 1 && (particle == -1 || particle == 2) && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 2) && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 2
 				s, ok := decodeShadowAny(r, n)
 				if !ok {
@@ -2576,7 +2576,7 @@ func DecodeDefany(data []byte) (Defany, error) {
 			case depth == 0 && admitted(n, "urn:choices", "defany"):
 			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
 				particle = 0
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeAnylastAny(r, n)
 				if !ok {
@@ -2729,7 +2729,7 @@ func DecodeTwoany(data []byte) (Twoany, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:choices", "twoany"):
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
 				particle = 0
 				s, ok := decodeAnymanyAny(r, n)
 				if !ok {
@@ -2810,7 +2810,7 @@ func DecodePairany(data []byte) (Pairany, error) {
 					b1 = PairanyChoiceAny{}
 				}
 				particle = 0
-			case depth == 1 && particle == 1 && len(b1.Any) < 2 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
+			case depth == 1 && particle == 1 && len(b1.Any) < 2 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
 				particle = 1
 				s, ok := decodeAnylastAny(r, n)
 				if !ok {
@@ -2818,7 +2818,7 @@ func DecodePairany(data []byte) (Pairany, error) {
 				}
 				b1.Any = append(b1.Any, s)
 				continue
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -3146,7 +3146,7 @@ func DecodeGrpany(data []byte) (Grpany, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:choices", "grpany"):
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
 				particle = 0
 				s, ok := decodeAnymanyAny(r, n)
 				if !ok {
@@ -3268,7 +3268,7 @@ func DecodeLaxboth(data []byte) (Laxboth, error) {
 				}
 			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
 				particle = 0
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeAnyfirstAny(r, n)
 				if !ok {
@@ -3500,6 +3500,147 @@ func DecodeNestboth(data []byte) (Nestboth, error) {
 	}
 	if particle != 0 {
 		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeChained is generated from element {urn:choices}chained declared at choices.xsd:485:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeChained(data []byte) (Chained, error) {
+	var zero, v Chained
+	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	var matchedIDs []string
+	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	var matchedIDREFs []string
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// run counts the consecutive children of the last child's particle.
+	var run int
+	// least is the least number of occurrences the children fill.
+	var least int
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && n.Name().Space() == "urn:choices" && n.Name().Local() == "chained":
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "id"}:
+						s, err := decodeLinkedId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.Id = &s
+					case [2]string{"", "to"}:
+						s, err := decodeLinkedId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.To = &s
+					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
+					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
+						return zero, errUndecided
+					case [2]string{"urn:choices", "mark"}:
+						if _, err := decodePickN([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:choices", "when"}:
+						if _, err := decodeMatchedAnyAttribute([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:choices", "id"}:
+						s, err := decodeLinkedId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDs = append(matchedIDs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:choices", "idr"}:
+						s, err := decodeLinkedId([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						matchedIDREFs = append(matchedIDREFs, s)
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					case [2]string{"urn:choices", "fix"}:
+						if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
+							return zero, errUndecided
+						}
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					default:
+						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+					}
+				}
+			case depth == 1 && admitted(n, "urn:choices", "a"):
+				if particle != 0 {
+					run = 0
+				}
+				if run%2 == 0 {
+					least++
+				}
+				run++
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := parsePick(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				var item ChainedChoiceA
+				item.A = s
+				v.Choice = append(v.Choice, item)
+			}
+		}
+	}
+	if particle < 0 || least > 2 {
+		return zero, errUndecided
+	}
+	// identified reports whether an xs:ID value of the document is id.
+	identified := func(id string) bool {
+		return v.Id != nil && *v.Id == id ||
+			slices.Contains(matchedIDs, id)
+	}
+	if v.To != nil && !identified(*v.To) {
+		return zero, errUndecided
+	}
+	for _, ref := range matchedIDREFs {
+		if !identified(ref) {
+			return zero, errUndecided
+		}
 	}
 	return v, nil
 }
@@ -4271,7 +4412,7 @@ func decodeWildFirst(r *xmltree.Reader, n *xmltree.StartElement) (WildFirst, boo
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeAnyfirstAny(r, n)
 				if !ok {
@@ -4626,7 +4767,7 @@ func decodeWildOpen(r *xmltree.Reader, n *xmltree.StartElement) (WildOpen, bool)
 			switch {
 			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
 				particle = 0
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeAnyfirstAny(r, n)
 				if !ok {
@@ -4841,7 +4982,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)

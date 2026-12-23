@@ -468,13 +468,13 @@ func walk(schema *xsd.Schema, types typeNamer) (*emitter, []*DeclineError, error
 // declaration renders against any target's Dir. reaches is the type names its
 // package must declare with it that its code does not name: Nillable for the
 // type of a nillable top-level declaration, whose nilled value it is (topLevel).
-// fields holds, for a struct body declares, a branch struct sealedType or
-// substitutionType declares or an occurrence's struct occurrence declares, its
-// fields in order as claimFields names them, which declFields reads; it is nil
-// for every other declaration. branches holds, for a sealed interface sealedType
-// or substitutionType declares, the names of its branch structs, in particle
-// order or in group order, which declBranches reads; it is nil for every other
-// declaration.
+// fields holds, for a struct body declares, a branch struct sealedType,
+// flattened or substitutionType declares or an occurrence's struct occurrence
+// declares, its fields in order as claimFields names them, which declFields
+// reads; it is nil for every other declaration. branches holds, for a sealed
+// interface sealedType, flattened or substitutionType declares, the names of
+// its branch structs, in particle order, reach order or group order, which
+// declBranches reads; it is nil for every other declaration.
 type declaration struct {
 	name          string
 	before, after string
@@ -1467,13 +1467,15 @@ func (e *emitter) occurrence(typ emittedType, nested scope, site groupSite, o or
 // particle's term occurring exactly once, with an empty chain (valueChain):
 // an element's, through any substitution group or governing types' interface
 // and any Nillable or MixedChild wrap, or a wildcard's AnyElement or
-// AnyChild, never a pointer or a slice.
+// AnyChild, never a pointer or a slice. The declarations record the branches'
+// names and each one's field, as sealedType's do.
 func (e *emitter) flattened(typ emittedType, nested scope, site groupSite, o origin, t xsd.ComplexType, group xsd.ModelGroup) error {
 	basic, err := e.reach(o.subject, t.Loc(), group)
 	if err != nil {
 		return err
 	}
 	marker := "is" + typ.name
+	ifc := len(e.decls)
 	e.decls = append(e.decls, declare(typ.name, o.from, "", fmt.Sprintf("type %s interface {\n\t%s()\n}\n", typ.name, marker)))
 	for _, p := range basic {
 		word, from, err := e.alternative(o, t, p)
@@ -1485,13 +1487,16 @@ func (e *emitter) flattened(typ emittedType, nested scope, site groupSite, o ori
 			return fmt.Errorf("%s at %s: %w", o.subject, t.Loc(), err)
 		}
 		branch := e.types.extend(typ.name, word)
+		e.decls[ifc].branches = append(e.decls[ifc].branches, branch)
 		slot := len(e.decls)
 		e.decls = append(e.decls, declaration{})
 		field, err := e.field(nested, site, 0, nil, o, t, once)
 		if err != nil {
 			return err
 		}
-		e.decls[slot] = declare(branch, from, "", structDecl(branch, []fieldSpec{field})+fmt.Sprintf("\nfunc (%s) %s() {}\n", branch, marker))
+		claimed := claimFields([]fieldSpec{field})
+		e.decls[slot] = declare(branch, from, "", renderStruct(branch, claimed)+fmt.Sprintf("\nfunc (%s) %s() {}\n", branch, marker))
+		e.decls[slot].fields = claimed
 	}
 	return nil
 }

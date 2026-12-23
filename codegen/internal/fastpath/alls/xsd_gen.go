@@ -174,6 +174,36 @@ type KeyHeldAll struct {
 	Y string
 }
 
+// Runs is generated from element {urn:alls}runs declared at alls.xsd:214:3.
+type Runs struct {
+	F FL
+	B string
+}
+
+// FL is generated from complex type {urn:alls}FL declared at alls.xsd:208:3.
+type FL struct {
+	Sequence []FLSequence
+}
+
+// FLSequence is generated from complex type {urn:alls}FL declared at alls.xsd:208:3.
+type FLSequence interface {
+	isFLSequence()
+}
+
+// FLSequenceX is generated from element {urn:alls}x declared at alls.xsd:210:7.
+type FLSequenceX struct {
+	X string
+}
+
+func (FLSequenceX) isFLSequence() {}
+
+// FLSequenceY is generated from element {urn:alls}y declared at alls.xsd:211:7.
+type FLSequenceY struct {
+	Y string
+}
+
+func (FLSequenceY) isFLSequence() {}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {
