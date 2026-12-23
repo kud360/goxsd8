@@ -12,8 +12,8 @@
      xs:QName, xs:date, xs:precisionDecimal and xs:ENTITY, one with an
      {attribute wildcard} and one with a required attribute; deep holds one at
      the second level; pick is a choice of two, and wide one of a and n beside a
-     lax wildcard, n's own type a choice of one beside a skip wildcard; and group
-     a ref to the head h, whose own type and whose member m's are of simple
+     lax wildcard, n's own type a choice of one beside a skip wildcard; each is an
+     all of a, an optional v and an optional repeated d; and group a ref to the head h, whose own type and whose member m's are of simple
      content. Each element from
      vals on carries a unique, or a key and keyrefs, at least one of whose
      {fields} selects a node of an element of simple content: vals a unique over
@@ -23,8 +23,9 @@
      repeated c; held one over the v of each occurrence of its repeating content
      sequence; short one over its p children by the v in the optional content
      sequence of each; self a key and a keyref to it over itself; tags one over
-     its t children's id attribute; and some one over its a of xs:int and its b
-     of simple content extending xs:int. -->
+     its t children's id attribute; some one over its a of xs:int and its b of
+     simple content extending xs:int; and once one over the repeated v of its
+     optional all. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:simplecontents"
            targetNamespace="urn:simplecontents" elementFormDefault="qualified">
   <xs:attribute name="wid" type="xs:ID"/>
@@ -262,6 +263,21 @@
       </xs:choice>
     </xs:complexType>
   </xs:element>
+  <xs:element name="each">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="s:sizeT"/>
+        <xs:element name="v" type="s:intT" minOccurs="0"/>
+        <xs:element name="d" minOccurs="0" maxOccurs="2">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:string"/>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="h" type="s:intT"/>
   <xs:element name="m" substitutionGroup="s:h">
     <xs:complexType>
@@ -435,6 +451,18 @@
     </xs:complexType>
     <xs:unique name="someU">
       <xs:selector xpath="s:a|s:b"/>
+      <xs:field xpath="."/>
+    </xs:unique>
+  </xs:element>
+  <xs:element name="once">
+    <xs:complexType>
+      <xs:all minOccurs="0">
+        <xs:element name="v" type="s:intT" maxOccurs="unbounded"/>
+        <xs:element name="w" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+    <xs:unique name="onceU">
+      <xs:selector xpath="s:v"/>
       <xs:field xpath="."/>
     </xs:unique>
   </xs:element>

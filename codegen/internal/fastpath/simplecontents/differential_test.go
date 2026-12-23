@@ -244,6 +244,22 @@ var wideRows = []documentRow{
 	{``, `<v>1</v>`, "cvc-complex-content"},
 }
 
+// eachRows are each's documents, all(a, v?, d{0,2}), its children of simple
+// content.
+var eachRows = []documentRow{
+	{``, a7 + `<v>1</v><d>x</d>`, ""},
+	{``, `<d>  </d><v> 2 </v><a cur="e" unit="3">7</a><d/>`, ""},
+	{``, `<v>2</v>` + a7, ""},
+	{``, a7, ""},
+	{``, `<v>x</v>` + a7, "cvc-complex-type"},
+	{``, `<v/>` + a7, "cvc-complex-type"},
+	{``, `<v>1</v><a cur="e">x</a>`, "cvc-complex-type"},
+	{``, `<v>1<v/></v>` + a7, "cvc-complex-type"},
+	{``, `<v>1</v>` + a7 + `<v>2</v>`, "cvc-complex-content"},
+	{``, `<d/>` + a7 + `<d/><d/>`, "cvc-complex-content"},
+	{``, `<v>1</v>`, "cvc-complex-content"},
+}
+
 // rootRows are h's and self's documents, xs:int alone.
 var rootRows = []documentRow{
 	{``, `1`, ""},
@@ -330,6 +346,16 @@ var tagsRows = []documentRow{
 var someRows = []documentRow{
 	{``, `<a>1</a><b>2</b>`, ""},
 	{``, `<a>1</a><b>01</b>`, "cvc-identity-constraint"},
+}
+
+// onceRows are once's documents, all{0,1}(v{1,unbounded}, w), a unique over
+// v's values.
+var onceRows = []documentRow{
+	{``, ``, ""},
+	{``, `<v>1</v><w/><v>2</v>`, ""},
+	{``, `<v>1</v><w/><v>01</v>`, "cvc-identity-constraint"},
+	{``, `<w/><v>x</v>`, "cvc-complex-type"},
+	{``, `<v>1</v>`, "cvc-complex-content"},
 }
 
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
@@ -425,6 +451,7 @@ var entries = []entry{
 	entryOf("deep", DecodeDeep, deepRows),
 	entryOf("pick", DecodePick, pickRows, codec.WithBranches[Pick](PickA{}, PickC{})),
 	entryOf("wide", DecodeWide, wideRows, codec.WithBranches[WideChoice](WideChoiceAny{}, WideChoiceA{}, WideChoiceN{}), codec.WithBranches[WideN](WideNAny{}, WideNV{})),
+	entryOf("each", DecodeEach, eachRows),
 	entryOf("h", DecodeH, rootRows),
 	entryOf("m", DecodeM, mRows),
 	entryOf("group", DecodeGroup, groupRows, groupBranches),
@@ -438,6 +465,7 @@ var entries = []entry{
 	entryOf("self", DecodeSelf, rootRows),
 	entryOf("tags", DecodeTags, tagsRows),
 	entryOf("some", DecodeSome, someRows),
+	entryOf("once", DecodeOnce, onceRows),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
