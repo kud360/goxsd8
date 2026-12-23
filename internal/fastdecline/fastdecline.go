@@ -48,12 +48,12 @@ const (
 	UniqueMemberTypes
 	KeyrefMemberTypes
 	UniqueMemberGoType
+	UniqueMemberSpecial
 	UniqueFieldComplex
 	UniqueFieldXSI
 	UniqueFieldWildcard
 	AtomicUnion
 	AtomicList
-	AtomicAbsentVariety
 	AtomicUnmappedChain
 	AtomicNoEmitter
 	AtomicNotAtomic
@@ -245,12 +245,12 @@ var labels = [...]string{
 	UniqueMemberTypes:           "uniqueStageOf: a {fields} member selecting nodes not all of one leaf type",
 	KeyrefMemberTypes:           "uniqueStageOf: a keyref {fields} member selecting a node whose leaf type is not its {referenced key}'s member's",
 	UniqueMemberGoType:          "uniqueStageOf: a member of a Go type other than string, bool or a sized integer",
+	UniqueMemberSpecial:         "uniqueStageOf: a member of a special type, xs:anySimpleType or xs:anyAtomicType",
 	UniqueFieldComplex:          "fieldNode: a field that can select a node of a type neither simple nor of simple content",
 	UniqueFieldXSI:              "fieldNode: a field that can select an attribute in the XML Schema Instance namespace",
 	UniqueFieldWildcard:         "fieldNode: a field that can select an attribute of an element with an {attribute wildcard}",
 	AtomicUnion:                 "atomicLeaf: a simple type of {variety} union",
 	AtomicList:                  "atomicLeaf: a simple type of {variety} list",
-	AtomicAbsentVariety:         "atomicLeaf: a simple type of absent {variety} (xs:anySimpleType)",
 	AtomicUnmappedChain:         "atomicLeaf: an atomic chain value.GoverningMapping maps no type of",
 	AtomicNoEmitter:             "atomicLeaf: a governing mapping with no Emitter",
 	AtomicNotAtomic:             "atomicLeaf: goshape.AtomicType gives no atomic",

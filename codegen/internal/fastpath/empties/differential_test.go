@@ -260,11 +260,11 @@ const definedValid, definedInvalid = 1, 1
 // strictRows are strict's documents, whose {attribute wildcard} is
 // ##targetNamespace with {process contents} strict and notQName e:n. e:h,
 // which no top-level declaration names, is decided and held raw, as
-// codec.Decode decodes it uncharged. e:g, e:small, e:d, e:yr and e:def are
-// declared matches, each decided where its value is valid against its
-// declaration's type (cvc-attribute clause 3) and held raw, and undecided
-// where it is not; the declarations strictHeld names stay undecided
-// whatever their value.
+// codec.Decode decodes it uncharged. e:g, e:small, e:d, e:yr, e:def and
+// e:any are declared matches, each decided where its value is valid
+// against its declaration's type (cvc-attribute clause 3) and held raw,
+// and undecided where it is not; the declarations strictHeld names stay
+// undecided whatever their value.
 var strictRows = []documentRow{
 	{strTag + eBinding + ` e:h="1"/>`, ""},
 	// Fails under held and refused.
@@ -281,6 +281,8 @@ var strictRows = []documentRow{
 	// package codegen's doc admits under "The Emitter seam": fails under
 	// refused, constrained and defaulted.
 	{strTag + eBinding + ` e:def="7"/>`, ""},
+	// A match of a special type, xs:anySimpleType: fails under refused.
+	{strTag + eBinding + ` e:any="x"/>`, ""},
 	// A value its declaration's type rejects (cvc-attribute clause 3): each
 	// of these four fails under unchecked.
 	{strTag + eBinding + ` e:g="x"/>`, "cvc-attribute"},
@@ -305,23 +307,22 @@ var strictRows = []documentRow{
 }
 
 // strictValid and strictInvalid are strictRows' valid and invalid documents.
-const strictValid, strictInvalid = 6, 10
+const strictValid, strictInvalid = 7, 10
 
 // strictHeld are strict's documents codec.Decode decodes and DecodeStrict
 // leaves undecided, as laxHeld are lax's: one valid match each of a
-// declaration whose type is a list (e:ints), a union (e:either) or
-// xs:anySimpleType (e:any), each no leaf type, which fail where a declaration
-// of no leaf type is admitted, checked as xs:string; of xs:QName (e:qn),
-// which admitting fails to compile, wildcardCases passing its function no
-// lookup; of xs:ID (e:id), which fails where xs:ID is admitted; and of a
-// fixed {value constraint} (e:fix, " 05" equal to 5 in value space,
-// cvc-attribute clause 4), which fails where a fixed declaration is admitted.
-// Every name among them stays undecided without declining the type, which
-// would leave this package without DecodeStrict.
+// declaration whose type is a list (e:ints) or a union (e:either), each no
+// leaf type, which fail where a declaration of no leaf type is admitted,
+// checked as xs:string; of xs:QName (e:qn), which admitting fails to compile,
+// wildcardCases passing its function no lookup; of xs:ID (e:id), which fails
+// where xs:ID is admitted; and of a fixed {value constraint} (e:fix, " 05"
+// equal to 5 in value space, cvc-attribute clause 4), which fails where a
+// fixed declaration is admitted. Every name among them stays undecided
+// without declining the type, which would leave this package without
+// DecodeStrict.
 var strictHeld = []string{
 	strTag + eBinding + ` e:ints="1 2"/>`,
 	strTag + eBinding + ` e:either="true"/>`,
-	strTag + eBinding + ` e:any="x"/>`,
 	strTag + eBinding + ` e:qn="e:a"/>`,
 	strTag + eBinding + ` e:id="a"/>`,
 	strTag + eBinding + ` e:fix=" 05"/>`,
@@ -338,6 +339,7 @@ var laxRows = []documentRow{
 	{laxTag + eBinding + ` e:d=" 2020-01-02"/>`, ""},
 	{laxTag + eBinding + ` e:yr=" 2020"/>`, ""},
 	{laxTag + eBinding + ` e:def="7"/>`, ""},
+	{laxTag + eBinding + ` e:any="x"/>`, ""},
 	// Fails under held, refused and local.
 	{laxTag + iBinding + ` i:x=" 5"/>`, ""},
 	{laxTag + eBinding + ` e:g="x"/>`, "cvc-attribute"},
@@ -353,14 +355,13 @@ var laxRows = []documentRow{
 }
 
 // laxValid and laxInvalid are laxRows' valid and invalid documents.
-const laxValid, laxInvalid = 7, 9
+const laxValid, laxInvalid = 8, 9
 
 // laxHeld are lax's documents codec.Decode decodes and DecodeLax leaves
 // undecided, as strictHeld are strict's.
 var laxHeld = []string{
 	laxTag + eBinding + ` e:ints="1 2"/>`,
 	laxTag + eBinding + ` e:either="true"/>`,
-	laxTag + eBinding + ` e:any="x"/>`,
 	laxTag + eBinding + ` e:qn="e:a"/>`,
 	laxTag + eBinding + ` e:id="a"/>`,
 	laxTag + eBinding + ` e:fix=" 05"/>`,
