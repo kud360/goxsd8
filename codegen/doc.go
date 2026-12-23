@@ -1196,32 +1196,34 @@
 //     (§3.7.2 declare-namedModelGroup), either a sequence holding one or more
 //     particles, README's order.xsd holding one, the particle spliced or,
 //     whatever its occurrence, not flattened ("# Particles"), or, for the
-//     declaration's own type or a nested type (below), a choice holding one or
-//     more particles, the particle, whatever its occurrence, not flattened, a
-//     sequence's particles counted after "# Particles" splices each particle
-//     of it whose term is a sequence holding one or more particles, at any
-//     depth, its own particles then in its place, and, for the declaration's
-//     own type whose content particle is spliced, each particle of it whose
-//     term is a choice holding one or more particles, occurring exactly once
-//     and not flattened, counted as its own particles, each a choice's
-//     particle: each particle with {min occurs} 0 or 1 and {max occurs} 1 or
-//     unbounded, or, where its term is an element declaration, any {min
-//     occurs} and any {max occurs} but 0; each term an inline element
-//     declaration, or the top-level one an <element ref> names (§3.3.2.4
-//     ref.elt.global), or, where that is a head whose ref's field
-//     "Substitution groups" makes a sealed interface, each declaration that
-//     interface has a branch for in its place, a member below, meeting the
-//     conditions above on a declaration and having no {identity-constraint
-//     definitions}, its one governing type a leaf type, which for an <element
-//     ref>, a choice's particle or a particle of a sequence not spliced
-//     neither is nor derives from xs:ID or xs:IDREF, a union the third bullet
-//     admits, of an inline declaration, xs:anyType itself (§3.4.7
-//     any-type-itself), its element held raw (below), or a nested type
-//     (below), no two particles, a nested choice's among them, sharing an
-//     expanded name, such a head's name, {abstract} true or not, being its
-//     particle's beside each member's, or, of a choice that is the type's
-//     whole content, a wildcard alternative (below), or, for a type with no
-//     attribute use, the one wildcard of a wildcard wrapper (below),
+//     declaration's own type alone, an all holding one or more particles, or,
+//     for the declaration's own type or a nested type (below), a choice
+//     holding one or more particles, the particle, whatever its occurrence,
+//     not flattened, a sequence's or an all's particles counted after "#
+//     Particles" splices each particle of it whose term is a sequence, or, in
+//     an all, an all, holding one or more particles, at any depth, its own
+//     particles then in its place, and, for the declaration's own type whose
+//     content particle is spliced, each particle of it whose term is a choice
+//     holding one or more particles, occurring exactly once and not flattened,
+//     counted as its own particles, each a choice's particle: each particle
+//     with {min occurs} 0 or 1 and {max occurs} 1 or unbounded, or, where its
+//     term is an element declaration, any {min occurs} and any {max occurs}
+//     but 0; each term an inline element declaration, or the top-level one an
+//     <element ref> names (§3.3.2.4 ref.elt.global), or, where that is a head
+//     whose ref's field "Substitution groups" makes a sealed interface, each
+//     declaration that interface has a branch for in its place, a member
+//     below, meeting the conditions above on a declaration and having no
+//     {identity-constraint definitions}, its one governing type a leaf type,
+//     which for an <element ref>, a choice's particle or a particle of a
+//     sequence or an all not spliced neither is nor derives from xs:ID or
+//     xs:IDREF, a union the third bullet admits, of an inline declaration,
+//     xs:anyType itself (§3.4.7 any-type-itself), its element held raw
+//     (below), or a nested type (below), no two particles, a nested choice's
+//     among them, sharing an expanded name, such a head's name, {abstract}
+//     true or not, being its particle's beside each member's, or, of a choice
+//     that is the type's whole content, a wildcard alternative (below), or,
+//     for a type with no attribute use, the one wildcard of a wildcard wrapper
+//     (below),
 //
 // a leaf type being a simple type the first bullet admits, and only when the governing mapping
 // of each such type but a special type or a list, and of a list's {item type definition}, carries an Emitter that
@@ -1355,34 +1357,34 @@
 // child raw, as codec.Decode holds a wildcard's child, which "# xs:anyType" states.
 //
 // An {attribute wildcard} is admitted on a document element's complex type, or a nested type, of
-// empty content, or of element-only content whose term is a sequence or a choice, and on no wildcard
-// wrapper, whatever its {process contents} and {namespace constraint} (§3.10.1). A DecodeN decides an
-// attribute no use claims (cvc-complex-type clause 2.1) as xsd.Schema.AllowsAttributeWildcardName
-// answers for the wildcard and its expanded name (clause 2.2, cvc-wildcard, §3.10.4.1), or leaves
-// the document undecided: an attribute the wildcard admits is held raw, its expanded name and value
-// as the Reader reports them, in the type's wildcard field, in document order, the field nil where
-// none is; one it does not admit is undecided. The answer is fixed at generation time: an attribute
-// a {disallowed names} member names, or a top-level attribute declaration the wildcard does not
-// admit, is undecided. Of a lax or strict wildcard, an attribute a top-level attribute declaration
-// names is assessed against that declaration, its governing one (key-governing-ad clause 3,
-// cvc-resolve-instance, cvc-assess-attr). Where that declaration's {type definition} is a leaf
-// type, but one over xs:QName's datatype struct, whose facets and Emit function meet every
-// condition the paragraph on facets below sets on a simple type, a DecodeN maps the attribute's
-// normalized value as a use's leaf of that type maps it, holds the attribute raw where that mapping
-// accepts the value, never what it maps it to, and is undecided where it rejects it (cvc-attribute
-// clause 3). A default {value constraint} adds no check on a present attribute. Of a fixed one, a
-// last stage of the mapping, after the Emitter's function and every stage of the type's own,
-// whatever the type, rejects a value not equal or identical to its {value} (clause 4), folded to
-// its canonical form at generation time, and compares the two as an enumeration of the type
-// compares a value with a member (below), so " 05" is held of a fixed 5 over xs:int. A type that is
-// or derives from xs:ENTITY must have the value name an unparsed entity, as a use's must (below).
-// On a document element, the value of a match whose type is or derives from xs:ID or xs:IDREF joins
-// those of the document element's own leaves in deciding cvc-id (below), by what the mapping gives
-// and not the raw value held. An attribute any other declaration names is undecided, though the
-// wildcard's type keeps its DecodeN, whichever of these the declaration has: a type that is no leaf
-// type, a list and a union among them; a type over xs:QName's datatype struct; a facet or an Emit
-// function that paragraph declines a simple type for; on a nested type, a type that is or derives
-// from xs:ID or xs:IDREF, whose cvc-id bindings are the whole document's; or a fixed {value
+// empty content, or of element-only content whose term is a sequence or a choice, or, of a document
+// element's type, an all, and on no wildcard wrapper, whatever its {process contents} and {namespace
+// constraint} (§3.10.1). A DecodeN decides an attribute no use claims (cvc-complex-type clause 2.1)
+// as xsd.Schema.AllowsAttributeWildcardName answers for the wildcard and its expanded name (clause
+// 2.2, cvc-wildcard, §3.10.4.1), or leaves the document undecided: an attribute the wildcard admits
+// is held raw, its expanded name and value as the Reader reports them, in the type's wildcard field,
+// in document order, the field nil where none is; one it does not admit is undecided. The answer is
+// fixed at generation time: an attribute a {disallowed names} member names, or a top-level attribute
+// declaration the wildcard does not admit, is undecided. Of a lax or strict wildcard, an attribute a
+// top-level attribute declaration names is assessed against that declaration, its governing one
+// (key-governing-ad clause 3, cvc-resolve-instance, cvc-assess-attr). Where that declaration's {type
+// definition} is a leaf type, but one over xs:QName's datatype struct, whose facets and Emit
+// function meet every condition the paragraph on facets below sets on a simple type, a DecodeN maps
+// the attribute's normalized value as a use's leaf of that type maps it, holds the attribute raw
+// where that mapping accepts the value, never what it maps it to, and is undecided where it rejects
+// it (cvc-attribute clause 3). A default {value constraint} adds no check on a present attribute. Of
+// a fixed one, a last stage of the mapping, after the Emitter's function and every stage of the
+// type's own, whatever the type, rejects a value not equal or identical to its {value} (clause 4),
+// folded to its canonical form at generation time, and compares the two as an enumeration of the
+// type compares a value with a member (below), so " 05" is held of a fixed 5 over xs:int. A type
+// that is or derives from xs:ENTITY must have the value name an unparsed entity, as a use's must
+// (below). On a document element, the value of a match whose type is or derives from xs:ID or
+// xs:IDREF joins those of the document element's own leaves in deciding cvc-id (below), by what the
+// mapping gives and not the raw value held. An attribute any other declaration names is undecided,
+// though the wildcard's type keeps its DecodeN, whichever of these the declaration has: a type that
+// is no leaf type, a list and a union among them; a type over xs:QName's datatype struct; a facet or
+// an Emit function that paragraph declines a simple type for; on a nested type, a type that is or
+// derives from xs:ID or xs:IDREF, whose cvc-id bindings are the whole document's; or a fixed {value
 // constraint} over a special type, a declaration's that names none among them, whose lexical mapping
 // is no function (Datatypes §3.2.1.2, §3.2.2.2), so that no one form of the {value} stands for it,
 // over bool or xs:dayTimeDuration's, xs:yearMonthDuration's or xs:precisionDecimal's datatype
@@ -1392,46 +1394,46 @@
 // codec.Decode decodes it, uncharged.
 //
 // A unique or a key (§3.11.1) of the declaration given a fast function is admitted where its type
-// is no choice and no wildcard wrapper, its content sequence, spliced ("# Particles") or not, holds
-// no nested choice, the content of each nested type among its particles, at either level, is empty
-// or a sequence, never a choice, neither it nor any of theirs holds an <element ref> to a head
-// whose field "Substitution groups" makes a sealed interface, whether or not a path reaches it, and
-// it holds no element of xs:anyType itself, as a particle of its own or of a nested type, package
-// icpath compiles its {selector} and each of its {fields}, and, evaluated over the expanded names
-// the document element, its attribute uses and the elements below it, with theirs, may have, no
-// field can select, at an element the selector selects, a node whose type is neither a simple type
-// nor of simple content, an attribute in the XML Schema Instance namespace, or any attribute of an
-// element whose type has an {attribute wildcard}; of a key, every field can select a node at each
-// element the selector selects that every document holds, of no optional and no repeated particle
-// and in no sequence that is not spliced; and, where a document can hold two elements the selector
-// selects, the nodes each {fields} member selects are of one leaf type whose Go type is bool, a
-// sized integer, or string. A keyref is admitted where its {referenced key} is a unique or a key
-// among the same declaration's {identity-constraint definitions}, its {selector} and {fields} meet
-// the conditions above a unique's do but the last, and, where the keyref's selector can select an
-// element at which each of its {fields} members can select a node, the nodes its i-th {fields}
-// member and its {referenced key}'s select are all of one leaf type whose Go type is bool, a sized
-// integer, or string. Where its DecodeN compares key-sequences of a unique, a key or a keyref
-// (clauses 4.1, 4.2.2 and 4.3, below), no {fields} member of that one selects a node whose leaf
-// type is a special type, whose lexical mapping is no function (Datatypes §3.2.1.2, §3.2.2.2). Its
-// DecodeN decides cvc-identity-constraint (cvc-elt clause 6) once the document is read: at an
-// element the selector selects, of a unique, a key or a keyref, a field selecting a second node
-// leaves the document undecided (clause 3), whether or not another field selects one there; past
-// that test, an element with a field selecting no node is no member of the qualified node set,
-// which a unique and a keyref skip and which leaves a key's document undecided (clause 4.2.1), two
-// members whose key-sequences are equal member for member by Go's == leave the document undecided
-// (clause 4.1, and 4.2.2 of a key), and, once the {referenced key}'s members are read, a keyref's
-// member whose key-sequence equals none of theirs by Go's == leaves the document undecided (clause
-// 4.3), which decides as codec's runtime path does where the backend's values of one leaf type are
-// equal or identical exactly when their Go values are equal, as strict's are, and where the
-// {referenced key}'s node table holds only the members of its own qualified node set, as it does at
-// a document element no element below which is admitted with {identity-constraint definitions}. It
-// tests any of the three wherever a document can hold one element its selector selects at which a
-// {fields} member can select two nodes, a key wherever one can hold one element the selector
-// selects at which a {fields} member selects no node, or selects a node within an optional
-// particle, or a sequence that is not spliced, below that element or an attribute whose use's
-// {required} is false, a unique or a key wherever a document can hold two, at one of which each
-// {fields} member can select a node, or a keyref referring to it can select an element at which
-// each of its own can, and that keyref wherever it can.
+// is no choice and no wildcard wrapper, its content sequence or all, spliced ("# Particles") or
+// not, holds no nested choice, the content of each nested type among its particles, at either
+// level, is empty or a sequence, never a choice, neither it nor any of theirs holds an <element
+// ref> to a head whose field "Substitution groups" makes a sealed interface, whether or not a path
+// reaches it, and it holds no element of xs:anyType itself, as a particle of its own or of a nested
+// type, package icpath compiles its {selector} and each of its {fields}, and, evaluated over the
+// expanded names the document element, its attribute uses and the elements below it, with theirs,
+// may have, no field can select, at an element the selector selects, a node whose type is neither a
+// simple type nor of simple content, an attribute in the XML Schema Instance namespace, or any
+// attribute of an element whose type has an {attribute wildcard}; of a key, every field can select
+// a node at each element the selector selects that every document holds, of no optional and no
+// repeated particle and in no sequence or all that is not spliced; and, where a document can hold
+// two elements the selector selects, the nodes each {fields} member selects are of one leaf type
+// whose Go type is bool, a sized integer, or string. A keyref is admitted where its {referenced
+// key} is a unique or a key among the same declaration's {identity-constraint definitions}, its
+// {selector} and {fields} meet the conditions above a unique's do but the last, and, where the
+// keyref's selector can select an element at which each of its {fields} members can select a node,
+// the nodes its i-th {fields} member and its {referenced key}'s select are all of one leaf type
+// whose Go type is bool, a sized integer, or string. Where its DecodeN compares key-sequences of a
+// unique, a key or a keyref (clauses 4.1, 4.2.2 and 4.3, below), no {fields} member of that one
+// selects a node whose leaf type is a special type, whose lexical mapping is no function (Datatypes
+// §3.2.1.2, §3.2.2.2). Its DecodeN decides cvc-identity-constraint (cvc-elt clause 6) once the
+// document is read: at an element the selector selects, of a unique, a key or a keyref, a field
+// selecting a second node leaves the document undecided (clause 3), whether or not another field
+// selects one there; past that test, an element with a field selecting no node is no member of the
+// qualified node set, which a unique and a keyref skip and which leaves a key's document undecided
+// (clause 4.2.1), two members whose key-sequences are equal member for member by Go's == leave the
+// document undecided (clause 4.1, and 4.2.2 of a key), and, once the {referenced key}'s members are
+// read, a keyref's member whose key-sequence equals none of theirs by Go's == leaves the document
+// undecided (clause 4.3), which decides as codec's runtime path does where the backend's values of
+// one leaf type are equal or identical exactly when their Go values are equal, as strict's are, and
+// where the {referenced key}'s node table holds only the members of its own qualified node set, as
+// it does at a document element no element below which is admitted with {identity-constraint
+// definitions}. It tests any of the three wherever a document can hold one element its selector
+// selects at which a {fields} member can select two nodes, a key wherever one can hold one element
+// the selector selects at which a {fields} member selects no node, or selects a node within an
+// optional particle, or a sequence or an all that is not spliced, below that element or an
+// attribute whose use's {required} is false, a unique or a key wherever a document can hold two, at
+// one of which each {fields} member can select a node, or a keyref referring to it can select an
+// element at which each of its own can, and that keyref wherever it can.
 //
 // No DecodeN evaluates a {type table}'s tests, and none admits the xsi:type that every valid instance of a
 // declaration with no {type table} whose {type definition} has {abstract} true carries ("An element declaration's governing
@@ -1678,38 +1680,42 @@
 // child whose particle precedes the previous child's, or is that particle and follows {max occurs}
 // children of it in that occurrence, opening the next occurrence, at least {min occurs} occurrences
 // and, where its {max occurs} is a number, at most {max occurs} (cvc-accept clause 3), N's field nil
-// where there is none, and, of a nested choice (above), one particle of the sequence, which may be
-// absent exactly where the choice is emptiable, its run the children of one of its particles alone,
-// as of a choice with {max occurs} 1 below, N's field of its sealed interface then holding that
-// particle's branch value, nil where the run is empty, and, of a choice with {max occurs} 1, the
-// children of one particle alone, the one the first child's expanded name names, or the wildcard
-// alternative that takes it, at least one of them, at least its {min occurs} and, where its {max
-// occurs} is a number, at most {max occurs} (cvc-accept clause 3, Structures §3.8.4.1.2), or none
-// where the choice is emptiable (§3.8.6.6 cos-choice-range, §3.9.6.3 cos-group-emptiable), N's
-// sealed interface then nil and otherwise a value of that particle's branch struct, and, of a choice
-// with {max occurs} above 1 or unbounded, occurrences each of any one of its particles, each a run
-// of its {max occurs} children, at least {min occurs} occurrences unless the choice is emptiable,
-// whose missing ones match empty, and, where its {max occurs} is a number, at most {max occurs}
-// (cvc-accept clause 3), N's field holding a branch value per occurrence in document order and nil
-// where there is none ("# Particles"), and no other child (cvc-complex-type clause 1.4,
-// cvc-complex-content, Structures §3.8.4.1.1), each child of a leaf type or a union carrying no
-// attribute but those two and holding no element (cvc-type clauses 3.1.1 and 3.1.2), and each child
-// of a nested type meeting, as an element of that type, the conditions this paragraph sets the
-// document element of a complex type of the same content, empty (white space included) or
-// element-only, whichever the nested type's is (cvc-elt clause 5.2.1, cvc-type clause 3.2), and each
-// child of xs:anyType itself held raw as the paragraph above on such an element states, and each
-// child a wildcard alternative takes decided as the paragraph above on one states; and hold no
-// character data outside its children but XML 1.0's S (cvc-complex-type clause 1.3, read
-// conservatively). Of a wildcard wrapper, it must hold exactly one child (cvc-accept clauses 1.1 and
-// 1.2), holding no element, and no character data outside it but XML 1.0's S; a child with the
-// expanded name of one of the wildcard's matches must carry no attribute but those two (cvc-type
-// clauses 3.1.1 and 3.1.2) and hold character content its match's mapping accepts, and any other
-// must be one the wildcard wrapper paragraph above holds raw; the wildcard's field then holds the
-// child raw, as codec.Decode holds a wildcard's child, which "# xs:anyType" states. Of a simple or a
-// complex type, each xs:IDREF and xs:ENTITY value must meet the cvc-id and cvc-simple-type clause 3
-// conditions stated above, and each unique, key and keyref the paragraph on uniques, keys and
-// keyrefs above admits the cvc-identity-constraint clause 3, 4.1, 4.2.1, 4.2.2 or 4.3 conditions
-// stated there. The error carries no violation and no rule ID.
+// where there is none, and, of an all, in any order, whatever children precede each (Structures
+// §3.8.4.1.3), children each of one of its particles, attributed to it by name as a sequence's are,
+// consecutive or not, of each particle at least {min occurs} and, where its {max occurs} is a
+// number, at most {max occurs} (cvc-accept clauses 2.1, 2.2 and 3), its field holding them in
+// document order, or, of an all not spliced, no child, N's field then nil, and, of a nested choice
+// (above), one particle of the sequence, which may be absent exactly where the choice is emptiable,
+// its run the children of one of its particles alone, as of a choice with {max occurs} 1 below, N's
+// field of its sealed interface then holding that particle's branch value, nil where the run is
+// empty, and, of a choice with {max occurs} 1, the children of one particle alone, the one the first
+// child's expanded name names, or the wildcard alternative that takes it, at least one of them, at
+// least its {min occurs} and, where its {max occurs} is a number, at most {max occurs} (cvc-accept
+// clause 3, Structures §3.8.4.1.2), or none where the choice is emptiable (§3.8.6.6
+// cos-choice-range, §3.9.6.3 cos-group-emptiable), N's sealed interface then nil and otherwise a
+// value of that particle's branch struct, and, of a choice with {max occurs} above 1 or unbounded,
+// occurrences each of any one of its particles, each a run of its {max occurs} children, at least
+// {min occurs} occurrences unless the choice is emptiable, whose missing ones match empty, and,
+// where its {max occurs} is a number, at most {max occurs} (cvc-accept clause 3), N's field holding
+// a branch value per occurrence in document order and nil where there is none ("# Particles"), and
+// no other child (cvc-complex-type clause 1.4, cvc-complex-content, Structures §3.8.4.1.1), each
+// child of a leaf type or a union carrying no attribute but those two and holding no element
+// (cvc-type clauses 3.1.1 and 3.1.2), and each child of a nested type meeting, as an element of that
+// type, the conditions this paragraph sets the document element of a complex type of the same
+// content, empty (white space included) or element-only, whichever the nested type's is (cvc-elt
+// clause 5.2.1, cvc-type clause 3.2), and each child of xs:anyType itself held raw as the paragraph
+// above on such an element states, and each child a wildcard alternative takes decided as the
+// paragraph above on one states; and hold no character data outside its children but XML 1.0's S
+// (cvc-complex-type clause 1.3, read conservatively). Of a wildcard wrapper, it must hold exactly
+// one child (cvc-accept clauses 1.1 and 1.2), holding no element, and no character data outside it
+// but XML 1.0's S; a child with the expanded name of one of the wildcard's matches must carry no
+// attribute but those two (cvc-type clauses 3.1.1 and 3.1.2) and hold character content its match's
+// mapping accepts, and any other must be one the wildcard wrapper paragraph above holds raw; the
+// wildcard's field then holds the child raw, as codec.Decode holds a wildcard's child, which "#
+// xs:anyType" states. Of a simple or a complex type, each xs:IDREF and xs:ENTITY value must meet the
+// cvc-id and cvc-simple-type clause 3 conditions stated above, and each unique, key and keyref the
+// paragraph on uniques, keys and keyrefs above admits the cvc-identity-constraint clause 3, 4.1,
+// 4.2.1, 4.2.2 or 4.3 conditions stated there. The error carries no violation and no rule ID.
 //
 // For each declaration given a fast function that has a namespace name and
 // whose type is either a simple type over bool or a sized integer, or a
