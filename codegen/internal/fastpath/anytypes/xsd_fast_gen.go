@@ -12,9 +12,129 @@ import (
 	"io"
 	"regexp"
 	"slices"
+	"strconv"
 )
 
-// DecodeSeq is generated from element {urn:anytypes}seq declared at anytypes.xsd:34:3.
+// DecodeTop is generated from element {urn:anytypes}top declared at anytypes.xsd:20:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTop(data []byte) (Top, error) {
+	var zero, v Top
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:anytypes" && n.Name().Local() == "top") {
+				return zero, errUndecided
+			}
+			c, ok := rawContent(r, n)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = Top(c)
+		}
+	}
+}
+
+// DecodeTyped is generated from element {urn:anytypes}typed declared at anytypes.xsd:22:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTyped(data []byte) (Typed, error) {
+	var zero, v Typed
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:anytypes" && n.Name().Local() == "typed") {
+				return zero, errUndecided
+			}
+			c, ok := rawContent(r, n)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = Typed(c)
+		}
+	}
+}
+
+// DecodeNum is generated from element {urn:anytypes}num declared at anytypes.xsd:24:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNum(data []byte) (Num, error) {
+	var zero Num
+	lexical, _, _, ok := rootContent(data, "urn:anytypes", "num")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeNum(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeNum is generated from element {urn:anytypes}num declared at anytypes.xsd:24:3.
+// It collapses the whiteSpace of a lexical of xs:int, matches it against
+// xs:integer's pattern, maps it to a Num, returning the mapping's rejection,
+// then compares it with the bounds of its type's {facets}.
+func decodeNum(lexical []byte) (Num, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Num
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseNum(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return Num(v), err
+}
+
+// AppendNum is generated from element {urn:anytypes}num declared at anytypes.xsd:24:3.
+// It appends a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Append gives one.
+func AppendNum(dst []byte, v Num) ([]byte, error) {
+	if v > 2147483647 || v < -2147483648 {
+		return dst, errUnwritten
+	}
+	out := append(dst, "<num xmlns=\""...)
+	out = appendEscaped(out, "urn:anytypes", true)
+	out = append(out, "\">"...)
+	out = canonicalNum(out, int32(v))
+	return append(out, "</num>"...), nil
+}
+
+// DecodeSeq is generated from element {urn:anytypes}seq declared at anytypes.xsd:39:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -65,7 +185,7 @@ func DecodeSeq(data []byte) (Seq, error) {
 	return v, nil
 }
 
-// DecodeShapes is generated from element {urn:anytypes}shapes declared at anytypes.xsd:42:3.
+// DecodeShapes is generated from element {urn:anytypes}shapes declared at anytypes.xsd:47:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -150,7 +270,7 @@ func DecodeShapes(data []byte) (Shapes, error) {
 	return v, nil
 }
 
-// DecodeOnce is generated from element {urn:anytypes}once declared at anytypes.xsd:53:3.
+// DecodeOnce is generated from element {urn:anytypes}once declared at anytypes.xsd:58:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -201,7 +321,7 @@ func DecodeOnce(data []byte) (Once, error) {
 	return v, nil
 }
 
-// DecodeMaybe is generated from element {urn:anytypes}maybe declared at anytypes.xsd:61:3.
+// DecodeMaybe is generated from element {urn:anytypes}maybe declared at anytypes.xsd:66:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -250,7 +370,7 @@ func DecodeMaybe(data []byte) (Maybe, error) {
 	return v, nil
 }
 
-// DecodeTops is generated from element {urn:anytypes}tops declared at anytypes.xsd:69:3.
+// DecodeTops is generated from element {urn:anytypes}tops declared at anytypes.xsd:74:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -301,7 +421,7 @@ func DecodeTops(data []byte) (Tops, error) {
 	return v, nil
 }
 
-// DecodePick is generated from element {urn:anytypes}pick declared at anytypes.xsd:77:3.
+// DecodePick is generated from element {urn:anytypes}pick declared at anytypes.xsd:82:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -401,7 +521,7 @@ func DecodePick(data []byte) (Pick, error) {
 	return v, nil
 }
 
-// DecodeDoc is generated from element {urn:anytypes}doc declared at anytypes.xsd:104:3.
+// DecodeDoc is generated from element {urn:anytypes}doc declared at anytypes.xsd:109:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -458,7 +578,7 @@ func DecodeDoc(data []byte) (Doc, error) {
 	return v, nil
 }
 
-// DecodeNest is generated from element {urn:anytypes}nest declared at anytypes.xsd:120:3.
+// DecodeNest is generated from element {urn:anytypes}nest declared at anytypes.xsd:125:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -509,8 +629,8 @@ func DecodeNest(data []byte) (Nest, error) {
 	return v, nil
 }
 
-// parseShapes is the function an Emitter writes for int32.
-func parseShapes(lexical []byte) (int32, error) {
+// parseNum is the function an Emitter writes for int32.
+func parseNum(lexical []byte) (int32, error) {
 	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
 	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
@@ -559,6 +679,11 @@ func parseShapes(lexical []byte) (int32, error) {
 	return int32(magnitude), nil
 }
 
+// canonicalNum is the function an Emitter's EmitAppend writes for int32.
+func canonicalNum(dst []byte, v int32) []byte {
+	return strconv.AppendInt(dst, int64(v), 10)
+}
+
 // decodeShapesK collapses the whiteSpace of a lexical, matches it against
 // xs:integer's pattern, maps it to a value of type int32, returning the
 // mapping's rejection, then compares it with the bounds of its type's {facets}.
@@ -568,7 +693,7 @@ func decodeShapesK(lexical []byte) (int32, error) {
 	if !integerPattern.Match(normalized) {
 		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
 	}
-	v, err := parseShapes(normalized)
+	v, err := parseNum(normalized)
 	if err != nil {
 		if _, rejected := xsderr.RuleOf(err); rejected {
 			return zero, err
@@ -712,6 +837,76 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 	return true
 }
 
+// errUnwritten is the error of each Append function on a value it does not
+// write. It wraps errors.ErrUnsupported alone and is no verdict on the value:
+// codec.Append gives that.
+var errUnwritten = fmt.Errorf("the generated fast path does not write this value, codec.Append does: %w", errors.ErrUnsupported)
+
+// appendEscaped appends s to dst escaped for an attribute value delimited by
+// '"' (attr) or for element content: '<', '&' and '>' always, so that "]]>"
+// is never written; '"' and TAB and LF in an attribute value, which XML 1.0
+// §3.3.3 attribute-value normalization would otherwise rewrite to a space;
+// and CR everywhere, which XML 1.0 §2.11 end-of-line handling would otherwise
+// rewrite to LF or remove. Every other character is written as itself, the
+// apostrophe among them.
+func appendEscaped(dst []byte, s string, attr bool) []byte {
+	for i := range len(s) {
+		c := s[i]
+		switch {
+		case c == '<':
+			dst = append(dst, "&lt;"...)
+		case c == '&':
+			dst = append(dst, "&amp;"...)
+		case c == '>':
+			dst = append(dst, "&gt;"...)
+		case c == '\r':
+			dst = append(dst, "&#xD;"...)
+		case attr && c == '"':
+			dst = append(dst, "&quot;"...)
+		case attr && c == '\t':
+			dst = append(dst, "&#x9;"...)
+		case attr && c == '\n':
+			dst = append(dst, "&#xA;"...)
+		default:
+			dst = append(dst, c)
+		}
+	}
+	return dst
+}
+
+// rootContent returns the character content of data's document element, its
+// start tag and the Reader that read data to its end, ok true, when data is a
+// well-formed document whose document element has the expanded name
+// {space}local (cvc-elt clause 1), carries no attribute but those admitted
+// passes over given uses (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and
+// holds no element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string, uses ...[2]string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
+	r = xmltree.NewReader("", bytes.NewReader(data))
+	inRoot := false
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return content, root, r, true
+		}
+		if err != nil {
+			return nil, nil, nil, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if inRoot || !admitted(n, space, local, uses...) {
+				return nil, nil, nil, false
+			}
+			root, inRoot = n, true
+		case *xmltree.CharData:
+			if inRoot {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			inRoot = false
+		}
+	}
+}
+
 // whiteSpaceOnly reports whether every character of data is #x20, #x9, #xA
 // or #xD: XML 1.0's [3] S.
 func whiteSpaceOnly(data string) bool {
@@ -782,7 +977,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:anytypes", "abs"}, {"urn:anytypes", "fix"}, {"urn:anytypes", "uq"}, {"urn:anytypes", "seq"}, {"urn:anytypes", "shapes"}, {"urn:anytypes", "once"}, {"urn:anytypes", "maybe"}, {"urn:anytypes", "tops"}, {"urn:anytypes", "pick"}, {"urn:anytypes", "doc"}, {"urn:anytypes", "nest"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:anytypes", "num"}, {"urn:anytypes", "abs"}, {"urn:anytypes", "fix"}, {"urn:anytypes", "uq"}, {"urn:anytypes", "seq"}, {"urn:anytypes", "shapes"}, {"urn:anytypes", "once"}, {"urn:anytypes", "maybe"}, {"urn:anytypes", "tops"}, {"urn:anytypes", "pick"}, {"urn:anytypes", "doc"}, {"urn:anytypes", "nest"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)

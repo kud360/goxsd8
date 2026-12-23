@@ -678,6 +678,36 @@ func DecodeLaxdefined(data []byte) (Laxdefined, error) {
 	return v, nil
 }
 
+// DecodeFree is generated from element free declared at wildcards.xsd:92:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeFree(data []byte) (Free, error) {
+	var zero, v Free
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "" && n.Name().Local() == "free") {
+				return zero, errUndecided
+			}
+			c, ok := rawContent(r, n)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = Free(c)
+		}
+	}
+}
+
 // DecodeWrs is generated from element wrs declared at wildcards.xsd:112:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
@@ -1448,6 +1478,62 @@ func rawElement(n *xmltree.StartElement) AnyElement {
 		e.Content.Namespaces = append(e.Content.Namespaces, AnyNamespace{Prefix: b.Prefix(), Space: b.URI()})
 	}
 	return e
+}
+
+// rawContent returns, from the start tag n the Reader r has just read through
+// its end tag, the AnyType holding n's content raw, as codec.Decode holds the
+// content of an element of type xs:anyType and package
+// github.com/kud360/goxsd8/codegen's doc states under "xs:anyType": the
+// Attributes and Namespaces rawElement holds, Text, the character data
+// before the first child, and one AnyChild per child, its Element holding the
+// child's expanded name and its content as rawContent holds n's, and its Tail
+// the character data after it, before the next child or n's end tag, each
+// adjacent run of character data joined. It answers ok false, and the zero
+// AnyType, where n or an element in it carries an attribute in the XML Schema
+// Instance namespace but xsi:schemaLocation and xsi:noNamespaceSchemaLocation,
+// or one a top-level attribute declaration names, where an element in n has
+// the expanded name of a top-level element declaration, its governing one
+// (key-governing-ed clause 3), that package github.com/kud360/goxsd8/codegen's
+// doc, under "# The Emitter seam", does not hold raw, and where r faults, its
+// caller then reading r no further.
+func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
+	var zero AnyType
+	for _, a := range n.Attributes() {
+		name := [2]string{a.Name().Space(), a.Name().Local()}
+		if name[0] == xsiNamespace && name[1] != "schemaLocation" && name[1] != "noNamespaceSchemaLocation" || slices.Contains([][2]string{{"", "n"}}, name) {
+			return zero, false
+		}
+	}
+	v := rawElement(n).Content
+	// text gathers the character data due at tail: v's Text, then the last
+	// child's Tail.
+	var text []byte
+	tail := &v.Text
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.CharData:
+			text = append(text, t.Data()...)
+		case *xmltree.StartElement:
+			if slices.Contains([][2]string{{"", "before"}, {"", "out"}, {"", "picky"}, {"", "ref"}, {"", "refs"}, {"", "after"}, {"", "nums"}, {"", "stamp"}, {"", "lax"}, {"", "skip"}, {"", "undeclared"}, {"", "laxdefined"}, {"", "abs"}, {"", "fix"}, {"", "uq"}, {"", "wrs"}, {"", "wrl"}, {"", "wq"}, {"urn:wildcards", "id"}, {"urn:wildcards", "ids"}, {"urn:wildcards", "wrap"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+				return zero, false
+			}
+			*tail = string(text)
+			text = text[:0]
+			c, ok := rawContent(r, t)
+			if !ok {
+				return zero, false
+			}
+			v.Children = append(v.Children, AnyChild{Element: AnyElement{Space: t.Name().Space(), Local: t.Name().Local(), Content: c}})
+			tail = &v.Children[len(v.Children)-1].Tail
+		case *xmltree.EndElement:
+			*tail = string(text)
+			return v, true
+		}
+	}
 }
 
 // nextItem returns the first item of lexical, a list's lexical, and the bytes

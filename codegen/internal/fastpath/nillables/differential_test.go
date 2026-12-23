@@ -526,6 +526,20 @@ var (
 	}
 )
 
+// headRows and memberRows are head's and member's, document elements of
+// xs:anyType itself, the second nillable: its entry returns a Member and no
+// Nillable, since a Member's own Attributes hold an xsi:nil.
+var (
+	headRows = []row{
+		{``, `x<member/>`, ""},
+	}
+	memberRows = []row{
+		{``, ``, ""},
+		{`k="1"`, `t<z/>u`, ""},
+		{`xsi:nil="true"`, `x`, "cvc-elt"},
+	}
+)
+
 // sumRows are sum's, a head and its nillable member, both of xs:anyType itself.
 var sumRows = []row{
 	{``, `<head>x</head><member>y</member>`, ""},
@@ -537,6 +551,8 @@ var sumRows = []row{
 var undecidedValid = map[string][]row{
 	"fields": {{``, `<req>1</req><any xsi:nil="true"/>`, ""}, {``, `<req>1</req><any xsi:nil="false"/>`, ""}},
 	"wrap":   {{``, `<nillable xsi:nil="true"/>`, ""}, {``, `<nillable xsi:nil="false">5</nillable>`, ""}},
+	"head":   {{``, `<member xsi:nil="true"/>`, ""}},
+	"member": {{`xsi:nil="true"`, ``, ""}, {`xsi:nil="false"`, ``, ""}},
 	"sum":    {{``, `<member xsi:nil="true"/>`, ""}, {``, `<member xsi:nil="false"/>`, ""}},
 	"deep":   {{``, `<o xsi:nil="true"/><w><nillable xsi:nil="true"/></w>`, ""}},
 }
@@ -667,6 +683,8 @@ var entries = []entry{
 	entryOf("stream", DecodeStream, streamRows, ints, arms[Priced, PricedAttributes](), looses),
 	entryOf("heap", DecodeHeap, heapRows, ints, heaps),
 	entryOf("flats", DecodeFlats, flatsRows, ints, arms[Priced, PricedAttributes](), arms[Loose, LooseAttributes](), arms[Heaped, struct{}](), looses, heaps),
+	entryOf[Head]("head", DecodeHead, headRows),
+	entryOf[Member]("member", DecodeMember, memberRows),
 	entryOf("sum", DecodeSum, sumRows, codec.WithBranches[HeadSubstitutionGroup](HeadSubstitutionGroupHead{}, HeadSubstitutionGroupMember{})),
 }
 

@@ -2,21 +2,27 @@
 
 package anytypes
 
-// Top is generated from element {urn:anytypes}top declared at anytypes.xsd:19:3.
+// Top is generated from element {urn:anytypes}top declared at anytypes.xsd:20:3.
 type Top AnyType
 
-// Fix is generated from element {urn:anytypes}fix declared at anytypes.xsd:23:3.
+// Typed is generated from element {urn:anytypes}typed declared at anytypes.xsd:22:3.
+type Typed AnyType
+
+// Num is generated from element {urn:anytypes}num declared at anytypes.xsd:24:3.
+type Num int32
+
+// Fix is generated from element {urn:anytypes}fix declared at anytypes.xsd:28:3.
 type Fix AnyType
 
-// Uq is generated from element {urn:anytypes}uq declared at anytypes.xsd:25:3.
+// Uq is generated from element {urn:anytypes}uq declared at anytypes.xsd:30:3.
 type Uq AnyType
 
-// Seq is generated from element {urn:anytypes}seq declared at anytypes.xsd:34:3.
+// Seq is generated from element {urn:anytypes}seq declared at anytypes.xsd:39:3.
 type Seq struct {
 	E AnyType
 }
 
-// Shapes is generated from element {urn:anytypes}shapes declared at anytypes.xsd:42:3.
+// Shapes is generated from element {urn:anytypes}shapes declared at anytypes.xsd:47:3.
 type Shapes struct {
 	One  AnyType
 	Opt  *AnyType
@@ -24,77 +30,77 @@ type Shapes struct {
 	K    *int32
 }
 
-// Once is generated from element {urn:anytypes}once declared at anytypes.xsd:53:3.
+// Once is generated from element {urn:anytypes}once declared at anytypes.xsd:58:3.
 type Once struct {
 	Top Top
 }
 
-// Maybe is generated from element {urn:anytypes}maybe declared at anytypes.xsd:61:3.
+// Maybe is generated from element {urn:anytypes}maybe declared at anytypes.xsd:66:3.
 type Maybe struct {
 	Top *Top
 }
 
-// Tops is generated from element {urn:anytypes}tops declared at anytypes.xsd:69:3.
+// Tops is generated from element {urn:anytypes}tops declared at anytypes.xsd:74:3.
 type Tops struct {
 	Top []Top
 }
 
-// Pick is generated from element {urn:anytypes}pick declared at anytypes.xsd:77:3.
+// Pick is generated from element {urn:anytypes}pick declared at anytypes.xsd:82:3.
 type Pick interface {
 	isPick()
 }
 
-// PickE is generated from element {urn:anytypes}e declared at anytypes.xsd:80:9.
+// PickE is generated from element {urn:anytypes}e declared at anytypes.xsd:85:9.
 type PickE struct {
 	E AnyType
 }
 
 func (PickE) isPick() {}
 
-// PickF is generated from element {urn:anytypes}f declared at anytypes.xsd:81:9.
+// PickF is generated from element {urn:anytypes}f declared at anytypes.xsd:86:9.
 type PickF struct {
 	F []AnyType
 }
 
 func (PickF) isPick() {}
 
-// PickG is generated from element {urn:anytypes}g declared at anytypes.xsd:82:9.
+// PickG is generated from element {urn:anytypes}g declared at anytypes.xsd:87:9.
 type PickG struct {
 	G int32
 }
 
 func (PickG) isPick() {}
 
-// PickTop is generated from element {urn:anytypes}top declared at anytypes.xsd:19:3.
+// PickTop is generated from element {urn:anytypes}top declared at anytypes.xsd:20:3.
 type PickTop struct {
 	Top Top
 }
 
 func (PickTop) isPick() {}
 
-// Doc is generated from element {urn:anytypes}doc declared at anytypes.xsd:104:3.
+// Doc is generated from element {urn:anytypes}doc declared at anytypes.xsd:109:3.
 type Doc interface {
 	isDoc()
 }
 
-// DocElem is generated from element {urn:anytypes}elem declared at anytypes.xsd:107:9.
+// DocElem is generated from element {urn:anytypes}elem declared at anytypes.xsd:112:9.
 type DocElem struct {
 	Elem R
 }
 
 func (DocElem) isDoc() {}
 
-// R is generated from complex type {urn:anytypes}R declared at anytypes.xsd:94:3.
+// R is generated from complex type {urn:anytypes}R declared at anytypes.xsd:99:3.
 type R struct {
 	E1 *AnyType
 }
 
-// Nest is generated from element {urn:anytypes}nest declared at anytypes.xsd:120:3.
+// Nest is generated from element {urn:anytypes}nest declared at anytypes.xsd:125:3.
 type Nest struct {
 	P Pair
 }
 
-// Pair is generated from complex type {urn:anytypes}Pair declared at anytypes.xsd:112:3.
+// Pair is generated from complex type {urn:anytypes}Pair declared at anytypes.xsd:117:3.
 type Pair struct {
 	O   *AnyType
 	M   []AnyType
