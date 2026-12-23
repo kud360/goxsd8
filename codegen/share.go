@@ -21,8 +21,10 @@ import (
 // with what each one's code names (refs, parallel to decls), the documents it
 // imports from earlier targets (Generate's doc), its fast functions, the names
 // the walk claimed for the raw-content structs, which its fast file's
-// rawElement is formatted with, and the source of its xsd_gen.go and of its
-// fast file, nil when it holds none.
+// rawElement is formatted with, those it claimed for PrecisionDecimal's group,
+// empty where it claimed none, which its fast file's precisionDecimalOf is
+// formatted with, and the source of its xsd_gen.go and of its fast file, nil
+// when it holds none.
 type unit struct {
 	pkg, base, mod, path string
 	decls                []declaration
@@ -30,6 +32,7 @@ type unit struct {
 	imports              []imported
 	fast                 []fastFunc
 	raw                  rawNames
+	precision            precisionDecimalNames
 	lax                  laxNames
 	src, fastSrc         []byte
 }
@@ -54,15 +57,16 @@ type imported struct {
 // newUnit returns the unit of the package pkg whose Dir made absolute is base,
 // whose nearest go.mod lies in mod, whose import path is path, whose
 // declarations are decls and whose fast functions are fast, raw the names the
-// walk that gave them claimed for the raw-content structs and lax the names
-// laxNamesOf gave beside them, its sources the files Generate writes for it
-// when it imports nothing.
-func newUnit(pkg, base, mod, path string, decls []declaration, fast []fastFunc, raw rawNames, lax laxNames) (*unit, error) {
+// walk that gave them claimed for the raw-content structs, precision those it
+// claimed for PrecisionDecimal's group and lax the names laxNamesOf gave
+// beside them, its sources the files Generate writes for it when it imports
+// nothing.
+func newUnit(pkg, base, mod, path string, decls []declaration, fast []fastFunc, raw rawNames, precision precisionDecimalNames, lax laxNames) (*unit, error) {
 	refs, err := analyze(decls)
 	if err != nil {
 		return nil, err
 	}
-	u := &unit{pkg: pkg, base: base, mod: mod, path: path, decls: decls, refs: refs, fast: fast, raw: raw, lax: lax}
+	u := &unit{pkg: pkg, base: base, mod: mod, path: path, decls: decls, refs: refs, fast: fast, raw: raw, precision: precision, lax: lax}
 	u.src, u.fastSrc, err = u.render(nil)
 	if err != nil {
 		return nil, err
@@ -346,8 +350,8 @@ func (u *unit) closureHolds(units []*unit, self int, imports []imported, im impo
 // render returns u's gofmt-formatted sources, units being every target's
 // unit: xsd_gen.go, every declaration as emitted when u imports nothing and
 // otherwise the file Generate's import rule states, and the fast file
-// renderFast gives u's fast functions beside the declarations xsd_gen.go
-// writes.
+// renderFast gives u's fast functions, but those unwithheld drops, beside
+// the declarations xsd_gen.go writes.
 func (u *unit) render(units []*unit) (src, fastSrc []byte, err error) {
 	aliased := make([]bool, len(u.decls))
 	for i, d := range u.decls {
@@ -384,7 +388,7 @@ func (u *unit) render(units []*unit) (src, fastSrc []byte, err error) {
 			aliases = append(aliases, d.name)
 		}
 	}
-	fastSrc, err = renderFast(u.pkg, u.fast, declared, aliases, u.raw, u.lax)
+	fastSrc, err = renderFast(u.pkg, u.unwithheld(aliased), declared, aliases, u.raw, u.precision, u.lax)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -432,6 +436,35 @@ func (u *unit) render(units []*unit) (src, fastSrc []byte, err error) {
 		return nil, nil, fmt.Errorf("formatting the emitted source: %w", err)
 	}
 	return src, fastSrc, nil
+}
+
+// unwithheld returns u's fast functions but each that fills a type xsd_gen.go
+// aliases, aliased holding whether each of u.decls is, with a PrecisionDecimal,
+// which the package doc's "# The Emitter seam" withholds: this package's arms
+// implement no other package's sealed interface. One does where the
+// declaration of its type, or of one of calledMatches', whose decodeN it
+// calls, reaches an aliased declaration that reaches PrecisionDecimal, its own
+// closure included. Unlike renderFast's rendered, which withholds DecodeN
+// alone, it withholds decodeN with it, which would not compile either.
+func (u *unit) unwithheld(aliased []bool) []fastFunc {
+	index := func(name string) int {
+		return slices.IndexFunc(u.decls, func(d declaration) bool { return d.name == name })
+	}
+	arms := index(u.precision.wrapper)
+	if arms < 0 || !slices.Contains(aliased, true) {
+		return u.fast
+	}
+	foreign := make([]bool, len(u.decls))
+	for i := range u.decls {
+		foreign[i] = aliased[i] && slices.Contains(u.closure([]int{i}), arms)
+	}
+	return slices.DeleteFunc(slices.Clone(u.fast), func(f fastFunc) bool {
+		roots := []int{index(f.name)}
+		for _, m := range calledMatches(f.content) {
+			roots = append(roots, index(m.typ))
+		}
+		return slices.ContainsFunc(u.closure(roots), func(i int) bool { return foreign[i] })
+	})
 }
 
 // packageNames returns the names src, a Go source file or nil, declares in

@@ -201,6 +201,24 @@ func NumericalFields() []DatatypeField {
 	}
 }
 
+// PrecisionDecimalTarget returns the unnamed struct codegen asks an Emitter
+// of xs:precisionDecimal's Mapping for, whose shape, and which of
+// PrecisionDecimal's arms each of its values is, package codegen's doc states
+// under "The Emitter seam". It is no Atomic's Struct, since codec decodes no
+// value into it. TestPrecisionDecimalTarget holds its fields to
+// NumericalFields.
+func PrecisionDecimalTarget() reflect.Type {
+	return reflect.TypeFor[struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}]()
+}
+
 // chainAtomics maps each integer builtin that decides an atomic type's
 // Atomic from anywhere on its {base type definition} chain to that Atomic:
 // the eight bounded integer builtins (Datatypes §3.4.16–§3.4.19,

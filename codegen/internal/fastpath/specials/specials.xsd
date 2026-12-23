@@ -1,0 +1,148 @@
+<?xml version="1.0"?>
+<!-- Each element reads a leaf of a special type, xs:anySimpleType, which is
+     also the type of an attribute declared with none (dcl.att.global,
+     dcl.att.local), or xs:anyAtomicType. any and atom are document elements
+     of the two. used has an empty type of four uses: k, untyped and optional,
+     r, untyped and required, s:g, a <ref> to the untyped top-level attribute
+     g, and a, of xs:anyAtomicType. held is a sequence of the children a, of
+     xs:anySimpleType, b, the same and optional, and c, of xs:anyAtomicType
+     and repeated; outer's child n is of the nested type NT, which has an
+     untyped use k and a child c of xs:anySimpleType; and pick is a choice of a
+     and b, one of each special type. wrap is a strict wildcard's wrapper,
+     whose matches are any and atom, as those of the strict wildcard
+     alternative of other, a repeated choice beside z, are, and tagged has a strict attribute wildcard
+     whose declared matches are g and h, one of each special type. line, plain
+     and mixed are of order.xsd's shape, one repeated child and one optional
+     attribute, both of xs:anySimpleType in line, both of xs:anyAtomicType in
+     plain, and a child of xs:string beside an untyped attribute in mixed; each
+     gets an AppendN. Each element from one on has a unique whose stage
+     compares no two key-sequences over a special type: one's selects the
+     document element by an untyped attribute; twice's the document element by
+     its repeated child, which it counts; and short's the repeated child p by
+     its untyped attribute k and by @z, which p has not, so p is no member of
+     the qualified node set. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:s="urn:specials"
+           targetNamespace="urn:specials" elementFormDefault="qualified">
+  <xs:attribute name="g"/>
+  <xs:attribute name="h" type="xs:anyAtomicType"/>
+  <xs:element name="any" type="xs:anySimpleType"/>
+  <xs:element name="atom" type="xs:anyAtomicType"/>
+  <xs:element name="used">
+    <xs:complexType>
+      <xs:attribute name="k"/>
+      <xs:attribute name="r" use="required"/>
+      <xs:attribute ref="s:g"/>
+      <xs:attribute name="a" type="xs:anyAtomicType"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:anySimpleType"/>
+        <xs:element name="b" type="xs:anySimpleType" minOccurs="0"/>
+        <xs:element name="c" type="xs:anyAtomicType" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="NT">
+    <xs:sequence>
+      <xs:element name="c" type="xs:anySimpleType"/>
+    </xs:sequence>
+    <xs:attribute name="k"/>
+  </xs:complexType>
+  <xs:element name="outer">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="s:NT"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="pick">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="xs:anySimpleType"/>
+        <xs:element name="b" type="xs:anyAtomicType"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wrap">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any processContents="strict"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="other">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:any processContents="strict"/>
+        <xs:element name="z" type="xs:anySimpleType"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="tagged">
+    <xs:complexType>
+      <xs:anyAttribute processContents="strict"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="line">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="i" type="xs:anySimpleType" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="k"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="plain">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="i" type="xs:anyAtomicType" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="k" type="xs:anyAtomicType"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="mixed">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="i" type="xs:string" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="k"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="one">
+    <xs:complexType>
+      <xs:attribute name="k"/>
+    </xs:complexType>
+    <xs:unique name="oneK">
+      <xs:selector xpath="."/>
+      <xs:field xpath="@k"/>
+    </xs:unique>
+  </xs:element>
+  <xs:element name="twice">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="xs:anySimpleType" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="twiceC">
+      <xs:selector xpath="."/>
+      <xs:field xpath="s:c"/>
+    </xs:unique>
+  </xs:element>
+  <xs:element name="short">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="p" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="k"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="shortK">
+      <xs:selector xpath="s:p"/>
+      <xs:field xpath="@k"/>
+      <xs:field xpath="@z"/>
+    </xs:unique>
+  </xs:element>
+</xs:schema>

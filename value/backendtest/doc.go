@@ -31,8 +31,8 @@
 //     lexical Parse rejects is a failure.
 //   - Emitter functions: for each candidate target, a Go type
 //     internal/goshape's Atomic.Scalar or Atomic.Struct gives (every target
-//     codegen asks an Emitter for; no precisionDecimal one is among them),
-//     that the Mapping's value.Emitter answers Emit ok for, Run builds Emit's
+//     codegen asks an Emitter for but xs:precisionDecimal's, below), that the
+//     Mapping's value.Emitter answers Emit ok for, Run builds Emit's
 //     function, and EmitAppend's where that answers ok, and feeds Emit's
 //     function every round-trip and invalid lexical. Where Parse rejects the
 //     lexical with an *xsderr.Error, the function must return an
@@ -64,6 +64,11 @@
 //   - a value.ScopedEmitter's functions: Run asks no Emitter for EmitScoped.
 //     GAP(backendtest): no EmitScoped function is built or fed a lexical, and
 //     the vectors have no row to feed one (below). (#4793)
+//   - the function an xs:precisionDecimal Mapping's Emitter emits for the
+//     unnamed struct package codegen's doc gives that type under "The Emitter
+//     seam": Run asks no Emitter for it. GAP(backendtest): that struct is no
+//     candidate target, and the vectors have no precisionDecimal row to feed
+//     its function (below). (#4903)
 //   - the widest-space discipline for derived mappings the value package
 //     doc states. GAP(backendtest): the vectors carry no lexical a wider
 //     ancestor space accepts that a narrow derived mapping must reject.

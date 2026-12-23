@@ -50,13 +50,15 @@ type Target struct {
 	Package string
 	// Name names the target in Generate's errors; it may be empty.
 	Name string
-	// Backend supplies the governing mappings whose Emitters write the target's
-	// fast functions, as the package doc's "# The Emitter seam" states; a nil
-	// Backend writes none. CheckTargets does not read it. That seam states
-	// each entry's guarantee against codec.Decode and codec.Append called with
+	// Backend supplies the governing mappings whose Emitters write the
+	// functions by which the target's fast functions map a lexical to a value,
+	// but for a special type's, which Generate writes itself, as the package
+	// doc's "# The Emitter seam" states. Given a nil Backend, Generate writes
+	// no fast function. CheckTargets does not read it. That seam states each
+	// entry's guarantee against codec.Decode and codec.Append called with
 	// Schema and Backend, so pass the backend Schema was parsed with; Generate
-	// does not check that it is. Which Mappings of a backend carry Emitters
-	// is that backend's package doc's to state.
+	// does not check that it is. Which Mappings of a backend carry Emitters is
+	// that backend's package doc's to state.
 	Backend value.Backend
 }
 
@@ -292,14 +294,15 @@ func prepare(t Target, earlier []Target) (u *unit, declines []*DeclineError, err
 	}
 	var fast []fastFunc
 	var raw rawNames
+	var precision precisionDecimalNames
 	var lax laxNames
 	if t.Backend != nil {
-		fast, raw, lax, _, err = fastFunctions(t.Schema, t.Backend, base)
+		fast, raw, precision, lax, _, err = fastFunctions(t.Schema, t.Backend, base)
 		if err != nil {
 			return nil, nil, err
 		}
 	}
-	u, err = newUnit(t.Package, base, mod, path, decls, fast, raw, lax)
+	u, err = newUnit(t.Package, base, mod, path, decls, fast, raw, precision, lax)
 	return u, nil, err
 }
 
