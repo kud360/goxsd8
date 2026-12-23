@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:u="urn:uses"
            targetNamespace="urn:uses" elementFormDefault="qualified">
   <xs:element name="zero">
     <xs:complexType>
@@ -45,10 +45,44 @@
     </xs:complexType>
   </xs:element>
   <xs:attribute name="g" type="xs:int"/>
+  <xs:attribute name="id" type="xs:ID"/>
+  <xs:attribute name="idr" type="xs:IDREF"/>
+  <xs:attribute name="ent" type="xs:ENTITY"/>
+  <xs:attribute name="fix" type="xs:int" fixed="5"/>
   <xs:element name="laxWild">
     <xs:complexType>
       <xs:sequence>
         <xs:element name="a" type="xs:string" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:anyAttribute processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="LaxCell">
+    <xs:anyAttribute processContents="lax"/>
+  </xs:complexType>
+  <xs:complexType name="StrictCell">
+    <xs:anyAttribute processContents="strict"/>
+  </xs:complexType>
+  <xs:element name="laxNest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="u:LaxCell" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:anyAttribute processContents="lax"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="strictNest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="u:StrictCell" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:anyAttribute processContents="strict"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="laxHeld">
+    <xs:complexType>
+      <xs:sequence maxOccurs="2">
+        <xs:element name="a" type="xs:string"/>
       </xs:sequence>
       <xs:anyAttribute processContents="lax"/>
     </xs:complexType>

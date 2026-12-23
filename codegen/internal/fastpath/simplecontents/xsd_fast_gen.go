@@ -528,7 +528,7 @@ func DecodeIds(data []byte) (Ids, error) {
 		return zero, errUndecided
 	}
 	v.Value = s
-	// identified reports whether a field of an xs:ID leaf holds id.
+	// identified reports whether an xs:ID value of the document is id.
 	identified := func(id string) bool {
 		return v.Id != nil && *v.Id == id
 	}

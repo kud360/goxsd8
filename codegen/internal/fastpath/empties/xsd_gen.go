@@ -20,53 +20,67 @@ type Ref struct {
 	File *string
 }
 
-// Skipped is generated from element {urn:empties}skipped declared at empties.xsd:49:3.
+// Skipped is generated from element {urn:empties}skipped declared at empties.xsd:91:3.
 type Skipped struct {
 	U            *int32
 	AnyAttribute []AnyAttribute
 }
 
-// Other is generated from element {urn:empties}other declared at empties.xsd:55:3.
+// Other is generated from element {urn:empties}other declared at empties.xsd:97:3.
 type Other struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Listed is generated from element {urn:empties}listed declared at empties.xsd:60:3.
+// Listed is generated from element {urn:empties}listed declared at empties.xsd:102:3.
 type Listed struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Notq is generated from element {urn:empties}notq declared at empties.xsd:65:3.
+// Notq is generated from element {urn:empties}notq declared at empties.xsd:107:3.
 type Notq struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Defined is generated from element {urn:empties}defined declared at empties.xsd:70:3.
+// Defined is generated from element {urn:empties}defined declared at empties.xsd:112:3.
 type Defined struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Strict is generated from element {urn:empties}strict declared at empties.xsd:75:3.
+// Strict is generated from element {urn:empties}strict declared at empties.xsd:117:3.
 type Strict struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Lax is generated from element {urn:empties}lax declared at empties.xsd:80:3.
+// Lax is generated from element {urn:empties}lax declared at empties.xsd:122:3.
 type Lax struct {
 	AnyAttribute []AnyAttribute
 }
 
-// StrictOther is generated from element {urn:empties}strictOther declared at empties.xsd:85:3.
+// StrictOther is generated from element {urn:empties}strictOther declared at empties.xsd:127:3.
 type StrictOther struct {
 	AnyAttribute []AnyAttribute
 }
 
-// LaxTarget is generated from element {urn:empties}laxTarget declared at empties.xsd:90:3.
+// LaxTarget is generated from element {urn:empties}laxTarget declared at empties.xsd:132:3.
 type LaxTarget struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Dated is generated from element {urn:empties}dated declared at empties.xsd:95:3.
+// StrictRef is generated from element {urn:empties}strictRef declared at empties.xsd:137:3.
+type StrictRef struct {
+	Myid         *string
+	To           *string
+	AnyAttribute []AnyAttribute
+}
+
+// LaxRef is generated from element {urn:empties}laxRef declared at empties.xsd:144:3.
+type LaxRef struct {
+	Myid         *string
+	To           *string
+	AnyAttribute []AnyAttribute
+}
+
+// Dated is generated from element {urn:empties}dated declared at empties.xsd:151:3.
 type Dated struct {
 	On *Date
 }

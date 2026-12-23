@@ -1385,7 +1385,7 @@ func DecodeLinked(data []byte) (Linked, error) {
 			}
 		}
 	}
-	// identified reports whether a field of an xs:ID leaf holds id.
+	// identified reports whether an xs:ID value of the document is id.
 	identified := func(id string) bool {
 		return slices.Contains(v.Id, id) ||
 			v.Key != nil && *v.Key == id

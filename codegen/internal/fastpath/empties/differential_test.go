@@ -43,12 +43,14 @@ const (
 	laxTag   = `<lax xmlns="urn:empties"`
 	sotTag   = `<strictOther xmlns="urn:empties"`
 	ltTag    = `<laxTarget xmlns="urn:empties"`
+	srefTag  = `<strictRef xmlns="urn:empties"`
+	lrefTag  = `<laxRef xmlns="urn:empties"`
 	datedTag = `<dated xmlns="urn:empties"`
 )
 
 // The prefix bindings the wildcard rows' attributes are qualified by: e for
 // urn:empties, the target namespace, i for urn:i, which imported.xsd
-// declares x in, and a, b and c for three others.
+// declares x and id in, and a, b and c for three others.
 const (
 	eBinding = ` xmlns:e="urn:empties"`
 	iBinding = ` xmlns:i="urn:i"`
@@ -58,7 +60,7 @@ const (
 )
 
 // entityDTD declares the notation n and the unparsed entity a, for refRows'
-// xs:ENTITY rows.
+// and matchRows' xs:ENTITY rows.
 const entityDTD = `<!DOCTYPE ref [<!NOTATION n SYSTEM "n"><!ENTITY a SYSTEM "a.bin" NDATA n>]>`
 
 // documentRow is one document TestDecode compares an entry and codec.Decode
@@ -243,29 +245,36 @@ var definedRows = []documentRow{
 // documents.
 const definedValid, definedInvalid = 1, 1
 
-// The mutations of codegen's attributeWildcardOf, attributeMatchOf and
-// wildcardCases the guard rows below name, each by its word: "held" holds
-// a match's mapped value, what its function returns, in place of the raw
-// value; "refused" refuses every declared match; "unchecked" drops a match's
-// value check, holding it unchecked; "base" checks it against its type's
-// nearest builtin ancestor in place of its own type; "local" admits only the
-// declarations of the schema's target namespace; "ungated" drops
-// AllowsAttributeWildcardName's answer; "namespace" admits a declared match
-// by AllowsNamespace alone; "constrained" refuses a declaration with any
-// {value constraint}; "defaulted" holds a default declaration's default in
-// place of the value; and "claimed" refuses a match whose type is of a
-// datatype struct the walk claimed no name for. Each row names those it
-// fails under.
+// The mutations of codegen's attributeWildcardOf, attributeMatchOf,
+// fixedChain, withEnumeration, wildcardCases and idrefTest the guard rows below
+// name, each by its word: "held" holds a match's mapped value, what its
+// function returns, in place of the raw value; "refused" refuses every declared
+// match; "unchecked" drops a match's value check, holding it unchecked; "base"
+// checks it against its type's nearest builtin ancestor in place of its own
+// type; "local" admits only the declarations of the schema's target namespace;
+// "ungated" drops AllowsAttributeWildcardName's answer; "namespace" admits a
+// declared match by AllowsNamespace alone; "constrained" refuses a declaration
+// with any {value constraint}; "defaulted" holds a default declaration's
+// default in place of the value; "claimed" refuses a match whose type is of a
+// datatype struct the walk claimed no name for; "idless" and "refless" join no
+// xs:ID match, and no xs:IDREF match, to idrefTest; "raw" joins the raw value
+// of each in place of the mapped one; "unparsed" drops an xs:ENTITY match's
+// entityTest; "unfixed" drops the stage of a fixed {value constraint};
+// "lexical" compares the raw value with the constraint's lexical in its place;
+// "collapsed" collapses both sides whatever the type's whiteSpace; and "bare"
+// gives the chain that stage alone, as enumerationChain does, without the
+// type's own patterns, stages and identity role. Each row names those it fails
+// under.
 
 // strictRows are strict's documents, whose {attribute wildcard} is
 // ##targetNamespace with {process contents} strict and notQName e:n. e:h,
 // which no top-level declaration names, is decided and held raw, as
 // codec.Decode decodes it uncharged. e:g, e:small, e:d, e:yr, e:def and
-// e:any are declared matches, each decided where its value is valid
-// against its declaration's type (cvc-attribute clause 3) and held raw,
-// and undecided where it is not; the declarations strictHeld names stay
-// undecided whatever their value.
-var strictRows = []documentRow{
+// e:any and those matchRows name are declared matches, each decided where its
+// value is valid against its declaration (cvc-attribute) and held raw, and
+// undecided where it is not; the declarations matchHeld names stay undecided
+// whatever their value.
+var strictRows = append([]documentRow{
 	{strTag + eBinding + ` e:h="1"/>`, ""},
 	// Fails under held and refused.
 	{strTag + eBinding + ` e:g=" 5"/>`, ""},
@@ -298,41 +307,139 @@ var strictRows = []documentRow{
 	// e:n, a {disallowed names} member (cvc-wildcard-name clause 2): fails
 	// under ungated and namespace.
 	{strTag + eBinding + ` e:n="1"/>`, "cvc-complex-type"},
-	// An xs:IDREF match no ID matches (cvc-id clause 1): fails where xs:IDREF
-	// is admitted, so that the DecodeN does not test it.
-	{strTag + eBinding + ` e:idr="b"/>`, "cvc-id"},
-	// An xs:ENTITY match no unparsed entity names (cvc-simple-type clause 3,
-	// under cvc-attribute): fails where xs:ENTITY is admitted.
-	{strTag + eBinding + ` e:ent="b"/>`, "cvc-attribute"},
-}
+}, matchRows(strTag+eBinding)...)
 
 // strictValid and strictInvalid are strictRows' valid and invalid documents.
-const strictValid, strictInvalid = 7, 10
+const strictValid, strictInvalid = 7 + matchValid, 8 + matchInvalid
 
-// strictHeld are strict's documents codec.Decode decodes and DecodeStrict
-// leaves undecided, as laxHeld are lax's: one valid match each of a
-// declaration whose type is a list (e:ints) or a union (e:either), each no
+// matchRows are documents of the start tag tag, which strict's and lax's open
+// binding e, each carrying declared matches whose type is or derives from
+// xs:ID, xs:IDREF or xs:ENTITY, or whose declaration has a fixed {value
+// constraint}.
+func matchRows(tag string) []documentRow {
+	return []documentRow{
+		// e:id, e:id2 and e:fid are of xs:ID and e:idr and e:fidr of xs:IDREF:
+		// each value of the second must be one of the first (cvc-id clause 1).
+		// An ID alone: fails under refused.
+		{tag + ` e:id="a"/>`, ""},
+		// Fails under idless.
+		{tag + ` e:id="a" e:idr="a"/>`, ""},
+		// The ID is the mapped value, collapsed, and the wildcard's field holds
+		// the raw one: these two fail under raw, and under held.
+		{tag + ` e:id=" a " e:idr="a"/>`, ""},
+		{tag + ` e:id="a" e:idr=" a"/>`, ""},
+		// Two xs:ID matches of one element, of equal and of distinct values,
+		// bind one element each (cvc-id clause 2): testing one ID against
+		// another fails the first, joining the first match alone the second.
+		{tag + ` e:id="a" e:id2="a"/>`, ""},
+		{tag + ` e:id="a" e:id2="b" e:idr="b"/>`, ""},
+		// Fails under refless.
+		{tag + ` e:idr="b"/>`, "cvc-id"},
+		// e:h, which no declaration names, holds no ID: joining every held
+		// value decides it.
+		{tag + ` e:h="b" e:idr="b"/>`, "cvc-id"},
+		// An unparsed entity's name (cvc-simple-type clause 3).
+		{entityDTD + tag + ` e:ent="a"/>`, ""},
+		// Fails under unparsed.
+		{tag + ` e:ent="b"/>`, "cvc-attribute"},
+		// Values equal to e:fix's fixed 5 in xs:int's value space
+		// (cvc-attribute clause 4) but not its lexical: fails under lexical and
+		// held.
+		{tag + ` e:fix=" 05"/>`, ""},
+		// Fails under unfixed.
+		{tag + ` e:fix="6"/>`, "cvc-attribute"},
+		// "a b" fixed over xs:string, whose whiteSpace is preserve: the second
+		// fails under unfixed and collapsed.
+		{tag + ` e:fstr="a b"/>`, ""},
+		{tag + ` e:fstr="a  b"/>`, "cvc-attribute"},
+		// One valid row of a value equal to the fixed one, of another lexical, for
+		// each other kind of leaf with an enumeration stage, failing under
+		// lexical, and where the kind's arm of withEnumeration is deleted, beside
+		// an invalid one, failing under unfixed: xs:token, 1.50 over xs:decimal, 0
+		// and NaN over xs:double, xs:hexBinary, xs:gYear, xs:date, xs:dateTime,
+		// xs:dateTimeStamp and xs:duration.
+		{tag + ` e:ftok=" a  b "/>`, ""},
+		{tag + ` e:ftok="ab"/>`, "cvc-attribute"},
+		{tag + ` e:fdec="01.5"/>`, ""},
+		{tag + ` e:fdec="1.51"/>`, "cvc-attribute"},
+		{tag + ` e:fdbl="-0"/>`, ""},
+		{tag + ` e:fdbl="NaN"/>`, "cvc-attribute"},
+		{tag + ` e:fnan=" NaN"/>`, ""},
+		{tag + ` e:fnan="0"/>`, "cvc-attribute"},
+		{tag + ` e:fhex="0a"/>`, ""},
+		{tag + ` e:fhex="0B"/>`, "cvc-attribute"},
+		{tag + ` e:fyr=" 2020"/>`, ""},
+		{tag + ` e:fyr="2021"/>`, "cvc-attribute"},
+		// A timezoned value against one with none, which no order relates: one
+		// day, of each side in turn. Comparing the timelines without the
+		// timezones' presence decides both.
+		{tag + ` e:fyr="2020Z"/>`, "cvc-attribute"},
+		{tag + ` e:fday="2020-01-02"/>`, "cvc-attribute"},
+		{tag + ` e:fday="2020-01-02+00:00"/>`, ""},
+		{tag + ` e:fdt="2020-01-02T13:00:00+01:00"/>`, ""},
+		{tag + ` e:fdt="2020-01-02T13:00:00Z"/>`, "cvc-attribute"},
+		{tag + ` e:fst="2020-01-02T13:00:00+01:00"/>`, ""},
+		{tag + ` e:fst="2020-01-02T13:00:00Z"/>`, "cvc-attribute"},
+		{tag + ` e:fdur="PT60M"/>`, ""},
+		{tag + ` e:fdur="PT61M"/>`, "cvc-attribute"},
+		// A fixed xs:ID and a fixed xs:IDREF keep their roles: the first and the
+		// third fail under bare, and the second under idless.
+		{tag + ` e:fid="a" e:idr="a"/>`, ""},
+		{tag + ` e:fidr="a" e:id="a"/>`, ""},
+		{tag + ` e:fidr="a"/>`, "cvc-id"},
+		// e:fown's type, xs:int under the pattern [0-9]{1,2} and maxInclusive
+		// 10, keeps them: 005, equal to the fixed 5, fails the pattern, and
+		// fails under bare.
+		{tag + ` e:fown="05"/>`, ""},
+		{tag + ` e:fown="005"/>`, "cvc-attribute"},
+		// e:zero's enumeration, 0 alone, and e:fdbl's fixed 0 map one form by one
+		// function: naming one variable for the two leaves the comment of the
+		// second to call the first's its own, which TestFastGolden fails.
+		{tag + ` e:zero="-0"/>`, ""},
+		// b, in e:fenum's own enumeration a, b and not its fixed a: fails under
+		// unfixed.
+		{tag + ` e:fenum="a"/>`, ""},
+		{tag + ` e:fenum="b"/>`, "cvc-attribute"},
+	}
+}
+
+// matchValid and matchInvalid are matchRows' valid and invalid documents.
+const matchValid, matchInvalid = 24, 19
+
+// matchHeld are the documents of the start tag tag, matchRows' one, that
+// codec.Decode decodes and the entry leaves undecided: one valid match each of
+// a declaration whose type is a list (e:ints) or a union (e:either), each no
 // leaf type, which fail where a declaration of no leaf type is admitted,
 // checked as xs:string; of xs:QName (e:qn), which admitting fails to compile,
-// wildcardCases passing its function no lookup; of xs:ID (e:id), which fails
-// where xs:ID is admitted; and of a fixed {value constraint} (e:fix, " 05"
-// equal to 5 in value space, cvc-attribute clause 4), which fails where a
-// fixed declaration is admitted. Every name among them stays undecided
-// without declining the type, which would leave this package without
-// DecodeStrict.
-var strictHeld = []string{
-	strTag + eBinding + ` e:ints="1 2"/>`,
-	strTag + eBinding + ` e:either="true"/>`,
-	strTag + eBinding + ` e:qn="e:a"/>`,
-	strTag + eBinding + ` e:id="a"/>`,
-	strTag + eBinding + ` e:fix=" 05"/>`,
+// wildcardCases passing its function no lookup; and of a fixed {value
+// constraint} over xs:anySimpleType (e:fany, which names no type and is fixed
+// 1), one of the {value}'s own lexical, which fails where the {value} of a
+// special type is compared as a string, and one of 01, which xs:decimal maps
+// to the same value, both failing under unfixed; and over each kind of leaf
+// with no enumeration stage, xs:boolean (e:fbool), xs:dayTimeDuration (e:fdtd),
+// xs:yearMonthDuration (e:fymd) and xs:precisionDecimal (e:fpd), each a value
+// equal to the fixed one of another lexical, which fail under unfixed. Every
+// name among them stays undecided without declining the type, which would
+// leave this package without the entry.
+func matchHeld(tag string) []string {
+	return []string{
+		tag + ` e:ints="1 2"/>`,
+		tag + ` e:either="true"/>`,
+		tag + ` e:qn="e:a"/>`,
+		tag + ` e:fany="1"/>`,
+		tag + ` e:fany="01"/>`,
+		tag + ` e:fbool="1"/>`,
+		tag + ` e:fdtd="PT60M"/>`,
+		tag + ` e:fymd="P12M"/>`,
+		tag + ` e:fpd="1.0"/>`,
+	}
 }
 
 // laxRows are lax's documents, whose {attribute wildcard} is any with
 // {process contents} lax and notQName e:n, decided as strictRows' are, each
 // row failing under the mutations its strictRows twin names, and i:x, a
 // declared match in urn:i, which any allows.
-var laxRows = []documentRow{
+var laxRows = append([]documentRow{
 	{laxTag + ` h="1"/>`, ""},
 	{laxTag + eBinding + ` e:g=" 5"/>`, ""},
 	{laxTag + eBinding + ` e:small="10"/>`, ""},
@@ -350,30 +457,22 @@ var laxRows = []documentRow{
 	// Fails under unchecked.
 	{laxTag + iBinding + ` i:x="x"/>`, "cvc-attribute"},
 	{laxTag + eBinding + ` e:n="1"/>`, "cvc-complex-type"},
-	{laxTag + eBinding + ` e:idr="b"/>`, "cvc-id"},
-	{laxTag + eBinding + ` e:ent="b"/>`, "cvc-attribute"},
-}
+}, matchRows(laxTag+eBinding)...)
 
 // laxValid and laxInvalid are laxRows' valid and invalid documents.
-const laxValid, laxInvalid = 8, 9
-
-// laxHeld are lax's documents codec.Decode decodes and DecodeLax leaves
-// undecided, as strictHeld are strict's.
-var laxHeld = []string{
-	laxTag + eBinding + ` e:ints="1 2"/>`,
-	laxTag + eBinding + ` e:either="true"/>`,
-	laxTag + eBinding + ` e:qn="e:a"/>`,
-	laxTag + eBinding + ` e:id="a"/>`,
-	laxTag + eBinding + ` e:fix=" 05"/>`,
-}
+const laxValid, laxInvalid = 8 + matchValid, 7 + matchInvalid
 
 // strictOtherRows are strictOther's documents, whose {attribute wildcard} is
 // ##other with {process contents} strict: i:x, a declared match in urn:i, is
-// decided where its value is valid, and e:g, a declaration ##other does not
-// allow (cvc-complex-type clause 2.2.2), is undecided.
+// decided where its value is valid, i:id, one of xs:ID that nothing in
+// DecodeStrictOther reads, no xs:IDREF being a use's or a match's, is decided,
+// and e:g, a declaration ##other does not allow (cvc-complex-type clause
+// 2.2.2), is undecided.
 var strictOtherRows = []documentRow{
 	// Fails under held, refused and local.
 	{sotTag + iBinding + ` i:x=" 5"/>`, ""},
+	// Fails under held and refused.
+	{sotTag + iBinding + ` i:id=" a"/>`, ""},
 	// Fails under unchecked.
 	{sotTag + iBinding + ` i:x="x"/>`, "cvc-attribute"},
 	// Fails under ungated.
@@ -382,7 +481,7 @@ var strictOtherRows = []documentRow{
 
 // strictOtherValid and strictOtherInvalid are strictOtherRows' valid and
 // invalid documents.
-const strictOtherValid, strictOtherInvalid = 1, 2
+const strictOtherValid, strictOtherInvalid = 2, 2
 
 // laxTargetRows are laxTarget's documents, whose {attribute wildcard} is
 // ##targetNamespace with {process contents} lax: e:g is a declared match, and
@@ -397,6 +496,26 @@ var laxTargetRows = []documentRow{
 // laxTargetValid and laxTargetInvalid are laxTargetRows' valid and invalid
 // documents.
 const laxTargetValid, laxTargetInvalid = 1, 1
+
+// idUseRows are documents of the start tag tag, strictRef's or laxRef's
+// binding e, whose type has the optional uses myid of xs:ID and to of
+// xs:IDREF beside an {attribute wildcard} of any, strict or lax.
+func idUseRows(tag string) []documentRow {
+	return []documentRow{
+		// A match's IDREF and a use's ID: testing the match's against the
+		// matches' alone fails it.
+		{tag + ` myid="a" e:idr="a"/>`, ""},
+		// A use's IDREF and a match's ID: fails under idless.
+		{tag + ` to="a" e:id="a"/>`, ""},
+		// Fails under refless.
+		{tag + ` myid="a" e:idr="b"/>`, "cvc-id"},
+		// Dropping the uses from idrefTest where there is a wildcard decides it.
+		{tag + ` to="b" e:id="a"/>`, "cvc-id"},
+	}
+}
+
+// idUseValid and idUseInvalid are idUseRows' valid and invalid documents.
+const idUseValid, idUseInvalid = 2, 2
 
 // datedRows are dated's documents, whose type has empty content and an
 // optional use on of xs:date, the use by which xsd_gen.go declares xs:date's
@@ -470,7 +589,7 @@ func entryOf[T any](name string, decode func([]byte) (T, error), rows []document
 	}}
 }
 
-// entries are the thirteen entries, in empties.xsd's order.
+// entries are the fifteen entries, in empties.xsd's order.
 var entries = []entry{
 	entryOf("none", DecodeNone, noneRows, noneValid, noneInvalid),
 	entryOf("attrs", DecodeAttrs, attrsRows, attrsValid, attrsInvalid),
@@ -480,10 +599,12 @@ var entries = []entry{
 	entryOf("listed", DecodeListed, listedRows, listedValid, listedInvalid),
 	entryOf("notq", DecodeNotq, notqRows, notqValid, notqInvalid),
 	entryOf("defined", DecodeDefined, definedRows, definedValid, definedInvalid),
-	entryOf("strict", DecodeStrict, strictRows, strictValid, strictInvalid, strictHeld...),
-	entryOf("lax", DecodeLax, laxRows, laxValid, laxInvalid, laxHeld...),
+	entryOf("strict", DecodeStrict, strictRows, strictValid, strictInvalid, matchHeld(strTag+eBinding)...),
+	entryOf("lax", DecodeLax, laxRows, laxValid, laxInvalid, matchHeld(laxTag+eBinding)...),
 	entryOf("strictOther", DecodeStrictOther, strictOtherRows, strictOtherValid, strictOtherInvalid),
 	entryOf("laxTarget", DecodeLaxTarget, laxTargetRows, laxTargetValid, laxTargetInvalid),
+	entryOf("strictRef", DecodeStrictRef, idUseRows(srefTag+eBinding), idUseValid, idUseInvalid),
+	entryOf("laxRef", DecodeLaxRef, idUseRows(lrefTag+eBinding), idUseValid, idUseInvalid),
 	entryOf("dated", DecodeDated, datedRows, datedValid, datedInvalid),
 }
 
