@@ -16,7 +16,12 @@
      xs:anyType: lax holds a child naming free raw, as one naming no
      declaration, and none naming abs, fix or uq. n is the
      top-level attribute declaration a child lax holds raw is tested
-     against. -->
+     against. wrs, wrl and wq each restrict a base of a wildcard and an
+     optional element before to that wildcard alone, so that a child named
+     before keeps the locally declared type of the base's particle: xs:int
+     under wrs, a strict wildcard, and wrl, a lax one, which the top-level
+     before's xs:string is not validly substitutable for, and that xs:string
+     itself under wq, whose base refers to the top-level before. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:w="urn:wildcards">
   <xs:import namespace="urn:wildcards" schemaLocation="ids.xsd"/>
 
@@ -95,6 +100,63 @@
       <xs:selector xpath="x"/>
       <xs:field xpath="@k"/>
     </xs:unique>
+  </xs:element>
+
+  <xs:complexType name="BWrs">
+    <xs:sequence>
+      <xs:any processContents="strict"/>
+      <xs:element name="before" type="xs:int" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="wrs">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:restriction base="BWrs">
+          <xs:sequence>
+            <xs:any processContents="strict"/>
+          </xs:sequence>
+        </xs:restriction>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="BWrl">
+    <xs:sequence>
+      <xs:any processContents="lax"/>
+      <xs:element name="before" type="xs:int" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="wrl">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:restriction base="BWrl">
+          <xs:sequence>
+            <xs:any processContents="lax"/>
+          </xs:sequence>
+        </xs:restriction>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="BWq">
+    <xs:sequence>
+      <xs:any processContents="strict"/>
+      <xs:element ref="before" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="wq">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:restriction base="BWq">
+          <xs:sequence>
+            <xs:any processContents="strict"/>
+          </xs:sequence>
+        </xs:restriction>
+      </xs:complexContent>
+    </xs:complexType>
   </xs:element>
 
   <xs:attribute name="n" type="xs:int"/>

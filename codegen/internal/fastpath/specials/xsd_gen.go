@@ -2,13 +2,13 @@
 
 package specials
 
-// Any is generated from element {urn:specials}any declared at specials.xsd:27:3.
+// Any is generated from element {urn:specials}any declared at specials.xsd:28:3.
 type Any string
 
-// Atom is generated from element {urn:specials}atom declared at specials.xsd:28:3.
+// Atom is generated from element {urn:specials}atom declared at specials.xsd:29:3.
 type Atom string
 
-// Used is generated from element {urn:specials}used declared at specials.xsd:29:3.
+// Used is generated from element {urn:specials}used declared at specials.xsd:30:3.
 type Used struct {
 	K *string
 	R string
@@ -16,87 +16,111 @@ type Used struct {
 	A *string
 }
 
-// Held is generated from element {urn:specials}held declared at specials.xsd:37:3.
+// Held is generated from element {urn:specials}held declared at specials.xsd:38:3.
 type Held struct {
 	A string
 	B *string
 	C []string
 }
 
-// Outer is generated from element {urn:specials}outer declared at specials.xsd:52:3.
+// Outer is generated from element {urn:specials}outer declared at specials.xsd:53:3.
 type Outer struct {
 	N NT
 }
 
-// NT is generated from complex type {urn:specials}NT declared at specials.xsd:46:3.
+// NT is generated from complex type {urn:specials}NT declared at specials.xsd:47:3.
 type NT struct {
 	C string
 	K *string
 }
 
-// Pick is generated from element {urn:specials}pick declared at specials.xsd:59:3.
+// Pick is generated from element {urn:specials}pick declared at specials.xsd:60:3.
 type Pick interface {
 	isPick()
 }
 
-// PickA is generated from element {urn:specials}a declared at specials.xsd:62:9.
+// PickA is generated from element {urn:specials}a declared at specials.xsd:63:9.
 type PickA struct {
 	A string
 }
 
 func (PickA) isPick() {}
 
-// PickB is generated from element {urn:specials}b declared at specials.xsd:63:9.
+// PickB is generated from element {urn:specials}b declared at specials.xsd:64:9.
 type PickB struct {
 	B string
 }
 
 func (PickB) isPick() {}
 
-// Wrap is generated from element {urn:specials}wrap declared at specials.xsd:67:3.
+// Wrap is generated from element {urn:specials}wrap declared at specials.xsd:68:3.
 type Wrap struct {
 	Any AnyElement
 }
 
-// Tagged is generated from element {urn:specials}tagged declared at specials.xsd:74:3.
+// Other is generated from element {urn:specials}other declared at specials.xsd:75:3.
+type Other struct {
+	Choice []OtherChoice
+}
+
+// OtherChoice is generated from element {urn:specials}other declared at specials.xsd:75:3.
+type OtherChoice interface {
+	isOtherChoice()
+}
+
+// OtherChoiceAny is generated from element {urn:specials}other declared at specials.xsd:75:3.
+type OtherChoiceAny struct {
+	Any AnyElement
+}
+
+func (OtherChoiceAny) isOtherChoice() {}
+
+// OtherChoiceZ is generated from element {urn:specials}z declared at specials.xsd:79:9.
+type OtherChoiceZ struct {
+	Z string
+}
+
+func (OtherChoiceZ) isOtherChoice() {}
+
+// Tagged is generated from element {urn:specials}tagged declared at specials.xsd:83:3.
 type Tagged struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Line is generated from element {urn:specials}line declared at specials.xsd:79:3.
+// Line is generated from element {urn:specials}line declared at specials.xsd:88:3.
 type Line struct {
 	I []string
 	K *string
 }
 
-// Plain is generated from element {urn:specials}plain declared at specials.xsd:87:3.
+// Plain is generated from element {urn:specials}plain declared at specials.xsd:96:3.
 type Plain struct {
 	I []string
 	K *string
 }
 
-// Mixed is generated from element {urn:specials}mixed declared at specials.xsd:95:3.
+// Mixed is generated from element {urn:specials}mixed declared at specials.xsd:104:3.
 type Mixed struct {
 	I []string
 	K *string
 }
 
-// One is generated from element {urn:specials}one declared at specials.xsd:103:3.
+// One is generated from element {urn:specials}one declared at specials.xsd:112:3.
 type One struct {
 	K *string
 }
 
-// Twice is generated from element {urn:specials}twice declared at specials.xsd:112:3.
+// Twice is generated from element {urn:specials}twice declared at specials.xsd:121:3.
 type Twice struct {
 	C []string
 }
 
-// Short is generated from element {urn:specials}short declared at specials.xsd:123:3.
+// Short is generated from element {urn:specials}short declared at specials.xsd:132:3.
 type Short struct {
 	P []P
 }
 
-// P is generated from element {urn:specials}p declared at specials.xsd:126:9.
+// P is generated from element {urn:specials}p declared at specials.xsd:135:9.
 type P struct {
 	K *string
 }

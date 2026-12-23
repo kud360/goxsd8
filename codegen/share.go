@@ -442,9 +442,9 @@ func (u *unit) render(units []*unit) (src, fastSrc []byte, err error) {
 // aliases, aliased holding whether each of u.decls is, with a PrecisionDecimal,
 // which the package doc's "# The Emitter seam" withholds: this package's arms
 // implement no other package's sealed interface. One does where the
-// declaration of its type, or of a match of its wildcard, whose decodeN it
-// renders, reaches an aliased declaration that reaches PrecisionDecimal, its
-// own closure included. Unlike renderFast's rendered, which withholds DecodeN
+// declaration of its type, or of one of calledMatches', whose decodeN it
+// calls, reaches an aliased declaration that reaches PrecisionDecimal, its own
+// closure included. Unlike renderFast's rendered, which withholds DecodeN
 // alone, it withholds decodeN with it, which would not compile either.
 func (u *unit) unwithheld(aliased []bool) []fastFunc {
 	index := func(name string) int {
@@ -460,10 +460,8 @@ func (u *unit) unwithheld(aliased []bool) []fastFunc {
 	}
 	return slices.DeleteFunc(slices.Clone(u.fast), func(f fastFunc) bool {
 		roots := []int{index(f.name)}
-		if w, isWildcard := f.content.(wildcardContent); isWildcard {
-			for _, m := range w.matchList() {
-				roots = append(roots, index(m.typ))
-			}
+		for _, m := range calledMatches(f.content) {
+			roots = append(roots, index(m.typ))
 		}
 		return slices.ContainsFunc(u.closure(roots), func(i int) bool { return foreign[i] })
 	})
