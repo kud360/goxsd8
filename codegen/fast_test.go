@@ -1185,9 +1185,10 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 // holds no one leaf's value, gets no AppendO, though the union's each basic
 // member is appendable. An attribute whose use is required, or whose default or
 // fixed {value constraint} supplies an absent one's value, so whose field is no
-// pointer, gets no AppendO; the file of the fixed one, over a special type, whose
-// stage charges no rule, imports no xsderr. An all of order.xsd's one child gets
-// a DecodeO and no AppendO.
+// pointer, gets no AppendO; the file of the fixed one over a special type, whose
+// stage charges no rule, imports no xsderr, and that of the fixed one over
+// xs:boolean imports it for the stage alone, its Emitter's function using none.
+// An all of order.xsd's one child gets a DecodeO and no AppendO.
 func TestEmitFastAppendGates(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
@@ -1240,7 +1241,8 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"union attribute", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:int" maxOccurs="unbounded"/>`, attributeOf(`<xs:union memberTypes="xs:int xs:boolean"/>`)), "O", strict.New(), false},
 		{"defaulted attribute", readmeLayout, elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" default="d"/>`), "O", strict.New(), false},
 		{"required attribute", readmeLayout, elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" use="required"/>`), "O", strict.New(), false},
-		{"special attribute, fixed", readmeLayout, elementOnlyDecl("", child, `<xs:attribute name="k" fixed="1"/>`), "O", strict.New(), false},
+		{"special attribute, fixed", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:anySimpleType" maxOccurs="unbounded"/>`, `<xs:attribute name="k" fixed="1"/>`), "O", strict.New(), false},
+		{"boolean attribute, fixed", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:anySimpleType" maxOccurs="unbounded"/>`, `<xs:attribute name="k" type="xs:boolean" fixed="true"/>`), "O", with("boolean", fixedEmitter{"func(lexical []byte) (bool, error) {\n\treturn string(lexical) == \"true\", nil\n}", nil}), false},
 		{"bounded child", readmeLayout, elementOnlyDecl("", strings.Replace(child, "unbounded", "3", 1), attribute), "O", strict.New(), false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -2511,6 +2513,10 @@ func TestAppendableBounds(t *testing.T) {
 	if stages, ok := appendable(patterned); ok {
 		t.Errorf("int8 127 patterned: appendable = (%v, %v), want ok false", stages, ok)
 	}
+	fixedBool := leafStages{leaf: int8Leaf, stages: boolStages{fixed: fixedValue{canonical: "true", owner: useOwner}}}
+	if stages, ok := appendable(fixedBool); ok {
+		t.Errorf("bool stages: appendable = (%v, %v), want ok false", stages, ok)
+	}
 	timed := leafStages{leaf: int8Leaf, stages: temporalStages{stages: []temporalStage{instantBound{bound{upper: true, canonical: "2000-01-01"}}}}}
 	if stages, ok := appendable(timed); ok {
 		t.Errorf("temporal stages: appendable = (%v, %v), want ok false", stages, ok)
@@ -2610,6 +2616,46 @@ func TestEmitFastFixedUnfolded(t *testing.T) {
 				t.Errorf("fastdecline.Declines of a use f so fixed = %v, %v, want %v", got, err, want)
 			}
 		})
+	}
+}
+
+// countedBackend is strict but that it answers no Mapping after its first left
+// calls of it, which breaks the value.Backend contract.
+type countedBackend struct{ left *int }
+
+func (b countedBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
+	*b.left--
+	if *b.left < 0 {
+		return value.Mapping{}, false
+	}
+	return strict.New().Mapping(typ)
+}
+
+// TestFixedChainNoMapping pins fixedChain's test of its governing mapping,
+// which no backend answering one name alike each time fails: atomicLeaf admits
+// no type without one. Over xs:boolean the last Mapping call of fixedChain is
+// that read, so a backend that answers every call but it declines there.
+func TestFixedChainNoMapping(t *testing.T) {
+	schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:attribute name="f" type="xs:boolean" fixed="true"/></xs:schema>`)
+	e := &emitter{schema: schema}
+	f, _ := schema.Attribute(xsd.QName{Local: "f"})
+	vc, _ := f.ValueConstraint()
+	st, ok := schema.ResolvedSimpleType(f.TypeDefinition())
+	if !ok {
+		t.Fatal("xs:boolean does not resolve")
+	}
+	ls, c, err := e.atomicLeaf(st, strict.New())
+	if err != nil || c != 0 {
+		t.Fatalf("atomicLeaf = %v, %v", c, err)
+	}
+	const calls = 100
+	left := calls
+	if _, c, err := e.fixedChain(ls, vc, useOwner, countedBackend{&left}); err != nil || c != 0 {
+		t.Fatalf("fixedChain = %v, %v, want no Condition", c, err)
+	}
+	last := calls - left - 1
+	if _, c, err := e.fixedChain(ls, vc, useOwner, countedBackend{&last}); err != nil || c != fastdecline.FixedNoMapping {
+		t.Errorf("fixedChain without its last Mapping = %v, %v, want %v", c, err, fastdecline.FixedNoMapping)
 	}
 }
 

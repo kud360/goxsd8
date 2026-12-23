@@ -26,16 +26,15 @@ func parseSchema(t testing.TB) *xsd.Schema {
 }
 
 // The mutations of codegen the rows below name, each by its word: "zeroed"
-// drops startSource's supplied statements, leaving an absent use's field its
+// drops the body of startSource's supplied statements, leaving an absent use's field its
 // zero value; "supplied" makes the absence of every use with an effective value
 // constraint an absentSupplied, whatever its {required}; "eager" writes the
 // supplied statements ahead of the loop over the attributes; "unfixed" drops
 // fixedChain's stage; "checked" gives a default constraint fixedChain's stage;
 // "bare" gives a fixed chain that stage alone, without the type's own patterns
-// and stages; "literal" compares every fixed value as a fixedLiteral does; and
-// "optional" makes attributeUse.optional answer {required} false alone, so a
-// field a constraint supplies is read as a pointer, which compiles nowhere it
-// is read. A row names each it fails under.
+// and stages; and "literal" has fixedValue's stage compare the lexical, byte for
+// byte, with the canonical form. A comment names some of the mutations the one
+// row after it, or the rows it counts, fail under, not every one.
 
 // documentRow is one document TestDecode compares an entry and codec.Decode
 // on, by the attributes its document element carries, the content it holds and
@@ -70,8 +69,8 @@ var strsRows = []documentRow{
 	// d differing from its default: fails under checked.
 	{` d="z" r="a b"`, ``, "", nil},
 	{` d="" r="a b"`, ``, "", nil},
-	// xs:string preserves white space, so neither equals a b: each fails under
-	// unfixed.
+	// xs:string preserves white space, so neither of these two equals a b: they
+	// fail under unfixed.
 	{` f="a  b" r="a b"`, ``, "cvc-au", nil},
 	{` r=" a b"`, ``, "cvc-au", nil},
 	// r absent, which its constraint does not supply (key-dflt-att): fails
@@ -147,7 +146,7 @@ var mustRows = []documentRow{
 // outerRows are outer's documents, whose child m has a use k of the default 5,
 // and whose child n has k fixed 1 and d of the default x.
 var outerRows = []documentRow{
-	// Each fails under zeroed.
+	// These three fail under zeroed.
 	{``, `<m/>`, "", nil},
 	{``, `<m k="6"><n/></m>`, "", nil},
 	{``, `<m><n k="01" d="y"/></m><m/>`, "", nil},
@@ -164,7 +163,7 @@ var boolsRows = []documentRow{
 	// Fails under literal.
 	{` t="1" f="false" d="0"`, ``, "", nil},
 	{` t="true" f="0" d="false"`, ``, "", nil},
-	// Each fails under unfixed.
+	// These two fail under unfixed.
 	{` t="0"`, ``, "cvc-au", nil},
 	{` f="1"`, ``, "cvc-au", nil},
 	{` t="yes"`, ``, "cvc-attribute", nil},
@@ -182,7 +181,7 @@ var kindsRows = []documentRow{
 	{` date="2021-01-02" dtd="PT1S" ymd="P1M" pd="INF"`, ``, "", nil},
 	// Fails under literal.
 	{` dec="1.5" hex="0A" dur="PT60M" atom="1"`, ``, "", nil},
-	// Each fails under unfixed.
+	// These four fail under unfixed.
 	{` dec="1.51"`, ``, "cvc-au", nil},
 	{` hex="0b"`, ``, "cvc-au", nil},
 	{` dur="PT61M"`, ``, "cvc-au", nil},
@@ -224,7 +223,7 @@ var idsRows = []documentRow{
 var idrefsRows = []documentRow{
 	{` i="a"`, ``, "", nil},
 	{` i="b" r="b"`, ``, "", nil},
-	// Leaving a supplied xs:IDREF out of idrefTest decides both.
+	// Leaving a supplied xs:IDREF out of idrefTest decides these two.
 	{``, ``, "cvc-id", nil},
 	{` i="b"`, ``, "cvc-id", nil},
 }
@@ -236,7 +235,7 @@ var entsRows = []documentRow{
 	// The default names no entity where e is present, which leaves it unread:
 	// fails under eager.
 	{` e="b"`, ``, "", []string{"b"}},
-	// Dropping entityTest from the supplied statements decides both.
+	// Dropping entityTest from the supplied statements decides these two.
 	{``, ``, "cvc-complex-type", nil},
 	{``, ``, "cvc-complex-type", []string{"b"}},
 	{` e="b"`, ``, "cvc-attribute", []string{"a"}},
@@ -248,8 +247,9 @@ var entsRows = []documentRow{
 var rowsRows = []documentRow{
 	{``, `<m/>`, "", nil},
 	{``, `<m/><m k="6"/>`, "", nil},
-	// Each fails under zeroed, two 5s and then 5 and 0.
+	// Fails under zeroed, m's two values then equal.
 	{``, `<m/><m k="0"/>`, "", nil},
+	// Fails under zeroed, m's two values then 0 and 5.
 	{``, `<m/><m k="5"/>`, "cvc-identity-constraint", nil},
 	{``, `<m/><m/>`, "cvc-identity-constraint", nil},
 }
@@ -259,7 +259,7 @@ var rowsRows = []documentRow{
 var keysRows = []documentRow{
 	{``, `<m/>`, "", nil},
 	{``, `<m/><q/>`, "", nil},
-	// Each fails under zeroed.
+	// These two fail under zeroed.
 	{``, `<m/><q k="5"/>`, "", nil},
 	{``, `<m k="5"/><q/>`, "", nil},
 	{``, `<m/><m/>`, "cvc-identity-constraint", nil},
