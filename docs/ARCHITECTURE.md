@@ -346,6 +346,12 @@ Value implementations, parsing, validation, and generation live above them.
                                   whose test also imports codec, parser,
                                   loader, xsd and builtin/strict; nothing
                                   imports it)
+                 codegen/internal/fastpath/precisions (codegen's golden fast-path
+                                  package: generated code importing the standard
+                                  library, xsderr and parser/xmltree only,
+                                  whose test also imports codec, parser,
+                                  loader, xsd and builtin/strict; nothing
+                                  imports it)
                  codegen/internal/fastpath/specials (codegen's golden fast-path
                                   package: generated code importing the standard
                                   library, xsderr and parser/xmltree only,
@@ -412,7 +418,7 @@ Only `xsderr`, `xsd`, `internal/schemaloc`, `internal/xmldecl`,
 `internal/xmlenc`, `internal/xmlname`, `internal/xmlchar`,
 `internal/xmlqname`, `internal/xmltok`, `internal/goname`, `internal/nearname`, `internal/qnamefmt`, `internal/deepequal`, `internal/goshape`, `internal/declared`, `internal/fastdecline`, `value`, `value/backendtest`, `regex`, `builtin`, `builtin/strict`, `builtin/native`, `loader`,
 `parser`, `parser/xmltree`, `xpath`, `icpath`, `validate`,
-`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codegen/internal/fastpath/nativeints`, `codegen/internal/fastpath/texts`, `codegen/internal/fastpath/temporals`, `codegen/internal/fastpath/binaries`, `codegen/internal/fastpath/floats`, `codegen/internal/fastpath/uris`, `codegen/internal/fastpath/durations`, `codegen/internal/fastpath/patterns`, `codegen/internal/fastpath/empties`, `codegen/internal/fastpath/nested`, `codegen/internal/fastpath/wildcards`, `codegen/internal/fastpath/choices`, `codegen/internal/fastpath/unions`, `codegen/internal/fastpath/qnames`, `codegen/internal/fastpath/anytypes`, `codegen/internal/fastpath/unionfaults`, `codegen/internal/fastpath/uniques`, `codegen/internal/fastpath/groups`, `codegen/internal/fastpath/bounds`, `codegen/internal/fastpath/specials`, `codegen/internal/fastpath/substitutions`, `codec`, `conformance` and `cmd/goxsd8` carry
+`validate/xmlsrc`, `validate/jsonsrc`, `codegen`, `codegen/internal/fastpath/boolean`, `codegen/internal/fastpath/integers`, `codegen/internal/fastpath/order`, `codegen/internal/fastpath/toggles`, `codegen/internal/fastpath/readings`, `codegen/internal/fastpath/scores`, `codegen/internal/fastpath/pair`, `codegen/internal/fastpath/uses`, `codegen/internal/fastpath/occurs`, `codegen/internal/fastpath/lists`, `codegen/internal/fastpath/bignums`, `codegen/internal/fastpath/sequences`, `codegen/internal/fastpath/nativeints`, `codegen/internal/fastpath/texts`, `codegen/internal/fastpath/temporals`, `codegen/internal/fastpath/binaries`, `codegen/internal/fastpath/floats`, `codegen/internal/fastpath/uris`, `codegen/internal/fastpath/durations`, `codegen/internal/fastpath/patterns`, `codegen/internal/fastpath/empties`, `codegen/internal/fastpath/nested`, `codegen/internal/fastpath/wildcards`, `codegen/internal/fastpath/choices`, `codegen/internal/fastpath/unions`, `codegen/internal/fastpath/qnames`, `codegen/internal/fastpath/anytypes`, `codegen/internal/fastpath/unionfaults`, `codegen/internal/fastpath/uniques`, `codegen/internal/fastpath/groups`, `codegen/internal/fastpath/bounds`, `codegen/internal/fastpath/precisions`, `codegen/internal/fastpath/specials`, `codegen/internal/fastpath/substitutions`, `codec`, `conformance` and `cmd/goxsd8` carry
 code today.
 
 **The module has two tiers, and the dependency rules govern the first.**

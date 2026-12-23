@@ -49,6 +49,9 @@ const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
 //     beyond this processor's capacity (xmlschema11-2 §5.4), which only its
 //     [value.Mapping.Canonical] error can report. The maxScale/minScale facets
 //     are enforced by value/facets.go's scaleFacet through [value.Scaled].
+//     Its Mapping carries a [value.Emitter] for the one unnamed struct package
+//     github.com/kud360/goxsd8/codegen's doc gives xs:precisionDecimal under
+//     "The Emitter seam", and for no other target.
 //   - xs:boolean — [value.Eq], [value.Identical] and [value.Canonical]. It is
 //     deliberately NOT [value.Ordered] (ordered=false, §3.3.2.3). Its
 //     Mapping carries a [value.Emitter] for bool.
@@ -158,7 +161,7 @@ func (backend) Mapping(typ xsd.QName) (value.Mapping, bool) {
 	case "decimal":
 		return value.Mapping{Parse: parseDecimal, Canonical: canonicalDecimal, Emitter: decimalEmitter{}}, true
 	case "precisionDecimal":
-		return value.Mapping{Parse: parsePrecisionDecimal, Canonical: canonicalPrecisionDecimal}, true
+		return value.Mapping{Parse: parsePrecisionDecimal, Canonical: canonicalPrecisionDecimal, Emitter: precisionDecimalEmitter{}}, true
 	case "boolean":
 		return value.Mapping{Parse: parseBoolean, Canonical: canonicalBoolean, Emitter: boolEmitter{}}, true
 	case "string":
