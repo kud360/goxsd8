@@ -7474,11 +7474,10 @@ func appendEscaped(dst []byte, s string, attr bool) []byte {
 // rootContent returns the character content of data's document element, its
 // start tag and the Reader that read data to its end, ok true, when data is a
 // well-formed document whose document element has the expanded name
-// {space}local (cvc-elt clause 1), carries no attribute but
-// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil
-// nor xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
-// element (cvc-type clause 3.1.2); ok is false for any other data.
-func rootContent(data []byte, space, local string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
+// {space}local (cvc-elt clause 1), carries no attribute but those admitted
+// passes over given uses (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and
+// holds no element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string, uses ...[2]string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
 	r = xmltree.NewReader("", bytes.NewReader(data))
 	inRoot := false
 	for {
@@ -7491,7 +7490,7 @@ func rootContent(data []byte, space, local string) (content []byte, root *xmltre
 		}
 		switch n := n.(type) {
 		case *xmltree.StartElement:
-			if inRoot || !admitted(n, space, local) {
+			if inRoot || !admitted(n, space, local, uses...) {
 				return nil, nil, nil, false
 			}
 			root, inRoot = n, true

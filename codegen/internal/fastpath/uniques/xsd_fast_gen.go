@@ -3915,22 +3915,10 @@ func decodeItemT(r *xmltree.Reader, n *xmltree.StartElement) (ItemT, bool) {
 			v.Id = &s
 		}
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // parseIntT is the function an Emitter writes for int32.
@@ -4024,22 +4012,10 @@ func decodeIntT(r *xmltree.Reader, n *xmltree.StartElement) (IntT, bool) {
 			v.N = &s
 		}
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // decodeTokenTT collapses the whiteSpace of a lexical, then maps it to a value
@@ -4067,22 +4043,10 @@ func decodeTokenT(r *xmltree.Reader, n *xmltree.StartElement) (TokenT, bool) {
 			v.T = &s
 		}
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // decodePairT decodes, from the start tag n the Reader r has just read through
@@ -4406,22 +4370,10 @@ func decodeRefT(r *xmltree.Reader, n *xmltree.StartElement) (RefT, bool) {
 			v.To = &s
 		}
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // decodeTwoT decodes, from the start tag n the Reader r has just read through
@@ -4447,22 +4399,10 @@ func decodeTwoT(r *xmltree.Reader, n *xmltree.StartElement) (TwoT, bool) {
 			v.N = &s
 		}
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // decodeAltT decodes, from the start tag n the Reader r has just read through
@@ -4829,22 +4769,10 @@ func decodeReqT(r *xmltree.Reader, n *xmltree.StartElement) (ReqT, bool) {
 	if !hasA || !hasB {
 		return zero, false
 	}
-	for {
-		n, err := r.Token()
-		if err != nil {
-			return zero, false
-		}
-		switch n := n.(type) {
-		case *xmltree.StartElement:
-			return zero, false
-		case *xmltree.CharData:
-			if n.Data() != "" {
-				return zero, false
-			}
-		case *xmltree.EndElement:
-			return v, true
-		}
+	if !noContent(r) {
+		return zero, false
 	}
+	return v, true
 }
 
 // parseAUnion is the function an Emitter writes for bool.
@@ -5258,11 +5186,10 @@ func appendEscaped(dst []byte, s string, attr bool) []byte {
 // rootContent returns the character content of data's document element, its
 // start tag and the Reader that read data to its end, ok true, when data is a
 // well-formed document whose document element has the expanded name
-// {space}local (cvc-elt clause 1), carries no attribute but
-// xsi:schemaLocation and xsi:noNamespaceSchemaLocation, so neither xsi:nil
-// nor xsi:type (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and holds no
-// element (cvc-type clause 3.1.2); ok is false for any other data.
-func rootContent(data []byte, space, local string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
+// {space}local (cvc-elt clause 1), carries no attribute but those admitted
+// passes over given uses (cvc-elt clauses 3 and 4, cvc-type clause 3.1.1), and
+// holds no element (cvc-type clause 3.1.2); ok is false for any other data.
+func rootContent(data []byte, space, local string, uses ...[2]string) (content []byte, root *xmltree.StartElement, r *xmltree.Reader, ok bool) {
 	r = xmltree.NewReader("", bytes.NewReader(data))
 	inRoot := false
 	for {
@@ -5275,7 +5202,7 @@ func rootContent(data []byte, space, local string) (content []byte, root *xmltre
 		}
 		switch n := n.(type) {
 		case *xmltree.StartElement:
-			if inRoot || !admitted(n, space, local) {
+			if inRoot || !admitted(n, space, local, uses...) {
 				return nil, nil, nil, false
 			}
 			root, inRoot = n, true
@@ -5298,6 +5225,30 @@ func whiteSpaceOnly(data string) bool {
 		}
 	}
 	return true
+}
+
+// noContent reports whether the element whose start tag the Reader r has just
+// read holds no element and no character, white space included, reading r
+// through its end tag: a comment, a processing instruction and an empty CDATA
+// section are none. It is false for any other and where r faults, its caller
+// then reading r no further.
+func noContent(r *xmltree.Reader) bool {
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return false
+		case *xmltree.CharData:
+			if t.Data() != "" {
+				return false
+			}
+		case *xmltree.EndElement:
+			return true
+		}
+	}
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).
