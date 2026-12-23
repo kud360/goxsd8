@@ -465,12 +465,13 @@ func walk(schema *xsd.Schema, types typeNamer) (*emitter, []*DeclineError, error
 // declaration renders against any target's Dir. reaches is the type names its
 // package must declare with it that its code does not name: Nillable for the
 // type of a nillable top-level declaration, whose nilled value it is (topLevel).
-// fields holds, for a struct body declares, a branch struct sealedType declares
-// or an occurrence's struct occurrence declares, its fields in order as
-// claimFields names them, which declFields reads; it is nil for every other
-// declaration. branches holds, for a sealed interface sealedType declares, the
-// names of its branch structs in particle order, which branchesOf reads; it
-// is nil for every other declaration.
+// fields holds, for a struct body declares, a branch struct sealedType or
+// substitutionType declares or an occurrence's struct occurrence declares, its
+// fields in order as claimFields names them, which declFields reads; it is nil
+// for every other declaration. branches holds, for a sealed interface sealedType
+// or substitutionType declares, the names of its branch structs, in particle
+// order or in group order, which declBranches reads; it is nil for every other
+// declaration.
 type declaration struct {
 	name          string
 	before, after string
@@ -2040,17 +2041,20 @@ func (e *emitter) refType(chain []valueNode, value bool, decl xsd.ElementDeclara
 // (nillableType), its names claimed after the type's, unless the type is AnyType or
 // the sum over the declaration's governing types, whose branches wrap their own
 // fields; the interface itself is never wrapped, each declaration's own {nillable}
-// governing its branch. It stores the interface's name in e.substitutions only once
-// every branch is emitted.
+// governing its branch. The interface's declaration records each branch's name, and each
+// branch's declaration its claimed field, as sealedType's do. It stores the interface's
+// name in e.substitutions only once every branch is emitted.
 func (e *emitter) substitutionType(head xsd.ElementDeclaration, members []xsd.ElementDeclaration) (emittedType, error) {
 	if name, ok := e.substitutions[head.Name()]; ok {
 		return emittedType{name: name, sealed: true}, nil
 	}
 	name := e.types.fixed(head.Name().Local, "SubstitutionGroup")
 	marker := "is" + name
+	ifc := len(e.decls)
 	e.decls = append(e.decls, declare(name, e.elementFrom(head).prefixed("the substitution group of "), "", fmt.Sprintf("type %s interface {\n\t%s()\n}\n", name, marker)))
 	for _, member := range members {
 		branch := e.types.extend(name, member.Name().Local)
+		e.decls[ifc].branches = append(e.decls[ifc].branches, branch)
 		td, err := e.declaredType(member)
 		if err != nil {
 			return emittedType{}, err
@@ -2066,8 +2070,10 @@ func (e *emitter) substitutionType(head xsd.ElementDeclaration, members []xsd.El
 		if goshape.Nillable(member) && !sum && !goshape.AnyTypeItself(td) {
 			typ = e.nillableType(typ, td)
 		}
-		fields := []fieldSpec{{local: member.Name().Local, goType: typ.name}}
-		e.decls = append(e.decls, declare(branch, e.elementFrom(member), "", structDecl(branch, fields)+fmt.Sprintf("\nfunc (%s) %s() {}\n", branch, marker)))
+		claimed := claimFields([]fieldSpec{{local: member.Name().Local, goType: typ.name}})
+		d := declare(branch, e.elementFrom(member), "", renderStruct(branch, claimed)+fmt.Sprintf("\nfunc (%s) %s() {}\n", branch, marker))
+		d.fields = claimed
+		e.decls = append(e.decls, d)
 	}
 	e.substitutions[head.Name()] = name
 	return emittedType{name: name, sealed: true}, nil

@@ -20,6 +20,7 @@ const (
 	LengthValues
 	LengthUnparsed
 	LengthNegative
+	UniqueSubstitutionSum
 	UniqueNestedChoiceType
 	UniqueNestedChoice
 	UniqueChoice
@@ -142,7 +143,6 @@ const (
 	UnionUseENTITY
 	TermWildcard
 	TermModelGroup
-	RefSubstitutionSum
 	RefSealed
 	TermGroupRef
 	EmitUnscoped
@@ -221,6 +221,7 @@ var labels = [...]string{
 	LengthValues:                "lengthLimitOf: a {value} other than one lexical",
 	LengthUnparsed:              "lengthLimitOf: a {value} that does not parse as an int",
 	LengthNegative:              "lengthLimitOf: a negative {value}",
+	UniqueSubstitutionSum:       "site: an <element ref> to a substitution sum",
 	UniqueNestedChoiceType:      "site: a nested type's choice content",
 	UniqueNestedChoice:          "site: a content sequence's nested choice",
 	UniqueChoice:                "site: a choice's content",
@@ -343,7 +344,6 @@ var labels = [...]string{
 	UnionUseENTITY:              "useMappingOf: an attribute use of a union of a basic member of role xs:ENTITY",
 	TermWildcard:                "particleDeclaration: an inline wildcard term",
 	TermModelGroup:              "particleDeclaration: an inline model group term",
-	RefSubstitutionSum:          "particleDeclaration: an <element ref> to a substitution sum",
 	RefSealed:                   "particleDeclaration: an <element ref> whose type is a sealed interface",
 	TermGroupRef:                "particleDeclaration: a <group ref> term",
 	EmitUnscoped:                "emittedLeaf: an xs:QName or xs:NOTATION Emitter that is no value.ScopedEmitter",
