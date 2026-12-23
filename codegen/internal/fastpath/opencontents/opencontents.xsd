@@ -1,0 +1,302 @@
+<?xml version="1.0"?>
+<!-- Each element declaration's type has an {open content} (Structures 3.4.1)
+     beside a spliced sequence, or, of allFree and allEnd, a spliced all, named
+     Free for {mode} interleave and End for suffix. otherFree and otherEnd
+     admit ##other, lax, beside (a, b?); skipFree and skipEnd every name, skip,
+     and laxFree and laxEnd every name, lax, beside a?. n, of xs:int, w, of
+     xs:anyType itself, and nid, of xs:ID, are top-level declarations an open
+     content's child may name; shadowed's own w is of xs:int and misfit's own n
+     of xs:boolean. narrowed restricts NB, whose a it drops, and keptEnd
+     extends KB, whose {open content} it inherits. kinds holds a particle of
+     each kind a start case refuses an attribute for, a union's, a type's of
+     empty content, and, whose start cases test no attribute, xs:anyType's and
+     a type's with an {attribute wildcard}; summed one of the head g, its group
+     holding the abstract ga, and chosen a nested choice. runs' a occurs 2..3,
+     trail's without bound ahead of b, wide's at most 16 times and wider's 17,
+     and late's b without bound behind a. defined and sibling bar names by
+     keyword (3.10.1 {disallowed names}). named's local element openContent
+     takes the field name OpenContent. nest and nestEnd hold t, whose type has
+     the {open content}, and deep holds it a level below. strictFree's is
+     strict. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:o="urn:opens"
+           targetNamespace="urn:opens" elementFormDefault="qualified">
+  <xs:element name="n" type="xs:int"/>
+  <xs:element name="w"/>
+  <xs:element name="nid" type="xs:ID"/>
+  <xs:element name="g" type="xs:int"/>
+  <xs:element name="gm" type="xs:int" substitutionGroup="o:g"/>
+  <xs:element name="ga" type="xs:int" substitutionGroup="o:g" abstract="true"/>
+  <xs:element name="otherFree">
+    <xs:complexType>
+      <xs:openContent><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="otherEnd">
+    <xs:complexType>
+      <xs:openContent mode="suffix"><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="skipFree">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="skipEnd">
+    <xs:complexType>
+      <xs:openContent mode="suffix"><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="laxFree">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="lax"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="laxEnd">
+    <xs:complexType>
+      <xs:openContent mode="suffix"><xs:any processContents="lax"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="strictFree">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="strict"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="misfit">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="lax"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="n" type="xs:boolean" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="shadowed">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="lax"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="w" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="NB">
+    <xs:openContent><xs:any processContents="lax"/></xs:openContent>
+    <xs:sequence>
+      <xs:element name="a" type="xs:int" minOccurs="0"/>
+      <xs:element name="b" type="xs:int" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="narrowed">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:restriction base="o:NB">
+          <xs:openContent><xs:any processContents="lax"/></xs:openContent>
+          <xs:sequence>
+            <xs:element name="b" type="xs:int" minOccurs="0"/>
+          </xs:sequence>
+        </xs:restriction>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="KB">
+    <xs:openContent mode="suffix"><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+    <xs:sequence>
+      <xs:element name="a" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="keptEnd">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:extension base="o:KB">
+          <xs:sequence>
+            <xs:element name="b" type="xs:int"/>
+          </xs:sequence>
+        </xs:extension>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="kinds">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="u" minOccurs="0">
+          <xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>
+        </xs:element>
+        <xs:element name="e" minOccurs="0"><xs:complexType/></xs:element>
+        <xs:element name="r" minOccurs="0"/>
+        <xs:element name="f" minOccurs="0">
+          <xs:complexType><xs:anyAttribute processContents="skip"/></xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="summed">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element ref="o:g" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="chosen">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+        <xs:choice>
+          <xs:element name="c" type="xs:int"/>
+          <xs:element name="d" type="xs:int" maxOccurs="2"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="runs">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="2" maxOccurs="3"/>
+        <xs:element name="b" type="xs:int" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="trail">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" maxOccurs="unbounded"/>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="late">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:int" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wide">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="16"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wider">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0" maxOccurs="17"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="defined">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip" notQName="##defined"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="sibling">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip" notQName="##definedSibling"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="named">
+    <xs:complexType>
+      <xs:openContent mode="suffix"><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="openContent" type="xs:int"/>
+      </xs:sequence>
+      <xs:attribute name="k" type="xs:int"/>
+      <xs:anyAttribute processContents="skip"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="allFree">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="allEnd">
+    <xs:complexType>
+      <xs:openContent mode="suffix"><xs:any processContents="skip"/></xs:openContent>
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Free">
+    <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+    <xs:sequence>
+      <xs:element name="a" type="xs:int" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="nest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" type="o:Free" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="deep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="t" type="o:Free"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nestEnd">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t">
+          <xs:complexType>
+            <xs:openContent mode="suffix"><xs:any namespace="##other" processContents="lax"/></xs:openContent>
+            <xs:sequence>
+              <xs:element name="a" type="xs:int"/>
+              <xs:element name="b" type="xs:int" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
