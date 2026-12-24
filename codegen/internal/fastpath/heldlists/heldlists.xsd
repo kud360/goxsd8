@@ -1,0 +1,409 @@
+<?xml version="1.0"?>
+<!-- Each element from kids on but day and oneDay holds a list in a field: a
+     child, an attribute use, simple content or the match of an {attribute
+     wildcard}. kids has a child of a list of xs:int required, optional and
+     repeated, and uses such a use required and optional; refs and reps reach
+     nums, a list of xs:int, and days, one of xs:date, by <element ref>,
+     required, optional and repeated; dates has children, uses and simple
+     content of a list of xs:date and a ref to days; outer's child n, of the
+     nested type N, has a child and a use that are lists; pick, picks and mix
+     are choices with list alternatives, at the root, in the nested type of n
+     and repeated; text and textual hold simple content that is a list, at the
+     root and nested. facets' children carry a pattern, a maxLength, an
+     enumeration, all three kinds and an item type with a facet of its own, and
+     its uses a maxLength and xs:NMTOKENS' minLength; same's a and b, and its
+     use a, are of one list type and c is of another whose enumeration alone
+     differs; members has one use per Go type of item an enumeration compares
+     by a stage of its own, and structs has children that are lists of
+     xs:duration, xs:dateTimeStamp and xs:precisionDecimal. nil's children are
+     nillable, and nilled is, over simple content; defaults' uses have a
+     default; names and named hold lists of xs:QName, ents and ent of
+     xs:ENTITY, and idAll, idSome, idDefault and idNil of xs:ID and of
+     xs:IDREF; wild and nestedWild have an {attribute wildcard} whose declared
+     matches are the global attributes, of which years' type is over a datatype
+     struct no field has. keyed is under a key whose field selects its one list
+     child; all's content is an all; group's is a ref to day, the head of a
+     substitution group of lists of xs:date; held's sequence and flat's, which
+     "# Particles" flattens, occur more than once; and open's has an {open
+     content}. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:h="urn:heldlists"
+           targetNamespace="urn:heldlists" elementFormDefault="qualified">
+  <xs:simpleType name="Ints"><xs:list itemType="xs:int"/></xs:simpleType>
+  <xs:simpleType name="Dates"><xs:list itemType="xs:date"/></xs:simpleType>
+  <xs:simpleType name="Names"><xs:list itemType="xs:QName"/></xs:simpleType>
+  <xs:simpleType name="Ids"><xs:list itemType="xs:ID"/></xs:simpleType>
+  <xs:simpleType name="Small">
+    <xs:restriction base="xs:int"><xs:maxInclusive value="9"/></xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="nums" type="h:Ints"/>
+  <xs:element name="days" type="h:Dates"/>
+
+  <xs:element name="kids">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="h:Ints"/>
+        <xs:element name="b" type="h:Ints" minOccurs="0"/>
+        <xs:element name="c" type="h:Ints" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="uses">
+    <xs:complexType>
+      <xs:attribute name="r" type="h:Ints" use="required"/>
+      <xs:attribute name="o" type="h:Ints"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="refs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="h:nums"/>
+        <xs:element ref="h:days" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="reps">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="h:nums" minOccurs="0"/>
+        <xs:element ref="h:days" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Dated">
+    <xs:simpleContent>
+      <xs:extension base="h:Dates">
+        <xs:attribute name="r" type="h:Dates" use="required"/>
+        <xs:attribute name="o" type="h:Dates"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:element name="dates">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="h:Dates"/>
+        <xs:element name="b" type="h:Dates" minOccurs="0"/>
+        <xs:element name="c" type="h:Dates" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="n" type="h:Dated" minOccurs="0"/>
+        <xs:element ref="h:days" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="N">
+    <xs:sequence><xs:element name="c" type="h:Ints" maxOccurs="2"/></xs:sequence>
+    <xs:attribute name="k" type="h:Ints"/>
+  </xs:complexType>
+  <xs:element name="outer">
+    <xs:complexType>
+      <xs:sequence><xs:element name="n" type="h:N"/></xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="pick">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="a" type="h:Ints"/>
+        <xs:element name="b" type="h:Dates"/>
+        <xs:element name="c" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Picked">
+    <xs:choice>
+      <xs:element name="a" type="h:Ints"/>
+      <xs:element name="b" type="h:Dates" maxOccurs="unbounded"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="picks">
+    <xs:complexType>
+      <xs:sequence><xs:element name="n" type="h:Picked"/></xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="mix">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="a" type="h:Ints"/>
+        <xs:element name="b" type="h:Dates"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Text">
+    <xs:simpleContent>
+      <xs:extension base="h:Ints"><xs:attribute name="k" type="h:Ints"/></xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:element name="text" type="h:Text"/>
+  <xs:element name="textual">
+    <xs:complexType>
+      <xs:sequence><xs:element name="n" type="h:Text" maxOccurs="unbounded"/></xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="facets">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="p" minOccurs="0">
+          <xs:simpleType>
+            <xs:restriction base="h:Ints"><xs:pattern value="[0-9]( [0-9])*"/></xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+        <xs:element name="l" minOccurs="0">
+          <xs:simpleType>
+            <xs:restriction base="h:Ints"><xs:maxLength value="2"/></xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+        <xs:element name="e" minOccurs="0">
+          <xs:simpleType>
+            <xs:restriction base="h:Ints">
+              <xs:enumeration value="1 2"/>
+              <xs:enumeration value=""/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+        <xs:element name="s" minOccurs="0">
+          <xs:simpleType>
+            <xs:restriction base="h:Ints">
+              <xs:minLength value="2"/>
+              <xs:pattern value="[0-9 ]*"/>
+              <xs:enumeration value="1 2"/>
+              <xs:enumeration value="3"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+        <xs:element name="i" minOccurs="0">
+          <xs:simpleType><xs:list itemType="h:Small"/></xs:simpleType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="l">
+        <xs:simpleType>
+          <xs:restriction base="h:Ints"><xs:maxLength value="2"/></xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="t" type="xs:NMTOKENS"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:simpleType name="OneTwo">
+    <xs:restriction base="h:Ints">
+      <xs:pattern value="[0-9 ]*"/>
+      <xs:enumeration value="1 2"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="same">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="h:OneTwo"/>
+        <xs:element name="b" type="h:OneTwo"/>
+        <xs:element name="c" minOccurs="0">
+          <xs:simpleType>
+            <xs:restriction base="h:Ints">
+              <xs:pattern value="[0-9 ]*"/>
+              <xs:enumeration value="3 4"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="a" type="h:OneTwo"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:simpleType name="Strings"><xs:list itemType="xs:NCName"/></xs:simpleType>
+  <xs:simpleType name="Hexes"><xs:list itemType="xs:hexBinary"/></xs:simpleType>
+  <xs:simpleType name="Doubles"><xs:list itemType="xs:double"/></xs:simpleType>
+  <xs:simpleType name="Integers"><xs:list itemType="xs:integer"/></xs:simpleType>
+  <xs:simpleType name="Decimals"><xs:list itemType="xs:decimal"/></xs:simpleType>
+  <xs:simpleType name="Durations"><xs:list itemType="xs:duration"/></xs:simpleType>
+  <xs:element name="members">
+    <xs:complexType>
+      <xs:attribute name="string">
+        <xs:simpleType><xs:restriction base="h:Strings"><xs:enumeration value="a b"/></xs:restriction></xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="hex">
+        <xs:simpleType><xs:restriction base="h:Hexes"><xs:enumeration value="0a ff"/></xs:restriction></xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="double">
+        <xs:simpleType><xs:restriction base="h:Doubles"><xs:enumeration value="1 2.5"/></xs:restriction></xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="integer">
+        <xs:simpleType><xs:restriction base="h:Integers"><xs:enumeration value="1 2"/></xs:restriction></xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="decimal">
+        <xs:simpleType><xs:restriction base="h:Decimals"><xs:enumeration value="1.5 2"/></xs:restriction></xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="duration">
+        <xs:simpleType><xs:restriction base="h:Durations"><xs:enumeration value="P1Y PT1H"/></xs:restriction></xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="date">
+        <xs:simpleType><xs:restriction base="h:Dates"><xs:enumeration value="2020-01-01Z 2020-01-02"/></xs:restriction></xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="name">
+        <xs:simpleType><xs:restriction base="h:Names"><xs:enumeration value="h:a xs:b"/></xs:restriction></xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="structs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="duration" type="h:Durations" minOccurs="0"/>
+        <xs:element name="stamp" minOccurs="0" maxOccurs="unbounded">
+          <xs:simpleType><xs:list itemType="xs:dateTimeStamp"/></xs:simpleType>
+        </xs:element>
+        <xs:element name="number" minOccurs="0">
+          <xs:simpleType><xs:list itemType="xs:precisionDecimal"/></xs:simpleType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="nil">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="c" type="h:Ints" nillable="true"/>
+        <xs:element name="d" type="h:Dates" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="q" type="h:Names" nillable="true" minOccurs="0"/>
+        <xs:element name="e" type="xs:ENTITIES" nillable="true" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nilled" type="h:Text" nillable="true"/>
+  <xs:element name="defaults">
+    <xs:complexType>
+      <xs:attribute name="d" type="h:Ints" default="1  2"/>
+      <xs:attribute name="e" type="h:Ints" default=""/>
+      <xs:attribute name="t" type="h:Dates" default="2020-01-01"/>
+      <xs:attribute name="n" type="xs:ENTITIES" default="a b"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="Named">
+    <xs:simpleContent>
+      <xs:extension base="h:Names"><xs:attribute name="k" type="h:Names"/></xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:element name="names">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="h:Names" maxOccurs="2"/>
+        <xs:element name="n" type="h:Named" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="k" type="h:Names"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="named" type="h:Named"/>
+  <xs:complexType name="Ent">
+    <xs:simpleContent>
+      <xs:extension base="xs:ENTITIES"><xs:attribute name="k" type="xs:ENTITIES"/></xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:element name="ents">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:ENTITIES" minOccurs="0" maxOccurs="2"/>
+        <xs:element name="n" type="h:Ent" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="k" type="xs:ENTITIES"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ent" type="h:Ent"/>
+
+  <xs:element name="idAll">
+    <xs:complexType>
+      <xs:attribute name="i" type="h:Ids" use="required"/>
+      <xs:attribute name="r" type="xs:IDREFS" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="idSome">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="j" type="h:Ids" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="s" type="xs:IDREFS" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="i" type="h:Ids"/>
+      <xs:attribute name="r" type="xs:IDREFS"/>
+      <xs:attribute name="one" type="xs:ID"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="idDefault">
+    <xs:complexType>
+      <xs:attribute name="i" type="h:Ids" default="a b"/>
+      <xs:attribute name="r" type="xs:IDREFS" default="b a"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="idNil" nillable="true">
+    <xs:complexType>
+      <xs:sequence><xs:element name="s" type="xs:IDREFS" minOccurs="0"/></xs:sequence>
+      <xs:attribute name="i" type="h:Ids"/>
+      <xs:attribute name="r" type="xs:IDREFS"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:attribute name="ints" type="h:Ints"/>
+  <xs:attribute name="years"><xs:simpleType><xs:list itemType="xs:gYear"/></xs:simpleType></xs:attribute>
+  <xs:attribute name="ids" type="h:Ids"/>
+  <xs:attribute name="refs" type="xs:IDREFS"/>
+  <xs:attribute name="ents" type="xs:ENTITIES"/>
+  <xs:attribute name="names" type="h:Names"/>
+  <xs:attribute name="fixed" type="h:Ints" fixed="1 2"/>
+  <xs:element name="wild">
+    <xs:complexType>
+      <xs:attribute name="i" type="xs:ID"/>
+      <xs:attribute name="r" type="xs:IDREFS"/>
+      <xs:anyAttribute/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nestedWild">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n">
+          <xs:complexType><xs:anyAttribute/></xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="keyed">
+    <xs:complexType>
+      <xs:sequence><xs:element name="c" type="h:Ints" minOccurs="0"/></xs:sequence>
+    </xs:complexType>
+    <xs:key name="k"><xs:selector xpath="."/><xs:field xpath="h:c"/></xs:key>
+  </xs:element>
+  <xs:element name="all">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="a" type="h:Ints" minOccurs="0"/>
+        <xs:element name="b" type="h:Dates" maxOccurs="unbounded"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="day" type="h:Dates"/>
+  <xs:element name="oneDay" substitutionGroup="h:day">
+    <xs:simpleType><xs:restriction base="h:Dates"><xs:length value="1"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="group">
+    <xs:complexType>
+      <xs:sequence><xs:element ref="h:day" maxOccurs="unbounded"/></xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="a" type="h:Ints"/>
+        <xs:element name="b" type="h:Dates" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="flat">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="a" type="h:Ints" minOccurs="0"/>
+        <xs:element name="b" type="h:Dates" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="open">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence><xs:element name="a" type="h:Ints" minOccurs="0"/></xs:sequence>
+      <xs:attribute name="r" type="xs:IDREFS"/>
+      <xs:attribute name="i" type="h:Ids"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

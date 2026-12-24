@@ -408,9 +408,9 @@ func DecodeWild(data []byte) (Wild, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLaxWild(data []byte) (LaxWild, error) {
 	var zero, v LaxWild
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
@@ -524,9 +524,9 @@ func DecodeLaxWild(data []byte) (LaxWild, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLaxNest(data []byte) (LaxNest, error) {
 	var zero, v LaxNest
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
@@ -627,9 +627,9 @@ func DecodeLaxNest(data []byte) (LaxNest, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStrictNest(data []byte) (StrictNest, error) {
 	var zero, v StrictNest
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
@@ -732,9 +732,9 @@ func DecodeLaxHeld(data []byte) (LaxHeld, error) {
 	var zero, v LaxHeld
 	// occurrence is the occurrence of the content sequence the children fill.
 	var occurrence LaxHeldSequence
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
