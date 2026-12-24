@@ -110,6 +110,61 @@
   <xs:element name="rf">
     <xs:complexType><xs:sequence><xs:element ref="r"/><xs:element ref="d" minOccurs="0" maxOccurs="unbounded"/><xs:element ref="ad" minOccurs="0"/></xs:sequence></xs:complexType>
   </xs:element>
+  <!-- Children of a choice's model group alternative, inline and by <group ref>:
+       alt's and altr's alternatives are one, alts repeats its choice and altp
+       holds it in a sequence. -->
+  <xs:group name="BC">
+    <xs:sequence><xs:element name="b" type="xs:string" default="x"/><xs:element name="c" type="xs:int" fixed="1"/></xs:sequence>
+  </xs:group>
+  <xs:element name="alt">
+    <xs:complexType><xs:choice>
+      <xs:element name="a" type="xs:int" default="7"/>
+      <xs:sequence><xs:element name="b" type="xs:string" default="x"/><xs:element name="c" type="xs:int" fixed="1"/></xs:sequence>
+    </xs:choice></xs:complexType>
+  </xs:element>
+  <xs:element name="altr">
+    <xs:complexType><xs:choice><xs:element name="a" type="xs:int" default="7"/><xs:group ref="BC"/></xs:choice></xs:complexType>
+  </xs:element>
+  <xs:element name="alts">
+    <xs:complexType><xs:choice maxOccurs="unbounded">
+      <xs:element name="a" type="xs:int" fixed="1"/>
+      <xs:sequence><xs:element name="b" type="xs:string" default="x" minOccurs="0"/><xs:element name="c" type="xs:int" fixed="1"/><xs:element name="d" type="xs:int" default="3" minOccurs="0" maxOccurs="2"/></xs:sequence>
+    </xs:choice></xs:complexType>
+  </xs:element>
+  <xs:element name="altp">
+    <xs:complexType><xs:sequence>
+      <xs:choice><xs:element name="a" type="xs:int" default="7"/><xs:group ref="BC"/></xs:choice>
+      <xs:element name="d" type="xs:int" fixed="3" minOccurs="0"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+  <!-- One particle of each other kind such an alternative may hold, two of them
+       below a choice of its own. -->
+  <xs:element name="altk">
+    <xs:complexType><xs:choice>
+      <xs:element name="a" type="xs:int"/>
+      <xs:sequence>
+        <xs:element name="u" default="true" minOccurs="0"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element>
+        <xs:element name="q" type="Sh" default="4" minOccurs="0"/>
+        <xs:element name="t" type="Sh" fixed="5" minOccurs="0"/>
+        <xs:element name="n" type="xs:int" nillable="true" default="7" minOccurs="0"/>
+        <xs:element name="nk" nillable="true" default="true" minOccurs="0"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element>
+        <xs:element name="nq" type="Sh" nillable="true" default="6" minOccurs="0"/>
+        <xs:element name="any" default="abc" minOccurs="0"/>
+        <xs:element name="e" type="xs:ENTITY" default="none" minOccurs="0"/>
+        <xs:element ref="head" minOccurs="0"/>
+        <xs:choice><xs:element name="v" type="xs:int" default="8"/><xs:element name="w" type="xs:string" fixed="z"/></xs:choice>
+      </xs:sequence>
+    </xs:choice></xs:complexType>
+  </xs:element>
+  <!-- A nested type of such a choice, at the second level, and one beside a lax
+       wildcard. -->
+  <xs:complexType name="Pick"><xs:choice><xs:element name="a" type="xs:int" default="7"/><xs:group ref="BC"/></xs:choice></xs:complexType>
+  <xs:element name="altn">
+    <xs:complexType><xs:sequence><xs:element name="h"><xs:complexType><xs:sequence><xs:element name="pick" type="Pick"/></xs:sequence></xs:complexType></xs:element></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="altw">
+    <xs:complexType><xs:choice><xs:any processContents="lax"/><xs:group ref="BC"/></xs:choice></xs:complexType>
+  </xs:element>
   <!-- A substitution group whose head and members have {value constraint}s of
        their own, but for sn's, which has none. -->
   <xs:element name="head" type="xs:int" default="1"/>

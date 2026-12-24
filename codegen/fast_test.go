@@ -1759,8 +1759,9 @@ func TestFastSpecialBackends(t *testing.T) {
 // wildcard, which is no alternative; cad's a sequence of c and d beside d, which declines where the sequence's names
 // are ahead of the next alternative's, cat's one of c, d and c beside d, and cai's the same beside e, which declines
 // where a particle's are ahead of the next one's of its own sequence alone; cas's two choices of two elements each
-// beside an element choice, whose three branch structs each have one field Choice; and cau's under a unique over its
-// sequence's d.
+// beside an element choice, whose three branch structs each have one field Choice; cau's under a unique over its
+// sequence's d; and caq's, cav's, by <group ref>, and cay's a sequence whose second particle has a {value constraint}
+// of its Condition, a default one over xs:QName and a fixed one over a union and over xs:anyType itself.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -2105,6 +2106,10 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="cai"><xs:complexType><xs:choice><xs:sequence><xs:element name="c" type="xs:boolean"/><xs:element name="d" type="xs:boolean"/><xs:element name="c" type="xs:boolean"/></xs:sequence><xs:element name="e" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
   <xs:element name="cas"><xs:complexType><xs:choice><xs:choice><xs:element name="c" type="xs:boolean"/><xs:element name="d" type="xs:boolean"/></xs:choice><xs:choice><xs:element name="e" type="xs:boolean"/><xs:element name="f" type="xs:boolean"/></xs:choice><xs:element name="choice" type="xs:boolean"/></xs:choice></xs:complexType></xs:element>
   <xs:element name="cau"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:boolean"/></xs:sequence></xs:choice></xs:complexType><xs:unique name="ucau"><xs:selector xpath="d"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="caq"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="d" type="xs:boolean"/><xs:element name="e" type="xs:QName" default="xs:int"/></xs:sequence></xs:choice></xs:complexType></xs:element>
+  <xs:group name="GV"><xs:sequence><xs:element name="d" type="xs:boolean"/><xs:element name="e" fixed="1"><xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType></xs:element></xs:sequence></xs:group>
+  <xs:element name="cav"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:group ref="GV"/></xs:choice></xs:complexType></xs:element>
+  <xs:element name="cay"><xs:complexType><xs:choice><xs:element name="c" type="xs:boolean"/><xs:sequence><xs:element name="d" type="xs:boolean"/><xs:element name="e" fixed="a"/></xs:sequence></xs:choice></xs:complexType></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -2359,6 +2364,9 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "cai"}, Condition: fastdecline.ParticleDuplicateName},
 		{Element: xsd.QName{Local: "cas"}, Condition: fastdecline.ChoiceSharedBranch},
 		{Element: xsd.QName{Local: "cau"}, Condition: fastdecline.UniqueChoice},
+		{Element: xsd.QName{Local: "caq"}, Condition: fastdecline.ConstraintScoped},
+		{Element: xsd.QName{Local: "cav"}, Condition: fastdecline.ConstraintFixedUnion},
+		{Element: xsd.QName{Local: "cay"}, Condition: fastdecline.ConstraintFixedAnyType},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)

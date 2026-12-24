@@ -391,6 +391,99 @@ var (
 	}
 )
 
+// The particles of a choice's model group alternative, whose {value constraint}s
+// a decode function of the choice, not of a sequence, supplies and tests.
+var (
+	// altRows are alt's, altr's and, each inside h and pick, altn's: a choice of a,
+	// xs:int default 7, and (b, c), b of xs:string default x and c of xs:int fixed 1.
+	altRows = []row{
+		{``, `<a/>`, ""},
+		{``, `<a>8</a>`, ""},
+		// Unequal where b is supplied nothing and undecided where c is.
+		{``, `<b/><c/>`, ""},
+		// Held as " ", where white space alone taken as empty holds the default.
+		{``, `<b> </b><c>01</c>`, ""},
+		{``, `<b>y</b><c><!--c--></c>`, ""},
+		// Decided where white space alone is empty.
+		{``, `<a> </a>`, "cvc-type"},
+		{``, `<b/><c> </c>`, "cvc-type"},
+		// Decided where the fixed value is not tested.
+		{``, `<b/><c>2</c>`, "cvc-elt"},
+		{``, `<b/>`, "cvc-complex-content"},
+		{``, `<c/>`, "cvc-complex-content"},
+		{``, ``, "cvc-complex-content"},
+	}
+	// altsRows are alts', a repeated choice of a, xs:int fixed 1, and (b?, c,
+	// d{0,2}), b and c alt's and d of xs:int default 3.
+	altsRows = []row{
+		{``, `<a/><b/><c/><d/><d>4</d><a>01</a>`, ""},
+		// The second item holds no b and no d, the first's variable's values.
+		{``, `<b/><c/><d/><c/>`, ""},
+		{``, `<b/><c/><a>2</a>`, "cvc-elt"},
+		{``, `<c/><c>2</c>`, "cvc-elt"},
+		{``, `<c/><d> </d>`, "cvc-type"},
+		{``, `<b/><a/>`, "cvc-complex-content"},
+	}
+	// altpRows are altp's, a sequence of altr's choice and d?, xs:int fixed 3.
+	altpRows = []row{
+		{``, `<b/><c/><d/>`, ""},
+		{``, `<a/><d>03</d>`, ""},
+		{``, `<b> </b><c>1</c>`, ""},
+		{``, `<b/><c>2</c>`, "cvc-elt"},
+		{``, `<b/><c> </c><d/>`, "cvc-type"},
+		{``, `<b/><c/><d>4</d>`, "cvc-elt"},
+	}
+	// altkRows are altk's, a or a sequence of an optional u, of a union default
+	// true, q and t, of Sh default 4 and fixed 5, n, nk and nq, nillable, of xs:int
+	// default 7, a union default true and Sh default 6, any, of xs:anyType itself
+	// default abc, e, xs:ENTITY default none, and an <element ref> to sg's head,
+	// and then a choice of v, xs:int default 8, and w, xs:string fixed z.
+	altkRows = []row{
+		{``, `<v/>`, ""},
+		{``, `<w/>`, ""},
+		{``, `<u/><q k="1"/><t/><n/><nk/><nq k="2"/><any/><e>pic</e><head/><w>z</w>`, ""},
+		{``, `<u>0</u><q>9</q><t>05</t><n>8</n><nk>1</nk><nq>3</nq><any>q</any><sm/><v>9</v>`, ""},
+		// Undecided where the value is supplied ahead of the test of nilled.
+		{``, `<n xsi:nil="true"/><nk xsi:nil="true"/><nq xsi:nil="true" k="2"/><v/>`, ""},
+		{``, `<n xsi:nil="false"/><nk xsi:nil="0"/><nq xsi:nil="false"/><sf/><v/>`, ""},
+		{``, `<n xsi:nil="true"> </n><v/>`, "cvc-elt"},
+		{``, `<u> </u><v/>`, "cvc-type"},
+		{``, `<q> </q><v/>`, "cvc-complex-type"},
+		{``, `<t>4</t><v/>`, "cvc-elt"},
+		{``, `<n> </n><v/>`, "cvc-type"},
+		{``, `<nk> </nk><v/>`, "cvc-type"},
+		{``, `<nq> </nq><v/>`, "cvc-complex-type"},
+		{``, `<e/><v/>`, "cvc-type"},
+		{``, `<sf>1</sf><v/>`, "cvc-elt"},
+		{``, `<v> </v>`, "cvc-type"},
+		{``, `<w> </w>`, "cvc-elt"},
+	}
+	// altwRows are altw's, a child of any name, lax, or alt's b and c, and altwHeld
+	// those decided where no wildcard's match reads a {value constraint}.
+	altwRows = []row{
+		{``, `<b/><c/>`, ""},
+		{``, `<plain>4</plain>`, ""},
+		// The wildcard's, which no declaration governs.
+		{``, `<c>2</c>`, ""},
+		{``, `<b/><c>2</c>`, "cvc-elt"},
+		{``, `<b/>`, "cvc-complex-content"},
+		{``, `<r>2</r>`, "cvc-elt"},
+	}
+	altwHeld = []row{
+		{``, `<r>1</r>`, ""},
+		{``, `<ad>q</ad>`, ""},
+	}
+)
+
+// within is rows, each one's content inside before and after.
+func within(before string, rows []row, after string) []row {
+	inside := slices.Clone(rows)
+	for i, r := range inside {
+		inside[i].content = before + r.content + after
+	}
+	return inside
+}
+
 // The rows of a supplied value in the document's other checks.
 var (
 	// idsRows are ids', an xs:ID default a and an xs:IDREF, and refsRows refs', an
@@ -562,6 +655,9 @@ func (e entry) holding(held []row) entry {
 // arms are the arms of PrecisionDecimal.
 var arms = codec.WithPrecisionDecimalArms[PrecisionDecimalValue](PrecisionDecimalValueNumerical{}, PrecisionDecimalValuePositiveInfinity{}, PrecisionDecimalValueNegativeInfinity{}, PrecisionDecimalValueNotANumber{})
 
+// sums are the branches of the substitution group of head.
+var sums = codec.WithBranches[HeadSubstitutionGroup](HeadSubstitutionGroupHead{}, HeadSubstitutionGroupSm{}, HeadSubstitutionGroupSf{}, HeadSubstitutionGroupSn{})
+
 // armsOf is the arms of the Nillable of T and A.
 func armsOf[T, A any]() codec.Option {
 	return codec.WithBranches[Nillable[T, A]](Nilled[T, A]{}, Content[T, A]{})
@@ -615,11 +711,18 @@ var entries = []entry{
 	entryOf("hl", DecodeHl, hlRows),
 	entryOf("al", DecodeAl, alRows),
 	entryOf("rf", DecodeRf, rfRows),
+	entryOf("alt", DecodeAlt, altRows, codec.WithBranches[Alt](AltA{}, AltSequence{})),
+	entryOf("altr", DecodeAltr, altRows, codec.WithBranches[Altr](AltrA{}, AltrSequence{})),
+	entryOf("alts", DecodeAlts, altsRows, codec.WithBranches[AltsChoice](AltsChoiceA{}, AltsChoiceSequence{})),
+	entryOf("altp", DecodeAltp, altpRows, codec.WithBranches[AltpChoice](AltpChoiceA{}, AltpChoiceSequence{})),
+	entryOf("altk", DecodeAltk, altkRows, codec.WithBranches[Altk](AltkA{}, AltkSequence{}), codec.WithBranches[AltkChoice](AltkChoiceV{}, AltkChoiceW{}), codec.WithBranches[AltkUUnion](AltkUUnionInt(0), AltkUUnionBoolean(false)), codec.WithBranches[NkUnion](NkUnionInt(0), NkUnionBoolean(false)), armsOf[int32, struct{}](), armsOf[NkUnion, struct{}](), armsOf[Sh, ShAttributes](), sums),
+	entryOf("altn", DecodeAltn, within(`<h><pick>`, altRows, `</pick></h>`), codec.WithBranches[Pick](PickA{}, PickSequence{})),
+	entryOf("altw", DecodeAltw, altwRows, codec.WithBranches[Altw](AltwAny{}, AltwSequence{})).holding(altwHeld),
 	entryOf("head", DecodeHead, dRows),
 	entryOf("sm", DecodeSm, dRows),
 	entryOf("sf", DecodeSf, []row{{``, ``, ""}, {``, `03`, ""}, {``, `1`, "cvc-elt"}}),
 	entryOf("sn", DecodeSn, []row{{``, `1`, ""}, {``, ``, "cvc-type"}}),
-	entryOf("sg", DecodeSg, sgRows, codec.WithBranches[HeadSubstitutionGroup](HeadSubstitutionGroupHead{}, HeadSubstitutionGroupSm{}, HeadSubstitutionGroupSf{}, HeadSubstitutionGroupSn{})),
+	entryOf("sg", DecodeSg, sgRows, sums),
 	entryOf("ids", DecodeIds, idsRows),
 	entryOf("refs", DecodeRefs, refsRows),
 	entryOf("ents", DecodeEnts, entsRows),
@@ -685,6 +788,9 @@ func TestSupplied(t *testing.T) {
 		{"two", `<q/><t/>`, anyOf(DecodeTwo), Two{Q: &Sh{Value: 4}, T: &Sh{Value: 5}}},
 		{"m", `<i/><n><j/></n>`, anyOf(DecodeM), M{I: 1, N: In{J: 3}}},
 		{"kk", `<m/>`, anyOf(DecodeKk), Kk{M: number(5)}},
+		{"alt", `<b/><c/>`, anyOf(DecodeAlt), AltSequence{B: "x", C: 1}},
+		{"altr", `<b> </b><c/>`, anyOf(DecodeAltr), AltrSequence{B: " ", C: 1}},
+		{"altk", `<n/><v/>`, anyOf(DecodeAltk), AltkSequence{N: Content[int32, struct{}]{Content: 7}, Choice: AltkChoiceV{V: 8}}},
 	} {
 		got, err := tc.decode(document(tc.local, row{content: tc.content}))
 		if err != nil || !reflect.DeepEqual(got, tc.want) {
