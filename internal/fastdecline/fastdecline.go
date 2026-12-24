@@ -79,6 +79,11 @@ const (
 	UnionEnumUnparsed
 	UnionEnumCanonicalRefused
 	UnionEnumForm
+	FixedNoStage
+	FixedUndecided
+	FixedInvalid
+	FixedNoMapping
+	FixedUnparsed
 	EnumNoMapping
 	EnumNoCanonical
 	EnumItemUndecided
@@ -290,6 +295,11 @@ var labels = [...]string{
 	UnionEnumUnparsed:           "unionEnumerationOf: a member its primitive's mapping refuses",
 	UnionEnumCanonicalRefused:   "unionEnumerationOf: a member Canonical refuses",
 	UnionEnumForm:               "unionEnumerationOf: a form a variant's enumeration stage does not admit",
+	FixedNoStage:                "fixedChain: a fixed {value constraint} over xs:boolean, xs:dayTimeDuration, xs:yearMonthDuration, xs:precisionDecimal or a special type",
+	FixedUndecided:              "fixedChain: a fixed {value} whose validity is undecided",
+	FixedInvalid:                "fixedChain: a fixed {value} not Datatype Valid",
+	FixedNoMapping:              "fixedChain: no governing mapping",
+	FixedUnparsed:               "fixedChain: a fixed {value} the mapping refuses",
 	EnumNoMapping:               "enumStageOf: no governing mapping of the item",
 	EnumNoCanonical:             "enumStageOf: an item mapping with no Canonical",
 	EnumItemUndecided:           "enumStageOf: a member's item whose validity is undecided",

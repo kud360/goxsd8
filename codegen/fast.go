@@ -3421,8 +3421,8 @@ type stringStage interface {
 	// error charging the rule of what it tests where v fails it, and the
 	// import paths test uses.
 	stringStage() (test string, imports []string)
-	// facet names the kind of facet the stage tests, fixedKind for a
-	// fixedValue's, as a doc comment names it.
+	// facet names the kind of facet the stage tests, or, of a fixedValue's,
+	// its owner's fixedKind, as a doc comment names it.
 	facet() string
 }
 
@@ -3444,8 +3444,9 @@ func (l characterLimit) stringStage() (test string, imports []string) {
 // comparands is the canonical forms an enumeration stage, an enumeration, a
 // stringEnumeration, a mappedEnumeration or an instantEnumeration, compares a
 // value with, and what they are, which that stage's error and doc comments
-// state: facetMembers or a fixedValue. cvc-enumeration-valid and cvc-attribute
-// clause 4 make the one comparison, "equal or identical".
+// state: facetMembers or a fixedValue. cvc-enumeration-valid, cvc-attribute
+// clause 4 and cvc-elt clause 5.2.2.2.2 make the one comparison, "equal or
+// identical".
 type comparands interface {
 	// forms returns the canonical forms, in order.
 	forms() []string
@@ -3477,30 +3478,61 @@ func (facetMembers) holds(of string) string {
 	return "the {value} of an enumeration facet" + of + ", each member's canonical form"
 }
 
-// fixedValue is the {value} of the fixed {value constraint} of an attribute
-// declaration (cvc-attribute clause 4), as fixedChain folds it. A stage of it
-// follows every other stage of its chain and names nothing of the type's own,
-// so a chain can hold it after an enumeration of its type's and no function
-// rendered for one is another's.
-type fixedValue string
+// constraintOwner is the component whose fixed {value constraint} a stage holds
+// a value to, by the rule that reads it.
+type constraintOwner uint8
 
-func (v fixedValue) forms() []string { return []string{string(v)} }
+const (
+	// declarationOwner is an attribute declaration (cvc-attribute clause 4).
+	declarationOwner constraintOwner = iota + 1
+	// elementOwner is an element declaration (cvc-elt clause 5.2.2.2.2).
+	elementOwner
+)
+
+// component names o's component, as an error and a doc comment name it.
+func (o constraintOwner) component() string {
+	switch o {
+	case declarationOwner:
+		return "attribute declaration"
+	case elementOwner:
+		return "element declaration"
+	}
+	return ""
+}
+
+// fixedValue is the {value} of the fixed {value constraint} of owner, folded to
+// canonical as fixedChain folds it. A stage of it follows every other stage of
+// its chain and names nothing of the type's own, so a chain can hold it after an
+// enumeration of its type's and no function rendered for one is another's.
+type fixedValue struct {
+	canonical string
+	owner     constraintOwner
+}
+
+func (v fixedValue) forms() []string { return []string{v.canonical} }
 
 // stage declares its own rule constant, as enumerationStage's stage does,
 // under another name, so one function may hold both.
-func (fixedValue) stage(fails, subject string) string {
-	message := "%q is not equal to the {value} of its attribute declaration's fixed {value constraint}, but cvc-attribute clause 4 requires it to be equal or identical to that value"
-	return fmt.Sprintf("\t// ruleAttribute is Attribute Locally Valid (Structures §3.2.4.1).\n\tconst ruleAttribute xsderr.Rule = \"cvc-attribute\"\n\tif %s {\n\t\treturn zero, xsderr.New(ruleAttribute, xsderr.Loc{}, %q, %s)\n\t}\n", fails, message, subject)
+func (v fixedValue) stage(fails, subject string) string {
+	var constant, title, section, rule, clause string
+	switch v.owner {
+	case declarationOwner:
+		constant, title, section, rule, clause = "ruleAttribute", "Attribute Locally Valid", "3.2.4.1", "cvc-attribute", "4"
+	case elementOwner:
+		constant, title, section, rule, clause = "ruleElement", "Element Locally Valid (Element)", "3.3.4.3", "cvc-elt", "5.2.2.2.2"
+	}
+	message := fmt.Sprintf("%%q is not equal to the {value} of its %s%s, but %s clause %s requires it to be equal or identical to that value", v.owner.component(), fixedKind, rule, clause)
+	return fmt.Sprintf("\t// %s is %s (Structures §%s).\n\tconst %[1]s xsderr.Rule = %[4]q\n\tif %[5]s {\n\t\treturn zero, xsderr.New(%[1]s, xsderr.Loc{}, %[6]q, %[7]s)\n\t}\n", constant, title, section, rule, fails, message, subject)
 }
 
-// fixedKind is the facet a fixedValue's stage answers, no kind of facet:
-// comparedWith and testsAgainst state it apart from the facets of a type.
-const fixedKind = "fixed {value constraint}"
+// fixedKind ends the facet a fixedValue's stage answers, no kind of facet:
+// facetsAlone sets it apart from the facets of a type.
+const fixedKind = "'s fixed {value constraint}"
 
-func (fixedValue) facet() string { return fixedKind }
+func (v fixedValue) facet() string { return v.owner.component() + fixedKind }
 
-func (fixedValue) holds(of string) string {
-	return "the {value} of an attribute declaration's fixed {value constraint}" + of + ", its canonical form"
+func (v fixedValue) holds(of string) string {
+	return "the {value} of an " + v.owner.component() + fixedKind + of + ", its canonical form"
 }
 
 // stringEnumeration is the enumeration stage of a string chain, which compares
@@ -3763,8 +3795,8 @@ type mappedStage interface {
 	// where v, of target, fails it, name being the variable chain named for
 	// variable's initializer, and the import paths test uses.
 	mappedStage(name string, target reflect.Type) (test string, imports []string)
-	// facet names the kind of facet the stage tests, fixedKind for a
-	// fixedValue's, as a doc comment names it.
+	// facet names the kind of facet the stage tests, or, of a fixedValue's,
+	// its owner's fixedKind, as a doc comment names it.
 	facet() string
 }
 
@@ -7420,8 +7452,8 @@ func chainSteps(ls leafStages, subject, target string) string {
 				clause = "the bounds of its type's {facets} in the order of Datatypes §3.3.6.1"
 			case mappedEnumeration:
 				clause = "the members of its type's enumeration facet by identity"
-				if ds.facet() == fixedKind {
-					clause = fixedClause + " by identity"
+				if _, fixed := facetsAlone([]string{ds.facet()}); fixed != "" {
+					clause = fixed + " by identity"
 				}
 			}
 			if !slices.Contains(clauses, clause) {
@@ -7445,29 +7477,32 @@ func chainSteps(ls leafStages, subject, target string) string {
 	return strings.Join(steps, ", ")
 }
 
-// fixedClause states, in a chainSteps' step, what a stage of a fixedValue
-// compares a value with.
-const fixedClause = "its attribute declaration's fixed {value constraint}"
-
-// facetsAlone returns kinds, the facet kinds of a chain's stages, less
-// fixedKind, and whether they held it.
-func facetsAlone(kinds []string) (facets []string, fixed bool) {
-	facets = slices.DeleteFunc(slices.Clone(kinds), func(k string) bool { return k == fixedKind })
-	return facets, len(facets) < len(kinds)
+// facetsAlone returns kinds, the facet kinds of a chain's stages, less the one
+// fixedKind ends, and what a chainSteps' step says a stage of that one compares
+// a value with, "" where there is none.
+func facetsAlone(kinds []string) (facets []string, fixed string) {
+	for _, k := range kinds {
+		if strings.HasSuffix(k, fixedKind) {
+			fixed = "its " + k
+			continue
+		}
+		facets = append(facets, k)
+	}
+	return facets, fixed
 }
 
 // comparedWith states, in a chainSteps' step, what the stages of kinds, their
 // facet kinds in their first order, at least one, compare a value with: those
-// facets of the type, where there are any, and fixedClause, where fixedKind is
-// one.
+// facets of the type, where there are any, and facetsAlone's fixed one, where
+// there is one.
 func comparedWith(kinds []string) string {
 	facets, fixed := facetsAlone(kinds)
 	var with []string
 	if len(facets) > 0 {
 		with = append(with, "the "+strings.Join(facets, " and ")+" of its type's {facets}")
 	}
-	if fixed {
-		with = append(with, fixedClause)
+	if fixed != "" {
+		with = append(with, fixed)
 	}
 	return strings.Join(with, " and ")
 }
@@ -7475,8 +7510,8 @@ func comparedWith(kinds []string) string {
 // testsAgainst states, as chainSteps' steps, a test of a string or binary
 // chain's value against each of kinds, the facet kinds of its stages in
 // their first order, or of a temporal chain's against the facet of one
-// timezoneStage, fixedKind's a step of its own after the facets', and states
-// none where kinds is empty.
+// timezoneStage, facetsAlone's fixed one a step of its own after the
+// facets', and states none where kinds is empty.
 func testsAgainst(kinds []string) []string {
 	facets, fixed := facetsAlone(kinds)
 	var steps []string
@@ -7487,8 +7522,8 @@ func testsAgainst(kinds []string) []string {
 	default:
 		steps = append(steps, "tests that value against its type's "+strings.Join(facets, " and ")+" facets in {facets} order")
 	}
-	if fixed {
-		steps = append(steps, "tests that value against "+fixedClause)
+	if fixed != "" {
+		steps = append(steps, "tests that value against "+fixed)
 	}
 	return steps
 }
@@ -9121,46 +9156,63 @@ func (e *emitter) enumerationForms(ls leafStages, b value.Backend) (admits func(
 }
 
 // fixedChain returns ls, what atomicLeaf gives the {type definition} of an
-// attribute declaration, st below, with a stage of the fixedValue of vc, that
-// declaration's fixed {value constraint}, after every other (withEnumeration),
-// ok true: vc's lexical decided valid against st by value.NewValueSpace(b)'s
-// ValidDefault, normalized by value.ApplyWhiteSpace for st, mapped by st's
-// governing mapping under b, as codec's runtime path maps both sides of the
-// comparison (value.ConstraintMatches), and folded by its Canonical to a form
-// enumerationForms admits. ok is false where any of those fails, or where
-// withEnumeration gives ls no stage. ValidDefault leaves undecided every {value}
-// of a special st, whose lexical mapping is no function (Datatypes §3.2.1.2,
-// §3.2.2.2): its string chain could hold a stage, but one string equality would
-// not decide what value.ConstraintMatches does. Its error is a fault resolving
-// st.
-func (e *emitter) fixedChain(ls leafStages, vc xsd.ValueConstraint, b value.Backend) (chain leafStages, ok bool, err error) {
-	admits, ok, err := e.enumerationForms(ls, b)
-	if err != nil || !ok {
-		return leafStages{}, false, err
+// attribute or an element declaration, or the {simple type definition} of an
+// element declaration's simple content, st below, with a stage of the
+// fixedValue of vc, that declaration's fixed {value constraint}, owner's, after
+// every other (withEnumeration), and the zero Condition: vc's lexical decided
+// valid against st by value.NewValueSpace(b)'s ValidDefault, normalized by
+// value.ApplyWhiteSpace for st, mapped by st's governing mapping under b, as
+// codec's runtime path maps both sides of the comparison
+// (value.ConstraintMatches), and folded by its Canonical to a form
+// enumerationForms admits. Its Condition is that of the first of those that
+// fails, FixedNoStage ahead of them all where st is special, whose lexical
+// mapping is no function (Datatypes §3.2.1.2, §3.2.2.2), so that its string
+// chain could hold a stage but one string equality would not decide what
+// value.ConstraintMatches does, or where enumerationForms gives ls no test. A
+// scoped ls never reaches it: each caller refuses one first. Its error is a
+// fault resolving st, or withEnumeration giving no stage to a chain
+// enumerationForms gave a test for.
+func (e *emitter) fixedChain(ls leafStages, vc xsd.ValueConstraint, owner constraintOwner, b value.Backend) (leafStages, fastdecline.Condition, error) {
+	admits, staged, err := e.enumerationForms(ls, b)
+	if err != nil {
+		return leafStages{}, 0, err
 	}
-	if cause, decided := value.NewValueSpace(b).ValidDefault(e.schema, ls.simple, vc); !decided || cause != nil {
-		//nolint:nilerr // a {value} not decided valid refuses the name: the runtime path still decides the attribute.
-		return leafStages{}, false, nil
+	if ls.simple.IsSpecial() || !staged {
+		return leafStages{}, fastdecline.FixedNoStage, nil
+	}
+	cause, decided := value.NewValueSpace(b).ValidDefault(e.schema, ls.simple, vc)
+	if !decided {
+		return leafStages{}, fastdecline.FixedUndecided, nil
+	}
+	if cause != nil {
+		//nolint:nilerr // an invalid {value} declines the stage: the runtime path still decides the value.
+		return leafStages{}, fastdecline.FixedInvalid, nil
 	}
 	normalized, err := value.ApplyWhiteSpace(e.schema, ls.simple, vc.LexicalForm())
 	if err != nil {
-		return leafStages{}, false, err
+		return leafStages{}, 0, err
 	}
-	m, ok, err := value.GoverningMapping(b, e.schema, ls.simple)
-	if err != nil || !ok {
-		return leafStages{}, false, err
+	m, governed, err := value.GoverningMapping(b, e.schema, ls.simple)
+	if err != nil {
+		return leafStages{}, 0, err
+	}
+	if !governed {
+		return leafStages{}, fastdecline.FixedNoMapping, nil
 	}
 	v, err := m.Parse(normalized, nil)
 	if err != nil {
-		//nolint:nilerr // a {value} its type's mapping rejects refuses the name: the runtime path still decides the attribute.
-		return leafStages{}, false, nil
+		//nolint:nilerr // a {value} its type's mapping rejects declines the stage: the runtime path still decides the value.
+		return leafStages{}, fastdecline.FixedUnparsed, nil
 	}
 	form, c := canonicalMember(admits)(m, v, ls.simple, normalized, nil)
 	if c != 0 {
-		return leafStages{}, false, nil
+		return leafStages{}, c, nil
 	}
-	chain, ok = withEnumeration(ls, fixedValue(form))
-	return chain, ok, nil
+	chain, ok := withEnumeration(ls, fixedValue{canonical: form, owner: owner})
+	if !ok {
+		return leafStages{}, 0, fmt.Errorf("simple type %s at %s: withEnumeration gives no stage to a chain enumerationForms admits one for", typeName(ls.simple), ls.simple.Loc())
+	}
+	return chain, 0, nil
 }
 
 // enumerationChain returns the chain renderFast runs on the lexical a
@@ -11128,12 +11180,12 @@ func (e *emitter) attributeWildcardOf(w xsd.Wildcard, uses []attributeUse, pos p
 // wildcardCases passes no lookup to a match's function, and whose identity role
 // is, at nestedElement, neither idIdentity nor idrefIdentity, since idrefTest
 // reads a document element's matches alone, and, of a declaration of a fixed
-// {value constraint}, fixedChain, whose chain is then the match's; matched is
-// false for any other n, so a name it refuses never declines the type. It asks no
-// fieldType, a match's value being held raw, so a match whose type is of a
-// datatype struct the walk claimed no name for is admitted as any other. Its
-// error is a declaration whose {type definition} does not resolve,
-// memberLeaf's or fixedChain's.
+// {value constraint}, fixedChain, whose Condition must be zero and whose chain
+// is then the match's; matched is false for any other n, so a name it refuses
+// never declines the type. It asks no fieldType, a match's value being held raw,
+// so a match whose type is of a datatype struct the walk claimed no name for is
+// admitted as any other. Its error is a declaration whose {type definition} does
+// not resolve, memberLeaf's or fixedChain's.
 func (e *emitter) attributeMatchOf(w xsd.Wildcard, n xsd.QName, pos position, b value.Backend) (m attributeMatch, matched bool, err error) {
 	d, declared := e.schema.Attribute(n)
 	if !declared || !e.schema.AllowsAttributeWildcardName(w, n) {
@@ -11154,8 +11206,8 @@ func (e *emitter) attributeMatchOf(w xsd.Wildcard, n xsd.QName, pos position, b 
 		return attributeMatch{}, false, nil
 	}
 	if vc, constrained := d.ValueConstraint(); constrained && vc.Kind() == xsd.ValueFixed {
-		ls, matched, err = e.fixedChain(ls, vc, b)
-		if err != nil || !matched {
+		ls, c, err = e.fixedChain(ls, vc, declarationOwner, b)
+		if err != nil || c != 0 {
 			return attributeMatch{}, false, err
 		}
 	}
