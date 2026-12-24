@@ -218,8 +218,8 @@ func DecodeContent2(data []byte) (Nillable2[Content2, struct{}], error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -828,8 +828,8 @@ func DecodePick(data []byte) (Nillable2[Pick, PickAttributes], error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -1167,8 +1167,8 @@ func DecodeAlternative(data []byte) (Alternative, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	for {
 		n, err := r.Token()
@@ -1229,8 +1229,8 @@ func DecodeAlternative(data []byte) (Alternative, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeSlot(data []byte) (Slot, error) {
 	var zero, v Slot
-	// choice1 is the index of the alternative the choice at 1 holds, -1
-	// before its first child.
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
 	choice1 := -1
 	var c1b0 SlotChoiceA
 	var c1b1 SlotChoiceB
@@ -4889,8 +4889,8 @@ func decodeBare(r *xmltree.Reader, n *xmltree.StartElement) (Bare, bool) {
 	var b1 BareY
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for depth > 0 {
@@ -5507,8 +5507,8 @@ func decodeWild(r *xmltree.Reader, n *xmltree.StartElement) (Wild, bool) {
 	var b1 WildAny
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for depth > 0 {

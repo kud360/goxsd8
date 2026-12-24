@@ -207,8 +207,8 @@ func DecodePick(data []byte) (Pick, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -457,8 +457,8 @@ func DecodeRefs(data []byte) (Refs, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNest(data []byte) (Nest, error) {
 	var zero, v Nest
-	// choice1 is the index of the alternative the choice at 1 holds, -1
-	// before its first child.
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
 	choice1 := -1
 	var c1b0 NestChoiceD
 	var c1b1 NestChoiceB

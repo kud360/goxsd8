@@ -9,7 +9,11 @@
      neither role; values holds V itself and, with W, in P; picks and flat are
      such choices themselves, and hold Q and F; slot and slots hold a nested
      choice of an ID and an IDREF, and of M; held and heldAll are held
-     themselves, and heldNest holds H; nils' children are nillable, as is
+     themselves, and heldNest holds H; sole, only, groups and lone hold an
+     ID and an IDREF behind another child of a choice's sequence alternative,
+     the choice their whole content, a sequence's one particle, repeated, or a
+     sequence's ahead of another, groups and lone holding J and N too, whose
+     choices have such alternatives; nils' children are nillable, as is
      nilRoot itself; defs holds D and E; open holds T; subs a head whose member
      is of M; and uniq carries uniques over IDREF values. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:i="urn:identities"
@@ -75,6 +79,32 @@
       <xs:element name="i" type="xs:ID"/>
       <xs:element name="r" type="xs:IDREF" minOccurs="0"/>
     </xs:sequence>
+  </xs:complexType>
+  <xs:group name="YIR">
+    <xs:sequence>
+      <xs:element name="y" type="xs:int"/>
+      <xs:element name="i" type="xs:ID" minOccurs="0"/>
+      <xs:element name="r" type="xs:IDREF" minOccurs="0"/>
+    </xs:sequence>
+  </xs:group>
+  <xs:complexType name="J">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="z" type="xs:int"/>
+      <xs:group ref="i:YIR"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:complexType name="N">
+    <xs:choice>
+      <xs:element name="z" type="xs:int"/>
+      <xs:sequence>
+        <xs:element name="y" type="xs:int"/>
+        <xs:choice>
+          <xs:element name="i" type="xs:ID"/>
+          <xs:element name="r" type="xs:IDREF"/>
+          <xs:element name="v" type="i:V"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:choice>
   </xs:complexType>
   <xs:complexType name="D">
     <xs:attribute name="id" type="xs:ID" default="a"/>
@@ -178,6 +208,43 @@
         <xs:element name="i" type="xs:ID"/>
         <xs:element name="r" type="xs:IDREF" minOccurs="0"/>
       </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="sole">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="z" type="xs:int"/>
+        <xs:group ref="i:YIR"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="only">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:element name="z" type="xs:int"/>
+          <xs:group ref="i:YIR"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="groups">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="g" type="i:J"/>
+        <xs:group ref="i:YIR"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="lone">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:element name="z" type="xs:int"/>
+          <xs:group ref="i:YIR"/>
+        </xs:choice>
+        <xs:element name="n" type="i:N" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
   <xs:element name="nils">

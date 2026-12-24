@@ -2,20 +2,20 @@
 
 package identities
 
-// Nid is generated from element {urn:identities}nid declared at identities.xsd:17:3.
+// Nid is generated from element {urn:identities}nid declared at identities.xsd:21:3.
 type Nid string
 
-// Nids is generated from element {urn:identities}nids declared at identities.xsd:18:3.
+// Nids is generated from element {urn:identities}nids declared at identities.xsd:22:3.
 type Nids []string
 
-// Cross is generated from element {urn:identities}cross declared at identities.xsd:94:3.
+// Cross is generated from element {urn:identities}cross declared at identities.xsd:124:3.
 type Cross struct {
 	I  *string
 	M  []M
 	To *string
 }
 
-// M is generated from complex type {urn:identities}M declared at identities.xsd:29:3.
+// M is generated from complex type {urn:identities}M declared at identities.xsd:33:3.
 type M struct {
 	I   *string
 	R   *string
@@ -24,240 +24,412 @@ type M struct {
 	To  *string
 }
 
-// Deep is generated from element {urn:identities}deep declared at identities.xsd:103:3.
+// Deep is generated from element {urn:identities}deep declared at identities.xsd:133:3.
 type Deep struct {
 	Mid []Mid
 	To  *string
 }
 
-// Mid is generated from complex type {urn:identities}Mid declared at identities.xsd:38:3.
+// Mid is generated from complex type {urn:identities}Mid declared at identities.xsd:42:3.
 type Mid struct {
 	M M
 }
 
-// Values is generated from element {urn:identities}values declared at identities.xsd:111:3.
+// Values is generated from element {urn:identities}values declared at identities.xsd:141:3.
 type Values struct {
 	V []V
 	P []P
 }
 
-// V is generated from complex type {urn:identities}V declared at identities.xsd:43:3.
+// V is generated from complex type {urn:identities}V declared at identities.xsd:47:3.
 type V struct {
 	Value string
 	Id    *string
 }
 
-// P is generated from complex type {urn:identities}P declared at identities.xsd:55:3.
+// P is generated from complex type {urn:identities}P declared at identities.xsd:59:3.
 type P struct {
 	V []V
 	W []W
 }
 
-// W is generated from complex type {urn:identities}W declared at identities.xsd:50:3.
+// W is generated from complex type {urn:identities}W declared at identities.xsd:54:3.
 type W struct {
 	Value string
 }
 
-// Picks is generated from element {urn:identities}picks declared at identities.xsd:119:3.
+// Picks is generated from element {urn:identities}picks declared at identities.xsd:149:3.
 type Picks struct {
 	Choice []PicksChoice
 }
 
-// PicksChoice is generated from element {urn:identities}picks declared at identities.xsd:119:3.
+// PicksChoice is generated from element {urn:identities}picks declared at identities.xsd:149:3.
 type PicksChoice interface {
 	isPicksChoice()
 }
 
-// PicksChoiceI is generated from element {urn:identities}i declared at identities.xsd:122:9.
+// PicksChoiceI is generated from element {urn:identities}i declared at identities.xsd:152:9.
 type PicksChoiceI struct {
 	I string
 }
 
 func (PicksChoiceI) isPicksChoice() {}
 
-// PicksChoiceR is generated from element {urn:identities}r declared at identities.xsd:123:9.
+// PicksChoiceR is generated from element {urn:identities}r declared at identities.xsd:153:9.
 type PicksChoiceR struct {
 	R string
 }
 
 func (PicksChoiceR) isPicksChoice() {}
 
-// PicksChoiceQ is generated from element {urn:identities}q declared at identities.xsd:124:9.
+// PicksChoiceQ is generated from element {urn:identities}q declared at identities.xsd:154:9.
 type PicksChoiceQ struct {
 	Q Q
 }
 
 func (PicksChoiceQ) isPicksChoice() {}
 
-// Q is generated from complex type {urn:identities}Q declared at identities.xsd:61:3.
+// Q is generated from complex type {urn:identities}Q declared at identities.xsd:65:3.
 type Q struct {
 	Choice []QChoice
 }
 
-// QChoice is generated from complex type {urn:identities}Q declared at identities.xsd:61:3.
+// QChoice is generated from complex type {urn:identities}Q declared at identities.xsd:65:3.
 type QChoice interface {
 	isQChoice()
 }
 
-// QChoiceI is generated from element {urn:identities}i declared at identities.xsd:63:7.
+// QChoiceI is generated from element {urn:identities}i declared at identities.xsd:67:7.
 type QChoiceI struct {
 	I string
 }
 
 func (QChoiceI) isQChoice() {}
 
-// QChoiceR is generated from element {urn:identities}r declared at identities.xsd:64:7.
+// QChoiceR is generated from element {urn:identities}r declared at identities.xsd:68:7.
 type QChoiceR struct {
 	R string
 }
 
 func (QChoiceR) isQChoice() {}
 
-// Flat is generated from element {urn:identities}flat declared at identities.xsd:128:3.
+// Flat is generated from element {urn:identities}flat declared at identities.xsd:158:3.
 type Flat struct {
 	Choice []FlatChoice
 }
 
-// FlatChoice is generated from element {urn:identities}flat declared at identities.xsd:128:3.
+// FlatChoice is generated from element {urn:identities}flat declared at identities.xsd:158:3.
 type FlatChoice interface {
 	isFlatChoice()
 }
 
-// FlatChoiceI is generated from element {urn:identities}i declared at identities.xsd:131:9.
+// FlatChoiceI is generated from element {urn:identities}i declared at identities.xsd:161:9.
 type FlatChoiceI struct {
 	I string
 }
 
 func (FlatChoiceI) isFlatChoice() {}
 
-// FlatChoiceR is generated from element {urn:identities}r declared at identities.xsd:132:9.
+// FlatChoiceR is generated from element {urn:identities}r declared at identities.xsd:162:9.
 type FlatChoiceR struct {
 	R string
 }
 
 func (FlatChoiceR) isFlatChoice() {}
 
-// FlatChoiceF is generated from element {urn:identities}f declared at identities.xsd:133:9.
+// FlatChoiceF is generated from element {urn:identities}f declared at identities.xsd:163:9.
 type FlatChoiceF struct {
 	F F
 }
 
 func (FlatChoiceF) isFlatChoice() {}
 
-// F is generated from complex type {urn:identities}F declared at identities.xsd:67:3.
+// F is generated from complex type {urn:identities}F declared at identities.xsd:71:3.
 type F struct {
 	Choice []FChoice
 }
 
-// FChoice is generated from complex type {urn:identities}F declared at identities.xsd:67:3.
+// FChoice is generated from complex type {urn:identities}F declared at identities.xsd:71:3.
 type FChoice interface {
 	isFChoice()
 }
 
-// FChoiceI is generated from element {urn:identities}i declared at identities.xsd:69:7.
+// FChoiceI is generated from element {urn:identities}i declared at identities.xsd:73:7.
 type FChoiceI struct {
 	I string
 }
 
 func (FChoiceI) isFChoice() {}
 
-// FChoiceR is generated from element {urn:identities}r declared at identities.xsd:70:7.
+// FChoiceR is generated from element {urn:identities}r declared at identities.xsd:74:7.
 type FChoiceR struct {
 	R string
 }
 
 func (FChoiceR) isFChoice() {}
 
-// Slot is generated from element {urn:identities}slot declared at identities.xsd:137:3.
+// Slot is generated from element {urn:identities}slot declared at identities.xsd:167:3.
 type Slot struct {
 	Choice SlotChoice
 	Z      *int32
 	Id     *string
 }
 
-// SlotChoice is generated from element {urn:identities}slot declared at identities.xsd:137:3.
+// SlotChoice is generated from element {urn:identities}slot declared at identities.xsd:167:3.
 type SlotChoice interface {
 	isSlotChoice()
 }
 
-// SlotChoiceI is generated from element {urn:identities}i declared at identities.xsd:141:11.
+// SlotChoiceI is generated from element {urn:identities}i declared at identities.xsd:171:11.
 type SlotChoiceI struct {
 	I string
 }
 
 func (SlotChoiceI) isSlotChoice() {}
 
-// SlotChoiceR is generated from element {urn:identities}r declared at identities.xsd:142:11.
+// SlotChoiceR is generated from element {urn:identities}r declared at identities.xsd:172:11.
 type SlotChoiceR struct {
 	R string
 }
 
 func (SlotChoiceR) isSlotChoice() {}
 
-// Slots is generated from element {urn:identities}slots declared at identities.xsd:149:3.
+// Slots is generated from element {urn:identities}slots declared at identities.xsd:179:3.
 type Slots struct {
 	Z      *int32
 	Choice SlotsChoice
 }
 
-// SlotsChoice is generated from element {urn:identities}slots declared at identities.xsd:149:3.
+// SlotsChoice is generated from element {urn:identities}slots declared at identities.xsd:179:3.
 type SlotsChoice interface {
 	isSlotsChoice()
 }
 
-// SlotsChoiceK is generated from element {urn:identities}k declared at identities.xsd:154:11.
+// SlotsChoiceK is generated from element {urn:identities}k declared at identities.xsd:184:11.
 type SlotsChoiceK struct {
 	K M
 }
 
 func (SlotsChoiceK) isSlotsChoice() {}
 
-// SlotsChoiceY is generated from element {urn:identities}y declared at identities.xsd:155:11.
+// SlotsChoiceY is generated from element {urn:identities}y declared at identities.xsd:185:11.
 type SlotsChoiceY struct {
 	Y int32
 }
 
 func (SlotsChoiceY) isSlotsChoice() {}
 
-// Held is generated from element {urn:identities}held declared at identities.xsd:160:3.
+// Held is generated from element {urn:identities}held declared at identities.xsd:190:3.
 type Held struct {
 	Sequence []HeldSequence
 }
 
-// HeldSequence is generated from element {urn:identities}held declared at identities.xsd:160:3.
+// HeldSequence is generated from element {urn:identities}held declared at identities.xsd:190:3.
 type HeldSequence struct {
 	I string
 	R *string
 }
 
-// HeldNest is generated from element {urn:identities}heldNest declared at identities.xsd:168:3.
+// HeldNest is generated from element {urn:identities}heldNest declared at identities.xsd:198:3.
 type HeldNest struct {
 	H []H
 }
 
-// H is generated from complex type {urn:identities}H declared at identities.xsd:73:3.
+// H is generated from complex type {urn:identities}H declared at identities.xsd:77:3.
 type H struct {
 	Sequence []HSequence
 }
 
-// HSequence is generated from complex type {urn:identities}H declared at identities.xsd:73:3.
+// HSequence is generated from complex type {urn:identities}H declared at identities.xsd:77:3.
 type HSequence struct {
 	I string
 	R *string
 }
 
-// HeldAll is generated from element {urn:identities}heldAll declared at identities.xsd:175:3.
+// HeldAll is generated from element {urn:identities}heldAll declared at identities.xsd:205:3.
 type HeldAll struct {
 	All *HeldAllAll
 }
 
-// HeldAllAll is generated from element {urn:identities}heldAll declared at identities.xsd:175:3.
+// HeldAllAll is generated from element {urn:identities}heldAll declared at identities.xsd:205:3.
 type HeldAllAll struct {
 	I string
 	R *string
 }
 
-// Nils is generated from element {urn:identities}nils declared at identities.xsd:183:3.
+// Sole is generated from element {urn:identities}sole declared at identities.xsd:213:3.
+type Sole interface {
+	isSole()
+}
+
+// SoleZ is generated from element {urn:identities}z declared at identities.xsd:216:9.
+type SoleZ struct {
+	Z int32
+}
+
+func (SoleZ) isSole() {}
+
+// SoleSequence is generated from element {urn:identities}sole declared at identities.xsd:213:3.
+type SoleSequence struct {
+	Y int32
+	I *string
+	R *string
+}
+
+func (SoleSequence) isSole() {}
+
+// Only is generated from element {urn:identities}only declared at identities.xsd:221:3.
+type Only struct {
+	Choice OnlyChoice
+}
+
+// OnlyChoice is generated from element {urn:identities}only declared at identities.xsd:221:3.
+type OnlyChoice interface {
+	isOnlyChoice()
+}
+
+// OnlyChoiceZ is generated from element {urn:identities}z declared at identities.xsd:225:11.
+type OnlyChoiceZ struct {
+	Z int32
+}
+
+func (OnlyChoiceZ) isOnlyChoice() {}
+
+// OnlyChoiceSequence is generated from element {urn:identities}only declared at identities.xsd:221:3.
+type OnlyChoiceSequence struct {
+	Y int32
+	I *string
+	R *string
+}
+
+func (OnlyChoiceSequence) isOnlyChoice() {}
+
+// Groups is generated from element {urn:identities}groups declared at identities.xsd:231:3.
+type Groups struct {
+	Choice []GroupsChoice
+}
+
+// GroupsChoice is generated from element {urn:identities}groups declared at identities.xsd:231:3.
+type GroupsChoice interface {
+	isGroupsChoice()
+}
+
+// GroupsChoiceG is generated from element {urn:identities}g declared at identities.xsd:234:9.
+type GroupsChoiceG struct {
+	G J
+}
+
+func (GroupsChoiceG) isGroupsChoice() {}
+
+// J is generated from complex type {urn:identities}J declared at identities.xsd:90:3.
+type J struct {
+	Choice []JChoice
+}
+
+// JChoice is generated from complex type {urn:identities}J declared at identities.xsd:90:3.
+type JChoice interface {
+	isJChoice()
+}
+
+// JChoiceZ is generated from element {urn:identities}z declared at identities.xsd:92:7.
+type JChoiceZ struct {
+	Z int32
+}
+
+func (JChoiceZ) isJChoice() {}
+
+// JChoiceSequence is generated from complex type {urn:identities}J declared at identities.xsd:90:3.
+type JChoiceSequence struct {
+	Y int32
+	I *string
+	R *string
+}
+
+func (JChoiceSequence) isJChoice() {}
+
+// GroupsChoiceSequence is generated from element {urn:identities}groups declared at identities.xsd:231:3.
+type GroupsChoiceSequence struct {
+	Y int32
+	I *string
+	R *string
+}
+
+func (GroupsChoiceSequence) isGroupsChoice() {}
+
+// Lone is generated from element {urn:identities}lone declared at identities.xsd:239:3.
+type Lone struct {
+	Choice LoneChoice
+	N      []N
+}
+
+// LoneChoice is generated from element {urn:identities}lone declared at identities.xsd:239:3.
+type LoneChoice interface {
+	isLoneChoice()
+}
+
+// LoneChoiceZ is generated from element {urn:identities}z declared at identities.xsd:243:11.
+type LoneChoiceZ struct {
+	Z int32
+}
+
+func (LoneChoiceZ) isLoneChoice() {}
+
+// LoneChoiceSequence is generated from element {urn:identities}lone declared at identities.xsd:239:3.
+type LoneChoiceSequence struct {
+	Y int32
+	I *string
+	R *string
+}
+
+func (LoneChoiceSequence) isLoneChoice() {}
+
+// N is generated from complex type {urn:identities}N declared at identities.xsd:96:3.
+type N interface {
+	isN()
+}
+
+// NZ is generated from element {urn:identities}z declared at identities.xsd:98:7.
+type NZ struct {
+	Z int32
+}
+
+func (NZ) isN() {}
+
+// NSequence is generated from complex type {urn:identities}N declared at identities.xsd:96:3.
+type NSequence struct {
+	Y      int32
+	Choice NChoice
+}
+
+func (NSequence) isN() {}
+
+// NChoice is generated from complex type {urn:identities}N declared at identities.xsd:96:3.
+type NChoice interface {
+	isNChoice()
+}
+
+// NChoiceI is generated from element {urn:identities}i declared at identities.xsd:102:11.
+type NChoiceI struct {
+	I string
+}
+
+func (NChoiceI) isNChoice() {}
+
+// NChoiceR is generated from element {urn:identities}r declared at identities.xsd:103:11.
+type NChoiceR struct {
+	R string
+}
+
+func (NChoiceR) isNChoice() {}
+
+// NChoiceV is generated from element {urn:identities}v declared at identities.xsd:104:11.
+type NChoiceV struct {
+	V V
+}
+
+func (NChoiceV) isNChoice() {}
+
+// Nils is generated from element {urn:identities}nils declared at identities.xsd:250:3.
 type Nils struct {
 	I []Nillable[string, struct{}]
 	R []Nillable[string, struct{}]
@@ -265,43 +437,43 @@ type Nils struct {
 	M []Nillable[M, MAttributes]
 }
 
-// NilRoot is generated from element {urn:identities}nilRoot declared at identities.xsd:193:3.
+// NilRoot is generated from element {urn:identities}nilRoot declared at identities.xsd:260:3.
 type NilRoot struct {
 	M  []M
 	Id *string
 	To *string
 }
 
-// Defs is generated from element {urn:identities}defs declared at identities.xsd:202:3.
+// Defs is generated from element {urn:identities}defs declared at identities.xsd:269:3.
 type Defs struct {
 	D []D
 	E []E
 	R *string
 }
 
-// D is generated from complex type {urn:identities}D declared at identities.xsd:79:3.
+// D is generated from complex type {urn:identities}D declared at identities.xsd:109:3.
 type D struct {
 	Id string
 }
 
-// E is generated from complex type {urn:identities}E declared at identities.xsd:82:3.
+// E is generated from complex type {urn:identities}E declared at identities.xsd:112:3.
 type E struct {
 	To string
 }
 
-// Open is generated from element {urn:identities}open declared at identities.xsd:211:3.
+// Open is generated from element {urn:identities}open declared at identities.xsd:278:3.
 type Open struct {
 	T  []T
 	To *string
 }
 
-// T is generated from complex type {urn:identities}T declared at identities.xsd:85:3.
+// T is generated from complex type {urn:identities}T declared at identities.xsd:115:3.
 type T struct {
 	A           *int32
 	OpenContent []AnyElement
 }
 
-// G is generated from element {urn:identities}g declared at identities.xsd:219:3.
+// G is generated from element {urn:identities}g declared at identities.xsd:286:3.
 type G struct {
 	I   *string
 	R   *string
@@ -310,7 +482,7 @@ type G struct {
 	To  *string
 }
 
-// Gm is generated from element {urn:identities}gm declared at identities.xsd:220:3.
+// Gm is generated from element {urn:identities}gm declared at identities.xsd:287:3.
 type Gm struct {
 	I   *string
 	R   *string
@@ -319,31 +491,31 @@ type Gm struct {
 	To  *string
 }
 
-// Subs is generated from element {urn:identities}subs declared at identities.xsd:221:3.
+// Subs is generated from element {urn:identities}subs declared at identities.xsd:288:3.
 type Subs struct {
 	G []GSubstitutionGroup
 }
 
-// GSubstitutionGroup is generated from the substitution group of element {urn:identities}g declared at identities.xsd:219:3.
+// GSubstitutionGroup is generated from the substitution group of element {urn:identities}g declared at identities.xsd:286:3.
 type GSubstitutionGroup interface {
 	isGSubstitutionGroup()
 }
 
-// GSubstitutionGroupG is generated from element {urn:identities}g declared at identities.xsd:219:3.
+// GSubstitutionGroupG is generated from element {urn:identities}g declared at identities.xsd:286:3.
 type GSubstitutionGroupG struct {
 	G G
 }
 
 func (GSubstitutionGroupG) isGSubstitutionGroup() {}
 
-// GSubstitutionGroupGm is generated from element {urn:identities}gm declared at identities.xsd:220:3.
+// GSubstitutionGroupGm is generated from element {urn:identities}gm declared at identities.xsd:287:3.
 type GSubstitutionGroupGm struct {
 	Gm Gm
 }
 
 func (GSubstitutionGroupGm) isGSubstitutionGroup() {}
 
-// Uniq is generated from element {urn:identities}uniq declared at identities.xsd:228:3.
+// Uniq is generated from element {urn:identities}uniq declared at identities.xsd:295:3.
 type Uniq struct {
 	M []M
 	R []Nillable[string, struct{}]
@@ -368,13 +540,13 @@ type Content[T, A any] struct {
 
 func (Content[T, A]) isNillable(T, A) {}
 
-// VAttributes is generated from complex type {urn:identities}V declared at identities.xsd:43:3.
+// VAttributes is generated from complex type {urn:identities}V declared at identities.xsd:47:3.
 // It holds the attribute fields of V, which a nilled element keeps.
 type VAttributes struct {
 	Id *string
 }
 
-// MAttributes is generated from complex type {urn:identities}M declared at identities.xsd:29:3.
+// MAttributes is generated from complex type {urn:identities}M declared at identities.xsd:33:3.
 // It holds the attribute fields of M, which a nilled element keeps.
 type MAttributes struct {
 	Id  *string
@@ -382,7 +554,7 @@ type MAttributes struct {
 	To  *string
 }
 
-// NilRootAttributes is generated from element {urn:identities}nilRoot declared at identities.xsd:193:3.
+// NilRootAttributes is generated from element {urn:identities}nilRoot declared at identities.xsd:260:3.
 // It holds the attribute fields of NilRoot, which a nilled element keeps.
 type NilRootAttributes struct {
 	Id *string

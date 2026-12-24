@@ -34,9 +34,11 @@ func parseSchema(t testing.TB) *xsd.Schema {
 // parent; "occurring" has each occurrence of a held sequence mint an element of
 // its own; "nested" runs finish's test of the idTable on a document element that
 // is not nilled alone; "shallow" has takesParent ask a nested type's own values
-// alone, never its children's functions; and "rootless" records the document
-// element's own xs:ID values nowhere. A comment names some of the mutations the
-// one row after it, or the rows it counts, fail under, not every one.
+// alone, never its children's functions; "rootless" records the document
+// element's own xs:ID values nowhere; and "first" has tabled and holdsRole ask
+// the first child of each choiceBranch alone. A comment names some of the
+// mutations the one row after it, or the rows it counts, fail under, not every
+// one.
 
 // documentRow is one document TestDecode compares an entry and codec.Decode
 // on, by the attributes its document element carries and the content it holds,
@@ -169,6 +171,52 @@ var heldAllRows = []documentRow{
 	{``, `<r>a</r><i>a</i>`, ""},
 	{``, ``, ""},
 	{``, `<r>b</r><i>a</i>`, "cvc-id"},
+}
+
+// soleRows are sole's documents, a choice of z and of a sequence of y, i?, of
+// xs:ID, and r?, of xs:IDREF, and only's, a sequence of that choice alone.
+var soleRows = []documentRow{
+	{``, `<z>1</z>`, ""},
+	{``, `<y>1</y><i>a</i><r>a</r>`, ""},
+	// These two fail under first, of sole and of only alike.
+	{``, `<y>1</y><i>a</i><r>b</r>`, "cvc-id"},
+	{``, `<y>1</y><r>a</r>`, "cvc-id"},
+}
+
+// groupsRows are groups' documents, a choice of g, of J, and of sole's
+// sequence, one or more times, J one of z and of that sequence, one or more
+// times.
+var groupsRows = []documentRow{
+	// One element, bound by an i in each of two occurrences: these two fail
+	// under valued.
+	{``, `<y>1</y><i>a</i><y>1</y><i>a</i>`, ""},
+	{``, `<g><y>1</y><i>a</i><z>2</z><y>1</y><i>a</i></g>`, ""},
+	// Fails under early.
+	{``, `<y>1</y><r>b</r><y>1</y><i>b</i>`, ""},
+	{``, `<g><y>1</y><r>b</r></g><y>1</y><i>b</i>`, ""},
+	{``, `<y>1</y><r>b</r><g><y>1</y><i>b</i></g>`, ""},
+	// These two fail under member.
+	{``, `<g><y>1</y><i>a</i></g><g><y>1</y><i>a</i></g>`, "cvc-id"},
+	{``, `<y>1</y><i>a</i><g><z>1</z><y>1</y><i>a</i></g>`, "cvc-id"},
+	// These two fail under refless.
+	{``, `<y>1</y><i>a</i><r>b</r>`, "cvc-id"},
+	{``, `<g><y>1</y><i>a</i></g><g><y>1</y><r>b</r></g>`, "cvc-id"},
+}
+
+// loneRows are lone's documents, sole's choice ahead of any number of n, of N,
+// a choice of z and of a sequence of y and a choice of i, of xs:ID, r, of
+// xs:IDREF, and v, of V.
+var loneRows = []documentRow{
+	{``, `<y>1</y><i>a</i><r>a</r>`, ""},
+	{``, `<y>1</y><r>a</r><n><y>1</y><i>a</i></n>`, ""},
+	{``, `<z>1</z><n><y>1</y><r>a</r></n><n><z>1</z></n><n><y>1</y><v>a</v></n>`, ""},
+	{``, `<z>1</z><n><y>1</y><v id="b">a</v></n><n><y>1</y><r>b</r></n>`, ""},
+	{``, `<y>1</y><r>a</r>`, "cvc-id"},
+	{``, `<z>1</z><n><y>1</y><r>a</r></n>`, "cvc-id"},
+	// These three fail under member.
+	{``, `<y>1</y><i>a</i><n><y>1</y><i>a</i></n>`, "cvc-id"},
+	{``, `<z>1</z><n><y>1</y><i>a</i></n><n><y>1</y><v>a</v></n>`, "cvc-id"},
+	{``, `<z>1</z><n><y>1</y><v id="a">a</v></n>`, "cvc-id"},
 }
 
 // nilsRows are nils' documents, any number of i, of xs:ID, r, of xs:IDREF, v,
@@ -328,6 +376,10 @@ var entries = []entry{
 	entryOf("held", DecodeHeld, heldRows),
 	entryOf("heldNest", DecodeHeldNest, heldNestRows),
 	entryOf("heldAll", DecodeHeldAll, heldAllRows),
+	entryOf("sole", DecodeSole, soleRows, codec.WithBranches[Sole](SoleZ{}, SoleSequence{})),
+	entryOf("only", DecodeOnly, soleRows, codec.WithBranches[OnlyChoice](OnlyChoiceZ{}, OnlyChoiceSequence{})),
+	entryOf("groups", DecodeGroups, groupsRows, codec.WithBranches[GroupsChoice](GroupsChoiceG{}, GroupsChoiceSequence{}), codec.WithBranches[JChoice](JChoiceZ{}, JChoiceSequence{})),
+	entryOf("lone", DecodeLone, loneRows, codec.WithBranches[LoneChoice](LoneChoiceZ{}, LoneChoiceSequence{}), codec.WithBranches[N](NZ{}, NSequence{}), codec.WithBranches[NChoice](NChoiceI{}, NChoiceR{}, NChoiceV{})),
 	entryOf("nils", DecodeNils, nilsRows, nillableOf[string, struct{}](), nillableOf[V, VAttributes](), nillableOf[M, MAttributes]()),
 	entryOf("nilRoot", DecodeNilRoot, nilRootRows, nillableOf[NilRoot, NilRootAttributes]()),
 	entryOf("defs", DecodeDefs, defsRows),
