@@ -443,7 +443,7 @@ var (
 		{``, `<w/>`, ""},
 		{``, `<u/><q k="1"/><t/><n/><nk/><nq k="2"/><any/><e>pic</e><head/><w>z</w>`, ""},
 		{``, `<u>0</u><q>9</q><t>05</t><n>8</n><nk>1</nk><nq>3</nq><any>q</any><sm/><v>9</v>`, ""},
-		// Undecided where the value is supplied ahead of the test of nilled.
+		// Unequal where a child is supplied its value ahead of the test of nilled.
 		{``, `<n xsi:nil="true"/><nk xsi:nil="true"/><nq xsi:nil="true" k="2"/><v/>`, ""},
 		{``, `<n xsi:nil="false"/><nk xsi:nil="0"/><nq xsi:nil="false"/><sf/><v/>`, ""},
 		{``, `<n xsi:nil="true"> </n><v/>`, "cvc-elt"},
@@ -458,8 +458,9 @@ var (
 		{``, `<v> </v>`, "cvc-type"},
 		{``, `<w> </w>`, "cvc-elt"},
 	}
-	// altwRows are altw's, a child of any name, lax, or alt's b and c, and altwHeld
-	// those decided where no wildcard's match reads a {value constraint}.
+	// altwRows are altw's, a child of any name, lax, or alt's b and c, and altwHeld's
+	// first is decided where wildcardDecisionOf reads no {value constraint}, its
+	// second where rawFollowed reads none.
 	altwRows = []row{
 		{``, `<b/><c/>`, ""},
 		{``, `<plain>4</plain>`, ""},
