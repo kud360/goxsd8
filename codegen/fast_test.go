@@ -1199,12 +1199,12 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 // imports no xsderr, and that of the fixed one over xs:boolean imports it for the stage alone, its
 // Emitter's function using none. A root or a child of a default other than the empty string, which
 // an element written empty would hold, or of a fixed {value constraint} gets no AppendN, the empty
-// string fixed over xs:string by its chain's fixed stage, and one of a default of the empty string
-// gets it. An all of order.xsd's one child gets a DecodeO and no AppendO, as does order.xsd's shape
-// with an {open content}, whose field AppendO would drop. A nillable root, simple or of order.xsd's
-// shape, whose DecodeN returns its Nillable, and order.xsd's shape with a nillable child get their
-// DecodeN and no AppendN, the first where rootAppends, the second where appends, asks of f's
-// nillable, and the third where appends asks for a leafChild.
+// string fixed over xs:string or a special type by its chain's fixed stage, and one of a default of
+// the empty string gets it. An all of order.xsd's one child gets a DecodeO and no AppendO, as does
+// order.xsd's shape with an {open content}, whose field AppendO would drop. A nillable root, simple
+// or of order.xsd's shape, whose DecodeN returns its Nillable, and order.xsd's shape with a
+// nillable child get their DecodeN and no AppendN, the first where rootAppends, the second where
+// appends, asks of f's nillable, and the third where appends asks for a leafChild.
 func TestEmitFastAppendGates(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
@@ -1261,6 +1261,7 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"default child", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), "O", strict.New(), false},
 		{"fixed child", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:int" maxOccurs="unbounded" fixed="3"/>`, attribute), "O", strict.New(), false},
 		{"empty fixed child", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" fixed=""/>`, attribute), "O", strict.New(), false},
+		{"special child, empty fixed", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:anySimpleType" maxOccurs="unbounded" fixed=""/>`, attribute), "O", strict.New(), false},
 		{"empty default child", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" default=""/>`, attribute), "O", strict.New(), true},
 		{"defaulted attribute", readmeLayout, elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" default="d"/>`), "O", strict.New(), false},
 		{"required attribute", readmeLayout, elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:string" use="required"/>`), "O", strict.New(), false},

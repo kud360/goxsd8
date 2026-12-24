@@ -31,93 +31,105 @@ type Tk string
 // Bd is generated from element {urn:supplied}bd declared at supplied.xsd:15:3.
 type Bd bool
 
-// Dec is generated from element {urn:supplied}dec declared at supplied.xsd:16:3.
+// B is generated from element {urn:supplied}b declared at supplied.xsd:16:3.
+type B bool
+
+// Dec is generated from element {urn:supplied}dec declared at supplied.xsd:17:3.
 type Dec big.Rat
 
-// Dbl is generated from element {urn:supplied}dbl declared at supplied.xsd:17:3.
+// Dbl is generated from element {urn:supplied}dbl declared at supplied.xsd:18:3.
 type Dbl float64
 
-// Hex is generated from element {urn:supplied}hex declared at supplied.xsd:18:3.
+// Hex is generated from element {urn:supplied}hex declared at supplied.xsd:19:3.
 type Hex []byte
 
-// Day is generated from element {urn:supplied}day declared at supplied.xsd:19:3.
+// Day is generated from element {urn:supplied}day declared at supplied.xsd:20:3.
 type Day Date
 
-// Stamp is generated from element {urn:supplied}stamp declared at supplied.xsd:20:3.
+// Stamp is generated from element {urn:supplied}stamp declared at supplied.xsd:21:3.
 type Stamp DateTimeStamp
 
-// Dur is generated from element {urn:supplied}dur declared at supplied.xsd:21:3.
+// Dur is generated from element {urn:supplied}dur declared at supplied.xsd:22:3.
 type Dur Duration
 
-// Ymd is generated from element {urn:supplied}ymd declared at supplied.xsd:22:3.
+// Ymd is generated from element {urn:supplied}ymd declared at supplied.xsd:23:3.
 type Ymd YearMonthDuration
 
-// Exact is generated from element {urn:supplied}exact declared at supplied.xsd:23:3.
+// Exact is generated from element {urn:supplied}exact declared at supplied.xsd:24:3.
 type Exact PrecisionDecimal
 
-// Any is generated from element {urn:supplied}any declared at supplied.xsd:24:3.
+// Any is generated from element {urn:supplied}any declared at supplied.xsd:25:3.
 type Any string
 
-// Ent is generated from element {urn:supplied}ent declared at supplied.xsd:25:3.
+// Anyf is generated from element {urn:supplied}anyf declared at supplied.xsd:26:3.
+type Anyf string
+
+// Ent is generated from element {urn:supplied}ent declared at supplied.xsd:27:3.
 type Ent string
 
-// Ente is generated from element {urn:supplied}ente declared at supplied.xsd:26:3.
+// Ente is generated from element {urn:supplied}ente declared at supplied.xsd:28:3.
 type Ente string
 
-// Ranged is generated from element {urn:supplied}ranged declared at supplied.xsd:27:3.
+// Ranged is generated from element {urn:supplied}ranged declared at supplied.xsd:29:3.
 type Ranged int32
 
-// L is generated from element {urn:supplied}l declared at supplied.xsd:30:3.
+// L is generated from element {urn:supplied}l declared at supplied.xsd:32:3.
 type L []int32
 
-// Lent is generated from element {urn:supplied}lent declared at supplied.xsd:33:3.
+// Lent is generated from element {urn:supplied}lent declared at supplied.xsd:35:3.
 type Lent []string
 
-// U is generated from element {urn:supplied}u declared at supplied.xsd:34:3.
+// U is generated from element {urn:supplied}u declared at supplied.xsd:36:3.
 type U UUnion
 
-// Ad is generated from element {urn:supplied}ad declared at supplied.xsd:37:3.
+// Ad is generated from element {urn:supplied}ad declared at supplied.xsd:39:3.
 type Ad AnyType
 
-// Sc is generated from element {urn:supplied}sc declared at supplied.xsd:44:3.
+// Sc is generated from element {urn:supplied}sc declared at supplied.xsd:46:3.
 type Sc struct {
 	Value int32
 	K     *int32
 }
 
-// Scf is generated from element {urn:supplied}scf declared at supplied.xsd:45:3.
+// Scf is generated from element {urn:supplied}scf declared at supplied.xsd:47:3.
 type Scf struct {
 	Value int32
 	K     *int32
 }
 
-// Nv is generated from element {urn:supplied}nv declared at supplied.xsd:47:3.
+// Nv is generated from element {urn:supplied}nv declared at supplied.xsd:49:3.
 type Nv int32
 
-// Nf is generated from element {urn:supplied}nf declared at supplied.xsd:48:3.
+// Nf is generated from element {urn:supplied}nf declared at supplied.xsd:50:3.
 type Nf int32
 
-// Nvs is generated from element {urn:supplied}nvs declared at supplied.xsd:49:3.
+// Nvs is generated from element {urn:supplied}nvs declared at supplied.xsd:51:3.
 type Nvs struct {
 	Value int32
 	K     *int32
 }
 
-// Nl is generated from element {urn:supplied}nl declared at supplied.xsd:50:3.
+// Nl is generated from element {urn:supplied}nl declared at supplied.xsd:52:3.
 type Nl []int32
 
-// O is generated from element {urn:supplied}o declared at supplied.xsd:54:3.
+// Nva is generated from element {urn:supplied}nva declared at supplied.xsd:56:3.
+type Nva struct {
+	Value int32
+	K     int32
+}
+
+// O is generated from element {urn:supplied}o declared at supplied.xsd:60:3.
 type O struct {
 	I []int32
 }
 
-// O1 is generated from element {urn:supplied}o1 declared at supplied.xsd:57:3.
+// O1 is generated from element {urn:supplied}o1 declared at supplied.xsd:63:3.
 type O1 struct {
 	I *int32
 	V *int32
 }
 
-// Two is generated from element {urn:supplied}two declared at supplied.xsd:60:3.
+// Two is generated from element {urn:supplied}two declared at supplied.xsd:66:3.
 type Two struct {
 	P *Sh
 	Q *Sh
@@ -125,13 +137,13 @@ type Two struct {
 	N Nillable[Sh, ShAttributes]
 }
 
-// Sh is generated from complex type {urn:supplied}Sh declared at supplied.xsd:39:3.
+// Sh is generated from complex type {urn:supplied}Sh declared at supplied.xsd:41:3.
 type Sh struct {
 	Value int32
 	K     *int32
 }
 
-// Cu is generated from element {urn:supplied}cu declared at supplied.xsd:68:3.
+// Cu is generated from element {urn:supplied}cu declared at supplied.xsd:74:3.
 type Cu struct {
 	U  CuUUnion
 	N  []Nillable[int32, struct{}]
@@ -141,215 +153,221 @@ type Cu struct {
 	X  *PrecisionDecimal
 }
 
-// M is generated from element {urn:supplied}m declared at supplied.xsd:84:3.
+// Bs is generated from element {urn:supplied}bs declared at supplied.xsd:84:3.
+type Bs struct {
+	B []bool
+	S *string
+}
+
+// M is generated from element {urn:supplied}m declared at supplied.xsd:96:3.
 type M struct {
 	I int32
 	N In
 }
 
-// In is generated from complex type {urn:supplied}In declared at supplied.xsd:78:3.
+// In is generated from complex type {urn:supplied}In declared at supplied.xsd:90:3.
 type In struct {
 	J int32
 	K *string
 }
 
-// Mm is generated from element {urn:supplied}mm declared at supplied.xsd:85:3.
+// Mm is generated from element {urn:supplied}mm declared at supplied.xsd:97:3.
 type Mm struct {
 	M Mid
 }
 
-// Mid is generated from complex type {urn:supplied}Mid declared at supplied.xsd:81:3.
+// Mid is generated from complex type {urn:supplied}Mid declared at supplied.xsd:93:3.
 type Mid struct {
 	I int32
 	N In
 }
 
-// Ch is generated from element {urn:supplied}ch declared at supplied.xsd:86:3.
+// Ch is generated from element {urn:supplied}ch declared at supplied.xsd:98:3.
 type Ch interface {
 	isCh()
 }
 
-// ChA is generated from element {urn:supplied}a declared at supplied.xsd:87:32.
+// ChA is generated from element {urn:supplied}a declared at supplied.xsd:99:32.
 type ChA struct {
 	A int32
 }
 
 func (ChA) isCh() {}
 
-// ChB is generated from element {urn:supplied}b declared at supplied.xsd:87:78.
+// ChB is generated from element {urn:supplied}b declared at supplied.xsd:99:78.
 type ChB struct {
 	B []string
 }
 
 func (ChB) isCh() {}
 
-// Fl is generated from element {urn:supplied}fl declared at supplied.xsd:89:3.
+// Fl is generated from element {urn:supplied}fl declared at supplied.xsd:101:3.
 type Fl struct {
 	Choice []FlChoice
 }
 
-// FlChoice is generated from element {urn:supplied}fl declared at supplied.xsd:89:3.
+// FlChoice is generated from element {urn:supplied}fl declared at supplied.xsd:101:3.
 type FlChoice interface {
 	isFlChoice()
 }
 
-// FlChoiceA is generated from element {urn:supplied}a declared at supplied.xsd:90:60.
+// FlChoiceA is generated from element {urn:supplied}a declared at supplied.xsd:102:60.
 type FlChoiceA struct {
 	A int32
 }
 
 func (FlChoiceA) isFlChoice() {}
 
-// FlChoiceB is generated from element {urn:supplied}b declared at supplied.xsd:90:120.
+// FlChoiceB is generated from element {urn:supplied}b declared at supplied.xsd:102:120.
 type FlChoiceB struct {
 	B string
 }
 
 func (FlChoiceB) isFlChoice() {}
 
-// Hl is generated from element {urn:supplied}hl declared at supplied.xsd:92:3.
+// Hl is generated from element {urn:supplied}hl declared at supplied.xsd:104:3.
 type Hl struct {
 	Sequence []HlSequence
 }
 
-// HlSequence is generated from element {urn:supplied}hl declared at supplied.xsd:92:3.
+// HlSequence is generated from element {urn:supplied}hl declared at supplied.xsd:104:3.
 type HlSequence struct {
 	A int32
 	B string
 }
 
-// Al is generated from element {urn:supplied}al declared at supplied.xsd:95:3.
+// Al is generated from element {urn:supplied}al declared at supplied.xsd:107:3.
 type Al struct {
 	A int32
 	B *string
 }
 
-// Rf is generated from element {urn:supplied}rf declared at supplied.xsd:98:3.
+// Rf is generated from element {urn:supplied}rf declared at supplied.xsd:110:3.
 type Rf struct {
 	R  R
 	D  []D
 	Ad *Ad
 }
 
-// Head is generated from element {urn:supplied}head declared at supplied.xsd:103:3.
+// Head is generated from element {urn:supplied}head declared at supplied.xsd:115:3.
 type Head int32
 
-// Sm is generated from element {urn:supplied}sm declared at supplied.xsd:104:3.
+// Sm is generated from element {urn:supplied}sm declared at supplied.xsd:116:3.
 type Sm int32
 
-// Sf is generated from element {urn:supplied}sf declared at supplied.xsd:105:3.
+// Sf is generated from element {urn:supplied}sf declared at supplied.xsd:117:3.
 type Sf int32
 
-// Sn is generated from element {urn:supplied}sn declared at supplied.xsd:106:3.
+// Sn is generated from element {urn:supplied}sn declared at supplied.xsd:118:3.
 type Sn int32
 
-// Sg is generated from element {urn:supplied}sg declared at supplied.xsd:107:3.
+// Sg is generated from element {urn:supplied}sg declared at supplied.xsd:119:3.
 type Sg struct {
 	Head []HeadSubstitutionGroup
 }
 
-// HeadSubstitutionGroup is generated from the substitution group of element {urn:supplied}head declared at supplied.xsd:103:3.
+// HeadSubstitutionGroup is generated from the substitution group of element {urn:supplied}head declared at supplied.xsd:115:3.
 type HeadSubstitutionGroup interface {
 	isHeadSubstitutionGroup()
 }
 
-// HeadSubstitutionGroupHead is generated from element {urn:supplied}head declared at supplied.xsd:103:3.
+// HeadSubstitutionGroupHead is generated from element {urn:supplied}head declared at supplied.xsd:115:3.
 type HeadSubstitutionGroupHead struct {
 	Head Head
 }
 
 func (HeadSubstitutionGroupHead) isHeadSubstitutionGroup() {}
 
-// HeadSubstitutionGroupSm is generated from element {urn:supplied}sm declared at supplied.xsd:104:3.
+// HeadSubstitutionGroupSm is generated from element {urn:supplied}sm declared at supplied.xsd:116:3.
 type HeadSubstitutionGroupSm struct {
 	Sm Sm
 }
 
 func (HeadSubstitutionGroupSm) isHeadSubstitutionGroup() {}
 
-// HeadSubstitutionGroupSf is generated from element {urn:supplied}sf declared at supplied.xsd:105:3.
+// HeadSubstitutionGroupSf is generated from element {urn:supplied}sf declared at supplied.xsd:117:3.
 type HeadSubstitutionGroupSf struct {
 	Sf Sf
 }
 
 func (HeadSubstitutionGroupSf) isHeadSubstitutionGroup() {}
 
-// HeadSubstitutionGroupSn is generated from element {urn:supplied}sn declared at supplied.xsd:106:3.
+// HeadSubstitutionGroupSn is generated from element {urn:supplied}sn declared at supplied.xsd:118:3.
 type HeadSubstitutionGroupSn struct {
 	Sn Sn
 }
 
 func (HeadSubstitutionGroupSn) isHeadSubstitutionGroup() {}
 
-// Ids is generated from element {urn:supplied}ids declared at supplied.xsd:112:3.
+// Ids is generated from element {urn:supplied}ids declared at supplied.xsd:124:3.
 type Ids struct {
 	I   string
 	Ref string
 }
 
-// Refs is generated from element {urn:supplied}refs declared at supplied.xsd:115:3.
+// Refs is generated from element {urn:supplied}refs declared at supplied.xsd:127:3.
 type Refs struct {
 	Ref string
 	I   *string
 }
 
-// Ents is generated from element {urn:supplied}ents declared at supplied.xsd:118:3.
+// Ents is generated from element {urn:supplied}ents declared at supplied.xsd:130:3.
 type Ents struct {
 	E *string
 	F *string
 }
 
-// Un is generated from element {urn:supplied}un declared at supplied.xsd:121:3.
+// Un is generated from element {urn:supplied}un declared at supplied.xsd:133:3.
 type Un struct {
 	M []int32
 }
 
-// Kk is generated from element {urn:supplied}kk declared at supplied.xsd:125:3.
+// Kk is generated from element {urn:supplied}kk declared at supplied.xsd:137:3.
 type Kk struct {
 	M *int32
 }
 
-// Plain is generated from element {urn:supplied}plain declared at supplied.xsd:130:3.
+// Plain is generated from element {urn:supplied}plain declared at supplied.xsd:142:3.
 type Plain int32
 
-// W1 is generated from element {urn:supplied}w1 declared at supplied.xsd:131:3.
+// W1 is generated from element {urn:supplied}w1 declared at supplied.xsd:143:3.
 type W1 struct {
 	Any AnyElement
 }
 
-// Lx is generated from element {urn:supplied}lx declared at supplied.xsd:134:3.
+// Lx is generated from element {urn:supplied}lx declared at supplied.xsd:146:3.
 type Lx struct {
 	Any AnyElement
 }
 
-// Op is generated from element {urn:supplied}op declared at supplied.xsd:137:3.
+// Op is generated from element {urn:supplied}op declared at supplied.xsd:149:3.
 type Op struct {
 	I           int32
 	OpenContent []AnyElement
 }
 
-// Raw is generated from element {urn:supplied}raw declared at supplied.xsd:143:3.
+// Raw is generated from element {urn:supplied}raw declared at supplied.xsd:155:3.
 type Raw AnyType
 
-// Apd is generated from element {urn:supplied}apd declared at supplied.xsd:145:3.
+// Apd is generated from element {urn:supplied}apd declared at supplied.xsd:157:3.
 type Apd struct {
 	I []string
 	K *string
 }
 
-// Apc is generated from element {urn:supplied}apc declared at supplied.xsd:148:3.
+// Apc is generated from element {urn:supplied}apc declared at supplied.xsd:160:3.
 type Apc struct {
 	I []int32
 	K *string
 }
 
-// Apf is generated from element {urn:supplied}apf declared at supplied.xsd:151:3.
+// Apf is generated from element {urn:supplied}apf declared at supplied.xsd:163:3.
 type Apf struct {
 	I []int32
 	K *string
 }
 
-// Ape is generated from element {urn:supplied}ape declared at supplied.xsd:154:3.
+// Ape is generated from element {urn:supplied}ape declared at supplied.xsd:166:3.
 type Ape struct {
 	I []string
 	K *string
@@ -423,7 +441,7 @@ type PrecisionDecimalValueNotANumber struct{}
 
 func (PrecisionDecimalValueNotANumber) isPrecisionDecimalValue() {}
 
-// UUnion is generated from simple type (anonymous) declared at supplied.xsd:35:5.
+// UUnion is generated from simple type (anonymous) declared at supplied.xsd:37:5.
 type UUnion interface {
 	isUUnion()
 }
@@ -490,19 +508,25 @@ type Content[T, A any] struct {
 
 func (Content[T, A]) isNillable(T, A) {}
 
-// NvsAttributes is generated from element {urn:supplied}nvs declared at supplied.xsd:49:3.
+// NvsAttributes is generated from element {urn:supplied}nvs declared at supplied.xsd:51:3.
 // It holds the attribute fields of Nvs, which a nilled element keeps.
 type NvsAttributes struct {
 	K *int32
 }
 
-// ShAttributes is generated from complex type {urn:supplied}Sh declared at supplied.xsd:39:3.
+// NvaAttributes is generated from element {urn:supplied}nva declared at supplied.xsd:56:3.
+// It holds the attribute fields of Nva, which a nilled element keeps.
+type NvaAttributes struct {
+	K int32
+}
+
+// ShAttributes is generated from complex type {urn:supplied}Sh declared at supplied.xsd:41:3.
 // It holds the attribute fields of Sh, which a nilled element keeps.
 type ShAttributes struct {
 	K *int32
 }
 
-// CuUUnion is generated from simple type (anonymous) declared at supplied.xsd:70:57.
+// CuUUnion is generated from simple type (anonymous) declared at supplied.xsd:76:57.
 type CuUUnion interface {
 	isCuUUnion()
 }
@@ -517,7 +541,7 @@ type CuUUnionBoolean bool
 
 func (CuUUnionBoolean) isCuUUnion() {}
 
-// NuUnion is generated from simple type (anonymous) declared at supplied.xsd:72:74.
+// NuUnion is generated from simple type (anonymous) declared at supplied.xsd:78:74.
 type NuUnion interface {
 	isNuUnion()
 }

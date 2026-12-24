@@ -98,6 +98,17 @@ var (
 		{``, `0`, ""},
 		{``, ` `, "cvc-type"},
 	}
+	// bRows are b's, xs:boolean fixed true.
+	bRows = []row{
+		{``, ``, ""},
+		{``, `true`, ""},
+		// Undecided where the fixed value is compared as a lexical.
+		{``, `1`, ""},
+		{``, ` 1 `, ""},
+		{``, `0`, "cvc-elt"},
+		{``, `false`, "cvc-elt"},
+		{``, ` `, "cvc-type"},
+	}
 	// decRows are dec's, xs:decimal fixed 1.50.
 	decRows = []row{
 		{``, ``, ""},
@@ -147,6 +158,17 @@ var (
 	exactRows = []row{
 		{``, ``, ""},
 		{``, `INF`, ""},
+	}
+	// anyfRows are anyf's, xs:anySimpleType fixed 1, and anyfHeld the documents
+	// codec.Decode finds the same value in, which no one form stands for.
+	anyfRows = []row{
+		{``, ``, ""},
+		{``, `1`, ""},
+		{``, `2`, "cvc-elt"},
+	}
+	anyfHeld = []row{
+		{``, `01`, ""},
+		{``, `1.0`, ""},
 	}
 	// entRows are ent's, xs:ENTITY default pic, an unparsed entity, and enteRows
 	// ente's, default none, which is not (cvc-simple-type clause 3).
@@ -236,6 +258,15 @@ var (
 		{`xsi:nil="true" k="1"`, ``, ""},
 		{``, `5`, ""},
 	}
+	// nvaRows are nva's, simple content default 4 with a use k default 2, which a
+	// nilled element is supplied all the same.
+	nvaRows = []row{
+		{``, ``, ""},
+		{`k="5"`, ``, ""},
+		{``, `6`, ""},
+		{`xsi:nil="true"`, ``, ""},
+		{``, ` `, "cvc-complex-type"},
+	}
 	nlRows = []row{
 		{``, ``, ""},
 		{`xsi:nil="true"`, ``, ""},
@@ -286,6 +317,15 @@ var (
 		{``, `<nu> </nu>`, "cvc-type"},
 		{``, `<nf>8</nf>`, "cvc-elt"},
 		{``, `<nf xsi:nil="true"/>`, "cvc-elt"},
+	}
+	// bsRows are bs's, b* of xs:boolean fixed false and s? of xs:anyAtomicType fixed
+	// a.
+	bsRows = []row{
+		{``, ``, ""},
+		{``, `<b/><b>0</b><b>false</b><s/>`, ""},
+		{``, `<s>a</s>`, ""},
+		{``, `<b/><b>1</b>`, "cvc-elt"},
+		{``, `<s>b</s>`, "cvc-elt"},
 	}
 	// mRows are m's, a sequence of i, xs:int fixed 1, and n, of a nested type of j,
 	// xs:int default 3, and k?, xs:string fixed z; and mmRows mm's, whose one
@@ -538,6 +578,7 @@ var entries = []entry{
 	entryOf("quote", DecodeQuote, sdRows),
 	entryOf("tk", DecodeTk, tkRows),
 	entryOf("bd", DecodeBd, bdRows),
+	entryOf("b", DecodeB, bRows),
 	entryOf("dec", DecodeDec, decRows),
 	entryOf("dbl", DecodeDbl, dblRows),
 	entryOf("hex", DecodeHex, hexRows),
@@ -547,6 +588,7 @@ var entries = []entry{
 	entryOf("ymd", DecodeYmd, ymdRows),
 	entryOf("exact", DecodeExact, exactRows, arms),
 	entryOf("any", DecodeAny, sdRows),
+	entryOf("anyf", DecodeAnyf, anyfRows).holding(anyfHeld),
 	entryOf("ent", DecodeEnt, entRows),
 	entryOf("ente", DecodeEnte, enteRows),
 	entryOf("ranged", DecodeRanged, rangedRows),
@@ -560,10 +602,12 @@ var entries = []entry{
 	entryOf("nf", DecodeNf, nfRows).holding(nfHeld),
 	entryOf("nvs", DecodeNvs, nvsRows, armsOf[Nvs, NvsAttributes]()),
 	entryOf("nl", DecodeNl, nlRows, armsOf[Nl, struct{}]()),
+	entryOf("nva", DecodeNva, nvaRows, armsOf[Nva, NvaAttributes]()),
 	entryOf("o", DecodeO, oRows),
 	entryOf("o1", DecodeO1, o1Rows),
 	entryOf("two", DecodeTwo, twoRows, armsOf[Sh, ShAttributes]()),
 	entryOf("cu", DecodeCu, cuRows, arms, armsOf[int32, struct{}](), armsOf[NuUnion, struct{}](), codec.WithBranches[CuUUnion](CuUUnionInt(0), CuUUnionBoolean(false)), codec.WithBranches[NuUnion](NuUnionInt(0), NuUnionBoolean(false))),
+	entryOf("bs", DecodeBs, bsRows),
 	entryOf("m", DecodeM, mRows),
 	entryOf("mm", DecodeMm, mmRows),
 	entryOf("ch", DecodeCh, chRows, codec.WithBranches[Ch](ChA{}, ChB{})),
@@ -616,6 +660,7 @@ func TestDecode(t *testing.T) {
 // alone.
 func TestSupplied(t *testing.T) {
 	number := func(n int32) *int32 { return &n }
+	a := "a"
 	for _, tc := range []struct {
 		local, content string
 		decode         func([]byte) (any, error)
@@ -630,6 +675,9 @@ func TestSupplied(t *testing.T) {
 		{"u", ``, anyOf(DecodeU), U(UUnionBoolean(true))},
 		{"u", `0`, anyOf(DecodeU), U(UUnionInt(0))},
 		{"ad", ``, func(doc []byte) (any, error) { v, err := DecodeAd(doc); return v.Text, err }, ""},
+		{"b", ``, anyOf(DecodeB), B(true)},
+		{"anyf", ``, anyOf(DecodeAnyf), Anyf("1")},
+		{"bs", `<b/><s/>`, anyOf(DecodeBs), Bs{B: []bool{false}, S: &a}},
 		{"sc", ``, anyOf(DecodeSc), Sc{Value: 4}},
 		{"nv", ``, anyOf(DecodeNv), Content[Nv, struct{}]{Content: 7}},
 		{"o", ``, anyOf(DecodeO), O{}},
