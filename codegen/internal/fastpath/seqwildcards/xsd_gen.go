@@ -2,115 +2,115 @@
 
 package seqwildcards
 
-// T is generated from element t declared at seqwildcards.xsd:11:3.
+// T is generated from element t declared at seqwildcards.xsd:12:3.
 type T string
 
-// U is generated from element u declared at seqwildcards.xsd:12:3.
+// U is generated from element u declared at seqwildcards.xsd:13:3.
 type U int32
 
-// W is generated from element w declared at seqwildcards.xsd:13:3.
+// W is generated from element w declared at seqwildcards.xsd:14:3.
 type W AnyType
 
-// H is generated from element h declared at seqwildcards.xsd:14:3.
+// H is generated from element h declared at seqwildcards.xsd:15:3.
 type H string
 
-// Hm is generated from element hm declared at seqwildcards.xsd:15:3.
+// Hm is generated from element hm declared at seqwildcards.xsd:16:3.
 type Hm string
 
-// Id is generated from element id declared at seqwildcards.xsd:18:3.
+// Id is generated from element id declared at seqwildcards.xsd:19:3.
 type Id string
 
-// Idr is generated from element idr declared at seqwildcards.xsd:19:3.
+// Idr is generated from element idr declared at seqwildcards.xsd:20:3.
 type Idr string
 
-// Tail is generated from element tail declared at seqwildcards.xsd:25:3.
+// Tail is generated from element tail declared at seqwildcards.xsd:26:3.
 type Tail struct {
 	A   int32
 	B   *int32
 	Any *AnyElement
 }
 
-// Head is generated from element head declared at seqwildcards.xsd:34:3.
+// Head is generated from element head declared at seqwildcards.xsd:35:3.
 type Head struct {
 	Any []AnyElement
 	A   int32
 }
 
-// Sibling is generated from element sibling declared at seqwildcards.xsd:42:3.
+// Sibling is generated from element sibling declared at seqwildcards.xsd:43:3.
 type Sibling struct {
 	H   HSubstitutionGroup
 	Any AnyElement
 }
 
-// HSubstitutionGroup is generated from the substitution group of element h declared at seqwildcards.xsd:14:3.
+// HSubstitutionGroup is generated from the substitution group of element h declared at seqwildcards.xsd:15:3.
 type HSubstitutionGroup interface {
 	isHSubstitutionGroup()
 }
 
-// HSubstitutionGroupH is generated from element h declared at seqwildcards.xsd:14:3.
+// HSubstitutionGroupH is generated from element h declared at seqwildcards.xsd:15:3.
 type HSubstitutionGroupH struct {
 	H H
 }
 
 func (HSubstitutionGroupH) isHSubstitutionGroup() {}
 
-// HSubstitutionGroupHm is generated from element hm declared at seqwildcards.xsd:15:3.
+// HSubstitutionGroupHm is generated from element hm declared at seqwildcards.xsd:16:3.
 type HSubstitutionGroupHm struct {
 	Hm Hm
 }
 
 func (HSubstitutionGroupHm) isHSubstitutionGroup() {}
 
-// Group is generated from element group declared at seqwildcards.xsd:50:3.
+// Group is generated from element group declared at seqwildcards.xsd:51:3.
 type Group struct {
 	H   HSubstitutionGroup
 	Any AnyElement
 }
 
-// Behind is generated from element behind declared at seqwildcards.xsd:61:3.
+// Behind is generated from element behind declared at seqwildcards.xsd:62:3.
 type Behind struct {
 	Any  []AnyElement
 	A    int32
 	Any2 *AnyElement
 }
 
-// Beyond is generated from element beyond declared at seqwildcards.xsd:70:3.
+// Beyond is generated from element beyond declared at seqwildcards.xsd:71:3.
 type Beyond struct {
 	Any  AnyElement
 	B    *int32
 	Any2 *AnyElement
 }
 
-// Past is generated from element past declared at seqwildcards.xsd:79:3.
+// Past is generated from element past declared at seqwildcards.xsd:80:3.
 type Past struct {
 	B   []int32
 	Any *AnyElement
 }
 
-// Long is generated from element long declared at seqwildcards.xsd:87:3.
+// Long is generated from element long declared at seqwildcards.xsd:88:3.
 type Long struct {
 	B   []int32
 	Any *AnyElement
 }
 
-// None is generated from element none declared at seqwildcards.xsd:95:3.
+// None is generated from element none declared at seqwildcards.xsd:96:3.
 type None struct {
 	Ah  AhSubstitutionGroup
 	Any AnyElement
 }
 
-// AhSubstitutionGroup is generated from the substitution group of element ah declared at seqwildcards.xsd:17:3.
+// AhSubstitutionGroup is generated from the substitution group of element ah declared at seqwildcards.xsd:18:3.
 type AhSubstitutionGroup interface {
 	isAhSubstitutionGroup()
 }
 
-// Nil is generated from element nil declared at seqwildcards.xsd:103:3.
+// Nil is generated from element nil declared at seqwildcards.xsd:104:3.
 type Nil struct {
 	B   Nillable[int32, struct{}]
 	Any *AnyElement
 }
 
-// Spaces is generated from element spaces declared at seqwildcards.xsd:118:3.
+// Spaces is generated from element spaces declared at seqwildcards.xsd:119:3.
 type Spaces struct {
 	Any  *AnyElement
 	A    int32
@@ -118,326 +118,351 @@ type Spaces struct {
 	Any3 AnyElement
 }
 
-// Either is generated from element either declared at seqwildcards.xsd:132:3.
+// Either is generated from element either declared at seqwildcards.xsd:133:3.
 type Either struct {
 	A      int32
 	Choice EitherChoice
 }
 
-// EitherChoice is generated from element either declared at seqwildcards.xsd:132:3.
+// EitherChoice is generated from element either declared at seqwildcards.xsd:133:3.
 type EitherChoice interface {
 	isEitherChoice()
 }
 
-// EitherChoiceB is generated from element b declared at seqwildcards.xsd:137:11.
+// EitherChoiceB is generated from element b declared at seqwildcards.xsd:138:11.
 type EitherChoiceB struct {
 	B int32
 }
 
 func (EitherChoiceB) isEitherChoice() {}
 
-// EitherChoiceAny is generated from element either declared at seqwildcards.xsd:132:3.
+// EitherChoiceAny is generated from element either declared at seqwildcards.xsd:133:3.
 type EitherChoiceAny struct {
 	Any AnyElement
 }
 
 func (EitherChoiceAny) isEitherChoice() {}
 
-// First is generated from element first declared at seqwildcards.xsd:143:3.
+// First is generated from element first declared at seqwildcards.xsd:144:3.
 type First struct {
 	A      *int32
 	Choice FirstChoice
 }
 
-// FirstChoice is generated from element first declared at seqwildcards.xsd:143:3.
+// FirstChoice is generated from element first declared at seqwildcards.xsd:144:3.
 type FirstChoice interface {
 	isFirstChoice()
 }
 
-// FirstChoiceB is generated from element b declared at seqwildcards.xsd:148:11.
+// FirstChoiceB is generated from element b declared at seqwildcards.xsd:149:11.
 type FirstChoiceB struct {
 	B int32
 }
 
 func (FirstChoiceB) isFirstChoice() {}
 
-// FirstChoiceAny is generated from element first declared at seqwildcards.xsd:143:3.
+// FirstChoiceAny is generated from element first declared at seqwildcards.xsd:144:3.
 type FirstChoiceAny struct {
 	Any AnyElement
 }
 
 func (FirstChoiceAny) isFirstChoice() {}
 
-// Run is generated from element run declared at seqwildcards.xsd:154:3.
+// Run is generated from element run declared at seqwildcards.xsd:155:3.
 type Run struct {
 	Choice RunChoice
 	A      int32
 }
 
-// RunChoice is generated from element run declared at seqwildcards.xsd:154:3.
+// RunChoice is generated from element run declared at seqwildcards.xsd:155:3.
 type RunChoice interface {
 	isRunChoice()
 }
 
-// RunChoiceAny is generated from element run declared at seqwildcards.xsd:154:3.
+// RunChoiceAny is generated from element run declared at seqwildcards.xsd:155:3.
 type RunChoiceAny struct {
 	Any []AnyElement
 }
 
 func (RunChoiceAny) isRunChoice() {}
 
-// RunChoiceB is generated from element b declared at seqwildcards.xsd:159:11.
+// RunChoiceB is generated from element b declared at seqwildcards.xsd:160:11.
 type RunChoiceB struct {
 	B int32
 }
 
 func (RunChoiceB) isRunChoice() {}
 
-// Maybeb is generated from element maybeb declared at seqwildcards.xsd:167:3.
+// Maybeb is generated from element maybeb declared at seqwildcards.xsd:168:3.
 type Maybeb struct {
 	Choice MaybebChoice
 	Any    *AnyElement
 }
 
-// MaybebChoice is generated from element maybeb declared at seqwildcards.xsd:167:3.
+// MaybebChoice is generated from element maybeb declared at seqwildcards.xsd:168:3.
 type MaybebChoice interface {
 	isMaybebChoice()
 }
 
-// MaybebChoiceB is generated from element b declared at seqwildcards.xsd:171:11.
+// MaybebChoiceB is generated from element b declared at seqwildcards.xsd:172:11.
 type MaybebChoiceB struct {
 	B int32
 }
 
 func (MaybebChoiceB) isMaybebChoice() {}
 
-// MaybebChoiceC is generated from element c declared at seqwildcards.xsd:172:11.
+// MaybebChoiceC is generated from element c declared at seqwildcards.xsd:173:11.
 type MaybebChoiceC struct {
 	C int32
 }
 
 func (MaybebChoiceC) isMaybebChoice() {}
 
-// After is generated from element after declared at seqwildcards.xsd:179:3.
+// After is generated from element after declared at seqwildcards.xsd:180:3.
 type After struct {
 	Choice AfterChoice
 	Any    *AnyElement
 }
 
-// AfterChoice is generated from element after declared at seqwildcards.xsd:179:3.
+// AfterChoice is generated from element after declared at seqwildcards.xsd:180:3.
 type AfterChoice interface {
 	isAfterChoice()
 }
 
-// AfterChoiceAny is generated from element after declared at seqwildcards.xsd:179:3.
+// AfterChoiceAny is generated from element after declared at seqwildcards.xsd:180:3.
 type AfterChoiceAny struct {
 	Any AnyElement
 }
 
 func (AfterChoiceAny) isAfterChoice() {}
 
-// AfterChoiceB is generated from element b declared at seqwildcards.xsd:184:11.
+// AfterChoiceB is generated from element b declared at seqwildcards.xsd:185:11.
 type AfterChoiceB struct {
 	B int32
 }
 
 func (AfterChoiceB) isAfterChoice() {}
 
-// Across is generated from element across declared at seqwildcards.xsd:193:3.
+// Fill is generated from element fill declared at seqwildcards.xsd:194:3.
+type Fill struct {
+	Choice FillChoice
+	Any    *AnyElement
+}
+
+// FillChoice is generated from element fill declared at seqwildcards.xsd:194:3.
+type FillChoice interface {
+	isFillChoice()
+}
+
+// FillChoiceB is generated from element b declared at seqwildcards.xsd:198:11.
+type FillChoiceB struct {
+	B []int32
+}
+
+func (FillChoiceB) isFillChoice() {}
+
+// FillChoiceC is generated from element c declared at seqwildcards.xsd:199:11.
+type FillChoiceC struct {
+	C int32
+}
+
+func (FillChoiceC) isFillChoice() {}
+
+// Across is generated from element across declared at seqwildcards.xsd:208:3.
 type Across struct {
 	Choice AcrossChoice
 	B      *int32
 	Any    *AnyElement
 }
 
-// AcrossChoice is generated from element across declared at seqwildcards.xsd:193:3.
+// AcrossChoice is generated from element across declared at seqwildcards.xsd:208:3.
 type AcrossChoice interface {
 	isAcrossChoice()
 }
 
-// AcrossChoiceAny is generated from element across declared at seqwildcards.xsd:193:3.
+// AcrossChoiceAny is generated from element across declared at seqwildcards.xsd:208:3.
 type AcrossChoiceAny struct {
 	Any AnyElement
 }
 
 func (AcrossChoiceAny) isAcrossChoice() {}
 
-// AcrossChoiceAny2 is generated from element across declared at seqwildcards.xsd:193:3.
+// AcrossChoiceAny2 is generated from element across declared at seqwildcards.xsd:208:3.
 type AcrossChoiceAny2 struct {
 	Any AnyElement
 }
 
 func (AcrossChoiceAny2) isAcrossChoice() {}
 
-// Over is generated from element over declared at seqwildcards.xsd:205:3.
+// Over is generated from element over declared at seqwildcards.xsd:220:3.
 type Over struct {
 	Choice OverChoice
 	Any    *AnyElement
 }
 
-// OverChoice is generated from element over declared at seqwildcards.xsd:205:3.
+// OverChoice is generated from element over declared at seqwildcards.xsd:220:3.
 type OverChoice interface {
 	isOverChoice()
 }
 
-// OverChoiceAny is generated from element over declared at seqwildcards.xsd:205:3.
+// OverChoiceAny is generated from element over declared at seqwildcards.xsd:220:3.
 type OverChoiceAny struct {
 	Any AnyElement
 }
 
 func (OverChoiceAny) isOverChoice() {}
 
-// OverChoiceAny2 is generated from element over declared at seqwildcards.xsd:205:3.
+// OverChoiceAny2 is generated from element over declared at seqwildcards.xsd:220:3.
 type OverChoiceAny2 struct {
 	Any AnyElement
 }
 
 func (OverChoiceAny2) isOverChoice() {}
 
-// Held is generated from element held declared at seqwildcards.xsd:218:3.
+// Held is generated from element held declared at seqwildcards.xsd:233:3.
 type Held struct {
 	Sequence []HeldSequence
 }
 
-// HeldSequence is generated from element held declared at seqwildcards.xsd:218:3.
+// HeldSequence is generated from element held declared at seqwildcards.xsd:233:3.
 type HeldSequence struct {
 	A   int32
 	Any *AnyElement
 }
 
-// Short is generated from element short declared at seqwildcards.xsd:226:3.
+// Short is generated from element short declared at seqwildcards.xsd:241:3.
 type Short struct {
 	Sequence []ShortSequence
 }
 
-// ShortSequence is generated from element short declared at seqwildcards.xsd:226:3.
+// ShortSequence is generated from element short declared at seqwildcards.xsd:241:3.
 type ShortSequence struct {
 	A   int32
 	Any []AnyElement
 }
 
-// Few is generated from element few declared at seqwildcards.xsd:236:3.
+// Few is generated from element few declared at seqwildcards.xsd:251:3.
 type Few struct {
 	Any []AnyElement
 }
 
-// Many is generated from element many declared at seqwildcards.xsd:243:3.
+// Many is generated from element many declared at seqwildcards.xsd:258:3.
 type Many struct {
 	Sequence []ManySequence
 }
 
-// ManySequence is generated from element many declared at seqwildcards.xsd:243:3.
+// ManySequence is generated from element many declared at seqwildcards.xsd:258:3.
 type ManySequence struct {
 	Any AnyElement
 }
 
-// Maybe is generated from element maybe declared at seqwildcards.xsd:250:3.
+// Maybe is generated from element maybe declared at seqwildcards.xsd:265:3.
 type Maybe struct {
 	Sequence *MaybeSequence
 }
 
-// MaybeSequence is generated from element maybe declared at seqwildcards.xsd:250:3.
+// MaybeSequence is generated from element maybe declared at seqwildcards.xsd:265:3.
 type MaybeSequence struct {
 	Any AnyElement
 }
 
-// Pairs is generated from element pairs declared at seqwildcards.xsd:257:3.
+// Pairs is generated from element pairs declared at seqwildcards.xsd:272:3.
 type Pairs struct {
 	Sequence []PairsSequence
 }
 
-// PairsSequence is generated from element pairs declared at seqwildcards.xsd:257:3.
+// PairsSequence is generated from element pairs declared at seqwildcards.xsd:272:3.
 type PairsSequence struct {
 	Any []AnyElement
 }
 
-// Local is generated from element local declared at seqwildcards.xsd:268:3.
+// Local is generated from element local declared at seqwildcards.xsd:283:3.
 type Local struct {
 	T   int32
 	Any AnyElement
 }
 
-// Alone is generated from element alone declared at seqwildcards.xsd:276:3.
+// Alone is generated from element alone declared at seqwildcards.xsd:291:3.
 type Alone struct {
 	Z   int32
 	Any AnyElement
 }
 
-// Raw is generated from element raw declared at seqwildcards.xsd:284:3.
+// Raw is generated from element raw declared at seqwildcards.xsd:299:3.
 type Raw struct {
 	Z   AnyType
 	Any *AnyElement
 }
 
-// Wide is generated from element wide declared at seqwildcards.xsd:292:3.
+// Wide is generated from element wide declared at seqwildcards.xsd:307:3.
 type Wide struct {
 	W   int32
 	Any []AnyElement
 }
 
-// Same is generated from element same declared at seqwildcards.xsd:300:3.
+// Same is generated from element same declared at seqwildcards.xsd:315:3.
 type Same struct {
 	W   W
 	Any []AnyElement
 }
 
-// Strict is generated from element strict declared at seqwildcards.xsd:308:3.
+// Strict is generated from element strict declared at seqwildcards.xsd:323:3.
 type Strict struct {
 	A   int32
 	Any []AnyElement
 }
 
-// Laxboth is generated from element laxboth declared at seqwildcards.xsd:325:3.
+// Laxboth is generated from element laxboth declared at seqwildcards.xsd:340:3.
 type Laxboth struct {
 	A            *int32
 	Any          AnyElement
 	AnyAttribute []AnyAttribute
 }
 
-// Skipboth is generated from element skipboth declared at seqwildcards.xsd:326:3.
+// Skipboth is generated from element skipboth declared at seqwildcards.xsd:341:3.
 type Skipboth struct {
 	A            *int32
 	Any          AnyElement
 	AnyAttribute []AnyAttribute
 }
 
-// Nestboth is generated from element nestboth declared at seqwildcards.xsd:335:3.
+// Nestboth is generated from element nestboth declared at seqwildcards.xsd:350:3.
 type Nestboth struct {
 	M []Open
 }
 
-// Open is generated from complex type Open declared at seqwildcards.xsd:318:3.
+// Open is generated from complex type Open declared at seqwildcards.xsd:333:3.
 type Open struct {
 	A            *int32
 	Any          AnyElement
 	AnyAttribute []AnyAttribute
 }
 
-// Kid is generated from element kid declared at seqwildcards.xsd:358:3.
+// Kid is generated from element kid declared at seqwildcards.xsd:373:3.
 type Kid struct {
 	N   *Inner
 	Any *AnyElement
 }
 
-// Inner is generated from complex type Inner declared at seqwildcards.xsd:345:3.
+// Inner is generated from complex type Inner declared at seqwildcards.xsd:360:3.
 type Inner struct {
 	A   int32
 	Any *AnyElement
 	K   *int32
 }
 
-// Deep is generated from element deep declared at seqwildcards.xsd:366:3.
+// Deep is generated from element deep declared at seqwildcards.xsd:381:3.
 type Deep struct {
 	M   Outer
 	Any *AnyElement
 }
 
-// Outer is generated from complex type Outer declared at seqwildcards.xsd:352:3.
+// Outer is generated from complex type Outer declared at seqwildcards.xsd:367:3.
 type Outer struct {
 	Sequence []OuterSequence
 }
 
-// OuterSequence is generated from complex type Outer declared at seqwildcards.xsd:352:3.
+// OuterSequence is generated from complex type Outer declared at seqwildcards.xsd:367:3.
 type OuterSequence struct {
 	N   Inner
 	Any *AnyElement

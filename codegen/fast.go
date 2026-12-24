@@ -9750,7 +9750,8 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, name str
 	case wildcard != nil:
 		return wildcardContent{}, fastdecline.WildcardAttributeWildcard, nil
 	}
-	decision, c, err := e.wildcardDecisionOf(t, w, soleWildcardPlace, e.attributesTo(wildcardSeat{within: t, path: []int{0}}), b)
+	seat := wildcardSeat{within: t, place: soleWildcardPlace, path: []int{0}}
+	decision, c, err := e.wildcardDecisionOf(seat.within, w, seat.place, e.attributesTo(seat), b)
 	switch {
 	case err != nil, c != 0:
 		return wildcardContent{}, c, err
@@ -9961,11 +9962,11 @@ func feedAhead(m *xsd.Matcher, ahead []contentTerm) bool {
 // sequenceTerm, its declaration's name, and of a sumTerm its first member's,
 // {max occurs} times where that is a number at most matcherRun, so that the
 // particle takes no more, and otherwise {min occurs} times; and of a choiceTerm
-// the run of its first alternative that has one. ok is false where that n is
-// above matcherRun, and where t has no name to give, a wildcardTerm, a sumTerm of
-// no member and a choiceTerm of such alternatives alone, unless it matches
-// empty. contentTerm is a sealed sum, so the switch is STYLE T2's sealed-sum
-// exception.
+// the run of its first alternative that has one of a child or more. ok is false
+// where a sequenceTerm's or a sumTerm's n is above matcherRun, and where t has
+// no such run to give, a wildcardTerm, a sumTerm of no member and a choiceTerm
+// of no such alternative, unless it matches empty. contentTerm is a sealed sum,
+// so the switch is STYLE T2's sealed-sum exception.
 func feedRun(t contentTerm) (name xsd.QName, n int, ok bool) {
 	named := func(s sequenceTerm, occurs xsd.Occurs) (xsd.QName, int, bool) {
 		n, bounded := occurs.Max()
@@ -9984,8 +9985,8 @@ func feedRun(t contentTerm) (name xsd.QName, n int, ok bool) {
 		return xsd.QName{}, 0, t.occurs.Min() == 0
 	case choiceTerm:
 		for _, a := range t.alternatives {
-			if name, n, ok := feedRun(a); n > 0 {
-				return name, n, ok
+			if name, n, ok := feedRun(a); ok && n > 0 {
+				return name, n, true
 			}
 		}
 		return xsd.QName{}, 0, t.emptiable

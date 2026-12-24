@@ -256,6 +256,15 @@ var afterRows = []contentRow{
 	{``, `<x/>`, "cvc-complex-content"},
 }
 
+// fillRows are fill's documents, sequence(choice(b {17,17}, c), any skip ?).
+var fillRows = []contentRow{
+	// feedRun answering for a choiceTerm by its first alternative of a child or
+	// more, whatever that one's ok, leaves these two undecided.
+	{``, `<c>1</c><u>1</u>`, ""},
+	{``, `<c>1</c><b>1</b>`, ""},
+	{``, `<u/>`, "cvc-complex-content"},
+}
+
 // acrossRows are across's documents, sequence(choice(any ##other skip, any
 // ##local skip), b ?, any skip ?).
 var acrossRows = []contentRow{
@@ -411,6 +420,9 @@ var strictRows = []contentRow{
 	{``, `<a>1</a><u>x</u>`, "cvc-type"},
 	{``, `<a>1</a><x/>`, "cvc-assess-elt"},
 	{``, `<a>1</a><hb/>`, "cvc-elt"},
+	// matchContentOf declining no match of role xs:IDREF decides it, untested by
+	// idrefTest.
+	{``, `<a>1</a><idr>i</idr>`, "cvc-id"},
 }
 
 // strictHeld are strict's documents codec.Decode decodes and DecodeStrict
@@ -553,6 +565,7 @@ var entries = []entry{
 	entryOf("run", DecodeRun, runRows, runHeld, codec.WithBranches[RunChoice](RunChoiceAny{}, RunChoiceB{})),
 	entryOf("maybeb", DecodeMaybeb, maybebRows, nil, codec.WithBranches[MaybebChoice](MaybebChoiceB{}, MaybebChoiceC{})),
 	entryOf("after", DecodeAfter, afterRows, nil, codec.WithBranches[AfterChoice](AfterChoiceAny{}, AfterChoiceB{})),
+	entryOf("fill", DecodeFill, fillRows, nil, codec.WithBranches[FillChoice](FillChoiceB{}, FillChoiceC{})),
 	entryOf("across", DecodeAcross, acrossRows, acrossHeld, codec.WithBranches[AcrossChoice](AcrossChoiceAny{}, AcrossChoiceAny2{})),
 	entryOf("over", DecodeOver, overRows, nil, codec.WithBranches[OverChoice](OverChoiceAny{}, OverChoiceAny2{})),
 	entryOf("held", DecodeHeld, heldRows, nil),

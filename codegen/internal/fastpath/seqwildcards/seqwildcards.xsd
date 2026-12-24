@@ -6,8 +6,9 @@
 
   <!-- The top-level declarations a wildcard's child may name: t and u, of
        simple types; w, of xs:anyType itself; h, its member hm and its abstract
-       member hb; the abstract ah, of no other member; id, of xs:ID, and idr, of xs:IDREF; and the attributes @fix
-       and @aid. -->
+       member hb; the abstract ah, of no other member; id, of xs:ID, and idr, of
+       xs:IDREF; and the attributes @fix, @aid, of xs:ID, and @aidr, of
+       xs:IDREF. -->
   <xs:element name="t" type="xs:string"/>
   <xs:element name="u" type="xs:int"/>
   <xs:element name="w"/>
@@ -182,6 +183,20 @@
         <xs:choice>
           <xs:any namespace="##other" processContents="skip"/>
           <xs:element name="b" type="xs:int"/>
+        </xs:choice>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- fill's wildcard stands behind a choice c alone fills with no more
+       children than codegen asks a Matcher for. -->
+  <xs:element name="fill">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:element name="b" type="xs:int" minOccurs="17" maxOccurs="17"/>
+          <xs:element name="c" type="xs:int"/>
         </xs:choice>
         <xs:any processContents="skip" minOccurs="0"/>
       </xs:sequence>
