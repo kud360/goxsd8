@@ -711,6 +711,8 @@ func DecodeRefs(data []byte) (Refs, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNest(data []byte) (Nest, error) {
 	var zero, v Nest
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -731,7 +733,7 @@ func DecodeNest(data []byte) (Nest, error) {
 			case depth == 0 && admitted(n, "urn:simplecontents", "nest"):
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:simplecontents" && n.Name().Local() == "m":
 				particle = 0
-				s, ok := decodeNestM(r, n)
+				s, ok := decodeNestM(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -750,6 +752,9 @@ func DecodeNest(data []byte) (Nest, error) {
 		}
 	}
 	if particle != 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -2482,13 +2487,30 @@ func decodeRefsAnyAttribute(lexical []byte) (int32, error) {
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero NestM, for an element it does not
 // decide, its caller then reading r no further.
-func decodeNestM(r *xmltree.Reader, n *xmltree.StartElement) (NestM, bool) {
+func decodeNestM(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (NestM, bool) {
 	var zero, v NestM
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:simplecontents", "wid"}, [2]string{"urn:simplecontents", "wref"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
 			return zero, false
+		case [2]string{"urn:simplecontents", "wid"}:
+			s, err := decodeEntValue([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:simplecontents", "wref"}:
+			s, err := decodeEntValue([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		case [2]string{"urn:simplecontents", "went"}:
 			s, err := decodeEntValue([]byte(a.Value()))
 			if err != nil {

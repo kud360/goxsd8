@@ -148,8 +148,8 @@ var openRows = []documentRow{
 // whose declared matches are wid of xs:ID, wref of xs:IDREF, went of xs:ENTITY
 // and wfix of a fixed 5.
 var refsRows = []documentRow{
-	// These four fail under fastFunction passing simpleContentOf nestedElement,
-	// which refuses wid and wref.
+	// These four fail under attributeMatchOf refusing a declaration of xs:ID or
+	// xs:IDREF.
 	{` s:wid="a"`, `1`, ""},
 	{` s:wid=" a " s:wref="a"`, `1`, ""},
 	{` id="a" s:wref=" a"`, `1`, ""},
@@ -170,17 +170,11 @@ var nestRows = []documentRow{
 	{``, `<m s:went="pic" s:wfix=" 05">1</m><m>2</m>`, ""},
 	{``, `<m s:went="nope">1</m>`, "cvc-attribute"},
 	{``, `<m s:wfix="6">1</m>`, "cvc-attribute"},
+	{``, `<m s:wid="a">1</m>`, ""},
+	{``, `<m s:wid="a">1</m><m s:wref="a">2</m>`, ""},
 	// Two elements bound by one ID (cvc-id clause 2), and an IDREF of none.
 	{``, `<m s:wid="a">1</m><m s:wid="a">2</m>`, "cvc-id"},
 	{``, `<m s:wref="a">1</m>`, "cvc-id"},
-}
-
-// nestHeld are nest's documents codec.Decode decodes and DecodeNest leaves
-// undecided: a nested type's match of role xs:ID or xs:IDREF, whose name
-// attributeMatchOf refuses at nestedElement.
-var nestHeld = []documentRow{
-	{``, `<m s:wid="a">1</m>`, ""},
-	{``, `<m s:wid="a">1</m><m s:wref="a">2</m>`, ""},
 }
 
 // a7 is outer's and deep's required first child.
@@ -408,29 +402,21 @@ func checkEntry[T any](t testing.TB, schema *xsd.Schema, decode func([]byte) (T,
 }
 
 // entry is one declaration's entry under test: the local name of its
-// document element; its rows; held, the documents codec.Decode decodes and the
-// entry leaves undecided; and check, which runs checkEntry on doc and names
-// codec.Decode's outcome on it.
+// document element, its rows, and check, which runs checkEntry on doc and
+// names codec.Decode's outcome on it.
 type entry struct {
 	local string
 	rows  []documentRow
-	held  []documentRow
 	check func(t testing.TB, schema *xsd.Schema, doc []byte) (decided bool, outcome string)
 }
 
 // entryOf is the entry of decode, the Decode function of T, whose sealed
 // interfaces' branches the options give.
 func entryOf[T any](local string, decode func([]byte) (T, error), rows []documentRow, options ...codec.Option) entry {
-	return entry{local, rows, nil, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
+	return entry{local, rows, func(t testing.TB, schema *xsd.Schema, doc []byte) (bool, string) {
 		_, err := codec.Decode[T](schema, strict.New(), doc, options...)
 		return checkEntry(t, schema, decode, options, doc), codecOutcome(err)
 	}}
-}
-
-// holding is e with held.
-func (e entry) holding(held []documentRow) entry {
-	e.held = held
-	return e
 }
 
 // arms are the arms of PrecisionDecimal, and groupBranches the branches of
@@ -454,7 +440,7 @@ var entries = []entry{
 	entryOf("ids", DecodeIds, idsRows),
 	entryOf("open", DecodeOpen, openRows),
 	entryOf("refs", DecodeRefs, refsRows),
-	entryOf("nest", DecodeNest, nestRows).holding(nestHeld),
+	entryOf("nest", DecodeNest, nestRows),
 	entryOf("outer", DecodeOuter, outerRows, arms),
 	entryOf("deep", DecodeDeep, deepRows),
 	entryOf("pick", DecodePick, pickRows, codec.WithBranches[Pick](PickA{}, PickC{})),
@@ -477,36 +463,36 @@ var entries = []entry{
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
-// own rows and held documents, no document repeated among them: each row's
-// codec outcome is codec.Decode's, each valid document is decided to
-// codec.Decode's value, unless held, and each invalid one undecided.
+// own rows, no document repeated among them: each row's codec outcome is
+// codec.Decode's, each valid document is decided to codec.Decode's value, and
+// each invalid one undecided.
 func TestDecode(t *testing.T) {
 	schema := parseSchema(t)
 	for _, e := range entries {
 		var docs []string
-		for i, row := range slices.Concat(e.rows, e.held) {
+		for _, row := range e.rows {
 			doc := document(e.local, row)
 			docs = append(docs, string(doc))
 			decided, outcome := e.check(t, schema, doc)
 			if outcome != row.codec {
 				t.Errorf("%q: codec.Decode's outcome is %q, the row says %q", doc, outcome, row.codec)
 			}
-			if want := row.codec == "" && i < len(e.rows); decided != want {
-				t.Errorf("%q: %s's entry decides it %t, want %t, codec.Decode's outcome being %q", doc, e.local, decided, want, outcome)
+			if decided != (row.codec == "") {
+				t.Errorf("%q: %s's entry decides it %t, codec.Decode's outcome being %q", doc, e.local, decided, outcome)
 			}
 		}
 		if distinct := len(slices.Compact(slices.Sorted(slices.Values(docs)))); distinct != len(docs) {
-			t.Errorf("%s: %d distinct documents among %d rows and held", e.local, distinct, len(docs))
+			t.Errorf("%s: %d distinct documents among %d rows", e.local, distinct, len(docs))
 		}
 	}
 }
 
 // FuzzDecode runs every entry's check on fuzzed documents from every entry's
-// rows and held documents; an entry leaves a document of another root undecided, which
-// checkEntry accepts.
+// rows; an entry leaves a document of another root undecided, which checkEntry
+// accepts.
 func FuzzDecode(f *testing.F) {
 	for _, e := range entries {
-		for _, row := range slices.Concat(e.rows, e.held) {
+		for _, row := range e.rows {
 			f.Add(document(e.local, row))
 		}
 	}

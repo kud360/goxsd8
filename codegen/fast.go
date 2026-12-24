@@ -2557,8 +2557,7 @@ func (c simpleContentRoot) reached(fastFunc) []function {
 
 // nestedSimple is the content of a nestedChild's governing type, a complex
 // type of simple content: name, the Go type the walk emitted for it, and its
-// simpleContent. Only nestedChildOf constructs one, of a simpleContent of role
-// neither idIdentity nor idrefIdentity.
+// simpleContent. Only nestedChildOf constructs one.
 type nestedSimple struct {
 	name string
 	simpleContent
@@ -5409,10 +5408,9 @@ const (
 // idElement on binding x, and, of idrefIdentity, referring to it; "" for
 // noIdentity, and for the last two where on is "", that of a DecodeN with no
 // idTable (fastFunc.tabled). A test or a binding that fails returns undecided,
-// the results of the decode function they are in. An ID value binds the
-// element whose attribute holds it, or the parent of the child whose content
-// it is (§3.17.5.2 iib-binding clause 2), which is the element on names at
-// each caller.
+// the results of the decode function they are in. Which element on is, the
+// package doc's cvc-id sentences under "# The Emitter seam" say; each caller
+// names it.
 func identityTest(ls leafStages, x, on, undecided string, indent int) string {
 	tabs := strings.Repeat("\t", indent)
 	role := ls.identity()
@@ -5454,12 +5452,12 @@ func (f fastFunc) table() string {
 }
 
 // tabled reports whether f's DecodeN decides cvc-id by an idTable: whether
-// refers does of the document element's children, uses and attributeWildcard. A
-// document whose every ID value is the document element's own, none referred to,
-// binds each to that one element, so it needs none. entryContent is a closed
-// sum, so the switch is STYLE T2's sealed-sum exception; no other arm holds a
-// use or a child of a role, fastFunction declining a simple type's (rootRole),
-// a wildcardContent's one child binding the document element alone, and an
+// refers does of the document element's children, uses and attributeWildcard.
+// Where refers does not, a document holds no reference and no ID value but the
+// document element's own, so no table is needed. entryContent is a closed sum,
+// so the switch is STYLE T2's sealed-sum exception; no other arm holds a use or
+// a child of a role, fastFunction declining a simple type's (rootRole), a
+// wildcardContent's one child binding the document element alone, and an
 // anyTypeRoot holding none assessed.
 func (f fastFunc) tabled() bool {
 	switch c := f.content.(type) {
@@ -5513,9 +5511,9 @@ func holdsRole(children []contentParticle, uses []attributeUse, w *attributeWild
 	})
 }
 
-// takesParent reports whether the decode function of a child p takes, or that
-// of one of a sumChild's members or a choiceSlot's alternatives, takes the
-// idElement of its parent: where it records a value on it, a nillable leaf's, a
+// takesParent reports whether the decode function of a child of p, or of one of
+// a sumChild's members or a choiceSlot's alternatives, takes the idElement of
+// its parent: where it records a value on it, a nillable leaf's, a
 // wildcardChild's match's or a nestedSimple's, or has its own children or
 // attributes record one. Each decode function and every call of it ask this,
 // so its source is the same from every caller. contentParticle and
@@ -5543,9 +5541,8 @@ func takesParent(p contentParticle) bool {
 	return false
 }
 
-// parentParameter renders the last parameter of a decode function takesParent
-// answers takes of, and childArguments the arguments of a call of one, on being
-// the idElement that holds the child.
+// parentParameter renders the last parameter of a decode function of which
+// takesParent answers takes, its element's parent, "" where it takes none.
 func parentParameter(takes bool) string {
 	if !takes {
 		return ""
@@ -5553,6 +5550,9 @@ func parentParameter(takes bool) string {
 	return ", " + parentName + " idElement"
 }
 
+// childArguments renders the arguments of a call, on the Reader r and the start
+// tag n, of a decode function of which takesParent answers takes, on naming the
+// idElement that holds n's element.
 func childArguments(takes bool, on string) string {
 	if !takes {
 		return "r, n"
@@ -8097,7 +8097,7 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f 
 			content, c, err = e.emptyContentOf(t, b, name)
 		case isSimple:
 			var root simpleContentRoot
-			root.simpleContent, c, err = e.simpleContentOf(t, simple, b, documentElement, name)
+			root.simpleContent, c, err = e.simpleContentOf(t, simple, b, name)
 			c = rootRole(c, root.identity(), fastdecline.RootValueID, fastdecline.RootValueIDREF)
 			content = root
 		case wildcard:
@@ -8110,11 +8110,11 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f 
 			case err != nil, c != 0:
 			case hold == goshape.Flattened:
 				var flat flattenedContent
-				flat.reach, flat.uses, flat.wildcard, c, err = e.flattenedReachOf(nested, t, b, documentElement, name, e.elementChildOf)
+				flat.reach, flat.uses, flat.wildcard, c, err = e.flattenedReachOf(nested, t, b, name, e.elementChildOf)
 				content = flat
 			default:
 				var one choiceContent
-				one.branches, one.held, c, err = choiceContentOf(e, nested, t, terms, b, documentElement, name, e.elements[decl.Name()].sealed, e.elementChildOf)
+				one.branches, one.held, c, err = choiceContentOf(e, nested, t, terms, b, name, e.elements[decl.Name()].sealed, e.elementChildOf)
 				content = one
 			}
 		default:
@@ -9922,7 +9922,7 @@ func (e *emitter) memberLeaf(td xsd.TypeDefinition, b value.Backend) (leafStages
 // named name, where claimedUses admits its {attribute uses} under b, with the
 // attributeWildcard claimedUses gives its {attribute wildcard}.
 func (e *emitter) emptyContentOf(t xsd.ComplexType, b value.Backend, name string) (emptyContent, fastdecline.Condition, error) {
-	uses, wildcard, _, c, err := e.claimedUses(t, b, documentElement, "empty-content", name, nil)
+	uses, wildcard, _, c, err := e.claimedUses(t, b, "empty-content", name, nil)
 	if err != nil || c != 0 {
 		return emptyContent{}, c, err
 	}
@@ -9932,13 +9932,12 @@ func (e *emitter) emptyContentOf(t xsd.ComplexType, b value.Backend, name string
 // simpleContentOf returns the simpleContent of t, a complex type of simple
 // content whose {content type} is sc and whose struct the walk named name, and
 // the zero Condition, where atomicLeaf admits sc's {simple type definition}
-// under b, whatever its identity role, which fastFunction and nestedChildOf
-// test, and claimedUses t's {attribute uses}, with the attributeWildcard
-// claimedUses gives its {attribute wildcard} at pos, the position of an
-// element of type t: its value field the struct's first, whose Go type is
-// fieldType's, as body emits it. Its error is atomicLeaf's, fieldType's or
-// claimedUses'.
-func (e *emitter) simpleContentOf(t xsd.ComplexType, sc xsd.SimpleContent, b value.Backend, pos position, name string) (simpleContent, fastdecline.Condition, error) {
+// under b, whatever its identity role, which fastFunction tests, and
+// claimedUses t's {attribute uses}, with the attributeWildcard claimedUses
+// gives its {attribute wildcard}: its value field the struct's first, whose Go
+// type is fieldType's, as body emits it. Its error is atomicLeaf's,
+// fieldType's or claimedUses'.
+func (e *emitter) simpleContentOf(t xsd.ComplexType, sc xsd.SimpleContent, b value.Backend, name string) (simpleContent, fastdecline.Condition, error) {
 	ls, c, err := e.atomicLeaf(sc.SimpleType, b)
 	if err != nil || c != 0 {
 		return simpleContent{}, c, err
@@ -9947,7 +9946,7 @@ func (e *emitter) simpleContentOf(t xsd.ComplexType, sc xsd.SimpleContent, b val
 	if err != nil {
 		return simpleContent{}, 0, err
 	}
-	uses, wildcard, fields, c, err := e.claimedUses(t, b, pos, "simple-content", name, []string{shapedGoType(goshape.ValueShape, goType)})
+	uses, wildcard, fields, c, err := e.claimedUses(t, b, "simple-content", name, []string{shapedGoType(goshape.ValueShape, goType)})
 	if err != nil || c != 0 {
 		return simpleContent{}, c, err
 	}
@@ -10005,7 +10004,7 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, name str
 	case p.Occurs() != goshape.ExactlyOnce():
 		return wildcardContent{}, fastdecline.WildcardParticleOccurs, nil
 	}
-	uses, wildcard, fields, c, err := e.claimedUses(t, b, documentElement, "element-only", name, []string{e.raw.element})
+	uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, []string{e.raw.element})
 	switch {
 	case err != nil, c != 0:
 		return wildcardContent{}, c, err
@@ -10014,7 +10013,7 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, name str
 	case wildcard != nil:
 		return wildcardContent{}, fastdecline.WildcardAttributeWildcard, nil
 	}
-	decision, c, err := e.wildcardDecisionOf(t, w, soleWildcardPlace, e.attributesTo(t, 0), b)
+	decision, c, err := e.wildcardDecisionOf(t, w, particlePlace, e.attributesTo(t, 0), b)
 	switch {
 	case err != nil, c != 0:
 		return wildcardContent{}, c, err
@@ -10025,44 +10024,42 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, name str
 }
 
 // wildcardPlace is where a wildcard wildcardDecisionOf reads stands in its
-// complex type, which decides what its child's xs:ID value binds beside and
-// whether a raw child's locally declared type is read.
+// complex type, which decides whether a lax one holds a child raw on any
+// type and whether a raw child's locally declared type is read.
 type wildcardPlace uint8
 
 const (
-	// soleWildcardPlace is that of a wildcardContent's.
-	soleWildcardPlace wildcardPlace = iota + 1
-	// alternativePlace is that of a content choice's alternative.
-	alternativePlace
+	// particlePlace is that of a particle's {term}, a wildcardContent's or a
+	// content choice's alternative's.
+	particlePlace wildcardPlace = iota + 1
 	// openContentPlace is that of an {open content}'s.
 	openContentPlace
 )
 
-// wildcardDecisionOf returns the wildcardDecision of w, the {term} of a
-// particle of the content model group of t, a sequence of that one particle or
-// a choice, or t's {open content}'s {wildcard}, at place, by w's {process
-// contents}: a skipWildcard where skip, a laxWildcard where lax and place is
-// openContentPlace or anyTypeBased reports t, and otherwise a matchWildcard,
-// which needs a match, a nil decision, the zero Condition and a nil error
-// reporting that it has none. attributed answers whether an element's expanded
-// name is attributed to w. A declaration is a match of a strict or a lax w where
-// attributed reports its expanded name, admissible admits it, it has no
-// {identity-constraint definitions}, whose stage uniqueStageOf emits for a
-// document element alone, matchContentOf admits its governing type, a simple
-// type, under b, one of role idIdentity among them only where place is
-// soleWildcardPlace, and locallyAdmits reports that type for a child of its name
-// in an element of type t. A raw child's refused names are listed from
-// e.schema.Elements(), each declaration's name where w is lax, but one
-// attributed reports that rawFollowed does too, and, where skip, each
-// attributed does not report, then each of w's DisallowedNames, then the name
-// of each of t's ContainedElementDeclarations attributed does not report, a
-// local declaration's, which no top-level list holds, among them, and then, of
-// a lax w at openContentPlace, locallyDeclaredNames' names, whatever
-// rawFollowed reports, since the ·locally declared type· of a child of one
-// governs it (key-governing-ed clause 4.3), first occurrence kept;
-// namespaceTestOf tests any other name. Matches and names follow the schema's
-// declaration order (STYLE D2). Its Condition is attributed's. {process
-// contents} is a closed sum, so the switch is STYLE T2's sealed-sum exception.
+// wildcardDecisionOf returns the wildcardDecision of w, the {term} of a particle
+// of the content model group of t, a sequence of that one particle or a choice,
+// or t's {open content}'s {wildcard}, at place, by w's {process contents}: a
+// skipWildcard where skip, a laxWildcard where lax and place is openContentPlace
+// or anyTypeBased reports t, and otherwise a matchWildcard, which needs a match,
+// a nil decision, the zero Condition and a nil error reporting that it has none.
+// attributed answers whether an element's expanded name is attributed to w. A
+// declaration is a match of a strict or a lax w where attributed reports its
+// expanded name, admissible admits it, it has no {identity-constraint
+// definitions}, whose stage uniqueStageOf emits for a document element alone,
+// matchContentOf admits its governing type, a simple type, under b, and
+// locallyAdmits reports that type for a child of its name in an element of type
+// t. A raw child's refused names are listed from e.schema.Elements(), each
+// declaration's name where w is lax, but one attributed reports that rawFollowed
+// does too, and, where skip, each attributed does not report, then each of w's
+// DisallowedNames, then the name of each of t's ContainedElementDeclarations
+// attributed does not report, a local declaration's, which no top-level list
+// holds, among them, and then, of a lax w at openContentPlace,
+// locallyDeclaredNames' names, whatever rawFollowed reports, since the ·locally
+// declared type· of a child of one governs it (key-governing-ed clause 4.3),
+// first occurrence kept; namespaceTestOf tests any other name. Matches and names
+// follow the schema's declaration order (STYLE D2). Its Condition is
+// attributed's. {process contents} is a closed sum, so the switch is STYLE T2's
+// sealed-sum exception.
 func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wildcardPlace, attributed func(name xsd.QName) (bool, fastdecline.Condition), b value.Backend) (wildcardDecision, fastdecline.Condition, error) {
 	process := w.ProcessContents()
 	var matches []wildcardMatch
@@ -10101,7 +10098,7 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, place wi
 		if !admitted {
 			continue
 		}
-		mc, c, err := e.matchContentOf(d, st, place == soleWildcardPlace, b)
+		mc, c, err := e.matchContentOf(d, st, b)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -10256,11 +10253,11 @@ func anyTypeBased(t xsd.ComplexType) bool {
 // listRootOf admits st as a simple type of {variety} list, or simpleRootOf as
 // any other, under b, its header rendered against e.base, the identity role
 // of the type, or of its {item type definition}, being neither idrefIdentity
-// nor entityIdentity, nor, where ids is false, idIdentity, and its leaf, or
-// its item's, not scoped, over xs:QName or xs:NOTATION, since no decode
-// function passes a match's decodeN a lookup. {variety} is a closed sum, so
-// the switch on it is STYLE T2's sealed-sum exception.
-func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, ids bool, b value.Backend) (matchContent, fastdecline.Condition, error) {
+// nor entityIdentity, and its leaf, or its item's, not scoped, over xs:QName
+// or xs:NOTATION, since no decode function passes a match's decodeN a lookup.
+// {variety} is a closed sum, so the switch on it is STYLE T2's sealed-sum
+// exception.
+func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend) (matchContent, fastdecline.Condition, error) {
 	variety, err := st.Variety(e.schema)
 	if err != nil {
 		return nil, 0, err
@@ -10282,8 +10279,6 @@ func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, i
 	switch {
 	case err != nil, c != 0:
 		return nil, c, err
-	case ls.identity() == idIdentity && !ids:
-		return nil, fastdecline.MatchID, nil
 	case ls.identity() == idrefIdentity:
 		return nil, fastdecline.MatchIDREF, nil
 	case ls.identity() == entityIdentity:
@@ -10308,25 +10303,24 @@ func (e *emitter) matchContentOf(d xsd.ElementDeclaration, st *xsd.SimpleType, i
 // those branchesOf gives that interface's alternatives. Of a sequence for which
 // sequenceOf answers Spliced, its content is a splicedSequence of them. Where
 // sequenceOf answers any other Hold than Spliced, the uses and wildcard are N's,
-// the particles' fields are S's and a leafChild of role idIdentity or idrefIdentity
-// is declined on ElementOnlyHeldID or ElementOnlyHeldIDREF; its content is then, of
-// a sequence, a heldSequence of the heldOccurrence claimedFields gives, a
-// choiceTerm declined on ElementOnlyHeldChoice, since a heldSequence's children are
-// elementChild values, its source argued over element particles alone. Of an all,
-// its content is an allContent of the heldOccurrence claimedFields gives, nil where
-// sequenceOf answers Spliced. One particle or attribute use declined means no
-// elementOnly. Its error is flattenedReachOf's, claimedFields', a spliced
-// sequence's N whose walk record has no field at a choiceTerm's position, which the
-// walk's own shape rules out, an all holding a choiceTerm, which cos-all-limited
-// clause 2 rules out, or claimedUses' or branchesOf's. contentTerm is a closed sum,
-// so the switch and the assertion are STYLE T2's sealed-sum exception.
+// the particles' fields are S's; its content is then, of a sequence, a heldSequence
+// of the heldOccurrence claimedFields gives, a choiceTerm declined on
+// ElementOnlyHeldChoice, since a heldSequence's children are elementChild values,
+// its source argued over element particles alone. Of an all, its content is an
+// allContent of the heldOccurrence claimedFields gives, nil where sequenceOf
+// answers Spliced. One particle or attribute use declined means no elementOnly. Its
+// error is flattenedReachOf's, claimedFields', a spliced sequence's N whose walk
+// record has no field at a choiceTerm's position, which the walk's own shape rules
+// out, an all holding a choiceTerm, which cos-all-limited clause 2 rules out, or
+// claimedUses' or branchesOf's. contentTerm is a closed sum, so the switch and the
+// assertion are STYLE T2's sealed-sum exception.
 func (e *emitter) elementOnlyOf(parent scope, t xsd.ComplexType, b value.Backend, name string) (entryContent, fastdecline.Condition, error) {
 	terms, compositor, hold, c, err := e.sequenceOf(t)
 	if err != nil || c != 0 {
 		return nil, c, err
 	}
 	if hold == goshape.Flattened {
-		reach, uses, wildcard, c, err := e.flattenedReachOf(parent, t, b, documentElement, name, e.elementChildOf)
+		reach, uses, wildcard, c, err := e.flattenedReachOf(parent, t, b, name, e.elementChildOf)
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
@@ -10362,7 +10356,7 @@ func (e *emitter) elementOnlyOf(parent scope, t xsd.ComplexType, b value.Backend
 		if err != nil || c != 0 {
 			return elementOnly{}, c, err
 		}
-		uses, wildcard, fields, c, err := e.claimedUses(t, b, documentElement, "element-only", name, e.openWant(want, open))
+		uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, e.openWant(want, open))
 		if err != nil || c != 0 {
 			return elementOnly{}, c, err
 		}
@@ -10384,12 +10378,6 @@ func (e *emitter) elementOnlyOf(parent scope, t xsd.ComplexType, b value.Backend
 		if err != nil || c != 0 {
 			return elementOnly{}, c, err
 		}
-		if leaf, isLeaf := child.(leafChild); isLeaf && hold != goshape.Spliced && leaf.identity() == idIdentity {
-			return elementOnly{}, fastdecline.ElementOnlyHeldID, nil
-		}
-		if leaf, isLeaf := child.(leafChild); isLeaf && hold != goshape.Spliced && leaf.identity() == idrefIdentity {
-			return elementOnly{}, fastdecline.ElementOnlyHeldIDREF, nil
-		}
 		children = append(children, child)
 		want = append(want, s.shaped(goType))
 	}
@@ -10397,7 +10385,7 @@ func (e *emitter) elementOnlyOf(parent scope, t xsd.ComplexType, b value.Backend
 	if err != nil || c != 0 {
 		return elementOnly{}, c, err
 	}
-	h, uses, wildcard, fields, c, err := e.claimedFields(t, b, documentElement, name, hold, e.openWant(want, open))
+	h, uses, wildcard, fields, c, err := e.claimedFields(t, b, name, hold, e.openWant(want, open))
 	if err != nil || c != 0 {
 		return elementOnly{}, c, err
 	}
@@ -10410,17 +10398,17 @@ func (e *emitter) elementOnlyOf(parent scope, t xsd.ComplexType, b value.Backend
 	return elementOnly{content: heldSequence{children: children, heldOccurrence: *h}, uses: uses, wildcard: wildcard}, 0, nil
 }
 
-// heldOf returns the heldOccurrence of the content sequence or all of t, the complex type the
-// walk named name, which goshape.ParticleHold answers Occurrence for, occurring as t's content
-// particle does, whose particles' fields, and then its open-content field, are of the Go types want
-// (openWant); the attributeUse and attributeWildcard claimedUses gives t under b at the position
-// pos; S's fields, which hold the particles'; and the zero Condition: its field is the first field
-// of name's struct and its name S, the Go type that field holds by the Shape of that occurrence
-// (particle.step), both read from the walk's record of name in e.decls, as choiceContentOf reads a
-// held choice's interface, and S's fields are those declFields reads. claimedUses' Condition
-// declines t. Its error is a struct whose walk record has no first field, or one not of that shape,
-// which the walk's own shape rules out, or declFields'.
-func (e *emitter) heldOf(t xsd.ComplexType, b value.Backend, pos position, name string, want []string) (heldOccurrence, []attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
+// heldOf returns the heldOccurrence of the content sequence or all of t, the complex type the walk
+// named name, which goshape.ParticleHold answers Occurrence for, occurring as t's content particle
+// does, whose particles' fields, and then its open-content field, are of the Go types want
+// (openWant); the attributeUse and attributeWildcard claimedUses gives t under b; S's fields, which
+// hold the particles'; and the zero Condition: its field is the first field of name's struct and
+// its name S, the Go type that field holds by the Shape of that occurrence (particle.step), both
+// read from the walk's record of name in e.decls, as choiceContentOf reads a held choice's
+// interface, and S's fields are those declFields reads. claimedUses' Condition declines t. Its
+// error is a struct whose walk record has no first field, or one not of that shape, which the
+// walk's own shape rules out, or declFields'.
+func (e *emitter) heldOf(t xsd.ComplexType, b value.Backend, name string, want []string) (heldOccurrence, []attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
 	i := slices.IndexFunc(e.decls, func(d declaration) bool { return d.name == name })
 	if i < 0 || len(e.decls[i].fields) == 0 {
 		return heldOccurrence{}, nil, nil, nil, 0, fmt.Errorf("element-only type %s: the walk emitted no struct holding its content group", name)
@@ -10429,7 +10417,7 @@ func (e *emitter) heldOf(t xsd.ComplexType, b value.Backend, pos position, name 
 	h := heldOccurrence{slot: particle{occurs: content.Particle.Occurs()}}
 	prefix := shapedGoType(h.slot.step().shape, "")
 	h.name = strings.TrimPrefix(e.decls[i].fields[0].goType, prefix)
-	uses, wildcard, fields, c, err := e.claimedUses(t, b, pos, "element-only", name, []string{prefix + h.name})
+	uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, []string{prefix + h.name})
 	if err != nil || c != 0 {
 		return heldOccurrence{}, nil, nil, nil, c, err
 	}
@@ -10514,24 +10502,17 @@ func (e *emitter) termChildOf(parent scope, t childTerm, b value.Backend, childO
 // scope is parent whose declaration is nillable (nillableDeclaration), its field
 // unset, the Nillable its field holds values of, and the zero Condition, where
 // childOf, the one the content holding s gives its particles, gives s, occurring
-// exactly once, a content no leaf of which is of role idIdentity, declined on
-// NillableChildID, or idrefIdentity, on NillableChildIDREF, and nillableWrapOf
-// the wrap over its Go type. Any other s is declined on the Condition of the
-// first of those it fails. Its error is theirs, or that of a content no Nillable
-// wraps, which nillableDeclaration rules out. elementChild is a closed sum, so
-// the assertions are STYLE T2's sealed-sum exception.
+// exactly once, a content, and nillableWrapOf the wrap over its Go type. Any
+// other s is declined on the Condition of the first of those it fails. Its error
+// is theirs, or that of a content no Nillable wraps, which nillableDeclaration
+// rules out. elementChild is a closed sum, so the assertion is STYLE T2's
+// sealed-sum exception.
 func (e *emitter) nillableChildOf(parent scope, s sequenceTerm, b value.Backend, childOf childFunc) (elementChild, emittedType, fastdecline.Condition, error) {
 	once := s
 	once.occurs = goshape.ExactlyOnce()
 	child, typ, c, err := childOf(parent, once, b)
 	if err != nil || c != 0 {
 		return nil, emittedType{}, c, err
-	}
-	if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idIdentity {
-		return nil, emittedType{}, fastdecline.NillableChildID, nil
-	}
-	if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idrefIdentity {
-		return nil, emittedType{}, fastdecline.NillableChildIDREF, nil
 	}
 	content, isContent := child.(nillableContent)
 	if !isContent {
@@ -10581,18 +10562,12 @@ func (e *emitter) sumChildOf(parent scope, t sumTerm, b value.Backend, childOf c
 }
 
 // wildcardChildOf returns the wildcardChild of t, its field unset, the
-// raw-content struct the walk named for an element, which its field holds
-// values of, and the zero Condition, where wildcardDecisionOf, under b, admitting
-// no xs:ID declaration as a match, decides a child t's wildcard admits; one it
-// reports has no match is declined on AlternativeNoMatch, and any other on
-// wildcardDecisionOf's Condition. A child of an xs:ID match, or of a list of
-// them, would bind its value to its parent (§3.17.5.2 sic-id), which in a nested
-// type is one of several elements, and a decode function tests no two ID values
-// against each other (cvc-id clause 2); a document element's own alternative
-// declines one too, as branchesOf declines an alternative of xs:ID on
-// ChoiceBranchID at both.
+// raw-content struct the walk named for an element, which its field holds values
+// of, and the zero Condition, where wildcardDecisionOf, under b, decides a child
+// t's wildcard admits; one it reports has no match is declined on
+// AlternativeNoMatch, and any other on wildcardDecisionOf's Condition.
 func (e *emitter) wildcardChildOf(t wildcardTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
-	decision, c, err := e.wildcardDecisionOf(t.within, t.wildcard, alternativePlace, e.attributesTo(t.within, t.index), b)
+	decision, c, err := e.wildcardDecisionOf(t.within, t.wildcard, particlePlace, e.attributesTo(t.within, t.index), b)
 	switch {
 	case err != nil, c != 0:
 		return nil, emittedType{}, c, err
@@ -10762,29 +10737,26 @@ func (e *emitter) anyTypeChildOf(s sequenceTerm) anyTypeChild {
 // true, and, for an inline declaration, e.emitted at the key of structScope's scope for t under parent,
 // the path the walk named t's struct by (nestedType); a nestedEmpty where t's content is empty ({variety}
 // empty) and claimedUses admits its {attribute uses} under b, its wildcard the attributeWildcard
-// claimedUses gives; a nestedSimple where t's content is simple and simpleContentOf admits t, declining
-// one whose {simple type definition} is of role idIdentity or idrefIdentity on NestedValueID or
-// NestedValueIDREF; a nestedChoice where t's content particle's term is a choice (contentGroup) and
-// choiceOf and choiceContentOf admit t over particleOf, sealed where the walk's record is, its branches
-// and heldChoice choiceContentOf's; a nestedFlattened, its reach, uses and wildcard flattenedReachOf's
-// over particleOf, where choiceOf, or sequenceOf for any other term, answers Flattened; a decline on
-// NestedContentAll where that term is an all, which no nested type's decode function reads; and otherwise
-// a nestedContent where sequenceOf admits t's content and gives no choiceTerm, declining one on
-// NestedContentChoice, since an elementChild is never a choiceSlot, each of its particles the
-// elementChild termChildOf gives it over particleOf in the scope of t's struct, openContentOf admits t's
-// {open content}, its open what that gives, and claimedFields admits its {attribute uses} under b, its
-// wildcard the attributeWildcard claimedFields gives, its held the heldOccurrence claimedFields gives
-// where sequenceOf answers Occurrence, the particles' fields then S's; and, of any of them, no member of
-// role idIdentity or idrefIdentity, the uses tested once after every arm. The term is read before mixed
-// and {open content}, as fastFunction reads a document element's, so a mixed choice declines on
-// choiceOf's ChoiceMixed, a mixed all on NestedContentAll. particleOf alone decides whether a particle of
-// t or an alternative of its choice may be a nestedChild in its turn, so how deep nesting goes is the
-// caller's to bound. The content type, elementChild and contentTerm are closed sums, so the assertions
-// are STYLE T2's sealed-sum exception. Any other s is declined on the Condition of the first test it
-// fails. t is never xs:anyType itself, which childWithin gives an anyTypeChild before it calls
-// nestedChildOf. Its error is a t the walk's record holds no struct for, never a decline, since the walk
-// that emitted the particle's field rules it out, or that of a function it calls. Every lookup is by key,
-// never a range (STYLE D2).
+// claimedUses gives; a nestedSimple where t's content is simple and simpleContentOf admits t; a
+// nestedChoice where t's content particle's term is a choice (contentGroup) and choiceOf and
+// choiceContentOf admit t over particleOf, sealed where the walk's record is, its branches and heldChoice
+// choiceContentOf's; a nestedFlattened, its reach, uses and wildcard flattenedReachOf's over particleOf,
+// where choiceOf, or sequenceOf for any other term, answers Flattened; a decline on NestedContentAll
+// where that term is an all, which no nested type's decode function reads; and otherwise a nestedContent
+// where sequenceOf admits t's content and gives no choiceTerm, declining one on NestedContentChoice,
+// since an elementChild is never a choiceSlot, each of its particles the elementChild termChildOf gives
+// it over particleOf in the scope of t's struct, openContentOf admits t's {open content}, its open what
+// that gives, and claimedFields admits its {attribute uses} under b, its wildcard the attributeWildcard
+// claimedFields gives, its held the heldOccurrence claimedFields gives where sequenceOf answers
+// Occurrence, the particles' fields then S's. The term is read before mixed and {open content}, as
+// fastFunction reads a document element's, so a mixed choice declines on choiceOf's ChoiceMixed, a mixed
+// all on NestedContentAll. particleOf alone decides whether a particle of t or an alternative of its
+// choice may be a nestedChild in its turn, so how deep nesting goes is the caller's to bound. The content
+// type, elementChild and contentTerm are closed sums, so the assertions are STYLE T2's sealed-sum
+// exception. Any other s is declined on the Condition of the first test it fails. t is never xs:anyType
+// itself, which childWithin gives an anyTypeChild before it calls nestedChildOf. Its error is a t the
+// walk's record holds no struct for, never a decline, since the walk that emitted the particle's field
+// rules it out, or that of a function it calls. Every lookup is by key, never a range (STYLE D2).
 func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType, b value.Backend, particleOf childFunc) (nestedChild, emittedType, fastdecline.Condition, error) {
 	nestedScope := structScope(parent, s.decl, t)
 	typ, stored := e.emitted[nestedScope.key()]
@@ -10803,21 +10775,15 @@ func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType,
 	}
 	switch {
 	case empty:
-		uses, wildcard, _, c, err := e.claimedUses(t, b, nestedElement, "empty-content", typ.name, nil)
+		uses, wildcard, _, c, err := e.claimedUses(t, b, "empty-content", typ.name, nil)
 		if err != nil || c != 0 {
 			return nestedChild{}, emittedType{}, c, err
 		}
 		nested = nestedEmpty{name: typ.name, uses: uses, wildcard: wildcard}
 	case isSimple:
-		value, c, err := e.simpleContentOf(t, simple, b, nestedElement, typ.name)
+		value, c, err := e.simpleContentOf(t, simple, b, typ.name)
 		if err != nil || c != 0 {
 			return nestedChild{}, emittedType{}, c, err
-		}
-		if value.identity() == idIdentity {
-			return nestedChild{}, emittedType{}, fastdecline.NestedValueID, nil
-		}
-		if value.identity() == idrefIdentity {
-			return nestedChild{}, emittedType{}, fastdecline.NestedValueIDREF, nil
 		}
 		nested = nestedSimple{name: typ.name, simpleContent: value}
 	case content != nil && content.group.Compositor() == xsd.CompositorAll:
@@ -10834,7 +10800,7 @@ func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType,
 			}
 			break
 		}
-		branches, held, c, err := choiceContentOf(e, nestedScope, t, terms, b, nestedElement, typ.name, typ.sealed, particleOf)
+		branches, held, c, err := choiceContentOf(e, nestedScope, t, terms, b, typ.name, typ.sealed, particleOf)
 		if err != nil || c != 0 {
 			return nestedChild{}, emittedType{}, c, err
 		}
@@ -10862,12 +10828,6 @@ func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType,
 			if err != nil || c != 0 {
 				return nestedChild{}, emittedType{}, c, err
 			}
-			if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idIdentity {
-				return nestedChild{}, emittedType{}, fastdecline.NestedChildID, nil
-			}
-			if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idrefIdentity {
-				return nestedChild{}, emittedType{}, fastdecline.NestedChildIDREF, nil
-			}
 			children = append(children, child)
 			want = append(want, ns.shaped(goType))
 		}
@@ -10875,7 +10835,7 @@ func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType,
 		if err != nil || c != 0 {
 			return nestedChild{}, emittedType{}, c, err
 		}
-		h, uses, wildcard, fields, c, err := e.claimedFields(t, b, nestedElement, typ.name, hold, e.openWant(want, open))
+		h, uses, wildcard, fields, c, err := e.claimedFields(t, b, typ.name, hold, e.openWant(want, open))
 		if err != nil || c != 0 {
 			return nestedChild{}, emittedType{}, c, err
 		}
@@ -10883,12 +10843,6 @@ func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType,
 			children[j] = fielded(child, fields[j].name)
 		}
 		nested = nestedContent{name: typ.name, children: children, open: open.fielded(fields), uses: uses, wildcard: wildcard, held: h}
-	}
-	if slices.ContainsFunc(nested.attributeUses(), func(u attributeUse) bool { return u.hasRole(idIdentity) }) {
-		return nestedChild{}, emittedType{}, fastdecline.NestedUseID, nil
-	}
-	if slices.ContainsFunc(nested.attributeUses(), func(u attributeUse) bool { return u.hasRole(idrefIdentity) }) {
-		return nestedChild{}, emittedType{}, fastdecline.NestedUseIDREF, nil
 	}
 	return nestedChild{particle: s.placed(), nested: nested}, typ, 0, nil
 }
@@ -10898,21 +10852,21 @@ func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType,
 // goshape.ParticleHold answers Flattened for: what flattenedReachOf gives t
 // under b over particleOf.
 func (e *emitter) nestedFlattenedOf(parent scope, t xsd.ComplexType, b value.Backend, name string, particleOf childFunc) (nestedFlattened, fastdecline.Condition, error) {
-	reach, uses, wildcard, c, err := e.flattenedReachOf(parent, t, b, nestedElement, name, particleOf)
+	reach, uses, wildcard, c, err := e.flattenedReachOf(parent, t, b, name, particleOf)
 	return nestedFlattened{name: name, reach: reach, uses: uses, wildcard: wildcard}, c, err
 }
 
 // claimedFields returns, for t, a type of element-only content the walk named
-// name, governing elements at the position pos, whose particles' fields are of
-// the Go types want, what claimedUses gives where hold, sequenceOf's answer for
-// its content particle, is Spliced, the heldOccurrence nil, and otherwise the
-// heldOccurrence and what else heldOf gives, the fields then S's.
-func (e *emitter) claimedFields(t xsd.ComplexType, b value.Backend, pos position, name string, hold goshape.Hold, want []string) (*heldOccurrence, []attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
+// name, whose particles' fields are of the Go types want, what claimedUses
+// gives where hold, sequenceOf's answer for its content particle, is Spliced,
+// the heldOccurrence nil, and otherwise the heldOccurrence and what else heldOf
+// gives, the fields then S's.
+func (e *emitter) claimedFields(t xsd.ComplexType, b value.Backend, name string, hold goshape.Hold, want []string) (*heldOccurrence, []attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
 	if hold == goshape.Spliced {
-		uses, wildcard, fields, c, err := e.claimedUses(t, b, pos, "element-only", name, want)
+		uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, want)
 		return nil, uses, wildcard, fields, c, err
 	}
-	h, uses, wildcard, fields, c, err := e.heldOf(t, b, pos, name, want)
+	h, uses, wildcard, fields, c, err := e.heldOf(t, b, name, want)
 	if err != nil || c != 0 {
 		return nil, nil, nil, nil, c, err
 	}
@@ -11472,22 +11426,22 @@ func (e *emitter) particleTerms(particles []xsd.Particle, held func(xsd.Occurs) 
 // parent (structScope), sealed where the walk emitted it as a choice's sealed
 // interface, whose content choiceOf admits, not Flattened, giving terms, the
 // choiceBranch of each of terms and the heldChoice of N, nil for a sealed N,
-// where attributeUsesOf, or claimedUses for a held N at the position pos, its
-// {attribute uses} under b, and branchesOf admits its alternatives over
-// childOf. A held N's heldChoice keeps the attributeWildcard claimedUses
-// gives; a sealed N's type has none, since goshape.ChoiceRoot gives a type
-// with one a struct. Every name is read from the walk's records, never built:
-// the interface is N for a sealed N and the type of a held N's first field
-// otherwise, read through the Go type goshape.ParticleShape gives the content
-// particle's occurrence over a sealed interface, a slice where its {max
-// occurs} is above 1 or unbounded, a first field of any other Go type then
-// claimedUses' error, and branchesOf reads its branches. One alternative or
-// attribute use declined means no branches. Its error is a record the walk's
-// own shape rules out: a held N with no first field, or a sealed N with an
-// attribute use or an emptiable content particle, which goshape.ChoiceRoot
-// gives a struct; or branchesOf's. Each declaration it reads is the first of
-// its name in e.decls, as declFields reads one.
-func choiceContentOf(e *emitter, parent scope, t xsd.ComplexType, terms []childTerm, b value.Backend, pos position, name string, sealed bool, childOf childFunc) ([]choiceBranch, *heldChoice, fastdecline.Condition, error) {
+// where attributeUsesOf, or claimedUses for a held N, its {attribute uses}
+// under b, and branchesOf admits its alternatives over childOf. A held N's
+// heldChoice keeps the attributeWildcard claimedUses gives; a sealed N's type
+// has none, since goshape.ChoiceRoot gives a type with one a struct. Every
+// name is read from the walk's records, never built: the interface is N for a
+// sealed N and the type of a held N's first field otherwise, read through the
+// Go type goshape.ParticleShape gives the content particle's occurrence over
+// a sealed interface, a slice where its {max occurs} is above 1 or unbounded,
+// a first field of any other Go type then claimedUses' error, and branchesOf
+// reads its branches. One alternative or attribute use declined means no
+// branches. Its error is a record the walk's own shape rules out: a held N
+// with no first field, or a sealed N with an attribute use or an emptiable
+// content particle, which goshape.ChoiceRoot gives a struct; or branchesOf's.
+// Each declaration it reads is the first of its name in e.decls, as
+// declFields reads one.
+func choiceContentOf(e *emitter, parent scope, t xsd.ComplexType, terms []childTerm, b value.Backend, name string, sealed bool, childOf childFunc) ([]choiceBranch, *heldChoice, fastdecline.Condition, error) {
 	content, _ := t.ContentType().(xsd.ElementContent)
 	emptiable, occurs := e.schema.ParticleEmptiable(content.Particle), content.Particle.Occurs()
 	ifc := name
@@ -11509,7 +11463,7 @@ func choiceContentOf(e *emitter, parent scope, t xsd.ComplexType, terms []childT
 		shape, _ := goshape.ParticleShape(occurs, true)
 		prefix := shapedGoType(shape, "")
 		ifc = strings.TrimPrefix(e.decls[i].fields[0].goType, prefix)
-		uses, wildcard, fields, c, err := e.claimedUses(t, b, pos, "element-only", name, []string{prefix + ifc})
+		uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, []string{prefix + ifc})
 		if err != nil || c != 0 {
 			return nil, nil, c, err
 		}
@@ -11532,13 +11486,10 @@ func choiceContentOf(e *emitter, parent scope, t xsd.ComplexType, terms []childT
 // of ifc names at its position and its child the one childOf gives the
 // alternative (termChildOf), its field the one declFields reads from that
 // struct, of the Go type goshape.ParticleShape gives the alternative's
-// occurrence over the Go type termChildOf gives, a leafChild's leaf of a role
-// other than idIdentity, declined on ChoiceBranchID, and idrefIdentity,
-// declined on ChoiceBranchIDREF. One alternative declined means no branches,
-// on the Condition of the first test it fails. Its error is a record the
-// walk's own shape rules out, declBranches', or childOf's or declFields'.
-// elementChild is a closed sum, so the assertion is STYLE T2's sealed-sum
-// exception.
+// occurrence over the Go type termChildOf gives. One alternative declined
+// means no branches, on the Condition of the first test it fails. Its error
+// is a record the walk's own shape rules out, declBranches', or childOf's or
+// declFields'.
 func branchesOf(e *emitter, parent scope, name, ifc string, terms []childTerm, b value.Backend, childOf childFunc) ([]choiceBranch, fastdecline.Condition, error) {
 	names, err := e.declBranches(ifc, len(terms))
 	if err != nil {
@@ -11549,12 +11500,6 @@ func branchesOf(e *emitter, parent scope, name, ifc string, terms []childTerm, b
 		child, goType, c, err := e.termChildOf(parent, s, b, childOf)
 		if err != nil || c != 0 {
 			return nil, c, err
-		}
-		if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idIdentity {
-			return nil, fastdecline.ChoiceBranchID, nil
-		}
-		if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idrefIdentity {
-			return nil, fastdecline.ChoiceBranchIDREF, nil
 		}
 		fields, err := e.declFields("choice branch", names[i], []string{s.shaped(goType)})
 		if err != nil {
@@ -11569,22 +11514,22 @@ func branchesOf(e *emitter, parent scope, name, ifc string, terms []childTerm, b
 // governing type of the element declaration whose type the walk named name and
 // whose struct's scope is parent (structScope), whose content sequence or
 // choice sequenceOf or choiceOf answers Flattened for; the attributeUse and
-// attributeWildcard claimedUses gives t under b at the position pos; and the
-// zero Condition. particleTerms gives its particles, each occurring exactly
-// once in its branch, which its one item per child holds, a choice's wildcard
-// among them and a sequence's declined, as is a choice's model group; its
-// field is the first of name's struct, whose slice's interface is read from the
-// walk's record of name in e.decls, as choiceContentOf reads a held choice's;
-// and its branches are branchesOf's over childOf, each beside its particle's
-// own occurrence. Two branches whose structs' fields have one name are
-// declined on FlattenedSharedBranch: codec.Decode declines a flattened reach of
-// two element declarations of different expanded names whose branch structs
-// are of one shape, as those of a qualified and an unqualified element of one
-// local name and one type are, and structs whose fields' names differ never
-// are. Its other Conditions are particleTerms', claimedUses' and branchesOf's.
-// Its error is theirs, contentGroup's, or a struct whose walk record has no
-// first field, which the walk's own shape rules out.
-func (e *emitter) flattenedReachOf(parent scope, t xsd.ComplexType, b value.Backend, pos position, name string, childOf childFunc) (flattenedReach, []attributeUse, *attributeWildcard, fastdecline.Condition, error) {
+// attributeWildcard claimedUses gives t under b; and the zero Condition.
+// particleTerms gives its particles, each occurring exactly once in its branch,
+// which its one item per child holds, a choice's wildcard among them and a
+// sequence's declined, as is a choice's model group; its field is the first of
+// name's struct, whose slice's interface is read from the walk's record of name
+// in e.decls, as choiceContentOf reads a held choice's; and its branches are
+// branchesOf's over childOf, each beside its particle's own occurrence. Two
+// branches whose structs' fields have one name are declined on
+// FlattenedSharedBranch: codec.Decode declines a flattened reach of two element
+// declarations of different expanded names whose branch structs are of one
+// shape, as those of a qualified and an unqualified element of one local name
+// and one type are, and structs whose fields' names differ never are. Its other
+// Conditions are particleTerms', claimedUses' and branchesOf's. Its error is
+// theirs, contentGroup's, or a struct whose walk record has no first field,
+// which the walk's own shape rules out.
+func (e *emitter) flattenedReachOf(parent scope, t xsd.ComplexType, b value.Backend, name string, childOf childFunc) (flattenedReach, []attributeUse, *attributeWildcard, fastdecline.Condition, error) {
 	none := func(c fastdecline.Condition, err error) (flattenedReach, []attributeUse, *attributeWildcard, fastdecline.Condition, error) {
 		return flattenedReach{}, nil, nil, c, err
 	}
@@ -11607,7 +11552,7 @@ func (e *emitter) flattenedReachOf(parent scope, t xsd.ComplexType, b value.Back
 		return none(0, fmt.Errorf("flattened type %s: the walk emitted no struct holding its children", name))
 	}
 	slice := e.decls[i].fields[0].goType
-	uses, wildcard, fields, c, err := e.claimedUses(t, b, pos, "element-only", name, []string{slice})
+	uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only", name, []string{slice})
 	if err != nil || c != 0 {
 		return none(c, err)
 	}
@@ -11628,32 +11573,20 @@ func (e *emitter) flattenedReachOf(parent scope, t xsd.ComplexType, b value.Back
 	return reach, uses, wildcard, 0, nil
 }
 
-// position is where an element of a complex type sits among the elements a
-// DecodeN decodes, which attributeMatchOf reads.
-type position uint8
-
-const (
-	// documentElement is the document element's.
-	documentElement position = iota + 1
-	// nestedElement is that of an element of a nested type, at either level.
-	nestedElement
-)
-
-// claimedUses returns the attributeUse of each of t's {attribute uses},
-// which attributeUsesOf admits under b, each its field; the attributeWildcard
-// attributeWildcardOf gives t's {attribute wildcard} at pos, the position of
-// the elements t governs, its field the struct's last, nil where t has none;
-// and the fields ahead of them, the particles' and then t's open-content
-// field, whose Go types are want (openWant): the fields body claimed for the
-// struct the walk emitted for t under the name name, a complex type whose
-// content kind names, which declFields reads; its Condition is
-// attributeUsesOf's, which declines t where it is not the zero Condition.
+// claimedUses returns the attributeUse of each of t's {attribute uses}, which
+// attributeUsesOf admits under b, each its field; the attributeWildcard
+// attributeWildcardOf gives t's {attribute wildcard}, its field the struct's
+// last, nil where t has none; and the fields ahead of them, the particles' and
+// then t's open-content field, whose Go types are want (openWant): the fields
+// body claimed for the struct the walk emitted for t under the name name, a
+// complex type whose content kind names, which declFields reads; its Condition
+// is attributeUsesOf's, which declines t where it is not the zero Condition.
 // Every complex type the fast file admits reaches it but a choice the walk
 // emits as its sealed interface, which holds no field and which
 // choiceContentOf reads through attributeUsesOf, and every caller keeps the
 // attributeWildcard, or, heldOf, claimedFields and flattenedReachOf, passes it
 // on to one that does, but wildcardContentOf, which declines a non-nil one.
-func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, pos position, kind, name string, want []string) ([]attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
+func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, kind, name string, want []string) ([]attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
 	uses, useTypes, c, err := e.attributeUsesOf(t, b)
 	if err != nil || c != 0 {
 		return nil, nil, nil, c, err
@@ -11672,7 +11605,7 @@ func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, pos position, 
 	}
 	var wildcard *attributeWildcard
 	if hasWildcard {
-		wildcard, err = e.attributeWildcardOf(w, uses, pos, fields[len(fields)-1].name, b)
+		wildcard, err = e.attributeWildcardOf(w, uses, fields[len(fields)-1].name, b)
 		if err != nil {
 			return nil, nil, nil, 0, err
 		}
@@ -11680,24 +11613,23 @@ func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, pos position, 
 	return uses, wildcard, fields[:len(want)], 0, nil
 }
 
-// attributeWildcardOf returns the attributeWildcard of w, the {attribute
-// wildcard} of a complex type whose attribute uses are uses, its field the
-// struct field named field, so that the decode function of an element of that
-// type at the position pos decides an attribute no use claims as the package doc's
-// "# The Emitter seam" states for an {attribute wildcard}: as
-// e.schema.AllowsAttributeWildcardName answers for w and the attribute's expanded
-// name, a match's value checked, or undecided. Its refused names and its matches
-// are listed from the names whose answer is not the namespace test's alone: each
-// of w's DisallowedNames, then each of e.schema.Attributes(), whose names
-// cvc-wildcard clause 2.2's defined reads, first occurrence kept (STYLE D2), less
-// each use's name and the four xsi: names cvc-complex-type clause 2 sets apart,
-// which the DecodeN tests ahead of the wildcard. Where w's {process contents} is
-// lax or strict, a listed name attributeMatchOf admits at pos under b is a match,
-// and any other is refused; where w is skip, a listed name is refused where
-// AllowsAttributeWildcardName answers false. Any other name's answer is
-// AllowsNamespace's for its namespace name, namespaceTestOf's test. Its error is
-// attributeMatchOf's.
-func (e *emitter) attributeWildcardOf(w xsd.Wildcard, uses []attributeUse, pos position, field string, b value.Backend) (*attributeWildcard, error) {
+// attributeWildcardOf returns the attributeWildcard of w, the {attribute wildcard}
+// of a complex type whose attribute uses are uses, its field the struct field
+// named field, so that the decode function of an element of that type decides an
+// attribute no use claims as the package doc's "# The Emitter seam" states for an
+// {attribute wildcard}: as e.schema.AllowsAttributeWildcardName answers for w and
+// the attribute's expanded name, a match's value checked, or undecided. Its
+// refused names and its matches are listed from the names whose answer is not the
+// namespace test's alone: each of w's DisallowedNames, then each of
+// e.schema.Attributes(), whose names cvc-wildcard clause 2.2's defined reads,
+// first occurrence kept (STYLE D2), less each use's name and the four xsi: names
+// cvc-complex-type clause 2 sets apart, which the DecodeN tests ahead of the
+// wildcard. Where w's {process contents} is lax or strict, a listed name
+// attributeMatchOf admits under b is a match, and any other is refused; where w is
+// skip, a listed name is refused where AllowsAttributeWildcardName answers false.
+// Any other name's answer is AllowsNamespace's for its namespace name,
+// namespaceTestOf's test. Its error is attributeMatchOf's.
+func (e *emitter) attributeWildcardOf(w xsd.Wildcard, uses []attributeUse, field string, b value.Backend) (*attributeWildcard, error) {
 	c := w.NamespaceConstraint()
 	listed := c.DisallowedNames()
 	for _, d := range e.schema.Attributes() {
@@ -11716,7 +11648,7 @@ func (e *emitter) attributeWildcardOf(w xsd.Wildcard, uses []attributeUse, pos p
 			continue
 		}
 		if !skip {
-			m, matched, err := e.attributeMatchOf(w, n, pos, b)
+			m, matched, err := e.attributeMatchOf(w, n, b)
 			if err != nil {
 				return nil, err
 			}
@@ -11731,21 +11663,20 @@ func (e *emitter) attributeWildcardOf(w xsd.Wildcard, uses []attributeUse, pos p
 }
 
 // attributeMatchOf returns the attributeMatch of n, a name listed for w, a lax
-// or strict {attribute wildcard} of an element at the position pos, matched
-// true, where n is a declared match the package doc's "# The Emitter seam"
-// admits for an {attribute wildcard}, its conditions tested in this order:
-// e.schema.Attribute for n, AllowsAttributeWildcardName for w and n,
-// ResolvedType of its {type definition}, memberLeaf under b, whose Condition
-// must be zero, whose leaf is not scoped, over xs:QName or xs:NOTATION, since
-// wildcardCases passes no lookup to a match's function, and whose identity role
-// is, at nestedElement, neither idIdentity nor idrefIdentity, and, of a
-// declaration of a fixed {value constraint}, fixedChain, whose Condition must be
-// zero and whose chain is then the match's; matched is false for any other n, so
-// a name it refuses never declines the type. It asks no fieldType, a match's
-// value being held raw, so a match whose type is of a datatype struct the walk
-// claimed no name for is admitted as any other. Its error is a declaration whose
-// {type definition} does not resolve, memberLeaf's or fixedChain's.
-func (e *emitter) attributeMatchOf(w xsd.Wildcard, n xsd.QName, pos position, b value.Backend) (m attributeMatch, matched bool, err error) {
+// or strict {attribute wildcard}, matched true, where n is a declared match the
+// package doc's "# The Emitter seam" admits for an {attribute wildcard}, its
+// conditions tested in this order: e.schema.Attribute for n,
+// AllowsAttributeWildcardName for w and n, ResolvedType of its {type
+// definition}, memberLeaf under b, whose Condition must be zero, whose leaf is
+// not scoped, over xs:QName or xs:NOTATION, since wildcardCases passes no lookup
+// to a match's function, and, of a declaration of a fixed {value constraint},
+// fixedChain, whose Condition must be zero and whose chain is then the match's;
+// matched is false for any other n, so a name it refuses never declines the
+// type. It asks no fieldType, a match's value being held raw, so a match whose
+// type is of a datatype struct the walk claimed no name for is admitted as any
+// other. Its error is a declaration whose {type definition} does not resolve,
+// memberLeaf's or fixedChain's.
+func (e *emitter) attributeMatchOf(w xsd.Wildcard, n xsd.QName, b value.Backend) (m attributeMatch, matched bool, err error) {
 	d, declared := e.schema.Attribute(n)
 	if !declared || !e.schema.AllowsAttributeWildcardName(w, n) {
 		return attributeMatch{}, false, nil
@@ -11759,9 +11690,6 @@ func (e *emitter) attributeMatchOf(w xsd.Wildcard, n xsd.QName, pos position, b 
 		return attributeMatch{}, false, err
 	}
 	if c != 0 || ls.leaf.scoped() {
-		return attributeMatch{}, false, nil
-	}
-	if role := ls.identity(); pos == nestedElement && (role == idIdentity || role == idrefIdentity) {
 		return attributeMatch{}, false, nil
 	}
 	if vc, constrained := d.ValueConstraint(); constrained && vc.Kind() == xsd.ValueFixed {

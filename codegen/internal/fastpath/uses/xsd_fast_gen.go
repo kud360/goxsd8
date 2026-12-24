@@ -584,7 +584,7 @@ func DecodeLaxNest(data []byte) (LaxNest, error) {
 				}
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:uses" && n.Name().Local() == "c":
 				particle = 0
-				s, ok := decodeLaxCell(r, n)
+				s, ok := decodeLaxCell(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -681,7 +681,7 @@ func DecodeStrictNest(data []byte) (StrictNest, error) {
 				}
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:uses" && n.Name().Local() == "c":
 				particle = 0
-				s, ok := decodeStrictCell(r, n)
+				s, ok := decodeStrictCell(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -969,17 +969,34 @@ func decodeLaxWildAnyAttribute3(lexical []byte) (int32, error) {
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero LaxCell, for an element it does not
 // decide, its caller then reading r no further.
-func decodeLaxCell(r *xmltree.Reader, n *xmltree.StartElement) (LaxCell, bool) {
+func decodeLaxCell(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (LaxCell, bool) {
 	var zero, v LaxCell
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:uses", "id"}, [2]string{"urn:uses", "idr"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
 			return zero, false
 		case [2]string{"urn:uses", "g"}:
 			if _, err := decodeLaxWildAnyAttribute([]byte(a.Value())); err != nil {
 				return zero, false
 			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:uses", "id"}:
+			s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:uses", "idr"}:
+			s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		case [2]string{"urn:uses", "ent"}:
 			s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
@@ -1010,17 +1027,34 @@ func decodeLaxCell(r *xmltree.Reader, n *xmltree.StartElement) (LaxCell, bool) {
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero StrictCell, for an element
 // it does not decide, its caller then reading r no further.
-func decodeStrictCell(r *xmltree.Reader, n *xmltree.StartElement) (StrictCell, bool) {
+func decodeStrictCell(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (StrictCell, bool) {
 	var zero, v StrictCell
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:uses", "id"}, [2]string{"urn:uses", "idr"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
 			return zero, false
 		case [2]string{"urn:uses", "g"}:
 			if _, err := decodeLaxWildAnyAttribute([]byte(a.Value())); err != nil {
 				return zero, false
 			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:uses", "id"}:
+			s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:uses", "idr"}:
+			s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		case [2]string{"urn:uses", "ent"}:
 			s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
