@@ -76,6 +76,7 @@ var fastGoldens = []struct {
 	{"alls", filepath.Join("internal", "fastpath", "alls"), strict.New()},
 	{"nillables", filepath.Join("internal", "fastpath", "nillables"), strict.New()},
 	{"simplecontents", filepath.Join("internal", "fastpath", "simplecontents"), strict.New()},
+	{"opencontents", filepath.Join("internal", "fastpath", "opencontents"), strict.New()},
 	{"supplied", filepath.Join("internal", "fastpath", "supplied"), strict.New()},
 }
 
@@ -434,7 +435,12 @@ func TestEmitFastNone(t *testing.T) {
 		{"abstract type", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType>`, strict.New()},
 		{"mixed", elementOnlyDecl(` mixed="true"`, child, attribute), strict.New()},
 		{"assertion on complex", elementOnlyDecl("", child, attribute+`<xs:assert test="true()"/>`), strict.New()},
+		// The open content row fails where openContentOf admits a strict
+		// wildcard of no match, and the two after it where sequenceOf admits
+		// one beside a content sequence not spliced.
 		{"open content", `<xs:element name="o"><xs:complexType><xs:openContent><xs:any/></xs:openContent><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, strict.New()},
+		{"open content beside a held sequence", openDecl(`<xs:sequence minOccurs="0">` + child + `</xs:sequence>`), strict.New()},
+		{"open content beside a flattened sequence", openDecl(`<xs:sequence maxOccurs="2">` + child + `</xs:sequence>`), strict.New()},
 		{"type table error", `<xs:element name="b" type="xs:boolean"><xs:alternative test="true()" type="xs:error"/></xs:element>`, strict.New()},
 		{"abstract type one member", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:complexType><xs:complexType name="M"><xs:complexContent><xs:restriction base="T"><xs:sequence>` + child + `</xs:sequence>` + attribute + `</xs:restriction></xs:complexContent></xs:complexType>`, strict.New()},
 		{"empty content abstract type one member", `<xs:element name="o" type="T"/><xs:complexType name="T" abstract="true">` + attribute + `</xs:complexType><xs:complexType name="M"><xs:complexContent><xs:restriction base="T">` + attribute + `</xs:restriction></xs:complexContent></xs:complexType>`, strict.New()},
@@ -610,6 +616,12 @@ func TestEmitFastNone(t *testing.T) {
 // uses.
 func choiceDecl(occurs, alternatives, uses string) string {
 	return `<xs:element name="o"><xs:complexType><xs:choice` + occurs + `>` + alternatives + `</xs:choice>` + uses + `</xs:complexType></xs:element>`
+}
+
+// openDecl is an element o whose anonymous complex type has an {open content}
+// of any name, skip, beside content.
+func openDecl(content string) string {
+	return `<xs:element name="o"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent>` + content + `</xs:complexType></xs:element>`
 }
 
 // nestedDecl is an element o whose anonymous complex type holds a sequence of
@@ -1160,48 +1172,43 @@ func (e appendingEmitter) EmitAppend(reflect.Type) (string, []string, bool) {
 
 // TestEmitFastAppendGates pins the gates of an AppendN beside DecodeN's, a
 // gate of renderFast's, appends', appendable's or emittedLeaf's doc per row:
-// each row's schema, in readmeLayout unless the row says otherwise, gets
-// DecodeN, and AppendN exactly where the row's appends holds. The xs:boolean
-// rows replace strict's xs:boolean EmitAppend by appendingEmitter's, the
-// xs:integer row strict's xs:decimal one, whose function for big.Int
-// emittedLeaf never asks for, and the element-only rows apply the same
-// replacement to a bool leaf. The xs:string root, which carries no append
-// function, gets no AppendS, and neither does one of xs:anySimpleType, though a
-// child or an attribute of it gets AppendO; of the element-only string rows under
-// strict's backend, a restriction of xs:string by no facet but its whiteSpace
-// preserve, a bare leaf, gets AppendO, and an xs:token child, a
-// maxLength-restricted xs:string attribute, a pattern-restricted xs:string child
-// or attribute, or an enumeration-restricted xs:string child, whose stages
-// AppendO would not test, none: codec.Append rejects a value its pattern does not
-// match, "b" against pattern "a", or its enumeration does not list. A sized
-// integer root or attribute leaf carrying totalDigits, whose digits stage has no
-// appendTest capability, gets no AppendI and no AppendO, and neither does one
-// carrying a pattern but xs:integer's, whose canonical lexical AppendN would not
-// test: codec.Append rejects 5 under [0-9]{3}. One restating xs:integer's
-// pattern, which adds no pattern stage, gets AppendI. An xs:ENTITY root, and an
-// element-only type whose child and attribute are of xs:ID, xs:IDREF or
-// xs:ENTITY, each get DecodeN and no AppendN: the root carries no append
-// function, as the xs:string root does not, and appendable withholds AppendO for
-// each leaf, whose chain has xs:NCName's pattern stages and a whiteSpace
-// collapse. Of order.xsd's shape carrying a unique, uniqueDecl, one over the
-// children, whose DecodeO tests clause 4.1, gets no AppendO, since codec.Append
-// rejects two children of one value; one over the document element itself, which
-// no document holds two of, gets AppendO, and one over it by the child, of which
-// it can hold two, whose DecodeO tests clause 3 alone, none, since codec.Append
-// rejects a value of two. One over the document element with a keyref to it at
-// which no {fields} member selects a node, which so has no target, gets AppendO.
-// A child of order.xsd's shape but for its {max occurs}, 3, gets no AppendO,
-// whose loop writes every value its field holds with no test of their count. A
-// child of xs:int beside an attribute of a union type, whose field holds no one
-// leaf's value, gets no AppendO, though the union's each basic member is
-// appendable. A root or a child of a default other than the empty string, which an
-// element written empty would hold, or of a fixed {value constraint} gets no
-// AppendN, the empty string fixed over xs:string by its chain's fixed stage, and
-// one of a default of the empty string gets it. An all of order.xsd's one child
-// gets a DecodeO and no AppendO. A nillable root, simple or of order.xsd's shape,
-// whose DecodeN returns its Nillable, and order.xsd's shape with a nillable child
-// get their DecodeN and no AppendN, the first where rootAppends, the second where
-// appends, asks of f's nillable, and the third where appends asks for a leafChild.
+// each row's schema, in readmeLayout unless the row says otherwise, gets DecodeN, and
+// AppendN exactly where the row's appends holds. The xs:boolean rows replace strict's
+// xs:boolean EmitAppend by appendingEmitter's, the xs:integer row strict's xs:decimal one,
+// whose function for big.Int emittedLeaf never asks for, and the element-only rows apply the
+// same replacement to a bool leaf. The xs:string root, which carries no append function,
+// gets no AppendS, and neither does one of xs:anySimpleType, though a child or an attribute
+// of it gets AppendO; of the element-only string rows under strict's backend, a restriction
+// of xs:string by no facet but its whiteSpace preserve, a bare leaf, gets AppendO, and an
+// xs:token child, a maxLength-restricted xs:string attribute, a pattern-restricted xs:string
+// child or attribute, or an enumeration-restricted xs:string child, whose stages AppendO
+// would not test, none: codec.Append rejects a value its pattern does not match, "b" against
+// pattern "a", or its enumeration does not list. A sized integer root or attribute leaf
+// carrying totalDigits, whose digits stage has no appendTest capability, gets no AppendI and
+// no AppendO, and neither does one carrying a pattern but xs:integer's, whose canonical
+// lexical AppendN would not test: codec.Append rejects 5 under [0-9]{3}. One restating
+// xs:integer's pattern, which adds no pattern stage, gets AppendI. An xs:ENTITY root, and an
+// element-only type whose child and attribute are of xs:ID, xs:IDREF or xs:ENTITY, each get
+// DecodeN and no AppendN: the root carries no append function, as the xs:string root does
+// not, and appendable withholds AppendO for each leaf, whose chain has xs:NCName's pattern
+// stages and a whiteSpace collapse. Of order.xsd's shape carrying a unique, uniqueDecl, one
+// over the children, whose DecodeO tests clause 4.1, gets no AppendO, since codec.Append
+// rejects two children of one value; one over the document element itself, which no document
+// holds two of, gets AppendO, and one over it by the child, of which it can hold two, whose
+// DecodeO tests clause 3 alone, none, since codec.Append rejects a value of two. One over
+// the document element with a keyref to it at which no {fields} member selects a node, which
+// so has no target, gets AppendO. A child of order.xsd's shape but for its {max occurs}, 3,
+// gets no AppendO, whose loop writes every value its field holds with no test of their
+// count. A child of xs:int beside an attribute of a union type, whose field holds no one
+// leaf's value, gets no AppendO, though the union's each basic member is appendable. A root
+// or a child of a default other than the empty string, which an element written empty would
+// hold, or of a fixed {value constraint} gets no AppendN, the empty string fixed over
+// xs:string by its chain's fixed stage, and one of a default of the empty string gets it. An
+// all of order.xsd's one child gets a DecodeO and no AppendO, as does order.xsd's shape with
+// an {open content}, whose field AppendO would drop. A nillable root, simple or of
+// order.xsd's shape, whose DecodeN returns its Nillable, and order.xsd's shape with a
+// nillable child get their DecodeN and no AppendN, the first where rootAppends, the second
+// where appends, asks of f's nillable, and the third where appends asks for a leafChild.
 func TestEmitFastAppendGates(t *testing.T) {
 	boolean, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "boolean"})
 	decimal, _ := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "decimal"})
@@ -1252,6 +1259,7 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"held sequence", readmeLayout, `<xs:element name="o"><xs:complexType><xs:sequence minOccurs="0">` + child + `</xs:sequence>` + attribute + `</xs:complexType></xs:element>`, "O", strict.New(), false},
 		{"all", readmeLayout, `<xs:element name="o"><xs:complexType><xs:all>` + child + `</xs:all>` + attribute + `</xs:complexType></xs:element>`, "O", strict.New(), false},
 		{"union attribute", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:int" maxOccurs="unbounded"/>`, attributeOf(`<xs:union memberTypes="xs:int xs:boolean"/>`)), "O", strict.New(), false},
+		{"open content", readmeLayout, openDecl(`<xs:sequence>` + child + `</xs:sequence>` + attribute), "O", strict.New(), false},
 		{"default root", readmeLayout, `<xs:element name="i" type="xs:int" default="7"/>`, "I", strict.New(), false},
 		{"fixed root", readmeLayout, `<xs:element name="i" type="xs:int" fixed="1"/>`, "I", strict.New(), false},
 		{"default child", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:string" maxOccurs="unbounded" default="d"/>`, attribute), "O", strict.New(), false},
@@ -1325,8 +1333,9 @@ func (e importingEmitter) Emit(target reflect.Type) (string, []string, bool) {
 // attribute use's variant, a nested type's particle, choice alternative, each
 // at either level, or attribute use, a list's item, a strict wildcard wrapper's
 // atomic or list match or a lax one's atomic or list match, a content choice's
-// or a nested type's choice's wildcard alternative's match, a nillable root's
-// or child's xsi:nil, or an empty, element-only, choice or nested type's
+// or a nested type's choice's wildcard alternative's match, a strict {open
+// content}'s match, the declaration's own type's or a nested one's, a nillable
+// root's or child's xsi:nil, or an empty, element-only, choice or nested type's
 // {attribute wildcard}'s declared match v, keeps rand, and xs:string's
 // declaration gets no DecodeS, and the wrapper no match s. Within o, an
 // attribute use's Emit function is reached before a declared match's, so a use
@@ -1365,6 +1374,7 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		laxAnyAttribute = `<xs:anyAttribute processContents="lax"/>`
 		intChild        = `<xs:element name="i" type="xs:int"/>`
 		intRun          = `<xs:element name="i" type="xs:int" maxOccurs="2"/>`
+		strictOpen      = `<xs:openContent>` + strictAny + `</xs:openContent><xs:sequence>` + intChild + `</xs:sequence>`
 		// match is the staged function of v's match in o's DecodeO.
 		match = "func decodeOAnyAttribute(lexical []byte) (bool, error) {"
 	)
@@ -1408,6 +1418,11 @@ func TestEmitFastEmitterImportNames(t *testing.T) {
 		// childFunctions that drops its wildcardChild arm.
 		{"wildcard alternative's matches", none, choiceDecl("", strictAny, "") + b + s, both("math/rand"), []string{decode("O"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
 		{"nested type's wildcard alternative's matches", none, nestedDecl(`<xs:choice>`+strictAny+`</xs:choice>`) + b + s, both("math/rand"), []string{decode("O"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
+		// The open content rows fail under the mutation of elementOnly.reached,
+		// the first, and of childFunctions, the second, that reads the particles
+		// alone.
+		{"open content's matches", none, `<xs:element name="o"><xs:complexType>` + strictOpen + `</xs:complexType></xs:element>` + b + s, both("math/rand"), []string{decode("O"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
+		{"nested type's open content's matches", none, nestedDecl(strictOpen) + b + s, both("math/rand"), []string{decode("O"), decode("B"), "func decodeB(lexical []byte) (B, error) {"}, []string{decode("S"), "func decodeS("}},
 		// The substitution group row fails under the mutation of childFunctions
 		// that drops its sumChild arm.
 		{"ref to substitution head, then a root", none, elementOnlyDecl("", `<xs:element ref="h"/>`, "") + s + `<xs:element name="h" type="xs:boolean"/><xs:element name="m" type="xs:boolean" substitutionGroup="h"/>`, both("math/rand"), []string{decode("O")}, []string{decode("S"), "func parseS("}},
@@ -1725,9 +1740,12 @@ func TestFastSpecialBackends(t *testing.T) {
 // none of these. gsu's content sequence, under a unique over its child c, holds the ref, and gsn's holds a child n of
 // a nested type that does. gsf's holds a ref to the member sm after the one to its head sh, and gst's before it; gsa's
 // a local va after the ref to the abstract head va; and gsc's a local sm after a choice whose alternative is the ref.
-// gsd's ref is at the second nested level, its members of the complex type C. Each element from aw on has an all for
-// its content particle's term: aw's holds a wildcard after c; ae's is the <group ref> to GE, an all of no particle,
-// which an's holds after c; and ahi's and ahr's, of one child of xs:ID and of xs:IDREF, occur at most once, so held.
+// gsd's ref is at the second nested level, its members of the complex type C. Each element from aw to ahr has an all
+// for its content particle's term: aw's holds a wildcard after c; ae's is the <group ref> to GE, an all of no
+// particle, which an's holds after c; and ahi's and ahr's, of one child of xs:ID and of xs:IDREF, occur at most once,
+// so held. Each element from ocn on has an {open content}, itself or in its child t: ocn's and ocm's strict, admitting
+// no top-level declaration's name; och's beside a held sequence, oca's a held all and ocf's a flattened sequence;
+// oce's beside no particle; and ocu's and ocv's lax, under a unique whose selector reaches its children.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
@@ -2043,6 +2061,16 @@ const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="an"><xs:complexType><xs:all><xs:element name="c" type="xs:boolean"/><xs:group ref="GE"/></xs:all></xs:complexType></xs:element>
   <xs:element name="ahi"><xs:complexType><xs:all minOccurs="0"><xs:element name="c" type="xs:ID"/></xs:all></xs:complexType></xs:element>
   <xs:element name="ahr"><xs:complexType><xs:all minOccurs="0"><xs:element name="c" type="xs:IDREF"/></xs:all></xs:complexType></xs:element>
+  <xs:complexType name="OCN"><xs:openContent><xs:any namespace="urn:none" processContents="strict"/></xs:openContent><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
+  <xs:complexType name="OCF"><xs:openContent><xs:any processContents="lax"/></xs:openContent><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
+  <xs:element name="ocn" type="OCN"/>
+  <xs:element name="ocm"><xs:complexType><xs:sequence><xs:element name="t" type="OCN"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="och"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent><xs:sequence maxOccurs="2"><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="oca"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent><xs:all minOccurs="0"><xs:element name="c" type="xs:boolean"/></xs:all></xs:complexType></xs:element>
+  <xs:element name="ocf"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent><xs:sequence maxOccurs="2"><xs:element name="c" type="xs:boolean" maxOccurs="2"/></xs:sequence></xs:complexType></xs:element>
+  <xs:element name="oce"><xs:complexType><xs:openContent><xs:any processContents="skip"/></xs:openContent></xs:complexType></xs:element>
+  <xs:element name="ocu" type="OCF"><xs:unique name="i60"><xs:selector xpath="*"/><xs:field xpath="."/></xs:unique></xs:element>
+  <xs:element name="ocv"><xs:complexType><xs:sequence><xs:element name="t" type="OCF"/></xs:sequence></xs:complexType><xs:unique name="i61"><xs:selector xpath="t/*"/><xs:field xpath="."/></xs:unique></xs:element>
 </xs:schema>`
 
 // TestFastDeclinesNameEachCondition pins fastdecline.Declines, the hook
@@ -2270,6 +2298,17 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 		{Element: xsd.QName{Local: "an"}, Condition: fastdecline.SequenceNestedEmpty},
 		{Element: xsd.QName{Local: "ahi"}, Condition: fastdecline.ElementOnlyHeldID},
 		{Element: xsd.QName{Local: "ahr"}, Condition: fastdecline.ElementOnlyHeldIDREF},
+		{Element: xsd.QName{Local: "ocn"}, Condition: fastdecline.OpenContentNoMatch},
+		{Element: xsd.QName{Local: "ocm"}, Condition: fastdecline.OpenContentNoMatch},
+		{Element: xsd.QName{Local: "och"}, Condition: fastdecline.SequenceUnsplicedOpenContent},
+		{Element: xsd.QName{Local: "oca"}, Condition: fastdecline.SequenceUnsplicedOpenContent},
+		{Element: xsd.QName{Local: "ocf"}, Condition: fastdecline.SequenceUnsplicedOpenContent},
+		{Element: xsd.QName{Local: "oce"}, Condition: fastdecline.SequenceEmpty},
+		// Two children of one top-level declaration the {open content} takes
+		// may share a value, which a DecodeN of either row would hold raw
+		// untested (cvc-identity-constraint clause 4.1).
+		{Element: xsd.QName{Local: "ocu"}, Condition: fastdecline.UniqueWildcard},
+		{Element: xsd.QName{Local: "ocv"}, Condition: fastdecline.UniqueWildcard},
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines =\n%v\nwant\n%v", got, want)
@@ -4290,7 +4329,8 @@ func TestEmitFastAliasedDatatypes(t *testing.T) {
 // sentence: of a w both targets take from shared.xsd, a wrapper, a type of
 // empty, simple or element-only content with an {attribute wildcard}, a
 // sequence or a choice holding a child of a nested type T of any of the three
-// with one, a choice holding a wildcard, its own or a nested type's, or a
+// with one, a sequence with an {open content}, its own or a nested type's, a
+// choice holding a wildcard, its own or a nested type's, or a
 // sequence or a choice holding an element of xs:anyType itself, directly, in a
 // nested type, its held sequence's occurrence and its choice's alternative
 // among them, as a nested choice's alternative or as a member of a substitution
@@ -4321,6 +4361,7 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 	const anyRun = `<xs:sequence maxOccurs="2"><xs:element name="e" maxOccurs="2"/></xs:sequence>`
 	const heldAny = `<xs:sequence maxOccurs="unbounded"><xs:element name="e"/></xs:sequence>`
 	const heldAnyAll = `<xs:all minOccurs="0"><xs:element name="e"/></xs:all>`
+	const skipOpen = `<xs:openContent><xs:any processContents="skip"/></xs:openContent>` + elementOnly
 	const openEmpty, openContent = `<xs:complexType name="T">` + anyAttribute + `</xs:complexType>`, `<xs:complexType name="T">` + elementOnly + anyAttribute + `</xs:complexType>`
 	const openChoice = `<xs:choice><xs:element name="k" type="s:T" xmlns:s="urn:s"/><xs:element name="f" type="xs:int"/></xs:choice>`
 	const nestedChoice = `<xs:sequence><xs:element name="g" type="xs:int"/><xs:choice><xs:element name="e"/><xs:element name="f" type="xs:int"/></xs:choice></xs:sequence>`
@@ -4389,6 +4430,11 @@ func TestEmitFastAliasedWildcard(t *testing.T) {
 		{"wildcard alternative, no raw-content structs", skipChoice, "", "", nil, []string{raw}},
 		{"wildcard alternative, raw-content structs of its own", skipChoice, "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
 		{"nested type's wildcard alternative, no raw-content structs", anyNested, `<xs:complexType name="T">` + skipChoice + `</xs:complexType>`, "", nil, []string{raw}},
+		// The open content rows fail under the mutation of elementOnly.holders, the
+		// first two, and of childHolders, the third, that reads the particles alone.
+		{"open content, no raw-content structs", skipOpen, "", "", nil, []string{raw}},
+		{"open content, raw-content structs of its own", skipOpen, "", `<xs:element name="z" type="xs:anyType"/>`, []string{decodeZ}, nil},
+		{"nested type's open content, no raw-content structs", anyNested, `<xs:complexType name="T">` + skipOpen + `</xs:complexType>`, "", nil, []string{raw}},
 		// The second-level rows, T's particle of a nested type Q, fail under
 		// the mutation of childHolders that skips a nestedChild among a
 		// nestedContent's particles.
@@ -4514,18 +4560,20 @@ func generateShared(t *testing.T, docs []schemaDoc, roots []string) (srcs, fast 
 // wildcard alternative matching r, of alt, whose own choice holds it, of line
 // and two, at the first and second nested level, of sh and, through its members,
 // of sum, of flat and of the child of fold, whose choices "# Particles"
-// flattens, and of slot, in a branch of a choice its sequence holds. It holds
-// DecodeN and decodeN of its own k, DecodeOwn of its child and attribute of
-// xs:precisionDecimal, DecodeOf of an element of type T, whose fields b's own Of
-// declares again, DecodeNear, whose strict wildcard matches k and no declaration
-// of shared.xsd, DecodeVal of its own simple content extending
-// xs:precisionDecimal, and DecodeN of shared.xsd's n, of xs:int, which reaches
-// no PrecisionDecimal. Both packages type-check together, which each function
-// withheld fails where b holds it.
+// flattens, and of slot, in a branch of a choice its sequence holds; nor, for a
+// strict {open content} matching r, of open and, in its child's type, of openIn.
+// It holds DecodeN and decodeN of its own k, DecodeOwn of its child and
+// attribute of xs:precisionDecimal, DecodeOf of an element of type T, whose
+// fields b's own Of declares again, DecodeNear, whose strict wildcard matches k
+// and no declaration of shared.xsd, DecodeVal of its own simple content
+// extending xs:precisionDecimal, and DecodeN of shared.xsd's n, of xs:int, which
+// reaches no PrecisionDecimal. Both packages type-check together, which each
+// function withheld fails where b holds it.
 func TestEmitFastPrecisionDecimalAliased(t *testing.T) {
 	const (
 		include     = `<xs:import namespace="urn:s" schemaLocation="shared.xsd"/>`
 		alternative = `<xs:choice><xs:any namespace="urn:s" processContents="strict"/><xs:element name="z" type="xs:int"/></xs:choice>`
+		opened      = `<xs:openContent><xs:any namespace="urn:s" processContents="strict"/></xs:openContent><xs:sequence><xs:element name="z" type="xs:int"/></xs:sequence>`
 		flattened   = `<xs:choice maxOccurs="2"><xs:any namespace="urn:s" processContents="strict"/><xs:element name="z" type="xs:int" maxOccurs="2"/></xs:choice>`
 	)
 	of := func(name, content string) string {
@@ -4556,12 +4604,14 @@ func TestEmitFastPrecisionDecimalAliased(t *testing.T) {
 			`<xs:complexType name="V">` + alternative + `<xs:attribute name="k" type="xs:int"/></xs:complexType>` +
 			of("sum", `<xs:sequence><xs:element ref="sh"/></xs:sequence>`) +
 			of("flat", flattened) +
+			of("open", opened) +
+			of("openIn", `<xs:sequence><xs:element name="c"><xs:complexType>`+opened+`</xs:complexType></xs:element></xs:sequence>`) +
 			of("fold", `<xs:sequence><xs:element name="c"><xs:complexType>`+flattened+`</xs:complexType></xs:element></xs:sequence>`) +
 			of("slot", `<xs:sequence><xs:choice><xs:element name="c" type="V"/><xs:element name="d" type="xs:int"/></xs:choice></xs:sequence>`)},
 	}, []string{"a.xsd", "b.xsd"})
 	assertLines(t, "b's file", srcs[1], []string{"type R = a.R", "type L = a.L", "type T = a.T", "type M = a.M", "type S = a.S", "type Sv = a.Sv", "type K PrecisionDecimal", "type PrecisionDecimal struct {"}, nil)
 	var withheld []string
-	for _, n := range []string{"R", "L", "M", "Ref", "Kid", "Deep", "Wild", "Sv", "Sub", "Alt", "Line", "Two", "Sh", "Sum", "Flat", "Fold", "Slot"} {
+	for _, n := range []string{"R", "L", "M", "Ref", "Kid", "Deep", "Wild", "Sv", "Sub", "Alt", "Line", "Two", "Sh", "Sum", "Flat", "Open", "OpenIn", "Fold", "Slot"} {
 		withheld = append(withheld, "func Decode"+n+"(", "func decode"+n+"(")
 	}
 	assertLines(t, "b's fast file", fast[1], []string{

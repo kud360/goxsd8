@@ -213,8 +213,7 @@ var (
 	nvRows = []row{
 		{``, ``, ""},
 		{`xsi:nil="false"`, ``, ""},
-		// Held as Content where the value is supplied ahead of the test of nilled,
-		// and undecided where that test then reads its length.
+		// Undecided where the value is supplied ahead of the test of nilled.
 		{`xsi:nil="true"`, ``, ""},
 		{``, `8`, ""},
 		{`xsi:nil="true"`, `7`, "cvc-elt"},
@@ -408,13 +407,24 @@ var (
 		{``, `<z/>`, ""},
 		{``, `<raw>4</raw>`, ""},
 		{``, `<r>w</r>`, "cvc-type"},
-		{``, `<z><r>2</r></z>`, "cvc-elt"},
 	}
-	// lxHeld names ad, of xs:anyType itself and a default: decided where
-	// rawFollowed reads no {value constraint}.
+	// lxHeld, opHeld's second and rawHeld name ad, of xs:anyType itself and a
+	// default, and are decided where rawFollowed reads no {value constraint}.
 	lxHeld = []row{
 		{``, `<ad>q</ad>`, ""},
-		{``, `<z><ad/></z>`, ""},
+	}
+	// opRows are op's, i of xs:int default 1 under a suffix {open content} of a lax
+	// wildcard, and opHeld's first is decided where wildcardDecisionOf reads no
+	// {value constraint}.
+	opRows = []row{
+		{``, `<i/>`, ""},
+		{``, `<i/><plain>4</plain><z/>`, ""},
+		{``, `<i/><r>2</r>`, "cvc-elt"},
+		{``, `<i> </i><z/>`, "cvc-type"},
+	}
+	opHeld = []row{
+		{``, `<i/><r>1</r>`, ""},
+		{``, `<i/><ad>q</ad>`, ""},
 	}
 	rawRows = []row{
 		{``, `<raw/>`, ""},
@@ -573,6 +583,7 @@ var entries = []entry{
 	entryOf("kk", DecodeKk, kkRows),
 	entryOf("w1", DecodeW1, w1Rows).holding(w1Held),
 	entryOf("lx", DecodeLx, lxRows).holding(lxHeld),
+	entryOf("op", DecodeOp, opRows).holding(opHeld),
 	entryOf("raw", DecodeRaw, rawRows).holding(rawHeld),
 	entryOf("apd", DecodeApd, apdRows),
 	entryOf("apc", DecodeApc, apcRows),

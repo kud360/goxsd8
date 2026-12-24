@@ -322,28 +322,34 @@ type Lx struct {
 	Any AnyElement
 }
 
-// Raw is generated from element {urn:supplied}raw declared at supplied.xsd:137:3.
+// Op is generated from element {urn:supplied}op declared at supplied.xsd:137:3.
+type Op struct {
+	I           int32
+	OpenContent []AnyElement
+}
+
+// Raw is generated from element {urn:supplied}raw declared at supplied.xsd:143:3.
 type Raw AnyType
 
-// Apd is generated from element {urn:supplied}apd declared at supplied.xsd:139:3.
+// Apd is generated from element {urn:supplied}apd declared at supplied.xsd:145:3.
 type Apd struct {
 	I []string
 	K *string
 }
 
-// Apc is generated from element {urn:supplied}apc declared at supplied.xsd:142:3.
+// Apc is generated from element {urn:supplied}apc declared at supplied.xsd:148:3.
 type Apc struct {
 	I []int32
 	K *string
 }
 
-// Apf is generated from element {urn:supplied}apf declared at supplied.xsd:145:3.
+// Apf is generated from element {urn:supplied}apf declared at supplied.xsd:151:3.
 type Apf struct {
 	I []int32
 	K *string
 }
 
-// Ape is generated from element {urn:supplied}ape declared at supplied.xsd:148:3.
+// Ape is generated from element {urn:supplied}ape declared at supplied.xsd:154:3.
 type Ape struct {
 	I []string
 	K *string

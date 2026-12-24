@@ -3045,7 +3045,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				match = 1
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+				if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
 				}
 				for _, a := range n.Attributes() {
@@ -3095,7 +3095,89 @@ func DecodeLx(data []byte) (Lx, error) {
 	return v, nil
 }
 
-// DecodeRaw is generated from element {urn:supplied}raw declared at supplied.xsd:137:3.
+// DecodeOp is generated from element {urn:supplied}op declared at supplied.xsd:137:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOp(data []byte) (Op, error) {
+	var zero, v Op
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:supplied", "op"):
+			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				s, ok := decodeOpOpenContent(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			case depth == 1 && len(v.OpenContent) > 0:
+				return zero, errUndecided
+			case depth == 1 && particle == -1 && admitted(n, "urn:supplied", "i"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "i":
+				return zero, errUndecided
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				s, ok := decodeOpOpenContent(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.OpenContent = append(v.OpenContent, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("1")
+				}
+				s, err := decodeLItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.I = s
+			}
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeRaw is generated from element {urn:supplied}raw declared at supplied.xsd:143:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3125,7 +3207,7 @@ func DecodeRaw(data []byte) (Raw, error) {
 	}
 }
 
-// DecodeApd is generated from element {urn:supplied}apd declared at supplied.xsd:139:3.
+// DecodeApd is generated from element {urn:supplied}apd declared at supplied.xsd:145:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3199,7 +3281,7 @@ func DecodeApd(data []byte) (Apd, error) {
 	return v, nil
 }
 
-// DecodeApc is generated from element {urn:supplied}apc declared at supplied.xsd:142:3.
+// DecodeApc is generated from element {urn:supplied}apc declared at supplied.xsd:148:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3273,7 +3355,7 @@ func DecodeApc(data []byte) (Apc, error) {
 	return v, nil
 }
 
-// DecodeApf is generated from element {urn:supplied}apf declared at supplied.xsd:145:3.
+// DecodeApf is generated from element {urn:supplied}apf declared at supplied.xsd:151:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3347,7 +3429,7 @@ func DecodeApf(data []byte) (Apf, error) {
 	return v, nil
 }
 
-// DecodeApe is generated from element {urn:supplied}ape declared at supplied.xsd:148:3.
+// DecodeApe is generated from element {urn:supplied}ape declared at supplied.xsd:154:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3418,7 +3500,7 @@ func DecodeApe(data []byte) (Ape, error) {
 	return v, nil
 }
 
-// AppendApe is generated from element {urn:supplied}ape declared at supplied.xsd:148:3.
+// AppendApe is generated from element {urn:supplied}ape declared at supplied.xsd:154:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4959,6 +5041,44 @@ func decodeSgSf(lexical []byte) (int32, error) {
 	return int32(v), err
 }
 
+// decodeOpOpenContent decodes, from the start tag n the Reader r has just read
+// through its end tag, a child a choice's wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
+func decodeOpOpenContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool) {
+	var zero AnyElement
+	switch [2]string{n.Name().Space(), n.Name().Local()} {
+	case [2]string{"urn:supplied", "sn"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeSn(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:supplied", "plain"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodePlain(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	}
+	content, ok := rawContent(r, n)
+	if !ok {
+		return zero, false
+	}
+	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -5154,7 +5274,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)
@@ -5170,6 +5290,19 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 			return v, true
 		}
 	}
+}
+
+// leafContent returns, from the start tag n the Reader r has just read through
+// its end tag, the character content of n's element, ok true, where that
+// element carries no attribute but xsi:schemaLocation and
+// xsi:noNamespaceSchemaLocation (cvc-type clause 3.1.1) and holds no element
+// (cvc-type clause 3.1.2); ok is false for any other and where r faults, its
+// caller then reading r no further.
+func leafContent(r *xmltree.Reader, n *xmltree.StartElement) (content []byte, ok bool) {
+	if !admitted(n, n.Name().Space(), n.Name().Local()) {
+		return nil, false
+	}
+	return characterContent(r)
 }
 
 // characterContent returns the character content of the element whose start tag

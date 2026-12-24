@@ -134,6 +134,12 @@
   <xs:element name="lx">
     <xs:complexType><xs:sequence><xs:any processContents="lax"/></xs:sequence></xs:complexType>
   </xs:element>
+  <xs:element name="op">
+    <xs:complexType>
+      <xs:openContent mode="suffix"><xs:any processContents="lax"/></xs:openContent>
+      <xs:sequence><xs:element name="i" type="xs:int" default="1"/></xs:sequence>
+    </xs:complexType>
+  </xs:element>
   <xs:element name="raw"/>
   <!-- The shape an AppendN writes: one child, repeated, and one optional use. -->
   <xs:element name="apd">
