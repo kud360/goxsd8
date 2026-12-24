@@ -26,8 +26,8 @@
      one on a choice occurring one or more times, and its mid the nested Mid,
      whose own child is an Open; and eitherw's alternatives are of Open and
      OpenMany. num to loose are top-level declarations a wildcard alternative
-     can admit: num and txt, of xs:int and xs:string, are matches; nid, of
-     xs:ID, nids, a list of it, and cpx, of the complex Pair, are none; and
+     can admit: num and txt, of xs:int and xs:string, nid, of xs:ID, and
+     nids, a list of it, are matches; cpx, of the complex Pair, is none; and
      loose is of xs:anyType itself. Each element from anyfirst on holds a
      choice with a wildcard alternative: anyfirst's a lax one ahead of the
      element a, WildFirst, which nestany's m has at the first nested level,

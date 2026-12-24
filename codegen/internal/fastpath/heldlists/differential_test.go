@@ -28,10 +28,10 @@ func parseSchema(t testing.TB) *xsd.Schema {
 // has nextItem separate items at #x20 alone, one at a time, so that two make an
 // empty item; "nilled" has a list's function, and listLike, return nil for no
 // item; "unchecked" drops the checks of a list's function; "unmatched" its
-// patterns; "first" has entityTest, idrefTest and wildcardCases read a list's
-// first item alone; and "itemless" has an identity role read off an atomic value
-// alone, a list then having none. A comment names some of the mutations the one
-// row after it, or the rows it counts, fail under, not every one.
+// patterns; "first" has identityTest read a list's first item alone; and
+// "itemless" has an identity role read off an atomic value alone, a list then
+// having none. A comment names some of the mutations the one row after it, or
+// the rows it counts, fail under, not every one.
 
 // documentRow is one document TestDecode compares an entry and codec.Decode
 // on, by the attributes its document element carries, the content it holds and
@@ -403,6 +403,59 @@ var idNilRows = []documentRow{
 	{` i="a b"`, `<s>a c</s>`, "cvc-id", nil},
 }
 
+// idNestRows are idNest's documents: u, of children j of xs:ID and s of
+// xs:IDREFS and uses i and r of them; v, of simple content of xs:ID and a use i
+// of it; w, of simple content of xs:IDREFS; d, whose i of xs:ID has the default
+// "a b"; and ni of xs:ID and nr of xs:IDREFS, nillable.
+var idNestRows = []documentRow{
+	{``, ``, "", nil},
+	{``, `<u i="a b"/><u i="c" r="b c"/>`, "", nil},
+	{``, `<u r="b a"/><u><j>a b</j></u>`, "", nil},
+	{``, `<u i="a a"><j>b a</j><s>b</s></u>`, "", nil},
+	{``, `<u i="a b"/><v>c d</v><w>d b</w>`, "", nil},
+	{``, `<v>a b</v><v>b a</v>`, "", nil},
+	{``, `<v i="c d">a b</v><w>d b</w>`, "", nil},
+	{``, `<w>b a</w><d/>`, "", nil},
+	{``, `<ni>a b</ni><ni>b</ni><ni xsi:nil="true"/><nr>b a</nr>`, "", nil},
+	{``, `<ni/><nr xsi:nil="true"/>`, "", nil},
+	// The last item of one list binds a second element: these six fail under
+	// itemless and under first.
+	{``, `<u i="a b"/><u i="c b"/>`, "cvc-id", nil},
+	{``, `<u i="a b"/><u><j>c b</j></u>`, "cvc-id", nil},
+	{``, `<u i="a b"/><v>c b</v>`, "cvc-id", nil},
+	{``, `<v i="a b">c b</v>`, "cvc-id", nil},
+	{``, `<u i="c b"/><d/>`, "cvc-id", nil},
+	{``, `<u i="a b"/><ni>c b</ni>`, "cvc-id", nil},
+	// The last item of one list refers to no ID: these four fail under itemless
+	// and under first.
+	{``, `<u i="a b" r="a c"/>`, "cvc-id", nil},
+	{``, `<u i="a b"><s>a c</s></u>`, "cvc-id", nil},
+	{``, `<u i="a b"/><w>a c</w>`, "cvc-id", nil},
+	{``, `<u i="a b"/><nr>a c</nr>`, "cvc-id", nil},
+	{``, `<ni xsi:nil="true"/><nr>a</nr>`, "cvc-id", nil},
+}
+
+// idPicksRows are idPicks' documents: i of xs:ID, r of xs:IDREFS and p, a
+// choice of i and r, in any order.
+var idPicksRows = []documentRow{
+	{``, `<r>b a</r><i>a b</i><i>b</i>`, "", nil},
+	{``, `<p><r>b c</r><i>a b</i><i>b</i></p><i>c</i>`, "", nil},
+	// These four fail under itemless and under first.
+	{``, `<i>a b</i><p><i>c b</i></p>`, "cvc-id", nil},
+	{``, `<p><i>a b</i></p><p><i>c b</i></p>`, "cvc-id", nil},
+	{``, `<i>a b</i><r>a c</r>`, "cvc-id", nil},
+	{``, `<p><i>a b</i><r>a c</r></p>`, "cvc-id", nil},
+}
+
+// idHeldRows are idHeld's documents, a sequence of i, of xs:ID, and r?, of
+// xs:IDREFS, occurring one or more times.
+var idHeldRows = []documentRow{
+	{``, `<i>a b</i><r>c b</r><i>b c</i>`, "", nil},
+	{``, `<i/>`, "", nil},
+	// Fails under itemless and under first.
+	{``, `<i>a b</i><r>a c</r>`, "cvc-id", nil},
+}
+
 // wildRows are wild's documents: declared matches of an {attribute wildcard}
 // beside i of xs:ID and r of xs:IDREFS.
 var wildRows = []documentRow{
@@ -428,8 +481,10 @@ var nestedWildRows = []documentRow{
 	{``, `<n h:ints="1 x"/>`, "cvc-attribute", nil},
 	// Fails under first.
 	{``, `<n h:ents="a c"/>`, "cvc-attribute", []string{"a", "b"}},
-	// Fails under itemless.
+	{``, `<n h:ids="a b" h:refs="b a"/>`, "", nil},
+	// These two fail under itemless, and the second under first.
 	{``, `<n h:refs="a"/>`, "cvc-id", nil},
+	{``, `<n h:ids="a b" h:refs="a c"/>`, "cvc-id", nil},
 }
 
 // keyedRows are keyed's documents: c, optional, the one {fields} member of a
@@ -572,6 +627,9 @@ var entries = []entry{
 	entryOf("idSome", DecodeIdSome, idSomeRows),
 	entryOf("idDefault", DecodeIdDefault, idDefaultRows),
 	entryOf("idNil", DecodeIdNil, idNilRows, codec.WithBranches[Nillable[IdNil, IdNilAttributes]](Nilled[IdNil, IdNilAttributes]{}, Content[IdNil, IdNilAttributes]{})),
+	entryOf("idNest", DecodeIdNest, idNestRows, codec.WithBranches[Nillable[[]string, struct{}]](Nilled[[]string, struct{}]{}, Content[[]string, struct{}]{})),
+	entryOf("idPicks", DecodeIdPicks, idPicksRows, codec.WithBranches[IdPicksChoice](IdPicksChoiceI{}, IdPicksChoiceR{}, IdPicksChoiceP{}), codec.WithBranches[PChoice](PChoiceI{}, PChoiceR{})),
+	entryOf("idHeld", DecodeIdHeld, idHeldRows),
 	entryOf("wild", DecodeWild, wildRows),
 	entryOf("nestedWild", DecodeNestedWild, nestedWildRows),
 	entryOf("keyed", DecodeKeyed, keyedRows),
@@ -626,8 +684,7 @@ func FuzzDecode(f *testing.F) {
 
 // TestDecodeUndecided pins the documents codec.Decode decodes and an entry
 // leaves undecided: a declared match of an {attribute wildcard} whose type is a
-// list fixed 1 2, or one of xs:QName, or, on a nested type, one of xs:ID, whose
-// bindings are the whole document's (cvc-id).
+// list fixed 1 2, or one of xs:QName.
 func TestDecodeUndecided(t *testing.T) {
 	schema := parseSchema(t)
 	for _, tc := range []struct {
@@ -636,7 +693,6 @@ func TestDecodeUndecided(t *testing.T) {
 	}{
 		{"wild", documentRow{attributes: ` h:fixed="1 2"`}},
 		{"wild", documentRow{attributes: ` h:names="h:a"`}},
-		{"nestedWild", documentRow{content: `<n h:ids="a b"/>`}},
 	} {
 		doc := document(tc.local, tc.row)
 		e := entries[slices.IndexFunc(entries, func(e entry) bool { return e.local == tc.local })]

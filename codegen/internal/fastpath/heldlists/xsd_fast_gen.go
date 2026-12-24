@@ -19,7 +19,7 @@ import (
 	"unicode/utf8"
 )
 
-// DecodeNums is generated from element {urn:heldlists}nums declared at heldlists.xsd:40:3.
+// DecodeNums is generated from element {urn:heldlists}nums declared at heldlists.xsd:42:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -37,7 +37,7 @@ func DecodeNums(data []byte) (Nums, error) {
 	return v, nil
 }
 
-// decodeNums is generated from element {urn:heldlists}nums declared at heldlists.xsd:40:3.
+// decodeNums is generated from element {urn:heldlists}nums declared at heldlists.xsd:42:3.
 // It splits a lexical of {urn:heldlists}Ints into its items at each run of
 // white space, then maps each to an element of a Nums.
 func decodeNums(lexical []byte) (Nums, error) {
@@ -52,7 +52,7 @@ func decodeNums(lexical []byte) (Nums, error) {
 	return v, nil
 }
 
-// DecodeDays is generated from element {urn:heldlists}days declared at heldlists.xsd:41:3.
+// DecodeDays is generated from element {urn:heldlists}days declared at heldlists.xsd:43:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -70,7 +70,7 @@ func DecodeDays(data []byte) (Days, error) {
 	return v, nil
 }
 
-// decodeDays is generated from element {urn:heldlists}days declared at heldlists.xsd:41:3.
+// decodeDays is generated from element {urn:heldlists}days declared at heldlists.xsd:43:3.
 // It splits a lexical of {urn:heldlists}Dates into its items at each run of
 // white space, then maps each to an element of a Days.
 func decodeDays(lexical []byte) (Days, error) {
@@ -85,7 +85,7 @@ func decodeDays(lexical []byte) (Days, error) {
 	return v, nil
 }
 
-// DecodeKids is generated from element {urn:heldlists}kids declared at heldlists.xsd:43:3.
+// DecodeKids is generated from element {urn:heldlists}kids declared at heldlists.xsd:45:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -162,7 +162,7 @@ func DecodeKids(data []byte) (Kids, error) {
 	return v, nil
 }
 
-// DecodeUses is generated from element {urn:heldlists}uses declared at heldlists.xsd:52:3.
+// DecodeUses is generated from element {urn:heldlists}uses declared at heldlists.xsd:54:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -222,7 +222,7 @@ func DecodeUses(data []byte) (Uses, error) {
 	return v, nil
 }
 
-// DecodeRefs is generated from element {urn:heldlists}refs declared at heldlists.xsd:58:3.
+// DecodeRefs is generated from element {urn:heldlists}refs declared at heldlists.xsd:60:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -295,7 +295,7 @@ func DecodeRefs(data []byte) (Refs, error) {
 	return v, nil
 }
 
-// DecodeReps is generated from element {urn:heldlists}reps declared at heldlists.xsd:66:3.
+// DecodeReps is generated from element {urn:heldlists}reps declared at heldlists.xsd:68:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -367,7 +367,7 @@ func DecodeReps(data []byte) (Reps, error) {
 	return v, nil
 }
 
-// DecodeDates is generated from element {urn:heldlists}dates declared at heldlists.xsd:82:3.
+// DecodeDates is generated from element {urn:heldlists}dates declared at heldlists.xsd:84:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -476,7 +476,7 @@ func DecodeDates(data []byte) (Dates, error) {
 	return v, nil
 }
 
-// DecodeOuter is generated from element {urn:heldlists}outer declared at heldlists.xsd:98:3.
+// DecodeOuter is generated from element {urn:heldlists}outer declared at heldlists.xsd:100:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -527,7 +527,7 @@ func DecodeOuter(data []byte) (Outer, error) {
 	return v, nil
 }
 
-// DecodePick is generated from element {urn:heldlists}pick declared at heldlists.xsd:103:3.
+// DecodePick is generated from element {urn:heldlists}pick declared at heldlists.xsd:105:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -619,7 +619,7 @@ func DecodePick(data []byte) (Pick, error) {
 	return v, nil
 }
 
-// DecodePicks is generated from element {urn:heldlists}picks declared at heldlists.xsd:118:3.
+// DecodePicks is generated from element {urn:heldlists}picks declared at heldlists.xsd:120:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -670,7 +670,7 @@ func DecodePicks(data []byte) (Picks, error) {
 	return v, nil
 }
 
-// DecodeMix is generated from element {urn:heldlists}mix declared at heldlists.xsd:123:3.
+// DecodeMix is generated from element {urn:heldlists}mix declared at heldlists.xsd:125:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -760,7 +760,7 @@ func DecodeMix(data []byte) (Mix, error) {
 	return v, nil
 }
 
-// DecodeBlocks is generated from element {urn:heldlists}blocks declared at heldlists.xsd:131:3.
+// DecodeBlocks is generated from element {urn:heldlists}blocks declared at heldlists.xsd:133:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -926,7 +926,7 @@ func DecodeBlocks(data []byte) (Blocks, error) {
 	return v, nil
 }
 
-// DecodeText is generated from element {urn:heldlists}text declared at heldlists.xsd:152:3.
+// DecodeText is generated from element {urn:heldlists}text declared at heldlists.xsd:154:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -979,7 +979,7 @@ func DecodeText(data []byte) (Text, error) {
 	return v, nil
 }
 
-// DecodeTextual is generated from element {urn:heldlists}textual declared at heldlists.xsd:153:3.
+// DecodeTextual is generated from element {urn:heldlists}textual declared at heldlists.xsd:155:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1030,7 +1030,7 @@ func DecodeTextual(data []byte) (Textual, error) {
 	return v, nil
 }
 
-// DecodeFacets is generated from element {urn:heldlists}facets declared at heldlists.xsd:159:3.
+// DecodeFacets is generated from element {urn:heldlists}facets declared at heldlists.xsd:161:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1136,7 +1136,7 @@ func DecodeFacets(data []byte) (Facets, error) {
 	return v, nil
 }
 
-// DecodeSame is generated from element {urn:heldlists}same declared at heldlists.xsd:208:3.
+// DecodeSame is generated from element {urn:heldlists}same declared at heldlists.xsd:210:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1223,7 +1223,7 @@ func DecodeSame(data []byte) (Same, error) {
 	return v, nil
 }
 
-// DecodeMembers is generated from element {urn:heldlists}members declared at heldlists.xsd:231:3.
+// DecodeMembers is generated from element {urn:heldlists}members declared at heldlists.xsd:233:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1324,7 +1324,7 @@ func DecodeMembers(data []byte) (Members, error) {
 	return v, nil
 }
 
-// DecodeStructs is generated from element {urn:heldlists}structs declared at heldlists.xsd:259:3.
+// DecodeStructs is generated from element {urn:heldlists}structs declared at heldlists.xsd:261:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1411,7 +1411,7 @@ func DecodeStructs(data []byte) (Structs, error) {
 	return v, nil
 }
 
-// DecodeNil is generated from element {urn:heldlists}nil declared at heldlists.xsd:273:3.
+// DecodeNil is generated from element {urn:heldlists}nil declared at heldlists.xsd:275:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1486,7 +1486,7 @@ func DecodeNil(data []byte) (Nil, error) {
 	return v, nil
 }
 
-// DecodeNilled2 is generated from element {urn:heldlists}nilled declared at heldlists.xsd:283:3.
+// DecodeNilled2 is generated from element {urn:heldlists}nilled declared at heldlists.xsd:285:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1567,7 +1567,7 @@ func DecodeNilled2(data []byte) (Nillable[Nilled2, Nilled2Attributes], error) {
 	return w, nil
 }
 
-// DecodeDefaults is generated from element {urn:heldlists}defaults declared at heldlists.xsd:284:3.
+// DecodeDefaults is generated from element {urn:heldlists}defaults declared at heldlists.xsd:286:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1684,7 +1684,7 @@ func DecodeDefaults(data []byte) (Defaults, error) {
 	return v, nil
 }
 
-// DecodeNames is generated from element {urn:heldlists}names declared at heldlists.xsd:298:3.
+// DecodeNames is generated from element {urn:heldlists}names declared at heldlists.xsd:300:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1775,7 +1775,7 @@ func DecodeNames(data []byte) (Names, error) {
 	return v, nil
 }
 
-// DecodeNamed2 is generated from element {urn:heldlists}named declared at heldlists.xsd:307:3.
+// DecodeNamed2 is generated from element {urn:heldlists}named declared at heldlists.xsd:309:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1838,7 +1838,7 @@ func DecodeNamed2(data []byte) (Named2, error) {
 	return v, nil
 }
 
-// DecodeEnts is generated from element {urn:heldlists}ents declared at heldlists.xsd:313:3.
+// DecodeEnts is generated from element {urn:heldlists}ents declared at heldlists.xsd:315:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1924,7 +1924,7 @@ func DecodeEnts(data []byte) (Ents, error) {
 	return v, nil
 }
 
-// DecodeEnt2 is generated from element {urn:heldlists}ent declared at heldlists.xsd:322:3.
+// DecodeEnt2 is generated from element {urn:heldlists}ent declared at heldlists.xsd:324:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1987,13 +1987,15 @@ func DecodeEnt2(data []byte) (Ent2, error) {
 	return v, nil
 }
 
-// DecodeIdAll is generated from element {urn:heldlists}idAll declared at heldlists.xsd:324:3.
+// DecodeIdAll is generated from element {urn:heldlists}idAll declared at heldlists.xsd:326:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeIdAll(data []byte) (IdAll, error) {
 	var zero, v IdAll
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -2019,12 +2021,20 @@ func DecodeIdAll(data []byte) (IdAll, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						for _, item := range s {
+							if !self.bind(item) {
+								return zero, errUndecided
+							}
+						}
 						v.I = s
 						hasI = true
 					case [2]string{"", "r"}:
 						s, err := decodeNilE([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
+						}
+						for _, item := range s {
+							self.refer(item)
 						}
 						v.R = s
 						hasR = true
@@ -2045,25 +2055,21 @@ func DecodeIdAll(data []byte) (IdAll, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(v.I, id)
-	}
-	for _, ref := range v.R {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
 
-// DecodeIdSome is generated from element {urn:heldlists}idSome declared at heldlists.xsd:330:3.
+// DecodeIdSome is generated from element {urn:heldlists}idSome declared at heldlists.xsd:332:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeIdSome(data []byte) (IdSome, error) {
 	var zero, v IdSome
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -2090,16 +2096,27 @@ func DecodeIdSome(data []byte) (IdSome, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						for _, item := range s {
+							if !self.bind(item) {
+								return zero, errUndecided
+							}
+						}
 						v.I = &s
 					case [2]string{"", "r"}:
 						s, err := decodeNilE([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
+						for _, item := range s {
+							self.refer(item)
+						}
 						v.R = &s
 					case [2]string{"", "one"}:
 						s, err := decodeMembersStringItem([]byte(a.Value()))
 						if err != nil {
+							return zero, errUndecided
+						}
+						if !self.bind(s) {
 							return zero, errUndecided
 						}
 						v.One = &s
@@ -2132,46 +2149,39 @@ func DecodeIdSome(data []byte) (IdSome, error) {
 				if err != nil {
 					return zero, errUndecided
 				}
+				for _, item := range s {
+					if !self.bind(item) {
+						return zero, errUndecided
+					}
+				}
 				v.J = append(v.J, s)
 			case 1:
 				s, err := decodeNilE(content)
 				if err != nil {
 					return zero, errUndecided
 				}
+				for _, item := range s {
+					self.refer(item)
+				}
 				v.S = append(v.S, s)
 			}
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.ContainsFunc(v.J, func(ids []string) bool { return slices.Contains(ids, id) }) ||
-			v.I != nil && slices.Contains(*v.I, id) ||
-			v.One != nil && *v.One == id
-	}
-	for _, refs := range v.S {
-		for _, ref := range refs {
-			if !identified(ref) {
-				return zero, errUndecided
-			}
-		}
-	}
-	if v.R != nil {
-		for _, ref := range *v.R {
-			if !identified(ref) {
-				return zero, errUndecided
-			}
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
 
-// DecodeIdDefault is generated from element {urn:heldlists}idDefault declared at heldlists.xsd:341:3.
+// DecodeIdDefault is generated from element {urn:heldlists}idDefault declared at heldlists.xsd:343:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeIdDefault(data []byte) (IdDefault, error) {
 	var zero, v IdDefault
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -2198,12 +2208,20 @@ func DecodeIdDefault(data []byte) (IdDefault, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						for _, item := range s {
+							if !self.bind(item) {
+								return zero, errUndecided
+							}
+						}
 						v.I = s
 						hasI = true
 					case [2]string{"", "r"}:
 						s, err := decodeNilE([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
+						}
+						for _, item := range s {
+							self.refer(item)
 						}
 						v.R = s
 						hasR = true
@@ -2214,12 +2232,20 @@ func DecodeIdDefault(data []byte) (IdDefault, error) {
 					if err != nil {
 						return zero, errUndecided
 					}
+					for _, item := range s {
+						if !self.bind(item) {
+							return zero, errUndecided
+						}
+					}
 					v.I = s
 				}
 				if !hasR {
 					s, err := decodeNilE([]byte("b a"))
 					if err != nil {
 						return zero, errUndecided
+					}
+					for _, item := range s {
+						self.refer(item)
 					}
 					v.R = s
 				}
@@ -2235,19 +2261,13 @@ func DecodeIdDefault(data []byte) (IdDefault, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(v.I, id)
-	}
-	for _, ref := range v.R {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
 
-// DecodeIdNil is generated from element {urn:heldlists}idNil declared at heldlists.xsd:347:3.
+// DecodeIdNil is generated from element {urn:heldlists}idNil declared at heldlists.xsd:349:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2257,6 +2277,8 @@ func DecodeIdNil(data []byte) (Nillable[IdNil, IdNilAttributes], error) {
 	// and its Content arm, holding v, once any other passes the tests below.
 	var zero, w Nillable[IdNil, IdNilAttributes]
 	var v IdNil
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -2289,28 +2311,25 @@ func DecodeIdNil(data []byte) (Nillable[IdNil, IdNilAttributes], error) {
 							if err != nil {
 								return zero, errUndecided
 							}
+							for _, item := range s {
+								if !self.bind(item) {
+									return zero, errUndecided
+								}
+							}
 							v.I = &s
 						case [2]string{"", "r"}:
 							s, err := decodeNilE([]byte(a.Value()))
 							if err != nil {
 								return zero, errUndecided
 							}
+							for _, item := range s {
+								self.refer(item)
+							}
 							v.R = &s
 						}
 					}
 					if !noContent(r) {
 						return zero, errUndecided
-					}
-					// identified reports whether an xs:ID value of the document is id.
-					identified := func(id string) bool {
-						return v.I != nil && slices.Contains(*v.I, id)
-					}
-					if v.R != nil {
-						for _, ref := range *v.R {
-							if !identified(ref) {
-								return zero, errUndecided
-							}
-						}
 					}
 					w = Nilled[IdNil, IdNilAttributes]{Attributes: v}
 					continue
@@ -2322,11 +2341,19 @@ func DecodeIdNil(data []byte) (Nillable[IdNil, IdNilAttributes], error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						for _, item := range s {
+							if !self.bind(item) {
+								return zero, errUndecided
+							}
+						}
 						v.I = &s
 					case [2]string{"", "r"}:
 						s, err := decodeNilE([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
+						}
+						for _, item := range s {
+							self.refer(item)
 						}
 						v.R = &s
 					}
@@ -2356,45 +2383,339 @@ func DecodeIdNil(data []byte) (Nillable[IdNil, IdNilAttributes], error) {
 				if err != nil {
 					return zero, errUndecided
 				}
+				for _, item := range s {
+					self.refer(item)
+				}
 				v.S = &s
 			}
 		}
 	}
 	if w == nil {
-		// identified reports whether an xs:ID value of the document is id.
-		identified := func(id string) bool {
-			return v.I != nil && slices.Contains(*v.I, id)
-		}
-		if v.S != nil {
-			for _, ref := range *v.S {
-				if !identified(ref) {
-					return zero, errUndecided
-				}
-			}
-		}
-		if v.R != nil {
-			for _, ref := range *v.R {
-				if !identified(ref) {
-					return zero, errUndecided
-				}
-			}
-		}
 		w = Content[IdNil, IdNilAttributes]{Content: v}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return w, nil
 }
 
-// DecodeWild is generated from element {urn:heldlists}wild declared at heldlists.xsd:362:3.
+// DecodeIdNest is generated from element {urn:heldlists}idNest declared at heldlists.xsd:376:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIdNest(data []byte) (IdNest, error) {
+	var zero, v IdNest
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:heldlists", "idNest"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:heldlists", "u", [2]string{"", "i"}, [2]string{"", "r"}):
+				particle = 0
+				s, ok := decodeIdUses(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.U = append(v.U, s)
+				continue
+			case depth == 1 && particle <= 1 && admitted(n, "urn:heldlists", "v", [2]string{"", "i"}):
+				particle = 1
+				s, ok := decodeIdValue(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.V = append(v.V, s)
+				continue
+			case depth == 1 && particle <= 1 && admitted(n, "urn:heldlists", "w"):
+				particle = 2
+				s, ok := decodeIdRefs(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.W = &s
+				continue
+			case depth == 1 && particle <= 3 && admitted(n, "urn:heldlists", "d", [2]string{"", "i"}):
+				particle = 3
+				s, ok := decodeIdSupplied(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.D = append(v.D, s)
+				continue
+			case depth == 1 && particle <= 4 && admitted(n, "urn:heldlists", "ni", [2]string{xsiNamespace, "nil"}):
+				particle = 4
+				s, ok := decodeIdNestNiNillable(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Ni = append(v.Ni, s)
+				continue
+			case depth == 1 && particle <= 4 && admitted(n, "urn:heldlists", "nr", [2]string{xsiNamespace, "nil"}):
+				particle = 5
+				s, ok := decodeIdNestNrNillable(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Nr = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeIdPicks is generated from element {urn:heldlists}idPicks declared at heldlists.xsd:388:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIdPicks(data []byte) (IdPicks, error) {
+	var zero, v IdPicks
+	// bI holds the branch struct of the alternative at index I.
+	var b0 IdPicksChoiceI
+	var b1 IdPicksChoiceR
+	var b2 IdPicksChoiceP
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:heldlists", "idPicks"):
+			case depth == 1 && admitted(n, "urn:heldlists", "i"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				}
+				particle = 0
+			case depth == 1 && admitted(n, "urn:heldlists", "r"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				}
+				particle = 1
+			case depth == 1 && admitted(n, "urn:heldlists", "p"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				}
+				particle = 2
+				s, ok := decodeIdPicksP(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				b2.P = s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIdAllI(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				for _, item := range s {
+					if !self.bind(item) {
+						return zero, errUndecided
+					}
+				}
+				b0.I = s
+			case 1:
+				s, err := decodeNilE(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				for _, item := range s {
+					self.refer(item)
+				}
+				b1.R = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 0:
+		v.Choice = append(v.Choice, b0)
+	case 1:
+		v.Choice = append(v.Choice, b1)
+	case 2:
+		v.Choice = append(v.Choice, b2)
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeIdHeld is generated from element {urn:heldlists}idHeld declared at heldlists.xsd:404:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIdHeld(data []byte) (IdHeld, error) {
+	var zero, v IdHeld
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence IdHeldSequence
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:heldlists", "idHeld"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:heldlists", "i"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:heldlists", "r"):
+				particle = 1
+			case depth == 1 && particle >= 0 && admitted(n, "urn:heldlists", "i"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = IdHeldSequence{}
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIdAllI(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				for _, item := range s {
+					if !self.bind(item) {
+						return zero, errUndecided
+					}
+				}
+				occurrence.I = s
+			case 1:
+				s, err := decodeNilE(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				for _, item := range s {
+					self.refer(item)
+				}
+				occurrence.R = &s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeWild is generated from element {urn:heldlists}wild declared at heldlists.xsd:420:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeWild(data []byte) (Wild, error) {
 	var zero, v Wild
-	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -2417,11 +2738,17 @@ func DecodeWild(data []byte) (Wild, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.I = &s
 					case [2]string{"", "r"}:
 						s, err := decodeNilE([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
+						}
+						for _, item := range s {
+							self.refer(item)
 						}
 						v.R = &s
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
@@ -2442,14 +2769,20 @@ func DecodeWild(data []byte) (Wild, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s...)
+						for _, item := range s {
+							if !self.bind(item) {
+								return zero, errUndecided
+							}
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:heldlists", "refs"}:
 						s, err := decodeNilE([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s...)
+						for _, item := range s {
+							self.refer(item)
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:heldlists", "ents"}:
 						s, err := decodeNilE([]byte(a.Value()))
@@ -2478,33 +2811,21 @@ func DecodeWild(data []byte) (Wild, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return v.I != nil && *v.I == id ||
-			slices.Contains(matchedIDs, id)
-	}
-	if v.R != nil {
-		for _, ref := range *v.R {
-			if !identified(ref) {
-				return zero, errUndecided
-			}
-		}
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
 
-// DecodeNestedWild is generated from element {urn:heldlists}nestedWild declared at heldlists.xsd:369:3.
+// DecodeNestedWild is generated from element {urn:heldlists}nestedWild declared at heldlists.xsd:427:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNestedWild(data []byte) (NestedWild, error) {
 	var zero, v NestedWild
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -2525,7 +2846,7 @@ func DecodeNestedWild(data []byte) (NestedWild, error) {
 			case depth == 0 && admitted(n, "urn:heldlists", "nestedWild"):
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:heldlists" && n.Name().Local() == "n":
 				particle = 0
-				s, ok := decodeNestedWildN(r, n)
+				s, ok := decodeNestedWildN(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2546,10 +2867,13 @@ func DecodeNestedWild(data []byte) (NestedWild, error) {
 	if particle != 0 {
 		return zero, errUndecided
 	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
 	return v, nil
 }
 
-// DecodeKeyed is generated from element {urn:heldlists}keyed declared at heldlists.xsd:379:3.
+// DecodeKeyed is generated from element {urn:heldlists}keyed declared at heldlists.xsd:437:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2613,7 +2937,7 @@ func DecodeKeyed(data []byte) (Keyed, error) {
 	return v, nil
 }
 
-// DecodeAll is generated from element {urn:heldlists}all declared at heldlists.xsd:385:3.
+// DecodeAll is generated from element {urn:heldlists}all declared at heldlists.xsd:443:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2691,7 +3015,7 @@ func DecodeAll(data []byte) (All, error) {
 	return v, nil
 }
 
-// DecodeDay is generated from element {urn:heldlists}day declared at heldlists.xsd:393:3.
+// DecodeDay is generated from element {urn:heldlists}day declared at heldlists.xsd:451:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2709,7 +3033,7 @@ func DecodeDay(data []byte) (Day, error) {
 	return v, nil
 }
 
-// decodeDay is generated from element {urn:heldlists}day declared at heldlists.xsd:393:3.
+// decodeDay is generated from element {urn:heldlists}day declared at heldlists.xsd:451:3.
 // It splits a lexical of {urn:heldlists}Dates into its items at each run of
 // white space, then maps each to an element of a Day.
 func decodeDay(lexical []byte) (Day, error) {
@@ -2724,7 +3048,7 @@ func decodeDay(lexical []byte) (Day, error) {
 	return v, nil
 }
 
-// DecodeOneDay is generated from element {urn:heldlists}oneDay declared at heldlists.xsd:394:3.
+// DecodeOneDay is generated from element {urn:heldlists}oneDay declared at heldlists.xsd:452:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2742,7 +3066,7 @@ func DecodeOneDay(data []byte) (OneDay, error) {
 	return v, nil
 }
 
-// decodeOneDay is generated from element {urn:heldlists}oneDay declared at heldlists.xsd:394:3.
+// decodeOneDay is generated from element {urn:heldlists}oneDay declared at heldlists.xsd:452:3.
 // It splits a lexical of (anonymous) into its items at each run of white space,
 // maps each to an element of a OneDay, then tests the list against its length
 // facet.
@@ -2763,7 +3087,7 @@ func decodeOneDay(lexical []byte) (OneDay, error) {
 	return v, nil
 }
 
-// DecodeGroup is generated from element {urn:heldlists}group declared at heldlists.xsd:397:3.
+// DecodeGroup is generated from element {urn:heldlists}group declared at heldlists.xsd:455:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2850,7 +3174,7 @@ func DecodeGroup(data []byte) (Group, error) {
 	return v, nil
 }
 
-// DecodeHeld is generated from element {urn:heldlists}held declared at heldlists.xsd:402:3.
+// DecodeHeld is generated from element {urn:heldlists}held declared at heldlists.xsd:460:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2930,7 +3254,7 @@ func DecodeHeld(data []byte) (Held, error) {
 	return v, nil
 }
 
-// DecodeFlat is generated from element {urn:heldlists}flat declared at heldlists.xsd:410:3.
+// DecodeFlat is generated from element {urn:heldlists}flat declared at heldlists.xsd:468:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3003,13 +3327,15 @@ func DecodeFlat(data []byte) (Flat, error) {
 	return v, nil
 }
 
-// DecodeOpen is generated from element {urn:heldlists}open declared at heldlists.xsd:418:3.
+// DecodeOpen is generated from element {urn:heldlists}open declared at heldlists.xsd:476:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeOpen(data []byte) (Open, error) {
 	var zero, v Open
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -3036,11 +3362,19 @@ func DecodeOpen(data []byte) (Open, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						for _, item := range s {
+							self.refer(item)
+						}
 						v.R = &s
 					case [2]string{"", "i"}:
 						s, err := decodeIdAllI([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
+						}
+						for _, item := range s {
+							if !self.bind(item) {
+								return zero, errUndecided
+							}
 						}
 						v.I = &s
 					}
@@ -3083,16 +3417,8 @@ func DecodeOpen(data []byte) (Open, error) {
 			}
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return v.I != nil && slices.Contains(*v.I, id)
-	}
-	if v.R != nil {
-		for _, ref := range *v.R {
-			if !identified(ref) {
-				return zero, errUndecided
-			}
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -5230,6 +5556,392 @@ func decodeIdAllI(lexical []byte) ([]string, error) {
 	return v, nil
 }
 
+// decodeIdUses decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type IdUses nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero IdUses, for an element it does not
+// decide, its caller then reading r no further.
+func decodeIdUses(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (IdUses, bool) {
+	var zero, v IdUses
+	self := parent.child()
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "i"}:
+			s, err := decodeIdAllI([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			for _, item := range s {
+				if !self.bind(item) {
+					return zero, false
+				}
+			}
+			v.I = &s
+		case [2]string{"", "r"}:
+			s, err := decodeNilE([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			for _, item := range s {
+				self.refer(item)
+			}
+			v.R = &s
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:heldlists", "j"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:heldlists", "s"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIdAllI(content)
+				if err != nil {
+					return zero, false
+				}
+				for _, item := range s {
+					if !self.bind(item) {
+						return zero, false
+					}
+				}
+				v.J = &s
+			case 1:
+				s, err := decodeNilE(content)
+				if err != nil {
+					return zero, false
+				}
+				for _, item := range s {
+					self.refer(item)
+				}
+				v.S = &s
+			}
+		}
+	}
+	return v, true
+}
+
+// decodeIdValue decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type IdValue nested in a document element,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero IdValue, for an element it does not
+// decide, its caller then reading r no further.
+func decodeIdValue(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (IdValue, bool) {
+	var zero, v IdValue
+	self := parent.child()
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "i"}:
+			s, err := decodeIdAllI([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			for _, item := range s {
+				if !self.bind(item) {
+					return zero, false
+				}
+			}
+			v.I = &s
+		}
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodeIdAllI(content)
+			if err != nil {
+				return zero, false
+			}
+			for _, item := range s {
+				if !parent.bind(item) {
+					return zero, false
+				}
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeIdRefs decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type IdRefs nested in a document element, as
+// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
+// seam". It answers ok false, and the zero IdRefs, for an element it does not
+// decide, its caller then reading r no further.
+func decodeIdRefs(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (IdRefs, bool) {
+	var zero, v IdRefs
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			s, err := decodeNilE(content)
+			if err != nil {
+				return zero, false
+			}
+			for _, item := range s {
+				parent.refer(item)
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeIdSupplied decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type IdSupplied nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero IdSupplied, for an element
+// it does not decide, its caller then reading r no further.
+func decodeIdSupplied(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (IdSupplied, bool) {
+	var zero, v IdSupplied
+	self := parent.child()
+	// hasF is true once an attribute matched the use of the field F,
+	// whose {value constraint} supplies the value of an absent one
+	// (sic-attrDefault).
+	var hasI bool
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "i"}:
+			s, err := decodeIdAllI([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			for _, item := range s {
+				if !self.bind(item) {
+					return zero, false
+				}
+			}
+			v.I = s
+			hasI = true
+		}
+	}
+	if !hasI {
+		s, err := decodeIdAllI([]byte("a b"))
+		if err != nil {
+			return zero, false
+		}
+		for _, item := range s {
+			if !self.bind(item) {
+				return zero, false
+			}
+		}
+		v.I = s
+	}
+	if !noContent(r) {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeIdNestNiNillable decodes, from the start tag n the Reader r has just
+// read through its end tag, a child of a nillable element declaration, nilled
+// or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable[[]string, struct{}],
+// for a child it does not decide, its caller then reading r no further.
+func decodeIdNestNiNillable(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Nillable[[]string, struct{}], bool) {
+	var zero Nillable[[]string, struct{}]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v struct{}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[[]string, struct{}]{Attributes: v}, true
+	}
+	content, ok := characterContent(r)
+	if !ok {
+		return zero, false
+	}
+	s, err := decodeIdAllI(content)
+	if err != nil {
+		return zero, false
+	}
+	for _, item := range s {
+		if !parent.bind(item) {
+			return zero, false
+		}
+	}
+	var c Content[[]string, struct{}]
+	c.Content = s
+	return c, true
+}
+
+// decodeIdNestNrNillable decodes, from the start tag n the Reader r has just
+// read through its end tag, a child of a nillable element declaration, nilled
+// or not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable[[]string, struct{}],
+// for a child it does not decide, its caller then reading r no further.
+func decodeIdNestNrNillable(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Nillable[[]string, struct{}], bool) {
+	var zero Nillable[[]string, struct{}]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v struct{}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[[]string, struct{}]{Attributes: v}, true
+	}
+	content, ok := characterContent(r)
+	if !ok {
+		return zero, false
+	}
+	s, err := decodeNilE(content)
+	if err != nil {
+		return zero, false
+	}
+	for _, item := range s {
+		parent.refer(item)
+	}
+	var c Content[[]string, struct{}]
+	c.Content = s
+	return c, true
+}
+
+// decodeIdPicksP decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type IdPicksP nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero IdPicksP, for an element it
+// does not decide, its caller then reading r no further.
+func decodeIdPicksP(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (IdPicksP, bool) {
+	var zero, v IdPicksP
+	self := parent.child()
+	// bI holds the branch struct of the alternative at index I.
+	var b0 PChoiceI
+	var b1 PChoiceR
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && admitted(n, "urn:heldlists", "i"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				}
+				particle = 0
+			case depth == 1 && admitted(n, "urn:heldlists", "r"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				}
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeIdAllI(content)
+				if err != nil {
+					return zero, false
+				}
+				for _, item := range s {
+					if !self.bind(item) {
+						return zero, false
+					}
+				}
+				b0.I = s
+			case 1:
+				s, err := decodeNilE(content)
+				if err != nil {
+					return zero, false
+				}
+				for _, item := range s {
+					self.refer(item)
+				}
+				b1.R = s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 0:
+		v.Choice = append(v.Choice, b0)
+	case 1:
+		v.Choice = append(v.Choice, b1)
+	}
+	return v, true
+}
+
 // parseWild is the function an Emitter writes for struct { Year big.Int; TimezoneOffset *int16 }.
 func parseWild(lexical []byte) (struct {
 	Year           big.Int
@@ -5343,12 +6055,13 @@ func decodeWildAnyAttribute(lexical []byte) ([]struct {
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero NestedWildN, for an element
 // it does not decide, its caller then reading r no further.
-func decodeNestedWildN(r *xmltree.Reader, n *xmltree.StartElement) (NestedWildN, bool) {
+func decodeNestedWildN(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (NestedWildN, bool) {
 	var zero, v NestedWildN
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:heldlists", "ids"}, [2]string{"urn:heldlists", "refs"}, [2]string{"urn:heldlists", "names"}, [2]string{"urn:heldlists", "fixed"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:heldlists", "names"}, [2]string{"urn:heldlists", "fixed"}:
 			return zero, false
 		case [2]string{"urn:heldlists", "ints"}:
 			if _, err := decodeKidsA([]byte(a.Value())); err != nil {
@@ -5358,6 +6071,26 @@ func decodeNestedWildN(r *xmltree.Reader, n *xmltree.StartElement) (NestedWildN,
 		case [2]string{"urn:heldlists", "years"}:
 			if _, err := decodeWildAnyAttribute([]byte(a.Value())); err != nil {
 				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:heldlists", "ids"}:
+			s, err := decodeIdAllI([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			for _, item := range s {
+				if !self.bind(item) {
+					return zero, false
+				}
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:heldlists", "refs"}:
+			s, err := decodeNilE([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			for _, item := range s {
+				self.refer(item)
 			}
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		case [2]string{"urn:heldlists", "ents"}:
@@ -5627,6 +6360,60 @@ func noContent(r *xmltree.Reader) bool {
 			return true
 		}
 	}
+}
+
+// idTable is the ID/IDREF table of one document (Structures §3.17.5.2 sic-id),
+// each value recorded as it is read.
+type idTable struct {
+	// elements is the ordinal of the last idElement child returned, 0 before
+	// the first.
+	elements int
+	// bound holds, by xs:ID value, the ordinal of the one element it binds.
+	bound map[string]int
+	// refs holds each xs:IDREF value.
+	refs []string
+}
+
+// idElement is one element of the document table is of: ordinal tells it from
+// each other, 0 being the document element's.
+type idElement struct {
+	table   *idTable
+	ordinal int
+}
+
+// child returns another element of e's document, one e holds.
+func (e idElement) child() idElement {
+	e.table.elements++
+	return idElement{table: e.table, ordinal: e.table.elements}
+}
+
+// bind records that the xs:ID value id binds e, false where it binds another
+// element already, which no value read later mends (cvc-id clause 2).
+func (e idElement) bind(id string) bool {
+	if bound, ok := e.table.bound[id]; ok {
+		return bound == e.ordinal
+	}
+	if e.table.bound == nil {
+		e.table.bound = make(map[string]int)
+	}
+	e.table.bound[id] = e.ordinal
+	return true
+}
+
+// refer records the xs:IDREF value idref, whichever element holds it.
+func (e idElement) refer(idref string) {
+	e.table.refs = append(e.table.refs, idref)
+}
+
+// resolved reports, once the document is read, whether each xs:IDREF value of
+// it is one an element is bound by (cvc-id clause 1).
+func (t *idTable) resolved() bool {
+	for _, ref := range t.refs {
+		if _, ok := t.bound[ref]; !ok {
+			return false
+		}
+	}
+	return true
 }
 
 // precisionDecimalOf returns v, a value an Emitter's function maps a lexical of
