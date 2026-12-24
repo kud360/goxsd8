@@ -938,8 +938,8 @@ func DecodePick(data []byte) (Pick, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	for {
 		n, err := r.Token()
@@ -1007,8 +1007,8 @@ func DecodeWide(data []byte) (Wide, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	for {
 		n, err := r.Token()
@@ -3107,8 +3107,8 @@ func decodeWideN(r *xmltree.Reader, n *xmltree.StartElement) (WideN, bool) {
 	var b1 WideNV
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	for depth > 0 {
 		n, err := r.Token()

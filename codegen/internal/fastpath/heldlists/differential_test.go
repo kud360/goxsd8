@@ -161,6 +161,21 @@ var mixRows = []documentRow{
 	{``, `<a/><b>x</b>`, "cvc-type", nil},
 }
 
+// blocksRows are blocks' documents: a repeated choice of a and a sequence of b,
+// c, repeated, and d, optional, of xs:date, and a choice of e and f, twice.
+var blocksRows = []documentRow{
+	{``, `<a>1 2</a><b>2020-01-01 2020-01-02</b><e>3 4</e><a/>`, "", nil},
+	// Fails under nilled.
+	{``, `<b/><c/><d/><e/>`, "", nil},
+	{``, `<b/><c>2020-01-01</c><c/><c>2020-01-02 2020-01-03</c><d>2020-01-04</d><f>2020-01-05 2020-01-06</f><f/>`, "", nil},
+	// The second occurrence holds none of the first one's values.
+	{``, `<b>2020-01-01</b><c>2020-01-02</c><c/><d>2020-01-03</d><f>2020-01-04</f><f>2020-01-05</f><b/><c>2020-01-06</c><f/><f>2020-01-07</f><b/><e/>`, "", nil},
+	{``, `<b/><f/>`, "cvc-complex-content", nil},
+	{``, `<b/>`, "cvc-complex-content", nil},
+	{``, `<b/><c>x</c><e/>`, "cvc-type", nil},
+	{``, `<b/><e>1 x</e>`, "cvc-type", nil},
+}
+
 // textRows are text's documents: simple content and a use k.
 var textRows = []documentRow{
 	{``, `1 2`, "", nil},
@@ -539,6 +554,7 @@ var entries = []entry{
 	entryOf("pick", DecodePick, pickRows, codec.WithBranches[Pick](PickA{}, PickB{}, PickC{})),
 	entryOf("picks", DecodePicks, picksRows, codec.WithBranches[Picked](PickedA{}, PickedB{})),
 	entryOf("mix", DecodeMix, mixRows, codec.WithBranches[MixChoice](MixChoiceA{}, MixChoiceB{})),
+	entryOf("blocks", DecodeBlocks, blocksRows, codec.WithBranches[BlocksChoice](BlocksChoiceA{}, BlocksChoiceSequence{}), codec.WithBranches[BlocksChoiceChoice](BlocksChoiceChoiceE{}, BlocksChoiceChoiceF{})),
 	entryOf("text", DecodeText, textRows),
 	entryOf("textual", DecodeTextual, textualRows),
 	entryOf("facets", DecodeFacets, facetsRows),
