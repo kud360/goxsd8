@@ -468,6 +468,28 @@ type OuterSequence struct {
 	Any *AnyElement
 }
 
+// Uses is generated from element uses declared at seqwildcards.xsd:400:3.
+type Uses struct {
+	A   int32
+	Any *AnyElement
+	D   int32
+	F   int32
+}
+
+// Nestuses is generated from element nestuses declared at seqwildcards.xsd:401:3.
+type Nestuses struct {
+	N   *Constrained
+	Any *AnyElement
+}
+
+// Constrained is generated from complex type Constrained declared at seqwildcards.xsd:392:3.
+type Constrained struct {
+	A   int32
+	Any *AnyElement
+	D   int32
+	F   int32
+}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {

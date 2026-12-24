@@ -2011,7 +2011,7 @@ func (wildcardChild) site() (elementSite, fastdecline.Condition) {
 // child, whichever comes first; of a content sequence's, a name may be an
 // element particle's too, whose cases startCases.source renders ahead; and of
 // an openContent's child, either may hold a name a particle takes at another
-// place, which openContent.cases tells apart. wildcardDecision  is a sealed
+// place, which openContent.cases tells apart. wildcardDecision is a sealed
 // sum, so the switch is STYLE T2's sealed-sum exception.
 func (c wildcardChild) admits() string {
 	matches := c.decision.matchList()

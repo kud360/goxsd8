@@ -386,4 +386,24 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+
+  <!-- A wildcard child beside constrained attribute uses, a default d and a
+       fixed f: at the document element, and in a nested type. -->
+  <xs:complexType name="Constrained">
+    <xs:sequence>
+      <xs:element name="a" type="xs:int"/>
+      <xs:any processContents="skip" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="d" type="xs:int" default="7"/>
+    <xs:attribute name="f" type="xs:int" fixed="5"/>
+  </xs:complexType>
+  <xs:element name="uses" type="Constrained"/>
+  <xs:element name="nestuses">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="Constrained" minOccurs="0"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>

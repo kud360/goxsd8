@@ -496,6 +496,23 @@ var deepRows = []contentRow{
 	{``, `<m><x/></m>`, "cvc-complex-content"},
 }
 
+// usesRows are uses' documents, sequence(a, any skip ?) under two attribute
+// uses of xs:int, d of a default 7 and f of a fixed 5.
+var usesRows = []contentRow{
+	// Both uses absent: startSource writing no supplied value decides it
+	// unequal, D and F zero.
+	{``, `<a>1</a><x/>`, ""},
+	// fixedChain adding no stage decides it.
+	{` f="6"`, `<a>1</a><x/>`, "cvc-au"},
+}
+
+// nestusesRows are nestuses' documents, sequence(n ?, any skip ?), n of uses'
+// type: usesRows' two mutations decide them the same way.
+var nestusesRows = []contentRow{
+	{``, `<n><a>1</a><x/></n><x/>`, ""},
+	{``, `<n f="6"><a>1</a><x/></n><x/>`, "cvc-au"},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, the Rule of its
 // first violation for a charged instance, and the text of any other error.
 func codecOutcome(err error) string {
@@ -585,6 +602,8 @@ var entries = []entry{
 	entryOf("nestboth", DecodeNestboth, nestbothRows, nestbothHeld),
 	entryOf("kid", DecodeKid, kidRows, nil),
 	entryOf("deep", DecodeDeep, deepRows, nil),
+	entryOf("uses", DecodeUses, usesRows, nil),
+	entryOf("nestuses", DecodeNestuses, nestusesRows, nil),
 }
 
 // TestDecode holds each entry to codec.Decode on each of its rows, which it

@@ -542,7 +542,7 @@ func DecodeBehind(data []byte) (Behind, error) {
 				}
 				v.Any = append(v.Any, s)
 				continue
-			case depth == 1 && particle == 1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 2
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -621,7 +621,7 @@ func DecodeBeyond(data []byte) (Beyond, error) {
 				}
 				v.Any = s
 				continue
-			case depth == 1 && (particle == 0 || particle == 1) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 2
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -760,7 +760,7 @@ func DecodeLong(data []byte) (Long, error) {
 				particle = 0
 			case depth == 1 && (particle == -1 || particle == 0 && len(v.B) < 17) && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -943,7 +943,7 @@ func DecodeSpaces(data []byte) (Spaces, error) {
 				particle = 1
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
 				particle = 0
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -951,7 +951,7 @@ func DecodeSpaces(data []byte) (Spaces, error) {
 				}
 				v.Any = &s
 				continue
-			case depth == 1 && (particle == 1 || particle == 2 && len(v.Any2) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && (particle == 1 || particle == 2 && len(v.Any2) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{""}, n.Name().Space())):
 				particle = 2
 				s, ok := decodeSpacesAny2(r, n)
 				if !ok {
@@ -959,7 +959,7 @@ func DecodeSpaces(data []byte) (Spaces, error) {
 				}
 				v.Any2 = append(v.Any2, s)
 				continue
-			case depth == 1 && (particle == 1 || particle == 2) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && (particle == 1 || particle == 2) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
 				particle = 3
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -1421,7 +1421,7 @@ func DecodeAfter(data []byte) (After, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
 				choice0 = 0
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -1615,7 +1615,7 @@ func DecodeAcross(data []byte) (Across, error) {
 				particle = 1
 			case depth == 1 && particle == 0 && n.Name().Space() == "" && n.Name().Local() == "b":
 				return zero, errUndecided
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{""}, n.Name().Space())):
 				choice0 = 0
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -1633,7 +1633,7 @@ func DecodeAcross(data []byte) (Across, error) {
 				}
 				c0b1.Any = s
 				continue
-			case depth == 1 && (particle == 0 || particle == 1) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1) && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 2
 				s, ok := decodeTailAny(r, n)
 				if !ok {
@@ -1710,7 +1710,7 @@ func DecodeOver(data []byte) (Over, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "over"):
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:o"}, n.Name().Space())):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:o"}, n.Name().Space())):
 				choice0 = 0
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -1719,7 +1719,7 @@ func DecodeOver(data []byte) (Over, error) {
 				}
 				c0b0.Any = s
 				continue
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:p"}, n.Name().Space())):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "w"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}}, [2]string{n.Name().Space(), n.Name().Local()}) || !slices.Contains([]string{"urn:p"}, n.Name().Space())):
 				choice0 = 1
 				particle = 0
 				s, ok := decodeTailAny(r, n)
@@ -2062,7 +2062,7 @@ func DecodeMaybe(data []byte) (Maybe, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "", "maybe"):
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeSpacesAny2(r, n)
 				if !ok {
@@ -2188,7 +2188,7 @@ func DecodeLocal(data []byte) (Local, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "t":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "t"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeLocalAny(r, n)
 				if !ok {
@@ -2259,7 +2259,7 @@ func DecodeAlone(data []byte) (Alone, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "z":
 				return zero, errUndecided
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "z"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "z"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n)
 				if !ok {
@@ -2333,7 +2333,7 @@ func DecodeRaw(data []byte) (Raw, error) {
 				}
 				v.Z = s
 				continue
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "z"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "z"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n)
 				if !ok {
@@ -2389,7 +2389,7 @@ func DecodeWide(data []byte) (Wide, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "w":
 				return zero, errUndecided
-			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "w"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n)
 				if !ok {
@@ -2463,7 +2463,7 @@ func DecodeSame(data []byte) (Same, error) {
 				}
 				v.W = W(s)
 				continue
-			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == 0 || particle == 1 && len(v.Any) < 2) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n)
 				if !ok {
@@ -2622,7 +2622,7 @@ func DecodeLaxboth(data []byte) (Laxboth, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n)
 				if !ok {
@@ -2950,6 +2950,171 @@ func DecodeDeep(data []byte) (Deep, error) {
 	}
 	if particle < 0 {
 		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeUses is generated from element uses declared at seqwildcards.xsd:400:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeUses(data []byte) (Uses, error) {
+	var zero, v Uses
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "uses", [2]string{"", "d"}, [2]string{"", "f"}):
+				// hasF is true once an attribute matched the use of the field F,
+				// whose {value constraint} supplies the value of an absent one
+				// (sic-attrDefault).
+				var hasD, hasF bool
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "d"}:
+						s, err := decodeTailA([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.D = s
+						hasD = true
+					case [2]string{"", "f"}:
+						s, err := decodeUsesF([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						v.F = s
+						hasF = true
+					}
+				}
+				if !hasD {
+					s, err := decodeTailA([]byte("7"))
+					if err != nil {
+						return zero, errUndecided
+					}
+					v.D = s
+				}
+				if !hasF {
+					s, err := decodeUsesF([]byte("5"))
+					if err != nil {
+						return zero, errUndecided
+					}
+					v.F = s
+				}
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, errUndecided
+			case depth == 1 && particle == 0:
+				particle = 1
+				s, ok := decodeTailAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				v.A = s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNestuses is generated from element nestuses declared at seqwildcards.xsd:401:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNestuses(data []byte) (Nestuses, error) {
+	var zero, v Nestuses
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "", "nestuses"):
+			case depth == 1 && particle == -1 && admitted(n, "", "n", [2]string{"", "d"}, [2]string{"", "f"}):
+				particle = 0
+				s, ok := decodeConstrained(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.N = &s
+				continue
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "n":
+				return zero, errUndecided
+			case depth == 1 && (particle == -1 || particle == 0):
+				particle = 1
+				s, ok := decodeTailAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Any = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
 	}
 	return v, nil
 }
@@ -3366,7 +3531,7 @@ func decodeOpen(r *xmltree.Reader, n *xmltree.StartElement) (Open, bool) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0) && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n)
 				if !ok {
@@ -3527,7 +3692,7 @@ func decodeOuter(r *xmltree.Reader, n *xmltree.StartElement) (Outer, bool) {
 				continue
 			case depth == 1 && particle >= 0 && n.Name().Space() == "" && n.Name().Local() == "n":
 				return zero, false
-			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "n"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == 0 && !(slices.Contains([][2]string{{"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}, {"", "n"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
 				s, ok := decodeSpacesAny2(r, n)
 				if !ok {
@@ -3550,6 +3715,138 @@ func decodeOuter(r *xmltree.Reader, n *xmltree.StartElement) (Outer, bool) {
 		return zero, false
 	}
 	v.Sequence = append(v.Sequence, occurrence)
+	return v, true
+}
+
+// decodeUsesF collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern, maps it to a value of type int32, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}
+// and its attribute use's fixed {value constraint}.
+func decodeUsesF(lexical []byte) (int32, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero int32
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseU(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	// ruleAttributeUse is Attribute Locally Valid (Use) (Structures §3.5.4).
+	const ruleAttributeUse xsderr.Rule = "cvc-au"
+	if compareInteger(normalized, "5") != 0 {
+		return zero, xsderr.New(ruleAttributeUse, xsderr.Loc{}, "%q is not equal to the {value} of its attribute use's fixed {value constraint}, but cvc-au requires it to be equal or identical to that value", normalized)
+	}
+	return int32(v), err
+}
+
+// decodeConstrained decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type Constrained nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero Constrained, for an element
+// it does not decide, its caller then reading r no further.
+func decodeConstrained(r *xmltree.Reader, n *xmltree.StartElement) (Constrained, bool) {
+	var zero, v Constrained
+	// hasF is true once an attribute matched the use of the field F,
+	// whose {value constraint} supplies the value of an absent one
+	// (sic-attrDefault).
+	var hasD, hasF bool
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "d"}:
+			s, err := decodeTailA([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.D = s
+			hasD = true
+		case [2]string{"", "f"}:
+			s, err := decodeUsesF([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			v.F = s
+			hasF = true
+		}
+	}
+	if !hasD {
+		s, err := decodeTailA([]byte("7"))
+		if err != nil {
+			return zero, false
+		}
+		v.D = s
+	}
+	if !hasF {
+		s, err := decodeUsesF([]byte("5"))
+		if err != nil {
+			return zero, false
+		}
+		v.F = s
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "", "a"):
+				particle = 0
+			case depth == 1 && particle == -1 && n.Name().Space() == "" && n.Name().Local() == "a":
+				return zero, false
+			case depth == 1 && particle == 0:
+				particle = 1
+				s, ok := decodeTailAny(r, n)
+				if !ok {
+					return zero, false
+				}
+				v.Any = &s
+				continue
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeTailA(content)
+				if err != nil {
+					return zero, false
+				}
+				v.A = s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
 	return v, true
 }
 
@@ -3684,7 +3981,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"", "t"}, {"", "u"}, {"", "h"}, {"", "hm"}, {"", "hb"}, {"", "ah"}, {"", "id"}, {"", "idr"}, {"", "tail"}, {"", "head"}, {"", "sibling"}, {"", "group"}, {"", "behind"}, {"", "beyond"}, {"", "past"}, {"", "long"}, {"", "none"}, {"", "nil"}, {"", "spaces"}, {"", "either"}, {"", "first"}, {"", "run"}, {"", "maybeb"}, {"", "after"}, {"", "fill"}, {"", "across"}, {"", "over"}, {"", "held"}, {"", "short"}, {"", "few"}, {"", "many"}, {"", "maybe"}, {"", "pairs"}, {"", "local"}, {"", "alone"}, {"", "raw"}, {"", "wide"}, {"", "same"}, {"", "strict"}, {"", "laxboth"}, {"", "skipboth"}, {"", "nestboth"}, {"", "kid"}, {"", "deep"}, {"", "uses"}, {"", "nestuses"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)
