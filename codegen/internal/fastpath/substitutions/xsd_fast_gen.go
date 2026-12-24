@@ -1675,8 +1675,8 @@ func DecodeLoneOnly(data []byte) (LoneOnly, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLoneSlot(data []byte) (LoneSlot, error) {
 	var zero, v LoneSlot
-	// choice0 is the index of the alternative the choice at 0 holds, -1
-	// before its first child.
+	// choice0 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 0 its last child matched, -1 before the first.
 	choice0 := -1
 	var c0b0 LoneSlotChoiceLone
 	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -1844,8 +1844,8 @@ func DecodePicked(data []byte) (Picked, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	// member is the index, in group order, of the substitution group member the
@@ -1977,8 +1977,8 @@ func DecodeRuns(data []byte) (Runs, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	// member is the index, in group order, of the substitution group member the
@@ -2139,8 +2139,8 @@ func DecodeSiblings(data []byte) (Siblings, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	// member is the index, in group order, of the substitution group member the
@@ -2249,8 +2249,8 @@ func DecodeSiblings(data []byte) (Siblings, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeSlot(data []byte) (Slot, error) {
 	var zero, v Slot
-	// choice1 is the index of the alternative the choice at 1 holds, -1
-	// before its first child.
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
 	choice1 := -1
 	var c1b0 SlotChoiceH
 	var c1b1 SlotChoiceCh
@@ -3613,8 +3613,8 @@ func decodePT(r *xmltree.Reader, n *xmltree.StartElement) (PT, bool) {
 	var b1 PTI
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	// member is the index, in group order, of the substitution group member the
@@ -3843,8 +3843,8 @@ func decodePick(r *xmltree.Reader, n *xmltree.StartElement) (Pick, bool) {
 	var b1 PickI
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	// member is the index, in group order, of the substitution group member the
