@@ -408,28 +408,31 @@ func matchRows(tag string) []documentRow {
 		// under unfixed.
 		{tag + ` e:fbool="1"/>`, ""},
 		{tag + ` e:fbool="0"/>`, "cvc-attribute"},
+		// A list of xs:int: the first fails where a list is refused a match.
+		{tag + ` e:ints="1 2"/>`, ""},
+		{tag + ` e:ints="1 x"/>`, "cvc-attribute"},
 	}
 }
 
 // matchValid and matchInvalid are matchRows' valid and invalid documents.
-const matchValid, matchInvalid = 26, 21
+const matchValid, matchInvalid = 27, 22
 
 // matchHeld are the documents of the start tag tag, matchRows' one, that
 // codec.Decode decodes and the entry leaves undecided: one valid match each of
-// a declaration whose type is a list (e:ints) or a union (e:either), each no
-// leaf type, which fail where a declaration of no leaf type is admitted,
-// checked as xs:string; of xs:QName (e:qn), which admitting fails to compile,
-// wildcardCases passing its function no lookup; and of a fixed {value
-// constraint} over xs:anySimpleType (e:fany, which names no type and is fixed
-// 1), one of 01, which xs:decimal maps to the same value, failing under
-// unfixed; and over each kind of leaf with no stage for one, xs:dayTimeDuration
-// (e:fdtd), xs:yearMonthDuration (e:fymd) and xs:precisionDecimal (e:fpd), each
-// a value equal to the fixed one of another lexical, which fail under unfixed.
-// Every name among them stays undecided without declining the type, which would
-// leave this package without the entry.
+// a declaration whose type is a union (e:either), which fails where one is
+// admitted, checked as xs:string; of a list of xs:int fixed 1 2 (e:fints),
+// which fails where a fixed list is admitted; of xs:QName (e:qn), which
+// admitting fails to compile, wildcardCases passing its function no lookup;
+// and of a fixed {value constraint} over xs:anySimpleType (e:fany, which names
+// no type and is fixed 1), one of 01, which xs:decimal maps to the same value,
+// failing under unfixed; and over each kind of leaf with no stage for one,
+// xs:dayTimeDuration (e:fdtd), xs:yearMonthDuration (e:fymd) and
+// xs:precisionDecimal (e:fpd), each a value equal to the fixed one of another
+// lexical, which fail under unfixed. Every name among them stays undecided
+// without declining the type, which would leave this package without the entry.
 func matchHeld(tag string) []string {
 	return []string{
-		tag + ` e:ints="1 2"/>`,
+		tag + ` e:fints="1 2"/>`,
 		tag + ` e:either="true"/>`,
 		tag + ` e:qn="e:a"/>`,
 		tag + ` e:fany="01"/>`,

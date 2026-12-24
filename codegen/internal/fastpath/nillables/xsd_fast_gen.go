@@ -586,9 +586,9 @@ func DecodeEmpty(data []byte) (Nillable2[Empty, EmptyAttributes], error) {
 	// and its Content arm, holding v, once any other passes the tests below.
 	var zero, w Nillable2[Empty, EmptyAttributes]
 	var v Empty
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
@@ -2902,9 +2902,9 @@ func DecodeTerm(data []byte) (Nillable2[Term, TermAttributes], error) {
 	var zero, w Nillable2[Term, TermAttributes]
 	var v Term
 	r := xmltree.NewReader("", bytes.NewReader(data))
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	// root is the document element's start tag.
 	var root *xmltree.StartElement
@@ -3543,9 +3543,9 @@ func DecodeRuns(data []byte) (Nillable2[Runs, RunsAttributes], error) {
 	// and its Content arm, holding v, once any other passes the tests below.
 	var zero, w Nillable2[Runs, RunsAttributes]
 	var v Runs
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
@@ -3878,9 +3878,9 @@ func DecodeBursts(data []byte) (Nillable2[Bursts, BurstsAttributes], error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStream(data []byte) (Stream, error) {
 	var zero, v Stream
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.

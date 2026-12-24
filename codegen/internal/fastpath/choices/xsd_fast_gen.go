@@ -1078,9 +1078,9 @@ func DecodeMatched(data []byte) (Matched, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 MatchedChoiceA
 	var b1 MatchedChoiceB
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
@@ -1213,9 +1213,9 @@ func DecodeOptw(data []byte) (Optw, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 OptwChoiceA
 	var b1 OptwChoiceB
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
@@ -1345,9 +1345,9 @@ func DecodeManyw(data []byte) (Manyw, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 ManywChoiceA
 	var b1 ManywChoiceB
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
@@ -3235,9 +3235,9 @@ func DecodeLaxboth(data []byte) (Laxboth, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 WildOpenChoiceA
 	var b1 WildOpenChoiceAny
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
@@ -3364,9 +3364,9 @@ func DecodeSkipboth(data []byte) (Skipboth, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 SkipbothChoiceA
 	var b1 SkipbothChoiceAny
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
@@ -3541,9 +3541,9 @@ func DecodeNestboth(data []byte) (Nestboth, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeChained(data []byte) (Chained, error) {
 	var zero, v Chained
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.

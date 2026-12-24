@@ -607,9 +607,9 @@ func DecodeOpen(data []byte) (Open, error) {
 func DecodeRefs(data []byte) (Refs, error) {
 	var zero, v Refs
 	r := xmltree.NewReader("", bytes.NewReader(data))
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
+	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
 	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
+	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
 	var matchedIDREFs []string
 	var content []byte
 	// depth is 0 outside the document element and 1 in it.
