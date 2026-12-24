@@ -276,8 +276,8 @@ func DecodePick(data []byte) (Pick, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -423,8 +423,8 @@ func DecodeOther(data []byte) (Other, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -439,6 +439,14 @@ func DecodeOther(data []byte) (Other, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:specials", "other"):
+			case depth == 1 && admitted(n, "urn:specials", "z"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				}
+				particle = 1
 			case depth == 1 && slices.Contains([][2]string{{"urn:specials", "any"}, {"urn:specials", "atom"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				switch particle {
 				case 0:
@@ -453,14 +461,6 @@ func DecodeOther(data []byte) (Other, error) {
 				}
 				b0.Any = s
 				continue
-			case depth == 1 && admitted(n, "urn:specials", "z"):
-				switch particle {
-				case 0:
-					v.Choice = append(v.Choice, b0)
-				case 1:
-					v.Choice = append(v.Choice, b1)
-				}
-				particle = 1
 			default:
 				return zero, errUndecided
 			}

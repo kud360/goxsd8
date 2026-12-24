@@ -238,7 +238,7 @@ var maybebRows = []contentRow{
 	{``, `<x/>`, ""},
 	{``, `<c>1</c><c>x</c>`, ""},
 	{``, `<b>1</b><c>1</c>`, ""},
-	// choiceSlot.cases filing its cases with refuses false decides it.
+	// choiceMatch.slotCases filing its cases with refuses false decides it.
 	{``, `<b k="1">1</b>`, "cvc-type"},
 	{``, `<b>1</b><c>1</c><x/>`, "cvc-complex-content"},
 }
@@ -513,6 +513,158 @@ var nestusesRows = []contentRow{
 	{``, `<n f="6"><a>1</a><x/></n><x/>`, "cvc-au"},
 }
 
+// altRows are alt's documents, c | sequence(a, any skip ?).
+var altRows = []contentRow{
+	{``, `<c>1</c>`, ""},
+	{``, `<a>1</a>`, ""},
+	{``, `<a>1</a><x/>`, ""},
+	// Behind a, the wildcard alone may take a child of c's name, or of a's.
+	{``, `<a>1</a><c k="1">x</c>`, ""},
+	{``, `<a>1</a><a>x</a>`, ""},
+	{``, `<x/>`, "cvc-complex-content"},
+	{``, `<c>1</c><x/>`, "cvc-complex-content"},
+	{``, `<a>1</a><x/><x/>`, "cvc-complex-content"},
+	{``, `<a k="1">1</a>`, "cvc-type"},
+}
+
+// altsRows are alts' documents, (c | sequence(a, b ?, any skip ?))+.
+var altsRows = []contentRow{
+	{``, `<a>1</a><b>1</b><x/><c>1</c><a>1</a><x/>`, ""},
+	{``, `<a>1</a><c>1</c>`, ""},
+	// Precedence (key-vpath): startCases.source rendering wildcards ahead of
+	// elements decides it unequal, its b in the wildcard's field.
+	{``, `<a>1</a><b>2</b>`, ""},
+	// The second b is the wildcard's.
+	{``, `<a>1</a><b>2</b><b k="1">x</b>`, ""},
+	// The element particle's child, whatever refuses it: choiceSource filing no
+	// refusal under the continuing test decides it.
+	{``, `<a>1</a><b k="1">2</b>`, "cvc-type"},
+	{``, `<a>1</a><c k="1">2</c>`, "cvc-type"},
+	{``, `<a>1</a><x/><x/>`, "cvc-complex-content"},
+	{``, `<a>1</a><x/><b>1</b>`, "cvc-complex-content"},
+}
+
+// moreRows are more's documents, (c | sequence(a, any skip {1,2}))+: behind the
+// wildcard's first child, a c or an a opens the next occurrence and the wildcard
+// may take one more child.
+var moreRows = []contentRow{
+	{``, `<a>1</a><x/><x/><c>1</c>`, ""},
+	// startCases.source rendering wildcards ahead of elements decides it unequal,
+	// its c in the wildcard's field, and leaves the next undecided.
+	{``, `<a>1</a><x/><c>1</c>`, ""},
+	{``, `<a>1</a><x/><a>1</a><x/>`, ""},
+	// choiceSource filing no refusal under the opening test decides both.
+	{``, `<a>1</a><x/><c k="1">2</c>`, "cvc-type"},
+	{``, `<a>1</a><x/><a xsi:nil="true"/>`, "cvc-elt"},
+	{``, `<a>1</a>`, "cvc-complex-content"},
+	{``, `<a>1</a><x/><x/><x/>`, "cvc-complex-content"},
+}
+
+// moreHeld are more's documents codec.Decode decodes and DecodeMore leaves
+// undecided: their second child, the wildcard's, has the name of a particle that
+// opens the next occurrence, whose start or refusal case takes it.
+var moreHeld = []contentRow{{``, `<a>1</a><c>1</c>`, ""}, {``, `<a>1</a><a k="1">1</a>`, ""}}
+
+// nestaltsRows are nestalts' documents, sequence(n), n of alts' type.
+var nestaltsRows = []contentRow{
+	{``, `<n><a>1</a><x/><c>1</c></n>`, ""},
+	{``, `<n><a>1</a><c k="1">1</c></n>`, "cvc-type"},
+	{``, `<n><a>1</a><x/><x/></n>`, "cvc-complex-content"},
+}
+
+// wholeRows are whole's documents, (c | sequence(a, any skip, b))+.
+var wholeRows = []contentRow{
+	{``, `<a>1</a><x/><b>1</b><c>1</c>`, ""},
+	{``, `<a>1</a><b>x</b><b>1</b>`, ""},
+	{``, `<a>1</a><x/>`, "cvc-complex-content"},
+	{``, `<a>1</a><c>1</c>`, "cvc-complex-content"},
+	{``, `<a>1</a><b>1</b><c>1</c>`, "cvc-complex-content"},
+}
+
+// wholeHeld are whole's documents codec.Decode decodes and DecodeWhole leaves
+// undecided: their second child is the wildcard's, and the start case of a
+// particle that opens the next occurrence takes it.
+var wholeHeld = []contentRow{{``, `<a>1</a><c/><b>1</b>`, ""}, {``, `<a>1</a><a>1</a><b>1</b>`, ""}}
+
+// altwRows are altw's documents, (any lax | sequence(b, w)){1,2}, w of xs:int
+// here and of xs:anyType itself at top level, so that no w is the wildcard's
+// (cvc-complex-type clause 5): locallyContradicted answering false decides the
+// last three.
+var altwRows = []contentRow{
+	{``, `<b>1</b><w>1</w><x/>`, ""},
+	{``, `<b>1</b><w>x</w>`, "cvc-type"},
+	{``, `<w>1</w>`, "cvc-complex-type"},
+	{``, `<x/><w/>`, "cvc-complex-type"},
+	{``, `<b>1</b><w>1</w><w>1</w>`, "cvc-complex-type"},
+}
+
+// underRows are under's documents, c | sequence(a, (b | sequence(z ?, any skip
+// {1,2}))).
+var underRows = []contentRow{
+	{``, `<c>1</c>`, ""},
+	{``, `<a>1</a><b>1</b>`, ""},
+	{``, `<a>1</a><x/><x/>`, ""},
+	{``, `<a>1</a><z>1</z><x/>`, ""},
+	// Behind z, the wildcard alone may take a child of b's name, of z's or of
+	// c's: alternativeTerms giving sequenceTerms the index 0 for each group
+	// alternative, or wildcardSeat.behind dropping the terms its receiver has
+	// ahead already, leaves both undecided.
+	{``, `<a>1</a><z>1</z><b k="1">x</b>`, ""},
+	{``, `<a>1</a><z>1</z><z>x</z><c/>`, ""},
+	{``, `<a>1</a><z>1</z>`, "cvc-complex-content"},
+	{``, `<a>1</a>`, "cvc-complex-content"},
+	{``, `<a>1</a><z k="1">1</z>`, "cvc-type"},
+	{``, `<a>1</a><b k="1">1</b>`, "cvc-type"},
+	{``, `<a>1</a><b>1</b><x/>`, "cvc-complex-content"},
+	{``, `<a>1</a><x/><x/><x/>`, "cvc-complex-content"},
+}
+
+// ownRows are own's documents, c | (a | any skip).
+var ownRows = []contentRow{
+	{``, `<a>1</a>`, ""},
+	{``, `<x/>`, ""},
+	// sequenceTerms giving a choice in its place the index k, not first+k,
+	// leaves it undecided.
+	{``, `<u>q</u>`, ""},
+	{``, `<c>x</c>`, "cvc-type"},
+	{``, `<x/><x/>`, "cvc-complex-content"},
+}
+
+// slotRows are slot's documents, sequence(a, (c | sequence(b, any skip {1,2})),
+// z ?).
+var slotRows = []contentRow{
+	{``, `<a>1</a><c>1</c><z>1</z>`, ""},
+	{``, `<a>1</a><b>1</b><x/><x/><z>1</z>`, ""},
+	{``, `<a>1</a><b>1</b><c k="1">x</c>`, ""},
+	// Precedence of the particle behind the choice: startCases.join filing the
+	// choice's wildcard cases as elements' decides it unequal.
+	{``, `<a>1</a><b>1</b><x/><z>1</z>`, ""},
+	// particleSource reading no wildcard below a choiceSlot (holdsWildcard)
+	// decides it.
+	{``, `<a>1</a><b>1</b><x/><z k="1">1</z>`, "cvc-type"},
+	{``, `<a>1</a><c>1</c><x/>`, "cvc-complex-content"},
+	{``, `<a>1</a><b>1</b>`, "cvc-complex-content"},
+	{``, `<a>1</a><b>1</b><x/><x/><x/>`, "cvc-complex-content"},
+}
+
+// slotHeld is slot's document codec.Decode decodes and DecodeSlot leaves
+// undecided: its z is the wildcard's, which holds one child, and the start case
+// of the particle z, behind it, takes it.
+var slotHeld = []contentRow{{``, `<a>1</a><b>1</b><z>1</z>`, ""}}
+
+// aheadRows are ahead's documents, sequence((sequence(a, b) | c), any skip ?).
+var aheadRows = []contentRow{
+	{``, `<c>1</c><x/>`, ""},
+	{``, `<a>1</a><b>1</b><x/>`, ""},
+	// feedRun giving a choice's group alternative the children of its first
+	// particle alone leaves these two undecided.
+	{``, `<a>1</a><b>1</b><b>x</b>`, ""},
+	{``, `<c>1</c><c k="1"/>`, ""},
+	{``, `<a>1</a><x/>`, "cvc-complex-content"},
+	{``, `<a>1</a><b k="1">1</b>`, "cvc-type"},
+	{``, `<a>1</a><b>1</b><x/><x/>`, "cvc-complex-content"},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, the Rule of its
 // first violation for a charged instance, and the text of any other error.
 func codecOutcome(err error) string {
@@ -604,6 +756,16 @@ var entries = []entry{
 	entryOf("deep", DecodeDeep, deepRows, nil),
 	entryOf("uses", DecodeUses, usesRows, nil),
 	entryOf("nestuses", DecodeNestuses, nestusesRows, nil),
+	entryOf("alt", DecodeAlt, altRows, nil, codec.WithBranches[Alt](AltC{}, AltSequence{})),
+	entryOf("alts", DecodeAlts, altsRows, nil, codec.WithBranches[AltsChoice](AltsChoiceC{}, AltsChoiceSequence{})),
+	entryOf("nestalts", DecodeNestalts, nestaltsRows, nil, codec.WithBranches[AltsChoice](AltsChoiceC{}, AltsChoiceSequence{})),
+	entryOf("more", DecodeMore, moreRows, moreHeld, codec.WithBranches[MoreChoice](MoreChoiceC{}, MoreChoiceSequence{})),
+	entryOf("whole", DecodeWhole, wholeRows, wholeHeld, codec.WithBranches[WholeChoice](WholeChoiceC{}, WholeChoiceSequence{})),
+	entryOf("altw", DecodeAltw, altwRows, nil, codec.WithBranches[AltwChoice](AltwChoiceAny{}, AltwChoiceSequence{})),
+	entryOf("under", DecodeUnder, underRows, nil, codec.WithBranches[Under](UnderC{}, UnderSequence{}), codec.WithBranches[UnderChoice](UnderChoiceB{}, UnderChoiceSequence{})),
+	entryOf("own", DecodeOwn, ownRows, nil, codec.WithBranches[Own](OwnC{}, OwnChoice{}), codec.WithBranches[OwnChoice2](OwnChoice2A{}, OwnChoice2Any{})),
+	entryOf("slot", DecodeSlot, slotRows, slotHeld, codec.WithBranches[SlotChoice](SlotChoiceC{}, SlotChoiceSequence{})),
+	entryOf("ahead", DecodeAhead, aheadRows, nil, codec.WithBranches[AheadChoice](AheadChoiceSequence{}, AheadChoiceC{})),
 }
 
 // TestDecode holds each entry to codec.Decode on each of its rows, which it

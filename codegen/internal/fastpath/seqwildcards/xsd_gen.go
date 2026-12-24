@@ -490,6 +490,269 @@ type Constrained struct {
 	F   int32
 }
 
+// Alt is generated from element alt declared at seqwildcards.xsd:415:3.
+type Alt interface {
+	isAlt()
+}
+
+// AltC is generated from element c declared at seqwildcards.xsd:418:9.
+type AltC struct {
+	C int32
+}
+
+func (AltC) isAlt() {}
+
+// AltSequence is generated from element alt declared at seqwildcards.xsd:415:3.
+type AltSequence struct {
+	A   int32
+	Any *AnyElement
+}
+
+func (AltSequence) isAlt() {}
+
+// Alts is generated from element alts declared at seqwildcards.xsd:436:3.
+type Alts struct {
+	Choice []AltsChoice
+}
+
+// AltsChoice is generated from complex type Alts declared at seqwildcards.xsd:426:3.
+type AltsChoice interface {
+	isAltsChoice()
+}
+
+// AltsChoiceC is generated from element c declared at seqwildcards.xsd:428:7.
+type AltsChoiceC struct {
+	C int32
+}
+
+func (AltsChoiceC) isAltsChoice() {}
+
+// AltsChoiceSequence is generated from complex type Alts declared at seqwildcards.xsd:426:3.
+type AltsChoiceSequence struct {
+	A   int32
+	B   *int32
+	Any *AnyElement
+}
+
+func (AltsChoiceSequence) isAltsChoice() {}
+
+// Nestalts is generated from element nestalts declared at seqwildcards.xsd:437:3.
+type Nestalts struct {
+	N Alts2
+}
+
+// Alts2 is generated from complex type Alts declared at seqwildcards.xsd:426:3.
+type Alts2 struct {
+	Choice []AltsChoice
+}
+
+// More is generated from element more declared at seqwildcards.xsd:444:3.
+type More struct {
+	Choice []MoreChoice
+}
+
+// MoreChoice is generated from element more declared at seqwildcards.xsd:444:3.
+type MoreChoice interface {
+	isMoreChoice()
+}
+
+// MoreChoiceC is generated from element c declared at seqwildcards.xsd:447:9.
+type MoreChoiceC struct {
+	C int32
+}
+
+func (MoreChoiceC) isMoreChoice() {}
+
+// MoreChoiceSequence is generated from element more declared at seqwildcards.xsd:444:3.
+type MoreChoiceSequence struct {
+	A   int32
+	Any []AnyElement
+}
+
+func (MoreChoiceSequence) isMoreChoice() {}
+
+// Whole is generated from element whole declared at seqwildcards.xsd:455:3.
+type Whole struct {
+	Choice []WholeChoice
+}
+
+// WholeChoice is generated from element whole declared at seqwildcards.xsd:455:3.
+type WholeChoice interface {
+	isWholeChoice()
+}
+
+// WholeChoiceC is generated from element c declared at seqwildcards.xsd:458:9.
+type WholeChoiceC struct {
+	C int32
+}
+
+func (WholeChoiceC) isWholeChoice() {}
+
+// WholeChoiceSequence is generated from element whole declared at seqwildcards.xsd:455:3.
+type WholeChoiceSequence struct {
+	A   int32
+	Any AnyElement
+	B   int32
+}
+
+func (WholeChoiceSequence) isWholeChoice() {}
+
+// Altw is generated from element altw declared at seqwildcards.xsd:467:3.
+type Altw struct {
+	Choice []AltwChoice
+}
+
+// AltwChoice is generated from element altw declared at seqwildcards.xsd:467:3.
+type AltwChoice interface {
+	isAltwChoice()
+}
+
+// AltwChoiceAny is generated from element altw declared at seqwildcards.xsd:467:3.
+type AltwChoiceAny struct {
+	Any AnyElement
+}
+
+func (AltwChoiceAny) isAltwChoice() {}
+
+// AltwChoiceSequence is generated from element altw declared at seqwildcards.xsd:467:3.
+type AltwChoiceSequence struct {
+	B int32
+	W int32
+}
+
+func (AltwChoiceSequence) isAltwChoice() {}
+
+// Under is generated from element under declared at seqwildcards.xsd:478:3.
+type Under interface {
+	isUnder()
+}
+
+// UnderC is generated from element c declared at seqwildcards.xsd:481:9.
+type UnderC struct {
+	C int32
+}
+
+func (UnderC) isUnder() {}
+
+// UnderSequence is generated from element under declared at seqwildcards.xsd:478:3.
+type UnderSequence struct {
+	A      int32
+	Choice UnderChoice
+}
+
+func (UnderSequence) isUnder() {}
+
+// UnderChoice is generated from element under declared at seqwildcards.xsd:478:3.
+type UnderChoice interface {
+	isUnderChoice()
+}
+
+// UnderChoiceB is generated from element b declared at seqwildcards.xsd:485:13.
+type UnderChoiceB struct {
+	B int32
+}
+
+func (UnderChoiceB) isUnderChoice() {}
+
+// UnderChoiceSequence is generated from element under declared at seqwildcards.xsd:478:3.
+type UnderChoiceSequence struct {
+	Z   *int32
+	Any []AnyElement
+}
+
+func (UnderChoiceSequence) isUnderChoice() {}
+
+// Own is generated from element own declared at seqwildcards.xsd:497:3.
+type Own interface {
+	isOwn()
+}
+
+// OwnC is generated from element c declared at seqwildcards.xsd:500:9.
+type OwnC struct {
+	C int32
+}
+
+func (OwnC) isOwn() {}
+
+// OwnChoice is generated from element own declared at seqwildcards.xsd:497:3.
+type OwnChoice struct {
+	Choice OwnChoice2
+}
+
+func (OwnChoice) isOwn() {}
+
+// OwnChoice2 is generated from element own declared at seqwildcards.xsd:497:3.
+type OwnChoice2 interface {
+	isOwnChoice2()
+}
+
+// OwnChoice2A is generated from element a declared at seqwildcards.xsd:502:11.
+type OwnChoice2A struct {
+	A int32
+}
+
+func (OwnChoice2A) isOwnChoice2() {}
+
+// OwnChoice2Any is generated from element own declared at seqwildcards.xsd:497:3.
+type OwnChoice2Any struct {
+	Any AnyElement
+}
+
+func (OwnChoice2Any) isOwnChoice2() {}
+
+// Slot is generated from element slot declared at seqwildcards.xsd:508:3.
+type Slot struct {
+	A      int32
+	Choice SlotChoice
+	Z      *int32
+}
+
+// SlotChoice is generated from element slot declared at seqwildcards.xsd:508:3.
+type SlotChoice interface {
+	isSlotChoice()
+}
+
+// SlotChoiceC is generated from element c declared at seqwildcards.xsd:513:11.
+type SlotChoiceC struct {
+	C int32
+}
+
+func (SlotChoiceC) isSlotChoice() {}
+
+// SlotChoiceSequence is generated from element slot declared at seqwildcards.xsd:508:3.
+type SlotChoiceSequence struct {
+	B   int32
+	Any []AnyElement
+}
+
+func (SlotChoiceSequence) isSlotChoice() {}
+
+// Ahead is generated from element ahead declared at seqwildcards.xsd:523:3.
+type Ahead struct {
+	Choice AheadChoice
+	Any    *AnyElement
+}
+
+// AheadChoice is generated from element ahead declared at seqwildcards.xsd:523:3.
+type AheadChoice interface {
+	isAheadChoice()
+}
+
+// AheadChoiceSequence is generated from element ahead declared at seqwildcards.xsd:523:3.
+type AheadChoiceSequence struct {
+	A int32
+	B int32
+}
+
+func (AheadChoiceSequence) isAheadChoice() {}
+
+// AheadChoiceC is generated from element c declared at seqwildcards.xsd:531:11.
+type AheadChoiceC struct {
+	C int32
+}
+
+func (AheadChoiceC) isAheadChoice() {}
+
 // AnyType is generated from complex type {http://www.w3.org/2001/XMLSchema}anyType.
 // Text is the characters before the first of Children, "" for none.
 type AnyType struct {

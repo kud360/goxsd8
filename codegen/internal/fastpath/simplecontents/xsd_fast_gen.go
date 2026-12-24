@@ -938,8 +938,8 @@ func DecodePick(data []byte) (Pick, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	for {
 		n, err := r.Token()
@@ -1007,8 +1007,8 @@ func DecodeWide(data []byte) (Wide, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	for {
 		n, err := r.Token()
@@ -1022,22 +1022,6 @@ func DecodeWide(data []byte) (Wide, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:simplecontents", "wide"):
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:simplecontents", "size"}, {"urn:simplecontents", "capped"}, {"urn:simplecontents", "both"}, {"urn:simplecontents", "str"}, {"urn:simplecontents", "tok"}, {"urn:simplecontents", "any"}, {"urn:simplecontents", "name"}, {"urn:simplecontents", "exact"}, {"urn:simplecontents", "ent"}, {"urn:simplecontents", "ids"}, {"urn:simplecontents", "open"}, {"urn:simplecontents", "refs"}, {"urn:simplecontents", "nest"}, {"urn:simplecontents", "outer"}, {"urn:simplecontents", "deep"}, {"urn:simplecontents", "pick"}, {"urn:simplecontents", "wide"}, {"urn:simplecontents", "each"}, {"urn:simplecontents", "h"}, {"urn:simplecontents", "m"}, {"urn:simplecontents", "group"}, {"urn:simplecontents", "vals"}, {"urn:simplecontents", "opt"}, {"urn:simplecontents", "link"}, {"urn:simplecontents", "twin"}, {"urn:simplecontents", "rep"}, {"urn:simplecontents", "held"}, {"urn:simplecontents", "short"}, {"urn:simplecontents", "self"}, {"urn:simplecontents", "tags"}, {"urn:simplecontents", "some"}, {"urn:simplecontents", "once"}, {"urn:simplecontents", "a"}, {"urn:simplecontents", "n"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:simplecontents"}, n.Name().Space())):
-				switch particle {
-				case 0:
-					v.Choice = append(v.Choice, b0)
-				case 1:
-					v.Choice = append(v.Choice, b1)
-				case 2:
-					v.Choice = append(v.Choice, b2)
-				}
-				particle = 0
-				s, ok := decodeWideAny(r, n)
-				if !ok {
-					return zero, errUndecided
-				}
-				b0.Any = s
-				continue
 			case depth == 1 && admitted(n, "urn:simplecontents", "a", [2]string{"", "cur"}, [2]string{"", "unit"}):
 				switch particle {
 				case 0:
@@ -1069,6 +1053,22 @@ func DecodeWide(data []byte) (Wide, error) {
 					return zero, errUndecided
 				}
 				b2.N = s
+				continue
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:simplecontents", "size"}, {"urn:simplecontents", "capped"}, {"urn:simplecontents", "both"}, {"urn:simplecontents", "str"}, {"urn:simplecontents", "tok"}, {"urn:simplecontents", "any"}, {"urn:simplecontents", "name"}, {"urn:simplecontents", "exact"}, {"urn:simplecontents", "ent"}, {"urn:simplecontents", "ids"}, {"urn:simplecontents", "open"}, {"urn:simplecontents", "refs"}, {"urn:simplecontents", "nest"}, {"urn:simplecontents", "outer"}, {"urn:simplecontents", "deep"}, {"urn:simplecontents", "pick"}, {"urn:simplecontents", "wide"}, {"urn:simplecontents", "each"}, {"urn:simplecontents", "h"}, {"urn:simplecontents", "m"}, {"urn:simplecontents", "group"}, {"urn:simplecontents", "vals"}, {"urn:simplecontents", "opt"}, {"urn:simplecontents", "link"}, {"urn:simplecontents", "twin"}, {"urn:simplecontents", "rep"}, {"urn:simplecontents", "held"}, {"urn:simplecontents", "short"}, {"urn:simplecontents", "self"}, {"urn:simplecontents", "tags"}, {"urn:simplecontents", "some"}, {"urn:simplecontents", "once"}, {"urn:simplecontents", "a"}, {"urn:simplecontents", "n"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:simplecontents"}, n.Name().Space())):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				}
+				particle = 0
+				s, ok := decodeWideAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				b0.Any = s
 				continue
 			default:
 				return zero, errUndecided
@@ -3107,8 +3107,8 @@ func decodeWideN(r *xmltree.Reader, n *xmltree.StartElement) (WideN, bool) {
 	var b1 WideNV
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	for depth > 0 {
 		n, err := r.Token()
@@ -3118,14 +3118,6 @@ func decodeWideN(r *xmltree.Reader, n *xmltree.StartElement) (WideN, bool) {
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:simplecontents", "v"}}, [2]string{n.Name().Space(), n.Name().Local()})):
-				particle = 0
-				s, ok := decodeWideNAny(r, n)
-				if !ok {
-					return zero, false
-				}
-				b0.Any = s
-				continue
 			case depth == 1 && particle == -1 && admitted(n, "urn:simplecontents", "v"):
 				particle = 1
 				s, ok := decodeIntT(r, n)
@@ -3133,6 +3125,14 @@ func decodeWideN(r *xmltree.Reader, n *xmltree.StartElement) (WideN, bool) {
 					return zero, false
 				}
 				b1.V = s
+				continue
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:simplecontents", "v"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 0
+				s, ok := decodeWideNAny(r, n)
+				if !ok {
+					return zero, false
+				}
+				b0.Any = s
 				continue
 			default:
 				return zero, false

@@ -406,4 +406,132 @@
       </xs:sequence>
     </xs:complexType>
   </xs:element>
+
+  <!-- A model group that is an alternative of a choice, holding a wildcard
+       behind other particles: of the type's whole content, once in alt, repeated
+       in alts, more, whole and altw, and in a choice below the group in under;
+       and of a choice in a content sequence, in slot, and ahead of the
+       wildcard, in ahead. altw's w is of another type than the top-level declaration's. -->
+  <xs:element name="alt">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="c" type="xs:int"/>
+        <xs:sequence>
+          <xs:element name="a" type="xs:int"/>
+          <xs:any processContents="skip" minOccurs="0"/>
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Alts">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="c" type="xs:int"/>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="alts" type="Alts"/>
+  <xs:element name="nestalts">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="Alts"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="more">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="c" type="xs:int"/>
+        <xs:sequence>
+          <xs:element name="a" type="xs:int"/>
+          <xs:any processContents="skip" maxOccurs="2"/>
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="whole">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="c" type="xs:int"/>
+        <xs:sequence>
+          <xs:element name="a" type="xs:int"/>
+          <xs:any processContents="skip"/>
+          <xs:element name="b" type="xs:int"/>
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="altw">
+    <xs:complexType>
+      <xs:choice maxOccurs="2">
+        <xs:any processContents="lax"/>
+        <xs:sequence>
+          <xs:element name="b" type="xs:int"/>
+          <xs:element name="w" type="xs:int"/>
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="under">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="c" type="xs:int"/>
+        <xs:sequence>
+          <xs:element name="a" type="xs:int"/>
+          <xs:choice>
+            <xs:element name="b" type="xs:int"/>
+            <xs:sequence>
+              <xs:element name="z" type="xs:int" minOccurs="0"/>
+              <xs:any processContents="skip" maxOccurs="2"/>
+            </xs:sequence>
+          </xs:choice>
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <!-- own's group alternative is a choice, of which the wildcard is itself an
+       alternative. -->
+  <xs:element name="own">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element name="c" type="xs:int"/>
+        <xs:choice>
+          <xs:element name="a" type="xs:int"/>
+          <xs:any processContents="skip"/>
+        </xs:choice>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="slot">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:choice>
+          <xs:element name="c" type="xs:int"/>
+          <xs:sequence>
+            <xs:element name="b" type="xs:int"/>
+            <xs:any processContents="skip" maxOccurs="2"/>
+          </xs:sequence>
+        </xs:choice>
+        <xs:element name="z" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ahead">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:sequence>
+            <xs:element name="a" type="xs:int"/>
+            <xs:element name="b" type="xs:int"/>
+          </xs:sequence>
+          <xs:element name="c" type="xs:int"/>
+        </xs:choice>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
 </xs:schema>
