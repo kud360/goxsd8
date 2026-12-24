@@ -1666,29 +1666,30 @@
 // enumeration or totalDigits facet it fails; big.Rat's value stages follow the function, so they read no lexical outside
 // xs:decimal's lexical space, and a datatype struct's bound and enumeration stages follow it too. A complex type's leaf
 // whose {primitive type definition} is xs:string, with a whiteSpace preserve and no pattern, length, minLength, maxLength or
-// enumeration, and which no fixed constrained use has, gets the Emitter's function alone; any other leaf gets the chain an
-// atomic simple type's fast function is, with the last stage the paragraph above on constrained uses states for a fixed
-// one's, in a function of its own that the fast file holds once however many leaves call it. The fast function of a list
-// first, where its type has patterns, collapses its character content's whiteSpace and matches the whole result against the
-// pattern of each derivation step in turn, each compiled at generation time from its step's values, translated by
-// regex.Translate, as the branches of one regexp (cvc-datatype-valid clause 1, cvc-pattern-valid), so a list's pattern is
-// charged before its items' rules, as codec's runtime path charges it; it then splits its character content into items at
-// each run of XML 1.0's S, which is the list's whiteSpace collapse and then its split at each #x20 (Datatypes §2.4.1.2),
-// maps each item as a complex type maps a leaf of its {item type definition} (clause 2.2), and then tests the list against
-// each length, minLength and maxLength, which measure a list in items (cvc-length-valid, cvc-minLength-valid and
-// cvc-maxLength-valid, clause 2 each), and against an enumeration, one of whose members it must equal or be identical to
-// (cvc-enumeration-valid): hold as many items, each equal to the member's item at its position, or, over float32 and
-// float64, whose equality and identity part, every one equal to it or every one identical to it, never some of each, so NaN
-// 0 matches the member NaN 0 and 1 -0 the member 1 0, but NaN -0 matches the member NaN 0 by neither (Datatypes §2.2.2),
-// each member mapped at generation time by the list's whiteSpace collapse, its split at each #x20 and its item's governing
-// mapping (Datatypes §4.3.5.2), and, over []byte, float32, float64, xs:duration's datatype struct and a date or time
-// datatype struct, each item's canonical form then mapped by the Emitter's function of its {item type definition}'s
-// governing mapping, never by its pattern stages, when the package initializes, octets compared as octets, a duration item
-// equal to the member's item at its position only where identical to it, and a date or time item equal to it as an atomic
-// value is to a member, under §D.2.1, and, over xs:QName's datatype struct, each item resolved at generation time to the
-// expanded name it resolves to under the bindings in scope at the member's <enumeration> element (Datatypes §3.3.18), never
-// the document's, and equal to the member's item at its position by Go's ==. It tests these facets in {facets} order, after
-// every item is mapped, the order codec's runtime path tests them in.
+// enumeration, and which neither a fixed constrained use nor an element of a fixed {value constraint} has, gets the
+// Emitter's function alone; any other leaf gets the chain an atomic simple type's fast function is, with the last stage the
+// paragraphs above on constrained uses and on {value constraint}s state for a fixed one's, in a function of its own that
+// the fast file holds once however many leaves call it. The fast function of a list first, where its type has patterns,
+// collapses its character content's whiteSpace and matches the whole result against the pattern of each derivation step in
+// turn, each compiled at generation time from its step's values, translated by regex.Translate, as the branches of one
+// regexp (cvc-datatype-valid clause 1, cvc-pattern-valid), so a list's pattern is charged before its items' rules, as
+// codec's runtime path charges it; it then splits its character content into items at each run of XML 1.0's S, which is the
+// list's whiteSpace collapse and then its split at each #x20 (Datatypes §2.4.1.2), maps each item as a complex type maps a
+// leaf of its {item type definition} (clause 2.2), and then tests the list against each length, minLength and maxLength,
+// which measure a list in items (cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid, clause 2 each), and against
+// an enumeration, one of whose members it must equal or be identical to (cvc-enumeration-valid): hold as many items, each
+// equal to the member's item at its position, or, over float32 and float64, whose equality and identity part, every one
+// equal to it or every one identical to it, never some of each, so NaN 0 matches the member NaN 0 and 1 -0 the member 1 0,
+// but NaN -0 matches the member NaN 0 by neither (Datatypes §2.2.2), each member mapped at generation time by the list's
+// whiteSpace collapse, its split at each #x20 and its item's governing mapping (Datatypes §4.3.5.2), and, over []byte,
+// float32, float64, xs:duration's datatype struct and a date or time datatype struct, each item's canonical form then
+// mapped by the Emitter's function of its {item type definition}'s governing mapping, never by its pattern stages, when the
+// package initializes, octets compared as octets, a duration item equal to the member's item at its position only where
+// identical to it, and a date or time item equal to it as an atomic value is to a member, under §D.2.1, and, over
+// xs:QName's datatype struct, each item resolved at generation time to the expanded name it resolves to under the bindings
+// in scope at the member's <enumeration> element (Datatypes §3.3.18), never the document's, and equal to the member's item
+// at its position by Go's ==. It tests these facets in {facets} order, after every item is mapped, the order codec's
+// runtime path tests them in.
 //
 // The fast function of a union maps its character content by the chain of each basic member in turn, in basic-member order,
 // the chain an atomic simple type's fast function is, and takes the first that accepts it, its ·active basic member·
