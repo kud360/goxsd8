@@ -584,7 +584,7 @@ var twoanyRows = []contentRow{
 var pairanyRows = []contentRow{
 	{`<b xmlns="urn:o"/><c xmlns="urn:o"/><a>1</a><b xmlns="urn:o"/><b xmlns="urn:o"/><b xmlns="urn:o"/><b xmlns="urn:o"/>`, ""},
 	// Three children of the run of two (cvc-accept clause 1.1): dropping
-	// branchStore's particle.short decides it.
+	// choiceMatch.store's particle.short decides it.
 	{`<b xmlns="urn:o"/><b xmlns="urn:o"/><b xmlns="urn:o"/>`, "cvc-complex-content"},
 	{`<b xmlns="urn:o"/><a>1</a>`, "cvc-complex-content"},
 }
