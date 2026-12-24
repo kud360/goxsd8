@@ -1078,6 +1078,8 @@ func DecodeWhole(data []byte) (Whole, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLinked(data []byte) (Linked, error) {
 	var zero, v Linked
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1128,12 +1130,16 @@ func DecodeLinked(data []byte) (Linked, error) {
 				if err != nil {
 					return zero, errUndecided
 				}
+				if !self.bind(s) {
+					return zero, errUndecided
+				}
 				v.I = s
 			case 1:
 				s, err := decodeLinkedI(content)
 				if err != nil {
 					return zero, errUndecided
 				}
+				self.refer(s)
 				v.K = s
 			}
 		}
@@ -1141,11 +1147,7 @@ func DecodeLinked(data []byte) (Linked, error) {
 	if !seen[0] || !seen[1] {
 		return zero, errUndecided
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return v.I == id
-	}
-	if !identified(v.K) {
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -1969,6 +1971,60 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 			return v, true
 		}
 	}
+}
+
+// idTable is the ID/IDREF table of one document (Structures §3.17.5.2 sic-id),
+// each value recorded as it is read.
+type idTable struct {
+	// elements is the ordinal of the last idElement child returned, 0 before
+	// the first.
+	elements int
+	// bound holds, by xs:ID value, the ordinal of the one element it binds.
+	bound map[string]int
+	// refs holds each xs:IDREF value.
+	refs []string
+}
+
+// idElement is one element of the document table is of: ordinal tells it from
+// each other, 0 being the document element's.
+type idElement struct {
+	table   *idTable
+	ordinal int
+}
+
+// child returns another element of e's document, one e holds.
+func (e idElement) child() idElement {
+	e.table.elements++
+	return idElement{table: e.table, ordinal: e.table.elements}
+}
+
+// bind records that the xs:ID value id binds e, false where it binds another
+// element already, which no value read later mends (cvc-id clause 2).
+func (e idElement) bind(id string) bool {
+	if bound, ok := e.table.bound[id]; ok {
+		return bound == e.ordinal
+	}
+	if e.table.bound == nil {
+		e.table.bound = make(map[string]int)
+	}
+	e.table.bound[id] = e.ordinal
+	return true
+}
+
+// refer records the xs:IDREF value idref, whichever element holds it.
+func (e idElement) refer(idref string) {
+	e.table.refs = append(e.table.refs, idref)
+}
+
+// resolved reports, once the document is read, whether each xs:IDREF value of
+// it is one an element is bound by (cvc-id clause 1).
+func (t *idTable) resolved() bool {
+	for _, ref := range t.refs {
+		if _, ok := t.bound[ref]; !ok {
+			return false
+		}
+	}
+	return true
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).

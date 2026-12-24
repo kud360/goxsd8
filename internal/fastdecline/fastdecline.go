@@ -108,25 +108,14 @@ const (
 	WildcardAttributeWildcard
 	WildcardNoMatch
 	WildcardNoMatcher
-	MatchID
 	MatchIDREF
 	MatchENTITY
 	MatchScoped
 	ElementOnlyHeldChoice
-	ElementOnlyHeldID
-	ElementOnlyHeldIDREF
-	NillableChildID
-	NillableChildIDREF
 	AlternativeNoMatch
 	OpenContentNoMatch
-	NestedValueID
-	NestedValueIDREF
 	NestedContentAll
 	NestedContentChoice
-	NestedChildID
-	NestedChildIDREF
-	NestedUseID
-	NestedUseIDREF
 	NestedParticleComplex
 	LeafChildID
 	LeafChildIDREF
@@ -149,8 +138,6 @@ const (
 	ParticleDuplicateName
 	ParticleIdentityConstraints
 	SumMemberNillable
-	ChoiceBranchID
-	ChoiceBranchIDREF
 	ChoiceSharedBranch
 	FlattenedSharedBranch
 	Assertions
@@ -327,25 +314,14 @@ var labels = [...]string{
 	WildcardAttributeWildcard:    "wildcardContentOf: an {attribute wildcard}",
 	WildcardNoMatch:              "wildcardContentOf: a strict or lax wildcard with no match",
 	WildcardNoMatcher:            "attributesTo: no content matcher",
-	MatchID:                      "matchContentOf: a choice alternative's match of role xs:ID",
 	MatchIDREF:                   "matchContentOf: a match of role xs:IDREF",
 	MatchENTITY:                  "matchContentOf: a match of role xs:ENTITY",
 	MatchScoped:                  "matchContentOf: a match over xs:QName or xs:NOTATION",
 	ElementOnlyHeldChoice:        "elementOnlyOf: a held sequence's nested choice",
-	ElementOnlyHeldID:            "elementOnlyOf: a held sequence's or all's child of role xs:ID",
-	ElementOnlyHeldIDREF:         "elementOnlyOf: a held sequence's or all's child of role xs:IDREF",
-	NillableChildID:              "nillableChildOf: a nillable child of role xs:ID",
-	NillableChildIDREF:           "nillableChildOf: a nillable child of role xs:IDREF",
 	AlternativeNoMatch:           "wildcardChildOf: a choice alternative's strict or lax wildcard with no match",
 	OpenContentNoMatch:           "openContentOf: a strict {open content} wildcard with no match",
-	NestedValueID:                "nestedChildOf: simple content of role xs:ID",
-	NestedValueIDREF:             "nestedChildOf: simple content of role xs:IDREF",
 	NestedContentAll:             "nestedChildOf: a content particle whose term is an all",
 	NestedContentChoice:          "nestedChildOf: a content sequence's nested choice",
-	NestedChildID:                "nestedChildOf: a child of role xs:ID",
-	NestedChildIDREF:             "nestedChildOf: a child of role xs:IDREF",
-	NestedUseID:                  "nestedChildOf: an attribute use of role xs:ID",
-	NestedUseIDREF:               "nestedChildOf: an attribute use of role xs:IDREF",
 	NestedParticleComplex:        "innerParticleOf: a complex type other than xs:anyType itself",
 	LeafChildID:                  "leafChildOf: a converted child of role xs:ID",
 	LeafChildIDREF:               "leafChildOf: a converted child of role xs:IDREF",
@@ -368,8 +344,6 @@ var labels = [...]string{
 	ParticleDuplicateName:        "particleTerms: two particles of one expanded name",
 	ParticleIdentityConstraints:  "particleTerms: a declaration with identity-constraint definitions",
 	SumMemberNillable:            "particleTerms: a substitution group's member with {nillable} true",
-	ChoiceBranchID:               "branchChildOf: a child of role xs:ID in an alternative",
-	ChoiceBranchIDREF:            "branchChildOf: a child of role xs:IDREF in an alternative",
 	ChoiceSharedBranch:           "branchesOf: two branch structs of one shape, beside a model group alternative",
 	FlattenedSharedBranch:        "flattenedReachOf: two branch structs of one field name",
 	Assertions:                   "attributeUsesOf: {assertions}",

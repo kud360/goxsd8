@@ -307,6 +307,8 @@ func DecodeLinked(data []byte) (Linked, error) {
 	var zero, v Linked
 	// bI holds the branch struct of the alternative at index I.
 	var b0 LinkedChoiceA
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -333,12 +335,16 @@ func DecodeLinked(data []byte) (Linked, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.Id = &s
 					case [2]string{"", "to"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.To = &s
 					}
 				}
@@ -378,11 +384,7 @@ func DecodeLinked(data []byte) (Linked, error) {
 	case 0:
 		v.Choice = b0
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return v.Id != nil && *v.Id == id
-	}
-	if v.To != nil && !identified(*v.To) {
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -1078,10 +1080,8 @@ func DecodeMatched(data []byte) (Matched, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 MatchedChoiceA
 	var b1 MatchedChoiceB
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1127,14 +1127,16 @@ func DecodeMatched(data []byte) (Matched, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "idr"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "fix"}:
 						if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -1191,14 +1193,8 @@ func DecodeMatched(data []byte) (Matched, error) {
 	case 1:
 		v.Choice = b1
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -1213,10 +1209,8 @@ func DecodeOptw(data []byte) (Optw, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 OptwChoiceA
 	var b1 OptwChoiceB
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1262,14 +1256,16 @@ func DecodeOptw(data []byte) (Optw, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "idr"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "fix"}:
 						if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -1323,14 +1319,8 @@ func DecodeOptw(data []byte) (Optw, error) {
 	case 1:
 		v.Choice = b1
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -1345,10 +1335,8 @@ func DecodeManyw(data []byte) (Manyw, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 ManywChoiceA
 	var b1 ManywChoiceB
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1394,14 +1382,16 @@ func DecodeManyw(data []byte) (Manyw, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "idr"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "fix"}:
 						if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -1467,14 +1457,8 @@ func DecodeManyw(data []byte) (Manyw, error) {
 	case 1:
 		v.Choice = append(v.Choice, b1)
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -1486,6 +1470,8 @@ func DecodeManyw(data []byte) (Manyw, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeBagw(data []byte) (Bagw, error) {
 	var zero, v Bagw
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1506,7 +1492,7 @@ func DecodeBagw(data []byte) (Bagw, error) {
 			case depth == 0 && admitted(n, "urn:choices", "bagw"):
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:choices" && n.Name().Local() == "open":
 				particle = 0
-				s, ok := decodeOpen(r, n)
+				s, ok := decodeOpen(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1514,7 +1500,7 @@ func DecodeBagw(data []byte) (Bagw, error) {
 				continue
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:choices" && n.Name().Local() == "opens":
 				particle = 1
-				s, ok := decodeOpenMany(r, n)
+				s, ok := decodeOpenMany(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1522,7 +1508,7 @@ func DecodeBagw(data []byte) (Bagw, error) {
 				continue
 			case depth == 1 && particle <= 1 && admitted(n, "urn:choices", "mid"):
 				particle = 2
-				s, ok := decodeMid(r, n)
+				s, ok := decodeMid(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1540,6 +1526,9 @@ func DecodeBagw(data []byte) (Bagw, error) {
 			depth--
 		}
 	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
 	return v, nil
 }
 
@@ -1553,6 +1542,8 @@ func DecodeEitherw(data []byte) (Eitherw, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 EitherwOpen
 	var b1 EitherwOpens
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1573,7 +1564,7 @@ func DecodeEitherw(data []byte) (Eitherw, error) {
 			case depth == 0 && admitted(n, "urn:choices", "eitherw"):
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:choices" && n.Name().Local() == "open":
 				particle = 0
-				s, ok := decodeOpen(r, n)
+				s, ok := decodeOpen(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1581,7 +1572,7 @@ func DecodeEitherw(data []byte) (Eitherw, error) {
 				continue
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:choices" && n.Name().Local() == "opens":
 				particle = 1
-				s, ok := decodeOpenMany(r, n)
+				s, ok := decodeOpenMany(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1607,6 +1598,9 @@ func DecodeEitherw(data []byte) (Eitherw, error) {
 		v = b0
 	case 1:
 		v = b1
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -1794,6 +1788,37 @@ func DecodeLoose(data []byte) (Loose, error) {
 	}
 }
 
+// decodeNid is generated from element {urn:choices}nid declared at choices.xsd:271:3.
+// It collapses the whiteSpace of a lexical of xs:ID, matches it against its
+// type's pattern facets, then maps it to a Nid.
+func decodeNid(lexical []byte) (Nid, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Nid
+	if !patternLinkedId.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	if !patternLinkedId2.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parsePick(normalized)
+	return Nid(v), err
+}
+
+// decodeNids is generated from element {urn:choices}nids declared at choices.xsd:273:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Nids.
+func decodeNids(lexical []byte) (Nids, error) {
+	v := make(Nids, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeLinkedId(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
 // decodeSh is generated from element {urn:choices}sh declared at choices.xsd:417:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Sh, returning the mapping's rejection,
@@ -1854,6 +1879,8 @@ func DecodeAnyfirst(data []byte) (Anyfirst, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 AnyfirstAny
 	var b1 AnyfirstA
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1873,9 +1900,9 @@ func DecodeAnyfirst(data []byte) (Anyfirst, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:choices", "anyfirst"):
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
-				s, ok := decodeAnyfirstAny(r, n)
+				s, ok := decodeAnyfirstAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1919,6 +1946,9 @@ func DecodeAnyfirst(data []byte) (Anyfirst, error) {
 	case 1:
 		v = b1
 	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
 	return v, nil
 }
 
@@ -1929,6 +1959,8 @@ func DecodeAnyfirst(data []byte) (Anyfirst, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNestany(data []byte) (Nestany, error) {
 	var zero, v Nestany
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1949,7 +1981,7 @@ func DecodeNestany(data []byte) (Nestany, error) {
 			case depth == 0 && admitted(n, "urn:choices", "nestany"):
 			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:choices", "m"):
 				particle = 0
-				s, ok := decodeWildFirst(r, n)
+				s, ok := decodeWildFirst(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1970,6 +2002,9 @@ func DecodeNestany(data []byte) (Nestany, error) {
 	if particle != 0 {
 		return zero, errUndecided
 	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
 	return v, nil
 }
 
@@ -1980,6 +2015,8 @@ func DecodeNestany(data []byte) (Nestany, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeDeepany(data []byte) (Deepany, error) {
 	var zero, v Deepany
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -2000,7 +2037,7 @@ func DecodeDeepany(data []byte) (Deepany, error) {
 			case depth == 0 && admitted(n, "urn:choices", "deepany"):
 			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "mid"):
 				particle = 0
-				s, ok := decodeWildMid(r, n)
+				s, ok := decodeWildMid(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2019,6 +2056,9 @@ func DecodeDeepany(data []byte) (Deepany, error) {
 		}
 	}
 	if particle != 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -2283,6 +2323,8 @@ func DecodeStrictany(data []byte) (Strictany, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 StrictanyA
 	var b1 StrictanyAny
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -2304,9 +2346,9 @@ func DecodeStrictany(data []byte) (Strictany, error) {
 			case depth == 0 && admitted(n, "urn:choices", "strictany"):
 			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
 				particle = 0
-			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && particle == -1 && slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				particle = 1
-				s, ok := decodeStrictanyAny(r, n)
+				s, ok := decodeStrictanyAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2348,6 +2390,9 @@ func DecodeStrictany(data []byte) (Strictany, error) {
 	case 1:
 		v = b1
 	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
 	return v, nil
 }
 
@@ -2362,6 +2407,8 @@ func DecodeShadow(data []byte) (Shadow, error) {
 	var b0 ShadowTxt
 	var b1 ShadowA
 	var b2 ShadowAny
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -2385,9 +2432,9 @@ func DecodeShadow(data []byte) (Shadow, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
 				particle = 1
-			case depth == 1 && (particle == -1 || particle == 2) && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 2) && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "txt"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 2
-				s, ok := decodeShadowAny(r, n)
+				s, ok := decodeShadowAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2437,6 +2484,9 @@ func DecodeShadow(data []byte) (Shadow, error) {
 	case 2:
 		v = b2
 	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
 	return v, nil
 }
 
@@ -2449,6 +2499,8 @@ func DecodeUnshadow(data []byte) (Unshadow, error) {
 	var zero, v Unshadow
 	// bI holds the branch struct of the alternative at index I.
 	var b0 UnshadowAny
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -2467,9 +2519,9 @@ func DecodeUnshadow(data []byte) (Unshadow, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:choices", "unshadow"):
-			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "num"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && (particle == -1 || particle == 0) && slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "num"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				particle = 0
-				s, ok := decodeUnshadowAny(r, n)
+				s, ok := decodeUnshadowAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -2493,6 +2545,9 @@ func DecodeUnshadow(data []byte) (Unshadow, error) {
 	switch particle {
 	case 0:
 		v = b0
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -3235,10 +3290,8 @@ func DecodeLaxboth(data []byte) (Laxboth, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 WildOpenChoiceA
 	var b1 WildOpenChoiceAny
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -3278,14 +3331,16 @@ func DecodeLaxboth(data []byte) (Laxboth, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "idr"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "fix"}:
 						if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -3298,9 +3353,9 @@ func DecodeLaxboth(data []byte) (Laxboth, error) {
 				}
 			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
 				particle = 0
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
-				s, ok := decodeAnyfirstAny(r, n)
+				s, ok := decodeAnyfirstAny(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -3342,14 +3397,8 @@ func DecodeLaxboth(data []byte) (Laxboth, error) {
 	case 1:
 		v.Choice = b1
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -3364,10 +3413,8 @@ func DecodeSkipboth(data []byte) (Skipboth, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 SkipbothChoiceA
 	var b1 SkipbothChoiceAny
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -3407,14 +3454,16 @@ func DecodeSkipboth(data []byte) (Skipboth, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "idr"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "fix"}:
 						if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -3471,14 +3520,8 @@ func DecodeSkipboth(data []byte) (Skipboth, error) {
 	case 1:
 		v.Choice = b1
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -3490,6 +3533,8 @@ func DecodeSkipboth(data []byte) (Skipboth, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeNestboth(data []byte) (Nestboth, error) {
 	var zero, v Nestboth
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -3510,7 +3555,7 @@ func DecodeNestboth(data []byte) (Nestboth, error) {
 			case depth == 0 && admitted(n, "urn:choices", "nestboth"):
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:choices" && n.Name().Local() == "m":
 				particle = 0
-				s, ok := decodeWildOpen(r, n)
+				s, ok := decodeWildOpen(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -3531,6 +3576,9 @@ func DecodeNestboth(data []byte) (Nestboth, error) {
 	if particle != 0 {
 		return zero, errUndecided
 	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
 	return v, nil
 }
 
@@ -3541,10 +3589,8 @@ func DecodeNestboth(data []byte) (Nestboth, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeChained(data []byte) (Chained, error) {
 	var zero, v Chained
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -3575,12 +3621,16 @@ func DecodeChained(data []byte) (Chained, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.Id = &s
 					case [2]string{"", "to"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.To = &s
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
 					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
@@ -3600,14 +3650,16 @@ func DecodeChained(data []byte) (Chained, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "idr"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "fix"}:
 						if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -3659,18 +3711,8 @@ func DecodeChained(data []byte) (Chained, error) {
 	if particle < 0 || least > 2 {
 		return zero, errUndecided
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return v.Id != nil && *v.Id == id ||
-			slices.Contains(matchedIDs, id)
-	}
-	if v.To != nil && !identified(*v.To) {
+	if !self.table.resolved() {
 		return zero, errUndecided
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
 	}
 	return v, nil
 }
@@ -4084,8 +4126,9 @@ func decodeMatchedAnyAttribute2(lexical []byte) (int32, error) {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Open, for an element it does not decide, its
 // caller then reading r no further.
-func decodeOpen(r *xmltree.Reader, n *xmltree.StartElement) (Open, bool) {
+func decodeOpen(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Open, bool) {
 	var zero, v Open
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{"", "k"}:
@@ -4095,7 +4138,7 @@ func decodeOpen(r *xmltree.Reader, n *xmltree.StartElement) (Open, bool) {
 			}
 			v.K = &s
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:choices", "id"}, [2]string{"urn:choices", "idr"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
 			return zero, false
 		case [2]string{"urn:choices", "mark"}:
 			if _, err := decodePickN([]byte(a.Value())); err != nil {
@@ -4106,6 +4149,22 @@ func decodeOpen(r *xmltree.Reader, n *xmltree.StartElement) (Open, bool) {
 			if _, err := decodeMatchedAnyAttribute([]byte(a.Value())); err != nil {
 				return zero, false
 			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:choices", "id"}:
+			s, err := decodeLinkedId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:choices", "idr"}:
+			s, err := decodeLinkedId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		case [2]string{"urn:choices", "fix"}:
 			if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -4187,8 +4246,9 @@ func decodeOpen(r *xmltree.Reader, n *xmltree.StartElement) (Open, bool) {
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero OpenMany, for an element it
 // does not decide, its caller then reading r no further.
-func decodeOpenMany(r *xmltree.Reader, n *xmltree.StartElement) (OpenMany, bool) {
+func decodeOpenMany(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (OpenMany, bool) {
 	var zero, v OpenMany
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{"", "k"}:
@@ -4198,7 +4258,7 @@ func decodeOpenMany(r *xmltree.Reader, n *xmltree.StartElement) (OpenMany, bool)
 			}
 			v.K = &s
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:choices", "id"}, [2]string{"urn:choices", "idr"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
 			return zero, false
 		case [2]string{"urn:choices", "mark"}:
 			if _, err := decodePickN([]byte(a.Value())); err != nil {
@@ -4209,6 +4269,22 @@ func decodeOpenMany(r *xmltree.Reader, n *xmltree.StartElement) (OpenMany, bool)
 			if _, err := decodeMatchedAnyAttribute([]byte(a.Value())); err != nil {
 				return zero, false
 			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:choices", "id"}:
+			s, err := decodeLinkedId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:choices", "idr"}:
+			s, err := decodeLinkedId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		case [2]string{"urn:choices", "fix"}:
 			if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -4302,8 +4378,9 @@ func decodeOpenMany(r *xmltree.Reader, n *xmltree.StartElement) (OpenMany, bool)
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Mid, for an element it does not decide, its
 // caller then reading r no further.
-func decodeMid(r *xmltree.Reader, n *xmltree.StartElement) (Mid, bool) {
+func decodeMid(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Mid, bool) {
 	var zero, v Mid
+	self := parent.child()
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
 	// particle is the index, in {particles} order, of the particle the last
@@ -4319,7 +4396,7 @@ func decodeMid(r *xmltree.Reader, n *xmltree.StartElement) (Mid, bool) {
 			switch {
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:choices" && n.Name().Local() == "open":
 				particle = 0
-				s, ok := decodeOpen(r, n)
+				s, ok := decodeOpen(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -4352,7 +4429,7 @@ func canonicalNum(dst []byte, v int32) []byte {
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
-func decodeAnyfirstAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool) {
+func decodeAnyfirstAny(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
 	var zero AnyElement
 	switch [2]string{n.Name().Space(), n.Name().Local()} {
 	case [2]string{"urn:choices", "pickA"}:
@@ -4384,6 +4461,38 @@ func decodeAnyfirstAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, 
 		}
 		if _, err := decodeTxt(content); err != nil {
 			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:choices", "nid"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		s, err := decodeNid(content)
+		if err != nil {
+			return zero, false
+		}
+		if !parent.bind(string(s)) {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:choices", "nids"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		s, err := decodeNids(content)
+		if err != nil {
+			return zero, false
+		}
+		for _, item := range s {
+			if !parent.bind(item) {
+				return zero, false
+			}
 		}
 		v := rawElement(n)
 		v.Content.Text = string(content)
@@ -4423,8 +4532,9 @@ func decodeAnyfirstAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, 
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero WildFirst, for an element it
 // does not decide, its caller then reading r no further.
-func decodeWildFirst(r *xmltree.Reader, n *xmltree.StartElement) (WildFirst, bool) {
+func decodeWildFirst(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (WildFirst, bool) {
 	var zero, v WildFirst
+	self := parent.child()
 	// bI holds the branch struct of the alternative at index I.
 	var b0 WildFirstAny
 	var b1 WildFirstA
@@ -4442,9 +4552,9 @@ func decodeWildFirst(r *xmltree.Reader, n *xmltree.StartElement) (WildFirst, boo
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
-				s, ok := decodeAnyfirstAny(r, n)
+				s, ok := decodeAnyfirstAny(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -4496,8 +4606,9 @@ func decodeWildFirst(r *xmltree.Reader, n *xmltree.StartElement) (WildFirst, boo
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero WildMid, for an element it does not
 // decide, its caller then reading r no further.
-func decodeWildMid(r *xmltree.Reader, n *xmltree.StartElement) (WildMid, bool) {
+func decodeWildMid(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (WildMid, bool) {
 	var zero, v WildMid
+	self := parent.child()
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
 	// particle is the index, in {particles} order, of the particle the last
@@ -4513,7 +4624,7 @@ func decodeWildMid(r *xmltree.Reader, n *xmltree.StartElement) (WildMid, bool) {
 			switch {
 			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "m"):
 				particle = 0
-				s, ok := decodeWildFirst(r, n)
+				s, ok := decodeWildFirst(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -4569,7 +4680,7 @@ func decodeAnymanyAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, b
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
-func decodeStrictanyAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool) {
+func decodeStrictanyAny(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
 	var zero AnyElement
 	switch [2]string{n.Name().Space(), n.Name().Local()} {
 	case [2]string{"urn:choices", "pickA"}:
@@ -4605,6 +4716,38 @@ func decodeStrictanyAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement,
 		v := rawElement(n)
 		v.Content.Text = string(content)
 		return v, true
+	case [2]string{"urn:choices", "nid"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		s, err := decodeNid(content)
+		if err != nil {
+			return zero, false
+		}
+		if !parent.bind(string(s)) {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:choices", "nids"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		s, err := decodeNids(content)
+		if err != nil {
+			return zero, false
+		}
+		for _, item := range s {
+			if !parent.bind(item) {
+				return zero, false
+			}
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
 	case [2]string{"urn:choices", "sh"}:
 		content, ok := leafContent(r, n)
 		if !ok {
@@ -4636,7 +4779,7 @@ func decodeStrictanyAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement,
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
-func decodeShadowAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool) {
+func decodeShadowAny(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
 	var zero AnyElement
 	switch [2]string{n.Name().Space(), n.Name().Local()} {
 	case [2]string{"urn:choices", "pickA"}:
@@ -4657,6 +4800,38 @@ func decodeShadowAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bo
 		}
 		if _, err := decodeNum(content); err != nil {
 			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:choices", "nid"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		s, err := decodeNid(content)
+		if err != nil {
+			return zero, false
+		}
+		if !parent.bind(string(s)) {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:choices", "nids"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		s, err := decodeNids(content)
+		if err != nil {
+			return zero, false
+		}
+		for _, item := range s {
+			if !parent.bind(item) {
+				return zero, false
+			}
 		}
 		v := rawElement(n)
 		v.Content.Text = string(content)
@@ -4696,7 +4871,7 @@ func decodeShadowAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bo
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
-func decodeUnshadowAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool) {
+func decodeUnshadowAny(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
 	var zero AnyElement
 	switch [2]string{n.Name().Space(), n.Name().Local()} {
 	case [2]string{"urn:choices", "pickA"}:
@@ -4717,6 +4892,38 @@ func decodeUnshadowAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, 
 		}
 		if _, err := decodeNum(content); err != nil {
 			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:choices", "nid"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		s, err := decodeNid(content)
+		if err != nil {
+			return zero, false
+		}
+		if !parent.bind(string(s)) {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:choices", "nids"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		s, err := decodeNids(content)
+		if err != nil {
+			return zero, false
+		}
+		for _, item := range s {
+			if !parent.bind(item) {
+				return zero, false
+			}
 		}
 		v := rawElement(n)
 		v.Content.Text = string(content)
@@ -4752,12 +4959,13 @@ func decodeUnshadowAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, 
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero WildOpen, for an element it
 // does not decide, its caller then reading r no further.
-func decodeWildOpen(r *xmltree.Reader, n *xmltree.StartElement) (WildOpen, bool) {
+func decodeWildOpen(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (WildOpen, bool) {
 	var zero, v WildOpen
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:choices", "id"}, [2]string{"urn:choices", "idr"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
 			return zero, false
 		case [2]string{"urn:choices", "mark"}:
 			if _, err := decodePickN([]byte(a.Value())); err != nil {
@@ -4768,6 +4976,22 @@ func decodeWildOpen(r *xmltree.Reader, n *xmltree.StartElement) (WildOpen, bool)
 			if _, err := decodeMatchedAnyAttribute([]byte(a.Value())); err != nil {
 				return zero, false
 			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:choices", "id"}:
+			s, err := decodeLinkedId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:choices", "idr"}:
+			s, err := decodeLinkedId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		case [2]string{"urn:choices", "fix"}:
 			if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -4797,9 +5021,9 @@ func decodeWildOpen(r *xmltree.Reader, n *xmltree.StartElement) (WildOpen, bool)
 			switch {
 			case depth == 1 && particle == -1 && admitted(n, "urn:choices", "a"):
 				particle = 0
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "cpx"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 1
-				s, ok := decodeAnyfirstAny(r, n)
+				s, ok := decodeAnyfirstAny(r, n, self)
 				if !ok {
 					return zero, false
 				}
@@ -5129,6 +5353,87 @@ func noContent(r *xmltree.Reader) bool {
 			return true
 		}
 	}
+}
+
+// idTable is the ID/IDREF table of one document (Structures §3.17.5.2 sic-id),
+// each value recorded as it is read.
+type idTable struct {
+	// elements is the ordinal of the last idElement child returned, 0 before
+	// the first.
+	elements int
+	// bound holds, by xs:ID value, the ordinal of the one element it binds.
+	bound map[string]int
+	// refs holds each xs:IDREF value.
+	refs []string
+}
+
+// idElement is one element of the document table is of: ordinal tells it from
+// each other, 0 being the document element's.
+type idElement struct {
+	table   *idTable
+	ordinal int
+}
+
+// child returns another element of e's document, one e holds.
+func (e idElement) child() idElement {
+	e.table.elements++
+	return idElement{table: e.table, ordinal: e.table.elements}
+}
+
+// bind records that the xs:ID value id binds e, false where it binds another
+// element already, which no value read later mends (cvc-id clause 2).
+func (e idElement) bind(id string) bool {
+	if bound, ok := e.table.bound[id]; ok {
+		return bound == e.ordinal
+	}
+	if e.table.bound == nil {
+		e.table.bound = make(map[string]int)
+	}
+	e.table.bound[id] = e.ordinal
+	return true
+}
+
+// refer records the xs:IDREF value idref, whichever element holds it.
+func (e idElement) refer(idref string) {
+	e.table.refs = append(e.table.refs, idref)
+}
+
+// resolved reports, once the document is read, whether each xs:IDREF value of
+// it is one an element is bound by (cvc-id clause 1).
+func (t *idTable) resolved() bool {
+	for _, ref := range t.refs {
+		if _, ok := t.bound[ref]; !ok {
+			return false
+		}
+	}
+	return true
+}
+
+// nextItem returns the first item of lexical, a list's lexical, and the bytes
+// after it: the run of bytes up to the first of XML 1.0's [3] S after any S
+// leading lexical, empty where nothing but S remains. A list's items are
+// separated at white space (Datatypes §2.4.1.2) after the list's whiteSpace
+// collapse (rf-whiteSpace, Datatypes §4.3.6), so the items nextItem finds are
+// those the collapsed lexical holds between its #x20s.
+func nextItem(lexical []byte) (item, rest []byte) {
+	start := 0
+	for start < len(lexical) && isWhiteSpace(lexical[start]) {
+		start++
+	}
+	end := start
+	for end < len(lexical) && !isWhiteSpace(lexical[end]) {
+		end++
+	}
+	return lexical[start:end], lexical[end:]
+}
+
+// countItems returns the number of items nextItem finds in lexical.
+func countItems(lexical []byte) int {
+	n := 0
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		n++
+	}
+	return n
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).
