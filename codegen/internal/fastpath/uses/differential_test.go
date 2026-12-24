@@ -193,10 +193,9 @@ func nestDocument(local, attrs, content string) string {
 // it fails under.
 func nestRows(local string) []documentRow {
 	return []documentRow{
-		// The document element's matches join idrefTest, as an emptyContent's:
-		// dropping matchedIDs from its closure identified leaves the first
-		// undecided, and dropping the matches from elementOnlyEntry's idrefTest
-		// decides the second.
+		// The document element's matches join the idTable, as an emptyContent's:
+		// wildcardCases recording no xs:ID match leaves the first undecided, and
+		// recording no xs:IDREF one decides the second.
 		{nestDocument(local, ` u:id="a" u:idr="a"`, `<c/>`), ""},
 		{nestDocument(local, ` u:idr="b"`, `<c/>`), "cvc-id"},
 		// A nested type's match of a fixed declaration (cvc-attribute clause
@@ -205,7 +204,7 @@ func nestRows(local string) []documentRow {
 		{nestDocument(local, ``, `<c u:fix=" 05"/>`), ""},
 		{nestDocument(local, ``, `<c u:fix="6"/>`), "cvc-attribute"},
 		// A nested type's xs:ENTITY match: refusing it at a nested type fails
-		// the first, and dropping its entityTest the second.
+		// the first, and dropping its entity test the second.
 		{entityDTD + nestDocument(local, ``, `<c u:ent="a"/>`), ""},
 		{entityDTD + nestDocument(local, ``, `<c u:ent="b"/>`), "cvc-attribute"},
 		// A nested type's xs:ID and xs:IDREF matches, whose bindings are the

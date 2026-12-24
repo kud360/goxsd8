@@ -118,7 +118,7 @@ var exactRows = []documentRow{
 }
 
 // entRows are ent's documents: the second, naming no unparsed entity
-// (cvc-simple-type clause 3), fails under simpleContent.store's entityTest
+// (cvc-simple-type clause 3), fails under simpleContent.store's identityTest
 // deleted.
 var entRows = []documentRow{
 	{``, `pic`, ""},
@@ -127,7 +127,7 @@ var entRows = []documentRow{
 
 // idsRows are ids' documents, an xs:ID id and an xs:IDREF to, each optional,
 // beside an xs:int value: the unequal and the unmatched to (cvc-id clause 1)
-// fail under simpleContentEntry's idrefTest deleted.
+// fail under fastFunc.finish rendering no test of the idTable.
 var idsRows = []documentRow{
 	{` id="a" to="a"`, `1`, ""},
 	{` id="a"`, `1`, ""},
@@ -154,9 +154,9 @@ var refsRows = []documentRow{
 	{` s:wid=" a " s:wref="a"`, `1`, ""},
 	{` id="a" s:wref=" a"`, `1`, ""},
 	{` to="a" s:wid="a"`, `1`, ""},
-	// Fails under simpleContentEntry passing idrefTest no wildcard.
+	// Fails under wildcardCases recording no xs:IDREF match.
 	{` id="a" s:wref="b"`, `1`, "cvc-id"},
-	// Fails under its passing no uses.
+	// Fails under useStore recording no xs:IDREF.
 	{` to="b" s:wid="a"`, `1`, "cvc-id"},
 	{` s:went="pic" s:wfix=" 05" z="1"`, `1`, ""},
 	{` s:went="nope"`, `1`, "cvc-attribute"},
@@ -213,7 +213,7 @@ var outerRows = []documentRow{
 	{``, a7 + `<t>2026-13-23</t>`, "cvc-complex-type"},
 	{``, a7 + `<p>1.50</p>`, ""},
 	{``, a7 + `<e>pic</e>`, ""},
-	// Fails under simpleContent.store's entityTest deleted.
+	// Fails under simpleContent.store's identityTest deleted.
 	{``, a7 + `<e>nope</e>`, "cvc-complex-type"},
 	{``, a7 + `<w o:a="1">5</w>`, ""},
 	{``, a7 + `<w z="1">5</w>`, "cvc-complex-type"},

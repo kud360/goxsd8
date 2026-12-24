@@ -817,14 +817,20 @@ func uniqueDecl(unique string) string {
 // xsd_gen.go: an xs:ENTITY root, and a list of xs:ENTITY, xs:ENTITIES among
 // them, tests its value, or each item, against the Reader rootContent
 // returns; an element-only type tests an xs:ENTITY child's or attribute's
-// value as it maps it; an xs:IDREF child or attribute is tested against each
-// xs:ID child and attribute by identified, in children and then uses order,
-// and against none, identified answering false, where the type has no xs:ID
-// leaf; and an xs:ID leaf beside no xs:IDREF one renders no test.
+// value as it maps it; a type with an xs:IDREF child or attribute records
+// each xs:ID and xs:IDREF value in an idTable as it maps it, tested once the
+// document is read; and an xs:ID leaf beside no xs:IDREF one renders none.
 func TestEmitFastIdentity(t *testing.T) {
 	const undecided = "return zero, errUndecided"
 	entity := "\t\tif !r.HasUnparsedEntity(s) {"
-	identified := "\tidentified := func(id string) bool {"
+	const (
+		table    = "\tself := idElement{table: &idTable{}}"
+		resolved = "\tif !self.table.resolved() {\n\t\t" + undecided
+		// bound and referred follow a child's end tag, and an attribute's
+		// the same two tabs deeper.
+		bound    = "\t\t\t\tif !self.bind(s) {\n\t\t\t\t\t" + undecided + "\n\t\t\t\t}\n\t\t\t\t"
+		referred = "\t\t\t\tself.refer(s)\n\t\t\t\t"
+	)
 	for _, tc := range []struct {
 		name, body, n   string
 		present, absent []string
@@ -832,41 +838,43 @@ func TestEmitFastIdentity(t *testing.T) {
 		{"ENTITY", `<xs:element name="s" type="xs:ENTITY"/>`, "S", []string{
 			"\tlexical, _, r, ok := rootContent(data, \"\", \"s\")",
 			"\tif !r.HasUnparsedEntity(string(v)) {",
-		}, []string{identified}},
+		}, []string{"idTable"}},
 		{"ENTITIES", `<xs:element name="l" type="xs:ENTITIES"/>`, "L", []string{
 			"\tlexical, _, r, ok := rootContent(data, \"\", \"l\")",
 			"\tfor _, item := range v {",
 			"\t\tif !r.HasUnparsedEntity(item) {",
-		}, []string{identified}},
+		}, []string{"idTable"}},
 		{"list of ENTITY", restrictList("xs:ENTITY", ""), "L", []string{
 			"\t\tif !r.HasUnparsedEntity(item) {",
-		}, []string{identified}},
+		}, []string{"idTable"}},
 		{"string", `<xs:element name="s" type="xs:NCName"/>`, "S", []string{
 			"\tlexical, _, _, ok := rootContent(data, \"\", \"s\")",
-		}, []string{"HasUnparsedEntity", identified}},
+		}, []string{"HasUnparsedEntity", "idTable"}},
 		{"child ENTITY", elementOnlyDecl("", `<xs:element name="i" type="xs:ENTITY" maxOccurs="unbounded"/>`, attribute), "O", []string{
 			"\t\t\t\tif !r.HasUnparsedEntity(s) {",
-		}, []string{identified, "\t\t\t\t\t\tif !r.HasUnparsedEntity(s) {"}},
+		}, []string{"idTable", "\t\t\t\t\t\tif !r.HasUnparsedEntity(s) {"}},
 		{"attribute ENTITY", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:ENTITY"/>`), "O", []string{
 			"\t\t\t\t\t\tif !r.HasUnparsedEntity(s) {",
-		}, []string{identified, "\n\t\t\t\tif !r.HasUnparsedEntity(s) {"}},
-		{"child ID", elementOnlyDecl("", `<xs:element name="i" type="xs:ID" maxOccurs="unbounded"/>`, attribute), "O", nil, []string{identified, entity}},
-		{"attribute ID", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:ID"/>`), "O", nil, []string{identified, entity}},
+		}, []string{"idTable", "\n\t\t\t\tif !r.HasUnparsedEntity(s) {"}},
+		{"child ID", elementOnlyDecl("", `<xs:element name="i" type="xs:ID" maxOccurs="unbounded"/>`, attribute), "O", nil, []string{"idTable", entity}},
+		{"attribute ID", elementOnlyDecl("", child, `<xs:attribute name="k" type="xs:ID"/>`), "O", nil, []string{"idTable", entity}},
 		{"child IDREF", elementOnlyDecl("", `<xs:element name="i" type="xs:IDREF" maxOccurs="unbounded"/>`, attribute), "O", []string{
-			identified,
-			"\t\treturn false",
-			"\tfor _, ref := range v.I {",
-			"\t\tif !identified(ref) {",
+			table, resolved,
+			referred + "v.I = append(v.I, s)",
 		}, []string{entity}},
 		{"IDs and IDREFs", elementOnlyDecl("",
 			`<xs:element name="a" type="xs:ID"/><xs:element name="b" type="xs:ID" minOccurs="0"/><xs:element name="c" type="xs:ID" maxOccurs="unbounded"/><xs:element name="d" type="xs:IDREF"/><xs:element name="e" type="xs:IDREF" minOccurs="0"/><xs:element name="f" type="xs:IDREF" minOccurs="0" maxOccurs="unbounded"/>`,
 			`<xs:attribute name="g" type="xs:ID" use="required"/><xs:attribute name="h" type="xs:ID"/><xs:attribute name="k" type="xs:IDREF"/>`), "O", []string{
-			identified,
-			"\t\treturn v.A == id ||\n\t\t\tv.B != nil && *v.B == id ||\n\t\t\tslices.Contains(v.C, id) ||\n\t\t\tv.G == id ||\n\t\t\tv.H != nil && *v.H == id",
-			"\tif !identified(v.D) {\n\t\t" + undecided,
-			"\tif v.E != nil && !identified(*v.E) {\n\t\t" + undecided,
-			"\tfor _, ref := range v.F {\n\t\tif !identified(ref) {\n\t\t\t" + undecided,
-			"\tif v.K != nil && !identified(*v.K) {\n\t\t" + undecided,
+			table, resolved,
+			bound + "v.A = s",
+			bound + "v.B = &s",
+			bound + "v.C = append(v.C, s)",
+			referred + "v.D = s",
+			referred + "v.E = &s",
+			referred + "v.F = append(v.F, s)",
+			"\t\t\t\t\t\tif !self.bind(s) {\n\t\t\t\t\t\t\t" + undecided + "\n\t\t\t\t\t\t}\n\t\t\t\t\t\tv.G = s",
+			"\t\t\t\t\t\tif !self.bind(s) {\n\t\t\t\t\t\t\t" + undecided + "\n\t\t\t\t\t\t}\n\t\t\t\t\t\tv.H = &s",
+			"\t\t\t\t\t\tself.refer(s)\n\t\t\t\t\t\tv.K = &s",
 		}, []string{entity}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

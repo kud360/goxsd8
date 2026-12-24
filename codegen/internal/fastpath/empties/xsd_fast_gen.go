@@ -123,6 +123,8 @@ func DecodeAttrs(data []byte) (Attrs, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeRef(data []byte) (Ref, error) {
 	var zero, v Ref
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -145,12 +147,16 @@ func DecodeRef(data []byte) (Ref, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.Id = &s
 					case [2]string{"", "to"}:
 						s, err := decodeRefId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.To = &s
 					case [2]string{"", "file"}:
 						s, err := decodeRefId([]byte(a.Value()))
@@ -175,11 +181,7 @@ func DecodeRef(data []byte) (Ref, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return v.Id != nil && *v.Id == id
-	}
-	if v.To != nil && !identified(*v.To) {
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -434,10 +436,8 @@ func DecodeDefined(data []byte) (Defined, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStrict(data []byte) (Strict, error) {
 	var zero, v Strict
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -488,14 +488,16 @@ func DecodeStrict(data []byte) (Strict, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "idr"}:
 						s, err := decodeRefId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "ent"}:
 						s, err := decodeRefId([]byte(a.Value()))
@@ -511,7 +513,9 @@ func DecodeStrict(data []byte) (Strict, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fix"}:
 						if _, err := decodeStrictAnyAttribute4([]byte(a.Value())); err != nil {
@@ -578,14 +582,16 @@ func DecodeStrict(data []byte) (Strict, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fidr"}:
 						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fown"}:
 						if _, err := decodeStrictAnyAttribute17([]byte(a.Value())); err != nil {
@@ -636,14 +642,8 @@ func DecodeStrict(data []byte) (Strict, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -655,10 +655,8 @@ func DecodeStrict(data []byte) (Strict, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLax(data []byte) (Lax, error) {
 	var zero, v Lax
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -709,14 +707,16 @@ func DecodeLax(data []byte) (Lax, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "idr"}:
 						s, err := decodeRefId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "ent"}:
 						s, err := decodeRefId([]byte(a.Value()))
@@ -732,7 +732,9 @@ func DecodeLax(data []byte) (Lax, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fix"}:
 						if _, err := decodeStrictAnyAttribute4([]byte(a.Value())); err != nil {
@@ -799,14 +801,16 @@ func DecodeLax(data []byte) (Lax, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fidr"}:
 						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fown"}:
 						if _, err := decodeStrictAnyAttribute17([]byte(a.Value())); err != nil {
@@ -848,7 +852,9 @@ func DecodeLax(data []byte) (Lax, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -866,14 +872,8 @@ func DecodeLax(data []byte) (Lax, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -885,8 +885,6 @@ func DecodeLax(data []byte) (Lax, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStrictOther(data []byte) (StrictOther, error) {
 	var zero, v StrictOther
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -913,11 +911,9 @@ func DecodeStrictOther(data []byte) (StrictOther, error) {
 						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:i", "id"}:
-						s, err := decodeRefId([]byte(a.Value()))
-						if err != nil {
+						if _, err := decodeRefId([]byte(a.Value())); err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					default:
 						if slices.Contains([]string{"", "urn:empties"}, a.Name().Space()) {
@@ -948,10 +944,8 @@ func DecodeStrictOther(data []byte) (StrictOther, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 	var zero, v LaxTarget
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -1007,14 +1001,16 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "idr"}:
 						s, err := decodeRefId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "ent"}:
 						s, err := decodeRefId([]byte(a.Value()))
@@ -1030,7 +1026,9 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fix"}:
 						if _, err := decodeStrictAnyAttribute4([]byte(a.Value())); err != nil {
@@ -1097,14 +1095,16 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fidr"}:
 						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fown"}:
 						if _, err := decodeStrictAnyAttribute17([]byte(a.Value())); err != nil {
@@ -1155,14 +1155,8 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -1174,10 +1168,8 @@ func DecodeLaxTarget(data []byte) (LaxTarget, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStrictRef(data []byte) (StrictRef, error) {
 	var zero, v StrictRef
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -1200,12 +1192,16 @@ func DecodeStrictRef(data []byte) (StrictRef, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.Myid = &s
 					case [2]string{"", "to"}:
 						s, err := decodeRefId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.To = &s
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
 					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}:
@@ -1245,14 +1241,16 @@ func DecodeStrictRef(data []byte) (StrictRef, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "idr"}:
 						s, err := decodeRefId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "ent"}:
 						s, err := decodeRefId([]byte(a.Value()))
@@ -1268,7 +1266,9 @@ func DecodeStrictRef(data []byte) (StrictRef, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fix"}:
 						if _, err := decodeStrictAnyAttribute4([]byte(a.Value())); err != nil {
@@ -1335,14 +1335,16 @@ func DecodeStrictRef(data []byte) (StrictRef, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fidr"}:
 						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fown"}:
 						if _, err := decodeStrictAnyAttribute17([]byte(a.Value())); err != nil {
@@ -1384,7 +1386,9 @@ func DecodeStrictRef(data []byte) (StrictRef, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -1402,18 +1406,8 @@ func DecodeStrictRef(data []byte) (StrictRef, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return v.Myid != nil && *v.Myid == id ||
-			slices.Contains(matchedIDs, id)
-	}
-	if v.To != nil && !identified(*v.To) {
+	if !self.table.resolved() {
 		return zero, errUndecided
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
 	}
 	return v, nil
 }
@@ -1425,10 +1419,8 @@ func DecodeStrictRef(data []byte) (StrictRef, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLaxRef(data []byte) (LaxRef, error) {
 	var zero, v LaxRef
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -1451,12 +1443,16 @@ func DecodeLaxRef(data []byte) (LaxRef, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.Myid = &s
 					case [2]string{"", "to"}:
 						s, err := decodeRefId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.To = &s
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
 					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:empties", "ints"}, [2]string{"urn:empties", "either"}, [2]string{"urn:empties", "qn"}, [2]string{"urn:empties", "fdtd"}, [2]string{"urn:empties", "fymd"}, [2]string{"urn:empties", "fpd"}:
@@ -1496,14 +1492,16 @@ func DecodeLaxRef(data []byte) (LaxRef, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "idr"}:
 						s, err := decodeRefId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "ent"}:
 						s, err := decodeRefId([]byte(a.Value()))
@@ -1519,7 +1517,9 @@ func DecodeLaxRef(data []byte) (LaxRef, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fix"}:
 						if _, err := decodeStrictAnyAttribute4([]byte(a.Value())); err != nil {
@@ -1586,14 +1586,16 @@ func DecodeLaxRef(data []byte) (LaxRef, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fidr"}:
 						s, err := decodeStrictAnyAttribute16([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:empties", "fown"}:
 						if _, err := decodeStrictAnyAttribute17([]byte(a.Value())); err != nil {
@@ -1635,7 +1637,9 @@ func DecodeLaxRef(data []byte) (LaxRef, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -1653,18 +1657,8 @@ func DecodeLaxRef(data []byte) (LaxRef, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return v.Myid != nil && *v.Myid == id ||
-			slices.Contains(matchedIDs, id)
-	}
-	if v.To != nil && !identified(*v.To) {
+	if !self.table.resolved() {
 		return zero, errUndecided
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
 	}
 	return v, nil
 }
@@ -3090,6 +3084,60 @@ func admitted(e *xmltree.StartElement, space, local string, uses ...[2]string) b
 // doc states under "The Emitter seam".
 func pointTo[T any](p **T, s T) {
 	*p = &s
+}
+
+// idTable is the ID/IDREF table of one document (Structures §3.17.5.2 sic-id),
+// each value recorded as it is read.
+type idTable struct {
+	// elements is the ordinal of the last idElement child returned, 0 before
+	// the first.
+	elements int
+	// bound holds, by xs:ID value, the ordinal of the one element it binds.
+	bound map[string]int
+	// refs holds each xs:IDREF value.
+	refs []string
+}
+
+// idElement is one element of the document table is of: ordinal tells it from
+// each other, 0 being the document element's.
+type idElement struct {
+	table   *idTable
+	ordinal int
+}
+
+// child returns another element of e's document, one e holds.
+func (e idElement) child() idElement {
+	e.table.elements++
+	return idElement{table: e.table, ordinal: e.table.elements}
+}
+
+// bind records that the xs:ID value id binds e, false where it binds another
+// element already, which no value read later mends (cvc-id clause 2).
+func (e idElement) bind(id string) bool {
+	if bound, ok := e.table.bound[id]; ok {
+		return bound == e.ordinal
+	}
+	if e.table.bound == nil {
+		e.table.bound = make(map[string]int)
+	}
+	e.table.bound[id] = e.ordinal
+	return true
+}
+
+// refer records the xs:IDREF value idref, whichever element holds it.
+func (e idElement) refer(idref string) {
+	e.table.refs = append(e.table.refs, idref)
+}
+
+// resolved reports, once the document is read, whether each xs:IDREF value of
+// it is one an element is bound by (cvc-id clause 1).
+func (t *idTable) resolved() bool {
+	for _, ref := range t.refs {
+		if _, ok := t.bound[ref]; !ok {
+			return false
+		}
+	}
+	return true
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).

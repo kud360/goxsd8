@@ -307,6 +307,8 @@ func DecodeLinked(data []byte) (Linked, error) {
 	var zero, v Linked
 	// bI holds the branch struct of the alternative at index I.
 	var b0 LinkedChoiceA
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -333,12 +335,16 @@ func DecodeLinked(data []byte) (Linked, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.Id = &s
 					case [2]string{"", "to"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.To = &s
 					}
 				}
@@ -378,11 +384,7 @@ func DecodeLinked(data []byte) (Linked, error) {
 	case 0:
 		v.Choice = b0
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return v.Id != nil && *v.Id == id
-	}
-	if v.To != nil && !identified(*v.To) {
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -1078,10 +1080,8 @@ func DecodeMatched(data []byte) (Matched, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 MatchedChoiceA
 	var b1 MatchedChoiceB
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1127,14 +1127,16 @@ func DecodeMatched(data []byte) (Matched, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "idr"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "fix"}:
 						if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -1191,14 +1193,8 @@ func DecodeMatched(data []byte) (Matched, error) {
 	case 1:
 		v.Choice = b1
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -1213,10 +1209,8 @@ func DecodeOptw(data []byte) (Optw, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 OptwChoiceA
 	var b1 OptwChoiceB
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1262,14 +1256,16 @@ func DecodeOptw(data []byte) (Optw, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "idr"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "fix"}:
 						if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -1323,14 +1319,8 @@ func DecodeOptw(data []byte) (Optw, error) {
 	case 1:
 		v.Choice = b1
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -1345,10 +1335,8 @@ func DecodeManyw(data []byte) (Manyw, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 ManywChoiceA
 	var b1 ManywChoiceB
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1394,14 +1382,16 @@ func DecodeManyw(data []byte) (Manyw, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "idr"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "fix"}:
 						if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -1467,14 +1457,8 @@ func DecodeManyw(data []byte) (Manyw, error) {
 	case 1:
 		v.Choice = append(v.Choice, b1)
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -3235,10 +3219,8 @@ func DecodeLaxboth(data []byte) (Laxboth, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 WildOpenChoiceA
 	var b1 WildOpenChoiceAny
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -3278,14 +3260,16 @@ func DecodeLaxboth(data []byte) (Laxboth, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "idr"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "fix"}:
 						if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -3342,14 +3326,8 @@ func DecodeLaxboth(data []byte) (Laxboth, error) {
 	case 1:
 		v.Choice = b1
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -3364,10 +3342,8 @@ func DecodeSkipboth(data []byte) (Skipboth, error) {
 	// bI holds the branch struct of the alternative at index I.
 	var b0 SkipbothChoiceA
 	var b1 SkipbothChoiceAny
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -3407,14 +3383,16 @@ func DecodeSkipboth(data []byte) (Skipboth, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "idr"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "fix"}:
 						if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -3471,14 +3449,8 @@ func DecodeSkipboth(data []byte) (Skipboth, error) {
 	case 1:
 		v.Choice = b1
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -3541,10 +3513,8 @@ func DecodeNestboth(data []byte) (Nestboth, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeChained(data []byte) (Chained, error) {
 	var zero, v Chained
-	// matchedIDs holds the value of each xs:ID attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds the value of each xs:IDREF attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -3575,12 +3545,16 @@ func DecodeChained(data []byte) (Chained, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.Id = &s
 					case [2]string{"", "to"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.To = &s
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
 					case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
@@ -3600,14 +3574,16 @@ func DecodeChained(data []byte) (Chained, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "idr"}:
 						s, err := decodeLinkedId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:choices", "fix"}:
 						if _, err := decodeMatchedAnyAttribute2([]byte(a.Value())); err != nil {
@@ -3659,18 +3635,8 @@ func DecodeChained(data []byte) (Chained, error) {
 	if particle < 0 || least > 2 {
 		return zero, errUndecided
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return v.Id != nil && *v.Id == id ||
-			slices.Contains(matchedIDs, id)
-	}
-	if v.To != nil && !identified(*v.To) {
+	if !self.table.resolved() {
 		return zero, errUndecided
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
 	}
 	return v, nil
 }
@@ -5129,6 +5095,60 @@ func noContent(r *xmltree.Reader) bool {
 			return true
 		}
 	}
+}
+
+// idTable is the ID/IDREF table of one document (Structures §3.17.5.2 sic-id),
+// each value recorded as it is read.
+type idTable struct {
+	// elements is the ordinal of the last idElement child returned, 0 before
+	// the first.
+	elements int
+	// bound holds, by xs:ID value, the ordinal of the one element it binds.
+	bound map[string]int
+	// refs holds each xs:IDREF value.
+	refs []string
+}
+
+// idElement is one element of the document table is of: ordinal tells it from
+// each other, 0 being the document element's.
+type idElement struct {
+	table   *idTable
+	ordinal int
+}
+
+// child returns another element of e's document, one e holds.
+func (e idElement) child() idElement {
+	e.table.elements++
+	return idElement{table: e.table, ordinal: e.table.elements}
+}
+
+// bind records that the xs:ID value id binds e, false where it binds another
+// element already, which no value read later mends (cvc-id clause 2).
+func (e idElement) bind(id string) bool {
+	if bound, ok := e.table.bound[id]; ok {
+		return bound == e.ordinal
+	}
+	if e.table.bound == nil {
+		e.table.bound = make(map[string]int)
+	}
+	e.table.bound[id] = e.ordinal
+	return true
+}
+
+// refer records the xs:IDREF value idref, whichever element holds it.
+func (e idElement) refer(idref string) {
+	e.table.refs = append(e.table.refs, idref)
+}
+
+// resolved reports, once the document is read, whether each xs:IDREF value of
+// it is one an element is bound by (cvc-id clause 1).
+func (t *idTable) resolved() bool {
+	for _, ref := range t.refs {
+		if _, ok := t.bound[ref]; !ok {
+			return false
+		}
+	}
+	return true
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).

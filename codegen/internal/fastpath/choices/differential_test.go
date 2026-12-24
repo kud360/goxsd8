@@ -319,8 +319,8 @@ var matchedRows = []contentRow{
 	{` k="5" x="1"`, ""},
 	{` k="x"`, "cvc-attribute"},
 	// An xs:IDREF match of an xs:ID one, and of none (cvc-id clause 1):
-	// dropping matchedIDs from the closure identified leaves the first
-	// undecided, and dropping the test of matchedIDREFs decides the second.
+	// wildcardCases recording no xs:ID match leaves the first undecided, and
+	// recording no xs:IDREF one decides the second.
 	{` c:id="a" c:idr="a" xmlns:c="urn:choices"`, ""},
 	{` c:idr="b" xmlns:c="urn:choices"`, "cvc-id"},
 }
@@ -630,9 +630,9 @@ var laxbothRows = []contentRow{
 	{` c:id="a" c:idr="a"><num>1</num>`, ""},
 	{` c:id="a" c:idr=" a" c:fix=" 05"><b k="1">t</b>`, ""},
 	{` c:id="a"><a>1</a>`, ""},
-	// cvc-id clause 1 and cvc-attribute clause 4 under such a child: passing
-	// choiceEntry's idrefTest no wildcard decides the first, and dropping the
-	// comparison from fixedChain the second.
+	// cvc-id clause 1 and cvc-attribute clause 4 under such a child:
+	// wildcardCases recording no xs:IDREF match decides the first, and dropping
+	// the comparison from fixedChain the second.
 	{` c:idr="b"><num>1</num>`, "cvc-id"},
 	{` c:fix="6"><b/>`, "cvc-attribute"},
 	// An ID on the raw child too, two elements bound by one (cvc-id clause 2):
@@ -671,8 +671,8 @@ var nestbothHeld = []string{`><m c:id="a"><b/></m>`}
 
 // chainedRows are the attributes of the documents of chained: its uses id, of
 // xs:ID, and to, of xs:IDREF, and c:id and c:idr, declared matches of its
-// {attribute wildcard} of the same types. Dropping flattenedEntry's idrefTest
-// decides each rejected row.
+// {attribute wildcard} of the same types. fastFunc.finish rendering no test of
+// the idTable decides each rejected row.
 var chainedRows = []contentRow{
 	{` id="x" to="x"`, ""},
 	{` to="x" c:id="x" xmlns:c="urn:choices"`, ""},

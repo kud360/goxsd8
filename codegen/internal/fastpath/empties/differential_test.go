@@ -133,11 +133,11 @@ var refRows = []documentRow{
 	{refTag + `/>`, ""},
 	{refTag + ` id="a" to="a"/>`, ""},
 	{entityDTD + refTag + ` file="a"/>`, ""},
-	// An IDREF no ID matches (cvc-id clause 1): dropping idrefTest decides
-	// it.
+	// An IDREF no ID matches (cvc-id clause 1): useStore recording no xs:IDREF
+	// decides it.
 	{refTag + ` id="a" to="b"/>`, "cvc-id"},
 	// A name the DTD declares no unparsed entity for (cvc-simple-type clause
-	// 3, under cvc-attribute): dropping entityTest decides it.
+	// 3, under cvc-attribute): dropping identityTest's entity test decides it.
 	{entityDTD + refTag + ` file="b"/>`, "cvc-attribute"},
 }
 
@@ -246,7 +246,7 @@ var definedRows = []documentRow{
 const definedValid, definedInvalid = 1, 1
 
 // The mutations of codegen's attributeWildcardOf, attributeMatchOf,
-// fixedChain, withEnumeration, wildcardCases and idrefTest the guard rows below
+// fixedChain, withEnumeration, wildcardCases and useStore the guard rows below
 // name, each by its word: "held" holds a match's mapped value, what its
 // function returns, in place of the raw value; "refused" refuses every declared
 // match; "unchecked" drops a match's value check, holding it unchecked; "base"
@@ -256,10 +256,10 @@ const definedValid, definedInvalid = 1, 1
 // declared match by AllowsNamespace alone; "constrained" refuses a declaration
 // with any {value constraint}; "defaulted" holds a default declaration's
 // default in place of the value; "claimed" refuses a match whose type is of a
-// datatype struct the walk claimed no name for; "idless" and "refless" join no
-// xs:ID match, and no xs:IDREF match, to idrefTest; "raw" joins the raw value
-// of each in place of the mapped one; "unparsed" drops an xs:ENTITY match's
-// entityTest; "unfixed" drops the stage of a fixed {value constraint};
+// datatype struct the walk claimed no name for; "idless" and "refless" record
+// no xs:ID match, and no xs:IDREF match, in the idTable; "raw" records the raw
+// value of each in place of the mapped one; "unparsed" drops an xs:ENTITY
+// match's test; "unfixed" drops the stage of a fixed {value constraint};
 // "lexical" compares the raw value with the constraint's lexical in its place;
 // "collapsed" collapses both sides whatever the type's whiteSpace; and "bare"
 // gives the chain that stage alone, as enumerationChain does, without the
@@ -506,14 +506,14 @@ const laxTargetValid, laxTargetInvalid = 1, 1
 // xs:IDREF beside an {attribute wildcard} of any, strict or lax.
 func idUseRows(tag string) []documentRow {
 	return []documentRow{
-		// A match's IDREF and a use's ID: testing the match's against the
-		// matches' alone fails it.
+		// A match's IDREF and a use's ID: useStore recording no xs:ID where
+		// there is a wildcard fails it.
 		{tag + ` myid="a" e:idr="a"/>`, ""},
 		// A use's IDREF and a match's ID: fails under idless.
 		{tag + ` to="a" e:id="a"/>`, ""},
 		// Fails under refless.
 		{tag + ` myid="a" e:idr="b"/>`, "cvc-id"},
-		// Dropping the uses from idrefTest where there is a wildcard decides it.
+		// useStore recording no xs:IDREF where there is a wildcard decides it.
 		{tag + ` to="b" e:id="a"/>`, "cvc-id"},
 	}
 }
