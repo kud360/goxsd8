@@ -4,6 +4,7 @@ import (
 	"errors"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kud360/goxsd8/builtin/strict"
@@ -32,11 +33,21 @@ type contentRow struct {
 	content, codec string
 }
 
+// bindings are the namespace declarations of each document element: the
+// default namespace and the prefix a bound to urn:anytypes, and the prefixes
+// xsi and xs.
+const bindings = ` xmlns="urn:anytypes" xmlns:a="urn:anytypes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xs="http://www.w3.org/2001/XMLSchema"`
+
 // document is the document whose element, local in urn:anytypes, holds
-// content, binding the default namespace and the prefix a to urn:anytypes
-// and the prefixes xsi and xs.
+// content under bindings.
 func document(local, content string) []byte {
-	return []byte(`<` + local + ` xmlns="urn:anytypes" xmlns:a="urn:anytypes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xs="http://www.w3.org/2001/XMLSchema">` + content + `</` + local + `>`)
+	return []byte(`<` + local + bindings + `>` + content + `</` + local + `>`)
+}
+
+// numRows are num's contents, of xs:int.
+var numRows = []contentRow{
+	{`1`, ""},
+	{`x`, "cvc-type"},
 }
 
 // seqRows are seq's contents, one untyped e.
@@ -214,8 +225,9 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []content
 	}}
 }
 
-// entries are the eight entries, in anytypes.xsd's order.
+// entries are the entries but rootEntries', in anytypes.xsd's order.
 var entries = []entry{
+	entryOf("num", DecodeNum, numRows, 1, 1),
 	entryOf("seq", DecodeSeq, seqRows, 10, 13, seqHeld...),
 	entryOf("shapes", DecodeShapes, shapesRows, 4, 4),
 	entryOf("once", DecodeOnce, onceRows, 1, 2),
@@ -224,6 +236,91 @@ var entries = []entry{
 	entryOf("pick", DecodePick, pickRows, 4, 4),
 	entryOf("doc", DecodeDoc, docRows, 2, 4),
 	entryOf("nest", DecodeNest, nestRows, 3, 4),
+}
+
+// rootEntries are the entries of the document elements of xs:anyType itself, of
+// no type and of type="xs:anyType", whose documents are rootRows'.
+var rootEntries = []entry{
+	entryOf("top", DecodeTop, nil, 0, 0),
+	entryOf("typed", DecodeTyped, nil, 0, 0),
+}
+
+// rootRow is one document TestDecodeRoot compares each of rootEntries and
+// codec.Decode on, its document element written r, codec.Decode's outcome on
+// it, as contentRow's, and whether the entry decides it.
+type rootRow struct {
+	doc, codec string
+	decided    bool
+}
+
+// document is the document r's doc writes, its document element named local in
+// place of r, under bindings but for x:r's.
+func (r rootRow) document(local string) []byte {
+	return []byte(strings.NewReplacer("<r", "<"+local+bindings, "<x:r", "<x:"+local, "</r>", "</"+local+">", "<!DOCTYPE r", "<!DOCTYPE "+local, "<!ATTLIST r", "<!ATTLIST "+local).Replace(r.doc))
+}
+
+// rootRows are the documents of a document element of xs:anyType itself. The
+// rows ahead of the first comment name no mutation; the DOCTYPE of the third
+// defaults an attribute, which neither side reads (#2073). Each comment names
+// the mutation of codegen's anyTypeEntry, or of the rawContent it calls, under
+// which each row between it and the next comment fails.
+var rootRows = []rootRow{
+	{`<r/>`, "", true},
+	{`<r><typed><q/></typed></r>`, "", true},
+	{`<!DOCTYPE r [<!ATTLIST r a:n CDATA "x">]><r/>`, "", true},
+	{`<r>`, "xml-wf", false},
+	// A comment, a processing instruction or white space outside the document
+	// element undecided.
+	{"<?p x?><!--c-->\n<r/>\n<!--d--><?p y?>\n", "", true},
+	// White-space character data dropped.
+	{`<r> </r>`, "", true},
+	// An attribute, or a child's Tail, dropped.
+	{`<r q="1">t<c/>u</r>`, "", true},
+	// An attribute dropped.
+	{`<r xsi:schemaLocation="urn:a a.xsd"/>`, "", true},
+	{`<r xsi:noNamespaceSchemaLocation="a.xsd"/>`, "", true},
+	// No test of a child's expanded name. The first is valid, its decline
+	// conservative.
+	{`<r><num>1</num></r>`, "", false},
+	{`<r><num>x</num></r>`, "cvc-type", false},
+	// No test of an attribute's expanded name, the first as above.
+	{`<r a:n="1"/>`, "", false},
+	{`<r a:n="x"/>`, "cvc-attribute", false},
+	// No test of the document element's attributes in the XML Schema Instance
+	// namespace.
+	{`<r xsi:type="xs:anyType"/>`, "decline", false},
+	{`<r xsi:type="xs:int">1</r>`, "decline", false},
+	{`<r xsi:type="xs:int">x</r>`, "cvc-type", false},
+	{`<r xsi:nil="false"/>`, "cvc-elt", false},
+	{`<r xsi:nil="true"/>`, "cvc-elt", false},
+	// A return as soon as rawContent answers, the rest of the document
+	// unread.
+	{`<r/><r/>`, "xml-wf", false},
+	{`<r/>x`, "xml-wf", false},
+	{`<r/><`, "xml-wf", false},
+	// A fault of the Reader taken for the end of the document.
+	{``, "xml-wf", false},
+	// No test of the document element's expanded name; the first fails under
+	// one of the namespace name alone, the second under one of the local name
+	// alone.
+	{`<zz xmlns="urn:anytypes"/>`, "cvc-assess-elt", false},
+	{`<x:r xmlns:x="urn:x"/>`, "cvc-assess-elt", false},
+}
+
+// TestDecodeRoot holds each of rootEntries to codec.Decode on strict's backend
+// over rootRows: codec.Decode's outcome is the row's, and the entry decides
+// the document, to codec.Decode's value, exactly where the row says so.
+func TestDecodeRoot(t *testing.T) {
+	schema := parseSchema(t)
+	for _, e := range rootEntries {
+		for _, row := range rootRows {
+			doc := row.document(e.local)
+			isDecided, outcome := e.check(t, schema, doc)
+			if outcome != row.codec || isDecided != row.decided {
+				t.Errorf("%q: codec.Decode's outcome is %q and %s's entry decides it %t, the row says %q and %t", doc, outcome, e.local, isDecided, row.codec, row.decided)
+			}
+		}
+	}
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
@@ -271,9 +368,10 @@ func TestDecode(t *testing.T) {
 	}
 }
 
-// FuzzDecode runs every entry's check on fuzzed documents from every entry's
-// rows and held contents; an entry leaves a document of another root
-// undecided, which checkEntry accepts.
+// FuzzDecode runs every entry's check, rootEntries' among them, on fuzzed
+// documents from every entry's rows and held contents and from rootRows; an
+// entry leaves a document of another root undecided, which checkEntry
+// accepts.
 func FuzzDecode(f *testing.F) {
 	for _, e := range entries {
 		for _, row := range e.rows {
@@ -283,9 +381,14 @@ func FuzzDecode(f *testing.F) {
 			f.Add(document(e.local, content))
 		}
 	}
+	for _, e := range rootEntries {
+		for _, row := range rootRows {
+			f.Add(row.document(e.local))
+		}
+	}
 	schema := parseSchema(f)
 	f.Fuzz(func(t *testing.T, doc []byte) {
-		for _, e := range entries {
+		for _, e := range slices.Concat(entries, rootEntries) {
 			e.check(t, schema, doc)
 		}
 	})

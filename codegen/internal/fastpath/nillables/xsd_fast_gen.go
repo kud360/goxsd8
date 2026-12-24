@@ -4129,6 +4129,66 @@ func DecodeFlats(data []byte) (Flats, error) {
 	return v, nil
 }
 
+// DecodeHead is generated from element {urn:nillables}head declared at nillables.xsd:381:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeHead(data []byte) (Head, error) {
+	var zero, v Head
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:nillables" && n.Name().Local() == "head") {
+				return zero, errUndecided
+			}
+			c, ok := rawContent(r, n)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = Head(c)
+		}
+	}
+}
+
+// DecodeMember is generated from element {urn:nillables}member declared at nillables.xsd:382:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMember(data []byte) (Member, error) {
+	var zero, v Member
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			return v, nil
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			if !(n.Name().Space() == "urn:nillables" && n.Name().Local() == "member") {
+				return zero, errUndecided
+			}
+			c, ok := rawContent(r, n)
+			if !ok {
+				return zero, errUndecided
+			}
+			v = Member(c)
+		}
+	}
+}
+
 // DecodeSum is generated from element {urn:nillables}sum declared at nillables.xsd:383:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
