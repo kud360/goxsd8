@@ -1051,11 +1051,14 @@ func usesFunctions(uses []attributeUse) []function {
 // simpleRoot is the content of a document element whose governing type is a simple
 // type of {variety} other than list and union, or of a wildcard's child matching a
 // declaration of that type: character content, which decodeN, whose doc comment is
-// header, maps through the leaf and stages atomicLeaf gives the type, N the type the
-// walk named for the declaration.
+// header, maps through the leaf and stages constrainedLeaf gives the type, N the type
+// the walk named for the declaration.
 type simpleRoot struct {
 	header string
 	leafStages
+	// whenEmpty is what constrainedLeaf gives the declaration, "" of a
+	// wildcard's match, whose declaration has no {value constraint}.
+	whenEmpty string
 }
 
 func (simpleRoot) isEntryContent() {}
@@ -1081,11 +1084,11 @@ func (c simpleRoot) reached(f fastFunc) []function {
 // where the package doc's "# The Emitter seam" gives f, whose content is c,
 // an AppendN but for the name xsd_gen.go may declare: appendable admits the
 // leaf, it carries an append function, which a leaf of target string, written
-// as itself, never does, and f's declaration has a namespace name and is not
-// nillable.
+// as itself, never does, and f's declaration has a namespace name, is not
+// nillable and has a whenEmpty of "".
 func (f fastFunc) rootAppends(c simpleRoot) ([]appendTest, bool) {
 	stages, ok := appendable(c.leafStages)
-	return stages, ok && f.nillable == nil && c.leaf.appends != nil && f.element.Space != ""
+	return stages, ok && c.whenEmpty == "" && f.nillable == nil && c.leaf.appends != nil && f.element.Space != ""
 }
 
 // listRoot is the content of a document element whose governing type is a
@@ -1107,6 +1110,9 @@ type listRoot struct {
 	// translated by regex.Translate, as the branches of one; nil where the
 	// type has none. Only listRootOf constructs one.
 	patterns []*regexp.Regexp
+	// whenEmpty is what whenEmptyOf gives the declaration, "" of a wildcard's
+	// match, whose declaration has no {value constraint}.
+	whenEmpty string
 }
 
 func (listRoot) isEntryContent() {}
@@ -1131,6 +1137,8 @@ func (c listRoot) reached(fastFunc) []function {
 type unionRoot struct {
 	header string
 	unionLeaf
+	// whenEmpty is what unionWhenEmpty gives the declaration.
+	whenEmpty string
 }
 
 // unionLeaf is how a decode function maps the character content of an
@@ -1847,7 +1855,8 @@ func (p particle) assignSealed(recv, value string) string {
 }
 
 // leafChild is a particle whose element declaration's governing type is a leaf
-// type: the leaf and stages that map its character content, and goType, the Go
+// type: the leaf and stages that map its character content, whenEmpty,
+// constrainedLeaf's for that declaration as those are, and goType, the Go
 // type each value its field holds is of: fieldType's for an inline declaration,
 // and the type the walk emitted for the top-level declaration an <element ref>
 // particle names (§3.3.2.4 ref.elt.global) or a sumChild's member is. Only
@@ -1855,7 +1864,8 @@ func (p particle) assignSealed(recv, value string) string {
 type leafChild struct {
 	particle
 	leafStages
-	goType string
+	whenEmpty string
+	goType    string
 	// converted reports whether goType is another type than fieldType's, one
 	// a decode function converts each mapped value to.
 	converted bool
@@ -1943,13 +1953,15 @@ func (c anyTypeChild) assign(recv, anyType string) string {
 
 // unionChild is a particle whose element declaration, an inline one, has a
 // governing type of {variety} union (Datatypes §2.4.1.3): the unionLeaf that
-// maps its character content, each value its field holds being of the
-// union's sealed interface, iface, held bare where the particle is optional
-// and not repeated, as goshape.ParticleShape gives a sealed interface's field,
-// nil then meaning absent. Only unionChildOf constructs one.
+// maps its character content, whenEmpty, unionWhenEmpty's for that declaration,
+// each value its field holds being of the union's sealed interface, iface, held
+// bare where the particle is optional and not repeated, as
+// goshape.ParticleShape gives a sealed interface's field, nil then meaning
+// absent. Only unionChildOf constructs one.
 type unionChild struct {
 	particle
 	unionLeaf
+	whenEmpty string
 }
 
 func (unionChild) isContentParticle() {}
@@ -2237,9 +2249,9 @@ func (c nillableChild) source(fn string, uses, matches []string, attribute strin
 	var read string
 	switch content := c.content.(type) {
 	case leafChild:
-		read = characters + "\ts, err := " + content.leaf.call(fn, "content", "n.LookupPrefix") + "\n\tif err != nil {\n\t\treturn zero, false\n\t}\n" + entityTest(content.leafStages, "s", nestedUndecided, 1)
+		read = characters + whenEmptySource(content.whenEmpty, "content", 1) + "\ts, err := " + content.leaf.call(fn, "content", "n.LookupPrefix") + "\n\tif err != nil {\n\t\treturn zero, false\n\t}\n" + entityTest(content.leafStages, "s", nestedUndecided, 1)
 	case unionChild:
-		read = characters + "\ts, err := " + fn + "(content)\n\tif err != nil {\n\t\treturn zero, false\n\t}\n"
+		read = characters + whenEmptySource(content.whenEmpty, "content", 1) + "\ts, err := " + fn + "(content)\n\tif err != nil {\n\t\treturn zero, false\n\t}\n"
 	case nestedChild:
 		read = "\ts, ok := " + fn + "(r, n)\n\tif !ok {\n\t\treturn zero, false\n\t}\n"
 	}
@@ -2339,9 +2351,10 @@ func (nestedEmpty) isNestedVariety()                        {}
 // simpleContent is what a simpleContentRoot and a nestedSimple share, the
 // content of an element whose governing type is a complex type of simple
 // content ({variety} simple, §3.4.1, §3.4.2.2 dcl.ctd.ctsc) in the shape the
-// package doc's "# The Emitter seam" admits: the leaf and stages atomicLeaf
-// gives its {simple type definition}, which map the element's character content
-// (cvc-complex-type clause 1.2); field, the value field, the first of the
+// package doc's "# The Emitter seam" admits: the leaf and stages
+// constrainedLeaf gives its {simple type definition}, which map the element's
+// character content (cvc-complex-type clause 1.2), and whenEmpty, each by the
+// element's declaration; field, the value field, the first of the
 // struct the walk emitted for the type, as the walk named it; uses, the type's
 // {attribute uses} in that order, nil where it has none; and wildcard, its
 // {attribute wildcard}, nil where it has none. It is no entryContent and no
@@ -2349,9 +2362,10 @@ func (nestedEmpty) isNestedVariety()                        {}
 // simpleContentOf constructs one.
 type simpleContent struct {
 	leafStages
-	field    string
-	uses     []attributeUse
-	wildcard *attributeWildcard
+	whenEmpty string
+	field     string
+	uses      []attributeUse
+	wildcard  *attributeWildcard
 }
 
 // elementSite returns the elementSite of an element of c's type that p admits:
@@ -2366,12 +2380,13 @@ func (c simpleContent) elementSite(p particle) elementSite {
 // maps the variable content to, content holding the element's character
 // content, whole, lookup being the bindings in scope at that element: a
 // content fn rejects, or, of role entityIdentity, one entityTest refuses,
-// returns undecided. No white space of content is tested or dropped ahead of
-// fn, whose whiteSpace stage is the {simple type definition}'s
-// (cvc-simple-type clause 1).
+// returns undecided. An empty content is first c's whenEmpty, by
+// whenEmptySource. No white space of content is tested or dropped ahead of fn,
+// whose whiteSpace stage is the {simple type definition}'s (cvc-simple-type
+// clause 1).
 func (c simpleContent) store(fn, lookup, undecided string, indent int) string {
 	tabs := strings.Repeat("\t", indent)
-	return fmt.Sprintf("%[1]ss, err := %[2]s\n%[1]sif err != nil {\n%[1]s\treturn %[3]s\n%[1]s}\n%[4]s%[1]sv.%[5]s = s\n", tabs, c.leaf.call(fn, "content", lookup), undecided, entityTest(c.leafStages, "s", undecided, indent), c.field)
+	return whenEmptySource(c.whenEmpty, "content", indent) + fmt.Sprintf("%[1]ss, err := %[2]s\n%[1]sif err != nil {\n%[1]s\treturn %[3]s\n%[1]s}\n%[4]s%[1]sv.%[5]s = s\n", tabs, c.leaf.call(fn, "content", lookup), undecided, entityTest(c.leafStages, "s", undecided, indent), c.field)
 }
 
 // simpleContentRoot is the content of a document element whose governing type
@@ -4972,7 +4987,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		switch c := f.content.(type) {
 		case simpleRoot:
 			if entry {
-				decodes.WriteString(f.rootEntry(c.leaf.scoped(), c.leaf.call("decode"+f.name, "lexical", "root.LookupPrefix"), entityTest(c.leafStages, "string(v)", entryUndecided, 1)))
+				decodes.WriteString(f.rootEntry(c.whenEmpty, c.leaf.scoped(), c.leaf.call("decode"+f.name, "lexical", "root.LookupPrefix"), entityTest(c.leafStages, "string(v)", entryUndecided, 1)))
 				roots = true
 			}
 			decodeAtomic(c, f.name)
@@ -4988,13 +5003,13 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 				if entity != "" {
 					entity = "\tfor _, item := range v {\n" + entity + "\t}\n"
 				}
-				decodes.WriteString(f.rootEntry(c.item.leaf.scoped(), c.item.leaf.call("decode"+f.name, "lexical", "root.LookupPrefix"), entity))
+				decodes.WriteString(f.rootEntry(c.whenEmpty, c.item.leaf.scoped(), c.item.leaf.call("decode"+f.name, "lexical", "root.LookupPrefix"), entity))
 				roots = true
 			}
 			decodeList(c, f.name)
 		case unionRoot:
 			if entry {
-				decodes.WriteString(f.rootEntry(false, "decode"+f.name+"(lexical)", ""))
+				decodes.WriteString(f.rootEntry(c.whenEmpty, false, "decode"+f.name+"(lexical)", ""))
 				roots = true
 			}
 			decodeUnion(c, f.name)
@@ -5125,15 +5140,16 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 
 // rootEntry renders the DecodeN of a simpleRoot, a listRoot or a unionRoot:
 // rootContent's document stage, binding root, the document element's start
-// tag, where scoped holds or f is nillable, then call, decodeN's call on
-// lexical, which passes root.LookupPrefix where scoped holds, then, where
-// entity is not empty, entity, the statements testing v, decodeN's value,
-// against r, rootContent's Reader, as entityTest renders them; any of them
-// failing being errUndecided with the result's zero value. Where f is
-// nillable, rootContent passes over xsi:nil, a document element isNilled
-// answers is nilled is the Nilled arm, and undecided where it holds a
-// character (cvc-elt clause 3.2.3.1), and v is returned in the Content arm.
-func (f fastFunc) rootEntry(scoped bool, call, entity string) string {
+// tag, where scoped holds or f is nillable, then whenEmptySource's statement of
+// whenEmpty on lexical, the root's, then call, decodeN's call on lexical, which
+// passes root.LookupPrefix where scoped holds, then, where entity is not empty,
+// entity, the statements testing v, decodeN's value, against r, rootContent's
+// Reader, as entityTest renders them; any of them failing being errUndecided
+// with the result's zero value. Where f is nillable, rootContent passes over
+// xsi:nil, a document element isNilled answers is nilled is the Nilled arm, and
+// undecided where it holds a character (cvc-elt clause 3.2.3.1), whenEmpty not
+// reaching it (clause 5.1), and v is returned in the Content arm.
+func (f fastFunc) rootEntry(whenEmpty string, scoped bool, call, entity string) string {
 	reader, root := "_", "_"
 	if entity != "" {
 		reader = "r"
@@ -5161,7 +5177,7 @@ func (f fastFunc) rootEntry(scoped bool, call, entity string) string {
 	}
 %[8]s	return %[12]s, nil
 }
-`, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local, reader, root, call, entity, f.result(), xsiNil, nilled, value)
+`, f.entryHeader("Decode", "decodes"), f.name, f.element.Space, f.element.Local, reader, root, call, entity, f.result(), xsiNil, nilled+whenEmptySource(whenEmpty, "lexical", 1), value)
 }
 
 // xsiNilName is the argument admitted takes for xsi:nil on the start tag of an
@@ -5643,9 +5659,9 @@ func childAssign(c soloChild, recv, anyType string) string {
 // unionChild, the case labelled label, c's index but for a choiceSlot's
 // alternative and a sumChild's member, of the switch on particle, or on choiceI
 // for that alternative or member for that member, running set on what fn maps
-// the child's character content to, a leafChild's tested by entityTest, "" for
-// the other arms. soloChild is a sealed sum, so the switch is STYLE T2's
-// sealed-sum exception.
+// the child's character content to, its whenEmpty by whenEmptySource where that
+// is empty, a leafChild's tested by entityTest, "" for the other arms.
+// soloChild is a sealed sum, so the switch is STYLE T2's sealed-sum exception.
 func elementCases(c soloChild, mark string, label int, test, opens, fn, set, undecided string) (start, end string) {
 	p := c.occurrence()
 	// leaf is the start case of a child whose character content an end case
@@ -5660,10 +5676,10 @@ func elementCases(c soloChild, mark string, label int, test, opens, fn, set, und
 	switch c := c.(type) {
 	case leafChild:
 		start = leaf
-		end = fmt.Sprintf("\t\t\tcase %d:\n\t\t\t\ts, err := %s\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n%s\t\t\t\t%s\n", label, c.leaf.call(fn, "content", "child.LookupPrefix"), undecided, entityTest(c.leafStages, "s", undecided, 4), set)
+		end = fmt.Sprintf("\t\t\tcase %d:\n%s\t\t\t\ts, err := %s\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n%s\t\t\t\t%s\n", label, whenEmptySource(c.whenEmpty, "content", 4), c.leaf.call(fn, "content", "child.LookupPrefix"), undecided, entityTest(c.leafStages, "s", undecided, 4), set)
 	case unionChild:
 		start = leaf
-		end = fmt.Sprintf("\t\t\tcase %d:\n\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n", label, fn, undecided, set)
+		end = fmt.Sprintf("\t\t\tcase %d:\n%s\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n", label, whenEmptySource(c.whenEmpty, "content", 4), fn, undecided, set)
 	case anyTypeChild:
 		start = whole(nil, true)
 	case nestedChild:
@@ -5673,6 +5689,20 @@ func elementCases(c soloChild, mark string, label int, test, opens, fn, set, und
 		start = whole(uses, wildcard != nil)
 	}
 	return start, end
+}
+
+// whenEmptySource renders, each line led by indent tabs, the statement that
+// replaces the variable content, the character content of an element that holds
+// no element and is not nilled, by whenEmpty where it is of no character
+// (cvc-elt clause 5.1), and "" of a whenEmpty of "", which replaces nothing. It
+// reads content's length ahead of every whiteSpace stage: white space alone is
+// a character child, so the element holding it is mapped as it stands (clause
+// 5.2.1).
+func whenEmptySource(whenEmpty, content string, indent int) string {
+	if whenEmpty == "" {
+		return ""
+	}
+	return fmt.Sprintf("%[1]sif len(%[2]s) == 0 {\n%[1]s\t%[2]s = []byte(%[3]q)\n%[1]s}\n", strings.Repeat("\t", indent), content, whenEmpty)
 }
 
 // startCase renders the head of a case of the switch on a start tag n read at
@@ -7100,20 +7130,21 @@ func indexWithin(first, last int) string {
 // values fastFunction stored, appendable admitting each member's leaf; and ok false for every other c, a c whose attribute
 // use is a unionUse, whose field holds no leaf's value, among them, a c whose particle is a nestedChild, a nillableChild, a
 // sumChild, a choiceSlot or a converted leafChild among them, since appendEntry passes each value of its field to a
-// function of its leaf's result, a c whose particle's {min occurs} is other than 1 or whose {max occurs} is a number among
-// them, since appendEntry writes every value of its field with no test of their count but that there is one, a c with an
-// attributeWildcard among them, since appendEntry writes no wildcard field, a c whose content is a heldSequence, since
-// appendEntry writes N's own fields, or an allContent, since no caller asks for an all's, every c of a nillable f, whose
-// value is a Nillable, and every c of an f with uniques, since appendEntry tests no cvc-identity-constraint clause 3, 4.1,
-// 4.2.1, 4.2.2 or 4.3, which codec.Append does. sequenceContent and contentParticle are closed sums, so the assertions are
-// STYLE T2's sealed-sum exception.
+// function of its leaf's result, a c whose particle's whenEmpty is not "" among them, since appendEntry writes an empty
+// element for the empty string, which would then hold whenEmpty (cvc-elt clause 5.1), a c whose particle's {min occurs} is
+// other than 1 or whose {max occurs} is a number among them, since appendEntry writes every value of its field with no test
+// of their count but that there is one, a c with an attributeWildcard among them, since appendEntry writes no wildcard
+// field, a c whose content is a heldSequence, since appendEntry writes N's own fields, or an allContent, since no caller
+// asks for an all's, every c of a nillable f, whose value is a Nillable, and every c of an f with uniques, since
+// appendEntry tests no cvc-identity-constraint clause 3, 4.1, 4.2.1, 4.2.2 or 4.3, which codec.Append does. sequenceContent
+// and contentParticle are closed sums, so the assertions are STYLE T2's sealed-sum exception.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 	spliced, isSpliced := c.content.(splicedSequence)
 	if !isSpliced || f.nillable != nil || len(f.uniques) > 0 || c.wildcard != nil || len(spliced.children) != 1 || len(c.uses) != 1 || c.uses[0].required {
 		return member{}, member{}, false
 	}
 	p, isLeaf := spliced.children[0].(leafChild)
-	if !isLeaf || !p.occurs.IsUnbounded() || p.occurs.Min() != 1 || p.converted {
+	if !isLeaf || !p.occurs.IsUnbounded() || p.occurs.Min() != 1 || p.converted || p.whenEmpty != "" {
 		return member{}, member{}, false
 	}
 	u := c.uses[0]
@@ -7639,21 +7670,22 @@ func stagedHeader(name, result string, ls leafStages) string {
 // unionRootOf as one of {variety} union whose every variant's role is
 // noIdentity, which that section's union bullet requires, or, where it is a
 // complex type, goshape.AnyTypeItself, asked first, as xs:anyType itself, an
-// anyTypeRoot, and, as any other, emptyContentOf as one of {variety} empty,
-// simpleContentOf as one of {variety} simple, its {simple type definition} of
-// an identity role neither idIdentity nor idrefIdentity, wildcardContentOf as
-// one whose content is a sequence of one wildcard particle, soleWildcard's
-// shape, choiceOf as one whose content is a choice, choiceGroup's shape, with
-// flattenedReachOf, over elementChildOf, where that is Flattened, its answer
-// the flattenedContent's, and otherwise choiceContentOf, over the same, its
-// branches and heldChoice the choiceContent's, and elementOnlyOf as any other,
-// each declining one with {assertions} through attributeUsesOf, and
-// wildcardContentOf one with an {attribute wildcard}; nillableWrapOf admits a
-// nillable decl (nillableDeclaration), its nillable the wrap it gives; and
-// uniqueStageOf admits each unique, key and keyref of decl over that content
-// and wrap, its uniques the stages it gives them. Its loc is decl's Loc,
-// rendered against e.base. {variety} is a closed sum, so each switch on it is
-// STYLE T2's sealed-sum exception.
+// anyTypeRoot where anyTypeConstraint admits decl, and, as any other,
+// emptyContentOf as one of {variety} empty, simpleContentOf as one of
+// {variety} simple, its {simple type definition} of an identity role neither
+// idIdentity nor idrefIdentity, wildcardContentOf as one whose content is a
+// sequence of one wildcard particle, soleWildcard's shape, choiceOf as one
+// whose content is a choice, choiceGroup's shape, with flattenedReachOf, over
+// elementChildOf, where that is Flattened, its answer the flattenedContent's,
+// and otherwise choiceContentOf, over the same, its branches and heldChoice
+// the choiceContent's, and elementOnlyOf as any other, each declining one with
+// {assertions} through attributeUsesOf, and wildcardContentOf one with an
+// {attribute wildcard}; nillableWrapOf admits a nillable decl
+// (nillableDeclaration), its nillable the wrap it gives; and uniqueStageOf
+// admits each unique, key and keyref of decl over that content and wrap, its
+// uniques the stages it gives them. Its loc is decl's Loc, rendered against
+// e.base. {variety} is a closed sum, so each switch on it is STYLE T2's
+// sealed-sum exception.
 func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f fastFunc, c fastdecline.Condition, err error) {
 	td, c, err := e.admissible(decl)
 	if err != nil || c != 0 {
@@ -7690,7 +7722,7 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f 
 		}
 	case xsd.ComplexType:
 		if goshape.AnyTypeItself(t) {
-			content = anyTypeRoot{}
+			content, c = anyTypeRoot{}, anyTypeConstraint(decl)
 			break
 		}
 		nested := structScope(scope{}, decl, t)
@@ -7710,7 +7742,7 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f 
 			content, c, err = e.emptyContentOf(t, b, name)
 		case isSimple:
 			var root simpleContentRoot
-			root.simpleContent, c, err = e.simpleContentOf(t, simple, b, documentElement, name)
+			root.simpleContent, c, err = e.simpleContentOf(decl, t, simple, b, documentElement, name)
 			c = rootRole(c, root.identity(), fastdecline.RootValueID, fastdecline.RootValueIDREF)
 			content = root
 		case wildcard:
@@ -7776,17 +7808,12 @@ func rootRole(c fastdecline.Condition, role identity, id, idref fastdecline.Cond
 // is then its one governing type, and the zero Condition, where decl meets
 // the conditions the package doc's "# The Emitter seam" sets
 // a declaration, the top-level one and each particle's of a complex
-// type alike, and the Condition of the first it fails for any other decl.
+// type alike, and the Condition of the first it fails for any other decl. It
+// tests no {value constraint}, whose stages (cvc-elt clause 5) each caller
+// gives its elements or refuses decl for.
 func (e *emitter) admissible(decl xsd.ElementDeclaration) (xsd.TypeDefinition, fastdecline.Condition, error) {
 	if decl.Abstract() {
 		return nil, fastdecline.AbstractDeclaration, nil
-	}
-	// A {value constraint} brings in cvc-elt clause 5, a stage the lexical
-	// decides (5.1 on an empty one, 5.2.2.2.2 on any other) and the fast file
-	// does not emit, and, of a fixed one, clause 3.2.3.2, which no nillable
-	// declaration this admits then meets.
-	if _, constrained := decl.ValueConstraint(); constrained {
-		return nil, fastdecline.ValueConstraint, nil
 	}
 	// The package doc's "# The Emitter seam" states why a {type table} and a
 	// complex type with {abstract} true decline (key-selected-type, cvc-type
@@ -8709,20 +8736,87 @@ func (u useNode) source(value, finds string, reads func(string) string, read boo
 	return fmt.Sprintf("\tswitch e := %s.(type) {\n\tcase %s:\n%s\tcase %s:\n%s\t}\n", value, u.wrap.contentArm(), at("e."+contentField+"."+u.use.field), u.wrap.nilledArm(), at("e."+attributesField+"."+u.use.field))
 }
 
+// isFixed reports whether decl has a {value constraint} of {variety} fixed.
+func isFixed(decl xsd.ElementDeclaration) bool {
+	vc, constrained := decl.ValueConstraint()
+	return constrained && vc.Kind() == xsd.ValueFixed
+}
+
+// whenEmptyOf returns the whenEmpty of decl, whose governing type, its {simple
+// type definition} or its {item type definition} has the leaf l: the character
+// content an element of decl that is not nilled and holds no element and no
+// character is mapped as, the {lexical form} of decl's {value constraint},
+// default or fixed (cvc-elt clause 5.1), and "" where it has none, the content
+// itself; and the zero Condition. A constrained decl of a scoped l is declined
+// on ConstraintScoped, since that form resolves under the schema document's
+// bindings (Datatypes §3.3.18) and a decode function reads the element's.
+func whenEmptyOf(decl xsd.ElementDeclaration, l leaf) (string, fastdecline.Condition) {
+	vc, constrained := decl.ValueConstraint()
+	if constrained && l.scoped() {
+		return "", fastdecline.ConstraintScoped
+	}
+	return vc.LexicalForm(), 0
+}
+
+// constrainedLeaf returns ls, what atomicLeaf gives the governing type of decl
+// or its {simple type definition}, as the content of an element of decl is
+// mapped, with fixedChain's stage under b where decl's {value constraint} is
+// fixed (cvc-elt clause 5.2.2.2.2), decl's whenEmpty, which that stage holds to
+// the {value} as it does any other content, and the zero Condition; and
+// whenEmptyOf's Condition or fixedChain's where either declines decl. Its error
+// is fixedChain's.
+func (e *emitter) constrainedLeaf(decl xsd.ElementDeclaration, ls leafStages, b value.Backend) (leafStages, string, fastdecline.Condition, error) {
+	when, c := whenEmptyOf(decl, ls.leaf)
+	if c != 0 || !isFixed(decl) {
+		return ls, when, c, nil
+	}
+	vc, _ := decl.ValueConstraint()
+	ls, c, err := e.fixedChain(ls, vc, elementOwner, b)
+	return ls, when, c, err
+}
+
+// unionWhenEmpty returns what whenEmptyOf does for a decl whose governing type
+// is a simple type of {variety} union, no variant of which is scoped, and
+// declines a decl of a fixed {value constraint} on ConstraintFixedUnion, since
+// no stage compares a union's value with one.
+func unionWhenEmpty(decl xsd.ElementDeclaration) (string, fastdecline.Condition) {
+	if isFixed(decl) {
+		return "", fastdecline.ConstraintFixedUnion
+	}
+	vc, _ := decl.ValueConstraint()
+	return vc.LexicalForm(), 0
+}
+
+// anyTypeConstraint returns the zero Condition for a decl of xs:anyType itself
+// whose elements rawContent holds as codec.Decode does: one of no {value
+// constraint} or of a default, which supplies its raw content nothing. It
+// declines a fixed one on ConstraintFixedAnyType, since rawContent tests no
+// ·initial value· (cvc-elt clause 5.2.2.2.1).
+func anyTypeConstraint(decl xsd.ElementDeclaration) fastdecline.Condition {
+	if isFixed(decl) {
+		return fastdecline.ConstraintFixedAnyType
+	}
+	return 0
+}
+
 // simpleRootOf returns the simpleRoot of st, the governing type of the
 // top-level element declaration decl, whose type the walk named name, where
-// atomicLeaf admits st under b, whatever st's identity role: fastFunction
-// declines a role the package doc's "# The Emitter seam" declines at a
-// document element, and matchContentOf one it declines for a wildcard's
-// match. Its header names decl and its Loc, rendered against e.base, and
-// st, and states the stages of st's chain as chainSteps does.
+// atomicLeaf admits st and constrainedLeaf decl under b, whatever st's identity
+// role: fastFunction declines a role the package doc's "# The Emitter seam"
+// declines at a document element, and matchContentOf one it declines for a
+// wildcard's match. Its header names decl and its Loc, rendered against e.base,
+// and st, and states the stages of st's chain as chainSteps does.
 func (e *emitter) simpleRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, name string) (simpleRoot, fastdecline.Condition, error) {
 	ls, c, err := e.atomicLeaf(st, b)
 	if err != nil || c != 0 {
 		return simpleRoot{}, c, err
 	}
+	ls, when, c, err := e.constrainedLeaf(decl, ls, b)
+	if err != nil || c != 0 {
+		return simpleRoot{}, c, err
+	}
 	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(e.base, decl.Loc()), commentLines("It "+chainSteps(ls, "a lexical of "+typeName(st), "a "+name)+"."))
-	return simpleRoot{header: header, leafStages: ls}, 0, nil
+	return simpleRoot{header: header, leafStages: ls, whenEmpty: when}, 0, nil
 }
 
 // atomicLeaf returns the leaf of the simple type st and the stages chained
@@ -8820,9 +8914,11 @@ func (e *emitter) fieldType(ls leafStages) (string, error) {
 // facet, or, where its item's leaf is scoped, over xs:QName or xs:NOTATION,
 // nameListEnumerationOf resolves each, which declines st where its item's
 // chain is stamp stages; a whiteSpace facet must be collapse, and any other
-// facet kind declines st. Its header names decl and its Loc, rendered against
-// e.base, and st, and states the stages decodeSource renders, the facet kinds
-// of its checks in their first order.
+// facet kind declines st; and whenEmptyOf admits decl, whose {value
+// constraint} is not fixed, since no stage compares two lists for one. Its
+// header names decl and its Loc, rendered against e.base, and st, and states
+// the stages decodeSource renders, the facet kinds of its checks in their
+// first order.
 func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, name string) (listRoot, fastdecline.Condition, error) {
 	item, err := st.Item(e.schema)
 	if err != nil {
@@ -8884,6 +8980,13 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 			return listRoot{}, fastdecline.ListFacet, nil
 		}
 	}
+	when, c := whenEmptyOf(decl, ls.leaf)
+	if c != 0 {
+		return listRoot{}, c, nil
+	}
+	if isFixed(decl) {
+		return listRoot{}, fastdecline.ConstraintFixedList, nil
+	}
 	steps := []string{"splits a lexical of " + typeName(st) + " into its items at each run of white space"}
 	if len(patterns) > 0 {
 		steps = []string{"collapses the whiteSpace of a lexical of " + typeName(st), "matches it against its pattern facets", "splits it into its items"}
@@ -8899,22 +9002,27 @@ func (e *emitter) listRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b 
 	last := len(steps) - 1
 	steps[last] = "then " + steps[last]
 	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(e.base, decl.Loc()), commentLines("It "+strings.Join(steps, ", ")+"."))
-	return listRoot{header: header, item: ls, checks: checks, patterns: patterns}, 0, nil
+	return listRoot{header: header, item: ls, checks: checks, patterns: patterns, whenEmpty: when}, 0, nil
 }
 
 // unionRootOf returns the unionRoot of st, a simple type of {variety} union
 // governing the top-level element declaration decl, whose type the walk named
 // name, where unionLeafOf admits st under b, whatever the identity role of its
-// variants, which fastFunction tests; any other st is declined on unionLeafOf's
-// Condition. Its header names decl and its Loc, rendered against e.base, and
-// states the steps unionLeaf.steps gives for name.
+// variants, which fastFunction tests, and unionWhenEmpty decl; any other is
+// declined on the Condition of the first that declines it. Its header names
+// decl and its Loc, rendered against e.base, and states the steps
+// unionLeaf.steps gives for name.
 func (e *emitter) unionRootOf(decl xsd.ElementDeclaration, st *xsd.SimpleType, b value.Backend, name string) (unionRoot, fastdecline.Condition, error) {
 	u, c, err := e.unionLeafOf(st, b)
 	if err != nil || c != 0 {
 		return unionRoot{}, c, err
 	}
+	when, c := unionWhenEmpty(decl)
+	if c != 0 {
+		return unionRoot{}, c, nil
+	}
 	header := fmt.Sprintf("// decode%s is generated from element %s declared at %s.\n%s", name, decl.Name().String(), headerLoc(e.base, decl.Loc()), commentLines("It "+u.steps(name)+"."))
-	return unionRoot{header: header, unionLeaf: u}, 0, nil
+	return unionRoot{header: header, unionLeaf: u, whenEmpty: when}, 0, nil
 }
 
 // unionLeafOf returns the unionLeaf of st, a simple type of {variety} union,
@@ -9526,17 +9634,22 @@ func (e *emitter) emptyContentOf(t xsd.ComplexType, b value.Backend, name string
 	return emptyContent{uses: uses, wildcard: wildcard}, 0, nil
 }
 
-// simpleContentOf returns the simpleContent of t, a complex type of simple
-// content whose {content type} is sc and whose struct the walk named name, and
-// the zero Condition, where atomicLeaf admits sc's {simple type definition}
-// under b, whatever its identity role, which fastFunction and nestedChildOf
-// test, and claimedUses t's {attribute uses}, with the attributeWildcard
-// claimedUses gives its {attribute wildcard} at pos, the position of an
-// element of type t: its value field the struct's first, whose Go type is
-// fieldType's, as body emits it. Its error is atomicLeaf's, fieldType's or
-// claimedUses'.
-func (e *emitter) simpleContentOf(t xsd.ComplexType, sc xsd.SimpleContent, b value.Backend, pos position, name string) (simpleContent, fastdecline.Condition, error) {
+// simpleContentOf returns the simpleContent of an element of decl, whose
+// governing type is t, a complex type of simple content whose {content type} is
+// sc and whose struct the walk named name, and the zero Condition, where
+// atomicLeaf admits sc's {simple type definition} under b, whatever its identity
+// role, which fastFunction and nestedChildOf test, constrainedLeaf decl, whose
+// {value constraint} is no part of t, and claimedUses t's {attribute uses}, with
+// the attributeWildcard claimedUses gives its {attribute wildcard} at pos, the
+// position of an element of type t: its value field the struct's first, whose Go
+// type is fieldType's, as body emits it. Its error is atomicLeaf's,
+// constrainedLeaf's, fieldType's or claimedUses'.
+func (e *emitter) simpleContentOf(decl xsd.ElementDeclaration, t xsd.ComplexType, sc xsd.SimpleContent, b value.Backend, pos position, name string) (simpleContent, fastdecline.Condition, error) {
 	ls, c, err := e.atomicLeaf(sc.SimpleType, b)
+	if err != nil || c != 0 {
+		return simpleContent{}, c, err
+	}
+	ls, when, c, err := e.constrainedLeaf(decl, ls, b)
 	if err != nil || c != 0 {
 		return simpleContent{}, c, err
 	}
@@ -9548,7 +9661,7 @@ func (e *emitter) simpleContentOf(t xsd.ComplexType, sc xsd.SimpleContent, b val
 	if err != nil || c != 0 {
 		return simpleContent{}, c, err
 	}
-	return simpleContent{leafStages: ls, field: fields[0].name, uses: uses, wildcard: wildcard}, 0, nil
+	return simpleContent{leafStages: ls, whenEmpty: when, field: fields[0].name, uses: uses, wildcard: wildcard}, 0, nil
 }
 
 // soleWildcard returns the one particle of t's content and its {term}, a
@@ -9624,23 +9737,22 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, name str
 // wildcardDecisionOf returns the wildcardDecision of w, the {term} of the
 // particle at index of the content model group of t, a sequence of that one
 // particle or a choice, by w's {process contents}: a skipWildcard where skip, a
-// laxWildcard where lax and anyTypeBased reports t, and otherwise a
-// matchWildcard, which needs a match, a nil decision, the zero Condition and a
-// nil error reporting that it has none. A declaration is a match of a strict or
-// a lax w where attributesTo reports its expanded name for the particle,
-// admissible admits it, it has no {identity-constraint definitions}, whose stage
-// uniqueStageOf emits for a document element alone, matchContentOf admits its
-// governing type, a simple type, under b, one of role idIdentity among them only
-// where ids is true, and locallyAdmits reports that type for a child of its name
-// in an element of type t. A raw child's refused names are listed from
-// e.schema.Elements(), each declaration's name where w is lax, but one
-// attributesTo reports that rawFollowed does too, and, where skip, each
-// attributesTo does not report, then each of w's DisallowedNames, then the name
-// of each of t's ContainedElementDeclarations attributesTo does not report, a
-// local declaration's, which no top-level list holds, among them, first
-// occurrence kept; namespaceTestOf tests any other name. Matches and names
-// follow the schema's declaration order (STYLE D2). Its Condition is
-// attributesTo's. {process contents} is a closed sum, so the switch is STYLE
+// laxWildcard where lax and anyTypeBased reports t, and otherwise a matchWildcard, which
+// needs a match, a nil decision, the zero Condition and a nil error reporting that it has
+// none. A declaration is a match of a strict or a lax w where attributesTo reports its
+// expanded name for the particle, admissible admits it, it has no {value constraint},
+// whose stages (cvc-elt clause 5) no match's function runs, and no {identity-constraint
+// definitions}, whose stage uniqueStageOf emits for a document element alone,
+// matchContentOf admits its governing type, a simple type, under b, one of role
+// idIdentity among them only where ids is true, and locallyAdmits reports that type for a
+// child of its name in an element of type t. A raw child's refused names are listed from
+// e.schema.Elements(), each declaration's name where w is lax, but one attributesTo
+// reports that rawFollowed does too, and, where skip, each attributesTo does not report,
+// then each of w's DisallowedNames, then the name of each of t's
+// ContainedElementDeclarations attributesTo does not report, a local declaration's, which
+// no top-level list holds, among them, first occurrence kept; namespaceTestOf tests any
+// other name. Matches and names follow the schema's declaration order (STYLE D2). Its
+// Condition is attributesTo's. {process contents} is a closed sum, so the switch is STYLE
 // T2's sealed-sum exception.
 func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, index int, ids bool, b value.Backend) (wildcardDecision, fastdecline.Condition, error) {
 	process := w.ProcessContents()
@@ -9670,7 +9782,8 @@ func (e *emitter) wildcardDecisionOf(t xsd.ComplexType, w xsd.Wildcard, index in
 			return nil, 0, err
 		}
 		st, isSimple := td.(*xsd.SimpleType)
-		if c != 0 || !isSimple || len(d.IdentityConstraints()) > 0 {
+		_, constrained := d.ValueConstraint()
+		if c != 0 || !isSimple || constrained || len(d.IdentityConstraints()) > 0 {
 			continue
 		}
 		admitted, err := e.locallyAdmits(t, d.Name(), st)
@@ -9788,13 +9901,15 @@ func (e *emitter) laxNamesOf() (laxNames, error) {
 // laxWildcard's child or rawContent's element, holds as it holds one no
 // declaration names, as the package doc's "# The Emitter seam" states:
 // admissible admits d, its one governing type is xs:anyType itself, and it
-// has no {identity-constraint definitions}. Its error is admissible's.
+// has no {value constraint} and no {identity-constraint definitions}. Its error
+// is admissible's.
 func (e *emitter) rawFollowed(d xsd.ElementDeclaration) (bool, error) {
 	td, c, err := e.admissible(d)
 	if err != nil || c != 0 {
 		return false, err
 	}
-	return goshape.AnyTypeItself(td) && len(d.IdentityConstraints()) == 0, nil
+	_, constrained := d.ValueConstraint()
+	return goshape.AnyTypeItself(td) && !constrained && len(d.IdentityConstraints()) == 0, nil
 }
 
 // anyTypeBased reports whether t's {base type definition} is xs:anyType, the
@@ -10016,14 +10131,17 @@ func (e *emitter) nestedParticleOf(parent scope, s sequenceTerm, b value.Backend
 // childWithin returns the elementChild of s, a particle in the struct whose
 // scope is parent, its field unset, and the Go type each value its field holds
 // is of, and the zero Condition: an anyTypeChild where s's governing type is
-// xs:anyType itself, inline or by <element ref>, its goType; a nestedChild
-// where that type is any other complex type and nestedChildOf admits it, its
-// own particles given by particleOf, with the emittedType nestedChildOf gives;
-// and otherwise what simpleChildOf gives s; for any other s, the Condition the
-// one it calls declines s on.
+// xs:anyType itself, inline or by <element ref>, and anyTypeChildOf admits it,
+// its goType; a nestedChild where that type is any other complex type and
+// nestedChildOf admits it, its own particles given by particleOf, with the
+// emittedType nestedChildOf gives; and otherwise what simpleChildOf gives s;
+// for any other s, the Condition the one it calls declines s on.
 func (e *emitter) childWithin(parent scope, s sequenceTerm, b value.Backend, particleOf childFunc) (elementChild, emittedType, fastdecline.Condition, error) {
 	if goshape.AnyTypeItself(s.td) {
-		raw := e.anyTypeChildOf(s)
+		raw, c := e.anyTypeChildOf(s)
+		if c != 0 {
+			return nil, emittedType{}, c, nil
+		}
 		return raw, emittedType{name: raw.goType}, 0, nil
 	}
 	if nt, isComplex := s.td.(xsd.ComplexType); isComplex {
@@ -10188,15 +10306,20 @@ func fielded[C contentParticle](c C, field string) C {
 }
 
 // anyTypeChildOf returns the anyTypeChild of s, whose governing type is
-// xs:anyType itself, its field unset: its goType the raw-content struct AnyType
-// for an inline declaration and, for an s whose ref is true, the type the
-// walk emitted over it for that top-level declaration, which e.elements holds.
-func (e *emitter) anyTypeChildOf(s sequenceTerm) anyTypeChild {
+// xs:anyType itself, its field unset, and the zero Condition, or
+// anyTypeConstraint's where that declines s's declaration: its goType the
+// raw-content struct AnyType for an inline declaration and, for an s whose ref
+// is true, the type the walk emitted over it for that top-level declaration,
+// which e.elements holds.
+func (e *emitter) anyTypeChildOf(s sequenceTerm) (anyTypeChild, fastdecline.Condition) {
+	if c := anyTypeConstraint(s.decl); c != 0 {
+		return anyTypeChild{}, c
+	}
 	child := anyTypeChild{particle: s.placed(), goType: e.raw.anyType}
 	if s.ref {
 		child.goType = e.elements[s.decl.Name()].name
 	}
-	return child
+	return child, 0
 }
 
 // nestedChildOf returns the nestedChild of s, a particle in the struct whose scope is parent, whose
@@ -10253,7 +10376,7 @@ func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType,
 		}
 		nested = nestedEmpty{name: typ.name, uses: uses, wildcard: wildcard}
 	case isSimple:
-		value, c, err := e.simpleContentOf(t, simple, b, nestedElement, typ.name)
+		value, c, err := e.simpleContentOf(s.decl, t, simple, b, nestedElement, typ.name)
 		if err != nil || c != 0 {
 			return nestedChild{}, emittedType{}, c, err
 		}
@@ -10359,18 +10482,19 @@ func (e *emitter) claimedFields(t xsd.ComplexType, b value.Backend, pos position
 	return &h, uses, wildcard, fields, 0, nil
 }
 
-// innerParticleOf returns the elementChild of ns, a particle of the content of
-// a nested type at the second level, the last, its field unset, and the Go
-// type each value its field holds is of, and the zero Condition: an
-// anyTypeChild where ns's governing type is xs:anyType itself, its goType, and
-// otherwise what simpleChildOf gives ns, so never a nestedChild. A particle of
-// any other complex type is declined on NestedParticleComplex, as the package
-// doc's nested-type paragraph declines it, and any other ns on
-// simpleChildOf's Condition. No answer of its own reads a struct by its path,
-// so it ignores the scope childFunc passes.
+// innerParticleOf returns the elementChild of ns, a particle of the content of a nested type at the
+// second level, the last, its field unset, and the Go type each value its field holds is of, and the zero
+// Condition: an anyTypeChild where ns's governing type is xs:anyType itself and anyTypeChildOf admits it,
+// its goType, and otherwise what simpleChildOf gives ns, so never a nestedChild. A particle of any other
+// complex type is declined on NestedParticleComplex, as the package doc's nested-type paragraph declines
+// it, and any other ns on anyTypeChildOf's or simpleChildOf's Condition. No answer of its own reads a
+// struct by its path, so it ignores the scope childFunc passes.
 func (e *emitter) innerParticleOf(_ scope, ns sequenceTerm, b value.Backend) (elementChild, emittedType, fastdecline.Condition, error) {
 	if goshape.AnyTypeItself(ns.td) {
-		raw := e.anyTypeChildOf(ns)
+		raw, c := e.anyTypeChildOf(ns)
+		if c != 0 {
+			return nil, emittedType{}, c, nil
+		}
 		return raw, emittedType{name: raw.goType}, 0, nil
 	}
 	if _, isComplex := ns.td.(xsd.ComplexType); isComplex {
@@ -10410,16 +10534,20 @@ func (e *emitter) simpleChildOf(s sequenceTerm, b value.Backend) (elementChild, 
 }
 
 // leafChildOf returns the leafChild of s, its field unset, and the zero
-// Condition, where memberLeaf admits s's governing type under b: its goType
-// fieldType's for an inline declaration and, for an s whose ref is true, the
-// type the walk emitted for that top-level declaration, which e.elements
-// holds, converted where that is another type; fieldType's error is
-// its own. Any other s is declined on memberLeaf's Condition,
-// and a converted one whose leaf has role idIdentity or idrefIdentity on
-// LeafChildID or LeafChildIDREF, since idrefTest compares an xs:ID or xs:IDREF
-// field's values with strings.
+// Condition, where memberLeaf admits s's governing type and constrainedLeaf its
+// declaration under b: its goType fieldType's for an inline declaration and,
+// for an s whose ref is true, the type the walk emitted for that top-level
+// declaration, which e.elements holds, converted where that is another type;
+// fieldType's error is its own. Any other s is declined on the Condition of the
+// first that declines it, and a converted one whose leaf has role idIdentity or
+// idrefIdentity on LeafChildID or LeafChildIDREF, since idrefTest compares an
+// xs:ID or xs:IDREF field's values with strings.
 func (e *emitter) leafChildOf(s sequenceTerm, b value.Backend) (leafChild, fastdecline.Condition, error) {
 	ls, c, err := e.memberLeaf(s.td, b)
+	if err != nil || c != 0 {
+		return leafChild{}, c, err
+	}
+	ls, when, c, err := e.constrainedLeaf(s.decl, ls, b)
 	if err != nil || c != 0 {
 		return leafChild{}, c, err
 	}
@@ -10427,7 +10555,7 @@ func (e *emitter) leafChildOf(s sequenceTerm, b value.Backend) (leafChild, fastd
 	if err != nil {
 		return leafChild{}, 0, err
 	}
-	child := leafChild{particle: s.placed(), leafStages: ls, goType: declared}
+	child := leafChild{particle: s.placed(), leafStages: ls, whenEmpty: when, goType: declared}
 	if s.ref {
 		child.goType = e.elements[s.decl.Name()].name
 		child.converted = child.goType != declared
@@ -10448,10 +10576,10 @@ func (e *emitter) leafChildOf(s sequenceTerm, b value.Backend) (leafChild, fastd
 // idrefIdentity on UnionChildIDREF and of entityIdentity on
 // UnionChildENTITY, since idrefTest and entityTest read a string field's
 // values and s's field holds the union's sealed interface. Any other s is
-// declined on unionLeafOf's Condition. s is an inline declaration's:
-// particleDeclaration declines on RefSealed an <element ref> naming a
-// declaration whose type the walk emitted as a sealed interface, a union
-// type's among them.
+// declined on unionLeafOf's Condition, or on unionWhenEmpty's. s is an
+// inline declaration's: particleDeclaration declines on RefSealed an
+// <element ref> naming a declaration whose type the walk emitted as a
+// sealed interface, a union type's among them.
 func (e *emitter) unionChildOf(s sequenceTerm, st *xsd.SimpleType, b value.Backend) (unionChild, fastdecline.Condition, error) {
 	u, c, err := e.unionLeafOf(st, b)
 	if err != nil || c != 0 {
@@ -10466,7 +10594,11 @@ func (e *emitter) unionChildOf(s sequenceTerm, st *xsd.SimpleType, b value.Backe
 		return unionChild{}, fastdecline.UnionChildENTITY, nil
 	case noIdentity:
 	}
-	return unionChild{particle: s.placed(), unionLeaf: u}, 0, nil
+	when, c := unionWhenEmpty(s.decl)
+	if c != 0 {
+		return unionChild{}, c, nil
+	}
+	return unionChild{particle: s.placed(), unionLeaf: u, whenEmpty: when}, 0, nil
 }
 
 // contentTerm is one particle of a content sequence or all sequenceOf admits, a

@@ -41,7 +41,6 @@ const (
 	RootValueID
 	RootValueIDREF
 	AbstractDeclaration
-	ValueConstraint
 	TypeTable
 	AbstractType
 	KeyrefElsewhere
@@ -57,6 +56,9 @@ const (
 	UniqueFieldComplex
 	UniqueFieldXSI
 	UniqueFieldWildcard
+	ConstraintScoped
+	ConstraintFixedUnion
+	ConstraintFixedAnyType
 	AtomicUnion
 	AtomicList
 	AtomicUnmappedChain
@@ -65,6 +67,7 @@ const (
 	ListWhiteSpace
 	ListStampEnumeration
 	ListFacet
+	ConstraintFixedList
 	UnionNoMember
 	UnionMemberFacets
 	UnionListMember
@@ -257,7 +260,6 @@ var labels = [...]string{
 	RootValueID:                 "fastFunction: simple content of role xs:ID",
 	RootValueIDREF:              "fastFunction: simple content of role xs:IDREF",
 	AbstractDeclaration:         "admissible: {abstract} true",
-	ValueConstraint:             "admissible: a {value constraint}",
 	TypeTable:                   "admissible: a {type table}",
 	AbstractType:                "admissible: a complex type with {abstract} true",
 	KeyrefElsewhere:             "uniqueStageOf: a keyref whose {referenced key} is not among its declaration's {identity-constraint definitions}",
@@ -273,6 +275,9 @@ var labels = [...]string{
 	UniqueFieldComplex:          "fieldNode: a field that can select a node of a type neither simple nor of simple content",
 	UniqueFieldXSI:              "fieldNode: a field that can select an attribute in the XML Schema Instance namespace",
 	UniqueFieldWildcard:         "fieldNode: a field that can select an attribute of an element with an {attribute wildcard}",
+	ConstraintScoped:            "whenEmptyOf: a {value constraint} over xs:QName or xs:NOTATION, or a list of either",
+	ConstraintFixedUnion:        "unionWhenEmpty: a fixed {value constraint} over a union",
+	ConstraintFixedAnyType:      "anyTypeConstraint: a fixed {value constraint} over xs:anyType itself",
 	AtomicUnion:                 "atomicLeaf: a simple type of {variety} union",
 	AtomicList:                  "atomicLeaf: a simple type of {variety} list",
 	AtomicUnmappedChain:         "atomicLeaf: an atomic chain value.GoverningMapping maps no type of",
@@ -281,6 +286,7 @@ var labels = [...]string{
 	ListWhiteSpace:              "listRootOf: a whiteSpace facet other than collapse",
 	ListStampEnumeration:        "listRootOf: an enumeration facet over stamp stages",
 	ListFacet:                   "listRootOf: a facet of another kind",
+	ConstraintFixedList:         "listRootOf: a fixed {value constraint} over a list",
 	UnionNoMember:               "unionLeafOf: a union of no basic member",
 	UnionMemberFacets:           "unionLeafOf: a member union with a facet of its own",
 	UnionListMember:             "unionLeafOf: a basic member of {variety} list",

@@ -1135,7 +1135,8 @@
 // A backend's value.Mapping may carry a value.Emitter, whose doc states the
 // functions it writes. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds
 // a fast function only for a top-level element declaration that is not
-// abstract, has no {value constraint}, a unique, a key or a keyref among its
+// abstract, has a {value constraint} only as the paragraph on {value
+// constraint}s below admits, a unique, a key or a keyref among its
 // {identity-constraint definitions} only as the paragraph on uniques, keys and
 // keyrefs below admits, and no {type table} (§3.3.4.1 key-selected-type), and
 // whose {type definition}, then its one governing type, is not a complex type
@@ -1269,6 +1270,25 @@
 // target, declares none, a chain returns the unnamed struct as it is: only an {attribute wildcard}'s
 // match, which discards its value (below), has one there.
 //
+// A {value constraint} of the declaration, or of the declaration a particle or a member below
+// names, is decided so (cvc-elt clause 5). An element of it that is empty and not nilled takes the
+// {lexical form} of its constraint, default or fixed, as its character content (clause 5.1), which
+// every condition below on that content, cvc-id's and cvc-identity-constraint's among them, then
+// reads as one the document holds. "Empty" there means neither element nor character children,
+// never empty after whiteSpace: a comment, a processing instruction and an empty CDATA section are
+// none, white space alone is, and an element holding it is mapped as it stands (clause 5.2.1). An
+// absent element supplies nothing, and neither does the default of an element of xs:anyType
+// itself, held raw as codec.Decode holds it (package codec's doc, "# xs:anyType"). Of a fixed one,
+// a last stage of the mapping holds any content to the {value} (clause 5.2.2.2.2) as the
+// {attribute wildcard} paragraph below states a match's holds an attribute's. The constraint is
+// the declaration's and not its type's, so a type of simple content has a function for each
+// constraint its elements have. No declaration, and none of a particle or a member, is admitted
+// with a {value constraint}, default or fixed, over a type over xs:QName's datatype struct, which
+// xs:NOTATION shares, or a list of one, whose {lexical form} resolves under the schema document's
+// bindings (Datatypes §3.3.18), or a fixed one over a union, a list, xs:anyType itself, whose
+// clause 5.2.2.2.1 compares the ·initial value·, or a type for which the {attribute wildcard}
+// paragraph leaves an attribute of a fixed {value constraint} undecided.
+//
 // A nested type is a complex type the fourth bullet admits with empty or simple content, or with
 // element-only content whose term is a sequence or a choice each of whose particles, counted as
 // that bullet counts them, is a wildcard alternative of that choice (below) or has a governing
@@ -1289,10 +1309,10 @@
 // (cvc-assess-elt clause 3.3, key-lva) where no top-level element declaration has its expanded
 // name, and, where one does, which governs it (key-governing-ed clause 3) and against which it is
 // strictly assessed (cvc-assess-elt clause 1), is held so too where that declaration meets the
-// conditions above on a declaration, has no {identity-constraint definitions} and has xs:anyType
-// itself as its one governing type, and is undecided otherwise, at any depth. It and each element
-// in it, at any depth, are undecided where they carry an attribute the wildcard wrapper paragraph
-// below leaves a lax wildcard's raw child undecided for.
+// conditions above on a declaration, has no {value constraint} and no {identity-constraint
+// definitions} and has xs:anyType itself as its one governing type, and is undecided otherwise, at
+// any depth. It and each element in it, at any depth, are undecided where they carry an attribute
+// the wildcard wrapper paragraph below leaves a lax wildcard's raw child undecided for.
 //
 // A wildcard wrapper is a complex type of element-only content, not mixed, with no {open content},
 // no attribute use and no {attribute wildcard}, its content particle occurring exactly once and
@@ -1301,13 +1321,13 @@
 // another particle makes no wildcard wrapper. Of a strict or a lax wildcard, its matches are the
 // top-level element declarations whose expanded name the wildcard admits, as
 // xsd.Schema.ContentMatcher attributes the name, cvc-wildcard in full (§3.10.4.1), which meet the
-// conditions above on a declaration and have no {identity-constraint definitions} and whose one
-// governing type is a leaf type, or a list the second bullet admits, that neither is nor derives
-// from xs:IDREF or xs:ENTITY, nor has an {item type definition} that does, and neither is nor has
-// one over xs:QName's datatype struct, and is validly substitutable, as
-// xsd.Schema.ValidlySubstitutable answers with no blocking keyword, for the locally declared type
-// xsd.Schema.LocallyDeclaredElementType gives the expanded name within the type, where it gives one
-// (cvc-complex-type clause 5). A match is the governing declaration of a child naming it
+// conditions above on a declaration and have no {value constraint} and no {identity-constraint
+// definitions} and whose one governing type is a leaf type, or a list the second bullet admits,
+// that neither is nor derives from xs:IDREF or xs:ENTITY, nor has an {item type definition} that
+// does, and neither is nor has one over xs:QName's datatype struct, and is validly substitutable,
+// as xsd.Schema.ValidlySubstitutable answers with no blocking keyword, for the locally declared
+// type xsd.Schema.LocallyDeclaredElementType gives the expanded name within the type, where it
+// gives one (cvc-complex-type clause 5). A match is the governing declaration of a child naming it
 // (key-governing-ed clause 3, cvc-resolve-instance), against which the child is strictly assessed
 // (cvc-assess-elt clause 1), and an xs:ID value of it, or each xs:ID item of a list, binds the
 // document element, the validation root (§3.17.5.2 sic-id, key-eas clause 3), and no other, so none
@@ -1762,18 +1782,19 @@
 // and keyrefs above admits the cvc-identity-constraint clause 3, 4.1, 4.2.1, 4.2.2 or 4.3 conditions
 // stated there. The error carries no violation and no rule ID.
 //
-// For each declaration given a fast function that is not nillable, has a
-// namespace name and whose type is either a simple type over bool or a sized
-// integer, or a complex type with no {attribute wildcard} whose sequence,
-// spliced ("# Particles"), holds one particle, counted as the complex-type
-// bullet above counts a sequence's particles, its term an inline element
-// declaration, not nillable, occurring one or more times without bound, and
-// whose {attribute uses} are exactly one, optional, in README's order.xsd
-// namespace layout, the particle's element declaration having the declaration's
-// namespace name and the attribute declaration none, and no unique, key or
-// keyref among whose {identity-constraint definitions} its DecodeN tests, as
-// the paragraph on uniques, keys and keyrefs above states, the fast file also
-// declares the entry
+// For each declaration given a fast function that is not nillable, has no
+// {value constraint} but a default of the empty string, has a namespace name
+// and whose type is either a simple type over bool or a sized integer, or a
+// complex type with no {attribute wildcard} whose sequence, spliced ("#
+// Particles"), holds one particle, counted as the complex-type bullet above
+// counts a sequence's particles, its term an inline element declaration, not
+// nillable and with no {value constraint} but such a default, occurring one or
+// more times without bound, and whose {attribute uses} are exactly one,
+// optional, in README's order.xsd namespace layout, the particle's element
+// declaration having the declaration's namespace name and the attribute
+// declaration none, and no unique, key or keyref among whose
+// {identity-constraint definitions} its DecodeN tests, as the paragraph on
+// uniques, keys and keyrefs above states, the fast file also declares the entry
 //
 //	func AppendN(dst []byte, v N) ([]byte, error)
 //

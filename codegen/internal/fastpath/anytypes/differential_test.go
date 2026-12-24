@@ -77,7 +77,7 @@ var seqRows = []contentRow{
 	// A descendant naming abs, of {abstract} true (cvc-elt clause 2), and
 	// one naming fix, its content not its fixed {value constraint}
 	// (cvc-elt clause 5.2.2): rawFollowed skipping admissible's Condition
-	// decides each.
+	// decides the first, and skipping its {value constraint} test the second.
 	{`<e><abs/></e>`, "cvc-elt"},
 	{`<e><fix>w</fix></e>`, "cvc-elt"},
 	// A descendant naming uq, whose unique's field selects k, an attribute
