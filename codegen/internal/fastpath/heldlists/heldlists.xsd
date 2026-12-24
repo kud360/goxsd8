@@ -8,21 +8,22 @@
      content of a list of xs:date and a ref to days; outer's child n, of the
      nested type N, has a child and a use that are lists; pick, picks and mix
      are choices with list alternatives, at the root, in the nested type of n
-     and repeated; text and textual hold simple content that is a list, at the
-     root and nested. facets' children carry a pattern, a maxLength, an
-     enumeration, all three kinds and an item type with a facet of its own, and
-     its uses a maxLength and xs:NMTOKENS' minLength; same's a and b, and its
-     use a, are of one list type and c is of another whose enumeration alone
-     differs; members has one use per Go type of item an enumeration compares
-     by a stage of its own, and structs has children that are lists of
-     xs:duration, xs:dateTimeStamp and xs:precisionDecimal. nil's children are
-     nillable, and nilled is, over simple content; defaults' uses have a
-     default; names and named hold lists of xs:QName, ents and ent of
-     xs:ENTITY, and idAll, idSome, idDefault and idNil of xs:ID and of
-     xs:IDREF; wild and nestedWild have an {attribute wildcard} whose declared
-     matches are the global attributes, of which years' type is over a datatype
-     struct no field has. keyed is under a key whose field selects its one list
-     child; all's content is an all; group's is a ref to day, the head of a
+     and repeated, and blocks one with a sequence of lists, a choice of two
+     among them, for an alternative; text and textual hold simple content that
+     is a list, at the root and nested. facets' children carry a pattern, a
+     maxLength, an enumeration, all three kinds and an item type with a facet of
+     its own, and its uses a maxLength and xs:NMTOKENS' minLength; same's a and
+     b, and its use a, are of one list type and c is of another whose
+     enumeration alone differs; members has one use per Go type of item an
+     enumeration compares by a stage of its own, and structs has children that
+     are lists of xs:duration, xs:dateTimeStamp and xs:precisionDecimal. nil's
+     children are nillable, and nilled is, over simple content; defaults' uses
+     have a default; names and named hold lists of xs:QName, ents and ent of
+     xs:ENTITY, and idAll, idSome, idDefault and idNil of xs:ID and of xs:IDREF;
+     wild and nestedWild have an {attribute wildcard} whose declared matches are
+     the global attributes, of which years' type is over a datatype struct no
+     field has. keyed is under a key whose field selects its one list child;
+     all's content is an all; group's is a ref to day, the head of a
      substitution group of lists of xs:date; held's sequence and flat's, which
      "# Particles" flattens, occur more than once; and open's has an {open
      content}. -->
@@ -124,6 +125,22 @@
       <xs:choice minOccurs="0" maxOccurs="unbounded">
         <xs:element name="a" type="h:Ints"/>
         <xs:element name="b" type="h:Dates"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="blocks">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="a" type="h:Ints"/>
+        <xs:sequence>
+          <xs:element name="b" type="h:Dates"/>
+          <xs:element name="c" type="h:Dates" minOccurs="0" maxOccurs="3"/>
+          <xs:element name="d" type="h:Dates" minOccurs="0"/>
+          <xs:choice>
+            <xs:element name="e" type="h:Ints"/>
+            <xs:element name="f" type="h:Dates" minOccurs="2" maxOccurs="2"/>
+          </xs:choice>
+        </xs:sequence>
       </xs:choice>
     </xs:complexType>
   </xs:element>
