@@ -400,11 +400,19 @@ func matchRows(tag string) []documentRow {
 		// unfixed.
 		{tag + ` e:fenum="a"/>`, ""},
 		{tag + ` e:fenum="b"/>`, "cvc-attribute"},
+		// 1 fixed over xs:anySimpleType, by its own lexical; 2 fails under
+		// unfixed.
+		{tag + ` e:fany="1"/>`, ""},
+		{tag + ` e:fany="2"/>`, "cvc-attribute"},
+		// true fixed over xs:boolean: the first fails under lexical, the second
+		// under unfixed.
+		{tag + ` e:fbool="1"/>`, ""},
+		{tag + ` e:fbool="0"/>`, "cvc-attribute"},
 	}
 }
 
 // matchValid and matchInvalid are matchRows' valid and invalid documents.
-const matchValid, matchInvalid = 24, 19
+const matchValid, matchInvalid = 26, 21
 
 // matchHeld are the documents of the start tag tag, matchRows' one, that
 // codec.Decode decodes and the entry leaves undecided: one valid match each of
@@ -413,22 +421,18 @@ const matchValid, matchInvalid = 24, 19
 // checked as xs:string; of xs:QName (e:qn), which admitting fails to compile,
 // wildcardCases passing its function no lookup; and of a fixed {value
 // constraint} over xs:anySimpleType (e:fany, which names no type and is fixed
-// 1), one of the {value}'s own lexical, which fails where the {value} of a
-// special type is compared as a string, and one of 01, which xs:decimal maps
-// to the same value, both failing under unfixed; and over each kind of leaf
-// with no enumeration stage, xs:boolean (e:fbool), xs:dayTimeDuration (e:fdtd),
-// xs:yearMonthDuration (e:fymd) and xs:precisionDecimal (e:fpd), each a value
-// equal to the fixed one of another lexical, which fail under unfixed. Every
-// name among them stays undecided without declining the type, which would
+// 1), one of 01, which xs:decimal maps to the same value, failing under
+// unfixed; and over each kind of leaf with no stage for one, xs:dayTimeDuration
+// (e:fdtd), xs:yearMonthDuration (e:fymd) and xs:precisionDecimal (e:fpd), each
+// a value equal to the fixed one of another lexical, which fail under unfixed.
+// Every name among them stays undecided without declining the type, which would
 // leave this package without the entry.
 func matchHeld(tag string) []string {
 	return []string{
 		tag + ` e:ints="1 2"/>`,
 		tag + ` e:either="true"/>`,
 		tag + ` e:qn="e:a"/>`,
-		tag + ` e:fany="1"/>`,
 		tag + ` e:fany="01"/>`,
-		tag + ` e:fbool="1"/>`,
 		tag + ` e:fdtd="PT60M"/>`,
 		tag + ` e:fymd="P12M"/>`,
 		tag + ` e:fpd="1.0"/>`,

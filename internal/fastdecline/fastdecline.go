@@ -79,6 +79,11 @@ const (
 	UnionEnumUnparsed
 	UnionEnumCanonicalRefused
 	UnionEnumForm
+	FixedNoStage
+	FixedUndecided
+	FixedInvalid
+	FixedNoMapping
+	FixedUnparsed
 	EnumNoMapping
 	EnumNoCanonical
 	EnumItemUndecided
@@ -150,7 +155,9 @@ const (
 	FlattenedSharedBranch
 	Assertions
 	UseXSI
-	UseValueConstraint
+	UseConstraintScoped
+	UseFixedUnion
+	UseFixedTwice
 	UnionUseID
 	UnionUseIDREF
 	UnionUseENTITY
@@ -291,6 +298,11 @@ var labels = [...]string{
 	UnionEnumUnparsed:            "unionEnumerationOf: a member its primitive's mapping refuses",
 	UnionEnumCanonicalRefused:    "unionEnumerationOf: a member Canonical refuses",
 	UnionEnumForm:                "unionEnumerationOf: a form a variant's enumeration stage does not admit",
+	FixedNoStage:                 "fixedChain: a fixed {value constraint} over xs:dayTimeDuration, xs:yearMonthDuration or xs:precisionDecimal",
+	FixedUndecided:               "fixedChain: a fixed {value} whose validity is undecided",
+	FixedInvalid:                 "fixedChain: a fixed {value} not Datatype Valid",
+	FixedNoMapping:               "fixedChain: no governing mapping",
+	FixedUnparsed:                "fixedChain: a fixed {value} the mapping refuses",
 	EnumNoMapping:                "enumStageOf: no governing mapping of the item",
 	EnumNoCanonical:              "enumStageOf: an item mapping with no Canonical",
 	EnumItemUndecided:            "enumStageOf: a member's item whose validity is undecided",
@@ -362,7 +374,9 @@ var labels = [...]string{
 	FlattenedSharedBranch:        "flattenedReachOf: two branch structs of one field name",
 	Assertions:                   "attributeUsesOf: {assertions}",
 	UseXSI:                       "attributeUsesOf: an attribute use in the XML Schema Instance namespace",
-	UseValueConstraint:           "attributeUsesOf: an attribute use with a {value constraint}",
+	UseConstraintScoped:          "constrainedMapping: an attribute use with a {value constraint} over xs:QName or xs:NOTATION",
+	UseFixedUnion:                "constrainedMapping: an attribute use of a union with a fixed {value constraint}",
+	UseFixedTwice:                "constrainedMapping: an attribute use fixed to a {lexical form} other than its fixed declaration's",
 	UnionUseID:                   "useMappingOf: an attribute use of a union of a basic member of role xs:ID",
 	UnionUseIDREF:                "useMappingOf: an attribute use of a union of a basic member of role xs:IDREF",
 	UnionUseENTITY:               "useMappingOf: an attribute use of a union of a basic member of role xs:ENTITY",
