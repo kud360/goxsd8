@@ -2933,9 +2933,10 @@ type attributeWildcard struct {
 // name of the top-level attribute declaration that governs an attribute of
 // that name (key-governing-ad clause 3); and the leaf and stages of that
 // declaration's {type definition}, which check the attribute's value
-// (cvc-attribute clause 3), its last stage a fixedValue's where that
-// declaration's {value constraint} is fixed (clause 4), the decode function
-// holding the value raw in the wildcard's field and never what they map it to.
+// (cvc-attribute clause 3), its last stage a fixedValue's or a fixedLiteral's
+// where that declaration's {value constraint} is fixed (clause 4), the decode
+// function holding the value raw in the wildcard's field and never what they
+// map it to.
 type attributeMatch struct {
 	name xsd.QName
 	leafStages
@@ -3226,15 +3227,15 @@ type member struct {
 
 // leafStages is what atomicLeaf gives a simple type, simple: the leaf mapping a
 // lexical of it, the pattern stages ahead of that leaf, and stages, the other
-// stages chained around it, nil for a chain that is its whiteSpace stage
-// collapse and its pattern stages alone: bool's, xs:duration's datatype
-// struct's and a date or time datatype struct's where its type has no bound
-// and no enumeration facet, big.Rat's where its type has no bound, no enumeration
-// and no digits facet, []byte's where its type has no length, minLength,
-// maxLength or enumeration facet, float32's or float64's where its type has
-// no bound and no enumeration facet, xs:QName's datatype struct's where its type
-// has no enumeration facet, and xs:precisionDecimal's where renderFast drops its
-// precisionDecimalStages.
+// stages chained around it, nil for a chain that is its whiteSpace stage collapse
+// and its pattern stages alone: bool's but where fixedChain gives it boolStages,
+// xs:duration's datatype struct's and a date or time datatype struct's where its
+// type has no bound and no enumeration facet, big.Rat's where its type has no
+// bound, no enumeration and no digits facet, []byte's where its type has no
+// length, minLength, maxLength or enumeration facet, float32's or float64's where
+// its type has no bound and no enumeration facet, xs:QName's datatype struct's
+// where its type has no enumeration facet, and xs:precisionDecimal's where
+// renderFast drops its precisionDecimalStages.
 type leafStages struct {
 	// simple is the simple type atomicLeaf was given, which uniqueStageOf
 	// compares by identity and whose mapping enumerationForms and fixedChain
@@ -3314,14 +3315,51 @@ const (
 // flattenedContent's, a nestedVariety's, a simpleContent's
 // or an emptyContent's attribute uses: its attribute declaration's expanded
 // name, the field of the struct that holds its value, as the walk that wrote
-// xsd_gen.go named it, its {required} (cvc-complex-type clause 3), which
-// goshape.AttributeShape reads for the field's Go type, and mapping, how a
-// decode function maps its normalized value.
+// xsd_gen.go named it, absent, what an element with no attribute of that name
+// means, and mapping, how a decode function maps its normalized value.
 type attributeUse struct {
-	name     xsd.QName
-	field    string
-	required bool
-	mapping  useMapping
+	name    xsd.QName
+	field   string
+	absent  absence
+	mapping useMapping
+}
+
+// absence is what a decode function makes of an element with no attribute an
+// attributeUse claims, by the use's {required} and its effective value
+// constraint (Structures §3.5.4 key-evc): an absentUndecided, an absentNil or
+// an absentSupplied, sealed by isAbsence, the sealed sum STYLE T2 allows a
+// schema-closed set.
+type absence interface{ isAbsence() }
+
+// absentUndecided is the absence of a use whose {required} is true, whatever
+// its effective value constraint, since key-dflt-att (§3.4.4.2) supplies no
+// attribute for one: the document is undecided (cvc-complex-type clause 3).
+type absentUndecided struct{}
+
+func (absentUndecided) isAbsence() {}
+
+// absentNil is the absence of a use whose {required} is false and which has no
+// effective value constraint: the use's field is nil.
+type absentNil struct{}
+
+func (absentNil) isAbsence() {}
+
+// absentSupplied is the absence of a use whose {required} is false and which
+// has an effective value constraint, default or fixed: lexical, that
+// constraint's {lexical form}, is the attribute's normalized value
+// (sic-attrDefault, §3.4.5.1), which the use's field holds the value of.
+type absentSupplied struct {
+	lexical string
+}
+
+func (absentSupplied) isAbsence() {}
+
+// optional reports whether u's field can hold no value: whether its absence is
+// absentNil. absence is a closed sum, so the assertion is STYLE T2's
+// sealed-sum exception.
+func (u attributeUse) optional() bool {
+	_, isNil := u.absent.(absentNil)
+	return isNil
 }
 
 // useMapping is how a decode function maps the normalized value of an
@@ -3369,11 +3407,11 @@ func (u attributeUse) leaf() *leafStages {
 }
 
 // pointed reports whether u's field holds a pointer to the struct xsd_gen.go
-// declares for its leaf's datatype struct: u not required, its mapping a
-// leafUse, and that leaf's target a datatype struct.
+// declares for its leaf's datatype struct: u optional, its mapping a leafUse,
+// and that leaf's target a datatype struct.
 func (u attributeUse) pointed() bool {
 	ls := u.leaf()
-	return !u.required && ls != nil && ls.leaf.datatypeStruct()
+	return u.optional() && ls != nil && ls.leaf.datatypeStruct()
 }
 
 // hasRole reports whether u's mapping is a leafUse of identity role role.
@@ -3463,7 +3501,7 @@ func (l leaf) call(fn, lexical, lookup string) string {
 
 // chainStages is the stages a leafStages chains around its leaf: an
 // integerStages, a decimalStages, a stringStages, a temporalStages, a
-// stampStages, a durationStages, a binaryStages, a floatStages, a
+// stampStages, a durationStages, a binaryStages, a floatStages, a boolStages, a
 // qnameStages or a precisionDecimalStages, which hold different stages in
 // different places, sealed by isChainStages, the sum STYLE T1 makes of
 // mutually exclusive fields. Only a stringStages carries a whiteSpace stage
@@ -3507,14 +3545,15 @@ func (stringStages) isChainStages() {}
 
 // stringStage is one stage a string chain runs on v, the string the Emitter's
 // function returned, at its {facets} position among the others, a
-// fixedValue's after them all: a characterLimit or a stringEnumeration.
+// fixedValue's or a fixedLiteral's after them all: a characterLimit or a
+// stringEnumeration.
 type stringStage interface {
 	// stringStage renders the stage, test, which returns the zero value and an
-	// error charging the rule of what it tests where v fails it, and the
-	// import paths test uses.
+	// error charging the rule of what it tests, errUndecided of a
+	// fixedLiteral, where v fails it, and the import paths test uses.
 	stringStage() (test string, imports []string)
-	// facet names the kind of facet the stage tests, or, of a fixedValue's,
-	// its owner's fixedKind, as a doc comment names it.
+	// facet names the kind of facet the stage tests, or its comparands'
+	// facet, as a doc comment names it.
 	facet() string
 }
 
@@ -3533,19 +3572,22 @@ func (l characterLimit) stringStage() (test string, imports []string) {
 	return test, []string{"unicode/utf8", xsderrPath}
 }
 
-// comparands is the canonical forms an enumeration stage, an enumeration, a
+// comparands is the forms an enumeration stage, an enumeration, a
 // stringEnumeration, a mappedEnumeration or an instantEnumeration, compares a
 // value with, and what they are, which that stage's error and doc comments
-// state: facetMembers or a fixedValue. cvc-enumeration-valid, cvc-attribute
-// clause 4 and cvc-elt clause 5.2.2.2.2 make the one comparison, "equal or
-// identical".
+// state: facetMembers, a fixedValue or, of a stringEnumeration alone, a
+// fixedLiteral. cvc-enumeration-valid, cvc-attribute clause 4, cvc-au and
+// cvc-elt clause 5.2.2.2.2 make the one comparison, "equal or identical".
 type comparands interface {
-	// forms returns the canonical forms, in order.
+	// forms returns the forms, in order, canonical but for a fixedLiteral's.
 	forms() []string
 	// stage renders the stage that, where fails, the test that subject equals
 	// none of the forms, holds, returns the zero value and an error charging
-	// the rule the forms are of, quoting subject.
+	// the rule the forms are of, quoting subject, or errUndecided of a
+	// fixedLiteral.
 	stage(fails, subject string) string
+	// imports returns the import paths stage uses.
+	imports() []string
 	// facet names what the stage tests, as a doc comment names it.
 	facet() string
 	// holds says what a variable of the forms' values holds, of being what
@@ -3564,6 +3606,8 @@ func (m facetMembers) forms() []string { return m }
 
 func (facetMembers) stage(fails, subject string) string { return enumerationStage(fails, subject) }
 
+func (facetMembers) imports() []string { return []string{xsderrPath} }
+
 func (facetMembers) facet() string { return "enumeration" }
 
 func (facetMembers) holds(of string) string {
@@ -3577,6 +3621,8 @@ type constraintOwner uint8
 const (
 	// declarationOwner is an attribute declaration (cvc-attribute clause 4).
 	declarationOwner constraintOwner = iota + 1
+	// useOwner is an attribute use (cvc-au).
+	useOwner
 	// elementOwner is an element declaration (cvc-elt clause 5.2.2.2.2).
 	elementOwner
 )
@@ -3586,6 +3632,8 @@ func (o constraintOwner) component() string {
 	switch o {
 	case declarationOwner:
 		return "attribute declaration"
+	case useOwner:
+		return "attribute use"
 	case elementOwner:
 		return "element declaration"
 	}
@@ -3606,25 +3654,53 @@ func (v fixedValue) forms() []string { return []string{v.canonical} }
 // stage declares its own rule constant, as enumerationStage's stage does,
 // under another name, so one function may hold both.
 func (v fixedValue) stage(fails, subject string) string {
-	var constant, title, section, rule, clause string
+	var constant, title, section, rule, cited string
 	switch v.owner {
 	case declarationOwner:
-		constant, title, section, rule, clause = "ruleAttribute", "Attribute Locally Valid", "3.2.4.1", "cvc-attribute", "4"
+		constant, title, section, rule, cited = "ruleAttribute", "Attribute Locally Valid", "3.2.4.1", "cvc-attribute", "cvc-attribute clause 4"
+	case useOwner:
+		constant, title, section, rule, cited = "ruleAttributeUse", "Attribute Locally Valid (Use)", "3.5.4", "cvc-au", "cvc-au"
 	case elementOwner:
-		constant, title, section, rule, clause = "ruleElement", "Element Locally Valid (Element)", "3.3.4.3", "cvc-elt", "5.2.2.2.2"
+		constant, title, section, rule, cited = "ruleElement", "Element Locally Valid (Element)", "3.3.4.3", "cvc-elt", "cvc-elt clause 5.2.2.2.2"
 	}
-	message := fmt.Sprintf("%%q is not equal to the {value} of its %s%s, but %s clause %s requires it to be equal or identical to that value", v.owner.component(), fixedKind, rule, clause)
+	message := fmt.Sprintf("%%q is not equal to the {value} of its %s's fixed {value constraint}, but %s requires it to be equal or identical to that value", v.owner.component(), cited)
 	return fmt.Sprintf("\t// %s is %s (Structures §%s).\n\tconst %[1]s xsderr.Rule = %[4]q\n\tif %[5]s {\n\t\treturn zero, xsderr.New(%[1]s, xsderr.Loc{}, %[6]q, %[7]s)\n\t}\n", constant, title, section, rule, fails, message, subject)
 }
 
-// fixedKind ends the facet a fixedValue's stage answers, no kind of facet:
-// facetsAlone sets it apart from the facets of a type.
+func (fixedValue) imports() []string { return []string{xsderrPath} }
+
+// fixedKind ends the facet a fixedValue's or a fixedLiteral's stage answers, no
+// kind of facet: facetsAlone sets it apart from the facets of a type.
 const fixedKind = "'s fixed {value constraint}"
 
 func (v fixedValue) facet() string { return v.owner.component() + fixedKind }
 
 func (v fixedValue) holds(of string) string {
 	return "the {value} of an " + v.owner.component() + fixedKind + of + ", its canonical form"
+}
+
+// fixedLiteral is the {lexical form} of the fixed {value constraint} of owner
+// over a special type, whose lexical mapping is no function (Datatypes
+// §3.2.1.2, §3.2.2.2): a value byte-identical to it is identical to the {value},
+// and any other, which value.ConstraintMatches may find the same value, as "01"
+// of "1", its stage leaves undecided and charges no rule.
+type fixedLiteral struct {
+	lexical string
+	owner   constraintOwner
+}
+
+func (l fixedLiteral) forms() []string { return []string{l.lexical} }
+
+func (l fixedLiteral) stage(fails, _ string) string {
+	return fmt.Sprintf("%s\tif %s {\n\t\treturn zero, errUndecided\n\t}\n", indented(commentLines(fmt.Sprintf("A value other than the {lexical form} of the %s%s may be the same value of a special type (Datatypes §3.2.1.2, §3.2.2.2), which codec.Decode decides.", l.owner.component(), fixedKind))), fails)
+}
+
+func (fixedLiteral) imports() []string { return nil }
+
+func (l fixedLiteral) facet() string { return l.owner.component() + fixedKind }
+
+func (l fixedLiteral) holds(of string) string {
+	return "the {lexical form} of an " + l.owner.component() + fixedKind + of
 }
 
 // stringEnumeration is the enumeration stage of a string chain, which compares
@@ -3635,17 +3711,36 @@ type stringEnumeration struct {
 }
 
 // stringStage renders e's stage, members' own, which v fails where it equals
-// none of them, each written as a Go string literal.
+// none of them, each written as a Go string literal, and members' imports.
 func (e stringEnumeration) stringStage() (test string, imports []string) {
 	forms := e.members.forms()
 	tests := make([]string, len(forms))
 	for i, m := range forms {
 		tests[i] = fmt.Sprintf("v != %q", m)
 	}
-	return e.members.stage(conjunction(tests), "v"), []string{xsderrPath}
+	return e.members.stage(conjunction(tests), "v"), e.members.imports()
 }
 
 func (e stringEnumeration) facet() string { return e.members.facet() }
+
+// boolStages is the one stage a bool chain can have after the Emitter's
+// function, the test of the bool it returned against fixed, whose canonical
+// form is true or false. No facet of a type over bool is one (patternsAlone).
+// Only fixedChain constructs one.
+type boolStages struct {
+	fixed fixedValue
+}
+
+func (boolStages) isChainStages() {}
+
+// stage renders s's stage, fixed's own, on v, the bool.
+func (s boolStages) stage() string {
+	fails := "!v"
+	if s.fixed.canonical == "false" {
+		fails = "v"
+	}
+	return s.fixed.stage(fails, "normalized")
+}
 
 // integerStages is xs:integer's pattern stage and the value stages
 // integerStagesOf admits, then the one withEnumeration gives, in the order
@@ -3887,8 +3982,8 @@ type mappedStage interface {
 	// where v, of target, fails it, name being the variable chain named for
 	// variable's initializer, and the import paths test uses.
 	mappedStage(name string, target reflect.Type) (test string, imports []string)
-	// facet names the kind of facet the stage tests, or, of a fixedValue's,
-	// its owner's fixedKind, as a doc comment names it.
+	// facet names the kind of facet the stage tests, or its comparands'
+	// facet, as a doc comment names it.
 	facet() string
 }
 
@@ -4039,7 +4134,7 @@ func (e instantEnumeration) variable(parse string, target reflect.Type) (initial
 // the other none, is not equal to it (Datatypes §D.2.1).
 func (e instantEnumeration) mappedStage(name string, _ reflect.Type) (test string, imports []string) {
 	fails := fmt.Sprintf("!slices.ContainsFunc(%s, func(m temporalValue) bool { order, ok := compareInstant(at, m.at, v.TimezoneOffset != nil, m.zoned); return ok && order == 0 })", name)
-	return e.members.stage(fails, "normalized"), []string{"slices", xsderrPath}
+	return e.members.stage(fails, "normalized"), append(e.members.imports(), "slices")
 }
 
 func (e instantEnumeration) facet() string { return e.members.facet() }
@@ -4111,14 +4206,14 @@ func (e mappedEnumeration) variable(parse string, target reflect.Type) (initiali
 func (e mappedEnumeration) mappedStage(name string, target reflect.Type) (test string, imports []string) {
 	if target == reflect.TypeFor[[]byte]() {
 		fails := fmt.Sprintf("!slices.ContainsFunc(%s, func(m []byte) bool { return bytes.Equal(v, m) })", name)
-		return e.members.stage(fails, "normalized"), []string{"bytes", "slices", xsderrPath}
+		return e.members.stage(fails, "normalized"), append(e.members.imports(), "bytes", "slices")
 	}
 	if durationStruct(target) {
 		fails := fmt.Sprintf("!slices.ContainsFunc(%s, func(m %s) bool { return v.Months.Cmp(&m.Months) == 0 && v.Seconds.Cmp(&m.Seconds) == 0 })", name, goSource(target))
-		return e.members.stage(fails, "normalized"), []string{"slices", xsderrPath}
+		return e.members.stage(fails, "normalized"), append(e.members.imports(), "slices")
 	}
 	fails := fmt.Sprintf("!slices.ContainsFunc(%s, func(m %s) bool { return v == m || v != v && m != m })", name, target)
-	return e.members.stage(fails, "normalized"), []string{"slices", xsderrPath}
+	return e.members.stage(fails, "normalized"), append(e.members.imports(), "slices")
 }
 
 func (e mappedEnumeration) facet() string { return e.members.facet() }
@@ -4721,6 +4816,8 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 				_, paths := ss.stringStage()
 				imports = append(imports, paths...)
 			}
+		case boolStages:
+			imports = append(imports, s.fixed.imports()...)
 		case qnameStages:
 			imports = append(imports, xsderrPath)
 		case precisionDecimalStages:
@@ -7050,52 +7147,76 @@ func startAdmits(name xsd.QName, uses []attributeUse, open, nillable bool) strin
 // complex type whose attribute uses are uses, the j-th's value mapped by the
 // function fns[j], runs once startAdmits admits the element's start tag n,
 // open where the type has an attributeWildcard, "" where there is no use and
-// wildcard is "": they match each attribute to a use by expanded name, set
-// that use's field to the value its function maps the attribute's normalized
-// value to, itself where the use is required or its mapping is a unionUse, and
-// a pointer to it otherwise, by pointTo where the use is pointed, test a
-// leafUse's value by entityTest, and, where a use is required, set a bool of
-// its own and test, once n's attributes are read, that every required use's is
-// set (cvc-complex-type clause 3); a value its function rejects, or a missing
-// required use, returns undecided. wildcard, the cases wildcardCases renders,
-// follows the uses' cases, so a use takes an attribute ahead of the {attribute
-// wildcard} (cvc-complex-type clause 2.1). useMapping is a sealed sum, so the
-// switch is STYLE T2's exception.
+// wildcard is "": they match each attribute to a use by expanded name and set
+// that use's field as useStore does from the attribute's normalized value,
+// and, where the use's absence is not absentNil, a bool of its own. Once n's
+// attributes are read, one of an absentUndecided use not set returns undecided
+// (cvc-complex-type clause 3), and then each absentSupplied use whose bool is
+// not set has its field set as useStore does from the {lexical form} it
+// carries, by the same function and under the same tests as a present
+// attribute's: after the loop, so that a {lexical form} those tests reject
+// leaves no document holding the attribute undecided. wildcard, the cases
+// wildcardCases renders, follows the uses' cases, so a use takes an attribute
+// ahead of the {attribute wildcard} (cvc-complex-type clause 2.1). absence is a
+// sealed sum, so the switch is STYLE T2's exception.
 func startSource(uses []attributeUse, fns []string, wildcard, undecided string) string {
 	if len(uses) == 0 && wildcard == "" {
 		return ""
 	}
-	var attributes strings.Builder
-	var present []string
+	var attributes, supplied strings.Builder
+	var present, constrained []string
 	for j, u := range uses {
-		var call, entity string
-		store := fmt.Sprintf("v.%s = &s", u.field)
-		switch m := u.mapping.(type) {
-		case leafUse:
-			call = m.leaf.call(fns[j], "[]byte(a.Value())", "n.LookupPrefix")
-			entity = entityTest(m.leafStages, "s", undecided, 6)
-		case unionUse:
-			call = fns[j] + "([]byte(a.Value()))"
-			store = fmt.Sprintf("v.%s = s", u.field)
+		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n%s", u.name.Space, u.name.Local, useStore(u, fns[j], "a.Value()", undecided, 6))
+		has := "has" + u.field
+		switch a := u.absent.(type) {
+		case absentNil:
+			continue
+		case absentUndecided:
+			present = append(present, has)
+		case absentSupplied:
+			constrained = append(constrained, has)
+			fmt.Fprintf(&supplied, "\t\t\t\tif !%s {\n%s\t\t\t\t}\n", has, useStore(u, fns[j], strconv.Quote(a.lexical), undecided, 5))
 		}
-		switch {
-		case u.required:
-			store = fmt.Sprintf("v.%s = s", u.field)
-		case u.pointed():
-			store = fmt.Sprintf("pointTo(&v.%s, s)", u.field)
-		}
-		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n\t\t\t\t\t\ts, err := %s\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn %s\n\t\t\t\t\t\t}\n%s\t\t\t\t\t\t%s\n", u.name.Space, u.name.Local, call, undecided, entity, store)
-		if u.required {
-			fmt.Fprintf(&attributes, "\t\t\t\t\t\thas%s = true\n", u.field)
-			present = append(present, "has"+u.field)
-		}
+		fmt.Fprintf(&attributes, "\t\t\t\t\t\t%s = true\n", has)
 	}
 	var declare, test string
 	if len(present) > 0 {
 		declare = fmt.Sprintf("\t\t\t\t// hasF is true once an attribute matched the required use of the\n\t\t\t\t// field F (cvc-complex-type clause 3).\n\t\t\t\tvar %s bool\n", strings.Join(present, ", "))
 		test = fmt.Sprintf("\t\t\t\tif !%s {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n", strings.Join(present, " || !"), undecided)
 	}
-	return fmt.Sprintf("%s\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tswitch [2]string{a.Name().Space(), a.Name().Local()} {\n%s%s\t\t\t\t\t}\n\t\t\t\t}\n%s", declare, attributes.String(), wildcard, test)
+	if len(constrained) > 0 {
+		declare += fmt.Sprintf("\t\t\t\t// hasF is true once an attribute matched the use of the field F,\n\t\t\t\t// whose {value constraint} supplies the value of an absent one\n\t\t\t\t// (sic-attrDefault).\n\t\t\t\tvar %s bool\n", strings.Join(constrained, ", "))
+	}
+	return fmt.Sprintf("%s\t\t\t\tfor _, a := range n.Attributes() {\n\t\t\t\t\tswitch [2]string{a.Name().Space(), a.Name().Local()} {\n%s%s\t\t\t\t\t}\n\t\t\t\t}\n%s%s", declare, attributes.String(), wildcard, test, supplied.String())
+}
+
+// useStore renders the statements, indented by indent tabs, that set u's field
+// to the value the function fn maps lexical to, a Go expression of a string:
+// itself where the field is no pointer, u not optional or its mapping a
+// unionUse, and a pointer to it otherwise, by pointTo where u is pointed; and
+// test a leafUse's value by entityTest. A lexical fn rejects returns undecided.
+// useMapping is a sealed sum, so the switch is STYLE T2's exception.
+func useStore(u attributeUse, fn, lexical, undecided string, indent int) string {
+	var call, entity string
+	store := fmt.Sprintf("v.%s = &s", u.field)
+	switch m := u.mapping.(type) {
+	case leafUse:
+		// The bindings are the element's, which a constant's lexical does not
+		// read: attributeUsesOf admits no constrained use of a scoped leaf.
+		call = m.leaf.call(fn, "[]byte("+lexical+")", "n.LookupPrefix")
+		entity = entityTest(m.leafStages, "s", undecided, indent)
+	case unionUse:
+		call = fn + "([]byte(" + lexical + "))"
+		store = fmt.Sprintf("v.%s = s", u.field)
+	}
+	switch {
+	case !u.optional():
+		store = fmt.Sprintf("v.%s = s", u.field)
+	case u.pointed():
+		store = fmt.Sprintf("pointTo(&v.%s, s)", u.field)
+	}
+	tabs := strings.Repeat("\t", indent)
+	return fmt.Sprintf("%ss, err := %s\n%[1]sif err != nil {\n%[1]s\treturn %[3]s\n%[1]s}\n%[4]s%[1]s%[5]s\n", tabs, call, undecided, entity, store)
 }
 
 // wildcardCases renders the cases startSource's attribute switch takes, after
@@ -7109,14 +7230,14 @@ func startSource(uses []attributeUse, fns []string, wildcard, undecided string) 
 // a type of a nillable and of another declaration has a decode function for
 // each, each of w's matches, its value checked by the function the i-th's leaf
 // is mapped by, fns[i], is appended to the field where that function accepts
-// the value (cvc-attribute clause 3, and 4 of a fixedValue's stage) and returns
-// undecided where it rejects it, what it maps the value to being, by the
-// match's role, appended to matchedIDs or matchedIDREFs, locals a DecodeN alone
-// declares, tested by entityTest or discarded, and any other attribute w's
-// namespace test admits is appended to the field, and one it does not admit
-// returns undecided: each attribute appended is its expanded name and value as
-// the Reader reports them, as codec.Decode holds it, and never what a match's
-// function maps the value to.
+// the value (cvc-attribute clause 3, and 4 of a fixedValue's or a
+// fixedLiteral's stage) and returns undecided where it rejects it, what it maps
+// the value to being, by the match's role, appended to matchedIDs or
+// matchedIDREFs, locals a DecodeN alone declares, tested by entityTest or
+// discarded, and any other attribute w's namespace test admits is appended to
+// the field, and one it does not admit returns undecided: each attribute
+// appended is its expanded name and value as the Reader reports them, as
+// codec.Decode holds it, and never what a match's function maps the value to.
 func wildcardCases(w *attributeWildcard, fns []string, attribute, undecided string, nillable bool) string {
 	if w == nil {
 		return ""
@@ -7214,7 +7335,7 @@ func idrefTest(children []contentParticle, uses []attributeUse, w *attributeWild
 	}
 	for _, u := range uses {
 		if ls := u.leaf(); ls != nil {
-			add(*ls, u.field, !u.required, false)
+			add(*ls, u.field, u.optional(), false)
 		}
 	}
 	if w.hasRole(idIdentity) {
@@ -7250,21 +7371,22 @@ func indexWithin(first, last int) string {
 }
 
 // appends returns c's one particle's and its one attribute use's members, ok true, where the package doc's "# The Emitter
-// seam" gives f, whose content is c, an AppendN, read from the expanded names, leaves, stages, occurrences and {required}
-// values fastFunction stored, appendable admitting each member's leaf; and ok false for every other c, a c whose attribute
-// use is a unionUse, whose field holds no leaf's value, among them, a c whose particle is a nestedChild, a nillableChild, a
-// sumChild, a choiceSlot or a converted leafChild among them, since appendEntry passes each value of its field to a
-// function of its leaf's result, a c whose particle's whenEmpty is not "" among them, since appendEntry writes an empty
-// element for the empty string, which would then hold whenEmpty (cvc-elt clause 5.1), a c whose particle's {min occurs} is
-// other than 1 or whose {max occurs} is a number among them, since appendEntry writes every value of its field with no test
-// of their count but that there is one, a c with an attributeWildcard or an openContent among them, since appendEntry
-// writes neither's field, a c whose content is a heldSequence, since appendEntry writes N's own fields, or an allContent,
-// since no caller asks for an all's, every c of a nillable f, whose value is a Nillable, and every c of an f with uniques,
-// since appendEntry tests no cvc-identity-constraint clause 3, 4.1, 4.2.1, 4.2.2 or 4.3, which codec.Append does.
-// sequenceContent and contentParticle are closed sums, so the assertions are STYLE T2's sealed-sum exception.
+// seam" gives f, whose content is c, an AppendN, read from the expanded names, leaves, stages, occurrences and absence
+// fastFunction stored, appendable admitting each member's leaf; and ok false for every other c, a c whose attribute use
+// is not optional, since appendEntry reads its field as a pointer, among them, a c whose attribute use is a unionUse,
+// whose field holds no leaf's value, among them, a c whose particle is a nestedChild, a nillableChild, a sumChild, a
+// choiceSlot or a converted leafChild among them, since appendEntry passes each value of its field to a function of its
+// leaf's result, a c whose particle's whenEmpty is not "" among them, since appendEntry writes an empty element for the
+// empty string, which would then hold whenEmpty (cvc-elt clause 5.1), a c whose particle's {min occurs} is other than 1
+// or whose {max occurs} is a number among them, since appendEntry writes every value of its field with no test of their
+// count but that there is one, a c with an attributeWildcard or an openContent among them, since appendEntry writes
+// neither's field, a c whose content is a heldSequence, since appendEntry writes N's own fields, or an allContent,
+// since no caller asks for an all's, every c of a nillable f, whose value is a Nillable, and every c of an f with
+// uniques, since appendEntry tests no cvc-identity-constraint clause 3, 4.1, 4.2.1, 4.2.2 or 4.3, which codec.Append
+// does. sequenceContent and contentParticle are closed sums, so the assertions are STYLE T2's sealed-sum exception.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 	spliced, isSpliced := c.content.(splicedSequence)
-	if !isSpliced || f.nillable != nil || len(f.uniques) > 0 || c.open != nil || c.wildcard != nil || len(spliced.children) != 1 || len(c.uses) != 1 || c.uses[0].required {
+	if !isSpliced || f.nillable != nil || len(f.uniques) > 0 || c.open != nil || c.wildcard != nil || len(spliced.children) != 1 || len(c.uses) != 1 || !c.uses[0].optional() {
 		return member{}, member{}, false
 	}
 	p, isLeaf := spliced.children[0].(leafChild)
@@ -7389,23 +7511,24 @@ func (f fastFunc) rootAppend(stages []appendTest, call string, target reflect.Ty
 // string stages that have a length or enumeration stage, it then calls parse,
 // returning its error, and then each value, length or enumeration stage on
 // what parse accepted. For qname stages it calls parse, returning its error,
-// and then the enumeration stage on the expanded name parse returned. For
-// precisionDecimal stages it calls parse, returning its error, and then returns
-// precisionDecimalOf of the value parse returned, converted to result. For binary,
-// float, temporal, stamp and duration stages it then calls parse, returning its
-// error, and runs each length, bound, enumeration or explicitTimezone stage on the
-// value parse returned, as mappedBody does, against the variable variables names at
-// its position, the names chain gave them, the temporal and stamp stages after the
-// timeline of that value, computed once by instant, where one of them reads it; for
-// stamp stages it first returns an error charging cvc-explicitTimezone-valid where
-// that value has no timezoneOffset, ahead of every bound and enumeration stage, the
-// {facets} order temporalFacets admits a stamp type in, and returns a composite
-// literal of result built from that value's fields, as narrowed renders them, in
-// place of the value converted to result. For any other ls it calls parse and
-// returns its value converted to result, or its error. The package doc's "# The
-// Emitter seam" states why an integer chain's other error waits for its value
-// stages. Each stage failing returns result's zero value. chainStages is a closed
-// sum, so its switches are STYLE T2's sealed-sum exception.
+// and then the enumeration stage on the expanded name parse returned, and for
+// bool stages the fixed one on the bool it returned. For precisionDecimal stages it
+// calls parse, returning its error, and then returns precisionDecimalOf of the
+// value parse returned, converted to result. For binary, float, temporal, stamp and
+// duration stages it then calls parse, returning its error, and runs each length,
+// bound, enumeration or explicitTimezone stage on the value parse returned, as
+// mappedBody does, against the variable variables names at its position, the names
+// chain gave them, the temporal and stamp stages after the timeline of that value,
+// computed once by instant, where one of them reads it; for stamp stages it first
+// returns an error charging cvc-explicitTimezone-valid where that value has no
+// timezoneOffset, ahead of every bound and enumeration stage, the {facets} order
+// temporalFacets admits a stamp type in, and returns a composite literal of result
+// built from that value's fields, as narrowed renders them, in place of the value
+// converted to result. For any other ls it calls parse and returns its value
+// converted to result, or its error. The package doc's "# The Emitter seam" states
+// why an integer chain's other error waits for its value stages. Each stage failing
+// returns result's zero value. chainStages is a closed sum, so its switches are
+// STYLE T2's sealed-sum exception.
 func stagesSource(ls leafStages, parse, result string, patterns, variables []string) string {
 	var b strings.Builder
 	normalized := "normalized"
@@ -7419,7 +7542,7 @@ func stagesSource(ls leafStages, parse, result string, patterns, variables []str
 	}
 	zero := len(patterns) > 0
 	switch s := ls.stages.(type) {
-	case integerStages, decimalStages, temporalStages, stampStages, durationStages, binaryStages, floatStages, qnameStages, precisionDecimalStages:
+	case integerStages, decimalStages, temporalStages, stampStages, durationStages, binaryStages, floatStages, boolStages, qnameStages, precisionDecimalStages:
 		zero = true
 	case stringStages:
 		zero = zero || len(s.stages) > 0
@@ -7474,6 +7597,9 @@ func stagesSource(ls leafStages, parse, result string, patterns, variables []str
 		return b.String()
 	case floatStages:
 		mappedBody(&b, call, "", result+"(v)", s.stages, variables, ls.leaf.target)
+		return b.String()
+	case boolStages:
+		fmt.Fprintf(&b, "%s\tif err != nil {\n\t\treturn zero, err\n\t}\n%s\treturn %s(v), nil\n}\n", call, s.stage(), result)
 		return b.String()
 	case qnameStages:
 		fmt.Fprintf(&b, "%s\tif err != nil {\n\t\treturn zero, err\n\t}\n%s\treturn %s(v), nil\n}\n", call, s.stage(), result)
@@ -7620,6 +7746,8 @@ func chainSteps(ls leafStages, subject, target string) string {
 		steps = append(steps, testsAgainst(facetKinds(s.stages))...)
 	case binaryStages:
 		steps = append(steps, testsAgainst(facetKinds(s.stages))...)
+	case boolStages:
+		steps = append(steps, testsAgainst([]string{s.fixed.facet()})...)
 	case qnameStages:
 		steps = append(steps, testsAgainst([]string{"enumeration"})...)
 	case precisionDecimalStages:
@@ -8510,15 +8638,15 @@ func counted(nodes []uniqueField) bool {
 	return len(nodes) > 1 || len(nodes) == 1 && repeats(nodes[0].steps)
 }
 
-// optional reports whether a pointer, a slice or a Nillable's arm on f's
-// steps, or f's attribute use not being required, lets an element of f's
-// uniqueTarget hold no node of f's as xsd_gen.go lays it out, a slice of a
-// {min occurs} of 1 among them, so that the source reaching the node reads
-// that element's value. uniqueNode is a closed sum, so the assertion is
-// STYLE T2's sealed-sum exception.
+// optional reports whether a pointer, a slice or a Nillable's arm on f's steps,
+// or f's attribute use being optional, lets an element of f's uniqueTarget hold
+// no node of f's as xsd_gen.go lays it out, a slice of a {min occurs} of 1
+// among them, so that the source reaching the node reads that element's value.
+// uniqueNode is a closed sum, so the assertion is STYLE T2's sealed-sum
+// exception.
 func (f uniqueField) optional() bool {
 	u, isUse := f.node.(useNode)
-	return opening(f.steps) >= 0 || isUse && !u.use.required
+	return opening(f.steps) >= 0 || isUse && u.use.optional()
 }
 
 // nillable reports whether f selects an element of a nillable declaration.
@@ -8669,14 +8797,13 @@ func indented(lines string) string {
 // and each one wrapped reports true of a node of is read by countSource too;
 // that is all of a t not full. Then a node of each member is present where
 // countSource's variable for it is true or, read by neither, where an optional
-// particle on its steps, or an attribute use not required, holds one: of a
-// key, an element with one absent leaves the document undecided (clause
-// 4.2.1), and of a unique or a keyref, it is skipped. Where members are not
-// nil, each present node's value is converted to its member's Go type, the
-// key-sequence it then looks up in set: of a unique or a key, an element
-// holding one already returning the entry's zero value and errUndecided, any
-// other adding it; of a keyref, an element holding one set lacks returning
-// them (clause 4.3).
+// particle on its steps, or an optional attribute use, holds one: of a key, an
+// element with one absent leaves the document undecided (clause 4.2.1), and of
+// a unique or a keyref, it is skipped. Where members are not nil, each present
+// node's value is converted to its member's Go type, the key-sequence it then
+// looks up in set: of a unique or a key, an element holding one already
+// returning the entry's zero value and errUndecided, any other adding it; of a
+// keyref, an element holding one set lacks returning them (clause 4.3).
 func (t uniqueTarget) source(ic xsd.IdentityConstraint, members []reflect.Type, root, set, key string) string {
 	punt := indented(commentLines(fmt.Sprintf("An element the key %s selects at which a {fields} member selects no node leaves the document undecided (cvc-identity-constraint clause 4.2.1).", ic.Name().String()))) + "\treturn zero, errUndecided\n"
 	if !t.full() {
@@ -8720,7 +8847,7 @@ func (t uniqueTarget) source(ic xsd.IdentityConstraint, members []reflect.Type, 
 			}
 			if u, isUse := f.node.(useNode); isUse {
 				at += "." + u.use.field
-				pointed = !u.use.required
+				pointed = u.use.optional()
 				if pointed {
 					present = append(present, at+" != nil")
 				}
@@ -8823,7 +8950,7 @@ func countSource(j int, nodes []uniqueField, cur, member string, key bool) (sour
 	}
 	for _, f := range nodes {
 		u, isUse := f.node.(useNode)
-		value, open, shut := walkSource(cur, f.steps, "f", member != "" || isUse && !u.use.required)
+		value, open, shut := walkSource(cur, f.steps, "f", member != "" || isUse && u.use.optional())
 		b.WriteString(open)
 		switch node := f.node.(type) {
 		case plainNode:
@@ -8846,15 +8973,15 @@ func countSource(j int, nodes []uniqueField, cur, member string, key bool) (sour
 // element: finds and then reads of the attribute's value, where the element
 // carries it, read whether reads reads it. Of an element of a nillable
 // declaration they run on whichever arm holds, each arm's field being of u's
-// name, once where u is required and read is false, no arm then being read.
+// name, once where u is not optional and read is false, no arm then being read.
 func (u useNode) source(value, finds string, reads func(string) string, read bool) string {
 	at := func(field string) string {
-		if u.use.required {
+		if !u.use.optional() {
 			return finds + reads(field)
 		}
 		return fmt.Sprintf("\tif %s != nil {\n%s\t}\n", field, finds+reads("*"+field))
 	}
-	if u.wrap == nil || u.use.required && !read {
+	if u.wrap == nil || !u.use.optional() && !read {
 		return at(value + "." + u.use.field)
 	}
 	return fmt.Sprintf("\tswitch e := %s.(type) {\n\tcase %s:\n%s\tcase %s:\n%s\t}\n", value, u.wrap.contentArm(), at("e."+contentField+"."+u.use.field), u.wrap.nilledArm(), at("e."+attributesField+"."+u.use.field))
@@ -9389,27 +9516,40 @@ func (e *emitter) enumerationForms(ls leafStages, b value.Backend) (admits func(
 
 // fixedChain returns ls, what atomicLeaf gives the {type definition} of an
 // attribute or an element declaration, or the {simple type definition} of an
-// element declaration's simple content, st below, with a stage of the
-// fixedValue of vc, that declaration's fixed {value constraint}, owner's, after
-// every other (withEnumeration), and the zero Condition: vc's lexical decided
-// valid against st by value.NewValueSpace(b)'s ValidDefault, normalized by
-// value.ApplyWhiteSpace for st, mapped by st's governing mapping under b, as
-// codec's runtime path maps both sides of the comparison
-// (value.ConstraintMatches), and folded by its Canonical to a form
-// enumerationForms admits. Its Condition is that of the first of those that
-// fails, FixedNoStage ahead of them all where st is special, whose lexical
-// mapping is no function (Datatypes §3.2.1.2, §3.2.2.2), so that its string
-// chain could hold a stage but one string equality would not decide what
-// value.ConstraintMatches does, or where enumerationForms gives ls no test. A
-// scoped ls never reaches it: each caller refuses one first. Its error is a
-// fault resolving st, or withEnumeration giving no stage to a chain
+// element declaration's simple content, st below, with a last stage holding a
+// value to vc, the fixed {value constraint} of owner, that declaration or a use
+// of it, and the zero Condition. A special st, known by identity ahead of the
+// rest, gets a fixedLiteral of vc's {lexical form}: ValidDefault leaves every
+// {value} of one undecided. Any other st gets a fixedValue, a boolStages' over
+// bool and withEnumeration's otherwise: vc's lexical decided valid against st
+// by value.NewValueSpace(b)'s ValidDefault, normalized by value.ApplyWhiteSpace
+// for st, mapped by st's governing mapping under b, as codec's runtime path
+// maps both sides of the comparison (value.ConstraintMatches), and folded by
+// its Canonical to a form enumerationForms admits, or, over bool, memberForm.
+// Its Condition is that of the first of those that fails, FixedNoStage, ahead
+// of them all, where ls is not over bool and enumerationForms gives it no test,
+// over xs:dayTimeDuration's, xs:yearMonthDuration's or xs:precisionDecimal's
+// datatype struct. A scoped ls never reaches it: each caller refuses one first.
+// Its error is a fault resolving st, or a contradiction naming it:
+// withEnumeration giving no stage to a special st's string chain, or to a chain
 // enumerationForms gave a test for.
 func (e *emitter) fixedChain(ls leafStages, vc xsd.ValueConstraint, owner constraintOwner, b value.Backend) (leafStages, fastdecline.Condition, error) {
+	if ls.simple.IsSpecial() {
+		chain, ok := withEnumeration(ls, fixedLiteral{lexical: vc.LexicalForm(), owner: owner})
+		if !ok {
+			return leafStages{}, 0, fmt.Errorf("simple type %s at %s: withEnumeration gives the string chain of a special type no stage", typeName(ls.simple), ls.simple.Loc())
+		}
+		return chain, 0, nil
+	}
+	isBool := ls.leaf.target == reflect.TypeFor[bool]()
 	admits, staged, err := e.enumerationForms(ls, b)
 	if err != nil {
 		return leafStages{}, 0, err
 	}
-	if ls.simple.IsSpecial() || !staged {
+	if isBool {
+		admits, staged = func(form string) fastdecline.Condition { return memberForm(ls.leaf.target, form, nil) }, true
+	}
+	if !staged {
 		return leafStages{}, fastdecline.FixedNoStage, nil
 	}
 	cause, decided := value.NewValueSpace(b).ValidDefault(e.schema, ls.simple, vc)
@@ -9440,7 +9580,12 @@ func (e *emitter) fixedChain(ls leafStages, vc xsd.ValueConstraint, owner constr
 	if c != 0 {
 		return leafStages{}, c, nil
 	}
-	chain, ok := withEnumeration(ls, fixedValue{canonical: form, owner: owner})
+	fixed := fixedValue{canonical: form, owner: owner}
+	if isBool {
+		ls.stages = boolStages{fixed: fixed}
+		return ls, 0, nil
+	}
+	chain, ok := withEnumeration(ls, fixed)
 	if !ok {
 		return leafStages{}, 0, fmt.Errorf("simple type %s at %s: withEnumeration gives no stage to a chain enumerationForms admits one for", typeName(ls.simple), ls.simple.Loc())
 	}
@@ -11677,11 +11822,12 @@ func (t namespaceTest) refuses(space string) string {
 // in that order, its field unset, and want, the Go type goshape.AttributeShape
 // gives each use's field, and the zero Condition, where each use passes the
 // tests the package doc's "# The Emitter seam" sets a complex type's
-// {attribute uses}, its type's by useMappingOf under b; one use failing one
-// means the Condition of the test it fails, and a t with {assertions}
-// (cvc-complex-type clause 6) means Assertions, which that section declines
-// for every complex type, a document element's and a nested child's alike:
-// every complex type the fast file admits reaches this one site.
+// {attribute uses}, its type's by useMappingOf under b and its effective value
+// constraint's by constrainedMapping; one use failing one means the Condition of
+// the test it fails, and a t with {assertions} (cvc-complex-type clause 6) means
+// Assertions, which that section declines for every complex type, a document
+// element's and a nested child's alike: every complex type the fast file admits
+// reaches this one site.
 func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) ([]attributeUse, []string, fastdecline.Condition, error) {
 	if len(t.Assertions()) > 0 {
 		return nil, nil, fastdecline.Assertions, nil
@@ -11695,9 +11841,6 @@ func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) ([]attribu
 		if u.DeclarationName().Space == xsd.XMLSchemaInstanceNS {
 			return nil, nil, fastdecline.UseXSI, nil
 		}
-		if _, constrained := e.schema.EffectiveValueConstraint(u); constrained {
-			return nil, nil, fastdecline.UseValueConstraint, nil
-		}
 		attr, ok := e.schema.ResolvedAttributeDeclaration(u)
 		if !ok {
 			return nil, nil, 0, fmt.Errorf("attribute %s at %s: its {attribute declaration} does not resolve", u.DeclarationName().Display(), t.Loc())
@@ -11710,10 +11853,63 @@ func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) ([]attribu
 		if err != nil || c != 0 {
 			return nil, nil, c, err
 		}
+		vc, constrained := e.schema.EffectiveValueConstraint(u)
+		if constrained {
+			mapping, c, err = e.constrainedMapping(u, attr, mapping, vc, b)
+			if err != nil || c != 0 {
+				return nil, nil, c, err
+			}
+		}
+		var absent absence = absentNil{}
+		switch {
+		case u.Required():
+			absent = absentUndecided{}
+		case constrained:
+			absent = absentSupplied{lexical: vc.LexicalForm()}
+		}
 		want = append(want, shapedGoType(goshape.AttributeShape(e.schema, u, goType.sealed), goType.name))
-		uses = append(uses, attributeUse{name: attr.Name(), required: u.Required(), mapping: mapping})
+		uses = append(uses, attributeUse{name: attr.Name(), absent: absent, mapping: mapping})
 	}
 	return uses, want, 0, nil
+}
+
+// constrainedMapping returns mapping, useMappingOf's for the {type definition}
+// of attr, the declaration of u, whose effective value constraint is vc, as a
+// decode function maps a value of u by it, and the zero Condition: itself of a
+// default vc, which checks nothing of a present attribute, and, of a fixed one,
+// with fixedChain's last stage, owned by u where u has a {value constraint} of
+// its own (cvc-au) and by attr otherwise (cvc-attribute clause 4). It declines
+// a leafUse whose leaf is scoped on UseConstraintScoped, since a {lexical form}
+// resolves under the schema document's bindings (Datatypes §3.3.18) and a
+// decode function reads an element's; a unionUse of a fixed vc on UseFixedUnion;
+// a fixed u of a fixed attr whose {lexical form}s differ on UseFixedTwice,
+// since each rule reads its own component's and one stage tests one, the two
+// {value}s being identical only where au-props-correct clause 3 decided so;
+// and any other fixed vc on fixedChain's. useMapping is a closed sum, so the
+// assertion is STYLE T2's sealed-sum exception.
+func (e *emitter) constrainedMapping(u xsd.AttributeUse, attr xsd.AttributeDeclaration, mapping useMapping, vc xsd.ValueConstraint, b value.Backend) (useMapping, fastdecline.Condition, error) {
+	m, isLeaf := mapping.(leafUse)
+	if isLeaf && m.leaf.scoped() {
+		return nil, fastdecline.UseConstraintScoped, nil
+	}
+	if vc.Kind() != xsd.ValueFixed {
+		return mapping, 0, nil
+	}
+	if !isLeaf {
+		return nil, fastdecline.UseFixedUnion, nil
+	}
+	owner := declarationOwner
+	if _, own := u.ValueConstraint(); own {
+		owner = useOwner
+	}
+	if dvc, has := attr.ValueConstraint(); has && dvc.Kind() == xsd.ValueFixed && dvc.LexicalForm() != vc.LexicalForm() {
+		return nil, fastdecline.UseFixedTwice, nil
+	}
+	ls, c, err := e.fixedChain(m.leafStages, vc, owner, b)
+	if err != nil || c != 0 {
+		return nil, c, err
+	}
+	return leafUse{ls}, 0, nil
 }
 
 // useMappingOf returns the useMapping of an attribute use whose attribute
@@ -11910,20 +12106,18 @@ func emitted(literal string, imports []string, ok bool) fastdecline.Condition {
 	return 0
 }
 
-// appendable returns the value stages of ls's leaf that an Append function
-// tests a value of it against before writing it, ok true, where the package
-// doc's "# The Emitter seam" gives ls an append: none for a bare ls of target
-// string, which is written as itself, and, for a leaf of any other target, the
-// value stages of its integer stages, its bounds and its enumeration, none for
-// bool, where the leaf carries an append function, ls has no patterns and
-// each stage has the appendTest capability and holds its target, each bound's
-// canonical form and each member's a value of it. ok is false for every other
-// ls, a string chain with a whiteSpace, pattern, length or enumeration stage
-// among them, a chain with a pattern but xs:integer's, integer stages with a
-// digits stage, and decimal, temporal, duration, binary and float stages, whose stages
-// an Append function does not test, and stamp, qname and precisionDecimal stages,
-// whose leaf carries no append function. chainStages is a closed sum, so its switch is
-// STYLE T2's sealed-sum exception.
+// appendable returns the value stages of ls's leaf that an Append function tests a value of it
+// against before writing it, ok true, where the package doc's "# The Emitter seam" gives ls an
+// append: none for a bare ls of target string, which is written as itself, and, for a leaf of
+// any other target, the value stages of its integer stages, its bounds and its enumeration,
+// none for bool, where the leaf carries an append function, ls has no patterns and each stage
+// has the appendTest capability and holds its target, each bound's canonical form and each
+// member's a value of it. ok is false for every other ls, a string chain with a whiteSpace,
+// pattern, length or enumeration stage among them, a chain with a pattern but xs:integer's,
+// integer stages with a digits stage, and decimal, temporal, duration, binary and float
+// stages, whose stages an Append function does not test, bool stages, and stamp, qname and
+// precisionDecimal stages, whose leaf carries no append function. chainStages is a closed sum,
+// so its switch is STYLE T2's sealed-sum exception.
 func appendable(ls leafStages) ([]appendTest, bool) {
 	l := ls.leaf
 	if l.target == reflect.TypeFor[string]() {
@@ -11943,7 +12137,7 @@ func appendable(ls leafStages) ([]appendTest, bool) {
 			tests[i] = test
 		}
 		return tests, true
-	case decimalStages, temporalStages, stampStages, durationStages, binaryStages, floatStages, qnameStages, precisionDecimalStages:
+	case decimalStages, temporalStages, stampStages, durationStages, binaryStages, floatStages, boolStages, qnameStages, precisionDecimalStages:
 		return nil, false
 	}
 	return nil, true
