@@ -862,8 +862,8 @@ func pointTo[T any](p **T, s T) {
 const listLikeSource = `
 // listLike returns an empty list, not nil, of the type of the list a pointer to
 // which is given, with room for n items, taking S from that pointer, which may
-// be nil, whichever package declares S. The items it is for are the values of
-// the unnamed struct a list's function returns, as package
+// be nil, whichever package declares S. What the items it is for are, the
+// values a list's function returns, is as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam".
 func listLike[S ~[]E, E any](_ *S, n int) S {
 	return make(S, 0, n)
@@ -3425,10 +3425,11 @@ func (v listValue) call(fn, lexical, lookup string) string {
 }
 
 // copied reports whether a decode function stores v's value, the variable s,
-// by copySource: where v is a listValue whose item's function returns a
-// datatype struct, unnamed, since a slice of it converts to no slice of the
-// struct xsd_gen.go declares for it. leafValue is a closed sum, so the
-// assertion is STYLE T2's sealed-sum exception.
+// by copySource: where v is a listValue whose item's leaf has a datatype struct
+// for its target, since its item's function returns that struct unnamed, a
+// slice of which converts to no slice of the struct xsd_gen.go declares for it,
+// or, of xs:precisionDecimal, PrecisionDecimal itself, copied alike. leafValue
+// is a closed sum, so the assertion is STYLE T2's sealed-sum exception.
 func copied(v leafValue) bool {
 	l, isList := v.(listValue)
 	return isList && l.item.leaf.datatypeStruct()

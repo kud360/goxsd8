@@ -6232,8 +6232,8 @@ func whiteSpaceOnly(data string) bool {
 
 // listLike returns an empty list, not nil, of the type of the list a pointer to
 // which is given, with room for n items, taking S from that pointer, which may
-// be nil, whichever package declares S. The items it is for are the values of
-// the unnamed struct a list's function returns, as package
+// be nil, whichever package declares S. What the items it is for are, the
+// values a list's function returns, is as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam".
 func listLike[S ~[]E, E any](_ *S, n int) S {
 	return make(S, 0, n)
