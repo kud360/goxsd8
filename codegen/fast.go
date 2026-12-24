@@ -2305,9 +2305,10 @@ func (c nillableChild) startUses() ([]attributeUse, *attributeWildcard) {
 // its content model run (cvc-complex-type clause 1); with the Content arm
 // where n is not nilled and fn decodes its content; and the zero value and ok
 // false for every other element, its caller then reading r no further. Its
-// source names no declaration and no caller, so it is the same from every
-// caller. nillableContent is a closed sum, so the switch is STYLE T2's
-// sealed-sum exception.
+// source names no declaration and no caller, but renders the whenEmpty of c's
+// content and calls fn, so it is the same from every caller whose declaration
+// has the same {value constraint}, and no other. nillableContent is a closed
+// sum, so the switch is STYLE T2's sealed-sum exception.
 func (c nillableChild) source(fn string, uses, matches []string, attribute string) string {
 	attributeUses, wildcard := c.startUses()
 	const characters = "\tcontent, ok := characterContent(r)\n\tif !ok {\n\t\treturn zero, false\n\t}\n"
@@ -6797,7 +6798,9 @@ func (c nestedEmpty) source(uses, matches []string, attribute string, nillable b
 // a nested child, and c's zero value and ok false for every other element, a
 // fault of r's among them; its caller then reads r no further. No start tag
 // is admitted inside n, so the first end tag r reads is n's own. Its source
-// names no declaration and no caller, so it is the same from every caller.
+// names no declaration and no caller, but renders c's whenEmpty and calls
+// content, so it is the same from every caller whose element's declaration has
+// the same {value constraint}, and no other.
 func (c nestedSimple) source(uses, matches []string, content, attribute string, nillable bool) string {
 	return fmt.Sprintf(`(r *xmltree.Reader, n *xmltree.StartElement) (%[1]s, bool) {
 	var zero, v %[1]s
@@ -7376,14 +7379,15 @@ func indexWithin(first, last int) string {
 // is not optional, since appendEntry reads its field as a pointer, among them, a c whose attribute use is a unionUse,
 // whose field holds no leaf's value, among them, a c whose particle is a nestedChild, a nillableChild, a sumChild, a
 // choiceSlot or a converted leafChild among them, since appendEntry passes each value of its field to a function of its
-// leaf's result, a c whose particle's whenEmpty is not "" among them, since appendEntry writes an empty element for the
-// empty string, which would then hold whenEmpty (cvc-elt clause 5.1), a c whose particle's {min occurs} is other than 1
-// or whose {max occurs} is a number among them, since appendEntry writes every value of its field with no test of their
-// count but that there is one, a c with an attributeWildcard or an openContent among them, since appendEntry writes
-// neither's field, a c whose content is a heldSequence, since appendEntry writes N's own fields, or an allContent,
-// since no caller asks for an all's, every c of a nillable f, whose value is a Nillable, and every c of an f with
-// uniques, since appendEntry tests no cvc-identity-constraint clause 3, 4.1, 4.2.1, 4.2.2 or 4.3, which codec.Append
-// does. sequenceContent and contentParticle are closed sums, so the assertions are STYLE T2's sealed-sum exception.
+// leaf's result, a c whose particle's whenEmpty is not "" among them, whatever its leaf, since appendEntry writes an empty
+// element for the empty string, which would then hold whenEmpty (cvc-elt clause 5.1), though it writes no value of a
+// leaf over bool or a sized integer empty, a c whose particle's {min occurs} is other than 1 or whose {max occurs} is a
+// number among them, since appendEntry writes every value of its field with no test of their count but that there is
+// one, a c with an attributeWildcard or an openContent among them, since appendEntry writes neither's field, a c whose
+// content is a heldSequence, since appendEntry writes N's own fields, or an allContent, since no caller asks for an all's,
+// every c of a nillable f, whose value is a Nillable, and every c of an f with uniques, since appendEntry tests no
+// cvc-identity-constraint clause 3, 4.1, 4.2.1, 4.2.2 or 4.3, which codec.Append does. sequenceContent and contentParticle
+// are closed sums, so the assertions are STYLE T2's sealed-sum exception.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 	spliced, isSpliced := c.content.(splicedSequence)
 	if !isSpliced || f.nillable != nil || len(f.uniques) > 0 || c.open != nil || c.wildcard != nil || len(spliced.children) != 1 || len(c.uses) != 1 || !c.uses[0].optional() {
