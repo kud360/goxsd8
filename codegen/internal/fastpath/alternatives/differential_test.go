@@ -271,6 +271,13 @@ var sumsRows = []contentRow{
 }
 var sumsHeld = []string{x, z + x}
 
+// voidsRows are voids' contents, (a | (b, (v | c)))+, no child matching v.
+var voidsRows = []contentRow{
+	{b + c + a, ""},
+	{b + `<v>1</v>`, "cvc-elt"},
+	{b, partial},
+}
+
 // nilsRows are nils' contents, a | (b, c), c nillable.
 var nilsRows = []contentRow{
 	{b + cn, ""},
@@ -385,6 +392,7 @@ var entries = []entry{
 	entryOf("wilds", DecodeWilds, wildsRows, nil, named, codec.WithBranches[WildsChoice](WildsChoiceAny{}, WildsChoiceSequence{})),
 	entryOf("laxes", DecodeLaxes, laxesRows, laxesHeld, named, codec.WithBranches[Laxes](LaxesAny{}, LaxesSequence{})),
 	entryOf("sums", DecodeSums, sumsRows, sumsHeld, []string{b, h, m, mk, z}, codec.WithBranches[SumsChoice](SumsChoiceAny{}, SumsChoiceSequence{}), codec.WithBranches[HSubstitutionGroup](HSubstitutionGroupH{}, HSubstitutionGroupM{})),
+	entryOf("voids", DecodeVoids, voidsRows, nil, abc, codec.WithBranches[VoidsChoice](VoidsChoiceA{}, VoidsChoiceSequence{}), codec.WithBranches[VoidsChoiceChoice](VoidsChoiceChoiceV{}, VoidsChoiceChoiceC{})),
 	entryOf("nils", DecodeNils, nilsRows, nil, []string{a, b, c, cn, `<c xsi:nil="true">1</c>`}, codec.WithBranches[Nils](NilsA{}, NilsSequence{}), codec.WithBranches[Nillable[int32, struct{}]](Nilled[int32, struct{}]{}, Content[int32, struct{}]{})),
 	entryOf("kinds", DecodeKinds, kindsRows, nil, []string{a, `<u>true</u>`, `<q>l</q>`, `<n/>`, `<r/>`}, codec.WithBranches[Kinds](KindsA{}, KindsSequence{}), codec.WithBranches[UUnion](UUnionInt(0), UUnionBoolean(false))),
 }

@@ -2153,7 +2153,7 @@ func DecodeLaxes(data []byte) (Laxes, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:alts", "laxes"):
-			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"urn:alts", "seq"}, {"urn:alts", "ref"}, {"urn:alts", "cho"}, {"urn:alts", "both"}, {"urn:alts", "told"}, {"urn:alts", "held"}, {"urn:alts", "many"}, {"urn:alts", "few"}, {"urn:alts", "stale"}, {"urn:alts", "runs"}, {"urn:alts", "skips"}, {"urn:alts", "inner"}, {"urn:alts", "lead"}, {"urn:alts", "slot"}, {"urn:alts", "slots"}, {"urn:alts", "free"}, {"urn:alts", "nest"}, {"urn:alts", "deep"}, {"urn:alts", "wild"}, {"urn:alts", "wilds"}, {"urn:alts", "laxes"}, {"urn:alts", "x"}, {"urn:alts", "sums"}, {"urn:alts", "nils"}, {"urn:alts", "kinds"}, {"urn:alts", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && (particle == -1 || particle == 0 && len(b0.Any) < 2) && !(slices.Contains([][2]string{{"urn:alts", "seq"}, {"urn:alts", "ref"}, {"urn:alts", "cho"}, {"urn:alts", "both"}, {"urn:alts", "told"}, {"urn:alts", "held"}, {"urn:alts", "many"}, {"urn:alts", "few"}, {"urn:alts", "stale"}, {"urn:alts", "runs"}, {"urn:alts", "skips"}, {"urn:alts", "inner"}, {"urn:alts", "lead"}, {"urn:alts", "slot"}, {"urn:alts", "slots"}, {"urn:alts", "free"}, {"urn:alts", "nest"}, {"urn:alts", "deep"}, {"urn:alts", "wild"}, {"urn:alts", "wilds"}, {"urn:alts", "laxes"}, {"urn:alts", "x"}, {"urn:alts", "sums"}, {"urn:alts", "v"}, {"urn:alts", "voids"}, {"urn:alts", "nils"}, {"urn:alts", "kinds"}, {"urn:alts", "b"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeLaxesAny(r, n)
 				if !ok {
@@ -2405,7 +2405,115 @@ func DecodeSums(data []byte) (Sums, error) {
 	return v, nil
 }
 
-// DecodeNils is generated from element {urn:alts}nils declared at alternatives.xsd:317:3.
+// DecodeVoids is generated from element {urn:alts}voids declared at alternatives.xsd:321:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeVoids(data []byte) (Voids, error) {
+	var zero, v Voids
+	// bI holds the branch struct of the alternative at index I.
+	var b0 VoidsChoiceA
+	var b1 VoidsChoiceSequence
+	// PcJbK, P a variable above or here, holds the branch struct of the
+	// alternative at index K of the choice P's field at index J holds.
+	var b1c1b1 VoidsChoiceChoiceC
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:alts", "voids"):
+			case depth == 1 && particle == 1 && admitted(n, "urn:alts", "c"):
+				particle = 3
+			case depth == 1 && admitted(n, "urn:alts", "a"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 2, 3:
+					v.Choice = append(v.Choice, b1)
+				case 1:
+					return zero, errUndecided
+				}
+				particle = 0
+			case depth == 1 && admitted(n, "urn:alts", "b"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 2, 3:
+					v.Choice = append(v.Choice, b1)
+				case 1:
+					return zero, errUndecided
+				}
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeSeqA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b0.A = s
+			case 1:
+				s, err := parseSeq2(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b1.B = s
+			case 3:
+				s, err := decodeSeqA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b1c1b1.C = s
+				b1.Choice = b1c1b1
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 0:
+		v.Choice = append(v.Choice, b0)
+	case 2, 3:
+		v.Choice = append(v.Choice, b1)
+	case 1:
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNils is generated from element {urn:alts}nils declared at alternatives.xsd:336:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2493,7 +2601,7 @@ func DecodeNils(data []byte) (Nils, error) {
 	return v, nil
 }
 
-// DecodeKinds is generated from element {urn:alts}kinds declared at alternatives.xsd:334:3.
+// DecodeKinds is generated from element {urn:alts}kinds declared at alternatives.xsd:353:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3249,7 +3357,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:alts", "seq"}, {"urn:alts", "ref"}, {"urn:alts", "cho"}, {"urn:alts", "both"}, {"urn:alts", "told"}, {"urn:alts", "held"}, {"urn:alts", "many"}, {"urn:alts", "few"}, {"urn:alts", "stale"}, {"urn:alts", "runs"}, {"urn:alts", "skips"}, {"urn:alts", "inner"}, {"urn:alts", "lead"}, {"urn:alts", "slot"}, {"urn:alts", "slots"}, {"urn:alts", "free"}, {"urn:alts", "nest"}, {"urn:alts", "deep"}, {"urn:alts", "wild"}, {"urn:alts", "wilds"}, {"urn:alts", "laxes"}, {"urn:alts", "h"}, {"urn:alts", "m"}, {"urn:alts", "x"}, {"urn:alts", "sums"}, {"urn:alts", "nils"}, {"urn:alts", "kinds"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:alts", "seq"}, {"urn:alts", "ref"}, {"urn:alts", "cho"}, {"urn:alts", "both"}, {"urn:alts", "told"}, {"urn:alts", "held"}, {"urn:alts", "many"}, {"urn:alts", "few"}, {"urn:alts", "stale"}, {"urn:alts", "runs"}, {"urn:alts", "skips"}, {"urn:alts", "inner"}, {"urn:alts", "lead"}, {"urn:alts", "slot"}, {"urn:alts", "slots"}, {"urn:alts", "free"}, {"urn:alts", "nest"}, {"urn:alts", "deep"}, {"urn:alts", "wild"}, {"urn:alts", "wilds"}, {"urn:alts", "laxes"}, {"urn:alts", "h"}, {"urn:alts", "m"}, {"urn:alts", "x"}, {"urn:alts", "sums"}, {"urn:alts", "v"}, {"urn:alts", "voids"}, {"urn:alts", "nils"}, {"urn:alts", "kinds"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)

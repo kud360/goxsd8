@@ -2270,16 +2270,20 @@ func TestFastDeclinesNameEachCondition(t *testing.T) {
 // over qualified elements and unqualified ones of their names and types, whose
 // branch structs codec.Decode cannot tell apart. flat's flattened choice of two
 // elements a declines on the first, and once's, occurring exactly once, which
-// codec.Decode decodes, on neither. Each other declaration but told holds a model
+// codec.Decode decodes, on neither. Each from lone to word holds a model
 // group alternative: lone's of one a, beside an element a; pair's two sequences of
 // an a and a b; and inner's two choices of one a, which fails where two choices'
 // interfaces share no shape; and word's of one b, beside two elements sequence,
 // which codec.Decode would tell apart by that word but for the sequence's own,
-// which fails where two elements are not tested. told's two choices, of a and of
-// b, share none.
+// which fails where two elements are not tested. Each from told on holds two
+// choices whose branches do not each share a shape with one of the other's, one to
+// one: told's of a and of b; fewer's of two a and of one A, whose field has a's
+// name, two branches and one; and second's and first's of two a and of A and b, b
+// the one that shares with none.
 func TestFastDeclinesSharedBranch(t *testing.T) {
 	const qa, ua = `<xs:element name="a" form="qualified" type="xs:int"/>`, `<xs:element name="a" type="xs:int"/>`
 	const qb, ub = `<xs:element name="b" form="qualified" type="xs:int"/>`, `<xs:element name="b" type="xs:int"/>`
+	const upper = `<xs:element name="A" type="xs:int"/>`
 	choice := func(name, alternatives string) string {
 		return `<xs:element name="` + name + `"><xs:complexType><xs:choice>` + alternatives + `</xs:choice></xs:complexType></xs:element>`
 	}
@@ -2291,6 +2295,9 @@ func TestFastDeclinesSharedBranch(t *testing.T) {
 		choice("inner", `<xs:choice>`+ua+`</xs:choice><xs:choice>`+qa+`</xs:choice>`)+
 		choice("word", `<xs:element name="sequence" type="xs:int"/><xs:element name="sequence" form="qualified" type="xs:int"/><xs:sequence>`+ub+`</xs:sequence>`)+
 		choice("told", `<xs:choice>`+ua+`</xs:choice><xs:choice>`+ub+`</xs:choice>`)+
+		choice("fewer", `<xs:choice>`+ua+qa+`</xs:choice><xs:choice>`+upper+`</xs:choice>`)+
+		choice("second", `<xs:choice>`+ua+qa+`</xs:choice><xs:choice>`+upper+ub+`</xs:choice>`)+
+		choice("first", `<xs:choice>`+upper+ub+`</xs:choice><xs:choice>`+ua+qa+`</xs:choice>`)+
 		`</xs:schema>`)
 	got, err := fastdecline.Declines(schema, strict.New())
 	want := []fastdecline.Decline{

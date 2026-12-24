@@ -314,6 +314,25 @@
     </xs:complexType>
   </xs:element>
 
+  <!-- v is {abstract} and heads a group of no other declaration, so no child
+       matches a ref to it. -->
+  <xs:element name="v" type="xs:int" abstract="true"/>
+
+  <xs:element name="voids">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence>
+          <xs:element name="b" type="xs:string"/>
+          <xs:choice>
+            <xs:element ref="s:v"/>
+            <xs:element name="c" type="xs:int"/>
+          </xs:choice>
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+
   <xs:element name="nils">
     <xs:complexType>
       <xs:choice>

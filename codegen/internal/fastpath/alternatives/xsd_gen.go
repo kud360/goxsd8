@@ -707,19 +707,68 @@ type HSubstitutionGroupM struct {
 
 func (HSubstitutionGroupM) isHSubstitutionGroup() {}
 
-// Nils is generated from element {urn:alts}nils declared at alternatives.xsd:317:3.
+// Voids is generated from element {urn:alts}voids declared at alternatives.xsd:321:3.
+type Voids struct {
+	Choice []VoidsChoice
+}
+
+// VoidsChoice is generated from element {urn:alts}voids declared at alternatives.xsd:321:3.
+type VoidsChoice interface {
+	isVoidsChoice()
+}
+
+// VoidsChoiceA is generated from element {urn:alts}a declared at alternatives.xsd:324:9.
+type VoidsChoiceA struct {
+	A int32
+}
+
+func (VoidsChoiceA) isVoidsChoice() {}
+
+// VoidsChoiceSequence is generated from element {urn:alts}voids declared at alternatives.xsd:321:3.
+type VoidsChoiceSequence struct {
+	B      string
+	Choice VoidsChoiceChoice
+}
+
+func (VoidsChoiceSequence) isVoidsChoice() {}
+
+// VoidsChoiceChoice is generated from element {urn:alts}voids declared at alternatives.xsd:321:3.
+type VoidsChoiceChoice interface {
+	isVoidsChoiceChoice()
+}
+
+// VoidsChoiceChoiceV is generated from element {urn:alts}v declared at alternatives.xsd:319:3.
+type VoidsChoiceChoiceV struct {
+	V VSubstitutionGroup
+}
+
+func (VoidsChoiceChoiceV) isVoidsChoiceChoice() {}
+
+// VSubstitutionGroup is generated from the substitution group of element {urn:alts}v declared at alternatives.xsd:319:3.
+type VSubstitutionGroup interface {
+	isVSubstitutionGroup()
+}
+
+// VoidsChoiceChoiceC is generated from element {urn:alts}c declared at alternatives.xsd:329:13.
+type VoidsChoiceChoiceC struct {
+	C int32
+}
+
+func (VoidsChoiceChoiceC) isVoidsChoiceChoice() {}
+
+// Nils is generated from element {urn:alts}nils declared at alternatives.xsd:336:3.
 type Nils interface {
 	isNils()
 }
 
-// NilsA is generated from element {urn:alts}a declared at alternatives.xsd:320:9.
+// NilsA is generated from element {urn:alts}a declared at alternatives.xsd:339:9.
 type NilsA struct {
 	A int32
 }
 
 func (NilsA) isNils() {}
 
-// NilsSequence is generated from element {urn:alts}nils declared at alternatives.xsd:317:3.
+// NilsSequence is generated from element {urn:alts}nils declared at alternatives.xsd:336:3.
 type NilsSequence struct {
 	B string
 	C Nillable[int32, struct{}]
@@ -727,19 +776,19 @@ type NilsSequence struct {
 
 func (NilsSequence) isNils() {}
 
-// Kinds is generated from element {urn:alts}kinds declared at alternatives.xsd:334:3.
+// Kinds is generated from element {urn:alts}kinds declared at alternatives.xsd:353:3.
 type Kinds interface {
 	isKinds()
 }
 
-// KindsA is generated from element {urn:alts}a declared at alternatives.xsd:337:9.
+// KindsA is generated from element {urn:alts}a declared at alternatives.xsd:356:9.
 type KindsA struct {
 	A int32
 }
 
 func (KindsA) isKinds() {}
 
-// KindsSequence is generated from element {urn:alts}kinds declared at alternatives.xsd:334:3.
+// KindsSequence is generated from element {urn:alts}kinds declared at alternatives.xsd:353:3.
 type KindsSequence struct {
 	U UUnion
 	Q QName
@@ -749,7 +798,7 @@ type KindsSequence struct {
 
 func (KindsSequence) isKinds() {}
 
-// Leafless is generated from complex type {urn:alts}Leafless declared at alternatives.xsd:329:3.
+// Leafless is generated from complex type {urn:alts}Leafless declared at alternatives.xsd:348:3.
 type Leafless struct {
 	K *int32
 }
@@ -806,7 +855,7 @@ type Content[T, A any] struct {
 
 func (Content[T, A]) isNillable(T, A) {}
 
-// UUnion is generated from simple type (anonymous) declared at alternatives.xsd:340:13.
+// UUnion is generated from simple type (anonymous) declared at alternatives.xsd:359:13.
 type UUnion interface {
 	isUUnion()
 }
