@@ -146,6 +146,7 @@ const (
 	SumMemberNillable
 	ChoiceBranchID
 	ChoiceBranchIDREF
+	ChoiceSharedBranch
 	FlattenedSharedBranch
 	Assertions
 	UseXSI
@@ -154,9 +155,7 @@ const (
 	UnionUseIDREF
 	UnionUseENTITY
 	TermSequenceWildcard
-	TermModelGroup
 	RefSealed
-	TermGroupRef
 	EmitUnscoped
 	EmitWithheld
 	EmitRefused
@@ -357,8 +356,9 @@ var labels = [...]string{
 	ParticleDuplicateName:        "particleTerms: two particles of one expanded name",
 	ParticleIdentityConstraints:  "particleTerms: a declaration with identity-constraint definitions",
 	SumMemberNillable:            "particleTerms: a substitution group's member with {nillable} true",
-	ChoiceBranchID:               "branchesOf: an alternative of role xs:ID",
-	ChoiceBranchIDREF:            "branchesOf: an alternative of role xs:IDREF",
+	ChoiceBranchID:               "branchChildOf: a child of role xs:ID in an alternative",
+	ChoiceBranchIDREF:            "branchChildOf: a child of role xs:IDREF in an alternative",
+	ChoiceSharedBranch:           "branchesOf: two branch structs of one shape, beside a model group alternative",
 	FlattenedSharedBranch:        "flattenedReachOf: two branch structs of one field name",
 	Assertions:                   "attributeUsesOf: {assertions}",
 	UseXSI:                       "attributeUsesOf: an attribute use in the XML Schema Instance namespace",
@@ -366,10 +366,8 @@ var labels = [...]string{
 	UnionUseID:                   "useMappingOf: an attribute use of a union of a basic member of role xs:ID",
 	UnionUseIDREF:                "useMappingOf: an attribute use of a union of a basic member of role xs:IDREF",
 	UnionUseENTITY:               "useMappingOf: an attribute use of a union of a basic member of role xs:ENTITY",
-	TermSequenceWildcard:         "particleDeclaration: a wildcard at a content sequence's or all's position, or an alternative of a choice inside a sequence",
-	TermModelGroup:               "particleDeclaration: an inline model group term",
+	TermSequenceWildcard:         "particleDeclaration: a wildcard other than an alternative of a content choice",
 	RefSealed:                    "particleDeclaration: an <element ref> whose type is a sealed interface",
-	TermGroupRef:                 "particleDeclaration: a <group ref> term",
 	EmitUnscoped:                 "emittedLeaf: an xs:QName or xs:NOTATION Emitter that is no value.ScopedEmitter",
 	EmitWithheld:                 "emittedLeaf: a function withheld for an import name clash",
 	EmitRefused:                  "emitted: an Emitter answering ok false",
