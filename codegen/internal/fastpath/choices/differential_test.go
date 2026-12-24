@@ -130,8 +130,7 @@ const linkedValid, linkedInvalid = 1, 0
 
 // linkedUnboundRows are linked's contents under a to that no ID binds.
 var linkedUnboundRows = []contentRow{
-	// cvc-id clause 1: testing v.Id in place of v.To in DecodeLinked's IDREF
-	// test decides it.
+	// cvc-id clause 1: useStore recording no xs:IDREF decides it.
 	{`<a/>`, "cvc-id"},
 }
 
@@ -319,8 +318,8 @@ var matchedRows = []contentRow{
 	{` k="5" x="1"`, ""},
 	{` k="x"`, "cvc-attribute"},
 	// An xs:IDREF match of an xs:ID one, and of none (cvc-id clause 1):
-	// dropping matchedIDs from the closure identified leaves the first
-	// undecided, and dropping the test of matchedIDREFs decides the second.
+	// wildcardCases recording no xs:ID match leaves the first undecided, and
+	// recording no xs:IDREF one decides the second.
 	{` c:id="a" c:idr="a" xmlns:c="urn:choices"`, ""},
 	{` c:idr="b" xmlns:c="urn:choices"`, "cvc-id"},
 }
@@ -401,6 +400,11 @@ var anyfirstRows = []contentRow{
 	{`<b k="1">t<z><y/>u</z>v</b>`, ""},
 	// A match, num, its content held as read.
 	{`<num> 1 </num>`, ""},
+	// A match of xs:ID, and a list of it, its two equal items binding the one
+	// element holding the child: matchContentOf declining the role leaves both
+	// undecided.
+	{`<nid>x</nid>`, ""},
+	{`<nids>x x</nids>`, ""},
 	// loose, of xs:anyType itself, which a raw hold follows.
 	{`<loose>t</loose>`, ""},
 	// A value the match's type rejects: ignoring decodeNum's error, or holding
@@ -420,17 +424,20 @@ var anyfirstRows = []contentRow{
 }
 
 // anyfirstHeld are anyfirst's contents codec.Decode decodes and DecodeAnyfirst
-// leaves undecided: one naming nid, of xs:ID, one nids, a list of it, and one
-// the complex cpx.
-var anyfirstHeld = []string{`<nid>x</nid>`, `<nids>x x</nids>`, `<cpx><x>1</x><y>s</y></cpx>`}
+// leaves undecided: one naming the complex cpx.
+var anyfirstHeld = []string{`<cpx><x>1</x><y>s</y></cpx>`}
 
 // nestanyRows are nestany's contents, one or more m, each of anyfirst's type.
 var nestanyRows = []contentRow{
 	{`<m><a>1</a></m><m><b>t</b></m><m><num>2</num></m>`, ""},
 	// One xs:ID value, or list item, under two parents, each bound by it
-	// (cvc-id clause 2): wildcardChildOf passing ids true decides each.
+	// (cvc-id clause 2), the third by an item behind the first: bindSource
+	// rendering nothing decides each, and binding a list's first item alone the
+	// third.
 	{`<m><nid>x</nid></m><m><nid>x</nid></m>`, "cvc-id"},
 	{`<m><nids>x</nids></m><m><nids>x</nids></m>`, "cvc-id"},
+	{`<m><nids>x y</nids></m><m><nid>y</nid></m>`, "cvc-id"},
+	{`<m><nids>x y</nids></m><m><nid>z</nid></m>`, ""},
 	{`<m><num>x</num></m>`, "cvc-type"},
 	{`<m/>`, "cvc-complex-content"},
 }
@@ -496,6 +503,7 @@ var strictanyRows = []contentRow{
 	{`<a>1</a>`, ""},
 	{`<num>1</num>`, ""},
 	{`<txt/>`, ""},
+	{`<nid>x</nid>`, ""},
 	// A child naming no declaration, invalid under strict (sic-e-outcome,
 	// §3.3.5.1 clause 1.1.3): holding a strict wildcard's child raw as a lax
 	// one's decides it.
@@ -505,9 +513,8 @@ var strictanyRows = []contentRow{
 }
 
 // strictanyHeld are strictany's contents codec.Decode decodes and
-// DecodeStrictany leaves undecided, loose, which a lax wildcard's hold follows,
-// among them.
-var strictanyHeld = []string{`<nid>x</nid>`, `<loose>t</loose>`}
+// DecodeStrictany leaves undecided: loose, which a lax wildcard's hold follows.
+var strictanyHeld = []string{`<loose>t</loose>`}
 
 // shadowRows are shadow's contents, txt, of xs:int | a, of xs:int | any number
 // of lax wildcard children, beside the top-level txt, of xs:string.
@@ -630,20 +637,22 @@ var laxbothRows = []contentRow{
 	{` c:id="a" c:idr="a"><num>1</num>`, ""},
 	{` c:id="a" c:idr=" a" c:fix=" 05"><b k="1">t</b>`, ""},
 	{` c:id="a"><a>1</a>`, ""},
-	// cvc-id clause 1 and cvc-attribute clause 4 under such a child: passing
-	// choiceEntry's idrefTest no wildcard decides the first, and dropping the
-	// comparison from fixedChain the second.
+	// cvc-id clause 1 and cvc-attribute clause 4 under such a child:
+	// wildcardCases recording no xs:IDREF match decides the first, and dropping
+	// the comparison from fixedChain the second.
 	{` c:idr="b"><num>1</num>`, "cvc-id"},
 	{` c:fix="6"><b/>`, "cvc-attribute"},
-	// An ID on the raw child too, two elements bound by one (cvc-id clause 2):
-	// rawContentOf rendering no laxAttributeTest decides it.
+	// An IDREF of the document element's, bound by the child nid behind it.
+	{` c:idr="a"><nid>a</nid>`, ""},
+	// An ID on the raw child too, two elements bound by one (cvc-id clause 2),
+	// which joins no idTable: laxAttributeTest dropping its listed names decides
+	// it.
 	{` c:id="a"><b c:id="a"/>`, "cvc-id"},
 }
 
 // laxbothHeld are laxboth's documents codec.Decode decodes and DecodeLaxboth
-// leaves undecided: an IDREF bound by the raw child's ID, and by the child nid,
-// of xs:ID.
-var laxbothHeld = []string{` c:idr="a"><b c:id="a"/>`, ` c:idr="a"><nid>a</nid>`}
+// leaves undecided: an IDREF bound by the raw child's ID.
+var laxbothHeld = []string{` c:idr="a"><b c:id="a"/>`}
 
 // skipbothRows are skipboth's documents, laxboth's but for a skip wildcard
 // child and a strict {attribute wildcard}.
@@ -659,20 +668,16 @@ var skipbothRows = []contentRow{
 // nestbothRows are nestboth's documents, one or more m, each of laxboth's type.
 var nestbothRows = []contentRow{
 	{`><m c:fix=" 05"><num>1</num></m><m><b/></m>`, ""},
+	{`><m c:id="a"><b/></m>`, ""},
 	{`><m c:fix="6"><b/></m>`, "cvc-attribute"},
 	{`><m c:id="a"><b/></m><m c:id="a"><num>1</num></m>`, "cvc-id"},
 	{`><m c:idr="a"><b/></m>`, "cvc-id"},
 }
 
-// nestbothHeld are nestboth's documents codec.Decode decodes and DecodeNestboth
-// leaves undecided: a nested type's match of role xs:ID, whose name
-// attributeMatchOf refuses.
-var nestbothHeld = []string{`><m c:id="a"><b/></m>`}
-
 // chainedRows are the attributes of the documents of chained: its uses id, of
 // xs:ID, and to, of xs:IDREF, and c:id and c:idr, declared matches of its
-// {attribute wildcard} of the same types. Dropping flattenedEntry's idrefTest
-// decides each rejected row.
+// {attribute wildcard} of the same types. fastFunc.finish rendering no test of
+// the idTable decides each rejected row.
 var chainedRows = []contentRow{
 	{` id="x" to="x"`, ""},
 	{` to="x" c:id="x" xmlns:c="urn:choices"`, ""},
@@ -800,13 +805,13 @@ var entries = []entry{
 	carriedOf("manyw", `<a>s</a><b>1</b>`, DecodeManyw, codec.WithBranches[ManywChoice](ManywChoiceA{}, ManywChoiceB{}), matchedRows, matchedValid, matchedInvalid),
 	checkedOf("bagw", DecodeBagw, openBranches, bagwRows, bagwValid, bagwInvalid, func(row string) []byte { return document("bagw", "", row) }),
 	checkedOf("eitherw", DecodeEitherw, append(openBranches, codec.WithBranches[Eitherw](EitherwOpen{}, EitherwOpens{})), eitherwRows, eitherwValid, eitherwInvalid, func(row string) []byte { return document("eitherw", "", row) }),
-	wildOf("anyfirst", DecodeAnyfirst, []codec.Option{codec.WithBranches[Anyfirst](AnyfirstAny{}, AnyfirstA{})}, anyfirstRows, 4, 10, anyfirstHeld...),
-	wildOf("nestany", DecodeNestany, []codec.Option{wildFirst}, nestanyRows, 1, 4),
+	wildOf("anyfirst", DecodeAnyfirst, []codec.Option{codec.WithBranches[Anyfirst](AnyfirstAny{}, AnyfirstA{})}, anyfirstRows, 6, 10, anyfirstHeld...),
+	wildOf("nestany", DecodeNestany, []codec.Option{wildFirst}, nestanyRows, 2, 5),
 	wildOf("deepany", DecodeDeepany, []codec.Option{wildFirst}, deepanyRows, 3, 1),
 	wildOf("anylast", DecodeAnylast, []codec.Option{codec.WithBranches[Anylast](AnylastA{}, AnylastAny{})}, anylastRows, 4, 2),
 	wildOf("anymany", DecodeAnymany, []codec.Option{codec.WithBranches[AnymanyChoice](AnymanyChoiceA{}, AnymanyChoiceAny{})}, anymanyRows, 2, 3),
 	wildOf("anyrun", DecodeAnyrun, []codec.Option{codec.WithBranches[Anyrun](AnyrunA{}, AnyrunAny{})}, anyrunRows, 3, 2, anyrunHeld...),
-	wildOf("strictany", DecodeStrictany, []codec.Option{codec.WithBranches[Strictany](StrictanyA{}, StrictanyAny{})}, strictanyRows, 3, 3, strictanyHeld...),
+	wildOf("strictany", DecodeStrictany, []codec.Option{codec.WithBranches[Strictany](StrictanyA{}, StrictanyAny{})}, strictanyRows, 4, 3, strictanyHeld...),
 	wildOf("shadow", DecodeShadow, []codec.Option{codec.WithBranches[Shadow](ShadowTxt{}, ShadowA{}, ShadowAny{})}, shadowRows, 2, 1, shadowHeld...),
 	wildOf("unshadow", DecodeUnshadow, []codec.Option{codec.WithBranches[Unshadow](UnshadowAny{})}, unshadowRows, 1, 2, unshadowHeld...),
 	wildOf("sibany", DecodeSibany, []codec.Option{codec.WithBranches[Sibany](SibanyA{}, SibanyAny{})}, sibanyRows, 2, 1),
@@ -817,9 +822,9 @@ var entries = []entry{
 	wildOf("refany", DecodeRefany, []codec.Option{codec.WithBranches[Refany](RefanySh{}, RefanyAny{}), codec.WithBranches[ShSubstitutionGroup](ShSubstitutionGroupSh{}, ShSubstitutionGroupSm{})}, refanyRows, 3, 2),
 	wildOf("optany", DecodeOptany, []codec.Option{codec.WithBranches[OptanyChoice](OptanyChoiceA{}, OptanyChoiceAny{})}, optanyRows, 4, 1),
 	wildOf("grpany", DecodeGrpany, []codec.Option{codec.WithBranches[Grpany](GrpanyAny{}, GrpanyA{})}, grpanyRows, 2, 1),
-	bothOf("laxboth", DecodeLaxboth, codec.WithBranches[WildOpenChoice](WildOpenChoiceA{}, WildOpenChoiceAny{}), laxbothRows, 3, 3, laxbothHeld...),
+	bothOf("laxboth", DecodeLaxboth, codec.WithBranches[WildOpenChoice](WildOpenChoiceA{}, WildOpenChoiceAny{}), laxbothRows, 4, 3, laxbothHeld...),
 	bothOf("skipboth", DecodeSkipboth, codec.WithBranches[SkipbothChoice](SkipbothChoiceA{}, SkipbothChoiceAny{}), skipbothRows, 2, 2),
-	bothOf("nestboth", DecodeNestboth, codec.WithBranches[WildOpenChoice](WildOpenChoiceA{}, WildOpenChoiceAny{}), nestbothRows, 1, 3, nestbothHeld...),
+	bothOf("nestboth", DecodeNestboth, codec.WithBranches[WildOpenChoice](WildOpenChoiceA{}, WildOpenChoiceAny{}), nestbothRows, 2, 3),
 	carriedOf("chained", `<a/><a/>`, DecodeChained, codec.WithBranches[ChainedChoice](ChainedChoiceA{}), chainedRows, chainedValid, chainedInvalid),
 }
 
