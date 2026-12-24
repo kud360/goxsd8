@@ -542,6 +542,8 @@ var (
 	idkRows = []row{
 		{``, `<k/><kr/>`, ""},
 		{``, `<k xsi:nil="false"/><kv/><kr>b</kr><kr xsi:nil="0"/>`, ""},
+		// The three bind one element.
+		{``, `<k/><k/><k>a</k>`, ""},
 		{``, `<k xsi:nil="true"/><kr xsi:nil="true"/>`, ""},
 		{``, `<k xsi:nil="true"/><n><i/></n>`, ""},
 		{``, `<k xsi:nil="true"/><kr/>`, "cvc-id"},
