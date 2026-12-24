@@ -1888,17 +1888,18 @@ func (p particle) assignSealed(recv, value string) string {
 	return fmt.Sprintf("%s.%s = %s", recv, p.field, value)
 }
 
-// leafChild is a particle whose element declaration's governing type is a leaf
-// type: the leaf and stages that map its character content, and goType, the Go
-// type each value its field holds is of: fieldType's for an inline declaration,
+// leafChild is a particle whose element declaration's governing type is a
+// simple type and no union: value, that type's leafValue, which maps its
+// character content, and goType, the Go type each value its field holds is of:
+// the one its type's values have in a field, for an inline declaration,
 // and the type the walk emitted for the top-level declaration an <element ref>
 // particle names (§3.3.2.4 ref.elt.global) or a sumChild's member is. Only
 // leafChildOf constructs one.
 type leafChild struct {
 	particle
-	leafStages
+	value  leafValue
 	goType string
-	// converted reports whether goType is another type than fieldType's, one
+	// converted reports whether goType is another type than that one, one
 	// a decode function converts each mapped value to.
 	converted bool
 }
@@ -1908,16 +1909,17 @@ func (leafChild) isElementChild()    {}
 func (leafChild) isSoloChild()       {}
 func (leafChild) isMemberChild()     {}
 
-// site answers c's element, of its leaf.
+// site answers c's element, of its value's leaf (atomicOf).
 func (c leafChild) site() (elementSite, fastdecline.Condition) {
-	return elementSite{particle: c.particle, leaf: &c.leafStages}, 0
+	return elementSite{particle: c.particle, leaf: atomicOf(c.value)}, 0
 }
 
 // pointed reports whether c's field holds a pointer to the struct xsd_gen.go
 // declares for its leaf's datatype struct: c optional, not repeated and not
 // converted, and its leaf's target a datatype struct.
 func (c leafChild) pointed() bool {
-	return c.optional() && !c.repeated() && !c.converted && c.leaf.datatypeStruct()
+	ls := atomicOf(c.value)
+	return c.optional() && !c.repeated() && !c.converted && ls != nil && ls.leaf.datatypeStruct()
 }
 
 // assign renders the statement setting c's field of the variable recv to s,
@@ -2332,7 +2334,7 @@ func (c nillableChild) source(fn string, uses, matches []string, attribute strin
 	var read string
 	switch content := c.content.(type) {
 	case leafChild:
-		read = characters + "\ts, err := " + content.leaf.call(fn, "content", "n.LookupPrefix") + "\n\tif err != nil {\n\t\treturn zero, false\n\t}\n" + entityTest(content.leafStages, "s", nestedUndecided, 1)
+		read = characters + "\ts, err := " + content.value.call(fn, "content", "n.LookupPrefix") + "\n\tif err != nil {\n\t\treturn zero, false\n\t}\n" + entityTest(content.value, "s", nestedUndecided, 1)
 	case unionChild:
 		read = characters + "\ts, err := " + fn + "(content)\n\tif err != nil {\n\t\treturn zero, false\n\t}\n"
 	case nestedChild:
@@ -2442,8 +2444,8 @@ func (nestedEmpty) isNestedVariety()                        {}
 // simpleContent is what a simpleContentRoot and a nestedSimple share, the
 // content of an element whose governing type is a complex type of simple
 // content ({variety} simple, §3.4.1, §3.4.2.2 dcl.ctd.ctsc) in the shape the
-// package doc's "# The Emitter seam" admits: the leaf and stages atomicLeaf
-// gives its {simple type definition}, which map the element's character content
+// package doc's "# The Emitter seam" admits: value, the leafValue
+// of its {simple type definition}, which maps the element's character content
 // (cvc-complex-type clause 1.2); field, the value field, the first of the
 // struct the walk emitted for the type, as the walk named it; uses, the type's
 // {attribute uses} in that order, nil where it has none; and wildcard, its
@@ -2451,21 +2453,21 @@ func (nestedEmpty) isNestedVariety()                        {}
 // nestedVariety, so that neither embedding it is the other's. Only
 // simpleContentOf constructs one.
 type simpleContent struct {
-	leafStages
+	value    leafValue
 	field    string
 	uses     []attributeUse
 	wildcard *attributeWildcard
 }
 
 // elementSite returns the elementSite of an element of c's type that p admits:
-// of c's leaf, uses and attributeWildcard and no child, its value in the value
-// field.
+// of the leaf atomicOf gives c's value, c's uses and attributeWildcard and no
+// child, its value in the value field.
 func (c simpleContent) elementSite(p particle) elementSite {
-	return elementSite{particle: p, leaf: &c.leafStages, value: []nodeStep{fieldStep{field: c.field, shape: goshape.ValueShape}}, uses: c.uses, wildcard: c.wildcard != nil}
+	return elementSite{particle: p, leaf: atomicOf(c.value), value: []nodeStep{fieldStep{field: c.field, shape: goshape.ValueShape}}, uses: c.uses, wildcard: c.wildcard != nil}
 }
 
 // store renders, each line led by indent tabs, the statements that set the
-// value field of the variable v to what fn, the function mapping c's leaf,
+// value field of the variable v to what fn, the function mapping c's value,
 // maps the variable content to, content holding the element's character
 // content, whole, lookup being the bindings in scope at that element: a
 // content fn rejects, or, of role entityIdentity, one entityTest refuses,
@@ -2474,7 +2476,7 @@ func (c simpleContent) elementSite(p particle) elementSite {
 // (cvc-simple-type clause 1).
 func (c simpleContent) store(fn, lookup, undecided string, indent int) string {
 	tabs := strings.Repeat("\t", indent)
-	return fmt.Sprintf("%[1]ss, err := %[2]s\n%[1]sif err != nil {\n%[1]s\treturn %[3]s\n%[1]s}\n%[4]s%[1]sv.%[5]s = s\n", tabs, c.leaf.call(fn, "content", lookup), undecided, entityTest(c.leafStages, "s", undecided, indent), c.field)
+	return fmt.Sprintf("%[1]ss, err := %[2]s\n%[1]sif err != nil {\n%[1]s\treturn %[3]s\n%[1]s}\n%[4]s%[1]sv.%[5]s = s\n", tabs, c.value.call(fn, "content", lookup), undecided, entityTest(c.value, "s", undecided, indent), c.field)
 }
 
 // simpleContentRoot is the content of a document element whose governing type
@@ -2502,10 +2504,10 @@ func (c simpleContentRoot) site(name xsd.QName) (elementSite, fastdecline.Condit
 }
 
 // reached returns, as DecodeN calls them, the functions of c's uses, as
-// usesFunctions lists them, then that of each of its attributeWildcard's
-// matches' leaves, then its leaf's; a simpleContentRoot gets no AppendN.
+// usesFunctions lists them, then those of its attributeWildcard's matches, then
+// its value's; a simpleContentRoot gets no AppendN.
 func (c simpleContentRoot) reached(fastFunc) []function {
-	return append(append(usesFunctions(c.uses), c.wildcard.functions()...), c.leaf.function)
+	return append(append(usesFunctions(c.uses), c.wildcard.functions()...), c.value.functions()...)
 }
 
 // nestedSimple is the content of a nestedChild's governing type, a complex
@@ -2696,7 +2698,7 @@ func childFunctions(fns []function, children []contentParticle) []function {
 	for _, p := range children {
 		switch p := p.(type) {
 		case leafChild:
-			fns = append(fns, p.leaf.function)
+			fns = append(fns, p.value.functions()...)
 		case unionChild:
 			fns = append(fns, p.functions()...)
 		case nestedChild:
@@ -2708,7 +2710,7 @@ func childFunctions(fns []function, children []contentParticle) []function {
 			case nestedFlattened:
 				fns = childFunctions(fns, branchChildren(n.reach.choices()))
 			case nestedSimple:
-				fns = append(fns, n.leaf.function)
+				fns = append(fns, n.value.functions()...)
 			}
 			fns = append(fns, usesFunctions(p.nested.attributeUses())...)
 			fns = append(fns, p.nested.attributeWildcard().functions()...)
@@ -2946,26 +2948,26 @@ type attributeWildcard struct {
 
 // attributeMatch is one of an attributeWildcard's matches: name, the expanded
 // name of the top-level attribute declaration that governs an attribute of
-// that name (key-governing-ad clause 3); and the leaf and stages of that
-// declaration's {type definition}, which check the attribute's value
+// that name (key-governing-ad clause 3); and value, the leafValue of that
+// declaration's {type definition}, which checks the attribute's value
 // (cvc-attribute clause 3), its last stage a fixedValue's or a fixedLiteral's
 // where that declaration's {value constraint} is fixed (clause 4), the decode
 // function holding the value raw in the wildcard's field and never what they
 // map it to.
 type attributeMatch struct {
-	name xsd.QName
-	leafStages
+	name  xsd.QName
+	value leafValue
 }
 
-// functions returns the Emit function of each of w's matches' leaves, in
+// functions returns the Emit functions of each of w's matches' values, in
 // order, none where w is nil.
 func (w *attributeWildcard) functions() []function {
 	if w == nil {
 		return nil
 	}
-	fns := make([]function, len(w.matches))
-	for i, m := range w.matches {
-		fns[i] = m.leaf.function
+	var fns []function
+	for _, m := range w.matches {
+		fns = append(fns, m.value.functions()...)
 	}
 	return fns
 }
@@ -2973,7 +2975,7 @@ func (w *attributeWildcard) functions() []function {
 // hasRole reports whether a match of w is of identity role role, false where w
 // is nil.
 func (w *attributeWildcard) hasRole(role identity) bool {
-	return w != nil && slices.ContainsFunc(w.matches, func(m attributeMatch) bool { return m.identity() == role })
+	return w != nil && slices.ContainsFunc(w.matches, func(m attributeMatch) bool { return m.value.identity() == role })
 }
 
 // matchedIDs and matchedIDREFs name the locals of a DecodeN that hold what the
@@ -3279,6 +3281,50 @@ func (ls leafStages) whiteSpace() whiteSpace {
 	return collapseWS
 }
 
+// leafValue is how a decode function maps the lexical of a leafChild, a
+// leafUse, a simpleContent or an attributeMatch, by the {variety} of its type
+// (Datatypes §2.4.1): an atomicValue, sealed by isLeafValue, the sealed sum
+// STYLE T2 allows a schema-closed set.
+type leafValue interface {
+	// identity is the identity role the value plays.
+	identity() identity
+	// functions returns the Emit functions the mapping calls.
+	functions() []function
+	// scoped reports whether the mapping reads the namespace bindings in
+	// scope, as leaf.scoped does.
+	scoped() bool
+	// call renders the call of fn, the function mapping a lexical of the
+	// type, as leaf.call does.
+	call(fn, lexical, lookup string) string
+	isLeafValue()
+}
+
+// atomicValue is the leafValue of a leaf type: its leaf and stages. It is a
+// type of its own because leafStages is embedded in other structs, which would
+// take the marker from it.
+type atomicValue struct {
+	leafStages
+}
+
+func (atomicValue) isLeafValue() {}
+
+func (v atomicValue) functions() []function { return []function{v.leaf.function} }
+
+func (v atomicValue) scoped() bool { return v.leaf.scoped() }
+
+func (v atomicValue) call(fn, lexical, lookup string) string { return v.leaf.call(fn, lexical, lookup) }
+
+// atomicOf returns the leaf and stages of v where it is an atomicValue, and nil
+// for any other. leafValue is a closed sum, so the assertion is STYLE T2's
+// sealed-sum exception.
+func atomicOf(v leafValue) *leafStages {
+	a, isAtomic := v.(atomicValue)
+	if !isAtomic {
+		return nil
+	}
+	return &a.leafStages
+}
+
 // identity is ls's identity role: a stringStages' own, and noIdentity for
 // every other chain. chainStages is a closed sum, so its type assertion is
 // STYLE T2's sealed-sum exception.
@@ -3388,37 +3434,36 @@ type useMapping interface {
 	isUseMapping()
 }
 
-// leafUse is the useMapping of an attribute use whose type is a leaf type:
-// that leaf and its stages. It is a type of its own because leafStages is
-// embedded in other structs, which would take the marker from it.
+// leafUse is the useMapping of an attribute use whose type is no union: value,
+// that type's leafValue.
 type leafUse struct {
-	leafStages
+	value leafValue
 }
 
 func (leafUse) isUseMapping() {}
 
-// functions returns m's leaf's function.
-func (m leafUse) functions() []function { return []function{m.leaf.function} }
+// functions returns m's value's functions.
+func (m leafUse) functions() []function { return m.value.functions() }
 
 // unionUse is the useMapping of an attribute use whose type is a simple type
 // of {variety} union: its unionLeaf, whose iface is the use's field's Go type,
 // in the Shape goshape.AttributeShape gives a sealed interface. It is a type
-// of its own for leafUse's reason. functions is its unionLeaf's.
+// of its own for atomicValue's reason. functions is its unionLeaf's.
 type unionUse struct {
 	unionLeaf
 }
 
 func (unionUse) isUseMapping() {}
 
-// leaf returns the leaf and stages u's value is mapped by where u's mapping is
-// a leafUse, and nil for any other. useMapping is a closed sum, so the
+// leaf returns atomicOf's answer for u's value where u's mapping is a leafUse,
+// and nil for any other. useMapping is a closed sum, so the
 // assertion is STYLE T2's sealed-sum exception.
 func (u attributeUse) leaf() *leafStages {
 	m, isLeaf := u.mapping.(leafUse)
 	if !isLeaf {
 		return nil
 	}
-	return &m.leafStages
+	return atomicOf(m.value)
 }
 
 // pointed reports whether u's field holds a pointer to the struct xsd_gen.go
@@ -3429,10 +3474,12 @@ func (u attributeUse) pointed() bool {
 	return u.optional() && ls != nil && ls.leaf.datatypeStruct()
 }
 
-// hasRole reports whether u's mapping is a leafUse of identity role role.
+// hasRole reports whether u's mapping is a leafUse whose value is of identity
+// role role. useMapping is a closed sum, so the assertion is STYLE T2's
+// sealed-sum exception.
 func (u attributeUse) hasRole(role identity) bool {
-	ls := u.leaf()
-	return ls != nil && ls.identity() == role
+	m, isLeaf := u.mapping.(leafUse)
+	return isLeaf && m.value.identity() == role
 }
 
 // function is the source of a function literal, and the import paths it uses:
@@ -4858,6 +4905,18 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		}
 		return name
 	}
+	// valueFunction returns the name of the function mapping v in a decode
+	// function of the fast function whose type is n: an atomicValue's
+	// leafFunction, named from staged. leafValue is a sealed sum, so the switch
+	// is STYLE T2's exception.
+	valueFunction := func(v leafValue, n, staged string) string {
+		var fn string
+		switch v := v.(type) {
+		case atomicValue:
+			fn = leafFunction(v.leafStages, n, staged)
+		}
+		return fn
+	}
 	// unionBody renders, as unionLeaf.unionBody does, the parameters, results
 	// and body of a decode function of c returning result, in a decode function
 	// of the fast function whose type is n: each variant's chain mapped by its
@@ -4908,7 +4967,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		for j, u := range uses {
 			switch m := u.mapping.(type) {
 			case leafUse:
-				fns[j] = leafFunction(m.leafStages, n, "decode"+n+u.field)
+				fns[j] = valueFunction(m.value, n, "decode"+n+u.field)
 			case unionUse:
 				fns[j] = unionFunction(m.unionLeaf)
 			}
@@ -4926,7 +4985,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		}
 		fns := make([]string, len(w.matches))
 		for i, m := range w.matches {
-			fns[i] = leafFunction(m.leafStages, n, "decode"+n+w.field)
+			fns[i] = valueFunction(m.value, n, "decode"+n+w.field)
 		}
 		return fns
 	}
@@ -5051,7 +5110,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			emptied = true
 			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), raw.attribute, nillable)
 		case nestedSimple:
-			content := leafFunction(c.leafStages, c.name, "decode"+c.name+c.field)
+			content := valueFunction(c.value, c.name, "decode"+c.name+c.field)
 			body = c.source(useFunctions(c.uses, c.name), wildcardFunctions(c.wildcard, c.name), content, raw.attribute, nillable)
 		case nestedChoice:
 			particles := particleFunctions(branchChildren(c.branches), c.name)
@@ -5079,7 +5138,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		var fn, typ string
 		switch content := c.content.(type) {
 		case leafChild:
-			fn = leafFunction(content.leafStages, n, "decode"+n+c.field)
+			fn = valueFunction(content.value, n, "decode"+n+c.field)
 			characters = true
 		case unionChild:
 			fn = unionFunction(content.unionLeaf)
@@ -5100,7 +5159,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		for _, p := range children {
 			switch p := p.(type) {
 			case leafChild:
-				fns = append(fns, []string{leafFunction(p.leafStages, n, "decode"+n+p.field)})
+				fns = append(fns, []string{valueFunction(p.value, n, "decode"+n+p.field)})
 				pointers = pointers || p.pointed()
 			case unionChild:
 				fns = append(fns, []string{unionFunction(p.unionLeaf)})
@@ -5164,7 +5223,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		switch c := f.content.(type) {
 		case simpleRoot:
 			if entry {
-				decodes.WriteString(f.rootEntry(c.leaf.scoped(), c.leaf.call("decode"+f.name, "lexical", "root.LookupPrefix"), entityTest(c.leafStages, "string(v)", entryUndecided, 1)))
+				decodes.WriteString(f.rootEntry(c.leaf.scoped(), c.leaf.call("decode"+f.name, "lexical", "root.LookupPrefix"), entityTest(atomicValue{c.leafStages}, "string(v)", entryUndecided, 1)))
 				roots = true
 			}
 			decodeAtomic(c, f.name)
@@ -5176,7 +5235,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			decodes.WriteString(f.rootAppend(stages, canonical(c.leaf, f.name), c.leaf.target))
 		case listRoot:
 			if entry {
-				entity := entityTest(c.item, "item", entryUndecided, 2)
+				entity := entityTest(atomicValue{c.item}, "item", entryUndecided, 2)
 				if entity != "" {
 					entity = "\tfor _, item := range v {\n" + entity + "\t}\n"
 				}
@@ -5199,7 +5258,7 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 			if entry {
 				uses := useFunctions(c.uses, f.name)
 				matches := wildcardFunctions(c.wildcard, f.name)
-				decodes.WriteString(f.simpleContentEntry(c, uses, matches, leafFunction(c.leafStages, f.name, "decode"+f.name+c.field), raw.attribute))
+				decodes.WriteString(f.simpleContentEntry(c, uses, matches, valueFunction(c.value, f.name, "decode"+f.name+c.field), raw.attribute))
 			}
 		case wildcardContent:
 			if !entry {
@@ -5369,13 +5428,13 @@ const (
 	nestedUndecided = "zero, false"
 )
 
-// entityTest renders, where ls's identity role is entityIdentity, the
-// statement that x, a string ls's leaf mapped, names an unparsed entity the
+// entityTest renders, where v's identity role is entityIdentity, the
+// statement that x, a string v's leaf mapped, names an unparsed entity the
 // Reader r read, returning undecided, the results of the decode function it
 // is in, where it does not (cvc-simple-type clause 3), indented by indent
-// tabs; and "" for any other ls.
-func entityTest(ls leafStages, x, undecided string, indent int) string {
-	if ls.identity() != entityIdentity {
+// tabs; and "" for any other v.
+func entityTest(v leafValue, x, undecided string, indent int) string {
+	if v.identity() != entityIdentity {
 		return ""
 	}
 	tabs := strings.Repeat("\t", indent)
@@ -5863,7 +5922,7 @@ func elementCases(c soloChild, mark string, label int, test, opens, fn, set, und
 	switch c := c.(type) {
 	case leafChild:
 		start = leaf
-		end = fmt.Sprintf("\t\t\tcase %d:\n\t\t\t\ts, err := %s\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n%s\t\t\t\t%s\n", label, c.leaf.call(fn, "content", "child.LookupPrefix"), undecided, entityTest(c.leafStages, "s", undecided, 4), set)
+		end = fmt.Sprintf("\t\t\tcase %d:\n\t\t\t\ts, err := %s\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n%s\t\t\t\t%s\n", label, c.value.call(fn, "content", "child.LookupPrefix"), undecided, entityTest(c.value, "s", undecided, 4), set)
 	case unionChild:
 		start = leaf
 		end = fmt.Sprintf("\t\t\tcase %d:\n\t\t\t\ts, err := %s(content)\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn %s\n\t\t\t\t}\n\t\t\t\t%s\n", label, fn, undecided, set)
@@ -6564,7 +6623,7 @@ func scopedChild(children []contentParticle) bool {
 	return slices.ContainsFunc(children, func(c contentParticle) bool {
 		switch c := c.(type) {
 		case leafChild:
-			return c.leaf.scoped()
+			return c.value.scoped()
 		case sumChild:
 			return scopedChild(c.members())
 		case choiceSlot:
@@ -6909,7 +6968,7 @@ func (f fastFunc) emptyContentEntry(c emptyContent, uses, matches []string, attr
 func (f fastFunc) simpleContentEntry(c simpleContentRoot, uses, matches []string, content, attribute string) string {
 	start, wildcard := f.startTest(c.uses, c.wildcard, matches, attribute)
 	var root, bind string
-	if c.leaf.scoped() {
+	if c.value.scoped() {
 		root = "\t// root is the document element's start tag.\n\tvar root *xmltree.StartElement\n"
 		bind = "\t\t\troot = n\n"
 	}
@@ -7192,8 +7251,8 @@ func useStore(u attributeUse, fn, lexical, undecided string, indent int) string 
 	case leafUse:
 		// The bindings are the element's, which a constant's lexical does not
 		// read: attributeUsesOf admits no constrained use of a scoped leaf.
-		call = m.leaf.call(fn, "[]byte("+lexical+")", "n.LookupPrefix")
-		entity = entityTest(m.leafStages, "s", undecided, indent)
+		call = m.value.call(fn, "[]byte("+lexical+")", "n.LookupPrefix")
+		entity = entityTest(m.value, "s", undecided, indent)
 	case unionUse:
 		call = fn + "([]byte(" + lexical + "))"
 		store = fmt.Sprintf("v.%s = s", u.field)
@@ -7244,7 +7303,7 @@ func wildcardCases(w *attributeWildcard, fns []string, attribute, undecided stri
 	for i, m := range w.matches {
 		fmt.Fprintf(&matches, "\t\t\t\t\tcase [2]string{%q, %q}:\n", m.name.Space, m.name.Local)
 		var joined string
-		switch m.identity() {
+		switch m.value.identity() {
 		case noIdentity:
 			fmt.Fprintf(&matches, "\t\t\t\t\t\tif _, err := %s([]byte(a.Value())); err != nil {\n\t\t\t\t\t\t\treturn %s\n\t\t\t\t\t\t}\n%s", fns[i], undecided, held)
 			continue
@@ -7253,7 +7312,7 @@ func wildcardCases(w *attributeWildcard, fns []string, attribute, undecided stri
 		case idrefIdentity:
 			joined = fmt.Sprintf("\t\t\t\t\t\t%s = append(%[1]s, s)\n", matchedIDREFs)
 		case entityIdentity:
-			joined = entityTest(m.leafStages, "s", undecided, 6)
+			joined = entityTest(m.value, "s", undecided, 6)
 		}
 		fmt.Fprintf(&matches, "\t\t\t\t\t\ts, err := %s([]byte(a.Value()))\n\t\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t\treturn %s\n\t\t\t\t\t\t}\n%s%s", fns[i], undecided, joined, held)
 	}
@@ -7301,30 +7360,30 @@ func idrefTest(children []contentParticle, uses []attributeUse, w *attributeWild
 	each := func(slice string) {
 		fmt.Fprintf(&refs, "\tfor _, ref := range %s {\n\t\tif !identified(ref) {\n\t\t\treturn zero, errUndecided\n\t\t}\n\t}\n", slice)
 	}
-	add := func(ls leafStages, field string, optional, repeated bool) {
+	add := func(value leafValue, field string, optional, repeated bool) {
 		switch {
-		case ls.identity() == idIdentity && repeated:
+		case value.identity() == idIdentity && repeated:
 			among("v." + field)
-		case ls.identity() == idIdentity && optional:
+		case value.identity() == idIdentity && optional:
 			holds = append(holds, fmt.Sprintf("v.%s != nil && *v.%[1]s == id", field))
-		case ls.identity() == idIdentity:
+		case value.identity() == idIdentity:
 			holds = append(holds, fmt.Sprintf("v.%s == id", field))
-		case ls.identity() == idrefIdentity && repeated:
+		case value.identity() == idrefIdentity && repeated:
 			each("v." + field)
-		case ls.identity() == idrefIdentity && optional:
+		case value.identity() == idrefIdentity && optional:
 			fmt.Fprintf(&refs, "\tif v.%s != nil && !identified(*v.%[1]s) {\n\t\treturn zero, errUndecided\n\t}\n", field)
-		case ls.identity() == idrefIdentity:
+		case value.identity() == idrefIdentity:
 			fmt.Fprintf(&refs, "\tif !identified(v.%s) {\n\t\treturn zero, errUndecided\n\t}\n", field)
 		}
 	}
 	for _, c := range children {
 		if p, isLeaf := c.(leafChild); isLeaf {
-			add(p.leafStages, p.field, p.optional() && !p.repeated(), p.repeated())
+			add(p.value, p.field, p.optional() && !p.repeated(), p.repeated())
 		}
 	}
 	for _, u := range uses {
-		if ls := u.leaf(); ls != nil {
-			add(*ls, u.field, u.optional(), false)
+		if m, isLeaf := u.mapping.(leafUse); isLeaf {
+			add(m.value, u.field, u.optional(), false)
 		}
 	}
 	if w.hasRole(idIdentity) {
@@ -7382,11 +7441,11 @@ func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 		return member{}, member{}, false
 	}
 	u := c.uses[0]
-	ls := u.leaf()
-	if ls == nil {
+	childLeaf, attrLeaf := atomicOf(p.value), u.leaf()
+	if childLeaf == nil || attrLeaf == nil {
 		return member{}, member{}, false
 	}
-	child, attr = member{name: p.name, field: p.field, leafStages: p.leafStages}, member{name: u.name, field: u.field, leafStages: *ls}
+	child, attr = member{name: p.name, field: p.field, leafStages: *childLeaf}, member{name: u.name, field: u.field, leafStages: *attrLeaf}
 	_, childOK := appendable(child.leafStages)
 	_, attrOK := appendable(attr.leafStages)
 	ok = childOK && attrOK &&
@@ -7982,7 +8041,9 @@ func (e *emitter) fastFunction(decl xsd.ElementDeclaration, b value.Backend) (f 
 		case isSimple:
 			var root simpleContentRoot
 			root.simpleContent, c, err = e.simpleContentOf(t, simple, b, documentElement, name)
-			c = rootRole(c, root.identity(), fastdecline.RootValueID, fastdecline.RootValueIDREF)
+			if err == nil && c == 0 {
+				c = rootRole(0, root.value.identity(), fastdecline.RootValueID, fastdecline.RootValueIDREF)
+			}
 			content = root
 		case wildcard:
 			content, c, err = e.wildcardContentOf(t, b, name)
@@ -9832,7 +9893,7 @@ func (e *emitter) simpleContentOf(t xsd.ComplexType, sc xsd.SimpleContent, b val
 	if err != nil || c != 0 {
 		return simpleContent{}, c, err
 	}
-	return simpleContent{leafStages: ls, field: fields[0].name, uses: uses, wildcard: wildcard}, 0, nil
+	return simpleContent{value: atomicValue{ls}, field: fields[0].name, uses: uses, wildcard: wildcard}, 0, nil
 }
 
 // soleWildcard returns the one particle of t's content and its {term}, a
@@ -10266,10 +10327,10 @@ func (e *emitter) elementOnlyOf(parent scope, t xsd.ComplexType, b value.Backend
 		if err != nil || c != 0 {
 			return elementOnly{}, c, err
 		}
-		if leaf, isLeaf := child.(leafChild); isLeaf && hold != goshape.Spliced && leaf.identity() == idIdentity {
+		if leaf, isLeaf := child.(leafChild); isLeaf && hold != goshape.Spliced && leaf.value.identity() == idIdentity {
 			return elementOnly{}, fastdecline.ElementOnlyHeldID, nil
 		}
-		if leaf, isLeaf := child.(leafChild); isLeaf && hold != goshape.Spliced && leaf.identity() == idrefIdentity {
+		if leaf, isLeaf := child.(leafChild); isLeaf && hold != goshape.Spliced && leaf.value.identity() == idrefIdentity {
 			return elementOnly{}, fastdecline.ElementOnlyHeldIDREF, nil
 		}
 		children = append(children, child)
@@ -10410,10 +10471,10 @@ func (e *emitter) nillableChildOf(parent scope, s sequenceTerm, b value.Backend,
 	if err != nil || c != 0 {
 		return nil, emittedType{}, c, err
 	}
-	if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idIdentity {
+	if leaf, isLeaf := child.(leafChild); isLeaf && leaf.value.identity() == idIdentity {
 		return nil, emittedType{}, fastdecline.NillableChildID, nil
 	}
-	if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idrefIdentity {
+	if leaf, isLeaf := child.(leafChild); isLeaf && leaf.value.identity() == idrefIdentity {
 		return nil, emittedType{}, fastdecline.NillableChildIDREF, nil
 	}
 	content, isContent := child.(nillableContent)
@@ -10692,17 +10753,17 @@ func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType,
 		}
 		nested = nestedEmpty{name: typ.name, uses: uses, wildcard: wildcard}
 	case isSimple:
-		value, c, err := e.simpleContentOf(t, simple, b, nestedElement, typ.name)
+		held, c, err := e.simpleContentOf(t, simple, b, nestedElement, typ.name)
 		if err != nil || c != 0 {
 			return nestedChild{}, emittedType{}, c, err
 		}
-		if value.identity() == idIdentity {
+		if held.value.identity() == idIdentity {
 			return nestedChild{}, emittedType{}, fastdecline.NestedValueID, nil
 		}
-		if value.identity() == idrefIdentity {
+		if held.value.identity() == idrefIdentity {
 			return nestedChild{}, emittedType{}, fastdecline.NestedValueIDREF, nil
 		}
-		nested = nestedSimple{name: typ.name, simpleContent: value}
+		nested = nestedSimple{name: typ.name, simpleContent: held}
 	case content != nil && content.group.Compositor() == xsd.CompositorAll:
 		return nestedChild{}, emittedType{}, fastdecline.NestedContentAll, nil
 	case content != nil && content.group.Compositor() == xsd.CompositorChoice:
@@ -10745,10 +10806,10 @@ func (e *emitter) nestedChildOf(parent scope, s sequenceTerm, t xsd.ComplexType,
 			if err != nil || c != 0 {
 				return nestedChild{}, emittedType{}, c, err
 			}
-			if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idIdentity {
+			if leaf, isLeaf := child.(leafChild); isLeaf && leaf.value.identity() == idIdentity {
 				return nestedChild{}, emittedType{}, fastdecline.NestedChildID, nil
 			}
-			if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idrefIdentity {
+			if leaf, isLeaf := child.(leafChild); isLeaf && leaf.value.identity() == idrefIdentity {
 				return nestedChild{}, emittedType{}, fastdecline.NestedChildIDREF, nil
 			}
 			children = append(children, child)
@@ -10870,7 +10931,7 @@ func (e *emitter) leafChildOf(s sequenceTerm, b value.Backend) (leafChild, fastd
 	if err != nil {
 		return leafChild{}, 0, err
 	}
-	child := leafChild{particle: s.placed(), leafStages: ls, goType: declared}
+	child := leafChild{particle: s.placed(), value: atomicValue{ls}, goType: declared}
 	if s.ref {
 		child.goType = e.elements[s.decl.Name()].name
 		child.converted = child.goType != declared
@@ -11435,10 +11496,10 @@ func branchesOf(e *emitter, parent scope, name, ifc string, terms []childTerm, b
 		if err != nil || c != 0 {
 			return nil, c, err
 		}
-		if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idIdentity {
+		if leaf, isLeaf := child.(leafChild); isLeaf && leaf.value.identity() == idIdentity {
 			return nil, fastdecline.ChoiceBranchID, nil
 		}
-		if leaf, isLeaf := child.(leafChild); isLeaf && leaf.identity() == idrefIdentity {
+		if leaf, isLeaf := child.(leafChild); isLeaf && leaf.value.identity() == idrefIdentity {
 			return nil, fastdecline.ChoiceBranchIDREF, nil
 		}
 		fields, err := e.declFields("choice branch", names[i], []string{s.shaped(goType)})
@@ -11657,7 +11718,7 @@ func (e *emitter) attributeMatchOf(w xsd.Wildcard, n xsd.QName, pos position, b 
 			return attributeMatch{}, false, err
 		}
 	}
-	return attributeMatch{name: n, leafStages: ls}, true, nil
+	return attributeMatch{name: n, value: atomicValue{ls}}, true, nil
 }
 
 // namespaceTestOf returns the namespaceTest of c, AllowsNamespace's answer for
@@ -11770,7 +11831,7 @@ func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) ([]attribu
 // assertion is STYLE T2's sealed-sum exception.
 func (e *emitter) constrainedMapping(u xsd.AttributeUse, attr xsd.AttributeDeclaration, mapping useMapping, vc xsd.ValueConstraint, b value.Backend) (useMapping, fastdecline.Condition, error) {
 	m, isLeaf := mapping.(leafUse)
-	if isLeaf && m.leaf.scoped() {
+	if isLeaf && m.value.scoped() {
 		return nil, fastdecline.UseConstraintScoped, nil
 	}
 	if vc.Kind() != xsd.ValueFixed {
@@ -11786,11 +11847,11 @@ func (e *emitter) constrainedMapping(u xsd.AttributeUse, attr xsd.AttributeDecla
 	if dvc, has := attr.ValueConstraint(); has && dvc.Kind() == xsd.ValueFixed && dvc.LexicalForm() != vc.LexicalForm() {
 		return nil, fastdecline.UseFixedTwice, nil
 	}
-	ls, c, err := e.fixedChain(m.leafStages, vc, owner, b)
+	ls, c, err := e.fixedChain(*atomicOf(m.value), vc, owner, b)
 	if err != nil || c != 0 {
 		return nil, c, err
 	}
-	return leafUse{ls}, 0, nil
+	return leafUse{atomicValue{ls}}, 0, nil
 }
 
 // useMappingOf returns the useMapping of an attribute use whose attribute
@@ -11837,7 +11898,7 @@ func (e *emitter) useMappingOf(td xsd.TypeDefinition, b value.Backend) (useMappi
 	if err != nil {
 		return nil, emittedType{}, 0, err
 	}
-	return leafUse{ls}, emittedType{name: name}, 0, nil
+	return leafUse{atomicValue{ls}}, emittedType{name: name}, 0, nil
 }
 
 // declFields returns the fields of the struct the walk emitted for the type
