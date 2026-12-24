@@ -356,9 +356,8 @@ var bagwRows = []contentRow{
 	{`<opens k="5" x="1"><a>s</a><b>1</b></opens>`, ""},
 	{`<opens c:mark="x" xmlns:c="urn:choices"><a>s</a></opens>`, "cvc-attribute"},
 	{`<open x="1"/>`, "cvc-complex-content"},
-	// The nested matches of xs:ID, whose DecodeN joins none: two elements
-	// bound by one ID (cvc-id clause 2). Deleting decodeOpen's refusal of
-	// c:id, so that its default case holds it, decides it.
+	// Nested matches of xs:ID, two elements bound by one ID (cvc-id clause 2):
+	// idTable's bind accepting a value it already holds decides it.
 	{`<open c:id="a" xmlns:c="urn:choices"><a>s</a></open><mid><open c:id="a" xmlns:c="urn:choices"><a>s</a></open></mid>`, "cvc-id"},
 }
 
@@ -591,7 +590,7 @@ var twoanyRows = []contentRow{
 var pairanyRows = []contentRow{
 	{`<b xmlns="urn:o"/><c xmlns="urn:o"/><a>1</a><b xmlns="urn:o"/><b xmlns="urn:o"/><b xmlns="urn:o"/><b xmlns="urn:o"/>`, ""},
 	// Three children of the run of two (cvc-accept clause 1.1): dropping
-	// branchStore's particle.short decides it.
+	// choiceMatch.store's particle.short decides it.
 	{`<b xmlns="urn:o"/><b xmlns="urn:o"/><b xmlns="urn:o"/>`, "cvc-complex-content"},
 	{`<b xmlns="urn:o"/><a>1</a>`, "cvc-complex-content"},
 }

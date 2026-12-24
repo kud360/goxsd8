@@ -71,8 +71,8 @@ func DecodePick(data []byte) (Pick, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -159,8 +159,8 @@ func DecodeOpt(data []byte) (Opt, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -233,8 +233,8 @@ func DecodeTagged(data []byte) (Tagged, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -312,8 +312,8 @@ func DecodeLinked(data []byte) (Linked, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -403,8 +403,8 @@ func DecodeNest(data []byte) (Nest, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	for {
 		n, err := r.Token()
@@ -471,8 +471,8 @@ func DecodeOptc(data []byte) (Optc, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -546,8 +546,8 @@ func DecodeMany(data []byte) (Many, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -633,8 +633,8 @@ func DecodeSome(data []byte) (Some, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -723,8 +723,8 @@ func DecodeEmpt(data []byte) (Empt, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -810,8 +810,8 @@ func DecodeOptr(data []byte) (Optr, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -886,8 +886,8 @@ func DecodeMixed(data []byte) (Mixed, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -997,8 +997,8 @@ func DecodeSkipped(data []byte) (Skipped, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -1085,8 +1085,8 @@ func DecodeMatched(data []byte) (Matched, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -1214,8 +1214,8 @@ func DecodeOptw(data []byte) (Optw, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -1340,8 +1340,8 @@ func DecodeManyw(data []byte) (Manyw, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -1547,8 +1547,8 @@ func DecodeEitherw(data []byte) (Eitherw, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	for {
 		n, err := r.Token()
@@ -1884,8 +1884,8 @@ func DecodeAnyfirst(data []byte) (Anyfirst, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -2077,8 +2077,8 @@ func DecodeAnylast(data []byte) (Anylast, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -2155,8 +2155,8 @@ func DecodeAnymany(data []byte) (Anymany, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -2245,8 +2245,8 @@ func DecodeAnyrun(data []byte) (Anyrun, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -2328,8 +2328,8 @@ func DecodeStrictany(data []byte) (Strictany, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -2412,8 +2412,8 @@ func DecodeShadow(data []byte) (Shadow, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -2504,8 +2504,8 @@ func DecodeUnshadow(data []byte) (Unshadow, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	for {
 		n, err := r.Token()
@@ -2565,8 +2565,8 @@ func DecodeSibany(data []byte) (Sibany, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -2643,8 +2643,8 @@ func DecodeDefany(data []byte) (Defany, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -2721,8 +2721,8 @@ func DecodeNotany(data []byte) (Notany, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -2799,8 +2799,8 @@ func DecodeTwoany(data []byte) (Twoany, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	for {
 		n, err := r.Token()
@@ -2867,8 +2867,8 @@ func DecodePairany(data []byte) (Pairany, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -2883,6 +2883,14 @@ func DecodePairany(data []byte) (Pairany, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:choices", "pairany"):
+			case depth == 1 && particle == 1 && len(b1.Any) < 2 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
+				particle = 1
+				s, ok := decodeAnylastAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				b1.Any = append(b1.Any, s)
+				continue
 			case depth == 1 && admitted(n, "urn:choices", "a"):
 				switch particle {
 				case 0:
@@ -2895,14 +2903,6 @@ func DecodePairany(data []byte) (Pairany, error) {
 					b1 = PairanyChoiceAny{}
 				}
 				particle = 0
-			case depth == 1 && particle == 1 && len(b1.Any) < 2 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
-				particle = 1
-				s, ok := decodeAnylastAny(r, n)
-				if !ok {
-					return zero, errUndecided
-				}
-				b1.Any = append(b1.Any, s)
-				continue
 			case depth == 1 && !(slices.Contains([][2]string{{"urn:choices", "pickA"}, {"urn:choices", "pick"}, {"urn:choices", "opt"}, {"urn:choices", "tagged"}, {"urn:choices", "linked"}, {"urn:choices", "nest"}, {"urn:choices", "optc"}, {"urn:choices", "many"}, {"urn:choices", "some"}, {"urn:choices", "empt"}, {"urn:choices", "optr"}, {"urn:choices", "mixed"}, {"urn:choices", "skipped"}, {"urn:choices", "matched"}, {"urn:choices", "optw"}, {"urn:choices", "manyw"}, {"urn:choices", "bagw"}, {"urn:choices", "eitherw"}, {"urn:choices", "num"}, {"urn:choices", "txt"}, {"urn:choices", "nid"}, {"urn:choices", "nids"}, {"urn:choices", "cpx"}, {"urn:choices", "loose"}, {"urn:choices", "anyfirst"}, {"urn:choices", "nestany"}, {"urn:choices", "deepany"}, {"urn:choices", "anylast"}, {"urn:choices", "anymany"}, {"urn:choices", "anyrun"}, {"urn:choices", "strictany"}, {"urn:choices", "shadow"}, {"urn:choices", "unshadow"}, {"urn:choices", "sibany"}, {"urn:choices", "defany"}, {"urn:choices", "notany"}, {"urn:choices", "twoany"}, {"urn:choices", "pairany"}, {"urn:choices", "sh"}, {"urn:choices", "sm"}, {"urn:choices", "sb"}, {"urn:choices", "refany"}, {"urn:choices", "optany"}, {"urn:choices", "grpany"}, {"urn:choices", "laxboth"}, {"urn:choices", "skipboth"}, {"urn:choices", "nestboth"}, {"urn:choices", "chained"}, {"urn:choices", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:choices"}, n.Name().Space())):
 				switch particle {
 				case 0:
@@ -3042,8 +3042,8 @@ func DecodeRefany(data []byte) (Refany, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	// member is the index, in group order, of the substitution group member the
@@ -3140,8 +3140,8 @@ func DecodeOptany(data []byte) (Optany, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -3215,8 +3215,8 @@ func DecodeGrpany(data []byte) (Grpany, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -3295,8 +3295,8 @@ func DecodeLaxboth(data []byte) (Laxboth, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -3418,8 +3418,8 @@ func DecodeSkipboth(data []byte) (Skipboth, error) {
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for {
@@ -4180,8 +4180,8 @@ func decodeOpen(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (O
 	var b1 OpenChoiceB
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for depth > 0 {
@@ -4300,8 +4300,8 @@ func decodeOpenMany(r *xmltree.Reader, n *xmltree.StartElement, parent idElement
 	var b1 OpenManyChoiceB
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for depth > 0 {
@@ -4540,8 +4540,8 @@ func decodeWildFirst(r *xmltree.Reader, n *xmltree.StartElement, parent idElemen
 	var b1 WildFirstA
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for depth > 0 {
@@ -5007,8 +5007,8 @@ func decodeWildOpen(r *xmltree.Reader, n *xmltree.StartElement, parent idElement
 	var b1 WildOpenChoiceAny
 	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
 	depth := 1
-	// particle is the index, in {particles} order, of the alternative the
-	// children matched, -1 before the first child.
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
 	particle := -1
 	var content []byte
 	for depth > 0 {
