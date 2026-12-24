@@ -20,7 +20,10 @@
      a default, a fixed value and an xs:ID's default; and nils' nillable child
      m is under a key over its defaulted @k, and its nillable child n under a
      unique whose field selects a defaulted @a and an optional @b. twos' child
-     n is under a unique whose field selects a defaulted @a and @b. -->
+     n is under a unique whose field selects a defaulted @a and @b. open's
+     type has an {open content} of {mode} interleave beside defaults, an
+     xs:ID's and an xs:IDREF's among them, and a fixed value, and openEnd's
+     child t's one of {mode} suffix beside a default and a fixed value. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:c="urn:constraints"
            targetNamespace="urn:constraints" elementFormDefault="qualified">
   <xs:attribute name="gd" type="xs:int" default="7"/>
@@ -271,5 +274,33 @@
       <xs:selector xpath="c:n"/>
       <xs:field xpath="@a|@b"/>
     </xs:unique>
+  </xs:element>
+  <xs:element name="open">
+    <xs:complexType>
+      <xs:openContent><xs:any processContents="skip"/></xs:openContent>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="d" type="xs:int" default="5"/>
+      <xs:attribute name="f" type="xs:int" fixed="1"/>
+      <xs:attribute name="i" type="xs:ID" default="a"/>
+      <xs:attribute name="r" type="xs:IDREF" default="a"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="openEnd">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:openContent mode="suffix"><xs:any processContents="skip"/></xs:openContent>
+            <xs:sequence>
+              <xs:element name="a" type="xs:int" minOccurs="0"/>
+            </xs:sequence>
+            <xs:attribute name="d" type="xs:int" default="5"/>
+            <xs:attribute name="f" type="xs:int" fixed="1"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
   </xs:element>
 </xs:schema>

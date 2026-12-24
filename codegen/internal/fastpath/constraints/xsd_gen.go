@@ -4,73 +4,73 @@ package constraints
 
 import "math/big"
 
-// Strs is generated from element {urn:constraints}strs declared at constraints.xsd:28:3.
+// Strs is generated from element {urn:constraints}strs declared at constraints.xsd:31:3.
 type Strs struct {
 	D string
 	F string
 	R string
 }
 
-// Ints is generated from element {urn:constraints}ints declared at constraints.xsd:35:3.
+// Ints is generated from element {urn:constraints}ints declared at constraints.xsd:38:3.
 type Ints struct {
 	D big.Int
 	F big.Int
 	R big.Int
 }
 
-// Anys is generated from element {urn:constraints}anys declared at constraints.xsd:42:3.
+// Anys is generated from element {urn:constraints}anys declared at constraints.xsd:45:3.
 type Anys struct {
 	D string
 	F string
 	R string
 }
 
-// Refs is generated from element {urn:constraints}refs declared at constraints.xsd:49:3.
+// Refs is generated from element {urn:constraints}refs declared at constraints.xsd:52:3.
 type Refs struct {
 	Gd int32
 	Gf int32
 }
 
-// Over is generated from element {urn:constraints}over declared at constraints.xsd:55:3.
+// Over is generated from element {urn:constraints}over declared at constraints.xsd:58:3.
 type Over struct {
 	Gd int32
 }
 
-// Own is generated from element {urn:constraints}own declared at constraints.xsd:60:3.
+// Own is generated from element {urn:constraints}own declared at constraints.xsd:63:3.
 type Own struct {
 	Gf int32
 }
 
-// Must is generated from element {urn:constraints}must declared at constraints.xsd:65:3.
+// Must is generated from element {urn:constraints}must declared at constraints.xsd:68:3.
 type Must struct {
 	Gd int32
 }
 
-// Outer is generated from element {urn:constraints}outer declared at constraints.xsd:80:3.
+// Outer is generated from element {urn:constraints}outer declared at constraints.xsd:83:3.
 type Outer struct {
 	M []M
 }
 
-// M is generated from complex type {urn:constraints}M declared at constraints.xsd:74:3.
+// M is generated from complex type {urn:constraints}M declared at constraints.xsd:77:3.
 type M struct {
 	N *N
 	K int32
 }
 
-// N is generated from complex type {urn:constraints}N declared at constraints.xsd:70:3.
+// N is generated from complex type {urn:constraints}N declared at constraints.xsd:73:3.
 type N struct {
 	K int32
 	D string
 }
 
-// Bools is generated from element {urn:constraints}bools declared at constraints.xsd:87:3.
+// Bools is generated from element {urn:constraints}bools declared at constraints.xsd:90:3.
 type Bools struct {
 	T bool
 	F bool
 	D bool
 }
 
-// Kinds is generated from element {urn:constraints}kinds declared at constraints.xsd:94:3.
+// Kinds is generated from element {urn:constraints}kinds declared at constraints.xsd:97:3.
 type Kinds struct {
 	Date Date
 	Dtd  DayTimeDuration
@@ -82,111 +82,111 @@ type Kinds struct {
 	Atom string
 }
 
-// Flts is generated from element {urn:constraints}flts declared at constraints.xsd:106:3.
+// Flts is generated from element {urn:constraints}flts declared at constraints.xsd:109:3.
 type Flts struct {
 	Zero float64
 	Nan  float32
 }
 
-// Faceted is generated from element {urn:constraints}faceted declared at constraints.xsd:112:3.
+// Faceted is generated from element {urn:constraints}faceted declared at constraints.xsd:115:3.
 type Faceted struct {
 	K int32
 }
 
-// Unis is generated from element {urn:constraints}unis declared at constraints.xsd:123:3.
+// Unis is generated from element {urn:constraints}unis declared at constraints.xsd:126:3.
 type Unis struct {
 	U UUnion
 }
 
-// Ids is generated from element {urn:constraints}ids declared at constraints.xsd:132:3.
+// Ids is generated from element {urn:constraints}ids declared at constraints.xsd:135:3.
 type Ids struct {
 	I string
 	R *string
 }
 
-// Fids is generated from element {urn:constraints}fids declared at constraints.xsd:138:3.
+// Fids is generated from element {urn:constraints}fids declared at constraints.xsd:141:3.
 type Fids struct {
 	I string
 	R *string
 }
 
-// Idrefs is generated from element {urn:constraints}idrefs declared at constraints.xsd:144:3.
+// Idrefs is generated from element {urn:constraints}idrefs declared at constraints.xsd:147:3.
 type Idrefs struct {
 	I *string
 	R string
 }
 
-// Ents is generated from element {urn:constraints}ents declared at constraints.xsd:150:3.
+// Ents is generated from element {urn:constraints}ents declared at constraints.xsd:153:3.
 type Ents struct {
 	E string
 }
 
-// Rows is generated from element {urn:constraints}rows declared at constraints.xsd:158:3.
+// Rows is generated from element {urn:constraints}rows declared at constraints.xsd:161:3.
 type Rows struct {
 	M []K
 }
 
-// K is generated from complex type {urn:constraints}K declared at constraints.xsd:155:3.
+// K is generated from complex type {urn:constraints}K declared at constraints.xsd:158:3.
 type K struct {
 	K int32
 }
 
-// Keys is generated from element {urn:constraints}keys declared at constraints.xsd:169:3.
+// Keys is generated from element {urn:constraints}keys declared at constraints.xsd:172:3.
 type Keys struct {
 	M []K
 	Q *K
 }
 
-// Both is generated from element {urn:constraints}both declared at constraints.xsd:185:3.
+// Both is generated from element {urn:constraints}both declared at constraints.xsd:188:3.
 type Both struct {
 	A int32
 	B *int32
 }
 
-// Pick is generated from element {urn:constraints}pick declared at constraints.xsd:195:3.
+// Pick is generated from element {urn:constraints}pick declared at constraints.xsd:198:3.
 type Pick struct {
 	Choice PickChoice
 	K      int32
 }
 
-// PickChoice is generated from element {urn:constraints}pick declared at constraints.xsd:195:3.
+// PickChoice is generated from element {urn:constraints}pick declared at constraints.xsd:198:3.
 type PickChoice interface {
 	isPickChoice()
 }
 
-// PickChoiceA is generated from element {urn:constraints}a declared at constraints.xsd:198:9.
+// PickChoiceA is generated from element {urn:constraints}a declared at constraints.xsd:201:9.
 type PickChoiceA struct {
 	A int32
 }
 
 func (PickChoiceA) isPickChoice() {}
 
-// PickChoiceB is generated from element {urn:constraints}b declared at constraints.xsd:199:9.
+// PickChoiceB is generated from element {urn:constraints}b declared at constraints.xsd:202:9.
 type PickChoiceB struct {
 	B string
 }
 
 func (PickChoiceB) isPickChoice() {}
 
-// Price is generated from element {urn:constraints}price declared at constraints.xsd:204:3.
+// Price is generated from element {urn:constraints}price declared at constraints.xsd:207:3.
 type Price struct {
 	Value big.Rat
 	Cur   string
 }
 
-// Wild is generated from element {urn:constraints}wild declared at constraints.xsd:213:3.
+// Wild is generated from element {urn:constraints}wild declared at constraints.xsd:216:3.
 type Wild struct {
 	K            int32
 	AnyAttribute []AnyAttribute
 }
 
-// Line is generated from element {urn:constraints}line declared at constraints.xsd:219:3.
+// Line is generated from element {urn:constraints}line declared at constraints.xsd:222:3.
 type Line struct {
 	I []string
 	K string
 }
 
-// Nil is generated from element {urn:constraints}nil declared at constraints.xsd:227:3.
+// Nil is generated from element {urn:constraints}nil declared at constraints.xsd:230:3.
 type Nil struct {
 	A int32
 	D int32
@@ -195,27 +195,50 @@ type Nil struct {
 	R *string
 }
 
-// Nils is generated from element {urn:constraints}nils declared at constraints.xsd:238:3.
+// Nils is generated from element {urn:constraints}nils declared at constraints.xsd:241:3.
 type Nils struct {
 	M []Nillable[K, KAttributes]
 	N Nillable[NilsN, NilsNAttributes]
 }
 
-// NilsN is generated from element {urn:constraints}n declared at constraints.xsd:242:9.
+// NilsN is generated from element {urn:constraints}n declared at constraints.xsd:245:9.
 type NilsN struct {
 	A int32
 	B *int32
 }
 
-// Twos is generated from element {urn:constraints}twos declared at constraints.xsd:259:3.
+// Twos is generated from element {urn:constraints}twos declared at constraints.xsd:262:3.
 type Twos struct {
 	N *TwosN
 }
 
-// TwosN is generated from element {urn:constraints}n declared at constraints.xsd:262:9.
+// TwosN is generated from element {urn:constraints}n declared at constraints.xsd:265:9.
 type TwosN struct {
 	A int32
 	B int32
+}
+
+// Open is generated from element {urn:constraints}open declared at constraints.xsd:278:3.
+type Open struct {
+	A           *int32
+	OpenContent []AnyElement
+	D           int32
+	F           int32
+	I           string
+	R           string
+}
+
+// OpenEnd is generated from element {urn:constraints}openEnd declared at constraints.xsd:290:3.
+type OpenEnd struct {
+	T []T
+}
+
+// T is generated from element {urn:constraints}t declared at constraints.xsd:293:9.
+type T struct {
+	A           *int32
+	OpenContent []AnyElement
+	D           int32
+	F           int32
 }
 
 // Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
@@ -279,7 +302,7 @@ type Duration struct {
 	Seconds big.Rat
 }
 
-// UUnion is generated from simple type (anonymous) declared at constraints.xsd:126:9.
+// UUnion is generated from simple type (anonymous) declared at constraints.xsd:129:9.
 type UUnion interface {
 	isUUnion()
 }
@@ -346,7 +369,7 @@ type Content[T, A any] struct {
 
 func (Content[T, A]) isNillable(T, A) {}
 
-// NilAttributes is generated from element {urn:constraints}nil declared at constraints.xsd:227:3.
+// NilAttributes is generated from element {urn:constraints}nil declared at constraints.xsd:230:3.
 // It holds the attribute fields of Nil, which a nilled element keeps.
 type NilAttributes struct {
 	D int32
@@ -355,13 +378,13 @@ type NilAttributes struct {
 	R *string
 }
 
-// KAttributes is generated from complex type {urn:constraints}K declared at constraints.xsd:155:3.
+// KAttributes is generated from complex type {urn:constraints}K declared at constraints.xsd:158:3.
 // It holds the attribute fields of K, which a nilled element keeps.
 type KAttributes struct {
 	K int32
 }
 
-// NilsNAttributes is generated from element {urn:constraints}n declared at constraints.xsd:242:9.
+// NilsNAttributes is generated from element {urn:constraints}n declared at constraints.xsd:245:9.
 // It holds the attribute fields of NilsN, which a nilled element keeps.
 type NilsNAttributes struct {
 	A int32

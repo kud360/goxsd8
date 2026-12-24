@@ -348,6 +348,32 @@ var twosRows = []documentRow{
 	{``, `<n/>`, "cvc-identity-constraint", nil},
 }
 
+// openRows are open's documents, whose {open content}, skip, takes a child of
+// any name: d of the default 5, f fixed 1, the xs:ID i of the default a and the
+// xs:IDREF r of the default a.
+var openRows = []documentRow{
+	// These two fail under zeroed.
+	{``, `<a>1</a><z/>`, "", nil},
+	{` i="a"`, `<z/>`, "", nil},
+	{` d="6" f="01" i="b" r="b"`, `<z k="v"/>`, "", nil},
+	// Fails under unfixed.
+	{` f="2"`, `<z/>`, "cvc-au", nil},
+	// The supplied r names no ID, and the supplied i is not the one r names.
+	{` i="b"`, `<z/>`, "cvc-id", nil},
+	{` r="b"`, `<z/>`, "cvc-id", nil},
+}
+
+// openEndRows are openEnd's documents, whose child t has an {open content} of
+// {mode} suffix, d of the default 5 and f fixed 1.
+var openEndRows = []documentRow{
+	// Fails under zeroed.
+	{``, `<t><a>1</a><z/></t><t/>`, "", nil},
+	{``, `<t d="6" f="01"><z/></t>`, "", nil},
+	// Fails under unfixed.
+	{``, `<t f="2"><z/></t>`, "cvc-au", nil},
+	{``, `<t d="x"><z/></t>`, "cvc-attribute", nil},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -435,6 +461,8 @@ var entries = []entry{
 	entryOf("nil", DecodeNil, nilRows, codec.WithBranches[Nillable[Nil, NilAttributes]](Nilled[Nil, NilAttributes]{}, Content[Nil, NilAttributes]{})),
 	entryOf("nils", DecodeNils, nilsRows, codec.WithBranches[Nillable[K, KAttributes]](Nilled[K, KAttributes]{}, Content[K, KAttributes]{}), codec.WithBranches[Nillable[NilsN, NilsNAttributes]](Nilled[NilsN, NilsNAttributes]{}, Content[NilsN, NilsNAttributes]{})),
 	entryOf("twos", DecodeTwos, twosRows),
+	entryOf("open", DecodeOpen, openRows),
+	entryOf("openEnd", DecodeOpenEnd, openEndRows),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
