@@ -1135,7 +1135,8 @@
 // A backend's value.Mapping may carry a value.Emitter, whose doc states the
 // functions it writes. The fast file, xsd_fast_gen.go beside xsd_gen.go, holds
 // a fast function only for a top-level element declaration that is not
-// abstract, has no {value constraint}, a unique, a key or a keyref among its
+// abstract, has a {value constraint} only as the paragraph on {value
+// constraint}s below admits, a unique, a key or a keyref among its
 // {identity-constraint definitions} only as the paragraph on uniques, keys and
 // keyrefs below admits, and no {type table} (§3.3.4.1 key-selected-type), and
 // whose {type definition}, then its one governing type, is not a complex type
@@ -1280,6 +1281,24 @@
 // target, declares none, a chain returns the unnamed struct as it is: only an {attribute wildcard}'s
 // match, which discards its value (below), has one there.
 //
+// A {value constraint} of the declaration, or of the declaration a particle or a member below
+// names, is decided so (cvc-elt clause 5). An element of it that is empty and not nilled takes the
+// {lexical form} of its constraint, default or fixed, as its character content (clause 5.1), which
+// every condition below on that content, cvc-id's and cvc-identity-constraint's among them, then
+// reads as one the document holds. "Empty" there means neither element nor character children,
+// never empty after whiteSpace: a comment, a processing instruction and an empty CDATA section are
+// none, white space alone is, and an element holding it is mapped as it stands (clause 5.2.1). An
+// absent element supplies nothing, and neither does the default of an element of xs:anyType itself,
+// held raw as codec.Decode holds it (package codec's doc, "# xs:anyType"). Of a fixed one, a last
+// stage of the mapping holds any content to the {value} (clause 5.2.2.2.2) as the paragraph below
+// on constrained uses states a use's holds an attribute's. The constraint is the declaration's and
+// not its type's, so a type of simple content has a function for each constraint its elements have.
+// No declaration, and none of a particle or a member, is admitted with a {value constraint},
+// default or fixed, over a type over xs:QName's datatype struct, which xs:NOTATION shares, or a
+// list of one, whose {lexical form} resolves under the schema document's bindings (Datatypes
+// §3.3.18), or a fixed one over a union, a list, xs:anyType itself, whose clause 5.2.2.2.1 compares
+// the ·initial value·, or a type of which the paragraph on constrained uses admits no fixed use.
+//
 // A nested type is a complex type the fourth bullet admits with empty or simple content, or with
 // element-only content whose term is a sequence or a choice each of whose particles, counted as
 // that bullet counts them, is a wildcard alternative of that choice (below) or has a governing
@@ -1299,10 +1318,10 @@
 // (cvc-assess-elt clause 3.3, key-lva) where no top-level element declaration has its expanded
 // name, and, where one does, which governs it (key-governing-ed clause 3) and against which it is
 // strictly assessed (cvc-assess-elt clause 1), is held so too where that declaration meets the
-// conditions above on a declaration, has no {identity-constraint definitions} and has xs:anyType
-// itself as its one governing type, and is undecided otherwise, at any depth. It and each element
-// in it, at any depth, are undecided where they carry an attribute the wildcard wrapper paragraph
-// below leaves a lax wildcard's raw child undecided for.
+// conditions above on a declaration, has no {value constraint} and no {identity-constraint
+// definitions} and has xs:anyType itself as its one governing type, and is undecided otherwise, at
+// any depth. It and each element in it, at any depth, are undecided where they carry an attribute
+// the wildcard wrapper paragraph below leaves a lax wildcard's raw child undecided for.
 //
 // A wildcard wrapper is a complex type of element-only content, not mixed, with no {open content},
 // no attribute use and no {attribute wildcard}, its content particle occurring exactly once and
@@ -1311,13 +1330,13 @@
 // another particle makes no wildcard wrapper. Of a strict or a lax wildcard, its matches are the
 // top-level element declarations whose expanded name the wildcard admits, as
 // xsd.Schema.ContentMatcher attributes the name, cvc-wildcard in full (§3.10.4.1), which meet the
-// conditions above on a declaration and have no {identity-constraint definitions} and whose one
-// governing type is a leaf type, or a list the second bullet admits, that neither is nor derives
-// from xs:IDREF or xs:ENTITY, nor has an {item type definition} that does, and neither is nor has
-// one over xs:QName's datatype struct, and is validly substitutable, as
-// xsd.Schema.ValidlySubstitutable answers with no blocking keyword, for the locally declared type
-// xsd.Schema.LocallyDeclaredElementType gives the expanded name within the type, where it gives one
-// (cvc-complex-type clause 5). A match is the governing declaration of a child naming it
+// conditions above on a declaration and have no {value constraint} and no {identity-constraint
+// definitions} and whose one governing type is a leaf type, or a list the second bullet admits,
+// that neither is nor derives from xs:IDREF or xs:ENTITY, nor has an {item type definition} that
+// does, and neither is nor has one over xs:QName's datatype struct, and is validly substitutable,
+// as xsd.Schema.ValidlySubstitutable answers with no blocking keyword, for the locally declared
+// type xsd.Schema.LocallyDeclaredElementType gives the expanded name within the type, where it
+// gives one (cvc-complex-type clause 5). A match is the governing declaration of a child naming it
 // (key-governing-ed clause 3, cvc-resolve-instance), against which the child is strictly assessed
 // (cvc-assess-elt clause 1), and an xs:ID value of it, or each xs:ID item of a list, binds the
 // document element, the validation root (§3.17.5.2 sic-id, key-eas clause 3), and no other, so none
@@ -1656,29 +1675,30 @@
 // enumeration or totalDigits facet it fails; big.Rat's value stages follow the function, so they read no lexical outside
 // xs:decimal's lexical space, and a datatype struct's bound and enumeration stages follow it too. A complex type's leaf
 // whose {primitive type definition} is xs:string, with a whiteSpace preserve and no pattern, length, minLength, maxLength or
-// enumeration, and which no fixed constrained use has, gets the Emitter's function alone; any other leaf gets the chain an
-// atomic simple type's fast function is, with the last stage the paragraph above on constrained uses states for a fixed
-// one's, in a function of its own that the fast file holds once however many leaves call it. The fast function of a list
-// first, where its type has patterns, collapses its character content's whiteSpace and matches the whole result against the
-// pattern of each derivation step in turn, each compiled at generation time from its step's values, translated by
-// regex.Translate, as the branches of one regexp (cvc-datatype-valid clause 1, cvc-pattern-valid), so a list's pattern is
-// charged before its items' rules, as codec's runtime path charges it; it then splits its character content into items at
-// each run of XML 1.0's S, which is the list's whiteSpace collapse and then its split at each #x20 (Datatypes §2.4.1.2),
-// maps each item as a complex type maps a leaf of its {item type definition} (clause 2.2), and then tests the list against
-// each length, minLength and maxLength, which measure a list in items (cvc-length-valid, cvc-minLength-valid and
-// cvc-maxLength-valid, clause 2 each), and against an enumeration, one of whose members it must equal or be identical to
-// (cvc-enumeration-valid): hold as many items, each equal to the member's item at its position, or, over float32 and
-// float64, whose equality and identity part, every one equal to it or every one identical to it, never some of each, so NaN
-// 0 matches the member NaN 0 and 1 -0 the member 1 0, but NaN -0 matches the member NaN 0 by neither (Datatypes §2.2.2),
-// each member mapped at generation time by the list's whiteSpace collapse, its split at each #x20 and its item's governing
-// mapping (Datatypes §4.3.5.2), and, over []byte, float32, float64, xs:duration's datatype struct and a date or time
-// datatype struct, each item's canonical form then mapped by the Emitter's function of its {item type definition}'s
-// governing mapping, never by its pattern stages, when the package initializes, octets compared as octets, a duration item
-// equal to the member's item at its position only where identical to it, and a date or time item equal to it as an atomic
-// value is to a member, under §D.2.1, and, over xs:QName's datatype struct, each item resolved at generation time to the
-// expanded name it resolves to under the bindings in scope at the member's <enumeration> element (Datatypes §3.3.18), never
-// the document's, and equal to the member's item at its position by Go's ==. It tests these facets in {facets} order, after
-// every item is mapped, the order codec's runtime path tests them in.
+// enumeration, and which neither a fixed constrained use nor an element of a fixed {value constraint} has, gets the
+// Emitter's function alone; any other leaf gets the chain an atomic simple type's fast function is, with the last stage the
+// paragraphs above on constrained uses and on {value constraint}s state for a fixed one's, in a function of its own that
+// the fast file holds once however many leaves call it. The fast function of a list first, where its type has patterns,
+// collapses its character content's whiteSpace and matches the whole result against the pattern of each derivation step in
+// turn, each compiled at generation time from its step's values, translated by regex.Translate, as the branches of one
+// regexp (cvc-datatype-valid clause 1, cvc-pattern-valid), so a list's pattern is charged before its items' rules, as
+// codec's runtime path charges it; it then splits its character content into items at each run of XML 1.0's S, which is the
+// list's whiteSpace collapse and then its split at each #x20 (Datatypes §2.4.1.2), maps each item as a complex type maps a
+// leaf of its {item type definition} (clause 2.2), and then tests the list against each length, minLength and maxLength,
+// which measure a list in items (cvc-length-valid, cvc-minLength-valid and cvc-maxLength-valid, clause 2 each), and against
+// an enumeration, one of whose members it must equal or be identical to (cvc-enumeration-valid): hold as many items, each
+// equal to the member's item at its position, or, over float32 and float64, whose equality and identity part, every one
+// equal to it or every one identical to it, never some of each, so NaN 0 matches the member NaN 0 and 1 -0 the member 1 0,
+// but NaN -0 matches the member NaN 0 by neither (Datatypes §2.2.2), each member mapped at generation time by the list's
+// whiteSpace collapse, its split at each #x20 and its item's governing mapping (Datatypes §4.3.5.2), and, over []byte,
+// float32, float64, xs:duration's datatype struct and a date or time datatype struct, each item's canonical form then
+// mapped by the Emitter's function of its {item type definition}'s governing mapping, never by its pattern stages, when the
+// package initializes, octets compared as octets, a duration item equal to the member's item at its position only where
+// identical to it, and a date or time item equal to it as an atomic value is to a member, under §D.2.1, and, over
+// xs:QName's datatype struct, each item resolved at generation time to the expanded name it resolves to under the bindings
+// in scope at the member's <enumeration> element (Datatypes §3.3.18), never the document's, and equal to the member's item
+// at its position by Go's ==. It tests these facets in {facets} order, after every item is mapped, the order codec's
+// runtime path tests them in.
 //
 // The fast function of a union maps its character content by the chain of each basic member in turn, in basic-member order,
 // the chain an atomic simple type's fast function is, and takes the first that accepts it, its ·active basic member·
@@ -1822,18 +1842,17 @@
 // and keyrefs above admits the cvc-identity-constraint clause 3, 4.1, 4.2.1, 4.2.2 or 4.3 conditions
 // stated there. The error carries no violation and no rule ID.
 //
-// For each declaration given a fast function that is not nillable, has a
-// namespace name and whose type is either a simple type over bool or a sized
-// integer, or a complex type with no {attribute wildcard} and no {open content}
-// whose sequence, spliced ("# Particles"), holds one particle, counted as the
-// complex-type bullet above counts a sequence's particles, its term an inline
-// element declaration, not nillable, occurring one or more times without bound,
-// and whose {attribute uses} are exactly one, optional and with no effective
-// value constraint, in README's order.xsd namespace layout, the particle's
-// element declaration having the declaration's namespace name and the attribute
-// declaration none, and no unique, key or keyref among whose
-// {identity-constraint definitions} its DecodeN tests, as the paragraph on
-// uniques, keys and keyrefs above states, the fast file also declares the entry
+// For each declaration given a fast function that is not nillable, has no {value constraint} but a
+// default of the empty string, has a namespace name and whose type is either a simple type over
+// bool or a sized integer, or a complex type with no {attribute wildcard} and no {open content}
+// whose sequence, spliced ("# Particles"), holds one particle, counted as the complex-type bullet
+// above counts a sequence's particles, its term an inline element declaration, not nillable and
+// with no {value constraint} but such a default, occurring one or more times without bound, and
+// whose {attribute uses} are exactly one, optional and with no effective value constraint, in
+// README's order.xsd namespace layout, the particle's element declaration having the declaration's
+// namespace name and the attribute declaration none, and no unique, key or keyref among whose
+// {identity-constraint definitions} its DecodeN tests, as the paragraph on uniques, keys and
+// keyrefs above states, the fast file also declares the entry
 //
 //	func AppendN(dst []byte, v N) ([]byte, error)
 //

@@ -241,15 +241,14 @@ func (DQ) isD() {}
 
 // TestHasEntryMatchesTheDeclarationsEntry generates a schema declaring b, an
 // xs:boolean root, and c, a nillable one, each of which codegen gives a Decode<N>,
-// and d, one with a {value constraint} it gives none, with the strict backend, and
+// and d, of xs:QName with a {value constraint}, it gives none, with the strict backend, and
 // pins hasEntry on that fast file and on two hand-written ones: b's and c's
-// entries are found, d has none, a DecodeB whose header records another
-// declaration is not b's, and a method named DecodeB is no entry. The fourth row
-// fails with hasEntry's header test removed, and the fifth with its receiver test
-// removed.
+// entries are found, d has none, a DecodeB whose header records another declaration is not
+// b's, and a method named DecodeB is no entry. The fourth row fails with hasEntry's header
+// test removed, and the fifth with its receiver test removed.
 func TestHasEntryMatchesTheDeclarationsEntry(t *testing.T) {
 	root := writeTree(t, map[string]string{
-		"s.xsd":      `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"/><xs:element name="c" type="xs:boolean" nillable="true"/><xs:element name="d" type="xs:boolean" default="true"/></xs:schema>`,
+		"s.xsd":      `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="b" type="xs:boolean"/><xs:element name="c" type="xs:boolean" nillable="true"/><xs:element name="d" type="xs:QName" default="xs:int"/></xs:schema>`,
 		"out/go.mod": "module census\n",
 	})
 	schema, err := parser.Parse("s.xsd", parser.WithResolver(loader.Dir(root)))
@@ -322,7 +321,7 @@ func TestDeclinesHookIsLinked(t *testing.T) {
 // rows each fail with their own arm of conditionOf's switch removed, u's by an
 // index panic.
 func TestConditionOfLabelsEachCase(t *testing.T) {
-	declines := []fastdecline.Decline{{Element: xsd.QName{Local: "a"}, Condition: fastdecline.TermSequenceWildcard}, {Element: xsd.QName{Local: "n"}, Condition: fastdecline.ValueConstraint}}
+	declines := []fastdecline.Decline{{Element: xsd.QName{Local: "a"}, Condition: fastdecline.TermSequenceWildcard}, {Element: xsd.QName{Local: "n"}, Condition: fastdecline.ConstraintScoped}}
 	for _, tc := range []struct {
 		name  string
 		entry bool
@@ -330,7 +329,7 @@ func TestConditionOfLabelsEachCase(t *testing.T) {
 		fails bool
 	}{
 		{"b", true, "", false},
-		{"n", false, fastdecline.ValueConstraint.String(), false},
+		{"n", false, fastdecline.ConstraintScoped.String(), false},
 		{"u", false, NoCondition, false},
 		{"a", true, "", true},
 	} {
