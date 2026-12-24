@@ -29,9 +29,8 @@ func parseSchema(t testing.TB) *xsd.Schema {
 // empty item; "nilled" has a list's function, and listLike, return nil for no
 // item; "unchecked" drops the checks of a list's function; "unmatched" its
 // patterns; "first" has identityTest read a list's first item alone; and
-// "itemless" has an identity role read off an atomic value alone, a list then
-// having none. A comment names some of the mutations the one row after it, or
-// the rows it counts, fail under, not every one.
+// "itemless" has it read none. A comment names some of the mutations the one
+// row after it, or the rows it counts, fail under, not every one.
 
 // documentRow is one document TestDecode compares an entry and codec.Decode
 // on, by the attributes its document element carries, the content it holds and
@@ -374,7 +373,7 @@ var idSomeRows = []documentRow{
 	{` r="b a" one="a"`, `<j>b</j>`, "", nil},
 	{` i="a"`, `<j>a</j><j/><s>a</s>`, "", nil},
 	// These four fail under itemless, and the first and the third under first.
-	{` i="a b"`, `<s>b c</s>`, "cvc-id", nil},
+	{` i="b a"`, `<s>b c</s>`, "cvc-id", nil},
 	{``, `<j>a b</j><s>a</s><s>c</s>`, "cvc-id", nil},
 	{` r="a c"`, `<j>a b</j>`, "cvc-id", nil},
 	{` r="a"`, ``, "cvc-id", nil},
@@ -468,7 +467,7 @@ var wildRows = []documentRow{
 	{` h:ints="1 x"`, ``, "cvc-attribute", nil},
 	{` h:years="2020 x"`, ``, "cvc-attribute", nil},
 	// These four fail under itemless, and the first three under first.
-	{` h:ids="a b" r="b c"`, ``, "cvc-id", nil},
+	{` h:ids="b a" r="b c"`, ``, "cvc-id", nil},
 	{` i="a" h:refs="a b"`, ``, "cvc-id", nil},
 	{` h:ents="a c"`, ``, "cvc-attribute", []string{"a", "b"}},
 	{` h:refs="a"`, ``, "cvc-id", nil},
