@@ -313,6 +313,12 @@ var (
 	stampRows  = []documentRow{{`<stamp>2000-01-01T00:00:00+01:00</stamp>`, ""}, {`<stamp>2000-01-01T24:00:00</stamp>`, "cvc-type"}}
 )
 
+// freeRows are the documents of the root entry of free, of xs:anyType itself,
+// whose content rawContent holds: a child naming the followed free, then one
+// naming before, governed by its xs:string, and the document element carrying
+// n, governed by its xs:int.
+var freeRows = []documentRow{{`<free> <free k="1">t</free>u</free>`, ""}, {`<free><before><a/></before></free>`, "cvc-type"}, {`<free n="x"/>`, "cvc-attribute"}}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -373,7 +379,7 @@ func entryOf[T any](name string, decode func([]byte) (T, error), rows []document
 	}}
 }
 
-// entries are the fourteen entries, in the schema's declaration order.
+// entries are the fifteen entries, in the schema's declaration order.
 var entries = []entry{
 	entryOf("before", DecodeBefore, beforeRows, 1, 1),
 	entryOf("out", DecodeOut, outRows, outValid, outInvalid, outHeld...),
@@ -385,6 +391,7 @@ var entries = []entry{
 	entryOf("skip", DecodeSkip, skipRows, 2, 4, skipHeld...),
 	entryOf("undeclared", DecodeUndeclared, undeclaredRows, 1, 1),
 	entryOf("laxdefined", DecodeLaxdefined, laxdefinedRows, 1, 1),
+	entryOf("free", DecodeFree, freeRows, 1, 2),
 	entryOf("wrs", DecodeWrs, wrsRows, 1, 1),
 	entryOf("wrl", DecodeWrl, wrlRows, 1, 1),
 	entryOf("wq", DecodeWq, wqRows, 1, 0),
