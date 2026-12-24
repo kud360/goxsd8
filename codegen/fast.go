@@ -9200,14 +9200,20 @@ func (e *emitter) enumerationForms(ls leafStages, b value.Backend) (admits func(
 // st, mapped by st's governing mapping under b, as codec's runtime path maps
 // both sides of the comparison (value.ConstraintMatches), and folded by its
 // Canonical to a form enumerationForms admits, or, over bool, memberForm. Its
-// Condition is that of the first of those that fails, FixedNoStage where
-// neither gives ls a stage, over xs:dayTimeDuration's, xs:yearMonthDuration's or
-// xs:precisionDecimal's datatype struct. A scoped ls never reaches it: each
-// caller refuses one first. Its error is a fault resolving st.
+// Condition is that of the first of those that fails, FixedNoStage, ahead of
+// them all, where ls is not over bool and enumerationForms gives it no test,
+// over xs:dayTimeDuration's, xs:yearMonthDuration's or xs:precisionDecimal's
+// datatype struct. A scoped ls never reaches it: each caller refuses one first.
+// Its error is a fault resolving st, or a contradiction naming it:
+// withEnumeration giving no stage to a special st's string chain, or to a chain
+// enumerationForms gave a test for.
 func (e *emitter) fixedChain(ls leafStages, vc xsd.ValueConstraint, owner constraintOwner, b value.Backend) (leafStages, fastdecline.Condition, error) {
 	if ls.simple.IsSpecial() {
 		chain, ok := withEnumeration(ls, fixedLiteral{lexical: vc.LexicalForm(), owner: owner})
-		return chain, unless(ok, fastdecline.FixedNoStage), nil
+		if !ok {
+			return leafStages{}, 0, fmt.Errorf("simple type %s at %s: withEnumeration gives the string chain of a special type no stage", typeName(ls.simple), ls.simple.Loc())
+		}
+		return chain, 0, nil
 	}
 	isBool := ls.leaf.target == reflect.TypeFor[bool]()
 	admits, staged, err := e.enumerationForms(ls, b)
@@ -9254,7 +9260,10 @@ func (e *emitter) fixedChain(ls leafStages, vc xsd.ValueConstraint, owner constr
 		return ls, 0, nil
 	}
 	chain, ok := withEnumeration(ls, fixed)
-	return chain, unless(ok, fastdecline.FixedNoStage), nil
+	if !ok {
+		return leafStages{}, 0, fmt.Errorf("simple type %s at %s: withEnumeration gives no stage to a chain enumerationForms admits one for", typeName(ls.simple), ls.simple.Loc())
+	}
+	return chain, 0, nil
 }
 
 // enumerationChain returns the chain renderFast runs on the lexical a
