@@ -182,6 +182,77 @@
   <xs:element name="refs">
     <xs:complexType><xs:sequence><xs:element name="ref" type="xs:IDREF" default="a"/><xs:element name="i" type="xs:ID" minOccurs="0"/></xs:sequence></xs:complexType>
   </xs:element>
+  <!-- A supplied xs:ID or xs:IDREF in cvc-id over the whole document. NI holds
+       each as a child beside an ID attribute, VI and WI are of simple content
+       of them, and CI, HI and FI hold them in a repeated choice's model group
+       alternative, a held sequence and a flattened choice. idn holds NI at both
+       nested levels, idv VI and WI, idk nillable children, idg CI, HI and FI;
+       and idc, idh, idf and idl are a choice, a held sequence, a flattened
+       choice and an all themselves. -->
+  <xs:complexType name="NI">
+    <xs:sequence><xs:element name="i" type="xs:ID" default="a" minOccurs="0"/><xs:element name="r" type="xs:IDREF" default="a" minOccurs="0"/></xs:sequence>
+    <xs:attribute name="id" type="xs:ID"/>
+  </xs:complexType>
+  <xs:complexType name="VI">
+    <xs:simpleContent><xs:extension base="xs:ID"><xs:attribute name="id" type="xs:ID"/></xs:extension></xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="WI">
+    <xs:simpleContent><xs:extension base="xs:IDREF"/></xs:simpleContent>
+  </xs:complexType>
+  <xs:group name="YIR">
+    <xs:sequence><xs:element name="y" type="xs:int"/><xs:element name="i" type="xs:ID" default="a" minOccurs="0"/><xs:element name="r" type="xs:IDREF" fixed="a" minOccurs="0"/></xs:sequence>
+  </xs:group>
+  <xs:complexType name="CI"><xs:choice maxOccurs="unbounded"><xs:element name="z" type="xs:int"/><xs:group ref="YIR"/></xs:choice></xs:complexType>
+  <xs:complexType name="HI">
+    <xs:sequence maxOccurs="2"><xs:element name="i" type="xs:ID" default="a"/><xs:element name="r" type="xs:IDREF" default="a" minOccurs="0"/></xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="FI">
+    <xs:choice maxOccurs="unbounded"><xs:element name="i" type="xs:ID" default="a" maxOccurs="2"/><xs:element name="r" type="xs:IDREF" default="a"/></xs:choice>
+  </xs:complexType>
+  <xs:element name="idn">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="i" type="xs:ID" fixed="a" minOccurs="0"/>
+        <xs:element name="n" type="NI" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="m" minOccurs="0"><xs:complexType><xs:sequence><xs:element name="n" type="NI" maxOccurs="unbounded"/></xs:sequence></xs:complexType></xs:element>
+      </xs:sequence>
+      <xs:attribute name="to" type="xs:IDREF"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="idv">
+    <xs:complexType><xs:sequence>
+      <xs:element name="v" type="VI" default="a" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="vf" type="VI" fixed="b" minOccurs="0"/>
+      <xs:element name="w" type="WI" default="a" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="idk">
+    <xs:complexType><xs:sequence>
+      <xs:element name="k" type="xs:ID" nillable="true" default="a" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="kv" type="VI" nillable="true" default="b" minOccurs="0"/>
+      <xs:element name="kr" type="xs:IDREF" nillable="true" default="a" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="n" type="NI" minOccurs="0"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="idg">
+    <xs:complexType><xs:sequence>
+      <xs:element name="c" type="CI" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="h" type="HI" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="f" type="FI" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="idc">
+    <xs:complexType><xs:choice maxOccurs="unbounded"><xs:element name="n" type="NI"/><xs:group ref="YIR"/></xs:choice></xs:complexType>
+  </xs:element>
+  <xs:element name="idh">
+    <xs:complexType><xs:sequence maxOccurs="2"><xs:element name="i" type="xs:ID" default="a"/><xs:element name="r" type="xs:IDREF" default="a" minOccurs="0"/><xs:element name="n" type="NI" minOccurs="0"/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="idf">
+    <xs:complexType><xs:choice maxOccurs="unbounded"><xs:element name="i" type="xs:ID" default="a" maxOccurs="2"/><xs:element name="r" type="xs:IDREF" default="a"/><xs:element name="n" type="NI"/></xs:choice></xs:complexType>
+  </xs:element>
+  <xs:element name="idl">
+    <xs:complexType><xs:all><xs:element name="i" type="xs:ID" default="a" minOccurs="0"/><xs:element name="r" type="xs:IDREF" default="a" minOccurs="0"/><xs:element name="n" type="NI" minOccurs="0"/></xs:all></xs:complexType>
+  </xs:element>
   <xs:element name="ents">
     <xs:complexType><xs:sequence><xs:element name="e" type="xs:ENTITY" default="pic" minOccurs="0"/><xs:element name="f" type="xs:ENTITY" default="none" minOccurs="0"/></xs:sequence></xs:complexType>
   </xs:element>

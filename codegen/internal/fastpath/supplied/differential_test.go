@@ -500,6 +500,112 @@ var (
 		{``, `<ref/>`, "cvc-id"},
 		{``, `<ref/><i>b</i>`, "cvc-id"},
 	}
+	// idnRows are idn's, i?, xs:ID fixed a, n* and m?/n+ of NI: i?, xs:ID default a,
+	// r?, xs:IDREF default a, and an xs:ID attribute. A child's ID binds the element
+	// holding it (§3.17.5.2 iib-binding clause 2), so one value supplied in two
+	// elements binds two (cvc-id clause 2).
+	idnRows = []row{
+		{`to="a"`, `<i/>`, ""},
+		{`to="a"`, `<n><i/></n>`, ""},
+		{`to="a"`, `<m><n><i/></n></m>`, ""},
+		{``, `<i/><n><r/></n><m><n><r/></n></m>`, ""},
+		{``, `<i/><n><i>b</i></n><n id="c"/>`, ""},
+		// The two bind one element.
+		{``, `<n id="a"><i/><r/></n>`, ""},
+		{`to="a"`, ``, "cvc-id"},
+		{`to="a"`, `<n/>`, "cvc-id"},
+		{``, `<n><r/></n>`, "cvc-id"},
+		{``, `<i/><n><i/></n>`, "cvc-id"},
+		{``, `<i/><n><i>a</i></n>`, "cvc-id"},
+		{``, `<i>a</i><n><i/></n>`, "cvc-id"},
+		{``, `<i/><n id="a"/>`, "cvc-id"},
+		{``, `<n><i/></n><n><i/></n>`, "cvc-id"},
+		{``, `<n id="a"/><n><i/></n>`, "cvc-id"},
+		{``, `<n><i/></n><m><n><i/></n></m>`, "cvc-id"},
+		{``, `<m><n><i/></n><n><i>a</i></n></m>`, "cvc-id"},
+	}
+	// idvRows are idv's, v* and vf? of simple content of xs:ID, default a and fixed
+	// b, each with an xs:ID attribute, and w* of xs:IDREF, default a.
+	idvRows = []row{
+		{``, `<v/><w/>`, ""},
+		{``, `<v/><v/><v>a</v><vf/><w>b</w>`, ""},
+		{``, `<v id="b"/>`, ""},
+		{``, `<w/>`, "cvc-id"},
+		{``, `<v>b</v><w/>`, "cvc-id"},
+		{``, `<v id="a"/>`, "cvc-id"},
+		{``, `<v id="b"/><vf/>`, "cvc-id"},
+		{``, `<vf>a</vf>`, "cvc-elt"},
+	}
+	// idkRows are idk's nillable k*, xs:ID default a, kv?, simple content of it
+	// default b, and kr*, xs:IDREF default a, and an n of NI: a nilled element has no
+	// value.
+	idkRows = []row{
+		{``, `<k/><kr/>`, ""},
+		{``, `<k xsi:nil="false"/><kv/><kr>b</kr><kr xsi:nil="0"/>`, ""},
+		// The three bind one element.
+		{``, `<k/><k/><k>a</k>`, ""},
+		{``, `<k xsi:nil="true"/><kr xsi:nil="true"/>`, ""},
+		{``, `<k xsi:nil="true"/><n><i/></n>`, ""},
+		{``, `<k xsi:nil="true"/><kr/>`, "cvc-id"},
+		{``, `<kr/>`, "cvc-id"},
+		{``, `<kv xsi:nil="true"/><kr>b</kr>`, "cvc-id"},
+		{``, `<k/><n><i/></n>`, "cvc-id"},
+		{``, `<k/><n id="a"/>`, "cvc-id"},
+		{``, `<kv/><n id="b"/>`, "cvc-id"},
+		{``, `<kv id="b"/>`, "cvc-id"},
+	}
+	// idgRows are idg's c*, h* and f*, whose types hold an xs:ID default a and an
+	// xs:IDREF of value a in a model group alternative, a held sequence and a
+	// flattened choice.
+	idgRows = []row{
+		{``, `<c><y>1</y><i/><r/></c>`, ""},
+		{``, `<c><z>1</z><y>1</y><i/><y>2</y><i/></c><h><i>b</i><r/></h><f><r/></f>`, ""},
+		{``, `<h><i/><r/><i/></h>`, ""},
+		{``, `<c><y>1</y><r/></c><f><i/><i/><r/></f>`, ""},
+		{``, `<c><y>1</y><r/></c>`, "cvc-id"},
+		{``, `<c><y>1</y><i>b</i><r/></c>`, "cvc-id"},
+		{``, `<h><i>b</i><r/></h>`, "cvc-id"},
+		{``, `<f><r/></f>`, "cvc-id"},
+		{``, `<c><y>1</y><i/></c><c><y>1</y><i/></c>`, "cvc-id"},
+		{``, `<c><y>1</y><i/></c><c><y>1</y><i>a</i></c>`, "cvc-id"},
+		{``, `<h><i/></h><h><i/></h>`, "cvc-id"},
+		{``, `<f><i/></f><f><i/></f>`, "cvc-id"},
+		{``, `<c><y>1</y><i/></c><h><i/></h>`, "cvc-id"},
+		{``, `<h><i/></h><f><i>a</i></f>`, "cvc-id"},
+	}
+	// idcRows, idhRows, idfRows and idlRows are those of the roots whose content is a
+	// choice with such an alternative, such a held sequence, such a flattened choice
+	// and an all, each with an n of NI.
+	idcRows = []row{
+		{``, `<y>1</y><i/><r/>`, ""},
+		{``, `<y>1</y><i/><y>1</y><i>a</i><n><r/></n>`, ""},
+		{``, `<n><i/></n><y>1</y><r/>`, ""},
+		{``, `<y>1</y><r/>`, "cvc-id"},
+		{``, `<n><r/></n>`, "cvc-id"},
+		{``, `<y>1</y><i/><n><i/></n>`, "cvc-id"},
+		{``, `<n id="a"/><y>1</y><i/>`, "cvc-id"},
+	}
+	idhRows = []row{
+		{``, `<i/><r/><i/><n><r/></n>`, ""},
+		{``, `<i>b</i><r/><n><i/></n>`, ""},
+		{``, `<i>b</i><r/>`, "cvc-id"},
+		{``, `<i/><n><i/></n>`, "cvc-id"},
+		{``, `<i/><n id="a"/>`, "cvc-id"},
+	}
+	idfRows = []row{
+		{``, `<i/><i>a</i><r/><n><r/></n>`, ""},
+		{``, `<r/><n><i/></n>`, ""},
+		{``, `<r/>`, "cvc-id"},
+		{``, `<i/><n><i/></n>`, "cvc-id"},
+		{``, `<n id="a"/><i/>`, "cvc-id"},
+	}
+	idlRows = []row{
+		{``, `<r/><n/><i/>`, ""},
+		{``, `<r/><n><i/></n>`, ""},
+		{``, `<r/>`, "cvc-id"},
+		{``, `<n><i/></n><i/>`, "cvc-id"},
+		{``, `<i/><n id="a"/>`, "cvc-id"},
+	}
 	// entsRows are ents', two of xs:ENTITY, default pic and none.
 	entsRows = []row{
 		{``, `<e/><f>pic</f>`, ""},
@@ -726,6 +832,14 @@ var entries = []entry{
 	entryOf("sg", DecodeSg, sgRows, sums),
 	entryOf("ids", DecodeIds, idsRows),
 	entryOf("refs", DecodeRefs, refsRows),
+	entryOf("idn", DecodeIdn, idnRows),
+	entryOf("idv", DecodeIdv, idvRows),
+	entryOf("idk", DecodeIdk, idkRows, armsOf[string, struct{}](), armsOf[VI, VIAttributes]()),
+	entryOf("idg", DecodeIdg, idgRows, codec.WithBranches[CIChoice](CIChoiceZ{}, CIChoiceSequence{}), codec.WithBranches[FIChoice](FIChoiceI{}, FIChoiceR{})),
+	entryOf("idc", DecodeIdc, idcRows, codec.WithBranches[IdcChoice](IdcChoiceN{}, IdcChoiceSequence{})),
+	entryOf("idh", DecodeIdh, idhRows),
+	entryOf("idf", DecodeIdf, idfRows, codec.WithBranches[IdfChoice](IdfChoiceI{}, IdfChoiceR{}, IdfChoiceN{})),
+	entryOf("idl", DecodeIdl, idlRows),
 	entryOf("ents", DecodeEnts, entsRows),
 	entryOf("un", DecodeUn, unRows),
 	entryOf("kk", DecodeKk, kkRows),
