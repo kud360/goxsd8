@@ -1015,6 +1015,8 @@ func DecodeUnis(data []byte) (Unis, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeIds(data []byte) (Ids, error) {
 	var zero, v Ids
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -1041,6 +1043,9 @@ func DecodeIds(data []byte) (Ids, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.I = s
 						hasI = true
 					case [2]string{"", "r"}:
@@ -1048,12 +1053,16 @@ func DecodeIds(data []byte) (Ids, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.R = &s
 					}
 				}
 				if !hasI {
 					s, err := decodeIdsI([]byte("a"))
 					if err != nil {
+						return zero, errUndecided
+					}
+					if !self.bind(s) {
 						return zero, errUndecided
 					}
 					v.I = s
@@ -1070,11 +1079,7 @@ func DecodeIds(data []byte) (Ids, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return v.I == id
-	}
-	if v.R != nil && !identified(*v.R) {
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -1087,6 +1092,8 @@ func DecodeIds(data []byte) (Ids, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeFids(data []byte) (Fids, error) {
 	var zero, v Fids
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -1113,6 +1120,9 @@ func DecodeFids(data []byte) (Fids, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.I = s
 						hasI = true
 					case [2]string{"", "r"}:
@@ -1120,12 +1130,16 @@ func DecodeFids(data []byte) (Fids, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.R = &s
 					}
 				}
 				if !hasI {
 					s, err := decodeFidsI([]byte("a"))
 					if err != nil {
+						return zero, errUndecided
+					}
+					if !self.bind(s) {
 						return zero, errUndecided
 					}
 					v.I = s
@@ -1142,11 +1156,7 @@ func DecodeFids(data []byte) (Fids, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return v.I == id
-	}
-	if v.R != nil && !identified(*v.R) {
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -1159,6 +1169,8 @@ func DecodeFids(data []byte) (Fids, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeIdrefs(data []byte) (Idrefs, error) {
 	var zero, v Idrefs
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -1185,12 +1197,16 @@ func DecodeIdrefs(data []byte) (Idrefs, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.I = &s
 					case [2]string{"", "r"}:
 						s, err := decodeIdsI([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.R = s
 						hasR = true
 					}
@@ -1200,6 +1216,7 @@ func DecodeIdrefs(data []byte) (Idrefs, error) {
 					if err != nil {
 						return zero, errUndecided
 					}
+					self.refer(s)
 					v.R = s
 				}
 			default:
@@ -1214,11 +1231,7 @@ func DecodeIdrefs(data []byte) (Idrefs, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return v.I != nil && *v.I == id
-	}
-	if !identified(v.R) {
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -1835,6 +1848,8 @@ func DecodeNil(data []byte) (Nillable[Nil, NilAttributes], error) {
 	// and its Content arm, holding v, once any other passes the tests below.
 	var zero, w Nillable[Nil, NilAttributes]
 	var v Nil
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1885,6 +1900,9 @@ func DecodeNil(data []byte) (Nillable[Nil, NilAttributes], error) {
 							if err != nil {
 								return zero, errUndecided
 							}
+							if !self.bind(s) {
+								return zero, errUndecided
+							}
 							v.I = s
 							hasI = true
 						case [2]string{"", "r"}:
@@ -1892,6 +1910,7 @@ func DecodeNil(data []byte) (Nillable[Nil, NilAttributes], error) {
 							if err != nil {
 								return zero, errUndecided
 							}
+							self.refer(s)
 							v.R = &s
 						}
 					}
@@ -1914,16 +1933,12 @@ func DecodeNil(data []byte) (Nillable[Nil, NilAttributes], error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.I = s
 					}
 					if !noContent(r) {
-						return zero, errUndecided
-					}
-					// identified reports whether an xs:ID value of the document is id.
-					identified := func(id string) bool {
-						return v.I == id
-					}
-					if v.R != nil && !identified(*v.R) {
 						return zero, errUndecided
 					}
 					w = Nilled[Nil, NilAttributes]{Attributes: v}
@@ -1954,6 +1969,9 @@ func DecodeNil(data []byte) (Nillable[Nil, NilAttributes], error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.I = s
 						hasI = true
 					case [2]string{"", "r"}:
@@ -1961,6 +1979,7 @@ func DecodeNil(data []byte) (Nillable[Nil, NilAttributes], error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.R = &s
 					}
 				}
@@ -1981,6 +2000,9 @@ func DecodeNil(data []byte) (Nillable[Nil, NilAttributes], error) {
 				if !hasI {
 					s, err := decodeIdsI([]byte("a"))
 					if err != nil {
+						return zero, errUndecided
+					}
+					if !self.bind(s) {
 						return zero, errUndecided
 					}
 					v.I = s
@@ -2018,14 +2040,10 @@ func DecodeNil(data []byte) (Nillable[Nil, NilAttributes], error) {
 		if particle != 0 {
 			return zero, errUndecided
 		}
-		// identified reports whether an xs:ID value of the document is id.
-		identified := func(id string) bool {
-			return v.I == id
-		}
-		if v.R != nil && !identified(*v.R) {
-			return zero, errUndecided
-		}
 		w = Content[Nil, NilAttributes]{Content: v}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return w, nil
 }
@@ -2212,6 +2230,8 @@ func DecodeTwos(data []byte) (Twos, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeOpen(data []byte) (Open, error) {
 	var zero, v Open
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -2256,6 +2276,9 @@ func DecodeOpen(data []byte) (Open, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.I = s
 						hasI = true
 					case [2]string{"", "r"}:
@@ -2263,6 +2286,7 @@ func DecodeOpen(data []byte) (Open, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.R = s
 						hasR = true
 					}
@@ -2286,6 +2310,9 @@ func DecodeOpen(data []byte) (Open, error) {
 					if err != nil {
 						return zero, errUndecided
 					}
+					if !self.bind(s) {
+						return zero, errUndecided
+					}
 					v.I = s
 				}
 				if !hasR {
@@ -2293,6 +2320,7 @@ func DecodeOpen(data []byte) (Open, error) {
 					if err != nil {
 						return zero, errUndecided
 					}
+					self.refer(s)
 					v.R = s
 				}
 			case depth == 1 && particle == -1 && admitted(n, "urn:constraints", "a"):
@@ -2333,11 +2361,7 @@ func DecodeOpen(data []byte) (Open, error) {
 			}
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return v.I == id
-	}
-	if !identified(v.R) {
+	if !self.table.resolved() {
 		return zero, errUndecided
 	}
 	return v, nil
@@ -4322,6 +4346,60 @@ func noContent(r *xmltree.Reader) bool {
 			return true
 		}
 	}
+}
+
+// idTable is the ID/IDREF table of one document (Structures §3.17.5.2 sic-id),
+// each value recorded as it is read.
+type idTable struct {
+	// elements is the ordinal of the last idElement child returned, 0 before
+	// the first.
+	elements int
+	// bound holds, by xs:ID value, the ordinal of the one element it binds.
+	bound map[string]int
+	// refs holds each xs:IDREF value.
+	refs []string
+}
+
+// idElement is one element of the document table is of: ordinal tells it from
+// each other, 0 being the document element's.
+type idElement struct {
+	table   *idTable
+	ordinal int
+}
+
+// child returns another element of e's document, one e holds.
+func (e idElement) child() idElement {
+	e.table.elements++
+	return idElement{table: e.table, ordinal: e.table.elements}
+}
+
+// bind records that the xs:ID value id binds e, false where it binds another
+// element already, which no value read later mends (cvc-id clause 2).
+func (e idElement) bind(id string) bool {
+	if bound, ok := e.table.bound[id]; ok {
+		return bound == e.ordinal
+	}
+	if e.table.bound == nil {
+		e.table.bound = make(map[string]int)
+	}
+	e.table.bound[id] = e.ordinal
+	return true
+}
+
+// refer records the xs:IDREF value idref, whichever element holds it.
+func (e idElement) refer(idref string) {
+	e.table.refs = append(e.table.refs, idref)
+}
+
+// resolved reports, once the document is read, whether each xs:IDREF value of
+// it is one an element is bound by (cvc-id clause 1).
+func (t *idTable) resolved() bool {
+	for _, ref := range t.refs {
+		if _, ok := t.bound[ref]; !ok {
+			return false
+		}
+	}
+	return true
 }
 
 // precisionDecimalOf returns v, a value an Emitter's function maps a lexical of
