@@ -1271,8 +1271,8 @@ func DecodeSummed(data []byte) (Summed, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeChosen(data []byte) (Chosen, error) {
 	var zero, v Chosen
-	// choice1 is the index of the alternative the choice at 1 holds, -1
-	// before its first child.
+	// choice1 is the index, in {particles} order depth-first, of the element
+	// particle of the choice at 1 its last child matched, -1 before the first.
 	choice1 := -1
 	var c1b0 ChosenChoiceC
 	var c1b1 ChosenChoiceD
