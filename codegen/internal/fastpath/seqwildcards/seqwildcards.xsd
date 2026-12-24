@@ -1,0 +1,374 @@
+<?xml version="1.0"?>
+<!-- Declarations whose content sequence, or a choice in it, holds a wildcard
+     particle, for codegen's golden fast-path package seqwildcards. No name
+     here is in a namespace, so a content needs no prefix. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <!-- The top-level declarations a wildcard's child may name: t and u, of
+       simple types; w, of xs:anyType itself; h, its member hm and its abstract
+       member hb; the abstract ah, of no other member; id, of xs:ID, and idr, of xs:IDREF; and the attributes @fix
+       and @aid. -->
+  <xs:element name="t" type="xs:string"/>
+  <xs:element name="u" type="xs:int"/>
+  <xs:element name="w"/>
+  <xs:element name="h" type="xs:string"/>
+  <xs:element name="hm" type="xs:string" substitutionGroup="h"/>
+  <xs:element name="hb" type="xs:string" substitutionGroup="h" abstract="true"/>
+  <xs:element name="ah" type="xs:string" abstract="true"/>
+  <xs:element name="id" type="xs:ID"/>
+  <xs:element name="idr" type="xs:IDREF"/>
+  <xs:attribute name="fix" type="xs:int" fixed="5"/>
+  <xs:attribute name="aid" type="xs:ID"/>
+  <xs:attribute name="aidr" type="xs:IDREF"/>
+
+  <!-- Spliced sequences. -->
+  <xs:element name="tail">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="head">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any processContents="skip" minOccurs="2" maxOccurs="2"/>
+        <xs:element name="a" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="sibling">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="h"/>
+        <xs:any processContents="skip" notQName="##definedSibling"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="group">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="h" minOccurs="0"/>
+        <xs:any processContents="skip"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- behind's and beyond's second wildcard stands behind a required one,
+       past's and long's behind more b than codegen asks a Matcher for, and
+       none's behind a head no child can name. -->
+  <xs:element name="behind">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any processContents="skip" maxOccurs="2"/>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="beyond">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any processContents="skip"/>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="past">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="b" type="xs:int" minOccurs="0" maxOccurs="17"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="long">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="b" type="xs:int" minOccurs="17" maxOccurs="17"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="none">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="ah" minOccurs="0"/>
+        <xs:any processContents="skip"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nil">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="b" type="xs:int" nillable="true" minOccurs="0"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- spaces' wildcards take turns by namespace, the second in a sequence and
+       the third in a group "# Particles" splices. -->
+  <xs:group name="Last">
+    <xs:sequence>
+      <xs:any namespace="##other" processContents="skip"/>
+    </xs:sequence>
+  </xs:group>
+  <xs:element name="spaces">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any namespace="##other" processContents="skip" minOccurs="0"/>
+        <xs:sequence>
+          <xs:element name="a" type="xs:int"/>
+          <xs:any namespace="##local" processContents="lax" minOccurs="0" maxOccurs="2"/>
+        </xs:sequence>
+        <xs:group ref="Last"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Choices in a spliced sequence. -->
+  <xs:element name="either">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:choice>
+          <xs:element name="b" type="xs:int"/>
+          <xs:any processContents="skip"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="first">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+        <xs:choice>
+          <xs:element name="b" type="xs:int"/>
+          <xs:any processContents="skip"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="run">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:any processContents="skip" maxOccurs="2"/>
+          <xs:element name="b" type="xs:int"/>
+        </xs:choice>
+        <xs:element name="a" type="xs:int"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- maybeb's wildcard stands behind an emptiable choice, so at the start
+       too. -->
+  <xs:element name="maybeb">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:element name="b" type="xs:int" minOccurs="0"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:choice>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <!-- after's wildcard stands behind a choice, whose b fills it. -->
+  <xs:element name="after">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:any namespace="##other" processContents="skip"/>
+          <xs:element name="b" type="xs:int"/>
+        </xs:choice>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- across's and over's last wildcard stands behind a choice of wildcards
+       alone, over's emptiable. -->
+  <xs:element name="across">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:any namespace="##other" processContents="skip"/>
+          <xs:any namespace="##local" processContents="skip"/>
+        </xs:choice>
+        <xs:element name="b" type="xs:int" minOccurs="0"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="over">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice>
+          <xs:any namespace="urn:o" processContents="skip" minOccurs="0"/>
+          <xs:any namespace="urn:p" processContents="skip"/>
+        </xs:choice>
+        <xs:any namespace="##local" processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Held sequences. -->
+  <xs:element name="held">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="short">
+    <xs:complexType>
+      <xs:sequence maxOccurs="2">
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="skip" minOccurs="2" maxOccurs="3"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- One wildcard alone, not occurring exactly once. -->
+  <xs:element name="few">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:any processContents="skip" minOccurs="0" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="many">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:any processContents="skip"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="maybe">
+    <xs:complexType>
+      <xs:sequence minOccurs="0">
+        <xs:any processContents="lax"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="pairs">
+    <xs:complexType>
+      <xs:sequence maxOccurs="2">
+        <xs:any processContents="skip" minOccurs="2" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Lax and strict wildcards beside a locally declared name: local's t and
+       wide's w are of another type than the top-level declaration's, alone's z and
+       raw's have none, and same's w is the top-level one. -->
+  <xs:element name="local">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="t" type="xs:int"/>
+        <xs:any processContents="lax"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="alone">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="z" type="xs:int"/>
+        <xs:any processContents="lax"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="raw">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="z"/>
+        <xs:any processContents="lax" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wide">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="w" type="xs:int"/>
+        <xs:any processContents="lax" minOccurs="0" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="same">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="w"/>
+        <xs:any processContents="lax" minOccurs="0" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="strict">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="strict" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- A wildcard child beside a declared {attribute wildcard}. -->
+  <xs:complexType name="Open">
+    <xs:sequence>
+      <xs:element name="a" type="xs:int" minOccurs="0"/>
+      <xs:any processContents="lax"/>
+    </xs:sequence>
+    <xs:anyAttribute processContents="lax"/>
+  </xs:complexType>
+  <xs:element name="laxboth" type="Open"/>
+  <xs:element name="skipboth">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+        <xs:any processContents="skip"/>
+      </xs:sequence>
+      <xs:anyAttribute processContents="strict"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nestboth">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="m" type="Open" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Nested types: Inner, spliced, and Outer, held, at the second and at the
+       first level. -->
+  <xs:complexType name="Inner">
+    <xs:sequence>
+      <xs:element name="a" type="xs:int"/>
+      <xs:any processContents="skip" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="k" type="xs:int"/>
+  </xs:complexType>
+  <xs:complexType name="Outer">
+    <xs:sequence maxOccurs="unbounded">
+      <xs:element name="n" type="Inner"/>
+      <xs:any processContents="lax" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="kid">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="Inner" minOccurs="0"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="deep">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="m" type="Outer"/>
+        <xs:any processContents="skip" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

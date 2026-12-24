@@ -97,8 +97,6 @@ const (
 	WildcardNotSole
 	WildcardMixed
 	WildcardOpenContent
-	WildcardContentOccurs
-	WildcardParticleOccurs
 	WildcardAttributeUses
 	WildcardAttributeWildcard
 	WildcardNoMatch
@@ -308,13 +306,11 @@ var labels = [...]string{
 	WildcardNotSole:             "wildcardContentOf: no sole wildcard particle",
 	WildcardMixed:               "wildcardContentOf: mixed content",
 	WildcardOpenContent:         "wildcardContentOf: an {open content}",
-	WildcardContentOccurs:       "wildcardContentOf: a content particle not occurring exactly once",
-	WildcardParticleOccurs:      "wildcardContentOf: a wildcard particle not occurring exactly once",
 	WildcardAttributeUses:       "wildcardContentOf: an attribute use",
 	WildcardAttributeWildcard:   "wildcardContentOf: an {attribute wildcard}",
 	WildcardNoMatch:             "wildcardContentOf: a strict or lax wildcard with no match",
 	WildcardNoMatcher:           "attributesTo: no content matcher",
-	MatchID:                     "matchContentOf: a choice alternative's match of role xs:ID",
+	MatchID:                     "matchContentOf: a match of role xs:ID of a wildcard other than a wildcard wrapper's",
 	MatchIDREF:                  "matchContentOf: a match of role xs:IDREF",
 	MatchENTITY:                 "matchContentOf: a match of role xs:ENTITY",
 	MatchScoped:                 "matchContentOf: a match over xs:QName or xs:NOTATION",
@@ -323,7 +319,7 @@ var labels = [...]string{
 	ElementOnlyHeldIDREF:        "elementOnlyOf: a held sequence's or all's child of role xs:IDREF",
 	NillableChildID:             "nillableChildOf: a nillable child of role xs:ID",
 	NillableChildIDREF:          "nillableChildOf: a nillable child of role xs:IDREF",
-	AlternativeNoMatch:          "wildcardChildOf: a choice alternative's strict or lax wildcard with no match",
+	AlternativeNoMatch:          "wildcardChildOf: a strict or lax wildcard with no match",
 	NestedValueID:               "nestedChildOf: simple content of role xs:ID",
 	NestedValueIDREF:            "nestedChildOf: simple content of role xs:IDREF",
 	NestedContentAll:            "nestedChildOf: a content particle whose term is an all",
@@ -362,7 +358,7 @@ var labels = [...]string{
 	UnionUseID:                  "useMappingOf: an attribute use of a union of a basic member of role xs:ID",
 	UnionUseIDREF:               "useMappingOf: an attribute use of a union of a basic member of role xs:IDREF",
 	UnionUseENTITY:              "useMappingOf: an attribute use of a union of a basic member of role xs:ENTITY",
-	TermSequenceWildcard:        "particleDeclaration: a wildcard at a content sequence's or all's position, or an alternative of a choice inside a sequence",
+	TermSequenceWildcard:        "particleDeclaration: a wildcard at an all's position or a flattened content sequence's",
 	TermModelGroup:              "particleDeclaration: an inline model group term",
 	RefSealed:                   "particleDeclaration: an <element ref> whose type is a sealed interface",
 	TermGroupRef:                "particleDeclaration: a <group ref> term",
