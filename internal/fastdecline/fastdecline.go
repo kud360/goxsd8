@@ -140,6 +140,7 @@ const (
 	ChoiceMixed
 	ChoiceOpenContent
 	ChoiceEmpty
+	ChoiceFlattenedGroup
 	ParticleDuplicateName
 	ParticleIdentityConstraints
 	SumMemberNillable
@@ -352,6 +353,7 @@ var labels = [...]string{
 	ChoiceMixed:                  "choiceOf: mixed content",
 	ChoiceOpenContent:            "choiceOf: an {open content}",
 	ChoiceEmpty:                  "choiceOf: a choice of no particle",
+	ChoiceFlattenedGroup:         "choiceOf: a model group in a flattened choice",
 	ParticleDuplicateName:        "particleTerms: two particles of one expanded name",
 	ParticleIdentityConstraints:  "particleTerms: a declaration with identity-constraint definitions",
 	SumMemberNillable:            "particleTerms: a substitution group's member with {nillable} true",

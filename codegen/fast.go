@@ -10871,7 +10871,7 @@ func (e *emitter) contentTracked(t xsd.ComplexType) fastdecline.Condition {
 // either not Flattened, its particles ones sequenceTerms admits, or Flattened, a
 // sequence, since an all occurs at most once (cos-all-limited clause 1.2) and "#
 // Particles" flattens no such group but a choice, none of its particles' terms a
-// model group (modelGroupTerm), inline or by <group ref>, no contentTerm returned
+// model group (holdsGroup), inline or by <group ref>, no contentTerm returned
 // then, since flattenedReachOf reads its particles. The Hold is Spliced for a
 // particle occurring exactly once, and Occurrence for any other neither Spliced
 // nor Flattened; any other t is declined on the Condition of the first test it
@@ -10914,14 +10914,12 @@ func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, xsd.Compositor, 
 		}
 	}
 	if hold == goshape.Flattened {
-		for _, member := range p.group.Particles() {
-			_, isGroup, err := e.modelGroupTerm(subject, t.Loc(), member.Term())
-			if err != nil {
-				return nil, 0, 0, 0, err
-			}
-			if isGroup {
-				return nil, 0, 0, fastdecline.SequenceFlattenedGroup, nil
-			}
+		holds, err := e.holdsGroup(subject, t.Loc(), p.group)
+		if err != nil {
+			return nil, 0, 0, 0, err
+		}
+		if holds {
+			return nil, 0, 0, fastdecline.SequenceFlattenedGroup, nil
 		}
 		return nil, p.group.Compositor(), hold, 0, nil
 	}
@@ -10933,6 +10931,21 @@ func (e *emitter) sequenceOf(t xsd.ComplexType) ([]contentTerm, xsd.Compositor, 
 		return nil, 0, 0, 0, fmt.Errorf("%s at %s: goshape.ParticleHold holds a content sequence whose occurrences goshape.ParticleShape gives neither a pointer nor a slice", subject, t.Loc())
 	}
 	return terms, p.group.Compositor(), hold, 0, nil
+}
+
+// holdsGroup reports whether the {term} of one of group's particles is a model
+// group (modelGroupTerm), inline or by <group ref>: the test sequenceOf and
+// choiceOf make of a content particle "# Particles" flattens. Its error is
+// modelGroupTerm's, naming subject and loc, those of the complex type whose
+// content group is.
+func (e *emitter) holdsGroup(subject string, loc xsderr.Loc, group xsd.ModelGroup) (bool, error) {
+	for _, p := range group.Particles() {
+		_, isGroup, err := e.modelGroupTerm(subject, loc, p.Term())
+		if err != nil || isGroup {
+			return isGroup, err
+		}
+	}
+	return false, nil
 }
 
 // sequenceTerms returns the contentTerm of each of particles, a sequence's or
@@ -11036,13 +11049,14 @@ func (e *emitter) choiceGroup(t xsd.ComplexType) (xsd.ModelGroup, bool, error) {
 // Condition, where t, read from its finalized component, is of element-only
 // content in the shape the package doc's "# The Emitter seam" admits for a
 // choice: not mixed, no {open content}, its term a choice (choiceGroup) of one
-// or more particles, contentTracked; and either Flattened, no childTerm
-// returned then, since flattenedReachOf reads its particles, or its particles
+// or more particles, contentTracked; and either Flattened, none of its
+// particles' terms a model group (holdsGroup), no childTerm returned then,
+// since flattenedReachOf reads its particles, or its particles
 // ones particleTerms admits; any other t is declined on the Condition of the
 // first test it fails, the {particles} tested before the hold, since
 // ParticleHold flattens no choice of none, which particleTerms would admit with
-// no alternative. Its error is choiceGroup's, ParticleHold's, naming t, or
-// particleTerms'.
+// no alternative. Its error is choiceGroup's, ParticleHold's, naming t,
+// holdsGroup's or particleTerms'.
 func (e *emitter) choiceOf(t xsd.ComplexType) ([]childTerm, goshape.Hold, fastdecline.Condition, error) {
 	group, isChoice, err := e.choiceGroup(t)
 	if err != nil {
@@ -11059,12 +11073,23 @@ func (e *emitter) choiceOf(t xsd.ComplexType) ([]childTerm, goshape.Hold, fastde
 	case len(group.Particles()) == 0:
 		return nil, 0, fastdecline.ChoiceEmpty, nil
 	}
+	subject := "complex type " + typeName(t)
 	hold, err := goshape.ParticleHold(e.schema, group, content.Particle.Occurs())
 	if err != nil {
-		return nil, 0, 0, fmt.Errorf("complex type %s at %s: %w", typeName(t), t.Loc(), err)
+		return nil, 0, 0, fmt.Errorf("%s at %s: %w", subject, t.Loc(), err)
 	}
-	if c := e.contentTracked(t); c != 0 || hold == goshape.Flattened {
-		return nil, hold, c, nil
+	if c := e.contentTracked(t); c != 0 {
+		return nil, 0, c, nil
+	}
+	if hold == goshape.Flattened {
+		holds, err := e.holdsGroup(subject, t.Loc(), group)
+		if err != nil {
+			return nil, 0, 0, err
+		}
+		if holds {
+			return nil, 0, fastdecline.ChoiceFlattenedGroup, nil
+		}
+		return nil, hold, 0, nil
 	}
 	terms, c, err := e.particleTerms(group.Particles(), goshape.BranchOccurs, nil, &t)
 	return terms, hold, c, err
@@ -11245,18 +11270,18 @@ func branchesOf(e *emitter, parent scope, name, ifc string, terms []childTerm, b
 // attributeWildcard claimedUses gives t under b at the position pos; and the
 // zero Condition. particleTerms gives its particles, each occurring exactly
 // once in its branch, which its one item per child holds, a choice's wildcard
-// among them and a sequence's declined, as is a choice's model group; its
-// field is the first of name's struct, whose slice's interface is read from the
-// walk's record of name in e.decls, as choiceContentOf reads a held choice's;
-// and its branches are branchesOf's over childOf, each beside its particle's
-// own occurrence. Two branches whose structs' fields have one name are
-// declined on FlattenedSharedBranch: codec.Decode declines a flattened reach of
-// two element declarations of different expanded names whose branch structs
-// are of one shape, as those of a qualified and an unqualified element of one
-// local name and one type are, and structs whose fields' names differ never
-// are. Its other Conditions are particleTerms', claimedUses' and branchesOf's.
-// Its error is theirs, contentGroup's, or a struct whose walk record has no
-// first field, which the walk's own shape rules out.
+// among them and a sequence's declined; its field is the first of name's
+// struct, whose slice's interface is read from the walk's record of name in
+// e.decls, as choiceContentOf reads a held choice's; and its branches are
+// branchesOf's over childOf, each beside its particle's own occurrence. Two
+// branches whose structs' fields have one name are declined on
+// FlattenedSharedBranch: codec.Decode declines a flattened reach of two element
+// declarations of different expanded names whose branch structs are of one
+// shape, as those of a qualified and an unqualified element of one local name
+// and one type are, and structs whose fields' names differ never are. Its other
+// Conditions are particleTerms', claimedUses' and branchesOf's. Its error is
+// theirs, contentGroup's, or a struct whose walk record has no first field,
+// which the walk's own shape rules out.
 func (e *emitter) flattenedReachOf(parent scope, t xsd.ComplexType, b value.Backend, pos position, name string, childOf childFunc) (flattenedReach, []attributeUse, *attributeWildcard, fastdecline.Condition, error) {
 	none := func(c fastdecline.Condition, err error) (flattenedReach, []attributeUse, *attributeWildcard, fastdecline.Condition, error) {
 		return flattenedReach{}, nil, nil, c, err
