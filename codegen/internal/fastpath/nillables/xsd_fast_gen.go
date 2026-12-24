@@ -586,10 +586,8 @@ func DecodeEmpty(data []byte) (Nillable2[Empty, EmptyAttributes], error) {
 	// and its Content arm, holding v, once any other passes the tests below.
 	var zero, w Nillable2[Empty, EmptyAttributes]
 	var v Empty
-	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -618,12 +616,16 @@ func DecodeEmpty(data []byte) (Nillable2[Empty, EmptyAttributes], error) {
 							if err != nil {
 								return zero, errUndecided
 							}
+							if !self.bind(s) {
+								return zero, errUndecided
+							}
 							v.Id = &s
 						case [2]string{"", "ref"}:
 							s, err := decodeEmptyId([]byte(a.Value()))
 							if err != nil {
 								return zero, errUndecided
 							}
+							self.refer(s)
 							v.Ref = &s
 						case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
 						case [2]string{xsiNamespace, "type"}:
@@ -633,14 +635,16 @@ func DecodeEmpty(data []byte) (Nillable2[Empty, EmptyAttributes], error) {
 							if err != nil {
 								return zero, errUndecided
 							}
-							matchedIDs = append(matchedIDs, s)
+							if !self.bind(s) {
+								return zero, errUndecided
+							}
 							v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 						case [2]string{"urn:nillables", "gref"}:
 							s, err := decodeEmptyId([]byte(a.Value()))
 							if err != nil {
 								return zero, errUndecided
 							}
-							matchedIDREFs = append(matchedIDREFs, s)
+							self.refer(s)
 							v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 						default:
 							v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -648,19 +652,6 @@ func DecodeEmpty(data []byte) (Nillable2[Empty, EmptyAttributes], error) {
 					}
 					if !noContent(r) {
 						return zero, errUndecided
-					}
-					// identified reports whether an xs:ID value of the document is id.
-					identified := func(id string) bool {
-						return v.Id != nil && *v.Id == id ||
-							slices.Contains(matchedIDs, id)
-					}
-					if v.Ref != nil && !identified(*v.Ref) {
-						return zero, errUndecided
-					}
-					for _, ref := range matchedIDREFs {
-						if !identified(ref) {
-							return zero, errUndecided
-						}
 					}
 					w = Nilled[Empty, EmptyAttributes]{Attributes: v}
 					continue
@@ -672,12 +663,16 @@ func DecodeEmpty(data []byte) (Nillable2[Empty, EmptyAttributes], error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.Id = &s
 					case [2]string{"", "ref"}:
 						s, err := decodeEmptyId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.Ref = &s
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
 					case [2]string{xsiNamespace, "type"}:
@@ -687,14 +682,16 @@ func DecodeEmpty(data []byte) (Nillable2[Empty, EmptyAttributes], error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:nillables", "gref"}:
 						s, err := decodeEmptyId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -713,20 +710,10 @@ func DecodeEmpty(data []byte) (Nillable2[Empty, EmptyAttributes], error) {
 		}
 	}
 	if w == nil {
-		// identified reports whether an xs:ID value of the document is id.
-		identified := func(id string) bool {
-			return v.Id != nil && *v.Id == id ||
-				slices.Contains(matchedIDs, id)
-		}
-		if v.Ref != nil && !identified(*v.Ref) {
-			return zero, errUndecided
-		}
-		for _, ref := range matchedIDREFs {
-			if !identified(ref) {
-				return zero, errUndecided
-			}
-		}
 		w = Content[Empty, EmptyAttributes]{Content: v}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return w, nil
 }
@@ -1335,6 +1322,8 @@ func DecodeSlot(data []byte) (Slot, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeShared(data []byte) (Shared, error) {
 	var zero, v Shared
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -1355,7 +1344,7 @@ func DecodeShared(data []byte) (Shared, error) {
 			case depth == 0 && admitted(n, "urn:nillables", "shared"):
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "n":
 				particle = 0
-				s, ok := decodeSharedNNillable(r, n)
+				s, ok := decodeSharedNNillable(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1363,7 +1352,7 @@ func DecodeShared(data []byte) (Shared, error) {
 				continue
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:nillables" && n.Name().Local() == "p":
 				particle = 1
-				s, ok := decodeOpen2(r, n)
+				s, ok := decodeOpen2(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -1380,6 +1369,9 @@ func DecodeShared(data []byte) (Shared, error) {
 		case *xmltree.EndElement:
 			depth--
 		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -2708,6 +2700,8 @@ func DecodeAmount(data []byte) (Nillable2[Amount, AmountAttributes], error) {
 	var zero, w Nillable2[Amount, AmountAttributes]
 	var v Amount
 	r := xmltree.NewReader("", bytes.NewReader(data))
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	var content []byte
 	// depth is 0 outside the document element and 1 in it.
 	depth := 0
@@ -2746,12 +2740,16 @@ func DecodeAmount(data []byte) (Nillable2[Amount, AmountAttributes], error) {
 							if err != nil {
 								return zero, errUndecided
 							}
+							if !self.bind(s) {
+								return zero, errUndecided
+							}
 							v.Id = &s
 						case [2]string{"", "ref"}:
 							s, err := decodeEmptyId([]byte(a.Value()))
 							if err != nil {
 								return zero, errUndecided
 							}
+							self.refer(s)
 							v.Ref = &s
 						}
 					}
@@ -2759,13 +2757,6 @@ func DecodeAmount(data []byte) (Nillable2[Amount, AmountAttributes], error) {
 						return zero, errUndecided
 					}
 					if !noContent(r) {
-						return zero, errUndecided
-					}
-					// identified reports whether an xs:ID value of the document is id.
-					identified := func(id string) bool {
-						return v.Id != nil && *v.Id == id
-					}
-					if v.Ref != nil && !identified(*v.Ref) {
 						return zero, errUndecided
 					}
 					w = Nilled[Amount, AmountAttributes]{Attributes: v}
@@ -2788,12 +2779,16 @@ func DecodeAmount(data []byte) (Nillable2[Amount, AmountAttributes], error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.Id = &s
 					case [2]string{"", "ref"}:
 						s, err := decodeEmptyId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.Ref = &s
 					}
 				}
@@ -2818,14 +2813,10 @@ func DecodeAmount(data []byte) (Nillable2[Amount, AmountAttributes], error) {
 			return zero, errUndecided
 		}
 		v.Value = s
-		// identified reports whether an xs:ID value of the document is id.
-		identified := func(id string) bool {
-			return v.Id != nil && *v.Id == id
-		}
-		if v.Ref != nil && !identified(*v.Ref) {
-			return zero, errUndecided
-		}
 		w = Content[Amount, AmountAttributes]{Content: v}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return w, nil
 }
@@ -2902,10 +2893,8 @@ func DecodeTerm(data []byte) (Nillable2[Term, TermAttributes], error) {
 	var zero, w Nillable2[Term, TermAttributes]
 	var v Term
 	r := xmltree.NewReader("", bytes.NewReader(data))
-	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	// root is the document element's start tag.
 	var root *xmltree.StartElement
 	var content []byte
@@ -2939,14 +2928,16 @@ func DecodeTerm(data []byte) (Nillable2[Term, TermAttributes], error) {
 							if err != nil {
 								return zero, errUndecided
 							}
-							matchedIDs = append(matchedIDs, s)
+							if !self.bind(s) {
+								return zero, errUndecided
+							}
 							v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 						case [2]string{"urn:nillables", "gref"}:
 							s, err := decodeEmptyId([]byte(a.Value()))
 							if err != nil {
 								return zero, errUndecided
 							}
-							matchedIDREFs = append(matchedIDREFs, s)
+							self.refer(s)
 							v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 						default:
 							v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -2954,15 +2945,6 @@ func DecodeTerm(data []byte) (Nillable2[Term, TermAttributes], error) {
 					}
 					if !noContent(r) {
 						return zero, errUndecided
-					}
-					// identified reports whether an xs:ID value of the document is id.
-					identified := func(id string) bool {
-						return slices.Contains(matchedIDs, id)
-					}
-					for _, ref := range matchedIDREFs {
-						if !identified(ref) {
-							return zero, errUndecided
-						}
 					}
 					w = Nilled[Term, TermAttributes]{Attributes: v}
 					continue
@@ -2977,14 +2959,16 @@ func DecodeTerm(data []byte) (Nillable2[Term, TermAttributes], error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:nillables", "gref"}:
 						s, err := decodeEmptyId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -3009,16 +2993,10 @@ func DecodeTerm(data []byte) (Nillable2[Term, TermAttributes], error) {
 			return zero, errUndecided
 		}
 		v.Value = s
-		// identified reports whether an xs:ID value of the document is id.
-		identified := func(id string) bool {
-			return slices.Contains(matchedIDs, id)
-		}
-		for _, ref := range matchedIDREFs {
-			if !identified(ref) {
-				return zero, errUndecided
-			}
-		}
 		w = Content[Term, TermAttributes]{Content: v}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return w, nil
 }
@@ -3030,6 +3008,8 @@ func DecodeTerm(data []byte) (Nillable2[Term, TermAttributes], error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeValues(data []byte) (Values, error) {
 	var zero, v Values
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -3058,7 +3038,7 @@ func DecodeValues(data []byte) (Values, error) {
 				continue
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:nillables" && n.Name().Local() == "t":
 				particle = 1
-				s, ok := decodeValuesTNillable(r, n)
+				s, ok := decodeValuesTNillable(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -3066,7 +3046,7 @@ func DecodeValues(data []byte) (Values, error) {
 				continue
 			case depth == 1 && particle <= 1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "p":
 				particle = 2
-				s, ok := decodeTagged2(r, n)
+				s, ok := decodeTagged2(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -3099,6 +3079,9 @@ func DecodeValues(data []byte) (Values, error) {
 		case *xmltree.EndElement:
 			depth--
 		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -3543,10 +3526,8 @@ func DecodeRuns(data []byte) (Nillable2[Runs, RunsAttributes], error) {
 	// and its Content arm, holding v, once any other passes the tests below.
 	var zero, w Nillable2[Runs, RunsAttributes]
 	var v Runs
-	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -3584,12 +3565,16 @@ func DecodeRuns(data []byte) (Nillable2[Runs, RunsAttributes], error) {
 							if err != nil {
 								return zero, errUndecided
 							}
+							if !self.bind(s) {
+								return zero, errUndecided
+							}
 							v.Id = &s
 						case [2]string{"", "ref"}:
 							s, err := decodeEmptyId([]byte(a.Value()))
 							if err != nil {
 								return zero, errUndecided
 							}
+							self.refer(s)
 							v.Ref = &s
 						case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
 						case [2]string{xsiNamespace, "type"}:
@@ -3599,14 +3584,16 @@ func DecodeRuns(data []byte) (Nillable2[Runs, RunsAttributes], error) {
 							if err != nil {
 								return zero, errUndecided
 							}
-							matchedIDs = append(matchedIDs, s)
+							if !self.bind(s) {
+								return zero, errUndecided
+							}
 							v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 						case [2]string{"urn:nillables", "gref"}:
 							s, err := decodeEmptyId([]byte(a.Value()))
 							if err != nil {
 								return zero, errUndecided
 							}
-							matchedIDREFs = append(matchedIDREFs, s)
+							self.refer(s)
 							v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 						default:
 							v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -3614,19 +3601,6 @@ func DecodeRuns(data []byte) (Nillable2[Runs, RunsAttributes], error) {
 					}
 					if !noContent(r) {
 						return zero, errUndecided
-					}
-					// identified reports whether an xs:ID value of the document is id.
-					identified := func(id string) bool {
-						return v.Id != nil && *v.Id == id ||
-							slices.Contains(matchedIDs, id)
-					}
-					if v.Ref != nil && !identified(*v.Ref) {
-						return zero, errUndecided
-					}
-					for _, ref := range matchedIDREFs {
-						if !identified(ref) {
-							return zero, errUndecided
-						}
 					}
 					w = Nilled[Runs, RunsAttributes]{Attributes: v}
 					continue
@@ -3638,12 +3612,16 @@ func DecodeRuns(data []byte) (Nillable2[Runs, RunsAttributes], error) {
 						if err != nil {
 							return zero, errUndecided
 						}
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.Id = &s
 					case [2]string{"", "ref"}:
 						s, err := decodeEmptyId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
+						self.refer(s)
 						v.Ref = &s
 					case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
 					case [2]string{xsiNamespace, "type"}:
@@ -3653,14 +3631,16 @@ func DecodeRuns(data []byte) (Nillable2[Runs, RunsAttributes], error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:nillables", "gref"}:
 						s, err := decodeEmptyId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -3710,20 +3690,10 @@ func DecodeRuns(data []byte) (Nillable2[Runs, RunsAttributes], error) {
 		if least > 2 || most < 2 {
 			return zero, errUndecided
 		}
-		// identified reports whether an xs:ID value of the document is id.
-		identified := func(id string) bool {
-			return v.Id != nil && *v.Id == id ||
-				slices.Contains(matchedIDs, id)
-		}
-		if v.Ref != nil && !identified(*v.Ref) {
-			return zero, errUndecided
-		}
-		for _, ref := range matchedIDREFs {
-			if !identified(ref) {
-				return zero, errUndecided
-			}
-		}
 		w = Content[Runs, RunsAttributes]{Content: v}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return w, nil
 }
@@ -3878,10 +3848,8 @@ func DecodeBursts(data []byte) (Nillable2[Bursts, BurstsAttributes], error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStream(data []byte) (Stream, error) {
 	var zero, v Stream
-	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -3907,14 +3875,16 @@ func DecodeStream(data []byte) (Stream, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:nillables", "gref"}:
 						s, err := decodeEmptyId([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					default:
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
@@ -3950,14 +3920,8 @@ func DecodeStream(data []byte) (Stream, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -4064,6 +4028,8 @@ func DecodeHeap(data []byte) (Heap, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeFlats(data []byte) (Flats, error) {
 	var zero, v Flats
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -4084,7 +4050,7 @@ func DecodeFlats(data []byte) (Flats, error) {
 			case depth == 0 && admitted(n, "urn:nillables", "flats"):
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:nillables" && n.Name().Local() == "s":
 				particle = 0
-				s, ok := decodeFlatsSNillable(r, n)
+				s, ok := decodeFlatsSNillable(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -4092,7 +4058,7 @@ func DecodeFlats(data []byte) (Flats, error) {
 				continue
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:nillables" && n.Name().Local() == "t":
 				particle = 1
-				s, ok := decodeLoose2(r, n)
+				s, ok := decodeLoose2(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -4125,6 +4091,9 @@ func DecodeFlats(data []byte) (Flats, error) {
 		case *xmltree.EndElement:
 			depth--
 		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -5133,13 +5102,30 @@ func decodeFieldsEntityNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nil
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Open, for an element it does not decide, its
 // caller then reading r no further.
-func decodeOpen(r *xmltree.Reader, n *xmltree.StartElement) (Open, bool) {
+func decodeOpen(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Open, bool) {
 	var zero, v Open
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{"urn:nillables", "gid"}, [2]string{"urn:nillables", "gref"}:
+		case [2]string{xsiNamespace, "type"}:
 			return zero, false
+		case [2]string{"urn:nillables", "gid"}:
+			s, err := decodeEmptyId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:nillables", "gref"}:
+			s, err := decodeEmptyId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		default:
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		}
@@ -5196,7 +5182,7 @@ func decodeOpen(r *xmltree.Reader, n *xmltree.StartElement) (Open, bool) {
 // Emitter seam". It answers ok false, and the nil Nillable2[Open,
 // OpenAttributes], for a child it does not decide, its caller then reading r no
 // further.
-func decodeSharedNNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable2[Open, OpenAttributes], bool) {
+func decodeSharedNNillable(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Nillable2[Open, OpenAttributes], bool) {
 	var zero Nillable2[Open, OpenAttributes]
 	nilled, ok := isNilled(n)
 	if !ok {
@@ -5204,11 +5190,28 @@ func decodeSharedNNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable
 	}
 	if nilled {
 		var v OpenAttributes
+		self := parent.child()
 		for _, a := range n.Attributes() {
 			switch [2]string{a.Name().Space(), a.Name().Local()} {
 			case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
-			case [2]string{xsiNamespace, "type"}, [2]string{"urn:nillables", "gid"}, [2]string{"urn:nillables", "gref"}:
+			case [2]string{xsiNamespace, "type"}:
 				return zero, false
+			case [2]string{"urn:nillables", "gid"}:
+				s, err := decodeEmptyId([]byte(a.Value()))
+				if err != nil {
+					return zero, false
+				}
+				if !self.bind(s) {
+					return zero, false
+				}
+				v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+			case [2]string{"urn:nillables", "gref"}:
+				s, err := decodeEmptyId([]byte(a.Value()))
+				if err != nil {
+					return zero, false
+				}
+				self.refer(s)
+				v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 			default:
 				v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 			}
@@ -5218,7 +5221,7 @@ func decodeSharedNNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable
 		}
 		return Nilled[Open, OpenAttributes]{Attributes: v}, true
 	}
-	s, ok := decodeOpen(r, n)
+	s, ok := decodeOpen(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -5232,13 +5235,30 @@ func decodeSharedNNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero Open, for an element it does not decide, its
 // caller then reading r no further.
-func decodeOpen2(r *xmltree.Reader, n *xmltree.StartElement) (Open, bool) {
+func decodeOpen2(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Open, bool) {
 	var zero, v Open
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:nillables", "gid"}, [2]string{"urn:nillables", "gref"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
 			return zero, false
+		case [2]string{"urn:nillables", "gid"}:
+			s, err := decodeEmptyId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:nillables", "gref"}:
+			s, err := decodeEmptyId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		default:
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		}
@@ -5882,13 +5902,30 @@ func decodeValuesMNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Tagged, for an element it does not
 // decide, its caller then reading r no further.
-func decodeTagged(r *xmltree.Reader, n *xmltree.StartElement) (Tagged, bool) {
+func decodeTagged(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Tagged, bool) {
 	var zero, v Tagged
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{"urn:nillables", "gid"}, [2]string{"urn:nillables", "gref"}:
+		case [2]string{xsiNamespace, "type"}:
 			return zero, false
+		case [2]string{"urn:nillables", "gid"}:
+			s, err := decodeEmptyId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:nillables", "gref"}:
+			s, err := decodeEmptyId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		default:
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		}
@@ -5921,7 +5958,7 @@ func decodeTagged(r *xmltree.Reader, n *xmltree.StartElement) (Tagged, bool) {
 // Emitter seam". It answers ok false, and the nil Nillable2[Tagged,
 // TaggedAttributes], for a child it does not decide, its caller then reading r
 // no further.
-func decodeValuesTNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable2[Tagged, TaggedAttributes], bool) {
+func decodeValuesTNillable(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Nillable2[Tagged, TaggedAttributes], bool) {
 	var zero Nillable2[Tagged, TaggedAttributes]
 	nilled, ok := isNilled(n)
 	if !ok {
@@ -5929,11 +5966,28 @@ func decodeValuesTNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable
 	}
 	if nilled {
 		var v TaggedAttributes
+		self := parent.child()
 		for _, a := range n.Attributes() {
 			switch [2]string{a.Name().Space(), a.Name().Local()} {
 			case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
-			case [2]string{xsiNamespace, "type"}, [2]string{"urn:nillables", "gid"}, [2]string{"urn:nillables", "gref"}:
+			case [2]string{xsiNamespace, "type"}:
 				return zero, false
+			case [2]string{"urn:nillables", "gid"}:
+				s, err := decodeEmptyId([]byte(a.Value()))
+				if err != nil {
+					return zero, false
+				}
+				if !self.bind(s) {
+					return zero, false
+				}
+				v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+			case [2]string{"urn:nillables", "gref"}:
+				s, err := decodeEmptyId([]byte(a.Value()))
+				if err != nil {
+					return zero, false
+				}
+				self.refer(s)
+				v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 			default:
 				v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 			}
@@ -5943,7 +5997,7 @@ func decodeValuesTNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable
 		}
 		return Nilled[Tagged, TaggedAttributes]{Attributes: v}, true
 	}
-	s, ok := decodeTagged(r, n)
+	s, ok := decodeTagged(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -5957,13 +6011,30 @@ func decodeValuesTNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Tagged, for an element it does not
 // decide, its caller then reading r no further.
-func decodeTagged2(r *xmltree.Reader, n *xmltree.StartElement) (Tagged, bool) {
+func decodeTagged2(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Tagged, bool) {
 	var zero, v Tagged
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:nillables", "gid"}, [2]string{"urn:nillables", "gref"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
 			return zero, false
+		case [2]string{"urn:nillables", "gid"}:
+			s, err := decodeEmptyId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:nillables", "gref"}:
+			s, err := decodeEmptyId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		default:
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		}
@@ -6149,13 +6220,30 @@ func decodeMoneys(r *xmltree.Reader, n *xmltree.StartElement) (Moneys, bool) {
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Loose, for an element it does not
 // decide, its caller then reading r no further.
-func decodeLoose(r *xmltree.Reader, n *xmltree.StartElement) (Loose, bool) {
+func decodeLoose(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Loose, bool) {
 	var zero, v Loose
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{"urn:nillables", "gid"}, [2]string{"urn:nillables", "gref"}:
+		case [2]string{xsiNamespace, "type"}:
 			return zero, false
+		case [2]string{"urn:nillables", "gid"}:
+			s, err := decodeEmptyId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:nillables", "gref"}:
+			s, err := decodeEmptyId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		default:
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		}
@@ -6208,7 +6296,7 @@ func decodeLoose(r *xmltree.Reader, n *xmltree.StartElement) (Loose, bool) {
 // Emitter seam". It answers ok false, and the nil Nillable2[Loose,
 // LooseAttributes], for a child it does not decide, its caller then reading r
 // no further.
-func decodeFlatsSNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable2[Loose, LooseAttributes], bool) {
+func decodeFlatsSNillable(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Nillable2[Loose, LooseAttributes], bool) {
 	var zero Nillable2[Loose, LooseAttributes]
 	nilled, ok := isNilled(n)
 	if !ok {
@@ -6216,11 +6304,28 @@ func decodeFlatsSNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable2
 	}
 	if nilled {
 		var v LooseAttributes
+		self := parent.child()
 		for _, a := range n.Attributes() {
 			switch [2]string{a.Name().Space(), a.Name().Local()} {
 			case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}, [2]string{xsiNamespace, "nil"}:
-			case [2]string{xsiNamespace, "type"}, [2]string{"urn:nillables", "gid"}, [2]string{"urn:nillables", "gref"}:
+			case [2]string{xsiNamespace, "type"}:
 				return zero, false
+			case [2]string{"urn:nillables", "gid"}:
+				s, err := decodeEmptyId([]byte(a.Value()))
+				if err != nil {
+					return zero, false
+				}
+				if !self.bind(s) {
+					return zero, false
+				}
+				v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+			case [2]string{"urn:nillables", "gref"}:
+				s, err := decodeEmptyId([]byte(a.Value()))
+				if err != nil {
+					return zero, false
+				}
+				self.refer(s)
+				v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 			default:
 				v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 			}
@@ -6230,7 +6335,7 @@ func decodeFlatsSNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable2
 		}
 		return Nilled[Loose, LooseAttributes]{Attributes: v}, true
 	}
-	s, ok := decodeLoose(r, n)
+	s, ok := decodeLoose(r, n, parent)
 	if !ok {
 		return zero, false
 	}
@@ -6244,13 +6349,30 @@ func decodeFlatsSNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable2
 // package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero Loose, for an element it does not
 // decide, its caller then reading r no further.
-func decodeLoose2(r *xmltree.Reader, n *xmltree.StartElement) (Loose, bool) {
+func decodeLoose2(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Loose, bool) {
 	var zero, v Loose
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:nillables", "gid"}, [2]string{"urn:nillables", "gref"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
 			return zero, false
+		case [2]string{"urn:nillables", "gid"}:
+			s, err := decodeEmptyId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:nillables", "gref"}:
+			s, err := decodeEmptyId([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		default:
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		}
@@ -6686,6 +6808,60 @@ func noContent(r *xmltree.Reader) bool {
 			return true
 		}
 	}
+}
+
+// idTable is the ID/IDREF table of one document (Structures §3.17.5.2 sic-id),
+// each value recorded as it is read.
+type idTable struct {
+	// elements is the ordinal of the last idElement child returned, 0 before
+	// the first.
+	elements int
+	// bound holds, by xs:ID value, the ordinal of the one element it binds.
+	bound map[string]int
+	// refs holds each xs:IDREF value.
+	refs []string
+}
+
+// idElement is one element of the document table is of: ordinal tells it from
+// each other, 0 being the document element's.
+type idElement struct {
+	table   *idTable
+	ordinal int
+}
+
+// child returns another element of e's document, one e holds.
+func (e idElement) child() idElement {
+	e.table.elements++
+	return idElement{table: e.table, ordinal: e.table.elements}
+}
+
+// bind records that the xs:ID value id binds e, false where it binds another
+// element already, which no value read later mends (cvc-id clause 2).
+func (e idElement) bind(id string) bool {
+	if bound, ok := e.table.bound[id]; ok {
+		return bound == e.ordinal
+	}
+	if e.table.bound == nil {
+		e.table.bound = make(map[string]int)
+	}
+	e.table.bound[id] = e.ordinal
+	return true
+}
+
+// refer records the xs:IDREF value idref, whichever element holds it.
+func (e idElement) refer(idref string) {
+	e.table.refs = append(e.table.refs, idref)
+}
+
+// resolved reports, once the document is read, whether each xs:IDREF value of
+// it is one an element is bound by (cvc-id clause 1).
+func (t *idTable) resolved() bool {
+	for _, ref := range t.refs {
+		if _, ok := t.bound[ref]; !ok {
+			return false
+		}
+	}
+	return true
 }
 
 // nextItem returns the first item of lexical, a list's lexical, and the bytes

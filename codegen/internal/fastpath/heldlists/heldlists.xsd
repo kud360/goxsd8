@@ -19,7 +19,9 @@
      are lists of xs:duration, xs:dateTimeStamp and xs:precisionDecimal. nil's
      children are nillable, and nilled is, over simple content; defaults' uses
      have a default; names and named hold lists of xs:QName, ents and ent of
-     xs:ENTITY, and idAll, idSome, idDefault and idNil of xs:ID and of xs:IDREF;
+     xs:ENTITY, and idAll, idSome, idDefault and idNil of xs:ID and of xs:IDREF,
+     as idNest, idPicks and idHeld do off the document element, as a choice's
+     alternatives and in a held sequence;
      wild and nestedWild have an {attribute wildcard} whose declared matches are
      the global attributes, of which years' type is over a datatype struct no
      field has. keyed is under a key whose field selects its one list child;
@@ -349,6 +351,62 @@
       <xs:sequence><xs:element name="s" type="xs:IDREFS" minOccurs="0"/></xs:sequence>
       <xs:attribute name="i" type="h:Ids"/>
       <xs:attribute name="r" type="xs:IDREFS"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="IdUses">
+    <xs:sequence>
+      <xs:element name="j" type="h:Ids" minOccurs="0"/>
+      <xs:element name="s" type="xs:IDREFS" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="i" type="h:Ids"/>
+    <xs:attribute name="r" type="xs:IDREFS"/>
+  </xs:complexType>
+  <xs:complexType name="IdValue">
+    <xs:simpleContent>
+      <xs:extension base="h:Ids"><xs:attribute name="i" type="h:Ids"/></xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="IdRefs">
+    <xs:simpleContent><xs:extension base="xs:IDREFS"/></xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="IdSupplied">
+    <xs:attribute name="i" type="h:Ids" default="a b"/>
+  </xs:complexType>
+  <xs:element name="idNest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="u" type="h:IdUses" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="v" type="h:IdValue" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="w" type="h:IdRefs" minOccurs="0"/>
+        <xs:element name="d" type="h:IdSupplied" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="ni" type="h:Ids" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="nr" type="xs:IDREFS" nillable="true" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="idPicks">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="i" type="h:Ids"/>
+        <xs:element name="r" type="xs:IDREFS"/>
+        <xs:element name="p">
+          <xs:complexType>
+            <xs:choice maxOccurs="unbounded">
+              <xs:element name="i" type="h:Ids"/>
+              <xs:element name="r" type="xs:IDREFS"/>
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="idHeld">
+    <xs:complexType>
+      <xs:sequence maxOccurs="unbounded">
+        <xs:element name="i" type="h:Ids"/>
+        <xs:element name="r" type="xs:IDREFS" minOccurs="0"/>
+      </xs:sequence>
     </xs:complexType>
   </xs:element>
 

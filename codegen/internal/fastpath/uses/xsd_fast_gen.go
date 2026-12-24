@@ -408,10 +408,8 @@ func DecodeWild(data []byte) (Wild, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLaxWild(data []byte) (LaxWild, error) {
 	var zero, v LaxWild
-	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -446,14 +444,16 @@ func DecodeLaxWild(data []byte) (LaxWild, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:uses", "idr"}:
 						s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:uses", "ent"}:
 						s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
@@ -505,14 +505,8 @@ func DecodeLaxWild(data []byte) (LaxWild, error) {
 	if particle != 0 {
 		return zero, errUndecided
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -524,10 +518,8 @@ func DecodeLaxWild(data []byte) (LaxWild, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeLaxNest(data []byte) (LaxNest, error) {
 	var zero, v LaxNest
-	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -561,14 +553,16 @@ func DecodeLaxNest(data []byte) (LaxNest, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:uses", "idr"}:
 						s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:uses", "ent"}:
 						s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
@@ -590,7 +584,7 @@ func DecodeLaxNest(data []byte) (LaxNest, error) {
 				}
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:uses" && n.Name().Local() == "c":
 				particle = 0
-				s, ok := decodeLaxCell(r, n)
+				s, ok := decodeLaxCell(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -608,14 +602,8 @@ func DecodeLaxNest(data []byte) (LaxNest, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -627,10 +615,8 @@ func DecodeLaxNest(data []byte) (LaxNest, error) {
 // github.com/kud360/goxsd8/codec's Decode gives one.
 func DecodeStrictNest(data []byte) (StrictNest, error) {
 	var zero, v StrictNest
-	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -664,14 +650,16 @@ func DecodeStrictNest(data []byte) (StrictNest, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:uses", "idr"}:
 						s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:uses", "ent"}:
 						s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
@@ -693,7 +681,7 @@ func DecodeStrictNest(data []byte) (StrictNest, error) {
 				}
 			case depth == 1 && (particle == -1 || particle == 0) && n.Name().Space() == "urn:uses" && n.Name().Local() == "c":
 				particle = 0
-				s, ok := decodeStrictCell(r, n)
+				s, ok := decodeStrictCell(r, n, self)
 				if !ok {
 					return zero, errUndecided
 				}
@@ -711,14 +699,8 @@ func DecodeStrictNest(data []byte) (StrictNest, error) {
 			depth--
 		}
 	}
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -732,10 +714,8 @@ func DecodeLaxHeld(data []byte) (LaxHeld, error) {
 	var zero, v LaxHeld
 	// occurrence is the occurrence of the content sequence the children fill.
 	var occurrence LaxHeldSequence
-	// matchedIDs holds each xs:ID value of an attribute the wildcard admitted.
-	var matchedIDs []string
-	// matchedIDREFs holds each xs:IDREF value of an attribute the wildcard admitted.
-	var matchedIDREFs []string
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
 	r := xmltree.NewReader("", bytes.NewReader(data))
 	// depth is 0 outside the document element, 1 in it and 2 in a child.
 	depth := 0
@@ -770,14 +750,16 @@ func DecodeLaxHeld(data []byte) (LaxHeld, error) {
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDs = append(matchedIDs, s)
+						if !self.bind(s) {
+							return zero, errUndecided
+						}
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:uses", "idr"}:
 						s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
 						if err != nil {
 							return zero, errUndecided
 						}
-						matchedIDREFs = append(matchedIDREFs, s)
+						self.refer(s)
 						v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 					case [2]string{"urn:uses", "ent"}:
 						s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
@@ -834,14 +816,8 @@ func DecodeLaxHeld(data []byte) (LaxHeld, error) {
 		return zero, errUndecided
 	}
 	v.Sequence = append(v.Sequence, occurrence)
-	// identified reports whether an xs:ID value of the document is id.
-	identified := func(id string) bool {
-		return slices.Contains(matchedIDs, id)
-	}
-	for _, ref := range matchedIDREFs {
-		if !identified(ref) {
-			return zero, errUndecided
-		}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -993,17 +969,34 @@ func decodeLaxWildAnyAttribute3(lexical []byte) (int32, error) {
 // as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
 // seam". It answers ok false, and the zero LaxCell, for an element it does not
 // decide, its caller then reading r no further.
-func decodeLaxCell(r *xmltree.Reader, n *xmltree.StartElement) (LaxCell, bool) {
+func decodeLaxCell(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (LaxCell, bool) {
 	var zero, v LaxCell
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:uses", "id"}, [2]string{"urn:uses", "idr"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
 			return zero, false
 		case [2]string{"urn:uses", "g"}:
 			if _, err := decodeLaxWildAnyAttribute([]byte(a.Value())); err != nil {
 				return zero, false
 			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:uses", "id"}:
+			s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:uses", "idr"}:
+			s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		case [2]string{"urn:uses", "ent"}:
 			s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
@@ -1034,17 +1027,34 @@ func decodeLaxCell(r *xmltree.Reader, n *xmltree.StartElement) (LaxCell, bool) {
 // element, as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". It answers ok false, and the zero StrictCell, for an element
 // it does not decide, its caller then reading r no further.
-func decodeStrictCell(r *xmltree.Reader, n *xmltree.StartElement) (StrictCell, bool) {
+func decodeStrictCell(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (StrictCell, bool) {
 	var zero, v StrictCell
+	self := parent.child()
 	for _, a := range n.Attributes() {
 		switch [2]string{a.Name().Space(), a.Name().Local()} {
 		case [2]string{xsiNamespace, "schemaLocation"}, [2]string{xsiNamespace, "noNamespaceSchemaLocation"}:
-		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}, [2]string{"urn:uses", "id"}, [2]string{"urn:uses", "idr"}:
+		case [2]string{xsiNamespace, "type"}, [2]string{xsiNamespace, "nil"}:
 			return zero, false
 		case [2]string{"urn:uses", "g"}:
 			if _, err := decodeLaxWildAnyAttribute([]byte(a.Value())); err != nil {
 				return zero, false
 			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:uses", "id"}:
+			s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
+		case [2]string{"urn:uses", "idr"}:
+			s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			self.refer(s)
 			v.AnyAttribute = append(v.AnyAttribute, AnyAttribute{Space: a.Name().Space(), Local: a.Name().Local(), Value: a.Value()})
 		case [2]string{"urn:uses", "ent"}:
 			s, err := decodeLaxWildAnyAttribute2([]byte(a.Value()))
@@ -1131,6 +1141,60 @@ func noContent(r *xmltree.Reader) bool {
 			return true
 		}
 	}
+}
+
+// idTable is the ID/IDREF table of one document (Structures §3.17.5.2 sic-id),
+// each value recorded as it is read.
+type idTable struct {
+	// elements is the ordinal of the last idElement child returned, 0 before
+	// the first.
+	elements int
+	// bound holds, by xs:ID value, the ordinal of the one element it binds.
+	bound map[string]int
+	// refs holds each xs:IDREF value.
+	refs []string
+}
+
+// idElement is one element of the document table is of: ordinal tells it from
+// each other, 0 being the document element's.
+type idElement struct {
+	table   *idTable
+	ordinal int
+}
+
+// child returns another element of e's document, one e holds.
+func (e idElement) child() idElement {
+	e.table.elements++
+	return idElement{table: e.table, ordinal: e.table.elements}
+}
+
+// bind records that the xs:ID value id binds e, false where it binds another
+// element already, which no value read later mends (cvc-id clause 2).
+func (e idElement) bind(id string) bool {
+	if bound, ok := e.table.bound[id]; ok {
+		return bound == e.ordinal
+	}
+	if e.table.bound == nil {
+		e.table.bound = make(map[string]int)
+	}
+	e.table.bound[id] = e.ordinal
+	return true
+}
+
+// refer records the xs:IDREF value idref, whichever element holds it.
+func (e idElement) refer(idref string) {
+	e.table.refs = append(e.table.refs, idref)
+}
+
+// resolved reports, once the document is read, whether each xs:IDREF value of
+// it is one an element is bound by (cvc-id clause 1).
+func (t *idTable) resolved() bool {
+	for _, ref := range t.refs {
+		if _, ok := t.bound[ref]; !ok {
+			return false
+		}
+	}
+	return true
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).
