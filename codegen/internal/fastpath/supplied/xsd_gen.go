@@ -500,63 +500,253 @@ type Refs struct {
 	I   *string
 }
 
-// Ents is generated from element {urn:supplied}ents declared at supplied.xsd:185:3.
+// Idn is generated from element {urn:supplied}idn declared at supplied.xsd:212:3.
+type Idn struct {
+	I  *string
+	N  []NI
+	M  *IdnM
+	To *string
+}
+
+// NI is generated from complex type {urn:supplied}NI declared at supplied.xsd:192:3.
+type NI struct {
+	I  *string
+	R  *string
+	Id *string
+}
+
+// IdnM is generated from element {urn:supplied}m declared at supplied.xsd:217:9.
+type IdnM struct {
+	N []NI
+}
+
+// Idv is generated from element {urn:supplied}idv declared at supplied.xsd:222:3.
+type Idv struct {
+	V  []VI
+	Vf *VI
+	W  []WI
+}
+
+// VI is generated from complex type {urn:supplied}VI declared at supplied.xsd:196:3.
+type VI struct {
+	Value string
+	Id    *string
+}
+
+// WI is generated from complex type {urn:supplied}WI declared at supplied.xsd:199:3.
+type WI struct {
+	Value string
+}
+
+// Idk is generated from element {urn:supplied}idk declared at supplied.xsd:229:3.
+type Idk struct {
+	K  []Nillable[string, struct{}]
+	Kv Nillable[VI, VIAttributes]
+	Kr []Nillable[string, struct{}]
+	N  *NI
+}
+
+// Idg is generated from element {urn:supplied}idg declared at supplied.xsd:237:3.
+type Idg struct {
+	C []CI
+	H []HI
+	F []FI
+}
+
+// CI is generated from complex type {urn:supplied}CI declared at supplied.xsd:205:3.
+type CI struct {
+	Choice []CIChoice
+}
+
+// CIChoice is generated from complex type {urn:supplied}CI declared at supplied.xsd:205:3.
+type CIChoice interface {
+	isCIChoice()
+}
+
+// CIChoiceZ is generated from element {urn:supplied}z declared at supplied.xsd:205:62.
+type CIChoiceZ struct {
+	Z int32
+}
+
+func (CIChoiceZ) isCIChoice() {}
+
+// CIChoiceSequence is generated from complex type {urn:supplied}CI declared at supplied.xsd:205:3.
+type CIChoiceSequence struct {
+	Y int32
+	I *string
+	R *string
+}
+
+func (CIChoiceSequence) isCIChoice() {}
+
+// HI is generated from complex type {urn:supplied}HI declared at supplied.xsd:206:3.
+type HI struct {
+	Sequence []HISequence
+}
+
+// HISequence is generated from complex type {urn:supplied}HI declared at supplied.xsd:206:3.
+type HISequence struct {
+	I string
+	R *string
+}
+
+// FI is generated from complex type {urn:supplied}FI declared at supplied.xsd:209:3.
+type FI struct {
+	Choice []FIChoice
+}
+
+// FIChoice is generated from complex type {urn:supplied}FI declared at supplied.xsd:209:3.
+type FIChoice interface {
+	isFIChoice()
+}
+
+// FIChoiceI is generated from element {urn:supplied}i declared at supplied.xsd:210:38.
+type FIChoiceI struct {
+	I string
+}
+
+func (FIChoiceI) isFIChoice() {}
+
+// FIChoiceR is generated from element {urn:supplied}r declared at supplied.xsd:210:99.
+type FIChoiceR struct {
+	R string
+}
+
+func (FIChoiceR) isFIChoice() {}
+
+// Idc is generated from element {urn:supplied}idc declared at supplied.xsd:244:3.
+type Idc struct {
+	Choice []IdcChoice
+}
+
+// IdcChoice is generated from element {urn:supplied}idc declared at supplied.xsd:244:3.
+type IdcChoice interface {
+	isIdcChoice()
+}
+
+// IdcChoiceN is generated from element {urn:supplied}n declared at supplied.xsd:245:54.
+type IdcChoiceN struct {
+	N NI
+}
+
+func (IdcChoiceN) isIdcChoice() {}
+
+// IdcChoiceSequence is generated from element {urn:supplied}idc declared at supplied.xsd:244:3.
+type IdcChoiceSequence struct {
+	Y int32
+	I *string
+	R *string
+}
+
+func (IdcChoiceSequence) isIdcChoice() {}
+
+// Idh is generated from element {urn:supplied}idh declared at supplied.xsd:247:3.
+type Idh struct {
+	Sequence []IdhSequence
+}
+
+// IdhSequence is generated from element {urn:supplied}idh declared at supplied.xsd:247:3.
+type IdhSequence struct {
+	I string
+	R *string
+	N *NI
+}
+
+// Idf is generated from element {urn:supplied}idf declared at supplied.xsd:250:3.
+type Idf struct {
+	Choice []IdfChoice
+}
+
+// IdfChoice is generated from element {urn:supplied}idf declared at supplied.xsd:250:3.
+type IdfChoice interface {
+	isIdfChoice()
+}
+
+// IdfChoiceI is generated from element {urn:supplied}i declared at supplied.xsd:251:54.
+type IdfChoiceI struct {
+	I string
+}
+
+func (IdfChoiceI) isIdfChoice() {}
+
+// IdfChoiceR is generated from element {urn:supplied}r declared at supplied.xsd:251:115.
+type IdfChoiceR struct {
+	R string
+}
+
+func (IdfChoiceR) isIdfChoice() {}
+
+// IdfChoiceN is generated from element {urn:supplied}n declared at supplied.xsd:251:165.
+type IdfChoiceN struct {
+	N NI
+}
+
+func (IdfChoiceN) isIdfChoice() {}
+
+// Idl is generated from element {urn:supplied}idl declared at supplied.xsd:253:3.
+type Idl struct {
+	I *string
+	R *string
+	N *NI
+}
+
+// Ents is generated from element {urn:supplied}ents declared at supplied.xsd:256:3.
 type Ents struct {
 	E *string
 	F *string
 }
 
-// Un is generated from element {urn:supplied}un declared at supplied.xsd:188:3.
+// Un is generated from element {urn:supplied}un declared at supplied.xsd:259:3.
 type Un struct {
 	M []int32
 }
 
-// Kk is generated from element {urn:supplied}kk declared at supplied.xsd:192:3.
+// Kk is generated from element {urn:supplied}kk declared at supplied.xsd:263:3.
 type Kk struct {
 	M *int32
 }
 
-// Plain is generated from element {urn:supplied}plain declared at supplied.xsd:197:3.
+// Plain is generated from element {urn:supplied}plain declared at supplied.xsd:268:3.
 type Plain int32
 
-// W1 is generated from element {urn:supplied}w1 declared at supplied.xsd:198:3.
+// W1 is generated from element {urn:supplied}w1 declared at supplied.xsd:269:3.
 type W1 struct {
 	Any AnyElement
 }
 
-// Lx is generated from element {urn:supplied}lx declared at supplied.xsd:201:3.
+// Lx is generated from element {urn:supplied}lx declared at supplied.xsd:272:3.
 type Lx struct {
 	Any AnyElement
 }
 
-// Op is generated from element {urn:supplied}op declared at supplied.xsd:204:3.
+// Op is generated from element {urn:supplied}op declared at supplied.xsd:275:3.
 type Op struct {
 	I           int32
 	OpenContent []AnyElement
 }
 
-// Raw is generated from element {urn:supplied}raw declared at supplied.xsd:210:3.
+// Raw is generated from element {urn:supplied}raw declared at supplied.xsd:281:3.
 type Raw AnyType
 
-// Apd is generated from element {urn:supplied}apd declared at supplied.xsd:212:3.
+// Apd is generated from element {urn:supplied}apd declared at supplied.xsd:283:3.
 type Apd struct {
 	I []string
 	K *string
 }
 
-// Apc is generated from element {urn:supplied}apc declared at supplied.xsd:215:3.
+// Apc is generated from element {urn:supplied}apc declared at supplied.xsd:286:3.
 type Apc struct {
 	I []int32
 	K *string
 }
 
-// Apf is generated from element {urn:supplied}apf declared at supplied.xsd:218:3.
+// Apf is generated from element {urn:supplied}apf declared at supplied.xsd:289:3.
 type Apf struct {
 	I []int32
 	K *string
 }
 
-// Ape is generated from element {urn:supplied}ape declared at supplied.xsd:221:3.
+// Ape is generated from element {urn:supplied}ape declared at supplied.xsd:292:3.
 type Ape struct {
 	I []string
 	K *string
@@ -774,3 +964,9 @@ func (NkUnionInt) isNkUnion() {}
 type NkUnionBoolean bool
 
 func (NkUnionBoolean) isNkUnion() {}
+
+// VIAttributes is generated from complex type {urn:supplied}VI declared at supplied.xsd:196:3.
+// It holds the attribute fields of VI, which a nilled element keeps.
+type VIAttributes struct {
+	Id *string
+}

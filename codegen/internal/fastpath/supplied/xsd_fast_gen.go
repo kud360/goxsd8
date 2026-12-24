@@ -3204,7 +3204,7 @@ func decodeSn(lexical []byte) (Sn, error) {
 	return Sn(v), err
 }
 
-// decodePlain is generated from element {urn:supplied}plain declared at supplied.xsd:197:3.
+// decodePlain is generated from element {urn:supplied}plain declared at supplied.xsd:268:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a Plain, returning the mapping's rejection,
 // then compares it with the bounds of its type's {facets}.
@@ -3258,7 +3258,7 @@ func DecodeAltw(data []byte) (Altw, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:supplied", "altw"):
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeAltwAny(r, n)
 				if !ok {
@@ -3775,7 +3775,733 @@ func DecodeRefs(data []byte) (Refs, error) {
 	return v, nil
 }
 
-// DecodeEnts is generated from element {urn:supplied}ents declared at supplied.xsd:185:3.
+// DecodeIdn is generated from element {urn:supplied}idn declared at supplied.xsd:212:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIdn(data []byte) (Idn, error) {
+	var zero, v Idn
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:supplied", "idn", [2]string{"", "to"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "to"}:
+						s, err := decodeLentItem([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						self.refer(s)
+						v.To = &s
+					}
+				}
+			case depth == 1 && particle == -1 && admitted(n, "urn:supplied", "i"):
+				particle = 0
+			case depth == 1 && particle <= 1 && admitted(n, "urn:supplied", "n", [2]string{"", "id"}):
+				particle = 1
+				s, ok := decodeNI(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.N = append(v.N, s)
+				continue
+			case depth == 1 && particle <= 1 && admitted(n, "urn:supplied", "m"):
+				particle = 2
+				s, ok := decodeIdnM(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.M = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeIdnI(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				if !self.bind(s) {
+					return zero, errUndecided
+				}
+				v.I = &s
+			}
+		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeIdv is generated from element {urn:supplied}idv declared at supplied.xsd:222:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIdv(data []byte) (Idv, error) {
+	var zero, v Idv
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:supplied", "idv"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:supplied", "v", [2]string{"", "id"}):
+				particle = 0
+				s, ok := decodeVI(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.V = append(v.V, s)
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:supplied", "vf", [2]string{"", "id"}):
+				particle = 1
+				s, ok := decodeVI2(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Vf = &s
+				continue
+			case depth == 1 && particle <= 2 && admitted(n, "urn:supplied", "w"):
+				particle = 2
+				s, ok := decodeWI(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.W = append(v.W, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeIdk is generated from element {urn:supplied}idk declared at supplied.xsd:229:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIdk(data []byte) (Idk, error) {
+	var zero, v Idk
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:supplied", "idk"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:supplied", "k", [2]string{xsiNamespace, "nil"}):
+				particle = 0
+				s, ok := decodeIdkKNillable(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.K = append(v.K, s)
+				continue
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:supplied", "kv", [2]string{"", "id"}, [2]string{xsiNamespace, "nil"}):
+				particle = 1
+				s, ok := decodeIdkKvNillable(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Kv = s
+				continue
+			case depth == 1 && particle <= 2 && admitted(n, "urn:supplied", "kr", [2]string{xsiNamespace, "nil"}):
+				particle = 2
+				s, ok := decodeIdkKrNillable(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Kr = append(v.Kr, s)
+				continue
+			case depth == 1 && particle <= 2 && admitted(n, "urn:supplied", "n", [2]string{"", "id"}):
+				particle = 3
+				s, ok := decodeNI(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.N = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeIdg is generated from element {urn:supplied}idg declared at supplied.xsd:237:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIdg(data []byte) (Idg, error) {
+	var zero, v Idg
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:supplied", "idg"):
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:supplied", "c"):
+				particle = 0
+				s, ok := decodeCI(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.C = append(v.C, s)
+				continue
+			case depth == 1 && particle <= 1 && admitted(n, "urn:supplied", "h"):
+				particle = 1
+				s, ok := decodeHI(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.H = append(v.H, s)
+				continue
+			case depth == 1 && particle <= 2 && admitted(n, "urn:supplied", "f"):
+				particle = 2
+				s, ok := decodeFI(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.F = append(v.F, s)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeIdc is generated from element {urn:supplied}idc declared at supplied.xsd:244:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIdc(data []byte) (Idc, error) {
+	var zero, v Idc
+	// bI holds the branch struct of the alternative at index I.
+	var b0 IdcChoiceN
+	var b1 IdcChoiceSequence
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:supplied", "idc"):
+			case depth == 1 && particle == 1 && admitted(n, "urn:supplied", "i"):
+				particle = 2
+			case depth == 1 && (particle == 1 || particle == 2) && admitted(n, "urn:supplied", "r"):
+				particle = 3
+			case depth == 1 && admitted(n, "urn:supplied", "n", [2]string{"", "id"}):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1, 2, 3:
+					v.Choice = append(v.Choice, b1)
+					b1 = IdcChoiceSequence{}
+				}
+				particle = 0
+				s, ok := decodeNI(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				b0.N = s
+				continue
+			case depth == 1 && admitted(n, "urn:supplied", "y"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1, 2, 3:
+					v.Choice = append(v.Choice, b1)
+					b1 = IdcChoiceSequence{}
+				}
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 1:
+				s, err := decodeLItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				b1.Y = s
+			case 2:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				if !self.bind(s) {
+					return zero, errUndecided
+				}
+				b1.I = &s
+			case 3:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeIdnI(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				self.refer(s)
+				b1.R = &s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 0:
+		v.Choice = append(v.Choice, b0)
+	case 1, 2, 3:
+		v.Choice = append(v.Choice, b1)
+		b1 = IdcChoiceSequence{}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeIdh is generated from element {urn:supplied}idh declared at supplied.xsd:247:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIdh(data []byte) (Idh, error) {
+	var zero, v Idh
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence IdhSequence
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:supplied", "idh"):
+			case depth == 1 && particle == -1 && admitted(n, "urn:supplied", "i"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:supplied", "r"):
+				particle = 1
+			case depth == 1 && (particle == 0 || particle == 1) && admitted(n, "urn:supplied", "n", [2]string{"", "id"}):
+				particle = 2
+				s, ok := decodeNI(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				occurrence.N = &s
+				continue
+			case depth == 1 && particle >= 0 && len(v.Sequence)+1 < 2 && admitted(n, "urn:supplied", "i"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = IdhSequence{}
+				particle = 0
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				if !self.bind(s) {
+					return zero, errUndecided
+				}
+				occurrence.I = s
+			case 1:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				self.refer(s)
+				occurrence.R = &s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeIdf is generated from element {urn:supplied}idf declared at supplied.xsd:250:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIdf(data []byte) (Idf, error) {
+	var zero, v Idf
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:supplied", "idf"):
+			case depth == 1 && admitted(n, "urn:supplied", "i"):
+				particle = 0
+			case depth == 1 && admitted(n, "urn:supplied", "r"):
+				particle = 1
+			case depth == 1 && admitted(n, "urn:supplied", "n", [2]string{"", "id"}):
+				particle = 2
+				s, ok := decodeNI(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				var item IdfChoiceN
+				item.N = s
+				v.Choice = append(v.Choice, item)
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				if !self.bind(s) {
+					return zero, errUndecided
+				}
+				var item IdfChoiceI
+				item.I = s
+				v.Choice = append(v.Choice, item)
+			case 1:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				self.refer(s)
+				var item IdfChoiceR
+				item.R = s
+				v.Choice = append(v.Choice, item)
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeIdl is generated from element {urn:supplied}idl declared at supplied.xsd:253:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeIdl(data []byte) (Idl, error) {
+	var zero, v Idl
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// seen holds, at the index of each particle, whether a child matched it.
+	var seen [3]bool
+	var content []byte
+	for {
+		n, err := r.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:supplied", "idl"):
+			case depth == 1 && !seen[0] && admitted(n, "urn:supplied", "i"):
+				particle = 0
+				seen[particle] = true
+			case depth == 1 && !seen[1] && admitted(n, "urn:supplied", "r"):
+				particle = 1
+				seen[particle] = true
+			case depth == 1 && !seen[2] && admitted(n, "urn:supplied", "n", [2]string{"", "id"}):
+				particle = 2
+				seen[particle] = true
+				s, ok := decodeNI(r, n, self)
+				if !ok {
+					return zero, errUndecided
+				}
+				v.N = &s
+				continue
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, errUndecided
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				if !self.bind(s) {
+					return zero, errUndecided
+				}
+				v.I = &s
+			case 1:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				self.refer(s)
+				v.R = &s
+			}
+		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeEnts is generated from element {urn:supplied}ents declared at supplied.xsd:256:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3853,7 +4579,7 @@ func DecodeEnts(data []byte) (Ents, error) {
 	return v, nil
 }
 
-// DecodeUn is generated from element {urn:supplied}un declared at supplied.xsd:188:3.
+// DecodeUn is generated from element {urn:supplied}un declared at supplied.xsd:259:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3928,7 +4654,7 @@ func DecodeUn(data []byte) (Un, error) {
 	return v, nil
 }
 
-// DecodeKk is generated from element {urn:supplied}kk declared at supplied.xsd:192:3.
+// DecodeKk is generated from element {urn:supplied}kk declared at supplied.xsd:263:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3995,7 +4721,7 @@ func DecodeKk(data []byte) (Kk, error) {
 	return v, nil
 }
 
-// DecodePlain is generated from element {urn:supplied}plain declared at supplied.xsd:197:3.
+// DecodePlain is generated from element {urn:supplied}plain declared at supplied.xsd:268:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4013,7 +4739,7 @@ func DecodePlain(data []byte) (Plain, error) {
 	return v, nil
 }
 
-// AppendPlain is generated from element {urn:supplied}plain declared at supplied.xsd:197:3.
+// AppendPlain is generated from element {urn:supplied}plain declared at supplied.xsd:268:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4029,7 +4755,7 @@ func AppendPlain(dst []byte, v Plain) ([]byte, error) {
 	return append(out, "</plain>"...), nil
 }
 
-// DecodeW1 is generated from element {urn:supplied}w1 declared at supplied.xsd:198:3.
+// DecodeW1 is generated from element {urn:supplied}w1 declared at supplied.xsd:269:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4098,7 +4824,7 @@ func DecodeW1(data []byte) (W1, error) {
 	return v, nil
 }
 
-// DecodeLx is generated from element {urn:supplied}lx declared at supplied.xsd:201:3.
+// DecodeLx is generated from element {urn:supplied}lx declared at supplied.xsd:272:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4132,7 +4858,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				match = 1
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+				if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
 				}
 				for _, a := range n.Attributes() {
@@ -4182,7 +4908,7 @@ func DecodeLx(data []byte) (Lx, error) {
 	return v, nil
 }
 
-// DecodeOp is generated from element {urn:supplied}op declared at supplied.xsd:204:3.
+// DecodeOp is generated from element {urn:supplied}op declared at supplied.xsd:275:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4208,7 +4934,7 @@ func DecodeOp(data []byte) (Op, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:supplied", "op"):
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeAltwAny(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -4221,7 +4947,7 @@ func DecodeOp(data []byte) (Op, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "i":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeAltwAny(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -4264,7 +4990,7 @@ func DecodeOp(data []byte) (Op, error) {
 	return v, nil
 }
 
-// DecodeRaw is generated from element {urn:supplied}raw declared at supplied.xsd:210:3.
+// DecodeRaw is generated from element {urn:supplied}raw declared at supplied.xsd:281:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4294,7 +5020,7 @@ func DecodeRaw(data []byte) (Raw, error) {
 	}
 }
 
-// DecodeApd is generated from element {urn:supplied}apd declared at supplied.xsd:212:3.
+// DecodeApd is generated from element {urn:supplied}apd declared at supplied.xsd:283:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4368,7 +5094,7 @@ func DecodeApd(data []byte) (Apd, error) {
 	return v, nil
 }
 
-// DecodeApc is generated from element {urn:supplied}apc declared at supplied.xsd:215:3.
+// DecodeApc is generated from element {urn:supplied}apc declared at supplied.xsd:286:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4442,7 +5168,7 @@ func DecodeApc(data []byte) (Apc, error) {
 	return v, nil
 }
 
-// DecodeApf is generated from element {urn:supplied}apf declared at supplied.xsd:218:3.
+// DecodeApf is generated from element {urn:supplied}apf declared at supplied.xsd:289:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4516,7 +5242,7 @@ func DecodeApf(data []byte) (Apf, error) {
 	return v, nil
 }
 
-// DecodeApe is generated from element {urn:supplied}ape declared at supplied.xsd:221:3.
+// DecodeApe is generated from element {urn:supplied}ape declared at supplied.xsd:292:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -4587,7 +5313,7 @@ func DecodeApe(data []byte) (Ape, error) {
 	return v, nil
 }
 
-// AppendApe is generated from element {urn:supplied}ape declared at supplied.xsd:221:3.
+// AppendApe is generated from element {urn:supplied}ape declared at supplied.xsd:292:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -6420,6 +7146,754 @@ func canonicalSn(dst []byte, v int32) []byte {
 	return strconv.AppendInt(dst, int64(v), 10)
 }
 
+// decodeIdnI collapses the whiteSpace of a lexical, matches it against its
+// type's pattern facets, maps it to a value of type string, then tests that
+// value against its element declaration's fixed {value constraint}.
+func decodeIdnI(lexical []byte) (string, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero string
+	if !patternEnt.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	if !patternEnt2.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseS(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+	const ruleElement xsderr.Rule = "cvc-elt"
+	if v != "a" {
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", v)
+	}
+	return string(v), nil
+}
+
+// decodeNI decodes, from the start tag n the Reader r has just read through its
+// end tag, an element of type NI nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero NI, for an element it does not decide, its
+// caller then reading r no further.
+func decodeNI(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (NI, bool) {
+	var zero, v NI
+	self := parent.child()
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "id"}:
+			s, err := decodeLentItem([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.Id = &s
+		}
+	}
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:supplied", "i"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:supplied", "r"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, false
+				}
+				if !self.bind(s) {
+					return zero, false
+				}
+				v.I = &s
+			case 1:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, false
+				}
+				self.refer(s)
+				v.R = &s
+			}
+		}
+	}
+	return v, true
+}
+
+// decodeIdnM decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type IdnM nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero IdnM, for an element it does not decide, its
+// caller then reading r no further.
+func decodeIdnM(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (IdnM, bool) {
+	var zero, v IdnM
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:supplied", "n", [2]string{"", "id"}):
+				particle = 0
+				s, ok := decodeNI(r, n, self)
+				if !ok {
+					return zero, false
+				}
+				v.N = append(v.N, s)
+				continue
+			default:
+				return zero, false
+			}
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, false
+	}
+	return v, true
+}
+
+// decodeVI decodes, from the start tag n the Reader r has just read through its
+// end tag, an element of type VI nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero VI, for an element it does not decide, its
+// caller then reading r no further.
+func decodeVI(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (VI, bool) {
+	var zero, v VI
+	self := parent.child()
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "id"}:
+			s, err := decodeLentItem([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.Id = &s
+		}
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			if len(content) == 0 {
+				content = []byte("a")
+			}
+			s, err := decodeLentItem(content)
+			if err != nil {
+				return zero, false
+			}
+			if !parent.bind(s) {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeVIValue collapses the whiteSpace of a lexical, matches it against its
+// type's pattern facets, maps it to a value of type string, then tests that
+// value against its element declaration's fixed {value constraint}.
+func decodeVIValue(lexical []byte) (string, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero string
+	if !patternEnt.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	if !patternEnt2.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseS(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+	const ruleElement xsderr.Rule = "cvc-elt"
+	if v != "b" {
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", v)
+	}
+	return string(v), nil
+}
+
+// decodeVI2 decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type VI nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero VI, for an element it does not decide, its
+// caller then reading r no further.
+func decodeVI2(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (VI, bool) {
+	var zero, v VI
+	self := parent.child()
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "id"}:
+			s, err := decodeLentItem([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.Id = &s
+		}
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			if len(content) == 0 {
+				content = []byte("b")
+			}
+			s, err := decodeVIValue(content)
+			if err != nil {
+				return zero, false
+			}
+			if !parent.bind(s) {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeWI decodes, from the start tag n the Reader r has just read through its
+// end tag, an element of type WI nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero WI, for an element it does not decide, its
+// caller then reading r no further.
+func decodeWI(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (WI, bool) {
+	var zero, v WI
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			if len(content) == 0 {
+				content = []byte("a")
+			}
+			s, err := decodeLentItem(content)
+			if err != nil {
+				return zero, false
+			}
+			parent.refer(s)
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeIdkKNillable decodes, from the start tag n the Reader r has just read
+// through its end tag, a child of a nillable element declaration, nilled or
+// not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable[string, struct{}],
+// for a child it does not decide, its caller then reading r no further.
+func decodeIdkKNillable(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Nillable[string, struct{}], bool) {
+	var zero Nillable[string, struct{}]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v struct{}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[string, struct{}]{Attributes: v}, true
+	}
+	content, ok := characterContent(r)
+	if !ok {
+		return zero, false
+	}
+	if len(content) == 0 {
+		content = []byte("a")
+	}
+	s, err := decodeLentItem(content)
+	if err != nil {
+		return zero, false
+	}
+	if !parent.bind(s) {
+		return zero, false
+	}
+	var c Content[string, struct{}]
+	c.Content = s
+	return c, true
+}
+
+// decodeVI3 decodes, from the start tag n the Reader r has just read through
+// its end tag, an element of type VI nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero VI, for an element it does not decide, its
+// caller then reading r no further.
+func decodeVI3(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (VI, bool) {
+	var zero, v VI
+	self := parent.child()
+	for _, a := range n.Attributes() {
+		switch [2]string{a.Name().Space(), a.Name().Local()} {
+		case [2]string{"", "id"}:
+			s, err := decodeLentItem([]byte(a.Value()))
+			if err != nil {
+				return zero, false
+			}
+			if !self.bind(s) {
+				return zero, false
+			}
+			v.Id = &s
+		}
+	}
+	var content []byte
+	for {
+		t, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch t := t.(type) {
+		case *xmltree.StartElement:
+			return zero, false
+		case *xmltree.CharData:
+			content = append(content, t.Data()...)
+		case *xmltree.EndElement:
+			if len(content) == 0 {
+				content = []byte("b")
+			}
+			s, err := decodeLentItem(content)
+			if err != nil {
+				return zero, false
+			}
+			if !parent.bind(s) {
+				return zero, false
+			}
+			v.Value = s
+			return v, true
+		}
+	}
+}
+
+// decodeIdkKvNillable decodes, from the start tag n the Reader r has just read
+// through its end tag, a child of a nillable element declaration, nilled or
+// not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable[VI, VIAttributes],
+// for a child it does not decide, its caller then reading r no further.
+func decodeIdkKvNillable(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Nillable[VI, VIAttributes], bool) {
+	var zero Nillable[VI, VIAttributes]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v VIAttributes
+		self := parent.child()
+		for _, a := range n.Attributes() {
+			switch [2]string{a.Name().Space(), a.Name().Local()} {
+			case [2]string{"", "id"}:
+				s, err := decodeLentItem([]byte(a.Value()))
+				if err != nil {
+					return zero, false
+				}
+				if !self.bind(s) {
+					return zero, false
+				}
+				v.Id = &s
+			}
+		}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[VI, VIAttributes]{Attributes: v}, true
+	}
+	s, ok := decodeVI3(r, n, parent)
+	if !ok {
+		return zero, false
+	}
+	var c Content[VI, VIAttributes]
+	c.Content = s
+	return c, true
+}
+
+// decodeIdkKrNillable decodes, from the start tag n the Reader r has just read
+// through its end tag, a child of a nillable element declaration, nilled or
+// not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable[string, struct{}],
+// for a child it does not decide, its caller then reading r no further.
+func decodeIdkKrNillable(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (Nillable[string, struct{}], bool) {
+	var zero Nillable[string, struct{}]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v struct{}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[string, struct{}]{Attributes: v}, true
+	}
+	content, ok := characterContent(r)
+	if !ok {
+		return zero, false
+	}
+	if len(content) == 0 {
+		content = []byte("a")
+	}
+	s, err := decodeLentItem(content)
+	if err != nil {
+		return zero, false
+	}
+	parent.refer(s)
+	var c Content[string, struct{}]
+	c.Content = s
+	return c, true
+}
+
+// decodeCI decodes, from the start tag n the Reader r has just read through its
+// end tag, an element of type CI nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero CI, for an element it does not decide, its
+// caller then reading r no further.
+func decodeCI(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (CI, bool) {
+	var zero, v CI
+	self := parent.child()
+	// bI holds the branch struct of the alternative at index I.
+	var b0 CIChoiceZ
+	var b1 CIChoiceSequence
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == 1 && admitted(n, "urn:supplied", "i"):
+				particle = 2
+			case depth == 1 && (particle == 1 || particle == 2) && admitted(n, "urn:supplied", "r"):
+				particle = 3
+			case depth == 1 && admitted(n, "urn:supplied", "z"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1, 2, 3:
+					v.Choice = append(v.Choice, b1)
+					b1 = CIChoiceSequence{}
+				}
+				particle = 0
+			case depth == 1 && admitted(n, "urn:supplied", "y"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1, 2, 3:
+					v.Choice = append(v.Choice, b1)
+					b1 = CIChoiceSequence{}
+				}
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeLItem(content)
+				if err != nil {
+					return zero, false
+				}
+				b0.Z = s
+			case 1:
+				s, err := decodeLItem(content)
+				if err != nil {
+					return zero, false
+				}
+				b1.Y = s
+			case 2:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, false
+				}
+				if !self.bind(s) {
+					return zero, false
+				}
+				b1.I = &s
+			case 3:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeIdnI(content)
+				if err != nil {
+					return zero, false
+				}
+				self.refer(s)
+				b1.R = &s
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, false
+	}
+	switch particle {
+	case 0:
+		v.Choice = append(v.Choice, b0)
+	case 1, 2, 3:
+		v.Choice = append(v.Choice, b1)
+		b1 = CIChoiceSequence{}
+	}
+	return v, true
+}
+
+// decodeHI decodes, from the start tag n the Reader r has just read through its
+// end tag, an element of type HI nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero HI, for an element it does not decide, its
+// caller then reading r no further.
+func decodeHI(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (HI, bool) {
+	var zero, v HI
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence HISequence
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:supplied", "i"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:supplied", "r"):
+				particle = 1
+			case depth == 1 && particle >= 0 && len(v.Sequence)+1 < 2 && admitted(n, "urn:supplied", "i"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = HISequence{}
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, false
+				}
+				if !self.bind(s) {
+					return zero, false
+				}
+				occurrence.I = s
+			case 1:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, false
+				}
+				self.refer(s)
+				occurrence.R = &s
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	return v, true
+}
+
+// decodeFI decodes, from the start tag n the Reader r has just read through its
+// end tag, an element of type FI nested in a document element, as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero FI, for an element it does not decide, its
+// caller then reading r no further.
+func decodeFI(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (FI, bool) {
+	var zero, v FI
+	self := parent.child()
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for depth > 0 {
+		n, err := r.Token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && admitted(n, "urn:supplied", "i"):
+				particle = 0
+			case depth == 1 && admitted(n, "urn:supplied", "r"):
+				particle = 1
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 1 && !whiteSpaceOnly(n.Data()) {
+				return zero, false
+			}
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, false
+				}
+				if !self.bind(s) {
+					return zero, false
+				}
+				var item FIChoiceI
+				item.I = s
+				v.Choice = append(v.Choice, item)
+			case 1:
+				if len(content) == 0 {
+					content = []byte("a")
+				}
+				s, err := decodeLentItem(content)
+				if err != nil {
+					return zero, false
+				}
+				self.refer(s)
+				var item FIChoiceR
+				item.R = s
+				v.Choice = append(v.Choice, item)
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	return v, true
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -6615,7 +8089,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)
