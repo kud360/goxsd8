@@ -21,10 +21,11 @@ import (
 // with what each one's code names (refs, parallel to decls), the documents it
 // imports from earlier targets (Generate's doc), its fast functions, the names
 // the walk claimed for the raw-content structs, which its fast file's
-// rawElement is formatted with, those it claimed for PrecisionDecimal's group,
-// empty where it claimed none, which its fast file's precisionDecimalOf is
-// formatted with, and the source of its xsd_gen.go and of its fast file, nil
-// when it holds none.
+// rawElement is formatted with, and for MixedChild, "" where it claimed none,
+// which its fast file's decode functions of mixed content store a child in,
+// those it claimed for PrecisionDecimal's group, empty where it claimed none,
+// which its fast file's precisionDecimalOf is formatted with, and the source of
+// its xsd_gen.go and of its fast file, nil when it holds none.
 type unit struct {
 	pkg, base, mod, path string
 	decls                []declaration
@@ -32,6 +33,7 @@ type unit struct {
 	imports              []imported
 	fast                 []fastFunc
 	raw                  rawNames
+	mixedChild           string
 	precision            precisionDecimalNames
 	lax                  laxNames
 	src, fastSrc         []byte
@@ -57,16 +59,16 @@ type imported struct {
 // newUnit returns the unit of the package pkg whose Dir made absolute is base,
 // whose nearest go.mod lies in mod, whose import path is path, whose
 // declarations are decls and whose fast functions are fast, raw the names the
-// walk that gave them claimed for the raw-content structs, precision those it
-// claimed for PrecisionDecimal's group and lax the names laxNamesOf gave
-// beside them, its sources the files Generate writes for it when it imports
-// nothing.
-func newUnit(pkg, base, mod, path string, decls []declaration, fast []fastFunc, raw rawNames, precision precisionDecimalNames, lax laxNames) (*unit, error) {
+// walk that gave them claimed for the raw-content structs, mixedChild the one
+// it claimed for MixedChild, precision those it claimed for PrecisionDecimal's
+// group and lax the names laxNamesOf gave beside them, its sources the files
+// Generate writes for it when it imports nothing.
+func newUnit(pkg, base, mod, path string, decls []declaration, fast []fastFunc, raw rawNames, mixedChild string, precision precisionDecimalNames, lax laxNames) (*unit, error) {
 	refs, err := analyze(decls)
 	if err != nil {
 		return nil, err
 	}
-	u := &unit{pkg: pkg, base: base, mod: mod, path: path, decls: decls, refs: refs, fast: fast, raw: raw, precision: precision, lax: lax}
+	u := &unit{pkg: pkg, base: base, mod: mod, path: path, decls: decls, refs: refs, fast: fast, raw: raw, mixedChild: mixedChild, precision: precision, lax: lax}
 	u.src, u.fastSrc, err = u.render(nil)
 	if err != nil {
 		return nil, err
@@ -388,7 +390,7 @@ func (u *unit) render(units []*unit) (src, fastSrc []byte, err error) {
 			aliases = append(aliases, d.name)
 		}
 	}
-	fastSrc, err = renderFast(u.pkg, u.unwithheld(aliased), declared, aliases, u.raw, u.precision, u.lax)
+	fastSrc, err = renderFast(u.pkg, u.unwithheld(aliased), declared, aliases, u.raw, u.mixedChild, u.precision, u.lax)
 	if err != nil {
 		return nil, nil, err
 	}
