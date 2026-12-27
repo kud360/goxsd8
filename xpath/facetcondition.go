@@ -2,7 +2,6 @@ package xpath
 
 import (
 	"math/big"
-	"strings"
 
 	"github.com/kud360/goxsd8/xsd"
 )
@@ -329,22 +328,19 @@ func ctaReadsAbsentFocus(n ctaNode) bool {
 // exported function here are over.
 type ctaSubject func(atom *xsd.SimpleType) bool
 
-// value reports whether v is `$value`, one atomic value of a type is admits.
+// value reports whether v is `$value`, one atomic value of a type is admits: a
+// type each function called on it here takes, so that no such call is mistyped.
 func (is ctaSubject) value(v ctaValue) bool {
 	bound, isValue := v.(ctaValueVar)
 	return isValue && !bound.listed && is(bound.atom)
 }
-
-// argument reports whether a is `$value`, as value does, of a type the
-// function it is an argument of takes.
-func (is ctaSubject) argument(a ctaAtomicArgument) bool { return !a.mistyped && is.value(a.operand) }
 
 // stringCondition reads x, no ctaNot, as one of [StringFacetConditions]'
 // forms, under negated.
 func (is ctaSubject) stringCondition(x ctaExpr, negated bool) (StringCondition, bool) {
 	if effective, isValue := x.(ctaEffectiveBoolean); isValue {
 		match, isMatch := effective.operand.(ctaMatch)
-		if !isMatch || !is.argument(match.left) || match.right.mistyped {
+		if !isMatch || !is.value(match.left.operand) {
 			return nil, false
 		}
 		operand, constant := ctaStringConstant(match.right.operand)
@@ -355,7 +351,7 @@ func (is ctaSubject) stringCondition(x ctaExpr, negated bool) (StringCondition, 
 	}
 	length, read := ctaIntegerCondition(x, negated, func(v ctaValue) bool {
 		call, isCall := v.(ctaUnaryString)
-		return isCall && call.op == ctaStringLength && is.argument(call.arg)
+		return isCall && call.op == ctaStringLength && is.value(call.arg.operand)
 	})
 	if read {
 		return LengthCondition{length}, true
@@ -369,7 +365,7 @@ func (is ctaSubject) stringCondition(x ctaExpr, negated bool) (StringCondition, 
 		return nil, false
 	}
 	call, isCall := left.(ctaUnaryString)
-	normalized := isCall && call.op == ctaNormalizeSpace && is.argument(call.arg)
+	normalized := isCall && call.op == ctaNormalizeSpace && is.value(call.arg.operand)
 	if !normalized && !is.value(left) {
 		return nil, false
 	}
@@ -381,7 +377,7 @@ func (is ctaSubject) stringCondition(x ctaExpr, negated bool) (StringCondition, 
 func (is ctaSubject) dateCondition(x ctaExpr, negated bool) (DateCondition, bool) {
 	year, read := ctaIntegerCondition(x, negated, func(v ctaValue) bool {
 		call, isCall := v.(ctaYearFromDate)
-		return isCall && is.argument(call.arg)
+		return isCall && is.value(call.arg.operand)
 	})
 	if read {
 		return YearCondition{year}, true
@@ -466,10 +462,10 @@ func ctaStringConstant(v ctaValue) (string, bool) {
 
 // ctaIntegerConstant is the integer v denotes where it is an IntegerLiteral,
 // xpath20.md [71], digits alone: a DecimalLiteral, typed xs:decimal too, holds
-// a point.
+// a point, which SetString refuses.
 func ctaIntegerConstant(v ctaValue) (*big.Int, bool) {
 	literal, isLiteral := v.(ctaLiteral)
-	if !isLiteral || literal.st.Name() != ctaBuiltin("decimal") || strings.Contains(literal.text, ".") {
+	if !isLiteral || literal.st.Name() != ctaBuiltin("decimal") {
 		return nil, false
 	}
 	return new(big.Int).SetString(literal.text, 10)

@@ -658,6 +658,9 @@ func decodeLate(lexical []byte) (Late, error) {
 	if !(at.Cmp(daysBefore[0]) < 0) {
 		return zero, xsderr.New(ruleAssertionsValid, xsderr.Loc{}, "%q fails the assertion whose {test} is %q, but cvc-assertions-valid requires every {test} to evaluate to true", normalized, "$value lt xs:date('2010-01-01')")
 	}
+	if !((&v.Year).Cmp(integerOf("2008")) != 0) {
+		return zero, xsderr.New(ruleAssertionsValid, xsderr.Loc{}, "%q fails the assertion whose {test} is %q, but cvc-assertions-valid requires every {test} to evaluate to true", normalized, "year-from-date($value) ne 2008")
+	}
 	return Late(v), nil
 }
 
