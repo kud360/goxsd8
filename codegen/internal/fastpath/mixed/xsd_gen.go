@@ -4,109 +4,109 @@ package mixed
 
 import "math/big"
 
-// N is generated from element {urn:mixed}n declared at mixed.xsd:22:3.
+// N is generated from element {urn:mixed}n declared at mixed.xsd:26:3.
 type N int32
 
-// Day is generated from element {urn:mixed}day declared at mixed.xsd:23:3.
+// Day is generated from element {urn:mixed}day declared at mixed.xsd:27:3.
 type Day Date
 
-// Any is generated from element {urn:mixed}any declared at mixed.xsd:24:3.
+// Any is generated from element {urn:mixed}any declared at mixed.xsd:28:3.
 type Any AnyType
 
-// G is generated from element {urn:mixed}g declared at mixed.xsd:25:3.
+// G is generated from element {urn:mixed}g declared at mixed.xsd:29:3.
 type G int32
 
-// Gm is generated from element {urn:mixed}gm declared at mixed.xsd:26:3.
+// Gm is generated from element {urn:mixed}gm declared at mixed.xsd:30:3.
 type Gm struct {
 	Text string
 	A    MixedChild[int32]
 	B    *MixedChild[string]
 }
 
-// H is generated from element {urn:mixed}h declared at mixed.xsd:27:3.
+// H is generated from element {urn:mixed}h declared at mixed.xsd:31:3.
 type H struct {
 	Text string
 	A    MixedChild[int32]
 	B    *MixedChild[string]
 }
 
-// M is generated from element {urn:mixed}m declared at mixed.xsd:34:3.
+// M is generated from element {urn:mixed}m declared at mixed.xsd:38:3.
 type M struct {
 	Text string
 	A    MixedChild[int32]
 	B    *MixedChild[string]
 }
 
-// Reps is generated from element {urn:mixed}reps declared at mixed.xsd:35:3.
+// Reps is generated from element {urn:mixed}reps declared at mixed.xsd:39:3.
 type Reps struct {
 	Text string
 	A    []MixedChild[int32]
 	B    *MixedChild[string]
 }
 
-// Both is generated from element {urn:mixed}both declared at mixed.xsd:43:3.
+// Both is generated from element {urn:mixed}both declared at mixed.xsd:47:3.
 type Both struct {
 	Text string
 	A    MixedChild[int32]
 	B    MixedChild[string]
 }
 
-// BothOnce is generated from element {urn:mixed}bothOnce declared at mixed.xsd:51:3.
+// BothOnce is generated from element {urn:mixed}bothOnce declared at mixed.xsd:55:3.
 type BothOnce struct {
 	Text string
 	All  *BothOnceAll
 }
 
-// BothOnceAll is generated from element {urn:mixed}bothOnce declared at mixed.xsd:51:3.
+// BothOnceAll is generated from element {urn:mixed}bothOnce declared at mixed.xsd:55:3.
 type BothOnceAll struct {
 	A MixedChild[int32]
 	B []MixedChild[string]
 }
 
-// Pick is generated from element {urn:mixed}pick declared at mixed.xsd:65:3.
+// Pick is generated from element {urn:mixed}pick declared at mixed.xsd:69:3.
 type Pick struct {
 	Text   string
 	Choice PickChoice
 }
 
-// PickChoice is generated from complex type {urn:mixed}Pick declared at mixed.xsd:59:3.
+// PickChoice is generated from complex type {urn:mixed}Pick declared at mixed.xsd:63:3.
 type PickChoice interface {
 	isPickChoice()
 }
 
-// PickChoiceA is generated from element {urn:mixed}a declared at mixed.xsd:61:7.
+// PickChoiceA is generated from element {urn:mixed}a declared at mixed.xsd:65:7.
 type PickChoiceA struct {
 	A MixedChild[int32]
 }
 
 func (PickChoiceA) isPickChoice() {}
 
-// PickChoiceC is generated from element {urn:mixed}c declared at mixed.xsd:62:7.
+// PickChoiceC is generated from element {urn:mixed}c declared at mixed.xsd:66:7.
 type PickChoiceC struct {
 	C []MixedChild[int32]
 }
 
 func (PickChoiceC) isPickChoice() {}
 
-// Group is generated from element {urn:mixed}group declared at mixed.xsd:66:3.
+// Group is generated from element {urn:mixed}group declared at mixed.xsd:70:3.
 type Group struct {
 	Text   string
 	Choice GroupChoice
 }
 
-// GroupChoice is generated from element {urn:mixed}group declared at mixed.xsd:66:3.
+// GroupChoice is generated from element {urn:mixed}group declared at mixed.xsd:70:3.
 type GroupChoice interface {
 	isGroupChoice()
 }
 
-// GroupChoiceA is generated from element {urn:mixed}a declared at mixed.xsd:69:9.
+// GroupChoiceA is generated from element {urn:mixed}a declared at mixed.xsd:73:9.
 type GroupChoiceA struct {
 	A MixedChild[int32]
 }
 
 func (GroupChoiceA) isGroupChoice() {}
 
-// GroupChoiceSequence is generated from element {urn:mixed}group declared at mixed.xsd:66:3.
+// GroupChoiceSequence is generated from element {urn:mixed}group declared at mixed.xsd:70:3.
 type GroupChoiceSequence struct {
 	B MixedChild[string]
 	C MixedChild[int32]
@@ -114,18 +114,18 @@ type GroupChoiceSequence struct {
 
 func (GroupChoiceSequence) isGroupChoice() {}
 
-// Slotted is generated from element {urn:mixed}slotted declared at mixed.xsd:77:3.
+// Slotted is generated from element {urn:mixed}slotted declared at mixed.xsd:81:3.
 type Slotted struct {
 	Text   string
 	Choice SlottedChoice
 }
 
-// SlottedChoice is generated from element {urn:mixed}slotted declared at mixed.xsd:77:3.
+// SlottedChoice is generated from element {urn:mixed}slotted declared at mixed.xsd:81:3.
 type SlottedChoice interface {
 	isSlottedChoice()
 }
 
-// SlottedChoiceSequence is generated from element {urn:mixed}slotted declared at mixed.xsd:77:3.
+// SlottedChoiceSequence is generated from element {urn:mixed}slotted declared at mixed.xsd:81:3.
 type SlottedChoiceSequence struct {
 	A      MixedChild[int32]
 	Choice SlottedChoiceChoice
@@ -133,151 +133,151 @@ type SlottedChoiceSequence struct {
 
 func (SlottedChoiceSequence) isSlottedChoice() {}
 
-// SlottedChoiceChoice is generated from element {urn:mixed}slotted declared at mixed.xsd:77:3.
+// SlottedChoiceChoice is generated from element {urn:mixed}slotted declared at mixed.xsd:81:3.
 type SlottedChoiceChoice interface {
 	isSlottedChoiceChoice()
 }
 
-// SlottedChoiceChoiceB is generated from element {urn:mixed}b declared at mixed.xsd:83:13.
+// SlottedChoiceChoiceB is generated from element {urn:mixed}b declared at mixed.xsd:87:13.
 type SlottedChoiceChoiceB struct {
 	B MixedChild[string]
 }
 
 func (SlottedChoiceChoiceB) isSlottedChoiceChoice() {}
 
-// SlottedChoiceChoiceC is generated from element {urn:mixed}c declared at mixed.xsd:84:13.
+// SlottedChoiceChoiceC is generated from element {urn:mixed}c declared at mixed.xsd:88:13.
 type SlottedChoiceChoiceC struct {
 	C MixedChild[int32]
 }
 
 func (SlottedChoiceChoiceC) isSlottedChoiceChoice() {}
 
-// SlottedChoiceD is generated from element {urn:mixed}d declared at mixed.xsd:87:9.
+// SlottedChoiceD is generated from element {urn:mixed}d declared at mixed.xsd:91:9.
 type SlottedChoiceD struct {
 	D MixedChild[int32]
 }
 
 func (SlottedChoiceD) isSlottedChoice() {}
 
-// Wild is generated from element {urn:mixed}wild declared at mixed.xsd:91:3.
+// Wild is generated from element {urn:mixed}wild declared at mixed.xsd:95:3.
 type Wild struct {
 	Text   string
 	Choice WildChoice
 }
 
-// WildChoice is generated from element {urn:mixed}wild declared at mixed.xsd:91:3.
+// WildChoice is generated from element {urn:mixed}wild declared at mixed.xsd:95:3.
 type WildChoice interface {
 	isWildChoice()
 }
 
-// WildChoiceA is generated from element {urn:mixed}a declared at mixed.xsd:94:9.
+// WildChoiceA is generated from element {urn:mixed}a declared at mixed.xsd:98:9.
 type WildChoiceA struct {
 	A MixedChild[int32]
 }
 
 func (WildChoiceA) isWildChoice() {}
 
-// WildChoiceAny is generated from element {urn:mixed}wild declared at mixed.xsd:91:3.
+// WildChoiceAny is generated from element {urn:mixed}wild declared at mixed.xsd:95:3.
 type WildChoiceAny struct {
 	Any AnyChild
 }
 
 func (WildChoiceAny) isWildChoice() {}
 
-// Strict is generated from element {urn:mixed}strict declared at mixed.xsd:99:3.
+// Strict is generated from element {urn:mixed}strict declared at mixed.xsd:103:3.
 type Strict struct {
 	Text   string
 	Choice []StrictChoice
 }
 
-// StrictChoice is generated from element {urn:mixed}strict declared at mixed.xsd:99:3.
+// StrictChoice is generated from element {urn:mixed}strict declared at mixed.xsd:103:3.
 type StrictChoice interface {
 	isStrictChoice()
 }
 
-// StrictChoiceA is generated from element {urn:mixed}a declared at mixed.xsd:102:9.
+// StrictChoiceA is generated from element {urn:mixed}a declared at mixed.xsd:106:9.
 type StrictChoiceA struct {
 	A MixedChild[int32]
 }
 
 func (StrictChoiceA) isStrictChoice() {}
 
-// StrictChoiceAny is generated from element {urn:mixed}strict declared at mixed.xsd:99:3.
+// StrictChoiceAny is generated from element {urn:mixed}strict declared at mixed.xsd:103:3.
 type StrictChoiceAny struct {
 	Any AnyChild
 }
 
 func (StrictChoiceAny) isStrictChoice() {}
 
-// Slot is generated from element {urn:mixed}slot declared at mixed.xsd:107:3.
+// Slot is generated from element {urn:mixed}slot declared at mixed.xsd:111:3.
 type Slot struct {
 	Text   string
 	A      MixedChild[int32]
 	Choice SlotChoice
 }
 
-// SlotChoice is generated from element {urn:mixed}slot declared at mixed.xsd:107:3.
+// SlotChoice is generated from element {urn:mixed}slot declared at mixed.xsd:111:3.
 type SlotChoice interface {
 	isSlotChoice()
 }
 
-// SlotChoiceB is generated from element {urn:mixed}b declared at mixed.xsd:112:11.
+// SlotChoiceB is generated from element {urn:mixed}b declared at mixed.xsd:116:11.
 type SlotChoiceB struct {
 	B MixedChild[string]
 }
 
 func (SlotChoiceB) isSlotChoice() {}
 
-// SlotChoiceC is generated from element {urn:mixed}c declared at mixed.xsd:113:11.
+// SlotChoiceC is generated from element {urn:mixed}c declared at mixed.xsd:117:11.
 type SlotChoiceC struct {
 	C []MixedChild[int32]
 }
 
 func (SlotChoiceC) isSlotChoice() {}
 
-// Held is generated from element {urn:mixed}held declared at mixed.xsd:124:3.
+// Held is generated from element {urn:mixed}held declared at mixed.xsd:128:3.
 type Held struct {
 	Text     string
 	Sequence []HeldSequence
 }
 
-// HeldSequence is generated from complex type {urn:mixed}Held declared at mixed.xsd:118:3.
+// HeldSequence is generated from complex type {urn:mixed}Held declared at mixed.xsd:122:3.
 type HeldSequence struct {
 	A MixedChild[int32]
 	B MixedChild[string]
 }
 
-// HeldOnce is generated from element {urn:mixed}heldOnce declared at mixed.xsd:125:3.
+// HeldOnce is generated from element {urn:mixed}heldOnce declared at mixed.xsd:129:3.
 type HeldOnce struct {
 	Text     string
 	Sequence *HeldOnceSequence
 }
 
-// HeldOnceSequence is generated from element {urn:mixed}heldOnce declared at mixed.xsd:125:3.
+// HeldOnceSequence is generated from element {urn:mixed}heldOnce declared at mixed.xsd:129:3.
 type HeldOnceSequence struct {
 	A MixedChild[int32]
 	B MixedChild[string]
 }
 
-// HeldChoice is generated from element {urn:mixed}heldChoice declared at mixed.xsd:142:3.
+// HeldChoice is generated from element {urn:mixed}heldChoice declared at mixed.xsd:146:3.
 type HeldChoice struct {
 	Text   string
 	Choice []HeldChoiceChoice
 }
 
-// HeldChoiceChoice is generated from complex type {urn:mixed}HeldChoice declared at mixed.xsd:133:3.
+// HeldChoiceChoice is generated from complex type {urn:mixed}HeldChoice declared at mixed.xsd:137:3.
 type HeldChoiceChoice interface {
 	isHeldChoiceChoice()
 }
 
-// HeldChoiceChoiceA is generated from element {urn:mixed}a declared at mixed.xsd:135:7.
+// HeldChoiceChoiceA is generated from element {urn:mixed}a declared at mixed.xsd:139:7.
 type HeldChoiceChoiceA struct {
 	A MixedChild[int32]
 }
 
 func (HeldChoiceChoiceA) isHeldChoiceChoice() {}
 
-// HeldChoiceChoiceSequence is generated from complex type {urn:mixed}HeldChoice declared at mixed.xsd:133:3.
+// HeldChoiceChoiceSequence is generated from complex type {urn:mixed}HeldChoice declared at mixed.xsd:137:3.
 type HeldChoiceChoiceSequence struct {
 	B MixedChild[string]
 	C *MixedChild[int32]
@@ -285,68 +285,68 @@ type HeldChoiceChoiceSequence struct {
 
 func (HeldChoiceChoiceSequence) isHeldChoiceChoice() {}
 
-// Flat is generated from element {urn:mixed}flat declared at mixed.xsd:148:3.
+// Flat is generated from element {urn:mixed}flat declared at mixed.xsd:152:3.
 type Flat struct {
 	Text     string
 	Sequence []FlatSequence
 }
 
-// FlatSequence is generated from complex type {urn:mixed}Flat declared at mixed.xsd:143:3.
+// FlatSequence is generated from complex type {urn:mixed}Flat declared at mixed.xsd:147:3.
 type FlatSequence interface {
 	isFlatSequence()
 }
 
-// FlatSequenceA is generated from element {urn:mixed}a declared at mixed.xsd:145:7.
+// FlatSequenceA is generated from element {urn:mixed}a declared at mixed.xsd:149:7.
 type FlatSequenceA struct {
 	A MixedChild[int32]
 }
 
 func (FlatSequenceA) isFlatSequence() {}
 
-// FlatChoice is generated from element {urn:mixed}flatChoice declared at mixed.xsd:149:3.
+// FlatChoice is generated from element {urn:mixed}flatChoice declared at mixed.xsd:153:3.
 type FlatChoice struct {
 	Text   string
 	Choice []FlatChoiceChoice
 }
 
-// FlatChoiceChoice is generated from element {urn:mixed}flatChoice declared at mixed.xsd:149:3.
+// FlatChoiceChoice is generated from element {urn:mixed}flatChoice declared at mixed.xsd:153:3.
 type FlatChoiceChoice interface {
 	isFlatChoiceChoice()
 }
 
-// FlatChoiceChoiceA is generated from element {urn:mixed}a declared at mixed.xsd:152:9.
+// FlatChoiceChoiceA is generated from element {urn:mixed}a declared at mixed.xsd:156:9.
 type FlatChoiceChoiceA struct {
 	A MixedChild[int32]
 }
 
 func (FlatChoiceChoiceA) isFlatChoiceChoice() {}
 
-// FlatChoiceChoiceB is generated from element {urn:mixed}b declared at mixed.xsd:153:9.
+// FlatChoiceChoiceB is generated from element {urn:mixed}b declared at mixed.xsd:157:9.
 type FlatChoiceChoiceB struct {
 	B MixedChild[string]
 }
 
 func (FlatChoiceChoiceB) isFlatChoiceChoice() {}
 
-// Ns is generated from element {urn:mixed}ns declared at mixed.xsd:157:3.
+// Ns is generated from element {urn:mixed}ns declared at mixed.xsd:161:3.
 type Ns struct {
 	N M2
 }
 
-// M2 is generated from complex type {urn:mixed}M declared at mixed.xsd:28:3.
+// M2 is generated from complex type {urn:mixed}M declared at mixed.xsd:32:3.
 type M2 struct {
 	Text string
 	A    MixedChild[int32]
 	B    *MixedChild[string]
 }
 
-// Nsm is generated from element {urn:mixed}nsm declared at mixed.xsd:164:3.
+// Nsm is generated from element {urn:mixed}nsm declared at mixed.xsd:168:3.
 type Nsm struct {
 	Text string
 	N    []MixedChild[M2]
 }
 
-// Nests is generated from element {urn:mixed}nests declared at mixed.xsd:171:3.
+// Nests is generated from element {urn:mixed}nests declared at mixed.xsd:175:3.
 type Nests struct {
 	P *Pick2
 	H *Held2
@@ -354,42 +354,42 @@ type Nests struct {
 	F *Flat2
 }
 
-// Pick2 is generated from complex type {urn:mixed}Pick declared at mixed.xsd:59:3.
+// Pick2 is generated from complex type {urn:mixed}Pick declared at mixed.xsd:63:3.
 type Pick2 struct {
 	Text   string
 	Choice PickChoice
 }
 
-// Held2 is generated from complex type {urn:mixed}Held declared at mixed.xsd:118:3.
+// Held2 is generated from complex type {urn:mixed}Held declared at mixed.xsd:122:3.
 type Held2 struct {
 	Text     string
 	Sequence []HeldSequence
 }
 
-// HeldChoice2 is generated from complex type {urn:mixed}HeldChoice declared at mixed.xsd:133:3.
+// HeldChoice2 is generated from complex type {urn:mixed}HeldChoice declared at mixed.xsd:137:3.
 type HeldChoice2 struct {
 	Text   string
 	Choice []HeldChoiceChoice
 }
 
-// Flat2 is generated from complex type {urn:mixed}Flat declared at mixed.xsd:143:3.
+// Flat2 is generated from complex type {urn:mixed}Flat declared at mixed.xsd:147:3.
 type Flat2 struct {
 	Text     string
 	Sequence []FlatSequence
 }
 
-// Deep is generated from element {urn:mixed}deep declared at mixed.xsd:181:3.
+// Deep is generated from element {urn:mixed}deep declared at mixed.xsd:185:3.
 type Deep struct {
 	Text string
 	V    MixedChild[DeepV]
 }
 
-// DeepV is generated from element {urn:mixed}v declared at mixed.xsd:184:9.
+// DeepV is generated from element {urn:mixed}v declared at mixed.xsd:188:9.
 type DeepV struct {
 	N M2
 }
 
-// Nil is generated from element {urn:mixed}nil declared at mixed.xsd:194:3.
+// Nil is generated from element {urn:mixed}nil declared at mixed.xsd:198:3.
 type Nil struct {
 	Text string
 	A    MixedChild[int32]
@@ -397,92 +397,92 @@ type Nil struct {
 	K    *int32
 }
 
-// NilHolds is generated from element {urn:mixed}nilHolds declared at mixed.xsd:203:3.
+// NilHolds is generated from element {urn:mixed}nilHolds declared at mixed.xsd:207:3.
 type NilHolds struct {
 	Text string
 	I    *MixedChild[Nillable[int32, struct{}]]
 	N    []MixedChild[Nillable[M2, struct{}]]
 }
 
-// Ids is generated from element {urn:mixed}ids declared at mixed.xsd:211:3.
+// Ids is generated from element {urn:mixed}ids declared at mixed.xsd:215:3.
 type Ids struct {
 	Text string
 	I    *MixedChild[string]
 	R    *MixedChild[string]
 }
 
-// Free is generated from element {urn:mixed}free declared at mixed.xsd:225:3.
+// Free is generated from element {urn:mixed}free declared at mixed.xsd:229:3.
 type Free struct {
 	Text        string
 	A           MixedChild[int32]
 	OpenContent []AnyChild
 }
 
-// End is generated from element {urn:mixed}end declared at mixed.xsd:232:3.
+// End is generated from element {urn:mixed}end declared at mixed.xsd:236:3.
 type End struct {
 	Text        string
 	A           []MixedChild[int32]
 	OpenContent []AnyChild
 }
 
-// OpenNest is generated from element {urn:mixed}openNest declared at mixed.xsd:233:3.
+// OpenNest is generated from element {urn:mixed}openNest declared at mixed.xsd:237:3.
 type OpenNest struct {
 	F *Free2
 	E *End2
 }
 
-// Free2 is generated from complex type {urn:mixed}Free declared at mixed.xsd:219:3.
+// Free2 is generated from complex type {urn:mixed}Free declared at mixed.xsd:223:3.
 type Free2 struct {
 	Text        string
 	A           MixedChild[int32]
 	OpenContent []AnyChild
 }
 
-// End2 is generated from complex type {urn:mixed}End declared at mixed.xsd:226:3.
+// End2 is generated from complex type {urn:mixed}End declared at mixed.xsd:230:3.
 type End2 struct {
 	Text        string
 	A           []MixedChild[int32]
 	OpenContent []AnyChild
 }
 
-// Uniq is generated from element {urn:mixed}uniq declared at mixed.xsd:241:3.
+// Uniq is generated from element {urn:mixed}uniq declared at mixed.xsd:245:3.
 type Uniq struct {
 	Text string
 	A    []MixedChild[int32]
 }
 
-// UniqNil is generated from element {urn:mixed}uniqNil declared at mixed.xsd:249:3.
+// UniqNil is generated from element {urn:mixed}uniqNil declared at mixed.xsd:253:3.
 type UniqNil struct {
 	Text string
 	N    *MixedChild[Nillable[UniqNilN, struct{}]]
 }
 
-// UniqNilN is generated from element {urn:mixed}n declared at mixed.xsd:252:9.
+// UniqNilN is generated from element {urn:mixed}n declared at mixed.xsd:256:9.
 type UniqNilN struct {
 	Text string
 	A    []MixedChild[int32]
 }
 
-// UniqHeld is generated from element {urn:mixed}uniqHeld declared at mixed.xsd:263:3.
+// UniqHeld is generated from element {urn:mixed}uniqHeld declared at mixed.xsd:267:3.
 type UniqHeld struct {
 	Text     string
 	Sequence []UniqHeldSequence
 }
 
-// UniqHeldSequence is generated from element {urn:mixed}uniqHeld declared at mixed.xsd:263:3.
+// UniqHeldSequence is generated from element {urn:mixed}uniqHeld declared at mixed.xsd:267:3.
 type UniqHeldSequence struct {
 	A MixedChild[int32]
 	B MixedChild[string]
 }
 
-// Keyed is generated from element {urn:mixed}keyed declared at mixed.xsd:272:3.
+// Keyed is generated from element {urn:mixed}keyed declared at mixed.xsd:276:3.
 type Keyed struct {
 	Text string
 	N    []MixedChild[M2]
 	R    []MixedChild[Nillable[int32, struct{}]]
 }
 
-// Kinds is generated from element {urn:mixed}kinds declared at mixed.xsd:282:3.
+// Kinds is generated from element {urn:mixed}kinds declared at mixed.xsd:286:3.
 type Kinds struct {
 	Text  string
 	Text2 *MixedChild[int32]
@@ -499,51 +499,51 @@ type Kinds struct {
 	V     *MixedChild[KindsV]
 }
 
-// HSubstitutionGroup is generated from the substitution group of element {urn:mixed}h declared at mixed.xsd:27:3.
+// HSubstitutionGroup is generated from the substitution group of element {urn:mixed}h declared at mixed.xsd:31:3.
 type HSubstitutionGroup interface {
 	isHSubstitutionGroup()
 }
 
-// HSubstitutionGroupGm is generated from element {urn:mixed}gm declared at mixed.xsd:26:3.
+// HSubstitutionGroupGm is generated from element {urn:mixed}gm declared at mixed.xsd:30:3.
 type HSubstitutionGroupGm struct {
 	Gm Gm
 }
 
 func (HSubstitutionGroupGm) isHSubstitutionGroup() {}
 
-// HSubstitutionGroupH is generated from element {urn:mixed}h declared at mixed.xsd:27:3.
+// HSubstitutionGroupH is generated from element {urn:mixed}h declared at mixed.xsd:31:3.
 type HSubstitutionGroupH struct {
 	H H
 }
 
 func (HSubstitutionGroupH) isHSubstitutionGroup() {}
 
-// S is generated from element {urn:mixed}s declared at mixed.xsd:295:9.
+// S is generated from element {urn:mixed}s declared at mixed.xsd:299:9.
 type S interface {
 	isS()
 }
 
-// SA is generated from element {urn:mixed}a declared at mixed.xsd:298:15.
+// SA is generated from element {urn:mixed}a declared at mixed.xsd:302:15.
 type SA struct {
 	A int32
 }
 
 func (SA) isS() {}
 
-// SB is generated from element {urn:mixed}b declared at mixed.xsd:299:15.
+// SB is generated from element {urn:mixed}b declared at mixed.xsd:303:15.
 type SB struct {
 	B string
 }
 
 func (SB) isS() {}
 
-// KindsV is generated from element {urn:mixed}v declared at mixed.xsd:305:9.
+// KindsV is generated from element {urn:mixed}v declared at mixed.xsd:309:9.
 type KindsV struct {
 	Value int32
 	K     *int32
 }
 
-// Attrs is generated from element {urn:mixed}attrs declared at mixed.xsd:315:3.
+// Attrs is generated from element {urn:mixed}attrs declared at mixed.xsd:319:3.
 type Attrs struct {
 	Text         string
 	A            *MixedChild[int32]
@@ -551,50 +551,165 @@ type Attrs struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Void is generated from element {urn:mixed}void declared at mixed.xsd:335:3.
+// Void is generated from element {urn:mixed}void declared at mixed.xsd:339:3.
 type Void struct {
 	Text string
 	Gone *MixedChild[GoneSubstitutionGroup]
 }
 
-// GoneSubstitutionGroup is generated from the substitution group of element {urn:mixed}gone declared at mixed.xsd:329:3.
+// GoneSubstitutionGroup is generated from the substitution group of element {urn:mixed}gone declared at mixed.xsd:333:3.
 type GoneSubstitutionGroup interface {
 	isGoneSubstitutionGroup()
 }
 
-// None is generated from element {urn:mixed}none declared at mixed.xsd:336:3.
+// None is generated from element {urn:mixed}none declared at mixed.xsd:340:3.
 type None struct {
 	V Void2
 }
 
-// Void2 is generated from complex type {urn:mixed}Void declared at mixed.xsd:330:3.
+// Void2 is generated from complex type {urn:mixed}Void declared at mixed.xsd:334:3.
 type Void2 struct {
 	Text string
 	Gone *MixedChild[GoneSubstitutionGroup]
 }
 
-// K is generated from element {urn:mixed}k declared at mixed.xsd:343:3.
+// K is generated from element {urn:mixed}k declared at mixed.xsd:347:3.
 type K struct {
 	Text string
 	A    *MixedChild[int32]
 }
 
-// NilK is generated from element {urn:mixed}nilK declared at mixed.xsd:344:3.
+// NilK is generated from element {urn:mixed}nilK declared at mixed.xsd:348:3.
 type NilK struct {
 	Text string
 	A    *MixedChild[int32]
 }
 
-// KNest is generated from element {urn:mixed}kNest declared at mixed.xsd:345:3.
+// KNest is generated from element {urn:mixed}kNest declared at mixed.xsd:349:3.
 type KNest struct {
 	K *K2
 	L Nillable[K2, struct{}]
 }
 
-// K2 is generated from complex type {urn:mixed}K declared at mixed.xsd:324:3.
+// K2 is generated from complex type {urn:mixed}K declared at mixed.xsd:328:3.
 type K2 struct {
 	Text string
 	A    *MixedChild[int32]
+}
+
+// Nums is generated from element {urn:mixed}nums declared at mixed.xsd:360:3.
+type Nums []int32
+
+// Days is generated from element {urn:mixed}days declared at mixed.xsd:361:3.
+type Days []Date
+
+// MoreDays is generated from element {urn:mixed}moreDays declared at mixed.xsd:362:3.
+type MoreDays []Date
+
+// Feasts is generated from element {urn:mixed}feasts declared at mixed.xsd:363:3.
+type Feasts []Date
+
+// Lists is generated from element {urn:mixed}lists declared at mixed.xsd:364:3.
+type Lists struct {
+	Text   string
+	A      MixedChild[[]int32]
+	B      *MixedChild[[]Date]
+	C      []MixedChild[[]Date]
+	Nums   *MixedChild[Nums]
+	Feasts *MixedChild[Feasts]
+	Days   []MixedChild[DaysSubstitutionGroup]
+	L      *MixedChild[Nillable[[]Date, struct{}]]
+	S      *MixedChild[[]Date]
+	K      *[]Date
+}
+
+// DaysSubstitutionGroup is generated from the substitution group of element {urn:mixed}days declared at mixed.xsd:361:3.
+type DaysSubstitutionGroup interface {
+	isDaysSubstitutionGroup()
+}
+
+// DaysSubstitutionGroupDays is generated from element {urn:mixed}days declared at mixed.xsd:361:3.
+type DaysSubstitutionGroupDays struct {
+	Days Days
+}
+
+func (DaysSubstitutionGroupDays) isDaysSubstitutionGroup() {}
+
+// DaysSubstitutionGroupMoreDays is generated from element {urn:mixed}moreDays declared at mixed.xsd:362:3.
+type DaysSubstitutionGroupMoreDays struct {
+	MoreDays MoreDays
+}
+
+func (DaysSubstitutionGroupMoreDays) isDaysSubstitutionGroup() {}
+
+// ListPicks is generated from element {urn:mixed}listPicks declared at mixed.xsd:379:3.
+type ListPicks struct {
+	Text   string
+	Choice []ListPicksChoice
+}
+
+// ListPicksChoice is generated from element {urn:mixed}listPicks declared at mixed.xsd:379:3.
+type ListPicksChoice interface {
+	isListPicksChoice()
+}
+
+// ListPicksChoiceA is generated from element {urn:mixed}a declared at mixed.xsd:382:9.
+type ListPicksChoiceA struct {
+	A MixedChild[[]Date]
+}
+
+func (ListPicksChoiceA) isListPicksChoice() {}
+
+// ListPicksChoiceSequence is generated from element {urn:mixed}listPicks declared at mixed.xsd:379:3.
+type ListPicksChoiceSequence struct {
+	B      MixedChild[[]int32]
+	Choice ListPicksChoiceChoice
+}
+
+func (ListPicksChoiceSequence) isListPicksChoice() {}
+
+// ListPicksChoiceChoice is generated from element {urn:mixed}listPicks declared at mixed.xsd:379:3.
+type ListPicksChoiceChoice interface {
+	isListPicksChoiceChoice()
+}
+
+// ListPicksChoiceChoiceC is generated from element {urn:mixed}c declared at mixed.xsd:386:13.
+type ListPicksChoiceChoiceC struct {
+	C MixedChild[[]Date]
+}
+
+func (ListPicksChoiceChoiceC) isListPicksChoiceChoice() {}
+
+// ListPicksChoiceChoiceD is generated from element {urn:mixed}d declared at mixed.xsd:387:13.
+type ListPicksChoiceChoiceD struct {
+	D []MixedChild[[]Date]
+}
+
+func (ListPicksChoiceChoiceD) isListPicksChoiceChoice() {}
+
+// ListHeld is generated from element {urn:mixed}listHeld declared at mixed.xsd:399:3.
+type ListHeld struct {
+	Text string
+	N    MixedChild[ListHeld2]
+}
+
+// ListHeld2 is generated from complex type {urn:mixed}ListHeld declared at mixed.xsd:393:3.
+type ListHeld2 struct {
+	Text     string
+	Sequence []ListHeldSequence
+}
+
+// ListHeldSequence is generated from complex type {urn:mixed}ListHeld declared at mixed.xsd:393:3.
+type ListHeldSequence struct {
+	A MixedChild[[]Date]
+	B *MixedChild[[]int32]
+}
+
+// ListIds is generated from element {urn:mixed}listIds declared at mixed.xsd:406:3.
+type ListIds struct {
+	Text string
+	I    *MixedChild[[]string]
+	R    *MixedChild[[]string]
 }
 
 // Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
@@ -665,13 +780,13 @@ type Content[T, A any] struct {
 
 func (Content[T, A]) isNillable(T, A) {}
 
-// NilAttributes is generated from element {urn:mixed}nil declared at mixed.xsd:194:3.
+// NilAttributes is generated from element {urn:mixed}nil declared at mixed.xsd:198:3.
 // It holds the attribute fields of Nil, which a nilled element keeps.
 type NilAttributes struct {
 	K *int32
 }
 
-// UUnion is generated from simple type (anonymous) declared at mixed.xsd:291:11.
+// UUnion is generated from simple type (anonymous) declared at mixed.xsd:295:11.
 type UUnion interface {
 	isUUnion()
 }

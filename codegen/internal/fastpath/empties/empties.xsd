@@ -34,6 +34,11 @@
       <xs:list itemType="xs:int"/>
     </xs:simpleType>
   </xs:attribute>
+  <xs:attribute name="fints" fixed="1 2">
+    <xs:simpleType>
+      <xs:list itemType="xs:int"/>
+    </xs:simpleType>
+  </xs:attribute>
   <xs:attribute name="either">
     <xs:simpleType>
       <xs:union memberTypes="xs:int xs:boolean"/>

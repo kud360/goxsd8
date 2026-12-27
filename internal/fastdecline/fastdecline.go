@@ -57,18 +57,17 @@ const (
 	UniqueFieldXSI
 	UniqueFieldWildcard
 	ConstraintScoped
+	ConstraintFixedList
 	ConstraintFixedUnion
 	ConstraintFixedAnyType
 	ConstraintFixedMixed
 	AtomicUnion
-	AtomicList
 	AtomicUnmappedChain
 	AtomicNoEmitter
 	AtomicNotAtomic
 	ListWhiteSpace
 	ListStampEnumeration
 	ListFacet
-	ConstraintFixedList
 	UnionNoMember
 	UnionMemberFacets
 	UnionListMember
@@ -146,6 +145,7 @@ const (
 	UseXSI
 	UseConstraintScoped
 	UseFixedUnion
+	UseFixedList
 	UseFixedTwice
 	UnionUseID
 	UnionUseIDREF
@@ -265,18 +265,17 @@ var labels = [...]string{
 	UniqueFieldXSI:               "fieldNode: a field that can select an attribute in the XML Schema Instance namespace",
 	UniqueFieldWildcard:          "fieldNode: a field that can select an attribute of an element with an {attribute wildcard}",
 	ConstraintScoped:             "whenEmptyOf: a {value constraint} over xs:QName or xs:NOTATION, or a list of either",
+	ConstraintFixedList:          "listWhenEmpty: a fixed {value constraint} over a list",
 	ConstraintFixedUnion:         "unionWhenEmpty: a fixed {value constraint} over a union",
 	ConstraintFixedAnyType:       "anyTypeConstraint: a fixed {value constraint} over xs:anyType itself",
 	ConstraintFixedMixed:         "mixedConstraint: a fixed {value constraint} over mixed content",
 	AtomicUnion:                  "atomicLeaf: a simple type of {variety} union",
-	AtomicList:                   "atomicLeaf: a simple type of {variety} list",
 	AtomicUnmappedChain:          "atomicLeaf: an atomic chain value.GoverningMapping maps no type of",
 	AtomicNoEmitter:              "atomicLeaf: a governing mapping with no Emitter",
 	AtomicNotAtomic:              "atomicLeaf: goshape.AtomicType gives no atomic",
-	ListWhiteSpace:               "listRootOf: a whiteSpace facet other than collapse",
-	ListStampEnumeration:         "listRootOf: an enumeration facet over stamp stages",
-	ListFacet:                    "listRootOf: a facet of another kind",
-	ConstraintFixedList:          "listRootOf: a fixed {value constraint} over a list",
+	ListWhiteSpace:               "listLeafOf: a whiteSpace facet other than collapse",
+	ListStampEnumeration:         "listLeafOf: an enumeration facet over stamp stages",
+	ListFacet:                    "listLeafOf: a facet of another kind",
 	UnionNoMember:                "unionLeafOf: a union of no basic member",
 	UnionMemberFacets:            "unionLeafOf: a member union with a facet of its own",
 	UnionListMember:              "unionLeafOf: a basic member of {variety} list",
@@ -354,6 +353,7 @@ var labels = [...]string{
 	UseXSI:                       "attributeUsesOf: an attribute use in the XML Schema Instance namespace",
 	UseConstraintScoped:          "constrainedMapping: an attribute use with a {value constraint} over xs:QName or xs:NOTATION",
 	UseFixedUnion:                "constrainedMapping: an attribute use of a union with a fixed {value constraint}",
+	UseFixedList:                 "constrainedMapping: an attribute use of a list with a fixed {value constraint}",
 	UseFixedTwice:                "constrainedMapping: an attribute use fixed to a {lexical form} other than its fixed declaration's",
 	UnionUseID:                   "useMappingOf: an attribute use of a union of a basic member of role xs:ID",
 	UnionUseIDREF:                "useMappingOf: an attribute use of a union of a basic member of role xs:IDREF",

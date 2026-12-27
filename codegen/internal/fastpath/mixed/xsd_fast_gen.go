@@ -17,7 +17,7 @@ import (
 	"unicode/utf8"
 )
 
-// DecodeN is generated from element {urn:mixed}n declared at mixed.xsd:22:3.
+// DecodeN is generated from element {urn:mixed}n declared at mixed.xsd:26:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -35,7 +35,7 @@ func DecodeN(data []byte) (N, error) {
 	return v, nil
 }
 
-// decodeN is generated from element {urn:mixed}n declared at mixed.xsd:22:3.
+// decodeN is generated from element {urn:mixed}n declared at mixed.xsd:26:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a N, returning the mapping's rejection, then
 // compares it with the bounds of its type's {facets}.
@@ -60,7 +60,7 @@ func decodeN(lexical []byte) (N, error) {
 	return N(v), err
 }
 
-// AppendN is generated from element {urn:mixed}n declared at mixed.xsd:22:3.
+// AppendN is generated from element {urn:mixed}n declared at mixed.xsd:26:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -76,7 +76,7 @@ func AppendN(dst []byte, v N) ([]byte, error) {
 	return append(out, "</n>"...), nil
 }
 
-// DecodeDay is generated from element {urn:mixed}day declared at mixed.xsd:23:3.
+// DecodeDay is generated from element {urn:mixed}day declared at mixed.xsd:27:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -94,7 +94,7 @@ func DecodeDay(data []byte) (Day, error) {
 	return v, nil
 }
 
-// decodeDay is generated from element {urn:mixed}day declared at mixed.xsd:23:3.
+// decodeDay is generated from element {urn:mixed}day declared at mixed.xsd:27:3.
 // It collapses the whiteSpace of a lexical of xs:date, then maps it to a Day.
 func decodeDay(lexical []byte) (Day, error) {
 	normalized := collapseWhiteSpace(lexical)
@@ -102,7 +102,7 @@ func decodeDay(lexical []byte) (Day, error) {
 	return Day(v), err
 }
 
-// DecodeAny is generated from element {urn:mixed}any declared at mixed.xsd:24:3.
+// DecodeAny is generated from element {urn:mixed}any declared at mixed.xsd:28:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -132,7 +132,7 @@ func DecodeAny(data []byte) (Any, error) {
 	}
 }
 
-// DecodeG is generated from element {urn:mixed}g declared at mixed.xsd:25:3.
+// DecodeG is generated from element {urn:mixed}g declared at mixed.xsd:29:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -150,7 +150,7 @@ func DecodeG(data []byte) (G, error) {
 	return v, nil
 }
 
-// decodeG is generated from element {urn:mixed}g declared at mixed.xsd:25:3.
+// decodeG is generated from element {urn:mixed}g declared at mixed.xsd:29:3.
 // It collapses the whiteSpace of a lexical of xs:int, matches it against
 // xs:integer's pattern, maps it to a G, returning the mapping's rejection, then
 // compares it with the bounds of its type's {facets}.
@@ -175,7 +175,7 @@ func decodeG(lexical []byte) (G, error) {
 	return G(v), err
 }
 
-// AppendG is generated from element {urn:mixed}g declared at mixed.xsd:25:3.
+// AppendG is generated from element {urn:mixed}g declared at mixed.xsd:29:3.
 // It appends a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -191,7 +191,7 @@ func AppendG(dst []byte, v G) ([]byte, error) {
 	return append(out, "</g>"...), nil
 }
 
-// DecodeGm is generated from element {urn:mixed}gm declared at mixed.xsd:26:3.
+// DecodeGm is generated from element {urn:mixed}gm declared at mixed.xsd:30:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -274,7 +274,7 @@ func DecodeGm(data []byte) (Gm, error) {
 	return v, nil
 }
 
-// DecodeH is generated from element {urn:mixed}h declared at mixed.xsd:27:3.
+// DecodeH is generated from element {urn:mixed}h declared at mixed.xsd:31:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -357,7 +357,7 @@ func DecodeH(data []byte) (H, error) {
 	return v, nil
 }
 
-// DecodeM is generated from element {urn:mixed}m declared at mixed.xsd:34:3.
+// DecodeM is generated from element {urn:mixed}m declared at mixed.xsd:38:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -440,7 +440,7 @@ func DecodeM(data []byte) (M, error) {
 	return v, nil
 }
 
-// DecodeReps is generated from element {urn:mixed}reps declared at mixed.xsd:35:3.
+// DecodeReps is generated from element {urn:mixed}reps declared at mixed.xsd:39:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -523,7 +523,7 @@ func DecodeReps(data []byte) (Reps, error) {
 	return v, nil
 }
 
-// DecodeBoth is generated from element {urn:mixed}both declared at mixed.xsd:43:3.
+// DecodeBoth is generated from element {urn:mixed}both declared at mixed.xsd:47:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -610,7 +610,7 @@ func DecodeBoth(data []byte) (Both, error) {
 	return v, nil
 }
 
-// DecodeBothOnce is generated from element {urn:mixed}bothOnce declared at mixed.xsd:51:3.
+// DecodeBothOnce is generated from element {urn:mixed}bothOnce declared at mixed.xsd:55:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -702,7 +702,7 @@ func DecodeBothOnce(data []byte) (BothOnce, error) {
 	return v, nil
 }
 
-// DecodePick is generated from element {urn:mixed}pick declared at mixed.xsd:65:3.
+// DecodePick is generated from element {urn:mixed}pick declared at mixed.xsd:69:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -794,7 +794,7 @@ func DecodePick(data []byte) (Pick, error) {
 	return v, nil
 }
 
-// DecodeGroup is generated from element {urn:mixed}group declared at mixed.xsd:66:3.
+// DecodeGroup is generated from element {urn:mixed}group declared at mixed.xsd:70:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -901,7 +901,7 @@ func DecodeGroup(data []byte) (Group, error) {
 	return v, nil
 }
 
-// DecodeSlotted is generated from element {urn:mixed}slotted declared at mixed.xsd:77:3.
+// DecodeSlotted is generated from element {urn:mixed}slotted declared at mixed.xsd:81:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1027,7 +1027,7 @@ func DecodeSlotted(data []byte) (Slotted, error) {
 	return v, nil
 }
 
-// DecodeWild is generated from element {urn:mixed}wild declared at mixed.xsd:91:3.
+// DecodeWild is generated from element {urn:mixed}wild declared at mixed.xsd:95:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1065,7 +1065,7 @@ func DecodeWild(data []byte) (Wild, error) {
 				v.Text = text
 			case depth == 1 && particle == -1 && admitted(n, "urn:mixed", "a"):
 				particle = 0
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "any"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}, {"urn:mixed", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:mixed"}, n.Name().Space())):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "any"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:mixed"}, n.Name().Space())):
 				particle = 1
 				s, ok := decodeWildAny(r, n)
 				if !ok {
@@ -1119,7 +1119,67 @@ func DecodeWild(data []byte) (Wild, error) {
 	return v, nil
 }
 
-// DecodeStrict is generated from element {urn:mixed}strict declared at mixed.xsd:99:3.
+// decodeNums is generated from element {urn:mixed}nums declared at mixed.xsd:360:3.
+// It splits a lexical of {urn:mixed}Ints into its items at each run of white
+// space, then maps each to an element of a Nums.
+func decodeNums(lexical []byte) (Nums, error) {
+	v := make(Nums, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeGmA(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// decodeDays is generated from element {urn:mixed}days declared at mixed.xsd:361:3.
+// It splits a lexical of {urn:mixed}Dates into its items at each run of white
+// space, then maps each to an element of a Days.
+func decodeDays(lexical []byte) (Days, error) {
+	v := make(Days, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeDaysItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// decodeMoreDays is generated from element {urn:mixed}moreDays declared at mixed.xsd:362:3.
+// It splits a lexical of {urn:mixed}Dates into its items at each run of white
+// space, then maps each to an element of a MoreDays.
+func decodeMoreDays(lexical []byte) (MoreDays, error) {
+	v := make(MoreDays, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeDaysItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// decodeFeasts is generated from element {urn:mixed}feasts declared at mixed.xsd:363:3.
+// It splits a lexical of {urn:mixed}Dates into its items at each run of white
+// space, then maps each to an element of a Feasts.
+func decodeFeasts(lexical []byte) (Feasts, error) {
+	v := make(Feasts, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeDaysItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// DecodeStrict is generated from element {urn:mixed}strict declared at mixed.xsd:103:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1163,7 +1223,7 @@ func DecodeStrict(data []byte) (Strict, error) {
 					v.Choice = append(v.Choice, b1)
 				}
 				particle = 0
-			case depth == 1 && slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "g"}}, [2]string{n.Name().Space(), n.Name().Local()}):
+			case depth == 1 && slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "g"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				switch particle {
 				case 0:
 					v.Choice = append(v.Choice, b0)
@@ -1223,7 +1283,7 @@ func DecodeStrict(data []byte) (Strict, error) {
 	return v, nil
 }
 
-// DecodeSlot is generated from element {urn:mixed}slot declared at mixed.xsd:107:3.
+// DecodeSlot is generated from element {urn:mixed}slot declared at mixed.xsd:111:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1335,7 +1395,7 @@ func DecodeSlot(data []byte) (Slot, error) {
 	return v, nil
 }
 
-// DecodeHeld is generated from element {urn:mixed}held declared at mixed.xsd:124:3.
+// DecodeHeld is generated from element {urn:mixed}held declared at mixed.xsd:128:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1425,7 +1485,7 @@ func DecodeHeld(data []byte) (Held, error) {
 	return v, nil
 }
 
-// DecodeHeldOnce is generated from element {urn:mixed}heldOnce declared at mixed.xsd:125:3.
+// DecodeHeldOnce is generated from element {urn:mixed}heldOnce declared at mixed.xsd:129:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1513,7 +1573,7 @@ func DecodeHeldOnce(data []byte) (HeldOnce, error) {
 	return v, nil
 }
 
-// DecodeHeldChoice is generated from element {urn:mixed}heldChoice declared at mixed.xsd:142:3.
+// DecodeHeldChoice is generated from element {urn:mixed}heldChoice declared at mixed.xsd:146:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1630,7 +1690,7 @@ func DecodeHeldChoice(data []byte) (HeldChoice, error) {
 	return v, nil
 }
 
-// DecodeFlat is generated from element {urn:mixed}flat declared at mixed.xsd:148:3.
+// DecodeFlat is generated from element {urn:mixed}flat declared at mixed.xsd:152:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1699,7 +1759,7 @@ func DecodeFlat(data []byte) (Flat, error) {
 	return v, nil
 }
 
-// DecodeFlatChoice is generated from element {urn:mixed}flatChoice declared at mixed.xsd:149:3.
+// DecodeFlatChoice is generated from element {urn:mixed}flatChoice declared at mixed.xsd:153:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1798,7 +1858,7 @@ func DecodeFlatChoice(data []byte) (FlatChoice, error) {
 	return v, nil
 }
 
-// DecodeNs is generated from element {urn:mixed}ns declared at mixed.xsd:157:3.
+// DecodeNs is generated from element {urn:mixed}ns declared at mixed.xsd:161:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1849,7 +1909,7 @@ func DecodeNs(data []byte) (Ns, error) {
 	return v, nil
 }
 
-// DecodeNsm is generated from element {urn:mixed}nsm declared at mixed.xsd:164:3.
+// DecodeNsm is generated from element {urn:mixed}nsm declared at mixed.xsd:168:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1908,7 +1968,7 @@ func DecodeNsm(data []byte) (Nsm, error) {
 	return v, nil
 }
 
-// DecodeNests is generated from element {urn:mixed}nests declared at mixed.xsd:171:3.
+// DecodeNests is generated from element {urn:mixed}nests declared at mixed.xsd:175:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -1980,7 +2040,7 @@ func DecodeNests(data []byte) (Nests, error) {
 	return v, nil
 }
 
-// DecodeDeep is generated from element {urn:mixed}deep declared at mixed.xsd:181:3.
+// DecodeDeep is generated from element {urn:mixed}deep declared at mixed.xsd:185:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2039,7 +2099,7 @@ func DecodeDeep(data []byte) (Deep, error) {
 	return v, nil
 }
 
-// DecodeNil is generated from element {urn:mixed}nil declared at mixed.xsd:194:3.
+// DecodeNil is generated from element {urn:mixed}nil declared at mixed.xsd:198:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2160,7 +2220,7 @@ func DecodeNil(data []byte) (Nillable[Nil, NilAttributes], error) {
 	return w, nil
 }
 
-// DecodeNilHolds is generated from element {urn:mixed}nilHolds declared at mixed.xsd:203:3.
+// DecodeNilHolds is generated from element {urn:mixed}nilHolds declared at mixed.xsd:207:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2229,7 +2289,7 @@ func DecodeNilHolds(data []byte) (NilHolds, error) {
 	return v, nil
 }
 
-// DecodeIds is generated from element {urn:mixed}ids declared at mixed.xsd:211:3.
+// DecodeIds is generated from element {urn:mixed}ids declared at mixed.xsd:215:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2318,7 +2378,7 @@ func DecodeIds(data []byte) (Ids, error) {
 	return v, nil
 }
 
-// DecodeFree is generated from element {urn:mixed}free declared at mixed.xsd:225:3.
+// DecodeFree is generated from element {urn:mixed}free declared at mixed.xsd:229:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2355,7 +2415,7 @@ func DecodeFree(data []byte) (Free, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:mixed" && n.Name().Local() == "a":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "any"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}, {"urn:mixed", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:mixed"}, n.Name().Space())):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "any"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:mixed"}, n.Name().Space())):
 				s, ok := decodeWildAny(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -2402,7 +2462,7 @@ func DecodeFree(data []byte) (Free, error) {
 	return v, nil
 }
 
-// DecodeEnd is generated from element {urn:mixed}end declared at mixed.xsd:232:3.
+// DecodeEnd is generated from element {urn:mixed}end declared at mixed.xsd:236:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2498,7 +2558,7 @@ func DecodeEnd(data []byte) (End, error) {
 	return v, nil
 }
 
-// DecodeOpenNest is generated from element {urn:mixed}openNest declared at mixed.xsd:233:3.
+// DecodeOpenNest is generated from element {urn:mixed}openNest declared at mixed.xsd:237:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2554,7 +2614,7 @@ func DecodeOpenNest(data []byte) (OpenNest, error) {
 	return v, nil
 }
 
-// DecodeUniq is generated from element {urn:mixed}uniq declared at mixed.xsd:241:3.
+// DecodeUniq is generated from element {urn:mixed}uniq declared at mixed.xsd:245:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2635,7 +2695,7 @@ func DecodeUniq(data []byte) (Uniq, error) {
 	return v, nil
 }
 
-// DecodeUniqNil is generated from element {urn:mixed}uniqNil declared at mixed.xsd:249:3.
+// DecodeUniqNil is generated from element {urn:mixed}uniqNil declared at mixed.xsd:253:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2707,7 +2767,7 @@ func DecodeUniqNil(data []byte) (UniqNil, error) {
 	return v, nil
 }
 
-// DecodeUniqHeld is generated from element {urn:mixed}uniqHeld declared at mixed.xsd:263:3.
+// DecodeUniqHeld is generated from element {urn:mixed}uniqHeld declared at mixed.xsd:267:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2808,7 +2868,7 @@ func DecodeUniqHeld(data []byte) (UniqHeld, error) {
 	return v, nil
 }
 
-// DecodeKeyed is generated from element {urn:mixed}keyed declared at mixed.xsd:272:3.
+// DecodeKeyed is generated from element {urn:mixed}keyed declared at mixed.xsd:276:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -2909,7 +2969,7 @@ func DecodeKeyed(data []byte) (Keyed, error) {
 	return v, nil
 }
 
-// DecodeKinds is generated from element {urn:mixed}kinds declared at mixed.xsd:282:3.
+// DecodeKinds is generated from element {urn:mixed}kinds declared at mixed.xsd:286:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3079,7 +3139,7 @@ func DecodeKinds(data []byte) (Kinds, error) {
 				m := MixedChild[N]{Element: N(s), Tail: tail}
 				v.N = &m
 			case 3:
-				s, err := decodeKindsD(content)
+				s, err := decodeDaysItem(content)
 				if err != nil {
 					return zero, errUndecided
 				}
@@ -3090,7 +3150,7 @@ func DecodeKinds(data []byte) (Kinds, error) {
 				m := MixedChild[Date]{Element: s, Tail: tail}
 				v.D = &m
 			case 4:
-				s, err := decodeKindsD(content)
+				s, err := decodeDaysItem(content)
 				if err != nil {
 					return zero, errUndecided
 				}
@@ -3142,7 +3202,7 @@ func DecodeKinds(data []byte) (Kinds, error) {
 	return v, nil
 }
 
-// DecodeAttrs is generated from element {urn:mixed}attrs declared at mixed.xsd:315:3.
+// DecodeAttrs is generated from element {urn:mixed}attrs declared at mixed.xsd:319:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3231,7 +3291,7 @@ func DecodeAttrs(data []byte) (Attrs, error) {
 	return v, nil
 }
 
-// DecodeVoid is generated from element {urn:mixed}void declared at mixed.xsd:335:3.
+// DecodeVoid is generated from element {urn:mixed}void declared at mixed.xsd:339:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3271,7 +3331,7 @@ func DecodeVoid(data []byte) (Void, error) {
 	return v, nil
 }
 
-// DecodeNone is generated from element {urn:mixed}none declared at mixed.xsd:336:3.
+// DecodeNone is generated from element {urn:mixed}none declared at mixed.xsd:340:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3322,7 +3382,7 @@ func DecodeNone(data []byte) (None, error) {
 	return v, nil
 }
 
-// DecodeK is generated from element {urn:mixed}k declared at mixed.xsd:343:3.
+// DecodeK is generated from element {urn:mixed}k declared at mixed.xsd:347:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3389,7 +3449,7 @@ func DecodeK(data []byte) (K, error) {
 	return v, nil
 }
 
-// DecodeNilK is generated from element {urn:mixed}nilK declared at mixed.xsd:344:3.
+// DecodeNilK is generated from element {urn:mixed}nilK declared at mixed.xsd:348:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3474,7 +3534,7 @@ func DecodeNilK(data []byte) (Nillable[NilK, struct{}], error) {
 	return w, nil
 }
 
-// DecodeKNest is generated from element {urn:mixed}kNest declared at mixed.xsd:345:3.
+// DecodeKNest is generated from element {urn:mixed}kNest declared at mixed.xsd:349:3.
 // It decodes a document whose document element that declaration governs,
 // as package github.com/kud360/goxsd8/codegen's doc states under "The
 // Emitter seam". A non-nil error is no verdict: package
@@ -3526,6 +3586,612 @@ func DecodeKNest(data []byte) (KNest, error) {
 		case *xmltree.EndElement:
 			depth--
 		}
+	}
+	return v, nil
+}
+
+// DecodeNums is generated from element {urn:mixed}nums declared at mixed.xsd:360:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNums(data []byte) (Nums, error) {
+	var zero Nums
+	lexical, _, _, ok := rootContent(data, "urn:mixed", "nums")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeNums(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeDays is generated from element {urn:mixed}days declared at mixed.xsd:361:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDays(data []byte) (Days, error) {
+	var zero Days
+	lexical, _, _, ok := rootContent(data, "urn:mixed", "days")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeDays(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeMoreDays is generated from element {urn:mixed}moreDays declared at mixed.xsd:362:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeMoreDays(data []byte) (MoreDays, error) {
+	var zero MoreDays
+	lexical, _, _, ok := rootContent(data, "urn:mixed", "moreDays")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeMoreDays(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeFeasts is generated from element {urn:mixed}feasts declared at mixed.xsd:363:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeFeasts(data []byte) (Feasts, error) {
+	var zero Feasts
+	lexical, _, _, ok := rootContent(data, "urn:mixed", "feasts")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeFeasts(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeLists is generated from element {urn:mixed}lists declared at mixed.xsd:364:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeLists(data []byte) (Lists, error) {
+	var zero, v Lists
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	// member is the index, in group order, of the substitution group member the
+	// child whose content is gathered matched, where its particle is a head's.
+	var member int
+	for {
+		n, err := runs.token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:mixed", "lists", [2]string{"", "k"}):
+				for _, a := range n.Attributes() {
+					switch [2]string{a.Name().Space(), a.Name().Local()} {
+					case [2]string{"", "k"}:
+						s, err := decodeListsK([]byte(a.Value()))
+						if err != nil {
+							return zero, errUndecided
+						}
+						x := listLike(v.K, len(s))
+						for _, element := range s {
+							x = append(x, element)
+						}
+						v.K = &x
+					}
+				}
+				text, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Text = text
+			case depth == 1 && particle == -1 && admitted(n, "urn:mixed", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:mixed", "b"):
+				particle = 1
+			case depth == 1 && (particle >= 0 && particle <= 2) && admitted(n, "urn:mixed", "c"):
+				particle = 2
+			case depth == 1 && (particle >= 0 && particle <= 2) && admitted(n, "urn:mixed", "nums"):
+				particle = 3
+			case depth == 1 && (particle >= 0 && particle <= 3) && admitted(n, "urn:mixed", "feasts"):
+				particle = 4
+			case depth == 1 && ((particle >= 0 && particle <= 4) || particle == 5 && len(v.Days) < 2) && admitted(n, "urn:mixed", "days"):
+				member = 0
+				particle = 5
+			case depth == 1 && ((particle >= 0 && particle <= 4) || particle == 5 && len(v.Days) < 2) && admitted(n, "urn:mixed", "moreDays"):
+				member = 1
+				particle = 5
+			case depth == 1 && (particle >= 0 && particle <= 5) && admitted(n, "urn:mixed", "l", [2]string{xsiNamespace, "nil"}):
+				particle = 6
+				s, ok := decodeListsLNillable(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[Nillable[[]Date, struct{}]]{Element: s, Tail: tail}
+				v.L = &m
+				continue
+			case depth == 1 && (particle >= 0 && particle <= 6) && admitted(n, "urn:mixed", "s"):
+				particle = 7
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeListsA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[[]int32]{Element: s, Tail: tail}
+				v.A = m
+			case 1:
+				s, err := decodeListsK(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[[]Date]{Tail: tail}
+				m.Element = listLike(&m.Element, len(s))
+				for _, element := range s {
+					m.Element = append(m.Element, element)
+				}
+				v.B = &m
+			case 2:
+				s, err := decodeListsK(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[[]Date]{Tail: tail}
+				m.Element = listLike(&m.Element, len(s))
+				for _, element := range s {
+					m.Element = append(m.Element, element)
+				}
+				v.C = append(v.C, m)
+			case 3:
+				s, err := decodeListsA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[Nums]{Element: Nums(s), Tail: tail}
+				v.Nums = &m
+			case 4:
+				s, err := decodeListsK(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[Feasts]{Tail: tail}
+				m.Element = listLike(&m.Element, len(s))
+				for _, element := range s {
+					m.Element = append(m.Element, element)
+				}
+				v.Feasts = &m
+			case 5:
+				switch member {
+				case 0:
+					s, err := decodeListsK(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					var b DaysSubstitutionGroupDays
+					b.Days = listLike(&b.Days, len(s))
+					for _, element := range s {
+						b.Days = append(b.Days, element)
+					}
+					tail, ok := runs.run()
+					if !ok {
+						return zero, errUndecided
+					}
+					m := MixedChild[DaysSubstitutionGroup]{Element: b, Tail: tail}
+					v.Days = append(v.Days, m)
+				case 1:
+					s, err := decodeListsK(content)
+					if err != nil {
+						return zero, errUndecided
+					}
+					var b DaysSubstitutionGroupMoreDays
+					b.MoreDays = listLike(&b.MoreDays, len(s))
+					for _, element := range s {
+						b.MoreDays = append(b.MoreDays, element)
+					}
+					tail, ok := runs.run()
+					if !ok {
+						return zero, errUndecided
+					}
+					m := MixedChild[DaysSubstitutionGroup]{Element: b, Tail: tail}
+					v.Days = append(v.Days, m)
+				}
+			case 7:
+				if len(content) == 0 {
+					content = []byte("2001-01-01 2001-01-02")
+				}
+				s, err := decodeListsK(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[[]Date]{Tail: tail}
+				m.Element = listLike(&m.Element, len(s))
+				for _, element := range s {
+					m.Element = append(m.Element, element)
+				}
+				v.S = &m
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeListPicks is generated from element {urn:mixed}listPicks declared at mixed.xsd:379:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeListPicks(data []byte) (ListPicks, error) {
+	var zero, v ListPicks
+	// bI holds the branch struct of the alternative at index I.
+	var b0 ListPicksChoiceA
+	var b1 ListPicksChoiceSequence
+	// PcJbK, P a variable above or here, holds the branch struct of the
+	// alternative at index K of the choice P's field at index J holds.
+	var b1c1b0 ListPicksChoiceChoiceC
+	var b1c1b1 ListPicksChoiceChoiceD
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order depth-first, of the element
+	// or wildcard particle the last child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := runs.token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:mixed", "listPicks"):
+				text, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Text = text
+			case depth == 1 && particle == 1 && admitted(n, "urn:mixed", "c"):
+				particle = 2
+			case depth == 1 && (particle == 1 || particle == 3 && len(b1c1b1.D) < 2) && admitted(n, "urn:mixed", "d"):
+				particle = 3
+			case depth == 1 && admitted(n, "urn:mixed", "a"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 2, 3:
+					v.Choice = append(v.Choice, b1)
+					b1c1b1 = ListPicksChoiceChoiceD{}
+				case 1:
+					return zero, errUndecided
+				}
+				particle = 0
+			case depth == 1 && admitted(n, "urn:mixed", "b"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 2, 3:
+					v.Choice = append(v.Choice, b1)
+					b1c1b1 = ListPicksChoiceChoiceD{}
+				case 1:
+					return zero, errUndecided
+				}
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeListsK(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[[]Date]{Tail: tail}
+				m.Element = listLike(&m.Element, len(s))
+				for _, element := range s {
+					m.Element = append(m.Element, element)
+				}
+				b0.A = m
+			case 1:
+				s, err := decodeListsA(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[[]int32]{Element: s, Tail: tail}
+				b1.B = m
+			case 2:
+				s, err := decodeListsK(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[[]Date]{Tail: tail}
+				m.Element = listLike(&m.Element, len(s))
+				for _, element := range s {
+					m.Element = append(m.Element, element)
+				}
+				b1c1b0.C = m
+				b1.Choice = b1c1b0
+			case 3:
+				s, err := decodeListsK(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[[]Date]{Tail: tail}
+				m.Element = listLike(&m.Element, len(s))
+				for _, element := range s {
+					m.Element = append(m.Element, element)
+				}
+				b1c1b1.D = append(b1c1b1.D, m)
+				b1.Choice = b1c1b1
+			}
+		}
+	}
+	if particle == -1 {
+		return zero, errUndecided
+	}
+	switch particle {
+	case 0:
+		v.Choice = append(v.Choice, b0)
+	case 2, 3:
+		v.Choice = append(v.Choice, b1)
+		b1c1b1 = ListPicksChoiceChoiceD{}
+	case 1:
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeListHeld is generated from element {urn:mixed}listHeld declared at mixed.xsd:399:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeListHeld(data []byte) (ListHeld, error) {
+	var zero, v ListHeld
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	for {
+		n, err := runs.token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:mixed", "listHeld"):
+				text, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Text = text
+			case depth == 1 && particle == -1 && admitted(n, "urn:mixed", "n"):
+				particle = 0
+				s, ok := decodeListHeld2(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[ListHeld2]{Element: s, Tail: tail}
+				v.N = m
+				continue
+			default:
+				return zero, errUndecided
+			}
+			depth++
+		case *xmltree.EndElement:
+			depth--
+		}
+	}
+	if particle != 0 {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeListIds is generated from element {urn:mixed}listIds declared at mixed.xsd:406:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeListIds(data []byte) (ListIds, error) {
+	var zero, v ListIds
+	// self is the document element, of the document's ID/IDREF table.
+	self := idElement{table: &idTable{}}
+	r := xmltree.NewReader("", bytes.NewReader(data))
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	// depth is 0 outside the document element, 1 in it and 2 in a child.
+	depth := 0
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	var content []byte
+	for {
+		n, err := runs.token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return zero, errUndecided
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 0 && admitted(n, "urn:mixed", "listIds"):
+				text, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				v.Text = text
+			case depth == 1 && particle == -1 && admitted(n, "urn:mixed", "i"):
+				particle = 0
+			case depth == 1 && (particle == -1 || particle == 0) && admitted(n, "urn:mixed", "r"):
+				particle = 1
+			default:
+				return zero, errUndecided
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeListIdsI(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				for _, item := range s {
+					if !self.bind(item) {
+						return zero, errUndecided
+					}
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[[]string]{Element: s, Tail: tail}
+				v.I = &m
+			case 1:
+				s, err := decodeListIdsR(content)
+				if err != nil {
+					return zero, errUndecided
+				}
+				for _, item := range s {
+					self.refer(item)
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, errUndecided
+				}
+				m := MixedChild[[]string]{Element: s, Tail: tail}
+				v.R = &m
+			}
+		}
+	}
+	if !self.table.resolved() {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -3753,6 +4419,24 @@ func decodeWildAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool
 	return AnyElement{Space: n.Name().Space(), Local: n.Name().Local(), Content: content}, true
 }
 
+// decodeDaysItem collapses the whiteSpace of a lexical, then maps it to the
+// unnamed struct of xs:date's fields.
+func decodeDaysItem(lexical []byte) (struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
+	normalized := collapseWhiteSpace(lexical)
+	v, err := parseDay(normalized)
+	return struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}(v), err
+}
+
 // decodeStrictAny decodes, from the start tag n the Reader r has just read
 // through its end tag, a child a choice's wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
@@ -3789,6 +4473,50 @@ func decodeStrictAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bo
 			return zero, false
 		}
 		if _, err := decodeG(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:mixed", "nums"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeNums(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:mixed", "days"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeDays(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:mixed", "moreDays"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeMoreDays(content); err != nil {
+			return zero, false
+		}
+		v := rawElement(n)
+		v.Content.Text = string(content)
+		return v, true
+	case [2]string{"urn:mixed", "feasts"}:
+		content, ok := leafContent(r, n)
+		if !ok {
+			return zero, false
+		}
+		if _, err := decodeFeasts(content); err != nil {
 			return zero, false
 		}
 		v := rawElement(n)
@@ -4403,7 +5131,7 @@ func decodeFree2(r *xmltree.Reader, n *xmltree.StartElement) (Free2, bool) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:mixed" && n.Name().Local() == "a":
 				return zero, false
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "any"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}, {"urn:mixed", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:mixed"}, n.Name().Space())):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "any"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}, {"urn:mixed", "a"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:mixed"}, n.Name().Space())):
 				s, ok := decodeWildAny(r, n)
 				if !ok {
 					return zero, false
@@ -4789,24 +5517,6 @@ func decodeH(r *xmltree.Reader, n *xmltree.StartElement) (H, bool) {
 	return v, true
 }
 
-// decodeKindsD collapses the whiteSpace of a lexical, then maps it to the
-// unnamed struct of xs:date's fields.
-func decodeKindsD(lexical []byte) (struct {
-	Year           big.Int
-	Month          uint8
-	Day            uint8
-	TimezoneOffset *int16
-}, error) {
-	normalized := collapseWhiteSpace(lexical)
-	v, err := parseDay(normalized)
-	return struct {
-		Year           big.Int
-		Month          uint8
-		Day            uint8
-		TimezoneOffset *int16
-	}(v), err
-}
-
 // decodeUUnion is generated from simple type (anonymous). It maps a lexical of
 // (anonymous) to a UUnion by the first of its basic members' chains, in
 // basic-member order, that accepts it.
@@ -5171,6 +5881,201 @@ func decodeKNestLNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable[
 	return c, true
 }
 
+// decodeListsK splits a lexical into its items at each run of white space, then
+// maps each to an element of the list it returns.
+func decodeListsK(lexical []byte) ([]struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
+}, error) {
+	v := make([]struct {
+		Year           big.Int
+		Month          uint8
+		Day            uint8
+		TimezoneOffset *int16
+	}, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeDaysItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// decodeListsA splits a lexical into its items at each run of white space, then
+// maps each to an element of the list it returns.
+func decodeListsA(lexical []byte) ([]int32, error) {
+	v := make([]int32, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeGmA(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// decodeListsLNillable decodes, from the start tag n the Reader r has just read
+// through its end tag, a child of a nillable element declaration, nilled or
+// not, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the nil Nillable[[]Date, struct{}],
+// for a child it does not decide, its caller then reading r no further.
+func decodeListsLNillable(r *xmltree.Reader, n *xmltree.StartElement) (Nillable[[]Date, struct{}], bool) {
+	var zero Nillable[[]Date, struct{}]
+	nilled, ok := isNilled(n)
+	if !ok {
+		return zero, false
+	}
+	if nilled {
+		var v struct{}
+		if !noContent(r) {
+			return zero, false
+		}
+		return Nilled[[]Date, struct{}]{Attributes: v}, true
+	}
+	content, ok := characterContent(r)
+	if !ok {
+		return zero, false
+	}
+	s, err := decodeListsK(content)
+	if err != nil {
+		return zero, false
+	}
+	var c Content[[]Date, struct{}]
+	c.Content = listLike(&c.Content, len(s))
+	for _, element := range s {
+		c.Content = append(c.Content, element)
+	}
+	return c, true
+}
+
+// decodeListHeld2 decodes, from the start tag n the Reader r has just read
+// through its end tag, an element of type ListHeld2 nested in a document
+// element, as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". It answers ok false, and the zero ListHeld2, for an element it
+// does not decide, its caller then reading r no further.
+func decodeListHeld2(r *xmltree.Reader, n *xmltree.StartElement) (ListHeld2, bool) {
+	var zero, v ListHeld2
+	// runs reads the element's content, each run of character data whole.
+	runs := &runReader{r: r}
+	text, ok := runs.run()
+	if !ok {
+		return zero, false
+	}
+	v.Text = text
+	// depth is 0 once n's end tag is read, 1 in n and 2 in a child.
+	depth := 1
+	// particle is the index, in {particles} order, of the particle the last
+	// child matched, -1 before the first child.
+	particle := -1
+	// occurrence is the occurrence of the content sequence the children fill.
+	var occurrence ListHeldSequence
+	var content []byte
+	for depth > 0 {
+		n, err := runs.token()
+		if err != nil {
+			return zero, false
+		}
+		switch n := n.(type) {
+		case *xmltree.StartElement:
+			switch {
+			case depth == 1 && particle == -1 && admitted(n, "urn:mixed", "a"):
+				particle = 0
+			case depth == 1 && particle == 0 && admitted(n, "urn:mixed", "b"):
+				particle = 1
+			case depth == 1 && particle >= 0 && len(v.Sequence)+1 < 2 && admitted(n, "urn:mixed", "a"):
+				v.Sequence = append(v.Sequence, occurrence)
+				occurrence = ListHeldSequence{}
+				particle = 0
+			default:
+				return zero, false
+			}
+			content = content[:0]
+			depth++
+		case *xmltree.CharData:
+			if depth == 2 {
+				content = append(content, n.Data()...)
+			}
+		case *xmltree.EndElement:
+			depth--
+			if depth != 1 {
+				continue
+			}
+			switch particle {
+			case 0:
+				s, err := decodeListsK(content)
+				if err != nil {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[[]Date]{Tail: tail}
+				m.Element = listLike(&m.Element, len(s))
+				for _, element := range s {
+					m.Element = append(m.Element, element)
+				}
+				occurrence.A = m
+			case 1:
+				s, err := decodeListsA(content)
+				if err != nil {
+					return zero, false
+				}
+				tail, ok := runs.run()
+				if !ok {
+					return zero, false
+				}
+				m := MixedChild[[]int32]{Element: s, Tail: tail}
+				occurrence.B = &m
+			}
+		}
+	}
+	if particle < 0 {
+		return zero, false
+	}
+	v.Sequence = append(v.Sequence, occurrence)
+	return v, true
+}
+
+// decodeListIdsI splits a lexical into its items at each run of white space,
+// then maps each to an element of the list it returns.
+func decodeListIdsI(lexical []byte) ([]string, error) {
+	v := make([]string, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIdsI(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	return v, nil
+}
+
+// decodeListIdsR splits a lexical into its items at each run of white space,
+// maps each to an element of the list it returns, then tests the list against
+// its minLength facet.
+func decodeListIdsR(lexical []byte) ([]string, error) {
+	v := make([]string, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeIdsI(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
+	}
+	// ruleMinLengthValid is minLength Valid (Datatypes §4.3.2.3).
+	const ruleMinLengthValid xsderr.Rule = "cvc-minLength-valid"
+	if len(v) < 1 {
+		return nil, xsderr.New(ruleMinLengthValid, xsderr.Loc{}, "the list %q holds %d items, but cvc-minLength-valid clause 2 requires at least 1", lexical, len(v))
+	}
+	return v, nil
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -5319,6 +6224,15 @@ func (t *runReader) run() (text string, ok bool) {
 	}
 }
 
+// listLike returns an empty list, not nil, of the type of the list a pointer to
+// which is given, with room for n items, taking S from that pointer, which may
+// be nil, whichever package declares S. What the items it is for are, the
+// values a list's function returns, is as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam".
+func listLike[S ~[]E, E any](_ *S, n int) S {
+	return make(S, 0, n)
+}
+
 // rawElement returns the AnyElement holding the start tag n raw, as codec.Decode
 // holds a wildcard's child and package github.com/kud360/goxsd8/codegen's doc
 // states under "xs:anyType": its expanded name, attributes and in-scope
@@ -5378,7 +6292,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:mixed", "n"}, {"urn:mixed", "day"}, {"urn:mixed", "g"}, {"urn:mixed", "gm"}, {"urn:mixed", "h"}, {"urn:mixed", "m"}, {"urn:mixed", "reps"}, {"urn:mixed", "both"}, {"urn:mixed", "bothOnce"}, {"urn:mixed", "pick"}, {"urn:mixed", "group"}, {"urn:mixed", "slotted"}, {"urn:mixed", "wild"}, {"urn:mixed", "strict"}, {"urn:mixed", "slot"}, {"urn:mixed", "held"}, {"urn:mixed", "heldOnce"}, {"urn:mixed", "heldChoice"}, {"urn:mixed", "flat"}, {"urn:mixed", "flatChoice"}, {"urn:mixed", "ns"}, {"urn:mixed", "nsm"}, {"urn:mixed", "nests"}, {"urn:mixed", "deep"}, {"urn:mixed", "nil"}, {"urn:mixed", "nilHolds"}, {"urn:mixed", "ids"}, {"urn:mixed", "free"}, {"urn:mixed", "end"}, {"urn:mixed", "openNest"}, {"urn:mixed", "uniq"}, {"urn:mixed", "uniqNil"}, {"urn:mixed", "uniqHeld"}, {"urn:mixed", "keyed"}, {"urn:mixed", "kinds"}, {"urn:mixed", "attrs"}, {"urn:mixed", "gone"}, {"urn:mixed", "void"}, {"urn:mixed", "none"}, {"urn:mixed", "k"}, {"urn:mixed", "nilK"}, {"urn:mixed", "kNest"}, {"urn:mixed", "nums"}, {"urn:mixed", "days"}, {"urn:mixed", "moreDays"}, {"urn:mixed", "feasts"}, {"urn:mixed", "lists"}, {"urn:mixed", "listPicks"}, {"urn:mixed", "listHeld"}, {"urn:mixed", "listIds"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)
@@ -5563,6 +6477,33 @@ func (t *idTable) resolved() bool {
 		}
 	}
 	return true
+}
+
+// nextItem returns the first item of lexical, a list's lexical, and the bytes
+// after it: the run of bytes up to the first of XML 1.0's [3] S after any S
+// leading lexical, empty where nothing but S remains. A list's items are
+// separated at white space (Datatypes §2.4.1.2) after the list's whiteSpace
+// collapse (rf-whiteSpace, Datatypes §4.3.6), so the items nextItem finds are
+// those the collapsed lexical holds between its #x20s.
+func nextItem(lexical []byte) (item, rest []byte) {
+	start := 0
+	for start < len(lexical) && isWhiteSpace(lexical[start]) {
+		start++
+	}
+	end := start
+	for end < len(lexical) && !isWhiteSpace(lexical[end]) {
+		end++
+	}
+	return lexical[start:end], lexical[end:]
+}
+
+// countItems returns the number of items nextItem finds in lexical.
+func countItems(lexical []byte) int {
+	n := 0
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		n++
+	}
+	return n
 }
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).

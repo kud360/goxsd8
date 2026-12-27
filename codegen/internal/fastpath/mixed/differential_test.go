@@ -302,6 +302,42 @@ var noneRows = []contentRow{
 	{`<v>x<gone>1</gone></v>`, "cvc-elt"},
 }
 
+// listsRows are lists' contents, a, b?, c*, nums?, feasts?, days{0,2}, l?, s?,
+// each a list, on a document element of a use that is one.
+var listsRows = []contentRow{
+	{`x<a>1 2</a>y<b>2001-01-01 2001-01-02Z</b>z`, ""},
+	{`x<a/>y<b> </b>z<c/>w`, ""},
+	{`x<a>1</a>y<c>2001-01-01</c>z<c>2001-01-02 2001-01-03</c>w`, ""},
+	{`x<a>1</a>y<nums>3 4</nums>z<feasts>2001-01-01 2001-01-02</feasts>w`, ""},
+	{`x<a>1</a>y<days>2001-01-01</days>z<moreDays>2001-01-02 2001-01-03</moreDays>w`, ""},
+	{`x<a>1</a>y<l>2001-01-01</l>z`, ""},
+	{`x<a>1</a>y<l xsi:nil="true"/>z<s/>w`, ""},
+	{`x<a>1</a>y<s>2001-01-03</s>z`, ""},
+	{`x<a>1 v</a>y`, "cvc-type"},
+	{`x<a>1</a>y<b>2001-01-01 v</b>z`, "cvc-type"},
+	{`x`, "cvc-complex-content"},
+}
+
+// listPicksRows are listPicks' contents, (a | (b, (c | d{1,2})))+, each a list,
+// and listHeldRows listHeld's, n of the mixed (a, b?){1,2}.
+var listPicksRows = []contentRow{
+	{`x<a>2001-01-01 2001-01-02</a>y<b>1 2</b>z<c>2001-01-03</c>w`, ""},
+	{`x<b>1</b>y<d>2001-01-01</d>z<d>2001-01-02 2001-01-03</d>w<a/>v`, ""},
+	{`x<b>1</b>y`, "cvc-complex-content"},
+}
+var listHeldRows = []contentRow{
+	{`p<n>x<a>2001-01-01</a>y<b>1 2</b>z<a>2001-01-02 2001-01-03</a>w</n>q`, ""},
+	{`p<n>x</n>q`, "cvc-complex-content"},
+}
+
+// listIdsRows are listIds' contents, i of a list of xs:ID and r of xs:IDREFS.
+var listIdsRows = []contentRow{
+	{`x<i>k l</i>y<r>l k</r>z`, ""},
+	{`x<i>k</i>y<r>k j</r>z`, "cvc-id"},
+	{`x<i>k k</i>y`, ""},
+	{`x<r>j</r>y`, "cvc-id"},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -420,6 +456,10 @@ var entries = []entry{
 	entryOf("nilK", "", DecodeNilK, kRows, arms[NilK, struct{}]()),
 	entryOf("nilK", xsiNil, DecodeNilK, nilledRows, arms[NilK, struct{}]()),
 	entryOf("kNest", "", DecodeKNest, kNestRows, arms[K2, struct{}]()),
+	entryOf("lists", ` k="2001-01-01 2001-01-02"`, DecodeLists, listsRows, codec.WithBranches[DaysSubstitutionGroup](DaysSubstitutionGroupDays{}, DaysSubstitutionGroupMoreDays{}), arms[[]Date, struct{}]()),
+	entryOf("listPicks", "", DecodeListPicks, listPicksRows, codec.WithBranches[ListPicksChoice](ListPicksChoiceA{}, ListPicksChoiceSequence{}), codec.WithBranches[ListPicksChoiceChoice](ListPicksChoiceChoiceC{}, ListPicksChoiceChoiceD{})),
+	entryOf("listHeld", "", DecodeListHeld, listHeldRows),
+	entryOf("listIds", "", DecodeListIds, listIdsRows),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its own
