@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- Each element from kids on but day and oneDay holds a list in a field: a
+<!-- Each element from kids on but day, oneDay and supplyNums holds a list in a field: a
      child, an attribute use, simple content or the match of an {attribute
      wildcard}. kids has a child of a list of xs:int required, optional and
      repeated, and uses such a use required and optional; refs and reps reach
@@ -28,7 +28,7 @@
      all's content is an all; group's is a ref to day, the head of a
      substitution group of lists of xs:date; held's sequence and flat's, which
      "# Particles" flattens, occur more than once; and open's has an {open
-     content}. supply's children and suppliedText, of simple content, have a
+     content}. supply's children but u, and suppliedText, of simple content, have a
      default {value constraint}, as do suppliedPick's in a choice's model group
      alternative, suppliedIds' lists of xs:ID and xs:IDREF, at both levels, and
      suppliedEnts' of xs:ENTITY. -->

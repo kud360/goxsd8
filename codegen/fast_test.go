@@ -1743,7 +1743,7 @@ func TestFastSpecialBackends(t *testing.T) {
 // the <group ref> to GE, an all of no particle, which an's holds after c. Each element from ocn to ocv has an {open
 // content}, itself or in its child t: ocn's and ocm's strict, admitting no top-level declaration's name; och's beside a
 // held sequence, oca's a held all and ocf's a flattened sequence; oce's beside no particle; and ocu's and ocv's lax,
-// under a unique whose selector reaches its children. Each element from cah to cau has a choice one alternative of
+// under a unique whose selector reaches its children. Each element from cah to cay has a choice one alternative of
 // which, or two of cas's, is a model group: cah's a sequence occurring without bound, so held; cao's a sequence holding
 // a choice occurring at most once, held as its bare interface, cae's one holding a sequence of no particle, caf's one
 // holding a choice "# Particles" flattens and caw's one holding a wildcard, which is no alternative; cad's a sequence
@@ -1752,15 +1752,15 @@ func TestFastSpecialBackends(t *testing.T) {
 // sequence alone; cas's two choices of two elements each beside an element choice, whose three branch structs each have
 // one field Choice; cau's under a unique over its sequence's d; and caq's, cav's, by <group ref>, and cay's a sequence
 // whose second particle has a {value constraint} of its Condition, a default one over xs:QName and a fixed one over a
-// union and over xs:anyType itself. Each element from ltd on holds a list in a field and declines as it would over an
-// atomic type of the list's item, or, ltf, lt2, lcf, lvf and lgf, because it is a list: ltd and ltdr, roots of a list
-// of xs:ID and of xs:IDREFS, are what lrd's and lrdr's <element ref> name; lvd's and lvdr's simple content is one of
-// each; lu's child is a list of a union, ls's a list of xs:dateTimeStamp with an enumeration, and la's a list with an
-// assertion; ltf's use of a list is fixed, lt2's fixed to another value than its declaration's, which UseFixedTwice
-// would name were it asked first, and lq's a list of xs:QName with a default; lk is under a unique over its repeated
-// list child, and lkr under a key over its use of xs:NMTOKENS and a keyref to it; lcq's child and lvq's simple content
-// are a list of xs:QName with a default {value constraint}; and lcf's child, lvf's simple content and lgf's d, in a
-// choice's model group alternative, are a list with a fixed one.
+// union and over xs:anyType itself. Each element from ltd on is of a list type or holds a list in a field, and declines
+// on its row's Condition: ltd and ltdr, roots of a list of xs:ID and of xs:IDREFS, are what lrd's and lrdr's <element
+// ref> name; lvd's and lvdr's simple content is one of each; lu's child is a list of a union, ls's a list of
+// xs:dateTimeStamp with an enumeration, and la's a list with an assertion; ltf's use of a list is fixed, lt2's fixed to
+// another value than its declaration's, which UseFixedTwice would name were it asked first, and lq's a list of xs:QName
+// with a default; lk is under a unique over its repeated list child, and lkr under a key over its use of xs:NMTOKENS
+// and a keyref to it; lcq's child and lvq's simple content are a list of xs:QName with a default {value constraint};
+// and lcf's child, lvf's simple content and lgf's d, in a choice's model group alternative, are a list with a fixed
+// one.
 const declinesSchema = `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:complexType name="AT" abstract="true"><xs:sequence><xs:element name="c" type="xs:boolean"/></xs:sequence></xs:complexType>
   <xs:element name="ok" type="xs:boolean"/>
