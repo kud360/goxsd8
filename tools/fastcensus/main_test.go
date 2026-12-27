@@ -46,7 +46,7 @@ func instanceTest(name, doc string) string {
 // xs:precisionDecimal by an assertion, which codegen evaluates none of,
 // ql.xml, a list of P, qc.xml, a sequence of two P children, bq.xml, a
 // sequence of an xs:boolean child and a P one, and nv.xml, a nillable
-// xs:boolean root with a {value constraint}, which codegen declines on
+// xs:QName root with a {value constraint}, which codegen declines on
 // that); and lie outside the population: bad.xml, which does not decode,
 // and u.xml, whose document element no declaration names, which decodes
 // into the placeholder.
@@ -68,7 +68,7 @@ var censusSuite = map[string]string{
   <xs:element name="content" nillable="true"><xs:complexType><xs:attribute name="k" type="xs:string"/></xs:complexType></xs:element>
   <xs:element name="ql"><xs:simpleType><xs:list itemType="P"/></xs:simpleType></xs:element>
   <xs:element name="qc"><xs:complexType><xs:sequence><xs:element name="q" type="P"/><xs:element name="r" type="P"/></xs:sequence></xs:complexType></xs:element>
-  <xs:element name="nv" type="xs:boolean" nillable="true" default="true"/>
+  <xs:element name="nv" type="xs:QName" nillable="true" default="xs:int"/>
   <xs:element name="bq"><xs:complexType><xs:sequence><xs:element name="b" type="xs:boolean"/><xs:element name="q" type="P"/></xs:sequence></xs:complexType></xs:element>
 </xs:schema>`,
 	"d/b.xml":   `<b>true</b>`,
@@ -82,7 +82,7 @@ var censusSuite = map[string]string{
 	"d/ql.xml":  `<ql>1 2</ql>`,
 	"d/qc.xml":  `<qc><q>1</q><r>2</r></qc>`,
 	"d/bq.xml":  `<bq><b>true</b><q>1</q></bq>`,
-	"d/nv.xml":  `<nv>true</nv>`,
+	"d/nv.xml":  `<nv>nv</nv>`,
 	"d/co.xml":  `<content k="v" xsi:nil="true" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"/>`,
 	"d/bad.xml": `<b>maybe</b>`,
 	"d/u.xml":   `<u/>`,
@@ -101,17 +101,18 @@ const wantCounts = `fastcensus: 15 instance case(s) under %ROOT%
 
 === First punt, by declaration shape: 4 row(s) ===
        2  complex type, element-only content, sequence of 2 or more particles, no attribute use
-       1  simple type, atomic, from xs:boolean; nillable; a value constraint
+       1  simple type, atomic, from xs:QName; nillable; a value constraint
        1  simple type, atomic, from xs:precisionDecimal
        1  simple type, list
 
-=== No Decode<N>, by leaf datatype: 2 row(s) ===
+=== No Decode<N>, by leaf datatype: 3 row(s) ===
        4  xs:precisionDecimal
-       2  xs:boolean
+       1  xs:QName
+       1  xs:boolean
 
 === No Decode<N>, by declining condition: 2 row(s) ===
        4  patternsAlone: a facet of another kind
-       1  admissible: a {value constraint}
+       1  whenEmptyOf: a {value constraint} over xs:QName or xs:NOTATION, or a list of either
 
 === Caveats ===
 `
@@ -122,7 +123,7 @@ const wantPaths = `
 complex type, element-only content, sequence of 2 or more particles, no attribute use (2):
   S/g/instance/pcomplex
   S/g/instance/twoleaves
-simple type, atomic, from xs:boolean; nillable; a value constraint (1):
+simple type, atomic, from xs:QName; nillable; a value constraint (1):
   S/g/instance/nildefault
 simple type, atomic, from xs:precisionDecimal (1):
   S/g/instance/pdecimal
@@ -135,8 +136,9 @@ xs:precisionDecimal (4):
   S/g/instance/pdecimal
   S/g/instance/plist
   S/g/instance/twoleaves
-xs:boolean (2):
+xs:QName (1):
   S/g/instance/nildefault
+xs:boolean (1):
   S/g/instance/twoleaves
 
 === Cases, by declining condition ===
@@ -145,7 +147,7 @@ patternsAlone: a facet of another kind (4):
   S/g/instance/pdecimal
   S/g/instance/plist
   S/g/instance/twoleaves
-admissible: a {value constraint} (1):
+whenEmptyOf: a {value constraint} over xs:QName or xs:NOTATION, or a list of either (1):
   S/g/instance/nildefault
 
 === Cases, by defect count ===
@@ -177,7 +179,7 @@ func withCaveats(head string, rep report) string {
 // The equal and no-entry rows run codegen's Decode<N> and codec end to end. The
 // condition table counts each no-entry case under its own declaration's first
 // decline: pcomplex and twoleaves, of complex types, under patternsAlone's facet
-// test with pdecimal and plist; and nildefault under admissible's {value
+// test with pdecimal and plist; and nildefault under whenEmptyOf's {value
 // constraint}. nil and nilled are equal through the entries of nillable
 // declarations, whose Nillable each returns: both runs fail to build a driver
 // spelling an entry by its type. Each run fails with conditionOf reading the

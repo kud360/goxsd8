@@ -28,7 +28,10 @@
      all's content is an all; group's is a ref to day, the head of a
      substitution group of lists of xs:date; held's sequence and flat's, which
      "# Particles" flattens, occur more than once; and open's has an {open
-     content}. -->
+     content}. supply's children and suppliedText, of simple content, have a
+     default {value constraint}, as do suppliedPick's in a choice's model group
+     alternative, suppliedIds' lists of xs:ID and xs:IDREF, at both levels, and
+     suppliedEnts' of xs:ENTITY. -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:h="urn:heldlists"
            targetNamespace="urn:heldlists" elementFormDefault="qualified">
   <xs:simpleType name="Ints"><xs:list itemType="xs:int"/></xs:simpleType>
@@ -479,6 +482,55 @@
       <xs:sequence><xs:element name="a" type="h:Ints" minOccurs="0"/></xs:sequence>
       <xs:attribute name="r" type="xs:IDREFS"/>
       <xs:attribute name="i" type="h:Ids"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="supplyNums" type="h:Ints" default="5 6"/>
+  <xs:element name="supply">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="a" type="h:Ints" default="1  2" minOccurs="0"/>
+        <xs:element name="b" type="h:Dates" default="2020-01-01 2020-01-02Z" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="n" type="h:Ints" nillable="true" default="3 4" minOccurs="0"/>
+        <xs:element name="t" type="h:Text" default="7 8" minOccurs="0"/>
+        <xs:element name="u" type="h:Ints" minOccurs="0"/>
+        <xs:element name="s" default="2 1" minOccurs="0">
+          <xs:simpleType><xs:restriction base="h:Ints"><xs:maxLength value="2"/></xs:restriction></xs:simpleType>
+        </xs:element>
+        <xs:element ref="h:supplyNums" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="suppliedText" type="h:Text" nillable="true" default="1 2"/>
+  <xs:element name="suppliedPick">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence>
+          <xs:element name="b" type="h:Ints" default="1 2"/>
+          <xs:element name="c" type="h:Dates" default="2020-01-01" minOccurs="0"/>
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="IdChildren">
+    <xs:sequence>
+      <xs:element name="i" type="h:Ids" default="a b" minOccurs="0"/>
+      <xs:element name="r" type="xs:IDREFS" default="b a" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="suppliedIds">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="i" type="h:Ids" default="a b" minOccurs="0"/>
+        <xs:element name="r" type="xs:IDREFS" default="b a" minOccurs="0"/>
+        <xs:element name="n" type="h:IdChildren" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="suppliedEnts">
+    <xs:complexType>
+      <xs:sequence><xs:element name="e" type="xs:ENTITIES" default="a c" minOccurs="0"/></xs:sequence>
     </xs:complexType>
   </xs:element>
 </xs:schema>

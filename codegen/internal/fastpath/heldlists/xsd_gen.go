@@ -4,38 +4,38 @@ package heldlists
 
 import "math/big"
 
-// Nums is generated from element {urn:heldlists}nums declared at heldlists.xsd:42:3.
+// Nums is generated from element {urn:heldlists}nums declared at heldlists.xsd:45:3.
 type Nums []int32
 
-// Days is generated from element {urn:heldlists}days declared at heldlists.xsd:43:3.
+// Days is generated from element {urn:heldlists}days declared at heldlists.xsd:46:3.
 type Days []Date
 
-// Kids is generated from element {urn:heldlists}kids declared at heldlists.xsd:45:3.
+// Kids is generated from element {urn:heldlists}kids declared at heldlists.xsd:48:3.
 type Kids struct {
 	A []int32
 	B *[]int32
 	C [][]int32
 }
 
-// Uses is generated from element {urn:heldlists}uses declared at heldlists.xsd:54:3.
+// Uses is generated from element {urn:heldlists}uses declared at heldlists.xsd:57:3.
 type Uses struct {
 	R []int32
 	O *[]int32
 }
 
-// Refs is generated from element {urn:heldlists}refs declared at heldlists.xsd:60:3.
+// Refs is generated from element {urn:heldlists}refs declared at heldlists.xsd:63:3.
 type Refs struct {
 	Nums Nums
 	Days *Days
 }
 
-// Reps is generated from element {urn:heldlists}reps declared at heldlists.xsd:68:3.
+// Reps is generated from element {urn:heldlists}reps declared at heldlists.xsd:71:3.
 type Reps struct {
 	Nums *Nums
 	Days []Days
 }
 
-// Dates is generated from element {urn:heldlists}dates declared at heldlists.xsd:84:3.
+// Dates is generated from element {urn:heldlists}dates declared at heldlists.xsd:87:3.
 type Dates struct {
 	A    []Date
 	B    *[]Date
@@ -44,116 +44,116 @@ type Dates struct {
 	Days *Days
 }
 
-// Dated is generated from complex type {urn:heldlists}Dated declared at heldlists.xsd:76:3.
+// Dated is generated from complex type {urn:heldlists}Dated declared at heldlists.xsd:79:3.
 type Dated struct {
 	Value []Date
 	R     []Date
 	O     *[]Date
 }
 
-// Outer is generated from element {urn:heldlists}outer declared at heldlists.xsd:100:3.
+// Outer is generated from element {urn:heldlists}outer declared at heldlists.xsd:103:3.
 type Outer struct {
 	N N
 }
 
-// N is generated from complex type {urn:heldlists}N declared at heldlists.xsd:96:3.
+// N is generated from complex type {urn:heldlists}N declared at heldlists.xsd:99:3.
 type N struct {
 	C [][]int32
 	K *[]int32
 }
 
-// Pick is generated from element {urn:heldlists}pick declared at heldlists.xsd:105:3.
+// Pick is generated from element {urn:heldlists}pick declared at heldlists.xsd:108:3.
 type Pick interface {
 	isPick()
 }
 
-// PickA is generated from element {urn:heldlists}a declared at heldlists.xsd:108:9.
+// PickA is generated from element {urn:heldlists}a declared at heldlists.xsd:111:9.
 type PickA struct {
 	A []int32
 }
 
 func (PickA) isPick() {}
 
-// PickB is generated from element {urn:heldlists}b declared at heldlists.xsd:109:9.
+// PickB is generated from element {urn:heldlists}b declared at heldlists.xsd:112:9.
 type PickB struct {
 	B []Date
 }
 
 func (PickB) isPick() {}
 
-// PickC is generated from element {urn:heldlists}c declared at heldlists.xsd:110:9.
+// PickC is generated from element {urn:heldlists}c declared at heldlists.xsd:113:9.
 type PickC struct {
 	C int32
 }
 
 func (PickC) isPick() {}
 
-// Picks is generated from element {urn:heldlists}picks declared at heldlists.xsd:120:3.
+// Picks is generated from element {urn:heldlists}picks declared at heldlists.xsd:123:3.
 type Picks struct {
 	N Picked
 }
 
-// Picked is generated from complex type {urn:heldlists}Picked declared at heldlists.xsd:114:3.
+// Picked is generated from complex type {urn:heldlists}Picked declared at heldlists.xsd:117:3.
 type Picked interface {
 	isPicked()
 }
 
-// PickedA is generated from element {urn:heldlists}a declared at heldlists.xsd:116:7.
+// PickedA is generated from element {urn:heldlists}a declared at heldlists.xsd:119:7.
 type PickedA struct {
 	A []int32
 }
 
 func (PickedA) isPicked() {}
 
-// PickedB is generated from element {urn:heldlists}b declared at heldlists.xsd:117:7.
+// PickedB is generated from element {urn:heldlists}b declared at heldlists.xsd:120:7.
 type PickedB struct {
 	B [][]Date
 }
 
 func (PickedB) isPicked() {}
 
-// Mix is generated from element {urn:heldlists}mix declared at heldlists.xsd:125:3.
+// Mix is generated from element {urn:heldlists}mix declared at heldlists.xsd:128:3.
 type Mix struct {
 	Choice []MixChoice
 }
 
-// MixChoice is generated from element {urn:heldlists}mix declared at heldlists.xsd:125:3.
+// MixChoice is generated from element {urn:heldlists}mix declared at heldlists.xsd:128:3.
 type MixChoice interface {
 	isMixChoice()
 }
 
-// MixChoiceA is generated from element {urn:heldlists}a declared at heldlists.xsd:128:9.
+// MixChoiceA is generated from element {urn:heldlists}a declared at heldlists.xsd:131:9.
 type MixChoiceA struct {
 	A []int32
 }
 
 func (MixChoiceA) isMixChoice() {}
 
-// MixChoiceB is generated from element {urn:heldlists}b declared at heldlists.xsd:129:9.
+// MixChoiceB is generated from element {urn:heldlists}b declared at heldlists.xsd:132:9.
 type MixChoiceB struct {
 	B []Date
 }
 
 func (MixChoiceB) isMixChoice() {}
 
-// Blocks is generated from element {urn:heldlists}blocks declared at heldlists.xsd:133:3.
+// Blocks is generated from element {urn:heldlists}blocks declared at heldlists.xsd:136:3.
 type Blocks struct {
 	Choice []BlocksChoice
 }
 
-// BlocksChoice is generated from element {urn:heldlists}blocks declared at heldlists.xsd:133:3.
+// BlocksChoice is generated from element {urn:heldlists}blocks declared at heldlists.xsd:136:3.
 type BlocksChoice interface {
 	isBlocksChoice()
 }
 
-// BlocksChoiceA is generated from element {urn:heldlists}a declared at heldlists.xsd:136:9.
+// BlocksChoiceA is generated from element {urn:heldlists}a declared at heldlists.xsd:139:9.
 type BlocksChoiceA struct {
 	A []int32
 }
 
 func (BlocksChoiceA) isBlocksChoice() {}
 
-// BlocksChoiceSequence is generated from element {urn:heldlists}blocks declared at heldlists.xsd:133:3.
+// BlocksChoiceSequence is generated from element {urn:heldlists}blocks declared at heldlists.xsd:136:3.
 type BlocksChoiceSequence struct {
 	B      []Date
 	C      [][]Date
@@ -163,43 +163,43 @@ type BlocksChoiceSequence struct {
 
 func (BlocksChoiceSequence) isBlocksChoice() {}
 
-// BlocksChoiceChoice is generated from element {urn:heldlists}blocks declared at heldlists.xsd:133:3.
+// BlocksChoiceChoice is generated from element {urn:heldlists}blocks declared at heldlists.xsd:136:3.
 type BlocksChoiceChoice interface {
 	isBlocksChoiceChoice()
 }
 
-// BlocksChoiceChoiceE is generated from element {urn:heldlists}e declared at heldlists.xsd:142:13.
+// BlocksChoiceChoiceE is generated from element {urn:heldlists}e declared at heldlists.xsd:145:13.
 type BlocksChoiceChoiceE struct {
 	E []int32
 }
 
 func (BlocksChoiceChoiceE) isBlocksChoiceChoice() {}
 
-// BlocksChoiceChoiceF is generated from element {urn:heldlists}f declared at heldlists.xsd:143:13.
+// BlocksChoiceChoiceF is generated from element {urn:heldlists}f declared at heldlists.xsd:146:13.
 type BlocksChoiceChoiceF struct {
 	F [][]Date
 }
 
 func (BlocksChoiceChoiceF) isBlocksChoiceChoice() {}
 
-// Text is generated from element {urn:heldlists}text declared at heldlists.xsd:154:3.
+// Text is generated from element {urn:heldlists}text declared at heldlists.xsd:157:3.
 type Text struct {
 	Value []int32
 	K     *[]int32
 }
 
-// Textual is generated from element {urn:heldlists}textual declared at heldlists.xsd:155:3.
+// Textual is generated from element {urn:heldlists}textual declared at heldlists.xsd:158:3.
 type Textual struct {
 	N []Text2
 }
 
-// Text2 is generated from complex type {urn:heldlists}Text declared at heldlists.xsd:149:3.
+// Text2 is generated from complex type {urn:heldlists}Text declared at heldlists.xsd:152:3.
 type Text2 struct {
 	Value []int32
 	K     *[]int32
 }
 
-// Facets is generated from element {urn:heldlists}facets declared at heldlists.xsd:161:3.
+// Facets is generated from element {urn:heldlists}facets declared at heldlists.xsd:164:3.
 type Facets struct {
 	P  *[]int32
 	L  *[]int32
@@ -210,7 +210,7 @@ type Facets struct {
 	T  *[]string
 }
 
-// Same is generated from element {urn:heldlists}same declared at heldlists.xsd:210:3.
+// Same is generated from element {urn:heldlists}same declared at heldlists.xsd:213:3.
 type Same struct {
 	A  []int32
 	B  []int32
@@ -218,7 +218,7 @@ type Same struct {
 	A2 *[]int32
 }
 
-// Members is generated from element {urn:heldlists}members declared at heldlists.xsd:233:3.
+// Members is generated from element {urn:heldlists}members declared at heldlists.xsd:236:3.
 type Members struct {
 	String   *[]string
 	Hex      *[][]byte
@@ -230,14 +230,14 @@ type Members struct {
 	Name     *[]QName
 }
 
-// Structs is generated from element {urn:heldlists}structs declared at heldlists.xsd:261:3.
+// Structs is generated from element {urn:heldlists}structs declared at heldlists.xsd:264:3.
 type Structs struct {
 	Duration *[]Duration
 	Stamp    [][]DateTimeStamp
 	Number   *[]PrecisionDecimal
 }
 
-// Nil is generated from element {urn:heldlists}nil declared at heldlists.xsd:275:3.
+// Nil is generated from element {urn:heldlists}nil declared at heldlists.xsd:278:3.
 type Nil struct {
 	C Nillable[[]int32, struct{}]
 	D []Nillable[[]Date, struct{}]
@@ -245,13 +245,13 @@ type Nil struct {
 	E Nillable[[]string, struct{}]
 }
 
-// Nilled2 is generated from element {urn:heldlists}nilled declared at heldlists.xsd:285:3.
+// Nilled2 is generated from element {urn:heldlists}nilled declared at heldlists.xsd:288:3.
 type Nilled2 struct {
 	Value []int32
 	K     *[]int32
 }
 
-// Defaults is generated from element {urn:heldlists}defaults declared at heldlists.xsd:286:3.
+// Defaults is generated from element {urn:heldlists}defaults declared at heldlists.xsd:289:3.
 type Defaults struct {
 	D []int32
 	E []int32
@@ -259,51 +259,51 @@ type Defaults struct {
 	N []string
 }
 
-// Names is generated from element {urn:heldlists}names declared at heldlists.xsd:300:3.
+// Names is generated from element {urn:heldlists}names declared at heldlists.xsd:303:3.
 type Names struct {
 	A [][]QName
 	N *Named
 	K *[]QName
 }
 
-// Named is generated from complex type {urn:heldlists}Named declared at heldlists.xsd:295:3.
+// Named is generated from complex type {urn:heldlists}Named declared at heldlists.xsd:298:3.
 type Named struct {
 	Value []QName
 	K     *[]QName
 }
 
-// Named2 is generated from element {urn:heldlists}named declared at heldlists.xsd:309:3.
+// Named2 is generated from element {urn:heldlists}named declared at heldlists.xsd:312:3.
 type Named2 struct {
 	Value []QName
 	K     *[]QName
 }
 
-// Ents is generated from element {urn:heldlists}ents declared at heldlists.xsd:315:3.
+// Ents is generated from element {urn:heldlists}ents declared at heldlists.xsd:318:3.
 type Ents struct {
 	A [][]string
 	N *Ent
 	K *[]string
 }
 
-// Ent is generated from complex type {urn:heldlists}Ent declared at heldlists.xsd:310:3.
+// Ent is generated from complex type {urn:heldlists}Ent declared at heldlists.xsd:313:3.
 type Ent struct {
 	Value []string
 	K     *[]string
 }
 
-// Ent2 is generated from element {urn:heldlists}ent declared at heldlists.xsd:324:3.
+// Ent2 is generated from element {urn:heldlists}ent declared at heldlists.xsd:327:3.
 type Ent2 struct {
 	Value []string
 	K     *[]string
 }
 
-// IdAll is generated from element {urn:heldlists}idAll declared at heldlists.xsd:326:3.
+// IdAll is generated from element {urn:heldlists}idAll declared at heldlists.xsd:329:3.
 type IdAll struct {
 	I []string
 	R []string
 }
 
-// IdSome is generated from element {urn:heldlists}idSome declared at heldlists.xsd:332:3.
+// IdSome is generated from element {urn:heldlists}idSome declared at heldlists.xsd:335:3.
 type IdSome struct {
 	J   [][]string
 	S   [][]string
@@ -312,20 +312,20 @@ type IdSome struct {
 	One *string
 }
 
-// IdDefault is generated from element {urn:heldlists}idDefault declared at heldlists.xsd:343:3.
+// IdDefault is generated from element {urn:heldlists}idDefault declared at heldlists.xsd:346:3.
 type IdDefault struct {
 	I []string
 	R []string
 }
 
-// IdNil is generated from element {urn:heldlists}idNil declared at heldlists.xsd:349:3.
+// IdNil is generated from element {urn:heldlists}idNil declared at heldlists.xsd:352:3.
 type IdNil struct {
 	S *[]string
 	I *[]string
 	R *[]string
 }
 
-// IdNest is generated from element {urn:heldlists}idNest declared at heldlists.xsd:376:3.
+// IdNest is generated from element {urn:heldlists}idNest declared at heldlists.xsd:379:3.
 type IdNest struct {
 	U  []IdUses
 	V  []IdValue
@@ -335,7 +335,7 @@ type IdNest struct {
 	Nr Nillable[[]string, struct{}]
 }
 
-// IdUses is generated from complex type {urn:heldlists}IdUses declared at heldlists.xsd:357:3.
+// IdUses is generated from complex type {urn:heldlists}IdUses declared at heldlists.xsd:360:3.
 type IdUses struct {
 	J *[]string
 	S *[]string
@@ -343,187 +343,250 @@ type IdUses struct {
 	R *[]string
 }
 
-// IdValue is generated from complex type {urn:heldlists}IdValue declared at heldlists.xsd:365:3.
+// IdValue is generated from complex type {urn:heldlists}IdValue declared at heldlists.xsd:368:3.
 type IdValue struct {
 	Value []string
 	I     *[]string
 }
 
-// IdRefs is generated from complex type {urn:heldlists}IdRefs declared at heldlists.xsd:370:3.
+// IdRefs is generated from complex type {urn:heldlists}IdRefs declared at heldlists.xsd:373:3.
 type IdRefs struct {
 	Value []string
 }
 
-// IdSupplied is generated from complex type {urn:heldlists}IdSupplied declared at heldlists.xsd:373:3.
+// IdSupplied is generated from complex type {urn:heldlists}IdSupplied declared at heldlists.xsd:376:3.
 type IdSupplied struct {
 	I []string
 }
 
-// IdPicks is generated from element {urn:heldlists}idPicks declared at heldlists.xsd:388:3.
+// IdPicks is generated from element {urn:heldlists}idPicks declared at heldlists.xsd:391:3.
 type IdPicks struct {
 	Choice []IdPicksChoice
 }
 
-// IdPicksChoice is generated from element {urn:heldlists}idPicks declared at heldlists.xsd:388:3.
+// IdPicksChoice is generated from element {urn:heldlists}idPicks declared at heldlists.xsd:391:3.
 type IdPicksChoice interface {
 	isIdPicksChoice()
 }
 
-// IdPicksChoiceI is generated from element {urn:heldlists}i declared at heldlists.xsd:391:9.
+// IdPicksChoiceI is generated from element {urn:heldlists}i declared at heldlists.xsd:394:9.
 type IdPicksChoiceI struct {
 	I []string
 }
 
 func (IdPicksChoiceI) isIdPicksChoice() {}
 
-// IdPicksChoiceR is generated from element {urn:heldlists}r declared at heldlists.xsd:392:9.
+// IdPicksChoiceR is generated from element {urn:heldlists}r declared at heldlists.xsd:395:9.
 type IdPicksChoiceR struct {
 	R []string
 }
 
 func (IdPicksChoiceR) isIdPicksChoice() {}
 
-// IdPicksChoiceP is generated from element {urn:heldlists}p declared at heldlists.xsd:393:9.
+// IdPicksChoiceP is generated from element {urn:heldlists}p declared at heldlists.xsd:396:9.
 type IdPicksChoiceP struct {
 	P IdPicksP
 }
 
 func (IdPicksChoiceP) isIdPicksChoice() {}
 
-// IdPicksP is generated from element {urn:heldlists}p declared at heldlists.xsd:393:9.
+// IdPicksP is generated from element {urn:heldlists}p declared at heldlists.xsd:396:9.
 type IdPicksP struct {
 	Choice []PChoice
 }
 
-// PChoice is generated from element {urn:heldlists}p declared at heldlists.xsd:393:9.
+// PChoice is generated from element {urn:heldlists}p declared at heldlists.xsd:396:9.
 type PChoice interface {
 	isPChoice()
 }
 
-// PChoiceI is generated from element {urn:heldlists}i declared at heldlists.xsd:396:15.
+// PChoiceI is generated from element {urn:heldlists}i declared at heldlists.xsd:399:15.
 type PChoiceI struct {
 	I []string
 }
 
 func (PChoiceI) isPChoice() {}
 
-// PChoiceR is generated from element {urn:heldlists}r declared at heldlists.xsd:397:15.
+// PChoiceR is generated from element {urn:heldlists}r declared at heldlists.xsd:400:15.
 type PChoiceR struct {
 	R []string
 }
 
 func (PChoiceR) isPChoice() {}
 
-// IdHeld is generated from element {urn:heldlists}idHeld declared at heldlists.xsd:404:3.
+// IdHeld is generated from element {urn:heldlists}idHeld declared at heldlists.xsd:407:3.
 type IdHeld struct {
 	Sequence []IdHeldSequence
 }
 
-// IdHeldSequence is generated from element {urn:heldlists}idHeld declared at heldlists.xsd:404:3.
+// IdHeldSequence is generated from element {urn:heldlists}idHeld declared at heldlists.xsd:407:3.
 type IdHeldSequence struct {
 	I []string
 	R *[]string
 }
 
-// Wild is generated from element {urn:heldlists}wild declared at heldlists.xsd:420:3.
+// Wild is generated from element {urn:heldlists}wild declared at heldlists.xsd:423:3.
 type Wild struct {
 	I            *string
 	R            *[]string
 	AnyAttribute []AnyAttribute
 }
 
-// NestedWild is generated from element {urn:heldlists}nestedWild declared at heldlists.xsd:427:3.
+// NestedWild is generated from element {urn:heldlists}nestedWild declared at heldlists.xsd:430:3.
 type NestedWild struct {
 	N NestedWildN
 }
 
-// NestedWildN is generated from element {urn:heldlists}n declared at heldlists.xsd:430:9.
+// NestedWildN is generated from element {urn:heldlists}n declared at heldlists.xsd:433:9.
 type NestedWildN struct {
 	AnyAttribute []AnyAttribute
 }
 
-// Keyed is generated from element {urn:heldlists}keyed declared at heldlists.xsd:437:3.
+// Keyed is generated from element {urn:heldlists}keyed declared at heldlists.xsd:440:3.
 type Keyed struct {
 	C *[]int32
 }
 
-// All is generated from element {urn:heldlists}all declared at heldlists.xsd:443:3.
+// All is generated from element {urn:heldlists}all declared at heldlists.xsd:446:3.
 type All struct {
 	A *[]int32
 	B [][]Date
 }
 
-// Day is generated from element {urn:heldlists}day declared at heldlists.xsd:451:3.
+// Day is generated from element {urn:heldlists}day declared at heldlists.xsd:454:3.
 type Day []Date
 
-// OneDay is generated from element {urn:heldlists}oneDay declared at heldlists.xsd:452:3.
+// OneDay is generated from element {urn:heldlists}oneDay declared at heldlists.xsd:455:3.
 type OneDay []Date
 
-// Group is generated from element {urn:heldlists}group declared at heldlists.xsd:455:3.
+// Group is generated from element {urn:heldlists}group declared at heldlists.xsd:458:3.
 type Group struct {
 	Day []DaySubstitutionGroup
 }
 
-// DaySubstitutionGroup is generated from the substitution group of element {urn:heldlists}day declared at heldlists.xsd:451:3.
+// DaySubstitutionGroup is generated from the substitution group of element {urn:heldlists}day declared at heldlists.xsd:454:3.
 type DaySubstitutionGroup interface {
 	isDaySubstitutionGroup()
 }
 
-// DaySubstitutionGroupDay is generated from element {urn:heldlists}day declared at heldlists.xsd:451:3.
+// DaySubstitutionGroupDay is generated from element {urn:heldlists}day declared at heldlists.xsd:454:3.
 type DaySubstitutionGroupDay struct {
 	Day Day
 }
 
 func (DaySubstitutionGroupDay) isDaySubstitutionGroup() {}
 
-// DaySubstitutionGroupOneDay is generated from element {urn:heldlists}oneDay declared at heldlists.xsd:452:3.
+// DaySubstitutionGroupOneDay is generated from element {urn:heldlists}oneDay declared at heldlists.xsd:455:3.
 type DaySubstitutionGroupOneDay struct {
 	OneDay OneDay
 }
 
 func (DaySubstitutionGroupOneDay) isDaySubstitutionGroup() {}
 
-// Held is generated from element {urn:heldlists}held declared at heldlists.xsd:460:3.
+// Held is generated from element {urn:heldlists}held declared at heldlists.xsd:463:3.
 type Held struct {
 	Sequence []HeldSequence
 }
 
-// HeldSequence is generated from element {urn:heldlists}held declared at heldlists.xsd:460:3.
+// HeldSequence is generated from element {urn:heldlists}held declared at heldlists.xsd:463:3.
 type HeldSequence struct {
 	A []int32
 	B *[]Date
 }
 
-// Flat is generated from element {urn:heldlists}flat declared at heldlists.xsd:468:3.
+// Flat is generated from element {urn:heldlists}flat declared at heldlists.xsd:471:3.
 type Flat struct {
 	Sequence []FlatSequence
 }
 
-// FlatSequence is generated from element {urn:heldlists}flat declared at heldlists.xsd:468:3.
+// FlatSequence is generated from element {urn:heldlists}flat declared at heldlists.xsd:471:3.
 type FlatSequence interface {
 	isFlatSequence()
 }
 
-// FlatSequenceA is generated from element {urn:heldlists}a declared at heldlists.xsd:471:9.
+// FlatSequenceA is generated from element {urn:heldlists}a declared at heldlists.xsd:474:9.
 type FlatSequenceA struct {
 	A []int32
 }
 
 func (FlatSequenceA) isFlatSequence() {}
 
-// FlatSequenceB is generated from element {urn:heldlists}b declared at heldlists.xsd:472:9.
+// FlatSequenceB is generated from element {urn:heldlists}b declared at heldlists.xsd:475:9.
 type FlatSequenceB struct {
 	B []Date
 }
 
 func (FlatSequenceB) isFlatSequence() {}
 
-// Open is generated from element {urn:heldlists}open declared at heldlists.xsd:476:3.
+// Open is generated from element {urn:heldlists}open declared at heldlists.xsd:479:3.
 type Open struct {
 	A           *[]int32
 	OpenContent []AnyElement
 	R           *[]string
 	I           *[]string
+}
+
+// SupplyNums is generated from element {urn:heldlists}supplyNums declared at heldlists.xsd:488:3.
+type SupplyNums []int32
+
+// Supply is generated from element {urn:heldlists}supply declared at heldlists.xsd:489:3.
+type Supply struct {
+	A          *[]int32
+	B          [][]Date
+	N          Nillable[[]int32, struct{}]
+	T          *Text2
+	U          *[]int32
+	S          *[]int32
+	SupplyNums *SupplyNums
+}
+
+// SuppliedText is generated from element {urn:heldlists}suppliedText declared at heldlists.xsd:504:3.
+type SuppliedText struct {
+	Value []int32
+	K     *[]int32
+}
+
+// SuppliedPick is generated from element {urn:heldlists}suppliedPick declared at heldlists.xsd:505:3.
+type SuppliedPick struct {
+	Choice []SuppliedPickChoice
+}
+
+// SuppliedPickChoice is generated from element {urn:heldlists}suppliedPick declared at heldlists.xsd:505:3.
+type SuppliedPickChoice interface {
+	isSuppliedPickChoice()
+}
+
+// SuppliedPickChoiceA is generated from element {urn:heldlists}a declared at heldlists.xsd:508:9.
+type SuppliedPickChoiceA struct {
+	A int32
+}
+
+func (SuppliedPickChoiceA) isSuppliedPickChoice() {}
+
+// SuppliedPickChoiceSequence is generated from element {urn:heldlists}suppliedPick declared at heldlists.xsd:505:3.
+type SuppliedPickChoiceSequence struct {
+	B []int32
+	C *[]Date
+}
+
+func (SuppliedPickChoiceSequence) isSuppliedPickChoice() {}
+
+// SuppliedIds is generated from element {urn:heldlists}suppliedIds declared at heldlists.xsd:522:3.
+type SuppliedIds struct {
+	I *[]string
+	R *[]string
+	N []IdChildren
+}
+
+// IdChildren is generated from complex type {urn:heldlists}IdChildren declared at heldlists.xsd:516:3.
+type IdChildren struct {
+	I *[]string
+	R *[]string
+}
+
+// SuppliedEnts is generated from element {urn:heldlists}suppliedEnts declared at heldlists.xsd:531:3.
+type SuppliedEnts struct {
+	E *[]string
 }
 
 // Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
@@ -615,13 +678,13 @@ type Content[T, A any] struct {
 
 func (Content[T, A]) isNillable(T, A) {}
 
-// Nilled2Attributes is generated from element {urn:heldlists}nilled declared at heldlists.xsd:285:3.
+// Nilled2Attributes is generated from element {urn:heldlists}nilled declared at heldlists.xsd:288:3.
 // It holds the attribute fields of Nilled2, which a nilled element keeps.
 type Nilled2Attributes struct {
 	K *[]int32
 }
 
-// IdNilAttributes is generated from element {urn:heldlists}idNil declared at heldlists.xsd:349:3.
+// IdNilAttributes is generated from element {urn:heldlists}idNil declared at heldlists.xsd:352:3.
 // It holds the attribute fields of IdNil, which a nilled element keeps.
 type IdNilAttributes struct {
 	I *[]string
@@ -659,4 +722,10 @@ type AnyElement struct {
 // Prefix is "" for the default namespace; Space is the namespace name.
 type AnyNamespace struct {
 	Prefix, Space string
+}
+
+// SuppliedTextAttributes is generated from element {urn:heldlists}suppliedText declared at heldlists.xsd:504:3.
+// It holds the attribute fields of SuppliedText, which a nilled element keeps.
+type SuppliedTextAttributes struct {
+	K *[]int32
 }

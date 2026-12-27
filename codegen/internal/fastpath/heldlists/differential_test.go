@@ -537,6 +537,71 @@ var openRows = []documentRow{
 	{``, `<a>x</a>`, "cvc-type", nil},
 }
 
+// supplyRows are supply's documents: lists whose declaration has a default
+// {value constraint}, an optional, a repeated and a nillable child, one of
+// simple content, one under maxLength 2 and an <element ref>, beside u, whose
+// declaration has none. An empty one, not nilled, holds its default's items
+// (cvc-elt clause 5.1); white space alone is no empty content (clause 5.2.1).
+var supplyRows = []documentRow{
+	{``, ``, "", nil},
+	{``, `<a/><b/><b>2020-01-03</b><b/><n/><t/><s/><supplyNums/>`, "", nil},
+	{``, `<a><!--c--></a><t k="1"/><u/>`, "", nil},
+	// Held as no item, where white space alone taken as empty holds the default's.
+	{``, `<a> </a><b> </b><n> </n><t> </t><s> </s><supplyNums> </supplyNums>`, "", nil},
+	{``, `<a>3</a><n>5</n><t>9</t><s>3</s><supplyNums>1</supplyNums>`, "", nil},
+	{``, `<n xsi:nil="true"/>`, "", nil},
+	{``, `<n xsi:nil="false"/>`, "", nil},
+	{``, `<a>x</a>`, "cvc-type", nil},
+	{``, `<s>1 2 3</s>`, "cvc-type", nil},
+}
+
+// suppliedTextRows are suppliedText's documents: a nillable root of simple
+// content default "1 2", and a use k.
+var suppliedTextRows = []documentRow{
+	{``, ``, "", nil},
+	{` k="3"`, `<!--c-->`, "", nil},
+	{``, ` `, "", nil},
+	{``, `4`, "", nil},
+	{` xsi:nil="true"`, ``, "", nil},
+	{``, `x`, "cvc-complex-type", nil},
+}
+
+// suppliedPickRows are suppliedPick's documents: a repeated choice of a and a
+// sequence of b, default "1 2", and c, optional, default 2020-01-01.
+var suppliedPickRows = []documentRow{
+	{``, `<b/>`, "", nil},
+	{``, `<a>1</a><b/><c/><b>3</b><b/><c>2020-01-02 2020-01-03</c>`, "", nil},
+	{``, `<b> </b><c> </c>`, "", nil},
+	{``, `<b>x</b>`, "cvc-type", nil},
+}
+
+// suppliedIdsRows are suppliedIds' documents: i, of xs:ID, default "a b", and
+// r, of xs:IDREFS, default "b a", of the document element and of n, repeated.
+var suppliedIdsRows = []documentRow{
+	{``, `<i/><r/>`, "", nil},
+	{``, `<i>b a</i><r/>`, "", nil},
+	{``, `<n><i/></n><n><r/></n>`, "", nil},
+	{``, `<r/><n><i/><r>a</r></n>`, "", nil},
+	{``, `<i> </i>`, "", nil},
+	{``, `<r/>`, "cvc-id", nil},
+	{``, `<n><r/></n>`, "cvc-id", nil},
+	// Fails under itemless and under first.
+	{``, `<i>b</i><r/>`, "cvc-id", nil},
+	// These two bind one ID to two elements.
+	{``, `<i/><n><i/></n>`, "cvc-id", nil},
+	{``, `<n><i/></n><n><i>c b</i></n>`, "cvc-id", nil},
+}
+
+// suppliedEntsRows are suppliedEnts' documents: e, of xs:ENTITIES, default "a
+// c".
+var suppliedEntsRows = []documentRow{
+	{``, ``, "", nil},
+	{``, `<e/>`, "", []string{"a", "c"}},
+	{``, `<e>a</e>`, "", []string{"a"}},
+	// Fails under first.
+	{``, `<e/>`, "cvc-type", []string{"a"}},
+}
+
 // codecOutcome names err, codec.Decode's error: "" for none, "decline" for a
 // *codec.DeclineError, the Rule of its first violation for a charged
 // instance, the Rule of an *xsderr.Error for a source fault, and the text of
@@ -596,8 +661,8 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []documen
 	}}
 }
 
-// entries are the entries, in heldlists.xsd's order but for nums, days, day and
-// oneDay, roots of a list type themselves.
+// entries are the entries, in heldlists.xsd's order but for nums, days, day,
+// oneDay and supplyNums, roots of a list type themselves.
 var entries = []entry{
 	entryOf("kids", DecodeKids, kidsRows),
 	entryOf("uses", DecodeUses, usesRows),
@@ -637,6 +702,11 @@ var entries = []entry{
 	entryOf("held", DecodeHeld, heldRows),
 	entryOf("flat", DecodeFlat, flatRows, codec.WithBranches[FlatSequence](FlatSequenceA{}, FlatSequenceB{})),
 	entryOf("open", DecodeOpen, openRows),
+	entryOf("supply", DecodeSupply, supplyRows, codec.WithBranches[Nillable[[]int32, struct{}]](Nilled[[]int32, struct{}]{}, Content[[]int32, struct{}]{})),
+	entryOf("suppliedText", DecodeSuppliedText, suppliedTextRows, codec.WithBranches[Nillable[SuppliedText, SuppliedTextAttributes]](Nilled[SuppliedText, SuppliedTextAttributes]{}, Content[SuppliedText, SuppliedTextAttributes]{})),
+	entryOf("suppliedPick", DecodeSuppliedPick, suppliedPickRows, codec.WithBranches[SuppliedPickChoice](SuppliedPickChoiceA{}, SuppliedPickChoiceSequence{})),
+	entryOf("suppliedIds", DecodeSuppliedIds, suppliedIdsRows),
+	entryOf("suppliedEnts", DecodeSuppliedEnts, suppliedEntsRows),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
