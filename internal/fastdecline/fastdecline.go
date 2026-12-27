@@ -59,6 +59,7 @@ const (
 	ConstraintScoped
 	ConstraintFixedUnion
 	ConstraintFixedAnyType
+	ConstraintFixedMixed
 	AtomicUnion
 	AtomicList
 	AtomicUnmappedChain
@@ -126,7 +127,6 @@ const (
 	UnionChildIDREF
 	UnionChildENTITY
 	ContentNoMatcher
-	SequenceMixed
 	SequenceEmpty
 	SequenceUnsplicedOpenContent
 	SequenceFlattenedGroup
@@ -134,7 +134,6 @@ const (
 	SequenceNestedFlattened
 	SequenceNestedHeld
 	ChoiceNotChoice
-	ChoiceMixed
 	ChoiceOpenContent
 	ChoiceEmpty
 	ChoiceFlattenedGroup
@@ -268,6 +267,7 @@ var labels = [...]string{
 	ConstraintScoped:             "whenEmptyOf: a {value constraint} over xs:QName or xs:NOTATION, or a list of either",
 	ConstraintFixedUnion:         "unionWhenEmpty: a fixed {value constraint} over a union",
 	ConstraintFixedAnyType:       "anyTypeConstraint: a fixed {value constraint} over xs:anyType itself",
+	ConstraintFixedMixed:         "mixedConstraint: a fixed {value constraint} over mixed content",
 	AtomicUnion:                  "atomicLeaf: a simple type of {variety} union",
 	AtomicList:                   "atomicLeaf: a simple type of {variety} list",
 	AtomicUnmappedChain:          "atomicLeaf: an atomic chain value.GoverningMapping maps no type of",
@@ -335,7 +335,6 @@ var labels = [...]string{
 	UnionChildIDREF:              "unionChildOf: a union child of a basic member of role xs:IDREF",
 	UnionChildENTITY:             "unionChildOf: a union child of a basic member of role xs:ENTITY",
 	ContentNoMatcher:             "contentTracked: no content matcher",
-	SequenceMixed:                "sequenceOf: mixed content",
 	SequenceEmpty:                "sequenceOf: a sequence or an all of no particle",
 	SequenceUnsplicedOpenContent: "sequenceOf: an {open content} beside a content sequence or all not spliced",
 	SequenceFlattenedGroup:       "sequenceOf: a model group in a flattened content sequence",
@@ -343,7 +342,6 @@ var labels = [...]string{
 	SequenceNestedFlattened:      "sequenceTerms: a flattened nested model group",
 	SequenceNestedHeld:           "sequenceTerms: a nested model group held by its occurrence",
 	ChoiceNotChoice:              "choiceOf: no choice",
-	ChoiceMixed:                  "choiceOf: mixed content",
 	ChoiceOpenContent:            "choiceOf: an {open content}",
 	ChoiceEmpty:                  "choiceOf: a choice of no particle",
 	ChoiceFlattenedGroup:         "choiceOf: a model group in a flattened choice",
