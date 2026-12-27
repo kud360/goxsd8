@@ -350,6 +350,8 @@ func TestFacetUnread(t *testing.T) {
 		{"$value = xs:dateTime('2010-01-01T00:00:00')", date, "date", FacetOther},
 		{"$value = 5", integer, "decimal", FacetOther},
 		{"$value = 5", str, "integer", FacetOther},
+		{"string-length($value) = 5", str, "date", FacetOther},
+		{"year-from-date($value) = 2008", date, "string", FacetOther},
 		{"$value = 5", date, "integer", FacetOther},
 		{"$value = 'x'", integer, "string", FacetOther},
 		{"$value = 'x'", str, "NMTOKENS", FacetOther},
