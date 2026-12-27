@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="urn:assertions" targetNamespace="urn:assertions" elementFormDefault="qualified">
+  <xs:simpleType name="Even">
+    <xs:restriction base="xs:integer"><xs:assertion test="$value mod 2 = 0"/></xs:restriction>
+  </xs:simpleType>
+  <xs:element name="even" type="Even"/>
+  <xs:element name="low">
+    <xs:simpleType><xs:restriction base="xs:integer"><xs:assertion test="$value lt 500"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="odd">
+    <xs:simpleType><xs:restriction base="xs:integer"><xs:assertion test="$value mod 2 = 1"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="evenTen">
+    <xs:simpleType><xs:restriction base="Even"><xs:minInclusive value="10"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="evenInt">
+    <xs:simpleType><xs:restriction base="xs:int"><xs:assertion test="$value mod 2 = 0"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="tail">
+    <xs:simpleType><xs:restriction base="xs:string"><xs:assertion test="string-length($value) gt 3 and ends-with($value, 'xyz')"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="single">
+    <xs:simpleType><xs:restriction base="xs:string"><xs:assertion test="string-length($value) eq 1"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:simpleType name="StartsA">
+    <xs:restriction base="xs:string"><xs:assertion test="starts-with($value, 'a')"/></xs:restriction>
+  </xs:simpleType>
+  <xs:element name="chain">
+    <xs:simpleType><xs:restriction base="StartsA"><xs:assertion test="ends-with($value, 'z')"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="step">
+    <xs:simpleType><xs:restriction base="xs:string"><xs:assertion test="starts-with($value, 'a')"/><xs:assertion test="ends-with($value, 'z')"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="word">
+    <xs:simpleType><xs:restriction base="xs:string"><xs:pattern value="[a-z]+"/><xs:enumeration value="ab"/><xs:enumeration value="abc"/><xs:assertion test="string-length($value) eq 2"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="hundred">
+    <xs:simpleType><xs:restriction base="xs:string"><xs:assertion test="normalize-space($value) = '1 00'"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="other">
+    <xs:simpleType><xs:restriction base="xs:token"><xs:assertion test="not(contains($value, '%d')) and $value != 'it''s'"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="y2008">
+    <xs:simpleType><xs:restriction base="xs:date"><xs:assertion test="year-from-date($value) eq 2008"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="third">
+    <xs:simpleType><xs:restriction base="xs:date"><xs:assertion test="year-from-date($value) mod 4 = 3"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:simpleType name="Before">
+    <xs:restriction base="xs:date"><xs:assertion test="$value lt xs:date('2010-01-01')"/></xs:restriction>
+  </xs:simpleType>
+  <xs:element name="before" type="Before"/>
+  <xs:element name="window">
+    <xs:simpleType><xs:restriction base="xs:date"><xs:assertion test="$value ge xs:date('2010-01-01Z') and year-from-date($value) ne 2011 and not($value > xs:date(' 2012-12-31-14:00 '))"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="late">
+    <xs:simpleType><xs:restriction base="Before"><xs:minInclusive value="2008-01-01"/><xs:explicitTimezone value="prohibited"/></xs:restriction></xs:simpleType>
+  </xs:element>
+  <xs:element name="pick">
+    <xs:simpleType><xs:union memberTypes="Before Even StartsA"/></xs:simpleType>
+  </xs:element>
+  <xs:element name="evens">
+    <xs:simpleType><xs:list itemType="Even"/></xs:simpleType>
+  </xs:element>
+  <xs:element name="log">
+    <xs:complexType>
+      <xs:sequence><xs:element name="at" type="Before" maxOccurs="unbounded"/></xs:sequence>
+      <xs:attribute name="n" type="Even"/>
+      <xs:attribute name="d" type="Even" default="6"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

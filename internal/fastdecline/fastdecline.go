@@ -174,6 +174,14 @@ const (
 	TemporalTimezone
 	TemporalFacet
 	StampNoTimezone
+	DayNoMapping
+	DayUnparsed
+	AssertionUnevaluated
+	AssertionContextItem
+	AssertionCurrentDate
+	AssertionCastable
+	AssertionCast
+	AssertionForm
 	ParsedUnparsed
 	ParsedNoCanonical
 	ParsedCanonicalRefused
@@ -383,6 +391,14 @@ var labels = [...]string{
 	TemporalTimezone:             "temporalFacets: an explicitTimezone facet other than one optional, required or prohibited",
 	TemporalFacet:                "temporalFacets: a facet of another kind",
 	StampNoTimezone:              "temporalFacets: no explicitTimezone facet, over xs:dateTimeStamp",
+	DayNoMapping:                 "dayForm: no governing mapping of xs:date",
+	DayUnparsed:                  "dayForm: an xs:date constant of a {test} its mapping refuses",
+	AssertionUnevaluated:         "unreadCondition: a {test} xpath.FacetAssertions declines",
+	AssertionContextItem:         "unreadCondition: a {test} reading the context item, position or size",
+	AssertionCurrentDate:         "unreadCondition: a {test} calling fn:current-date",
+	AssertionCastable:            "unreadCondition: a {test} holding a castable as",
+	AssertionCast:                "unreadCondition: a {test} holding a cast of no Literal",
+	AssertionForm:                "unreadCondition: a {test} in no form xpath reads as conditions",
 	ParsedUnparsed:               "parsedBy: a form the mapping refuses",
 	ParsedNoCanonical:            "parsedBy: a mapping with no Canonical",
 	ParsedCanonicalRefused:       "parsedBy: a value Canonical refuses",

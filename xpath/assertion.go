@@ -1989,15 +1989,7 @@ func ctaKeysOf(n ctaNode, into []ctaKey) []ctaKey {
 // ([AssertionTest.ReadsContextItem]): it is the one node reading E's string
 // value, and every other node answers its operands' ([ctaNode].eachOperand).
 func ctaReadsContextItem(n ctaNode) bool {
-	if _, isAtom := n.(ctaContextAtom); isAtom {
-		return true
-	}
-	for o := range n.eachOperand {
-		if ctaReadsContextItem(o) {
-			return true
-		}
-	}
-	return false
+	return ctaHolds(n, func(o ctaNode) bool { _, isAtom := o.(ctaContextAtom); return isAtom })
 }
 
 // ctaAssertionFacade is the assertion façade compileCTATest parses for: its

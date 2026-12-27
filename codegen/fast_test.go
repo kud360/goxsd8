@@ -82,6 +82,7 @@ var fastGoldens = []struct {
 	{"alternatives", filepath.Join("internal", "fastpath", "alternatives"), strict.New()},
 	{"constraints", filepath.Join("internal", "fastpath", "constraints"), strict.New()},
 	{"heldlists", filepath.Join("internal", "fastpath", "heldlists"), strict.New()},
+	{"assertions", filepath.Join("internal", "fastpath", "assertions"), strict.New()},
 }
 
 // faultingBoolFunction is the bool function of faultingBool's Emitter: a
@@ -428,7 +429,7 @@ func TestEmitFastNone(t *testing.T) {
 		{"decimal enumeration no Canonical", restrict("xs:decimal", `<xs:enumeration value="1.5"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalBy(nil)})},
 		{"decimal enumeration Canonical fails", restrict("xs:decimal", `<xs:enumeration value="1.5"/>`), value.Override(strict.New(), editedBackend{"decimal", canonicalBy(func(value.Value) (string, error) { return "1.5", errors.New("no canonical form") })})},
 		{"int totalDigits past int32", restrictInt(`<xs:totalDigits value="2147483648"/>`), strict.New()},
-		{"int assertion", restrictInt(`<xs:assertion test="$value gt 0"/>`), strict.New()},
+		{"int assertion", restrictInt(`<xs:assertion test="$value gt 1.5"/>`), strict.New()},
 		{"int pattern Translate refuses", restrictInt(`<xs:pattern value="\d{0,2000}"/>`), strict.New()},
 		{"int pattern RE2 rejects", restrictInt(`<xs:pattern value="((\d{100}){100}){100}"/>`), strict.New()},
 		{"string leaf nil Emitter", elementOnlyDecl("", child, attribute), value.Override(strict.New(), emitterBackend{local: "string"})},
@@ -499,9 +500,9 @@ func TestEmitFastNone(t *testing.T) {
 		{"attribute pattern Translate refuses", elementOnlyDecl("", child, attributeOf(refusedString)), strict.New()},
 		{"child boolean pattern RE2 rejects", elementOnlyDecl("", childOf(`<xs:restriction base="xs:boolean"><xs:pattern value="((\d{100}){100}){100}"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute boolean pattern Translate refuses", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:boolean"><xs:pattern value="\d{0,2000}"/></xs:restriction>`)), strict.New()},
-		{"child int assertion", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:assertion test="$value gt 0"/></xs:restriction>`), attribute), strict.New()},
+		{"child int assertion", elementOnlyDecl("", childOf(`<xs:restriction base="xs:int"><xs:assertion test="$value gt 1.5"/></xs:restriction>`), attribute), strict.New()},
 		{"attribute int pattern Translate refuses", elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:pattern value="\d{0,2000}"/></xs:restriction>`)), strict.New()},
-		{"integer assertion", restrict("xs:integer", `<xs:assertion test="$value gt 0"/>`), strict.New()},
+		{"integer assertion", restrict("xs:integer", `<xs:assertion test="$value gt 1.5"/>`), strict.New()},
 		{"integer pattern Translate refuses", restrict("xs:integer", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
 		{"decimal assertion", restrict("xs:decimal", `<xs:assertion test="$value gt 0"/>`), strict.New()},
 		{"decimal pattern Translate refuses", restrict("xs:decimal", `<xs:pattern value="\d{0,2000}"/>`), strict.New()},
@@ -1227,6 +1228,10 @@ func TestEmitFastAppendGates(t *testing.T) {
 		{"leaf EmitAppend declines", readmeLayout, elementOnlyDecl("", boolChild, attribute), "O", with("boolean", appendingEmitter{boolean.Emitter, "", nil}), false},
 		{"attribute EmitAppend declines", readmeLayout, elementOnlyDecl("", child, boolAttribute), "O", with("boolean", appendingEmitter{boolean.Emitter, "", nil}), false},
 		{"string root", readmeLayout, `<xs:element name="s" type="xs:string"/>`, "S", strict.New(), false},
+		{"assertion int root", readmeLayout, restrictInt(`<xs:assertion test="$value mod 2 = 0"/>`), "I", strict.New(), false},
+		{"assertion string root", readmeLayout, restrict("xs:string", `<xs:assertion test="$value = 'a'"/>`), "I", strict.New(), false},
+		{"assertion string child", readmeLayout, elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"><xs:assertion test="$value = 'a'"/></xs:restriction>`), attribute), "O", strict.New(), false},
+		{"assertion int attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:int"><xs:assertion test="$value mod 2 = 0"/></xs:restriction>`)), "O", strict.New(), false},
 		{"restricted string child", readmeLayout, elementOnlyDecl("", childOf(`<xs:restriction base="xs:string"/>`), attribute), "O", strict.New(), true},
 		{"token child", readmeLayout, elementOnlyDecl("", `<xs:element name="i" type="xs:token" maxOccurs="unbounded"/>`, attribute), "O", strict.New(), false},
 		{"maxLength attribute", readmeLayout, elementOnlyDecl("", child, attributeOf(`<xs:restriction base="xs:string"><xs:maxLength value="2"/></xs:restriction>`)), "O", strict.New(), false},
@@ -2590,6 +2595,173 @@ func TestFastDeclinesNameAssertionUndecided(t *testing.T) {
 	want := []fastdecline.Decline{{Element: xsd.QName{Local: "l"}, Condition: fastdecline.MembersNameInvalid}}
 	if err != nil || !slices.Equal(got, want) {
 		t.Errorf("fastdecline.Declines = %v, %v, want %v", got, err, want)
+	}
+}
+
+// TestFastDeclinesAssertions pins the Condition a {test} of an assertions facet
+// declines its element on where stringStagesOf, integerStagesOf and
+// temporalFacets do not admit it, one per xpath.FacetUnread and per test
+// dayForm makes of an xs:date constant, and, by declining, that no such element
+// has a Decode<N>: a {test} the runtime path declines too, one reading the
+// context item, which charges every value, and one reading the current date
+// among them. The admitted rows are the declined ones' nearest forms.
+func TestFastDeclinesAssertions(t *testing.T) {
+	const onU = `<xs:simpleType name="u"><xs:restriction base="xs:date"/></xs:simpleType>`
+	noDate := unmappedBackend{userDate(t, canonicalOfDate(t)), "date"}
+	for _, tc := range []struct {
+		base, test string
+		backend    value.Backend
+		want       fastdecline.Condition
+	}{
+		{"xs:string", "contains($value, 'a')", strict.New(), 0},
+		{"xs:string", "matches($value, 'a')", strict.New(), fastdecline.AssertionUnevaluated},
+		{"xs:string", ". = 'a'", strict.New(), fastdecline.AssertionContextItem},
+		{"xs:string", "$value castable as xs:double", strict.New(), fastdecline.AssertionCastable},
+		{"xs:string", "xs:integer($value) gt 3", strict.New(), fastdecline.AssertionCast},
+		{"xs:string", "$value = 'a' or $value = 'b'", strict.New(), fastdecline.AssertionForm},
+		{"xs:integer", "$value mod 2 = 0", strict.New(), 0},
+		{"xs:integer", "$value mod 0 = 0", strict.New(), fastdecline.AssertionForm},
+		{"xs:integer", "$value idiv 2 = 0", strict.New(), fastdecline.AssertionForm},
+		{"xs:int", "count(@a) = 0", strict.New(), fastdecline.AssertionUnevaluated},
+		{"xs:date", "$value lt xs:date('2010-01-01')", strict.New(), 0},
+		{"xs:date", "$value lt current-date()", strict.New(), fastdecline.AssertionCurrentDate},
+		{"xs:date", "$value lt xs:date('junk')", strict.New(), fastdecline.DayUnparsed},
+		{"xs:date", "$value lt xs:date('2010-01-01')", value.Override(strict.New(), editedBackend{"date", canonicalBy(nil)}), fastdecline.MembersNoCanonical},
+		{"xs:date", "$value lt xs:date('2010-01-01-00:00')", value.Override(strict.New(), editedBackend{"date", refusing("2010-01-01Z")}), fastdecline.ParsedUnparsed},
+		{"u", "$value lt xs:date('2010-01-01')", userDate(t, canonicalOfDate(t)), 0},
+		{"u", "$value lt xs:date('2010-01-01')", noDate, fastdecline.DayNoMapping},
+		{"u", "year-from-date($value) = 2008", noDate, 0},
+		{"xs:dateTimeStamp", "year-from-date($value) = 2008", strict.New(), fastdecline.AssertionForm},
+		{"xs:dateTime", "$value lt xs:dateTime('2010-01-01T00:00:00')", strict.New(), fastdecline.AssertionForm},
+	} {
+		t.Run(tc.base+" "+tc.test, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+onU+restrict(tc.base, `<xs:assertion test="`+tc.test+`"/>`)+`</xs:schema>`)
+			var want []fastdecline.Decline
+			if tc.want != 0 {
+				want = []fastdecline.Decline{{Element: xsd.QName{Local: "i"}, Condition: tc.want}}
+			}
+			if got, err := fastdecline.Declines(schema, tc.backend); err != nil || !slices.Equal(got, want) {
+				t.Errorf("fastdecline.Declines = %v, %v, want %v", got, err, want)
+			}
+			if fast := string(fastSource(t, schema, tc.backend)); strings.Contains(fast, "func DecodeI(") != (tc.want == 0) {
+				t.Errorf("the fast file holds DecodeI: %t, want %t", tc.want != 0, tc.want == 0)
+			}
+		})
+	}
+}
+
+// TestFastDeclinesAssertionUndecided pins the declines of the conditions that a
+// lexical be Datatype Valid against a type with an admitted assertions facet,
+// which codegen, evaluating no {test}, never finds met: an item of a list's
+// enumeration, a member of a union's, and a fixed {value constraint}. A default
+// one asks no such thing, and its element gets a Decode<N>.
+func TestFastDeclinesAssertionUndecided(t *testing.T) {
+	const even = `<xs:simpleType name="E"><xs:restriction base="xs:integer"><xs:assertion test="$value mod 2 = 0"/></xs:restriction></xs:simpleType>`
+	for _, tc := range []struct {
+		name, body string
+		want       fastdecline.Condition
+	}{
+		{"list enumeration", `<xs:element name="i"><xs:simpleType><xs:restriction><xs:simpleType><xs:list itemType="E"/></xs:simpleType><xs:enumeration value="2 4"/></xs:restriction></xs:simpleType></xs:element>`, fastdecline.EnumItemUndecided},
+		{"union enumeration", `<xs:element name="i"><xs:simpleType><xs:restriction><xs:simpleType><xs:union memberTypes="E xs:string"/></xs:simpleType><xs:enumeration value="2"/></xs:restriction></xs:simpleType></xs:element>`, fastdecline.UnionEnumUndecided},
+		{"fixed", `<xs:element name="i" type="E" fixed="2"/>`, fastdecline.FixedUndecided},
+		{"default", `<xs:element name="i" type="E" default="2"/>`, 0},
+	} {
+		schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+even+tc.body+`</xs:schema>`)
+		var want []fastdecline.Decline
+		if tc.want != 0 {
+			want = []fastdecline.Decline{{Element: xsd.QName{Local: "i"}, Condition: tc.want}}
+		}
+		if got, err := fastdecline.Declines(schema, strict.New()); err != nil || !slices.Equal(got, want) {
+			t.Errorf("%s: fastdecline.Declines = %v, %v, want %v", tc.name, got, err, want)
+		}
+	}
+}
+
+// unmappedBackend is Backend but mapping the builtin type named local by none.
+type unmappedBackend struct {
+	value.Backend
+	local string
+}
+
+func (b unmappedBackend) Mapping(typ xsd.QName) (value.Mapping, bool) {
+	if typ == (xsd.QName{Space: xsd.XMLSchemaNS, Local: b.local}) {
+		return value.Mapping{}, false
+	}
+	return b.Backend.Mapping(typ)
+}
+
+// canonicalOfDate is the Canonical of strict's xs:date Mapping.
+func canonicalOfDate(t *testing.T) func(value.Value) (string, error) {
+	t.Helper()
+	m, ok := strict.New().Mapping(xsd.QName{Space: xsd.XMLSchemaNS, Local: "date"})
+	if !ok {
+		t.Fatal("strict maps no xs:date")
+	}
+	return m.Canonical
+}
+
+// TestFastDeclinesInapplicableFacet pins StringFacet, IntegerFacet and
+// TemporalFacet on a facet cos-applicable-facets admits on no type over the
+// row's builtin, which no parsed schema holds and a schema built through the
+// xsd constructors can.
+func TestFastDeclinesInapplicableFacet(t *testing.T) {
+	for _, tc := range []struct {
+		local string
+		facet xsd.Facet
+		want  fastdecline.Condition
+	}{
+		{"string", xsd.NewFacet(xsd.FacetTotalDigits, []string{"1"}, false), fastdecline.StringFacet},
+		{"integer", xsd.NewFacet(xsd.FacetMaxLength, []string{"1"}, false), fastdecline.IntegerFacet},
+		{"date", xsd.NewFacet(xsd.FacetMaxLength, []string{"1"}, false), fastdecline.TemporalFacet},
+	} {
+		schema := constructed(t, xsd.QName{Local: "i"}, tc.local, func(st *xsd.SimpleType) *xsd.SimpleType { return st }, tc.facet)
+		want := []fastdecline.Decline{{Element: xsd.QName{Local: "i"}, Condition: tc.want}}
+		if got, err := fastdecline.Declines(schema, strict.New()); err != nil || !slices.Equal(got, want) {
+			t.Errorf("a %s of xs:%s: fastdecline.Declines = %v, %v, want %v", tc.facet.Kind(), tc.local, got, err, want)
+		}
+	}
+}
+
+// TestEmitFastAssertionHelpers pins the helpers an assertion stage brings to a
+// fast file: each row's holds its present lines and none of its absent ones,
+// and type-checks with xsd_gen.go, so holds each helper and import its chains
+// name and no import they do not. A sized integer's bounds call compareInteger
+// and its assertion integerOf, an xs:integer's assertion alone no comparison; a
+// string's match calls neither helper, and its fn:normalize-space
+// collapseWhiteSpace; and a day comparison reads instant with no
+// compareInstant, which a bound beside it calls, and a year neither.
+func TestEmitFastAssertionHelpers(t *testing.T) {
+	const (
+		rule     = `const ruleAssertionsValid xsderr.Rule = "cvc-assertions-valid"`
+		reads    = "func integerOf(lexical string) *big.Int {"
+		compares = "func compareInteger("
+		collapse = "func collapseWhiteSpace(lexical []byte) []byte {"
+		timeline = "func instant(year *big.Int, month, day, hour, minute *uint8, second *big.Rat, offset *int16) *big.Rat {"
+		window   = "func compareInstant("
+	)
+	for _, tc := range []struct {
+		name, body      string
+		present, absent []string
+	}{
+		{"integer", restrict("xs:integer", `<xs:assertion test="$value lt 5"/>`), []string{rule, reads}, []string{compares, "ruleMinInclusiveValid", "func countDigits("}},
+		{"integer totalDigits", restrict("xs:integer", `<xs:totalDigits value="2"/><xs:assertion test="$value lt 5"/>`), []string{rule, reads, "func countDigits(lexical []byte) (total, fraction int) {"}, []string{compares}},
+		{"int", restrictInt(`<xs:assertion test="$value lt 5"/>`), []string{rule, reads, "func compareInteger(lexical []byte, bound string) int {"}, nil},
+		{"string match", restrict("xs:string", `<xs:assertion test="contains($value, 'a')"/>`), []string{rule}, []string{"func integerOf(", "func collapseWhiteSpace("}},
+		{"string length", restrict("xs:string", `<xs:assertion test="string-length($value) = 1"/>`), []string{rule, reads}, []string{"func collapseWhiteSpace("}},
+		{"string normalized", restrict("xs:string", `<xs:assertion test="normalize-space($value) = 'a'"/>`), []string{rule, collapse}, []string{"func integerOf("}},
+		{"string text", restrict("xs:string", `<xs:assertion test="$value = 'a'"/>`), []string{rule}, []string{"func integerOf(", "func collapseWhiteSpace("}},
+		{"day", restrict("xs:date", `<xs:assertion test="$value lt xs:date('2010-01-01')"/>`), []string{rule, timeline}, []string{window, "type temporalValue", "func integerOf(", "ruleMinInclusiveValid"}},
+		{"day and bound", restrict("xs:date", `<xs:assertion test="$value lt xs:date('2010-01-01')"/><xs:minInclusive value="2000-01-01"/>`), []string{rule, timeline, "func compareInstant(v, bound *big.Rat, vZoned, boundZoned bool) (order int, ok bool) {"}, nil},
+		{"year", restrict("xs:date", `<xs:assertion test="year-from-date($value) = 2008"/>`), []string{rule, reads}, []string{"func instant(", window}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			schema := parseString(t, `<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">`+tc.body+`</xs:schema>`)
+			dir := filepath.Join(moduleTempDir(t), "p")
+			src := string(generateOne(t, Target{Schema: schema, Dir: dir, Package: "p", Backend: strict.New()}))
+			fast := read(t, filepath.Join(dir, fastFileName))
+			assertLines(t, fastFileName, fast, tc.present, tc.absent)
+			checkPackages(t, []string{"example.com/m/p"}, [][]string{{src, fast}})
+		})
 	}
 }
 

@@ -43,7 +43,7 @@ func instanceTest(name, doc string) string {
 // root (n.xml), and for content, a nillable root with an attribute, nilled,
 // whose own type takes a suffix beside Nillable's arm Content (co.xml);
 // find no Decode<N> (f.xml, a root of P, a restriction of
-// xs:precisionDecimal by an assertion, which codegen evaluates none of,
+// xs:precisionDecimal by an assertion, which codegen admits on none of them,
 // ql.xml, a list of P, qc.xml, a sequence of two P children, bq.xml, a
 // sequence of an xs:boolean child and a P one, and nv.xml, a nillable
 // xs:QName root with a {value constraint}, which codegen declines on
