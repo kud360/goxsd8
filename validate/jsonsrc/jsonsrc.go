@@ -3825,16 +3825,22 @@ func (w *walker) end(root *element) error {
 // fault can precede that byte, and the byte after it decides any other token.
 // Whether json.Decoder reads that byte before returning the token, and so
 // answers the fault itself, differs between Go releases (#4872), so faultAfter
-// has More read on to it. More also reads past white space, and a Read can
-// return bytes with its error, so the fault came first only where no byte past
-// the token was read.
+// reads it where r has neither delivered it nor returned an error in its place,
+// and reads no byte past it: r may block there. A byte r returns together with
+// its fault came before the fault.
 func (w *walker) faultAfter(tok json.Token) bool {
 	if _, delim := tok.(json.Delim); delim {
 		return false
 	}
-	past := w.dec.InputOffset()
-	w.dec.More()
-	return w.pos.fault != nil && w.pos.base+int64(len(w.pos.pending)) == past
+	if w.pos.base+int64(len(w.pos.pending)) > w.dec.InputOffset() {
+		return false
+	}
+	if w.pos.fault != nil || w.pos.ended {
+		return w.pos.fault != nil
+	}
+	var next [1]byte
+	_, err := io.ReadFull(w.pos, next[:])
+	return err != nil && w.pos.fault != nil
 }
 
 // unexpectedEOF turns the io.EOF token reports at the end of the input into

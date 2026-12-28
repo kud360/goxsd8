@@ -713,6 +713,66 @@ func TestContentFollows(t *testing.T) {
 	}
 }
 
+// pastReader is r, whose first left bytes the test names, counting in past each
+// Read made once r has returned them all.
+type pastReader struct {
+	r          io.Reader
+	left, past int
+}
+
+func (p *pastReader) Read(b []byte) (int, error) {
+	if p.left <= 0 {
+		p.past++
+	}
+	n, err := p.r.Read(b)
+	p.left -= n
+	return n, err
+}
+
+// TestContentFollowsReads pins how far Validate reads for a scalar trailer: to
+// the byte that decides it, or to the end or the fault r returns in that byte's
+// place, and never on to another Read, which could block on an interactive r.
+func TestContentFollowsReads(t *testing.T) {
+	boom := errors.New("disk on fire")
+	v := validatorOver(t, orderSchema)
+	for _, tc := range []struct {
+		name, trailer string
+		rest          io.Reader // what r goes on to after trailer, nil where it ends with it
+		err           error     // what r returns with trailer's last byte, where rest is nil
+		class         Class
+		past          int
+	}{
+		{"white space past a string", `"x" `, iotest.ErrReader(boom), nil, Malformed, 0},
+		{"white space past a literal", `true `, iotest.ErrReader(boom), nil, Malformed, 0},
+		{"white space past a number", `12 `, iotest.ErrReader(boom), nil, Malformed, 0},
+		{"a delimiter", `{`, iotest.ErrReader(boom), nil, Malformed, 0},
+		{"the end past a string", `"x"`, strings.NewReader(""), nil, Malformed, 1},
+		{"a fault past a string", `"x"`, iotest.ErrReader(boom), nil, ReadFault, 1},
+		{"the end in the read of a string's last byte", `"x"`, nil, io.EOF, Malformed, 0},
+		{"a fault in the read of a string's last byte", `"x"`, nil, boom, ReadFault, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			doc := `{"order":null} ` + tc.trailer
+			var r io.Reader = &bytesThenErr{b: []byte(doc), err: tc.err}
+			if tc.rest != nil {
+				r = io.MultiReader(strings.NewReader(doc), tc.rest)
+			}
+			p := &pastReader{r: r, left: len(doc)}
+			_, err := Validate(v, iotest.OneByteReader(p), WithURI(jsonURI))
+			var e *Error
+			if !errors.As(err, &e) {
+				t.Fatalf("Validate = %v; errors.As does not reach an *Error", err)
+			}
+			if e.Class() != tc.class || (tc.class == Malformed && e.Msg() != follows) {
+				t.Errorf("Validate = %d %q, want class %d", e.Class(), e.Msg(), tc.class)
+			}
+			if p.past != tc.past {
+				t.Errorf("Validate made %d Reads past the trailer, want %d", p.past, tc.past)
+			}
+		})
+	}
+}
+
 // TestDeclineEndsReading pins Validate's doc on a decline met in a document cut
 // off after it, with r ending there and with r faulting there, each read whole
 // and a byte per Read.
