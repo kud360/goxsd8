@@ -16,6 +16,7 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 	"unicode/utf8"
 )
 
@@ -3258,7 +3259,7 @@ func DecodeAltw(data []byte) (Altw, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:supplied", "altw"):
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "exactf"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				particle = 0
 				s, ok := decodeAltwAny(r, n)
 				if !ok {
@@ -4873,7 +4874,7 @@ func DecodeLx(data []byte) (Lx, error) {
 				match = 1
 				v.Any = rawElement(n)
 			case depth == 1 && match == -1:
-				if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
+				if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "exactf"}}, [2]string{n.Name().Space(), n.Name().Local()}) {
 					return zero, errUndecided
 				}
 				for _, a := range n.Attributes() {
@@ -4949,7 +4950,7 @@ func DecodeOp(data []byte) (Op, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:supplied", "op"):
-			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && len(v.OpenContent) > 0 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeAltwAny(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -4962,7 +4963,7 @@ func DecodeOp(data []byte) (Op, error) {
 				particle = 0
 			case depth == 1 && particle == -1 && n.Name().Space() == "urn:supplied" && n.Name().Local() == "i":
 				return zero, errUndecided
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "exactf"}, {"urn:supplied", "i"}}, [2]string{n.Name().Space(), n.Name().Local()})):
 				s, ok := decodeAltwAny(r, n)
 				if !ok {
 					return zero, errUndecided
@@ -5368,6 +5369,57 @@ func AppendApe(dst []byte, v Ape) ([]byte, error) {
 		out = append(out, "</i>"...)
 	}
 	return append(out, "</ape>"...), nil
+}
+
+// DecodeExactf is generated from element {urn:supplied}exactf declared at supplied.xsd:296:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeExactf(data []byte) (Exactf, error) {
+	var zero Exactf
+	lexical, _, _, ok := rootContent(data, "urn:supplied", "exactf")
+	if !ok {
+		return zero, errUndecided
+	}
+	if len(lexical) == 0 {
+		lexical = []byte("1")
+	}
+	v, err := decodeExactf(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeExactf is generated from element {urn:supplied}exactf declared at supplied.xsd:296:3.
+// It collapses the whiteSpace of a lexical of xs:precisionDecimal, maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with its element
+// declaration's fixed {value constraint}, then converts that value to a Exactf.
+func decodeExactf(lexical []byte) (Exactf, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Exactf
+	v, err := parseExact(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleElement is Element Locally Valid (Element) (Structures §3.3.4.3).
+	const ruleElement xsderr.Rule = "cvc-elt"
+	if !slices.ContainsFunc(membersExactf, func(m struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}) bool {
+		order, ok := comparePrecisionDecimal(v, m)
+		return ok && order == 0 || v.Signed == nil && m.Signed == nil
+	}) {
+		return zero, xsderr.New(ruleElement, xsderr.Loc{}, "%q is not equal to the {value} of its element declaration's fixed {value constraint}, but cvc-elt clause 5.2.2.2.2 requires it to be equal or identical to that value", normalized)
+	}
+	return Exactf(precisionDecimalOf(v)), nil
 }
 
 // parseR is the function an Emitter writes for int32.
@@ -7909,6 +7961,44 @@ func decodeFI(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (FI,
 	return v, true
 }
 
+// membersExactf is the {value} of an element declaration's fixed {value
+// constraint}, its canonical form mapped by parseExact at package
+// initialization.
+var membersExactf = func() []struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+} {
+	member := func(form string) struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	} {
+		v, err := parseExact([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}{member("1")}
+}()
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -8104,7 +8194,7 @@ func rawContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyType, bool) {
 		case *xmltree.CharData:
 			text = append(text, t.Data()...)
 		case *xmltree.StartElement:
-			if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
+			if slices.Contains([][2]string{{"urn:supplied", "r"}, {"urn:supplied", "d"}, {"urn:supplied", "s"}, {"urn:supplied", "sd"}, {"urn:supplied", "es"}, {"urn:supplied", "ef"}, {"urn:supplied", "quote"}, {"urn:supplied", "tk"}, {"urn:supplied", "bd"}, {"urn:supplied", "b"}, {"urn:supplied", "dec"}, {"urn:supplied", "dbl"}, {"urn:supplied", "hex"}, {"urn:supplied", "day"}, {"urn:supplied", "stamp"}, {"urn:supplied", "dur"}, {"urn:supplied", "ymd"}, {"urn:supplied", "exact"}, {"urn:supplied", "any"}, {"urn:supplied", "anyf"}, {"urn:supplied", "ent"}, {"urn:supplied", "ente"}, {"urn:supplied", "ranged"}, {"urn:supplied", "l"}, {"urn:supplied", "lent"}, {"urn:supplied", "u"}, {"urn:supplied", "ad"}, {"urn:supplied", "sc"}, {"urn:supplied", "scf"}, {"urn:supplied", "nv"}, {"urn:supplied", "nf"}, {"urn:supplied", "nvs"}, {"urn:supplied", "nl"}, {"urn:supplied", "nva"}, {"urn:supplied", "o"}, {"urn:supplied", "o1"}, {"urn:supplied", "two"}, {"urn:supplied", "cu"}, {"urn:supplied", "bs"}, {"urn:supplied", "m"}, {"urn:supplied", "mm"}, {"urn:supplied", "ch"}, {"urn:supplied", "fl"}, {"urn:supplied", "hl"}, {"urn:supplied", "al"}, {"urn:supplied", "rf"}, {"urn:supplied", "alt"}, {"urn:supplied", "altr"}, {"urn:supplied", "alts"}, {"urn:supplied", "altp"}, {"urn:supplied", "altk"}, {"urn:supplied", "altn"}, {"urn:supplied", "altw"}, {"urn:supplied", "head"}, {"urn:supplied", "sm"}, {"urn:supplied", "sf"}, {"urn:supplied", "sn"}, {"urn:supplied", "sg"}, {"urn:supplied", "ids"}, {"urn:supplied", "refs"}, {"urn:supplied", "idn"}, {"urn:supplied", "idv"}, {"urn:supplied", "idk"}, {"urn:supplied", "idg"}, {"urn:supplied", "idc"}, {"urn:supplied", "idh"}, {"urn:supplied", "idf"}, {"urn:supplied", "idl"}, {"urn:supplied", "ents"}, {"urn:supplied", "un"}, {"urn:supplied", "kk"}, {"urn:supplied", "plain"}, {"urn:supplied", "w1"}, {"urn:supplied", "lx"}, {"urn:supplied", "op"}, {"urn:supplied", "apd"}, {"urn:supplied", "apc"}, {"urn:supplied", "apf"}, {"urn:supplied", "ape"}, {"urn:supplied", "exactf"}}, [2]string{t.Name().Space(), t.Name().Local()}) {
 				return zero, false
 			}
 			*tail = string(text)
@@ -8504,6 +8594,62 @@ func compareDecimal(lexical []byte, bound string) int {
 		}
 	}
 	return sign * cmp.Compare(len(fraction), len(boundFraction))
+}
+
+// comparePrecisionDecimal answers -1, 0 or +1, ok true, as v is less than,
+// equal to or greater than bound in the order of xsd-precisionDecimal §3.1:
+// negativeInfinity, then every numerical value by its ·numericalValue·, the two
+// zeros equal and ·scale· not read, then positiveInfinity; ok is false, the two
+// incomparable, where either is notANumber. Two finite values of one sign order
+// by the power of ten of their leading digit, held in a big.Int, and, where
+// that is one power, by their digits from that one on, trailing zeros aside, so
+// no power of ten is built and no exponent overflows.
+func comparePrecisionDecimal(v, bound struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+}) (order int, ok bool) {
+	if v.Signed == nil || bound.Signed == nil {
+		return 0, false
+	}
+	// rank is -2, -1, 0, +1 or +2 for negativeInfinity, a negative value, a
+	// zero, a positive value and positiveInfinity.
+	rank := func(x struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}) int {
+		r := 2
+		if x.Signed.Finite != nil {
+			r = x.Signed.Finite.Coefficient.Sign()
+		}
+		if x.Signed.Negative {
+			return -r
+		}
+		return r
+	}
+	r := rank(v)
+	if other := rank(bound); r != other {
+		return cmp.Compare(r, other), true
+	}
+	if r != 1 && r != -1 {
+		return 0, true
+	}
+	digits, boundDigits := v.Signed.Finite.Coefficient.String(), bound.Signed.Finite.Coefficient.String()
+	power := new(big.Int).Sub(big.NewInt(int64(len(digits))), &v.Signed.Finite.Scale)
+	boundPower := new(big.Int).Sub(big.NewInt(int64(len(boundDigits))), &bound.Signed.Finite.Scale)
+	if c := power.Cmp(boundPower); c != 0 {
+		return r * c, true
+	}
+	return r * strings.Compare(strings.TrimRight(digits, "0"), strings.TrimRight(boundDigits, "0")), true
 }
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,

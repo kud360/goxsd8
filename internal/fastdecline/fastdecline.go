@@ -28,6 +28,8 @@ const (
 	UniqueChoice
 	UniqueFlattened
 	UniqueWildcard
+	ScaleValues
+	ScaleUnparsed
 	DigitsValues
 	DigitsUnparsed
 	DigitsNegative
@@ -157,10 +159,9 @@ const (
 	EmitRefused
 	EmitNotFunction
 	EmitForeignImport
-	PrecisionDecimalBound
-	PrecisionDecimalEnumeration
-	PrecisionDecimalTotalDigits
-	PrecisionDecimalScale
+	PrecisionDecimalNoMapping
+	PrecisionDecimalWhiteSpace
+	PrecisionDecimalFacet
 	PatternsAloneWhiteSpace
 	PatternsAloneFacet
 	QNameWhiteSpace
@@ -210,6 +211,7 @@ const (
 	NotCanonicalDecimal
 	BoundNoValue
 	BoundNoCanonical
+	BoundCanonicalRefused
 	MembersNoDeclaring
 	MembersNoMapping
 	MembersNoWhiteSpace
@@ -244,6 +246,8 @@ var labels = [...]string{
 	UniqueChoice:                 "site: a choice's content",
 	UniqueFlattened:              "site: a flattened content",
 	UniqueWildcard:               "wildcardSite: a child a wildcard admits",
+	ScaleValues:                  "scaleLimitOf: a {value} not of one member",
+	ScaleUnparsed:                "scaleLimitOf: a {value} that is no decimal integer",
 	DigitsValues:                 "digitsOf: a {value} other than one lexical",
 	DigitsUnparsed:               "digitsOf: a {value} that does not parse as an int32",
 	DigitsNegative:               "digitsOf: a negative {value}",
@@ -299,7 +303,7 @@ var labels = [...]string{
 	UnionEnumUnparsed:            "unionEnumerationOf: a member its primitive's mapping refuses",
 	UnionEnumCanonicalRefused:    "unionEnumerationOf: a member Canonical refuses",
 	UnionEnumForm:                "unionEnumerationOf: a form a variant's enumeration stage does not admit",
-	FixedNoStage:                 "fixedChain: a fixed {value constraint} over xs:dayTimeDuration, xs:yearMonthDuration or xs:precisionDecimal",
+	FixedNoStage:                 "fixedChain: a fixed {value constraint} over xs:dayTimeDuration or xs:yearMonthDuration",
 	FixedUndecided:               "fixedChain: a fixed {value} whose validity is undecided",
 	FixedInvalid:                 "fixedChain: a fixed {value} not Datatype Valid",
 	FixedNoMapping:               "fixedChain: no governing mapping",
@@ -373,10 +377,9 @@ var labels = [...]string{
 	EmitRefused:                  "emitted: an Emitter answering ok false",
 	EmitNotFunction:              "emitted: an Emitter answering no function literal",
 	EmitForeignImport:            "emitted: an Emitter function importing a foreign path",
-	PrecisionDecimalBound:        "precisionDecimalPatterns: a minInclusive, minExclusive, maxInclusive or maxExclusive facet over xs:precisionDecimal",
-	PrecisionDecimalEnumeration:  "precisionDecimalPatterns: an enumeration facet over xs:precisionDecimal",
-	PrecisionDecimalTotalDigits:  "precisionDecimalPatterns: a totalDigits facet over xs:precisionDecimal",
-	PrecisionDecimalScale:        "precisionDecimalPatterns: a minScale or maxScale facet over xs:precisionDecimal",
+	PrecisionDecimalNoMapping:    "precisionDecimalStagesOf: no governing mapping",
+	PrecisionDecimalWhiteSpace:   "precisionDecimalStagesOf: a whiteSpace facet other than collapse",
+	PrecisionDecimalFacet:        "precisionDecimalStagesOf: a facet of another kind",
 	PatternsAloneWhiteSpace:      "patternsAlone: a whiteSpace facet other than collapse",
 	PatternsAloneFacet:           "patternsAlone: a facet of another kind",
 	QNameWhiteSpace:              "qnameFacets: a whiteSpace facet other than collapse",
@@ -426,6 +429,7 @@ var labels = [...]string{
 	NotCanonicalDecimal:          "canonicalDecimalForm: a form not a canonical decimal",
 	BoundNoValue:                 "foldBound: no bound value value.BoundFacetValue parses",
 	BoundNoCanonical:             "foldBound: a mapping with no Canonical",
+	BoundCanonicalRefused:        "foldBound: a {value} Canonical refuses",
 	MembersNoDeclaring:           "foldMembers: no declaring type on the chain",
 	MembersNoMapping:             "foldMembers: no governing mapping of the declaring type",
 	MembersNoWhiteSpace:          "foldMembers: a base of no whiteSpace in force",

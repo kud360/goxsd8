@@ -241,6 +241,15 @@ type T struct {
 	F           int32
 }
 
+// Precise is generated from element {urn:constraints}precise declared at constraints.xsd:307:3.
+type Precise struct {
+	One  PrecisionDecimal
+	Zero PrecisionDecimal
+	Nan  PrecisionDecimal
+	S    PrecisionDecimal
+	P    PrecisionDecimal
+}
+
 // Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
 // TimezoneOffset is in minutes from UTC, nil when absent.
 type Date struct {

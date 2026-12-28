@@ -133,9 +133,8 @@ const integerPatternSource = `
 var integerPattern = regexp.MustCompile(%q)
 `
 
-// boundRulesSource is the rules of the fast file's minInclusive,
-// minExclusive, maxInclusive and maxExclusive stages, an integer chain's, a
-// decimal chain's, a date or time chain's and a float chain's alike.
+// boundRulesSource is the rules of the fast file's minInclusive, minExclusive,
+// maxInclusive and maxExclusive stages, whichever chain's.
 const boundRulesSource = `
 // ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
 const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"
@@ -159,7 +158,8 @@ const ruleAssertionsValid xsderr.Rule = "cvc-assertions-valid"
 `
 
 // integerOfSource is the reading an assertion stage's integer condition makes
-// of a constant and, in an integer chain, of the lexical.
+// of a constant and, in an integer chain, of the lexical, and a scaleLimit's
+// stage of its limit.
 const integerOfSource = `
 // integerOf returns the integer lexical spells, however many digits it has:
 // lexical is an optional sign and decimal digits, as each caller holds, so
@@ -417,6 +417,52 @@ func compareDuration(months *big.Int, seconds *big.Rat, boundMonths *big.Int, bo
 		return 0, false
 	}
 	return order, true
+}
+`
+
+// comparePrecisionDecimalSource is the order a precisionDecimal chain's bound
+// and enumeration stages compare a value with a bound's {value} or a member in,
+// deciding as strict's precisionDecimalVal.Cmp does, formatted with goSource's
+// spelling of goshape.PrecisionDecimalTarget's struct.
+const comparePrecisionDecimalSource = `
+// comparePrecisionDecimal answers -1, 0 or +1, ok true, as v is less than,
+// equal to or greater than bound in the order of xsd-precisionDecimal §3.1:
+// negativeInfinity, then every numerical value by its ·numericalValue·, the two
+// zeros equal and ·scale· not read, then positiveInfinity; ok is false, the two
+// incomparable, where either is notANumber. Two finite values of one sign order
+// by the power of ten of their leading digit, held in a big.Int, and, where
+// that is one power, by their digits from that one on, trailing zeros aside, so
+// no power of ten is built and no exponent overflows.
+func comparePrecisionDecimal(v, bound %[1]s) (order int, ok bool) {
+	if v.Signed == nil || bound.Signed == nil {
+		return 0, false
+	}
+	// rank is -2, -1, 0, +1 or +2 for negativeInfinity, a negative value, a
+	// zero, a positive value and positiveInfinity.
+	rank := func(x %[1]s) int {
+		r := 2
+		if x.Signed.Finite != nil {
+			r = x.Signed.Finite.Coefficient.Sign()
+		}
+		if x.Signed.Negative {
+			return -r
+		}
+		return r
+	}
+	r := rank(v)
+	if other := rank(bound); r != other {
+		return cmp.Compare(r, other), true
+	}
+	if r != 1 && r != -1 {
+		return 0, true
+	}
+	digits, boundDigits := v.Signed.Finite.Coefficient.String(), bound.Signed.Finite.Coefficient.String()
+	power := new(big.Int).Sub(big.NewInt(int64(len(digits))), &v.Signed.Finite.Scale)
+	boundPower := new(big.Int).Sub(big.NewInt(int64(len(boundDigits))), &bound.Signed.Finite.Scale)
+	if c := power.Cmp(boundPower); c != 0 {
+		return r * c, true
+	}
+	return r * strings.Compare(strings.TrimRight(digits, "0"), strings.TrimRight(boundDigits, "0")), true
 }
 `
 
@@ -3510,9 +3556,8 @@ type member struct {
 // stage, big.Rat's where its type has no bound, no enumeration and no digits
 // facet, []byte's where its type has no length, minLength, maxLength or
 // enumeration facet, float32's or float64's where its type has no bound and no
-// enumeration facet, xs:QName's datatype struct's where its type has no
-// enumeration facet, and xs:precisionDecimal's where renderFast drops its
-// precisionDecimalStages.
+// enumeration facet, and xs:QName's datatype struct's where its type has no
+// enumeration facet.
 type leafStages struct {
 	// simple is the simple type atomicLeaf was given, which uniqueStageOf
 	// compares by identity and whose mapping enumerationForms and fixedChain
@@ -3525,7 +3570,7 @@ type leafStages struct {
 	// the Emitter's function; nil where the type has none but xs:integer's,
 	// which an integerStages renders as integerPattern. Only the
 	// stringStagesOf, integerStagesOf, decimalStagesOf, binaryStagesOf,
-	// boundedStagesOf, patternsAlone, qnameFacets, precisionDecimalPatterns
+	// boundedStagesOf, patternsAlone, qnameFacets, precisionDecimalStagesOf
 	// and temporalFacets facetStages calls give it any.
 	patterns []*regexp.Regexp
 	stages   chainStages
@@ -3655,10 +3700,10 @@ func (ls leafStages) bare() bool {
 // result is the Go type of the value ls's chain returns: xs:dateTimeStamp's
 // unnamed struct for a stampStages, whose chain narrows its leaf's target,
 // xs:dateTime's unnamed struct, to it, and the leaf's target for every other
-// chain, a precisionDecimalStages' among them, whose converted value is of a
-// type the package declares and no reflect.Type is: fieldType and renderFast
-// name it. chainStages is a closed sum, so its type assertion is STYLE T2's
-// sealed-sum exception.
+// chain, a precisionDecimalStages' among them, whose value, where converted, is
+// of a type the package declares and no reflect.Type is: fieldType and
+// renderFast name it. chainStages is a closed sum, so its type assertion is
+// STYLE T2's sealed-sum exception.
 func (ls leafStages) result() reflect.Type {
 	if _, stamp := ls.stages.(stampStages); stamp {
 		s, _ := goshape.AtomicDateTimeStamp.Struct()
@@ -4235,12 +4280,18 @@ func (qnameStages) isChainStages() {}
 // precisionDecimalStages is the chain of every type over xs:precisionDecimal,
 // whose leaf's target is goshape.PrecisionDecimalTarget's struct, which no
 // type xsd_gen.go declares converts from: after the Emitter's function, the
-// value it returned as the package's PrecisionDecimal, by the
-// precisionDecimalOf precisionDecimalNames.source renders. It holds no stage.
-// renderFast drops it, so that the chain returns the Emitter's value itself,
-// where xsd_gen.go declares no PrecisionDecimal, as the package doc's "# The
-// Emitter seam" states.
-type precisionDecimalStages struct{}
+// stages precisionDecimalStagesOf admits, each testing the value it returned,
+// that struct, and then that value as the package's PrecisionDecimal, by the
+// precisionDecimalOf precisionDecimalNames.source renders, or, where the
+// function the chain is the body of returns the struct, itself, as the package
+// doc's "# The Emitter seam" states. Only facetStages, for every type over
+// xs:precisionDecimal it admits, enumerationChain and withEnumeration construct
+// one, so stages may be empty.
+type precisionDecimalStages struct {
+	// stages are the stages precisionDecimalStagesOf admits, in {facets}
+	// order, then withEnumeration's one, where it gives one.
+	stages []precisionDecimalStage
+}
 
 func (precisionDecimalStages) isChainStages() {}
 
@@ -4332,7 +4383,20 @@ type durationStage interface {
 func (durationBound) isDurationStage()     {}
 func (mappedEnumeration) isDurationStage() {}
 
-// stagesOf returns stages, a binary, float, temporal, stamp or duration chain's, as the mappedStages
+// precisionDecimalStage is one stage of a precisionDecimalStages: a
+// precisionDecimalBound, a mappedEnumeration, a coefficientLimit or a
+// scaleLimit.
+type precisionDecimalStage interface {
+	mappedStage
+	isPrecisionDecimalStage()
+}
+
+func (precisionDecimalBound) isPrecisionDecimalStage() {}
+func (mappedEnumeration) isPrecisionDecimalStage()     {}
+func (coefficientLimit) isPrecisionDecimalStage()      {}
+func (scaleLimit) isPrecisionDecimalStage()            {}
+
+// stagesOf returns stages, a binary, float, temporal, stamp, duration or precisionDecimal chain's, as the mappedStages
 // renderFast's mapped renders the variables of.
 func stagesOf[S mappedStage](stages []S) []mappedStage {
 	out := make([]mappedStage, len(stages))
@@ -4342,11 +4406,12 @@ func stagesOf[S mappedStage](stages []S) []mappedStage {
 	return out
 }
 
-// mappedStage is one stage a binary, float, temporal, stamp or duration chain runs on
-// v, the value the Emitter's function returned, at its {facets} position among
-// the others, a dateAssertion after them all and a fixedValue's last: an
-// octetLimit, a floatBound, a mappedEnumeration, an instantBound, an
-// instantEnumeration, a timezoneStage, a dateAssertion or a durationBound. It is a
+// mappedStage is one stage a binary, float, temporal, stamp, duration or
+// precisionDecimal chain runs on v, the value the Emitter's function returned, at its
+// {facets} position among the others, a dateAssertion after them all and a
+// fixedValue's last: an octetLimit, a floatBound, a mappedEnumeration, an
+// instantBound, an instantEnumeration, a timezoneStage, a dateAssertion, a
+// durationBound, a precisionDecimalBound, a coefficientLimit or a scaleLimit. It is a
 // capability, not a sum: chain renders every one alike.
 type mappedStage interface {
 	// variable renders the initializer of the package-level variable the
@@ -4401,8 +4466,7 @@ type floatBound struct {
 // Canonical renders the value with a nil error, and value.Emitter's doc
 // makes the function reject only a lexical that Parse rejects.
 func (bd floatBound) variable(parse string, target reflect.Type) (initializer, candidate, holds string) {
-	initializer = fmt.Sprintf("func() %s {\n\tv, err := %s([]byte(%q))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn v\n}()", target, parse, bd.canonical)
-	return initializer, "bound", "the {value} of a bound facet, its canonical form"
+	return bd.mapped(parse, target), "bound", "the {value} of a bound facet, its canonical form"
 }
 
 // mappedStage renders bd's stage: where v does not stand in bd's relation to
@@ -4464,8 +4528,7 @@ type durationBound struct {
 // backend that breaks the value.Mapping or value.Emitter contract, as
 // floatBound's variable states of its own.
 func (bd durationBound) variable(parse string, target reflect.Type) (initializer, candidate, holds string) {
-	initializer = fmt.Sprintf("func() %s {\n\tv, err := %s([]byte(%q))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn v\n}()", goSource(target), parse, bd.canonical)
-	return initializer, "bound", "the {value} of a bound facet of a duration type, its canonical form"
+	return bd.mapped(parse, target), "bound", "the {value} of a bound facet of a duration type, its canonical form"
 }
 
 // mappedStage renders bd's stage: the fast file's compareDuration of v with
@@ -4477,6 +4540,33 @@ func (bd durationBound) variable(parse string, target reflect.Type) (initializer
 func (bd durationBound) mappedStage(name string, _ reflect.Type) (test string, imports []string) {
 	rule, violated, incomparable := bd.rule("adding each to the four reference dateTimes of xs:duration's order not ordering the two alike, or ordering them equal where they are not identical")
 	return fmt.Sprintf("\tswitch order, ok := compareDuration(&v.Months, &v.Seconds, &%[1]s.Months, &%[1]s.Seconds); {\n\tcase !ok:\n\t\treturn zero, xsderr.New(%[2]s, xsderr.Loc{}, %[3]q, normalized)\n\tcase order %[4]s 0:\n\t\treturn zero, xsderr.New(%[2]s, xsderr.Loc{}, %[5]q, normalized)\n\t}\n", name, rule, incomparable, bd.failing(), violated), []string{xsderrPath}
+}
+
+// precisionDecimalBound is the stage of a minInclusive, minExclusive,
+// maxInclusive or maxExclusive facet of a type over xs:precisionDecimal, its
+// {value} folded to a canonical form the governing mapping's Parse accepts,
+// which chain maps by the Emitter's function at package initialization and its
+// stage compares v with in the order of xsd-precisionDecimal §3.1, as the
+// package doc's "# The Emitter seam" states.
+type precisionDecimalBound struct {
+	bound
+}
+
+// variable renders the initializer of bd's {value}, its canonical form
+// mapped by parse to a value of target. Its panic is reached only by a
+// backend that breaks the value.Mapping or value.Emitter contract, as
+// floatBound's variable states of its own.
+func (bd precisionDecimalBound) variable(parse string, target reflect.Type) (initializer, candidate, holds string) {
+	return bd.mapped(parse, target), "bound", "the {value} of a bound facet of a precisionDecimal type, its canonical form"
+}
+
+// mappedStage renders bd's stage: the fast file's comparePrecisionDecimal of v
+// with the variable name, which returns the zero value and an error charging
+// the rule codec charges where v is incomparable with bd's {value} or where its
+// order fails bd, failing's operator against 0, each with a message of its own.
+func (bd precisionDecimalBound) mappedStage(name string, _ reflect.Type) (test string, imports []string) {
+	rule, violated, incomparable := bd.rule("one of the two being NaN, which has no order with any value, itself included")
+	return fmt.Sprintf("\tswitch order, ok := comparePrecisionDecimal(v, %[1]s); {\n\tcase !ok:\n\t\treturn zero, xsderr.New(%[2]s, xsderr.Loc{}, %[3]q, normalized)\n\tcase order %[4]s 0:\n\t\treturn zero, xsderr.New(%[2]s, xsderr.Loc{}, %[5]q, normalized)\n\t}\n", name, rule, incomparable, bd.failing(), violated), []string{xsderrPath}
 }
 
 // instantEnumeration is the enumeration stage of a date or time type's chain:
@@ -4538,10 +4628,11 @@ func (z timezoneStage) mappedStage(string, reflect.Type) (test string, imports [
 
 func (timezoneStage) facet() string { return "explicitTimezone" }
 
-// mappedEnumeration is the enumeration stage of a binary, float or duration
-// type's chain: members are canonical forms the governing mapping's Parse
-// accepts, which chain maps by the Emitter's function at package initialization
-// and its stage compares v with as the package doc's "# The Emitter seam" states.
+// mappedEnumeration is the enumeration stage of a binary, float, duration or
+// precisionDecimal type's chain: members are canonical forms the governing
+// mapping's Parse accepts, which chain maps by the Emitter's function at package
+// initialization and its stage compares v with as the package doc's "# The
+// Emitter seam" states.
 type mappedEnumeration struct {
 	members comparands
 }
@@ -4549,10 +4640,10 @@ type mappedEnumeration struct {
 // variable renders the initializer of e's members as values of target, each
 // member's canonical form mapped by parse. Its panic is reached only by a
 // backend that breaks the value.Mapping or value.Emitter contract:
-// binaryStagesOf and boundedStagesOf admit each form only where the governing
-// mapping parse was written for accepts it and its Canonical renders the
-// value with a nil error, and value.Emitter's doc makes the function reject
-// only a lexical that Parse rejects.
+// binaryStagesOf, boundedStagesOf and precisionDecimalStagesOf admit each form
+// only where the governing mapping parse was written for accepts it and its
+// Canonical renders the value with a nil error, and value.Emitter's doc makes
+// the function reject only a lexical that Parse rejects.
 func (e mappedEnumeration) variable(parse string, target reflect.Type) (initializer, candidate, holds string) {
 	return mappedForms(goSource(target), parse, "v", e.members.forms()), "members", e.members.holds("")
 }
@@ -4572,9 +4663,11 @@ func mappedForms(element, parse, mapped string, forms []string) string {
 // none of the values the variable name holds: for target []byte, none whose
 // octets bytes.Equal reports equal to v's, for xs:duration's datatype struct,
 // none whose Months and Seconds each Cmp 0 against v's, a duration matching
-// only a member it is identical to, and for a float target, none v equals by
-// == or, v being a NaN, none that is a NaN, a float matching a member it is
-// equal or identical to.
+// only a member it is identical to, for goshape.PrecisionDecimalTarget's, none
+// comparePrecisionDecimal orders equal to v or, v being NaN, none that is NaN,
+// and for a float target, none v equals by == or, v being a NaN, none that is a
+// NaN, a precisionDecimal and a float each matching a member it is equal or
+// identical to.
 func (e mappedEnumeration) mappedStage(name string, target reflect.Type) (test string, imports []string) {
 	if target == reflect.TypeFor[[]byte]() {
 		fails := fmt.Sprintf("!slices.ContainsFunc(%s, func(m []byte) bool { return bytes.Equal(v, m) })", name)
@@ -4584,11 +4677,91 @@ func (e mappedEnumeration) mappedStage(name string, target reflect.Type) (test s
 		fails := fmt.Sprintf("!slices.ContainsFunc(%s, func(m %s) bool { return v.Months.Cmp(&m.Months) == 0 && v.Seconds.Cmp(&m.Seconds) == 0 })", name, goSource(target))
 		return e.members.stage(fails, "normalized"), append(e.members.imports(), "slices")
 	}
+	if target == goshape.PrecisionDecimalTarget() {
+		fails := fmt.Sprintf("!slices.ContainsFunc(%s, func(m %s) bool {\n\t\torder, ok := comparePrecisionDecimal(v, m)\n\t\treturn ok && order == 0 || v.Signed == nil && m.Signed == nil\n\t})", name, goSource(target))
+		return e.members.stage(fails, "normalized"), append(e.members.imports(), "slices")
+	}
 	fails := fmt.Sprintf("!slices.ContainsFunc(%s, func(m %s) bool { return v == m || v != v && m != m })", name, target)
 	return e.members.stage(fails, "normalized"), append(e.members.imports(), "slices")
 }
 
 func (e mappedEnumeration) facet() string { return e.members.facet() }
+
+// coefficientLimit is the stage of a totalDigits facet of a type over
+// xs:precisionDecimal (cvc-totalDigits-valid, xsd-precisionDecimal §4.1.1),
+// limit the one digitsOf reads. It is no digits, whose countDigits strips the
+// trailing fractional zeros this count includes and whose stage reads the
+// normalized lexical.
+type coefficientLimit struct {
+	limit int
+}
+
+// variable is "": l's stage reads no variable.
+func (coefficientLimit) variable(string, reflect.Type) (initializer, candidate, holds string) {
+	return "", "", ""
+}
+
+// mappedStage renders l's stage, which passes NaN, an infinity and a zero
+// (clause 1) and returns the zero value and an error charging
+// cvc-totalDigits-valid where v's coefficient has more digits than l's limit:
+// clause 2's aP + 1 + log10(|nV|) div 1 is that count, whatever ·scale· is,
+// since log10(|nV|) div 1 is it less aP + 1.
+func (l coefficientLimit) mappedStage(string, reflect.Type) (test string, imports []string) {
+	message := fmt.Sprintf("%%q has %%d total digits, more than the totalDigits facet's {value} %d, but cvc-totalDigits-valid clause 2 requires at most that many", l.limit)
+	return fmt.Sprintf("\t// ruleTotalDigitsValid is totalDigits Valid (xsd-precisionDecimal §4.1.1).\n\tconst ruleTotalDigitsValid xsderr.Rule = \"cvc-totalDigits-valid\"\n\tif v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Coefficient.Sign() != 0 {\n\t\tif n := len(v.Signed.Finite.Coefficient.String()); n > %d {\n\t\t\treturn zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, %q, normalized, n)\n\t\t}\n\t}\n", l.limit, message), []string{xsderrPath}
+}
+
+func (coefficientLimit) facet() string { return "totalDigits" }
+
+// scaleLimit is the stage of a minScale or, where upper is true, a maxScale
+// facet of a type over xs:precisionDecimal (cvc-minScale-valid,
+// cvc-maxScale-valid), limit its {value}, an xs:integer of either sign and any
+// magnitude, as big.Int's String spells it. Only scaleLimitOf constructs one.
+type scaleLimit struct {
+	upper bool
+	limit string
+}
+
+// scaleLimitOf is the scaleLimit of f, a minScale or maxScale facet, and the
+// zero Condition, or the Condition of the first failing test where its {value}
+// is not one decimal integer: that declines the fast function, never fails
+// Generate, since codec.Decode, not Generate, answers for the type.
+func scaleLimitOf(f xsd.Facet) (scaleLimit, fastdecline.Condition) {
+	values := f.Values()
+	if len(values) != 1 {
+		return scaleLimit{}, fastdecline.ScaleValues
+	}
+	limit, ok := new(big.Int).SetString(values[0], 10)
+	if !ok {
+		return scaleLimit{}, fastdecline.ScaleUnparsed
+	}
+	return scaleLimit{upper: f.Kind() == xsd.FacetMaxScale, limit: limit.String()}, 0
+}
+
+// variable is "": l's stage reads no variable.
+func (scaleLimit) variable(string, reflect.Type) (initializer, candidate, holds string) {
+	return "", "", ""
+}
+
+// mappedStage renders l's stage, which passes NaN and an infinity, whose
+// ·scale· is absent (clause 2), and returns the zero value and an error
+// charging l's rule where v's ·scale·, a zero's too, is beyond l's limit
+// (clause 1), the two compared whole as integerOf's big.Int.
+func (l scaleLimit) mappedStage(string, reflect.Type) (test string, imports []string) {
+	constant, title, section, rule, fails, requirement := "ruleMinScaleValid", "minScale Valid", "4.3.3", "cvc-minScale-valid", "<", "at least"
+	if l.upper {
+		constant, title, section, rule, fails, requirement = "ruleMaxScaleValid", "maxScale Valid", "4.2.3", "cvc-maxScale-valid", ">", "at most"
+	}
+	message := fmt.Sprintf("%%q has scale %%s, but %s clause 1 requires %s %s, the {value} of its type's %s facet", rule, requirement, l.limit, l.facet())
+	return fmt.Sprintf("\t// %[1]s is %[2]s (xsd-precisionDecimal §%[3]s).\n\tconst %[1]s xsderr.Rule = %[4]q\n\tif v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Scale.Cmp(integerOf(%[5]q)) %[6]s 0 {\n\t\treturn zero, xsderr.New(%[1]s, xsderr.Loc{}, %[7]q, normalized, v.Signed.Finite.Scale.String())\n\t}\n", constant, title, section, rule, l.limit, fails, message), []string{xsderrPath}
+}
+
+func (l scaleLimit) facet() string {
+	if l.upper {
+		return "maxScale"
+	}
+	return "minScale"
+}
 
 // valueStage is one stage an integer or decimal chain runs on the lexical the
 // Emitter's function accepted, at the position the package doc's "# The
@@ -4902,8 +5075,9 @@ func conjunction(tests []string) string {
 // facet, its {value} folded to the canonical form its stage compares with: an
 // integer chain's or a decimal chain's stage compares a lexical with it, an
 // instantBound's stage a value with the temporalValue it maps to, a
-// floatBound's stage a value with the float it maps to, and a durationBound's
-// stage a value with the duration it maps to.
+// floatBound's stage a value with the float it maps to, a durationBound's stage
+// a value with the duration it maps to, and a precisionDecimalBound's stage a
+// value with the precisionDecimal it maps to.
 type bound struct {
 	// upper is true for a maxInclusive or maxExclusive facet and false for a
 	// minInclusive or minExclusive one.
@@ -4926,9 +5100,10 @@ func boundOf(kind xsd.FacetKind, canonical string) bound {
 
 // failing is the Go order operator under which a value, or compareInteger's
 // or compareDecimal's answer for its lexical, or compareInstant's order for
-// its timeline, or compareDuration's for a duration, fails bd when it
-// stands left of bd's canonical form, or of 0: < for minInclusive, <= for
-// minExclusive, > for maxInclusive and >= for maxExclusive.
+// its timeline, or compareDuration's or comparePrecisionDecimal's for a value,
+// fails bd when it stands left of bd's canonical form, or of 0: < for
+// minInclusive, <= for minExclusive, > for maxInclusive and >= for
+// maxExclusive.
 func (bd bound) failing() string {
 	switch {
 	case bd.upper && bd.strict:
@@ -4967,6 +5142,14 @@ func (bd bound) fails(expr string) string {
 // holds reports whether bd's canonical form is a value of target.
 func (bd bound) holds(target reflect.Type) bool {
 	return holds(target, bd.canonical)
+}
+
+// mapped renders the expression mapping bd's canonical form by parse, the
+// chain's Emitter function returning target, which panics where parse refuses
+// it: a floatBound's, a durationBound's and a precisionDecimalBound's
+// initializer.
+func (bd bound) mapped(parse string, target reflect.Type) string {
+	return fmt.Sprintf("func() %s {\n\tv, err := %s([]byte(%q))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\treturn v\n}()", goSource(target), parse, bd.canonical)
 }
 
 func (bound) helper() stageHelper { return comparesHelper }
@@ -5119,40 +5302,41 @@ func importName(path string) string {
 // choiceContent's, a flattenedContent's, a nestedVariety's, a simpleContentRoot's or an emptyContent's member, a simpleContent's own among them, of a list's item or of a
 // unionLeaf's variant that is not bare, and of each enumerationChain of such a variant, that a rendered decode function calls, its stages and that function, once, as its own
 // staged function; for each distinct listLeaf of such a member, its function, once, as its own; each distinct pattern of a rendered chain or unionLeaf, once, as a variable of
-// its own; and each distinct bound of a rendered chain's temporal, stamp, float or duration stages, and each distinct member list of its binary, float, temporal, stamp or
-// duration stages, once, as a variable of its own. One allocator names the last nine kinds: it first reserves each simpleRoot's, listRoot's and unionRoot's decodeN, and each
-// decodeN of calledMatches' of a content whose DecodeN is rendered, then names a nestedVariety's decode function decodeT, T its type, a unionChild's or a unionUse's decode
-// function decodeI, I its sealed interface, an Emit or EmitScoped function parseN, an EmitAppend function canonicalN, a wildcardChild's decode function, a staged function and
-// a listLeaf's function decodeNF, the last's variables patternsS and enumerationS, decodeS its name, a nillableChild's decode function decodeNFNillable, a pattern variable
-// patternN, a bound variable boundN and a member list variable membersN, of a simpleRoot's chain, or patternNF, boundNF and membersNF, of a staged function's, N the type of
-// the first fast function or nestedVariety, or the sealed interface of the first unionLeaf's decode function, that calls it, XsiNil where isNilled calls it first, and F the
-// field of the wildcardChild, of the nillableChild, whose own content's leaf's it is too, or of the first member whose leaf it maps, a simpleContent's value field among them,
-// none for isNilled's, or that field and Item where that is a list's item, Item alone of a listRoot's, but a unionLeaf's variant's staged function decodeV and its
-// enumerationChain's decodeVEnumeration, V the variant's name, with patternV and patternVEnumeration, and so on, of their chains, and a unionRoot's own pattern variable
-// patternN, and a unionChild's or a unionUse's patternI, unless a function or variable of other source holds that name, in which case it appends the least integer from 2 that
-// frees it. The helpers the rendered functions call follow: entrySource's where a DecodeN is rendered, appendSource's and escapeSource's where an AppendN is, nonCharSource's
-// where an AppendN writes a leaf of target string, rootContent where a simpleRoot's, a listRoot's or a unionRoot's DecodeN is, whiteSpaceOnly where a wildcardContent's is or a
-// rendered decode function reads the element-only content of an elementOnly, a choiceContent, a flattenedContent, a nestedContent, a nestedChoice or a nestedFlattened,
-// runReader where one reads the mixed content of one of these, its children held by mixedChild, the name the walk claimed for MixedChild, and raw's AnyChild, pointTo where a
-// rendered decode function stores a pointed leafChild's value, but in mixed content, or a pointed attributeUse's, listLike where one stores a copied value, rawElement,
-// formatted with raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is, or the decode function of a wildcardChild with a match, rawContent
-// or rawSkipped is rendered, rawContent, formatted by rawContentOf with raw and lax, where a rendered decode function holds an anyTypeRoot, an anyTypeChild or a
-// wildcardChild's laxWildcard or the names a wildcardChild's namedWildcard holds raw, rawSkipped, formatted by rawSkippedOf with raw, where one holds a wildcardChild's
-// skipWildcard, leafContent where one holds a wildcardChild with a match, characterContent where one does or holds a nillableChild whose content is a leafChild or a
-// unionChild, isNilled, calling nilTest, where one holds a nillableChild or the DecodeN of a nillable declaration is rendered, noContent where a nestedEmpty's or a
-// nillableChild's decode function is, or the DecodeN of a nillable declaration of complex type, idTableSource's where a DecodeN fastFunc.tabled answers for is,
-// precisionDecimalOf, rendered with precision, the names the walk claimed for PrecisionDecimal's group, where a rendered chain has precisionDecimal stages, which it drops
-// where declared holds no PrecisionDecimal, nextItem and countItems where a list's function is, the pattern rule where a rendered chain has integer stages or a rendered list's
-// function, unionRoot or chain, or a rendered unionChild's or unionUse's decode function, has patterns, integerPattern where a rendered chain has integer stages, the bound
-// rules where an integer or decimal chain has a bound or an enumeration stage, or a float, temporal, stamp or duration chain a bound, compareInteger where an integer chain has
-// one and compareDecimal where a decimal chain does, instant where a temporal or stamp chain has a stage that reads the timeline, a list whose item is a date or time datatype
-// struct an enumeration, or a duration chain a bound, temporalValue and compareInstant where such a list or such a stage but a dateAssertion is, compareDuration where such a
-// duration chain is, countDigits and the digits rules where a rendered chain has a digits stage, the assertions rule where one has an assertion stage, integerOf where such a
-// stage holds an xpath.IntegerCondition, collapseWhiteSpace where a rendered chain's whiteSpace is collapse, a stringAssertion collapses or the function of a list that has
-// patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace stage is collapse, is rendered,
-// replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a
-// variant whose whiteSpace stage is replace is, and isWhiteSpace where whiteSpaceOnly, a list's function, collapseWhiteSpace or replaceWhiteSpace is. Its error is a Go source
-// fault.
+// its own; and each distinct bound of a rendered chain's temporal, stamp, float, duration or precisionDecimal stages, and each distinct member list of its binary, float,
+// temporal, stamp, duration or precisionDecimal stages, once, as a variable of its own. One allocator names the last nine kinds: it first reserves each simpleRoot's,
+// listRoot's and unionRoot's decodeN, and each decodeN of calledMatches' of a content whose DecodeN is rendered, then names a nestedVariety's decode function decodeT, T its
+// type, a unionChild's or a unionUse's decode function decodeI, I its sealed interface, an Emit or EmitScoped function parseN, an EmitAppend function canonicalN, a
+// wildcardChild's decode function, a staged function and a listLeaf's function decodeNF, the last's variables patternsS and enumerationS, decodeS its name, a nillableChild's
+// decode function decodeNFNillable, a pattern variable patternN, a bound variable boundN and a member list variable membersN, of a simpleRoot's chain, or patternNF, boundNF
+// and membersNF, of a staged function's, N the type of the first fast function or nestedVariety, or the sealed interface of the first unionLeaf's decode function, that calls
+// it, XsiNil where isNilled calls it first, and F the field of the wildcardChild, of the nillableChild, whose own content's leaf's it is too, or of the first member whose leaf
+// it maps, a simpleContent's value field among them, none for isNilled's, or that field and Item where that is a list's item, Item alone of a listRoot's, but a unionLeaf's
+// variant's staged function decodeV and its enumerationChain's decodeVEnumeration, V the variant's name, with patternV and patternVEnumeration, and so on, of their chains, and
+// a unionRoot's own pattern variable patternN, and a unionChild's or a unionUse's patternI, unless a function or variable of other source holds that name, in which case it
+// appends the least integer from 2 that frees it. The helpers the rendered functions call follow: entrySource's where a DecodeN is rendered, appendSource's and escapeSource's
+// where an AppendN is, nonCharSource's where an AppendN writes a leaf of target string, rootContent where a simpleRoot's, a listRoot's or a unionRoot's DecodeN is,
+// whiteSpaceOnly where a wildcardContent's is or a rendered decode function reads the element-only content of an elementOnly, a choiceContent, a flattenedContent, a
+// nestedContent, a nestedChoice or a nestedFlattened, runReader where one reads the mixed content of one of these, its children held by mixedChild, the name the walk claimed
+// for MixedChild, and raw's AnyChild, pointTo where a rendered decode function stores a pointed leafChild's value, but in mixed content, or a pointed attributeUse's, listLike
+// where one stores a copied value, rawElement, formatted with raw, the names the walk claimed for the raw-content structs, where a wildcardContent's is, or the decode function
+// of a wildcardChild with a match, rawContent or rawSkipped is rendered, rawContent, formatted by rawContentOf with raw and lax, where a rendered decode function holds an
+// anyTypeRoot, an anyTypeChild or a wildcardChild's laxWildcard or the names a wildcardChild's namedWildcard holds raw, rawSkipped, formatted by rawSkippedOf with raw, where
+// one holds a wildcardChild's skipWildcard, leafContent where one holds a wildcardChild with a match, characterContent where one does or holds a nillableChild whose content is
+// a leafChild or a unionChild, isNilled, calling nilTest, where one holds a nillableChild or the DecodeN of a nillable declaration is rendered, noContent where a nestedEmpty's
+// or a nillableChild's decode function is, or the DecodeN of a nillable declaration of complex type, idTableSource's where a DecodeN fastFunc.tabled answers for is,
+// precisionDecimalOf, rendered with precision, the names the walk claimed for PrecisionDecimal's group, where a rendered chain of precisionDecimal stages converts by it, which
+// none does where declared holds no PrecisionDecimal, nextItem and countItems where a list's function is, the pattern rule where a rendered chain has integer stages or a
+// rendered list's function, unionRoot or chain, or a rendered unionChild's or unionUse's decode function, has patterns, integerPattern where a rendered chain has integer
+// stages, the bound rules where an integer or decimal chain has a bound or an enumeration stage, or a float, temporal, stamp, duration or precisionDecimal chain a bound,
+// compareInteger where an integer chain has one and compareDecimal where a decimal chain does, instant where a temporal or stamp chain has a stage that reads the timeline, a
+// list whose item is a date or time datatype struct an enumeration, or a duration chain a bound, temporalValue and compareInstant where such a list or such a stage but a
+// dateAssertion is, compareDuration where such a duration chain is, comparePrecisionDecimal where a precisionDecimal chain has a bound or an enumeration stage, countDigits and
+// the digits rules where a rendered chain has a digits stage, the assertions rule where one has an assertion stage, integerOf where such a stage holds an
+// xpath.IntegerCondition or a precisionDecimal chain has a scaleLimit, collapseWhiteSpace where a rendered chain's whiteSpace is collapse, a stringAssertion collapses or the
+// function of a list that has patterns, or the decodeN of a unionRoot or the decode function of a unionChild or a unionUse that has patterns and a variant whose whiteSpace
+// stage is collapse, is rendered, replaceWhiteSpace where a rendered chain's whiteSpace is replace or the decodeN of a unionRoot or the decode function of a unionChild or a
+// unionUse that has patterns and a variant whose whiteSpace stage is replace is, and isWhiteSpace where whiteSpaceOnly, a list's function, collapseWhiteSpace or
+// replaceWhiteSpace is. Its error is a Go source fault.
 func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw rawNames, mixedChild string, precision precisionDecimalNames, lax laxNames) ([]byte, error) {
 	var decodes, parses, entries strings.Builder
 	// rendered reports whether f's DecodeN is rendered, the one test the
@@ -5248,27 +5432,29 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// countDigits; timed is true once a rendered chain has a temporal or
 	// stamp stage that calls compareInstant, or a rendered list whose item
 	// is a date or time datatype struct an enumeration; durationCompared once
-	// a rendered duration chain has a bound stage; and bounded once a
-	// rendered float, temporal, stamp or duration chain has a bound stage.
+	// a rendered duration chain has a bound stage; precisionCompared once a rendered
+	// precisionDecimal chain has a bound or an enumeration stage; and bounded once a
+	// rendered float, temporal, stamp, duration or precisionDecimal chain has a
+	// bound stage.
 	collapsed, replaced, pattern, patterned := false, false, "", false
 	// declares is whether xsd_gen.go declares PrecisionDecimal, which the
 	// names in precision do not tell: a package can claim them and import
 	// every declaration that needs it. armed is true once a rendered chain
 	// calls precisionDecimalOf.
 	declares, armed := slices.Contains(declared, precision.wrapper), false
-	integerCompared, decimalCompared, counted, timed, durationCompared, bounded := false, false, false, false, false, false
-	// asserted is true once a rendered chain has an assertion stage, integral
-	// once one of those calls integerOf, and placed once one reads the
-	// timeline.
+	integerCompared, decimalCompared, counted, timed, durationCompared, precisionCompared, bounded := false, false, false, false, false, false, false
+	// asserted is true once a rendered chain has an assertion stage, placed
+	// once one of those reads the timeline, and integral once one, or a
+	// scaleLimit's, calls integerOf.
 	asserted, integral, placed := false, false, false
 	// calls reports whether one of stages calls helper.
 	calls := func(stages []valueStage, helper stageHelper) bool {
 		return slices.ContainsFunc(stages, func(vs valueStage) bool { return vs.helper() == helper })
 	}
 	// mapped renders the variable each of stages, a binary, float, temporal,
-	// stamp or duration chain's, reads, as chain states, the chain's Emitter
-	// function parse returning target, and returns their names, "" at the
-	// position of a stage that reads none; it imports the paths each
+	// stamp, duration or precisionDecimal chain's, reads, as chain states, the
+	// chain's Emitter function parse returning target, and returns their names,
+	// "" at the position of a stage that reads none; it imports the paths each
 	// stage's test uses.
 	mapped := func(stages []mappedStage, parse string, target reflect.Type, suffix string) []string {
 		names := make([]string, len(stages))
@@ -5309,16 +5495,16 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// body of a function returning result. Each of ls's patterns is a
 	// variable of its own, named by allocate from "pattern"+suffix and keyed
 	// by its regexp.MustCompile expression, and each variable a stage of its
-	// binary, float, temporal, stamp or duration stages reads one named from
-	// the candidate its variable gives, "bound" or "members", +suffix and
+	// binary, float, temporal, stamp, duration or precisionDecimal stages reads one
+	// named from the candidate its variable gives, "bound" or "members", +suffix and
 	// keyed by what it holds and its initializer, which maps the bound's or the members'
-	// canonical forms through parse; chain renders each the first time a
-	// rendered chain reads it, so chains whose patterns, bounds or members
-	// differ never render the same body. chainStages is a closed sum, so its
-	// switch is STYLE T2's sealed-sum exception. patternVariables returns the
-	// names of the variables holding patterns, in order, each named by
-	// allocate from "pattern"+suffix and keyed by its regexp.MustCompile
-	// expression, rendering each the first time a rendered function reads it.
+	// canonical forms through parse; chain renders each the first time a rendered chain
+	// reads it, so chains whose patterns, bounds or members differ never render the same
+	// body. chainStages is a closed sum, so its switch is STYLE T2's sealed-sum
+	// exception. patternVariables returns the names of the variables holding patterns,
+	// in order, each named by allocate from "pattern"+suffix and keyed by its
+	// regexp.MustCompile expression, rendering each the first time a rendered function
+	// reads it.
 	patternVariables := func(patterns []*regexp.Regexp, suffix string) []string {
 		var names []string
 		for _, re := range patterns {
@@ -5381,7 +5567,19 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 		case qnameStages:
 			imports = append(imports, xsderrPath)
 		case precisionDecimalStages:
-			armed = true
+			for _, ps := range s.stages {
+				switch ps.(type) {
+				case precisionDecimalBound:
+					precisionCompared, bounded = true, true
+				case mappedEnumeration:
+					precisionCompared = true
+				case scaleLimit:
+					integral = true
+				case coefficientLimit:
+				}
+			}
+			variables = mapped(stagesOf(s.stages), parse, ls.leaf.target, suffix)
+			armed = armed || converts(ls, result)
 		}
 		return stagesSource(ls, parse, result, names, variables)
 	}
@@ -5398,22 +5596,19 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// decode function of the fast function whose type is n: the Emitter's
 	// function for a bare leaf, and otherwise the staged function, which it
 	// renders the first time a decode function calls it, and which returns
-	// PrecisionDecimal, by its name, for precisionDecimalStages, dropped where
-	// xsd_gen.go declares none. The one caller left there is a match of an
-	// {attribute wildcard}, which discards the value: a simpleRoot's own N, a
-	// member's field, a simple content's value field, a union's variant and the
-	// item of any list but such a match's each reach the struct, so
-	// xsd_gen.go declares it or the unit withholds the function
-	// (unit.unwithheld).
+	// PrecisionDecimal, by its name, for precisionDecimalStages, but the
+	// Emitter's own value, each stage having tested it, where xsd_gen.go
+	// declares none. The one caller left there is a match of an {attribute
+	// wildcard}, which discards the value: a simpleRoot's own N, a member's
+	// field, a simple content's value field, a union's variant and the item of
+	// any list but such a match's each reach the struct, so xsd_gen.go declares
+	// it or the unit withholds the function (unit.unwithheld).
 	leafFunction := func(ls leafStages, n, staged string) string {
 		p := parse(ls.leaf, n)
 		if ls.bare() {
 			return p
 		}
 		result := resultOf(ls)
-		if _, precise := ls.stages.(precisionDecimalStages); precise && !declares {
-			ls.stages = nil
-		}
 		body := chain(ls, p, result, strings.TrimPrefix(staged, "decode"))
 		name, fresh := allocate(body, staged)
 		if fresh {
@@ -5866,10 +6061,11 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// stages is the source of the helpers the rendered chains, lists' functions and unionLeaves' decode functions
 	// call: the pattern rule where an integer chain, or a list's function, unionLeaf's decode function or chain
 	// with patterns, is rendered, integerPattern where an integer chain is, the bound rules where a chain's value
-	// stage calls a comparison or a float, temporal, stamp or duration chain has a bound stage, each comparison
-	// where one does, instant where timed, placed or durationCompared holds, temporalValue and compareInstant where
-	// timed does, compareDuration where durationCompared does, countDigits and its rules where one calls it, the
-	// assertions rule where asserted holds, and integerOf where integral does.
+	// stage calls a comparison or a float, temporal, stamp, duration or precisionDecimal chain has a bound stage,
+	// each comparison where one does, instant where timed, placed or durationCompared holds, temporalValue and
+	// compareInstant where timed does, compareDuration where durationCompared does, comparePrecisionDecimal where
+	// precisionCompared does, countDigits and its rules where one calls it, the assertions rule where asserted
+	// holds, and integerOf where integral does.
 	var stages string
 	if pattern != "" || patterned {
 		imports = append(imports, "regexp", xsderrPath)
@@ -5900,6 +6096,10 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	}
 	if decimalCompared {
 		stages += compareDecimalSource
+	}
+	if precisionCompared {
+		imports = append(imports, "cmp", "math/big", "strings")
+		stages += fmt.Sprintf(comparePrecisionDecimalSource, goSource(goshape.PrecisionDecimalTarget()))
 	}
 	if counted {
 		imports = append(imports, xsderrPath)
@@ -8659,21 +8859,21 @@ func (f fastFunc) rootAppend(stages []appendTest, call string, target reflect.Ty
 // a length, enumeration or assertion stage, it then calls parse, returning its error, and then
 // each value, length, enumeration or assertion stage on what parse accepted. For qname stages
 // it calls parse, returning its error, and then the enumeration stage on the expanded name
-// parse returned, and for bool stages the fixed one on the bool it returned. For
-// precisionDecimal stages it calls parse, returning its error, and then returns
-// precisionDecimalOf of the value parse returned, converted to result. For binary, float,
-// temporal, stamp and duration stages it then calls parse, returning its error, and runs each
-// length, bound, enumeration, explicitTimezone or assertion stage on the value parse returned,
-// as mappedBody does, against the variable variables names at its position, the names chain
-// gave them, the temporal and stamp stages after the timeline of that value, computed once by
-// instant, where one of them reads it; for stamp stages it first returns an error charging
-// cvc-explicitTimezone-valid where that value has no timezoneOffset, ahead of every bound and
-// enumeration stage, the {facets} order temporalFacets admits a stamp type in, and returns a
-// composite literal of result built from that value's fields, as narrowed renders them, in
-// place of the value converted to result. For any other ls it calls parse and returns its value
-// converted to result, or its error. The package doc's "# The Emitter seam" states why an
-// integer chain's other error waits for its value stages. Each stage failing returns result's
-// zero value. chainStages is a closed sum, so its switches are STYLE T2's sealed-sum exception.
+// parse returned, and for bool stages the fixed one on the bool it returned. For binary, float,
+// temporal, stamp, duration and precisionDecimal stages it then calls parse, returning its
+// error, and runs each length, bound, enumeration, explicitTimezone, digits, scale or assertion
+// stage on the value parse returned, as mappedBody does, against the variable variables names
+// at its position, the names chain gave them, the temporal and stamp stages after the timeline
+// of that value, computed once by instant, where one of them reads it; for stamp stages it
+// first returns an error charging cvc-explicitTimezone-valid where that value has no
+// timezoneOffset, ahead of every bound and enumeration stage, the {facets} order temporalFacets
+// admits a stamp type in, and returns a composite literal of result built from that value's
+// fields, as narrowed renders them, in place of the value converted to result, and for
+// precisionDecimal stages, where converts holds of result, precisionDecimalOf of that value,
+// converted to result. For any other ls it calls parse and returns its value converted to
+// result, or its error. The package doc's "# The Emitter seam" states why an integer chain's
+// other error waits for its value stages. Each stage failing returns result's zero value.
+// chainStages is a closed sum, so its switches are STYLE T2's sealed-sum exception.
 func stagesSource(ls leafStages, parse, result string, patterns, variables []string) string {
 	var b strings.Builder
 	normalized := "normalized"
@@ -8750,7 +8950,11 @@ func stagesSource(ls leafStages, parse, result string, patterns, variables []str
 		fmt.Fprintf(&b, "%s\tif err != nil {\n\t\treturn zero, err\n\t}\n%s\treturn %s(v), nil\n}\n", call, s.stage(), result)
 		return b.String()
 	case precisionDecimalStages:
-		fmt.Fprintf(&b, "%s\tif err != nil {\n\t\treturn zero, err\n\t}\n\treturn %s(precisionDecimalOf(v)), nil\n}\n", call, result)
+		returned := result + "(v)"
+		if converts(ls, result) {
+			returned = result + "(precisionDecimalOf(v))"
+		}
+		mappedBody(&b, call, "", returned, s.stages, variables, ls.leaf.target)
 		return b.String()
 	case stringStages:
 		if len(s.stages) > 0 {
@@ -8767,14 +8971,20 @@ func stagesSource(ls leafStages, parse, result string, patterns, variables []str
 	return b.String()
 }
 
+// converts reports whether a function of result, the Go source of the type it
+// returns, whose body is ls's chain, a precisionDecimalStages, returns the
+// Emitter's value as the package's PrecisionDecimal, by precisionDecimalOf: any
+// result but the Emitter's own struct is that type or one over it.
+func converts(ls leafStages, result string) bool { return result != goSource(ls.result()) }
+
 // mappedBody writes to b the rest of stagesSource's body for a binary, float,
-// temporal, stamp or duration chain: call, the call of the Emitter's function,
-// returning its error, then prelude, the statements that run ahead of every
-// stage, a stamp chain's timezone stage among them, "" where there are none,
-// then each of stages on the value of target it returned, a stage reading a
-// variable against the one variables names at its position, the names chain
-// gave them, and then returned, the expression of the chain's result, that
-// value converted to it or, for a stamp chain, narrowed to it.
+// temporal, stamp, duration or precisionDecimal chain: call, the call of the Emitter's function,
+// returning its error, then prelude, the statements that run ahead of every stage, a stamp
+// chain's timezone stage among them, "" where there are none, then each of stages on the value
+// of target it returned, a stage reading a variable against the one variables names at its
+// position, the names chain gave them, and then returned, the expression of the chain's result,
+// that value converted to it, by precisionDecimalOf where a precisionDecimal chain converts, or,
+// for a stamp chain, narrowed to it.
 func mappedBody[S mappedStage](b *strings.Builder, call, prelude, returned string, stages []S, variables []string, target reflect.Type) {
 	fmt.Fprintf(b, "%s\tif err != nil {\n\t\treturn zero, err\n\t}\n%s", call, prelude)
 	for i, ms := range stages {
@@ -8806,9 +9016,11 @@ func mappedBody[S mappedStage](b *strings.Builder, call, prelude, returned strin
 // stamp stages, the mapping is to xs:dateTime's unnamed struct, and a test against
 // the explicitTimezone facet, the comparison of its stages as of temporal stages
 // where it has any, and a copy of that value's fields to target follow it; and for
-// precisionDecimal stages, the mapping is to precisionDecimalTargetName's struct, and
-// a conversion to target follows it; the last step led by "then". chainStages is a
-// closed sum, so its switches are STYLE T2's sealed-sum exception.
+// precisionDecimal stages, the mapping is to precisionDecimalTargetName's struct, a
+// comparison of that value with the facet kinds of its stages, where it has any, and,
+// but where target is that struct, a conversion to target follow it; the last step
+// led by "then". chainStages is a closed sum, so its switches are STYLE T2's
+// sealed-sum exception.
 func chainSteps(ls leafStages, subject, target string) string {
 	var steps []string
 	switch ls.whiteSpace() {
@@ -8909,7 +9121,12 @@ func chainSteps(ls leafStages, subject, target string) string {
 		steps = append(steps, testsAgainst([]string{"enumeration"})...)
 	case precisionDecimalStages:
 		steps[len(steps)-1] = "maps " + it + " to " + precisionDecimalTargetName
-		steps = append(steps, "converts that value to "+target)
+		if len(s.stages) > 0 {
+			steps = append(steps, "compares that value with "+comparedWith(facetKinds(s.stages)))
+		}
+		if target != precisionDecimalTargetName {
+			steps = append(steps, "converts that value to "+target)
+		}
 	}
 	if len(steps) > 1 {
 		steps[len(steps)-1] = "then " + steps[len(steps)-1]
@@ -9001,8 +9218,8 @@ func (bd bound) stage(compare string) string {
 // or cvc-maxExclusive-valid, and the messages of its stage, each naming that
 // rule's relation and quoting the value: violated, where the value's order
 // fails bd, and incomparable, where the value is incomparable with bd's
-// {value}, cause stating why, which only an instantBound and a durationBound
-// render, the stages of the two partial orders.
+// {value}, cause stating why, which only an instantBound, a durationBound and a
+// precisionDecimalBound render.
 func (bd bound) rule(cause string) (constant, violated, incomparable string) {
 	kind, constant, id, relation := xsd.FacetMinInclusive, "ruleMinInclusiveValid", "cvc-minInclusive-valid", "greater than or equal to"
 	switch {
@@ -9071,7 +9288,7 @@ func stagedHeader(name, result string, ls leafStages) string {
 	if ls.leaf.target == goshape.PrecisionDecimalTarget() {
 		target = precisionDecimalTargetName
 	}
-	if _, converts := ls.stages.(precisionDecimalStages); converts {
+	if _, precise := ls.stages.(precisionDecimalStages); precise && converts(ls, result) {
 		target = result
 	}
 	return commentLines(name + " " + chainSteps(ls, "a lexical", target) + ".")
@@ -10757,11 +10974,11 @@ func (e *emitter) enumerationForms(ls leafStages, b value.Backend) (admits func(
 // its Canonical to a form enumerationForms admits, or, over bool, memberForm.
 // Its Condition is that of the first of those that fails, FixedNoStage, ahead
 // of them all, where ls is not over bool and enumerationForms gives it no test,
-// over xs:dayTimeDuration's, xs:yearMonthDuration's or xs:precisionDecimal's
-// datatype struct. A scoped ls never reaches it: each caller refuses one first.
-// Its error is a fault resolving st, or a contradiction naming it:
-// withEnumeration giving no stage to a special st's string chain, or to a chain
-// enumerationForms gave a test for.
+// over xs:dayTimeDuration's or xs:yearMonthDuration's datatype struct. A scoped
+// ls never reaches it: each caller refuses one first. Its error is a fault
+// resolving st, or a contradiction naming it: withEnumeration giving no stage
+// to a special st's string chain, or to a chain enumerationForms gave a test
+// for.
 func (e *emitter) fixedChain(ls leafStages, vc xsd.ValueConstraint, owner constraintOwner, b value.Backend) (leafStages, fastdecline.Condition, error) {
 	if ls.simple.IsSpecial() {
 		chain, ok := withEnumeration(ls, fixedLiteral{lexical: vc.LexicalForm(), owner: owner})
@@ -10824,14 +11041,15 @@ func (e *emitter) fixedChain(ls leafStages, vc xsd.ValueConstraint, owner constr
 // enumerationChain returns the chain renderFast runs on the lexical a
 // unionVariant's chain ls accepted to test its value against members, the
 // canonical forms of the variant's members of its union's enumeration facet,
-// ok true: ls's leaf and whiteSpace stage, xs:integer's pattern or the
-// timezone stage of xs:dateTimeStamp where ls's stages are of either, no other
-// stage and no identity role, and withEnumeration's stage of members. renderFast
-// asks it for no stage of no member, whose mapped or instant initializer would
-// declare a function that no member calls: unionBody fails such a variant's
-// value itself, and enumerationForms asks with no member for the type of the
-// stage alone. ok is withEnumeration's. chainStages is a closed sum, so its
-// switch is STYLE T2's sealed-sum exception.
+// ok true: ls's leaf and whiteSpace stage, xs:integer's pattern, the timezone
+// stage of xs:dateTimeStamp or a precisionDecimalStages' conversion where ls's
+// stages are of any of these, no other stage and no identity role, and
+// withEnumeration's stage of members. renderFast asks it for no stage of no
+// member, whose mapped or instant initializer would declare a function that no
+// member calls: unionBody fails such a variant's value itself, and
+// enumerationForms asks with no member for the type of the stage alone. ok is
+// withEnumeration's. chainStages is a closed sum, so its switch is STYLE T2's
+// sealed-sum exception.
 func enumerationChain(ls leafStages, members []string) (leafStages, bool) {
 	alone := leafStages{leaf: ls.leaf}
 	switch s := ls.stages.(type) {
@@ -10841,6 +11059,8 @@ func enumerationChain(ls leafStages, members []string) (leafStages, bool) {
 		alone.stages = stringStages{whiteSpace: s.whiteSpace}
 	case stampStages:
 		alone.stages = stampStages{}
+	case precisionDecimalStages:
+		alone.stages = precisionDecimalStages{}
 	}
 	return withEnumeration(alone, facetMembers(members))
 }
@@ -10848,16 +11068,16 @@ func enumerationChain(ls leafStages, members []string) (leafStages, bool) {
 // withEnumeration returns ls with one enumeration stage of members after every
 // stage it has, each of those, its patterns and its identity role kept, ok
 // true: a stage of the type a chain of ls tests an enumeration facet with, by
-// its chainStages where ls's integer, string and stamp chains carry one
-// whatever their facets, and by its leaf's target otherwise: an enumeration of
-// decimal stages over big.Rat, an instantEnumeration of temporal stages over
-// a date or time datatype struct, and a mappedEnumeration of duration stages
-// over xs:duration's datatype struct, of binary stages over []byte and of
-// float stages over float32 and float64. ok is false for any other ls, bool's,
-// xs:dayTimeDuration's and xs:yearMonthDuration's datatype structs' and a
-// precisionDecimalStages, which have no enumeration stage, and a qnameStages,
-// whose members are expanded names. chainStages is a closed sum, so its switch
-// is STYLE T2's sealed-sum exception.
+// its chainStages where ls's integer, string, stamp and precisionDecimal chains
+// carry one whatever their facets, and by its leaf's target otherwise: an
+// enumeration of decimal stages over big.Rat, an instantEnumeration of temporal
+// stages over a date or time datatype struct, and a mappedEnumeration of
+// duration stages over xs:duration's datatype struct, of binary stages over
+// []byte and of float stages over float32 and float64. ok is false for any
+// other ls, bool's and xs:dayTimeDuration's and xs:yearMonthDuration's datatype
+// structs', which have no enumeration stage, and a qnameStages, whose members
+// are expanded names. chainStages is a closed sum, so its switch is STYLE T2's
+// sealed-sum exception.
 func withEnumeration(ls leafStages, members comparands) (leafStages, bool) {
 	target := ls.leaf.target
 	switch s := ls.stages.(type) {
@@ -10871,6 +11091,10 @@ func withEnumeration(ls leafStages, members comparands) (leafStages, bool) {
 		return ls, true
 	case stampStages:
 		s.stages = append(slices.Clip(s.stages), instantEnumeration{members: members})
+		ls.stages = s
+		return ls, true
+	case precisionDecimalStages:
+		s.stages = append(slices.Clip(s.stages), mappedEnumeration{members: members})
 		ls.stages = s
 		return ls, true
 	}
@@ -13759,35 +13983,38 @@ func stageTest(expr string, stages []appendTest) string {
 // and returns the stages it admits and the patterns of leafStages:
 // patternsAlone for AtomicBool, AtomicDayTimeDuration and
 // AtomicYearMonthDuration, nil, the collapse and its patterns alone;
-// precisionDecimalPatterns for AtomicPrecisionDecimal, its patterns and its
-// precisionDecimal stages; qnameFacets for AtomicQName, its patterns and,
-// where st has an enumeration, its qname stages, nil, the collapse and those
-// patterns alone, where it has none; boundedStagesOf for AtomicDuration, its
-// patterns and, where st has a bound or an enumeration, its duration stages,
-// nil, the collapse and those patterns alone, where it has none;
-// temporalFacets for AtomicDateTimeStamp, its patterns and its stamp stages,
-// whatever stages it admits, none among them; temporalFacets for an a of any
-// other datatype struct, fastTarget's of fastDatatypes, its patterns and,
-// where it admits any, its temporal stages, nil, the collapse and those
-// patterns alone, where it has none; stringStagesOf for AtomicString, its
-// string stages and patterns; decimalStagesOf for AtomicBigRat, its patterns
-// and, where st has a value stage, its decimal stages, nil, the collapse and
-// those patterns alone, where it has none; binaryStagesOf for AtomicHexBinary
-// and AtomicBase64Binary, its patterns and, where st has a length or
-// enumeration stage, its binary stages, nil, the collapse and those patterns
-// alone, where it has none; boundedStagesOf for AtomicFloat32 and
-// AtomicFloat64, its patterns and, where st has a bound or an enumeration
-// stage, its float stages, nil, the collapse and those patterns alone, where
-// it has none; and integerStagesOf for every other a fastTarget admits, an
-// integer, sized or AtomicBigInt, its integer stages and patterns.
+// precisionDecimalStagesOf for AtomicPrecisionDecimal, its patterns and its
+// precisionDecimal stages, whatever stages it admits, none among them;
+// qnameFacets for AtomicQName, its patterns and, where st has an enumeration,
+// its qname stages, nil, the collapse and those patterns alone, where it has
+// none; boundedStagesOf for AtomicDuration, its patterns and, where st has a
+// bound or an enumeration, its duration stages, nil, the collapse and those
+// patterns alone, where it has none; temporalFacets for AtomicDateTimeStamp,
+// its patterns and its stamp stages, whatever stages it admits, none among
+// them; temporalFacets for an a of any other datatype struct, fastTarget's of
+// fastDatatypes, its patterns and, where it admits any, its temporal stages,
+// nil, the collapse and those patterns alone, where it has none; stringStagesOf
+// for AtomicString, its string stages and patterns; decimalStagesOf for
+// AtomicBigRat, its patterns and, where st has a value stage, its decimal
+// stages, nil, the collapse and those patterns alone, where it has none;
+// binaryStagesOf for AtomicHexBinary and AtomicBase64Binary, its patterns and,
+// where st has a length or enumeration stage, its binary stages, nil, the
+// collapse and those patterns alone, where it has none; boundedStagesOf for
+// AtomicFloat32 and AtomicFloat64, its patterns and, where st has a bound or an
+// enumeration stage, its float stages, nil, the collapse and those patterns
+// alone, where it has none; and integerStagesOf for every other a fastTarget
+// admits, an integer, sized or AtomicBigInt, its integer stages and patterns.
 func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a goshape.Atomic) (chainStages, []*regexp.Regexp, fastdecline.Condition, error) {
 	if a == goshape.AtomicBool || a == goshape.AtomicDayTimeDuration || a == goshape.AtomicYearMonthDuration {
 		patterns, c, err := patternsAlone(schema, st)
 		return nil, patterns, c, err
 	}
 	if a == goshape.AtomicPrecisionDecimal {
-		patterns, c, err := precisionDecimalPatterns(schema, st)
-		return precisionDecimalStages{}, patterns, c, err
+		stages, patterns, c, err := precisionDecimalStagesOf(schema, b, st)
+		if err != nil || c != 0 {
+			return nil, nil, c, err
+		}
+		return precisionDecimalStages{stages: stages}, patterns, 0, nil
 	}
 	if a == goshape.AtomicDuration {
 		stages, patterns, c, err := boundedStagesOf(schema, b, st, func(bd bound) durationStage { return durationBound{bd} }, func(e mappedEnumeration) durationStage { return e })
@@ -13847,45 +14074,94 @@ func facetStages(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, a gosh
 	return stages, patterns, 0, nil
 }
 
-// precisionDecimalPatterns is patternsAlone for st, a type over
-// xs:precisionDecimal, but that each facet of the eight other kinds
-// xs:precisionDecimal admits (xsd-precisionDecimal §3.3) which the fast file
-// tests no value against (#4904), each a bound, an enumeration, a totalDigits,
-// a minScale or a maxScale, declines st on a Condition naming its kind.
-func precisionDecimalPatterns(schema *xsd.Schema, st *xsd.SimpleType) ([]*regexp.Regexp, fastdecline.Condition, error) {
+// precisionDecimalStagesOf classifies the effective facets of st, a type over
+// xs:precisionDecimal, by kind, answering the stages the fast file runs after
+// an Emitter's function, in {facets} order, none where st has no facet that
+// gives one, and the patterns it runs ahead of that function, or, where the
+// package doc's "# The Emitter seam" says st gets no fast function, the
+// Condition of the first test it fails. A whiteSpace facet whose {value} is
+// collapse, the {value} xs:precisionDecimal fixes, emits no stage but the
+// collapse; each pattern facet, one per derivation step, is one of patterns,
+// the regular expression patternOf compiles from its values, any patternOf
+// refuses declining st; each minInclusive, minExclusive, maxInclusive and
+// maxExclusive facet is a precisionDecimalBound of the {value} foldBound
+// folds, and its enumeration facet a mappedEnumeration of the members
+// foldMembers folds, each admitted only where parsedBy, of st's governing
+// mapping, the one whose Emitter writes the chain's function, accepts each
+// form; its totalDigits facet is a coefficientLimit of the limit digitsOf
+// reads, and each minScale and maxScale facet the scaleLimit scaleLimitOf
+// reads; and any other facet, an assertion among them, declines st. It differs
+// from boundedStagesOf, whose loop it shares, in the last three facets, which
+// apply to no float and no duration (cos-applicable-facets).
+func precisionDecimalStagesOf(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType) ([]precisionDecimalStage, []*regexp.Regexp, fastdecline.Condition, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
-		return nil, 0, err
+		return nil, nil, 0, err
 	}
+	m, ok, err := value.GoverningMapping(b, schema, st)
+	if err != nil {
+		return nil, nil, 0, err
+	}
+	if !ok {
+		return nil, nil, fastdecline.PrecisionDecimalNoMapping, nil
+	}
+	var stages []precisionDecimalStage
+	var patterns []*regexp.Regexp
 	for _, ef := range eff {
-		switch ef.Facet().Kind() {
+		switch kind := ef.Facet().Kind(); kind {
+		case xsd.FacetWhiteSpace:
+			if !slices.Equal(ef.Facet().Values(), []string{"collapse"}) {
+				return nil, nil, fastdecline.PrecisionDecimalWhiteSpace, nil
+			}
+		case xsd.FacetPattern:
+			re, c := patternOf(ef.Facet().Values())
+			if c != 0 {
+				return nil, nil, c, nil
+			}
+			patterns = append(patterns, re)
 		case xsd.FacetMinInclusive, xsd.FacetMinExclusive, xsd.FacetMaxInclusive, xsd.FacetMaxExclusive:
-			return nil, fastdecline.PrecisionDecimalBound, nil
+			canonical, c, err := foldBound(schema, b, st, ef, parsedBy(m))
+			if err != nil || c != 0 {
+				return nil, nil, c, err
+			}
+			stages = append(stages, precisionDecimalBound{boundOf(kind, canonical)})
 		case xsd.FacetEnumeration:
-			return nil, fastdecline.PrecisionDecimalEnumeration, nil
+			members, c, err := foldMembers(schema, b, st, ef, canonicalMember(parsedBy(m)))
+			if err != nil || c != 0 {
+				return nil, nil, c, err
+			}
+			stages = append(stages, mappedEnumeration{members: facetMembers(members)})
 		case xsd.FacetTotalDigits:
-			return nil, fastdecline.PrecisionDecimalTotalDigits, nil
+			d, c := digitsOf(ef.Facet())
+			if c != 0 {
+				return nil, nil, c, nil
+			}
+			stages = append(stages, coefficientLimit{limit: d.limit})
 		case xsd.FacetMinScale, xsd.FacetMaxScale:
-			return nil, fastdecline.PrecisionDecimalScale, nil
+			l, c := scaleLimitOf(ef.Facet())
+			if c != 0 {
+				return nil, nil, c, nil
+			}
+			stages = append(stages, l)
 		default:
-			// patternsAlone classifies every other kind.
+			return nil, nil, fastdecline.PrecisionDecimalFacet, nil
 		}
 	}
-	return patternsAlone(schema, st)
+	return stages, patterns, 0, nil
 }
 
 // patternsAlone classifies the effective facets of st, whose Go type is bool,
-// xs:dayTimeDuration's or xs:yearMonthDuration's datatype struct or
-// PrecisionDecimal, by kind, answering the patterns the fast file runs ahead
-// of an Emitter's function, or, where the package doc's "# The Emitter seam"
-// says st gets no fast function, the Condition of the first test it fails. A
-// whiteSpace facet whose {value} is collapse, the {value} each of their
-// primitives fixes, emits no stage but the collapse; each pattern facet, one
-// per derivation step, is one of patterns, the regular expression patternOf
-// compiles from its values, any patternOf refuses declining st; and any other
-// facet, an enumeration, a bound and an assertion among them, declines st. It
-// differs from binaryStagesOf, whose loop it shares, in answering no stage
-// after the Emitter's function, so it reads no governing mapping.
+// xs:dayTimeDuration's or xs:yearMonthDuration's datatype struct, by kind,
+// answering the patterns the fast file runs ahead of an Emitter's function, or,
+// where the package doc's "# The Emitter seam" says st gets no fast function,
+// the Condition of the first test it fails. A whiteSpace facet whose {value} is
+// collapse, the {value} each of their primitives fixes, emits no stage but the
+// collapse; each pattern facet, one per derivation step, is one of patterns,
+// the regular expression patternOf compiles from its values, any patternOf
+// refuses declining st; and any other facet, an enumeration, a bound and an
+// assertion among them, declines st. It differs from binaryStagesOf, whose loop
+// it shares, in answering no stage after the Emitter's function, so it reads no
+// governing mapping.
 func patternsAlone(schema *xsd.Schema, st *xsd.SimpleType) ([]*regexp.Regexp, fastdecline.Condition, error) {
 	eff, err := st.EffectiveFacets(schema)
 	if err != nil {
@@ -14652,14 +14928,16 @@ func anyForm(string) fastdecline.Condition { return 0 }
 // compareDecimal compares with, as value's bound stage parses it:
 // [value.BoundFacetValue] states the space it is parsed in, or to the
 // canonical form of a date or time type's value that a temporalValue maps,
-// or of a float or duration type's value that a floatBound or a
-// durationBound maps. canonical is the forms the stage can compare with:
-// canonicalIntegerForm or canonicalDecimalForm, or, for a date or
-// time type, a float type and a duration type, parsedBy's test of its
-// governing mapping, each answering the zero Condition for a form it admits.
-// Its Condition is BoundNoValue where [value.BoundFacetValue] answers ok
-// false, BoundNoCanonical where its Mapping has no Canonical, and canonical's
-// where canonical rejects the canonical form.
+// or of a float, duration or precisionDecimal type's value that a floatBound, a
+// durationBound or a precisionDecimalBound maps. canonical is the forms the
+// stage can compare with: canonicalIntegerForm or canonicalDecimalForm, or, for
+// a date or time type, a float type, a duration type and a precisionDecimal
+// type, parsedBy's test of its governing mapping, each answering the zero
+// Condition for a form it admits. Its Condition is BoundNoValue where
+// [value.BoundFacetValue] answers ok false, BoundNoCanonical where its Mapping
+// has no Canonical, BoundCanonicalRefused where Canonical refuses the {value},
+// and canonical's where canonical rejects the canonical form. Its error is
+// [value.BoundFacetValue]'s.
 func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.EffectiveFacet, canonical func(form string) fastdecline.Condition) (string, fastdecline.Condition, error) {
 	v, m, ok, err := value.BoundFacetValue(b, schema, st, ef)
 	if err != nil {
@@ -14673,7 +14951,8 @@ func foldBound(schema *xsd.Schema, b value.Backend, st *xsd.SimpleType, ef xsd.E
 	}
 	form, err := m.Canonical(v)
 	if err != nil {
-		return "", 0, err
+		//nolint:nilerr // a {value} of no canonical form a stage compares with declines the fast function: the runtime path still decides the type.
+		return "", fastdecline.BoundCanonicalRefused, nil
 	}
 	return form, canonical(form), nil
 }

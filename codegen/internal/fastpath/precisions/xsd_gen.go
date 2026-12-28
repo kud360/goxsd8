@@ -101,6 +101,81 @@ type Open struct {
 	AnyAttribute []AnyAttribute
 }
 
+// NotNumber is generated from element {urn:precisions}notNumber declared at precisions.xsd:95:3.
+type NotNumber PrecisionDecimal
+
+// Nought is generated from element {urn:precisions}nought declared at precisions.xsd:102:3.
+type Nought PrecisionDecimal
+
+// Three is generated from element {urn:precisions}three declared at precisions.xsd:109:3.
+type Three PrecisionDecimal
+
+// Several is generated from element {urn:precisions}several declared at precisions.xsd:116:3.
+type Several PrecisionDecimal
+
+// ScaleTwo is generated from element {urn:precisions}scaleTwo declared at precisions.xsd:125:3.
+type ScaleTwo PrecisionDecimal
+
+// Whole is generated from element {urn:precisions}whole declared at precisions.xsd:132:3.
+type Whole PrecisionDecimal
+
+// Tens is generated from element {urn:precisions}tens declared at precisions.xsd:139:3.
+type Tens PrecisionDecimal
+
+// Wide is generated from element {urn:precisions}wide declared at precisions.xsd:146:3.
+type Wide PrecisionDecimal
+
+// DigitsOne is generated from element {urn:precisions}digitsOne declared at precisions.xsd:153:3.
+type DigitsOne PrecisionDecimal
+
+// DigitsTwo is generated from element {urn:precisions}digitsTwo declared at precisions.xsd:160:3.
+type DigitsTwo PrecisionDecimal
+
+// FromHundred is generated from element {urn:precisions}fromHundred declared at precisions.xsd:167:3.
+type FromHundred PrecisionDecimal
+
+// OverHundred is generated from element {urn:precisions}overHundred declared at precisions.xsd:174:3.
+type OverHundred PrecisionDecimal
+
+// ToHundred is generated from element {urn:precisions}toHundred declared at precisions.xsd:181:3.
+type ToHundred PrecisionDecimal
+
+// UnderHundred is generated from element {urn:precisions}underHundred declared at precisions.xsd:188:3.
+type UnderHundred PrecisionDecimal
+
+// FromLeast is generated from element {urn:precisions}fromLeast declared at precisions.xsd:195:3.
+type FromLeast PrecisionDecimal
+
+// OverLeast is generated from element {urn:precisions}overLeast declared at precisions.xsd:202:3.
+type OverLeast PrecisionDecimal
+
+// ToMost is generated from element {urn:precisions}toMost declared at precisions.xsd:209:3.
+type ToMost PrecisionDecimal
+
+// UnderMost is generated from element {urn:precisions}underMost declared at precisions.xsd:216:3.
+type UnderMost PrecisionDecimal
+
+// FromDebt is generated from element {urn:precisions}fromDebt declared at precisions.xsd:223:3.
+type FromDebt PrecisionDecimal
+
+// OverNought is generated from element {urn:precisions}overNought declared at precisions.xsd:230:3.
+type OverNought PrecisionDecimal
+
+// Price is generated from element {urn:precisions}price declared at precisions.xsd:247:3.
+type Price PrecisionDecimal
+
+// Offer is generated from element {urn:precisions}offer declared at precisions.xsd:248:3.
+type Offer PrecisionDecimal
+
+// AtLeast is generated from element {urn:precisions}atLeast declared at precisions.xsd:256:3.
+type AtLeast AtLeastUnion
+
+// Among is generated from element {urn:precisions}among declared at precisions.xsd:270:3.
+type Among AmongUnion
+
+// Scaled is generated from element {urn:precisions}scaled declared at precisions.xsd:281:3.
+type Scaled []PrecisionDecimal
+
 // PrecisionDecimal is generated from datatype {http://www.w3.org/2001/XMLSchema}precisionDecimal.
 type PrecisionDecimal struct {
 	Value PrecisionDecimalValue
@@ -182,4 +257,43 @@ type AnyElement struct {
 // Prefix is "" for the default namespace; Space is the namespace name.
 type AnyNamespace struct {
 	Prefix, Space string
+}
+
+// AtLeastUnion is generated from simple type (anonymous) declared at precisions.xsd:257:5.
+type AtLeastUnion interface {
+	isAtLeastUnion()
+}
+
+// AtLeastUnionPrecisionDecimal is generated from simple type (anonymous) declared at precisions.xsd:259:9.
+type AtLeastUnionPrecisionDecimal PrecisionDecimal
+
+func (AtLeastUnionPrecisionDecimal) isAtLeastUnion() {}
+
+// AtLeastUnionBoolean is generated from simple type (anonymous) declared at precisions.xsd:264:9.
+type AtLeastUnionBoolean bool
+
+func (AtLeastUnionBoolean) isAtLeastUnion() {}
+
+// AmongUnion is generated from simple type (anonymous) declared at precisions.xsd:271:5.
+type AmongUnion interface {
+	isAmongUnion()
+}
+
+// AmongUnionDate is generated from simple type {http://www.w3.org/2001/XMLSchema}date.
+type AmongUnionDate Date
+
+func (AmongUnionDate) isAmongUnion() {}
+
+// AmongUnionPrecisionDecimal is generated from simple type {http://www.w3.org/2001/XMLSchema}precisionDecimal.
+type AmongUnionPrecisionDecimal PrecisionDecimal
+
+func (AmongUnionPrecisionDecimal) isAmongUnion() {}
+
+// Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
+// TimezoneOffset is in minutes from UTC, nil when absent.
+type Date struct {
+	Year           big.Int
+	Month          uint8
+	Day            uint8
+	TimezoneOffset *int16
 }

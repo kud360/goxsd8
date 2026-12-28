@@ -292,4 +292,6 @@
   <xs:element name="ape">
     <xs:complexType><xs:sequence><xs:element name="i" type="xs:string" default="" maxOccurs="unbounded"/></xs:sequence><xs:attribute name="k" type="xs:string"/></xs:complexType>
   </xs:element>
+  <!-- The fixed xs:precisionDecimal exact's default stands beside. -->
+  <xs:element name="exactf" type="xs:precisionDecimal" fixed="1"/>
 </xs:schema>

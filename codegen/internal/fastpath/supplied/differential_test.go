@@ -159,6 +159,15 @@ var (
 		{``, ``, ""},
 		{``, `INF`, ""},
 	}
+	// exactfRows are exactf's, xs:precisionDecimal fixed 1.
+	exactfRows = []row{
+		{``, ``, ""},
+		// Undecided where the fixed value is compared by identity.
+		{``, `1.0`, ""},
+		{``, `1.01`, "cvc-elt"},
+		{``, `NaN`, "cvc-elt"},
+		{``, `x`, "cvc-type"},
+	}
 	// anyfRows are anyf's, xs:anySimpleType fixed 1, and anyfHeld the documents
 	// codec.Decode finds the same value in, which no one form stands for.
 	anyfRows = []row{
@@ -851,6 +860,7 @@ var entries = []entry{
 	entryOf("apc", DecodeApc, apcRows),
 	entryOf("apf", DecodeApf, apfRows),
 	entryOf("ape", DecodeApe, apeRows),
+	entryOf("exactf", DecodeExactf, exactfRows, arms),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its

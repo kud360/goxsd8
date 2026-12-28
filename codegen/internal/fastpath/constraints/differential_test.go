@@ -176,8 +176,8 @@ var boolsRows = []documentRow{
 var kindsRows = []documentRow{
 	// Fails under zeroed.
 	{``, ``, "", nil},
-	// Fails under checked, over each kind with a stage; xs:dayTimeDuration's,
-	// xs:yearMonthDuration's and xs:precisionDecimal's has none.
+	// Fails under checked, over each kind with a stage; xs:dayTimeDuration's
+	// and xs:yearMonthDuration's has none.
 	{` date="2021-01-02" dtd="PT1S" ymd="P1M" pd="INF"`, ``, "", nil},
 	// Fails under literal.
 	{` dec="1.5" hex="0A" dur="PT60M" atom="1"`, ``, "", nil},
@@ -187,6 +187,26 @@ var kindsRows = []documentRow{
 	{` dur="PT61M"`, ``, "cvc-au", nil},
 	{` atom="2"`, ``, "cvc-au", nil},
 	{` date="x"`, ``, "cvc-attribute", nil},
+}
+
+// preciseRows are precise's documents, whose uses are fixed over
+// xs:precisionDecimal: one 1, zero 0, nan NaN, s 5 under
+// maxScale 1 and p 5 under the pattern [0-9.]{1,3}.
+var preciseRows = []documentRow{
+	{``, ``, "", nil},
+	// Fails under literal, over one and zero by an equal value of another
+	// ·scale· or ·sign·, and over nan where the stage is of equality alone.
+	{` one="1.0" zero="-0.00" nan="NaN" s="5.0" p="5.0"`, ``, "", nil},
+	// These five fail under unfixed.
+	{` one="1.01"`, ``, "cvc-au", nil},
+	{` zero="NaN"`, ``, "cvc-au", nil},
+	{` nan="1"`, ``, "cvc-au", nil},
+	{` s="6"`, ``, "cvc-au", nil},
+	{` p="6"`, ``, "cvc-au", nil},
+	// Equal to 5, of ·scale· 2 and matched by no pattern: each fails under
+	// bare.
+	{` s="5.00"`, ``, "cvc-attribute", nil},
+	{` p="5.00"`, ``, "cvc-attribute", nil},
 }
 
 // facetedRows are faceted's documents, whose k is fixed 5 under the pattern
@@ -433,6 +453,9 @@ func entryOf[T any](local string, decode func([]byte) (T, error), rows []documen
 	}}
 }
 
+// arms are the arms of PrecisionDecimal.
+var arms = codec.WithPrecisionDecimalArms[PrecisionDecimalValue](PrecisionDecimalValueNumerical{}, PrecisionDecimalValuePositiveInfinity{}, PrecisionDecimalValueNegativeInfinity{}, PrecisionDecimalValueNotANumber{})
+
 // entries are the entries but flts', in constraints.xsd's order.
 var entries = []entry{
 	entryOf("strs", DecodeStrs, strsRows),
@@ -444,7 +467,7 @@ var entries = []entry{
 	entryOf("must", DecodeMust, mustRows),
 	entryOf("outer", DecodeOuter, outerRows),
 	entryOf("bools", DecodeBools, boolsRows),
-	entryOf("kinds", DecodeKinds, kindsRows, codec.WithPrecisionDecimalArms[PrecisionDecimalValue](PrecisionDecimalValueNumerical{}, PrecisionDecimalValuePositiveInfinity{}, PrecisionDecimalValueNegativeInfinity{}, PrecisionDecimalValueNotANumber{})),
+	entryOf("kinds", DecodeKinds, kindsRows, arms),
 	entryOf("faceted", DecodeFaceted, facetedRows),
 	entryOf("unis", DecodeUnis, unisRows, codec.WithBranches[UUnion](UUnionInt(0), UUnionBoolean(false))),
 	entryOf("ids", DecodeIds, idsRows),
@@ -463,6 +486,7 @@ var entries = []entry{
 	entryOf("twos", DecodeTwos, twosRows),
 	entryOf("open", DecodeOpen, openRows),
 	entryOf("openEnd", DecodeOpenEnd, openEndRows),
+	entryOf("precise", DecodePrecise, preciseRows, arms),
 }
 
 // TestDecode holds each entry to codec.Decode on strict's backend over its
