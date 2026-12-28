@@ -752,6 +752,9 @@ type Ape struct {
 	K *string
 }
 
+// Exactf is generated from element {urn:supplied}exactf declared at supplied.xsd:296:3.
+type Exactf PrecisionDecimal
+
 // Date is generated from datatype {http://www.w3.org/2001/XMLSchema}date.
 // TimezoneOffset is in minutes from UTC, nil when absent.
 type Date struct {

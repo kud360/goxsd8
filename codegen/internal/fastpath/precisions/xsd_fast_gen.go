@@ -4,6 +4,7 @@ package precisions
 
 import (
 	"bytes"
+	"cmp"
 	"errors"
 	"fmt"
 	"github.com/kud360/goxsd8/parser/xmltree"
@@ -12,6 +13,7 @@ import (
 	"math/big"
 	"regexp"
 	"slices"
+	"strings"
 )
 
 // DecodeAmount is generated from element {urn:precisions}amount declared at precisions.xsd:4:3.
@@ -649,6 +651,75 @@ func DecodeWrap(data []byte) (Wrap, error) {
 			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "rate"):
 				match = 5
 				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "notNumber"):
+				match = 6
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "nought"):
+				match = 7
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "three"):
+				match = 8
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "several"):
+				match = 9
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "scaleTwo"):
+				match = 10
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "whole"):
+				match = 11
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "tens"):
+				match = 12
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "wide"):
+				match = 13
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "digitsOne"):
+				match = 14
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "digitsTwo"):
+				match = 15
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "fromHundred"):
+				match = 16
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "overHundred"):
+				match = 17
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "toHundred"):
+				match = 18
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "underHundred"):
+				match = 19
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "fromLeast"):
+				match = 20
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "overLeast"):
+				match = 21
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "toMost"):
+				match = 22
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "underMost"):
+				match = 23
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "fromDebt"):
+				match = 24
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "overNought"):
+				match = 25
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "price"):
+				match = 26
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "offer"):
+				match = 27
+				v.Any = rawElement(n)
+			case depth == 1 && match == -1 && admitted(n, "urn:precisions", "scaled"):
+				match = 28
+				v.Any = rawElement(n)
 			default:
 				return zero, errUndecided
 			}
@@ -697,11 +768,689 @@ func DecodeWrap(data []byte) (Wrap, error) {
 					return zero, errUndecided
 				}
 				v.Any.Content.Text = string(content)
+			case 6:
+				if _, err := decodeNotNumber(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 7:
+				if _, err := decodeNought(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 8:
+				if _, err := decodeThree(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 9:
+				if _, err := decodeSeveral(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 10:
+				if _, err := decodeScaleTwo(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 11:
+				if _, err := decodeWhole(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 12:
+				if _, err := decodeTens(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 13:
+				if _, err := decodeWide(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 14:
+				if _, err := decodeDigitsOne(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 15:
+				if _, err := decodeDigitsTwo(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 16:
+				if _, err := decodeFromHundred(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 17:
+				if _, err := decodeOverHundred(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 18:
+				if _, err := decodeToHundred(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 19:
+				if _, err := decodeUnderHundred(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 20:
+				if _, err := decodeFromLeast(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 21:
+				if _, err := decodeOverLeast(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 22:
+				if _, err := decodeToMost(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 23:
+				if _, err := decodeUnderMost(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 24:
+				if _, err := decodeFromDebt(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 25:
+				if _, err := decodeOverNought(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 26:
+				if _, err := decodePrice(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 27:
+				if _, err := decodeOffer(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
+			case 28:
+				if _, err := decodeScaled(content); err != nil {
+					return zero, errUndecided
+				}
+				v.Any.Content.Text = string(content)
 			}
 		}
 	}
 	if match == -1 {
 		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeNotNumber is generated from element {urn:precisions}notNumber declared at precisions.xsd:95:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the
+// enumeration of its type's {facets}, then converts that value to a NotNumber.
+func decodeNotNumber(lexical []byte) (NotNumber, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero NotNumber
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersNotNumber, func(m struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}) bool {
+		order, ok := comparePrecisionDecimal(v, m)
+		return ok && order == 0 || v.Signed == nil && m.Signed == nil
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return NotNumber(precisionDecimalOf(v)), nil
+}
+
+// decodeNought is generated from element {urn:precisions}nought declared at precisions.xsd:102:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the
+// enumeration of its type's {facets}, then converts that value to a Nought.
+func decodeNought(lexical []byte) (Nought, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Nought
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersNought, func(m struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}) bool {
+		order, ok := comparePrecisionDecimal(v, m)
+		return ok && order == 0 || v.Signed == nil && m.Signed == nil
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Nought(precisionDecimalOf(v)), nil
+}
+
+// decodeThree is generated from element {urn:precisions}three declared at precisions.xsd:109:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the
+// enumeration of its type's {facets}, then converts that value to a Three.
+func decodeThree(lexical []byte) (Three, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Three
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersThree, func(m struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}) bool {
+		order, ok := comparePrecisionDecimal(v, m)
+		return ok && order == 0 || v.Signed == nil && m.Signed == nil
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Three(precisionDecimalOf(v)), nil
+}
+
+// decodeSeveral is generated from element {urn:precisions}several declared at precisions.xsd:116:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the
+// enumeration of its type's {facets}, then converts that value to a Several.
+func decodeSeveral(lexical []byte) (Several, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Several
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersSeveral, func(m struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}) bool {
+		order, ok := comparePrecisionDecimal(v, m)
+		return ok && order == 0 || v.Signed == nil && m.Signed == nil
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Several(precisionDecimalOf(v)), nil
+}
+
+// decodeScaleTwo is generated from element {urn:precisions}scaleTwo declared at precisions.xsd:125:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the minScale
+// of its type's {facets}, then converts that value to a ScaleTwo.
+func decodeScaleTwo(lexical []byte) (ScaleTwo, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ScaleTwo
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleMinScaleValid is minScale Valid (xsd-precisionDecimal §4.3.3).
+	const ruleMinScaleValid xsderr.Rule = "cvc-minScale-valid"
+	if v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Scale.Cmp(integerOf("2")) < 0 {
+		return zero, xsderr.New(ruleMinScaleValid, xsderr.Loc{}, "%q has scale %s, but cvc-minScale-valid clause 1 requires at least 2, the {value} of its type's minScale facet", normalized, v.Signed.Finite.Scale.String())
+	}
+	return ScaleTwo(precisionDecimalOf(v)), nil
+}
+
+// decodeWhole is generated from element {urn:precisions}whole declared at precisions.xsd:132:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the maxScale
+// of its type's {facets}, then converts that value to a Whole.
+func decodeWhole(lexical []byte) (Whole, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Whole
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleMaxScaleValid is maxScale Valid (xsd-precisionDecimal §4.2.3).
+	const ruleMaxScaleValid xsderr.Rule = "cvc-maxScale-valid"
+	if v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Scale.Cmp(integerOf("0")) > 0 {
+		return zero, xsderr.New(ruleMaxScaleValid, xsderr.Loc{}, "%q has scale %s, but cvc-maxScale-valid clause 1 requires at most 0, the {value} of its type's maxScale facet", normalized, v.Signed.Finite.Scale.String())
+	}
+	return Whole(precisionDecimalOf(v)), nil
+}
+
+// decodeTens is generated from element {urn:precisions}tens declared at precisions.xsd:139:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the maxScale
+// of its type's {facets}, then converts that value to a Tens.
+func decodeTens(lexical []byte) (Tens, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Tens
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleMaxScaleValid is maxScale Valid (xsd-precisionDecimal §4.2.3).
+	const ruleMaxScaleValid xsderr.Rule = "cvc-maxScale-valid"
+	if v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Scale.Cmp(integerOf("-1")) > 0 {
+		return zero, xsderr.New(ruleMaxScaleValid, xsderr.Loc{}, "%q has scale %s, but cvc-maxScale-valid clause 1 requires at most -1, the {value} of its type's maxScale facet", normalized, v.Signed.Finite.Scale.String())
+	}
+	return Tens(precisionDecimalOf(v)), nil
+}
+
+// decodeWide is generated from element {urn:precisions}wide declared at precisions.xsd:146:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the maxScale
+// of its type's {facets}, then converts that value to a Wide.
+func decodeWide(lexical []byte) (Wide, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Wide
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleMaxScaleValid is maxScale Valid (xsd-precisionDecimal §4.2.3).
+	const ruleMaxScaleValid xsderr.Rule = "cvc-maxScale-valid"
+	if v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Scale.Cmp(integerOf("18446744073709551616")) > 0 {
+		return zero, xsderr.New(ruleMaxScaleValid, xsderr.Loc{}, "%q has scale %s, but cvc-maxScale-valid clause 1 requires at most 18446744073709551616, the {value} of its type's maxScale facet", normalized, v.Signed.Finite.Scale.String())
+	}
+	return Wide(precisionDecimalOf(v)), nil
+}
+
+// decodeDigitsOne is generated from element {urn:precisions}digitsOne declared at precisions.xsd:153:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the
+// totalDigits of its type's {facets}, then converts that value to a DigitsOne.
+func decodeDigitsOne(lexical []byte) (DigitsOne, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero DigitsOne
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleTotalDigitsValid is totalDigits Valid (xsd-precisionDecimal §4.1.1).
+	const ruleTotalDigitsValid xsderr.Rule = "cvc-totalDigits-valid"
+	if v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Coefficient.Sign() != 0 {
+		if n := len(v.Signed.Finite.Coefficient.String()); n > 1 {
+			return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 1, but cvc-totalDigits-valid clause 2 requires at most that many", normalized, n)
+		}
+	}
+	return DigitsOne(precisionDecimalOf(v)), nil
+}
+
+// decodeDigitsTwo is generated from element {urn:precisions}digitsTwo declared at precisions.xsd:160:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the
+// totalDigits of its type's {facets}, then converts that value to a DigitsTwo.
+func decodeDigitsTwo(lexical []byte) (DigitsTwo, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero DigitsTwo
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleTotalDigitsValid is totalDigits Valid (xsd-precisionDecimal §4.1.1).
+	const ruleTotalDigitsValid xsderr.Rule = "cvc-totalDigits-valid"
+	if v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Coefficient.Sign() != 0 {
+		if n := len(v.Signed.Finite.Coefficient.String()); n > 2 {
+			return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 2, but cvc-totalDigits-valid clause 2 requires at most that many", normalized, n)
+		}
+	}
+	return DigitsTwo(precisionDecimalOf(v)), nil
+}
+
+// decodeFromHundred is generated from element {urn:precisions}fromHundred declared at precisions.xsd:167:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the bounds of
+// its type's {facets}, then converts that value to a FromHundred.
+func decodeFromHundred(lexical []byte) (FromHundred, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero FromHundred
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundFromHundred); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 100, the {value} of the minInclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 100, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return FromHundred(precisionDecimalOf(v)), nil
+}
+
+// decodeOverHundred is generated from element {urn:precisions}overHundred declared at precisions.xsd:174:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the bounds of
+// its type's {facets}, then converts that value to a OverHundred.
+func decodeOverHundred(lexical []byte) (OverHundred, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero OverHundred
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundFromHundred); {
+	case !ok:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q is incomparable with 100, the {value} of the minExclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	case order <= 0:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is 100, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	return OverHundred(precisionDecimalOf(v)), nil
+}
+
+// decodeToHundred is generated from element {urn:precisions}toHundred declared at precisions.xsd:181:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the bounds of
+// its type's {facets}, then converts that value to a ToHundred.
+func decodeToHundred(lexical []byte) (ToHundred, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ToHundred
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundFromHundred); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with 100, the {value} of the maxInclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 100, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return ToHundred(precisionDecimalOf(v)), nil
+}
+
+// decodeUnderHundred is generated from element {urn:precisions}underHundred declared at precisions.xsd:188:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the bounds of
+// its type's {facets}, then converts that value to a UnderHundred.
+func decodeUnderHundred(lexical []byte) (UnderHundred, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero UnderHundred
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundFromHundred); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q is incomparable with 100, the {value} of the maxExclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	case order >= 0:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 100, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	return UnderHundred(precisionDecimalOf(v)), nil
+}
+
+// decodeFromLeast is generated from element {urn:precisions}fromLeast declared at precisions.xsd:195:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the bounds of
+// its type's {facets}, then converts that value to a FromLeast.
+func decodeFromLeast(lexical []byte) (FromLeast, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero FromLeast
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundFromLeast); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with -INF, the {value} of the minInclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -INF, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return FromLeast(precisionDecimalOf(v)), nil
+}
+
+// decodeOverLeast is generated from element {urn:precisions}overLeast declared at precisions.xsd:202:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the bounds of
+// its type's {facets}, then converts that value to a OverLeast.
+func decodeOverLeast(lexical []byte) (OverLeast, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero OverLeast
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundFromLeast); {
+	case !ok:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q is incomparable with -INF, the {value} of the minExclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	case order <= 0:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is -INF, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	return OverLeast(precisionDecimalOf(v)), nil
+}
+
+// decodeToMost is generated from element {urn:precisions}toMost declared at precisions.xsd:209:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the bounds of
+// its type's {facets}, then converts that value to a ToMost.
+func decodeToMost(lexical []byte) (ToMost, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero ToMost
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundToMost); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q is incomparable with INF, the {value} of the maxInclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	case order > 0:
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is INF, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	return ToMost(precisionDecimalOf(v)), nil
+}
+
+// decodeUnderMost is generated from element {urn:precisions}underMost declared at precisions.xsd:216:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the bounds of
+// its type's {facets}, then converts that value to a UnderMost.
+func decodeUnderMost(lexical []byte) (UnderMost, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero UnderMost
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundToMost); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q is incomparable with INF, the {value} of the maxExclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	case order >= 0:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is INF, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	return UnderMost(precisionDecimalOf(v)), nil
+}
+
+// decodeFromDebt is generated from element {urn:precisions}fromDebt declared at precisions.xsd:223:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the bounds of
+// its type's {facets}, then converts that value to a FromDebt.
+func decodeFromDebt(lexical []byte) (FromDebt, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero FromDebt
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundFromDebt); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with -1.5, the {value} of the minInclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -1.5, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return FromDebt(precisionDecimalOf(v)), nil
+}
+
+// decodeOverNought is generated from element {urn:precisions}overNought declared at precisions.xsd:230:3.
+// It collapses the whiteSpace of a lexical of (anonymous), maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the bounds of
+// its type's {facets}, then converts that value to a OverNought.
+func decodeOverNought(lexical []byte) (OverNought, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero OverNought
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundOverNought); {
+	case !ok:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q is incomparable with 0E0, the {value} of the minExclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	case order <= 0:
+		return zero, xsderr.New(ruleMinExclusiveValid, xsderr.Loc{}, "%q violates the minExclusive facet, whose {value} is 0E0, but cvc-minExclusive-valid requires a value greater than it", normalized)
+	}
+	return OverNought(precisionDecimalOf(v)), nil
+}
+
+// decodePrice is generated from element {urn:precisions}price declared at precisions.xsd:247:3.
+// It collapses the whiteSpace of a lexical of {urn:precisions}Price, matches it
+// against its type's pattern facets, maps it to xs:precisionDecimal's unnamed
+// struct, compares that value with the totalDigits and minScale and maxScale
+// and bounds of its type's {facets}, then converts that value to a Price.
+func decodePrice(lexical []byte) (Price, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Price
+	if !patternPrice.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleTotalDigitsValid is totalDigits Valid (xsd-precisionDecimal §4.1.1).
+	const ruleTotalDigitsValid xsderr.Rule = "cvc-totalDigits-valid"
+	if v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Coefficient.Sign() != 0 {
+		if n := len(v.Signed.Finite.Coefficient.String()); n > 4 {
+			return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 4, but cvc-totalDigits-valid clause 2 requires at most that many", normalized, n)
+		}
+	}
+	// ruleMinScaleValid is minScale Valid (xsd-precisionDecimal §4.3.3).
+	const ruleMinScaleValid xsderr.Rule = "cvc-minScale-valid"
+	if v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Scale.Cmp(integerOf("1")) < 0 {
+		return zero, xsderr.New(ruleMinScaleValid, xsderr.Loc{}, "%q has scale %s, but cvc-minScale-valid clause 1 requires at least 1, the {value} of its type's minScale facet", normalized, v.Signed.Finite.Scale.String())
+	}
+	// ruleMaxScaleValid is maxScale Valid (xsd-precisionDecimal §4.2.3).
+	const ruleMaxScaleValid xsderr.Rule = "cvc-maxScale-valid"
+	if v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Scale.Cmp(integerOf("2")) > 0 {
+		return zero, xsderr.New(ruleMaxScaleValid, xsderr.Loc{}, "%q has scale %s, but cvc-maxScale-valid clause 1 requires at most 2, the {value} of its type's maxScale facet", normalized, v.Signed.Finite.Scale.String())
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundPrice); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 1, the {value} of the minInclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 1, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundFromHundred); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q is incomparable with 100, the {value} of the maxExclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	case order >= 0:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 100, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	return Price(precisionDecimalOf(v)), nil
+}
+
+// decodeOffer is generated from element {urn:precisions}offer declared at precisions.xsd:248:3.
+// It collapses the whiteSpace of a lexical of (anonymous), matches it against
+// its type's pattern facets, maps it to xs:precisionDecimal's unnamed struct,
+// compares that value with the totalDigits and minScale and maxScale and bounds
+// and enumeration of its type's {facets}, then converts that value to a Offer.
+func decodeOffer(lexical []byte) (Offer, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero Offer
+	if !patternPrice.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q matches no member of one of its type's pattern facets, but cvc-pattern-valid requires one to match", normalized)
+	}
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleTotalDigitsValid is totalDigits Valid (xsd-precisionDecimal §4.1.1).
+	const ruleTotalDigitsValid xsderr.Rule = "cvc-totalDigits-valid"
+	if v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Coefficient.Sign() != 0 {
+		if n := len(v.Signed.Finite.Coefficient.String()); n > 4 {
+			return zero, xsderr.New(ruleTotalDigitsValid, xsderr.Loc{}, "%q has %d total digits, more than the totalDigits facet's {value} 4, but cvc-totalDigits-valid clause 2 requires at most that many", normalized, n)
+		}
+	}
+	// ruleMinScaleValid is minScale Valid (xsd-precisionDecimal §4.3.3).
+	const ruleMinScaleValid xsderr.Rule = "cvc-minScale-valid"
+	if v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Scale.Cmp(integerOf("1")) < 0 {
+		return zero, xsderr.New(ruleMinScaleValid, xsderr.Loc{}, "%q has scale %s, but cvc-minScale-valid clause 1 requires at least 1, the {value} of its type's minScale facet", normalized, v.Signed.Finite.Scale.String())
+	}
+	// ruleMaxScaleValid is maxScale Valid (xsd-precisionDecimal §4.2.3).
+	const ruleMaxScaleValid xsderr.Rule = "cvc-maxScale-valid"
+	if v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Scale.Cmp(integerOf("2")) > 0 {
+		return zero, xsderr.New(ruleMaxScaleValid, xsderr.Loc{}, "%q has scale %s, but cvc-maxScale-valid clause 1 requires at most 2, the {value} of its type's maxScale facet", normalized, v.Signed.Finite.Scale.String())
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundPrice); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 1, the {value} of the minInclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 1, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundFromHundred); {
+	case !ok:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q is incomparable with 100, the {value} of the maxExclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	case order >= 0:
+		return zero, xsderr.New(ruleMaxExclusiveValid, xsderr.Loc{}, "%q violates the maxExclusive facet, whose {value} is 100, but cvc-maxExclusive-valid requires a value less than it", normalized)
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersOffer, func(m struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}) bool {
+		order, ok := comparePrecisionDecimal(v, m)
+		return ok && order == 0 || v.Signed == nil && m.Signed == nil
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return Offer(precisionDecimalOf(v)), nil
+}
+
+// decodeScaled is generated from element {urn:precisions}scaled declared at precisions.xsd:281:3.
+// It splits a lexical of (anonymous) into its items at each run of white space,
+// then maps each to an element of a Scaled.
+func decodeScaled(lexical []byte) (Scaled, error) {
+	v := make(Scaled, 0, countItems(lexical))
+	for item, rest := nextItem(lexical); len(item) > 0; item, rest = nextItem(rest) {
+		s, err := decodeScaledItem(item)
+		if err != nil {
+			return nil, err
+		}
+		v = append(v, s)
 	}
 	return v, nil
 }
@@ -753,6 +1502,510 @@ func DecodeOpen(data []byte) (Open, error) {
 		case *xmltree.EndElement:
 			depth--
 		}
+	}
+	return v, nil
+}
+
+// DecodeNotNumber is generated from element {urn:precisions}notNumber declared at precisions.xsd:95:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNotNumber(data []byte) (NotNumber, error) {
+	var zero NotNumber
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "notNumber")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeNotNumber(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeNought is generated from element {urn:precisions}nought declared at precisions.xsd:102:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeNought(data []byte) (Nought, error) {
+	var zero Nought
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "nought")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeNought(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeThree is generated from element {urn:precisions}three declared at precisions.xsd:109:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeThree(data []byte) (Three, error) {
+	var zero Three
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "three")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeThree(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeSeveral is generated from element {urn:precisions}several declared at precisions.xsd:116:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeSeveral(data []byte) (Several, error) {
+	var zero Several
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "several")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeSeveral(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeScaleTwo is generated from element {urn:precisions}scaleTwo declared at precisions.xsd:125:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeScaleTwo(data []byte) (ScaleTwo, error) {
+	var zero ScaleTwo
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "scaleTwo")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeScaleTwo(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeWhole is generated from element {urn:precisions}whole declared at precisions.xsd:132:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeWhole(data []byte) (Whole, error) {
+	var zero Whole
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "whole")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeWhole(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeTens is generated from element {urn:precisions}tens declared at precisions.xsd:139:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeTens(data []byte) (Tens, error) {
+	var zero Tens
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "tens")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeTens(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeWide is generated from element {urn:precisions}wide declared at precisions.xsd:146:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeWide(data []byte) (Wide, error) {
+	var zero Wide
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "wide")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeWide(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeDigitsOne is generated from element {urn:precisions}digitsOne declared at precisions.xsd:153:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDigitsOne(data []byte) (DigitsOne, error) {
+	var zero DigitsOne
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "digitsOne")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeDigitsOne(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeDigitsTwo is generated from element {urn:precisions}digitsTwo declared at precisions.xsd:160:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeDigitsTwo(data []byte) (DigitsTwo, error) {
+	var zero DigitsTwo
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "digitsTwo")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeDigitsTwo(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeFromHundred is generated from element {urn:precisions}fromHundred declared at precisions.xsd:167:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeFromHundred(data []byte) (FromHundred, error) {
+	var zero FromHundred
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "fromHundred")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeFromHundred(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeOverHundred is generated from element {urn:precisions}overHundred declared at precisions.xsd:174:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOverHundred(data []byte) (OverHundred, error) {
+	var zero OverHundred
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "overHundred")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeOverHundred(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeToHundred is generated from element {urn:precisions}toHundred declared at precisions.xsd:181:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeToHundred(data []byte) (ToHundred, error) {
+	var zero ToHundred
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "toHundred")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeToHundred(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeUnderHundred is generated from element {urn:precisions}underHundred declared at precisions.xsd:188:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeUnderHundred(data []byte) (UnderHundred, error) {
+	var zero UnderHundred
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "underHundred")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeUnderHundred(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeFromLeast is generated from element {urn:precisions}fromLeast declared at precisions.xsd:195:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeFromLeast(data []byte) (FromLeast, error) {
+	var zero FromLeast
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "fromLeast")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeFromLeast(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeOverLeast is generated from element {urn:precisions}overLeast declared at precisions.xsd:202:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOverLeast(data []byte) (OverLeast, error) {
+	var zero OverLeast
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "overLeast")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeOverLeast(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeToMost is generated from element {urn:precisions}toMost declared at precisions.xsd:209:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeToMost(data []byte) (ToMost, error) {
+	var zero ToMost
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "toMost")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeToMost(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeUnderMost is generated from element {urn:precisions}underMost declared at precisions.xsd:216:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeUnderMost(data []byte) (UnderMost, error) {
+	var zero UnderMost
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "underMost")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeUnderMost(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeFromDebt is generated from element {urn:precisions}fromDebt declared at precisions.xsd:223:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeFromDebt(data []byte) (FromDebt, error) {
+	var zero FromDebt
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "fromDebt")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeFromDebt(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeOverNought is generated from element {urn:precisions}overNought declared at precisions.xsd:230:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOverNought(data []byte) (OverNought, error) {
+	var zero OverNought
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "overNought")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeOverNought(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodePrice is generated from element {urn:precisions}price declared at precisions.xsd:247:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodePrice(data []byte) (Price, error) {
+	var zero Price
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "price")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodePrice(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeOffer is generated from element {urn:precisions}offer declared at precisions.xsd:248:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeOffer(data []byte) (Offer, error) {
+	var zero Offer
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "offer")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeOffer(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// DecodeAtLeast is generated from element {urn:precisions}atLeast declared at precisions.xsd:256:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAtLeast(data []byte) (AtLeast, error) {
+	var zero AtLeast
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "atLeast")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeAtLeast(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeAtLeast is generated from element {urn:precisions}atLeast declared at precisions.xsd:256:3.
+// It maps a lexical of (anonymous) to a AtLeast by the first of its basic
+// members' chains, in basic-member order, that accepts it.
+func decodeAtLeast(lexical []byte) (AtLeast, error) {
+	var zero AtLeast
+	v0, err := decodeAtLeastUnionPrecisionDecimal(lexical)
+	if err == nil {
+		return AtLeastUnionPrecisionDecimal(v0), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeEitherUnionBoolean(lexical)
+	if err == nil {
+		return AtLeastUnionBoolean(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// DecodeAmong is generated from element {urn:precisions}among declared at precisions.xsd:270:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeAmong(data []byte) (Among, error) {
+	var zero Among
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "among")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeAmong(lexical)
+	if err != nil {
+		return zero, errUndecided
+	}
+	return v, nil
+}
+
+// decodeAmong is generated from element {urn:precisions}among declared at precisions.xsd:270:3.
+// It maps a lexical of (anonymous) to a Among by the first of its basic
+// members' chains, in basic-member order, that accepts it, then tests that
+// value against its type's enumeration facet.
+func decodeAmong(lexical []byte) (Among, error) {
+	var zero Among
+	_, err := decodeAmongUnionInt(lexical)
+	if err == nil {
+		// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+		const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its union type's enumeration facet, none of which is of its basic member's primitive, but cvc-enumeration-valid requires it to be equal or identical to one", lexical)
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	v1, err := decodeAmountsItem(lexical)
+	if err == nil {
+		if _, err := decodeAmongUnionPrecisionDecimalEnumeration(lexical); err != nil {
+			return zero, err
+		}
+		return AmongUnionPrecisionDecimal(v1), nil
+	}
+	if _, rejected := xsderr.RuleOf(err); !rejected {
+		return zero, err
+	}
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	return zero, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is Datatype Valid with respect to no basic member of its union type, but cvc-datatype-valid clause 2.3 requires one", lexical)
+}
+
+// DecodeScaled is generated from element {urn:precisions}scaled declared at precisions.xsd:281:3.
+// It decodes a document whose document element that declaration governs,
+// as package github.com/kud360/goxsd8/codegen's doc states under "The
+// Emitter seam". A non-nil error is no verdict: package
+// github.com/kud360/goxsd8/codec's Decode gives one.
+func DecodeScaled(data []byte) (Scaled, error) {
+	var zero Scaled
+	lexical, _, _, ok := rootContent(data, "urn:precisions", "scaled")
+	if !ok {
+		return zero, errUndecided
+	}
+	v, err := decodeScaled(lexical)
+	if err != nil {
+		return zero, errUndecided
 	}
 	return v, nil
 }
@@ -931,6 +2184,501 @@ func decodeInner(r *xmltree.Reader, n *xmltree.StartElement) (Inner, bool) {
 	return v, true
 }
 
+// membersNotNumber is the {value} of an enumeration facet, each member's
+// canonical form mapped by parseAmount at package initialization.
+var membersNotNumber = func() []struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+} {
+	member := func(form string) struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	} {
+		v, err := parseAmount([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}{member("NaN")}
+}()
+
+// membersNought is the {value} of an enumeration facet, each member's canonical
+// form mapped by parseAmount at package initialization.
+var membersNought = func() []struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+} {
+	member := func(form string) struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	} {
+		v, err := parseAmount([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}{member("0E0")}
+}()
+
+// membersThree is the {value} of an enumeration facet, each member's canonical
+// form mapped by parseAmount at package initialization.
+var membersThree = func() []struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+} {
+	member := func(form string) struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	} {
+		v, err := parseAmount([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}{member("3")}
+}()
+
+// membersSeveral is the {value} of an enumeration facet, each member's
+// canonical form mapped by parseAmount at package initialization.
+var membersSeveral = func() []struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+} {
+	member := func(form string) struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	} {
+		v, err := parseAmount([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}{member("-1.50"), member("1E3"), member("INF")}
+}()
+
+// boundFromHundred is the {value} of a bound facet of a precisionDecimal type,
+// its canonical form mapped by parseAmount at package initialization.
+var boundFromHundred = func() struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+} {
+	v, err := parseAmount([]byte("100"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// boundFromLeast is the {value} of a bound facet of a precisionDecimal type,
+// its canonical form mapped by parseAmount at package initialization.
+var boundFromLeast = func() struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+} {
+	v, err := parseAmount([]byte("-INF"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// boundToMost is the {value} of a bound facet of a precisionDecimal type, its
+// canonical form mapped by parseAmount at package initialization.
+var boundToMost = func() struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+} {
+	v, err := parseAmount([]byte("INF"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// boundFromDebt is the {value} of a bound facet of a precisionDecimal type, its
+// canonical form mapped by parseAmount at package initialization.
+var boundFromDebt = func() struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+} {
+	v, err := parseAmount([]byte("-1.5"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// boundOverNought is the {value} of a bound facet of a precisionDecimal type,
+// its canonical form mapped by parseAmount at package initialization.
+var boundOverNought = func() struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+} {
+	v, err := parseAmount([]byte("0E0"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// patternPrice is the pattern facet of one derivation step of a simple type, its
+// values translated to RE2 at code generation time as the branches of one.
+var patternPrice = regexp.MustCompile("(?:\\A(?:[^E]+)\\z)")
+
+// boundPrice is the {value} of a bound facet of a precisionDecimal type, its
+// canonical form mapped by parseAmount at package initialization.
+var boundPrice = func() struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+} {
+	v, err := parseAmount([]byte("1"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// membersOffer is the {value} of an enumeration facet, each member's canonical
+// form mapped by parseAmount at package initialization.
+var membersOffer = func() []struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+} {
+	member := func(form string) struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	} {
+		v, err := parseAmount([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}{member("1.50"), member("20.00")}
+}()
+
+// decodeScaledItem collapses the whiteSpace of a lexical, maps it to
+// xs:precisionDecimal's unnamed struct, compares that value with the minScale
+// of its type's {facets}, then converts that value to PrecisionDecimal.
+func decodeScaledItem(lexical []byte) (PrecisionDecimal, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero PrecisionDecimal
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleMinScaleValid is minScale Valid (xsd-precisionDecimal §4.3.3).
+	const ruleMinScaleValid xsderr.Rule = "cvc-minScale-valid"
+	if v.Signed != nil && v.Signed.Finite != nil && v.Signed.Finite.Scale.Cmp(integerOf("2")) < 0 {
+		return zero, xsderr.New(ruleMinScaleValid, xsderr.Loc{}, "%q has scale %s, but cvc-minScale-valid clause 1 requires at least 2, the {value} of its type's minScale facet", normalized, v.Signed.Finite.Scale.String())
+	}
+	return PrecisionDecimal(precisionDecimalOf(v)), nil
+}
+
+// boundAtLeastUnionPrecisionDecimal is the {value} of a bound facet of a
+// precisionDecimal type, its canonical form mapped by parseAmount at package
+// initialization.
+var boundAtLeastUnionPrecisionDecimal = func() struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+} {
+	v, err := parseAmount([]byte("2"))
+	if err != nil {
+		panic(err)
+	}
+	return v
+}()
+
+// decodeAtLeastUnionPrecisionDecimal collapses the whiteSpace of a lexical,
+// maps it to xs:precisionDecimal's unnamed struct, compares that value with the
+// bounds of its type's {facets}, then converts that value to PrecisionDecimal.
+func decodeAtLeastUnionPrecisionDecimal(lexical []byte) (PrecisionDecimal, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero PrecisionDecimal
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	switch order, ok := comparePrecisionDecimal(v, boundAtLeastUnionPrecisionDecimal); {
+	case !ok:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q is incomparable with 2, the {value} of the minInclusive facet, one of the two being NaN, which has no order with any value, itself included, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	case order < 0:
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is 2, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return PrecisionDecimal(precisionDecimalOf(v)), nil
+}
+
+// parseAmong is the function an Emitter writes for int32.
+func parseAmong(lexical []byte) (int32, error) {
+	// ruleDatatypeValid is Datatype Valid (Datatypes §4.1.4).
+	const ruleDatatypeValid xsderr.Rule = "cvc-datatype-valid"
+	// The lexical space of xs:decimal (Datatypes §3.3.3.1) is
+	// [+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+).
+	i, negative := 0, false
+	if i < len(lexical) && (lexical[i] == '+' || lexical[i] == '-') {
+		negative = lexical[i] == '-'
+		i++
+	}
+	start := i
+	for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+		i++
+	}
+	digits, fraction := lexical[start:i], lexical[i:i]
+	if i < len(lexical) && lexical[i] == '.' {
+		i++
+		point := i
+		for i < len(lexical) && '0' <= lexical[i] && lexical[i] <= '9' {
+			i++
+		}
+		fraction = lexical[point:i]
+	}
+	if i != len(lexical) || len(digits)+len(fraction) == 0 {
+		return 0, xsderr.New(ruleDatatypeValid, xsderr.Loc{}, "%q is not in the lexical space of xs:decimal, which cvc-datatype-valid clause 2.1 requires it to be in", lexical)
+	}
+	for _, c := range fraction {
+		if c != '0' {
+			return 0, fmt.Errorf("%q has a nonzero fractional digit, so no int32 holds its value", lexical)
+		}
+	}
+	limit := uint64(2147483647)
+	if negative {
+		limit = 2147483648
+	}
+	var magnitude uint64
+	for _, c := range digits {
+		d := uint64(c - '0')
+		if d > limit || magnitude > (limit-d)/10 {
+			return 0, fmt.Errorf("%q is outside the range of int32", lexical)
+		}
+		magnitude = magnitude*10 + d
+	}
+	if negative {
+		return int32(-int64(magnitude)), nil
+	}
+	return int32(magnitude), nil
+}
+
+// decodeAmongUnionInt collapses the whiteSpace of a lexical, matches it against
+// xs:integer's pattern, maps it to a value of type int32, returning the
+// mapping's rejection, then compares it with the bounds of its type's {facets}.
+func decodeAmongUnionInt(lexical []byte) (int32, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero int32
+	if !integerPattern.Match(normalized) {
+		return zero, xsderr.New(rulePatternValid, xsderr.Loc{}, "%q does not match xs:integer's pattern, but cvc-pattern-valid requires it to", normalized)
+	}
+	v, err := parseAmong(normalized)
+	if err != nil {
+		if _, rejected := xsderr.RuleOf(err); rejected {
+			return zero, err
+		}
+	}
+	if compareInteger(normalized, "2147483647") > 0 {
+		return zero, xsderr.New(ruleMaxInclusiveValid, xsderr.Loc{}, "%q violates the maxInclusive facet, whose {value} is 2147483647, but cvc-maxInclusive-valid requires a value less than or equal to it", normalized)
+	}
+	if compareInteger(normalized, "-2147483648") < 0 {
+		return zero, xsderr.New(ruleMinInclusiveValid, xsderr.Loc{}, "%q violates the minInclusive facet, whose {value} is -2147483648, but cvc-minInclusive-valid requires a value greater than or equal to it", normalized)
+	}
+	return int32(v), err
+}
+
+// membersAmongUnionPrecisionDecimalEnumeration is the {value} of an enumeration
+// facet, each member's canonical form mapped by parseAmount at package
+// initialization.
+var membersAmongUnionPrecisionDecimalEnumeration = func() []struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+} {
+	member := func(form string) struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	} {
+		v, err := parseAmount([]byte(form))
+		if err != nil {
+			panic(err)
+		}
+		return v
+	}
+	return []struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}{member("3.5"), member("NaN")}
+}()
+
+// decodeAmongUnionPrecisionDecimalEnumeration collapses the whiteSpace of a
+// lexical, maps it to xs:precisionDecimal's unnamed struct, compares that value
+// with the enumeration of its type's {facets}, then converts that value to
+// PrecisionDecimal.
+func decodeAmongUnionPrecisionDecimalEnumeration(lexical []byte) (PrecisionDecimal, error) {
+	normalized := collapseWhiteSpace(lexical)
+	var zero PrecisionDecimal
+	v, err := parseAmount(normalized)
+	if err != nil {
+		return zero, err
+	}
+	// ruleEnumerationValid is enumeration Valid (Datatypes §4.3.5.4).
+	const ruleEnumerationValid xsderr.Rule = "cvc-enumeration-valid"
+	if !slices.ContainsFunc(membersAmongUnionPrecisionDecimalEnumeration, func(m struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}) bool {
+		order, ok := comparePrecisionDecimal(v, m)
+		return ok && order == 0 || v.Signed == nil && m.Signed == nil
+	}) {
+		return zero, xsderr.New(ruleEnumerationValid, xsderr.Loc{}, "%q is not equal to any member of its type's enumeration facet, but cvc-enumeration-valid requires it to be equal or identical to one", normalized)
+	}
+	return PrecisionDecimal(precisionDecimalOf(v)), nil
+}
+
 // errUndecided is the error of each Decode function on a document it does
 // not decide. It wraps errors.ErrUnsupported alone and is no verdict on the
 // document: codec.Decode gives that.
@@ -1085,6 +2833,124 @@ func countItems(lexical []byte) int {
 
 // rulePatternValid is pattern Valid (Datatypes §4.3.4.4).
 const rulePatternValid xsderr.Rule = "cvc-pattern-valid"
+
+// integerPattern is xs:integer's pattern facet, translated to RE2 at code
+// generation time.
+var integerPattern = regexp.MustCompile("\\A(?:[+\\x{2d}]?[0-9]+)\\z")
+
+// ruleMinInclusiveValid is minInclusive Valid (Datatypes §4.3.10.3).
+const ruleMinInclusiveValid xsderr.Rule = "cvc-minInclusive-valid"
+
+// ruleMinExclusiveValid is minExclusive Valid (Datatypes §4.3.9.3).
+const ruleMinExclusiveValid xsderr.Rule = "cvc-minExclusive-valid"
+
+// ruleMaxInclusiveValid is maxInclusive Valid (Datatypes §4.3.7.3).
+const ruleMaxInclusiveValid xsderr.Rule = "cvc-maxInclusive-valid"
+
+// ruleMaxExclusiveValid is maxExclusive Valid (Datatypes §4.3.8.3).
+const ruleMaxExclusiveValid xsderr.Rule = "cvc-maxExclusive-valid"
+
+// compareInteger answers -1, 0 or +1 as the value of lexical, which matches
+// integerPattern, is less than, equal to or greater than bound, a canonical
+// integer. It reads sign and digits and converts neither, so no magnitude
+// overflows: a longer magnitude, leading zeros stripped, is the greater one,
+// and zero has no sign.
+func compareInteger(lexical []byte, bound string) int {
+	negative := lexical[0] == '-'
+	if negative || lexical[0] == '+' {
+		lexical = lexical[1:]
+	}
+	for len(lexical) > 1 && lexical[0] == '0' {
+		lexical = lexical[1:]
+	}
+	if len(lexical) == 1 && lexical[0] == '0' {
+		negative = false
+	}
+	boundNegative := bound[0] == '-'
+	if boundNegative {
+		bound = bound[1:]
+	}
+	sign := 1
+	if negative {
+		sign = -1
+	}
+	if negative != boundNegative {
+		return sign
+	}
+	if len(lexical) != len(bound) {
+		return sign * cmp.Compare(len(lexical), len(bound))
+	}
+	for i := range len(lexical) {
+		if lexical[i] != bound[i] {
+			return sign * cmp.Compare(lexical[i], bound[i])
+		}
+	}
+	return 0
+}
+
+// comparePrecisionDecimal answers -1, 0 or +1, ok true, as v is less than,
+// equal to or greater than bound in the order of xsd-precisionDecimal §3.1:
+// negativeInfinity, then every numerical value by its ·numericalValue·, the two
+// zeros equal and ·scale· not read, then positiveInfinity; ok is false, the two
+// incomparable, where either is notANumber. Two finite values of one sign order
+// by the power of ten of their leading digit, held in a big.Int, and, where
+// that is one power, by their digits from that one on, trailing zeros aside, so
+// no power of ten is built and no exponent overflows.
+func comparePrecisionDecimal(v, bound struct {
+	Signed *struct {
+		Negative bool
+		Finite   *struct {
+			Coefficient big.Int
+			Scale       big.Int
+		}
+	}
+}) (order int, ok bool) {
+	if v.Signed == nil || bound.Signed == nil {
+		return 0, false
+	}
+	// rank is -2, -1, 0, +1 or +2 for negativeInfinity, a negative value, a
+	// zero, a positive value and positiveInfinity.
+	rank := func(x struct {
+		Signed *struct {
+			Negative bool
+			Finite   *struct {
+				Coefficient big.Int
+				Scale       big.Int
+			}
+		}
+	}) int {
+		r := 2
+		if x.Signed.Finite != nil {
+			r = x.Signed.Finite.Coefficient.Sign()
+		}
+		if x.Signed.Negative {
+			return -r
+		}
+		return r
+	}
+	r := rank(v)
+	if other := rank(bound); r != other {
+		return cmp.Compare(r, other), true
+	}
+	if r != 1 && r != -1 {
+		return 0, true
+	}
+	digits, boundDigits := v.Signed.Finite.Coefficient.String(), bound.Signed.Finite.Coefficient.String()
+	power := new(big.Int).Sub(big.NewInt(int64(len(digits))), &v.Signed.Finite.Scale)
+	boundPower := new(big.Int).Sub(big.NewInt(int64(len(boundDigits))), &bound.Signed.Finite.Scale)
+	if c := power.Cmp(boundPower); c != 0 {
+		return r * c, true
+	}
+	return r * strings.Compare(strings.TrimRight(digits, "0"), strings.TrimRight(boundDigits, "0")), true
+}
+
+// integerOf returns the integer lexical spells, however many digits it has:
+// lexical is an optional sign and decimal digits, as each caller holds, so
+// SetString always reads it.
+func integerOf(lexical string) *big.Int {
+	n, _ := new(big.Int).SetString(lexical, 10)
+	return n
+}
 
 // collapseWhiteSpace is the whiteSpace facet's collapse (rf-whiteSpace,
 // Datatypes §4.3.6): each #x9, #xA and #xD is #x20, each run of #x20 is one,

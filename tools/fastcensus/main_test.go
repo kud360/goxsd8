@@ -111,7 +111,7 @@ const wantCounts = `fastcensus: 15 instance case(s) under %ROOT%
        1  xs:boolean
 
 === No Decode<N>, by declining condition: 2 row(s) ===
-       4  patternsAlone: a facet of another kind
+       4  precisionDecimalStagesOf: a facet of another kind
        1  whenEmptyOf: a {value constraint} over xs:QName or xs:NOTATION, or a list of either
 
 === Caveats ===
@@ -142,7 +142,7 @@ xs:boolean (1):
   S/g/instance/twoleaves
 
 === Cases, by declining condition ===
-patternsAlone: a facet of another kind (4):
+precisionDecimalStagesOf: a facet of another kind (4):
   S/g/instance/pcomplex
   S/g/instance/pdecimal
   S/g/instance/plist
@@ -178,16 +178,16 @@ func withCaveats(head string, rep report) string {
 // (pcomplex twice). The caveat's check fails with its overlap clause reworded.
 // The equal and no-entry rows run codegen's Decode<N> and codec end to end. The
 // condition table counts each no-entry case under its own declaration's first
-// decline: pcomplex and twoleaves, of complex types, under patternsAlone's facet
-// test with pdecimal and plist; and nildefault under whenEmptyOf's {value
-// constraint}. nil and nilled are equal through the entries of nillable
-// declarations, whose Nillable each returns: both runs fail to build a driver
-// spelling an entry by its type. Each run fails with conditionOf reading the
-// first Decline of a schema in place of the case's declaration's, with
-// patternsAlone's facet decline naming its whiteSpace constant,
-// PatternsAloneWhiteSpace. The punted row and the two defect rows, which no
-// fixture of a correct fast path fills, are package assess's
-// TestDriveFastCountsEachRow and TestReportPrintsEachMergedCount's.
+// decline: pcomplex and twoleaves, of complex types, under
+// precisionDecimalStagesOf's facet test with pdecimal and plist; and nildefault
+// under whenEmptyOf's {value constraint}. nil and nilled are equal through the
+// entries of nillable declarations, whose Nillable each returns: both runs fail
+// to build a driver spelling an entry by its type. Each run fails with
+// conditionOf reading the first Decline of a schema in place of the case's
+// declaration's, with precisionDecimalStagesOf's facet decline naming its
+// whiteSpace constant, PrecisionDecimalWhiteSpace. The punted row and the two
+// defect rows, which no fixture of a correct fast path fills, are package
+// assess's TestDriveFastCountsEachRow and TestReportPrintsEachMergedCount's.
 func TestCensusCounts(t *testing.T) {
 	root := writeTree(t, censusSuite)
 	plain := withCaveats(strings.ReplaceAll(wantCounts, "%ROOT%", root), report{Population: codeccensus.Population{Placeholder: 1}})

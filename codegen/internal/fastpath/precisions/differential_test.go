@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -23,11 +24,13 @@ const typeRule xsderr.Rule = "cvc-type"
 
 // options are the codec.Options the entry contract package codegen's doc
 // states under "The Emitter seam" names for this package's types: the arms of
-// PrecisionDecimal, the branches of either's union and those of pick's and
-// nest's choices.
+// PrecisionDecimal, the branches of either's, atLeast's and among's unions and
+// those of pick's and nest's choices.
 var options = []codec.Option{
 	codec.WithPrecisionDecimalArms[PrecisionDecimalValue](PrecisionDecimalValueNumerical{}, PrecisionDecimalValuePositiveInfinity{}, PrecisionDecimalValueNegativeInfinity{}, PrecisionDecimalValueNotANumber{}),
 	codec.WithBranches[EitherUnion](EitherUnionPrecisionDecimal{}, EitherUnionBoolean(false)),
+	codec.WithBranches[AtLeastUnion](AtLeastUnionPrecisionDecimal{}, AtLeastUnionBoolean(false)),
+	codec.WithBranches[AmongUnion](AmongUnionInt(0), AmongUnionPrecisionDecimal{}),
 	codec.WithBranches[Pick](PickD{}, PickB{}),
 	codec.WithBranches[NestChoice](NestChoiceD{}, NestChoiceB{}),
 }
@@ -132,17 +135,42 @@ func elementOf[N any](local string, decode, entry func([]byte) (N, error)) eleme
 
 // The elements of precisions.xsd.
 var (
-	amount    = elementOf("amount", decodeAmount, DecodeAmount)
-	cents     = elementOf("cents", decodeCents, DecodeCents)
-	amounts   = elementOf("amounts", decodeAmounts, DecodeAmounts)
-	atMostTwo = elementOf("atMostTwo", decodeAtMostTwo, DecodeAtMostTwo)
-	either    = elementOf("either", decodeEither, DecodeEither)
-	pick      = elementOf("pick", nil, DecodePick)
-	row       = elementOf("row", nil, DecodeRow)
-	refs      = elementOf("refs", nil, DecodeRefs)
-	nest      = elementOf("nest", nil, DecodeNest)
-	wrap      = elementOf("wrap", nil, DecodeWrap)
-	open      = elementOf("open", nil, DecodeOpen)
+	amount       = elementOf("amount", decodeAmount, DecodeAmount)
+	cents        = elementOf("cents", decodeCents, DecodeCents)
+	amounts      = elementOf("amounts", decodeAmounts, DecodeAmounts)
+	atMostTwo    = elementOf("atMostTwo", decodeAtMostTwo, DecodeAtMostTwo)
+	either       = elementOf("either", decodeEither, DecodeEither)
+	pick         = elementOf("pick", nil, DecodePick)
+	row          = elementOf("row", nil, DecodeRow)
+	refs         = elementOf("refs", nil, DecodeRefs)
+	nest         = elementOf("nest", nil, DecodeNest)
+	wrap         = elementOf("wrap", nil, DecodeWrap)
+	open         = elementOf("open", nil, DecodeOpen)
+	notNumber    = elementOf("notNumber", decodeNotNumber, DecodeNotNumber)
+	nought       = elementOf("nought", decodeNought, DecodeNought)
+	three        = elementOf("three", decodeThree, DecodeThree)
+	several      = elementOf("several", decodeSeveral, DecodeSeveral)
+	scaleTwo     = elementOf("scaleTwo", decodeScaleTwo, DecodeScaleTwo)
+	whole        = elementOf("whole", decodeWhole, DecodeWhole)
+	tens         = elementOf("tens", decodeTens, DecodeTens)
+	wide         = elementOf("wide", decodeWide, DecodeWide)
+	digitsOne    = elementOf("digitsOne", decodeDigitsOne, DecodeDigitsOne)
+	digitsTwo    = elementOf("digitsTwo", decodeDigitsTwo, DecodeDigitsTwo)
+	fromHundred  = elementOf("fromHundred", decodeFromHundred, DecodeFromHundred)
+	overHundred  = elementOf("overHundred", decodeOverHundred, DecodeOverHundred)
+	toHundred    = elementOf("toHundred", decodeToHundred, DecodeToHundred)
+	underHundred = elementOf("underHundred", decodeUnderHundred, DecodeUnderHundred)
+	fromLeast    = elementOf("fromLeast", decodeFromLeast, DecodeFromLeast)
+	overLeast    = elementOf("overLeast", decodeOverLeast, DecodeOverLeast)
+	toMost       = elementOf("toMost", decodeToMost, DecodeToMost)
+	underMost    = elementOf("underMost", decodeUnderMost, DecodeUnderMost)
+	fromDebt     = elementOf("fromDebt", decodeFromDebt, DecodeFromDebt)
+	overNought   = elementOf("overNought", decodeOverNought, DecodeOverNought)
+	price        = elementOf("price", decodePrice, DecodePrice)
+	offer        = elementOf("offer", decodeOffer, DecodeOffer)
+	atLeast      = elementOf("atLeast", decodeAtLeast, DecodeAtLeast)
+	among        = elementOf("among", decodeAmong, DecodeAmong)
+	scaled       = elementOf("scaled", decodeScaled, DecodeScaled)
 )
 
 // sites are the documents holding one lexical, L in each, at a site the
@@ -290,15 +318,18 @@ func TestDecode(t *testing.T) {
 	}
 }
 
+// stagedRow is a lexical of el and codec.Decode's outcome on it.
+type stagedRow struct {
+	el               element
+	lexical, outcome string
+}
+
 // stagedRows are lexicals of the roots whose chain is more than the Emitter's
 // function, and codec.Decode's outcome on each: cents' pattern, tested against
 // the collapsed lexical and ahead of the function (cvc-pattern-valid), the two
 // lists' items and atMostTwo's maxLength, and either's union, whose first basic
 // member accepting a lexical is its active one.
-var stagedRows = []struct {
-	el               element
-	lexical, outcome string
-}{
+var stagedRows = []stagedRow{
 	{cents, "3.00", ""},
 	{cents, " -12.50\n", ""},
 	{cents, "3", "cvc-type: cvc-pattern-valid"},
@@ -321,12 +352,226 @@ var stagedRows = []struct {
 	{either, "maybe", "cvc-type: cvc-datatype-valid"},
 }
 
+// Outcomes of facetRows: the rule each facet's stage charges.
+const (
+	datatype     = "cvc-type: cvc-datatype-valid"
+	pattern      = "cvc-type: cvc-pattern-valid"
+	enumeration  = "cvc-type: cvc-enumeration-valid"
+	totalDigits  = "cvc-type: cvc-totalDigits-valid"
+	minScale     = "cvc-type: cvc-minScale-valid"
+	maxScale     = "cvc-type: cvc-maxScale-valid"
+	minInclusive = "cvc-type: cvc-minInclusive-valid"
+	minExclusive = "cvc-type: cvc-minExclusive-valid"
+	maxInclusive = "cvc-type: cvc-maxInclusive-valid"
+	maxExclusive = "cvc-type: cvc-maxExclusive-valid"
+)
+
+// facetRows are lexicals of the roots whose types have the facets a stage tests
+// after the Emitter's function, and codec.Decode's outcome on each.
+var facetRows = []stagedRow{
+	// NaN is identical to the member NaN and equal to no value: an enumeration
+	// stage of equality alone fails the first row.
+	{notNumber, "NaN", ""},
+	{notNumber, "0", enumeration},
+	{notNumber, "INF", enumeration},
+	// A stage of identity alone fails the valid rows of nought and of three.
+	{nought, "-0.00", ""},
+	{nought, "0E5", ""},
+	{nought, "1E-99999999999999999999", enumeration},
+	{nought, "NaN", enumeration},
+	{three, "3.00", ""},
+	{three, "0.3E1", ""},
+	{three, "3.01", enumeration},
+	{three, "-3", enumeration},
+	{three, "30", enumeration},
+	{several, "-1.5", ""},
+	{several, "1000.0", ""},
+	{several, "INF", ""},
+	{several, "-INF", enumeration},
+	{several, "1.5", enumeration},
+	{several, "NaN", enumeration},
+	{scaleTwo, "3.00", ""},
+	{scaleTwo, "0.00", ""},
+	{scaleTwo, "INF", ""},
+	{scaleTwo, "-INF", ""},
+	{scaleTwo, "NaN", ""},
+	{scaleTwo, "3", minScale},
+	// A zero has a scale: a stage passing it as a totalDigits one does decides
+	// this row.
+	{scaleTwo, "0", minScale},
+	// An int64 ·scale· wraps this one to 0.
+	{scaleTwo, "1E-18446744073709551616", ""},
+	{whole, "3.0e2", ""},
+	{whole, "INF", ""},
+	{whole, "NaN", ""},
+	{whole, "3.0", maxScale},
+	{whole, "0.0", maxScale},
+	// An int64 ·scale· wraps to 0 and decides this row.
+	{whole, "1E-18446744073709551616", maxScale},
+	{tens, "3e1", ""},
+	{tens, "INF", ""},
+	{tens, "3", maxScale},
+	{wide, "1E-18446744073709551616", ""},
+	{wide, "1E-18446744073709551617", maxScale},
+	{digitsOne, "5", ""},
+	// One digit, log10(0.05) div 1 being -2: a div that truncates counts two.
+	{digitsOne, "0.05", ""},
+	{digitsOne, "0.50", totalDigits},
+	{digitsTwo, "30", ""},
+	{digitsTwo, "3.0e2", ""},
+	{digitsTwo, "0.000", ""},
+	{digitsTwo, "INF", ""},
+	{digitsTwo, "-INF", ""},
+	{digitsTwo, "NaN", ""},
+	// A count that strips trailing zeros decides these two.
+	{digitsTwo, "3.00", totalDigits},
+	{digitsTwo, "300", totalDigits},
+	// Each bound at 100: at it, by another scale, inside it, outside it in the
+	// digits alone and in the power of ten, and at the special values. Reading
+	// NaN as equal decides the NaN rows of the inclusive bounds, ordering it
+	// above every value that of overHundred, and below, that of underHundred.
+	{fromHundred, "100", ""},
+	{fromHundred, "1E2", ""},
+	{fromHundred, "100.01", ""},
+	{fromHundred, "99.99", minInclusive},
+	{fromHundred, "-1000", minInclusive},
+	{fromHundred, "0", minInclusive},
+	{fromHundred, "INF", ""},
+	{fromHundred, "-INF", minInclusive},
+	{fromHundred, "NaN", minInclusive},
+	// Materialising 10^-·scale· does not finish the first row, and an int64
+	// exponent wraps the second's to 0.
+	{fromHundred, "1E1000000000", ""},
+	{fromHundred, "1E18446744073709551616", ""},
+	{fromHundred, "1E-1000000000", minInclusive},
+	{overHundred, "100.00", minExclusive},
+	{overHundred, "100.01", ""},
+	{overHundred, "99.99", minExclusive},
+	{overHundred, "INF", ""},
+	{overHundred, "-INF", minExclusive},
+	{overHundred, "NaN", minExclusive},
+	{toHundred, "100.00", ""},
+	{toHundred, "99.99", ""},
+	{toHundred, "100.01", maxInclusive},
+	{toHundred, "INF", maxInclusive},
+	{toHundred, "-INF", ""},
+	{toHundred, "NaN", maxInclusive},
+	{toHundred, "1E18446744073709551616", maxInclusive},
+	{toHundred, "-1E18446744073709551616", ""},
+	{underHundred, "1E2", maxExclusive},
+	{underHundred, "99.99", ""},
+	{underHundred, "100.01", maxExclusive},
+	{underHundred, "INF", maxExclusive},
+	{underHundred, "-INF", ""},
+	{underHundred, "NaN", maxExclusive},
+	{fromLeast, "-INF", ""},
+	{fromLeast, "-1E18446744073709551616", ""},
+	{fromLeast, "NaN", minInclusive},
+	{overLeast, "-INF", minExclusive},
+	{overLeast, "-1E18446744073709551616", ""},
+	{overLeast, "NaN", minExclusive},
+	{toMost, "INF", ""},
+	{toMost, "1E18446744073709551616", ""},
+	{toMost, "NaN", maxInclusive},
+	{underMost, "1", ""},
+	{underMost, "INF", maxExclusive},
+	{underMost, "NaN", maxExclusive},
+	// Two negative values order against their magnitudes.
+	{fromDebt, "-1.50", ""},
+	{fromDebt, "-1.49", ""},
+	{fromDebt, "-0.1", ""},
+	{fromDebt, "0", ""},
+	{fromDebt, "-1.51", minInclusive},
+	{fromDebt, "-15", minInclusive},
+	// Both zeros equal the {value} 0, whatever their ·sign· and ·scale·.
+	{overNought, "-0.00", minExclusive},
+	{overNought, "0E5", minExclusive},
+	{overNought, "1E-99999999999999999999", ""},
+	{overNought, "-1E-99999999999999999999", minExclusive},
+	// price is charged the first facet of its {facets} it fails.
+	{price, "12.50", ""},
+	{price, "1.0", ""},
+	{price, "125E-1", pattern},
+	{price, "x", datatype},
+	{price, "100.500", totalDigits},
+	{price, "500", minScale},
+	{price, "0.123", maxScale},
+	{price, "0.5", minInclusive},
+	{price, "100.0", maxExclusive},
+	{price, "NaN", minInclusive},
+	// offer has price's facets and an enumeration of its own.
+	{offer, "1.5", ""},
+	{offer, "20.0", ""},
+	{offer, "20.01", enumeration},
+	{offer, "20", minScale},
+	// A value the first member's minInclusive rejects is the second's.
+	{atLeast, "2.0", ""},
+	{atLeast, "1", ""},
+	{atLeast, "1.0", datatype},
+	{among, "3.50", ""},
+	{among, "NaN", ""},
+	{among, "3.51", enumeration},
+	{among, "3", enumeration},
+	{scaled, "3.00 0.125 INF", ""},
+	{scaled, "3.00 3", minScale},
+}
+
+// TestFacets compares, on each of facetRows, decodeN's outcome, codec.Decode's
+// and the row's, and DecodeN's value with codec.Decode's; and then the first two,
+// and that value, on each pair of a root of facetRows and a lexical of facetRows
+// or valueRows.
+func TestFacets(t *testing.T) {
+	schema := parseSchema(t)
+	checkRows(t, schema, facetRows)
+	var elements []element
+	var lexicals []string
+	for _, r := range facetRows {
+		if !slices.ContainsFunc(elements, func(e element) bool { return e.local == r.el.local }) {
+			elements = append(elements, r.el)
+		}
+		lexicals = append(lexicals, r.lexical)
+	}
+	for _, r := range valueRows {
+		lexicals = append(lexicals, r.lexical)
+	}
+	for _, el := range elements {
+		for _, lexical := range lexicals {
+			doc := document(t, el, lexical)
+			decided, outcome := el.check(t, schema, doc)
+			if fast := el.decode(lexical); fast != outcome || decided != (outcome == "") {
+				t.Errorf("%s: codec.Decode's outcome is %q, decodeN's %q and DecodeN decides it: %v", doc, outcome, fast, decided)
+			}
+		}
+	}
+}
+
+// TestUnionBoundMember pins the member 1 is a value of in atLeast's union,
+// which TestFacets compares with codec.Decode's alone: xs:boolean's, its first
+// member's minInclusive 2 rejecting it.
+func TestUnionBoundMember(t *testing.T) {
+	if v, err := decodeAtLeast([]byte("1")); err != nil || !reflect.DeepEqual(v, AtLeast(AtLeastUnionBoolean(true))) {
+		t.Errorf("decodeAtLeast(1) = (%#v, %v), want AtLeastUnionBoolean(true)", v, err)
+	}
+}
+
+// document is the document whose element, el, holds lexical.
+func document(t testing.TB, el element, lexical string) string {
+	t.Helper()
+	return "<" + el.local + ` xmlns="urn:precisions">` + escaped(t, lexical) + "</" + el.local + ">"
+}
+
 // TestStages compares, on each of stagedRows, decodeN's outcome, codec.Decode's
 // and the row's, and DecodeN's value with codec.Decode's.
 func TestStages(t *testing.T) {
-	schema := parseSchema(t)
-	for _, r := range stagedRows {
-		doc := "<" + r.el.local + ` xmlns="urn:precisions">` + escaped(t, r.lexical) + "</" + r.el.local + ">"
+	checkRows(t, parseSchema(t), stagedRows)
+}
+
+// checkRows compares, on each of rows, decodeN's outcome, codec.Decode's and
+// the row's, and DecodeN's value with codec.Decode's.
+func checkRows(t *testing.T, schema *xsd.Schema, rows []stagedRow) {
+	t.Helper()
+	for _, r := range rows {
+		doc := document(t, r.el, r.lexical)
 		decided, outcome := r.el.check(t, schema, doc)
 		if fast := r.el.decode(r.lexical); outcome != r.outcome || fast != r.outcome {
 			t.Errorf("%s: codec.Decode's outcome is %q and decodeN's %q, want %q", doc, outcome, fast, r.outcome)
