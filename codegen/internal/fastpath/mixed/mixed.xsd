@@ -1,0 +1,414 @@
+<?xml version="1.0"?>
+<!-- Each element declaration whose type is not stated otherwise is of mixed
+     content (Structures 3.4.1). m is of M, (a, b?); reps repeats a; both is an
+     all of a and b, and bothOnce an optional one, held; pick a choice of a and
+     a repeated c, group one of a and a sequence, slotted one of d and a
+     sequence holding a choice, wild one of a and a skip ##other wildcard, and
+     strict a repeated one of a and a strict one matching n, day and g; slot a sequence holding a choice;
+     held a sequence of two occurrences, heldOnce one of at most one, and
+     heldChoice a repeated choice; flat a flattened sequence and flatChoice a
+     flattened choice. ns, element-only, holds n of M, nsm, mixed, a repeated
+     one, and nests, element-only, a child of each other content model, deep a
+     level below. nil and nilK are nillable and nilHolds holds nillable
+     children. ids holds an xs:ID and an xs:IDREF. free and end have an {open
+     content}, and openNest holds a child of each. uniq, uniqNil and uniqHeld
+     carry a unique and keyed a key and a keyref. kinds holds a particle of each
+     kind of type. attrs has attribute uses and an {attribute wildcard}. k and
+     nilK have a default {value constraint}, and kNest holds a child of one. void,
+     and none's child v of its type, hold a ref to gone, abstract and alone in its
+     group, which no child matches. lists holds children and a use that are
+     lists, days heading a group of two lists of xs:date; listPicks lists among
+     a choice's alternatives, in a sequence and in a choice of it; listHeld one
+     in a held sequence a level below; and listIds lists of xs:ID and of
+     xs:IDREF. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:mixed"
+           targetNamespace="urn:mixed" elementFormDefault="qualified">
+  <xs:element name="n" type="xs:int"/>
+  <xs:element name="day" type="xs:date"/>
+  <xs:element name="any"/>
+  <xs:element name="g" type="xs:int"/>
+  <xs:element name="gm" type="t:M" substitutionGroup="t:h"/>
+  <xs:element name="h" type="t:M"/>
+  <xs:complexType name="M" mixed="true">
+    <xs:sequence>
+      <xs:element name="a" type="xs:int"/>
+      <xs:element name="b" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="m" type="t:M"/>
+  <xs:element name="reps">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" maxOccurs="unbounded"/>
+        <xs:element name="b" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="both">
+    <xs:complexType mixed="true">
+      <xs:all>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="bothOnce">
+    <xs:complexType mixed="true">
+      <xs:all minOccurs="0">
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:string" maxOccurs="2"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Pick" mixed="true">
+    <xs:choice>
+      <xs:element name="a" type="xs:int"/>
+      <xs:element name="c" type="xs:int" maxOccurs="2"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="pick" type="t:Pick"/>
+  <xs:element name="group">
+    <xs:complexType mixed="true">
+      <xs:choice>
+        <xs:element name="a" type="xs:int"/>
+        <xs:sequence>
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="c" type="xs:int"/>
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="slotted">
+    <xs:complexType mixed="true">
+      <xs:choice>
+        <xs:sequence>
+          <xs:element name="a" type="xs:int"/>
+          <xs:choice>
+            <xs:element name="b" type="xs:string"/>
+            <xs:element name="c" type="xs:int"/>
+          </xs:choice>
+        </xs:sequence>
+        <xs:element name="d" type="xs:int"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="wild">
+    <xs:complexType mixed="true">
+      <xs:choice>
+        <xs:element name="a" type="xs:int"/>
+        <xs:any namespace="##other" processContents="skip"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="strict">
+    <xs:complexType mixed="true">
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="a" type="xs:int"/>
+        <xs:any processContents="strict"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="slot">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:choice>
+          <xs:element name="b" type="xs:string"/>
+          <xs:element name="c" type="xs:int" maxOccurs="2"/>
+        </xs:choice>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Held" mixed="true">
+    <xs:sequence maxOccurs="2">
+      <xs:element name="a" type="xs:int"/>
+      <xs:element name="b" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="held" type="t:Held"/>
+  <xs:element name="heldOnce">
+    <xs:complexType mixed="true">
+      <xs:sequence minOccurs="0">
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="HeldChoice" mixed="true">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="a" type="xs:int"/>
+      <xs:sequence>
+        <xs:element name="b" type="xs:string"/>
+        <xs:element name="c" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+    </xs:choice>
+  </xs:complexType>
+  <xs:element name="heldChoice" type="t:HeldChoice"/>
+  <xs:complexType name="Flat" mixed="true">
+    <xs:sequence minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="a" type="xs:int" maxOccurs="2"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="flat" type="t:Flat"/>
+  <xs:element name="flatChoice">
+    <xs:complexType mixed="true">
+      <xs:choice maxOccurs="3">
+        <xs:element name="a" type="xs:int" maxOccurs="2"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ns">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="n" type="t:M"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nsm">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="n" type="t:M" maxOccurs="2"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nests">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="p" type="t:Pick" minOccurs="0"/>
+        <xs:element name="h" type="t:Held" minOccurs="0"/>
+        <xs:element name="c" type="t:HeldChoice" minOccurs="0"/>
+        <xs:element name="f" type="t:Flat" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="deep">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="v">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="n" type="t:M"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nil" nillable="true">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="k" type="xs:int"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="nilHolds">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="i" type="xs:int" nillable="true" minOccurs="0"/>
+        <xs:element name="n" type="t:M" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ids">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="i" type="xs:ID" minOccurs="0"/>
+        <xs:element name="r" type="xs:IDREF" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="Free" mixed="true">
+    <xs:openContent><xs:any namespace="##other" processContents="skip"/></xs:openContent>
+    <xs:sequence>
+      <xs:element name="a" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="free" type="t:Free"/>
+  <xs:complexType name="End" mixed="true">
+    <xs:openContent mode="suffix"><xs:any processContents="skip"/></xs:openContent>
+    <xs:sequence>
+      <xs:element name="a" type="xs:int" maxOccurs="2"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="end" type="t:End"/>
+  <xs:element name="openNest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="f" type="t:Free" minOccurs="0"/>
+        <xs:element name="e" type="t:End" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="uniq">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="u1"><xs:selector xpath="t:a"/><xs:field xpath="."/></xs:unique>
+  </xs:element>
+  <xs:element name="uniqNil">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="n" nillable="true" minOccurs="0">
+          <xs:complexType mixed="true">
+            <xs:sequence>
+              <xs:element name="a" type="xs:int" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="u2"><xs:selector xpath="t:n/t:a"/><xs:field xpath="."/></xs:unique>
+  </xs:element>
+  <xs:element name="uniqHeld">
+    <xs:complexType mixed="true">
+      <xs:sequence maxOccurs="2">
+        <xs:element name="a" type="xs:int"/>
+        <xs:element name="b" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="u3"><xs:selector xpath="t:a"/><xs:field xpath="."/></xs:unique>
+  </xs:element>
+  <xs:element name="keyed">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="n" type="t:M" maxOccurs="unbounded"/>
+        <xs:element name="r" type="xs:int" nillable="true" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="k1"><xs:selector xpath="t:n"/><xs:field xpath="t:a"/></xs:key>
+    <xs:keyref name="r1" refer="t:k1"><xs:selector xpath="t:r"/><xs:field xpath="."/></xs:keyref>
+  </xs:element>
+  <xs:element name="kinds">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="text" type="xs:int" minOccurs="0"/>
+        <xs:element ref="t:h" minOccurs="0"/>
+        <xs:element ref="t:n" minOccurs="0"/>
+        <xs:element name="d" type="xs:date" minOccurs="0"/>
+        <xs:element ref="t:day" minOccurs="0"/>
+        <xs:element name="u" minOccurs="0">
+          <xs:simpleType><xs:union memberTypes="xs:int xs:boolean"/></xs:simpleType>
+        </xs:element>
+        <xs:element name="r" minOccurs="0"/>
+        <xs:element ref="t:any" minOccurs="0"/>
+        <xs:element name="s" minOccurs="0">
+          <xs:complexType>
+            <xs:choice>
+              <xs:element name="a" type="xs:int"/>
+              <xs:element name="b" type="xs:string"/>
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="z" type="xs:decimal" minOccurs="0" default="7"/>
+        <xs:element name="q" type="xs:QName" minOccurs="0"/>
+        <xs:element name="v" minOccurs="0">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:int"><xs:attribute name="k" type="xs:int"/></xs:extension>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="attrs">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="a" type="xs:int" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="k" type="xs:int" use="required"/>
+      <xs:anyAttribute processContents="skip"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="K" mixed="true">
+    <xs:sequence>
+      <xs:element name="a" type="xs:int" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="gone" type="xs:int" abstract="true"/>
+  <xs:complexType name="Void" mixed="true">
+    <xs:sequence>
+      <xs:element ref="t:gone" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="void" type="t:Void"/>
+  <xs:element name="none">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="v" type="t:Void"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="k" type="t:K" default="ab"/>
+  <xs:element name="nilK" type="t:K" nillable="true" default="ab"/>
+  <xs:element name="kNest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="k" type="t:K" default="ab" minOccurs="0"/>
+        <xs:element name="l" type="t:K" default="ab" nillable="true" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:simpleType name="Ints"><xs:list itemType="xs:int"/></xs:simpleType>
+  <xs:simpleType name="Dates"><xs:list itemType="xs:date"/></xs:simpleType>
+  <xs:simpleType name="Ids"><xs:list itemType="xs:ID"/></xs:simpleType>
+  <xs:element name="nums" type="t:Ints"/>
+  <xs:element name="days" type="t:Dates"/>
+  <xs:element name="moreDays" type="t:Dates" substitutionGroup="t:days"/>
+  <xs:element name="feasts" type="t:Dates"/>
+  <xs:element name="lists">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="a" type="t:Ints"/>
+        <xs:element name="b" type="t:Dates" minOccurs="0"/>
+        <xs:element name="c" type="t:Dates" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element ref="t:nums" minOccurs="0"/>
+        <xs:element ref="t:feasts" minOccurs="0"/>
+        <xs:element ref="t:days" minOccurs="0" maxOccurs="2"/>
+        <xs:element name="l" type="t:Dates" nillable="true" minOccurs="0"/>
+        <xs:element name="s" type="t:Dates" minOccurs="0" default="2001-01-01 2001-01-02"/>
+      </xs:sequence>
+      <xs:attribute name="k" type="t:Dates"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="listPicks">
+    <xs:complexType mixed="true">
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="a" type="t:Dates"/>
+        <xs:sequence>
+          <xs:element name="b" type="t:Ints"/>
+          <xs:choice>
+            <xs:element name="c" type="t:Dates"/>
+            <xs:element name="d" type="t:Dates" maxOccurs="2"/>
+          </xs:choice>
+        </xs:sequence>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+  <xs:complexType name="ListHeld" mixed="true">
+    <xs:sequence maxOccurs="2">
+      <xs:element name="a" type="t:Dates"/>
+      <xs:element name="b" type="t:Ints" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="listHeld">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="n" type="t:ListHeld"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="listIds">
+    <xs:complexType mixed="true">
+      <xs:sequence>
+        <xs:element name="i" type="t:Ids" minOccurs="0"/>
+        <xs:element name="r" type="xs:IDREFS" minOccurs="0"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
