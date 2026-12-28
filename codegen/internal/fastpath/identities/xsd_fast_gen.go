@@ -2840,8 +2840,8 @@ func decodeN(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (N, b
 	// bI holds the branch struct of the alternative at index I.
 	var b0 NZ
 	var b1 NSequence
-	// PcJbK, P a variable above or here, holds the branch struct of the
-	// alternative at index K of the choice P's field at index J holds.
+	// PcJbK, P a variable above or here, holds the struct of the alternative at
+	// index K, 0 of a sequence, of the model group P's field at index J holds.
 	var b1c1b0 NChoiceI
 	var b1c1b1 NChoiceR
 	var b1c1b2 NChoiceV

@@ -24,7 +24,7 @@ const (
 	UniqueNestedChoiceType
 	UniqueNestedFlattenedType
 	UniqueNestedTypeSlot
-	UniqueNestedChoice
+	UniqueNestedSlot
 	UniqueChoice
 	UniqueFlattened
 	UniqueWildcard
@@ -131,7 +131,8 @@ const (
 	SequenceFlattenedGroup
 	SequenceNestedEmpty
 	SequenceNestedFlattened
-	SequenceNestedHeld
+	SequenceHeldInHeld
+	SequenceRepeatedInBranch
 	ChoiceNotChoice
 	ChoiceOpenContent
 	ChoiceEmpty
@@ -239,8 +240,8 @@ var labels = [...]string{
 	UniqueSubstitutionSum:        "site: an <element ref> to a substitution sum",
 	UniqueNestedChoiceType:       "site: a nested type's choice content",
 	UniqueNestedFlattenedType:    "site: a nested type's flattened content",
-	UniqueNestedTypeSlot:         "site: a nested type's nested choice",
-	UniqueNestedChoice:           "site: a content sequence's nested choice",
+	UniqueNestedTypeSlot:         "site: a nested type's nested choice or held nested sequence",
+	UniqueNestedSlot:             "site: a content sequence's nested choice or held nested sequence",
 	UniqueChoice:                 "site: a choice's content",
 	UniqueFlattened:              "site: a flattened content",
 	UniqueWildcard:               "wildcardSite: a child a wildcard admits",
@@ -345,9 +346,10 @@ var labels = [...]string{
 	ContentNoMatcher:             "contentTracked: no content matcher",
 	SequenceUnsplicedOpenContent: "sequenceOf: an {open content} beside a content sequence or all not spliced",
 	SequenceFlattenedGroup:       "sequenceOf: a model group in a flattened content sequence",
-	SequenceNestedEmpty:          "sequenceTerms: a nested choice of no particle",
+	SequenceNestedEmpty:          "sequenceTerms: a required nested choice of no particle",
 	SequenceNestedFlattened:      "sequenceTerms: a flattened nested model group",
-	SequenceNestedHeld:           "sequenceTerms: a nested model group held by its occurrence",
+	SequenceHeldInHeld:           "sequenceTerms: a nested model group held by its occurrence, inside one so held",
+	SequenceRepeatedInBranch:     "sequenceTerms: a nested model group of {max occurs} above 1 in a choice's alternative",
 	ChoiceNotChoice:              "choiceOf: no choice",
 	ChoiceOpenContent:            "choiceOf: an {open content}",
 	ChoiceEmpty:                  "choiceOf: a choice of no particle",
