@@ -1144,7 +1144,7 @@ func (f fastFunc) finish(tests string) string {
 // reads through n's end tag (cvc-elt clause 3.2.3.1), and the Nilled arm
 // holding it is set into w, the loop then reading what follows the document
 // element.
-func (f fastFunc) nilledStart(uses []attributeUse, fns []string, wildcard string) string {
+func (f fastFunc) nilledStart(uses attributeSet, fns []string, wildcard string) string {
 	if f.nillable == nil {
 		return ""
 	}
@@ -1732,14 +1732,14 @@ func (s nameListEnumeration) source(n, list, _ string, _ leaf) (decl, test strin
 // "# The Emitter seam" admits: mixed, whether it is mixed; content, its
 // content sequence or all and how N holds it; open, its {open content}, nil
 // where it has none and wherever content has a holder, since sequenceOf
-// declines one beside a content not spliced; uses, its {attribute uses} in
-// that order, nil where it has none; and wildcard, its {attribute wildcard},
-// nil where it has none. Only elementOnlyOf constructs one.
+// declines one beside a content not spliced; uses, its attributeSet; and
+// wildcard, its {attribute wildcard}, nil where it has none. Only
+// elementOnlyOf constructs one.
 type elementOnly struct {
 	mixed    bool
 	content  sequenceContent
 	open     *openContent
-	uses     []attributeUse
+	uses     attributeSet
 	wildcard *attributeWildcard
 }
 
@@ -2505,7 +2505,7 @@ func (nestedChild) gathered() bool     { return false }
 // nestedChild sits at. nestedVariety and contentParticle are closed sums, so
 // the switch and the assertion are STYLE T2's sealed-sum exception.
 func (c nestedChild) site() (elementSite, fastdecline.Condition) {
-	s := elementSite{particle: c.particle, complex: true, uses: c.nested.attributeUses(), wildcard: c.nested.attributeWildcard() != nil}
+	s := elementSite{particle: c.particle, complex: true, uses: c.nested.attributeUses().uses, wildcard: c.nested.attributeWildcard() != nil}
 	switch n := c.nested.(type) {
 	case nestedSimple:
 		return n.elementSite(c.particle), 0
@@ -2588,13 +2588,13 @@ func (c nillableChild) site() (elementSite, fastdecline.Condition) {
 	return s, 0
 }
 
-// startUses returns the attribute uses and {attribute wildcard} of c's governing type,
-// none of a simple type's. nillableContent is a closed sum, so the assertion is
-// STYLE T2's sealed-sum exception.
-func (c nillableChild) startUses() ([]attributeUse, *attributeWildcard) {
+// startUses returns the attributeSet and {attribute wildcard} of c's governing type,
+// none of a simple type's. nillableContent is a closed sum, so the assertion is STYLE
+// T2's sealed-sum exception.
+func (c nillableChild) startUses() (attributeSet, *attributeWildcard) {
 	n, isNested := c.content.(nestedChild)
 	if !isNested {
-		return nil, nil
+		return attributeSet{}, nil
 	}
 	return n.nested.attributeUses(), n.nested.attributeWildcard()
 }
@@ -2648,7 +2648,7 @@ func (c nillableChild) source(fn string, uses, matches []string, attribute strin
 	%[8]s
 	return c, true
 }
-`, c.wrap.sum(), c.wrap.attributes, startSource(attributeUses, uses, wildcardCases(wildcard, matches, attribute, selfName, nestedUndecided, true), selfName, nestedUndecided), c.wrap.nilledArm(), attributesField, read, c.wrap.contentArm(), childAssign(c.content, "c", ""), parentParameter(takesParent(c)), selfSource(records(nil, attributeUses, wildcard)))
+`, c.wrap.sum(), c.wrap.attributes, startSource(attributeUses, uses, wildcardCases(wildcard, matches, attribute, selfName, nestedUndecided, true), selfName, nestedUndecided), c.wrap.nilledArm(), attributesField, read, c.wrap.contentArm(), childAssign(c.content, "c", ""), parentParameter(takesParent(c)), selfSource(records(nil, attributeUses.uses, wildcard)))
 }
 
 // nestedVariety is the content of a nestedChild's governing type by its
@@ -2658,10 +2658,9 @@ func (c nillableChild) source(fn string, uses, matches []string, attribute strin
 // a nestedEmpty, empty, or a nestedSimple, simple, sealed by
 // isNestedVariety, the sealed sum STYLE T2 allows a schema-closed set.
 // structName is the Go type the walk emitted for the type, a sealed
-// nestedChoice's its interface, attributeUses its {attribute uses} in that
-// order, nil where it has none, and attributeWildcard its {attribute
-// wildcard}, nil where it has none, its field the last field of structName's
-// struct.
+// nestedChoice's its interface, attributeUses its attributeSet, and
+// attributeWildcard its {attribute wildcard}, nil where it has none, its
+// field the last field of structName's struct.
 type nestedVariety interface {
 	structName() string
 	// takers returns whatever takes a child of an element of the type: a
@@ -2669,7 +2668,7 @@ type nestedVariety interface {
 	// alternatives or a nestedFlattened's branches' children, nil for the
 	// other two.
 	takers() []contentParticle
-	attributeUses() []attributeUse
+	attributeUses() attributeSet
 	attributeWildcard() *attributeWildcard
 	isNestedVariety()
 }
@@ -2679,22 +2678,21 @@ type nestedVariety interface {
 // Emitter seam" admits for a nested child: mixed, as an elementOnly's, name,
 // the Go type the walk emitted for it, content, its content sequence and how
 // its struct holds it, open, its {open content}, as an elementOnly's, nil
-// where content is a heldSequence, uses, its {attribute uses} in that order,
-// nil where it has none, and wildcard, its {attribute wildcard}, nil where it
-// has none, its field the last of name's struct, never of S's. Only
-// nestedChildOf constructs one.
+// where content is a heldSequence, uses, its attributeSet, and wildcard, its
+// {attribute wildcard}, nil where it has none, its field the last of name's
+// struct, never of S's. Only nestedChildOf constructs one.
 type nestedContent struct {
 	mixed    bool
 	name     string
 	content  nestedSequence
 	open     *openContent
-	uses     []attributeUse
+	uses     attributeSet
 	wildcard *attributeWildcard
 }
 
 func (c nestedContent) isMixed() bool                         { return c.mixed }
 func (c nestedContent) structName() string                    { return c.name }
-func (c nestedContent) attributeUses() []attributeUse         { return c.uses }
+func (c nestedContent) attributeUses() attributeSet           { return c.uses }
 func (c nestedContent) attributeWildcard() *attributeWildcard { return c.wildcard }
 func (nestedContent) isNestedVariety()                        {}
 
@@ -2716,20 +2714,19 @@ func (c nestedContent) holder() string {
 // nestedEmpty is the content of a nestedChild's governing type, a complex
 // type of empty content ({variety} empty, §3.4.1) in the shape the package
 // doc's "# The Emitter seam" admits for a nested child: name, the Go type the
-// walk emitted for it, uses, its {attribute uses} in that order, nil where it
-// has none, and wildcard, its {attribute wildcard}, nil where it has none.
-// Only nestedChildOf constructs one. It holds its uses and wildcard as fields
-// and embeds no emptyContent, whose isEntryContent would make it a document
-// element's content.
+// walk emitted for it, uses, its attributeSet, and wildcard, its {attribute
+// wildcard}, nil where it has none. Only nestedChildOf constructs one. It
+// holds its uses and wildcard as fields and embeds no emptyContent, whose
+// isEntryContent would make it a document element's content.
 type nestedEmpty struct {
 	name     string
-	uses     []attributeUse
+	uses     attributeSet
 	wildcard *attributeWildcard
 }
 
 func (c nestedEmpty) structName() string                    { return c.name }
 func (nestedEmpty) takers() []contentParticle               { return nil }
-func (c nestedEmpty) attributeUses() []attributeUse         { return c.uses }
+func (c nestedEmpty) attributeUses() attributeSet           { return c.uses }
 func (c nestedEmpty) attributeWildcard() *attributeWildcard { return c.wildcard }
 func (nestedEmpty) isNestedVariety()                        {}
 
@@ -2741,15 +2738,14 @@ func (nestedEmpty) isNestedVariety()                        {}
 // element's character content (cvc-complex-type clause 1.2), and whenEmpty,
 // each by the element's declaration; field, the value field, the first of the
 // struct the walk emitted for the type, as the walk named it; uses, the type's
-// {attribute uses} in that order, nil where it has none; and wildcard, its
-// {attribute wildcard}, nil where it has none. It is no entryContent and no
-// nestedVariety, so that neither embedding it is the other's. Only
-// simpleContentOf constructs one.
+// attributeSet; and wildcard, its {attribute wildcard}, nil where it has none.
+// It is no entryContent and no nestedVariety, so that neither embedding it is
+// the other's. Only simpleContentOf constructs one.
 type simpleContent struct {
 	value     leafValue
 	whenEmpty string
 	field     string
-	uses      []attributeUse
+	uses      attributeSet
 	wildcard  *attributeWildcard
 }
 
@@ -2757,7 +2753,7 @@ type simpleContent struct {
 // of the leaf atomicOf gives c's value, c's uses and attributeWildcard and no
 // child, its value in the value field.
 func (c simpleContent) elementSite(p particle) elementSite {
-	return elementSite{particle: p, leaf: atomicOf(c.value), value: []nodeStep{fieldStep{field: c.field, shape: goshape.ValueShape}}, uses: c.uses, wildcard: c.wildcard != nil}
+	return elementSite{particle: p, leaf: atomicOf(c.value), value: []nodeStep{fieldStep{field: c.field, shape: goshape.ValueShape}}, uses: c.uses.uses, wildcard: c.wildcard != nil}
 }
 
 // store renders, each line led by indent tabs, the statements that set the
@@ -2807,7 +2803,7 @@ func (c simpleContentRoot) site(name xsd.QName) (elementSite, fastdecline.Condit
 // usesFunctions lists them, then those of its attributeWildcard's matches, then
 // its value's; a simpleContentRoot gets no AppendN.
 func (c simpleContentRoot) reached(fastFunc) []function {
-	return append(append(usesFunctions(c.uses), c.wildcard.functions()...), c.value.functions()...)
+	return append(append(usesFunctions(c.uses.uses), c.wildcard.functions()...), c.value.functions()...)
 }
 
 // nestedSimple is the content of a nestedChild's governing type, a complex
@@ -2820,7 +2816,7 @@ type nestedSimple struct {
 
 func (c nestedSimple) structName() string                    { return c.name }
 func (nestedSimple) takers() []contentParticle               { return nil }
-func (c nestedSimple) attributeUses() []attributeUse         { return c.uses }
+func (c nestedSimple) attributeUses() attributeSet           { return c.uses }
 func (c nestedSimple) attributeWildcard() *attributeWildcard { return c.wildcard }
 func (nestedSimple) isNestedVariety()                        {}
 
@@ -2843,7 +2839,7 @@ type nestedChoice struct {
 func (c nestedChoice) isMixed() bool                         { return c.held.isMixed() }
 func (c nestedChoice) structName() string                    { return c.name }
 func (c nestedChoice) takers() []contentParticle             { return branchChildren(c.branches) }
-func (c nestedChoice) attributeUses() []attributeUse         { return c.held.attributeUses() }
+func (c nestedChoice) attributeUses() attributeSet           { return c.held.attributeUses() }
 func (c nestedChoice) attributeWildcard() *attributeWildcard { return c.held.attributeWildcard() }
 func (nestedChoice) isNestedVariety()                        {}
 
@@ -2862,14 +2858,14 @@ func (c nestedChoice) sealed() bool { return c.held == nil }
 type nestedFlattened struct {
 	name     string
 	reach    flattenedReach
-	uses     []attributeUse
+	uses     attributeSet
 	wildcard *attributeWildcard
 }
 
 func (c nestedFlattened) isMixed() bool                         { return c.reach.mixed }
 func (c nestedFlattened) structName() string                    { return c.name }
 func (c nestedFlattened) takers() []contentParticle             { return branchChildren(c.reach.choices()) }
-func (c nestedFlattened) attributeUses() []attributeUse         { return c.uses }
+func (c nestedFlattened) attributeUses() attributeSet           { return c.uses }
 func (c nestedFlattened) attributeWildcard() *attributeWildcard { return c.wildcard }
 func (nestedFlattened) isNestedVariety()                        {}
 
@@ -2955,7 +2951,7 @@ func childHolders(children []contentParticle, holder string, mixed bool) []strin
 // branch struct, as choiceContent's site answers UniqueChoice. contentParticle
 // is a closed sum, so the assertion is STYLE T2's sealed-sum exception.
 func (c elementOnly) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	s := elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}, complex: true, uses: c.uses, wildcard: c.wildcard != nil, held: c.content.holder(), mixed: c.mixed}
+	s := elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}, complex: true, uses: c.uses.uses, wildcard: c.wildcard != nil, held: c.content.holder(), mixed: c.mixed}
 	for _, p := range c.content.particles() {
 		child, isElement := p.(elementChild)
 		if !isElement {
@@ -2981,7 +2977,7 @@ func (c elementOnly) site(name xsd.QName) (elementSite, fastdecline.Condition) {
 // a leaf of target string carries none, and AppendN calls its Emit function,
 // reached already.
 func (c elementOnly) reached(f fastFunc) []function {
-	fns := childFunctions(append(usesFunctions(c.uses), c.wildcard.functions()...), c.takers())
+	fns := childFunctions(append(usesFunctions(c.uses.uses), c.wildcard.functions()...), c.takers())
 	child, attr, ok := f.appends(c)
 	if !ok {
 		return fns
@@ -3016,7 +3012,7 @@ func childFunctions(fns []function, children []contentParticle) []function {
 			if n, isSimple := p.nested.(nestedSimple); isSimple {
 				fns = append(fns, n.value.functions()...)
 			}
-			fns = append(fns, usesFunctions(p.nested.attributeUses())...)
+			fns = append(fns, usesFunctions(p.nested.attributeUses().uses)...)
 			fns = append(fns, p.nested.attributeWildcard().functions()...)
 		case nillableChild:
 			fns = childFunctions(append(fns, p.wrap.xsiNil.leaf.function), []contentParticle{p.content})
@@ -3067,22 +3063,22 @@ type choiceBranch struct {
 // as emptiableOccurs lowers it where that particle is emptiable (§3.8.6.6
 // cos-choice-range, §3.9.6.3 cos-group-emptiable), so that slot is optional
 // exactly where it is, the nil interface or nil slice then the empty match's
-// value; uses, N's {attribute uses} in that order, nil where it has none; and
-// wildcard, its {attribute wildcard}, nil where it has none. Where slot is
-// repeated, each occurrence is the children of one alternative, whose branch
-// value the field appends in document order ("# Particles").
+// value; uses, N's attributeSet; and wildcard, its {attribute wildcard}, nil
+// where it has none. Where slot is repeated, each occurrence is the children
+// of one alternative, whose branch value the field appends in document order
+// ("# Particles").
 type heldChoice struct {
 	mixed    bool
 	slot     particle
-	uses     []attributeUse
+	uses     attributeSet
 	wildcard *attributeWildcard
 }
 
-// attributeUses returns the {attribute uses} of the type whose choice h
-// holds, nil where h is nil, the type a sealed N.
-func (h *heldChoice) attributeUses() []attributeUse {
+// attributeUses returns the attributeSet of the type whose choice h holds,
+// empty where h is nil, the type a sealed N.
+func (h *heldChoice) attributeUses() attributeSet {
 	if h == nil {
-		return nil
+		return attributeSet{}
 	}
 	return h.uses
 }
@@ -3123,19 +3119,19 @@ func (choiceContent) site(xsd.QName) (elementSite, fastdecline.Condition) {
 // attributeWildcard's matches' leaves, then of each alternative's, as
 // childFunctions lists them; a choiceContent gets no AppendN.
 func (c choiceContent) reached(fastFunc) []function {
-	return childFunctions(append(usesFunctions(c.held.attributeUses()), c.held.attributeWildcard().functions()...), branchChildren(c.branches))
+	return childFunctions(append(usesFunctions(c.held.attributeUses().uses), c.held.attributeWildcard().functions()...), branchChildren(c.branches))
 }
 
 // flattenedContent is the content of a document element whose governing type
 // is a complex type of element-only or mixed content whose content particle
 // "# Particles" flattens, in the shape the package doc's "# The Emitter
 // seam" admits: reach, how N holds its children and matches them; uses, its
-// {attribute uses} in that order, nil where it has none; and wildcard, its
-// {attribute wildcard}, nil where it has none. Only elementOnlyOf and
-// fastFunction construct one, from what flattenedReachOf gives.
+// attributeSet; and wildcard, its {attribute wildcard}, nil where it has
+// none. Only elementOnlyOf and fastFunction construct one, from what
+// flattenedReachOf gives.
 type flattenedContent struct {
 	reach    flattenedReach
-	uses     []attributeUse
+	uses     attributeSet
 	wildcard *attributeWildcard
 }
 
@@ -3162,7 +3158,7 @@ func (flattenedContent) site(xsd.QName) (elementSite, fastdecline.Condition) {
 // attributeWildcard's matches' leaves, then of each branch's, as
 // childFunctions lists them; a flattenedContent gets no AppendN.
 func (c flattenedContent) reached(fastFunc) []function {
-	return childFunctions(append(usesFunctions(c.uses), c.wildcard.functions()...), branchChildren(c.reach.choices()))
+	return childFunctions(append(usesFunctions(c.uses.uses), c.wildcard.functions()...), branchChildren(c.reach.choices()))
 }
 
 // flattenedReach is how the struct N of a flattenedContent or a
@@ -3217,11 +3213,11 @@ func (r flattenedReach) emptiable() bool {
 
 // emptyContent is the content of a document element whose governing type is a
 // complex type of empty content ({variety} empty, §3.4.1) in the shape the
-// package doc's "# The Emitter seam" admits: uses, its {attribute uses} in
-// that order, nil where it has none; and wildcard, its {attribute wildcard},
-// nil where it has none. Only emptyContentOf constructs one.
+// package doc's "# The Emitter seam" admits: uses, its attributeSet; and
+// wildcard, its {attribute wildcard}, nil where it has none. Only
+// emptyContentOf constructs one.
 type emptyContent struct {
-	uses     []attributeUse
+	uses     attributeSet
 	wildcard *attributeWildcard
 }
 
@@ -3239,13 +3235,13 @@ func (c emptyContent) holders(n string) []string {
 
 // site answers a complex document element of c's uses and attributeWildcard.
 func (c emptyContent) site(name xsd.QName) (elementSite, fastdecline.Condition) {
-	return elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}, complex: true, uses: c.uses, wildcard: c.wildcard != nil}, 0
+	return elementSite{particle: particle{name: name, occurs: goshape.ExactlyOnce()}, complex: true, uses: c.uses.uses, wildcard: c.wildcard != nil}, 0
 }
 
 // reached returns the functions of c's uses, as usesFunctions lists them, then
 // that of each of its attributeWildcard's matches' leaves.
 func (c emptyContent) reached(fastFunc) []function {
-	return append(usesFunctions(c.uses), c.wildcard.functions()...)
+	return append(usesFunctions(c.uses.uses), c.wildcard.functions()...)
 }
 
 // attributeWildcard is an emptyContent's, a simpleContent's, an
@@ -3727,6 +3723,14 @@ const (
 	// leads or trails.
 	collapseWS
 )
+
+// attributeSet is what a decode function of an element of a complex type tests
+// its attributes against but for the type's {attribute wildcard}: uses, the
+// type's {attribute uses} in that order, nil where it has none. Only
+// attributeUsesOf constructs one that is not empty.
+type attributeSet struct {
+	uses []attributeUse
+}
 
 // attributeUse is one of an elementOnly's, a choiceContent's, a
 // flattenedContent's, a nestedVariety's, a simpleContent's
@@ -5713,9 +5717,9 @@ func renderFast(pkg string, funcs []fastFunc, declared, aliases []string, raw ra
 	// type is n, in order: a leafUse's storedFunction, named from n and the
 	// use's field, and a unionUse's unionFunction. useMapping is a sealed sum, so the
 	// switch is STYLE T2's exception.
-	useFunctions := func(uses []attributeUse, n string) []string {
-		fns := make([]string, len(uses))
-		for j, u := range uses {
+	useFunctions := func(uses attributeSet, n string) []string {
+		fns := make([]string, len(uses.uses))
+		for j, u := range uses.uses {
 			switch m := u.mapping.(type) {
 			case leafUse:
 				fns[j] = storedFunction(m.value, n, "decode"+n+u.field)
@@ -6264,15 +6268,15 @@ func (f fastFunc) table() string {
 func (f fastFunc) tabled() bool {
 	switch c := f.content.(type) {
 	case elementOnly:
-		return refers(c.takers(), c.uses, c.wildcard)
+		return refers(c.takers(), c.uses.uses, c.wildcard)
 	case choiceContent:
-		return refers(branchChildren(c.branches), c.held.attributeUses(), c.held.attributeWildcard())
+		return refers(branchChildren(c.branches), c.held.attributeUses().uses, c.held.attributeWildcard())
 	case flattenedContent:
-		return refers(branchChildren(c.reach.choices()), c.uses, c.wildcard)
+		return refers(branchChildren(c.reach.choices()), c.uses.uses, c.wildcard)
 	case emptyContent:
-		return refers(nil, c.uses, c.wildcard)
+		return refers(nil, c.uses.uses, c.wildcard)
 	case simpleContentRoot:
-		return refers(nil, c.uses, c.wildcard)
+		return refers(nil, c.uses.uses, c.wildcard)
 	}
 	return false
 }
@@ -6331,7 +6335,7 @@ func takesParent(p contentParticle) bool {
 		if n, isSimple := p.nested.(nestedSimple); isSimple && (n.value.identity() == idIdentity || n.value.identity() == idrefIdentity) {
 			return true
 		}
-		return records(p.nested.takers(), p.nested.attributeUses(), p.nested.attributeWildcard())
+		return records(p.nested.takers(), p.nested.attributeUses().uses, p.nested.attributeWildcard())
 	case nillableChild:
 		content := []contentParticle{p.content}
 		return takesParent(p.content) || holdsRole(content, nil, nil, idIdentity) || holdsRole(content, nil, nil, idrefIdentity)
@@ -6524,8 +6528,8 @@ type childMatching struct {
 // nilledStart's statements, textSource's following where m is mixed. m's
 // index variable is particle, and m's complete the tests finish takes; what m
 // does not decide is errUndecided with the zero value of f's result.
-func (f fastFunc) matchingEntry(m childMatching, attributes []attributeUse, wildcard *attributeWildcard, uses, matches []string, attribute string) string {
-	start, cases := f.startTest(attributes, wildcard, matches, attribute)
+func (f fastFunc) matchingEntry(m childMatching, attributes attributeSet, wildcard *attributeWildcard, uses, matches []string, attribute string) string {
+	start, cases := f.startTest(attributes.uses, wildcard, matches, attribute)
 	buffer, loop := childSwitch("particle", fmt.Sprintf("\t\t\tcase depth == 0 && %s:\n%s", start, f.nilledStart(attributes, uses, cases)+startSource(attributes, uses, cases, f.self(), entryUndecided)+textSource(m.mixed, entryUndecided))+m.starts, m.ends, entryUndecided, m.children, m.mixed, true)
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[4]s, error) {
@@ -7274,10 +7278,10 @@ func elementCases(c soloChild, mark string, label int, test, opens, fn, set, sel
 	case anyTypeChild:
 		start = whole(nil, true)
 	case nestedChild:
-		start = whole(c.nested.attributeUses(), c.nested.attributeWildcard() != nil)
+		start = whole(c.nested.attributeUses().uses, c.nested.attributeWildcard() != nil)
 	case nillableChild:
 		uses, wildcard := c.startUses()
-		start = whole(uses, wildcard != nil)
+		start = whole(uses.uses, wildcard != nil)
 	}
 	return start, end
 }
@@ -7576,7 +7580,7 @@ func (h heldOccurrence) complete(whole int, short, undecided string) string {
 func (f fastFunc) choiceEntry(c choiceContent, uses, matches []string, particles [][]string, attribute string, types childTypes) string {
 	attributes, mixed := c.held.attributeUses(), types.mixed != nil
 	locals, starts, ends, complete := choiceSource(c.branches, c.held, particles, f.self(), entryUndecided, types)
-	start, wildcard := f.startTest(attributes, c.held.attributeWildcard(), matches, attribute)
+	start, wildcard := f.startTest(attributes.uses, c.held.attributeWildcard(), matches, attribute)
 	buffer, loop := childSwitch("particle", fmt.Sprintf("\t\t\tcase depth == 0 && %s:\n%s", start, f.nilledStart(attributes, uses, wildcard)+startSource(attributes, uses, wildcard, f.self(), entryUndecided)+textSource(mixed, entryUndecided))+starts, ends, entryUndecided, branchChildren(c.branches), mixed, true)
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[5]s, error) {
@@ -8233,7 +8237,7 @@ func (c nestedSimple) source(uses, matches []string, content, attribute string, 
 // parentParameter and its selfSource, which it runs ahead of the statements
 // reading its element's attributes.
 func nestedHead(c nestedVariety) (parameter, self string) {
-	return parentParameter(takesParent(nestedChild{nested: c})), selfSource(records(c.takers(), c.attributeUses(), c.attributeWildcard()))
+	return parentParameter(takesParent(nestedChild{nested: c})), selfSource(records(c.takers(), c.attributeUses().uses, c.attributeWildcard()))
 }
 
 // nestedHeader renders the doc comment of name, the decode function of a
@@ -8275,7 +8279,7 @@ func wildcardHeader(name, element string) string {
 // startSource sets it to, f's table declared before the loop, and finish's
 // tests run once the document is read.
 func (f fastFunc) emptyContentEntry(c emptyContent, uses, matches []string, attribute string) string {
-	start, wildcard := f.startTest(c.uses, c.wildcard, matches, attribute)
+	start, wildcard := f.startTest(c.uses.uses, c.wildcard, matches, attribute)
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[7]s, error) {
 %[8]s%[6]s	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -8330,7 +8334,7 @@ func (f fastFunc) emptyContentEntry(c emptyContent, uses, matches []string, attr
 // content joins none, fastFunction declining one of role idIdentity or
 // idrefIdentity, and finish's tests then run.
 func (f fastFunc) simpleContentEntry(c simpleContentRoot, uses, matches []string, content, attribute string) string {
-	start, wildcard := f.startTest(c.uses, c.wildcard, matches, attribute)
+	start, wildcard := f.startTest(c.uses.uses, c.wildcard, matches, attribute)
 	var root, bind string
 	if c.value.scoped() {
 		root = "\t// root is the document element's start tag.\n\tvar root *xmltree.StartElement\n"
@@ -8410,7 +8414,7 @@ func (f fastFunc) wildcardEntry(c wildcardContent, attributes []xsd.QName) strin
 		starts.WriteString(rawCase(refuses, attributeTest, len(matches), c.field))
 		fmt.Fprintf(&ends, "\t\t\tcase %d:\n\t\t\t\tv.%s.Content.Text = string(content)\n", len(matches), c.field)
 	}
-	buffer, loop := childSwitch("match", fmt.Sprintf("\t\t\tcase depth == 0 && %s:\n%s", startAdmits(f.element, nil, false, f.nillable != nil), f.nilledStart(nil, nil, ""))+starts.String(), ends.String(), entryUndecided, nil, false, true)
+	buffer, loop := childSwitch("match", fmt.Sprintf("\t\t\tcase depth == 0 && %s:\n%s", startAdmits(f.element, nil, false, f.nillable != nil), f.nilledStart(attributeSet{}, nil, ""))+starts.String(), ends.String(), entryUndecided, nil, false, true)
 	return fmt.Sprintf(`
 %[1]sfunc Decode%[2]s(data []byte) (%[6]s, error) {
 %[7]s	r := xmltree.NewReader("", bytes.NewReader(data))
@@ -8579,13 +8583,13 @@ func startAdmits(name xsd.QName, uses []attributeUse, open, nillable bool) strin
 // uses' cases, so a use takes an attribute ahead of the {attribute wildcard}
 // (cvc-complex-type clause 2.1). absence is a sealed sum, so the switch is
 // STYLE T2's exception.
-func startSource(uses []attributeUse, fns []string, wildcard, self, undecided string) string {
-	if len(uses) == 0 && wildcard == "" {
+func startSource(uses attributeSet, fns []string, wildcard, self, undecided string) string {
+	if len(uses.uses) == 0 && wildcard == "" {
 		return ""
 	}
 	var attributes, supplied strings.Builder
 	var present, constrained []string
-	for j, u := range uses {
+	for j, u := range uses.uses {
 		fmt.Fprintf(&attributes, "\t\t\t\t\tcase [2]string{%q, %q}:\n%s", u.name.Space, u.name.Local, useStore(u, fns[j], "a.Value()", self, undecided, 6))
 		has := "has" + u.field
 		switch a := u.absent.(type) {
@@ -8736,14 +8740,14 @@ func indexWithin(first, last int) string {
 // sealed-sum exception.
 func (f fastFunc) appends(c elementOnly) (child, attr member, ok bool) {
 	spliced, isSpliced := c.content.(splicedSequence)
-	if !isSpliced || c.mixed || f.nillable != nil || len(f.uniques) > 0 || c.open != nil || c.wildcard != nil || len(spliced.children) != 1 || len(c.uses) != 1 || !c.uses[0].optional() {
+	if !isSpliced || c.mixed || f.nillable != nil || len(f.uniques) > 0 || c.open != nil || c.wildcard != nil || len(spliced.children) != 1 || len(c.uses.uses) != 1 || !c.uses.uses[0].optional() {
 		return member{}, member{}, false
 	}
 	p, isLeaf := spliced.children[0].(leafChild)
 	if !isLeaf || !p.occurs.IsUnbounded() || p.occurs.Min() != 1 || p.converted || p.whenEmpty != "" {
 		return member{}, member{}, false
 	}
-	u := c.uses[0]
+	u := c.uses.uses[0]
 	childLeaf, attrLeaf := atomicOf(p.value), u.leaf()
 	if childLeaf == nil || attrLeaf == nil {
 		return member{}, member{}, false
@@ -11469,7 +11473,7 @@ func (e *emitter) wildcardContentOf(t xsd.ComplexType, b value.Backend, name str
 	switch {
 	case err != nil, c != 0:
 		return wildcardContent{}, c, err
-	case len(uses) > 0:
+	case len(uses.uses) > 0:
 		return wildcardContent{}, fastdecline.WildcardAttributeUses, nil
 	case wildcard != nil:
 		return wildcardContent{}, fastdecline.WildcardAttributeWildcard, nil
@@ -11858,23 +11862,23 @@ func (e *emitter) elementOnlyOf(parent scope, t xsd.ComplexType, b value.Backend
 // splicedOf returns the splicedSequence of terms, the contentTerms sequenceOf
 // gives for t, a complex type whose content sequence it answers Spliced for,
 // the walk having named t's struct name, of scope parent; t's openContent,
-// openContentOf's; the attributeUses and attributeWildcard claimedUses gives t
+// openContentOf's; the attributeSet and attributeWildcard claimedUses gives t
 // under b; and the zero Condition: its children what particlesOf gives terms
 // over childOf, each one's field, and the openContent's child's, the one
 // claimedUses gives. It tests nothing itself, so its Condition is that of the
 // first of those three to decline t, and its error the first one's to fail.
-func (e *emitter) splicedOf(parent scope, t xsd.ComplexType, terms []contentTerm, b value.Backend, name string, childOf childFunc) (splicedSequence, *openContent, []attributeUse, *attributeWildcard, fastdecline.Condition, error) {
+func (e *emitter) splicedOf(parent scope, t xsd.ComplexType, terms []contentTerm, b value.Backend, name string, childOf childFunc) (splicedSequence, *openContent, attributeSet, *attributeWildcard, fastdecline.Condition, error) {
 	children, want, c, err := particlesOf(e, parent, name, e.fieldsBehindText(t, name), terms, goshape.Mixed(t), b, childOf)
 	if err != nil || c != 0 {
-		return splicedSequence{}, nil, nil, nil, c, err
+		return splicedSequence{}, nil, attributeSet{}, nil, c, err
 	}
 	open, c, err := e.openContentOf(t, children, b)
 	if err != nil || c != 0 {
-		return splicedSequence{}, nil, nil, nil, c, err
+		return splicedSequence{}, nil, attributeSet{}, nil, c, err
 	}
 	uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only or mixed", name, e.openWant(t, want, open))
 	if err != nil || c != 0 {
-		return splicedSequence{}, nil, nil, nil, c, err
+		return splicedSequence{}, nil, attributeSet{}, nil, c, err
 	}
 	for j, child := range children {
 		children[j] = fielded(child, fields[j].name)
@@ -11885,17 +11889,17 @@ func (e *emitter) splicedOf(parent scope, t xsd.ComplexType, terms []contentTerm
 // heldOf returns the heldOccurrence of the content sequence or all of t, the complex type the walk
 // named name, which goshape.ParticleHold answers Occurrence for, occurring as t's content particle
 // does, whose particles' fields, and then its open-content field, are of the Go types want
-// (openWant), each heldType's in a mixed t; the attributeUse and attributeWildcard claimedUses
+// (openWant), each heldType's in a mixed t; the attributeSet and attributeWildcard claimedUses
 // gives t under b; S's fields, which hold the particles'; and the zero Condition: its field is the
 // first field of name's struct but Text (fieldsBehindText) and its name S, the Go type that field
 // holds by the Shape of that occurrence (particle.step), both read from the walk's record of name
 // in e.decls, as choiceContentOf reads a held choice's interface, and S's fields are those
 // declFields reads. claimedUses' Condition declines t. Its error is a struct whose walk record has
 // no first field, or one not of that shape, which the walk's own shape rules out, or declFields'.
-func (e *emitter) heldOf(t xsd.ComplexType, b value.Backend, name string, want []string) (heldOccurrence, []attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
+func (e *emitter) heldOf(t xsd.ComplexType, b value.Backend, name string, want []string) (heldOccurrence, attributeSet, *attributeWildcard, []goField, fastdecline.Condition, error) {
 	own := e.fieldsBehindText(t, name)
 	if len(own) == 0 {
-		return heldOccurrence{}, nil, nil, nil, 0, fmt.Errorf("element-only or mixed type %s: the walk emitted no struct holding its content group", name)
+		return heldOccurrence{}, attributeSet{}, nil, nil, 0, fmt.Errorf("element-only or mixed type %s: the walk emitted no struct holding its content group", name)
 	}
 	content, _ := t.ContentType().(xsd.ElementContent)
 	h := heldOccurrence{slot: particle{occurs: content.Particle.Occurs()}}
@@ -11903,12 +11907,12 @@ func (e *emitter) heldOf(t xsd.ComplexType, b value.Backend, name string, want [
 	h.name = strings.TrimPrefix(own[0].goType, prefix)
 	uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only or mixed", name, []string{prefix + h.name})
 	if err != nil || c != 0 {
-		return heldOccurrence{}, nil, nil, nil, c, err
+		return heldOccurrence{}, attributeSet{}, nil, nil, c, err
 	}
 	h.slot.field = fields[0].name
 	sequence, err := e.declFields("held content group", h.name, want)
 	if err != nil {
-		return heldOccurrence{}, nil, nil, nil, 0, err
+		return heldOccurrence{}, attributeSet{}, nil, nil, 0, err
 	}
 	return h, uses, wildcard, sequence, 0, nil
 }
@@ -12366,14 +12370,14 @@ func (e *emitter) nestedFlattenedOf(parent scope, t xsd.ComplexType, b value.Bac
 // claimedUses gives where hold, sequenceOf's answer for its content particle,
 // is Spliced, the heldOccurrence nil, and otherwise the heldOccurrence and what
 // else heldOf gives, the fields then S's.
-func (e *emitter) claimedFields(t xsd.ComplexType, b value.Backend, name string, hold goshape.Hold, want []string) (*heldOccurrence, []attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
+func (e *emitter) claimedFields(t xsd.ComplexType, b value.Backend, name string, hold goshape.Hold, want []string) (*heldOccurrence, attributeSet, *attributeWildcard, []goField, fastdecline.Condition, error) {
 	if hold == goshape.Spliced {
 		uses, wildcard, fields, c, err := e.claimedUses(t, b, "element-only or mixed", name, want)
 		return nil, uses, wildcard, fields, c, err
 	}
 	h, uses, wildcard, fields, c, err := e.heldOf(t, b, name, want)
 	if err != nil || c != 0 {
-		return nil, nil, nil, nil, c, err
+		return nil, attributeSet{}, nil, nil, c, err
 	}
 	return &h, uses, wildcard, fields, 0, nil
 }
@@ -13159,7 +13163,7 @@ func choiceContentOf(e *emitter, parent scope, t xsd.ComplexType, terms []altern
 		if err != nil || c != 0 {
 			return nil, nil, c, err
 		}
-		if len(uses) > 0 || emptiable {
+		if len(uses.uses) > 0 || emptiable {
 			return nil, nil, 0, fmt.Errorf("choice type %s: the walk emitted a sealed interface for a type with an attribute use or an emptiable content particle", name)
 		}
 	default:
@@ -13346,7 +13350,7 @@ func particlesOf(e *emitter, parent scope, holder string, fields []goField, term
 // flattenedReachOf returns the flattenedReach of the content of t, the
 // governing type of the element declaration whose type the walk named name and
 // whose struct's scope is parent (structScope), whose content sequence or
-// choice sequenceOf or choiceOf answers Flattened for; the attributeUse and
+// choice sequenceOf or choiceOf answers Flattened for; the attributeSet and
 // attributeWildcard claimedUses gives t under b; and the zero Condition.
 // particleTerms gives its particles, each occurring exactly once in its
 // branch, which its one item per child holds, a choice's wildcard among them
@@ -13363,9 +13367,9 @@ func particlesOf(e *emitter, parent scope, holder string, fields []goField, term
 // other Conditions are particleTerms', claimedUses' and termChildOf's. Its
 // error is theirs, contentGroup's, or a struct whose walk record has no first
 // field, which the walk's own shape rules out.
-func (e *emitter) flattenedReachOf(parent scope, t xsd.ComplexType, b value.Backend, name string, childOf childFunc) (flattenedReach, []attributeUse, *attributeWildcard, fastdecline.Condition, error) {
-	none := func(c fastdecline.Condition, err error) (flattenedReach, []attributeUse, *attributeWildcard, fastdecline.Condition, error) {
-		return flattenedReach{}, nil, nil, c, err
+func (e *emitter) flattenedReachOf(parent scope, t xsd.ComplexType, b value.Backend, name string, childOf childFunc) (flattenedReach, attributeSet, *attributeWildcard, fastdecline.Condition, error) {
+	none := func(c fastdecline.Condition, err error) (flattenedReach, attributeSet, *attributeWildcard, fastdecline.Condition, error) {
+		return flattenedReach{}, attributeSet{}, nil, c, err
 	}
 	content, err := e.contentGroup("complex type "+typeName(t), t)
 	if err != nil {
@@ -13414,24 +13418,24 @@ func (e *emitter) flattenedReachOf(parent scope, t xsd.ComplexType, b value.Back
 	return reach, uses, wildcard, 0, nil
 }
 
-// claimedUses returns the attributeUse of each of t's {attribute uses}, which
-// attributeUsesOf admits under b, each its field; the attributeWildcard
-// attributeWildcardOf gives t's {attribute wildcard}, its field the struct's
-// last, nil where t has none; and the fields ahead of them but a mixed t's
-// Text (fieldsBehindText), the particles' and then t's open-content field,
-// whose Go types are want (openWant): the fields body claimed for the struct
-// the walk emitted for t under the name name, a complex type whose content
-// kind names, which typedFields checks; its Condition is attributeUsesOf's,
-// which declines t where it is not the zero Condition. Every complex type the
-// fast file admits reaches it but a choice the walk emits as its sealed
-// interface, which holds no field and which choiceContentOf reads through
-// attributeUsesOf, and every caller keeps the attributeWildcard, or, heldOf,
-// claimedFields, splicedOf and flattenedReachOf, passes it on to one that does,
-// but wildcardContentOf, which declines a non-nil one.
-func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, kind, name string, want []string) ([]attributeUse, *attributeWildcard, []goField, fastdecline.Condition, error) {
-	uses, useTypes, c, err := e.attributeUsesOf(t, b)
+// claimedUses returns the attributeSet of t, which attributeUsesOf admits under
+// b, each of its uses its field; the attributeWildcard attributeWildcardOf
+// gives t's {attribute wildcard}, its field the struct's last, nil where t has
+// none; and the fields ahead of them but a mixed t's Text (fieldsBehindText),
+// the particles' and then t's open-content field, whose Go types are want
+// (openWant): the fields body claimed for the struct the walk emitted for t
+// under the name name, a complex type whose content kind names, which
+// typedFields checks; its Condition is attributeUsesOf's, which declines t
+// where it is not the zero Condition. Every complex type the fast file admits
+// reaches it but a choice the walk emits as its sealed interface, which holds
+// no field and which choiceContentOf reads through attributeUsesOf, and every
+// caller keeps the attributeWildcard, or, heldOf, claimedFields, splicedOf and
+// flattenedReachOf, passes it on to one that does, but wildcardContentOf, which
+// declines a non-nil one.
+func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, kind, name string, want []string) (attributeSet, *attributeWildcard, []goField, fastdecline.Condition, error) {
+	set, useTypes, c, err := e.attributeUsesOf(t, b)
 	if err != nil || c != 0 {
-		return nil, nil, nil, c, err
+		return attributeSet{}, nil, nil, c, err
 	}
 	types := append(append([]string(nil), want...), useTypes...)
 	w, hasWildcard := t.AttributeWildcard()
@@ -13440,19 +13444,19 @@ func (e *emitter) claimedUses(t xsd.ComplexType, b value.Backend, kind, name str
 	}
 	fields, err := typedFields(kind, name, e.fieldsBehindText(t, name), types)
 	if err != nil {
-		return nil, nil, nil, 0, err
+		return attributeSet{}, nil, nil, 0, err
 	}
-	for j := range uses {
-		uses[j].field = fields[len(want)+j].name
+	for j := range set.uses {
+		set.uses[j].field = fields[len(want)+j].name
 	}
 	var wildcard *attributeWildcard
 	if hasWildcard {
-		wildcard, err = e.attributeWildcardOf(w, uses, fields[len(fields)-1].name, b)
+		wildcard, err = e.attributeWildcardOf(w, set.uses, fields[len(fields)-1].name, b)
 		if err != nil {
-			return nil, nil, nil, 0, err
+			return attributeSet{}, nil, nil, 0, err
 		}
 	}
-	return uses, wildcard, fields[:len(want)], 0, nil
+	return set, wildcard, fields[:len(want)], 0, nil
 }
 
 // attributeWildcardOf returns the attributeWildcard of w, the {attribute wildcard}
@@ -13588,46 +13592,46 @@ func (t namespaceTest) refuses(space string) string {
 	return fmt.Sprintf("%sslices.Contains([]string{%s}, %s)", not, strings.Join(quoted, ", "), space)
 }
 
-// attributeUsesOf returns the attributeUse of each of t's {attribute uses},
-// in that order, its field unset, and want, the Go type goshape.AttributeShape
-// gives each use's field, and the zero Condition, where each use passes the
-// tests the package doc's "# The Emitter seam" sets a complex type's
-// {attribute uses}, its type's by useMappingOf under b and its effective value
-// constraint's by constrainedMapping; one use failing one means the Condition of
-// the test it fails, and a t with {assertions} (cvc-complex-type clause 6) means
-// Assertions, which that section declines for every complex type, a document
-// element's and a nested child's alike: every complex type the fast file admits
-// reaches this one site.
-func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) ([]attributeUse, []string, fastdecline.Condition, error) {
+// attributeUsesOf returns the attributeSet of t, the field of each of its uses
+// unset, and want, the Go type goshape.AttributeShape gives each use's field,
+// and the zero Condition, where each use passes the tests the package doc's "#
+// The Emitter seam" sets a complex type's {attribute uses}, its type's by
+// useMappingOf under b and its effective value constraint's by
+// constrainedMapping; one use failing one means the Condition of the test it
+// fails, and a t with {assertions} (cvc-complex-type clause 6) means Assertions,
+// which that section declines for every complex type, a document element's and a
+// nested child's alike: every complex type the fast file admits reaches this one
+// site.
+func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) (attributeSet, []string, fastdecline.Condition, error) {
 	if len(t.Assertions()) > 0 {
-		return nil, nil, fastdecline.Assertions, nil
+		return attributeSet{}, nil, fastdecline.Assertions, nil
 	}
-	var uses []attributeUse
+	var set attributeSet
 	var want []string
 	for _, u := range t.AttributeUses() {
 		// A use in the XML Schema Instance namespace gets no fast function:
 		// FieldAttributeUses gives an xsi:nil use no field, which want would
 		// count, and admitted reads the xsi names apart from the uses.
 		if u.DeclarationName().Space == xsd.XMLSchemaInstanceNS {
-			return nil, nil, fastdecline.UseXSI, nil
+			return attributeSet{}, nil, fastdecline.UseXSI, nil
 		}
 		attr, ok := e.schema.ResolvedAttributeDeclaration(u)
 		if !ok {
-			return nil, nil, 0, fmt.Errorf("attribute %s at %s: its {attribute declaration} does not resolve", u.DeclarationName().Display(), t.Loc())
+			return attributeSet{}, nil, 0, fmt.Errorf("attribute %s at %s: its {attribute declaration} does not resolve", u.DeclarationName().Display(), t.Loc())
 		}
 		atd, ok := e.schema.ResolvedType(attr.TypeDefinition())
 		if !ok {
-			return nil, nil, 0, fmt.Errorf("attribute %s at %s: its {type definition} does not resolve", attr.Name().Display(), attr.Loc())
+			return attributeSet{}, nil, 0, fmt.Errorf("attribute %s at %s: its {type definition} does not resolve", attr.Name().Display(), attr.Loc())
 		}
 		mapping, goType, c, err := e.useMappingOf(atd, b)
 		if err != nil || c != 0 {
-			return nil, nil, c, err
+			return attributeSet{}, nil, c, err
 		}
 		vc, constrained := e.schema.EffectiveValueConstraint(u)
 		if constrained {
 			mapping, c, err = e.constrainedMapping(u, attr, mapping, vc, b)
 			if err != nil || c != 0 {
-				return nil, nil, c, err
+				return attributeSet{}, nil, c, err
 			}
 		}
 		var absent absence = absentNil{}
@@ -13638,9 +13642,9 @@ func (e *emitter) attributeUsesOf(t xsd.ComplexType, b value.Backend) ([]attribu
 			absent = absentSupplied{lexical: vc.LexicalForm()}
 		}
 		want = append(want, shapedGoType(goshape.AttributeShape(e.schema, u, goType.sealed), goType.name))
-		uses = append(uses, attributeUse{name: attr.Name(), absent: absent, mapping: mapping})
+		set.uses = append(set.uses, attributeUse{name: attr.Name(), absent: absent, mapping: mapping})
 	}
-	return uses, want, 0, nil
+	return set, want, 0, nil
 }
 
 // constrainedMapping returns mapping, useMappingOf's for the {type definition}
