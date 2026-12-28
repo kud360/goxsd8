@@ -439,6 +439,14 @@ func DecodeOther(data []byte) (Other, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:specials", "other"):
+			case depth == 1 && admitted(n, "urn:specials", "z"):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				}
+				particle = 1
 			case depth == 1 && slices.Contains([][2]string{{"urn:specials", "any"}, {"urn:specials", "atom"}}, [2]string{n.Name().Space(), n.Name().Local()}):
 				switch particle {
 				case 0:
@@ -453,14 +461,6 @@ func DecodeOther(data []byte) (Other, error) {
 				}
 				b0.Any = s
 				continue
-			case depth == 1 && admitted(n, "urn:specials", "z"):
-				switch particle {
-				case 0:
-					v.Choice = append(v.Choice, b0)
-				case 1:
-					v.Choice = append(v.Choice, b1)
-				}
-				particle = 1
 			default:
 				return zero, errUndecided
 			}
@@ -1134,7 +1134,7 @@ func decodeNT(r *xmltree.Reader, n *xmltree.StartElement) (NT, bool) {
 }
 
 // decodeOtherAny decodes, from the start tag n the Reader r has just read
-// through its end tag, a child a choice's wildcard admits, held raw as package
+// through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.

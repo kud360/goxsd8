@@ -2134,10 +2134,10 @@ func decodeIdsN(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (I
 }
 
 // decodeFreeNOpenContent decodes, from the start tag n the Reader r has just
-// read through its end tag, a child a choice's wildcard admits, held raw as
-// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
-// seam". It answers ok false, and the zero AnyElement, for a child it does not
-// decide, its caller then reading r no further.
+// read through its end tag, a child a wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
 func decodeFreeNOpenContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool) {
 	var zero AnyElement
 	content, ok := rawSkipped(r, n)

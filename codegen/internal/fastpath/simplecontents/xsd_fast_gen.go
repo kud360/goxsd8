@@ -1023,22 +1023,6 @@ func DecodeWide(data []byte) (Wide, error) {
 		case *xmltree.StartElement:
 			switch {
 			case depth == 0 && admitted(n, "urn:simplecontents", "wide"):
-			case depth == 1 && !(slices.Contains([][2]string{{"urn:simplecontents", "size"}, {"urn:simplecontents", "capped"}, {"urn:simplecontents", "both"}, {"urn:simplecontents", "str"}, {"urn:simplecontents", "tok"}, {"urn:simplecontents", "any"}, {"urn:simplecontents", "name"}, {"urn:simplecontents", "exact"}, {"urn:simplecontents", "ent"}, {"urn:simplecontents", "ids"}, {"urn:simplecontents", "open"}, {"urn:simplecontents", "refs"}, {"urn:simplecontents", "nest"}, {"urn:simplecontents", "outer"}, {"urn:simplecontents", "deep"}, {"urn:simplecontents", "pick"}, {"urn:simplecontents", "wide"}, {"urn:simplecontents", "each"}, {"urn:simplecontents", "h"}, {"urn:simplecontents", "m"}, {"urn:simplecontents", "group"}, {"urn:simplecontents", "vals"}, {"urn:simplecontents", "opt"}, {"urn:simplecontents", "link"}, {"urn:simplecontents", "twin"}, {"urn:simplecontents", "rep"}, {"urn:simplecontents", "held"}, {"urn:simplecontents", "short"}, {"urn:simplecontents", "self"}, {"urn:simplecontents", "tags"}, {"urn:simplecontents", "some"}, {"urn:simplecontents", "once"}, {"urn:simplecontents", "a"}, {"urn:simplecontents", "n"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:simplecontents"}, n.Name().Space())):
-				switch particle {
-				case 0:
-					v.Choice = append(v.Choice, b0)
-				case 1:
-					v.Choice = append(v.Choice, b1)
-				case 2:
-					v.Choice = append(v.Choice, b2)
-				}
-				particle = 0
-				s, ok := decodeWideAny(r, n)
-				if !ok {
-					return zero, errUndecided
-				}
-				b0.Any = s
-				continue
 			case depth == 1 && admitted(n, "urn:simplecontents", "a", [2]string{"", "cur"}, [2]string{"", "unit"}):
 				switch particle {
 				case 0:
@@ -1070,6 +1054,22 @@ func DecodeWide(data []byte) (Wide, error) {
 					return zero, errUndecided
 				}
 				b2.N = s
+				continue
+			case depth == 1 && !(slices.Contains([][2]string{{"urn:simplecontents", "size"}, {"urn:simplecontents", "capped"}, {"urn:simplecontents", "both"}, {"urn:simplecontents", "str"}, {"urn:simplecontents", "tok"}, {"urn:simplecontents", "any"}, {"urn:simplecontents", "name"}, {"urn:simplecontents", "exact"}, {"urn:simplecontents", "ent"}, {"urn:simplecontents", "ids"}, {"urn:simplecontents", "open"}, {"urn:simplecontents", "refs"}, {"urn:simplecontents", "nest"}, {"urn:simplecontents", "outer"}, {"urn:simplecontents", "deep"}, {"urn:simplecontents", "pick"}, {"urn:simplecontents", "wide"}, {"urn:simplecontents", "each"}, {"urn:simplecontents", "h"}, {"urn:simplecontents", "m"}, {"urn:simplecontents", "group"}, {"urn:simplecontents", "vals"}, {"urn:simplecontents", "opt"}, {"urn:simplecontents", "link"}, {"urn:simplecontents", "twin"}, {"urn:simplecontents", "rep"}, {"urn:simplecontents", "held"}, {"urn:simplecontents", "short"}, {"urn:simplecontents", "self"}, {"urn:simplecontents", "tags"}, {"urn:simplecontents", "some"}, {"urn:simplecontents", "once"}, {"urn:simplecontents", "a"}, {"urn:simplecontents", "n"}}, [2]string{n.Name().Space(), n.Name().Local()}) || slices.Contains([]string{"", "urn:simplecontents"}, n.Name().Space())):
+				switch particle {
+				case 0:
+					v.Choice = append(v.Choice, b0)
+				case 1:
+					v.Choice = append(v.Choice, b1)
+				case 2:
+					v.Choice = append(v.Choice, b2)
+				}
+				particle = 0
+				s, ok := decodeWideAny(r, n)
+				if !ok {
+					return zero, errUndecided
+				}
+				b0.Any = s
 				continue
 			default:
 				return zero, errUndecided
@@ -3086,7 +3086,7 @@ func decodeDeepN(r *xmltree.Reader, n *xmltree.StartElement) (DeepN, bool) {
 }
 
 // decodeWideAny decodes, from the start tag n the Reader r has just read
-// through its end tag, a child a choice's wildcard admits, held raw as package
+// through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
@@ -3100,7 +3100,7 @@ func decodeWideAny(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool
 }
 
 // decodeWideNAny decodes, from the start tag n the Reader r has just read
-// through its end tag, a child a choice's wildcard admits, held raw as package
+// through its end tag, a child a wildcard admits, held raw as package
 // github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
 // answers ok false, and the zero AnyElement, for a child it does not decide,
 // its caller then reading r no further.
@@ -3136,14 +3136,6 @@ func decodeWideN(r *xmltree.Reader, n *xmltree.StartElement) (WideN, bool) {
 		switch n := n.(type) {
 		case *xmltree.StartElement:
 			switch {
-			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:simplecontents", "v"}}, [2]string{n.Name().Space(), n.Name().Local()})):
-				particle = 0
-				s, ok := decodeWideNAny(r, n)
-				if !ok {
-					return zero, false
-				}
-				b0.Any = s
-				continue
 			case depth == 1 && particle == -1 && admitted(n, "urn:simplecontents", "v"):
 				particle = 1
 				s, ok := decodeIntT(r, n)
@@ -3151,6 +3143,14 @@ func decodeWideN(r *xmltree.Reader, n *xmltree.StartElement) (WideN, bool) {
 					return zero, false
 				}
 				b1.V = s
+				continue
+			case depth == 1 && particle == -1 && !(slices.Contains([][2]string{{"urn:simplecontents", "v"}}, [2]string{n.Name().Space(), n.Name().Local()})):
+				particle = 0
+				s, ok := decodeWideNAny(r, n)
+				if !ok {
+					return zero, false
+				}
+				b0.Any = s
 				continue
 			default:
 				return zero, false

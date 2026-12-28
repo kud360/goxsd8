@@ -2902,10 +2902,10 @@ func decodeOtherFreeA(lexical []byte) (int32, error) {
 }
 
 // decodeOtherFreeOpenContent decodes, from the start tag n the Reader r has
-// just read through its end tag, a child a choice's wildcard admits, held raw
-// as package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
-// seam". It answers ok false, and the zero AnyElement, for a child it does not
-// decide, its caller then reading r no further.
+// just read through its end tag, a child a wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
 func decodeOtherFreeOpenContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool) {
 	var zero AnyElement
 	content, ok := rawContent(r, n)
@@ -2916,10 +2916,10 @@ func decodeOtherFreeOpenContent(r *xmltree.Reader, n *xmltree.StartElement) (Any
 }
 
 // decodeSkipFreeOpenContent decodes, from the start tag n the Reader r has just
-// read through its end tag, a child a choice's wildcard admits, held raw as
-// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
-// seam". It answers ok false, and the zero AnyElement, for a child it does not
-// decide, its caller then reading r no further.
+// read through its end tag, a child a wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
 func decodeSkipFreeOpenContent(r *xmltree.Reader, n *xmltree.StartElement) (AnyElement, bool) {
 	var zero AnyElement
 	content, ok := rawSkipped(r, n)
@@ -2953,10 +2953,10 @@ var patternNid = regexp.MustCompile("(?:\\A(?:[:A-Z_a-z\\x{c0}-\\x{d6}\\x{d8}-\\
 var patternNid2 = regexp.MustCompile("(?:\\A(?:[A-Z_a-z\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{2ff}\\x{370}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}][\\x{2d}-.0-9A-Z_a-z\\x{b7}\\x{c0}-\\x{d6}\\x{d8}-\\x{f6}\\x{f8}-\\x{37d}\\x{37f}-\\x{1fff}\\x{200c}-\\x{200d}\\x{203f}-\\x{2040}\\x{2070}-\\x{218f}\\x{2c00}-\\x{2fef}\\x{3001}-\\x{d7ff}\\x{f900}-\\x{fdcf}\\x{fdf0}-\\x{fffd}\\x{10000}-\\x{effff}]*)\\z)")
 
 // decodeLaxFreeOpenContent decodes, from the start tag n the Reader r has just
-// read through its end tag, a child a choice's wildcard admits, held raw as
-// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
-// seam". It answers ok false, and the zero AnyElement, for a child it does not
-// decide, its caller then reading r no further.
+// read through its end tag, a child a wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
 func decodeLaxFreeOpenContent(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
 	var zero AnyElement
 	switch [2]string{n.Name().Space(), n.Name().Local()} {
@@ -3028,10 +3028,10 @@ func decodeLaxFreeOpenContent(r *xmltree.Reader, n *xmltree.StartElement, parent
 }
 
 // decodeMisfitOpenContent decodes, from the start tag n the Reader r has just
-// read through its end tag, a child a choice's wildcard admits, held raw as
-// package github.com/kud360/goxsd8/codegen's doc states under "The Emitter
-// seam". It answers ok false, and the zero AnyElement, for a child it does not
-// decide, its caller then reading r no further.
+// read through its end tag, a child a wildcard admits, held raw as package
+// github.com/kud360/goxsd8/codegen's doc states under "The Emitter seam". It
+// answers ok false, and the zero AnyElement, for a child it does not decide,
+// its caller then reading r no further.
 func decodeMisfitOpenContent(r *xmltree.Reader, n *xmltree.StartElement, parent idElement) (AnyElement, bool) {
 	var zero AnyElement
 	switch [2]string{n.Name().Space(), n.Name().Local()} {
